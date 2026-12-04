@@ -223,13 +223,29 @@ func test_clic_souris_dialogue() -> void:
 func test_pont() -> void:
 	var monde: Monde = await _monde(Vector2i(17, 10), Vector2i.RIGHT)
 	var z := monde.zone
-	verifier(z.est_libre(Vector2i(21, 10)), "Le tablier du pont est bloqué")
-	verifier(not z.est_libre(Vector2i(21, 9)), "On peut marcher dans l'eau à côté du pont")
 	var pont: Pont = z.get_children().filter(func(n): return n is Pont)[0]
+	for c in pont.cases_tablier():
+		verifier(z.est_libre(c), "Le tablier du pont est bloqué en %s" % c)
+	verifier(not z.est_libre(Vector2i(21, pont.rangee - 1)), "On peut marcher dans l'eau au-dessus du pont")
+	verifier(not z.est_libre(Vector2i(21, pont.rangee + pont.largeur)), "On peut marcher dans l'eau au-dessous du pont")
 	verifier(pont.y_sort_enabled, "Les morceaux du pont ne sont pas triés avec les personnages")
+	var derniere := pont.rangee + pont.largeur - 1                       # La rangée du tablier la plus basse.
 	for avant in pont.avants:
-		verifier(avant.global_position.y > Personnage.centre(Vector2i(21, 10)).y, "La rambarde de devant passe derrière le héros")
+		verifier(avant.global_position.y > Personnage.centre(Vector2i(21, derniere)).y, "La rambarde de devant passe derrière le héros")
 		egal(avant.z_index, monde.heros.z_index, "La rambarde de devant n'est pas au niveau des personnages")
+
+
+# Pont LARGE (2026-12-05, bac à sable) : le tablier fait autant de rangées que le chemin (2),
+# et son dessin est plus haut d'autant (planches répétées), la rambarde de devant descendue d'autant.
+func test_pont_large() -> void:
+	var z: Zone = load(BAC).instantiate()
+	lanceur.add_child(z)
+	var pont: Pont = z.get_children().filter(func(n): return n is Pont)[0]
+	egal(pont.largeur, 2, "Le pont du bac à sable doit être large (2 rangées)")
+	egal(pont.cases_tablier().size(), 2 * (pont.fin - pont.debut + 1), "Le tablier n'a pas 2 rangées")
+	var images := Pont._decouper(2)
+	egal(images[0].get_height(), 128, "Le dessin du pont large n'est pas étiré de 32 px")
+	z.free()
 
 
 # Bug vu en jeu : le chemin arrivait une rangée plus bas que le pont (le héros marchait à côté).
@@ -242,11 +258,12 @@ func test_tous_les_ponts_sont_alignes() -> void:
 		lanceur.add_child(z)
 		for p in z.get_children().filter(func(n): return n is Pont):
 			nb += 1
-			for x in range(p.debut - 1, p.fin + 2):
-				verifier(z.est_libre(Vector2i(x, p.rangee)), "%s : pont coupé en (%d, %d)" % [chemin.get_file(), x, p.rangee])
-			if "cases_chemin" in z:                       # Carte avec chemins de terre : le chemin touche les 2 bouts.
-				for x in [p.debut - 1, p.fin + 1]:
-					egal(z.cases_chemin.get(Vector2i(x, p.rangee), 0), 15, "%s : le chemin n'arrive pas droit sur le pont en (%d, %d)" % [chemin.get_file(), x, p.rangee])
+			for y in range(p.rangee, p.rangee + p.largeur):          # Chaque rangée du tablier (2 pour un pont large).
+				for x in range(p.debut - 1, p.fin + 2):
+					verifier(z.est_libre(Vector2i(x, y)), "%s : pont coupé en (%d, %d)" % [chemin.get_file(), x, y])
+				if "cases_chemin" in z:                   # Carte avec chemins de terre : le chemin touche les 2 bouts.
+					for x in [p.debut - 1, p.fin + 1]:
+						egal(z.cases_chemin.get(Vector2i(x, y), 0), 15, "%s : le chemin n'arrive pas droit sur le pont en (%d, %d)" % [chemin.get_file(), x, y])
 		z.free()
 	verifier(nb >= 2, "Ponts introuvables")
 

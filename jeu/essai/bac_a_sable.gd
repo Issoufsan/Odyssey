@@ -26,7 +26,7 @@ func _ready() -> void:
 		for y in HAUTEUR:
 			sol.set_cell(Vector2i(x, y), 0, Vector2i(22, 3))
 	var terre := {}
-	Terrain.chemin(terre, [Vector2(0, 10.5), Vector2(30, 10.5)], 2.0)      # Un chemin de gauche à droite.
+	Terrain.chemin(terre, [Vector2(0, 10.5), Vector2(30, 10.5)], 2.0)      # Un chemin de 2 cases, de gauche à droite.
 	var eau := {}
 	Terrain.chemin(eau, [Vector2(21, -1), Vector2(21, 21)], 2.6)          # Un ruisseau du haut en bas.
 	for p in eau.keys():
@@ -34,7 +34,10 @@ func _ready() -> void:
 	Terrain.peindre(_couche("Terre"), terre, Terrain.TERRE)
 	var masques := Terrain.peindre(_couche("Eau"), eau, Terrain.EAU)
 	super()
-	var pont := Pont.poser(self, 10, 18, 24)                              # Le pont (tablier sur la rangée 10).
+	# ESSAI (2026-12-05) : pont LARGE, tablier de 2 rangées (9 et 10) pour un chemin de 2 cases (bords à 9,5 et 11,5).
+	# Les pieds du héros sont en BAS de sa case : marcher sur les rangées 9 et 10 = marcher au milieu du chemin.
+	# (Version B « chemin rétréci à 1 case » abandonnée : le dessin du terrain ne fait pas de chemin de moins de 2 cases.)
+	var pont := Pont.poser(self, 9, 18, 24, 2)
 	var tablier := pont.cases_tablier()
 	for c in Terrain.cases_couvertes(masques, 2):                         # L'eau bloque, sauf le pont.
 		if not tablier.has(c):

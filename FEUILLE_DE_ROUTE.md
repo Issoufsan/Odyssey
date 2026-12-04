@@ -26,7 +26,9 @@ Je le lis au début de **chaque** étape. Tu peux tout modifier toi-même : dép
   Je fais l'essai **dans le bac à sable seulement** (F2), en deux versions côte à côte :
   - **A. Pont large** : le tablier fait 2 cases, pile en face du chemin. Je le recommande.
   - **B. Pont étroit** : le chemin se rétrécit à 1 case avant le pont, et le pont est recentré.
-  → Ta réponse : 
+  → ✅ **Essai fait (bac à sable, F2)** : la version **A (pont large)** est prête. Le tablier fait 2 cases, et le pont est pile entre les deux bords du chemin.
+  → ❌ La version B est impossible : le dessin du terrain ne sait pas faire un chemin de moins de 2 cases (il aurait fallu un chemin dessiné à la main).
+  → **Ta réponse** (après avoir testé avec F2) : « OK pour Valcreux » ou ce qui ne va pas : 
 
 ---
 
@@ -108,7 +110,7 @@ La version est alors **archivée** (copie complète datée dans `archives/`), et
 ## 🔨 5. OÙ ON EN EST (version 0.1 « Valcreux vivant »)
 
 ### En ce moment
-- 🔨 **Pont aligné avec le chemin** : essai dans le bac à sable (voir la question ci-dessus).
+- 🔨 **Pont aligné avec le chemin** : pont large prêt dans le bac à sable. Il attend ta validation avant d'aller dans Valcreux (voir la question 2).
 - 🔨 **Villageois avec horaires** (lever, travail, maison le soir, sommeil) : essai dans le bac à sable.
 - ⬜ **Champs et moulin**, puis **lisière** : je fais d'abord le plan dessiné, que tu valides avant que je les construise.
 
