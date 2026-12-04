@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/pnj/villageois.gd" id="1_villageois"]
+[ext_resource type="Script" path="res://jeu/commun/apparence.gd" id="2_apparence"]
+
+[node name="Villageois" type="Node2D"]
+script = ExtResource("1_villageois")
+
+[node name="Apparence" type="Node2D" parent="."]
+script = ExtResource("2_apparence")

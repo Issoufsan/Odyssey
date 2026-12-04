@@ -1,0 +1,29 @@
+﻿Arme;Attaque;Dégâts min;Dégâts max;Précision (%);Critique (%);Cible;Coups;Étourdit (%);Saignement;Garde;Riposte;Concentration;À distance;Description;Animation;Icône
+poings;Coup de poing;2;3;95;5;un;1;0;non;non;non;non;non;Un bon direct.;slash;S_Physic01
+poings;Uppercut;3;5;75;10;un;1;0;non;non;non;non;non;Puissant, mais pas toujours précis.;thrust;S_Physic02
+poings;Balayette;1;2;90;0;un;1;40;non;non;non;non;non;Fait tomber l'ennemi : il peut perdre son tour.;slash;S_Buff03
+poings;Garde;0;0;100;0;soi;1;0;non;oui;non;non;non;Protège-toi : dégâts reçus divisés par deux.;;S_Buff01
+dague;Entaille;3;4;95;10;un;1;0;non;non;non;non;non;Rapide et précise.;slash;S_Dagger02
+dague;Double coup;2;3;90;10;un;2;0;non;non;non;non;non;Deux coups d'affilée.;slash;S_Dagger03
+dague;Coup vicieux;2;3;90;10;un;1;0;oui;non;non;non;non;Fait saigner l'ennemi pendant 3 tours.;thrust;S_Dagger05
+dague;Coup bas;4;6;70;35;un;1;0;non;non;non;non;non;Risqué, mais souvent critique.;thrust;S_Dagger06
+epee;Taille;4;6;95;10;un;1;0;non;non;non;non;non;Un grand coup de taille.;grand_slash;S_Sword01
+epee;Estoc;6;8;80;15;un;1;0;non;non;non;non;non;Un coup de pointe puissant.;grand_thrust;S_Sword05
+epee;Tourbillon;3;4;90;5;tous;1;0;non;non;non;non;non;Frappe tous les ennemis.;grand_revers;S_Sword09
+epee;Parade;0;0;100;0;soi;1;0;non;oui;oui;non;non;Garde, et riposte quand on t'attaque.;;S_Buff05
+lance;Estoc;4;6;90;10;un;1;0;non;non;non;non;non;Un coup de pointe.;thrust;S_Physic01
+lance;Balayage;2;4;90;5;tous;1;0;non;non;non;non;non;Balaie tous les ennemis.;thrust;S_Wind02
+lance;Charge;7;9;70;15;un;1;0;non;non;non;non;non;Fonce sur l'ennemi. Très fort, peu précis.;thrust;S_Buff08
+lance;Mur de piques;0;0;100;0;soi;1;0;non;oui;oui;non;non;Garde, et pique celui qui attaque.;;S_Buff02
+hache;Fendre;6;9;80;15;un;1;0;non;non;non;non;non;Un coup à fendre une bûche... ou un gobelin.;grand_slash;S_Axe01
+hache;Moulinet;4;5;85;5;tous;1;0;non;non;non;non;non;Frappe tous les ennemis.;grand_slash;S_Axe03
+hache;Brise-garde;5;6;85;10;un;1;30;non;non;non;non;non;Peut étourdir l'ennemi.;grand_slash;S_Axe05
+hache;Cri de guerre;0;0;100;0;soi;1;0;non;non;non;oui;non;Ta prochaine attaque sera critique.;;S_Buff10
+masse;Écraser;5;7;90;10;un;1;0;non;non;non;non;non;Un coup lourd.;grand_slash;S_Earth02
+masse;Assommer;3;4;90;5;un;1;60;non;non;non;non;non;Grande chance d'étourdir.;grand_slash;S_Earth04
+masse;Martèlement;3;4;85;5;un;2;0;non;non;non;non;non;Deux coups de suite.;thrust;S_Earth06
+masse;Garde;0;0;100;0;soi;1;0;non;oui;non;non;non;Dégâts reçus divisés par deux.;;S_Buff01
+arc;Tir;3;5;95;10;un;1;0;non;non;non;non;oui;Une flèche bien placée.;shoot;S_Bow01
+arc;Tir double;2;3;90;10;un;2;0;non;non;non;non;oui;Deux flèches d'un coup.;shoot;S_Bow03
+arc;Pluie de flèches;2;3;85;5;tous;1;0;non;non;non;non;oui;Touche tous les ennemis.;shoot;S_Bow07
+arc;Visée;0;0;100;0;soi;1;0;non;non;non;oui;non;Ta prochaine attaque sera critique.;;S_Bow10

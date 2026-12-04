@@ -1,0 +1,47 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Odyssey"
+run/main_scene="res://jeu/interface/menu_principal.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[autoload]
+
+Donnees="*res://jeu/systemes/donnees.gd"
+Controles="*res://jeu/systemes/controles.gd"
+Horloge="*res://jeu/systemes/horloge.gd"
+Memoire="*res://jeu/systemes/memoire.gd"
+Parametres="*res://jeu/systemes/parametres.gd"
+Heros="*res://jeu/systemes/heros.gd"
+Meteo="*res://jeu/systemes/meteo.gd"
+Dialogue="*res://jeu/interface/boite_dialogue.gd"
+Hud="*res://jeu/interface/hud.gd"
+Inventaire="*res://jeu/interface/inventaire.gd"
+Combat="*res://jeu/combat/combat.gd"
+MenuPause="*res://jeu/interface/menu_pause.gd"
+Voyage="*res://jeu/systemes/voyage.gd"
+
+[display]
+
+window/size/viewport_width=640
+window/size/viewport_height=360
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="viewport"
+window/stretch/scale_mode="integer"
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+2d/snap/snap_2d_transforms_to_pixel=true

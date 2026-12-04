@@ -1,0 +1,119 @@
+﻿De;Vers;Relation;Apparition;Secret
+heros;aldren;élevé par;Prologue;non
+heros;sept;lien profond;Prologue;non
+heros;systeme;porte;Prologue;non
+systeme;metier;est en réalité;Ch. 5;oui
+heros;heros_vide;est en réalité;Ch. 6;oui
+seraphin;ordo;est en réalité;Ch. 6;oui
+voyageur;zephyrine_secret;est en réalité;Ch. 6;oui
+zephyrine_secret;zephyrine;=;Ch. 6;oui
+heros;lysa;amitié / romance;Ch. 1;non
+heros;mirelle;amitié / romance;Ch. 2;non
+heros;garrek;amitié;Ch. 4;non
+heros;heloise;amitié / romance;Ch. 3;non
+heros;kael;rival;Prologue;non
+kael;heros;abandonne dans la Crypte;Prologue;non
+lysa;yeux;espionne pour;Ch. 4;oui
+lysa;cendrine;« fille » de;Ch. 4;oui
+lysa;sept;livre à l'Église;Ch. 4;non
+cendrine;yeux;dirige;Ch. 3;non
+yeux;eglise;sert;Ch. 3;oui
+cendrine;corwin;assassine;Ch. 3;oui
+cendrine;aldren;fait tuer;Ch. 1;oui
+seraphin;eglise;dirige;Prologue;non
+seraphin;kael;bénit;Ch. 3;non
+seraphin;heros_vide;a créé;Ch. 6;oui
+seraphin;aurel;enchaîne le cœur de;Ch. 7;oui
+ordo;lira;père de;Ch. 6;oui
+vaelis;lira;a noyée;Ch. 5;oui
+ordo;morvane;ancien amour / ennemie;Ch. 7;oui
+morvane;cour_pale;règne sur;Ch. 7;non
+morvane;metier;garde le cœur du;Ch. 7;oui
+amaelle;heros;a sauvé;Ch. 1;non
+amaelle;eglise;a fui;Ch. 1;oui
+aldren;amaelle;a promis de se taire pour;Ch. 1;oui
+sylve;sept;a créé;Ch. 5;oui
+sept;metier;devait garder;Ch. 5;oui
+garrek;ilian;hait;Ch. 4;non
+ilian;ligue;dirige;Ch. 3;non
+ilian;sept;veut acheter;Ch. 4;non
+gorn;heros;ennemi récurrent;Ch. 1;non
+prophete;silencieux;dirige;Ch. 2;non
+corwin;guilde;dirige;Ch. 1;non
+corwin;eglise;enquête sur;Ch. 1;oui
+kael;guilde;membre;Prologue;non
+heros;guilde;membre (rang Fer);Ch. 1;non
+heloise;valtheris;princesse de;Ch. 3;non
+aldemar;valtheris;roi de;Ch. 3;non
+aldemar;heloise;a exilé;Ch. 3;non
+eglise;aldemar;manipule;Ch. 3;oui
+ithriel;concile;dirige;Ch. 2;non
+durgan;korrish;dirige;Ch. 3;non
+rasha;clans;dirige;Ch. 4;non
+garrek;clans;né dans;Ch. 4;non
+mirelle;metier;découvre;Ch. 4;non
+voyageur;heros;guide;Prologue;non
+sylve;r_val;liée à;Prologue;non
+nyxa;r_brume;liée à;Ch. 2;non
+korrun;r_korrun;lié à;Ch. 3;non
+ishkar;r_sahrka;lié à;Ch. 4;non
+vaelis;r_cote;liée à;Ch. 5;non
+zephyrine;r_archipel;liée à;Ch. 6;non
+aurel;r_brisees;lié à;Ch. 7;non
+valcreux;r_val;dans;Prologue;non
+pierrelune;r_val;dans;Ch. 1;non
+hautegarde;r_val;dans;Ch. 1;non
+aubenor;r_brisees;dans;Ch. 7;non
+d_crypte;r_val;dans;Prologue;non
+d_mine;r_val;dans;Ch. 1;non
+d_breche_rouge;pierrelune;à;Ch. 1;non
+d_sommeil;r_brume;dans;Ch. 2;non
+d_forge;r_korrun;dans;Ch. 3;non
+d_arene;r_sahrka;dans;Ch. 4;non
+d_archives;r_cote;dans;Ch. 5;non
+d_bastion;r_cote;dans;Ch. 5;non
+d_spirale;r_archipel;dans;Ch. 6;non
+d_cathedrale;aubenor;sous;Finale;non
+b_gardien;d_crypte;boss de;Prologue;non
+b_racines;d_breche_rouge;boss de;Ch. 1;non
+b_dame;d_sommeil;boss de;Ch. 2;non
+b_dame;nyxa;fragment de;Ch. 2;oui
+b_marteau;d_forge;boss de;Ch. 3;non
+b_ishkhan;d_arene;boss de;Ch. 4;non
+b_maree;d_archives;boss de;Ch. 5;non
+b_maree;vaelis;fragment de;Ch. 5;oui
+b_roc;d_spirale;boss de;Ch. 6;non
+b_roc;zephyrine;fragment de;Ch. 6;oui
+b_racines;sylve;cauchemar de;Ch. 1;oui
+c_prologue;c_1;suite;Prologue;non
+c_1;c_2;suite;Ch. 1;non
+c_2;c_3;suite;Ch. 2;non
+c_3;c_4;suite;Ch. 3;non
+c_4;c_5;suite;Ch. 4;non
+c_5;c_6;suite;Ch. 5;non
+c_6;c_7;suite;Ch. 6;non
+c_7;c_finale;suite;Ch. 7;non
+c_prologue;r_val;se passe à;Prologue;non
+c_1;r_val;se passe à;Ch. 1;non
+c_2;r_brume;se passe à;Ch. 2;non
+c_3;r_korrun;se passe à;Ch. 3;non
+c_4;r_sahrka;se passe à;Ch. 4;non
+c_5;r_cote;se passe à;Ch. 5;non
+c_6;r_archipel;se passe à;Ch. 6;non
+c_7;r_brisees;se passe à;Ch. 7;non
+c_finale;f_ascension;peut mener à;Finale;oui
+c_finale;f_possession;peut mener à;Finale;oui
+c_finale;f_rupture;peut mener à;Finale;oui
+c_finale;f_reveil;peut mener à;Finale;oui
+c_finale;f_huitieme;peut mener à;Finale;oui
+f_ascension;sept;absorbée;Finale;oui
+f_reveil;morvane;alliée;Finale;oui
+f_huitieme;q_lettres;exige;Finale;oui
+q_lettres;amaelle;écrites par;Ch. 1;non
+q_bouteille;lira;lettre de;Ch. 5;oui
+q_frere;garrek;quête de;Ch. 4;non
+q_meche;meche;concerne;Ch. 1;non
+q_loup;r_val;à;Ch. 1;non
+q_lettre;pierrelune;à;Ch. 1;non
+q_moine;r_brume;à;Ch. 2;non
+q_marteau;r_korrun;à;Ch. 3;non

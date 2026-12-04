@@ -1,0 +1,3 @@
+Ancienne version d'Odyssey (version 1, Valcreux), archivée le 2026-12-04 avant la refonte.
+Pour la relancer : ouvrir Godot, « Importer », choisir archives\version_1\project.godot.
+(Le fichier .gdignore empêche le nouveau jeu de lire ce dossier.)

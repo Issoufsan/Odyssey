@@ -1,0 +1,99 @@
+# zone.gd : une carte du monde (un village, une route, une forêt...).
+# Elle sait quelles cases sont bloquées (murs, arbres, eau) et qui occupe chaque case.
+#
+# Les cases bloquées viennent du calque "Obstacles" : toute tuile posée sur ce calque bloque.
+# (Plus tard : des tuiles spéciales pour l'eau, les hautes herbes, les portes...)
+
+class_name Zone
+extends Node2D
+
+@export var nom_de_la_zone := ""   # Le nom affiché en arrivant (ex : « Valcreux »).
+@export var exterieur := true      # Dehors = lumière selon l'heure ; dedans = lumière fixe.
+@export var lumiere_interieure := Color(1, 0.93, 0.82)   # La lumière d'un intérieur (bougies : un peu chaude).
+
+var occupants := {}                # case -> qui l'occupe (personnage, objet...).
+var sol: TileMapLayer              # Le calque du sol (donne la taille de la carte).
+var obstacles: TileMapLayer        # Le calque des obstacles (bloquants).
+
+
+func _enter_tree() -> void:
+	add_to_group("zone")           # Les personnages retrouvent la carte grâce à ce groupe.
+
+
+func _ready() -> void:
+	sol = get_node_or_null("Sol")
+	obstacles = get_node_or_null("Obstacles")
+	# ORDRE D'AFFICHAGE :
+	# - le sol est TOUJOURS dessous (z_index négatif) : il ne peut jamais recouvrir un personnage ;
+	# - les personnages sont triés selon leur hauteur à l'écran ("Y-sort") : celui qui est plus bas
+	#   (plus près de nous) est dessiné devant. Sans ça, un PNJ pouvait passer « sur » le héros.
+	y_sort_enabled = true
+	if sol:
+		sol.z_index = -10
+	if obstacles:
+		obstacles.z_index = -9   # (rochers plats pour l'instant ; les objets hauts seront triés comme les persos)
+
+
+# TRANSPARENCE AUTOMATIQUE : à chaque image, la carte prévient les objets proches du héros
+# (maisons, arbres, puits...) de sa position : ceux qui le cachent deviennent à moitié transparents.
+const PORTEE_TRANSPARENCE := 12 * 32          # Seuls les objets à moins de 12 cases du héros (rapide, même avec 400 objets).
+var _heros: Node2D                            # Le héros, s'il est dans cette carte (retrouvé grâce au groupe "heros").
+var _proches: Array[Node] = []                # Les objets prévenus à l'image précédente.
+
+
+func _process(_delta: float) -> void:
+	if _heros == null or not is_instance_valid(_heros) or _heros.get_parent() != self:  # Pas de héros connu ici :
+		_heros = get_tree().get_first_node_in_group("heros") as Node2D                   #   on le cherche...
+		if _heros == null or _heros.get_parent() != self:                                #   ... il n'est pas dans cette carte :
+			_heros = null                                                                #   on l'oublie,
+			return                                                                       #   rien à faire.
+	var ici := _heros.position                                    # Le héros, en pixels de la carte.
+	var ou := _heros.global_position                              # Le héros, en pixels du monde (ce qu'attendent les objets).
+	var portee2 := PORTEE_TRANSPARENCE * PORTEE_TRANSPARENCE      # La portée au carré (plus rapide à comparer).
+	var anciens := _proches                                       # Les objets prévenus la dernière fois.
+	_proches = []                                                 # La nouvelle liste.
+	for enfant in get_children():                                 # Chaque objet de la carte...
+		if enfant is Node2D and enfant.position.distance_squared_to(ici) < portee2 and enfant.has_method("maj_transparence"):
+			enfant.maj_transparence(ou)                           # ... proche du héros : prévenu,
+			_proches.append(enfant)                               # ... et noté.
+	for enfant in anciens:                                        # Ceux qui étaient proches et ne le sont plus...
+		if is_instance_valid(enfant) and not _proches.has(enfant):
+			enfant.maj_transparence(ou)                           # ... prévenus une dernière fois (ils redeviennent opaques).
+
+
+# Vrai si on peut marcher sur cette case.
+func est_libre(c: Vector2i, qui: Node = null) -> bool:
+	if not bords_en_cases().has_point(c):                     # Hors de la carte.
+		return false
+	if obstacles and obstacles.get_cell_source_id(c) != -1:  # Un obstacle posé là.
+		return false
+	var occupant = occupants.get(c)
+	return occupant == null or occupant == qui                # Personne d'autre dessus.
+
+
+func occuper(c: Vector2i, qui: Node) -> void:
+	occupants[c] = qui
+
+
+func liberer(c: Vector2i, qui: Node) -> void:
+	if occupants.get(c) == qui:
+		occupants.erase(c)
+
+
+# Le rectangle de la carte, en cases.
+func bords_en_cases() -> Rect2i:
+	return sol.get_used_rect() if sol else Rect2i(0, 0, 40, 30)
+
+
+# Le rectangle de la carte, en pixels.
+func bords_en_pixels() -> Rect2i:
+	var r := bords_en_cases()
+	return Rect2i(r.position * Personnage.TAILLE_CASE, r.size * Personnage.TAILLE_CASE)
+
+
+# La sortie posée sur cette case (ou null s'il n'y en a pas).
+func sortie_a(c: Vector2i) -> Sortie:
+	for enfant in get_children():
+		if enfant is Sortie and enfant.contient(c):
+			return enfant
+	return null

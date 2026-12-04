@@ -1,0 +1,294 @@
+# ODYSSEY — Bible narrative · 1. Le monde
+
+> Version 1 (proposition). Tout est modifiable : dis-moi ce que tu changes, je mets à jour partout pour garder la cohérence.
+
+---
+
+## 1. Concept général
+
+**Odyssey** est un RPG en pixel art 2D, vue de dessus, case par case, combats au tour par tour.
+
+Le joueur incarne un jeune « Sans-Talent » de 17 ans, que la Guilde a jugé inapte à l'aventure.
+Dans une crypte, il reçoit **le Système** : des fenêtres lumineuses qui lui donnent des niveaux, des statistiques et des compétences, et lui font monter en puissance comme personne avant lui.
+
+Le jeu commence comme une aventure fantasy lumineuse : village, premières quêtes, amis, rival.
+Il glisse peu à peu vers quelque chose de **très sombre** :
+- chaque niveau gagné a un prix ;
+- l'Église qui protège le monde ment depuis mille ans ;
+- le héros lui-même n'est peut-être pas ce qu'il croit.
+
+**La question au cœur du jeu : jusqu'où es-tu prêt à aller pour devenir fort, et qui paie ta force ?**
+
+Les décisions de conception :
+
+| Élément | Choix |
+|---|---|
+| Héros | Créé par le joueur (apparence) ; **muet**, il ne dit que les réponses choisies ; son **prénom lui est demandé plus tard par un personnage**, pas au démarrage. |
+| Combat | Tour par tour amélioré : compétences du Système, compagnons, boss à phases. |
+| Progression | Niveaux + points de statistiques + arbre de compétences + « Éveils ». |
+| Créatures | Des monstres (ennemis, butin, matériaux), pas de capture. Les compagnons sont des personnes. |
+| Ton | Très sombre assumé (trahisons, morts, choix terribles), violence plutôt suggérée en pixel art. |
+| Fins | 5 fins (dont 1 secrète) selon les grands choix + les relations. **Le destin de chaque PNJ important** (ami, ennemi, vivant, mort, parti) dépend aussi de tes décisions et de la façon dont tu l'as traité. |
+| Relations | Amitié ; romance possible ; compagnons qui **partent vivre leur propre aventure puis te retrouvent** plus tard (changés) ; **trahisons écrites dans l'histoire** (un personnage qu'on retrouve et avec qui on vit tout un arc) ; morts possibles ; rival récurrent. |
+
+---
+
+## 2. Eryndor
+
+Eryndor est un continent immense, avec des îles qui flottent dans son ciel.
+Ses peuples :
+
+| Peuple | Description |
+|---|---|
+| **Humains** | Les plus nombreux ; royaumes, Église, Guilde. |
+| **Sylvans** | Peuple des forêts, longévif, qui garde une mémoire orale de « l'avant ». |
+| **Korrish** | Peuple des montagnes, forgerons et mineurs. Ils vivent sous la roche. |
+| **Vargs** | Peuple à tête de bête (loup, lion, hyène), nomade, venu des déserts ; fier, fondé sur les clans. |
+| **Échos** | Êtres nés **à l'intérieur** des Brèches. Ils sont rares, craints, souvent chassés. Personne ne sait ce qu'ils sont vraiment. |
+
+### Les Primordiaux
+
+Il y a mille ans, sept divinités veillaient sur Eryndor. On les priait, on les voyait parfois marcher parmi les mortels.
+
+| Primordial | Domaine | Couleur | Région liée |
+|---|---|---|---|
+| **Aurel** | Lumière, Ordre, Loi | Blanc-or | Terres Brisées (son cœur est caché sous la capitale) |
+| **Sylve** | Vie, croissance, forêts | Vert | Val d'Aube (région de départ) |
+| **Nyxa** | Nuit, rêves, mort douce | Violet | Tourbières d'Ombrebrume |
+| **Korrun** | Pierre, forge, endurance | Brun-rouge | Monts de Korrun |
+| **Ishkar** | Flamme, volonté, passion | Orange | Désert de Sahr'Ka |
+| **Vaëlis** | Eaux, mémoire | Bleu profond | Côte des Souvenirs |
+| **Zéphyrine** | Vents, liberté, voyage | Cyan | Archipel Céleste |
+
+### Ce que tout le monde croit
+
+Il y a mille ans, une catastrophe, **la Grande Rupture**, a fendu le ciel. Les Primordiaux ont **disparu**.
+Depuis, des **Brèches** (portails) s'ouvrent partout. Derrière chacune, il y a :
+- un donjon ;
+- des monstres ;
+- parfois des ruines de civilisations oubliées.
+
+L'**Église de l'Aube** enseigne que les dieux sont partis à cause des péchés des mortels. Elle affirme qu'ils reviendront le jour où le monde sera « purifié ».
+
+La **Guilde des Arpenteurs** explore et ferme les Brèches. Elle classe ses membres par rang :
+
+| Rang | Niveau |
+|---|---|
+| **Fer** | Débutant |
+| **Cuivre** | — |
+| **Argent** | — |
+| **Or** | — |
+| **Mithril** | — |
+| **Astral** | Légendes vivantes ; 3 en activité seulement. |
+
+Chaque enfant passe à 16 ans la **Cérémonie d'Éveil** : un cristal de l'Église mesure son « affinité » à la magie, appelée la Trame.
+Le héros n'a rien fait briller. Il est classé **Sans-Talent**, comme environ **un enfant sur cinq**. Les Sans-Talent forment une vraie couche de la société :
+- on les appelle avec mépris les « **Ternes** » ;
+- ils sont porteurs, mineurs, serviteurs, et n'ont pas le droit d'entrer à la Guilde comme combattants ;
+- certains se révoltent : une organisation clandestine, **la Mèche**, lutte pour leurs droits (des quêtes et des PNJ marquants en sortiront) ;
+- l'Église les dit « oubliés des dieux ».
+
+Le héros n'est donc **pas** « l'unique faible » : il est un Terne parmi des milliers. Ce qui le rend unique, c'est le Système, et pourquoi lui (un Vide, ce qui est différent d'un simple Terne : voir le secret).
+
+### Ce qui s'est vraiment passé (secret, révélé petit à petit)
+
+1. Il y a 1 600 ans, l'empire humain d'**Ascalon** découvre comment **tisser** l'essence des dieux : c'est la Trame.
+   Ses mages, les **Tisseurs**, deviennent immensément puissants.
+2. Pour aller plus loin, ils construisent le **Métier à Dieux**. C'est une machine-esprit qui **récolte** l'essence des Primordiaux comme on récolte du blé.
+   Les dieux s'affaiblissent. Ils deviennent capricieux, puis malades.
+3. Pour arrêter la récolte, les sept Primordiaux font un choix terrible : **ils se brisent eux-mêmes** en des milliers d'**Éclats**, que le Métier ne peut plus saisir. C'est la Grande Rupture. Ascalon est rayé de la carte.
+4. **Chaque Brèche est un Éclat de dieu.** Le donjon derrière, c'est un **rêve ou un souvenir** de ce dieu. Les monstres sont ses cauchemars ; les ruines sont ses souvenirs du monde d'avant.
+5. Le Métier à Dieux n'a pas été détruit : il a été **endormi**, en morceaux.
+   **Le Système, c'est le Métier à Dieux.** Il s'est réveillé dans le héros.
+   - Chaque Brèche fermée, chaque boss vaincu, nourrit le héros d'essence divine : c'est l'**expérience**.
+   - **Monter de niveau, c'est achever un dieu, morceau par morceau.**
+6. Un Tisseur a survécu, **Ordo Ascaris**. Depuis mille ans, il se fait appeler **Séraphin**, Grand Hiérophante de l'Église de l'Aube.
+   Les « miracles » de l'Église sont de l'essence volée à Aurel, dont il garde le cœur enchaîné sous la cathédrale.
+   Il veut terminer la récolte et devenir **le seul dieu**.
+
+---
+
+## 3. Chronologie
+
+(« An 0 » = début du jeu.)
+
+| Date | Événement |
+|---|---|
+| −3000 | Âge des Primordiaux. Les sept dieux façonnent Eryndor. |
+| −1600 | Fondation d'Ascalon, au centre du continent. |
+| −1200 | Les Tisseurs découvrent la Trame. Âge d'or d'Ascalon. |
+| −1080 | **Lira Ascaris**, la fille d'Ordo, meurt dans un raz-de-marée déclenché par Vaëlis, devenue folle sous l'effet de la récolte. Ordo en conclut que les dieux sont dangereux et capricieux. |
+| −1050 | Le Métier à Dieux est achevé. La récolte devient massive. |
+| −1000 | **Grande Rupture.** Les dieux se brisent. Ascalon tombe. **Morvane**, une Tisseuse qui avait aidé les dieux en secret, survit et devient une liche. |
+| −998 | Ordo Ascaris prend le nom de **Séraphin** et fonde l'Église de l'Aube. Il « change » de visage à chaque génération : tous les Grands Hiérophantes de l'histoire, c'est lui. |
+| −990 | Morvane s'installe dans les ruines d'Ascalon (les Terres Brisées) pour garder ce qui reste du Métier. Les vivants l'appellent **la Reine Pâle** et la croient maléfique. |
+| −700 | Fondation de la Guilde des Arpenteurs pour contenir les Brèches. |
+| −320 | Fondation du **Royaume de Valtheris** (humain), capitale **Aubenor**, bâtie sur la cathédrale de l'Église. |
+| −150 | La **Ligue Marchande** commence à acheter et revendre des Éclats en secret. |
+| −18 | Séraphin lance le **Projet Réceptacle** : créer des enfants **Vides**, sans aucune affinité à la Trame. Seul un Vide peut porter le Système sans en mourir. |
+| −17 | Naissance du héros, Vide n° 7, le seul survivant. Une prêtresse, **Sœur Amaëlle**, s'enfuit avec le bébé et le cache à Valcreux. |
+| −1 | Le héros échoue à la Cérémonie d'Éveil : « Sans-Talent ». (Le cristal ne s'est pas trompé : il est Vide.) |
+| **0** | **Début du jeu.** |
+
+---
+
+## 4. Les factions
+
+| Faction | Objectif affiché | Objectif réel | Chef |
+|---|---|---|---|
+| **Église de l'Aube** | Purifier le monde, préparer le retour des dieux. | Récolter les Éclats pour Séraphin. | Séraphin, Grand Hiérophante |
+| **Les Yeux de l'Aube** | (n'existent pas officiellement) | Espions et assassins de l'Église. | Mère Cendrine |
+| **Guilde des Arpenteurs** | Fermer les Brèches, protéger les gens. | Divisée : une partie est achetée par l'Église, l'autre résiste. | Grand-Maître Corwin Halde |
+| **Royaume de Valtheris** | Ordre et prospérité. | Le roi est sous l'influence totale de l'Église. | Roi Aldemar IV ; princesse Héloïse |
+| **Concile Sylvan** | Protéger les forêts. | Garder le souvenir de « l'avant ». Méfiant envers tous les humains. | Doyenne Ithriel |
+| **Empire Korrish** | Commerce de métal. | La guerre civile couve : faut-il vendre les Éclats des mines ? | Thane Durgan Pierrefer |
+| **Clans de Sahr'Ka** | Liberté des Vargs. | Unifier les clans contre l'esclavage. | Khane Rasha des Sables |
+| **Ligue Marchande** | Commerce. | Trafic d'Éclats, d'Échos et d'armes. | Ilian Mercaz, « le Collectionneur » |
+| **Cour Pâle** | (crainte de tous) | Empêcher quiconque d'atteindre le cœur du Métier. | Morvane, la Reine Pâle |
+| **Les Silencieux** | — | Un culte qui vénère les Brèches et veut les ouvrir toutes. Ce sont des fanatiques. | Le Prophète Sans-Voix |
+
+---
+
+## 5. Les régions
+
+Chaque région correspond à un **chapitre** de l'histoire et à un **Primordial**.
+
+### 5.1 Val d'Aube (région de départ, chapitre Prologue + 1) — Sylve
+
+- **Paysage :**
+  - plaines vertes, champs, collines douces ;
+  - forêts anciennes aux arbres énormes ;
+  - rivières, moulins.
+- **Ambiance :** lumineuse, accueillante, au début.
+- **Lieux :**
+  - **Valcreux** : village du héros, au bord d'une forêt ;
+  - **Pierrelune** : village de carriers, au pied d'une colline aux pierres levées ;
+  - **Hautegarde** : ville fortifiée, avec le siège régional de la Guilde, le marché et l'arène d'entraînement ;
+  - le **Bois des Murmures** et la **Vieille Route** ;
+  - des fermes isolées ;
+  - un camp de gobelins.
+- **Créatures :** gobelins, loups, sangliers, slimes de rosée, araignées des bois, treants malades.
+- **Donjons :**
+  1. **La Crypte des Racines** (prologue) : la salle secrète du Système et le cocon de Sept.
+  2. **La Mine Chantante** : les galeries « chantent » des souvenirs de Sylve. Énigmes de sons.
+  3. **La Brèche Rouge de Pierrelune** : une rupture de donjon, des monstres sortent dans le village. Événement majeur.
+- **Boss :**
+  - **Le Roi des Racines Pourries** : un treant infecté, un cauchemar de Sylve qui « oublie » qu'elle protégeait la vie ;
+  - **Gorn**, chef gobelin (un ennemi récurrent et comique au début, moins à la fin).
+- **Quêtes secondaires (exemples) :**
+  - *« La lettre jamais envoyée »* : un vieux soldat et le fils qu'il n'a jamais revu.
+  - *« Le loup blanc »* : un loup protège une portée. Tu peux le tuer pour sa fourrure rare ou l'épargner ; il réapparaît plus tard.
+  - *« Les moutons qui comptent »* : comique, une fermière dont les moutons disparaissent par Brèche miniature.
+- **Événement majeur :** la Brèche Rouge détruit une partie de Pierrelune. **Premier choix lourd :** sauver les villageois ou poursuivre le boss avant qu'il ne s'enfuie. Sauver = moins d'expérience, mais Pierrelune se reconstruit et t'aime. Poursuivre = un grand gain de puissance, des morts, un village qui te garde rancune.
+
+### 5.2 Tourbières d'Ombrebrume (chapitre 2) — Nyxa
+
+- **Paysage :**
+  - marais violets et brouillard permanent ;
+  - lucioles, maisons sur pilotis ;
+  - cimetières engloutis.
+- **Lieux :**
+  - **Brumecombe** : village sur pilotis ;
+  - **le Monastère des Dormeurs**, où des moines dorment depuis des années.
+- **Créatures :** feux follets, crapauds géants, noyés, ombres-rêves.
+- **Donjons :**
+  - **Le Sommeil Profond** : on entre en dormant, et le donjon change selon tes peurs ;
+  - **la Tour Noyée**.
+- **Boss :** **La Dame du Sommeil**, un fragment de Nyxa qui veut juste qu'on la laisse dormir.
+- **Événement :** **première fois que le Système demande « ABSORBER l'Éclat ? »**. Une voix pleure quand tu acceptes. Choix : absorber (beaucoup de puissance) ou épargner (Nyxa t'aidera plus tard, en rêve).
+
+### 5.3 Monts de Korrun (chapitre 3) — Korrun
+
+- **Paysage :**
+  - pics enneigés et forges dans la roche ;
+  - ponts suspendus, villes souterraines éclairées de lave.
+- **Lieux :**
+  - **Khaz-Morrun**, la cité Korrish ;
+  - le village minier de **Ferronde**.
+- **Créatures :** golems, wyvernes, vers de roche, gardiens de pierre.
+- **Donjons :**
+  - **La Forge Silencieuse** : la forge de Korrun lui-même, éteinte ;
+  - **les Mines Interdites**.
+- **Boss :** **Le Marteau Sans Bras**, une armure animée par la colère de Korrun.
+- **Événement :** **assassinat du Grand-Maître Corwin**. Ses derniers mots : *« Ne fais pas confiance… aux fenêtres bleues. »* Kael accepte la « Bénédiction » de l'Église.
+
+### 5.4 Désert de Sahr'Ka (chapitre 4) — Ishkar
+
+- **Paysage :**
+  - dunes rouges, oasis, cités de grès ;
+  - tempêtes de sable, squelettes de géants.
+- **Lieux :**
+  - **Qasr-Ishkar**, la cité-arène ;
+  - les camps de clans ;
+  - le marché aux esclaves de la Ligue.
+- **Créatures :** scorpions, salamandres, djinns de chaleur, vers des sables.
+- **Donjons :**
+  - **L'Arène Éternelle** : des combats d'épreuves ;
+  - **le Cœur-Brasier**.
+- **Boss :** **Ishkhan, le Dernier Champion**, un guerrier-souvenir qui combat depuis mille ans parce qu'Ishkar « veut encore ».
+- **Événement :** **trahison de Lysa**. Elle livre Sept à l'Église. Si ta relation avec elle est très haute, elle hésite et te laisse un indice pour la retrouver.
+
+### 5.5 Côte des Souvenirs (chapitre 5) — Vaëlis
+
+- **Paysage :**
+  - falaises, ports, phares ;
+  - mer turquoise et, sous l'eau, des villes englouties d'Ascalon.
+- **Lieux :**
+  - **Port-Salvane** ;
+  - l'île-prison de l'Église, **Bastion-Gris**.
+- **Créatures :** sirènes-souvenirs, crabes géants, pirates, léviathan.
+- **Donjons :**
+  - **Les Archives Englouties** : la bibliothèque d'Ascalon ;
+  - **Bastion-Gris**.
+- **Boss :** **La Marée qui se Souvient**, Vaëlis qui revit sans fin le raz-de-marée.
+- **Événement :** **grande révélation n° 1**. Le Système est le Métier à Dieux. Monter de niveau tue les dieux. Sauvetage de Sept. Garrek peut mourir ici.
+
+### 5.6 Archipel Céleste (chapitre 6) — Zéphyrine
+
+- **Paysage :**
+  - îles flottantes, cascades qui tombent dans le vide ;
+  - dirigeables, ruines aériennes.
+- **Lieux :**
+  - **Nuée-Haute**, la ville des cartographes ;
+  - l'**Observatoire Brisé**.
+- **Créatures :** griffons, raies du ciel, élémentaires de vent.
+- **Donjons :**
+  - **La Spirale des Vents** : une tour verticale ;
+  - **l'Œil de la Tempête**.
+- **Boss :** **Le Roc Sans Ailes**, un oiseau-dieu enchaîné, et le **duel contre Kael**.
+- **Événement :** **grande révélation n° 2**. Le Voyageur Gris est Zéphyrine. Séraphin est Ordo Ascaris. Et le héros n'est pas un accident : c'est un **Réceptacle** fabriqué pour que Séraphin puisse un jour **prendre son corps**.
+
+### 5.7 Terres Brisées et Aubenor (chapitre 7 + finale) — Aurel
+
+- **Paysage :**
+  - un continent fissuré ;
+  - le ciel déchiré en permanence ;
+  - les ruines titanesques d'Ascalon ;
+  - le palais d'os de la Reine Pâle.
+  - Puis **Aubenor**, la capitale blanche et dorée, si belle qu'elle en est inquiétante.
+- **Donjons :**
+  - **Le Palais Pâle** ;
+  - **le Cœur du Métier** ;
+  - **la Cathédrale-Cœur** (sous Aubenor).
+- **Boss :**
+  - **Morvane**, si tu la combats ;
+  - **Kael, Champion de l'Aube**, s'il n'a pas été sauvé ;
+  - **Séraphin / Ordo Ascaris**, en 3 phases.
+- **Événement :** guerre ouverte. Le roi meurt. Choix : t'allier à la Reine Pâle, ou à l'Église (avant de comprendre). Puis la finale.
+
+---
+
+## 6. Estimation du jeu complet
+
+| | Région 1 seule (1re version jouable) | Jeu complet (7 régions) |
+|---|---|---|
+| Durée de jeu | 4 à 6 h | 40 à 60 h |
+| Villes / villages | 3 | ~25 |
+| Donjons | 3 + la Crypte | ~22 |
+| Boss | 3-4 | ~25 |
+| PNJ avec dialogues | ~25 | ~250 |
+| Taille sur le disque | ~150-300 Mo | ~800 Mo à 1,5 Go (surtout musiques et sons) |
+
+C'est un projet de **très longue durée** pour un jeu complet.
+On construit **région par région**, chacune jouable et testée avant de passer à la suivante.
+

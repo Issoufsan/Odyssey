@@ -1,0 +1,4 @@
+# Dossier que Godot recrée tout seul (cache des images importées) : inutile de le sauvegarder
+.godot/
+# Dossier où l'on mettra les .exe exportés du jeu
+export/

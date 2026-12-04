@@ -1,0 +1,126 @@
+COMMENT MODIFIER LE JEU (objets, armes, ennemis, réglages, villageois...)
+=========================================================================
+
+Ces tableaux sont les VRAIS fichiers du jeu : le jeu les lit à chaque lancement.
+Tu modifies, tu enregistres, tu relances le jeu : c'est pris en compte.
+
+Ouvre-les avec Excel ou LibreOffice (double-clic).
+IMPORTANT : enregistre toujours au format "CSV (séparateur : point-virgule)", en UTF-8.
+(LibreOffice : Fichier > Enregistrer sous > Conserver le format actuel.)
+Ne change pas les titres des colonnes (la première ligne).
+
+---------------------------------------------------------------
+armes.csv : une ligne par arme
+---------------------------------------------------------------
+Identifiant         : nom court, sans espace ni accent (ex : epee). Sert à relier les attaques.
+Nom                 : nom affiché dans le jeu.
+Prix (pièces)       : prix chez le marchand.
+Description         : texte affiché dans le sac.
+Icône               : nom d'une image du dossier assets/graphismes/lpc/objets/icones/rpg/ (sans .png).
+Dossier des images  : images de l'arme dans les mains du héros (laisser tel quel).
+
+---------------------------------------------------------------
+attaques.csv : 4 lignes par arme (ses 4 attaques, dans l'ordre du menu)
+---------------------------------------------------------------
+Arme            : l'identifiant de l'arme (comme dans armes.csv).
+Attaque         : nom affiché.
+Dégâts min/max  : dégâts au hasard entre ces deux nombres. (Un gobelin a 10 PV, un loup 8.)
+Précision (%)   : chance de toucher (100 = toujours).
+Critique (%)    : chance de coup critique (dégâts × 1,75).
+Cible           : un = un ennemi au choix · tous = tous les ennemis · soi = sur toi (garde...).
+Coups           : nombre de frappes (2 = frappe deux fois).
+Étourdit (%)    : chance que l'ennemi perde son prochain tour.
+Saignement      : oui = l'ennemi perd 1 PV par tour pendant 3 tours.
+Garde           : oui = dégâts reçus divisés par 2 pendant le tour des ennemis.
+Riposte         : oui = (avec Garde) tu rends un coup quand on t'attaque.
+Concentration   : oui = ta prochaine attaque sera un coup critique.
+À distance      : oui = tir de flèche (le héros ne court pas vers l'ennemi).
+Description     : texte affiché dans le menu de combat.
+Animation       : mouvement du héros (slash, thrust, shoot, grand_slash, grand_thrust, grand_revers, ou vide).
+Icône           : petite image devant le nom de l'attaque.
+
+---------------------------------------------------------------
+objets.csv : une ligne par objet
+---------------------------------------------------------------
+Identifiant       : nom court, sans espace ni accent.
+Catégorie         : Nourriture, Potion, Butin de chasse, Objet de mission...
+Nom               : nom affiché.
+Soin (cœurs)      : cœurs rendus quand on l'utilise (0,5 = un demi-cœur, 0 = ne se mange pas).
+                    Le jeu ajoute tout seul "Rend X cœurs." au début de la description.
+Prix (pièces)     : prix chez le marchand.
+Par case          : combien on peut en porter dans une seule case du sac.
+Objet de mission  : oui = on ne peut pas le jeter.
+Description       : texte affiché dans le sac.
+Icône             : image du dossier des icônes (sans .png).
+
+Ajouter un objet : ajoute une ligne. Pour qu'on puisse le trouver dans le jeu
+(marchand, butin, coffre...), dis-le-moi.
+
+===============================================================
+LES AUTRES TABLEAUX
+===============================================================
+
+---------------------------------------------------------------
+reglages_jeu.csv : les règles du jeu (une ligne par réglage)
+---------------------------------------------------------------
+Change seulement la colonne "Valeur". La colonne "Explication" dit à quoi sert chaque ligne :
+cœurs du héros, pièces et objets de départ, taille du sac, vitesse de marche, vitesse du temps,
+chance de fuite, coups critiques, défaite, durée des écrans de chargement, météo, villageois...
+
+---------------------------------------------------------------
+ennemis.csv : une ligne par ennemi
+---------------------------------------------------------------
+Vie (PV)            : points de vie (tes attaques font entre 2 et 9 dégâts).
+Pièces min/max      : pièces gagnées en le battant.
+Taille              : 1 = normal, 1,25 = un peu plus grand (le chef).
+Couleur rouge/vert/bleu : teinte (1;1;1 = couleurs normales ; 1;0,8;0,7 = plus rouge).
+Apparence / Image   : son dessin (laisser tel quel).
+
+---------------------------------------------------------------
+ennemis_attaques.csv : les attaques des ennemis
+---------------------------------------------------------------
+Dégâts min/max  : en DEMI-cœurs (2 = un cœur entier).
+Précision (%)   : chance de te toucher.
+Fréquence       : plus le nombre est grand, plus il utilise cette attaque souvent.
+Effet           : vide = attaque normale · vol = vole des pièces (Vol min/max) ·
+                  rien = se moque de toi (ne fait rien) · renfort = rend tous les ennemis plus forts.
+Texte           : ce qu'il crie (pour rien et renfort).
+
+---------------------------------------------------------------
+butin.csv : ce que laissent les ennemis
+---------------------------------------------------------------
+Objet ou arme : identifiant (de objets.csv ou armes.csv) · Chance (%) · Quantité.
+
+---------------------------------------------------------------
+meteo.csv : les temps possibles
+---------------------------------------------------------------
+Fréquence : plus c'est grand, plus ce temps arrive souvent (0 = jamais).
+Pluie / Brouillard : de 0 (aucun) à 1 (très fort).
+Ciel rouge/vert/bleu : couleur du ciel (1;1;1 = normal, plus petit = plus sombre).
+
+---------------------------------------------------------------
+villageois.csv et routines.csv : les habitants
+---------------------------------------------------------------
+villageois.csv : nom, métier, caractère (colerique, jovial, calme, timide, autoritaire),
+                 apparence (dossier de dessin), vitesse de marche en pixels par image
+                 (garde un nombre entier : 1, 2, 3 ou 4 ; sinon le mouvement saccade).
+routines.csv   : son emploi du temps. Une ligne = "à partir de telle heure, il va à tel lieu pour faire telle activité".
+                 Activités : travaille, discute, flane, dort.
+                 Lieux de Valcreux : forge, puits, terrasse_auberge, etal_pain, place, marche, champ,
+                 jardin_aldric, entree_ouest, entree_est, auberge, maison_bram, maison_mira,
+                 maison_aldric, maison_lena, maison_roland, maison_sana.
+(Leurs DIALOGUES restent dans donnees/villageois.json : ce sont des arbres de conversation,
+ trop complexes pour un tableau. Pour les changer, demande-moi.)
+
+---------------------------------------------------------------
+lieux.csv : les lieux où l'on peut voyager
+---------------------------------------------------------------
+Nom et Sous-titre : affichés sur l'écran de chargement et en arrivant.
+
+---------------------------------------------------------------
+textes.csv : les petits textes
+---------------------------------------------------------------
+Type astuce       : astuces et blagues des écrans de chargement.
+Type chargement   : les petits textes qui défilent sous la barre ("On réveille le forgeron...").
+Type bulle_peage, bulle_meute, bulle_voleur : ce que disent les ennemis sur la carte.
+Ajoute autant de lignes que tu veux !

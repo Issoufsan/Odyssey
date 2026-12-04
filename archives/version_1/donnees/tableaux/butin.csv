@@ -1,0 +1,6 @@
+﻿Ennemi;Objet ou arme;Chance (%);Quantité
+gobelin;fromage;20;1
+gobelin_chef;lance;100;1
+loup;viande_crue;100;1
+loup;fourrure;50;1
+loup;croc;25;1

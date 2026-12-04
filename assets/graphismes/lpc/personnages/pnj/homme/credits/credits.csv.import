@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bgyk5ouju8jvi"
+
+[deps]
+
+files=["res://assets/graphismes/lpc/personnages/pnj/homme/credits/credits.notes.translation", "res://assets/graphismes/lpc/personnages/pnj/homme/credits/credits.authors.translation", "res://assets/graphismes/lpc/personnages/pnj/homme/credits/credits.licenses.translation", "res://assets/graphismes/lpc/personnages/pnj/homme/credits/credits.urls.translation"]
+
+source_file="res://assets/graphismes/lpc/personnages/pnj/homme/credits/credits.csv"
+dest_files=["res://assets/graphismes/lpc/personnages/pnj/homme/credits/credits.notes.translation", "res://assets/graphismes/lpc/personnages/pnj/homme/credits/credits.authors.translation", "res://assets/graphismes/lpc/personnages/pnj/homme/credits/credits.licenses.translation", "res://assets/graphismes/lpc/personnages/pnj/homme/credits/credits.urls.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

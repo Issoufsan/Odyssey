@@ -1,0 +1,4 @@
+﻿Identifiant;Nom;Apparence;Vie (PV);Pièces min;Pièces max;Taille;Couleur rouge;Couleur vert;Couleur bleu;Image
+gobelin;Gobelin;gobelin;10;2;5;1,0;1,0;1,0;1,0;res://assets/graphismes/lpc/monstres/gobelins/goblinsword_0.png
+gobelin_chef;Chef gobelin;gobelin;18;8;14;1,25;1,0;0,8;0,7;res://assets/graphismes/lpc/monstres/gobelins/goblinsword_0.png
+loup;Loup;loup;8;1;3;1,0;1,0;1,0;1,0;res://assets/graphismes/lpc/monstres/loups/wolfsheet6_0.png

@@ -1,0 +1,299 @@
+# decor.gd : un objet de décor (arbre, tonneau, clôture, lampadaire...), construit tout seul
+# d'après sa fiche dans le catalogue (catalogue_decors.gd). On choisit juste son « type » et sa « variante ».
+#
+# OÙ EST L'OBJET ? (comme pour les maisons)
+#   La position du décor est le coin BAS-GAUCHE de sa « case d'ancrage », exactement sur la ligne du sol.
+#   Tout le dessin est AU-DESSUS (y négatif) : le bas de l'objet touche le sol.
+#   Le tri devant/derrière (Y-sort) se fait sur ce point : un personnage plus bas est dessiné devant,
+#   un personnage plus haut passe derrière (et la partie haute d'un objet « haut » devient transparente).
+#
+#      ┌───────┐    <- partie haute (feuillage...) : s'efface quand le héros est caché derrière
+#      │       │
+#      └──┬─┬──┘
+#         │ │       <- le « pied » (tronc...) : reste toujours opaque
+#   ======●=======  <- ligne du sol ; ● = la position du décor (bas-gauche de la case d'ancrage)
+#
+# Pour poser un décor dans une carte : Decor.poser(zone, "chene", Vector2i(5, 7)).
+# Pour une clôture en ligne : Decor.poser_ligne(zone, "cloture", Vector2i(2, 4), Vector2i(8, 4)).
+
+class_name Decor
+extends Node2D
+
+const CASE := 32                  # Une case = 32 x 32 pixels.
+const ALPHA_TRANSPARENT := 0.45   # Opacité de la partie haute quand le héros est caché derrière (comme les toits).
+const VITESSE_FONDU := 3.0        # Vitesse du fondu (opacité gagnée/perdue par seconde).
+const Z_AU_SOL := -5              # Les objets tout plats : sous les personnages, mais au-dessus du sol (-10).
+const PIED_PAR_DEFAUT := 32       # Hauteur (px) du bas d'un objet haut qui reste opaque, si la fiche ne le dit pas.
+
+@export var type := "tonneau"     # Le nom de l'objet dans le catalogue (ex : "chene", "puits", "cloture_h").
+@export var variante := 0         # Quel dessin, si l'objet en a plusieurs (0 = le premier).
+
+var zone: Zone                    # La carte où est posé l'objet (pour bloquer ses cases).
+var fiche: Dictionary             # Sa fiche dans le catalogue.
+var dessin: Sprite2D              # Le dessin principal (pour un objet haut : seulement le bas, le « pied »).
+var dessin_haut: Sprite2D         # Pour un objet haut : la partie haute, qui peut devenir transparente.
+var lumiere: Lumiere              # Sa lumière (lampadaire, feu...), ou null.
+var alpha_cible := 1.0            # L'opacité vers laquelle la partie haute se dirige doucement.
+var _images: Array = []           # Les rectangles de l'animation (vide = pas d'animation).
+var _image := 0                   # L'image de l'animation affichée en ce moment.
+var _temps := 0.0                 # Le temps écoulé depuis le dernier changement d'image.
+var _cases_prises: Array[Vector2i] = []   # Les cases que l'objet a bloquées dans la zone.
+static var _textures := {}        # Les images déjà chargées (chemin -> texture) : chargées une seule fois pour tous.
+
+
+# ------------------------------------------------------------------ POSER DES DÉCORS (fonctions pratiques)
+
+# Pose un décor dans une carte, sur une case (sa case d'ancrage). Renvoie le décor créé.
+static func poser(z: Zone, nom: String, c: Vector2i, num_variante := 0) -> Decor:
+	var d := Decor.new()                                         # Un nouvel objet...
+	d.type = nom                                                 # ... de ce type,
+	d.variante = num_variante                                    # ... avec ce dessin,
+	d.position = Vector2(c.x * CASE, (c.y + 1) * CASE)           # ... posé au coin bas-gauche de la case.
+	z.add_child(d)                                               # Dans la carte (cela le construit et bloque ses cases).
+	return d                                                     # Renvoyé, si on veut le régler encore.
+
+
+# Pose une ligne de clôture (ou de palissade, de muret) entre deux cases (incluses), horizontale ou verticale.
+# famille : "cloture", "palissade" ou "muret". Les bouts reçoivent les morceaux de bout, le reste des morceaux du milieu.
+static func poser_ligne(z: Zone, famille: String, de: Vector2i, a: Vector2i) -> Array[Decor]:
+	var liste: Array[Decor] = []                                 # Les morceaux posés.
+	var nom := famille + "_h"                                    # Le morceau horizontal (ex : "cloture_h").
+	if not CatalogueDecors.DECORS.has(nom):                      # (le muret n'a qu'un seul nom)
+		nom = famille
+	if de.y == a.y:                                              # LIGNE HORIZONTALE :
+		var x0 := mini(de.x, a.x)                                #   la case la plus à gauche,
+		var x1 := maxi(de.x, a.x)                                #   la plus à droite.
+		for x in range(x0, x1 + 1):                              #   Chaque case de la ligne...
+			var v := 1                                           #   ... reçoit un morceau du milieu,
+			if x == x0 and x0 != x1:                             #   sauf la première (bout gauche)
+				v = 0
+			elif x == x1 and x0 != x1:                           #   et la dernière (bout droit).
+				v = 2
+			liste.append(poser(z, nom, Vector2i(x, de.y), v))    #   Posé.
+	elif de.x == a.x:                                            # LIGNE VERTICALE :
+		var nom_v := famille + "_v"                              #   le morceau vertical (ex : "cloture_v").
+		if not CatalogueDecors.DECORS.has(nom_v):                #   Pas de morceau vertical pour cette famille :
+			push_error("Pas de ligne verticale pour « %s »" % famille)  # on prévient.
+			return liste
+		var y0 := mini(de.y, a.y)                                #   La case la plus haute,
+		var y1 := maxi(de.y, a.y)                                #   la plus basse.
+		for y in range(y0, y1 + 1):                              #   Chaque case de la ligne...
+			var v := 1                                           #   ... un morceau du milieu,
+			if y == y0 and y0 != y1:                             #   sauf en haut
+				v = 0
+			elif y == y1 and y0 != y1:                           #   et en bas.
+				v = 2
+			liste.append(poser(z, nom_v, Vector2i(de.x, y), v))  #   Posé.
+	else:                                                        # Ni horizontale ni verticale :
+		push_error("poser_ligne : la ligne doit être droite")    # on prévient.
+	return liste                                                 # Les morceaux posés.
+
+
+# Pose un enclos de clôture rectangulaire (coins + côtés), avec un portail optionnel dans le côté du bas.
+# rect : les cases du coin haut-gauche à la taille (au moins 3 x 3). porte : colonne du portail (depuis la gauche), -1 = aucun.
+static func poser_enclos(z: Zone, rect: Rect2i, porte := -1) -> Array[Decor]:
+	var liste: Array[Decor] = []                                 # Les morceaux posés.
+	var g := rect.position.x                                     # Colonne de gauche.
+	var d := rect.end.x - 1                                      # Colonne de droite.
+	var h := rect.position.y                                     # Rangée du haut.
+	var b := rect.end.y - 1                                      # Rangée du bas.
+	liste.append(poser(z, "cloture_coin", Vector2i(g, h), 0))   # Coin haut-gauche.
+	liste.append(poser(z, "cloture_coin", Vector2i(d, h), 1))   # Coin haut-droit.
+	liste.append(poser(z, "cloture_coin", Vector2i(g, b), 2))   # Coin bas-gauche.
+	liste.append(poser(z, "cloture_coin", Vector2i(d, b), 3))   # Coin bas-droit.
+	for x in range(g + 1, d):                                    # Les côtés du haut et du bas (sans les coins).
+		liste.append(poser(z, "cloture_h", Vector2i(x, h), 1))   # En haut.
+		if porte >= 1 and x >= g + porte and x <= g + porte + 2:  # La place du portail (3 cases) :
+			if x == g + porte:                                   #   posé une seule fois, à sa 1re case.
+				liste.append(poser(z, "portail", Vector2i(x, b)))
+		else:
+			liste.append(poser(z, "cloture_h", Vector2i(x, b), 1))  # En bas.
+	for y in range(h + 1, b):                                    # Les côtés gauche et droit.
+		liste.append(poser(z, "cloture_v", Vector2i(g, y), 1))   # À gauche.
+		liste.append(poser(z, "cloture_v", Vector2i(d, y), 1))   # À droite.
+	return liste                                                 # Tous les morceaux.
+
+
+# ------------------------------------------------------------------ CONSTRUCTION
+
+func _ready() -> void:
+	construire()                                                 # Le dessin (et la lumière).
+	zone = get_parent() as Zone                                  # La carte = le parent, d'habitude...
+	if zone == null and is_inside_tree():                        # ... sinon on la cherche.
+		zone = get_tree().get_first_node_in_group("zone") as Zone
+	if zone:                                                     # Si on a trouvé une carte :
+		for c in cases_bloquees():                               #   chaque case bloquée...
+			zone.occuper(c, self)                                #   ... est prise par l'objet,
+			_cases_prises.append(c)                              #   et on s'en souvient pour la rendre.
+
+
+# Quand l'objet disparaît, il rend ses cases à la carte.
+func _exit_tree() -> void:
+	if zone:                                                     # S'il y a une carte...
+		for c in _cases_prises:                                  # ... chaque case prise...
+			zone.liberer(c, self)                                # ... redevient libre.
+	_cases_prises.clear()                                        # Plus aucune case prise.
+
+
+# Fabrique le dessin d'après la fiche du catalogue.
+func construire() -> void:
+	fiche = CatalogueDecors.fiche(type)                          # La fiche de l'objet.
+	if fiche.is_empty():                                         # Nom inconnu :
+		push_error("Décor inconnu : « %s »" % type)              #   on prévient,
+		return                                                   #   et on ne dessine rien.
+	var image := _texture(fiche["image"])                        # La grande planche d'images.
+	var region := CatalogueDecors.region_de(type, variante)      # Le rectangle de cet objet dans la planche.
+	var coin := coin_dessin(region)                              # Où poser le coin haut-gauche du dessin.
+	if fiche.get("au_sol", false):                               # Objet tout plat :
+		z_index = Z_AU_SOL                                       #   toujours sous les personnages.
+	if fiche.has("images"):                                      # Objet animé :
+		_images = fiche["images"]                                #   ses images.
+	var pied := int(fiche.get("pied", PIED_PAR_DEFAUT))          # Le bas qui reste opaque (objets hauts).
+	if fiche.get("haut", false) and _images.is_empty() and region.size.y > pied:  # OBJET HAUT : deux morceaux.
+		var haut := Rect2(region.position, Vector2(region.size.x, region.size.y - pied))  # Le haut du rectangle,
+		var bas := Rect2(region.position + Vector2(0, haut.size.y), Vector2(region.size.x, pied))  # le bas.
+		dessin_haut = _ajouter_morceau("Haut", image, haut, coin)   # La partie haute (qui s'efface).
+		dessin = _ajouter_morceau("Pied", image, bas, coin + Vector2(0, haut.size.y))  # Le pied (toujours opaque).
+	else:                                                        # OBJET NORMAL : un seul morceau.
+		dessin = _ajouter_morceau("Dessin", image, region, coin)
+	for calque in fiche.get("calques", []):                      # Les morceaux en plus (le linge...).
+		_ajouter_morceau("Calque", image, calque["region"], coin + calque["position"])
+	if fiche.has("lumiere"):                                     # Une lumière ?
+		var reglages: Dictionary = fiche["lumiere"]              #   Ses réglages.
+		lumiere = Lumiere.new()                                  #   Une nouvelle lumière...
+		lumiere.name = "Lumiere"
+		lumiere.rayon = reglages.get("rayon", 96.0)              #   ... sa taille,
+		lumiere.couleur_lumiere = reglages.get("couleur", Color(1.0, 0.78, 0.45))  # sa couleur,
+		lumiere.puissance = reglages.get("puissance", 1.0)       #   son intensité,
+		lumiere.scintille = reglages.get("scintille", false)     #   si elle vacille,
+		lumiere.nuit_seulement = reglages.get("nuit_seulement", true)  # si elle s'éteint le jour,
+		lumiere.position = reglages.get("position", Vector2(16, -16))  # sa place (depuis le pied de l'objet).
+		add_child(lumiere)                                       #   Ajoutée à l'objet.
+	set_process(not _images.is_empty())                          # Seuls les objets animés travaillent à chaque image.
+
+
+# Où poser le coin haut-gauche du dessin (depuis la position de l'objet).
+func coin_dessin(region: Rect2) -> Vector2:
+	if fiche.has("decalage"):                                    # La fiche le dit : on obéit.
+		return fiche["decalage"]
+	if fiche.get("aligne_tuile", false):                         # Clôtures : on garde la place dans la tuile de 32 px,
+		var dans_tuile := Vector2(fmod(region.position.x, CASE), fmod(region.position.y, CASE))  # (où est le dessin dans sa tuile)
+		return dans_tuile + Vector2(0, -CASE + int(fiche.get("descente", 0)))  # tuile posée sur la case, un peu descendue.
+	var gauche := 0                                              # Sinon : centré sur les cases de l'objet.
+	var droite := 0                                              # (les colonnes extrêmes de ses cases)
+	for c in fiche.get("cases", CatalogueDecors.UNE):            # Chaque case de l'objet...
+		gauche = mini(gauche, c.x)                               # ... la plus à gauche,
+		droite = maxi(droite, c.x)                               # ... la plus à droite.
+	var milieu := (gauche + droite + 1) * CASE / 2.0             # Le milieu de ces colonnes, en pixels.
+	return Vector2(floorf(milieu - region.size.x / 2.0), -region.size.y)  # Centré, et le bas posé sur le sol.
+
+
+# Ajoute un morceau d'image (un rectangle de la planche), son coin haut-gauche à cet endroit.
+func _ajouter_morceau(nom: String, image: Texture2D, region: Rect2, coin: Vector2) -> Sprite2D:
+	var s := Sprite2D.new()                                      # Un nouveau morceau.
+	s.name = nom                                                 # Son nom (pratique pour les tests).
+	s.texture = image                                            # La planche.
+	s.region_enabled = true                                      # On n'en montre qu'un rectangle...
+	s.region_rect = region                                       # ... celui-ci.
+	s.centered = false                                           # Placé par son coin haut-gauche.
+	s.position = coin                                            # À cet endroit.
+	add_child(s)                                                 # Ajouté à l'objet.
+	return s                                                     # Renvoyé.
+
+
+# Charge une image une seule fois (les fois suivantes, on reprend la même).
+static func _texture(chemin: String) -> Texture2D:
+	if not _textures.has(chemin):                                # Pas encore chargée :
+		_textures[chemin] = load(chemin)                         #   on la charge.
+	return _textures[chemin]                                     # La texture.
+
+
+# ------------------------------------------------------------------ CASES
+
+# La case d'ancrage : celle dont le coin bas-gauche est la position de l'objet.
+func case_ancrage() -> Vector2i:
+	return Vector2i(floori(position.x / CASE), floori(position.y / CASE) - 1)  # Juste au-dessus de la ligne du sol.
+
+
+# Toutes les cases couvertes par l'objet (sur la carte).
+func cases_couvertes() -> Array[Vector2i]:
+	var liste: Array[Vector2i] = []                              # La liste à remplir.
+	for c in CatalogueDecors.fiche(type).get("cases", CatalogueDecors.UNE):  # Chaque case de la fiche...
+		liste.append(case_ancrage() + c)                         # ... placée sur la carte.
+	return liste
+
+
+# Les cases où l'on ne peut pas marcher (sur la carte).
+func cases_bloquees() -> Array[Vector2i]:
+	var f := CatalogueDecors.fiche(type)                         # La fiche.
+	var liste: Array[Vector2i] = []                              # La liste à remplir.
+	for c in f.get("bloque", f.get("cases", CatalogueDecors.UNE)):  # Les cases bloquées (par défaut : toutes).
+		liste.append(case_ancrage() + c)                         # Placées sur la carte.
+	return liste
+
+
+# ------------------------------------------------------------------ INTERACTION
+
+# Vrai si le héros peut « regarder » cet objet (panneau, tableau des quêtes...).
+func est_interactif() -> bool:
+	return fiche.has("texte")                                    # Oui s'il a un texte.
+
+
+# Le texte à afficher quand le héros regarde l'objet ("" s'il n'y en a pas).
+func texte() -> String:
+	return fiche.get("texte", "")
+
+
+# ------------------------------------------------------------------ TRANSPARENCE (objets hauts)
+
+# Vrai pour un objet haut (arbre, puits...) qui peut cacher le héros.
+func est_haut() -> bool:
+	return dessin_haut != null                                   # Il a une partie haute.
+
+
+# Le rectangle (en pixels du monde) de la partie haute.
+func rect_haut() -> Rect2:
+	if dessin_haut == null:                                      # Pas de partie haute :
+		return Rect2()                                           #   rectangle vide.
+	return dessin_haut.get_global_transform() * dessin_haut.get_rect()  # Son rectangle, placé dans le monde.
+
+
+# Le rectangle (en pixels du monde) de tout le dessin.
+func rect_dessin() -> Rect2:
+	var r := dessin.get_global_transform() * dessin.get_rect()   # Le dessin principal (ou le pied).
+	return r.merge(rect_haut()) if dessin_haut else r            # + la partie haute.
+
+
+# Vrai si un personnage à cette position (ses pieds) est caché par la partie haute de l'objet.
+func heros_cache(position_heros: Vector2) -> bool:
+	if dessin_haut == null or position_heros.y >= global_position.y:  # Pas haut, ou héros devant : pas caché.
+		return false
+	var corps := Rect2(position_heros + Vector2(-12, -40), Vector2(24, 52))  # Son corps (comme pour les maisons).
+	return corps.intersects(rect_haut())                         # Caché si son corps touche la partie haute.
+
+
+# À appeler (la zone le fait toute seule) avec la position du héros : la partie haute s'efface s'il est caché derrière.
+func maj_transparence(position_heros: Vector2) -> void:
+	if dessin_haut == null:                                      # Objet bas : rien à faire.
+		return
+	alpha_cible = ALPHA_TRANSPARENT if heros_cache(position_heros) else 1.0  # Transparent ou opaque.
+	if not is_equal_approx(dessin_haut.self_modulate.a, alpha_cible):  # Un fondu est nécessaire :
+		set_process(true)                                        #   on se réveille pour le faire.
+
+
+# À chaque image (seulement quand il y a un fondu ou une animation) : fondu doux et flammes.
+func _process(delta: float) -> void:
+	var occupe := false                                          # Vrai s'il reste du travail pour la prochaine image.
+	if dessin_haut and not is_equal_approx(dessin_haut.self_modulate.a, alpha_cible):  # Fondu en cours :
+		dessin_haut.self_modulate.a = move_toward(dessin_haut.self_modulate.a, alpha_cible, VITESSE_FONDU * delta)  # on avance un peu.
+		occupe = true                                            #   (pas encore fini)
+	if not _images.is_empty():                                   # Animation :
+		_temps += delta                                          #   le temps passe...
+		var duree := 1.0 / float(fiche.get("vitesse", 8.0))      #   durée d'une image.
+		while _temps >= duree:                                   #   Assez attendu :
+			_temps -= duree
+			_image = (_image + 1) % _images.size()               #   image suivante (et on recommence à la fin).
+			dessin.region_rect = _images[_image]                 #   affichée.
+		occupe = true                                            #   (une animation ne finit jamais)
+	if not occupe:                                               # Plus rien à faire :
+		set_process(false)                                       #   on se met en veille (400 objets ne coûtent rien).

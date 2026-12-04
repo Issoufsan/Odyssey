@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Odyssey — Graphe de l'histoire</title>
+<!-- Bibliothèque qui dessine le graphe (vis-network). (copie locale : marche sans Internet) -->
+<script src="vis-network.min.js"></script>
+<style>
+  /* ----- Couleurs et mise en page générale ----- */
+  :root { --fond:#14121c; --panneau:#1e1b2b; --bord:#3a3550; --texte:#e8e4f4; --doux:#9b94b8; --accent:#8f7cff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); height:100vh; overflow:hidden; }
+  /* Les panneaux flottent PAR-DESSUS le graphe (qui prend tout l'écran) et se ferment. */
+  aside { position:fixed; top:58px; bottom:12px; width:290px; background:rgba(30,27,43,.96); padding:14px; overflow-y:auto;
+          border:1px solid var(--bord); border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,.5); z-index:10;
+          transition: transform .25s ease, opacity .25s; }
+  aside.gauche { left:12px; }  aside.droite { right:12px; width:340px; }
+  aside.ferme.gauche { transform:translateX(-330px); opacity:0; pointer-events:none; }
+  aside.ferme.droite { transform:translateX(380px); opacity:0; pointer-events:none; }
+  .fermer { position:absolute; top:8px; right:10px; background:none; border:none; font-size:18px; color:var(--doux); }
+  /* Barre du haut */
+  #barre { position:fixed; top:10px; left:12px; right:12px; height:40px; display:flex; align-items:center; gap:10px; z-index:11;
+           background:rgba(30,27,43,.92); border:1px solid var(--bord); border-radius:10px; padding:0 10px; }
+  #barre h1 { margin:0 8px 0 2px; font-size:16px; }
+  #barre input[type=text] { width:240px; }
+  #barre .curseur { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--doux); }
+  #barre .curseur input { width:170px; }
+  #barre .espace { flex:1; }
+  #barre button { margin:0; }
+  h1 { font-size:18px; margin:0 0 4px; letter-spacing:1px; }
+  h2 { font-size:13px; text-transform:uppercase; color:var(--doux); margin:18px 0 8px; letter-spacing:1px; }
+  .petit { font-size:12px; color:var(--doux); line-height:1.4; }
+  input[type=text], textarea, select { width:100%; background:#2a2640; color:var(--texte); border:1px solid var(--bord);
+         border-radius:6px; padding:7px; font:inherit; font-size:13px; }
+  textarea { min-height:110px; resize:vertical; }
+  label.case { display:flex; align-items:center; gap:8px; font-size:13px; margin:5px 0; cursor:pointer; }
+  .pastille { width:12px; height:12px; border-radius:50%; display:inline-block; }
+  button { background:#2f2a48; color:var(--texte); border:1px solid var(--bord); border-radius:6px; padding:7px 10px;
+         font:inherit; font-size:13px; cursor:pointer; margin:3px 0; }
+  button:hover { border-color:var(--accent); }
+  button.principal { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  button.danger:hover { border-color:#ff5d6c; color:#ff8a95; }
+  #graphe { position:fixed; inset:0; }   /* Le graphe occupe tout l'écran. */   /* taille fixe : sinon le graphe grandit sans fin */
+  #statut { margin-top:8px; font-size:12px; color:#7fdc9a; min-height:16px; }
+  .lien { display:flex; justify-content:space-between; align-items:center; gap:6px; padding:5px 7px; margin:3px 0;
+         background:#262238; border-radius:5px; font-size:12.5px; cursor:pointer; }
+  .lien:hover { background:#302a48; }
+  .lien .x { color:#ff8a95; padding:0 4px; }
+  .champ { margin:7px 0; } .champ span { display:block; font-size:12px; color:var(--doux); margin-bottom:3px; }
+  input[type=range] { width:100%; }
+  .secret-badge { background:#5a1e2b; color:#ffb3bd; font-size:11px; padding:2px 6px; border-radius:4px; }
+</style>
+</head>
+<body>
+
+<!-- ===== Barre du haut ===== -->
+<div id="barre">
+  <h1>ODYSSEY</h1>
+  <button onclick="basculer('panFiltres')">☰ Filtres & fichiers</button>
+  <input type="text" id="recherche" placeholder="🔍 Rechercher..." oninput="dessiner()">
+  <div class="curseur">Jusqu'où : <input type="range" id="chapitre" min="0" max="9" value="9" oninput="dessiner()"> <span id="nomChapitre"></span></div>
+  <label class="case" style="margin:0"><input type="checkbox" id="secrets" checked onchange="dessiner()"> Secrets</label>
+  <div class="espace"></div>
+  <button onclick="reseau && reseau.fit({animation:true})">⤢ Tout voir</button>
+  <button onclick="nouveauNoeud()">➕ Nouvel élément</button>
+</div>
+
+<!-- ===== Panneau de gauche (repliable) : filtres et fichiers ===== -->
+<aside class="gauche ferme" id="panFiltres">
+  <button class="fermer" onclick="basculer('panFiltres')">✕</button>
+
+  <h2>Fichiers</h2>
+  <button class="principal" onclick="relierDossier()">📂 Relier au dossier « tableaux »</button>
+  <div class="petit">Une seule fois : choisis le dossier <b>bible\tableaux</b>. Ensuite, tes changements sont enregistrés directement dans les tableaux Excel (noeuds.csv, liens.csv).</div>
+  <button onclick="recharger()">🔄 Relire les tableaux</button>
+  <div id="statut"></div>
+
+  <h2>Types</h2>
+  <div id="types"></div>
+</aside>
+
+<!-- ===== Le graphe, en plein écran ===== -->
+<main id="graphe"></main>
+
+<!-- ===== Panneau de droite : s'ouvre quand on clique sur un élément ===== -->
+<aside class="droite ferme" id="panDetails">
+  <button class="fermer" onclick="basculer('panDetails')">✕</button>
+  <div id="details"></div>
+</aside>
+
+<script>
+// ===================================================================
+//  Les données : un "instantané" des tableaux est rangé ici
+//  (il est remplacé par la lecture des vrais tableaux si le dossier est relié).
+// ===================================================================
+let NOEUDS = /*NOEUDS*/[];
+let LIENS = /*LIENS*/[];
+
+// Les types d'éléments, avec leur couleur et leur forme dans le graphe.
+const TYPES = {
+  personnage: { nom:"Personnages",  couleur:"#5fa8ff", forme:"dot" },
+  antagoniste:{ nom:"Antagonistes", couleur:"#ff5d6c", forme:"diamond" },
+  dieu:       { nom:"Primordiaux",  couleur:"#ffd166", forme:"star" },
+  faction:    { nom:"Factions",     couleur:"#c084fc", forme:"hexagon" },
+  region:     { nom:"Régions",      couleur:"#4ade80", forme:"square" },
+  lieu:       { nom:"Lieux",        couleur:"#86efac", forme:"triangle" },
+  donjon:     { nom:"Donjons",      couleur:"#a3a3a3", forme:"triangleDown" },
+  boss:       { nom:"Boss",         couleur:"#f97316", forme:"diamond" },
+  chapitre:   { nom:"Chapitres",    couleur:"#e8e4f4", forme:"box" },
+  quete:      { nom:"Quêtes",       couleur:"#2dd4bf", forme:"dot" },
+  mystere:    { nom:"Mystères",     couleur:"#f472b6", forme:"star" },
+  fin:        { nom:"Fins",         couleur:"#fde68a", forme:"box" },
+};
+// L'ordre des moments de l'histoire (pour le curseur "Jusqu'où ?").
+const MOMENTS = ["Avant le jeu","Prologue","Ch. 1","Ch. 2","Ch. 3","Ch. 4","Ch. 5","Ch. 6","Ch. 7","Finale"];
+
+let dossier = null;      // Le dossier "tableaux" relié (si l'utilisateur l'a choisi).
+let selection = null;    // L'identifiant de l'élément sélectionné.
+let reseau = null;       // Le graphe vis-network.
+const typesCoches = new Set(Object.keys(TYPES));
+
+// ----- Ouvrir / fermer un panneau flottant -----
+function basculer(id, ouvrir) {
+  const p = document.getElementById(id);
+  if (ouvrir === undefined) p.classList.toggle("ferme"); else p.classList.toggle("ferme", !ouvrir);
+}
+
+// ----- Petites aides -----
+const echapper = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const estOui = t => ["oui","x","vrai","1"].includes(String(t).trim().toLowerCase());
+const rang = m => { const i = MOMENTS.indexOf(String(m).trim()); return i < 0 ? 0 : i; };
+function statut(t, erreur) { const s = document.getElementById("statut"); s.style.color = erreur ? "#ff8a95" : "#7fdc9a"; s.textContent = t; }
+
+// ----- Lire / écrire un tableau CSV (séparateur ; comme Excel en français) -----
+function lireCSV(texte) {
+  texte = texte.replace(/^﻿/, "");                // On enlève la marque UTF-8 d'Excel.
+  const lignes = []; let ligne = [], champ = "", guillemets = false;
+  for (let i = 0; i < texte.length; i++) {
+    const c = texte[i];
+    if (guillemets) {
+      if (c === '"' && texte[i+1] === '"') { champ += '"'; i++; }
+      else if (c === '"') guillemets = false;
+      else champ += c;
+    } else if (c === '"') guillemets = true;
+    else if (c === ';') { ligne.push(champ); champ = ""; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && texte[i+1] === '\n') i++;
+      ligne.push(champ); champ = "";
+      if (ligne.some(x => x !== "")) lignes.push(ligne);
+      ligne = [];
+    } else champ += c;
+  }
+  ligne.push(champ); if (ligne.some(x => x !== "")) lignes.push(ligne);
+  const entete = lignes.shift();
+  return lignes.map(l => Object.fromEntries(entete.map((e, i) => [e.trim(), (l[i] ?? "").trim()])));
+}
+function ecrireCSV(entete, objets) {
+  const champ = v => /[;"\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v ?? "");
+  return "﻿" + [entete.join(";"), ...objets.map(o => entete.map(e => champ(o[e] ?? "")).join(";"))].join("\r\n") + "\r\n";
+}
+const ENTETE_NOEUDS = ["Identifiant","Nom","Type","Apparition","Description","Secret"];
+const ENTETE_LIENS = ["De","Vers","Relation","Apparition","Secret"];
+
+// ===================================================================
+//  Dessin du graphe
+// ===================================================================
+function visible(n) {
+  if (!typesCoches.has(n.Type)) return false;
+  if (!document.getElementById("secrets").checked && estOui(n.Secret)) return false;
+  if (rang(n.Apparition) > +document.getElementById("chapitre").value) return false;
+  return true;
+}
+
+function dessiner() {
+  document.getElementById("nomChapitre").textContent = MOMENTS[+document.getElementById("chapitre").value];
+  const cherche = document.getElementById("recherche").value.trim().toLowerCase();
+  const montrerSecrets = document.getElementById("secrets").checked;
+  const ids = new Set(NOEUDS.filter(visible).map(n => n.Identifiant));
+  const noeuds = NOEUDS.filter(n => ids.has(n.Identifiant)).map(n => {
+    const t = TYPES[n.Type] || { couleur:"#888", forme:"dot" };
+    const trouve = cherche && (n.Nom + " " + n.Description).toLowerCase().includes(cherche);
+    const estompe = cherche && !trouve;
+    return { id:n.Identifiant, label:n.Nom, shape:t.forme, size: n.Type === "region" ? 22 : 15,
+      title: n.Description,
+      color: { background: estompe ? "#2a2640" : t.couleur, border: estOui(n.Secret) ? "#ff3b5c" : t.couleur,
+               highlight: { background:"#fff", border:"#fff" } },
+      borderWidth: estOui(n.Secret) ? 3 : 1, shapeProperties: { borderDashes: estOui(n.Secret) ? [4,3] : false },
+      font: { color: estompe ? "#4a4560" : (n.Type === "chapitre" || n.Type === "fin" ? "#14121c" : "#e8e4f4"), size:13 } };
+  });
+  const liens = LIENS.filter(l => ids.has(l.De) && ids.has(l.Vers)
+                    && (montrerSecrets || !estOui(l.Secret))
+                    && rang(l.Apparition) <= +document.getElementById("chapitre").value)
+    .map((l, i) => ({ id:"l" + LIENS.indexOf(l), from:l.De, to:l.Vers, label:l.Relation, arrows:"to",
+      dashes: estOui(l.Secret), color: { color: estOui(l.Secret) ? "#ff5d6c" : "#5b5478", highlight:"#fff" },
+      font: { color:"#9b94b8", size:10, strokeWidth:0, background:"#14121c" } }));
+
+  const positions = reseau ? reseau.getPositions() : {};   // On garde les éléments où ils étaient.
+  noeuds.forEach(n => { if (positions[n.id]) { n.x = positions[n.id].x; n.y = positions[n.id].y; } });
+  const donnees = { nodes: new vis.DataSet(noeuds), edges: new vis.DataSet(liens) };
+  if (!reseau) {
+    reseau = new vis.Network(document.getElementById("graphe"), donnees, {
+      physics: { solver:"forceAtlas2Based", forceAtlas2Based:{ gravitationalConstant:-60, springLength:110 },
+                 stabilization:{ iterations:300 } },
+      interaction: { hover:true, tooltipDelay:200 },
+      edges: { smooth: { type:"continuous" } },
+    });
+    reseau.on("click", e => { if (e.nodes.length) choisir(e.nodes[0]); else basculer("panDetails", false); });
+    reseau.on("doubleClick", e => { if (!e.nodes.length) nouveauNoeud(); });
+    reseau.on("stabilizationIterationsDone", () => reseau.setOptions({ physics:false }));  // Le graphe arrête de bouger.
+  } else reseau.setData(donnees);
+  if (selection && ids.has(selection)) reseau.selectNodes([selection]);
+}
+
+function construireFiltres() {
+  const zone = document.getElementById("types"); zone.innerHTML = "";
+  for (const [cle, t] of Object.entries(TYPES)) {
+    const nb = NOEUDS.filter(n => n.Type === cle).length;
+    const l = document.createElement("label"); l.className = "case";
+    l.innerHTML = `<input type="checkbox" ${typesCoches.has(cle) ? "checked" : ""}> <span class="pastille" style="background:${t.couleur}"></span> ${t.nom} <span class="petit">(${nb})</span>`;
+    l.querySelector("input").onchange = e => { e.target.checked ? typesCoches.add(cle) : typesCoches.delete(cle); dessiner(); };
+    zone.appendChild(l);
+  }
+}
+
+// ===================================================================
+//  Panneau de droite : voir et modifier un élément
+// ===================================================================
+function choisir(id) {
+  selection = id;
+  const n = NOEUDS.find(x => x.Identifiant === id); if (!n) return;
+  basculer("panDetails", true);                       // Le panneau de détails s'ouvre.
+  reseau.focus(id, { scale: Math.max(reseau.getScale(), 0.9), animation:{ duration:500 } });   // On centre l'élément.
+  const options = (liste, actuel) => liste.map(v => `<option ${v === actuel ? "selected" : ""}>${v}</option>`).join("");
+  const nomDe = i => (NOEUDS.find(x => x.Identifiant === i) || {}).Nom || i;
+  const sortants = LIENS.filter(l => l.De === id), entrants = LIENS.filter(l => l.Vers === id);
+  const ligneLien = (l, autre, sens) => `<div class="lien" onclick="choisir('${autre}')">
+      <span>${sens} <b>${echapper(l.Relation)}</b> ${echapper(nomDe(autre))} ${estOui(l.Secret) ? '<span class="secret-badge">secret</span>' : ""}</span>
+      <span class="x" title="Supprimer ce lien" onclick="event.stopPropagation(); supprimerLien(${LIENS.indexOf(l)})">✕</span></div>`;
+  document.getElementById("details").innerHTML = `
+    <h2>${echapper(TYPES[n.Type]?.nom || n.Type)}</h2>
+    <div class="champ"><span>Nom</span><input type="text" id="e_nom" value="${echapper(n.Nom)}"></div>
+    <div class="champ"><span>Type</span><select id="e_type">${options(Object.keys(TYPES), n.Type)}</select></div>
+    <div class="champ"><span>Apparaît à partir de</span><select id="e_app">${options(MOMENTS, n.Apparition)}</select></div>
+    <div class="champ"><span>Description</span><textarea id="e_desc">${echapper(n.Description)}</textarea></div>
+    <label class="case"><input type="checkbox" id="e_secret" ${estOui(n.Secret) ? "checked" : ""}> C'est un secret (spoiler)</label>
+    <button class="principal" onclick="enregistrerNoeud('${id}')">💾 Enregistrer</button>
+    <button class="danger" onclick="supprimerNoeud('${id}')">🗑 Supprimer</button>
+    <h2>Liens (${sortants.length + entrants.length})</h2>
+    ${sortants.map(l => ligneLien(l, l.Vers, "→")).join("")}
+    ${entrants.map(l => ligneLien(l, l.De, "←")).join("")}
+    <h2>Nouveau lien</h2>
+    <div class="champ"><span>Relation (ex : « rival », « trahit »)</span><input type="text" id="n_rel"></div>
+    <div class="champ"><span>Vers</span><select id="n_vers">${NOEUDS.slice().sort((a,b)=>a.Nom.localeCompare(b.Nom))
+        .filter(x => x.Identifiant !== id).map(x => `<option value="${x.Identifiant}">${echapper(x.Nom)}</option>`).join("")}</select></div>
+    <label class="case"><input type="checkbox" id="n_secret"> Lien secret</label>
+    <button onclick="ajouterLien('${id}')">🔗 Ajouter le lien</button>
+    <div class="petit" style="margin-top:10px">Identifiant : ${echapper(id)}</div>`;
+}
+
+function enregistrerNoeud(id) {
+  const n = NOEUDS.find(x => x.Identifiant === id);
+  n.Nom = document.getElementById("e_nom").value.trim() || n.Nom;
+  n.Type = document.getElementById("e_type").value;
+  n.Apparition = document.getElementById("e_app").value;
+  n.Description = document.getElementById("e_desc").value.replace(/\s*\n\s*/g, " ").trim();
+  n.Secret = document.getElementById("e_secret").checked ? "oui" : "non";
+  sauver(); construireFiltres(); dessiner(); choisir(id);
+}
+function supprimerNoeud(id) {
+  if (!confirm("Supprimer cet élément et tous ses liens ?")) return;
+  NOEUDS = NOEUDS.filter(n => n.Identifiant !== id);
+  LIENS = LIENS.filter(l => l.De !== id && l.Vers !== id);
+  selection = null; document.getElementById("details").innerHTML = '<div class="petit">Élément supprimé.</div>';
+  sauver(); construireFiltres(); dessiner();
+}
+function nouveauNoeud() {
+  const nom = prompt("Nom du nouvel élément ?"); if (!nom) return;
+  let id = nom.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+  while (NOEUDS.some(n => n.Identifiant === id)) id += "_2";
+  NOEUDS.push({ Identifiant:id, Nom:nom, Type:"personnage", Apparition:"Prologue", Description:"", Secret:"non" });
+  sauver(); construireFiltres(); dessiner(); choisir(id);
+}
+function ajouterLien(id) {
+  const rel = document.getElementById("n_rel").value.trim(); if (!rel) { alert("Écris la relation."); return; }
+  const vers = document.getElementById("n_vers").value;
+  const app = MOMENTS[Math.max(rang(NOEUDS.find(n => n.Identifiant === id).Apparition), rang(NOEUDS.find(n => n.Identifiant === vers).Apparition))];
+  LIENS.push({ De:id, Vers:vers, Relation:rel, Apparition:app, Secret: document.getElementById("n_secret").checked ? "oui" : "non" });
+  sauver(); dessiner(); choisir(id);
+}
+function supprimerLien(i) { const id = selection; LIENS.splice(i, 1); sauver(); dessiner(); choisir(id); }
+
+// ===================================================================
+//  Enregistrement dans les vrais tableaux (dossier relié) ou téléchargement
+// ===================================================================
+async function sauver() {
+  if (!dossier) { statut("⚠ Dossier non relié : changements gardés seulement dans cette page. Clique « Relier au dossier ».", true); return; }
+  try {
+    for (const [nom, contenu] of [["noeuds.csv", ecrireCSV(ENTETE_NOEUDS, NOEUDS)], ["liens.csv", ecrireCSV(ENTETE_LIENS, LIENS)]]) {
+      const f = await dossier.getFileHandle(nom, { create:true });
+      const w = await f.createWritable(); await w.write(contenu); await w.close();
+    }
+    statut("✔ Enregistré dans les tableaux (" + new Date().toLocaleTimeString() + ")");
+  } catch (e) { statut("Erreur d'enregistrement : " + e.message + " (le fichier est-il ouvert dans Excel ?)", true); }
+}
+async function relierDossier() {
+  if (!window.showDirectoryPicker) { alert("Ouvre cette page avec Microsoft Edge ou Google Chrome pour relier le dossier."); return; }
+  try { dossier = await window.showDirectoryPicker({ mode:"readwrite" }); await recharger(); }
+  catch (e) { if (e.name !== "AbortError") statut("Erreur : " + e.message, true); }
+}
+async function recharger() {
+  if (!dossier) { statut("Relie d'abord le dossier « tableaux ».", true); return; }
+  try {
+    NOEUDS = lireCSV(await (await (await dossier.getFileHandle("noeuds.csv")).getFile()).text());
+    LIENS = lireCSV(await (await (await dossier.getFileHandle("liens.csv")).getFile()).text());
+    statut("✔ Tableaux lus : " + NOEUDS.length + " éléments, " + LIENS.length + " liens.");
+    construireFiltres(); dessiner();
+  } catch (e) { statut("Impossible de lire noeuds.csv / liens.csv dans ce dossier : " + e.message, true); }
+}
+
+// Démarrage.
+construireFiltres(); dessiner();
+</script>
+</body>
+</html>

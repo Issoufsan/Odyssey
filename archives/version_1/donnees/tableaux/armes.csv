@@ -1,0 +1,8 @@
+﻿Identifiant;Nom;Prix (pièces);Description;Icône;Dossier des images
+poings;Poings;0;Tes deux poings. Toujours là quand on en a besoin.;W_Fist001;
+dague;Dague rouillée;8;Une petite lame rapide. Rouillée, mais elle coupe encore.;W_Dagger002;dague
+epee;Épée longue;45;Forgée par Bram. Équilibrée, solide, redoutable.;W_Sword001;epee
+lance;Lance de gobelin;20;Prise à un chef gobelin. Elle sent un peu le fromage.;W_Spear001;lance
+hache;Hache de guerre;40;Lourde et brutale. Les gobelins la détestent.;W_Axe001;hache
+masse;Masse d'armes;35;Pour ceux qui préfèrent assommer que couper.;W_Mace001;masse
+arc;Arc de chasse;30;Un arc léger. Idéal contre les loups.;W_Bow01;arc

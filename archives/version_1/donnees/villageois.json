@@ -1,0 +1,303 @@
+{
+	"_explications": "Les DIALOGUES des villageois (leur nom, métier, caractère, apparence et horaires sont dans donnees/tableaux/villageois.csv et routines.csv). dialogues = ce qu'il dit en premier selon son activité. sujets = les choix propres à ce PNJ (avec 'si' = faits nécessaires, '!fait' = fait absent ; 'connait' = rumeurs qu'il doit connaître ; 'relation_min' ; 'unique' ; 'options' = la suite de la discussion ; 'effets' = conséquences). aborde = quand c'est LUI qui vient te parler.",
+
+	"bram": {
+		"dialogues": {
+			"presentation": ["Bram, forgeron de Valcreux.", "Si tu as besoin d'une lame ou d'un fer à cheval, c'est ici que ça se passe."],
+			"travaille": [
+				["*Clang ! Clang !*", "Désolé, le fer n'attend pas."],
+				["Cette lame sera prête avant ce soir."]
+			],
+			"discute": [
+				["Une pause, enfin. Mes bras sont en feu."],
+				["Tu as vu la lueur au-dessus de la forêt, l'autre nuit ? Moi, je dis que c'est de la magie."]
+			],
+			"defaut": [["Salut, {joueur}."]]
+		},
+		"sujets": [
+			{
+				"id": "lettre_finie_oui", "choix": "J'ai donné ta lettre à Mira.",
+				"si": ["mission_lettre:livree", "lettre:oui", "!mission_lettre:finie"],
+				"reponse": ["Et alors ? Qu'est-ce qu'elle a dit ?!", "...", "Elle a dit OUI ?! Ha ha ! Je suis l'homme le plus heureux de Valcreux !", "{joueur}, tu es un ami. Je ne l'oublierai pas."],
+				"effets": { "relation": 3, "noter": ["mission_lettre:finie"], "annonce": "Mission terminée : La lettre de Bram. Bram s'en souviendra." }
+			},
+			{
+				"id": "lettre_finie_reflechit", "choix": "J'ai donné ta lettre à Mira.",
+				"si": ["mission_lettre:livree", "lettre:reflechit", "!mission_lettre:finie"],
+				"reponse": ["Elle va... y réfléchir ?", "Bourru, moi ? C'est toi qui lui as dit ça ?!", "...Bon. Au moins, elle n'a pas dit non. Merci quand même."],
+				"effets": { "relation": 1, "noter": ["mission_lettre:finie"], "annonce": "Mission terminée : La lettre de Bram." }
+			},
+			{
+				"id": "lettre_finie_mensonge", "choix": "J'ai donné ta lettre à Mira.",
+				"si": ["mission_lettre:livree", "lettre:mensonge", "!mission_lettre:finie"],
+				"reponse": ["Elle n'a rien dit ? Rien du tout ?", "...Tant pis. J'aurais dû m'en douter."],
+				"effets": { "relation": 1, "noter": ["mission_lettre:finie"], "annonce": "Mission terminée : La lettre de Bram... (Tu lui as menti. Mira finira peut-être par en parler.)" }
+			},
+			{
+				"id": "lettre_rappel", "choix": "À propos de ta lettre...",
+				"si": ["mission_lettre:acceptee", "!mission_lettre:livree"],
+				"reponse": ["Tu ne l'as pas encore donnée ? Mira est à son étal le matin, et au puits à midi.", "Et pas un mot aux autres, hein !"]
+			},
+			{
+				"id": "mission_lettre", "choix": "Tu aurais du travail pour moi ?",
+				"si": ["!mission_lettre:acceptee"],
+				"reponse": ["Du travail... Hm. En fait, oui. Mais c'est... délicat."],
+				"question": "Tu sais garder un secret ?",
+				"options": [
+					{
+						"id": "lettre_secret", "choix": "Bien sûr.",
+						"reponse": ["J'ai écrit une lettre. Pour Mira, la boulangère.", "Je n'ose pas la lui donner moi-même... Tu pourrais le faire pour moi ?"],
+						"question": "Alors ?",
+						"options": [
+							{ "id": "lettre_oui", "choix": "J'accepte.", "reponse": ["Merci ! Tiens, la voilà. Et pas un mot à personne !"], "effets": { "relation": 1, "noter": ["mission_lettre:acceptee"], "annonce": "Nouvelle mission : La lettre de Bram. Porte la lettre à Mira, la boulangère." } },
+							{ "id": "lettre_toi_meme", "choix": "Fais-le toi-même !", "reponse": ["Facile à dire... Tu n'as jamais été amoureux, toi ?", "Bon. Si tu changes d'avis, tu sais où me trouver."], "effets": { "relation": -1 } },
+							{ "id": "lettre_non", "choix": "Non, désolé.", "reponse": ["Tant pis. Oublie ce que je t'ai dit."] }
+						]
+					},
+					{ "id": "lettre_bavard", "choix": "Pas vraiment, non.", "reponse": ["Au moins, tu es honnête. Alors je garde mon secret pour moi."] }
+				]
+			},
+			{
+				"id": "metier", "choix": "Parle-moi de ton métier.",
+				"reponse": ["Le fer, le feu et la sueur. Rien de plus, rien de moins.", "Une bonne lame, c'est cent coups de marteau bien placés."],
+				"question": "Tu veux savoir autre chose ?",
+				"options": [
+					{ "id": "pere", "choix": "Qui t'a appris ?", "unique": true, "reponse": ["Mon père. Le meilleur forgeron du royaume.", "Il est parti à la guerre du Nord, il y a quinze ans. Il n'est jamais revenu.", "...Je garde son marteau près de l'enclume. Pour qu'il voie mon travail."], "effets": { "relation": 1 } },
+					{ "id": "epees", "choix": "Ces épées, c'est pour qui ?", "relation_min": 2, "reponse": ["Pour le seigneur du château. Une douzaine, et vite.", "On ne commande pas autant d'épées en temps de paix...", "Garde ça pour toi, {joueur}."], "effets": { "noter": ["secret:epees_seigneur"] } },
+					{ "id": "rien", "choix": "Non, c'est tout.", "reponse": ["Bien."] }
+				]
+			}
+		],
+		"aborde": [
+			{ "connait": ["rumeur:confidence:travail"], "si": ["!mission_lettre:acceptee"], "appel": "Hé, {joueur} ! Viens voir !", "intro": ["On m'a dit que tu cherchais du travail. C'est vrai ?"], "sujet": "mission_lettre" }
+		],
+		"reactions_confidences": {
+			"travail": ["Du travail ? Hm... Repose-moi la question tout à l'heure. J'ai peut-être quelque chose."]
+		}
+	},
+
+	"mira": {
+		"dialogues": {
+			"presentation": ["Bonjour ! Je suis Mira. Mon pain est le meilleur de toute la vallée.", "Enfin... c'est le seul de la vallée, mais quand même !"],
+			"travaille": [
+				["Pain frais, pain chaud ! Il est {heure}, tout sort du four !"],
+				["Je me lève avant le soleil pour que tout le monde ait son pain."]
+			],
+			"discute": [["Ah, la pause de midi... Le seul moment où je m'assois."]],
+			"flane": [["Les gens parlent beaucoup du château ces temps-ci."]],
+			"defaut": [["Bonne journée, {joueur} !"]]
+		},
+		"sujets": [
+			{
+				"id": "lettre", "choix": "J'ai une lettre de Bram pour toi.",
+				"si": ["mission_lettre:acceptee", "!mission_lettre:livree"],
+				"heros": ["Bram m'a demandé de te donner ceci."],
+				"reponse": ["Une lettre ? De Bram ?", "*Elle la lit en silence. Ses joues deviennent toutes rouges.*", "Il... il veut m'emmener à la fête des moissons."],
+				"question": "Qu'est-ce que tu en penses, toi ?",
+				"options": [
+					{ "id": "lettre_conseil_oui", "choix": "Tu devrais accepter.", "reponse": ["Tu as raison. Il est gentil, sous sa barbe. Dis-lui que c'est oui !"], "effets": { "relation": 2, "noter": ["mission_lettre:livree", "lettre:oui"], "rumeurs": ["rumeur:lettre"] } },
+					{ "id": "lettre_conseil_bourru", "choix": "Il est un peu bourru, non ?", "reponse": ["Bourru, oui... Mais il a bon cœur.", "Dis-lui que je vais y réfléchir."], "effets": { "relation": 1, "noter": ["mission_lettre:livree", "lettre:reflechit"], "rumeurs": ["rumeur:lettre"] } },
+					{ "id": "lettre_mensonge", "choix": "(Mentir) C'est une blague de Tomas.", "reponse": ["Une blague ?!", "...Oh. Je vois. Quelle idiote je fais."], "effets": { "noter": ["mission_lettre:livree", "lettre:mensonge"] } }
+				]
+			},
+			{
+				"id": "pain", "choix": "Ton pain sent délicieusement bon.", "unique": true,
+				"reponse": ["Oh, merci ! Ça fait plaisir, un compliment.", "Tiens, goûte ce petit pain. Cadeau de la maison !"],
+				"effets": { "relation": 1 }
+			},
+			{
+				"id": "brioches", "choix": "Quel est ton secret, pour les brioches ?", "relation_min": 3, "unique": true,
+				"reponse": ["Mon secret ? Hmm... Bon, d'accord. Mais seulement parce que c'est toi, {joueur}.", "Du miel des ruches de la vieille forêt. Les abeilles là-bas sont... différentes.", "On dit que ce miel brille un peu, la nuit. Je n'y crois pas trop. Mais mes brioches, elles, sont magiques !"],
+				"effets": { "noter": ["secret:miel_foret"] }
+			},
+			{
+				"id": "chateau", "choix": "Que dit-on du château ?", "activite": "flane",
+				"reponse": ["On dit que le seigneur cherche des aventuriers.", "Et qu'il ne dort plus depuis la lueur au-dessus de la forêt."]
+			}
+		],
+		"aborde": [
+			{ "si": ["!mira:rencontre"], "appel": "Hé ! Toi, le nouveau ! Viens par ici !", "intro": [], "sujet": "" }
+		]
+	},
+
+	"gaspard": {
+		"dialogues": {
+			"presentation": ["Bienvenue à l'auberge du Sanglier Joyeux ! Gaspard, pour vous servir.", "Les chambres ne sont pas encore prêtes, mais la bière, elle, l'est toujours."],
+			"travaille": [["Une bière ? Une soupe ? Une rumeur ?"]],
+			"flane": [["Je fais les courses pour ce soir. Sana a les meilleures épices du royaume."]],
+			"defaut": [["Passe à l'auberge ce soir, {joueur} !"]]
+		},
+		"sujets": [
+			{
+				"id": "rumeurs", "choix": "Des rumeurs à raconter ?",
+				"reponse": ["Des rumeurs ? J'en ai plein le tonneau !"],
+				"question": "Laquelle tu veux entendre ?",
+				"options": [
+					{ "id": "r_foret", "choix": "La lueur dans la forêt.", "reponse": ["Il y a trois nuits, une lumière verte a brillé au-dessus de la vieille forêt.", "Roland dit que c'est un feu de gobelins. Aldric dit que c'est un réveil.", "Un réveil de quoi ? Il ne veut pas le dire."], "effets": { "noter": ["piste:lueur_foret"] } },
+					{ "id": "r_seigneur", "choix": "Le seigneur du château.", "reponse": ["Le seigneur commande des épées à Bram et des provisions à Sana.", "Quand un seigneur remplit ses greniers, c'est qu'il attend quelque chose de mauvais."] },
+					{ "id": "r_aldric", "choix": "Le dragon d'Aldric.", "reponse": ["Ha ! Le vieux jure avoir vu un dragon quand il avait ton âge.", "Le plus drôle ? Mon grand-père racontait la même histoire."] }
+				]
+			},
+			{
+				"id": "chambre", "choix": "Une chambre pour la nuit ?",
+				"reponse": ["Les chambres sont en travaux, désolé !", "Reviens dans quelque temps... (prochaine étape du jeu !)"]
+			}
+		]
+	},
+
+	"aldric": {
+		"dialogues": {
+			"presentation": ["Hm ? Un nouveau visage... Je suis Aldric, le plus vieux de Valcreux.", "J'ai vu passer trois rois et un dragon. Enfin, je crois que c'était un dragon."],
+			"flane": [["Quand j'étais jeune, ce village n'était qu'une ferme et un puits.", "Le puits est toujours là. Moi aussi, d'ailleurs."]],
+			"discute": [["Les jeunes ne m'écoutent plus... Mais toi, tu as l'air d'avoir de bonnes oreilles."]],
+			"defaut": [["Hm... Bonne route, jeune {joueur}."]]
+		},
+		"sujets": [
+			{
+				"id": "memoire", "choix": "On dit que tu sais des choses...",
+				"connait": ["rumeur:confidence:memoire"], "unique": true,
+				"reponse": ["Alors c'est vrai. Tu ne te souviens de rien.", "Montre-moi ton bras... Oui. Cette marque.", "Je l'ai déjà vue, il y a très longtemps. C'est le signe de l'Ordre de l'Aube.", "Ils ont disparu depuis cinquante ans. Et pourtant, te voilà."],
+				"question": "Que veux-tu savoir ?",
+				"options": [
+					{ "id": "ordre", "choix": "Qu'est-ce que l'Ordre de l'Aube ?", "reponse": ["Des gardiens. Ils protégeaient le royaume contre ce qui dort sous la vieille forêt.", "Le jour où ils ont disparu, la lueur verte est apparue pour la première fois..."], "effets": { "relation": 1, "noter": ["piste:ordre_aube"], "annonce": "Nouvelle piste : l'Ordre de l'Aube." } },
+					{ "id": "peur", "choix": "Je ne veux pas savoir.", "reponse": ["Comme tu voudras. Mais la vérité, elle, finira par te trouver."] }
+				]
+			},
+			{
+				"id": "histoire", "choix": "Raconte-moi l'histoire du village.",
+				"reponse": ["Valcreux... Il y a soixante ans, ce n'était qu'une ferme et un puits.", "Puis la route du sel est passée par ici, et les gens sont restés."],
+				"question": "Tu veux en entendre plus ?",
+				"options": [
+					{ "id": "dragon", "choix": "Et ce fameux dragon ?", "reponse": ["Ah ! Tout le monde rit, mais je l'ai vu. J'avais ton âge.", "Il est passé au-dessus de la colline, aussi grand que l'église. Il n'a rien brûlé.", "Il cherchait quelque chose... Et il s'est posé sur la colline."], "effets": { "relation": 1 } },
+					{ "id": "foret", "choix": "Et la vieille forêt ?", "reponse": ["N'y va pas la nuit. Les arbres y murmurent.", "Et ceux qui les écoutent trop longtemps ne reviennent pas tout à fait les mêmes."] },
+					{ "id": "assez", "choix": "Merci, ça ira.", "reponse": ["Les jeunes, toujours pressés..."] }
+				]
+			},
+			{
+				"id": "epee", "choix": "Tu m'avais parlé d'une épée...", "relation_min": 3, "unique": true,
+				"reponse": ["L'épée sous la colline. Oui... Je ne l'ai jamais racontée à personne.", "Le jour où j'ai vu le dragon, il a enterré quelque chose sous le vieux chêne de la colline.", "Quelque chose qui brillait comme le soleil. Une épée, j'en suis sûr.", "Je suis trop vieux pour aller creuser. Mais toi, {joueur}..."],
+				"effets": { "relation": 1, "noter": ["piste:epee_colline"], "annonce": "Nouvelle piste secrète : l'épée sous la colline." }
+			}
+		],
+		"aborde": [
+			{ "connait": ["rumeur:confidence:memoire"], "appel": "Toi... Approche, s'il te plaît.", "intro": ["On m'a dit que tu avais perdu la mémoire. Je crois pouvoir t'aider."], "sujet": "memoire" }
+		]
+	},
+
+	"lena": {
+		"dialogues": {
+			"presentation": ["Oh ! Euh... bonjour. Moi, c'est Léna. Les légumes du marché, ce sont les miens."],
+			"travaille": [["La terre est bonne cette année. Si la pluie veut bien tomber, la récolte sera belle."]],
+			"discute": [["Je meurs de faim ! Tu crois que Mira a encore des brioches au miel ?"]],
+			"flane": [["Je vends mes légumes à Sana, qui les revend aux voyageurs."]],
+			"defaut": [["À plus tard, {joueur}."]]
+		},
+		"sujets": [
+			{
+				"id": "chapeau_rendu", "choix": "Voilà un chapeau pour ton épouvantail.",
+				"si": ["objet:chapeau", "!lena:epouvantail"],
+				"reponse": ["Oh ! Un vrai chapeau ! Merci, merci !", "Les corbeaux n'ont qu'à bien se tenir.", "Tu sais, {joueur}... tu es le premier à m'aider sans rien demander."],
+				"effets": { "relation": 3, "noter": ["lena:epouvantail"], "oublier": ["objet:chapeau"], "annonce": "Mission terminée : Le chapeau de l'épouvantail." }
+			},
+			{
+				"id": "corbeaux", "choix": "Tu as l'air soucieuse.", "si": ["!lena:aide_proposee"],
+				"reponse": ["Les corbeaux... Ils mangent toutes mes graines.", "Mon épouvantail n'a même plus de chapeau. Ils se moquent de lui."],
+				"question": "...",
+				"options": [
+					{ "id": "aider", "choix": "Je peux t'aider ?", "reponse": ["Tu ferais ça ? Oh...", "Tomas, le colporteur, vend parfois de vieux chapeaux. Tu pourrais lui demander ?"], "effets": { "relation": 1, "noter": ["lena:aide_proposee"], "annonce": "Nouvelle mission : Le chapeau de l'épouvantail. Demande un chapeau à Tomas." } },
+					{ "id": "moquer", "choix": "Des corbeaux ? Ha !", "reponse": ["...Oui. C'est ridicule, je sais."], "effets": { "relation": -1 } }
+				]
+			}
+		]
+	},
+
+	"roland": {
+		"dialogues": {
+			"presentation": ["Halte ! ... Ah, pardon, l'habitude.", "Roland, garde de Valcreux. Seul garde de Valcreux, en fait."],
+			"travaille": [["Rien à signaler. Comme d'habitude."], ["Si tu vois des gobelins, préviens-moi."]],
+			"discute": [["Même un garde a droit à sa pause. Ne le dis pas au seigneur."]],
+			"flane": [["Une petite ronde sur la place. On n'est jamais trop prudent."]],
+			"defaut": [["Circule, {joueur}. Gentiment."]]
+		},
+		"sujets": [
+			{
+				"id": "avertissement", "choix": "Tu voulais me parler ?", "si": ["!roland:averti"],
+				"connait": ["rumeur:insulte:*"],
+				"reponse": ["Oui. On m'a rapporté que tu manquais de respect aux gens d'ici."],
+				"question": "Ici, on est poli. C'est compris ?",
+				"options": [
+					{ "id": "compris", "choix": "Compris.", "reponse": ["Bien. Je préfère ça."], "effets": { "relation": 1, "noter": ["roland:averti"] } },
+					{ "id": "sinon", "choix": "Sinon quoi ?", "reponse": ["Sinon, tu découvriras à quoi ressemble notre cachot.", "Je te garde à l'œil."], "effets": { "relation": -2, "noter": ["roland:averti", "roland:defie"] } }
+				]
+			},
+			{
+				"id": "danger", "choix": "Il y a du danger, par ici ?",
+				"reponse": ["Des gobelins, près de la vieille route. Ils volent les poules, surtout.", "Mais depuis la lueur dans la forêt, ils sont plus nombreux. Et plus hardis."]
+			},
+			{
+				"id": "entrainement", "choix": "Tu pourrais m'apprendre à me battre ?", "relation_min": 2,
+				"reponse": ["Hm. Tu tiens à peine ton épée... si tu en avais une.", "Reviens quand tu en auras une. Bram en forge de bonnes. (Les combats arrivent bientôt !)"]
+			}
+		],
+		"aborde": [
+			{ "connait": ["rumeur:insulte:*"], "si": ["!roland:averti"], "appel": "Hé, toi ! Approche.", "intro": [], "sujet": "avertissement" }
+		]
+	},
+
+	"sana": {
+		"dialogues": {
+			"presentation": ["Sana, marchande ! Épices du sud, tissus de l'est, légumes de Léna..."],
+			"travaille": [["Ces épices viennent de l'autre côté du désert. Trois mois de voyage !"]],
+			"defaut": [["Reviens quand tu veux, {joueur} !"]]
+		},
+		"sujets": [
+			{
+				"id": "acheter", "choix": "Je peux acheter quelque chose ?",
+				"reponse": ["Bientôt ! Il me faut encore installer ma balance et mes prix.", "(Le commerce arrive dans une prochaine étape du jeu.)"]
+			},
+			{
+				"id": "voyage", "choix": "Tu as beaucoup voyagé ?",
+				"reponse": ["Le désert, les montagnes, la mer... J'ai tout vu, ou presque."],
+				"question": "Tu veux une histoire ?",
+				"options": [
+					{ "id": "desert", "choix": "Le désert.", "reponse": ["Trois mois sous un soleil qui rend fou.", "Une nuit, j'ai vu une ville entière apparaître dans le sable... puis disparaître à l'aube."] },
+					{ "id": "grand_pere", "choix": "Ta famille.", "relation_min": 2, "reponse": ["Mon grand-père disait : un bon marchand écoute plus qu'il ne parle.", "...Mon grand-père parlait beaucoup.", "Il me manque. C'est lui qui m'a donné ce collier."], "effets": { "relation": 1 } }
+				]
+			}
+		],
+		"aborde": [
+			{ "connait": ["rumeur:confidence:loin"], "appel": "Psst ! Voyageur !", "intro": ["On dit que tu viens de très loin. Moi aussi, tu sais.", "Les gens d'ici ne comprennent pas ce que c'est, d'être loin de chez soi."], "sujet": "voyage" }
+		],
+		"reactions_confidences": {
+			"loin": ["De très loin ? Moi aussi. On devrait se raconter nos voyages, un jour."]
+		}
+	},
+
+	"tomas": {
+		"dialogues": {
+			"presentation": ["Tomas, colporteur ! Je vais de village en village avec mes histoires et mes babioles.", "Valcreux est mon préféré. Chut, ne le répète pas aux autres villages."],
+			"flane": [["Il paraît qu'au-delà des montagnes, il y a une ville entièrement faite de pierre blanche."]],
+			"discute": [["Je négocie avec Sana. Elle est redoutable."]],
+			"defaut": [["La route t'appelle aussi, {joueur}, je le vois dans tes yeux."]]
+		},
+		"sujets": [
+			{
+				"id": "chapeau", "choix": "Léna cherche un chapeau.", "si": ["lena:aide_proposee", "!objet:chapeau", "!lena:epouvantail"],
+				"reponse": ["Un chapeau ? Pour son épouvantail ? Ha !", "Tiens, prends celui-là. Il a appartenu à un duc. Ou à un fermier. Je ne sais plus."],
+				"effets": { "relation": 1, "noter": ["objet:chapeau"], "annonce": "Tu as obtenu : Vieux chapeau. Rapporte-le à Léna." }
+			},
+			{
+				"id": "ville_blanche", "choix": "Parle-moi de la ville blanche.",
+				"reponse": ["Argentfeu ! Une ville de pierre blanche, au-delà des montagnes.", "On dit que ses tours touchent les nuages, et que la magie y est enseignée comme on apprend à lire ici."],
+				"question": "Ça te tente ?",
+				"options": [
+					{ "id": "un_jour", "choix": "J'irai un jour.", "reponse": ["Ha ! Alors on ira ensemble, l'ami !"], "effets": { "relation": 1, "noter": ["piste:argentfeu"] } },
+					{ "id": "legende", "choix": "C'est une légende.", "reponse": ["Peut-être... Mais les meilleures légendes sont vraies à moitié."] }
+				]
+			}
+		],
+		"aborde": [
+			{ "connait": ["rumeur:confidence:aventure"], "appel": "Hé ! L'aventurier !", "intro": ["On m'a dit que tu cherchais l'aventure. Tu tombes bien : je collectionne les histoires."], "sujet": "ville_blanche" }
+		]
+	}
+}

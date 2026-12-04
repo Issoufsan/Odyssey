@@ -1,0 +1,2 @@
+pommier.png : le petit arbre de decors/Atlas/terrain_atlas.png (LPC, voir les crédits de l'atlas), avec des pommes
+ajoutées pixel par pixel. Même licence que l'original (CC-BY-SA 3.0 / GPL 3.0).

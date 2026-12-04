@@ -1,0 +1,5 @@
+# Fichiers que Git ne garde pas (refaits automatiquement par Godot, ou temporaires).
+.godot/
+outils_*/
+tests/resultats.txt
+*.tmp

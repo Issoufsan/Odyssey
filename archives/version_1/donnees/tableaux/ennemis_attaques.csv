@@ -1,0 +1,10 @@
+﻿Ennemi;Attaque;Dégâts min;Dégâts max;Précision (%);Fréquence;Effet;Vol min;Vol max;Texte
+gobelin;Coup de lance;1;1;80;6;;0;0;
+gobelin;Vol à la tire;0;0;70;2;vol;2;6;
+gobelin;Ricanement;0;0;100;1;rien;0;0;Hé hé hé !
+gobelin_chef;Grand coup;2;2;75;5;;0;0;
+gobelin_chef;Cri de guerre;0;0;100;2;renfort;0;0;À L'ATTAQUE, BANDE DE LARVES !
+gobelin_chef;Coup de lance;1;1;85;3;;0;0;
+loup;Morsure;1;2;80;6;;0;0;
+loup;Bond;2;2;60;2;;0;0;
+loup;Hurlement;0;0;100;1;renfort;0;0;AOUUUUH !

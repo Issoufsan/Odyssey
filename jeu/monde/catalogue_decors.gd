@@ -1,0 +1,250 @@
+# catalogue_decors.gd : la LISTE de tous les objets de décor (arbres, tonneaux, clôtures, lampadaires...).
+# Chaque objet est décrit par une « fiche » (un petit dictionnaire) ; decor.gd lit la fiche et construit l'objet.
+#
+# OÙ EST L'OBJET ? (comme pour les maisons)
+#   La position d'un décor est le coin BAS-GAUCHE de sa « case d'ancrage », sur la ligne du sol.
+#   Le dessin est donc AU-DESSUS de ce point (y négatif), et son bas touche cette ligne.
+#
+# CE QU'ON PEUT METTRE DANS UNE FICHE :
+#   "image"      : le fichier d'image (une grande planche LPC).
+#   "region"     : le rectangle (x, y, largeur, hauteur) de l'objet dans cette image.
+#   "variantes"  : (facultatif) d'autres rectangles de la MÊME image (variante 1, 2...). La variante 0 = "region".
+#   "cases"      : les cases que l'objet couvre, comptées depuis la case d'ancrage (0, 0).
+#                  x positif = vers la droite, y négatif = vers le haut. (Par défaut : juste [(0, 0)].)
+#   "bloque"     : les cases où l'on NE PEUT PAS marcher (par défaut : toutes les "cases" ; [] = on marche dessus).
+#   "decalage"   : (facultatif) où poser le coin haut-gauche du dessin. Sinon : centré sur les cases, bas sur le sol.
+#   "aligne_tuile" : vrai pour les clôtures : le dessin garde sa place dans sa tuile de 32 px (les barres se raccordent).
+#   "descente"   : (avec aligne_tuile) combien de pixels on descend le dessin pour que les poteaux touchent le sol.
+#   "haut"       : vrai pour un objet HAUT (arbre, puits...) : sa partie haute devient transparente si le héros est derrière.
+#   "pied"       : (avec haut) la hauteur, en pixels, du bas de l'objet qui reste toujours opaque (le tronc...).
+#   "au_sol"     : vrai pour un objet tout plat (fleurs, cailloux) : toujours dessiné SOUS les personnages.
+#   "sol_libre"  : vrai si le bas visible du dessin ne touche pas exactement le sol (exprès : un poteau de clôture...).
+#   "lumiere"    : (facultatif) une lumière : {"position", "rayon", "couleur", "puissance", "scintille", "nuit_seulement"}.
+#   "images"     : (facultatif) les rectangles d'une animation (ex : les flammes) ; "vitesse" = images par seconde.
+#   "calques"    : (facultatif) d'autres morceaux d'image posés par-dessus : [{"region", "position"}] (position : depuis le coin du dessin).
+#   "texte"      : (facultatif) l'objet est « interactif » : le texte affiché quand le héros le regarde.
+#   "categorie"  : "vegetation" ou "village" (pour ranger les objets).
+
+class_name CatalogueDecors
+extends RefCounted
+
+# Les grandes planches d'images utilisées (toutes en 32 px, licences LPC : voir les fichiers CREDITS près des images).
+const TERRAIN := "res://assets/graphismes/lpc/decors/Atlas/terrain_atlas.png"              # Arbres, rochers, plantes, tombes...
+const BASE := "res://assets/graphismes/lpc/decors/Atlas/base_out_atlas.png"                # Tonneaux, foin, torches...
+const AK := "res://assets/graphismes/lpc/batiments/atlas_divers/ak's_assets_0.png"         # Arbre rond, stèles, jardinières.
+const PANNEAUX := "res://assets/graphismes/lpc/batiments/panneaux_tombes_epouvantail/signpost-outsidestuff_0.png"  # Panneaux, épouvantail, linge.
+const VILLE := "res://assets/graphismes/lpc/batiments/ville_exterieur/LPC_city_outside_1/LPC_city_outside/city_outside.png"  # Puits, lampadaire, étals.
+const DOSSIER_FERME := "res://assets/graphismes/lpc/divers/ferme_magie_interface/submission_daneeklu/submission_daneeklu/tilesets/"  # La ferme.
+const FERME := DOSSIER_FERME + "farming_fishing.png"                                        # Sacs, bois, enclume, caisses de légumes.
+const PLANTES := DOSSIER_FERME + "plants.png"                                               # Les légumes du potager.
+const CLOTURE := DOSSIER_FERME + "fence.png"                                                # Clôture en rondins.
+const PALISSADE := DOSSIER_FERME + "fence_alt.png"                                          # Clôture en planches pointues.
+const HERBES := DOSSIER_FERME + "tallgrass.png"                                             # Les hautes herbes.
+const FLEURS := "res://assets/graphismes/lpc/decors/fleurs/fleurs_couleurs.png"             # Massifs de fleurs (6 couleurs, 3 dessins chacune).
+const POMMIER := "res://assets/graphismes/lpc/decors/arbres/pommier.png"                    # Le petit arbre, avec des pommes.
+const FEU := "res://assets/graphismes/lpc/interieurs/cheminee/fireplace_0.png"              # Les flammes animées (4 images).
+const MENUISIER := "res://assets/graphismes/lpc/metiers/menuisier/lpc-woodshop/lpc-woodshop/woodshop.png"   # Banc, rondins, chevalet.
+const FORGERON := "res://assets/graphismes/lpc/metiers/forgeron/lpc-blacksmith/lpc-blacksmith/blacksmith-smelter.png"  # Forge, enclume, abreuvoir.
+
+# Quelques formes de cases qui reviennent souvent.
+const UNE := [Vector2i(0, 0)]                                                      # 1 case.
+const DEUX := [Vector2i(0, 0), Vector2i(1, 0)]                                     # 2 cases côte à côte.
+const TROIS := [Vector2i(-1, 0), Vector2i(0, 0), Vector2i(1, 0)]                   # 3 cases, centrées sur l'ancrage.
+const CARRE := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(1, -1)]  # 2 x 2 cases.
+const LIGNE_TROIS := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0)]              # 3 cases vers la droite.
+const RIEN := []                                                                   # Aucune case bloquée.
+const LUEUR_FLAMME := Color(1.0, 0.7, 0.38)                                        # La couleur d'une flamme.
+
+# LA LISTE DES DÉCORS : nom -> fiche.
+const DECORS := {
+	# ============================================================ VÉGÉTATION
+	"chene": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(929, 902, 95, 117),   # Grand chêne feuillu (3 cases de large).
+		"cases": TROIS, "bloque": UNE, "haut": true, "pied": 28},                                 # Seul le tronc bloque ; le feuillage s'efface.
+	"jeune_arbre": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(867, 931, 60, 90),  # Petit arbre fin.
+		"haut": true, "pied": 24},                                                                # Le tronc bloque sa case.
+	"pommier": {"categorie": "vegetation", "image": POMMIER, "region": Rect2(0, 0, 60, 90),       # Le petit arbre, avec des pommes rouges.
+		"haut": true, "pied": 24},                                                                # Comme le jeune arbre.
+	"sapin": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(961, 5, 63, 147),      # Grand sapin (presque 5 cases de haut).
+		"haut": true, "pied": 24},                                                                # Le tronc bloque sa case.
+	"arbre_rond": {"categorie": "vegetation", "image": AK, "region": Rect2(257, 496, 94, 153),    # Arbre au feuillage rond et doré, avec son ombre.
+		"cases": TROIS, "bloque": UNE, "haut": true, "pied": 32},                                 # Seul le tronc bloque.
+	"buisson": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(769, 384, 94, 80),   # Gros buisson (3 x 2 cases).
+		"variantes": [Rect2(865, 400, 94, 80)],                                                   # Variante 1 : un autre gros buisson.
+		"cases": [Vector2i(-1, 0), Vector2i(0, 0), Vector2i(1, 0), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1)]},  # Tout bloque.
+	"buisson_rond": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(289, 448, 31, 30)},   # Petite boule de feuillage.
+	"buisson_feuillu": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(355, 449, 47, 58)},  # Buisson sombre et touffu.
+	"fleurs_rouges": {"categorie": "vegetation", "image": FLEURS, "region": Rect2(0, 0, 32, 32),        # Massif de fleurs rouges.
+		"variantes": [Rect2(32, 0, 32, 32), Rect2(64, 0, 32, 32)], "bloque": RIEN, "au_sol": true},     # 3 dessins ; on marche dessus.
+	"fleurs_jaunes": {"categorie": "vegetation", "image": FLEURS, "region": Rect2(0, 32, 32, 32),       # Fleurs jaunes.
+		"variantes": [Rect2(32, 32, 32, 32), Rect2(64, 32, 32, 32)], "bloque": RIEN, "au_sol": true},   # (pareil)
+	"fleurs_bleues": {"categorie": "vegetation", "image": FLEURS, "region": Rect2(0, 64, 32, 32),       # Fleurs bleues.
+		"variantes": [Rect2(32, 64, 32, 32), Rect2(64, 64, 32, 32)], "bloque": RIEN, "au_sol": true},   # (pareil)
+	"fleurs_blanches": {"categorie": "vegetation", "image": FLEURS, "region": Rect2(0, 96, 32, 32),     # Fleurs blanches.
+		"variantes": [Rect2(32, 96, 32, 32), Rect2(64, 96, 32, 32)], "bloque": RIEN, "au_sol": true},   # (pareil)
+	"fleurs_violettes": {"categorie": "vegetation", "image": FLEURS, "region": Rect2(0, 128, 32, 32),   # Fleurs violettes.
+		"variantes": [Rect2(32, 128, 32, 32), Rect2(64, 128, 32, 32)], "bloque": RIEN, "au_sol": true}, # (pareil)
+	"fleurs_roses": {"categorie": "vegetation", "image": FLEURS, "region": Rect2(0, 160, 32, 32),       # Fleurs roses.
+		"variantes": [Rect2(32, 160, 32, 32), Rect2(64, 160, 32, 32)], "bloque": RIEN, "au_sol": true}, # (pareil)
+	"herbe_haute": {"categorie": "vegetation", "image": HERBES, "region": Rect2(3, 164, 28, 24),        # Touffe de hautes herbes.
+		"bloque": RIEN},                                                                          # On marche dedans (elle cache les pieds).
+	"souche": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(391, 395, 50, 41)},   # Grosse souche avec ses racines.
+	"souche_petite": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(740, 582, 25, 19)},  # Petite souche.
+	"rondins": {"categorie": "vegetation", "image": MENUISIER, "region": Rect2(1, 388, 30, 24)},  # Deux rondins couchés.
+	"tas_de_rondins": {"categorie": "vegetation", "image": MENUISIER, "region": Rect2(70, 385, 53, 28), "cases": DEUX},  # Tas de rondins (2 cases).
+	"rocher": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(834, 803, 28, 27),    # Rocher gris moyen.
+		"variantes": [Rect2(930, 846, 29, 44)]},                                                  # Variante 1 : rocher dressé.
+	"rocher_gros": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(866, 753, 61, 43),  # Gros rocher gris (2 cases).
+		"variantes": [Rect2(866, 852, 58, 41)], "cases": DEUX},                                   # Variante 1 : rocher plat.
+	"rocher_sable": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(834, 689, 61, 45), "cases": DEUX},  # Rocher couleur sable.
+	"menhir": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(995, 675, 24, 59)},   # Pierre levée.
+	"cailloux": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(864, 803, 95, 27),  # Petits cailloux éparpillés (3 cases).
+		"cases": TROIS, "bloque": RIEN, "au_sol": true},                                          # On marche dessus.
+	"champignons": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(866, 898, 28, 28),  # Champignons bruns.
+		"variantes": [Rect2(834, 994, 28, 28)], "bloque": RIEN},                                  # Variante 1 : amanite rouge. On marche à côté.
+	"quenouilles": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(836, 929, 24, 53), "bloque": RIEN},  # Roseaux (bord de l'eau).
+	"nenuphars": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(192, 960, 96, 62),  # Nénuphars en fleurs (sur l'eau).
+		"cases": TROIS, "bloque": RIEN, "au_sol": true},                                          # Tout plat.
+	"pierres_cassees": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(422, 739, 82, 26),  # Débris de pierre.
+		"cases": TROIS, "bloque": RIEN, "au_sol": true},                                          # Tout plat.
+
+	# ============================================================ VILLAGE : RÉSERVES
+	"tonneau": {"categorie": "village", "image": BASE, "region": Rect2(578, 458, 28, 38)},        # Un tonneau debout.
+	"tonneaux": {"categorie": "village", "image": BASE, "region": Rect2(608, 514, 48, 61), "cases": DEUX},  # Trois tonneaux entassés.
+	"seau": {"categorie": "village", "image": BASE, "region": Rect2(485, 453, 21, 24)},           # Un seau d'eau.
+	"caisse": {"categorie": "village", "image": FERME, "region": Rect2(160, 262, 32, 36)},        # Une caisse en bois.
+	"caisses": {"categorie": "village", "image": FERME, "region": Rect2(160, 262, 64, 68), "cases": DEUX},  # Caisses empilées.
+	"caisses_cerclees": {"categorie": "village", "image": BASE, "region": Rect2(672, 544, 64, 64), "cases": DEUX},  # Grosses caisses cerclées de fer.
+	"coffre": {"categorie": "village", "image": BASE, "region": Rect2(608, 584, 32, 24)},         # Un coffre bas.
+	"sac": {"categorie": "village", "image": FERME, "region": Rect2(0, 81, 32, 31),               # Un sac de toile.
+		"variantes": [Rect2(0, 151, 32, 25)]},                                                    # Variante 1 : sac de grain ouvert.
+	"sacs": {"categorie": "village", "image": FERME, "region": Rect2(96, 65, 64, 63),             # Pile de sacs (2 cases).
+		"variantes": [Rect2(96, 135, 60, 51)], "cases": DEUX},                                    # Variante 1 : sacs de grain ouverts.
+	"caisse_legumes": {"categorie": "village", "image": FERME, "region": Rect2(256, 320, 32, 42),  # Caisse de légumes (7 sortes).
+		"variantes": [Rect2(288, 320, 32, 42), Rect2(320, 320, 32, 42), Rect2(352, 320, 32, 42),  # Carottes, choux, concombres,
+			Rect2(384, 320, 32, 42), Rect2(416, 320, 32, 42), Rect2(448, 320, 32, 42)]},          # pommes de terre, tomates, maïs.
+	"botte_de_foin": {"categorie": "village", "image": BASE, "region": Rect2(355, 658, 57, 78), "cases": CARRE},  # Grosse botte de foin carrée.
+	"botte_ronde": {"categorie": "village", "image": TERRAIN, "region": Rect2(0, 848, 32, 47)},  # Botte de paille ronde.
+	"bois_de_chauffage": {"categorie": "village", "image": FERME, "region": Rect2(2, 16, 30, 32)},  # Petite pile de bûches.
+	"tas_de_bois": {"categorie": "village", "image": FERME, "region": Rect2(103, 5, 52, 55), "cases": DEUX},  # Grand tas de bûches.
+
+	# ============================================================ VILLAGE : PLACE ET MARCHÉ
+	"puits": {"categorie": "village", "image": VILLE, "region": Rect2(672, 224, 64, 96),          # Le puits (avec son toit de bois).
+		"cases": CARRE, "haut": true, "pied": 40},                                                # 2 x 2 cases ; la poutre du haut s'efface.
+	"etal": {"categorie": "village", "image": VILLE, "region": Rect2(0, 390, 128, 184),           # Grand étal sous une toile (4 x 4 cases).
+		"cases": [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0),                 # Rangée du bas...
+			Vector2i(0, -1), Vector2i(1, -1), Vector2i(2, -1), Vector2i(3, -1),                   # ... 2e rangée...
+			Vector2i(0, -2), Vector2i(1, -2), Vector2i(2, -2), Vector2i(3, -2),                   # ... 3e rangée...
+			Vector2i(0, -3), Vector2i(1, -3), Vector2i(2, -3), Vector2i(3, -3)],                  # ... 4e rangée.
+		"haut": true, "pied": 64},                                                                # La toile s'efface quand on passe derrière.
+	"etal_marchand": {"categorie": "village", "image": VILLE, "region": Rect2(131, 384, 122, 94),  # Étal de marchand garni (4 x 3 cases).
+		"variantes": [Rect2(131, 480, 122, 94)],                                                  # 0 = nourriture, 1 = outils et tissus.
+		"cases": [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0),                 # Rangée du bas...
+			Vector2i(0, -1), Vector2i(1, -1), Vector2i(2, -1), Vector2i(3, -1),                   # ... du milieu...
+			Vector2i(0, -2), Vector2i(1, -2), Vector2i(2, -2), Vector2i(3, -2)],                  # ... du haut.
+		"haut": true, "pied": 32},                                                                # Le haut s'efface.
+	"banc": {"categorie": "village", "image": MENUISIER, "region": Rect2(289, 11, 62, 21), "cases": DEUX},  # Banc de bois (2 cases).
+	"panneau": {"categorie": "village", "image": PANNEAUX, "region": Rect2(1, 0, 30, 32),         # Poteau indicateur.
+		"variantes": [Rect2(33, 0, 30, 32)], "texte": "Valcreux"},                                # Variante 1 : panneau large. On peut le lire.
+	"tableau_quetes": {"categorie": "village", "image": PANNEAUX, "region": Rect2(33, 32, 30, 32),  # Tableau des quêtes (avec des affiches).
+		"texte": "Tableau des quêtes"},                                                           # Interactif.
+	"panneau_affichage": {"categorie": "village", "image": PANNEAUX, "region": Rect2(1, 32, 30, 32),  # Panneau d'affichage vide.
+		"texte": "Rien d'affiché pour l'instant."},                                               # Interactif.
+	"lampadaire": {"categorie": "village", "image": VILLE, "region": Rect2(679, 320, 18, 96),     # Lampadaire de fer (3 cases de haut).
+		"haut": true, "pied": 32,                                                                 # Le haut s'efface derrière.
+		"lumiere": {"position": Vector2(9, -84), "rayon": 120.0, "couleur": Color(1.0, 0.82, 0.5), "puissance": 1.0, "scintille": false, "nuit_seulement": true}},  # Allumé la nuit.
+	"torche": {"categorie": "village", "image": BASE, "region": Rect2(988, 719, 8, 74),           # Torche plantée sur un piquet.
+		"haut": true, "pied": 32,                                                                 # Le haut s'efface derrière.
+		"lumiere": {"position": Vector2(4, -68), "rayon": 90.0, "couleur": LUEUR_FLAMME, "puissance": 1.0, "scintille": true, "nuit_seulement": true}},  # Flamme la nuit.
+	"brasero": {"categorie": "village", "image": FEU, "region": Rect2(0, 0, 32, 32),              # Feu de bois sur une grille (animé).
+		"images": [Rect2(0, 0, 32, 32), Rect2(32, 0, 32, 32), Rect2(64, 0, 32, 32), Rect2(96, 0, 32, 32)], "vitesse": 8.0,  # 4 images, 8 par seconde.
+		"lumiere": {"position": Vector2(16, -14), "rayon": 110.0, "couleur": LUEUR_FLAMME, "puissance": 1.1, "scintille": true, "nuit_seulement": false}},  # Toujours allumé.
+	"corde_a_linge": {"categorie": "village", "image": PANNEAUX, "region": Rect2(12, 64, 77, 32),  # Deux poteaux et une corde (3 cases).
+		"calques": [{"region": Rect2(28, 102, 50, 20), "position": Vector2(16, 6)}],              # Le linge, accroché sur la corde.
+		"cases": TROIS, "bloque": [Vector2i(-1, 0), Vector2i(1, 0)]},                             # Les poteaux bloquent ; on passe sous la corde.
+	"jardiniere": {"categorie": "village", "image": AK, "region": Rect2(160, 426, 32, 22),        # Jardinière fleurie (roses).
+		"variantes": [Rect2(192, 426, 32, 22), Rect2(160, 458, 32, 14)]},                         # 1 = orange, 2 = bleue (basse).
+	"bac_a_fleurs": {"categorie": "village", "image": VILLE, "region": Rect2(448, 388, 32, 28),   # Bac rond en pierre, herbe.
+		"variantes": [Rect2(480, 385, 32, 31)]},                                                  # Variante 1 : avec une plante.
+	"pompe": {"categorie": "village", "image": BASE, "region": Rect2(576, 416, 32, 28)},          # Pompe à eau et sa bassine.
+	"vasque": {"categorie": "village", "image": BASE, "region": Rect2(544, 416, 32, 32)},         # Petite fontaine de pierre.
+	"statue": {"categorie": "village", "image": VILLE, "region": Rect2(608, 128, 32, 66),         # Statue de pierre (un sage encapuchonné).
+		"haut": true, "pied": 32},                                                                # Le haut s'efface derrière.
+	"colonne": {"categorie": "village", "image": VILLE, "region": Rect2(740, 234, 27, 54)},       # Colonne de pierre (ancienne).
+
+	# ============================================================ VILLAGE : FORGE ET ATELIER
+	"enclume": {"categorie": "village", "image": FERME, "region": Rect2(194, 0, 29, 30)},         # Enclume sur sa souche.
+	"enclume_forge": {"categorie": "village", "image": FORGERON, "region": Rect2(331, 419, 46, 27)},  # Grosse enclume de forgeron.
+	"forge": {"categorie": "village", "image": FORGERON, "region": Rect2(64, 6, 64, 122),         # Four de forge allumé (2 cases, 4 de haut).
+		"cases": CARRE, "haut": true, "pied": 48,                                                 # La cheminée s'efface derrière.
+		"lumiere": {"position": Vector2(32, -28), "rayon": 100.0, "couleur": LUEUR_FLAMME, "puissance": 1.0, "scintille": true, "nuit_seulement": false}},  # Toujours allumé.
+	"abreuvoir": {"categorie": "village", "image": FORGERON, "region": Rect2(646, 432, 57, 38), "cases": DEUX},  # Bac d'eau en bois.
+	"etabli": {"categorie": "village", "image": FORGERON, "region": Rect2(258, 482, 61, 38), "cases": DEUX},  # Établi avec ses outils.
+	"chevalet": {"categorie": "village", "image": MENUISIER, "region": Rect2(197, 74, 27, 32)},   # Chevalet de menuisier.
+
+	# ============================================================ VILLAGE : POTAGER ET CHAMPS
+	"culture": {"categorie": "village", "image": PLANTES, "region": Rect2(2, 217, 26, 36),        # Plant de tomates.
+		"variantes": [Rect2(66, 231, 24, 23), Rect2(129, 221, 31, 33), Rect2(164, 228, 27, 25),   # 1 chou, 2 poivrons, 3 courgette,
+			Rect2(96, 225, 31, 28), Rect2(33, 226, 31, 27)],                                      # 4 artichaut, 5 haricots.
+		"bloque": RIEN},                                                                          # On marche entre les plants.
+	"mais": {"categorie": "village", "image": PLANTES, "region": Rect2(194, 193, 28, 62), "bloque": RIEN},  # Grand pied de maïs.
+	"semis": {"categorie": "village", "image": PLANTES, "region": Rect2(35, 299, 26, 18),         # Petite butte de terre semée.
+		"bloque": RIEN, "au_sol": true},                                                          # Tout plat.
+	"epouvantail": {"categorie": "village", "image": PANNEAUX, "region": Rect2(96, 3, 32, 61)},   # Épouvantail au chapeau rouge.
+
+	# ============================================================ VILLAGE : CIMETIÈRE
+	"tombe": {"categorie": "village", "image": AK, "region": Rect2(2, 385, 61, 94),               # Tombe avec sa stèle et sa terre (2 x 3 cases).
+		"cases": [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(1, -1), Vector2i(0, -2), Vector2i(1, -2)]},  # Tout bloque.
+	"stele": {"categorie": "village", "image": AK, "region": Rect2(64, 384, 32, 32),              # Pierre tombale arrondie.
+		"variantes": [Rect2(98, 386, 28, 27), Rect2(128, 384, 32, 64), Rect2(74, 436, 47, 44)]},  # 1 sombre, 2 haute, 3 ornée.
+	"stele_ancienne": {"categorie": "village", "image": TERRAIN, "region": Rect2(449, 678, 30, 46),  # Vieille pierre tombale grise.
+		"variantes": [Rect2(515, 674, 26, 49)]},                                                  # Variante 1 : stèle à plaque.
+	"croix": {"categorie": "village", "image": TERRAIN, "region": Rect2(481, 678, 30, 45)},       # Croix de pierre.
+	"croix_tombe": {"categorie": "village", "image": PANNEAUX, "region": Rect2(69, 0, 22, 32),    # Petite croix de bois sur un tertre.
+		"variantes": [Rect2(69, 32, 22, 32)]},                                                    # Variante 1 : croix de fer.
+
+	# ============================================================ CLÔTURES ET MURETS (à poser en ligne avec Decor.poser_ligne)
+	"cloture_h": {"categorie": "village", "image": CLOTURE, "region": Rect2(0, 0, 32, 32),        # Clôture horizontale : 0 = bout gauche,
+		"variantes": [Rect2(32, 0, 32, 32), Rect2(64, 0, 32, 32)],                                # 1 = milieu, 2 = bout droit.
+		"aligne_tuile": true, "descente": 6},                                                     # Les barres se raccordent d'une case à l'autre.
+	"cloture_v": {"categorie": "village", "image": CLOTURE, "region": Rect2(64, 32, 32, 32),      # Clôture verticale : 0 = haut,
+		"variantes": [Rect2(32, 32, 32, 32), Rect2(0, 32, 32, 32)],                               # 1 = milieu, 2 = bas.
+		"aligne_tuile": true, "descente": 6, "sol_libre": true},                                  # La barre descend dans la case du dessous (exprès).
+	"cloture_coin": {"categorie": "village", "image": CLOTURE, "region": Rect2(0, 64, 32, 32),    # Coins : 0 = haut-gauche, 1 = haut-droit,
+		"variantes": [Rect2(64, 64, 32, 32), Rect2(0, 128, 32, 32), Rect2(64, 128, 32, 32)],      # 2 = bas-gauche, 3 = bas-droit.
+		"aligne_tuile": true, "descente": 6, "sol_libre": true},                                  # (les coins du haut ont une barre qui descend)
+	"portail": {"categorie": "village", "image": CLOTURE, "region": Rect2(0, 160, 96, 32),        # Portail de clôture (3 cases).
+		"cases": LIGNE_TROIS, "bloque": [Vector2i(0, 0), Vector2i(2, 0)],                         # On passe par le milieu.
+		"aligne_tuile": true, "descente": 6},                                                     # Se raccorde aux clôtures horizontales.
+	"palissade_h": {"categorie": "village", "image": PALISSADE, "region": Rect2(0, 0, 32, 32),    # Palissade de planches : 0 = gauche,
+		"variantes": [Rect2(32, 0, 32, 32), Rect2(64, 0, 32, 32)],                                # 1 = milieu, 2 = droite.
+		"aligne_tuile": true, "descente": 6},                                                     # Comme la clôture.
+	"palissade_v": {"categorie": "village", "image": PALISSADE, "region": Rect2(64, 32, 32, 32),  # Palissade verticale : 0 = haut,
+		"variantes": [Rect2(32, 32, 32, 32), Rect2(0, 32, 32, 32)],                               # 1 = milieu, 2 = bas.
+		"aligne_tuile": true, "descente": 6, "sol_libre": true},                                  # Comme la clôture verticale.
+	"muret": {"categorie": "village", "image": TERRAIN, "region": Rect2(640, 896, 32, 32),        # Muret de pierre : 0 = bout gauche,
+		"variantes": [Rect2(672, 896, 32, 32), Rect2(704, 896, 32, 32)]},                         # 1 = milieu, 2 = bout droit.
+}
+
+
+# La fiche d'un décor (ou une fiche vide si ce nom n'existe pas).
+static func fiche(nom: String) -> Dictionary:
+	return DECORS.get(nom, {})                                                    # Le dictionnaire de l'objet.
+
+
+# Tous les noms de décors, dans l'ordre de la liste.
+static func noms() -> Array:
+	return DECORS.keys()                                                          # Les clés du dictionnaire.
+
+
+# Combien de variantes (dessins différents) a ce décor (au moins 1).
+static func nombre_variantes(nom: String) -> int:
+	return 1 + fiche(nom).get("variantes", []).size()                             # La région principale + les variantes.
+
+
+# Le rectangle d'image d'une variante (la variante 0 = la région principale).
+static func region_de(nom: String, variante: int) -> Rect2:
+	var f := fiche(nom)                                                           # La fiche de l'objet.
+	var autres: Array = f.get("variantes", [])                                    # Les autres dessins.
+	if variante <= 0 or variante > autres.size():                                 # Variante 0 (ou numéro inconnu) :
+		return f.get("region", Rect2())                                           #   la région principale.
+	return autres[variante - 1]                                                   # Sinon : la variante demandée.

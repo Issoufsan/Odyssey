@@ -1,0 +1,23 @@
+﻿Réglage;Valeur;Explication
+coeurs_depart;5;Nombre de cœurs du héros (sa vie maximum).
+pieces_depart;10;Pièces au début d'une nouvelle partie.
+armes_depart;dague;Armes au début (identifiants de armes.csv, séparés par des virgules).
+objets_depart;pain:2;Objets au début : identifiant:nombre (séparés par des virgules). Ex : pain:2, fromage:1
+cases_armes;2;Nombre d'armes qu'on peut porter.
+cases_objets;4;Nombre de cases d'objets dans le sac.
+vitesse_heros;2;Vitesse du héros en pixels par image (60 images par seconde). Garde un nombre entier : 1 - 2 - 3 ou 4 pour un mouvement bien fluide. 2 = normal, 4 = très rapide.
+heure_depart;07:00;Heure du jeu au début d'une partie.
+minutes_par_seconde;2;Vitesse du temps : minutes de jeu par seconde réelle (2 = une journée dure 12 minutes).
+chance_fuite;65;Chance de réussir à fuir un combat (%).
+multiplicateur_critique;1,75;Un coup critique multiplie les dégâts par ce nombre.
+tours_saignement;3;Nombre de tours pendant lesquels un ennemi saigne.
+perte_pieces_defaite;50;Pièces perdues quand on perd un combat (% de ce qu'on a).
+coeurs_apres_defaite;2;Cœurs qu'on a en se réveillant après une défaite.
+duree_chargement;2,6;Durée minimum d'un écran de chargement (secondes), le temps de lire l'astuce.
+meteo_duree_min;120;Le temps reste au moins ce nombre de minutes de jeu avant de changer.
+meteo_duree_max;360;Le temps change au plus tard après ce nombre de minutes de jeu.
+distance_abordage;6;Un villageois qui veut te parler te remarque à cette distance (en cases).
+duree_abordage;20;Secondes avant qu'un villageois qui te cherche abandonne (et se sente ignoré).
+distance_temoins;5;Les villageois à cette distance (en cases) voient ce que tu fais (insultes...).
+pause_discussions;40;Secondes minimum entre deux conversations d'un même villageois.
+zoom_dialogue;1,12;Zoom de la caméra pendant un dialogue (1 = pas de zoom).

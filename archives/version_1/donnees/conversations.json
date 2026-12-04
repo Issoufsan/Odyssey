@@ -1,0 +1,195 @@
+{
+	"_explications": "Textes communs à tous les villageois. {a} et {b} = les deux villageois qui discutent, {joueur} = le prénom du héros, {cible} = la personne dont on parle, {source} = qui a raconté la rumeur.",
+
+	"salutations": ["Bonjour, {b} !", "Salut, {b} !", "Belle journée, {b} !", "Tiens, {b} !", "{b} ! Bien dormi ?"],
+	"salutations_soir": ["Bonsoir, {b}.", "Bonne soirée, {b} !", "{b} ! Tu rentres déjà ?"],
+	"salutations_joueur": ["Bonjour, voyageur !", "Belle journée, hein ?", "Tiens, un nouveau visage.", "Bienvenue à Valcreux !", "Salut !"],
+	"salutations_joueur_soir": ["Bonsoir, voyageur.", "Il se fait tard...", "Bonne soirée !"],
+	"salutations_joueur_connu": ["Salut, {joueur} !", "Bonjour, {joueur} !", "Ah, {joueur} ! Ça va ?", "{joueur} ! Toujours dans le coin ?"],
+	"salutations_joueur_connu_soir": ["Bonsoir, {joueur}.", "Bonne soirée, {joueur} !"],
+	"salutations_joueur_froid": ["Hmph.", "...", "Passe ton chemin.", "Tiens, le malpoli."],
+
+	"questions": {
+		"ami": ["Qu'est-ce que je peux faire pour toi, {joueur} ?", "Dis-moi tout, {joueur}.", "Autre chose, mon ami ?"],
+		"neutre": ["Que veux-tu ?", "Autre chose ?", "Oui ?"],
+		"froid": ["Quoi encore ?", "Fais vite.", "Qu'est-ce que tu veux ?"]
+	},
+
+	"reactions": {
+		"accueil": {
+			"ami": ["Ah, {joueur} ! Toujours un plaisir.", "Mon ami {joueur} ! Content de te voir."],
+			"neutre": [],
+			"froid": ["Hm. C'est toi.", "Encore toi..."]
+		},
+		"salut": {
+			"ami": ["Bonjour à toi, {joueur} ! Tu as l'air en forme.", "Salut, mon ami !"],
+			"neutre": ["Bonjour.", "Bonjour à toi aussi.", "Salut !"],
+			"froid": ["Hmph. Bonjour.", "...Bonjour."]
+		},
+		"au_revoir": {
+			"ami": ["À bientôt, {joueur} ! Reviens me voir.", "Prends soin de toi, {joueur}."],
+			"neutre": ["Au revoir.", "Bonne route !", "À plus tard."],
+			"froid": ["C'est ça.", "Enfin..."]
+		},
+		"enchante": {
+			"ami": ["{joueur}... Enchanté, {joueur} ! Je m'en souviendrai."],
+			"neutre": ["{joueur}... Enchanté, {joueur}. Je m'en souviendrai.", "{joueur}, hein ? Joli nom. Je le retiendrai."],
+			"froid": ["{joueur}. Bon. Je m'en souviendrai... pour le meilleur ou pour le pire."]
+		},
+		"mystere": {
+			"neutre": ["Un mystérieux voyageur, hein ? Comme tu veux.", "Pas de nom ? Tu as quelque chose à cacher ?"]
+		},
+		"rancune": {
+			"neutre": ["Tu as un sacré culot de revenir me parler après ce que tu m'as dit.", "Je n'ai pas oublié tes paroles, tu sais."],
+			"froid": ["Encore toi ? Après ce que tu m'as dit ?", "Tu as du culot de revenir me voir."]
+		},
+		"ignore": {
+			"ami": ["Tu ne m'as pas entendu t'appeler, tout à l'heure ? Pas grave."],
+			"neutre": ["Tu m'as ignoré, tout à l'heure. Je t'appelais, tu sais.", "Tiens, maintenant tu as le temps de parler ?"],
+			"froid": ["Ah, maintenant tu viens ? Tout à l'heure, tu faisais moins le fier."]
+		},
+		"pardon": {
+			"neutre": ["Bon... Excuses acceptées. Mais ne recommence pas.", "D'accord. On oublie. Pour cette fois."],
+			"froid": ["Hmph. Je veux bien te croire. Mais je te surveille."]
+		},
+		"pardon_refuse": {
+			"neutre": ["Des excuses ? Après tout ça ? Laisse-moi tranquille."],
+			"froid": ["Garde tes excuses. Je ne veux plus te voir."]
+		}
+	},
+
+	"retrouvailles": ["Ça faisait longtemps ! Je me demandais où tu étais passé.", "Tiens, te revoilà ! Ça fait des jours.", "On ne te voyait plus ! Tout va bien ?"],
+
+	"insultes": ["Tu sens le fumier.", "Quelle tête de navet !", "Même un gobelin est plus aimable que toi.", "Ta mère était une chèvre.", "Va donc compter tes poux."],
+	"perte_insulte": { "colerique": -3, "jovial": -1, "calme": -2, "timide": -2, "autoritaire": -2 },
+	"reactions_insulte": {
+		"colerique": { "premiere": ["Répète un peu, pour voir ?!", "Tu cherches les ennuis, toi !"], "encore": ["Encore ?! La prochaine fois, c'est mon poing qui te répond !"] },
+		"jovial": { "premiere": ["Ha ! Tu as mal dormi, toi ?", "Oh, quelle méchanceté ! ...Tu es drôle, au moins."], "encore": ["Bon, là, ça ne me fait plus rire."] },
+		"calme": { "premiere": ["...Je vais faire comme si je n'avais rien entendu.", "Ce n'est pas très gentil."], "encore": ["Je ne te savais pas aussi méchant."] },
+		"timide": { "premiere": ["Ah... Je... Pardon d'exister...", "Pourquoi tu dis ça ?..."], "encore": ["..."] },
+		"autoritaire": { "premiere": ["Surveille ta langue. Encore un mot et tu finis au cachot.", "Tu insultes un garde ? Mauvaise idée."], "encore": ["Tu l'auras voulu. Je ne t'ai pas à la bonne, toi."] }
+	},
+	"temoins_insulte": ["Quel malpoli !", "Eh bien !", "Tu as entendu ça ?", "Pas très aimable, le voyageur...", "Hé ! Un peu de respect !"],
+
+	"confidences": [
+		{
+			"id": "travail", "choix": "Je cherche du travail.",
+			"heros": ["Je cherche du travail. N'importe quoi, du moment que ça paie."],
+			"reaction": ["Du travail ? Demande aux gens du village, il y a toujours à faire.", "Courageux ! Les bras ne sont jamais de trop ici."],
+			"rappel": ["Alors, tu as trouvé du travail ?", "Toujours à la recherche de travail ?"],
+			"rumeur": ["Il paraît que tu cherches du travail. C'est {source} qui me l'a dit."]
+		},
+		{
+			"id": "aventure", "choix": "Je cherche l'aventure.",
+			"heros": ["Je cherche l'aventure. Des terres inconnues, des trésors, des dangers..."],
+			"reaction": ["L'aventure ? À Valcreux ? Il ne se passe jamais rien ici... enfin, presque.", "Ha ! Les jeunes et leurs rêves de gloire !"],
+			"rappel": ["Alors, l'aventurier ? Toujours pas de dragon ?"],
+			"rumeur": ["Alors c'est toi, l'aventurier ? {source} m'a parlé de toi."]
+		},
+		{
+			"id": "passe", "choix": "Je ne fais que passer.",
+			"heros": ["Je ne fais que passer."],
+			"reaction": ["C'est ce qu'ils disent tous. Et puis ils restent.", "Profite bien de Valcreux, alors."],
+			"rappel": ["Tu es encore là ? Je croyais que tu ne faisais que passer !"]
+		},
+		{
+			"id": "loin", "choix": "Je viens de très loin.",
+			"heros": ["Je viens de très loin. D'un pays dont vous n'avez sûrement jamais entendu parler."],
+			"reaction": ["Vraiment ? Tu me raconteras un jour ?", "De très loin... Ça doit être dur, d'être loin de chez soi."],
+			"rappel": ["Ton pays ne te manque pas trop ?"],
+			"rumeur": ["{source} dit que tu viens d'un pays lointain. C'est vrai ?"]
+		},
+		{
+			"id": "memoire", "choix": "Je ne me souviens plus de mon passé.",
+			"heros": ["Pour être honnête... je ne me souviens de rien avant d'arriver ici."],
+			"reaction": ["Rien du tout ? Par tous les saints... Tu devrais en parler au vieil Aldric. Il sait des choses.", "Ça alors... Tu as peut-être reçu un coup sur la tête ?"],
+			"rappel": ["Alors, des souvenirs te reviennent ?", "Toujours rien, pour ta mémoire ?"],
+			"rumeur": ["{source} m'a dit que tu avais perdu la mémoire. C'est vrai ?", "Si tu veux un conseil : va voir Aldric."]
+		}
+	],
+
+	"rumeurs_au_heros": {
+		"insulte": ["{source} m'a raconté que tu avais insulté {cible}.", "Ici, on respecte les gens. Tiens-toi bien."],
+		"nom": ["Tu dois être {joueur}. {source} m'a parlé de toi."],
+		"lettre": ["Alors c'est toi qui as porté la lettre de Bram à Mira ? Tout le village en parle !"]
+	},
+	"rumeurs_vues": {
+		"insulte": ["J'ai vu comment tu as parlé à {cible}. Ce n'était pas joli."]
+	},
+
+	"potins": {
+		"insulte": [
+			[["a", "Tu sais quoi, {b} ? {joueur} a insulté {cible} !"], ["b", "Non ! Quel malpoli !"], ["a", "Je te jure."]],
+			[["a", "Méfie-toi de {joueur}."], ["b", "Pourquoi ?"], ["a", "Il a insulté {cible} devant tout le monde."], ["b", "Je m'en souviendrai..."]]
+		],
+		"nom": [
+			[["a", "Le voyageur s'appelle {joueur}."], ["b", "{joueur}... Je m'en souviendrai."]],
+			[["a", "Tu connais {joueur}, le nouveau ?"], ["b", "Pas encore. Il est comment ?"], ["a", "Curieux. Il parle à tout le monde."]]
+		],
+		"confidence:travail": [
+			[["a", "{joueur} cherche du travail."], ["b", "Ah ? Bram a toujours besoin de bras..."]]
+		],
+		"confidence:aventure": [
+			[["a", "{joueur} dit qu'il cherche l'aventure."], ["b", "L'aventure ? Ici ? Ha !"], ["a", "Tomas va adorer."]]
+		],
+		"confidence:loin": [
+			[["a", "{joueur} viendrait d'un pays lointain."], ["b", "Ça explique son drôle d'accent."]]
+		],
+		"confidence:memoire": [
+			[["a", "Tu savais que {joueur} a perdu la mémoire ?"], ["b", "Le pauvre... Aldric pourrait peut-être l'aider."]]
+		],
+		"lettre": [
+			[["a", "{joueur} a apporté une lettre de Bram à Mira !"], ["b", "Une lettre d'amour ?!"], ["a", "Chut ! Personne ne doit savoir."]]
+		]
+	},
+
+	"generales": [
+		[["a", "Tu as entendu, {b} ?"], ["b", "Entendu quoi ?"], ["a", "Des bruits, la nuit, dans la forêt."], ["b", "Encore les gobelins..."]],
+		[["a", "Il fait beau aujourd'hui."], ["b", "Pourvu que ça dure !"]],
+		[["a", "Tu viens à l'auberge ce soir ?"], ["b", "Si Gaspard ne me fait pas payer d'avance !"], ["a", "Ha ha !"]],
+		[["a", "Le seigneur augmente encore les impôts."], ["b", "Comme chaque année..."], ["a", "Un jour, ça va mal finir."]],
+		[["a", "Comment va ta famille, {b} ?"], ["b", "Très bien, merci. Et toi ?"], ["a", "On fait aller !"]],
+		[["a", "Aldric a encore parlé de son dragon."], ["b", "Pour la centième fois !"], ["a", "Et si c'était vrai ?"]]
+	],
+
+	"par_lieu": {
+		"puits": [
+			[["a", "L'eau est bien fraîche aujourd'hui."], ["b", "Rien de tel après une matinée de travail."]],
+			[["a", "Qu'est-ce que tu as mangé ce midi ?"], ["b", "Du pain de Mira, comme toujours."], ["a", "Comme tout le monde !"]]
+		],
+		"terrasse_auberge": [
+			[["a", "Une bonne bière après la journée !"], ["b", "Santé !"], ["a", "Santé !"]],
+			[["a", "Gaspard, ta soupe est trop salée."], ["b", "C'est pour que tu boives plus !"]],
+			[["a", "Tu connais l'histoire du chevalier et du crapaud ?"], ["b", "Oh non, pas encore..."]]
+		],
+		"marche": [
+			[["a", "Combien pour ces épices ?"], ["b", "Pour toi ? Le double !"], ["a", "Hé !"], ["b", "Je plaisante. Le prix normal."]],
+			[["a", "Les légumes de Léna sont magnifiques cette semaine."], ["b", "Elle a la main verte, c'est sûr."]]
+		],
+		"place": [
+			[["a", "Quelle animation sur la place aujourd'hui !"], ["b", "Bientôt la fête des moissons."]],
+			[["a", "Il paraît qu'un marchand de l'est va venir."], ["b", "Avec des tissus ?"], ["a", "Et des histoires !"]]
+		]
+	},
+
+	"specifiques": {
+		"bram|mira": [
+			[["b", "Bram ! Je t'ai gardé une miche."], ["a", "Mira, tu es un trésor."], ["b", "Et toi, tu me répares mon four ?"], ["a", "Marché conclu !"]]
+		],
+		"aldric|lena": [
+			[["a", "Léna, petite, ta grand-mère cultivait déjà ce champ."], ["b", "Je sais, Aldric. Vous me le dites tous les jours."], ["a", "Ah bon ?"]]
+		],
+		"gaspard|roland": [
+			[["b", "Gaspard, une bière, et sur l'ardoise."], ["a", "Ton ardoise est plus longue que mon comptoir, Roland !"]]
+		],
+		"lena|sana": [
+			[["b", "Léna ! Tes carottes se vendent comme des petits pains."], ["a", "Alors j'en planterai le double !"]]
+		],
+		"sana|tomas": [
+			[["b", "Sana, ce collier... cinq pièces ?"], ["a", "Vingt."], ["b", "Dix ?"], ["a", "Dix-huit, et c'est mon dernier mot."]]
+		],
+		"bram|roland": [
+			[["b", "Bram, mon épée est émoussée."], ["a", "Tu t'en sers pour couper du pain ou quoi ?"], ["b", "...Peut-être."]]
+		]
+	}
+}

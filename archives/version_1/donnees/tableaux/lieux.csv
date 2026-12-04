@@ -1,0 +1,4 @@
+﻿Identifiant;Nom;Sous-titre;Scène
+valcreux;Valcreux;Un village paisible, entre champs et forêt;res://jeu/cartes/valcreux/valcreux.tscn
+foret_est;Bois des Murmures;La route de l'est, à travers la forêt;res://jeu/cartes/foret_est/foret_est.tscn
+pierrelune;Pierrelune;Village de pierre, au pied des collines;res://jeu/cartes/pierrelune/pierrelune.tscn

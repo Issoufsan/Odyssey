@@ -1,0 +1,125 @@
+# monde.gd : le chef d'orchestre du monde.
+# Il garde LE héros (le même objet d'une zone à l'autre), charge la zone actuelle,
+# fait les passages entre zones (fondu au noir court, ou écran de chargement pour les longs trajets)
+# et règle la lumière (jour / nuit dehors, lumière fixe dedans).
+
+class_name Monde
+extends Node
+
+signal zone_changee(zone: Zone)   # Envoyé quand une nouvelle zone est installée.
+
+const DUREE_FONDU := 0.25          # Secondes pour passer au noir (et autant pour revenir).
+const DUREE_CHARGEMENT := 1.2      # Secondes d'écran de chargement pour un long trajet.
+
+var zone: Zone                     # La zone affichée.
+var heros: Heros                   # Le héros.
+var en_voyage := false             # Vrai pendant un passage (le héros ne peut plus bouger).
+var lumiere: CanvasModulate        # Teinte tout le monde (jour, nuit, intérieur).
+var voile: ColorRect               # Le rectangle noir du fondu.
+var titre_trajet: Label            # Le nom du lieu pendant un long trajet.
+var nom_du_lieu: Label             # Le nom du lieu affiché quelques secondes en arrivant.
+var _dernier_nom := ""             # Le dernier nom affiché (on ne le répète pas en revenant dans la même zone).
+
+
+func _ready() -> void:
+	add_to_group("monde")                                  # Le héros retrouve le monde grâce à ce groupe.
+	lumiere = CanvasModulate.new()                         # La teinte du monde.
+	add_child(lumiere)
+	var couche := CanvasLayer.new()                        # Une couche AU-DESSUS du jeu (la teinte ne l'assombrit pas).
+	couche.layer = 100
+	add_child(couche)
+	voile = ColorRect.new()                                # Le voile noir, transparent au départ.
+	voile.color = Color(0, 0, 0, 0)
+	voile.set_anchors_preset(Control.PRESET_FULL_RECT)     # Il couvre tout l'écran.
+	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE       # Il ne bloque pas la souris.
+	couche.add_child(voile)
+	titre_trajet = Label.new()                             # Le texte des longs trajets.
+	titre_trajet.set_anchors_preset(Control.PRESET_FULL_RECT)
+	titre_trajet.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titre_trajet.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	titre_trajet.visible = false
+	couche.add_child(titre_trajet)
+	nom_du_lieu = Label.new()                              # Le nom du lieu, en haut au centre.
+	nom_du_lieu.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	nom_du_lieu.position.y = 24
+	nom_du_lieu.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nom_du_lieu.add_theme_font_size_override("font_size", 20)
+	nom_du_lieu.add_theme_constant_override("outline_size", 6)
+	nom_du_lieu.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	nom_du_lieu.modulate.a = 0.0
+	couche.add_child(nom_du_lieu)
+	Horloge.nuit_changee.connect(_allumer_eclairages)      # À la tombée de la nuit : lanternes et fenêtres.
+
+
+# Démarre le monde : crée le héros et le pose dans la première zone.
+func demarrer(cible: Variant, case: Vector2i, regard: Vector2i, dossier_heros: String) -> void:
+	heros = Heros.new()
+	heros.name = "Heros"
+	heros.dossier_apparence = dossier_heros
+	_installer(cible, case, regard)
+
+
+# Passage vers une autre zone, avec fondu (ou écran de chargement si le trajet est long).
+func voyager(cible: Variant, case: Vector2i, regard: Vector2i, trajet_long := false, nom := "") -> void:
+	if en_voyage:                                          # Déjà en route : on ignore (pas de double passage).
+		return
+	en_voyage = true
+	await _fondu(1.0)                                      # Noir.
+	if trajet_long:                                        # Long trajet : le nom du lieu s'affiche un moment.
+		titre_trajet.text = "En route vers " + nom + "..."
+		titre_trajet.visible = true
+		await get_tree().create_timer(DUREE_CHARGEMENT).timeout
+		titre_trajet.visible = false
+	_installer(cible, case, regard)                        # On change de zone pendant que l'écran est noir.
+	await _fondu(0.0)                                      # Retour à l'image.
+	en_voyage = false
+
+
+# Fait aller le voile noir vers une opacité (1 = noir, 0 = transparent).
+func _fondu(opacite: float) -> void:
+	var animation := create_tween()
+	animation.tween_property(voile, "color:a", opacite, DUREE_FONDU)
+	await animation.finished
+
+
+# Remplace la zone actuelle par la nouvelle, et y pose le héros.
+func _installer(cible: Variant, case: Vector2i, regard: Vector2i) -> void:
+	var scene: PackedScene = cible if cible is PackedScene else load(cible)   # Un fichier ou une scène déjà chargée.
+	if zone:
+		heros.quitter_zone()                               # Le héros sort de l'ancienne zone (sans être détruit)...
+		zone.free()                                        # ... puis l'ancienne zone disparaît tout de suite.
+	zone = scene.instantiate()
+	add_child(zone)
+	heros.entrer_dans(zone, case, regard)                  # Le héros apparaît sur sa case d'arrivée.
+	_maj_lumiere()
+	_allumer_eclairages(Horloge.est_nuit())
+	_annoncer_lieu(zone.nom_de_la_zone)
+	zone_changee.emit(zone)
+
+
+# Affiche le nom du lieu (apparaît, reste 2 secondes, disparaît), seulement s'il a changé.
+func _annoncer_lieu(nom: String) -> void:
+	if nom == "" or nom == _dernier_nom:
+		return
+	_dernier_nom = nom
+	nom_du_lieu.text = nom
+	var animation := create_tween()
+	animation.tween_property(nom_du_lieu, "modulate:a", 1.0, 0.6)
+	animation.tween_interval(2.0)
+	animation.tween_property(nom_du_lieu, "modulate:a", 0.0, 0.8)
+
+
+func _process(_delta: float) -> void:
+	_maj_lumiere()
+
+
+# Dehors : la couleur de l'heure. Dedans : la lumière propre au lieu.
+func _maj_lumiere() -> void:
+	if zone:
+		lumiere.color = Horloge.couleur() if zone.exterieur else zone.lumiere_interieure
+
+
+# Allume (ou éteint) tout ce qui éclaire la nuit : lanternes, fenêtres...
+# Chaque objet concerné est dans le groupe "eclairage_nuit" et a une fonction allumer(oui).
+func _allumer_eclairages(nuit: bool) -> void:
+	get_tree().call_group("eclairage_nuit", "allumer", nuit)

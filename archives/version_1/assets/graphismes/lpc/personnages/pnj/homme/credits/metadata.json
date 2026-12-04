@@ -1,0 +1,187 @@
+{
+  "exportTimestamp": "2026-12-03T15-13-24",
+  "bodyType": "male",
+  "standardAnimations": {
+    "exported": {
+      "spellcast": [
+        "010 body_color__light_.png",
+        "100 human_male__light_.png",
+        "101 neutral__light_.png",
+        "130 bonnie__black_.png",
+        "035 cardigan__brown_.png",
+        "015 basic_shoes__brown_.png",
+        "020 pantaloons__black_.png"
+      ],
+      "thrust": [
+        "010 body_color__light_.png",
+        "100 human_male__light_.png",
+        "101 neutral__light_.png",
+        "130 bonnie__black_.png",
+        "035 cardigan__brown_.png",
+        "015 basic_shoes__brown_.png",
+        "020 pantaloons__black_.png"
+      ],
+      "walk": [
+        "010 body_color__light_.png",
+        "100 human_male__light_.png",
+        "101 neutral__light_.png",
+        "130 bonnie__black_.png",
+        "035 cardigan__brown_.png",
+        "015 basic_shoes__brown_.png",
+        "020 pantaloons__black_.png"
+      ],
+      "slash": [
+        "010 body_color__light_.png",
+        "100 human_male__light_.png",
+        "101 neutral__light_.png",
+        "130 bonnie__black_.png",
+        "035 cardigan__brown_.png",
+        "015 basic_shoes__brown_.png",
+        "020 pantaloons__black_.png"
+      ],
+      "shoot": [
+        "010 body_color__light_.png",
+        "100 human_male__light_.png",
+        "101 neutral__light_.png",
+        "130 bonnie__black_.png",
+        "035 cardigan__brown_.png",
+        "015 basic_shoes__brown_.png",
+        "020 pantaloons__black_.png"
+      ],
+      "hurt": [
+        "010 body_color__light_.png",
+        "100 human_male__light_.png",
+        "130 bonnie__black_.png",
+        "035 cardigan__brown_.png",
+        "015 basic_shoes__brown_.png",
+        "020 pantaloons__black_.png"
+      ],
+      "climb": [
+        "010 body_color__light_.png",
+        "100 human_male__light_.png",
+        "130 bonnie__black_.png",
+        "035 cardigan__brown_.png",
+        "015 basic_shoes__brown_.png",
+        "020 pantaloons__black_.png"
+      ],
+      "idle": [
+        "010 body_color__light_.png",
+        "100 human_male__light_.png",
+        "101 neutral__light_.png",
+        "130 bonnie__black_.png",
+        "035 cardigan__brown_.png",
+        "015 basic_shoes__brown_.png",
+        "020 pantaloons__black_.png"
+      ],
+      "jump": [
+        "010 body_color__light_.png",
+        "100 human_male__light_.png",
+        "101 neutral__light_.png",
+        "130 bonnie__black_.png",
+        "035 cardigan__brown_.png",
+        "015 basic_shoes__brown_.png",
+        "020 pantaloons__black_.png"
+      ],
+      "sit": [
+        "010 body_color__light_.png",
+        "100 human_male__light_.png",
+        "101 neutral__light_.png",
+        "130 bonnie__black_.png",
+        "035 cardigan__brown_.png",
+        "015 basic_shoes__brown_.png",
+        "020 pantaloons__black_.png"
+      ],
+      "emote": [
+        "010 body_color__light_.png",
+        "100 human_male__light_.png",
+        "101 neutral__light_.png",
+        "130 bonnie__black_.png",
+        "035 cardigan__brown_.png",
+        "015 basic_shoes__brown_.png",
+        "020 pantaloons__black_.png"
+      ],
+      "run": [
+        "010 body_color__light_.png",
+        "100 human_male__light_.png",
+        "101 neutral__light_.png",
+        "130 bonnie__black_.png",
+        "035 cardigan__brown_.png",
+        "015 basic_shoes__brown_.png",
+        "020 pantaloons__black_.png"
+      ],
+      "combat": [
+        "010 body_color__light_.png",
+        "100 human_male__light_.png",
+        "101 neutral__light_.png",
+        "130 bonnie__black_.png",
+        "035 cardigan__brown_.png",
+        "015 basic_shoes__brown_.png",
+        "020 pantaloons__black_.png"
+      ],
+      "1h_backslash": [
+        "010 body_color__light_.png",
+        "100 human_male__light_.png",
+        "101 neutral__light_.png",
+        "130 bonnie__black_.png",
+        "035 cardigan__brown_.png",
+        "015 basic_shoes__brown_.png",
+        "020 pantaloons__black_.png"
+      ],
+      "1h_halfslash": [
+        "010 body_color__light_.png",
+        "100 human_male__light_.png",
+        "101 neutral__light_.png",
+        "130 bonnie__black_.png",
+        "035 cardigan__brown_.png",
+        "015 basic_shoes__brown_.png",
+        "020 pantaloons__black_.png"
+      ]
+    },
+    "failed": {
+      "spellcast": [],
+      "thrust": [],
+      "walk": [],
+      "slash": [],
+      "shoot": [],
+      "hurt": [],
+      "climb": [],
+      "idle": [],
+      "jump": [],
+      "sit": [],
+      "emote": [],
+      "run": [],
+      "combat": [],
+      "1h_backslash": [],
+      "1h_halfslash": []
+    }
+  },
+  "customAnimations": {
+    "exported": {},
+    "failed": {}
+  },
+  "frameSize": 64,
+  "frameCounts": {},
+  "performance": {
+    "exportKind": "splitItemAnimations",
+    "totalMs": 10365.9,
+    "phasesMs": {
+      "render_imageLoadDecode_renderSingleItemAnimation": 2.1,
+      "render_composite_renderSingleItemAnimation": 19.6,
+      "pngEncode": 10288.7,
+      "zipFile": 22.9,
+      "staticFiles": 3.5
+    },
+    "counters": {
+      "pngEncodeCount": 103,
+      "totalPngBytes": 1057102,
+      "drawAndSliceCount": 0,
+      "zipFileEntryCount": 103,
+      "renderExtractAnimationFromCanvasCalls": 0,
+      "renderSingleItemCalls": 0,
+      "renderSingleItemAnimationCalls": 103,
+      "extractFramesFromAnimationBatchCount": 0,
+      "renderSliceCanvasForCustomAnimCalls": 0
+    },
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 OPR/140.0.0.0"
+  }
+}

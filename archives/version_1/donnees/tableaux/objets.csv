@@ -1,0 +1,10 @@
+﻿Identifiant;Catégorie;Nom;Soin (cœurs);Prix (pièces);Par case;Objet de mission;Description;Icône
+pain;Nourriture;Pain de Mira;1;3;5;non;Encore tiède.;I_C_Bread
+fromage;Nourriture;Fromage;1;4;5;non;Les gobelins en raffolent.;I_C_Cheese
+viande_crue;Nourriture;Viande crue;0.5;4;5;non;Meilleure cuite à l'auberge.;I_C_RawMeat
+viande_grillee;Nourriture;Viande grillée;2;8;5;non;Un régal.;I_C_Meat
+potion;Potion;Potion de soin;5;15;3;non;Le remède préféré des aventuriers.;P_Red01
+fourrure;Butin de chasse;Fourrure de loup;0;6;9;non;Sana en donne un bon prix.;I_WolfFur
+croc;Butin de chasse;Croc de loup;0;3;9;non;Un trophée de chasse.;I_Fang
+chapeau;Objet de mission;Vieux chapeau;0;0;1;oui;Pour l'épouvantail de Léna.;C_Hat01
+lettre;Objet de mission;Lettre de Bram;0;0;1;oui;Pour Mira. Ne l'ouvre pas !;I_Scroll

@@ -1,0 +1,368 @@
+# valcreux.gd : le village de départ, Valcreux (d'après le plan validé : plans/valcreux_plan_v2.png).
+# La carte est construite par le code, dans l'ordre :
+#   1. le sol (herbe, herbe haute, chemins de terre aux bords naturels, ruisseau) avec le peintre de terrain ;
+#   2. les maisons (maison.gd) ;
+#   3. les décors (decor.gd) : beaucoup de petits détails pour que le village ait l'air VIVANT ;
+#   4. la forêt tout autour ;
+#   5. les sorties.
+# Toutes les positions sont en CASES (1 case = 32 px). Le hasard a une graine fixe : la carte est toujours la même.
+
+extends Zone
+
+const TUILES := preload("res://jeu/monde/tuiles_exterieur.tres")   # Les tuiles LPC.
+const LARGEUR := 56                                                # Taille de la carte, en cases.
+const HAUTEUR := 44
+const PLACE := Vector2(26, 21)                                     # Le centre de la place (le puits).
+
+var hasard := RandomNumberGenerator.new()   # Le hasard (graine fixe).
+var pris := {}                              # Les cases déjà utilisées (chemin, eau, maison, décor) : on n'y pose plus rien.
+var cases_eau: Array[Vector2i] = []         # Les cases d'eau (bloquées, sauf sous le pont).
+var cases_chemin := {}                      # Les cases de chemin (case -> masque des coins) (on n'y met pas de décor qui bloque).
+var cases_pont := {}                        # Les cases d'eau où l'on marche (sur un pont).
+
+
+func _init() -> void:
+	nom_de_la_zone = "Valcreux"
+	for nom in ["Sol", "Obstacles"]:                          # Les calques que zone.gd attend.
+		var couche := TileMapLayer.new()
+		couche.name = nom
+		couche.tile_set = TUILES
+		add_child(couche)
+
+
+func _ready() -> void:
+	hasard.seed = 2026
+	_sol()
+	super()                                                   # zone.gd : calques, tri devant/derrière...
+	_maisons()
+	_place_et_rues()
+	_coins_de_vie()
+	_foret()
+	_herbe_et_fleurs()
+	_sorties()
+	_villageois()
+
+
+# ------------------------------------------------------------------ 1. LE SOL
+
+func _couche(nom: String, z: int) -> TileMapLayer:
+	var couche := TileMapLayer.new()
+	couche.name = nom
+	couche.tile_set = TUILES
+	couche.z_index = z
+	add_child(couche)
+	return couche
+
+
+func _sol() -> void:
+	var sol: TileMapLayer = $Sol
+	for x in LARGEUR:                                         # Herbe, avec quelques touffes ici et là.
+		for y in HAUTEUR:
+			var t := Vector2i(22, 3)
+			var r := hasard.randf()
+			if r < 0.10:
+				t = Vector2i(21 + hasard.randi_range(0, 2), 5)
+			sol.set_cell(Vector2i(x, y), 0, t)
+	# Herbe haute (plus foncée) : près de la forêt et dans les coins tranquilles.
+	var herbe := {}
+	for t in [[Vector2(6, 30), Vector2(4, 3)], [Vector2(50, 36), Vector2(4, 3)], [Vector2(44, 6), Vector2(3, 2)], [Vector2(20, 40), Vector2(3, 2)]]:
+		Terrain.tache(herbe, t[0], t[1], hasard.randi_range(0, 9))
+	Terrain.peindre(_couche("HerbeHaute", -10), herbe, Terrain.HERBE_HAUTE)
+	# Les chemins de terre (courbes douces).
+	var terre := {}
+	Terrain.tache(terre, PLACE, Vector2(5.5, 4), 1)                                             # La place.
+	Terrain.chemin(terre, Terrain.courbe(PLACE, Vector2(31.5, 17), Vector2(31, 8), Vector2(30, 0)), 2.4)   # Nord : lisière.
+	Terrain.chemin(terre, [PLACE, Vector2(33, 21.5), Vector2(42, 21.5), Vector2(49, 21), Vector2(56, 20.5)], 2.6)  # Grand-rue, vers l'est.
+	Terrain.chemin(terre, Terrain.courbe(PLACE, Vector2(25, 30), Vector2(20, 34), Vector2(19.5, 44)), 2.4)  # Sud : champs.
+	Terrain.chemin(terre, Terrain.courbe(PLACE, Vector2(20, 18), Vector2(15, 15.5), Vector2(7, 15.5)), 2.0) # Ouest : chez Aldren.
+	Terrain.chemin(terre, [Vector2(40.5, 21), Vector2(40.5, 15.5)], 1.6)                        # Ruelle de la chapelle.
+	Terrain.chemin(terre, [Vector2(31, 29.5), Vector2(53, 29.5)], 1.6)                          # Ruelle derrière la grand-rue (rang sud).
+	Terrain.chemin(terre, [Vector2(53, 29.5), Vector2(53, 21)], 1.6)
+	# Le ruisseau (assez large, il serpente du nord au sud, à l'ouest du village).
+	var eau := {}
+	var lit := Terrain.courbe(Vector2(14, -1), Vector2(10.5, 14), Vector2(17, 27), Vector2(9.5, 45))
+	Terrain.chemin(eau, lit, 3.2)
+	for p in eau.keys():                                      # Le chemin s'arrête au bord de l'eau (le pont couvre la jonction).
+		terre.erase(p)
+	var masques_terre := Terrain.peindre(_couche("Terre", -10), terre, Terrain.TERRE)
+	for c in masques_terre:
+		cases_chemin[c] = masques_terre[c]                    # (le masque : 15 = case entièrement en terre)
+		pris[c] = true
+	var masques_eau := Terrain.peindre(_couche("Eau", -10), eau, Terrain.EAU)
+	cases_eau = Terrain.cases_couvertes(masques_eau, 2)
+	for c in masques_eau:
+		pris[c] = true
+
+
+# ------------------------------------------------------------------ 2. LES MAISONS
+
+# Pose une maison. (x, bas) = coin bas-gauche du mur ; la porte donne sur la case (x + porte, bas).
+func _maison(x: int, bas: int, largeur: int, porte: int, reglages := {}) -> Maison:
+	var m := Maison.new()
+	m.largeur = largeur
+	m.porte_colonne = porte
+	m.fenetres = reglages.get("fenetres", _fenetres_auto(largeur, porte))
+	m.style_mur = reglages.get("mur", ["jaune", "blanc", "blanc", "pierre"][hasard.randi_range(0, 3)])
+	m.style_toit = reglages.get("toit", ["chaume", "chaume_brun"][hasard.randi_range(0, 1)])
+	m.style_porte = reglages.get("porte", ["rustique", "planches"][hasard.randi_range(0, 1)])
+	m.a_pignon = reglages.get("pignon", largeur >= 5 and hasard.randf() < 0.6)
+	m.a_cheminee = reglages.get("cheminee", true)
+	m.a_enseigne = reglages.has("enseigne")
+	m.enseigne = reglages.get("enseigne", "vide")
+	m.porte_ouvrable = reglages.get("entrer", false)
+	m.position = Vector2(x, bas) * Personnage.TAILLE_CASE
+	add_child(m)
+	for dx in range(-1, largeur + 1):                         # Le mur, le toit au-dessus et un tour autour : plus de décor ici.
+		for dy in range(-6, 1):
+			pris[Vector2i(x + dx, bas + dy)] = true
+	return m
+
+
+# Des fenêtres de chaque côté de la porte (une case sur deux).
+func _fenetres_auto(largeur: int, porte: int) -> Array[int]:
+	var liste: Array[int] = []
+	for c in largeur:
+		if abs(c - porte) >= 2 and c % 2 == porte % 2:
+			liste.append(c)
+	if liste.is_empty() and largeur > 2:
+		liste.append(0 if porte > 0 else largeur - 1)
+	return liste
+
+
+func _maisons() -> void:
+	# 1. Maison de Maître Aldren, à l'écart, après le pont.
+	_maison(3, 15, 6, 3, {"mur": "pierre", "toit": "chaume_brun", "entrer": true, "pignon": true})
+	# Au nord-ouest de la place : la boulangerie et sa voisine, côte à côte.
+	_maison(19, 16, 5, 2, {"mur": "jaune", "enseigne": "boulangerie", "entrer": true})
+	_maison(25, 16, 4, 1, {})
+	# Rang NORD de la grand-rue : l'auberge, puis les maisons alignées.
+	_maison(31, 19, 7, 3, {"mur": "blanc", "toit": "chaume", "enseigne": "auberge", "entrer": true, "pignon": true, "porte": "vitree"})
+	_maison(38, 15, 5, 2, {"mur": "pierre", "toit": "chaume_brun", "entrer": true, "pignon": true, "cheminee": false})   # chapelle
+	_maison(44, 19, 4, 1, {})
+	_maison(49, 19, 4, 2, {})
+	# Rang SUD de la grand-rue (portes vers la ruelle de derrière).
+	_maison(31, 28, 6, 2, {"mur": "pierre", "enseigne": "forge", "entrer": true})
+	_maison(38, 28, 4, 1, {})
+	_maison(43, 28, 4, 2, {})
+	_maison(48, 28, 4, 1, {})
+	# Au sud-ouest de la place : l'échoppe de Tessa, puis la maison du doyen.
+	_maison(19, 28, 5, 2, {"mur": "blanc", "enseigne": "poterie", "entrer": true})
+	_maison(25, 36, 5, 2, {"mur": "blanc", "toit": "chaume_brun", "pignon": true})
+
+
+# ------------------------------------------------------------------ 3. LES DÉCORS
+
+# Pose un décor si sa case est libre (sinon on ne fait rien). Renvoie le décor ou null.
+func _poser(nom: String, c: Vector2i, variante := -1, force := false) -> Decor:
+	if not force and (pris.has(c) or not bords_en_cases().has_point(c)):
+		return null
+	var fiche: Dictionary = CatalogueDecors.DECORS[nom]
+	if variante < 0:                                          # Variante au hasard.
+		variante = hasard.randi_range(0, fiche.get("variantes", []).size())
+	var d := Decor.poser(self, nom, c, variante)
+	for cc in d.cases_couvertes():
+		pris[cc] = true
+	return d
+
+
+func _place_et_rues() -> void:
+	var p := Vector2i(PLACE)
+	_poser("puits", p + Vector2i(0, 0), 0, true)
+	_poser("tableau_quetes", p + Vector2i(3, -3), 0, true)
+	_poser("etal_marchand", p + Vector2i(-5, 1), 0, true)
+	_poser("etal_marchand", p + Vector2i(1, 3), 1, true)
+	for c in [p + Vector2i(-2, 3), p + Vector2i(-1, 3), p + Vector2i(5, 2)]:
+		_poser("caisse_legumes", c, -1, true)
+	_poser("banc", p + Vector2i(-3, -3), 0, true)
+	_poser("banc", p + Vector2i(4, 1), 0, true)
+	_poser("statue", p + Vector2i(-5, -2), 0, true)
+	# Lampadaires le long des rues (allumés la nuit).
+	for c in [Vector2i(21, 18), Vector2i(31, 18), Vector2i(36, 23), Vector2i(43, 23), Vector2i(48, 19), Vector2i(29, 11), Vector2i(23, 26), Vector2i(17, 18), Vector2i(41, 17), Vector2i(20, 34), Vector2i(53, 23)]:
+		_poser("lampadaire", c, 0, true)
+	# Panneaux aux sorties.
+	_poser("panneau", Vector2i(32, 3), 0, true)
+	_poser("panneau", Vector2i(52, 18), 1, true)
+	_poser("panneau", Vector2i(22, 41), 0, true)
+
+
+# Petits groupes d'objets autour des maisons et des métiers : c'est ce qui rend le village vivant.
+func _coins_de_vie() -> void:
+	# Chez Aldren : potager clôturé, épouvantail, linge, bois coupé.
+	Decor.poser_enclos(self, Rect2i(2, 17, 7, 5), 2)
+	for x in range(3, 8):
+		_poser("culture", Vector2i(x, 18), x % 6, true)
+		_poser("culture", Vector2i(x, 19), (x + 2) % 6, true)
+	_poser("epouvantail", Vector2i(7, 20), 0, true)
+	for x in range(2, 9):
+		for y in range(17, 22):
+			pris[Vector2i(x, y)] = true
+	_poser("corde_a_linge", Vector2i(1, 13), 0)
+	_poser("tas_de_bois", Vector2i(9, 13))
+	_poser("souche", Vector2i(10, 16))
+	_poser("tonneau", Vector2i(2, 14))
+	# Boulangerie : sacs de farine, tonneaux.
+	for c in [Vector2i(18, 16), Vector2i(18, 15), Vector2i(24, 17)]:
+		_poser("sacs", c)
+	_poser("tonneaux", Vector2i(29, 16))
+	# Auberge : tonneaux, caisses, bancs, brasero devant la porte.
+	for c in [Vector2i(30, 19), Vector2i(30, 18), Vector2i(38, 19)]:
+		_poser(["tonneau", "tonneaux", "caisses"][hasard.randi_range(0, 2)], c, -1, true)
+	_poser("brasero", Vector2i(36, 20), 0, true)
+	# Chapelle : cimetière fermé par un muret, tombes, torches.
+	Decor.poser_ligne(self, "muret", Vector2i(44, 4), Vector2i(52, 4))
+	for i in 7:
+		var c := Vector2i(45 + i, 6 + (i % 2) * 3)
+		_poser(["stele", "croix_tombe", "stele_ancienne", "croix"][i % 4], c, -1)
+	_poser("torche", Vector2i(37, 15), 0, true)
+	_poser("torche", Vector2i(43, 15), 0, true)
+	for x in range(44, 53):
+		for y in range(4, 12):
+			pris[Vector2i(x, y)] = true
+	# Forge : enclume, forge allumée, bois, abreuvoir, tonneau d'eau.
+	_poser("forge", Vector2i(29, 30), 0, true)
+	_poser("enclume_forge", Vector2i(34, 30), 0, true)
+	_poser("tas_de_rondins", Vector2i(36, 31), 0)
+	_poser("abreuvoir", Vector2i(30, 32), 0)
+	_poser("seau", Vector2i(32, 31), 0)
+	# Arrière des maisons du rang sud : petits jardins, linge, poules (plus tard).
+	_poser("corde_a_linge", Vector2i(39, 31), 0)
+	_poser("caisses", Vector2i(42, 30))
+	_poser("bois_de_chauffage", Vector2i(47, 30))
+	for x in range(44, 48):
+		_poser("culture", Vector2i(x, 32), x % 6)
+	# Échoppe de Tessa : jardinières, caisses, poteries.
+	_poser("bac_a_fleurs", Vector2i(18, 28))
+	_poser("caisses_cerclees", Vector2i(24, 28))
+	_poser("coffre", Vector2i(18, 27))
+	# Enclos à moutons (les moutons viendront avec les animaux).
+	Decor.poser_enclos(self, Rect2i(38, 34, 9, 6), 3)
+	_poser("botte_de_foin", Vector2i(40, 36), 0, true)
+	_poser("abreuvoir", Vector2i(44, 37), 0, true)
+	for x in range(38, 47):
+		for y in range(34, 40):
+			pris[Vector2i(x, y)] = true
+	# Champs de blé/maïs au sud-est.
+	for x in range(48, 54):
+		for y in range(33, 37):
+			_poser("mais" if (x + y) % 3 else "culture", Vector2i(x, y), y % 6)
+	# Bords du ruisseau : roseaux et nénuphars.
+	for c in cases_eau:
+		if hasard.randf() < 0.05:
+			_poser("nenuphars", c, -1, true)
+	_pont(15)                                                 # Le pont de bois vers la maison d'Aldren.
+
+
+# Forêt dense sur les bords (sauf aux sorties). On ne peut pas y entrer : les cases sont bloquées.
+func _foret() -> void:
+	var sorties := [Rect2i(27, 0, 6, 6), Rect2i(50, 18, 6, 6), Rect2i(17, 38, 6, 6)]
+	for x in LARGEUR:
+		for y in HAUTEUR:
+			var c := Vector2i(x, y)
+			# Épaisseur de la forêt qui ondule le long de chaque bord.
+			var nord := 3.0 + 1.5 * sin(x * 0.45) + 1.0 * sin(x * 1.3)
+			var ouest := 2.0 + 1.2 * sin(y * 0.5 + 1.0)
+			var sud := 2.0 + 1.2 * sin(x * 0.6 + 2.0)
+			var est := 2.0 + 1.0 * sin(y * 0.7)
+			var dans := y < nord or x < ouest or y >= HAUTEUR - sud or x >= LARGEUR - est
+			if not dans or sorties.any(func(r): return r.has_point(c)) or cases_eau.has(c):
+				continue
+			occuper(c, self)                                  # Bloquée (la carte elle-même « occupe » la case).
+			pris[c] = true
+			if (x + y * 3) % 2 == 0 and hasard.randf() < 0.85:
+				var arbre: String = ["chene", "sapin", "arbre_rond", "sapin", "chene", "jeune_arbre"][hasard.randi_range(0, 5)]
+				Decor.poser(self, arbre, c, 0)
+			elif hasard.randf() < 0.3:
+				Decor.poser(self, ["buisson_rond", "buisson_feuillu"][hasard.randi_range(0, 1)], c, 0)
+	# Quelques arbres isolés dans le village (ombre, pommiers près des maisons).
+	for c in [Vector2i(12, 24), Vector2i(16, 25), Vector2i(23, 12), Vector2i(35, 11), Vector2i(47, 13), Vector2i(10, 20), Vector2i(34, 37), Vector2i(27, 31), Vector2i(14, 33), Vector2i(52, 26)]:
+		_poser(["pommier", "chene", "jeune_arbre"][hasard.randi_range(0, 2)], c, 0)
+
+
+# Fleurs, herbes, cailloux, champignons sur l'herbe libre : des petits détails partout.
+func _herbe_et_fleurs() -> void:
+	var fleurs := ["fleurs_rouges", "fleurs_jaunes", "fleurs_bleues", "fleurs_blanches", "fleurs_violettes", "fleurs_roses"]
+	for x in LARGEUR:
+		for y in HAUTEUR:
+			var c := Vector2i(x, y)
+			if pris.has(c):
+				continue
+			var r := hasard.randf()
+			if r < 0.06:
+				_poser(fleurs[hasard.randi_range(0, fleurs.size() - 1)], c)
+			elif r < 0.085:
+				_poser("herbe_haute", c)
+			elif r < 0.095:
+				_poser("cailloux", c)
+			elif r < 0.1:
+				_poser(["rocher", "champignons", "souche_petite"][hasard.randi_range(0, 2)], c)
+	# Les cases d'eau bloquent (sauf le tablier du pont).
+	for c in cases_eau:
+		if not cases_pont.has(c):
+			occuper(c, self)
+
+
+# ------------------------------------------------------------------ 4. LES SORTIES
+
+func _sortie(nom: String, cases_sortie: Rect2i, cible: String, arrivee: Vector2i, regard: Vector2i, long := false, destination := "") -> void:
+	var s := Sortie.new()
+	s.name = nom
+	s.cases = cases_sortie
+	s.zone_cible = cible
+	s.case_arrivee = arrivee
+	s.regard_arrivee = regard
+	s.trajet_long = long
+	s.nom_destination = destination
+	add_child(s)
+
+
+func _sorties() -> void:
+	# (Les zones voisines ne sont pas encore construites : on va dans les cartes d'essai en attendant.)
+	_sortie("VersLisiere", Rect2i(27, 0, 6, 1), "res://jeu/essai/essai_bois.tscn", Vector2i(12, 14), Vector2i.UP)
+	_sortie("VersHautegarde", Rect2i(55, 18, 1, 6), "res://jeu/essai/essai_prairie.tscn", Vector2i(2, 10), Vector2i.RIGHT, true, "Hautegarde")
+	_sortie("VersChamps", Rect2i(17, 43, 6, 1), "res://jeu/essai/essai_prairie.tscn", Vector2i(15, 2), Vector2i.DOWN)
+
+
+# ------------------------------------------------------------------ 5. LES VILLAGEOIS (provisoire)
+
+# En attendant les vrais habitants (horaires, métiers), quelques villageois se promènent.
+func _villageois() -> void:
+	var noms := ["bram", "mira", "lena", "roland", "sana", "gaspard"]
+	var places := [Vector2i(24, 23), Vector2i(34, 22), Vector2i(45, 22), Vector2i(22, 31), Vector2i(29, 13), Vector2i(33, 31)]
+	for i in noms.size():
+		if not est_libre(places[i]):
+			continue
+		var pnj := Pnj.new()
+		pnj.dossier_apparence = "res://assets/graphismes/lpc/personnages/pnj/%s/standard" % noms[i]
+		pnj.position = Vector2(places[i]) * Personnage.TAILLE_CASE
+		add_child(pnj)
+
+
+# Un pont de bois à rambardes, posé sur la rangée "y", qui enjambe toute la largeur du ruisseau.
+# Dessin LPC (base_out_atlas) : bout gauche (colonne 16), milieu (17) répété autant que nécessaire, bout droit (18) ;
+# 3 cases de haut : rambarde du haut, tablier (où l'on marche), rambarde du bas.
+func _pont(y: int) -> void:
+	var xs := []
+	for c in cases_eau:                                       # Les cases d'eau de cette rangée (et des deux voisines).
+		if abs(c.y - y) <= 1:
+			xs.append(c.x)
+	if xs.is_empty():
+		return
+	var x0: int = xs.min() - 1                                # Un peu de terre ferme de chaque côté.
+	var x1: int = xs.max() + 1
+	var image: Texture2D = load("res://assets/graphismes/lpc/decors/Atlas/base_out_atlas.png")
+	for x in range(x0, x1 + 1):
+		var colonne := 17                                     # Le milieu...
+		if x == x0:
+			colonne = 16                                      # ... sauf le bout gauche
+		elif x == x1:
+			colonne = 18                                      # ... et le bout droit.
+		var morceau := Sprite2D.new()
+		morceau.texture = image
+		morceau.region_enabled = true
+		morceau.region_rect = Rect2(colonne * 32, 16 * 32, 32, 96)   # Les 3 cases de haut d'un coup.
+		morceau.centered = false
+		morceau.position = Vector2(x * 32, (y - 1) * 32)
+		morceau.z_index = -8                                  # Sous les personnages, au-dessus de l'eau.
+		add_child(morceau)
+		cases_pont[Vector2i(x, y)] = true                     # Le tablier : on y marche.
+		pris[Vector2i(x, y)] = true

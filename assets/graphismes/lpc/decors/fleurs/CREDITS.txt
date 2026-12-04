@@ -1,0 +1,2 @@
+fleurs_couleurs.png : massifs de fleurs découpés dans decors/Atlas/terrain_atlas.png (LPC, voir les crédits de l'atlas),
+fond d'herbe retiré et pétales recolorés (rouge, jaune, bleu, blanc, violet, rose). Même licence que l'original (CC-BY-SA 3.0 / GPL 3.0).

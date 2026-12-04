@@ -1,0 +1,96 @@
+﻿Identifiant;Nom;Type;Apparition;Description;Secret
+heros;Le héros;personnage;Prologue;Terne (Sans-Talent) de 17 ans, créé par le joueur, muet. Porteur du Système.;non
+heros_vide;Vide n° 7;mystere;Ch. 6;Le héros est un Vide fabriqué par le Projet Réceptacle pour servir de corps à Séraphin.;oui
+systeme;Le Système;personnage;Prologue;Fenêtres bleues : niveaux, stats, compétences, Rituels, Éveils. Sa voix change au fil du jeu.;non
+metier;Le Métier à Dieux;mystere;Ch. 5;La vraie nature du Système : machine d'Ascalon qui récolte l'essence des dieux. Monter de niveau tue les dieux.;oui
+sept;Sept;personnage;Prologue;Écho née d'un Éclat de Sylve. Demande son prénom au héros. Sent les Éclats, entend les dieux pleurer.;non
+lysa;Lysa Corvain;personnage;Ch. 1;Archère rieuse. Espionne des Yeux de l'Aube. Trahit au ch. 4, arc de retrouvailles ensuite.;non
+mirelle;Mirelle Aubépine;personnage;Ch. 2;Érudite sarcastique, déchiffre l'ascalonien. Découvre la vérité sur le Système.;non
+garrek;Garrek Main-de-Cendre;personnage;Ch. 4;Varg ancien gladiateur, figure paternelle, cuisinier. Peut se sacrifier au ch. 5.;non
+heloise;Héloïse de Valtheris;personnage;Ch. 3;Princesse exilée pour avoir accusé l'Église. Compagne optionnelle, peut devenir reine.;non
+kael;Kael Dorran;personnage;Prologue;Rival prodige. Abandonne le héros dans la Crypte. Devient Champion de l'Aube.;non
+aldren;Maître Aldren;personnage;Prologue;Père adoptif, ancien Arpenteur boiteux. Connaît l'origine du héros. Tué fin ch. 1 (sauf quête secrète).;non
+corwin;Corwin Halde;personnage;Ch. 1;Grand-Maître de la Guilde, Arpenteur Astral. Enquête sur l'Église. Assassiné au ch. 3.;non
+voyageur;Le Voyageur Gris;personnage;Prologue;Vieillard conteur qui apparaît dans chaque région.;non
+zephyrine_secret;Voyageur = Zéphyrine;mystere;Ch. 6;Le Voyageur Gris est Zéphyrine, la Primordiale restée à demi consciente.;oui
+amaelle;Sœur Amaëlle;personnage;Avant le jeu;Prêtresse qui a volé le bébé héros pour le sauver. Ses 7 lettres sont cachées dans le monde.;non
+seraphin;Séraphin;antagoniste;Ch. 1;Grand Hiérophante de l'Église de l'Aube. Doux, souriant, aimable avec le héros.;non
+ordo;Ordo Ascaris;mystere;Ch. 6;Séraphin est le dernier Tisseur d'Ascalon, 1 100 ans. Veut devenir le dieu unique.;oui
+lira;Lira Ascaris;personnage;Avant le jeu;Fille d'Ordo, noyée par Vaëlis devenue folle. Origine de la haine d'Ordo envers les dieux.;oui
+morvane;Morvane, la Reine Pâle;antagoniste;Ch. 7;Liche des Terres Brisées. Crainte de tous. Garde le cœur du Métier. Ennemie ou alliée.;non
+ilian;Ilian Mercaz;antagoniste;Ch. 3;« Le Collectionneur », prince-marchand de la Ligue. Trafic d'Éclats et d'esclaves. Veut acheter Sept.;non
+gorn;Gorn;antagoniste;Ch. 1;Chef gobelin comique, puis menace réelle après avoir absorbé un Éclat volé.;non
+cendrine;Mère Cendrine;antagoniste;Ch. 3;Cheffe des Yeux de l'Aube, « mère » de Lysa. Boss au ch. 5.;non
+prophete;Le Prophète Sans-Voix;antagoniste;Ch. 2;Chef des Silencieux, veut ouvrir toutes les Brèches. Reflet inversé du héros.;non
+aldemar;Roi Aldemar IV;personnage;Ch. 3;Roi de Valtheris sous l'influence de l'Église. Meurt au ch. 7.;non
+ithriel;Doyenne Ithriel;personnage;Ch. 2;Cheffe du Concile Sylvan, mémoire de « l'avant ».;non
+durgan;Thane Durgan Pierrefer;personnage;Ch. 3;Chef Korrish face à son frère qui veut vendre les mines.;non
+rasha;Khane Rasha des Sables;personnage;Ch. 4;Unificatrice des clans Vargs contre l'esclavage.;non
+aurel;Aurel;dieu;Ch. 7;Primordial de la Lumière et de l'Ordre. Son cœur est enchaîné sous Aubenor.;non
+sylve;Sylve;dieu;Prologue;Primordiale de la Vie et des forêts. A créé Sept.;non
+nyxa;Nyxa;dieu;Ch. 2;Primordiale de la Nuit et des rêves.;non
+korrun;Korrun;dieu;Ch. 3;Primordial de la Pierre et de la Forge.;non
+ishkar;Ishkar;dieu;Ch. 4;Primordial de la Flamme et de la Volonté.;non
+vaelis;Vaëlis;dieu;Ch. 5;Primordiale des Eaux et de la Mémoire.;non
+zephyrine;Zéphyrine;dieu;Ch. 6;Primordiale des Vents et de la Liberté.;non
+eglise;Église de l'Aube;faction;Prologue;Officiellement : purifier le monde. En vrai : récolter les Éclats pour Séraphin.;non
+yeux;Les Yeux de l'Aube;faction;Ch. 1;Espions et assassins secrets de l'Église.;oui
+guilde;Guilde des Arpenteurs;faction;Prologue;Explore et ferme les Brèches. Rangs Fer à Astral. Divisée.;non
+valtheris;Royaume de Valtheris;faction;Prologue;Royaume humain, capitale Aubenor.;non
+concile;Concile Sylvan;faction;Ch. 2;Peuple des forêts, méfiant.;non
+korrish;Empire Korrish;faction;Ch. 3;Nains des montagnes, guerre civile qui couve.;non
+clans;Clans de Sahr'Ka;faction;Ch. 4;Vargs nomades.;non
+ligue;Ligue Marchande;faction;Ch. 3;Commerce et trafic d'Éclats.;non
+cour_pale;Cour Pâle;faction;Ch. 7;Les serviteurs de Morvane.;non
+silencieux;Les Silencieux;faction;Ch. 2;Culte fanatique des Brèches.;non
+meche;La Mèche;faction;Ch. 1;Réseau clandestin des Ternes (Sans-Talent).;non
+r_val;Val d'Aube;region;Prologue;Plaines, forêts, villages. Région de départ.;non
+r_brume;Tourbières d'Ombrebrume;region;Ch. 2;Marais violets et brumes.;non
+r_korrun;Monts de Korrun;region;Ch. 3;Montagnes, forges, cités souterraines.;non
+r_sahrka;Désert de Sahr'Ka;region;Ch. 4;Dunes rouges, cités de grès, arène.;non
+r_cote;Côte des Souvenirs;region;Ch. 5;Ports, phares, villes englouties.;non
+r_archipel;Archipel Céleste;region;Ch. 6;Îles flottantes.;non
+r_brisees;Terres Brisées et Aubenor;region;Ch. 7;Ruines d'Ascalon et capitale.;non
+valcreux;Valcreux;lieu;Prologue;Village du héros.;non
+pierrelune;Pierrelune;lieu;Ch. 1;Village de carriers.;non
+hautegarde;Hautegarde;lieu;Ch. 1;Ville fortifiée, siège de la Guilde.;non
+aubenor;Aubenor;lieu;Ch. 7;Capitale blanche et dorée, bâtie sur la Cathédrale-Cœur.;non
+d_crypte;Crypte des Racines;donjon;Prologue;Salle secrète du Système et cocon de Sept.;non
+d_mine;Mine Chantante;donjon;Ch. 1;Galeries qui chantent des souvenirs de Sylve.;non
+d_breche_rouge;Brèche Rouge de Pierrelune;donjon;Ch. 1;Rupture de donjon dans le village. Choix sauver / poursuivre.;non
+d_sommeil;Sommeil Profond;donjon;Ch. 2;Donjon de rêve qui change selon tes peurs.;non
+d_forge;Forge Silencieuse;donjon;Ch. 3;La forge éteinte de Korrun.;non
+d_arene;Arène Éternelle;donjon;Ch. 4;Combats d'épreuves.;non
+d_archives;Archives Englouties;donjon;Ch. 5;Bibliothèque d'Ascalon sous la mer.;non
+d_bastion;Bastion-Gris;donjon;Ch. 5;Île-prison de l'Église.;non
+d_spirale;Spirale des Vents;donjon;Ch. 6;Tour verticale.;non
+d_cathedrale;Cathédrale-Cœur;donjon;Finale;Sous Aubenor, le cœur enchaîné d'Aurel.;non
+b_gardien;Gardien Sans Visage;boss;Prologue;Pleure avec une voix de femme en mourant.;non
+b_racines;Roi des Racines Pourries;boss;Ch. 1;Treant infecté, cauchemar de Sylve.;non
+b_dame;Dame du Sommeil;boss;Ch. 2;Fragment de Nyxa. Premier choix « ABSORBER ? ».;non
+b_marteau;Marteau Sans Bras;boss;Ch. 3;Armure animée par la colère de Korrun.;non
+b_ishkhan;Ishkhan, le Dernier Champion;boss;Ch. 4;Guerrier-souvenir qui combat depuis mille ans.;non
+b_maree;La Marée qui se Souvient;boss;Ch. 5;Vaëlis revivant le raz-de-marée.;non
+b_roc;Le Roc Sans Ailes;boss;Ch. 6;Oiseau-dieu enchaîné.;non
+c_prologue;Prologue : Sans-Talent;chapitre;Prologue;La Crypte, le Système, Sept, le prénom.;non
+c_1;Chapitre 1 : Le Joueur;chapitre;Ch. 1;Guilde, Lysa, Séraphin, Brèche Rouge, mort d'Aldren.;non
+c_2;Chapitre 2 : Ce que rêvent les dieux;chapitre;Ch. 2;Mirelle, premier ABSORBER, les Silencieux.;non
+c_3;Chapitre 3 : La Forge Silencieuse;chapitre;Ch. 3;Politique Korrish, Héloïse, mort de Corwin, Kael béni.;non
+c_4;Chapitre 4 : Sable et Trahison;chapitre;Ch. 4;Garrek, Ilian, trahison de Lysa.;non
+c_5;Chapitre 5 : La Mer des Souvenirs;chapitre;Ch. 5;Révélation n° 1, Bastion-Gris, sacrifice de Garrek.;non
+c_6;Chapitre 6 : Ce que le vent sait;chapitre;Ch. 6;Révélation n° 2, duel contre Kael.;non
+c_7;Chapitre 7 : Les Terres Brisées;chapitre;Ch. 7;Morvane, guerre à Aubenor, mort du roi.;non
+c_finale;Finale : Le Métier à Dieux;chapitre;Finale;Séraphin en 3 phases, choix final.;non
+f_ascension;Fin : Ascension;fin;Finale;Faim très haute, Sept absorbée. Le héros devient dieu unique.;oui
+f_possession;Fin : Possession;fin;Finale;Liens faibles. Séraphin prend le corps du héros.;oui
+f_rupture;Fin : Rupture finale;fin;Finale;Le Système est brisé, la magie disparaît.;oui
+f_reveil;Fin : Réveil;fin;Finale;Faim basse, Sept libre, Morvane alliée : les dieux renaissent.;oui
+f_huitieme;Fin secrète : Le Huitième;fin;Finale;Toutes les quêtes, lettres, armes Primordiales : le Métier devient gardien.;oui
+q_lettre;La lettre jamais envoyée;quete;Ch. 1;Un vieux soldat de Pierrelune et son fils.;non
+q_loup;Le loup blanc;quete;Ch. 1;Épargner une louve qui reviendra au ch. 7.;non
+q_moine;Le moine qui ne veut pas se réveiller;quete;Ch. 2;Le réveiller ou le laisser rêver.;non
+q_marteau;Le marteau du père;quete;Ch. 3;Forger la première arme Exotique.;non
+q_frere;Le frère de l'arène;quete;Ch. 4;Quête personnelle de Garrek.;non
+q_bouteille;La bouteille de 1 000 ans;quete;Ch. 5;Dernière lettre de Lira : option unique face à Séraphin.;non
+q_meche;La Mèche;quete;Ch. 1;Aider ou dénoncer le réseau des Ternes.;non
+q_lettres;Les lettres d'Amaëlle;quete;Ch. 1;7 lettres cachées qui racontent le Projet Réceptacle.;non
