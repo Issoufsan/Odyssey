@@ -47,7 +47,7 @@ func entrer_dans(nouvelle_zone: Zone, c: Vector2i, direction: Vector2i) -> void:
 func _finir_pas() -> void:
 	super()
 	var sortie := zone.sortie_a(case)
-	if sortie and not sortie.demande_action:
+	if sortie and not sortie.demande_action:                  # (Rare : sortie où l'on part en marchant dessus.)
 		var monde := get_tree().get_first_node_in_group("monde") as Monde
 		if monde:
 			monde.voyager(sortie.cible(), sortie.case_arrivee, sortie.regard_arrivee, sortie.trajet_long, sortie.nom_destination)
@@ -72,7 +72,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
-# Ce qui est devant le héros, s'il y a quelque chose avec quoi agir (villageois, panneau, porte), sinon null.
+# Ce qui est devant le héros, s'il y a quelque chose avec quoi agir, sinon null :
+# villageois (même derrière un comptoir), objet à regarder, porte, sortie.
 func cible_devant() -> Node:
 	if zone == null:
 		return null
@@ -80,10 +81,20 @@ func cible_devant() -> Node:
 	var qui = zone.occupants.get(devant)
 	if qui is Pnj:
 		return qui
-	if qui is Decor and qui.est_interactif():
-		return qui
+	if qui is Decor and qui.type == "comptoir":               # Un comptoir : on parle à celui qui est derrière.
+		var derriere = zone.occupants.get(devant + regard)
+		if derriere is Pnj:
+			return derriere
 	if qui is Maison and qui.case_de_la_porte() == devant:   # Face à une porte.
 		return qui
+	var objet := zone.objet_interactif_a(devant)              # Un objet (même accroché au mur ou posé sur une table).
+	if objet:
+		return objet
+	var sortie := zone.sortie_a(devant)                       # Face à une sortie (porte d'un intérieur)...
+	if sortie == null:
+		sortie = zone.sortie_a(case)                          # ... ou debout dessus (bord de la carte).
+	if sortie and sortie.demande_action:
+		return sortie
 	return null
 
 
@@ -98,12 +109,18 @@ func interagir() -> bool:
 		monde.dialogue.ouvrir(cible.repliques_pour(self), cible.nom_affiche)
 		monde.dialogue.fini.connect(cible.fin_de_discussion, CONNECT_ONE_SHOT)
 	elif cible is Decor:
-		monde.dialogue.ouvrir([cible.texte()])                # Panneau, tableau : on lit.
+		if cible.action == "dormir":                          # Un lit : on propose de dormir.
+			monde.dialogue.ouvrir(["Dormir jusqu'au matin ?"], "", ["Oui", "Non"])
+			monde.dialogue.choisi.connect(func(i): if i == 0: monde.dormir(), CONNECT_ONE_SHOT)
+		else:
+			monde.dialogue.ouvrir([cible.texte()])            # Panneau, bibliothèque, cheminée... : un petit texte.
 	elif cible is Maison:
 		if cible.porte_ouvrable and cible.interieur != "":
 			entrer(cible)
 		else:
 			monde.dialogue.ouvrir([cible.texte_porte_fermee]) # Porte fermée : on frappe.
+	elif cible is Sortie:
+		partir(cible)
 	return true
 
 
@@ -114,14 +131,22 @@ func entrer(maison: Maison) -> void:
 		monde.voyager(maison.interieur, maison.case_interieur, Vector2i.UP)
 
 
-# Il marche vers une porte ouverte : il entre directement (décision : on entre en marchant).
-func tenter_pas(direction: Vector2i) -> bool:
-	var ok := super(direction)
-	if not ok and zone:
-		var qui = zone.occupants.get(case + direction)
-		if qui is Maison and qui.case_de_la_porte() == case + direction and qui.porte_ouvrable and qui.interieur != "":
-			entrer(qui)
-	return ok
+# Prend une sortie (bord de carte, porte d'un intérieur).
+func partir(sortie: Sortie) -> void:
+	var monde := _monde()
+	if monde:
+		monde.voyager(sortie.cible(), sortie.case_arrivee, sortie.regard_arrivee, sortie.trajet_long, sortie.nom_destination)
+
+
+# Le texte du bandeau en bas de l'écran pour la cible (vide = pas de bandeau).
+func texte_bandeau(cible: Node) -> String:
+	if cible is Sortie:
+		return cible.texte_bandeau() + "   [E]"
+	if cible is Maison:
+		if cible.porte_ouvrable and cible.interieur != "":
+			return (cible.nom_lieu if cible.nom_lieu != "" else "Entrer") + "   [E]"
+		return "Frapper   [E]"
+	return ""
 
 
 func _process(delta: float) -> void:
@@ -163,9 +188,20 @@ func lire_direction() -> Vector2i:
 	return Vector2i.ZERO
 
 
-# Affiche le « E » au-dessus de la case devant le héros, s'il y a quelque chose à faire.
+# Affiche le « E » au-dessus de ce qu'on peut utiliser, et le bandeau (destination, nom du lieu).
+# (Recalculé seulement quand le héros change de case ou de direction : rapide, même avec 400 objets.)
+var _dernier_etat := []
+
+
 func _maj_indice() -> void:
+	var etat := [case, regard, en_mouvement, bloque(), zone]
+	if etat == _dernier_etat:
+		return
+	_dernier_etat = etat
 	var cible := cible_devant() if not en_mouvement and not bloque() else null
-	indice.visible = cible != null
+	indice.visible = cible != null and not cible is Sortie
 	if cible:
 		indice.position = Vector2(regard * TAILLE_CASE) + Vector2(-3, -62)
+	var monde := _monde()
+	if monde:
+		monde.montrer_bandeau(texte_bandeau(cible) if cible else "")

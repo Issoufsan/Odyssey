@@ -45,3 +45,5 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 		poser("banc_eglise", 7, y)            # ... à droite.
 	poser("candelabre", 0, 9)                 # Deux chandeliers près de la porte.
 	poser("candelabre", 10, 9)  # Encore un chandelier.
+	# --- L'HABITANT ---
+	habitant("Frère Anselme", "roland", 5, 3, ["Que l'Aube te garde, mon enfant.", "On dit que les Primordiaux veillaient sur nous, autrefois. Je prie pour qu'ils reviennent."])

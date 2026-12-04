@@ -112,6 +112,7 @@ func _maison(x: int, bas: int, largeur: int, porte: int, reglages := {}) -> Mais
 	m.enseigne = reglages.get("enseigne", "vide")
 	m.porte_ouvrable = reglages.get("entrer", false)
 	m.interieur = reglages.get("interieur", "")
+	m.nom_lieu = reglages.get("nom", "")
 	m.position = Vector2(x, bas) * Personnage.TAILLE_CASE
 	add_child(m)
 	for dx in range(-1, largeur + 1):                         # Le mur, le toit au-dessus et un tour autour : plus de décor ici.
@@ -133,22 +134,22 @@ func _fenetres_auto(largeur: int, porte: int) -> Array[int]:
 
 func _maisons() -> void:
 	# 1. Maison de Maître Aldren, à l'écart, après le pont.
-	_maison(3, 15, 6, 3, {"mur": "pierre", "toit": "chaume_brun", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/maison_aldren.tscn", "pignon": true})
+	_maison(3, 15, 6, 3, {"mur": "pierre", "toit": "chaume_brun", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/maison_aldren.tscn", "nom": "Chez Maître Aldren", "pignon": true})
 	# Au nord-ouest de la place : la boulangerie et sa voisine, côte à côte.
-	_maison(19, 16, 5, 2, {"mur": "jaune", "enseigne": "boulangerie", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/boulangerie.tscn"})
+	_maison(19, 16, 5, 2, {"mur": "jaune", "enseigne": "boulangerie", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/boulangerie.tscn", "nom": "Boulangerie de Mère Odile"})
 	_maison(25, 16, 4, 1, {})
 	# Rang NORD de la grand-rue : l'auberge, puis les maisons alignées.
-	_maison(31, 19, 7, 3, {"mur": "blanc", "toit": "chaume", "enseigne": "auberge", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/auberge.tscn", "pignon": true, "porte": "vitree"})
-	_maison(38, 15, 5, 2, {"mur": "pierre", "toit": "chaume_brun", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/chapelle.tscn", "pignon": true, "cheminee": false})   # chapelle
+	_maison(31, 19, 7, 3, {"mur": "blanc", "toit": "chaume", "enseigne": "auberge", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/auberge.tscn", "nom": "Auberge « La Lanterne Basse »", "pignon": true, "porte": "vitree"})
+	_maison(38, 15, 5, 2, {"mur": "pierre", "toit": "chaume_brun", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/chapelle.tscn", "nom": "Chapelle de l'Aube", "pignon": true, "cheminee": false})   # chapelle
 	_maison(44, 19, 4, 1, {})
 	_maison(49, 19, 4, 2, {})
 	# Rang SUD de la grand-rue (portes vers la ruelle de derrière).
-	_maison(31, 28, 6, 2, {"mur": "pierre", "enseigne": "forge", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/forge.tscn"})
+	_maison(31, 28, 6, 2, {"mur": "pierre", "enseigne": "forge", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/forge.tscn", "nom": "Forge de Brunn"})
 	_maison(38, 28, 4, 1, {})
 	_maison(43, 28, 4, 2, {})
 	_maison(48, 28, 4, 1, {})
 	# Au sud-ouest de la place : l'échoppe de Tessa, puis la maison du doyen.
-	_maison(19, 28, 5, 2, {"mur": "blanc", "enseigne": "poterie", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/echoppe.tscn"})
+	_maison(19, 28, 5, 2, {"mur": "blanc", "enseigne": "poterie", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/echoppe.tscn", "nom": "Échoppe de Tessa"})
 	_maison(25, 36, 5, 2, {"mur": "blanc", "toit": "chaume_brun", "pignon": true})
 
 
@@ -323,9 +324,9 @@ func _sortie(nom: String, cases_sortie: Rect2i, cible: String, arrivee: Vector2i
 
 func _sorties() -> void:
 	# (Les zones voisines ne sont pas encore construites : zones PROVISOIRES, avec un chemin de retour.)
-	_sortie("VersLisiere", Rect2i(27, 0, 6, 1), "res://jeu/essai/provisoire_lisiere.tscn", Vector2i(15, 18), Vector2i.UP)
-	_sortie("VersHautegarde", Rect2i(55, 18, 1, 6), "res://jeu/essai/provisoire_route.tscn", Vector2i(1, 10), Vector2i.RIGHT, true, "la Vieille Route")
-	_sortie("VersChamps", Rect2i(17, 43, 6, 1), "res://jeu/essai/provisoire_champs.tscn", Vector2i(15, 1), Vector2i.DOWN)
+	_sortie("VersLisiere", Rect2i(27, 0, 6, 1), "res://jeu/essai/provisoire_lisiere.tscn", Vector2i(15, 18), Vector2i.UP, false, "La Lisière")
+	_sortie("VersHautegarde", Rect2i(55, 18, 1, 6), "res://jeu/essai/provisoire_route.tscn", Vector2i(1, 10), Vector2i.RIGHT, true, "La Vieille Route (vers Hautegarde)")
+	_sortie("VersChamps", Rect2i(17, 43, 6, 1), "res://jeu/essai/provisoire_champs.tscn", Vector2i(15, 1), Vector2i.DOWN, false, "Champs et moulin")
 
 
 # ------------------------------------------------------------------ 5. LES VILLAGEOIS (provisoire)
@@ -338,7 +339,7 @@ const HABITANTS := [
 	["lena", "Léna", Vector2i(45, 22), true, ["Tu n'as pas vu mon chapeau ? Le vent l'a encore emporté..."]],
 	["roland", "Roland", Vector2i(22, 31), true, ["Hmpf. Un Sans-Talent qui traîne... Va donc aider à la forge."]],
 	["sana", "Sana", Vector2i(29, 13), true, ["Le chemin du nord mène au Bois des Murmures.", "Ma grand-mère dit qu'il ne faut jamais y entrer après la tombée de la nuit."]],
-	["gaspard", "Brunn le forgeron", Vector2i(33, 31), false, ["*Clang* *Clang*", "Le métal, c'est comme les gens : il faut le chauffer pour voir ce qu'il vaut."]],
+	["homme", "Joren l'apprenti", Vector2i(33, 31), false, ["Maître Brunn est à l'intérieur. Moi, je surveille le feu.", "Un jour, c'est moi qui forgerai les épées des aventuriers de la Guilde !"]],
 ]
 
 

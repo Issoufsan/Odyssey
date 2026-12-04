@@ -22,7 +22,7 @@ func _init() -> void:  # Les réglages de la pièce.
 
 func meubler() -> void:  # Les meubles, les objets et les lumières.
 	# --- LE COIN DES LITS (à gauche) ---
-	poser("lit", 0, 1, 2)                         # Le lit du héros (draps blancs), la tête contre le mur.
+	poser("lit", 0, 1, 2).action = "dormir"       # Le lit du héros (draps blancs), la tête contre le mur : on peut y dormir.
 	poser("petite_table", 1, 0)                   # La table de chevet, entre les deux lits...
 	poser_sur("bougie", 1, 0, Vector2(0, -18))    # ... avec sa bougie.
 	poser("lit", 2, 1, 1)                         # Le lit d'Aldren (couverture rouge).
@@ -56,3 +56,10 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	poser("commode", 9, 6)                        # ... et une commode.
 	poser("tache", 3, 5)                          # Le plancher a vécu.
 	poser("tapis_long", 4, 6, 0)                  # Un tapis à l'entrée (on marche dessus).
+	# --- LES HABITANTS ET CE QU'ON PEUT FAIRE ---
+	textes = {
+		"placard": "Les livres de Maître Aldren : récits de voyage, cartes, et un vieux traité sur les Brèches.",
+		"carte_murale": "La carte d'Aldren. Des croix rouges marquent des endroits que tu ne connais pas.",
+		"epees_murales": "La vieille épée d'Aldren. Il refuse de dire où il l'a eue.",
+	}
+	habitant("Maître Aldren", "aldric", 8, 3, ["Ah, te voilà ! Bien dormi ?", "Je dois passer voir le doyen. Va faire un tour au village...", "... mais ne t'approche pas de la lisière, compris ?"])

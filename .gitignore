@@ -4,3 +4,4 @@ outils_*/
 tests/resultats.txt
 *.tmp
 captures/*.png
+tests/sortie_complete.txt

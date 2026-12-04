@@ -89,19 +89,88 @@ func test_porte_fermee() -> void:
 	verifier(not monde.en_voyage, "On entre dans une maison fermée")
 
 
-# On entre en marchant dans une porte ouverte, et on ressort en marchant sur le seuil.
+# Décision 2026-12-05 : on entre avec E (plus en marchant), et on sort avec E face à la porte.
 func test_entrer_et_sortir() -> void:
-	var monde: Monde = await _monde(Vector2i(6, 8), Vector2i.DOWN)
-	monde.heros.tenter_pas(Vector2i.UP)
+	var monde: Monde = await _monde(Vector2i(6, 8), Vector2i.UP)
+	var h := monde.heros
+	h.tenter_pas(Vector2i.UP)                                  # Marcher dans la porte : il ne se passe rien.
+	for i in 20:
+		await arbre().process_frame
+	verifier(not monde.en_voyage and monde.zone.nom_de_la_zone == "Bac à sable (test)", "On entre en marchant (il faut E)")
+	h._dernier_etat = []
+	h._maj_indice()
+	verifier(monde.bandeau.visible and "Intérieur de test" in monde.texte_du_bandeau.text, "Le nom du lieu n'est pas montré devant la porte")
+	verifier(h.interagir(), "E ne fait rien devant la porte")
 	var dedans: bool = await _attendre(func(): return monde.zone.nom_de_la_zone == "Intérieur de test" and not monde.en_voyage)
-	verifier(dedans, "On n'entre pas en marchant dans la porte")
-	egal(monde.heros.case, Vector2i(5, 6), "Mauvaise case en entrant")
+	verifier(dedans, "E n'ouvre pas la porte")
+	egal(h.case, monde.zone.case_entree(), "Mauvaise case en entrant")
 	verifier(not monde.zone.exterieur, "L'intérieur n'est pas marqué « dedans » (lumière)")
-	monde.heros.tenter_pas(Vector2i.DOWN)
+	h.tenter_pas(Vector2i.DOWN)                                # Marcher vers le seuil : bloqué, il se tourne.
+	await arbre().process_frame
+	verifier(not h.en_mouvement, "On peut marcher dans le seuil de la porte")
+	verifier(h.cible_devant() is Sortie, "Face à la porte, la sortie n'est pas proposée")
+	h.interagir()
 	var dehors: bool = await _attendre(func(): return monde.zone.nom_de_la_zone == "Bac à sable (test)" and not monde.en_voyage)
-	verifier(dehors, "On ne ressort pas")
-	egal(monde.heros.case, Vector2i(6, 8), "On ne ressort pas devant la porte")
-	egal(monde.heros.regard, Vector2i.DOWN, "En sortant, le héros devrait regarder vers le bas")
+	verifier(dehors, "On ne ressort pas avec E")
+	egal(h.case, Vector2i(6, 8), "On ne ressort pas devant la porte")
+	egal(h.regard, Vector2i.DOWN, "En sortant, le héros devrait regarder vers le bas")
+
+
+func _interieur_test() -> Monde:
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer("res://jeu/essai/bac_a_sable_interieur.tscn", Vector2i(-1, -1), Vector2i.UP, HEROS)
+	await arbre().process_frame
+	return monde
+
+
+# On parle à la marchande À TRAVERS le comptoir.
+func test_parler_par_dessus_un_comptoir() -> void:
+	var monde: Monde = await _interieur_test()
+	var h := monde.heros
+	var p := monde.zone.get_node("Marchande") as Pnj
+	var comptoir := monde.zone.occupants.get(p.case + Vector2i.DOWN) as Decor
+	verifier(comptoir != null and comptoir.type == "comptoir", "La marchande n'est pas derrière le comptoir")
+	h.quitter_zone()
+	h.entrer_dans(monde.zone, p.case + Vector2i(0, 2), Vector2i.UP)
+	egal(h.cible_devant(), p, "Face au comptoir, on ne peut pas parler à la marchande")
+	h.interagir()
+	verifier(monde.dialogue.ouverte and monde.dialogue.nom.text == "Marchande", "Pas de dialogue à travers le comptoir")
+
+
+# Regarder un objet d'intérieur (bibliothèque) affiche son texte.
+func test_regarder_un_objet() -> void:
+	var monde: Monde = await _interieur_test()
+	var h := monde.heros
+	var placard: Decor = monde.zone.get_children().filter(func(n): return n is Decor and n.type == "placard")[0]
+	var devant := placard.case_ancrage() + Vector2i.DOWN
+	while not monde.zone.est_libre(devant):
+		devant += Vector2i.DOWN
+	h.quitter_zone()
+	h.entrer_dans(monde.zone, placard.case_ancrage() + Vector2i.DOWN, Vector2i.UP)
+	verifier(h.interagir(), "E ne fait rien face à la bibliothèque")
+	verifier("livres" in monde.dialogue.texte.text, "Mauvais texte : " + monde.dialogue.texte.text)
+
+
+# Le lit : « Dormir ? » Oui → on se réveille à 7 h ; Non → rien ne change.
+func test_dormir() -> void:
+	var monde: Monde = await _interieur_test()
+	var h := monde.heros
+	var lit: Decor = monde.zone.get_children().filter(func(n): return n is Decor and n.action == "dormir")[0]
+	var a_cote := lit.case_ancrage() + Vector2i.LEFT
+	h.quitter_zone()
+	h.entrer_dans(monde.zone, a_cote, Vector2i.RIGHT)
+	Horloge.regler(22.0)
+	var jour := Horloge.jour
+	verifier(h.interagir(), "E ne fait rien face au lit")
+	await arbre().process_frame
+	await _attendre(func(): return monde.dialogue.ligne_choix.visible)
+	egal(monde.dialogue.ligne_choix.get_child_count(), 2, "Pas de choix Oui / Non")
+	monde.dialogue.avancer()                                   # E sur « Oui » (choisi au départ).
+	await _attendre(func(): return not monde.en_voyage and monde.dialogue.ouverte, 5.0)
+	verifier(absf(Horloge.heure - 7.0) < 0.1, "On ne se réveille pas à 7 h (heure : %.2f)" % Horloge.heure)
+	egal(Horloge.jour, jour + 1, "Le jour ne change pas après la nuit")
+	Horloge.regler(8.0)
 
 
 # Le « E » apparaît seulement face à quelque chose d'utilisable.

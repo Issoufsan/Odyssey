@@ -42,6 +42,7 @@ func _ready() -> void:
 	# Une maison où l'on peut entrer, une maison fermée.
 	var ouverte := _maison(4, 8, 5, 2, true)
 	ouverte.interieur = "res://jeu/essai/bac_a_sable_interieur.tscn"
+	ouverte.nom_lieu = "Intérieur de test"
 	_maison(11, 8, 4, 1, false)
 	# Un villageois immobile qui parle, un autre qui se promène.
 	_pnj("Testeur", "bram", Vector2i(8, 13), false, ["Bonjour ! Je sers à tester les dialogues.", "Appuie encore sur E pour la suite...", "Fin du test."])
@@ -57,6 +58,7 @@ func _ready() -> void:
 	s.zone_cible = "res://jeu/essai/essai_prairie.tscn"
 	s.case_arrivee = Vector2i(1, 10)
 	s.regard_arrivee = Vector2i.RIGHT
+	s.nom_destination = "La Prairie (test)"
 	add_child(s)
 
 

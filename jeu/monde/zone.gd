@@ -97,3 +97,12 @@ func sortie_a(c: Vector2i) -> Sortie:
 		if enfant is Sortie and enfant.contient(c):
 			return enfant
 	return null
+
+
+# L'objet avec lequel on peut agir sur cette case (le dernier posé gagne : le pain sur la table), ou null.
+func objet_interactif_a(c: Vector2i) -> Decor:
+	var trouve: Decor = null
+	for enfant in get_children():
+		if enfant is Decor and enfant.est_interactif() and enfant.cases_couvertes().has(c):
+			trouve = enfant
+	return trouve

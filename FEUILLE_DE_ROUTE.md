@@ -176,13 +176,13 @@ Tout ce qui n'est pas dans cette liste attend (voir « Pas dans la version 1 »)
 ### Fonctionnalités débloquées au fil de l'histoire
 | Moment de l'histoire | Ce qui se débloque |
 |---|---|
-| Début (Valcreux) | marcher, courir, parler, examiner, menu (sac, réglages) | #*Réaliser un mini tutoriel au debut du jeu.
-| Entrée dans la Crypte | combat de base, SANS le Système (attaquer, se défendre, objet, fuir) | #*Pour le combat aussi
+| Début (Valcreux) | marcher, courir, parler, examiner, menu (sac, réglages) + ✏️ **mini tutoriel** au début du jeu (pris en compte : version 0.2) |
+| Entrée dans la Crypte | combat de base, SANS le Système (attaquer, se défendre, objet, fuir) + ✏️ **mini tutoriel de combat** (pris en compte : version 0.3) |
 | Le cœur de verre | **le Système** : fenêtre de statut, niveaux, points de stats |
 | Victoire sur le Gardien | 1re compétence ; **Sept** rejoint le héros |
 | Retour à Valcreux | sauvegarde libre, journal de quêtes, boutiques |
 | Inscription à la Guilde | rang Fer, tableau des missions, Brèches, carte du monde |
-| Rencontre de Lysa | combat en équipe (#* cela dit, chaque accompagant a ces ataques, met on peux les soigener, faire garder 1 voir 2 objets, etc je te laisse gerer.) (héros + Sept + Lysa) |
+| Rencontre de Lysa | combat en équipe (héros + Sept + Lysa) ✏️ chaque compagnon a **ses propres attaques**, on peut **le soigner**, il peut **garder 1 ou 2 objets** (pris en compte : version 0.5) |
 
 ### Les étapes (petites versions) jusqu'à la version 1
 | Version | Nom | Ce qu'on doit pouvoir faire |
@@ -207,6 +207,13 @@ arbre de compétences complet, Éveils, raretés au-delà d'Épique, romance, au
 ## 🔨 MAINTENANT (prochaine étape) — le monde ouvert 
 
 - ⬜ Suis la conception ### Le jeu ###
+
+### Décisions prises (2026-12-05)
+- **Portes** : on appuie sur **E** pour entrer (plus en marchant). Pour **sortir** d'un bâtiment : E face à la porte.
+- **Changer de zone** : au bord de la carte, un **bandeau « → Destination [E] »** montre où l'on va AVANT de partir ; E pour partir.
+- **Nom du lieu** : gardé aussi EN ARRIVANT (en plus du bandeau avant de partir).
+- **Intérieurs** : habitants dedans (on leur parle, même à travers un comptoir), objets à regarder (petit texte), **lit = dormir** (Oui/Non → matin ; plus tard sauvegarde). Fouiller (pots, tonneaux) : plus tard, avec le sac.
+- **Recherche** sur les jeux du genre (Pokémon, Stardew, Zelda, Sea of Stars...) : idées retenues dans « 💡 IDÉES » ci-dessous.
 
 ### Décisions prises (2026-12-04)
 - On **refait tout de zéro** (code et cartes), en s'appuyant sur ce qu'on a appris.
@@ -256,6 +263,7 @@ arbre de compétences complet, Éveils, raretés au-delà d'Épique, romance, au
   - ✅ Suivi du temps passé : `SUIVI_TEMPS.md` (calculé par `outils/suivi_temps.py`).
   - ✅ Intérieurs des 6 bâtiments (Aldren, boulangerie, auberge, chapelle, forge, échoppe) : on y entre en marchant dans la porte. Pont aligné avec le chemin. Sauvegarde GitHub privée (Issoufsan/Odyssey).
   - ✅ **Captures automatiques** (`lancer_captures.bat`) : photographie tout le jeu (cartes, portes, ponts, sorties, intérieurs, jour et nuit) dans `captures/` ; un agent IA les vérifie avant chaque test du joueur.
+  - ✅ (2026-12-05) Portes et sorties avec **E** + **bandeau** (nom du lieu / destination avant de partir) ; habitants dans les 6 bâtiments (on leur parle à travers le comptoir) ; objets à regarder ; **lit = dormir** (Oui/Non, réveil à 7 h) ; boîte de dialogue avec choix (clavier + souris) ; pont découpé pixel par pixel ; `CLAUDE.md` (liste de vérification permanente) + `outils/verifier.sh`. Tests : 92.
   - 🔨 Version 0.1 « Valcreux vivant » en cours : champs/moulin, lisière, villageois avec horaires.
 - ⬜ 6. Créateur de personnage, dialogues, Système (niveaux, stats, 1res compétences), combat de base — seulement ce que demande la version 1.
 - ⬜ 7. **Version 1** : prologue jouable + début du chapitre 1 (voir « OBJECTIF ACTUEL »). Le reste du Val d'Aube après.
@@ -285,6 +293,7 @@ Mythique : arme très rare, souvent obtenue auprès d'un boss ou lors d'un évé
 - ⬜ 
 
 ## 💡 IDÉES (pas encore décidées)
+- (Recherche 2026-12-05) Porte qui s'ouvre (animation + son) ; sons de pas selon le sol (bois sur le pont) ; fumée des cheminées ; papillons le jour, lucioles la nuit ; eau animée ; herbe qui bouge ; oiseaux qui s'envolent ; petites phrases des villageois au passage (bulles, sans boîte) et émotes (« ! », « ... ») ; sons d'ambiance (rivière, oiseaux / grillons) ; pluie ; « bips » de texte doux (désactivables) ; texte qui fait une petite pause aux points ; maintenir E = texte rapide.
 
 
 

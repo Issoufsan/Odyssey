@@ -7,7 +7,8 @@
 class_name BoiteDialogue
 extends CanvasLayer
 
-signal fini   # Envoyé quand la dernière réplique est fermée.
+signal fini              # Envoyé quand la dernière réplique est fermée.
+signal choisi(index: int)   # Envoyé quand on a choisi une réponse (0 = la première : « Oui »...).
 
 const LETTRES_PAR_SECONDE := 45.0   # Vitesse d'écriture.
 
@@ -21,6 +22,8 @@ var cadre: PanelContainer           # Le cadre de la boîte.
 var nom: Label                      # Le nom de celui qui parle.
 var texte: RichTextLabel            # Le texte.
 var suite: Label                    # Le petit triangle « suite ».
+var ligne_choix: HBoxContainer      # Les boutons de réponse (« Oui », « Non »), sous la dernière réplique.
+var choix: Array = []               # Les réponses proposées (vide = pas de question).
 
 
 func _ready() -> void:
@@ -52,6 +55,10 @@ func _ready() -> void:
 	texte.add_theme_font_size_override("normal_font_size", 12)
 	texte.scroll_active = false
 	colonne.add_child(texte)
+	ligne_choix = HBoxContainer.new()                         # Les réponses : des boutons (clavier ET souris).
+	ligne_choix.alignment = BoxContainer.ALIGNMENT_CENTER
+	ligne_choix.add_theme_constant_override("separation", 24)
+	colonne.add_child(ligne_choix)
 	suite = Label.new()
 	suite.text = "▼"
 	suite.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -61,10 +68,12 @@ func _ready() -> void:
 
 
 # Ouvre la boîte avec une ou plusieurs répliques. "qui" = le nom affiché (vide = pas de nom, ex : un panneau).
-func ouvrir(lignes: Array, qui := "") -> void:
+# "reponses" : des réponses à choisir après la dernière réplique (ex : ["Oui", "Non"]) → signal "choisi".
+func ouvrir(lignes: Array, qui := "", reponses: Array = []) -> void:
 	if lignes.is_empty():
 		return
 	repliques = lignes
+	choix = reponses
 	index = 0
 	nom.text = qui
 	nom.visible = qui != ""
@@ -78,6 +87,36 @@ func _afficher() -> void:
 	texte.text = str(repliques[index])
 	ecrites = 0.0
 	texte.visible_characters = 0
+	for b in ligne_choix.get_children():
+		b.queue_free()
+	ligne_choix.visible = false
+
+
+# La dernière réplique est écrite : on montre les réponses (s'il y en a).
+func _montrer_choix() -> void:
+	if choix.is_empty() or ligne_choix.visible or index != repliques.size() - 1:
+		return
+	ligne_choix.visible = true
+	for i in choix.size():
+		var b := Button.new()
+		b.text = str(choix[i])
+		b.add_theme_font_size_override("font_size", 12)
+		b.pressed.connect(_choisir.bind(i))                   # Clic de souris (ou Entrée) sur le bouton.
+		ligne_choix.add_child(b)
+	(ligne_choix.get_child(0) as Button).grab_focus()         # La 1re réponse est choisie au départ (flèches pour changer).
+
+
+func _choisir(i: int) -> void:
+	fermer()
+	choisi.emit(i)
+
+
+# La réponse qui a le focus (celle que E validera), ou -1.
+func choix_actuel() -> int:
+	for i in ligne_choix.get_child_count():
+		if (ligne_choix.get_child(i) as Button).has_focus():
+			return i
+	return 0 if ligne_choix.visible else -1
 
 
 func _process(delta: float) -> void:
@@ -85,7 +124,9 @@ func _process(delta: float) -> void:
 		return
 	ecrites += delta * LETTRES_PAR_SECONDE
 	texte.visible_characters = int(ecrites)
-	suite.visible = ecrit_en_entier() and Engine.get_process_frames() % 60 < 40   # Le triangle clignote.
+	if ecrit_en_entier():
+		_montrer_choix()
+	suite.visible = ecrit_en_entier() and not ligne_choix.visible and Engine.get_process_frames() % 60 < 40   # Le triangle clignote.
 
 
 func ecrit_en_entier() -> bool:
@@ -99,6 +140,12 @@ func avancer() -> void:
 	if not ecrit_en_entier():
 		texte.visible_characters = -1                         # Tout le texte d'un coup.
 		ecrites = 99999.0
+		return
+	if ligne_choix.visible:                                   # Une question : E valide la réponse choisie.
+		_choisir(choix_actuel())
+		return
+	if not choix.is_empty() and index == repliques.size() - 1:
+		_montrer_choix()                                      # (Les réponses n'étaient pas encore affichées.)
 		return
 	index += 1
 	if index < repliques.size():
@@ -117,6 +164,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not ouverte:
 		return
 	var clic: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+	if ligne_choix.visible and ligne_choix.get_child_count() > 1:   # Flèches gauche/droite : changer de réponse.
+		var i := choix_actuel()
+		if event.is_action_pressed("gauche") or event.is_action_pressed("haut"):
+			(ligne_choix.get_child(maxi(i - 1, 0)) as Button).grab_focus()
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed("droite") or event.is_action_pressed("bas"):
+			(ligne_choix.get_child(mini(i + 1, ligne_choix.get_child_count() - 1)) as Button).grab_focus()
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed("interagir") or clic:
 		avancer()
 		get_viewport().set_input_as_handled()

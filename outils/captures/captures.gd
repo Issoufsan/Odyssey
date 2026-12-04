@@ -63,7 +63,7 @@ func _photographier_carte(carte: String, moment: String) -> void:
 	if moment == "jour":                                     # Les intérieurs (lumière fixe : une seule fois).
 		for m in portes:
 			await _aller(carte, m[0], Vector2i.UP)
-			monde.heros.tenter_pas(Vector2i.UP)              # On entre en marchant dans la porte, comme le joueur.
+			monde.heros.interagir()                          # On entre avec E, comme le joueur.
 			await _images(3)
 			while monde.en_voyage:
 				await _images(1)

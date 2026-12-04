@@ -114,6 +114,7 @@ const ENSEIGNES := {
 @export var a_cheminee := true                                         # Une cheminée sur le toit ?
 @export var porte_ouvrable := false                                    # Vrai pour les bâtiments où l'on peut entrer.
 @export_file("*.tscn") var interieur := ""                              # La carte de l'intérieur (si on peut entrer).
+@export var nom_lieu := ""                                              # Le nom affiché devant la porte (« Boulangerie de Mère Odile »).
 @export var case_interieur := Vector2i(-1, -1)                          # Où l'on apparaît dedans ((-1, -1) = l'entrée de l'intérieur).
 @export var texte_porte_fermee := "C'est fermé. Tu frappes... Personne ne répond."  # Message quand on frappe.
 

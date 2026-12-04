@@ -243,13 +243,17 @@ func cases_bloquees() -> Array[Vector2i]:
 # ------------------------------------------------------------------ INTERACTION
 
 # Vrai si le héros peut « regarder » cet objet (panneau, tableau des quêtes...).
+var texte_perso := ""             # Un texte propre à CET objet (ex : la bibliothèque d'Aldren), sinon celui du catalogue.
+var action := ""                  # Une action spéciale quand on appuie sur E (ex : "dormir" pour un lit).
+
+
 func est_interactif() -> bool:
-	return fiche.has("texte")                                    # Oui s'il a un texte.
+	return texte_perso != "" or action != "" or fiche.has("texte")   # Oui s'il a un texte ou une action.
 
 
 # Le texte à afficher quand le héros regarde l'objet ("" s'il n'y en a pas).
 func texte() -> String:
-	return fiche.get("texte", "")
+	return texte_perso if texte_perso != "" else fiche.get("texte", "")
 
 
 # ------------------------------------------------------------------ TRANSPARENCE (objets hauts)

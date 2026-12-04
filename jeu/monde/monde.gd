@@ -19,6 +19,8 @@ var voile: ColorRect               # Le rectangle noir du fondu.
 var titre_trajet: Label            # Le nom du lieu pendant un long trajet.
 var dialogue: BoiteDialogue        # La boîte de texte (paroles, panneaux, messages).
 var nom_du_lieu: Label             # Le nom du lieu affiché quelques secondes en arrivant.
+var bandeau: PanelContainer        # Le bandeau en bas : « → Hautegarde [E] », « Boulangerie [E] »...
+var texte_du_bandeau: Label
 var _dernier_nom := ""             # Le dernier nom affiché (on ne le répète pas en revenant dans la même zone).
 
 
@@ -50,6 +52,31 @@ func _ready() -> void:
 	nom_du_lieu.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	nom_du_lieu.modulate.a = 0.0
 	couche.add_child(nom_du_lieu)
+	bandeau = PanelContainer.new()                         # Le bandeau (en bas, au centre).
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.07, 0.06, 0.1, 0.85)
+	style.border_color = Color(0.78, 0.64, 0.38)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(3)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 3
+	style.content_margin_bottom = 3
+	bandeau.add_theme_stylebox_override("panel", style)
+	bandeau.anchor_left = 0.5                              # Centré en bas de l'écran.
+	bandeau.anchor_right = 0.5
+	bandeau.anchor_top = 1.0
+	bandeau.anchor_bottom = 1.0
+	bandeau.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	bandeau.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bandeau.offset_bottom = -14
+	bandeau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texte_du_bandeau = Label.new()
+	texte_du_bandeau.add_theme_font_size_override("font_size", 11)
+	texte_du_bandeau.add_theme_color_override("font_color", Color(0.98, 0.9, 0.7))
+	bandeau.add_child(texte_du_bandeau)
+	bandeau.visible = false
+	couche.add_child(bandeau)
 	dialogue = BoiteDialogue.new()                         # La boîte de dialogue (une seule pour tout le jeu).
 	add_child(dialogue)
 	Horloge.nuit_changee.connect(_allumer_eclairages)      # À la tombée de la nuit : lanternes et fenêtres.
@@ -134,3 +161,27 @@ func _allumer_eclairages(nuit: bool) -> void:
 # Vrai si le héros doit rester immobile (passage entre zones, dialogue ouvert...).
 func heros_bloque() -> bool:
 	return en_voyage or (dialogue != null and dialogue.ouverte)
+
+
+# Montre le bandeau en bas avec ce texte ("" = le cache).
+func montrer_bandeau(texte: String) -> void:
+	texte_du_bandeau.text = texte
+	bandeau.visible = texte != "" and not (dialogue and dialogue.ouverte)
+
+
+# Dormir : fondu au noir, l'horloge avance jusqu'à 7 h du matin, le héros se réveille.
+func dormir() -> void:
+	if en_voyage:
+		return
+	en_voyage = true                                       # (Le héros ne bouge plus pendant ce temps.)
+	await _fondu(1.0)
+	var attente := 7.0 - Horloge.heure                     # Jusqu'à 7 h...
+	if attente <= 0.0:
+		attente += 24.0                                    # ... du lendemain si 7 h est déjà passée.
+	Horloge.avancer(attente)
+	_maj_lumiere()
+	_allumer_eclairages(Horloge.est_nuit())
+	await get_tree().create_timer(0.6).timeout
+	await _fondu(0.0)
+	en_voyage = false
+	dialogue.ouvrir(["Tu te réveilles reposé. Le soleil se lève sur Valcreux."])

@@ -68,3 +68,5 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	poser("tonneau_debout", 0, 5)             # ... et un tonneau près du comptoir.
 	poser("tapis_long", 7, 7, 1)              # Le tapis de l'entrée.
 	poser("tache", 5, 6)                      # (de la bière renversée)
+	# --- L'HABITANT ---
+	habitant("Hugo l'aubergiste", "homme", 3, 2, ["Bienvenue à la Lanterne Basse !", "Les voyageurs disent que la route de Hautegarde n'est plus sûre. Des gobelins, paraît-il."])

@@ -25,10 +25,19 @@ func _attendre(condition: Callable, secondes := 3.0) -> bool:
 
 
 # Le héros marche sur le bord droit de la prairie : il arrive dans le bois, sur la bonne case.
-func test_marcher_sur_une_sortie() -> void:
+# Décision 2026-12-05 : sur une sortie, un bandeau montre la destination AVANT de partir, et on part avec E.
+func test_sortie_avec_e_et_bandeau() -> void:
 	var monde := _monde(Vector2i(28, 10))
 	var h := monde.heros
 	verifier(h.tenter_pas(Vector2i.RIGHT), "Le héros ne peut pas marcher vers la sortie")
+	await _attendre(func(): return not h.en_mouvement)
+	for i in 30:
+		await arbre().process_frame
+	verifier(monde.zone.nom_de_la_zone != "Bois d'essai" and not monde.en_voyage, "On part en marchant, sans appuyer sur E")
+	h._maj_indice()
+	verifier(monde.bandeau.visible, "Pas de bandeau sur la sortie")
+	verifier("→" in monde.texte_du_bandeau.text and "[E]" in monde.texte_du_bandeau.text, "Bandeau incomplet : " + monde.texte_du_bandeau.text)
+	verifier(h.interagir(), "E ne fait rien sur la sortie")
 	var ok: bool = await _attendre(func(): return monde.zone.nom_de_la_zone == "Bois d'essai" and not monde.en_voyage)
 	verifier(ok, "Le passage vers le bois ne s'est pas fait")
 	egal(h.case, Vector2i(1, 8), "Mauvaise case d'arrivée")
@@ -161,6 +170,17 @@ func test_chaque_sortie_a_un_retour() -> void:
 			var retour := cible.get_children().any(func(n): return (n is Sortie and n.zone_cible == chemin) or (n is Maison and n.interieur == chemin))
 			verifier(retour, "%s > %s : aucun chemin de retour depuis %s" % [chemin.get_file(), s.name, s.zone_cible.get_file()])
 			cible.free()
+		zone.free()
+
+
+# Chaque sortie dit où elle mène (le bandeau affiche ce nom AVANT de partir).
+func test_chaque_sortie_a_une_destination() -> void:
+	for chemin in _scenes("res://jeu", []):
+		var zone: Node = load(chemin).instantiate()
+		if zone is Zone:
+			lanceur.add_child(zone)
+			for s in zone.get_children().filter(func(n): return n is Sortie):
+				verifier(s.nom_destination != "", "%s > %s : pas de nom de destination" % [chemin.get_file(), s.name])
 		zone.free()
 
 

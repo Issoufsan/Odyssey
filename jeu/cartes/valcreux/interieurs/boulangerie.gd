@@ -48,3 +48,5 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	poser("chaise", 9, 4, 3)  # Encore une chaise.
 	poser("tapis_long", 3, 6, 0)              # Un tapis à l'entrée.
 	poser("caisse", 9, 6)                     # Une caisse de farine, dans le coin.
+	# --- L'HABITANTE ---
+	habitant("Mère Odile", "lena", 4, 2, ["Bonjour, mon petit ! Le pain sort du four.", "Dis à Aldren que sa miche est prête, il l'oublie toujours."])

@@ -38,6 +38,38 @@ var profondeur := 6                      # Profondeur du plancher (du mur du fon
 var hauteur_mur := 3                     # Hauteur du mur du fond, en cases (2 ou 3).
 var porte := 4                           # La colonne de la porte (comptée depuis la gauche du plancher).
 var case_dehors := Vector2i.ZERO         # La case de Valcreux où le héros réapparaît en sortant (devant la porte).
+var zone_dehors := VALCREUX              # La carte où mène la porte (Valcreux ; la carte de test pour l'intérieur de test).
+var textes := {}                         # Textes propres à cette pièce : type d'objet -> texte (remplace le texte par défaut).
+
+# Ce qu'on lit en regardant les objets (E), si la pièce ne dit pas autre chose.
+const TEXTES_PAR_DEFAUT := {
+	"placard": "Des étagères pleines de bocaux, de livres et de bibelots.",
+	"cheminee": "Le feu crépite doucement. Il fait bon.",
+	"flammes_cheminee": "Le feu crépite doucement. Il fait bon.",
+	"lit": "Un lit bien fait. Ce n'est pas le tien.",
+	"horloge_murale": "Tic... tac... L'horloge ne s'arrête jamais.",
+	"horloge": "Tic... tac... L'horloge ne s'arrête jamais.",
+	"carte_murale": "Une vieille carte de la région. Hautegarde est loin, au nord-est.",
+	"epees_murales": "Des épées bien entretenues, accrochées au mur.",
+	"bouclier": "Un bouclier cabossé. Il a dû servir.",
+	"fenetre": "Dehors, la vie du village continue.",
+	"vitrail": "La lumière traverse le vitrail : bleu, or et violet.",
+	"coffre_bois": "Un coffre fermé à clé.",
+	"commode": "Une commode aux tiroirs bien rangés.",
+	"orgue": "Un vieil orgue. Il manque quelques touches.",
+	"enclume_forge": "Une enclume massive, marquée de mille coups de marteau.",
+	"forge": "La chaleur du foyer te brûle presque le visage.",
+	"foyer_forge": "Des braises rouges. La chaleur est étouffante.",
+	"four_fonte": "Un four de fonte. Ça sent le métal chaud.",
+	"rouet": "Un rouet. La laine attend d'être filée.",
+	"tissus": "Des rouleaux de tissu de toutes les couleurs.",
+	"pain": "Ça sent le pain chaud !",
+	"bouteilles": "Des bouteilles de cidre et de vin.",
+	"tableau": "Un tableau d'un paysage lointain.",
+	"porte_close": "Une porte fermée. Ce n'est pas chez toi.",
+	"ratelier_armes": "Des armes neuves, prêtes à être vendues.",
+	"planche_outils": "Des outils bien rangés : marteaux, pinces, limes.",
+}
 var style_mur := Vector2i(24, 20)        # Le mur du fond : le coin haut-gauche de son bloc (4 x 3 tuiles) dans la planche des murs.
 var colonnes_mur := 4                    # Combien de colonnes différentes a ce mur avant de se répéter.
 var style_bord := Vector2i(0, 7)         # Le dessus des murs : le coin haut-gauche de son cadre (3 x 3 tuiles).
@@ -58,6 +90,7 @@ func _ready() -> void:  # Quand la carte arrive dans le jeu : elle se construit.
 	super()                              # zone.gd : calques, tri devant/derrière...
 	obstacles.visible = false            # Les obstacles sont une carte invisible (les murs ont leur propre dessin).
 	meubler()                            # Les meubles (écrits par chaque intérieur).
+	_donner_textes()                     # Ce qu'on lit en regardant les objets.
 	_poser_sortie()                      # La porte vers Valcreux.
 
 
@@ -191,10 +224,46 @@ func _poser_sortie() -> void:  # (voir l'explication au-dessus)
 	sortie = Sortie.new()                                         # Une nouvelle sortie...
 	sortie.name = "VersValcreux"                                  # ... avec son nom,
 	sortie.cases = Rect2i(case_porte(), Vector2i.ONE)             # ... sur la case de la porte,
-	sortie.zone_cible = VALCREUX                                  # ... vers le village,
+	sortie.zone_cible = zone_dehors                               # ... vers le village,
+	sortie.nom_destination = "Sortir"                             # ... (bandeau : « → Sortir [E] »),
 	sortie.case_arrivee = case_dehors                             # ... le héros arrive devant le bâtiment,
 	sortie.regard_arrivee = Vector2i.DOWN                         # ... en regardant vers le bas (il sort).
 	add_child(sortie)                                             # Ajoutée à la carte.
+	occuper(case_porte(), self)                                   # Le seuil ne se marche pas : on sort avec E, face à la porte.
+
+
+# Donne un texte à chaque objet de la pièce (texte de la pièce, sinon texte par défaut).
+func _donner_textes() -> void:
+	for d in get_children():
+		if d is Decor and d.texte_perso == "":
+			d.texte_perso = textes.get(d.type, TEXTES_PAR_DEFAUT.get(d.type, ""))
+
+
+# Pose un habitant (immobile, qui parle) sur la case libre la plus proche de (x, y) dans la pièce.
+func habitant(nom: String, dessin: String, x: int, y: int, lignes: Array, regard := Vector2i.DOWN) -> Pnj:
+	var c := ici(x, y)
+	var place := c
+	for r in 4:                                                   # Cherche une case libre autour (rayon 0 à 3).
+		var trouve := false
+		for dx in range(-r, r + 1):
+			for dy in range(-r, r + 1):
+				var essai := c + Vector2i(dx, dy)
+				if not trouve and rect_plancher().has_point(essai) and est_libre(essai) and essai != case_entree():
+					place = essai
+					trouve = true
+		if trouve:
+			break
+	var p := Pnj.new()
+	p.name = nom
+	p.nom_affiche = nom
+	p.dossier_apparence = "res://assets/graphismes/lpc/personnages/pnj/%s/standard" % dessin
+	p.se_promene = false                                          # Il reste à sa place (derrière son comptoir...).
+	p.repliques.assign(lignes)
+	p.regard = regard
+	p.zone = self
+	p.position = Vector2(place) * 32
+	add_child(p)
+	return p
 
 
 # ------------------------------------------------------------------ OUTILS POUR MEUBLER

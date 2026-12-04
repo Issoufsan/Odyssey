@@ -1,0 +1,44 @@
+# Odyssey : consignes permanentes pour Claude
+
+RPG 2D pixel art (Godot 4.7.2, GDScript). L'utilisateur est débutant et parle français.
+
+## À LIRE AU DÉBUT DE CHAQUE SÉANCE
+1. `FEUILLE_DE_ROUTE.md` : c'est là que l'utilisateur écrit ses changements, avec des notes `#*`.
+   - À chaque étape, chercher les notes `#*`, les intégrer proprement, puis les marquer « pris en compte ».
+2. `git log --oneline | head` et `git status`, pour savoir où on en est.
+
+## Façon de travailler
+- Répondre en français, court et simple. Commenter chaque ligne de code, avec des noms en français.
+- Faire les actions soi-même.
+- Poser le maximum de questions (AskUserQuestion) avant toute décision importante.
+- Utiliser des agents quand c'est plus rapide :
+  - recherche sur le genre et les forums ;
+  - vérification visuelle des captures ;
+  - gros morceaux indépendants.
+- S'inspirer des jeux du genre : faire une vraie recherche avant d'inventer une mécanique.
+
+## LISTE DE VÉRIFICATION AVANT DE DIRE « TESTE »
+1. **Bac à sable d'abord** : chaque nouvelle fonction va dans `jeu/essai/bac_a_sable.gd` (touche F2 en jeu), puis dans le jeu.
+2. **Tests** : `outils/verifier.sh` lance les tests et les captures.
+   - Il faut 0 échec et 0 `SCRIPT ERROR`.
+   - Chaque bug ou nouvelle fonction a son test. On vérifie le test en remettant le bug exprès : le test doit échouer.
+3. **Captures** : `captures/` contient toutes les cartes, portes, ponts, sorties et intérieurs, de jour et de nuit.
+   - Un agent relit toutes les images. Moi, je regarde au moins celles qui touchent au changement.
+   - Pour un mouvement (pont, porte...), filmer image par image : une photo fixe ne suffit pas.
+4. **Tout ce qui est visible doit marcher** : portes, PNJ, objets, chaque sortie (aller ET retour), le rendu héros/décor (devant, derrière).
+5. **Aucun objet dans un autre.** C'est vérifié par `test_valcreux` : objets superposés, ou caché derrière un toit.
+6. Mettre à jour `FEUILLE_DE_ROUTE.md` et lancer `python outils/suivi_temps.py`.
+7. `git commit` + `git push`. Dépôt privé : `Issoufsan/Odyssey`. Message terminé par la ligne Co-Authored-By.
+8. **Dire à l'utilisateur QUOI tester**, sous forme d'une liste courte et précise : où aller, quoi faire, ce qu'on doit voir.
+
+## Outils
+- Godot : `C:\Users\Sanogo\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe`
+- Tests : `godot --headless --path . res://tests/lanceur.tscn`. Les résultats vont dans `tests/resultats.txt`.
+- Captures : `godot --path . res://outils/captures/captures.tscn` (ou `lancer_captures.bat`).
+- `project.godot` : le modifier avec des remplacements Python. Ensuite, dire à l'utilisateur de faire « Projet > Recharger ».
+
+## Règles techniques retenues (bugs déjà vus)
+- **Planches LPC** : calculer hframes d'après la largeur de chaque texture. Le héros a 13 colonnes, les PNJ en ont 9.
+- **Pont** : la découpe arrière/avant suit le haut de la rambarde de devant pixel par pixel (voir `Pont.haut_rambarde_avant`). Le chemin arrive tout droit sur la rangée du tablier.
+- **`Decor.poser`** refuse un objet sur un autre. `sur_un_autre=true` seulement pour un objet posé exprès sur un meuble.
+- **Intérieurs** : `bords_en_cases()` = la pièce seule, la caméra la centre et le fond est noir.

@@ -1,15 +1,15 @@
 # pont.gd : un pont de bois à rambardes, horizontal, qui enjambe un cours d'eau sur une rangée de cases.
 # Dessin LPC (base_out_atlas) : bout gauche (colonne 16), milieu (17) répété, bout droit (18).
 # Le dessin est coupé en DEUX, sinon le héros a l'air de marcher SUR les rambardes (bug vu en jeu) :
-#   - l'arrière (rambarde du fond) : sous les personnages ;
-#   - l'avant (rambarde de devant) : trié avec les personnages, il passe DEVANT celui qui traverse
-#     et cache ses pieds, comme sur un vrai pont.
+#   - l'arrière (rambarde du fond + planches) : sous les personnages ;
+#   - l'avant (rambarde de devant) : trié avec les personnages, il passe DEVANT celui qui traverse.
+# La coupure suit PIXEL PAR PIXEL le haut de la rambarde de devant, qui descend en courbe aux deux bouts
+# (2e bug vu en jeu : une coupure droite laissait l'arc des bouts « derrière », le héros passait au travers).
 
 class_name Pont
 extends Node2D
 
 const IMAGE := "res://assets/graphismes/lpc/decors/Atlas/base_out_atlas.png"
-const COUPURE := 45        # Ligne du dessin (en pixels) où commence la rambarde de devant.
 const DESCENTE := 22       # Décalage vers le bas : les pieds du héros (bas de sa case) tombent sur les planches du tablier.
 
 var rangee := 0            # La rangée du tablier (où l'on marche).
@@ -31,19 +31,55 @@ static func poser(zone: Zone, y: int, x0: int, x1: int) -> Pont:
 	return p
 
 
+static var _textures := []   # [arrière, avant] : fabriquées une seule fois pour tous les ponts.
+
+
+# Où commence la rambarde de devant (ligne du dessin), pour la colonne x (0 à 95) des 3 tuiles du pont.
+# Mesuré sur l'image : ligne 41 au milieu, puis la main courante descend vers les bouts.
+static func haut_rambarde_avant(x: int) -> int:
+	var d := mini(x, 95 - x)                                  # Distance au bout le plus proche.
+	if d >= 24: return 41
+	if d >= 18: return 42
+	if d >= 11: return 43
+	if d >= 4: return 45
+	return 46
+
+
+# Coupe le dessin du pont (3 tuiles x 3) en deux images : arrière et avant.
+static func _decouper() -> Array:
+	if _textures.is_empty():
+		var tout: Image = (load(IMAGE) as Texture2D).get_image()
+		var pont := tout.get_region(Rect2i(16 * 32, 16 * 32, 96, 96))   # Les 3 tuiles du pont.
+		pont.convert(Image.FORMAT_RGBA8)
+		var arriere := pont.duplicate() as Image
+		var avant := pont.duplicate() as Image
+		for x in 96:
+			var h := haut_rambarde_avant(x)
+			for y in 96:
+				if y < h:
+					avant.set_pixel(x, y, Color(0, 0, 0, 0))      # Au-dessus de la courbe : pas dans l'avant.
+				else:
+					arriere.set_pixel(x, y, Color(0, 0, 0, 0))    # En dessous : pas dans l'arrière.
+		_textures = [ImageTexture.create_from_image(arriere), ImageTexture.create_from_image(avant)]
+	return _textures
+
+
 func _ready() -> void:
-	var image: Texture2D = load(IMAGE)
+	var images := _decouper()
 	var haut := float((rangee - 1) * 32 + DESCENTE)           # Où commence le dessin (en pixels).
 	for x in range(debut, fin + 1):
-		var colonne := 17                                     # Le milieu...
+		var colonne := 1                                      # Le milieu...
 		if x == debut:
-			colonne = 16                                      # ... sauf le bout gauche
+			colonne = 0                                       # ... sauf le bout gauche
 		elif x == fin:
-			colonne = 18                                      # ... et le bout droit.
-		var arriere := _morceau(image, Rect2(colonne * 32, 16 * 32, 32, COUPURE), Vector2(x * 32, haut))
+			colonne = 2                                       # ... et le bout droit.
+		var arriere := _morceau(images[0], Rect2(colonne * 32, 0, 32, 96), Vector2(x * 32, haut))
 		arriere.z_index = -8                                  # Sous les personnages, au-dessus de l'eau.
-		var avant := _morceau(image, Rect2(colonne * 32, 16 * 32 + COUPURE, 32, 96 - COUPURE), Vector2(x * 32, haut + COUPURE))
-		avants.append(avant)                                  # Trié : plus bas que les pieds du héros sur le tablier = devant lui.
+		# L'avant : placé (pour le tri) au bas de la case du tablier + 6 px, donc toujours DEVANT le héros
+		# qui marche sur le tablier ; le dessin, lui, reste à sa place (offset).
+		var avant := _morceau(images[1], Rect2(colonne * 32, 0, 32, 96), Vector2(x * 32, (rangee + 1) * 32 + 6))
+		avant.offset = Vector2(0, haut - avant.position.y)
+		avants.append(avant)
 
 
 func _morceau(image: Texture2D, region: Rect2, ou: Vector2) -> Sprite2D:

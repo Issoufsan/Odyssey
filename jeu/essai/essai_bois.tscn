@@ -18,7 +18,7 @@ zone_cible = "res://jeu/essai/essai_prairie.tscn"
 case_arrivee = Vector2i(28, 10)
 regard_arrivee = Vector2i(-1, 0)
 trajet_long = false
-nom_destination = ""
+nom_destination = "La Prairie (test)"
 
 [node name="VersLoin" type="Node2D" parent="."]
 script = ExtResource("2")

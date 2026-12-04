@@ -1,20 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://jeu/essai/bac_a_sable_interieur.gd" id="1"]
-[ext_resource type="Script" path="res://jeu/monde/sortie.gd" id="2"]
 
 [node name="Interieur" type="Node2D"]
 script = ExtResource("1")
-nom_de_la_zone = "Intérieur de test"
-exterieur = false
-largeur = 11
-hauteur = 8
-avec_pnj = false
-chemin_vertical = true
-
-[node name="Sortie" type="Node2D" parent="."]
-script = ExtResource("2")
-cases = Rect2i(5, 7, 1, 1)
-zone_cible = "res://jeu/essai/bac_a_sable.tscn"
-case_arrivee = Vector2i(6, 8)
-regard_arrivee = Vector2i(0, 1)

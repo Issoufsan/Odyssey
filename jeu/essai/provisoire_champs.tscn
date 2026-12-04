@@ -16,3 +16,4 @@ cases = Rect2i(13, 0, 5, 1)
 zone_cible = "res://jeu/cartes/valcreux/valcreux.tscn"
 case_arrivee = Vector2i(19, 42)
 regard_arrivee = Vector2i(0, -1)
+nom_destination = "Valcreux"
