@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<!-- Site de suivi d'Odyssey : s'ouvre par double-clic (pas besoin d'Internet ni de serveur). -->
+<!-- Les données viennent de donnees.js, refait par outils/fabriquer_site.py (ou fabriquer_site.bat). -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">                                              <!-- Les accents s'affichent bien. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- S'adapte aux petits écrans. -->
+  <title>Odyssey — suivi du projet</title>                            <!-- Le titre de l'onglet. -->
+  <link rel="stylesheet" href="style.css">                            <!-- Les couleurs et la mise en page. -->
+</head>
+<body>
+
+<!-- ===== En-tête : titre + onglets ===== -->
+<header class="entete">
+  <div class="titre">
+    <span class="blason">⚔️</span>                                    <!-- Petit logo. -->
+    <div>
+      <h1>Odyssey</h1>
+      <p class="sous-titre">Le carnet de bord du jeu — <span id="fabrique"></span></p>
+    </div>
+  </div>
+  <nav class="onglets">                                               <!-- Les 4 onglets (un clic = une page). -->
+    <a href="#accueil" class="onglet o-accueil" data-page="accueil">🏠 Avancement</a>
+    <a href="#images"  class="onglet o-images"  data-page="images">🖼️ Le jeu en images</a>
+    <a href="#histoire" class="onglet o-histoire" data-page="histoire">📖 L'histoire</a>
+    <a href="#liens"   class="onglet o-liens"   data-page="liens">🔗 Liens et fichiers</a>
+  </nav>
+</header>
+
+<main>
+  <!-- ===== Page 1 : Avancement ===== -->
+  <section id="page-accueil" class="page">
+    <div class="aide">💡 <b>À quoi sert cette page ?</b> Voir en un coup d'œil où en est le jeu :
+      la version en cours, ce qui est fait, ce qui reste, le temps passé et les derniers changements.</div>
+    <div id="tuiles" class="tuiles"></div>                            <!-- Les 4 grands chiffres. -->
+
+    <h2>🪜 Les étapes jusqu'à la version 1</h2>
+    <p class="explication">Chaque version ajoute un morceau jouable. On passe à la suivante quand tout marche,
+      que les tests réussissent et que tu as validé.</p>
+    <div class="legende-etats">
+      <span class="pastille fait">✅ Fait</span><span class="pastille encours">🔨 En cours</span><span class="pastille afaire">⬜ À faire</span>
+    </div>
+    <div id="echelle" class="echelle"></div>                          <!-- La frise des versions. -->
+
+    <h2>📋 Ce qui est fait, en cours, à faire</h2>
+    <p class="explication">Lu directement dans <code>FEUILLE_DE_ROUTE.md</code> (les lignes qui commencent par ✅, 🔨 ou ⬜).</p>
+    <div id="colonnes" class="colonnes"></div>                        <!-- Les 3 colonnes. -->
+
+    <div class="deux">
+      <div class="carte">
+        <h2>⏱️ Temps passé par jour</h2>
+        <div id="temps"></div>                                        <!-- Le petit graphique. -->
+      </div>
+      <div class="carte">
+        <h2>🆕 Derniers changements</h2>
+        <ol id="commits" class="commits"></ol>                        <!-- Les derniers enregistrements git. -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Page 2 : Le jeu en images ===== -->
+  <section id="page-images" class="page">
+    <div class="aide">💡 <b>À quoi sert cette page ?</b> Voir à quoi ressemble le jeu aujourd'hui : toutes les
+      photos prises automatiquement par <code>lancer_captures.bat</code>, rangées par lieu. Clique sur une image pour l'agrandir.</div>
+    <div class="barre">
+      <span>Moment de la journée :</span>
+      <button class="choix actif" data-moment="jour">☀️ Jour</button>
+      <button class="choix" data-moment="nuit">🌙 Nuit</button>
+      <button class="choix" data-moment="tous">🌗 Les deux</button>
+    </div>
+    <div id="galerie"></div>
+  </section>
+
+  <!-- ===== Page 3 : L'histoire ===== -->
+  <section id="page-histoire" class="page">
+    <div class="aide">💡 <b>À quoi sert cette page ?</b> Voir qui est qui dans l'histoire et comment tout est relié, chapitre par chapitre.
+      Choisis un moment, puis clique sur un élément pour lire sa fiche.</div>
+
+    <div class="barre">
+      <span>📅 Moment :</span>
+      <div id="chapitres" class="chapitres"></div>                    <!-- Les boutons des chapitres. -->
+      <span class="separateur"></span>
+      <button class="choix actif" data-mode="cumul">📚 Tout jusqu'à ce moment</button>
+      <button class="choix" data-mode="seul">🎯 Seulement ce moment</button>
+      <label class="case"><input type="checkbox" id="secrets" checked> 🔒 Montrer les secrets</label>
+      <input type="search" id="recherche" placeholder="🔍 Chercher un nom...">
+    </div>
+    <div id="legende" class="legende"></div>                          <!-- Légende cliquable (cacher un type). -->
+
+    <div class="zone-graphe">
+      <div class="cadre-graphe">
+        <div id="graphe"></div>                                       <!-- Le graphe. -->
+        <div class="boutons-zoom">
+          <button id="zoomPlus" title="Zoomer">➕</button>
+          <button id="zoomMoins" title="Dézoomer">➖</button>
+          <button id="recentrer" title="Tout voir">🎯 Recentrer</button>
+        </div>
+        <div id="compte" class="compte"></div>                        <!-- Nombre d'éléments affichés. -->
+      </div>
+      <aside id="fiche" class="fiche"></aside>                        <!-- La fiche de l'élément choisi. -->
+    </div>
+  </section>
+
+  <!-- ===== Page 4 : Liens ===== -->
+  <section id="page-liens" class="page">
+    <div class="aide">💡 <b>À quoi sert cette page ?</b> Retrouver vite les fichiers importants du projet
+      (ils s'ouvrent dans le navigateur ou dans ton éditeur) et savoir à quoi sert chacun.</div>
+    <div id="cartes-liens" class="grille-liens"></div>
+  </section>
+</main>
+
+<!-- ===== Visionneuse (image en grand) ===== -->
+<div id="visionneuse" class="visionneuse" hidden>
+  <button class="fermer" title="Fermer (Échap)">✖</button>
+  <button class="fleche gauche" title="Image précédente">‹</button>
+  <figure><img id="grandeImage" alt=""><figcaption id="grandeLegende"></figcaption></figure>
+  <button class="fleche droite" title="Image suivante">›</button>
+</div>
+
+<script src="donnees.js"></script>          <!-- Les données du projet (fabriquées par le script Python). -->
+<script src="vis-network.min.js"></script>  <!-- La bibliothèque qui dessine le graphe (copie locale). -->
+<script src="app.js"></script>              <!-- Le code de la page. -->
+</body>
+</html>

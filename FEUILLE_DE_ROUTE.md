@@ -3,7 +3,8 @@
 Tout ce qu'on veut mettre dans le jeu, rangé par moment.
 Tu peux modifier ce fichier toi-même : déplacer une ligne, en ajouter, en barrer.
 Je le mets à jour à chaque étape terminée.
-(fait la mise en forme de mes commentaires après les avoir pris en compte, et du fichier aussi, meilleur organisation.)
+à faire !: 
+fait la mise en forme de mes commentaires après les avoir pris en compte, et du fichier aussi, meilleur organisation.
 
 Légende : ✅ fait · 🔨 en cours · ⬜ à faire - + consignes du projet
 
