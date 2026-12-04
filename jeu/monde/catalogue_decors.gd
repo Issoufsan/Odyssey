@@ -45,6 +45,14 @@ const POMMIER := "res://assets/graphismes/lpc/decors/arbres/pommier.png"        
 const FEU := "res://assets/graphismes/lpc/interieurs/cheminee/fireplace_0.png"              # Les flammes animées (4 images).
 const MENUISIER := "res://assets/graphismes/lpc/metiers/menuisier/lpc-woodshop/lpc-woodshop/woodshop.png"   # Banc, rondins, chevalet.
 const FORGERON := "res://assets/graphismes/lpc/metiers/forgeron/lpc-blacksmith/lpc-blacksmith/blacksmith-smelter.png"  # Forge, enclume, abreuvoir.
+# Les planches des INTÉRIEURS (meubles, objets accrochés aux murs, tapis...).
+const BOIS_SOMBRE := "res://assets/graphismes/lpc/interieurs/meubles_bois/dark-wood_4.png"   # Meubles en bois sombre : lits, tables, chaises, comptoir...
+const MAISON := "res://assets/graphismes/lpc/interieurs/maison_decorations/LPC_house_interior_0/LPC_house_interior/interior.png"  # Armes au mur, placards, tonneaux...
+const CHATEAU := "res://assets/graphismes/lpc/interieurs/chateau/castle_2.png"               # Candélabre, bougie, tapis rouge, tableaux.
+const TAILLEUR := "res://assets/graphismes/lpc/metiers/tailleur/lpc-tailor/lpc-tailor/tailor.png"  # Tissus, paniers de laine, rouet.
+const FENETRES := "res://assets/graphismes/lpc/batiments/portes_fenetres/lpc-windows-doors-v2/lpc-windows-doors-v2/windows-doors.png"  # Fenêtres et portes.
+const SOLS := "res://assets/graphismes/lpc/interieurs/sols/lpc-floors/lpc-floors/floors.png"  # Les sols (et les tapis).
+const PAINS := "res://assets/graphismes/lpc/objets/nourriture/lpc-food-v2/lpc-food-v2/bread-pastry.png"  # Pains et tartes.
 
 # Quelques formes de cases qui reviennent souvent.
 const UNE := [Vector2i(0, 0)]                                                      # 1 case.
@@ -54,6 +62,8 @@ const CARRE := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(1, -1)
 const LIGNE_TROIS := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0)]              # 3 cases vers la droite.
 const RIEN := []                                                                   # Aucune case bloquée.
 const LUEUR_FLAMME := Color(1.0, 0.7, 0.38)                                        # La couleur d'une flamme.
+const DEBOUT := [Vector2i(0, 0), Vector2i(0, -1)]                                  # 1 case de large, 2 de haut (un lit).
+const DEUX_HAUT := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, -1), Vector2i(1, -1), Vector2i(2, -1)]  # 3 x 2 cases.
 
 # LA LISTE DES DÉCORS : nom -> fiche.
 const DECORS := {
@@ -223,6 +233,100 @@ const DECORS := {
 		"aligne_tuile": true, "descente": 6, "sol_libre": true},                                  # Comme la clôture verticale.
 	"muret": {"categorie": "village", "image": TERRAIN, "region": Rect2(640, 896, 32, 32),        # Muret de pierre : 0 = bout gauche,
 		"variantes": [Rect2(672, 896, 32, 32), Rect2(704, 896, 32, 32)]},                         # 1 = milieu, 2 = bout droit.
+
+	# ============================================================ INTÉRIEURS : CHAMBRE ET SALLE
+	"lit": {"categorie": "interieur", "image": BOIS_SOMBRE, "region": Rect2(448, 417, 32, 63),    # Lit d'une place (couverture brune).
+		"variantes": [Rect2(416, 417, 32, 63), Rect2(480, 417, 32, 63)], "cases": DEBOUT},       # 1 = couverture rouge, 2 = draps blancs. 1 x 2 cases.
+	"table_longue": {"categorie": "interieur", "image": BOIS_SOMBRE, "region": Rect2(0, 233, 96, 43), "cases": LIGNE_TROIS},  # Longue table (3 cases).
+	"table_ronde": {"categorie": "interieur", "image": BOIS_SOMBRE, "region": Rect2(225, 227, 63, 54), "cases": CARRE},   # Table ronde (2 x 2 cases).
+	"grande_table": {"categorie": "interieur", "image": BOIS_SOMBRE, "region": Rect2(136, 176, 80, 80), "cases": CARRE},  # Grande table carrée (2 x 2 cases).
+	"petite_table": {"categorie": "interieur", "image": MAISON, "region": Rect2(416, 64, 32, 32)},   # Petit guéridon (1 case).
+	"banc_long": {"categorie": "interieur", "image": BOIS_SOMBRE, "region": Rect2(328, 258, 80, 25), "cases": LIGNE_TROIS},  # Banc de taverne (3 cases).
+	"tabouret": {"categorie": "interieur", "image": BOIS_SOMBRE, "region": Rect2(451, 232, 25, 20),  # Tabouret rond.
+		"variantes": [Rect2(484, 229, 25, 26)]},                                                  # Variante 1 : tabouret plus haut.
+	"chaise": {"categorie": "interieur", "image": BOIS_SOMBRE, "region": Rect2(387, 480, 26, 32),  # Chaise : 0 = tournée vers le bas,
+		"variantes": [Rect2(419, 488, 26, 24), Rect2(389, 512, 22, 32), Rect2(421, 512, 22, 32)]},  # 1 = vers le haut, 2 = vers la droite, 3 = vers la gauche.
+	"commode": {"categorie": "interieur", "image": BOIS_SOMBRE, "region": Rect2(64, 306, 64, 46),  # Commode à tiroirs (2 cases).
+		"variantes": [Rect2(0, 304, 64, 48)], "cases": DEUX},                                     # Variante 1 : à étagères.
+	"horloge": {"categorie": "interieur", "image": BOIS_SOMBRE, "region": Rect2(263, 748, 18, 71)},  # Grande horloge à balancier.
+	"placard": {"categorie": "interieur", "image": MAISON, "region": Rect2(0, 192, 32, 64),       # Meuble haut contre le mur : 0 = placard,
+		"variantes": [Rect2(32, 192, 32, 64), Rect2(64, 192, 32, 64), Rect2(96, 192, 32, 64)]},  # 1 = livres, 2 = vaisselle, 3 = tiroirs.
+	"coffre_bois": {"categorie": "interieur", "image": MAISON, "region": Rect2(420, 32, 27, 32)},   # Petit coffre de bois.
+	"tonneau_debout": {"categorie": "interieur", "image": MAISON, "region": Rect2(421, 1, 26, 31)},  # Tonneau cerclé, debout.
+	"tonneaux_couches": {"categorie": "interieur", "image": MAISON, "region": Rect2(35, 267, 60, 44), "cases": DEUX},  # Tonneaux couchés en pile (2 cases).
+	"grande_caisse": {"categorie": "interieur", "image": MAISON, "region": Rect2(96, 261, 32, 56)},  # Haute caisse cerclée.
+	"armures": {"categorie": "interieur", "image": MAISON, "region": Rect2(288, 96, 64, 32), "cases": DEUX},  # Armures et casques sur un banc (2 cases).
+	"ratelier_lances": {"categorie": "interieur", "image": MAISON, "region": Rect2(192, 258, 32, 62)},  # Râtelier de lances.
+	"comptoir": {"categorie": "interieur", "image": BOIS_SOMBRE, "region": Rect2(96, 12, 32, 46),  # Morceau de comptoir : 0 = bout gauche, 1 = milieu,
+		"variantes": [Rect2(128, 12, 32, 46), Rect2(160, 12, 32, 46), Rect2(192, 7, 32, 51),      # 2 = bout droit, 3 = évier,
+			Rect2(224, 12, 32, 46), Rect2(256, 12, 32, 46), Rect2(288, 0, 32, 58)]},              # 4 = fourneau, 5 = planche à herbes, 6 = boîte à pain. 1 case (le dessus dépasse un peu au-dessus).
+	"four_fonte": {"categorie": "interieur", "image": MAISON, "region": Rect2(192, 160, 32, 26),  # Petit four de fonte allumé.
+		"variantes": [Rect2(224, 160, 32, 26)]},                                                  # Variante 1 : un autre feu.
+	"cheminee": {"categorie": "interieur", "image": FEU, "region": Rect2(44, 42, 72, 70), "cases": DEUX},  # Cheminée de briques (vide : on y pose les flammes).
+	"flammes_cheminee": {"categorie": "interieur", "image": FEU, "region": Rect2(0, 0, 32, 32),   # Le feu DANS la cheminée (à poser sur la même case).
+		"images": [Rect2(0, 0, 32, 32), Rect2(32, 0, 32, 32), Rect2(64, 0, 32, 32), Rect2(96, 0, 32, 32)], "vitesse": 8.0,  # 4 images, 8 par seconde.
+		"decalage": Vector2(16, -48), "sol_libre": true, "bloque": RIEN,                          # Placé dans l'ouverture (la cheminée bloque déjà).
+		"lumiere": {"position": Vector2(32, -30), "rayon": 150.0, "couleur": LUEUR_FLAMME, "puissance": 1.2, "scintille": true, "nuit_seulement": false}},  # Toujours allumé.
+	"candelabre": {"categorie": "interieur", "image": CHATEAU, "region": Rect2(64, 455, 32, 71),  # Grand chandelier de fer (5 bougies).
+		"lumiere": {"position": Vector2(16, -64), "rayon": 120.0, "couleur": Color(1.0, 0.8, 0.5), "puissance": 1.0, "scintille": true, "nuit_seulement": false}},  # Toujours allumé.
+	"bougie": {"categorie": "interieur", "image": CHATEAU, "region": Rect2(171, 545, 10, 21), "bloque": RIEN,  # Une bougie (à poser sur une table).
+		"lumiere": {"position": Vector2(16, -20), "rayon": 80.0, "couleur": Color(1.0, 0.78, 0.48), "puissance": 0.9, "scintille": true, "nuit_seulement": false}},  # Toujours allumée.
+
+	# ============================================================ INTÉRIEURS : SUR LES TABLES (ne bloquent rien : la table bloque déjà)
+	"pain": {"categorie": "interieur", "image": PAINS, "region": Rect2(71, 7, 21, 20), "bloque": RIEN,  # Une baguette.
+		"variantes": [Rect2(196, 10, 23, 17), Rect2(227, 9, 26, 19), Rect2(225, 35, 31, 27),      # 1 = miche ronde, 2 = pain long, 3 = trois pains,
+			Rect2(160, 65, 31, 31), Rect2(388, 8, 24, 19)]},                                      # 4 = pains croisés, 5 = tarte.
+	"bouteilles": {"categorie": "interieur", "image": MAISON, "region": Rect2(202, 1, 16, 15), "bloque": RIEN,  # Deux bouteilles.
+		"variantes": [Rect2(172, 1, 8, 14)]},                                                     # Variante 1 : une seule bouteille.
+
+	# ============================================================ INTÉRIEURS : AU MUR (plats, dessinés sous les personnages, ne bloquent rien)
+	"epees_murales": {"categorie": "interieur", "image": MAISON, "region": Rect2(226, 3, 30, 26), "bloque": RIEN, "au_sol": true,  # Deux épées croisées au mur.
+		"variantes": [Rect2(256, 5, 32, 14), Rect2(226, 34, 29, 26)]},                            # 1 = hache et épée, 2 = deux arcs.
+	"bouclier": {"categorie": "interieur", "image": MAISON, "region": Rect2(263, 36, 18, 22), "bloque": RIEN, "au_sol": true},  # Un vieux bouclier.
+	"cordes": {"categorie": "interieur", "image": MAISON, "region": Rect2(288, 2, 32, 29), "bloque": RIEN, "au_sol": true},    # Cordes enroulées.
+	"carte_murale": {"categorie": "interieur", "image": MAISON, "region": Rect2(289, 66, 31, 30), "bloque": RIEN, "au_sol": true},  # Cartes et papiers épinglés.
+	"sacs_suspendus": {"categorie": "interieur", "image": MAISON, "region": Rect2(321, 64, 30, 30), "bloque": RIEN, "au_sol": true},  # Gourdes et sacs pendus.
+	"horloge_murale": {"categorie": "interieur", "image": MAISON, "region": Rect2(40, 320, 17, 32), "bloque": RIEN, "au_sol": true},  # Petite horloge.
+	"tableau": {"categorie": "interieur", "image": CHATEAU, "region": Rect2(168, 328, 80, 24), "bloque": RIEN, "au_sol": true,  # Paysage encadré.
+		"cases": LIGNE_TROIS},                                                                    # (3 cases de large)
+	"fenetre": {"categorie": "interieur", "image": FENETRES, "region": Rect2(225, 289, 30, 44), "bloque": RIEN, "au_sol": true},  # Fenêtre à rideaux.
+	"vitrail": {"categorie": "interieur", "image": CHATEAU, "region": Rect2(128, 485, 32, 59), "bloque": RIEN, "au_sol": true},  # Haute fenêtre en arc (chapelle).
+	"porte_close": {"categorie": "interieur", "image": FENETRES, "region": Rect2(0, 832, 32, 48), "bloque": RIEN, "au_sol": true,  # Porte fermée (vers une chambre).
+		"variantes": [Rect2(129, 833, 30, 47)]},                                                  # Variante 1 : porte cloutée.
+	"planche_outils": {"categorie": "interieur", "image": MENUISIER, "region": Rect2(2, 225, 60, 30), "bloque": RIEN, "au_sol": true,  # Planche d'outils (2 cases).
+		"variantes": [Rect2(66, 225, 60, 30)], "cases": DEUX},                                    # Variante 1 : pinces et ciseaux.
+	"outils_muraux": {"categorie": "interieur", "image": FORGERON, "region": Rect2(515, 626, 58, 14), "bloque": RIEN, "au_sol": true,  # Fers et pinces sur une barre.
+		"variantes": [Rect2(579, 630, 58, 10)], "cases": DEUX},                                   # Variante 1 : marteaux.
+	"tissus": {"categorie": "interieur", "image": TAILLEUR, "region": Rect2(7, 323, 25, 61)},     # Étagère de rouleaux de tissu (contre le mur).
+
+	# ============================================================ INTÉRIEURS : PAR TERRE (tapis, taches : on marche dessus)
+	"tapis": {"categorie": "interieur", "image": SOLS, "region": Rect2(694, 86, 52, 52), "bloque": RIEN, "au_sol": true,  # Petit tapis rouge (2 x 2).
+		"variantes": [Rect2(880, 82, 64, 60), Rect2(880, 242, 64, 60)], "cases": DEUX},           # 1 = tapis doré, 2 = tapis violet.
+	"tapis_long": {"categorie": "interieur", "image": SOLS, "region": Rect2(0, 866, 96, 30), "bloque": RIEN, "au_sol": true,  # Long tapis (3 cases).
+		"variantes": [Rect2(0, 834, 96, 31), Rect2(0, 897, 95, 31)], "cases": LIGNE_TROIS},       # 1 = vert, 2 = bleu.
+	"tapis_rouge": {"categorie": "interieur", "image": CHATEAU, "region": Rect2(0, 128, 96, 96), "bloque": RIEN, "au_sol": true,  # Grand tapis rouge (3 x 3).
+		"cases": LIGNE_TROIS},                                                                    # (centré sur 3 cases)
+	"tache": {"categorie": "interieur", "image": SOLS, "region": Rect2(384, 2018, 31, 30), "bloque": RIEN, "au_sol": true},  # Tache sur le plancher.
+
+	# ============================================================ INTÉRIEURS : MÉTIERS
+	"foyer_forge": {"categorie": "interieur", "image": FORGERON, "region": Rect2(64, 352, 64, 64),  # Foyer de forge : braises qui rougeoient (animé).
+		"images": [Rect2(64, 352, 64, 64), Rect2(128, 352, 64, 64), Rect2(192, 352, 64, 64)], "vitesse": 4.0, "cases": CARRE,  # 3 images ; 2 x 2 cases.
+		"lumiere": {"position": Vector2(32, -30), "rayon": 170.0, "couleur": Color(1.0, 0.55, 0.25), "puissance": 1.3, "scintille": true, "nuit_seulement": false}},  # Toujours allumé.
+	"bac_trempe": {"categorie": "interieur", "image": FORGERON, "region": Rect2(513, 416, 62, 32), "cases": DEUX},  # Bac d'eau pour tremper le fer.
+	"table_outils": {"categorie": "interieur", "image": FORGERON, "region": Rect2(322, 480, 61, 64), "cases": CARRE},  # Établi couvert d'outils (2 x 2).
+	"ratelier_armes": {"categorie": "interieur", "image": FORGERON, "region": Rect2(384, 483, 63, 61), "cases": CARRE,  # Chevalet d'armes (2 x 2).
+		"variantes": [Rect2(449, 483, 63, 61)]},                                                  # Variante 1 : un autre chargement.
+	"ratelier_fers": {"categorie": "interieur", "image": FORGERON, "region": Rect2(513, 492, 60, 50), "cases": DEUX,  # Râtelier de fers et pinces.
+		"variantes": [Rect2(579, 492, 58, 50)]},                                                  # Variante 1 : marteaux.
+	"charbon": {"categorie": "interieur", "image": FORGERON, "region": Rect2(263, 196, 57, 49), "cases": DEUX},  # Tas de charbon.
+	"orgue": {"categorie": "interieur", "image": BOIS_SOMBRE, "region": Rect2(161, 832, 95, 85), "cases": DEUX_HAUT},  # Orgue à tuyaux (3 x 2).
+	"banc_eglise": {"categorie": "interieur", "image": BOIS_SOMBRE, "region": Rect2(3, 800, 92, 32), "cases": LIGNE_TROIS,  # Banc de chapelle, vu de dos.
+		"variantes": [Rect2(99, 803, 92, 29)]},                                                   # Variante 1 : plus simple.
+	"chaise_haute": {"categorie": "interieur", "image": BOIS_SOMBRE, "region": Rect2(326, 962, 24, 49)},  # Chaise gothique à haut dossier.
+	"panier_laine": {"categorie": "interieur", "image": TAILLEUR, "region": Rect2(192, 288, 32, 26),  # Panier de pelotes.
+		"variantes": [Rect2(224, 288, 32, 32), Rect2(256, 288, 32, 26)]},                         # D'autres couleurs.
+	"table_couture": {"categorie": "interieur", "image": TAILLEUR, "region": Rect2(384, 334, 64, 50), "cases": DEUX},  # Table de couture (2 cases).
+	"rouet": {"categorie": "interieur", "image": TAILLEUR, "region": Rect2(32, 2, 30, 30)},       # Rouet à filer.
 }
 
 

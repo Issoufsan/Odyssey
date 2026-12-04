@@ -3,3 +3,4 @@
 outils_*/
 tests/resultats.txt
 *.tmp
+captures/*.png

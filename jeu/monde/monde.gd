@@ -24,6 +24,7 @@ var _dernier_nom := ""             # Le dernier nom affiché (on ne le répète 
 
 func _ready() -> void:
 	add_to_group("monde")                                  # Le héros retrouve le monde grâce à ce groupe.
+	RenderingServer.set_default_clear_color(Color.BLACK)   # Autour d'une petite pièce : du noir (pas du gris).
 	lumiere = CanvasModulate.new()                         # La teinte du monde.
 	add_child(lumiere)
 	var couche := CanvasLayer.new()                        # Une couche AU-DESSUS du jeu (la teinte ne l'assombrit pas).

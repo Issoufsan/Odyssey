@@ -137,3 +137,33 @@ func test_pont() -> void:
 	for avant in pont.avants:
 		verifier(avant.global_position.y > Personnage.centre(Vector2i(21, 10)).y, "La rambarde de devant passe derrière le héros")
 		egal(avant.z_index, monde.heros.z_index, "La rambarde de devant n'est pas au niveau des personnages")
+
+
+# Bug vu en jeu : le chemin arrivait une rangée plus bas que le pont (le héros marchait à côté).
+# Règle pour TOUS les ponts de TOUTES les cartes : de chaque côté du pont, sur la rangée du tablier,
+# on peut marcher (le chemin arrive là), et on traverse le pont d'un bout à l'autre.
+func test_tous_les_ponts_sont_alignes() -> void:
+	var nb := 0
+	for chemin in ["res://jeu/cartes/valcreux/valcreux.tscn", BAC]:
+		var z: Zone = load(chemin).instantiate()
+		lanceur.add_child(z)
+		for p in z.get_children().filter(func(n): return n is Pont):
+			nb += 1
+			for x in range(p.debut - 1, p.fin + 2):
+				verifier(z.est_libre(Vector2i(x, p.rangee)), "%s : pont coupé en (%d, %d)" % [chemin.get_file(), x, p.rangee])
+			if "cases_chemin" in z:                       # Carte avec chemins de terre : le chemin touche les 2 bouts.
+				for x in [p.debut - 1, p.fin + 1]:
+					egal(z.cases_chemin.get(Vector2i(x, p.rangee), 0), 15, "%s : le chemin n'arrive pas droit sur le pont en (%d, %d)" % [chemin.get_file(), x, p.rangee])
+		z.free()
+	verifier(nb >= 2, "Ponts introuvables")
+
+
+# Petite pièce : la caméra reste centrée (pas de vide gris d'un côté).
+func test_camera_petite_piece() -> void:
+	var monde: Monde = await _monde(Vector2i(6, 8), Vector2i.DOWN)
+	monde.voyager("res://jeu/essai/bac_a_sable_interieur.tscn", Vector2i(-1, -1), Vector2i.UP)
+	await _attendre(func(): return not monde.en_voyage and monde.zone.nom_de_la_zone == "Intérieur de test")
+	var cam := monde.heros.camera
+	var bords := monde.zone.bords_en_pixels()
+	var milieu_cam := (cam.limit_left + cam.limit_right) / 2.0
+	verifier(absf(milieu_cam - bords.get_center().x) <= 1.0, "La caméra n'est pas centrée sur la petite pièce")

@@ -74,7 +74,8 @@ func _sol() -> void:
 	Terrain.chemin(terre, Terrain.courbe(PLACE, Vector2(31.5, 17), Vector2(31, 8), Vector2(30, 0)), 2.4)   # Nord : lisière.
 	Terrain.chemin(terre, [PLACE, Vector2(33, 21.5), Vector2(42, 21.5), Vector2(49, 21), Vector2(56, 20.5)], 2.6)  # Grand-rue, vers l'est.
 	Terrain.chemin(terre, Terrain.courbe(PLACE, Vector2(25, 30), Vector2(20, 34), Vector2(19.5, 44)), 2.4)  # Sud : champs.
-	Terrain.chemin(terre, Terrain.courbe(PLACE, Vector2(20, 18), Vector2(15, 15.5), Vector2(7, 15.5)), 2.0) # Ouest : chez Aldren.
+	Terrain.chemin(terre, Terrain.courbe(PLACE, Vector2(21, 18.5), Vector2(19, 15.5), Vector2(17, 15.5)), 2.0) # Ouest : chez Aldren...
+	Terrain.chemin(terre, [Vector2(17, 15.5), Vector2(6, 15.5)], 2.0)                           # ... tout droit sur le pont (rangée 15).
 	Terrain.chemin(terre, [Vector2(40.5, 21), Vector2(40.5, 15.5)], 1.6)                        # Ruelle de la chapelle.
 	Terrain.chemin(terre, [Vector2(31, 29.5), Vector2(53, 29.5)], 1.6)                          # Ruelle derrière la grand-rue (rang sud).
 	Terrain.chemin(terre, [Vector2(53, 29.5), Vector2(53, 21)], 1.6)

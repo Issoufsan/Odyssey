@@ -1,0 +1,47 @@
+# chapelle.gd : l'intérieur de la Chapelle de l'Aube.
+# Un lieu calme et un peu sombre : les bancs face à l'autel, les grands vitraux,
+# les chandeliers allumés, l'orgue. La lumière colorée des vitraux tombe sur la pierre.
+
+extends Interieur  # Un intérieur (la base est dans interieur.gd).
+
+
+func _init() -> void:  # Les réglages de la pièce.
+	nom_de_la_zone = "Chapelle de l'Aube"     # Le nom affiché en entrant.
+	exterieur = false                         # Dedans : lumière fixe.
+	lumiere_interieure = Color(0.33, 0.32, 0.41)  # Pénombre froide et solennelle.
+	largeur = 11                              # 11 cases de large (une allée au milieu)...
+	profondeur = 10                           # ... 10 de profondeur (une longue nef).
+	hauteur_mur = 3                           # Un haut mur de pierre.
+	porte = 5                                 # La porte, au bout de l'allée.
+	case_dehors = Vector2i(40, 15)            # Devant la chapelle, dans Valcreux.
+	style_mur = Vector2i(32, 20)              # Pierre claire avec des arcs, boiseries en bas.
+	style_bord = Vector2i(0, 17)              # Dessus des murs en pierre claire.
+	style_sol = Vector2i(12, 55)              # Dalles de pierre grise.
+	motif_sol = Vector2i(2, 2)                # (motif de 2 x 2 tuiles)
+
+
+func meubler() -> void:  # Les meubles, les objets et les lumières.
+	# --- LE CHŒUR (au fond) ---
+	poser("tapis_rouge", 4, 2)                # Le grand tapis rouge devant l'autel.
+	poser("table_longue", 4, 1)               # L'autel (3 cases)...
+	poser_sur("bougie", 4, 1, Vector2(6, -22))   # ... deux bougies,
+	poser_sur("bougie", 6, 1, Vector2(-6, -22))  # Encore une bougie, posée dessus.
+	poser_sur("bouteilles", 5, 1, Vector2(0, -22), 1)  # ... la fiole d'huile sainte.
+	poser("candelabre", 3, 0)                 # Un chandelier de chaque côté.
+	poser("candelabre", 7, 0)  # Encore un chandelier.
+	accrocher("vitrail", 1, 20)               # Les vitraux...
+	accrocher("vitrail", 5, 22)  # Encore un vitrail, au mur.
+	accrocher("vitrail", 9, 20)  # Encore un vitrail, au mur.
+	poser("orgue", 0, 1)                      # L'orgue, à gauche.
+	poser("chaise_haute", 9, 1)               # Le siège du prêtre...
+	poser("placard", 10, 0, 1)                # ... et ses livres.
+	# La lumière colorée des vitraux (bleue et dorée).
+	lumiere(1, 0, 90.0, Color(0.55, 0.65, 1.0), 0.45, false, Vector2(0, -8))  # Une lumière colorée (vitrail).
+	lumiere(5, 1, 110.0, Color(1.0, 0.85, 0.55), 0.45, false, Vector2(0, -8))  # Une lumière colorée (vitrail).
+	lumiere(9, 0, 90.0, Color(0.75, 0.55, 1.0), 0.45, false, Vector2(0, -8))  # Une lumière colorée (vitrail).
+	# --- LES BANCS (de chaque côté de l'allée) ---
+	for y in [4, 6, 8]:                       # Trois rangées...
+		poser("banc_eglise", 1, y)            # ... à gauche,
+		poser("banc_eglise", 7, y)            # ... à droite.
+	poser("candelabre", 0, 9)                 # Deux chandeliers près de la porte.
+	poser("candelabre", 10, 9)  # Encore un chandelier.

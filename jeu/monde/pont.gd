@@ -10,13 +10,15 @@ extends Node2D
 
 const IMAGE := "res://assets/graphismes/lpc/decors/Atlas/base_out_atlas.png"
 const COUPURE := 45        # Ligne du dessin (en pixels) où commence la rambarde de devant.
-const DESCENTE := 12       # Le pont descend de 12 px : la rambarde de devant cache les pieds, pas les jambes.
+const DESCENTE := 22       # Décalage vers le bas : les pieds du héros (bas de sa case) tombent sur les planches du tablier.
 
 var rangee := 0            # La rangée du tablier (où l'on marche).
 var debut := 0             # Première et dernière colonne du pont (sur la terre ferme de chaque côté).
 var fin := 0
 var avants: Array[Sprite2D] = []   # Les morceaux de rambarde de devant (pour les tests).
 
+
+# RÈGLE : le chemin doit arriver TOUT DROIT sur la rangée du tablier, des deux côtés (vérifié par les tests).
 
 # Pose un pont dans une zone, de la colonne x0 à x1, sur la rangée y.
 static func poser(zone: Zone, y: int, x0: int, x1: int) -> Pont:

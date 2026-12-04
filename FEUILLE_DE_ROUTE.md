@@ -254,7 +254,9 @@ arbre de compétences complet, Éveils, raretés au-delà d'Épique, romance, au
   - ✅ Interactions : E pour parler aux villageois (boîte de dialogue, texte lettre par lettre, clic souris), lire les panneaux, frapper aux portes fermées ; on entre en marchant dans une porte ouverte ; « E » d'aide au-dessus de ce qu'on peut utiliser. Pont refait (la rambarde de devant passe devant le héros). Chaque sortie a un chemin de retour.
   - ✅ **Carte de test (« bac à sable »)** : F2 pour y aller, F3 pour revenir à Valcreux. Règle : chaque nouvelle fonction est d'abord testée là (à la main + tests automatiques), puis ajoutée au jeu. Tests : 76.
   - ✅ Suivi du temps passé : `SUIVI_TEMPS.md` (calculé par `outils/suivi_temps.py`).
-  - 🔨 Version 0.1 « Valcreux vivant » en cours : intérieurs des 6 bâtiments (agent), puis champs/moulin, lisière, villageois avec horaires.
+  - ✅ Intérieurs des 6 bâtiments (Aldren, boulangerie, auberge, chapelle, forge, échoppe) : on y entre en marchant dans la porte. Pont aligné avec le chemin. Sauvegarde GitHub privée (Issoufsan/Odyssey).
+  - ✅ **Captures automatiques** (`lancer_captures.bat`) : photographie tout le jeu (cartes, portes, ponts, sorties, intérieurs, jour et nuit) dans `captures/` ; un agent IA les vérifie avant chaque test du joueur.
+  - 🔨 Version 0.1 « Valcreux vivant » en cours : champs/moulin, lisière, villageois avec horaires.
 - ⬜ 6. Créateur de personnage, dialogues, Système (niveaux, stats, 1res compétences), combat de base — seulement ce que demande la version 1.
 - ⬜ 7. **Version 1** : prologue jouable + début du chapitre 1 (voir « OBJECTIF ACTUEL »). Le reste du Val d'Aube après.
 

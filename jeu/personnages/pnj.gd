@@ -49,7 +49,8 @@ func _continuer() -> bool:
 func parler(heros: Personnage) -> void:
 	en_discussion = true
 	chemin.clear()
-	var vers := heros.case - case                  # La direction du héros.
+	var vers := heros.case - case                  # La direction du héros...
+	vers = Vector2i(signi(vers.x), 0) if absi(vers.x) >= absi(vers.y) else Vector2i(0, signi(vers.y))  # ... réduite à haut/bas/gauche/droite.
 	if vers != Vector2i.ZERO and not en_mouvement:
 		regard = vers
 		apparence.arreter(regard)
