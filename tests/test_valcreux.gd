@@ -75,3 +75,67 @@ func test_rapide() -> void:
 	var chargement := Time.get_ticks_msec() - depart
 	verifier(chargement < 3000, "Valcreux met %d ms à se construire" % chargement)
 	print("    (Valcreux : construite en %d ms)" % chargement)
+
+
+# ------------------------------------------------------------------ OBJETS QUI SE CHEVAUCHENT
+# Bugs trouvés par l'agent vérificateur (captures) : lampadaire qui sort de la tête de la statue,
+# lampadaire dans le mur de l'auberge, brasero posé sur un lampadaire, panneau dans un mur,
+# torche cachée derrière un toit (on ne voyait que la flamme).
+
+const SOLITAIRES := ["lampadaire", "statue", "brasero", "torche", "panneau", "puits", "tableau_quetes"]
+
+
+# Le rectangle (en pixels de la carte) où un objet est dessiné.
+func _rect_dessin(n: Node2D) -> Rect2:
+	var r := Rect2()
+	var premier := true
+	for s in n.find_children("*", "Sprite2D", true, false):
+		var sp := s as Sprite2D
+		if not sp.visible or sp.texture == null:
+			continue
+		var g := n.get_parent() as Node2D
+		var rr := (g.get_global_transform().affine_inverse() * sp.get_global_transform()) * sp.get_rect()
+		r = rr if premier else r.merge(rr)
+		premier = false
+	return r.grow(-2)                                         # (2 px de marge : se toucher n'est pas chevaucher.)
+
+
+# Deux objets ne bloquent jamais la même case (un objet posé DANS un autre, ou dans un mur).
+func test_aucun_objet_dans_un_autre() -> void:
+	var z: Zone = _carte()
+	var qui := {}
+	var erreurs := []
+	for n in z.get_children():
+		if not (n is Decor or n is Maison):
+			continue
+		for c in n.cases_bloquees():
+			if qui.has(c) and qui[c] != n:
+				erreurs.append("%s et %s en %s" % [_nom(qui[c]), _nom(n), c])
+			qui[c] = n
+	verifier(erreurs.is_empty(), "Objets l'un dans l'autre : " + ", ".join(erreurs.slice(0, 8)))
+	z.free()
+
+
+# Les objets « seuls » (lampadaires, statue, brasero, torches, panneaux...) ne sont jamais dessinés
+# par-dessus un autre objet ou une maison.
+func test_objets_seuls_bien_degages() -> void:
+	var z: Zone = _carte()
+	var seuls := z.get_children().filter(func(n): return n is Decor and SOLITAIRES.has(n.type))
+	var autres := z.get_children().filter(func(n): return (n is Decor and not n.type.begins_with("herbe") and not n.type.begins_with("fleur")) or n is Maison)
+	var erreurs := []
+	for a in seuls:
+		var ra := _rect_dessin(a)
+		for b in autres:
+			if a == b or (b is Decor and seuls.find(b) < seuls.find(a) and seuls.has(b)):
+				continue
+			# Devant une maison, un lampadaire peut passer sur le mur (normal). DERRIÈRE, il est caché par le toit : interdit.
+			if b is Maison and a.position.y >= b.position.y:
+				continue
+			if ra.intersects(_rect_dessin(b)):
+				erreurs.append("%s %s / %s" % [_nom(a), a.case_ancrage(), _nom(b)])
+	verifier(erreurs.is_empty(), "Objets dessinés l'un sur l'autre : " + ", ".join(erreurs.slice(0, 10)))
+	z.free()
+
+
+func _nom(n: Node) -> String:
+	return n.type if n is Decor else "maison(%d,%d)" % [n.case_origine().x, n.case_origine().y]

@@ -44,11 +44,19 @@ static var _textures := {}        # Les images déjà chargées (chemin -> textu
 # ------------------------------------------------------------------ POSER DES DÉCORS (fonctions pratiques)
 
 # Pose un décor dans une carte, sur une case (sa case d'ancrage). Renvoie le décor créé.
-static func poser(z: Zone, nom: String, c: Vector2i, num_variante := 0) -> Decor:
+# sur_un_autre = vrai : posé exprès SUR un meuble (pain sur un comptoir, objet au mur) ; sinon refusé si la place est prise.
+static func poser(z: Zone, nom: String, c: Vector2i, num_variante := 0, sur_un_autre := false) -> Decor:
 	var d := Decor.new()                                         # Un nouvel objet...
 	d.type = nom                                                 # ... de ce type,
 	d.variante = num_variante                                    # ... avec ce dessin,
 	d.position = Vector2(c.x * CASE, (c.y + 1) * CASE)           # ... posé au coin bas-gauche de la case.
+	# RÈGLE : jamais un objet DANS un autre objet ou dans le mur d'une maison (bugs vus sur les captures :
+	# lampadaire dans un mur, sapin dans la maison d'Aldren...). Si la place est prise, on ne pose rien.
+	for cc in ([] if sur_un_autre else d.cases_bloquees()):
+		var deja = z.occupants.get(cc)
+		if deja is Decor or deja is Maison:
+			d.free()
+			return null
 	z.add_child(d)                                               # Dans la carte (cela le construit et bloque ses cases).
 	return d                                                     # Renvoyé, si on veut le régler encore.
 

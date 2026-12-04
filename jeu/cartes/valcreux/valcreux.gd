@@ -162,6 +162,8 @@ func _poser(nom: String, c: Vector2i, variante := -1, force := false) -> Decor:
 	if variante < 0:                                          # Variante au hasard.
 		variante = hasard.randi_range(0, fiche.get("variantes", []).size())
 	var d := Decor.poser(self, nom, c, variante)
+	if d == null:                                             # Place déjà prise par un autre objet.
+		return null
 	for cc in d.cases_couvertes():
 		pris[cc] = true
 	return d
@@ -179,12 +181,12 @@ func _place_et_rues() -> void:
 	_poser("banc", p + Vector2i(4, 1), 0, true)
 	_poser("statue", p + Vector2i(-5, -2), 0, true)
 	# Lampadaires le long des rues (allumés la nuit).
-	for c in [Vector2i(21, 18), Vector2i(31, 18), Vector2i(36, 23), Vector2i(43, 23), Vector2i(48, 19), Vector2i(29, 11), Vector2i(23, 26), Vector2i(17, 18), Vector2i(41, 17), Vector2i(20, 34), Vector2i(53, 23)]:
+	for c in [Vector2i(19, 19), Vector2i(30, 20), Vector2i(42, 24), Vector2i(48, 19), Vector2i(29, 11), Vector2i(23, 26), Vector2i(17, 18), Vector2i(41, 17), Vector2i(20, 34), Vector2i(53, 23)]:
 		_poser("lampadaire", c, 0, true)
 	# Panneaux aux sorties.
-	_poser("panneau", Vector2i(32, 3), 0, true)
-	_poser("panneau", Vector2i(52, 18), 1, true)
-	_poser("panneau", Vector2i(22, 41), 0, true)
+	_poser("panneau", Vector2i(33, 5), 0, true)
+	_poser("panneau", Vector2i(54, 21), 1, true)
+	_poser("panneau", Vector2i(23, 40), 0, true)
 
 
 # Petits groupes d'objets autour des maisons et des métiers : c'est ce qui rend le village vivant.
@@ -207,16 +209,16 @@ func _coins_de_vie() -> void:
 		_poser("sacs", c)
 	_poser("tonneaux", Vector2i(29, 16))
 	# Auberge : tonneaux, caisses, bancs, brasero devant la porte.
-	for c in [Vector2i(30, 19), Vector2i(30, 18), Vector2i(38, 19)]:
+	for c in [Vector2i(38, 18), Vector2i(39, 19), Vector2i(38, 19)]:     # (à côté du mur, plus dedans)
 		_poser(["tonneau", "tonneaux", "caisses"][hasard.randi_range(0, 2)], c, -1, true)
-	_poser("brasero", Vector2i(36, 20), 0, true)
+	_poser("brasero", Vector2i(37, 20), 0, true)
 	# Chapelle : cimetière fermé par un muret, tombes, torches.
 	Decor.poser_ligne(self, "muret", Vector2i(44, 4), Vector2i(52, 4))
 	for i in 7:
 		var c := Vector2i(45 + i, 6 + (i % 2) * 3)
 		_poser(["stele", "croix_tombe", "stele_ancienne", "croix"][i % 4], c, -1)
-	_poser("torche", Vector2i(37, 15), 0, true)
-	_poser("torche", Vector2i(43, 15), 0, true)
+	_poser("torche", Vector2i(37, 16), 0, true)                # (devant le pignon de la chapelle, plus derrière un toit)
+	_poser("torche", Vector2i(43, 16), 0, true)
 	for x in range(44, 53):
 		for y in range(4, 12):
 			pris[Vector2i(x, y)] = true
@@ -267,6 +269,8 @@ func _foret() -> void:
 			var est := 2.0 + 1.0 * sin(y * 0.7)
 			var dans := y < nord or x < ouest or y >= HAUTEUR - sud or x >= LARGEUR - est
 			if not dans or sorties.any(func(r): return r.has_point(c)) or cases_eau.has(c):
+				continue
+			if occupants.get(c) is Decor or occupants.get(c) is Maison:   # Déjà une maison ou un objet : on n'y touche pas.
 				continue
 			occuper(c, self)                                  # Bloquée (la carte elle-même « occupe » la case).
 			pris[c] = true

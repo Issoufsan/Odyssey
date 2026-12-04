@@ -30,20 +30,28 @@ func _ready() -> void:
 	for x in largeur:                                          # De l'herbe partout.
 		for y in hauteur:
 			sol.set_cell(Vector2i(x, y), 0, Vector2i(21 + (x + y) % 3, 11))
-	for i in (hauteur if chemin_vertical else largeur):        # Un chemin de terre au milieu.
-		sol.set_cell(Vector2i(largeur / 2, i) if chemin_vertical else Vector2i(i, hauteur / 2), 0, Vector2i(16, 2))
+	# Un chemin de terre au milieu, peint PAR-DESSUS l'herbe (avant : il remplaçait l'herbe = trous noirs).
+	var terre := {}
+	var milieu := Vector2(largeur / 2.0, hauteur / 2.0)
+	if chemin_vertical:
+		Terrain.chemin(terre, [Vector2(milieu.x, -1), Vector2(milieu.x, hauteur + 1)], 2.0)
+	else:
+		Terrain.chemin(terre, [Vector2(-1, milieu.y), Vector2(largeur + 1, milieu.y)], 2.0)
+	var couche := TileMapLayer.new()
+	couche.name = "Terre"
+	couche.tile_set = sol.tile_set
+	couche.z_index = -10
+	add_child(couche)
+	Terrain.peindre(couche, terre, Terrain.TERRE)
+	super()                                                    # La suite normale d'une zone.
 	for i in 40:                                               # Quelques rochers (jamais sur le chemin ni sur une sortie).
 		var c := Vector2i((i * 37 + graine * 11) % largeur, (i * 23 + graine * 7) % hauteur)
-		var loin_du_chemin: bool = abs(c.x - largeur / 2) > 1 if chemin_vertical else abs(c.y - hauteur / 2) > 1
+		var loin_du_chemin: bool = abs(c.x - largeur / 2) > 2 if chemin_vertical else abs(c.y - hauteur / 2) > 2
 		if loin_du_chemin and c.x > 1 and c.x < largeur - 2 and c.y > 1 and c.y < hauteur - 2:
-			obstacles.set_cell(c, 0, Vector2i(16, 2))
-	super()                                                    # La suite normale d'une zone.
-	for i in 4:                                                # Quelques feux le long du chemin (pour voir la nuit).
-		var feu := Lumiere.new()
-		feu.scintille = true
-		feu.rayon = 110.0
-		feu.position = Personnage.centre(Vector2i(4 + i * 7, hauteur / 2 - 1))
-		add_child(feu)
+			Decor.poser(self, "rocher", c, 0)
+	for i in 4:                                                # Des lampadaires le long du chemin (la lumière a une source !).
+		var c := Vector2i(largeur / 2 + 2, 2 + i * (hauteur - 4) / 3) if chemin_vertical else Vector2i(3 + i * (largeur - 6) / 3, hauteur / 2 - 2)
+		Decor.poser(self, "lampadaire", c, 0)
 	if avec_pnj:
 		var noms := ["bram", "mira", "lena", "roland"]
 		for i in noms.size():

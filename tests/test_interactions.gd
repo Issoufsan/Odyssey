@@ -167,3 +167,17 @@ func test_camera_petite_piece() -> void:
 	var bords := monde.zone.bords_en_pixels()
 	var milieu_cam := (cam.limit_left + cam.limit_right) / 2.0
 	verifier(absf(milieu_cam - bords.get_center().x) <= 1.0, "La caméra n'est pas centrée sur la petite pièce")
+
+
+# Toutes les pièces (même de largeur impaire) sont centrées à l'écran.
+func test_interieurs_centres() -> void:
+	for nom in ["chapelle", "maison_aldren", "auberge"]:
+		var z: Zone = load("res://jeu/cartes/valcreux/interieurs/%s.tscn" % nom).instantiate()
+		lanceur.add_child(z)
+		var cam := CameraJeu.new()
+		lanceur.add_child(cam)
+		cam.ajuster_aux_bords(z)
+		var piece := z.bords_en_pixels()
+		verifier(absf((cam.limit_left + cam.limit_right) / 2.0 - piece.get_center().x) <= 0.5, "%s : pièce pas centrée" % nom)
+		cam.free()
+		z.free()

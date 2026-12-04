@@ -318,7 +318,7 @@ const DECORS := {
 		"variantes": [Rect2(449, 483, 63, 61)]},                                                  # Variante 1 : un autre chargement.
 	"ratelier_fers": {"categorie": "interieur", "image": FORGERON, "region": Rect2(513, 492, 60, 50), "cases": DEUX,  # Râtelier de fers et pinces.
 		"variantes": [Rect2(579, 492, 58, 50)]},                                                  # Variante 1 : marteaux.
-	"charbon": {"categorie": "interieur", "image": FORGERON, "region": Rect2(263, 196, 57, 49), "cases": DEUX},  # Tas de charbon.
+	"charbon": {"categorie": "interieur", "image": FORGERON, "region": Rect2(263, 195, 113, 52), "cases": LIGNE_TROIS},  # Tas de charbon (tout le tas : avant, il était coupé en deux).
 	"orgue": {"categorie": "interieur", "image": BOIS_SOMBRE, "region": Rect2(161, 832, 95, 85), "cases": DEUX_HAUT},  # Orgue à tuyaux (3 x 2).
 	"banc_eglise": {"categorie": "interieur", "image": BOIS_SOMBRE, "region": Rect2(3, 800, 92, 32), "cases": LIGNE_TROIS,  # Banc de chapelle, vu de dos.
 		"variantes": [Rect2(99, 803, 92, 29)]},                                                   # Variante 1 : plus simple.

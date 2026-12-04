@@ -3,7 +3,7 @@
 Tout ce qu'on veut mettre dans le jeu, rangé par moment.
 Tu peux modifier ce fichier toi-même : déplacer une ligne, en ajouter, en barrer.
 Je le mets à jour à chaque étape terminée.
-(mise en forme de mes commentaires après les avoir pris en compte, et du fichier aussi, meilleur organisation.)
+(fait la mise en forme de mes commentaires après les avoir pris en compte, et du fichier aussi, meilleur organisation.)
 
 Légende : ✅ fait · 🔨 en cours · ⬜ à faire - + consignes du projet
 
@@ -164,7 +164,7 @@ Je te donne maintenant, plus de libertés, de designe et conseptions.
 
 ## 🎯 OBJECTIF ACTUEL : VERSION 1 = PROLOGUE + DÉBUT DU CHAPITRE 1 (décidé le 2026-12-04)
 
-On termine et on **peaufine** (pas de publication pour l'instant) CETTE partie avant d'aller plus loin (sinon trop de travail prévu d'avance).
+On termine et on **pullie** (pas de publication pour l'instant) CETTE partie avant d'aller plus loin (sinon trop de travail prévu d'avance).
 Tout ce qui n'est pas dans cette liste attend (voir « Pas dans la version 1 »).
 
 ### Contenu de la version 1
@@ -176,13 +176,13 @@ Tout ce qui n'est pas dans cette liste attend (voir « Pas dans la version 1 »)
 ### Fonctionnalités débloquées au fil de l'histoire
 | Moment de l'histoire | Ce qui se débloque |
 |---|---|
-| Début (Valcreux) | marcher, courir, parler, examiner, menu (sac, réglages) |
-| Entrée dans la Crypte | combat de base, SANS le Système (attaquer, se défendre, objet, fuir) |
+| Début (Valcreux) | marcher, courir, parler, examiner, menu (sac, réglages) | #*Réaliser un mini tutoriel au debut du jeu.
+| Entrée dans la Crypte | combat de base, SANS le Système (attaquer, se défendre, objet, fuir) | #*Pour le combat aussi
 | Le cœur de verre | **le Système** : fenêtre de statut, niveaux, points de stats |
 | Victoire sur le Gardien | 1re compétence ; **Sept** rejoint le héros |
 | Retour à Valcreux | sauvegarde libre, journal de quêtes, boutiques |
 | Inscription à la Guilde | rang Fer, tableau des missions, Brèches, carte du monde |
-| Rencontre de Lysa | combat en équipe (héros + Sept + Lysa) |
+| Rencontre de Lysa | combat en équipe (#* cela dit, chaque accompagant a ces ataques, met on peux les soigener, faire garder 1 voir 2 objets, etc je te laisse gerer.) (héros + Sept + Lysa) |
 
 ### Les étapes (petites versions) jusqu'à la version 1
 | Version | Nom | Ce qu'on doit pouvoir faire |

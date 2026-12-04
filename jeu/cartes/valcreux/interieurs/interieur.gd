@@ -73,6 +73,12 @@ func taille_piece() -> Vector2i:  # (voir l'explication au-dessus)
 	return Vector2i(largeur + 2, hauteur_mur + profondeur + 2)   # Bord gauche + plancher + bord droit ; bord haut + mur + plancher + bord bas.
 
 
+# Les bords de la carte = la pièce seule (pas le cadre noir) : la caméra centre ainsi la pièce au pixel près,
+# même quand sa largeur est impaire (bug vu sur les captures : chapelle décalée d'une demi-case).
+func bords_en_cases() -> Rect2i:
+	return rect_piece()
+
+
 # Le rectangle de la pièce (bords compris), en cases de la carte.
 func rect_piece() -> Rect2i:  # (voir l'explication au-dessus)
 	return Rect2i(origine, taille_piece())  # Depuis le coin, de la taille de la pièce.
@@ -201,7 +207,7 @@ func poser(nom: String, x: int, y: int, variante := 0) -> Decor:  # (voir l'expl
 # Accroche un objet au mur du fond, dans la colonne x, à « hauteur » pixels au-dessus du plancher.
 # (décalage : quelques pixels vers la droite ou la gauche, pour centrer entre deux colonnes.)
 func accrocher(nom: String, x: int, hauteur: int, variante := 0, decalage := 0) -> Decor:  # (voir l'explication au-dessus)
-	var d := Decor.poser(self, nom, ici(x, -1), variante)         # Posé sur la rangée du bas du mur...
+	var d := Decor.poser(self, nom, ici(x, -1), variante, true)   # Posé sur la rangée du bas du mur...
 	_deplacer_dessin(d, Vector2(decalage, -hauteur))              # ... puis le dessin monte sur le mur.
 	return d                                                      # Renvoyé.
 
@@ -209,7 +215,7 @@ func accrocher(nom: String, x: int, hauteur: int, variante := 0, decalage := 0) 
 # Pose un petit objet SUR un meuble (pain, bougie...) : posé sur la case, son dessin est levé de « levee » pixels.
 # La case doit déjà être bloquée par le meuble (l'objet lui-même ne bloque rien).
 func poser_sur(nom: String, x: int, y: int, levee: Vector2, variante := 0) -> Decor:  # (voir l'explication au-dessus)
-	var d := Decor.poser(self, nom, ici(x, y), variante)          # Posé sur la case du meuble...
+	var d := Decor.poser(self, nom, ici(x, y), variante, true)    # Posé sur la case du meuble (exprès)...
 	_deplacer_dessin(d, levee)                                    # ... et levé sur son plateau.
 	return d                                                      # Renvoyé.
 

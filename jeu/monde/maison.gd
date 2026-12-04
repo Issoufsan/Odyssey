@@ -205,6 +205,9 @@ func construire() -> void:
 		var pos := Vector2(colonne * CASE + (CASE - FENETRE_ETEINTE.size.x) / 2, HAUT_FENETRE)  # Son coin haut-gauche.
 		fenetres_eteintes.append(_ajouter_morceau(self, "Fenetre%d" % colonne, IMG_FENETRES, FENETRE_ETEINTE, pos))  # Le jour.
 		var allumee := _ajouter_morceau(self, "FenetreAllumee%d" % colonne, IMG_FENETRES, FENETRE_ALLUMEE, pos)   # La nuit.
+		var brille := CanvasItemMaterial.new()                         # La vitre allumée BRILLE : la nuit ne l'assombrit pas
+		brille.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED     # (bug vu sur les captures : fenêtres grises la nuit).
+		allumee.material = brille
 		allumee.visible = false                                    # Éteinte au départ.
 		fenetres_allumees.append(allumee)                          # On la garde dans la liste.
 		halos.append(_ajouter_halo(pos + FENETRE_ETEINTE.size / 2))  # Sa lueur (cachée le jour).
@@ -322,6 +325,7 @@ func _ajouter_halo(centre: Vector2) -> Sprite2D:
 	h.position = centre                                            # Centré sur la fenêtre.
 	var matiere := CanvasItemMaterial.new()                        # Une façon spéciale de dessiner...
 	matiere.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD         # ... en AJOUTANT de la lumière.
+	matiere.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED    # ... sans être assombrie par la nuit (sinon : lueur grise).
 	h.material = matiere                                           # (appliquée au halo)
 	h.visible = false                                              # Caché le jour.
 	add_child(h)                                                   # Ajouté à la maison.
