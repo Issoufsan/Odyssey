@@ -161,7 +161,7 @@ const DECORS := {
 		"texte": "Rien d'affiché pour l'instant."},                                               # Interactif.
 	"lampadaire": {"categorie": "village", "image": VILLE, "region": Rect2(679, 320, 18, 96),     # Lampadaire de fer (3 cases de haut).
 		"haut": true, "pied": 32,                                                                 # Le haut s'efface derrière.
-		"lumiere": {"position": Vector2(9, -84), "rayon": 120.0, "couleur": Color(1.0, 0.82, 0.5), "puissance": 1.0, "scintille": false, "nuit_seulement": true}},  # Allumé la nuit.
+		"lumiere": {"position": Vector2(9, -84), "rayon": 120.0, "couleur": Color(1.0, 0.62, 0.32), "puissance": 0.7, "scintille": false, "nuit_seulement": true}},  # Allumé la nuit.
 	"torche": {"categorie": "village", "image": BASE, "region": Rect2(988, 719, 8, 74),           # Torche plantée sur un piquet.
 		"haut": true, "pied": 32,                                                                 # Le haut s'efface derrière.
 		"lumiere": {"position": Vector2(4, -68), "rayon": 90.0, "couleur": LUEUR_FLAMME, "puissance": 1.0, "scintille": true, "nuit_seulement": true}},  # Flamme la nuit.

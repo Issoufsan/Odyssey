@@ -326,7 +326,7 @@ func _sorties() -> void:
 	# (Les zones voisines ne sont pas encore construites : zones PROVISOIRES, avec un chemin de retour.)
 	_sortie("VersLisiere", Rect2i(27, 0, 6, 1), "res://jeu/essai/provisoire_lisiere.tscn", Vector2i(15, 18), Vector2i.UP, false, "La Lisière")
 	_sortie("VersHautegarde", Rect2i(55, 18, 1, 6), "res://jeu/essai/provisoire_route.tscn", Vector2i(1, 10), Vector2i.RIGHT, true, "La Vieille Route (vers Hautegarde)")
-	_sortie("VersChamps", Rect2i(17, 43, 6, 1), "res://jeu/essai/provisoire_champs.tscn", Vector2i(15, 1), Vector2i.DOWN, false, "Champs et moulin")
+	_sortie("VersChamps", Rect2i(17, 43, 6, 1), "res://jeu/essai/provisoire_champs.tscn", Vector2i(15, 3), Vector2i.DOWN, false, "Champs et moulin")
 
 
 # ------------------------------------------------------------------ 5. LES VILLAGEOIS (provisoire)

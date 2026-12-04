@@ -44,14 +44,21 @@ func _ready() -> void:
 	add_child(couche)
 	Terrain.peindre(couche, terre, Terrain.TERRE)
 	super()                                                    # La suite normale d'une zone.
-	for i in 40:                                               # Quelques rochers (jamais sur le chemin ni sur une sortie).
-		var c := Vector2i((i * 37 + graine * 11) % largeur, (i * 23 + graine * 7) % hauteur)
-		var loin_du_chemin: bool = abs(c.x - largeur / 2) > 2 if chemin_vertical else abs(c.y - hauteur / 2) > 2
-		if loin_du_chemin and c.x > 1 and c.x < largeur - 2 and c.y > 1 and c.y < hauteur - 2:
-			Decor.poser(self, "rocher", c, 0)
-	for i in 4:                                                # Des lampadaires le long du chemin (la lumière a une source !).
+	for i in 4:                                                # D'abord les lampadaires le long du chemin (la lumière a une source !).
 		var c := Vector2i(largeur / 2 + 2, 2 + i * (hauteur - 4) / 3) if chemin_vertical else Vector2i(3 + i * (largeur - 6) / 3, hauteur / 2 - 2)
 		Decor.poser(self, "lampadaire", c, 0)
+		for dy in range(-3, 2):                                # Le lampadaire fait 3 cases de haut : rien autour de lui.
+			for dx in range(-1, 2):
+				if not occupants.has(c + Vector2i(dx, dy)):
+					occuper(c + Vector2i(dx, dy), self)
+	for i in 40:                                               # Puis quelques rochers (jamais sur le chemin, une sortie ou un lampadaire).
+		var c := Vector2i((i * 37 + graine * 11) % largeur, (i * 23 + graine * 7) % hauteur)
+		var loin_du_chemin: bool = abs(c.x - largeur / 2) > 2 if chemin_vertical else abs(c.y - hauteur / 2) > 2
+		if loin_du_chemin and c.x > 1 and c.x < largeur - 2 and c.y > 1 and c.y < hauteur - 2 and not occupants.has(c):
+			Decor.poser(self, "rocher", c, 0)
+	for c in occupants.keys():                                 # Les cases gardées libres autour des lampadaires redeviennent marchables.
+		if occupants[c] == self:
+			occupants.erase(c)
 	if avec_pnj:
 		var noms := ["bram", "mira", "lena", "roland"]
 		for i in noms.size():

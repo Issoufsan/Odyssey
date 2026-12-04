@@ -199,7 +199,7 @@ func _maj_indice() -> void:
 		return
 	_dernier_etat = etat
 	var cible := cible_devant() if not en_mouvement and not bloque() else null
-	indice.visible = cible != null and not cible is Sortie
+	indice.visible = cible != null and texte_bandeau(cible) == ""   # (porte, sortie : le bandeau dit déjà [E])
 	if cible:
 		indice.position = Vector2(regard * TAILLE_CASE) + Vector2(-3, -62)
 	var monde := _monde()

@@ -14,6 +14,6 @@ chemin_vertical = true
 script = ExtResource("2")
 cases = Rect2i(13, 19, 5, 1)
 zone_cible = "res://jeu/cartes/valcreux/valcreux.tscn"
-case_arrivee = Vector2i(29, 1)
+case_arrivee = Vector2i(29, 3)
 regard_arrivee = Vector2i(0, 1)
 nom_destination = "Valcreux"

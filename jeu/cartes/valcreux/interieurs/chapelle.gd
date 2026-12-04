@@ -10,7 +10,7 @@ func _init() -> void:  # Les réglages de la pièce.
 	exterieur = false                         # Dedans : lumière fixe.
 	lumiere_interieure = Color(0.33, 0.32, 0.41)  # Pénombre froide et solennelle.
 	largeur = 11                              # 11 cases de large (une allée au milieu)...
-	profondeur = 10                           # ... 10 de profondeur (une longue nef).
+	profondeur = 7                            # ... 7 de profondeur (avant 10 : l'autel était hors de l'écran en entrant).
 	hauteur_mur = 3                           # Un haut mur de pierre.
 	porte = 5                                 # La porte, au bout de l'allée.
 	case_dehors = Vector2i(40, 15)            # Devant la chapelle, dans Valcreux.
@@ -33,17 +33,16 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	accrocher("vitrail", 5, 22)  # Encore un vitrail, au mur.
 	accrocher("vitrail", 9, 20)  # Encore un vitrail, au mur.
 	poser("orgue", 0, 1)                      # L'orgue, à gauche.
-	poser("chaise_haute", 9, 1)               # Le siège du prêtre...
 	poser("placard", 10, 0, 1)                # ... et ses livres.
 	# La lumière colorée des vitraux (bleue et dorée).
 	lumiere(1, 0, 90.0, Color(0.55, 0.65, 1.0), 0.45, false, Vector2(0, -8))  # Une lumière colorée (vitrail).
 	lumiere(5, 1, 110.0, Color(1.0, 0.85, 0.55), 0.45, false, Vector2(0, -8))  # Une lumière colorée (vitrail).
 	lumiere(9, 0, 90.0, Color(0.75, 0.55, 1.0), 0.45, false, Vector2(0, -8))  # Une lumière colorée (vitrail).
 	# --- LES BANCS (de chaque côté de l'allée) ---
-	for y in [4, 6, 8]:                       # Trois rangées...
+	for y in [3, 5]:                          # Deux rangées (avec des allées entre elles)...
 		poser("banc_eglise", 1, y)            # ... à gauche,
 		poser("banc_eglise", 7, y)            # ... à droite.
-	poser("candelabre", 0, 9)                 # Deux chandeliers près de la porte.
-	poser("candelabre", 10, 9)  # Encore un chandelier.
+	poser("candelabre", 0, 6)                 # Deux chandeliers près de la porte.
+	poser("candelabre", 10, 6)  # Encore un chandelier.
 	# --- L'HABITANT ---
-	habitant("Frère Anselme", "roland", 5, 3, ["Que l'Aube te garde, mon enfant.", "On dit que les Primordiaux veillaient sur nous, autrefois. Je prie pour qu'ils reviennent."])
+	habitant("Frère Anselme", "roland", 9, 1, ["Que l'Aube te garde, mon enfant.", "On dit que les Primordiaux veillaient sur nous, autrefois. Je prie pour qu'ils reviennent."])
