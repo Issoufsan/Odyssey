@@ -3,8 +3,10 @@
 RPG 2D pixel art (Godot 4.7.2, GDScript). L'utilisateur est débutant et parle français.
 
 ## À LIRE AU DÉBUT DE CHAQUE SÉANCE
-1. `FEUILLE_DE_ROUTE.md` : c'est là que l'utilisateur écrit ses changements, avec des notes `#*`.
-   - À chaque étape, chercher les notes `#*`, les intégrer proprement, puis les marquer « pris en compte ».
+1. `FEUILLE_DE_ROUTE.md` : c'est NOTRE CANAL DE COMMUNICATION. Le lire EN ENTIER à chaque étape, pas seulement les `#*` :
+   - partie « 📬 1. TES DEMANDES » + toute consigne écrite ailleurs (ex. « à faire ! ») + lignes `#*` + réponses sous « ❓ 2. MES QUESTIONS » ;
+   - appliquer, ranger au bon endroit, marquer 💬 avec la réponse ; garder le fichier bien organisé ;
+   - poser mes questions longues DANS ce fichier (partie 2), pas seulement dans le chat.
 2. `git log --oneline | head` et `git status`, pour savoir où on en est.
 
 ## Façon de travailler
@@ -16,6 +18,12 @@ RPG 2D pixel art (Godot 4.7.2, GDScript). L'utilisateur est débutant et parle f
   - vérification visuelle des captures ;
   - gros morceaux indépendants.
 - S'inspirer des jeux du genre : faire une vraie recherche avant d'inventer une mécanique.
+
+## RÈGLES D'EFFICACITÉ (demandées le 2026-12-05)
+- **Tout essai se fait UNIQUEMENT dans le bac à sable** (F2). On ne le met dans Valcreux qu'après validation de l'utilisateur.
+- **Un bug visuel signalé** : d'abord regarder sa vidéo agrandie AVEC la grille des cases, écrire ce qu'on voit, et vérifier que c'est bien CE problème avant de coder (le pont a été « corrigé » 3 fois à côté).
+- **Avancer sur plusieurs fonctions** : ne pas rester des heures sur un seul point. Des agents en parallèle sur des fonctions séparées, chacune dans son bac à sable.
+- Captures et tests complets : seulement à la fin d'une étape, pas après chaque petite retouche.
 
 ## LISTE DE VÉRIFICATION AVANT DE DIRE « TESTE »
 1. **Bac à sable d'abord** : chaque nouvelle fonction va dans `jeu/essai/bac_a_sable.gd` (touche F2 en jeu), puis dans le jeu.
