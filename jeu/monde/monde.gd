@@ -17,6 +17,7 @@ var en_voyage := false             # Vrai pendant un passage (le héros ne peut 
 var lumiere: CanvasModulate        # Teinte tout le monde (jour, nuit, intérieur).
 var voile: ColorRect               # Le rectangle noir du fondu.
 var titre_trajet: Label            # Le nom du lieu pendant un long trajet.
+var dialogue: BoiteDialogue        # La boîte de texte (paroles, panneaux, messages).
 var nom_du_lieu: Label             # Le nom du lieu affiché quelques secondes en arrivant.
 var _dernier_nom := ""             # Le dernier nom affiché (on ne le répète pas en revenant dans la même zone).
 
@@ -48,6 +49,8 @@ func _ready() -> void:
 	nom_du_lieu.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	nom_du_lieu.modulate.a = 0.0
 	couche.add_child(nom_du_lieu)
+	dialogue = BoiteDialogue.new()                         # La boîte de dialogue (une seule pour tout le jeu).
+	add_child(dialogue)
 	Horloge.nuit_changee.connect(_allumer_eclairages)      # À la tombée de la nuit : lanternes et fenêtres.
 
 
@@ -90,6 +93,8 @@ func _installer(cible: Variant, case: Vector2i, regard: Vector2i) -> void:
 		zone.free()                                        # ... puis l'ancienne zone disparaît tout de suite.
 	zone = scene.instantiate()
 	add_child(zone)
+	if case.x < 0 and zone.has_method("case_entree"):     # Case (-1, -1) = « à l'entrée » (ex : en entrant dans une maison).
+		case = zone.case_entree()
 	heros.entrer_dans(zone, case, regard)                  # Le héros apparaît sur sa case d'arrivée.
 	_maj_lumiere()
 	_allumer_eclairages(Horloge.est_nuit())
@@ -123,3 +128,8 @@ func _maj_lumiere() -> void:
 # Chaque objet concerné est dans le groupe "eclairage_nuit" et a une fonction allumer(oui).
 func _allumer_eclairages(nuit: bool) -> void:
 	get_tree().call_group("eclairage_nuit", "allumer", nuit)
+
+
+# Vrai si le héros doit rester immobile (passage entre zones, dialogue ouvert...).
+func heros_bloque() -> bool:
+	return en_voyage or (dialogue != null and dialogue.ouverte)

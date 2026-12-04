@@ -5,6 +5,11 @@
 class_name Pnj
 extends Personnage
 
+@export var nom_affiche := "Villageois"   # Le nom montré dans la boîte de dialogue.
+@export var repliques: Array[String] = ["Bonjour."]   # Ce qu'il dit (une réplique par appui).
+@export var se_promene := true            # Faux = il reste à sa place (marchand, garde...).
+
+var en_discussion := false         # Vrai pendant qu'il parle au héros (il ne bouge plus).
 var chemin: Array[Vector2i] = []   # Les prochaines cases à parcourir.
 var attente := 1.0                 # Secondes de pause avant de repartir.
 
@@ -16,7 +21,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	super(delta)                                   # Le déplacement commun (personnage.gd).
-	if en_mouvement:
+	if en_mouvement or en_discussion or not se_promene:
 		return
 	attente -= delta
 	if attente > 0.0:
@@ -37,3 +42,25 @@ func _continuer() -> bool:
 		attente = randf_range(0.8, 2.5)
 		return false
 	return tenter_pas(chemin.pop_front())
+
+
+
+# Le héros lui parle : il s'arrête et se tourne vers lui.
+func parler(heros: Personnage) -> void:
+	en_discussion = true
+	chemin.clear()
+	var vers := heros.case - case                  # La direction du héros.
+	if vers != Vector2i.ZERO and not en_mouvement:
+		regard = vers
+		apparence.arreter(regard)
+
+
+# Ce qu'il dit (plus tard : selon l'heure, l'amitié, les quêtes...).
+func repliques_pour(_heros: Personnage) -> Array:
+	return repliques
+
+
+# La discussion est finie : il reprend sa vie, après une petite pause.
+func fin_de_discussion() -> void:
+	en_discussion = false
+	attente = 1.5

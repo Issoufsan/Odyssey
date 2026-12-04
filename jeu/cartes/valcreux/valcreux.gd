@@ -110,6 +110,7 @@ func _maison(x: int, bas: int, largeur: int, porte: int, reglages := {}) -> Mais
 	m.a_enseigne = reglages.has("enseigne")
 	m.enseigne = reglages.get("enseigne", "vide")
 	m.porte_ouvrable = reglages.get("entrer", false)
+	m.interieur = reglages.get("interieur", "")
 	m.position = Vector2(x, bas) * Personnage.TAILLE_CASE
 	add_child(m)
 	for dx in range(-1, largeur + 1):                         # Le mur, le toit au-dessus et un tour autour : plus de décor ici.
@@ -131,22 +132,22 @@ func _fenetres_auto(largeur: int, porte: int) -> Array[int]:
 
 func _maisons() -> void:
 	# 1. Maison de Maître Aldren, à l'écart, après le pont.
-	_maison(3, 15, 6, 3, {"mur": "pierre", "toit": "chaume_brun", "entrer": true, "pignon": true})
+	_maison(3, 15, 6, 3, {"mur": "pierre", "toit": "chaume_brun", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/maison_aldren.tscn", "pignon": true})
 	# Au nord-ouest de la place : la boulangerie et sa voisine, côte à côte.
-	_maison(19, 16, 5, 2, {"mur": "jaune", "enseigne": "boulangerie", "entrer": true})
+	_maison(19, 16, 5, 2, {"mur": "jaune", "enseigne": "boulangerie", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/boulangerie.tscn"})
 	_maison(25, 16, 4, 1, {})
 	# Rang NORD de la grand-rue : l'auberge, puis les maisons alignées.
-	_maison(31, 19, 7, 3, {"mur": "blanc", "toit": "chaume", "enseigne": "auberge", "entrer": true, "pignon": true, "porte": "vitree"})
-	_maison(38, 15, 5, 2, {"mur": "pierre", "toit": "chaume_brun", "entrer": true, "pignon": true, "cheminee": false})   # chapelle
+	_maison(31, 19, 7, 3, {"mur": "blanc", "toit": "chaume", "enseigne": "auberge", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/auberge.tscn", "pignon": true, "porte": "vitree"})
+	_maison(38, 15, 5, 2, {"mur": "pierre", "toit": "chaume_brun", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/chapelle.tscn", "pignon": true, "cheminee": false})   # chapelle
 	_maison(44, 19, 4, 1, {})
 	_maison(49, 19, 4, 2, {})
 	# Rang SUD de la grand-rue (portes vers la ruelle de derrière).
-	_maison(31, 28, 6, 2, {"mur": "pierre", "enseigne": "forge", "entrer": true})
+	_maison(31, 28, 6, 2, {"mur": "pierre", "enseigne": "forge", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/forge.tscn"})
 	_maison(38, 28, 4, 1, {})
 	_maison(43, 28, 4, 2, {})
 	_maison(48, 28, 4, 1, {})
 	# Au sud-ouest de la place : l'échoppe de Tessa, puis la maison du doyen.
-	_maison(19, 28, 5, 2, {"mur": "blanc", "enseigne": "poterie", "entrer": true})
+	_maison(19, 28, 5, 2, {"mur": "blanc", "enseigne": "poterie", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/echoppe.tscn"})
 	_maison(25, 36, 5, 2, {"mur": "blanc", "toit": "chaume_brun", "pignon": true})
 
 
@@ -316,30 +317,41 @@ func _sortie(nom: String, cases_sortie: Rect2i, cible: String, arrivee: Vector2i
 
 
 func _sorties() -> void:
-	# (Les zones voisines ne sont pas encore construites : on va dans les cartes d'essai en attendant.)
-	_sortie("VersLisiere", Rect2i(27, 0, 6, 1), "res://jeu/essai/essai_bois.tscn", Vector2i(12, 14), Vector2i.UP)
-	_sortie("VersHautegarde", Rect2i(55, 18, 1, 6), "res://jeu/essai/essai_prairie.tscn", Vector2i(2, 10), Vector2i.RIGHT, true, "Hautegarde")
-	_sortie("VersChamps", Rect2i(17, 43, 6, 1), "res://jeu/essai/essai_prairie.tscn", Vector2i(15, 2), Vector2i.DOWN)
+	# (Les zones voisines ne sont pas encore construites : zones PROVISOIRES, avec un chemin de retour.)
+	_sortie("VersLisiere", Rect2i(27, 0, 6, 1), "res://jeu/essai/provisoire_lisiere.tscn", Vector2i(15, 18), Vector2i.UP)
+	_sortie("VersHautegarde", Rect2i(55, 18, 1, 6), "res://jeu/essai/provisoire_route.tscn", Vector2i(1, 10), Vector2i.RIGHT, true, "la Vieille Route")
+	_sortie("VersChamps", Rect2i(17, 43, 6, 1), "res://jeu/essai/provisoire_champs.tscn", Vector2i(15, 1), Vector2i.DOWN)
 
 
 # ------------------------------------------------------------------ 5. LES VILLAGEOIS (provisoire)
 
 # En attendant les vrais habitants (horaires, métiers), quelques villageois se promènent.
+const HABITANTS := [
+	# [dessin, nom, case, se promène ?, répliques]
+	["bram", "Bram", Vector2i(24, 23), true, ["Tiens, le petit d'Aldren !", "Il paraît que la Guilde de Hautegarde cherche des porteurs. Pas pour toi, hein ?"]],
+	["mira", "Mira", Vector2i(34, 22), true, ["Belle journée, pas vrai ?", "Les vieux disent que le ciel s'est fendu, il y a longtemps. Moi, je regarde plutôt le marché."]],
+	["lena", "Léna", Vector2i(45, 22), true, ["Tu n'as pas vu mon chapeau ? Le vent l'a encore emporté..."]],
+	["roland", "Roland", Vector2i(22, 31), true, ["Hmpf. Un Sans-Talent qui traîne... Va donc aider à la forge."]],
+	["sana", "Sana", Vector2i(29, 13), true, ["Le chemin du nord mène au Bois des Murmures.", "Ma grand-mère dit qu'il ne faut jamais y entrer après la tombée de la nuit."]],
+	["gaspard", "Brunn le forgeron", Vector2i(33, 31), false, ["*Clang* *Clang*", "Le métal, c'est comme les gens : il faut le chauffer pour voir ce qu'il vaut."]],
+]
+
+
 func _villageois() -> void:
-	var noms := ["bram", "mira", "lena", "roland", "sana", "gaspard"]
-	var places := [Vector2i(24, 23), Vector2i(34, 22), Vector2i(45, 22), Vector2i(22, 31), Vector2i(29, 13), Vector2i(33, 31)]
-	for i in noms.size():
-		if not est_libre(places[i]):
+	for h in HABITANTS:
+		var place: Vector2i = h[2]
+		if not est_libre(place):
 			continue
 		var pnj := Pnj.new()
-		pnj.dossier_apparence = "res://assets/graphismes/lpc/personnages/pnj/%s/standard" % noms[i]
-		pnj.position = Vector2(places[i]) * Personnage.TAILLE_CASE
+		pnj.dossier_apparence = "res://assets/graphismes/lpc/personnages/pnj/%s/standard" % h[0]
+		pnj.nom_affiche = h[1]
+		pnj.se_promene = h[3]
+		pnj.repliques.assign(h[4])
+		pnj.position = Vector2(place) * Personnage.TAILLE_CASE
 		add_child(pnj)
 
 
-# Un pont de bois à rambardes, posé sur la rangée "y", qui enjambe toute la largeur du ruisseau.
-# Dessin LPC (base_out_atlas) : bout gauche (colonne 16), milieu (17) répété autant que nécessaire, bout droit (18) ;
-# 3 cases de haut : rambarde du haut, tablier (où l'on marche), rambarde du bas.
+# Le pont de bois sur la rangée "y" : il enjambe toute la largeur du ruisseau (voir monde/pont.gd).
 func _pont(y: int) -> void:
 	var xs := []
 	for c in cases_eau:                                       # Les cases d'eau de cette rangée (et des deux voisines).
@@ -347,22 +359,7 @@ func _pont(y: int) -> void:
 			xs.append(c.x)
 	if xs.is_empty():
 		return
-	var x0: int = xs.min() - 1                                # Un peu de terre ferme de chaque côté.
-	var x1: int = xs.max() + 1
-	var image: Texture2D = load("res://assets/graphismes/lpc/decors/Atlas/base_out_atlas.png")
-	for x in range(x0, x1 + 1):
-		var colonne := 17                                     # Le milieu...
-		if x == x0:
-			colonne = 16                                      # ... sauf le bout gauche
-		elif x == x1:
-			colonne = 18                                      # ... et le bout droit.
-		var morceau := Sprite2D.new()
-		morceau.texture = image
-		morceau.region_enabled = true
-		morceau.region_rect = Rect2(colonne * 32, 16 * 32, 32, 96)   # Les 3 cases de haut d'un coup.
-		morceau.centered = false
-		morceau.position = Vector2(x * 32, (y - 1) * 32)
-		morceau.z_index = -8                                  # Sous les personnages, au-dessus de l'eau.
-		add_child(morceau)
-		cases_pont[Vector2i(x, y)] = true                     # Le tablier : on y marche.
-		pris[Vector2i(x, y)] = true
+	var pont := Pont.poser(self, y, xs.min() - 1, xs.max() + 1)   # Un peu de terre ferme de chaque côté.
+	for c in pont.cases_tablier():
+		cases_pont[c] = true                                  # Le tablier : on y marche.
+		pris[c] = true

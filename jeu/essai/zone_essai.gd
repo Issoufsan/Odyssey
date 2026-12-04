@@ -9,6 +9,7 @@ const TUILES := preload("res://jeu/monde/tuiles_exterieur.tres")   # Les tuiles 
 @export var hauteur := 20
 @export var graine := 1                # Change la place des rochers.
 @export var avec_pnj := true           # Quelques villageois qui se promènent.
+@export var chemin_vertical := false   # Vrai = le chemin va du haut en bas (sinon de gauche à droite).
 
 
 func _init() -> void:
@@ -29,11 +30,12 @@ func _ready() -> void:
 	for x in largeur:                                          # De l'herbe partout.
 		for y in hauteur:
 			sol.set_cell(Vector2i(x, y), 0, Vector2i(21 + (x + y) % 3, 11))
-	for x in largeur:                                          # Un chemin de terre au milieu (de gauche à droite).
-		sol.set_cell(Vector2i(x, hauteur / 2), 0, Vector2i(16, 2))
+	for i in (hauteur if chemin_vertical else largeur):        # Un chemin de terre au milieu.
+		sol.set_cell(Vector2i(largeur / 2, i) if chemin_vertical else Vector2i(i, hauteur / 2), 0, Vector2i(16, 2))
 	for i in 40:                                               # Quelques rochers (jamais sur le chemin ni sur une sortie).
 		var c := Vector2i((i * 37 + graine * 11) % largeur, (i * 23 + graine * 7) % hauteur)
-		if abs(c.y - hauteur / 2) > 1 and c.x > 1 and c.x < largeur - 2:
+		var loin_du_chemin: bool = abs(c.x - largeur / 2) > 1 if chemin_vertical else abs(c.y - hauteur / 2) > 1
+		if loin_du_chemin and c.x > 1 and c.x < largeur - 2 and c.y > 1 and c.y < hauteur - 2:
 			obstacles.set_cell(c, 0, Vector2i(16, 2))
 	super()                                                    # La suite normale d'une zone.
 	for i in 4:                                                # Quelques feux le long du chemin (pour voir la nuit).

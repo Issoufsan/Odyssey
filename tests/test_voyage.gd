@@ -144,6 +144,26 @@ func test_toutes_les_sorties_valides() -> void:
 	verifier(nb > 0, "Aucune sortie trouvée")
 
 
+# Bug vu en jeu : par la sortie de droite de Valcreux, on ne pouvait plus revenir.
+# Règle : toute sortie de A vers B a un chemin de retour (une sortie de B vers A, ou une maison de B qui mène à A).
+func test_chaque_sortie_a_un_retour() -> void:
+	for chemin in _scenes("res://jeu", []):
+		var zone: Node = load(chemin).instantiate()
+		if not zone is Zone:
+			zone.free()
+			continue
+		lanceur.add_child(zone)
+		for s in zone.get_children().filter(func(n): return n is Sortie):
+			if not ResourceLoader.exists(s.zone_cible):
+				continue
+			var cible: Zone = load(s.zone_cible).instantiate()
+			lanceur.add_child(cible)
+			var retour := cible.get_children().any(func(n): return (n is Sortie and n.zone_cible == chemin) or (n is Maison and n.interieur == chemin))
+			verifier(retour, "%s > %s : aucun chemin de retour depuis %s" % [chemin.get_file(), s.name, s.zone_cible.get_file()])
+			cible.free()
+		zone.free()
+
+
 func _scenes(dossier: String, liste: Array) -> Array:
 	for f in DirAccess.get_files_at(dossier):
 		if f.ends_with(".tscn"):

@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/essai/zone_essai.gd" id="1"]
+[ext_resource type="Script" path="res://jeu/monde/sortie.gd" id="2"]
+
+[node name="Lisiere" type="Node2D"]
+script = ExtResource("1")
+nom_de_la_zone = "La Lisière (en construction)"
+graine = 3
+avec_pnj = false
+chemin_vertical = true
+
+[node name="VersValcreux" type="Node2D" parent="."]
+script = ExtResource("2")
+cases = Rect2i(13, 19, 5, 1)
+zone_cible = "res://jeu/cartes/valcreux/valcreux.tscn"
+case_arrivee = Vector2i(29, 1)
+regard_arrivee = Vector2i(0, 1)

@@ -113,6 +113,9 @@ const ENSEIGNES := {
 @export_enum("armes", "poterie", "boulangerie", "potions", "taverne", "auberge", "bijoux", "forge", "vide") var enseigne := "auberge"  # Laquelle.
 @export var a_cheminee := true                                         # Une cheminée sur le toit ?
 @export var porte_ouvrable := false                                    # Vrai pour les bâtiments où l'on peut entrer.
+@export_file("*.tscn") var interieur := ""                              # La carte de l'intérieur (si on peut entrer).
+@export var case_interieur := Vector2i(-1, -1)                          # Où l'on apparaît dedans ((-1, -1) = l'entrée de l'intérieur).
+@export var texte_porte_fermee := "C'est fermé. Tu frappes... Personne ne répond."  # Message quand on frappe.
 
 var zone: Zone                                   # La carte où est posée la maison (pour bloquer ses cases).
 var toit: CanvasGroup                            # Tout ce qui fait partie du toit (il devient transparent d'un bloc).
@@ -373,6 +376,11 @@ func cases_bloquees() -> Array[Vector2i]:
 # La case DEVANT la porte : c'est de là que le héros (tourné vers le haut) entre ou frappe.
 func case_porte() -> Vector2i:
 	return case_origine() + Vector2i(porte_colonne, 0)              # Sous la porte, sur la rangée du sol.
+
+
+# La case de la PORTE elle-même (dans le mur, juste au-dessus de case_porte).
+func case_de_la_porte() -> Vector2i:
+	return case_porte() + Vector2i(0, -1)
 
 
 # Vrai si on peut entrer dans ce bâtiment (pour les bâtiments importants).

@@ -11,7 +11,17 @@ func _ready() -> void:
 	monde.demarrer("res://jeu/cartes/valcreux/valcreux.tscn", Vector2i(6, 16), Vector2i.DOWN, "res://assets/graphismes/lpc/personnages/hero1/standard")
 
 
-# Touches de TEST (seulement pendant le développement) : F1 avance l'horloge de 2 heures.
+# Touches de TEST (seulement pendant le développement) :
+#   F1 : avance l'horloge de 2 heures ;
+#   F2 : va dans la carte de test (« bac à sable »), F3 : revient à Valcreux.
 func _unhandled_input(event: InputEvent) -> void:
-	if OS.is_debug_build() and event is InputEventKey and event.pressed and event.keycode == KEY_F1:
-		Horloge.avancer(2.0)
+	if not (OS.is_debug_build() and event is InputEventKey and event.pressed):
+		return
+	var monde: Monde = $Monde
+	match event.keycode:
+		KEY_F1:
+			Horloge.avancer(2.0)
+		KEY_F2:
+			monde.voyager("res://jeu/essai/bac_a_sable.tscn", Vector2i(2, 10), Vector2i.RIGHT)
+		KEY_F3:
+			monde.voyager("res://jeu/cartes/valcreux/valcreux.tscn", Vector2i(6, 16), Vector2i.DOWN)

@@ -1,0 +1,139 @@
+# test_interactions.gd : parler aux villageois, lire les panneaux, frapper aux portes fermées,
+# entrer et sortir des maisons, le « E » d'aide, le pont. Tout est testé sur la carte de test (bac à sable).
+# Bugs déjà vus : aucune porte ni villageois utilisable ; héros dessiné SUR les rambardes du pont.
+
+extends TestBase
+
+const BAC := "res://jeu/essai/bac_a_sable.tscn"
+const HEROS := "res://assets/graphismes/lpc/personnages/hero1/standard"
+
+
+func _monde(c: Vector2i, regard: Vector2i) -> Monde:
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(BAC, c, regard, HEROS)
+	await arbre().process_frame
+	return monde
+
+
+func _attendre(condition: Callable, secondes := 3.0) -> bool:
+	var fin := Time.get_ticks_msec() + int(secondes * 1000)
+	while Time.get_ticks_msec() < fin:
+		if condition.call():
+			return true
+		await arbre().process_frame
+	return condition.call()
+
+
+# Lit toute la boîte de dialogue jusqu'à la fermeture. Renvoie le nombre d'appuis.
+func _lire_jusqu_au_bout(monde: Monde) -> int:
+	var appuis := 0
+	while monde.dialogue.ouverte and appuis < 20:
+		await arbre().process_frame
+		monde.dialogue.avancer()
+		appuis += 1
+	return appuis
+
+
+func _pnj(monde: Monde, nom: String) -> Pnj:
+	return monde.zone.get_node(nom) as Pnj
+
+
+func test_parler_a_un_villageois() -> void:
+	var monde: Monde = await _monde(Vector2i(8, 12), Vector2i.DOWN)   # Le Testeur est juste en dessous.
+	var h := monde.heros
+	var p := _pnj(monde, "Testeur")
+	egal(h.cible_devant(), p, "Le héros ne voit pas le villageois devant lui")
+	verifier(h.interagir(), "E ne fait rien face au villageois")
+	verifier(monde.dialogue.ouverte, "La boîte de dialogue ne s'ouvre pas")
+	egal(monde.dialogue.nom.text, "Testeur", "Mauvais nom affiché")
+	egal(p.regard, Vector2i.UP, "Le villageois ne se tourne pas vers le héros")
+	# Pendant le dialogue, le héros ne bouge pas.
+	Input.action_press("droite")
+	for i in 10:
+		h._process(1.0 / 60.0)
+	Input.action_release("droite")
+	verifier(not h.en_mouvement and h.case == Vector2i(8, 12), "Le héros bouge pendant un dialogue")
+	var appuis: int = await _lire_jusqu_au_bout(monde)
+	verifier(not monde.dialogue.ouverte, "Le dialogue ne se ferme pas")
+	verifier(appuis >= 3, "Toutes les répliques n'ont pas été montrées (%d appuis)" % appuis)
+	verifier(not p.en_discussion, "Le villageois reste bloqué en discussion")
+
+
+func test_un_promeneur_s_arrete_pour_parler() -> void:
+	var monde: Monde = await _monde(Vector2i(2, 10), Vector2i.RIGHT)
+	var p := _pnj(monde, "Promeneuse")
+	await _attendre(func(): return not p.en_mouvement)
+	var avant := p.case
+	p.parler(monde.heros)
+	p.attente = 0.0
+	for i in 300:
+		p._process(1.0 / 60.0)
+	egal(p.case, avant, "Le promeneur repart pendant la discussion")
+
+
+func test_lire_un_panneau() -> void:
+	var monde: Monde = await _monde(Vector2i(2, 13), Vector2i.UP)
+	verifier(monde.heros.interagir(), "E ne fait rien face au panneau")
+	verifier(monde.dialogue.ouverte and monde.dialogue.texte.text != "", "Le panneau n'affiche rien")
+	verifier(not monde.dialogue.nom.visible, "Un panneau ne devrait pas avoir de nom")
+
+
+func test_porte_fermee() -> void:
+	var monde: Monde = await _monde(Vector2i(12, 8), Vector2i.UP)
+	verifier(monde.heros.interagir(), "E ne fait rien face à la porte fermée")
+	verifier("fermé" in monde.dialogue.texte.text, "Pas de message de porte fermée")
+	await _lire_jusqu_au_bout(monde)
+	monde.heros.tenter_pas(Vector2i.UP)
+	await arbre().process_frame
+	verifier(not monde.en_voyage, "On entre dans une maison fermée")
+
+
+# On entre en marchant dans une porte ouverte, et on ressort en marchant sur le seuil.
+func test_entrer_et_sortir() -> void:
+	var monde: Monde = await _monde(Vector2i(6, 8), Vector2i.DOWN)
+	monde.heros.tenter_pas(Vector2i.UP)
+	var dedans: bool = await _attendre(func(): return monde.zone.nom_de_la_zone == "Intérieur de test" and not monde.en_voyage)
+	verifier(dedans, "On n'entre pas en marchant dans la porte")
+	egal(monde.heros.case, Vector2i(5, 6), "Mauvaise case en entrant")
+	verifier(not monde.zone.exterieur, "L'intérieur n'est pas marqué « dedans » (lumière)")
+	monde.heros.tenter_pas(Vector2i.DOWN)
+	var dehors: bool = await _attendre(func(): return monde.zone.nom_de_la_zone == "Bac à sable (test)" and not monde.en_voyage)
+	verifier(dehors, "On ne ressort pas")
+	egal(monde.heros.case, Vector2i(6, 8), "On ne ressort pas devant la porte")
+	egal(monde.heros.regard, Vector2i.DOWN, "En sortant, le héros devrait regarder vers le bas")
+
+
+# Le « E » apparaît seulement face à quelque chose d'utilisable.
+func test_indice_e() -> void:
+	var monde: Monde = await _monde(Vector2i(8, 12), Vector2i.DOWN)
+	monde.heros._maj_indice()
+	verifier(monde.heros.indice.visible, "Pas de « E » face au villageois")
+	monde.heros.regard = Vector2i.UP
+	monde.heros._maj_indice()
+	verifier(not monde.heros.indice.visible, "« E » affiché face à rien")
+
+
+# Un clic de souris fait avancer le dialogue (décision : souris dans les dialogues).
+func test_clic_souris_dialogue() -> void:
+	var monde: Monde = await _monde(Vector2i(8, 12), Vector2i.DOWN)
+	monde.heros.interagir()
+	await arbre().process_frame
+	var clic := InputEventMouseButton.new()
+	clic.button_index = MOUSE_BUTTON_LEFT
+	clic.pressed = true
+	monde.dialogue._unhandled_input(clic)
+	verifier(monde.dialogue.ecrit_en_entier(), "Le clic n'affiche pas le texte d'un coup")
+
+
+# Le pont : on marche sur le tablier, pas dans l'eau à côté, et la rambarde de devant passe DEVANT le héros.
+func test_pont() -> void:
+	var monde: Monde = await _monde(Vector2i(17, 10), Vector2i.RIGHT)
+	var z := monde.zone
+	verifier(z.est_libre(Vector2i(21, 10)), "Le tablier du pont est bloqué")
+	verifier(not z.est_libre(Vector2i(21, 9)), "On peut marcher dans l'eau à côté du pont")
+	var pont: Pont = z.get_children().filter(func(n): return n is Pont)[0]
+	verifier(pont.y_sort_enabled, "Les morceaux du pont ne sont pas triés avec les personnages")
+	for avant in pont.avants:
+		verifier(avant.global_position.y > Personnage.centre(Vector2i(21, 10)).y, "La rambarde de devant passe derrière le héros")
+		egal(avant.z_index, monde.heros.z_index, "La rambarde de devant n'est pas au niveau des personnages")
