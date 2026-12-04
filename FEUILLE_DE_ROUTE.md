@@ -269,6 +269,11 @@ arbre de compétences complet, Éveils, raretés au-delà d'Épique, romance, au
 - ⬜ 6. Créateur de personnage, dialogues, Système (niveaux, stats, 1res compétences), combat de base — seulement ce que demande la version 1.
 - ⬜ 7. **Version 1** : prologue jouable + début du chapitre 1 (voir « OBJECTIF ACTUEL »). Le reste du Val d'Aube après.
 
+### Retours du 2026-12-05 (2e test)
+- ✅ Pont : les rambardes sont maintenant SOLIDES (on ne peut plus longer le pont à travers elles). Test `test_rambardes_solides`.
+- ✅ Étiquette d'action : « [E] Parler », « [E] Lire », « [E] Regarder », « [E] Dormir » dans une bulle au-dessus de la cible (lisible la nuit). Différente du bandeau des portes/sorties.
+- ⏸️ Site de suivi : ne plaît pas, mis de côté pour l'instant (`site/` reste dans le dépôt).
+
 ## ⬜ ENSUITE
 
 - ⬜ Suit la conception du ### jeu, realise un jeu complet, la suite je deciderais ce qu'il faut modifier et changer, que tu as mal fait et des bugs etc

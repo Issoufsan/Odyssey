@@ -28,7 +28,20 @@ static func poser(zone: Zone, y: int, x0: int, x1: int) -> Pont:
 	p.fin = x1
 	p.y_sort_enabled = true      # Ses morceaux sont triés avec les personnages de la zone.
 	zone.add_child(p)
+	for c in p.cases_rambardes():
+		zone.occuper(c, p)       # Les rambardes sont SOLIDES : on ne marche pas sur la bande de terre qu'elles couvrent.
 	return p
+
+
+# Les cases couvertes par les rambardes (juste au-dessus et juste au-dessous du tablier) : on n'y marche pas.
+# (3e bug vu en jeu : ces cases restaient marchables, le héros longeait le pont À TRAVERS les rambardes.)
+func cases_rambardes() -> Array[Vector2i]:
+	var liste: Array[Vector2i] = []
+	for x in range(debut, fin + 1):
+		liste.append(Vector2i(x, rangee - 1))
+		liste.append(Vector2i(x, rangee + 1))
+	return liste
+
 
 
 static var _textures := []   # [arrière, avant] : fabriquées une seule fois pour tous les ponts.

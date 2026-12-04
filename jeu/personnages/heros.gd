@@ -19,18 +19,12 @@ func _ready() -> void:
 	halo.couleur_lumiere = Color(0.85, 0.85, 1.0)   # Lumière froide, comme la lune.
 	halo.position = Vector2(0, -8)
 	add_child(halo)
-	indice = Label.new()                      # Le petit « E » au-dessus de ce qu'on peut utiliser.
-	indice.text = "E"
-	indice.add_theme_font_size_override("font_size", 10)
-	indice.add_theme_constant_override("outline_size", 4)
-	indice.add_theme_color_override("font_outline_color", Color.BLACK)
-	indice.z_index = 50
-	indice.visible = false
-	add_child(indice)
+	etiquette = EtiquetteAction.new()         # L'étiquette « [E] Parler » au-dessus de ce qu'on peut utiliser.
+	add_child(etiquette)
 
 
 var halo: Lumiere
-var indice: Label                             # Le « E » qui montre qu'on peut interagir.
+var etiquette: EtiquetteAction                # « [E] Parler », « [E] Regarder »... au-dessus de la cible.
 
 
 var camera: CameraJeu
@@ -199,9 +193,43 @@ func _maj_indice() -> void:
 		return
 	_dernier_etat = etat
 	var cible := cible_devant() if not en_mouvement and not bloque() else null
-	indice.visible = cible != null and texte_bandeau(cible) == ""   # (porte, sortie : le bandeau dit déjà [E])
-	if cible:
-		indice.position = Vector2(regard * TAILLE_CASE) + Vector2(-3, -62)
+	var action := verbe_action(cible) if cible else ""
+	if action != "" and texte_bandeau(cible) == "":           # (porte, sortie : c'est le bandeau en bas qui le dit)
+		var haut := _haut_de(cible)
+		haut.y = minf(haut.y, global_position.y - 50)            # Cible sous le héros : la bulle passe au-dessus de sa tête (sinon elle cache son corps).
+		etiquette.montrer(action, haut - global_position + Vector2(0, -2))
+	else:
+		etiquette.cacher()
 	var monde := _monde()
 	if monde:
 		monde.montrer_bandeau(texte_bandeau(cible) if cible else "")
+
+
+# Le verbe de l'action : ce qui va se passer si on appuie sur E.
+func verbe_action(cible: Node) -> String:
+	if cible is Pnj:
+		return "Parler"
+	if cible is Decor:
+		if cible.action == "dormir":
+			return "Dormir"
+		if cible.type in ["panneau", "tableau_quetes", "tableau_affichage", "carte_murale"]:
+			return "Lire"
+		return "Regarder"
+	if cible is Maison:
+		return "Entrer" if cible.porte_ouvrable and cible.interieur != "" else "Frapper"
+	if cible is Sortie:
+		return "Partir"
+	return ""
+
+
+# Le haut du dessin de la cible (en pixels du monde) : l'étiquette se pose juste au-dessus.
+func _haut_de(cible: Node2D) -> Vector2:
+	if cible is Personnage:
+		return cible.global_position + Vector2(0, -50)            # Au-dessus de la tête.
+	var haut := INF
+	for s in cible.find_children("*", "Sprite2D", true, false):
+		var sp := s as Sprite2D
+		if sp.visible and sp.texture:
+			haut = minf(haut, (sp.get_global_transform() * sp.get_rect()).position.y)
+	var c := Personnage.centre(case + regard)
+	return Vector2(c.x, haut if haut < INF else c.y - 24)

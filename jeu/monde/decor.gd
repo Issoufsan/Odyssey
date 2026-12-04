@@ -54,7 +54,7 @@ static func poser(z: Zone, nom: String, c: Vector2i, num_variante := 0, sur_un_a
 	# lampadaire dans un mur, sapin dans la maison d'Aldren...). Si la place est prise, on ne pose rien.
 	for cc in ([] if sur_un_autre else d.cases_bloquees()):
 		var deja = z.occupants.get(cc)
-		if deja is Decor or deja is Maison:
+		if deja is Decor or deja is Maison or deja is Pont:
 			d.free()
 			return null
 	z.add_child(d)                                               # Dans la carte (cela le construit et bloque ses cases).

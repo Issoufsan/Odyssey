@@ -176,11 +176,35 @@ func test_dormir() -> void:
 # Le « E » apparaît seulement face à quelque chose d'utilisable.
 func test_indice_e() -> void:
 	var monde: Monde = await _monde(Vector2i(8, 12), Vector2i.DOWN)
-	monde.heros._maj_indice()
-	verifier(monde.heros.indice.visible, "Pas de « E » face au villageois")
-	monde.heros.regard = Vector2i.UP
-	monde.heros._maj_indice()
-	verifier(not monde.heros.indice.visible, "« E » affiché face à rien")
+	var h := monde.heros
+	h._maj_indice()
+	verifier(h.etiquette.visible, "Pas d'étiquette face au villageois")
+	egal(h.etiquette.verbe.text, "Parler", "Face à un villageois, l'étiquette doit dire « Parler »")
+	var pnj := _pnj(monde, "Testeur")
+	verifier(h.etiquette.global_position.y < pnj.global_position.y - 40, "L'étiquette n'est pas au-dessus de la tête du villageois")
+	h.regard = Vector2i.UP
+	h._maj_indice()
+	verifier(not h.etiquette.visible, "Étiquette affichée face à rien")
+
+
+# Décision 2026-12-05 : l'étiquette dit CE QU'ON VA FAIRE, pour chaque interaction.
+func test_verbes_des_actions() -> void:
+	var monde: Monde = await _monde(Vector2i(2, 13), Vector2i.UP)    # Face au panneau.
+	var h := monde.heros
+	h._maj_indice()
+	egal(h.etiquette.verbe.text, "Lire", "Face à un panneau : « Lire »")
+	var monde2: Monde = await _interieur_test()
+	var h2 := monde2.heros
+	var lit: Decor = monde2.zone.get_children().filter(func(n): return n is Decor and n.action == "dormir")[0]
+	h2.quitter_zone()
+	h2.entrer_dans(monde2.zone, lit.case_ancrage() + Vector2i.LEFT, Vector2i.RIGHT)
+	h2._maj_indice()
+	egal(h2.etiquette.verbe.text, "Dormir", "Face au lit : « Dormir »")
+	var placard: Decor = monde2.zone.get_children().filter(func(n): return n is Decor and n.type == "placard")[0]
+	h2.quitter_zone()
+	h2.entrer_dans(monde2.zone, placard.case_ancrage() + Vector2i.DOWN, Vector2i.UP)
+	h2._maj_indice()
+	egal(h2.etiquette.verbe.text, "Regarder", "Face à une bibliothèque : « Regarder »")
 
 
 # Un clic de souris fait avancer le dialogue (décision : souris dans les dialogues).
@@ -249,4 +273,18 @@ func test_interieurs_centres() -> void:
 		var piece := z.bords_en_pixels()
 		verifier(absf((cam.limit_left + cam.limit_right) / 2.0 - piece.get_center().x) <= 0.5, "%s : pièce pas centrée" % nom)
 		cam.free()
+		z.free()
+
+
+# 3e bug du pont (vidéo) : on longeait le pont À TRAVERS ses rambardes. Les cases sous les rambardes
+# (juste au-dessus et au-dessous du tablier) sont solides, sur toutes les cartes, et aucun objet n'y est posé.
+func test_rambardes_solides() -> void:
+	for chemin in ["res://jeu/cartes/valcreux/valcreux.tscn", BAC]:
+		var z: Zone = load(chemin).instantiate()
+		lanceur.add_child(z)
+		for p in z.get_children().filter(func(n): return n is Pont):
+			for c in p.cases_rambardes():
+				verifier(not z.est_libre(c), "%s : on peut marcher dans la rambarde en %s" % [chemin.get_file(), c])
+				var o = z.occupants.get(c)
+				verifier(not (o is Decor or o is Maison), "%s : un objet est posé dans la rambarde en %s" % [chemin.get_file(), c])
 		z.free()
