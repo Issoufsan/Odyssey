@@ -134,7 +134,9 @@ La version est alors **archivée** (copie complète datée dans `archives/`), et
   - 8 h : Mira va au puits.
   - Le soir (19-20 h), chacun rentre chez soi par sa porte.
   - La nuit, si tu frappes chez Bram : « Chut ! Bram dort. »
-- 🔨 **Champs et moulin**, puis **lisière** : les plans dessinés sont prêts (`plans/`). Ils attendent ta validation (questions de la partie 2).
+- 🔨 **Champs et moulin** (avec les intérieurs du moulin et de la ferme) : construction en cours, d'après le plan validé.
+- 🔨 **La Lisière** (avec la cabane d'Ysolde, et Willem qui garde la route du Bois) : construction en cours.
+- 🔨 **Scènes animées** (cinématiques) : essai dans un bac à sable dédié (touche F5). Il y aura l'ouverture du jeu (le ciel qui se fend, les 7 lumières) et une rencontre avec un PNJ.
 
 ### Retours de tes tests
 - **2026-12-05 (3e test)** :
