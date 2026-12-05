@@ -42,6 +42,15 @@ Je le lis au début de **chaque** étape. Tu peux tout modifier toi-même : dép
 
 ---
 
+## 🌙 TRAVAIL EN AUTONOMIE (décidé le 2026-12-05, avant la nuit)
+- Claude avance seul vers la **version 1 complète**, **sans l'archiver** : tu la testeras.
+- Il continue après chaque limite de tokens (reprise automatique), jusqu'à ce que tu l'interrompes.
+- **Intégration** : une fonction qui marche au bac à sable (tests + images vérifiées) va dans le jeu sans attendre ta validation. Chaque étape est enregistrée sur GitHub, on peut revenir en arrière.
+- **Combat** : sur un **écran de combat séparé** (transition avec zoom), comme Pokémon ou Final Fantasy.
+- **Sons et musiques** : Claude télécharge lui-même des packs gratuits (licences libres, notées dans les crédits).
+- **Créateur de personnage** 💬 « le plus détaillé possible, donc tout, voire plus » : peau, cheveux (coiffure + couleur), tenue + couleurs, corps, et plus si les calques LPC le permettent (yeux, barbe, accessoires...).
+- Ordre de travail : finir la 0.1 (champs, lisière, horaires dans Valcreux) → 0.2 (créateur, scènes animées, ouverture, journée au village) → 0.3 (Crypte, combat, Système, Sept, Gardien) → 0.4 → 0.5 → 1.0.
+
 ## 📌 3. CONSIGNES PERMANENTES
 
 - **Noms** : je décide les noms des villes, objets, PNJ, antagonistes, etc., sauf si tu décides de les changer, ou si tu me les dis.
