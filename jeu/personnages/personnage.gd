@@ -21,6 +21,7 @@ const TAILLE_CASE := 32  # Une case = 32 x 32 pixels.
 
 @export var vitesse := 120.0   # Pixels par seconde (120 = 3,75 cases par seconde).
 @export var dossier_apparence := ""  # Le dossier de calques LPC de ce personnage.
+var look: ApparenceHeros = null      # OU : le look fait dans le créateur de personnage (prioritaire).
 
 var case := Vector2i.ZERO        # La case où il se trouve.
 var regard := Vector2i.DOWN      # La direction où il regarde.
@@ -35,15 +36,25 @@ var pas_imposes: Array[Vector2i] = []   # Les pas imposés par une scène animé
 # Appelée au démarrage.
 func _ready() -> void:
 	if zone == null:                                       # (Le héros, lui, reçoit sa zone du monde.)
-		zone = get_tree().get_first_node_in_group("zone")  # La carte actuelle.
+		zone = _zone_parente()  # SA carte (pas l'ancienne, encore en train d'être détruite pendant un changement de carte).
 	apparence = Apparence.new()                            # Son dessin...
 	add_child(apparence)
-	if dossier_apparence != "":
-		apparence.charger(dossier_apparence)               # ... avec ses calques.
+	if look:
+		apparence.charger_heros(look)                      # ... fait dans le créateur de personnage,
+	elif dossier_apparence != "":
+		apparence.charger(dossier_apparence)               # ... ou avec les calques d'un dossier.
 	case = Vector2i((position / TAILLE_CASE).floor())      # Sa case, d'après sa position.
 	position = centre(case)                                # On le pose pile au centre.
 	zone.occuper(case, self)                               # Cette case est prise.
 	apparence.arreter(regard)
+
+
+# Change de look (celui fait dans le créateur de personnage), sans bouger ni changer de direction.
+func habiller(nouveau_look: ApparenceHeros) -> void:
+	look = nouveau_look
+	if apparence:                                          # (Avant _ready, le look sera chargé au démarrage.)
+		apparence.charger_heros(look)
+		apparence.arreter(regard)
 
 
 # Sort de sa zone (pour aller dans une autre) : il libère ses cases et s'arrête.
@@ -133,3 +144,13 @@ func _pas_impose() -> bool:
 	if not zone.est_libre(case + pas_imposes[0], self):    # Quelqu'un ou quelque chose sur la case suivante :
 		return false                                       #   il ne force pas le passage.
 	return tenter_pas(pas_imposes.pop_front())             # Sinon : il fait ce pas (et le retire de la liste).
+
+
+# La carte (Zone) qui contient ce personnage : on remonte ses parents. Sinon, la 1re carte du jeu (comme avant).
+func _zone_parente() -> Node:
+	var noeud := get_parent()                   # On part du parent...
+	while noeud != null:                        # ... et on remonte.
+		if noeud is Zone:                       # Trouvé : c'est sa carte.
+			return noeud
+		noeud = noeud.get_parent()
+	return get_tree().get_first_node_in_group("zone")   # (Pas de carte parente : comportement d'avant.)

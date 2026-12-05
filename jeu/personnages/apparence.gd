@@ -46,7 +46,47 @@ func charger(dossier_personnage: String, animation := "walk") -> void:
 		calque.offset = DECALAGE
 		add_child(calque)
 		calques.append(calque)
+	look = null                                              # (Ce dessin ne vient pas du créateur.)
 	_afficher(0)                                             # Debout.
+
+
+# Charge le look choisi dans le CRÉATEUR DE PERSONNAGE (une ApparenceHeros) : une image par calque,
+# chacune recolorée par le shader de palette (peau, cheveux, habits...).
+const SHADER_PALETTE := preload("res://jeu/personnages/palette.gdshader")   # Le shader qui remplace les couleurs.
+
+var look: ApparenceHeros = null    # Le look du créateur affiché (null = dessin fait d'un dossier de calques).
+
+
+func charger_heros(nouveau_look: ApparenceHeros, animation := "walk") -> void:
+	for calque in calques:                                   # On enlève les anciens calques.
+		calque.queue_free()
+	calques.clear()
+	look = nouveau_look
+	for infos in nouveau_look.calques:                       # Du dessous (ombre) au dessus (chapeau).
+		var calque := Sprite2D.new()
+		calque.texture = load(infos["dossier"] + "/" + animation + ".png")   # Ex : ".../hair/afro/adult/walk.png".
+		calque.hframes = calque.texture.get_width() / TAILLE_IMAGE    # Colonnes de CETTE planche (9 ici)...
+		calque.vframes = calque.texture.get_height() / TAILLE_IMAGE   # ... et lignes (4 directions).
+		calque.offset = DECALAGE
+		var sources: PackedColorArray = infos["sources"]
+		if not sources.is_empty():                           # Des couleurs à remplacer : on pose le shader.
+			var matiere := ShaderMaterial.new()
+			matiere.shader = SHADER_PALETTE
+			matiere.set_shader_parameter("nombre", sources.size())
+			matiere.set_shader_parameter("sources", _en_vecteurs(sources))
+			matiere.set_shader_parameter("cibles", _en_vecteurs(infos["cibles"]))
+			calque.material = matiere
+		add_child(calque)
+		calques.append(calque)
+	_afficher(0)                                             # Debout.
+
+
+# Des couleurs → des vecteurs (rouge, vert, bleu), le format attendu par le shader.
+static func _en_vecteurs(couleurs: PackedColorArray) -> PackedVector3Array:
+	var vecteurs := PackedVector3Array()
+	for c in couleurs:
+		vecteurs.append(Vector3(c.r, c.g, c.b))
+	return vecteurs
 
 
 # Fait marcher le personnage dans une direction.

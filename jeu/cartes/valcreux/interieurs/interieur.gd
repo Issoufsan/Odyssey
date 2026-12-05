@@ -240,7 +240,10 @@ func _donner_textes() -> void:
 
 
 # Pose un habitant (immobile, qui parle) sur la case libre la plus proche de (x, y) dans la pièce.
-func habitant(nom: String, dessin: String, x: int, y: int, lignes: Array, regard := Vector2i.DOWN) -> Pnj:
+# HEURES DE PRÉSENCE (facultatif) : son_horaire = l'emploi du temps du villageois (horaires_valcreux.gd) et
+# maison = le nom de CE bâtiment dans Valcreux (ex : "Boulangerie"). L'habitant n'est alors là que lorsque son horaire
+# le met dans ce bâtiment, réveillé : jamais à deux endroits à la fois. Sans horaire : il est toujours là (comme avant).
+func habitant(nom: String, dessin: String, x: int, y: int, lignes: Array, regard := Vector2i.DOWN, son_horaire: Array = [], maison := "") -> Pnj:
 	var c := ici(x, y)
 	var place := c
 	for r in 4:                                                   # Cherche une case libre autour (rayon 0 à 3).
@@ -263,7 +266,48 @@ func habitant(nom: String, dessin: String, x: int, y: int, lignes: Array, regard
 	p.zone = self
 	p.position = Vector2(place) * 32
 	add_child(p)
+	if not son_horaire.is_empty():                                # Il a des heures de présence :
+		presences[p] = [son_horaire, maison]                      #   on les retient...
+		_maj_presence(p)                                          #   ... et on le montre (ou le cache) tout de suite.
 	return p
+
+
+# ------------------------------------------------------------------ HEURES DE PRÉSENCE DES HABITANTS
+
+var presences := {}                      # Habitant -> [son horaire, le nom du bâtiment] (seulement ceux qui ont des heures).
+var _attente_presence := 0.0             # Secondes avant de revérifier qui est là (pas besoin à chaque image).
+
+
+func _process(delta: float) -> void:
+	super(delta)                                                  # zone.gd : la transparence des objets près du héros.
+	_attente_presence -= delta                                    # Une fois toutes les demi-secondes...
+	if _attente_presence > 0.0:
+		return
+	_attente_presence = 0.5
+	for p in presences:                                           # ... chaque habitant à heures de présence
+		_maj_presence(p)                                          # ... arrive ou s'en va selon l'heure.
+
+
+# Vrai si l'habitant doit être dans la pièce à l'heure qu'il est.
+func doit_etre_la(p: Pnj) -> bool:
+	if not presences.has(p):                                      # Pas d'heures de présence : toujours là.
+		return true
+	return Horaire.est_dans(presences[p][0], presences[p][1], Horloge.heure)   # Selon son horaire.
+
+
+# Montre (il occupe sa case) ou cache (il libère sa case) un habitant selon l'heure.
+func _maj_presence(p: Pnj) -> void:
+	var la := doit_etre_la(p)                                     # Doit-il être là ?
+	if la == p.visible or p.en_discussion:                        # Déjà comme il faut (ou il parle au héros : on attend la fin).
+		return
+	if la:                                                        # Il arrive :
+		if not est_libre(p.case, p):                              #   quelqu'un est sur sa place (le héros) : il attendra.
+			return
+		occuper(p.case, p)                                        #   il reprend sa place,
+		p.visible = true                                          #   et on le voit.
+	else:                                                         # Il s'en va (il est ailleurs dans le village, ou il dort) :
+		liberer(p.case, p)                                        #   sa place redevient libre,
+		p.visible = false                                         #   et on ne le voit plus.
 
 
 # ------------------------------------------------------------------ OUTILS POUR MEUBLER

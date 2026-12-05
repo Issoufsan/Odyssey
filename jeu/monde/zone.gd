@@ -10,6 +10,7 @@ extends Node2D
 @export var nom_de_la_zone := ""   # Le nom affiché en arrivant (ex : « Valcreux »).
 @export var exterieur := true      # Dehors = lumière selon l'heure ; dedans = lumière fixe.
 @export var lumiere_interieure := Color(1, 0.93, 0.82)   # La lumière d'un intérieur (bougies : un peu chaude).
+@export var ombres := false         # Vrai = ombres qui suivent l'heure (voir ombres.gd). Essai : le bac à sable seulement.
 
 var occupants := {}                # case -> qui l'occupe (personnage, objet...).
 var sol: TileMapLayer              # Le calque du sol (donne la taille de la carte).
@@ -32,6 +33,8 @@ func _ready() -> void:
 		sol.z_index = -10
 	if obstacles:
 		obstacles.z_index = -9   # (rochers plats pour l'instant ; les objets hauts seront triés comme les persos)
+	if ombres and Ombres.actives and get_node_or_null("Ombres") == null:   # Ombres demandées (et pas encore là) :
+		add_child(Ombres.new())                                              #   un seul nœud dessine toutes les ombres.
 
 
 # TRANSPARENCE AUTOMATIQUE : à chaque image, la carte prévient les objets proches du héros

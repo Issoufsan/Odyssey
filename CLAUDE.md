@@ -21,7 +21,7 @@ RPG 2D pixel art (Godot 4.7.2, GDScript). L'utilisateur est débutant et parle f
 - S'inspirer des jeux du genre : faire une vraie recherche avant d'inventer une mécanique.
 
 ## RÈGLES D'EFFICACITÉ (demandées le 2026-12-05)
-- **Tout essai se fait UNIQUEMENT dans le bac à sable** (F2). On ne le met dans Valcreux qu'après validation de l'utilisateur.
+- **Tout essai se fait D'ABORD dans le bac à sable** (F2). Décision de l'utilisateur (2026-12-05, « Travail en autonomie ») : une fonction testée (tests + images regardées) au bac à sable va ensuite dans le jeu SANS attendre sa validation ; le dire dans le rapport.
 - **Un bug visuel signalé** : d'abord regarder sa vidéo agrandie AVEC la grille des cases, écrire ce qu'on voit, et vérifier que c'est bien CE problème avant de coder (le pont a été « corrigé » 3 fois à côté).
 - **Avancer sur plusieurs fonctions** : ne pas rester des heures sur un seul point. Des agents en parallèle sur des fonctions séparées, chacune dans son bac à sable.
 - Captures et tests complets : seulement à la fin d'une étape, pas après chaque petite retouche.

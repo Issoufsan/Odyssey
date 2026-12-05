@@ -39,6 +39,8 @@ func _init() -> void:  # Les calques que zone.gd attend (créés AVANT _ready).
 
 
 func _ready() -> void:  # Construction de la carte, étape par étape.
+	# Ombres qui suivent l'heure : validées au bac à sable (tests + images), donc activées ici.
+	ombres = true
 	hasard.seed = 1987                                        # Toujours le même hasard : la carte ne change pas.
 	_sol()                                                    # 1. Le sol, les chemins, l'eau.
 	super()                                                   # zone.gd : calques, tri devant/derrière...
@@ -137,6 +139,8 @@ func _maison(x: int, bas: int, largeur: int, porte: int, reglages := {}) -> Mais
 	m.nom_lieu = reglages.get("nom", "")                      # ... le nom montré devant la porte,
 	if reglages.has("ferme"):                                 # ... le message quand on frappe (porte fermée),
 		m.texte_porte_fermee = reglages["ferme"]
+	if reglages.has("noeud"):                                 # ... son nom dans la carte (les horaires l'utilisent),
+		m.name = reglages["noeud"]
 	m.position = Vector2(x, bas) * Personnage.TAILLE_CASE     # ... posé à sa place.
 	add_child(m)                                              # Ajouté à la carte.
 	maisons_rects.append(Rect2i(x - 1, bas - 6, largeur + 2, 7))   # Sa place, toit compris (pour la forêt).
@@ -159,13 +163,13 @@ func _fenetres_auto(largeur: int, porte: int) -> Array[int]:
 
 func _batiments() -> void:  # Les quatre bâtiments du plan.
 	# 1. Le MOULIN à eau (on entre : Bertrand y travaille). Murs de pierre, porte en (15, 11).
-	_maison(13, 11, 6, 2, {"mur": "pierre", "toit": "chaume_brun", "pignon": true, "entrer": true, "interieur": MOULIN, "nom": "Moulin de Bertrand", "fenetres": [0, 4]})
+	_maison(13, 11, 6, 2, {"noeud": "Moulin", "mur": "pierre", "toit": "chaume_brun", "pignon": true, "entrer": true, "interieur": MOULIN, "nom": "Moulin de Bertrand", "fenetres": [0, 4]})
 	# 3. La MAISON DU MEUNIER (fermée : on frappe). Porte en (24, 6).
-	_maison(22, 6, 5, 2, {"mur": "blanc", "toit": "chaume", "ferme": "Tu frappes... Personne. Bertrand doit être au moulin, et Pia au lavoir."})
+	_maison(22, 6, 5, 2, {"noeud": "MaisonMeunier", "mur": "blanc", "toit": "chaume", "ferme": "Tu frappes... Personne. Bertrand doit être au moulin, et Pia au lavoir."})
 	# 11. La FERME DES GAUDIN (on entre : Margot). Porte en (32, 21).
-	_maison(30, 21, 5, 2, {"mur": "jaune", "toit": "chaume", "pignon": true, "entrer": true, "interieur": FERME, "nom": "Ferme des Gaudin"})
+	_maison(30, 21, 5, 2, {"noeud": "Ferme", "mur": "jaune", "toit": "chaume", "pignon": true, "entrer": true, "interieur": FERME, "nom": "Ferme des Gaudin"})
 	# 12. La GRANGE (fermée). Porte en (37, 21).
-	_maison(36, 21, 3, 1, {"mur": "pierre", "toit": "chaume_brun", "cheminee": false, "porte": "planches", "fenetres": [], "ferme": "La grange est fermée. Ça sent le foin et le cuir."})
+	_maison(36, 21, 3, 1, {"noeud": "Grange", "mur": "pierre", "toit": "chaume_brun", "cheminee": false, "porte": "planches", "fenetres": [], "ferme": "La grange est fermée. Ça sent le foin et le cuir."})
 
 
 # ------------------------------------------------------------------ 3. LES DÉCORS
@@ -398,25 +402,59 @@ func _sorties() -> void:  # Le chemin du nord ramène à Valcreux (mêmes colonn
 
 # Pia (rôle : la fille du meunier, curieuse) et deux figurants (une phrase chacun) : Gilles et le vieux Tobias.
 # Bertrand est dans son moulin et Margot Gaudin dans sa ferme (voir les intérieurs).
+# Chacun suit son EMPLOI DU TEMPS (voir horaire.gd) : [heure, lieu (case ou nom de maison), action].
+const LAVOIR := Vector2i(12, 23)              # À côté du lavoir : Pia y joue avec sa barque en papier.
+const SOUS_LE_CHENE := Vector2i(21, 15)       # Sous le grand chêne : la sieste de Gilles.
+const BORD_DU_CHAMP := Vector2i(26, 12)       # Au bord du champ des Gaudin : Gilles y arrache les mauvaises herbes (le matin).
+const HORAIRE_PIA := [
+	[0.0, "MaisonMeunier", "dormir"],         # La nuit : elle dort chez son père.
+	[7.5, LAVOIR, "aller"],                   # 7 h 30 : au lavoir.
+	[12.0, "MaisonMeunier", "entrer"],        # Midi : elle rentre manger.
+	[13.0, LAVOIR, "aller"],                  # 13 h : de nouveau au lavoir.
+	[18.5, "MaisonMeunier", "entrer"],        # 18 h 30 : elle rentre.
+	[20.5, "MaisonMeunier", "dormir"],        # 20 h 30 : au lit.
+]
+const HORAIRE_GILLES := [
+	[0.0, "Grange", "dormir"],                # La nuit : le valet de ferme dort dans la grange, sur le foin.
+	[6.0, BORD_DU_CHAMP, "aller"],            # 6 h : il désherbe (un peu).
+	[11.0, SOUS_LE_CHENE, "aller"],           # 11 h : la sieste sous le chêne... jusqu'au soir (Margot n'est pas contente).
+	[18.0, "Ferme", "entrer"],                # 18 h : la soupe chez les Gaudin.
+	[20.5, "Grange", "dormir"],               # 20 h 30 : au lit, dans le foin.
+]
+var horaire_tobias := [                       # (une variable : le bout du ponton n'est connu qu'une fois la carte construite)
+	[0.0, "MaisonMeunier", "dormir"],         # La nuit : le vieux Tobias loge chez Bertrand, son vieil ami.
+	[6.0, Vector2i.ZERO, "aller"],            # 6 h : il pêche au bout du ponton (la case est remplie dans _habitants).
+	[18.0, "MaisonMeunier", "entrer"],        # 18 h : il rentre.
+	[21.0, "MaisonMeunier", "dormir"],        # 21 h : au lit.
+]
+
+
 func _habitants() -> void:
+	horaire_tobias[1][1] = bout_du_ponton                     # Tobias pêche au bout du ponton.
 	var liste := [
-		# [dessin, nom, case, répliques, regard]
-		["sana", "Pia", Vector2i(12, 23), ["Bonjour ! Moi, c'est Pia. Mon papa, c'est Bertrand, le meunier.", "Dis... est-ce que le ciel peut se refendre ? Le vieux Tobias dit que ça arrive, des fois.", "Tu as vu l'épouvantail des Gaudin ? Il a un chapeau tout neuf. Je crois bien que c'est celui de Léna !"], Vector2i.LEFT],
-		["homme", "Gilles", Vector2i(21, 15), ["Zzz... Hein ? Non, je ne dors pas... je surveille le chêne. Zzz..."], Vector2i.DOWN],
-		["aldric", "Le vieux Tobias", bout_du_ponton, ["Par grand vent, certaines pierres chantent, petit. Il y en a une pas loin d'ici... cachée derrière les buissons."], Vector2i.RIGHT],
+		# [dessin, nom, case, répliques, regard, horaire, répliques du soir]
+		["sana", "Pia", LAVOIR, ["Bonjour ! Moi, c'est Pia. Mon papa, c'est Bertrand, le meunier.", "Dis... est-ce que le ciel peut se refendre ? Le vieux Tobias dit que ça arrive, des fois.", "Tu as vu l'épouvantail des Gaudin ? Il a un chapeau tout neuf. Je crois bien que c'est celui de Léna !"], Vector2i.LEFT, HORAIRE_PIA,
+			["Papa m'appelle pour la soupe ! Bonne nuit !"]],
+		["homme", "Gilles", SOUS_LE_CHENE, ["Zzz... Hein ? Non, je ne dors pas... je surveille le chêne. Zzz..."], Vector2i.DOWN, HORAIRE_GILLES,
+			["Bâille... La journée a été rude. Enfin, je crois."]],
+		["aldric", "Le vieux Tobias", bout_du_ponton, ["Par grand vent, certaines pierres chantent, petit. Il y en a une pas loin d'ici... cachée derrière les buissons."], Vector2i.RIGHT, horaire_tobias,
+			["Il se fait tard, petit. Les poissons dorment, et toi aussi tu devrais."]],
 	]
 	for h in liste:
-		var place: Vector2i = h[2]                            # Sa case.
-		if not est_libre(place):                              # Case prise : on ne le pose pas (les tests le verraient).
-			continue
+		var place: Vector2i = h[2]                            # Sa case (là où il travaille).
 		var pnj := Pnj.new()                                  # Un nouvel habitant...
 		pnj.name = h[1]                                       # ... son nom (pour le retrouver),
 		pnj.dossier_apparence = "res://assets/graphismes/lpc/personnages/pnj/%s/standard" % h[0]   # ... son apparence,
 		pnj.nom_affiche = h[1]                                # ... le nom affiché,
-		pnj.se_promene = false                                # ... il reste à sa place (lavoir, chêne, ponton),
+		pnj.se_promene = false                                # ... il ne se promène pas au hasard,
 		pnj.repliques.assign(h[3])                            # ... ce qu'il dit,
 		pnj.regard = h[4]                                     # ... où il regarde,
-		pnj.position = Vector2(place) * Personnage.TAILLE_CASE   # ... posé sur sa case.
+		pnj.horaire = (h[5] as Array).duplicate(true)         # ... son emploi du temps,
+		pnj.repliques_soir.assign(h[6])                       # ... ce qu'il dit le soir,
+		var chez_lui := get_node_or_null(str(pnj.horaire[0][1])) as Maison   # Sa maison : il est posé devant sa porte,
+		if chez_lui:                                          # puis son horaire le place (au travail, ou chez lui).
+			place = chez_lui.case_porte()
+		pnj.position = Vector2(place) * Personnage.TAILLE_CASE   # ... posé.
 		add_child(pnj)                                        # Ajouté.
 
 

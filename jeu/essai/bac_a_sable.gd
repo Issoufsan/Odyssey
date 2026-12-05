@@ -13,6 +13,7 @@ const HAUTEUR := 20
 
 func _init() -> void:
 	nom_de_la_zone = "Bac à sable (test)"
+	ombres = true                  # ESSAI (2026-12-05) : les ombres qui suivent l'heure (voir jeu/monde/ombres.gd).
 	for nom in ["Sol", "Obstacles"]:
 		var couche := TileMapLayer.new()
 		couche.name = nom
@@ -55,6 +56,15 @@ func _ready() -> void:
 	Decor.poser(self, "panneau", Vector2i(2, 12), 0)
 	Decor.poser(self, "lampadaire", Vector2i(16, 9), 0)
 	Decor.poser(self, "chene", Vector2i(26, 4), 0)
+	# ESSAI OMBRES : un coin avec des objets de toutes les tailles, pour voir leurs ombres changer avec l'heure.
+	Decor.poser(self, "puits", Vector2i(3, 17), 0)        # Un objet carré et haut (2 x 2 cases).
+	Decor.poser(self, "sapin", Vector2i(7, 17), 0)        # Un très grand arbre fin.
+	Decor.poser(self, "tonneaux", Vector2i(9, 17), 0)     # Un tas d'objets moyens.
+	Decor.poser(self, "statue", Vector2i(12, 18), 0)      # Une statue.
+	Decor.poser(self, "jeune_arbre", Vector2i(24, 17), 0) # Un petit arbre, de l'autre côté du ruisseau.
+	Decor.poser(self, "pommier", Vector2i(27, 17), 0)     # Un pommier.
+	Decor.poser(self, "tonneau", Vector2i(25, 14), 0)     # Un petit objet (moins de 40 px) : pas d'ombre de silhouette.
+	_arene()                                              # ESSAI COMBAT (2026-12-06) : l'arène d'entraînement (en haut à droite).
 	# Sortie à droite, vers une autre zone (qui a un chemin de retour).
 	var s := Sortie.new()
 	s.name = "VersPrairie"
@@ -64,6 +74,38 @@ func _ready() -> void:
 	s.regard_arrivee = Vector2i.RIGHT
 	s.nom_destination = "La Prairie (test)"
 	add_child(s)
+
+
+# ESSAI COMBAT : l'ARÈNE D'ENTRAÎNEMENT. Un enclos (cases 24 à 29, rangées 5 à 8), portail en bas (on entre par la case 26),
+# et 3 mannequins : on leur parle (E) pour lancer un combat (voir jeu/combat/).
+func _arene() -> void:
+	Decor.poser_enclos(self, Rect2i(24, 5, 6, 4), 1)                       # La clôture et son portail (cases 25 à 27). (En 23, le pont gênait le coin.)
+	var panneau := Decor.poser(self, "panneau", Vector2i(28, 9), 1)       # Le panneau devant l'entrée.
+	if panneau:
+		panneau.texte_perso = "ARÈNE D'ENTRAÎNEMENT\nParle à un mannequin pour lancer un combat.\nGauche : facile · Milieu : boss (faible à la Flamme) · Droite : groupe de 3."
+	_mannequin("Gobelin d'entraînement", Vector2i(25, 6), ["gobelin"], "gobelin", 1.0, Color.WHITE,
+		"Un mannequin de gobelin. Combat FACILE : un seul gobelin (élément Sylve).")
+	_mannequin("Chef gobelin (boss)", Vector2i(26, 6), ["chef_gobelin"], "gobelin", 1.15, Color(1.0, 0.75, 0.65),
+		"Le « boss » de l'arène : un chef gobelin, élément Sylve. Sa faiblesse : la FLAMME (Lame ardente, ×2).")
+	_mannequin("Meute d'entraînement", Vector2i(28, 6), ["loup", "gobelin", "loup"], "loup", 1.0, Color.WHITE,
+		"Un GROUPE de 3 : deux loups (Ombre, faibles à la Lumière) et un gobelin. Les loups sont rapides !")
+
+
+# Pose un mannequin d'entraînement : on lui parle, il présente le combat, puis demande « Combattre ? ».
+func _mannequin(nom: String, c: Vector2i, liste: Array, dessin: String, taille: float, teinte: Color, texte: String) -> Mannequin:
+	var m := Mannequin.new()
+	m.name = nom
+	m.nom_affiche = nom
+	m.ennemis = liste                                     # Les ennemis du combat.
+	m.dessin = dessin                                     # Son dessin sur la carte.
+	m.taille = taille
+	m.teinte = teinte
+	m.repliques.assign([texte])                           # Ce qu'il dit quand on lui parle.
+	m.retour_defaite = ["res://jeu/essai/bac_a_sable.tscn", Vector2i(2, 10), Vector2i.RIGHT]   # Défaite : réveil à l'entrée.
+	m.regard = Vector2i.DOWN
+	m.position = Vector2(c) * Personnage.TAILLE_CASE
+	add_child(m)
+	return m
 
 
 func _couche(nom: String) -> TileMapLayer:

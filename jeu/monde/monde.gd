@@ -48,7 +48,6 @@ func _ready() -> void:
 	nom_du_lieu.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	nom_du_lieu.position.y = 24
 	nom_du_lieu.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nom_du_lieu.add_theme_font_size_override("font_size", 20)
 	nom_du_lieu.add_theme_constant_override("outline_size", 6)
 	nom_du_lieu.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	nom_du_lieu.modulate.a = 0.0
@@ -73,7 +72,6 @@ func _ready() -> void:
 	bandeau.offset_bottom = -14
 	bandeau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texte_du_bandeau = Label.new()
-	texte_du_bandeau.add_theme_font_size_override("font_size", 11)
 	texte_du_bandeau.add_theme_color_override("font_color", Color(0.98, 0.9, 0.7))
 	bandeau.add_child(texte_du_bandeau)
 	bandeau.visible = false
@@ -81,13 +79,25 @@ func _ready() -> void:
 	dialogue = BoiteDialogue.new()                         # La boîte de dialogue (une seule pour tout le jeu).
 	add_child(dialogue)
 	Horloge.nuit_changee.connect(_allumer_eclairages)      # À la tombée de la nuit : lanternes et fenêtres.
+	_appliquer_taille_texte()                              # Les polices du réglage « taille du texte »...
+	Reglages.taille_texte_changee.connect(_appliquer_taille_texte)   # ... et à chaque changement.
+
+
+# Règle les polices du nom du lieu et du bandeau selon le réglage « taille du texte ».
+func _appliquer_taille_texte() -> void:
+	nom_du_lieu.add_theme_font_size_override("font_size", Reglages.police(16))   # 20 en « normal ».
+	texte_du_bandeau.add_theme_font_size_override("font_size", Reglages.police(11))
 
 
 # Démarre le monde : crée le héros et le pose dans la première zone.
-func demarrer(cible: Variant, case: Vector2i, regard: Vector2i, dossier_heros: String) -> void:
+# "dessin_heros" : un dossier de calques LPC, OU un look fait dans le créateur (ApparenceHeros).
+func demarrer(cible: Variant, case: Vector2i, regard: Vector2i, dessin_heros: Variant) -> void:
 	heros = Heros.new()
 	heros.name = "Heros"
-	heros.dossier_apparence = dossier_heros
+	if dessin_heros is ApparenceHeros:
+		heros.look = dessin_heros                          # Le look du créateur de personnage.
+	else:
+		heros.dossier_apparence = dessin_heros             # Un dossier de calques.
 	_installer(cible, case, regard)
 
 

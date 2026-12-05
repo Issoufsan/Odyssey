@@ -150,7 +150,7 @@ func test_deplacer_arrive_a_destination() -> void:
 	egal(cases_vues.slice(0, 5), [Vector2i(18, 9), Vector2i(17, 9), Vector2i(16, 9), Vector2i(16, 10), Vector2i(16, 11)], "Mira ne passe pas par les bonnes cases (une à la fois)")
 	verifier(not mira.en_mouvement, "Mira marche encore")
 	verifier(mira.pas_imposes.is_empty(), "Il reste des pas imposés à Mira")
-	egal(mira.vitesse, 96.0, "Mira n'a pas retrouvé sa vitesse normale")
+	egal(mira.vitesse, Pnj.VITESSE_PNJ, "Mira n'a pas retrouvé sa vitesse normale")
 	egal(mira.position, Personnage.centre(Vector2i(16, 13)), "Mira n'est pas au centre de sa case")
 	egal(monde.zone.occupants.get(Vector2i(16, 13)), mira, "Sa case d'arrivée n'est pas marquée occupée")
 	egal(monde.heros.case, Vector2i(10, 12), "Le héros n'est pas arrivé")

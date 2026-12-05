@@ -50,4 +50,4 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	poser("tapis_long", 3, 6, 2)              # Le tapis de l'entrée.
 	lumiere(7, 2, 110.0, Color(1.0, 0.8, 0.5), 0.6, true)   # Une lanterne pendue au plafond.
 	# --- L'HABITANTE ---
-	habitant("Tessa", "sana", 4, 2, ["Bonjour ! Tissus, laine, poteries... Je n'ai encore rien à te vendre.", "Reviens quand tu auras quelques pièces !"])
+	habitant("Tessa", "sana", 4, 2, ["Bonjour ! Tissus, laine, poteries... Je n'ai encore rien à te vendre.", "Reviens quand tu auras quelques pièces !"], Vector2i.DOWN, HorairesValcreux.TESSA, "Echoppe")   # Là de 8 h à 20 h.

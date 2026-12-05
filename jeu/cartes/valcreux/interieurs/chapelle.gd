@@ -45,4 +45,4 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	poser("candelabre", 0, 6)                 # Deux chandeliers près de la porte.
 	poser("candelabre", 10, 6)  # Encore un chandelier.
 	# --- L'HABITANT ---
-	habitant("Frère Anselme", "roland", 9, 1, ["Que l'Aube te garde, mon enfant.", "On dit que les Primordiaux veillaient sur nous, autrefois. Je prie pour qu'ils reviennent."])
+	habitant("Frère Anselme", "roland", 9, 1, ["Que l'Aube te garde, mon enfant.", "On dit que les Primordiaux veillaient sur nous, autrefois. Je prie pour qu'ils reviennent."], Vector2i.DOWN, HorairesValcreux.ANSELME, "Chapelle")   # Pas là pendant qu'il est au cimetière, ni la nuit.

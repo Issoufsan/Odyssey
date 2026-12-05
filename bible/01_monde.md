@@ -60,6 +60,25 @@ Il y a mille ans, sept divinités veillaient sur Eryndor. On les priait, on les 
 | **Vaëlis** | Eaux, mémoire | Bleu profond | Côte des Souvenirs |
 | **Zéphyrine** | Vents, liberté, voyage | Cyan | Archipel Céleste |
 
+### Les éléments (proposition, modifiable)
+
+Chaque Primordial a laissé un **élément**, que portent les attaques et les créatures (comme les types de Pokémon).
+Une attaque **forte** contre l'élément de la cible fait **×2** (« Super efficace ! »), une attaque **faible** fait **×0,5**. Sans élément (Neutre) : toujours ×1.
+
+| Élément | Primordial | Fort contre (×2) | Faible contre (×0,5) |
+|---|---|---|---|
+| **Flamme** | Ishkar | Sylve | Marée, Roche, Flamme |
+| **Marée** | Vaëlis | Flamme, Roche | Sylve, Marée |
+| **Sylve** | Sylve | Marée, Roche | Flamme, Tempête, Sylve |
+| **Roche** | Korrun | Flamme, Tempête | Sylve |
+| **Tempête** | Zéphyrine | Sylve | Roche |
+| **Lumière** | Aurel | Ombre | Lumière |
+| **Ombre** | Nyxa | Lumière | Ombre |
+
+- La logique : le feu brûle la forêt, l'eau éteint le feu et use la pierre, les racines boivent l'eau et fendent la roche, la pierre étouffe le feu et arrête le vent, le vent arrache les feuilles ; la Lumière et l'Ombre se blessent mutuellement (×2 l'une contre l'autre).
+- Premiers exemples (arène du bac à sable) : les **gobelins** du Val d'Aube sont de **Sylve** (faibles à la Flamme), les **loups** sont d'**Ombre** (faibles à la Lumière).
+- Le tableau est dans le code : `jeu/combat/elements.gd` (à changer aux deux endroits).
+
 ### Ce que tout le monde croit
 
 Il y a mille ans, une catastrophe, **la Grande Rupture**, a fendu le ciel. Les Primordiaux ont **disparu**.

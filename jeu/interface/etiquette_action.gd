@@ -46,15 +46,23 @@ func _ready() -> void:
 	touche = Label.new()
 	touche.use_parent_material = true
 	touche.text = "E"
-	touche.add_theme_font_size_override("font_size", 9)
 	touche.add_theme_color_override("font_color", Color(0.12, 0.08, 0.04))
 	carre.add_child(touche)
 	verbe = Label.new()
 	verbe.use_parent_material = true
-	verbe.add_theme_font_size_override("font_size", 10)
 	verbe.add_theme_color_override("font_color", Color(1, 0.97, 0.9))
 	ligne.add_child(verbe)
 	visible = false
+	appliquer_taille()                                         # Les tailles de police du réglage « taille du texte ».
+	Reglages.taille_texte_changee.connect(appliquer_taille)
+
+
+# Règle les polices selon le réglage « taille du texte » (9 et 10 en « petit », l'ancienne taille).
+func appliquer_taille() -> void:
+	touche.add_theme_font_size_override("font_size", Reglages.police(9))
+	verbe.add_theme_font_size_override("font_size", Reglages.police(10))
+	if visible:
+		montrer(verbe.text, position + Vector2(cadre.size.x / 2.0, cadre.size.y))   # On la recentre.
 
 
 # Montre l'étiquette avec ce verbe, centrée au-dessus de ce point (en pixels, depuis le parent).

@@ -31,6 +31,8 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	# Ombres qui suivent l'heure : validées au bac à sable (tests + images), donc activées ici.
+	ombres = true
 	hasard.seed = 2026
 	_sol()
 	super()                                                   # zone.gd : calques, tri devant/derrière...
@@ -113,6 +115,8 @@ func _maison(x: int, bas: int, largeur: int, porte: int, reglages := {}) -> Mais
 	m.porte_ouvrable = reglages.get("entrer", false)
 	m.interieur = reglages.get("interieur", "")
 	m.nom_lieu = reglages.get("nom", "")
+	if reglages.has("noeud"):                                 # Le nom de la maison dans la carte : les horaires des
+		m.name = reglages["noeud"]                            # villageois l'utilisent (ex : "MaisonBram"), voir horaires_valcreux.gd.
 	m.position = Vector2(x, bas) * Personnage.TAILLE_CASE
 	add_child(m)
 	for dx in range(-1, largeur + 1):                         # Le mur, le toit au-dessus et un tour autour : plus de décor ici.
@@ -134,23 +138,23 @@ func _fenetres_auto(largeur: int, porte: int) -> Array[int]:
 
 func _maisons() -> void:
 	# 1. Maison de Maître Aldren, à l'écart, après le pont.
-	_maison(3, 15, 6, 3, {"mur": "pierre", "toit": "chaume_brun", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/maison_aldren.tscn", "nom": "Chez Maître Aldren", "pignon": true})
+	_maison(3, 15, 6, 3, {"noeud": "MaisonAldren", "mur": "pierre", "toit": "chaume_brun", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/maison_aldren.tscn", "nom": "Chez Maître Aldren", "pignon": true})
 	# Au nord-ouest de la place : la boulangerie et sa voisine, côte à côte.
-	_maison(19, 16, 5, 2, {"mur": "jaune", "enseigne": "boulangerie", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/boulangerie.tscn", "nom": "Boulangerie de Mère Odile"})
-	_maison(25, 16, 4, 1, {})
+	_maison(19, 16, 5, 2, {"noeud": "Boulangerie", "mur": "jaune", "enseigne": "boulangerie", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/boulangerie.tscn", "nom": "Boulangerie de Mère Odile"})
+	_maison(25, 16, 4, 1, {"noeud": "MaisonBram"})                 # Chez Bram.
 	# Rang NORD de la grand-rue : l'auberge, puis les maisons alignées.
-	_maison(31, 19, 7, 3, {"mur": "blanc", "toit": "chaume", "enseigne": "auberge", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/auberge.tscn", "nom": "Auberge « La Lanterne Basse »", "pignon": true, "porte": "vitree"})
-	_maison(38, 15, 5, 2, {"mur": "pierre", "toit": "chaume_brun", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/chapelle.tscn", "nom": "Chapelle de l'Aube", "pignon": true, "cheminee": false})   # chapelle
-	_maison(44, 19, 4, 1, {})
-	_maison(49, 19, 4, 2, {})
+	_maison(31, 19, 7, 3, {"noeud": "Auberge", "mur": "blanc", "toit": "chaume", "enseigne": "auberge", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/auberge.tscn", "nom": "Auberge « La Lanterne Basse »", "pignon": true, "porte": "vitree"})
+	_maison(38, 15, 5, 2, {"noeud": "Chapelle", "mur": "pierre", "toit": "chaume_brun", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/chapelle.tscn", "nom": "Chapelle de l'Aube", "pignon": true, "cheminee": false})   # chapelle
+	_maison(44, 19, 4, 1, {"noeud": "MaisonMira"})                 # Chez Mira.
+	_maison(49, 19, 4, 2, {"noeud": "MaisonLena"})                 # Chez Léna.
 	# Rang SUD de la grand-rue (portes vers la ruelle de derrière).
-	_maison(31, 28, 6, 2, {"mur": "pierre", "enseigne": "forge", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/forge.tscn", "nom": "Forge de Brunn"})
-	_maison(38, 28, 4, 1, {})
-	_maison(43, 28, 4, 2, {})
-	_maison(48, 28, 4, 1, {})
+	_maison(31, 28, 6, 2, {"noeud": "Forge", "mur": "pierre", "enseigne": "forge", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/forge.tscn", "nom": "Forge de Brunn"})
+	_maison(38, 28, 4, 1, {"noeud": "MaisonSana"})                 # Chez Sana.
+	_maison(43, 28, 4, 2, {"noeud": "MaisonRoland"})               # Chez le vieux Roland.
+	_maison(48, 28, 4, 1, {"noeud": "MaisonJoren"})                # Chez les parents de Joren.
 	# Au sud-ouest de la place : l'échoppe de Tessa, puis la maison du doyen.
-	_maison(19, 28, 5, 2, {"mur": "blanc", "enseigne": "poterie", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/echoppe.tscn", "nom": "Échoppe de Tessa"})
-	_maison(25, 36, 5, 2, {"mur": "blanc", "toit": "chaume_brun", "pignon": true})
+	_maison(19, 28, 5, 2, {"noeud": "Echoppe", "mur": "blanc", "enseigne": "poterie", "entrer": true, "interieur": "res://jeu/cartes/valcreux/interieurs/echoppe.tscn", "nom": "Échoppe de Tessa"})
+	_maison(25, 36, 5, 2, {"noeud": "MaisonDoyen", "mur": "blanc", "toit": "chaume_brun", "pignon": true})
 
 
 # ------------------------------------------------------------------ 3. LES DÉCORS
@@ -329,32 +333,66 @@ func _sorties() -> void:
 	_sortie("VersChamps", Rect2i(17, 43, 6, 1), "res://jeu/cartes/valcreux/champs.tscn", Vector2i(19, 2), Vector2i.DOWN, false, "Champs et moulin")
 
 
-# ------------------------------------------------------------------ 5. LES VILLAGEOIS (provisoire)
+# ------------------------------------------------------------------ 5. LES VILLAGEOIS (avec leur emploi du temps)
 
-# En attendant les vrais habitants (horaires, métiers), quelques villageois se promènent.
+# Chaque habitant suit son horaire (voir horaires_valcreux.gd) : il va travailler, flâne sur la place,
+# rentre chez lui le soir (il disparaît par sa porte) et dort la nuit (si on frappe : « Chut ! ... dort »).
+# Ceux qui travaillent DANS un bâtiment (Odile, Brunn, Hugo...) y sont montrés par l'intérieur, aux mêmes heures.
 const HABITANTS := [
-	# [dessin, nom, case, se promène ?, répliques]
-	["bram", "Bram", Vector2i(24, 23), true, ["Tiens, le petit d'Aldren !", "Il paraît que la Guilde de Hautegarde cherche des porteurs. Pas pour toi, hein ?"]],
-	["mira", "Mira", Vector2i(34, 22), true, ["Belle journée, pas vrai ?", "Les vieux disent que le ciel s'est fendu, il y a longtemps. Moi, je regarde plutôt le marché."]],
-	["lena", "Léna", Vector2i(45, 22), true, ["Tu n'as pas vu mon chapeau ? Le vent l'a encore emporté..."]],
-	["roland", "Roland", Vector2i(22, 31), true, ["Hmpf. Un Sans-Talent qui traîne... Va donc aider à la forge."]],
-	["sana", "Sana", Vector2i(29, 13), true, ["Le chemin du nord mène au Bois des Murmures.", "Ma grand-mère dit qu'il ne faut jamais y entrer après la tombée de la nuit."]],
-	["homme", "Joren l'apprenti", Vector2i(33, 31), false, ["Maître Brunn est à l'intérieur. Moi, je surveille le feu.", "Un jour, c'est moi qui forgerai les épées des aventuriers de la Guilde !"]],
+	# [dessin, nom, horaire, répliques, répliques du soir (après 19 h ; vide = les mêmes)]
+	["bram", "Bram", HorairesValcreux.BRAM,
+		["Tiens, le petit d'Aldren !", "Il paraît que la Guilde de Hautegarde cherche des porteurs. Pas pour toi, hein ?"],
+		["Ah, la journée est finie ! Une bonne soupe, et au lit.", "Rentre donc, petit. Aldren va s'inquiéter."]],
+	["mira", "Mira", HorairesValcreux.MIRA,
+		["Belle journée, pas vrai ?", "Les vieux disent que le ciel s'est fendu, il y a longtemps. Moi, je regarde plutôt le marché."],
+		["Le marché est fermé, petit. Reviens demain matin !"]],
+	["lena", "Léna", HorairesValcreux.LENA,
+		["Tu n'as pas vu mon chapeau ? Le vent l'a encore emporté..."],
+		["Toujours pas de chapeau... Maman va me gronder."]],
+	["roland", "Roland", HorairesValcreux.ROLAND,
+		["Hmpf. Un Sans-Talent qui traîne... Va donc aider à la forge."],
+		["Il se fait tard, petit. File au lit."]],
+	["sana", "Sana", HorairesValcreux.SANA,
+		["Le chemin du nord mène au Bois des Murmures.", "Ma grand-mère dit qu'il ne faut jamais y entrer après la tombée de la nuit."],
+		["Il fait presque nuit... Ma grand-mère dit que c'est l'heure où le Bois se réveille."]],
+	["homme", "Joren l'apprenti", HorairesValcreux.JOREN,
+		["Maître Brunn est à l'intérieur. Moi, je surveille le feu.", "Un jour, c'est moi qui forgerai les épées des aventuriers de la Guilde !"],
+		["Ouf, la journée est finie. J'ai les bras en compote !"]],
+	["lena", "Mère Odile", HorairesValcreux.ODILE,
+		["Bonjour, mon petit ! J'installe les paniers : le pain sort tout juste du four.", "Entre donc dans la boutique, il y a des miches toutes chaudes."],
+		[]],
+	["gaspard", "Brunn le forgeron", HorairesValcreux.BRUNN,
+		["Je vais manger un morceau à l'auberge. Le métal attendra."],
+		["Une bonne journée de travail. Demain, on recommence."]],
+	["homme", "Hugo l'aubergiste", HorairesValcreux.HUGO,
+		["Bienvenue à la Lanterne Basse !"],
+		[]],
+	["sana", "Tessa", HorairesValcreux.TESSA,
+		["Bonjour !"],
+		[]],
+	["roland", "Frère Anselme", HorairesValcreux.ANSELME,
+		["Je viens prier pour ceux qui reposent ici. Que l'Aube les garde.", "Les plus vieilles tombes datent d'avant la Fêlure du ciel..."],
+		[]],
+	["aldric", "Maître Aldren", HorairesValcreux.ALDREN,
+		["Je vais voir le doyen. Ne fais pas de bêtises, compris ?", "Et ne t'approche pas de la lisière !"],
+		["Il est tard. À la maison, et vite."]],
 ]
 
 
 func _villageois() -> void:
 	for h in HABITANTS:
-		var place: Vector2i = h[2]
-		if not est_libre(place):
-			continue
-		var pnj := Pnj.new()
-		pnj.dossier_apparence = "res://assets/graphismes/lpc/personnages/pnj/%s/standard" % h[0]
-		pnj.nom_affiche = h[1]
-		pnj.se_promene = h[3]
-		pnj.repliques.assign(h[4])
-		pnj.position = Vector2(place) * Personnage.TAILLE_CASE
-		add_child(pnj)
+		var horaire: Array = h[2]                             # Son emploi du temps.
+		var chez_lui := get_node_or_null(str(horaire[0][1])) as Maison   # Sa maison (le lieu de la 1re étape : là où il dort).
+		var depart := chez_lui.case_porte() if chez_lui else Vector2i(PLACE)   # Il est posé devant sa porte (puis son horaire le place).
+		var pnj := Pnj.new()                                  # Un nouveau villageois...
+		pnj.name = h[1]                                       # ... son nom (pour le retrouver),
+		pnj.dossier_apparence = "res://assets/graphismes/lpc/personnages/pnj/%s/standard" % h[0]   # ... son apparence,
+		pnj.nom_affiche = h[1]                                # ... le nom affiché,
+		pnj.horaire = horaire.duplicate(true)                 # ... sa copie de l'emploi du temps,
+		pnj.repliques.assign(h[3])                            # ... ce qu'il dit le jour,
+		pnj.repliques_soir.assign(h[4])                       # ... et le soir,
+		pnj.position = Vector2(depart) * Personnage.TAILLE_CASE   # ... posé devant sa porte.
+		add_child(pnj)                                        # Ajouté (il se place tout de suite selon l'heure).
 
 
 # Le pont de bois sur la rangée "y" : il enjambe toute la largeur du ruisseau (voir monde/pont.gd).

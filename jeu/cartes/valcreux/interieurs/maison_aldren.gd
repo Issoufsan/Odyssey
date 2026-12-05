@@ -62,4 +62,5 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 		"carte_murale": "La carte d'Aldren. Des croix rouges marquent des endroits que tu ne connais pas.",
 		"epees_murales": "La vieille épée d'Aldren. Il refuse de dire où il l'a eue.",
 	}
-	habitant("Maître Aldren", "aldric", 8, 3, ["Ah, te voilà ! Bien dormi ?", "Je dois passer voir le doyen. Va faire un tour au village...", "... mais ne t'approche pas de la lisière, compris ?"])
+	var aldren := habitant("Maître Aldren", "aldric", 8, 3, ["Ah, te voilà ! Bien dormi ?", "Je dois passer voir le doyen. Va faire un tour au village...", "... mais ne t'approche pas de la lisière, compris ?"], Vector2i.DOWN, HorairesValcreux.ALDREN, "MaisonAldren")   # Pas là de 15 h à 17 h (chez le doyen), ni quand il dort.
+	aldren.repliques_soir.assign(["Te voilà enfin ! Il se fait tard, tu sais.", "Va te coucher, petit. Demain, il y a du travail."])   # Le soir, il dit autre chose.

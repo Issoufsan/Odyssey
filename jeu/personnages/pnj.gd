@@ -11,10 +11,19 @@ extends Personnage
 @export var repliques: Array[String] = ["Bonjour."]   # Ce qu'il dit (une réplique par appui).
 @export var se_promene := true            # Faux = il reste à sa place (marchand, garde...).
 @export var horaire: Array = []           # Son emploi du temps : [[heure, lieu, action], ...] (vide = pas d'horaire).
+@export var repliques_soir: Array[String] = []   # Ce qu'il dit le soir et la nuit (vide = toujours les mêmes répliques).
 
 var en_discussion := false         # Vrai pendant qu'il parle au héros (il ne bouge plus).
 var chemin: Array[Vector2i] = []   # Les prochaines cases à parcourir.
 var attente := 1.0                 # Secondes de pause avant de repartir.
+var regard_de_depart := Vector2i.DOWN   # La direction où il regardait avant qu'on lui parle (il la reprend après).
+var _tourne_pour_parler := false   # Vrai s'il s'est tourné vers le héros (pas pour une scène animée, qui choisit sa direction).
+var _coup_d_oeil := 1.5            # Secondes avant de regarder ailleurs, pendant une pause (comme dans Pokémon).
+var _pas_avant_pause := 8          # Sur un trajet d'horaire : nombre de pas avant une petite pause.
+
+const VITESSE_PNJ := 64.0          # Pixels par seconde : 2 cases/s (le héros marche à 120 et court à 200).
+const DUREE_PORTE := 0.3           # Secondes du fondu quand il passe une porte (il entre ou il sort).
+const MONTEE_PORTE := 16.0         # Pixels : il avance d'une demi-case dans l'embrasure pendant le fondu.
 
 # --- Ce qui sert seulement aux PNJ qui ont un horaire ---
 var etape := -1                    # Le numéro de l'étape de l'horaire qu'il suit en ce moment.
@@ -24,16 +33,21 @@ var _action := ""                  # L'action de l'étape en cours ("aller", "fl
 var _lieu := Vector2i.ZERO         # La case du lieu de l'étape (pour une maison : la case devant sa porte).
 var _maison_visee: Maison = null   # La maison de l'étape (si le lieu est une maison).
 var _but := Vector2i.ZERO          # La case où il marche MAINTENANT (le lieu, ou un coin de la place s'il flâne).
+var _anim_porte := 0.0             # Secondes restantes du passage de porte (0 = pas de passage en cours).
+var _anim_entre := true            # Vrai : il entre (il s'efface) ; faux : il sort (il apparaît).
+var _anim_maison: Maison = null    # La maison dont il passe la porte.
 
 
 func _ready() -> void:
-	vitesse = 96.0                 # Un peu moins vite que le héros (120).
+	vitesse = VITESSE_PNJ          # Plus lent que le héros qui marche (120), bien plus que la course (200).
 	var depart := Vector2i((position / TAILLE_CASE).floor())   # La case où on l'a posé.
 	var ancien: Node = null        # Celui qui occupait déjà cette case (un autre PNJ déjà placé...).
 	if not horaire.is_empty():
 		if zone == null:
-			zone = get_tree().get_first_node_in_group("zone")      # (Comme dans personnage.gd.)
+			zone = _zone_parente()     # SA carte (pas l'ancienne, encore en train d'être détruite pendant un changement de carte).
 		ancien = zone.occupants.get(depart)
+		if not is_instance_valid(ancien):  # Un occupant déjà détruit ne compte pas.
+			ancien = null
 	super()                        # (Cela occupe la case de départ, même si quelqu'un y était déjà.)
 	if not horaire.is_empty():     # S'il a un horaire, on le pose tout de suite là où il doit être à cette heure-ci
 		if ancien != null and ancien != self:
@@ -43,6 +57,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	super(delta)                                   # Le déplacement commun (personnage.gd).
+	if _anim_porte > 0.0:                          # Il passe une porte (fondu) : il ne fait rien d'autre.
+		_animer_porte(delta)
+		return
+	_regarder_autour(delta)                        # Pendant une pause, il regarde de temps en temps autour de lui.
 	if not horaire.is_empty():                     # Avec un horaire : il suit son emploi du temps...
 		_vivre_selon_horaire(delta)
 		return                                     # ... et ne se promène PAS au hasard.
@@ -51,9 +69,9 @@ func _process(delta: float) -> void:
 	attente -= delta
 	if attente > 0.0:
 		return
-	if chemin.is_empty():                          # Plus de chemin : il choisit une ligne droite de 3 à 6 cases.
+	if chemin.is_empty():                          # Plus de chemin : il choisit une ligne droite de 2 à 4 cases.
 		var dir: Vector2i = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT].pick_random()
-		for i in randi_range(3, 6):
+		for i in randi_range(2, 4):
 			chemin.append(dir)
 		attente = randf_range(0.5, 1.5)
 		return
@@ -66,15 +84,46 @@ func _continuer() -> bool:
 	if chemin.is_empty() and not horaire.is_empty():   # Avec un horaire : arrivé au bout du chemin,
 		attente = 0.0                                  # il fait ce qu'il a à faire sans attendre.
 		return false
-	if chemin.is_empty():
-		attente = randf_range(0.8, 2.5)
+	if chemin.is_empty():                              # Promeneur au bout de sa ligne : une vraie pause
+		attente = randf_range(2.5, 5.0)                # de quelques secondes (il regarde autour de lui).
 		return false
+	if not horaire.is_empty():                         # Sur un trajet d'horaire : de temps en temps,
+		_pas_avant_pause -= 1                          # une petite pause (il souffle, il regarde autour).
+		if _pas_avant_pause <= 0:
+			_pas_avant_pause = randi_range(6, 12)      # La prochaine pause, dans 6 à 12 pas.
+			attente = randf_range(0.8, 2.0)            # Une pause de 0,8 à 2 secondes.
+			return false
 	return tenter_pas(chemin.pop_front())
+
+
+# Vrai si une scène animée (cinématique) est en cours dans le monde.
+func _monde_en_scene() -> bool:
+	var monde := get_tree().get_first_node_in_group("monde") if is_inside_tree() else null
+	return monde != null and monde.get("en_scene") == true
+
+
+# Pendant une pause (assez longue), il tourne la tête de temps en temps : à gauche, à droite...
+func _regarder_autour(delta: float) -> void:
+	if en_mouvement or en_discussion or attente < 0.6 or not visible or not pas_imposes.is_empty():   # Il marche, il parle,
+		return                                         # une scène animée le dirige, ou la pause finit : non.
+	if _monde_en_scene():                              # Pendant une scène animée, personne ne tourne la tête tout seul.
+		return
+	if horaire.is_empty() and not se_promene:          # Un PNJ immobile sans horaire (marchand, garde) garde sa direction.
+		return
+	_coup_d_oeil -= delta
+	if _coup_d_oeil > 0.0:
+		return
+	_coup_d_oeil = randf_range(0.8, 1.8)               # Le prochain coup d'œil, dans un moment.
+	regard = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT].pick_random()   # Il regarde ailleurs...
+	apparence.arreter(regard)                          # ... sans bouger.
 
 
 
 # Le héros lui parle : il s'arrête et se tourne vers lui.
 func parler(heros: Personnage) -> void:
+	if not _tourne_pour_parler:                    # (Une seule fois par discussion :)
+		regard_de_depart = regard                  # il retient où il regardait, pour s'y remettre après.
+		_tourne_pour_parler = true
 	en_discussion = true
 	chemin.clear()
 	var vers := heros.case - case                  # La direction du héros...
@@ -84,15 +133,23 @@ func parler(heros: Personnage) -> void:
 		apparence.arreter(regard)
 
 
-# Ce qu'il dit (plus tard : selon l'heure, l'amitié, les quêtes...).
+# Ce qu'il dit : le soir (19 h - 5 h 30), ses répliques du soir s'il en a ; sinon les répliques habituelles.
+# (Plus tard : selon l'amitié, les quêtes...)
 func repliques_pour(_heros: Personnage) -> Array:
-	return repliques
+	if not repliques_soir.is_empty() and Horaire.est_le_soir(Horloge.heure):   # C'est le soir et il a quelque chose à dire :
+		return repliques_soir                                                   #   ses répliques du soir.
+	return repliques                                                            # Sinon : comme d'habitude.
 
 
 # La discussion est finie : il reprend sa vie, après une petite pause.
 func fin_de_discussion() -> void:
 	en_discussion = false
 	attente = 1.5
+	_coup_d_oeil = 1.2                             # (Il ne regarde pas ailleurs tout de suite.)
+	if _tourne_pour_parler and not en_mouvement:   # Il s'était tourné vers le héros : il se remet dans sa direction de départ
+		regard = regard_de_depart                  # (le garde regarde de nouveau la route, le marchand son étal...).
+		apparence.arreter(regard)
+	_tourne_pour_parler = false                    # (Après une scène animée, il garde la direction choisie par la scène.)
 
 
 # ================================================================== L'EMPLOI DU TEMPS (horaire)
@@ -154,11 +211,11 @@ func _arrive() -> void:
 				_entrer(_maison_visee)
 		"flaner":                                             # Sur la place : il choisit un autre coin tout près.
 			_but = _coin_de_flanerie()
-			attente = randf_range(1.5, 4.0)                   # Après avoir un peu attendu.
+			attente = randf_range(2.5, 6.0)                   # Après une pause de quelques secondes (il regarde autour).
 		_:                                                    # "aller" : il reste là, tourné vers nous.
 			regard = Vector2i.DOWN
 			apparence.arreter(regard)
-			attente = 1.0
+			attente = randf_range(2.0, 5.0)                   # (Pendant ce temps, il jette parfois un coup d'œil autour.)
 
 
 # Une case libre au hasard, à 2 cases au plus du lieu de flânerie (ou le lieu lui-même).
@@ -166,22 +223,40 @@ func _coin_de_flanerie() -> Vector2i:
 	for i in 8:                                               # 8 essais au hasard.
 		var r := Horaire.RAYON_FLANERIE
 		var c := _lieu + Vector2i(randi_range(-r, r), randi_range(-r, r))
-		if zone.est_libre(c, self):                           # Une case libre :
+		if zone.est_libre(c, self) and not cache_par_une_maison(zone, c):   # Une case libre, où on le voit :
 			return c                                          # on la prend.
 	return case                                               # Rien de libre : il reste où il est.
 
 
-# Il entre dans une maison : il disparaît par la porte et libère sa case.
-func _entrer(m: Maison) -> void:
+# Vrai si un personnage debout sur cette case serait caché derrière une maison (sous son toit).
+# (Vu sur une capture : Sana jouait « sous » le toit de la forge, on ne voyait que sa tête.)
+static func cache_par_une_maison(z: Zone, c: Vector2i) -> bool:
+	var pieds := z.to_global(centre(c))                       # Ses pieds, en pixels du monde.
+	for m in z.get_children():                                # Chaque maison de la carte...
+		if m is Maison and pieds.y < m.origine_tri() and m.rect_dessin().has_point(pieds + Vector2(0, -6)):
+			return true                                       # ... ses pieds sont derrière son dessin : caché.
+	return false
+
+
+# Il entre dans une maison : la porte s'ouvre, il avance dans l'embrasure en s'effaçant (0,3 s), puis la porte
+# se referme. Sa case est libérée tout de suite. instantane = vrai au chargement de la carte (pas d'animation).
+func _entrer(m: Maison, instantane := false) -> void:
 	dedans = m
 	dort = _action == "dormir"
 	chemin.clear()
 	zone.liberer(case, self)                                  # Sa case redevient libre (le héros peut passer).
 	zone.liberer(case_visee, self)
-	case = m.case_de_la_porte()                               # Il est « dans la porte » (une case du mur, que personne n'occupe)...
+	var devant := position                                    # Là où il est (devant la porte).
+	case = m.case_de_la_porte()                               # Il est « dans la porte » (une case du mur, que personne n'occupe).
 	case_visee = case
-	position = centre(case)                                   # ... rangé là...
-	visible = false                                           # ... et on ne le voit plus.
+	if instantane:                                            # Au chargement : il est déjà dedans,
+		position = centre(case)
+		visible = false                                       # on ne le voit pas.
+		return
+	position = devant                                         # Sinon : il part de devant la porte...
+	regard = Vector2i.UP                                      # ... tourné vers elle,
+	apparence.arreter(regard)
+	_commencer_porte(m, true)                                 # ... et passe la porte en s'effaçant.
 
 
 # Il ressort de la maison : il réapparaît devant la porte. Renvoie faux si la porte est bloquée.
@@ -189,9 +264,10 @@ func _sortir() -> bool:
 	var porte := dedans.case_porte()                          # La case devant la porte.
 	if not zone.est_libre(porte, self):                       # Quelqu'un est devant : il attend.
 		return false
+	var maison := dedans
 	dedans = null
 	dort = false
-	case = porte                                              # Il réapparaît devant la porte...
+	case = porte                                              # Il ressort devant la porte (la case est à lui tout de suite)...
 	case_visee = porte
 	position = centre(porte)
 	zone.occuper(porte, self)
@@ -199,7 +275,43 @@ func _sortir() -> bool:
 	apparence.arreter(regard)
 	visible = true
 	attente = 0.3                                             # Petite pause avant de partir.
+	_commencer_porte(maison, false)                           # La porte s'ouvre et il apparaît en fondu.
 	return true
+
+
+# Commence le passage de la porte : la porte s'ouvre, le fondu démarre.
+func _commencer_porte(m: Maison, entre: bool) -> void:
+	_anim_maison = m
+	_anim_entre = entre
+	_anim_porte = DUREE_PORTE
+	m.ouvrir_porte()                                          # La porte s'ouvre (elle s'assombrit : on voit le noir dedans).
+	_animer_porte(0.0)                                        # La 1re image du fondu tout de suite.
+
+
+# Une image du passage de porte : il glisse d'une demi-case et s'efface (il entre) ou apparaît (il sort).
+func _animer_porte(delta: float) -> void:
+	_anim_porte = maxf(0.0, _anim_porte - delta)
+	var k := 1.0 - _anim_porte / DUREE_PORTE                  # L'avancement : de 0 (début) à 1 (fin).
+	var bas := centre(_anim_maison.case_porte())              # Devant la porte.
+	var haut := bas + Vector2(0, -MONTEE_PORTE)               # Une demi-case plus haut, dans l'embrasure.
+	if _anim_entre:                                           # Il entre : il monte et s'efface.
+		position = bas.lerp(haut, k)
+		modulate.a = 1.0 - k
+	else:                                                     # Il sort : il descend et apparaît.
+		position = haut.lerp(bas, k)
+		modulate.a = k
+	if _anim_porte <= 0.0:                                    # Fini :
+		modulate.a = 1.0                                      #   (il redevient opaque pour la prochaine fois)
+		if _anim_entre:
+			position = centre(case)                           #   rangé dans la porte,
+			visible = false                                   #   et on ne le voit plus.
+		_anim_maison.fermer_porte()                           #   La porte se referme.
+		_anim_maison = null
+
+
+# Vrai pendant qu'il passe une porte (fondu en cours).
+func passe_la_porte() -> bool:
+	return _anim_porte > 0.0
 
 
 # Au chargement de la carte : il est TOUT DE SUITE là où son horaire le met (dans sa maison, au travail...).
@@ -207,7 +319,7 @@ func _se_placer_selon_horaire() -> void:
 	etape = Horaire.etape_a(horaire, Horloge.heure)           # L'étape de l'heure actuelle.
 	_preparer_etape()
 	if Horaire.entre_dedans(_action) and _maison_visee:       # Il doit être dans une maison : il y est déjà.
-		_entrer(_maison_visee)
+		_entrer(_maison_visee, true)
 		return
 	var c := Horaire.case_libre_pres_de(zone, _lieu, self)    # Sinon : sur son lieu (ou juste à côté si c'est pris).
 	zone.liberer(case, self)                                  # Il quitte sa case de départ...

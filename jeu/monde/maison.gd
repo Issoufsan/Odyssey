@@ -125,6 +125,9 @@ var fenetres_eteintes: Array[Sprite2D] = []      # Les fenêtres du jour.
 var fenetres_allumees: Array[Sprite2D] = []      # Les mêmes, allumées (cachées le jour).
 var halos: Array[Sprite2D] = []                  # La lueur chaude autour des fenêtres, la nuit.
 var alpha_cible := 1.0                           # L'opacité vers laquelle le toit se dirige doucement.
+var ouvertures := 0                              # Combien de villageois passent la porte en ce moment (0 = porte fermée).
+const PORTE_OUVERTE := Color(0.22, 0.16, 0.12)   # La couleur de la porte ouverte : le noir de l'intérieur (pas de dessin de porte ouverte).
+const VITESSE_PORTE := 8.0                       # La vitesse à laquelle la porte s'assombrit ou s'éclaircit (environ 0,1 s).
 var _cases_prises: Array[Vector2i] = []          # Les cases que la maison a bloquées dans la zone.
 static var _texture_halo: GradientTexture2D      # Le dessin du halo (un disque flou), créé une seule fois.
 
@@ -154,6 +157,25 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	if toit and not is_equal_approx(toit.self_modulate.a, alpha_cible):  # Si le fondu n'est pas fini :
 		toit.self_modulate.a = move_toward(toit.self_modulate.a, alpha_cible, VITESSE_FONDU * delta)  # on avance un peu.
+	if porte:                                                      # La porte : elle s'assombrit doucement quand elle s'ouvre,
+		var voulue := PORTE_OUVERTE if porte_ouverte() else Color.WHITE  # et reprend sa couleur quand elle se ferme.
+		if not porte.modulate.is_equal_approx(voulue):             # Si ce n'est pas fini :
+			porte.modulate = porte.modulate.lerp(voulue, minf(1.0, VITESSE_PORTE * delta))   # on avance un peu.
+
+
+# Un villageois passe la porte (il entre ou il sort) : elle s'ouvre (voir pnj.gd).
+func ouvrir_porte() -> void:
+	ouvertures += 1                                                # Un passage de plus.
+
+
+# Il est passé : la porte se referme (quand plus personne ne passe).
+func fermer_porte() -> void:
+	ouvertures = maxi(0, ouvertures - 1)                           # Un passage de moins.
+
+
+# Vrai si la porte est ouverte (quelqu'un est en train de passer).
+func porte_ouverte() -> bool:
+	return ouvertures > 0                                          # Au moins un passage en cours.
 
 
 # ------------------------------------------------------------------ CONSTRUCTION DU DESSIN

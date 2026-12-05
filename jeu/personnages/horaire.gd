@@ -20,6 +20,8 @@ extends RefCounted  # Un simple objet, sans dessin.
 
 const ACTIONS := ["aller", "flaner", "entrer", "dormir"]   # Les actions connues.
 const RAYON_FLANERIE := 2                                  # Pendant "flaner", il reste à 2 cases au plus du lieu.
+const DEBUT_SOIR := 19.0                                   # À partir de 19 h, c'est le soir (répliques du soir)...
+const FIN_SOIR := 5.5                                      # ... jusqu'à 5 h 30 du matin.
 
 
 # Le numéro de l'étape en cours à une heure donnée (-1 si l'horaire est vide).
@@ -31,6 +33,20 @@ static func etape_a(horaire: Array, heure: float) -> int:
 		if horaire[i][0] <= heure:                         # ... celle-ci a déjà commencé :
 			trouvee = i                                    # c'est la meilleure jusqu'ici.
 	return trouvee                                         # La dernière étape commencée.
+
+
+# Vrai si, à cette heure, l'horaire met le PNJ DANS cette maison, réveillé (étape « entrer » vers cette maison).
+# Sert aux intérieurs : l'habitant n'y est montré qu'à ces heures-là (il n'est jamais à deux endroits à la fois).
+static func est_dans(horaire: Array, maison: String, heure: float) -> bool:
+	var e := etape_a(horaire, heure)                       # L'étape de cette heure-ci.
+	if e < 0:                                              # Pas d'horaire : on ne sait pas, on dit non.
+		return false
+	return horaire[e][1] is String and horaire[e][1] == maison and horaire[e][2] == "entrer"   # Dans CETTE maison, éveillé.
+
+
+# Vrai si c'est le soir ou la nuit (de 19 h à 5 h 30) : les villageois disent alors autre chose.
+static func est_le_soir(heure: float) -> bool:
+	return heure >= DEBUT_SOIR or heure < FIN_SOIR         # Après 19 h, ou avant 5 h 30.
 
 
 # Vrai si l'action fait entrer le PNJ dans une maison.

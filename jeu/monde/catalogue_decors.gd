@@ -23,6 +23,8 @@
 #   "images"     : (facultatif) les rectangles d'une animation (ex : les flammes) ; "vitesse" = images par seconde.
 #   "calques"    : (facultatif) d'autres morceaux d'image posés par-dessus : [{"region", "position"}] (position : depuis le coin du dessin).
 #   "texte"      : (facultatif) l'objet est « interactif » : le texte affiché quand le héros le regarde.
+#   "ombre"      : (facultatif) true / false : a-t-il une ombre au soleil ? Sinon : oui s'il est « haut » ou fait au moins
+#                  40 px de haut (sauf objets plats, animés ou d'intérieur). Voir ombres.gd.
 #   "categorie"  : "vegetation" ou "village" (pour ranger les objets).
 
 class_name CatalogueDecors
@@ -240,7 +242,8 @@ const DECORS := {
 
 	# ============================================================ VILLAGE : CIMETIÈRE
 	"tombe": {"categorie": "village", "image": AK, "region": Rect2(2, 385, 61, 94),               # Tombe avec sa stèle et sa terre (2 x 3 cases).
-		"cases": [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(1, -1), Vector2i(0, -2), Vector2i(1, -2)]},  # Tout bloque.
+		"cases": [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(1, -1), Vector2i(0, -2), Vector2i(1, -2)],  # Tout bloque.
+		"ombre": false},                                                                          # Surtout de la terre à plat : pas d'ombre de silhouette.
 	"stele": {"categorie": "village", "image": AK, "region": Rect2(64, 384, 32, 32),              # Pierre tombale arrondie.
 		"variantes": [Rect2(98, 386, 28, 27), Rect2(128, 384, 32, 64), Rect2(74, 436, 47, 44)]},  # 1 sombre, 2 haute, 3 ornée.
 	"stele_ancienne": {"categorie": "village", "image": TERRAIN, "region": Rect2(449, 678, 30, 46),  # Vieille pierre tombale grise.

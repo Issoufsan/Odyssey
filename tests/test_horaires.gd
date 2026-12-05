@@ -57,7 +57,7 @@ func _simuler_jusqu_a(zone: Zone, condition: Callable, secondes := 30.0) -> bool
 # Aucun villageois visible dans un mur, un objet ou un autre villageois : sa case est bien à lui.
 func _verifier_places(zone: Zone, moment: String) -> void:
 	for p in _villageois(zone):
-		if p.visible:
+		if p.visible and p.dedans == null:                     # (Pendant qu'il passe une porte pour entrer, il est déjà « dedans ».)
 			egal(zone.occupants.get(p.case), p, "%s : %s n'est pas seul sur sa case %s (mur, objet ou quelqu'un)" % [moment, p.name, p.case])
 		else:
 			verifier(not zone.occupants.values().has(p), "%s : %s est caché mais occupe encore une case" % [moment, p.name])
@@ -124,7 +124,7 @@ func test_rentre_chez_lui_le_soir() -> void:
 	var maison: Maison = zone.get_node("MaisonBram")
 	verifier(bram.visible, "À 18 h, Bram devrait être dehors")
 	Horloge.regler(20.0)
-	var rentre := _simuler_jusqu_a(zone, func(): return bram.dedans == maison)
+	var rentre := _simuler_jusqu_a(zone, func(): return bram.dedans == maison and not bram.passe_la_porte())
 	verifier(rentre, "À 20 h, Bram ne rentre pas chez lui (il est en %s)" % bram.case)
 	verifier(not bram.visible, "Bram est rentré mais on le voit encore")
 	verifier(bram.dort, "Bram devrait dormir (étape « dormir »)")
@@ -216,7 +216,7 @@ func test_chargement_chacun_sa_case() -> void:
 		_verifier_places(zone, "Chargement à %.1f h" % heure)
 		var cases := []
 		for p in _villageois(zone):
-			if p.visible:
+			if p.visible and p.dedans == null:
 				verifier(not cases.has(p.case), "Chargement à %.1f h : deux villageois sur la case %s" % [heure, p.case])
 				cases.append(p.case)
 		_remettre_horloge()

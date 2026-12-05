@@ -69,4 +69,11 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	poser("tapis_long", 7, 7, 1)              # Le tapis de l'entrée.
 	poser("tache", 5, 6)                      # (de la bière renversée)
 	# --- L'HABITANT ---
-	habitant("Hugo l'aubergiste", "homme", 3, 2, ["Bienvenue à la Lanterne Basse !", "Les voyageurs disent que la route de Hautegarde n'est plus sûre. Des gobelins, paraît-il."])
+	var hugo := habitant("Hugo l'aubergiste", "homme", 3, 2, ["Bienvenue à la Lanterne Basse !", "Les voyageurs disent que la route de Hautegarde n'est plus sûre. Des gobelins, paraît-il."], Vector2i.DOWN, HorairesValcreux.HUGO, "Auberge")   # Là de 7 h à 23 h 30.
+	hugo.repliques_soir.assign(["Le soir, c'est l'heure des histoires ! Assieds-toi près du feu.", "Pas de cidre pour toi, petit. Un lait chaud, à la rigueur."])   # Le soir, il dit autre chose.
+	# --- LES CLIENTS (seulement aux heures où leur emploi du temps les met à l'auberge : voir horaires_valcreux.gd) ---
+	var bram := habitant("Bram", "bram", 8, 5, ["Tiens, le petit d'Aldren ! Tu viens écouter les histoires ?"], Vector2i.UP, HorairesValcreux.BRAM, "Auberge")   # Le soir (18 h - 21 h).
+	bram.repliques_soir.assign(["Une bonne soupe après les moutons, rien de tel !", "Il se fait tard, petit. Aldren doit t'attendre."])
+	var roland := habitant("Roland", "roland", 12, 3, ["Hmpf."], Vector2i.UP, HorairesValcreux.ROLAND, "Auberge")   # Le soir (18 h 30 - 21 h), près du feu.
+	roland.repliques_soir.assign(["Il se fait tard, petit. Ce n'est pas un endroit pour toi.", "De mon temps, les jeunes étaient couchés à cette heure-ci. Hmpf."])
+	habitant("Brunn le forgeron", "gaspard", 14, 5, ["Rien de tel qu'un ragoût après une matinée à l'enclume.", "Le métal, c'est comme les gens : il faut le chauffer pour voir ce qu'il vaut."], Vector2i.LEFT, HorairesValcreux.BRUNN, "Auberge")   # À midi et le soir (19 h - 21 h).

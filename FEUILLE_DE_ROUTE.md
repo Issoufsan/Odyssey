@@ -127,10 +127,17 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 - ✅ **Champs et moulin** (sortie SUD) : moulin à roue animée (Bertrand), ferme des Gaudin (Margot), étang, épouvantail et chapeau de Léna, poulailler, verger, ruches, ponton (Tobias), lavoir (Pia), Gilles, pierre secrète, barrière à l'est.
 - ✅ **La Lisière** (sortie NORD) : Vieux Chêne, Willem, cabane d'Ysolde, camp d'Osric, gué et clairière cachée, arbre creux, 2 petits détails vivants.
 - ✅ **Scènes animées** (bac à sable **F5**, touches **1** et **2**). Reste : portraits, son.
-- 🔨 **Horaires des villageois** dans Valcreux, champs et lisière + tes corrections : PNJ qui reprennent leur direction, plus lents, qui font des pauses, qui entrent dans les maisons sans se téléporter.
-- 🔨 **Créateur de personnage** (F6) + **taille du texte** réglable.
+- ✅ **Horaires des villageois** (Valcreux, champs, lisière) : chacun a son métier, rentre le soir et dort la nuit (tableau dans le rapport du jour). Répliques du soir. Tes corrections : PNJ qui reprennent leur direction, plus lents (2 cases/s), pauses comme Pokémon, porte qui s'ouvre (noir) et fondu en entrant.
+- ✅ **Créateur de personnage** (**F6**) : 4 onglets, 38 coiffures, 20 couleurs de cheveux, 24 couleurs de tissu, barbe, capes, armures... Crédits dans `CREDITS.md`.
+- ✅ **Taille du texte** (**F7**) : petit / normal / grand / très grand (« normal » 25 % plus grand qu'avant).
+- ✅ **Ombres** qui suivent l'heure : essayées au bac à sable, puis **activées dans Valcreux, les champs et la lisière**.
+- ✅ **Combat** (bac à sable **F2**, enclos « Arène d'entraînement » à droite du pont) : écran séparé, nom / niveau / barre de vie, 7 éléments (tableau dans `bible/01_monde.md`, modifiable), attaquer / défendre / objet / fuir, souris.
+  - ⬜ À polir : le héros se pose sur l'ennemi en attaquant ; animations d'épée du héros créé ; « [E] Combattre » sur les mannequins ; lier les 3 cœurs et les PV.
+- ✅ **Distances du monde** : `plans/DISTANCES.md` (temps de marche voulus, règles des sorties).
+- ✅ Bug corrigé : pendant un changement de carte, un personnage pouvait se ranger dans l'ancienne carte (vu sur les captures, test ajouté).
+- ⬜ Le look du créateur n'est pas encore chargé au lancement (ce sera dans l'ouverture de la 0.2).
 - ⬜ Crédits des packs LPC « bluecarrot » (ferme et cultures).
-- ⬜ Ensuite : `plans/DISTANCES.md` (vraies distances), lampes et panneaux revus, ombres, animaux, bac à sable « village d'entraînement » avec l'arène de combat.
+- ⬜ Ensuite : dialogues avec choix, ramasser + sac, coffres et bibliothèques, animaux, lampes et panneaux revus, ouverture animée.
 
 
 ## ⬜ 6. ENSUITE (après la version 1)

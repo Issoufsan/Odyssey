@@ -21,6 +21,17 @@ const RANGEE_PONT := 19                                            # La 1re rang
 const RANGEE_BARRIERE := 4                                         # La rangée de la barrière de Willem.
 const ARRIVEE := Vector2i(30, 27)                                  # Où l'on arrive depuis Valcreux (en bas, sur le chemin).
 const PNJ := "res://assets/graphismes/lpc/personnages/pnj/%s/standard"   # Le dossier des dessins des PNJ.
+const COUPE_DE_BOIS := Vector2i(33, 21)                            # Là où Osric fend son bois (la coupe, sous sa cabane).
+# L'EMPLOI DU TEMPS d'Osric le bûcheron (voir horaire.gd) : à la coupe le jour, chez lui le soir et la nuit.
+# (Willem, lui, n'a pas d'horaire : il garde la barrière jour et nuit.)
+const HORAIRE_OSRIC := [
+	[0.0, "CabaneOsric", "dormir"],      # La nuit : il dort dans sa cabane.
+	[7.0, COUPE_DE_BOIS, "aller"],       # 7 h : il fend du bois mort.
+	[12.0, "CabaneOsric", "entrer"],     # Midi : il mange chez lui.
+	[13.0, COUPE_DE_BOIS, "aller"],      # 13 h : retour à la coupe.
+	[19.0, "CabaneOsric", "entrer"],     # 19 h : il rentre (« Ne traîne pas près du Bois quand il fait noir »).
+	[21.0, "CabaneOsric", "dormir"],     # 21 h : au lit.
+]
 
 # Les « souvenirs » des petits détails vivants (ce que le héros a vu) : partagés avec la cabane d'Ysolde.
 # (Plus tard : rangés dans la sauvegarde.) Exemple : souvenirs["hache"] = vrai quand on a vu la hache d'Osric.
@@ -51,6 +62,8 @@ func _init() -> void:  # Avant _ready : les calques que zone.gd attend.
 
 
 func _ready() -> void:  # La carte se construit, dans l'ordre.
+	# Ombres qui suivent l'heure : validées au bac à sable (tests + images), donc activées ici.
+	ombres = true
 	hasard.seed = 1407                                        # Graine fixe : toujours la même carte.
 	_sol()                                                    # 1. Le sol.
 	super()                                                   # zone.gd : calques, tri devant/derrière...
@@ -144,6 +157,8 @@ func _maison(x: int, bas: int, largeur: int, porte: int, reglages := {}) -> Mais
 	m.interieur = reglages.get("interieur", "")               # ... l'intérieur,
 	m.nom_lieu = reglages.get("nom", "")                      # ... le nom affiché devant la porte,
 	m.texte_porte_fermee = reglages.get("ferme", m.texte_porte_fermee)   # ... le message quand on frappe.
+	if reglages.has("noeud"):                                 # ... son nom dans la carte (les horaires l'utilisent),
+		m.name = reglages["noeud"]
 	m.position = Vector2(x, bas) * Personnage.TAILLE_CASE     # Posée.
 	add_child(m)                                              # Ajoutée à la carte.
 	for dx in range(-1, largeur + 1):                         # Le mur, le toit au-dessus et un tour autour :
@@ -158,7 +173,7 @@ func _batiments() -> void:  # Les 3 bâtiments du plan.
 	# 7. La cabane de la mère Ysolde, l'herboriste : on ENTRE (enseigne de potions).
 	_maison(4, 18, 5, 2, {"mur": "blanc", "toit": "chaume", "fenetres": fenetres_ysolde, "enseigne": "potions", "entrer": true, "interieur": CABANE, "nom": "Cabane de la mère Ysolde", "pignon": true})
 	# 10. La cabane d'Osric le bûcheron : fermée (il est à la coupe, juste à côté).
-	_maison(33, 18, 4, 1, {"mur": "pierre", "fenetres": fenetres_osric, "ferme": "Tu frappes... Personne. Osric doit être à la coupe de bois, juste à côté."})
+	_maison(33, 18, 4, 1, {"noeud": "CabaneOsric", "mur": "pierre", "fenetres": fenetres_osric, "ferme": "Tu frappes... Personne. Osric doit être à la coupe de bois, juste à côté."})
 	# 4. La guérite du garde : fermée, collée à la barrière.
 	_maison(33, 6, 3, 1, {"mur": "pierre", "cheminee": false, "ferme": "La guérite de Willem. C'est fermé : il ne quitte jamais sa barrière."})
 
@@ -421,6 +436,10 @@ func _habitants() -> void:
 		"Ordre de la Guilde de Hautegarde : personne n'y va seul. On n'y entre qu'avec une expédition de la Guilde.",
 		"Pas sans la Guilde, petit. Allez, file aider Aldren.",
 	])
+	willem.repliques_soir.assign([                            # La nuit, il est toujours là (il ne dort jamais ?) :
+		"Halte-là ! ... Ah, c'est toi, petit. Qu'est-ce que tu fais dehors à cette heure ?",
+		"La nuit, le Bois n'est pas sûr. On entend des choses, là-haut. Rentre chez Aldren, et vite.",
+	])
 	willem.position = Vector2(30, RANGEE_BARRIERE + 1) * Personnage.TAILLE_CASE
 	add_child(willem)
 	# OSRIC, le bûcheron taciturne : à la coupe de bois. Il a perdu sa hache (petit détail vivant n° 1).
@@ -442,7 +461,8 @@ func _habitants() -> void:
 		"J'irai la chercher ce soir. Et toi, ne traîne pas près du Bois quand il fait noir.",
 	]
 	osric.memoire = souvenirs
-	osric.position = Vector2(33, 21) * Personnage.TAILLE_CASE
+	osric.horaire = HORAIRE_OSRIC.duplicate(true)             # Son emploi du temps (il rentre le soir et dort la nuit).
+	osric.position = Vector2(COUPE_DE_BOIS) * Personnage.TAILLE_CASE
 	add_child(osric)
 
 
@@ -484,7 +504,7 @@ class PnjSouvenir extends Pnj:
 	func repliques_pour(_heros: Personnage) -> Array:         # Ce qu'il dit :
 		if memoire.get(cle, false) and not repliques_apres.is_empty():
 			return repliques_apres                            #   le héros a vu le détail : la suite,
-		return repliques                                      #   sinon ses répliques habituelles.
+		return super(_heros)                                  #   sinon ses répliques habituelles (ou celles du soir).
 
 
 # Une luciole : une toute petite lumière verte qui volette, seulement la nuit.

@@ -1,0 +1,407 @@
+# createur_personnage.gd : l'écran du CRÉATEUR DE PERSONNAGE.
+#   - à gauche : le héros en GRAND, qui tourne sur lui-même (4 directions) et peut marcher sur place ;
+#   - à droite : 4 onglets (Corps, Cheveux, Tenue, Accessoires) et, pour chaque catégorie, « ◄ choix ► » ;
+#   - en bas : « Aléatoire », « Marcher », « Commencer ».
+# Commandes : flèches (ou manette) haut/bas pour choisir une ligne, gauche/droite pour changer,
+# E / Entrée / bouton A pour valider. Tout se fait aussi à la souris (clic sur les flèches, les onglets, les boutons).
+# Le héros est muet et son prénom n'est PAS choisi ici (Sept le demandera plus tard).
+# À la fin, le signal "fini" donne le look choisi (une ApparenceHeros).
+
+class_name CreateurPersonnage   # Utilisable partout sous le nom "CreateurPersonnage".
+extends CanvasLayer             # Une couche d'affichage au-dessus du jeu.
+
+signal fini(look: ApparenceHeros)   # « Commencer » : le look choisi.
+signal annule                       # « Retour » (touche Retour arrière / bouton B) : on garde l'ancien look.
+
+const OR := Color(0.78, 0.64, 0.38)            # Le doré des bordures (comme la boîte de dialogue).
+const OR_CLAIR := Color(0.95, 0.8, 0.45)       # Le doré des titres.
+const FOND := Color(0.07, 0.06, 0.1, 0.95)     # Le fond sombre des cadres.
+const TEXTE := Color(0.98, 0.93, 0.8)          # Le texte normal (crème).
+const TEXTE_PALE := Color(0.7, 0.66, 0.6)      # Le texte secondaire.
+const ECHELLE_APERCU := 3                       # Le héros est dessiné 3 fois plus grand (64 px → 192 px).
+const DUREE_PAR_DIRECTION := 1.4                # Secondes avant qu'il se tourne vers la direction suivante.
+const DIRECTIONS := [Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT]   # L'ordre où il tourne.
+const BOUTONS_BAS := ["Aléatoire", "Marcher", "Commencer"]   # Les boutons du bas, de gauche à droite.
+
+var look: ApparenceHeros            # Le look en cours de création.
+var onglet := 0                     # L'onglet affiché (0 = Corps).
+var ligne := 1                      # La ligne choisie : 0 = onglets, 1..n = catégories, n+1 = boutons du bas.
+var bouton_bas := 2                 # Le bouton du bas choisi (2 = « Commencer »).
+var marche := false                 # Vrai : le héros de l'aperçu marche sur place.
+var direction := 0                  # La direction de l'aperçu (numéro dans DIRECTIONS).
+var temps_direction := 0.0          # Le temps passé dans cette direction.
+var tourne_tout_seul := true        # Faux après un clic sur « tourner » (il reste dans la direction choisie un moment).
+var pause_rotation := 0.0           # Secondes avant de recommencer à tourner tout seul.
+
+var apercu: Apparence               # Le héros dessiné en grand.
+var boutons_onglets: Array[Button] = []   # Les 4 onglets.
+var lignes_categories: Array = []   # Pour chaque ligne affichée : {id, fond, valeur, pastille}.
+var boites_lignes: VBoxContainer    # Le conteneur des lignes de catégories.
+var boutons_du_bas: Array[Button] = []    # « Aléatoire », « Marcher », « Commencer ».
+var aide: Label                     # La petite aide en bas de l'écran.
+
+
+# Ouvre le créateur avec un look de départ (ou le look par défaut).
+func preparer(look_de_depart: ApparenceHeros = null) -> void:
+	look = look_de_depart.copie() if look_de_depart else ApparenceHeros.par_defaut()
+
+
+func _ready() -> void:
+	layer = 90                                          # Au-dessus du jeu et des dialogues, sous le fondu noir.
+	process_mode = Node.PROCESS_MODE_ALWAYS             # Marche même quand le jeu est en pause derrière.
+	if look == null:
+		look = ApparenceHeros.par_defaut()
+	_construire_ecran()
+	_afficher_onglet()
+	_maj_apercu()
+
+
+# ------------------------------------------------------------------ CONSTRUCTION DE L'ÉCRAN
+
+# Un cadre sombre à bordure dorée (le style du jeu).
+func _style_cadre(epaisseur := 2, fond := FOND, marge := 6) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fond
+	style.border_color = OR
+	style.set_border_width_all(epaisseur)
+	style.set_corner_radius_all(4)
+	style.set_content_margin_all(marge)               # L'espace entre le bord et le contenu.
+	return style
+
+
+# Un texte simple.
+func _texte(contenu: String, taille := 11, couleur := TEXTE) -> Label:
+	var etiquette := Label.new()
+	etiquette.text = contenu
+	etiquette.add_theme_font_size_override("font_size", taille)
+	etiquette.add_theme_color_override("font_color", couleur)
+	etiquette.mouse_filter = Control.MOUSE_FILTER_IGNORE   # (La souris passe au travers.)
+	return etiquette
+
+
+# Un bouton au style du jeu (la souris peut cliquer ; le clavier passe par nos propres commandes).
+func _bouton(contenu: String, taille := 11, marge := 6) -> Button:
+	var bouton := Button.new()
+	bouton.text = contenu
+	bouton.focus_mode = Control.FOCUS_NONE               # Pas de « focus » Godot : on gère le clavier nous-mêmes.
+	bouton.add_theme_font_size_override("font_size", taille)
+	bouton.add_theme_color_override("font_color", TEXTE)
+	bouton.add_theme_color_override("font_hover_color", OR_CLAIR)
+	bouton.add_theme_color_override("font_pressed_color", OR_CLAIR)
+	bouton.add_theme_stylebox_override("normal", _style_cadre(1, Color(0.12, 0.1, 0.15), marge))
+	bouton.add_theme_stylebox_override("hover", _style_cadre(1, Color(0.2, 0.16, 0.12), marge))
+	bouton.add_theme_stylebox_override("pressed", _style_cadre(1, Color(0.3, 0.24, 0.14), marge))
+	return bouton
+
+
+func _construire_ecran() -> void:
+	var fond := ColorRect.new()                          # Le fond de tout l'écran : très sombre.
+	fond.color = Color(0.035, 0.03, 0.05)
+	fond.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(fond)
+	var titre := _texte("Création du héros", 18, OR_CLAIR)   # Le titre, en haut au centre.
+	titre.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titre.position.y = 8
+	titre.add_theme_constant_override("outline_size", 4)
+	titre.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	add_child(titre)
+	_construire_apercu()
+	_construire_choix()
+	_construire_bas()
+
+
+# Le cadre de gauche : le héros en grand, sur un petit socle, avec deux flèches pour le tourner.
+func _construire_apercu() -> void:
+	var cadre := Panel.new()
+	cadre.add_theme_stylebox_override("panel", _style_cadre())
+	cadre.position = Vector2(16, 40)
+	cadre.size = Vector2(220, 262)
+	add_child(cadre)
+	var socle := Panel.new()                             # Un socle ovale sous ses pieds.
+	var style_socle := StyleBoxFlat.new()
+	style_socle.bg_color = Color(0.16, 0.13, 0.12)
+	style_socle.border_color = Color(0.45, 0.36, 0.22)
+	style_socle.set_border_width_all(1)
+	style_socle.set_corner_radius_all(30)
+	socle.add_theme_stylebox_override("panel", style_socle)
+	socle.position = Vector2(50, 186)
+	socle.size = Vector2(120, 26)
+	socle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cadre.add_child(socle)
+	apercu = Apparence.new()                             # Le héros (le même dessin qu'en jeu).
+	apercu.scale = Vector2(ECHELLE_APERCU, ECHELLE_APERCU)
+	apercu.position = Vector2(110, 210 - Apparence.DECALAGE.y * ECHELLE_APERCU - 32 * ECHELLE_APERCU)   # Pieds sur le socle.
+	apercu.images_par_seconde = 9.0                      # Des pas tranquilles.
+	cadre.add_child(apercu)
+	var gauche := _bouton("◄", 12)                       # Tourner à gauche / à droite (souris).
+	gauche.position = Vector2(8, 228)
+	gauche.size = Vector2(36, 24)
+	gauche.tooltip_text = "Tourner"
+	gauche.pressed.connect(tourner.bind(-1))
+	cadre.add_child(gauche)
+	var droite := _bouton("►", 12)
+	droite.position = Vector2(176, 228)
+	droite.size = Vector2(36, 24)
+	droite.tooltip_text = "Tourner"
+	droite.pressed.connect(tourner.bind(1))
+	cadre.add_child(droite)
+	var legende := _texte("Aperçu", 10, TEXTE_PALE)
+	legende.position = Vector2(0, 234)
+	legende.size = Vector2(220, 14)
+	legende.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cadre.add_child(legende)
+
+
+# Le cadre de droite : les onglets, puis les lignes « nom ◄ choix ► ».
+func _construire_choix() -> void:
+	var cadre := PanelContainer.new()
+	cadre.add_theme_stylebox_override("panel", _style_cadre())
+	cadre.position = Vector2(248, 40)
+	cadre.custom_minimum_size = Vector2(376, 262)
+	cadre.size = Vector2(376, 262)
+	add_child(cadre)
+	var colonne := VBoxContainer.new()
+	colonne.add_theme_constant_override("separation", 4)
+	cadre.add_child(colonne)
+	var rangee_onglets := HBoxContainer.new()            # Les onglets.
+	rangee_onglets.add_theme_constant_override("separation", 4)
+	colonne.add_child(rangee_onglets)
+	for i in CatalogueApparence.ONGLETS.size():
+		var b := _bouton(CatalogueApparence.ONGLETS[i], 11)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(func(): choisir_onglet(i); ligne = 0; _maj_selection())
+		rangee_onglets.add_child(b)
+		boutons_onglets.append(b)
+	var filet := ColorRect.new()                         # Un filet doré sous les onglets.
+	filet.color = Color(OR, 0.5)
+	filet.custom_minimum_size = Vector2(0, 1)
+	colonne.add_child(filet)
+	boites_lignes = VBoxContainer.new()                  # Les lignes de l'onglet affiché.
+	boites_lignes.add_theme_constant_override("separation", 2)
+	colonne.add_child(boites_lignes)
+
+
+# Le bas : l'aide et les trois boutons.
+func _construire_bas() -> void:
+	var rangee := HBoxContainer.new()
+	rangee.position = Vector2(16, 312)
+	rangee.size = Vector2(608, 26)
+	rangee.add_theme_constant_override("separation", 10)
+	add_child(rangee)
+	for i in BOUTONS_BAS.size():
+		var b := _bouton(BOUTONS_BAS[i], 12)
+		b.custom_minimum_size = Vector2(120, 26)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(activer_bouton_bas.bind(i))
+		b.mouse_entered.connect(func(): ligne = _nombre_lignes() + 1; bouton_bas = i; _maj_selection())
+		rangee.add_child(b)
+		boutons_du_bas.append(b)
+	aide = _texte("↑ ↓ choisir     ← → changer     E valider     (souris : cliquer)", 9, TEXTE_PALE)
+	aide.position = Vector2(0, 342)                     # Tout en bas, sur toute la largeur.
+	aide.size = Vector2(640, 14)
+	aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(aide)
+
+
+# Affiche les lignes de l'onglet choisi.
+func _afficher_onglet() -> void:
+	for enfant in boites_lignes.get_children():          # On enlève les lignes de l'ancien onglet.
+		enfant.free()
+	lignes_categories.clear()
+	for c in CatalogueApparence.categories_de(CatalogueApparence.ONGLETS[onglet]):
+		var fond := PanelContainer.new()                 # Le fond de la ligne (doré quand elle est choisie).
+		fond.custom_minimum_size = Vector2(0, 21)   # (8 lignes tiennent dans le cadre)
+		boites_lignes.add_child(fond)
+		var rangee := HBoxContainer.new()
+		rangee.add_theme_constant_override("separation", 4)
+		fond.add_child(rangee)
+		var nom := _texte(c["nom"], 11)
+		nom.custom_minimum_size = Vector2(140, 0)
+		nom.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		rangee.add_child(nom)
+		var moins := _bouton("◄", 10, 1)                 # (petite marge : lignes serrées)
+		moins.custom_minimum_size = Vector2(24, 18)
+		moins.pressed.connect(changer.bind(c["id"], -1))
+		rangee.add_child(moins)
+		var pastille := ColorRect.new()                  # Un carré de couleur (seulement pour les couleurs).
+		pastille.custom_minimum_size = Vector2(10, 10)
+		pastille.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rangee.add_child(pastille)
+		var valeur := _texte("", 11)
+		valeur.custom_minimum_size = Vector2(150, 0)
+		valeur.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		valeur.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		valeur.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		valeur.clip_text = true
+		rangee.add_child(valeur)
+		var plus := _bouton("►", 10, 1)
+		plus.custom_minimum_size = Vector2(24, 18)
+		plus.pressed.connect(changer.bind(c["id"], 1))
+		rangee.add_child(plus)
+		var numero := lignes_categories.size() + 1       # (Ligne 0 = les onglets.)
+		fond.mouse_entered.connect(func(): ligne = numero; _maj_selection())   # La souris choisit la ligne.
+		lignes_categories.append({"id": c["id"], "fond": fond, "valeur": valeur, "pastille": pastille, "nom": nom})
+	_maj_textes()
+	_maj_selection()
+
+
+# ------------------------------------------------------------------ MISE À JOUR DE L'AFFICHAGE
+
+# Les textes des choix (« Afro  18/38 ») et les carrés de couleur.
+func _maj_textes() -> void:
+	for l in lignes_categories:
+		var id: String = l["id"]
+		var options: Array = CatalogueApparence.categorie(id)["options"]
+		var permises := options.filter(func(o): return CatalogueApparence.option_permise(o, look.corps()))
+		var o := look.option(id)
+		l["valeur"].text = "%s   %d/%d" % [o["nom"], permises.find(o) + 1, permises.size()]
+		var pastille: ColorRect = l["pastille"]
+		pastille.visible = o.has("couleurs")             # Une couleur : on montre un carré de cette couleur.
+		if pastille.visible:
+			var couleurs: Array = o["couleurs"]
+			pastille.color = couleurs[couleurs.size() * 2 / 3]   # Un ton moyen-clair de la palette.
+
+
+# Met en valeur la ligne choisie (fond doré) et le bouton choisi.
+func _maj_selection() -> void:
+	for i in boutons_onglets.size():                     # L'onglet affiché est doré ; souligné si on est sur la ligne des onglets.
+		var actif := i == onglet
+		var style := _style_cadre(2 if (actif and ligne == 0) else 1, Color(0.32, 0.25, 0.13) if actif else Color(0.12, 0.1, 0.15))
+		boutons_onglets[i].add_theme_stylebox_override("normal", style)
+		boutons_onglets[i].add_theme_color_override("font_color", OR_CLAIR if actif else TEXTE_PALE)
+	for i in lignes_categories.size():
+		var l: Dictionary = lignes_categories[i]
+		var choisie := ligne == i + 1
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(OR, 0.22) if choisie else Color(0, 0, 0, 0)
+		style.set_corner_radius_all(3)
+		style.content_margin_left = 6
+		style.content_margin_right = 4
+		l["fond"].add_theme_stylebox_override("panel", style)
+		l["nom"].add_theme_color_override("font_color", OR_CLAIR if choisie else TEXTE)
+	var sur_le_bas := ligne == _nombre_lignes() + 1
+	for i in boutons_du_bas.size():                      # Le bouton choisi en bas : bord épais et texte doré.
+		var choisi := sur_le_bas and i == bouton_bas
+		boutons_du_bas[i].add_theme_stylebox_override("normal", _style_cadre(2 if choisi else 1, Color(0.3, 0.24, 0.14) if choisi else Color(0.12, 0.1, 0.15)))
+		boutons_du_bas[i].add_theme_color_override("font_color", OR_CLAIR if choisi else TEXTE)
+	boutons_du_bas[1].text = "S'arrêter" if marche else "Marcher"
+
+
+# Redessine le héros de l'aperçu avec le look actuel.
+func _maj_apercu() -> void:
+	apercu.charger_heros(look)
+	_poser_direction()
+
+
+# Tourne l'aperçu vers la direction actuelle (debout ou en marchant).
+func _poser_direction() -> void:
+	var d: Vector2i = DIRECTIONS[direction]
+	if marche:
+		apercu.marcher(d)
+	else:
+		apercu.arreter(d)
+
+
+# Le nombre de lignes de catégories dans l'onglet affiché.
+func _nombre_lignes() -> int:
+	return lignes_categories.size()
+
+
+# ------------------------------------------------------------------ ACTIONS
+
+# Change le choix d'une catégorie (+1 suivant, -1 précédent) et redessine.
+func changer(id: String, pas: int) -> void:
+	look.changer(id, pas)
+	_maj_textes()
+	_maj_apercu()
+
+
+# Affiche un autre onglet.
+func choisir_onglet(i: int) -> void:
+	onglet = posmod(i, CatalogueApparence.ONGLETS.size())
+	_afficher_onglet()
+
+
+# Tourne l'aperçu d'un quart de tour (le héros reste ensuite tourné ainsi quelques secondes).
+func tourner(pas: int) -> void:
+	direction = posmod(direction + pas, DIRECTIONS.size())
+	pause_rotation = 4.0
+	temps_direction = 0.0
+	_poser_direction()
+
+
+# Un look entièrement au hasard.
+func aleatoire() -> void:
+	look = ApparenceHeros.aleatoire()
+	_maj_textes()
+	_maj_apercu()
+
+
+# Les boutons du bas.
+func activer_bouton_bas(i: int) -> void:
+	match i:
+		0:
+			aleatoire()
+		1:
+			marche = not marche                          # Marcher sur place / s'arrêter.
+			_poser_direction()
+			_maj_selection()
+		2:
+			commencer()
+
+
+# « Commencer » : on donne le look choisi et on ferme l'écran.
+func commencer() -> void:
+	look.construire()
+	fini.emit(look)
+	queue_free()
+
+
+# ------------------------------------------------------------------ COMMANDES ET ANIMATION
+
+func _process(delta: float) -> void:
+	if pause_rotation > 0.0:                             # Après un clic sur « tourner » : on attend un peu.
+		pause_rotation -= delta
+		return
+	temps_direction += delta
+	if temps_direction >= DUREE_PAR_DIRECTION:           # Il se tourne vers la direction suivante.
+		temps_direction = 0.0
+		direction = posmod(direction + 1, DIRECTIONS.size())
+		_poser_direction()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var n := _nombre_lignes()
+	if event.is_action_pressed("haut"):                  # Ligne du dessus (on boucle).
+		ligne = posmod(ligne - 1, n + 2)
+	elif event.is_action_pressed("bas"):                 # Ligne du dessous.
+		ligne = posmod(ligne + 1, n + 2)
+	elif event.is_action_pressed("gauche") or event.is_action_pressed("droite"):
+		var pas := -1 if event.is_action_pressed("gauche") else 1
+		if ligne == 0:                                   # Sur les onglets : onglet voisin.
+			choisir_onglet(onglet + pas)
+		elif ligne <= n:                                 # Sur une catégorie : choix voisin.
+			changer(lignes_categories[ligne - 1]["id"], pas)
+		else:                                            # En bas : bouton voisin.
+			bouton_bas = posmod(bouton_bas + pas, BOUTONS_BAS.size())
+	elif event.is_action_pressed("interagir") and not event is InputEventMouseButton:
+		if ligne == 0:
+			choisir_onglet(onglet + 1)                   # E sur les onglets : onglet suivant.
+		elif ligne <= n:
+			changer(lignes_categories[ligne - 1]["id"], 1)   # E sur une catégorie : choix suivant.
+		else:
+			activer_bouton_bas(bouton_bas)
+			if bouton_bas == 2:                          # (L'écran est fermé.)
+				get_viewport().set_input_as_handled()
+				return
+	elif event.is_action_pressed("annuler"):             # Retour : on ferme sans rien changer.
+		annule.emit()
+		queue_free()
+		get_viewport().set_input_as_handled()
+		return
+	else:
+		return                                           # Pas une de nos commandes : on laisse passer.
+	_maj_selection()
+	get_viewport().set_input_as_handled()                # Commande utilisée : le jeu derrière ne la reçoit pas.

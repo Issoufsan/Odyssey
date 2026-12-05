@@ -31,8 +31,9 @@ func _ready() -> void:
 	cadre = PanelContainer.new()
 	cadre.anchor_left = 0.08                                  # En bas, sur presque toute la largeur.
 	cadre.anchor_right = 0.92
-	cadre.anchor_top = 0.72
-	cadre.anchor_bottom = 0.96
+	cadre.anchor_top = 0.96                                   # Collée en bas ; sa HAUTEUR suit la taille du texte
+	cadre.anchor_bottom = 0.96                                # (réglage « taille du texte ») : elle grandit vers le haut.
+	cadre.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var style := StyleBoxFlat.new()                           # Fond sombre, bord doré, coins un peu arrondis.
 	style.bg_color = Color(0.07, 0.06, 0.1, 0.92)
 	style.border_color = Color(0.78, 0.64, 0.38)
@@ -48,12 +49,12 @@ func _ready() -> void:
 	cadre.add_child(colonne)
 	nom = Label.new()
 	nom.add_theme_color_override("font_color", Color(0.95, 0.8, 0.45))
-	nom.add_theme_font_size_override("font_size", 12)
 	colonne.add_child(nom)
 	texte = RichTextLabel.new()
 	texte.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	texte.add_theme_font_size_override("normal_font_size", 12)
 	texte.scroll_active = false
+	texte.fit_content = true                                  # La zone de texte prend la hauteur de TOUT le texte...
+	texte.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING   # ... même pendant qu'il s'écrit.
 	colonne.add_child(texte)
 	ligne_choix = HBoxContainer.new()                         # Les réponses : des boutons (clavier ET souris).
 	ligne_choix.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -62,9 +63,29 @@ func _ready() -> void:
 	suite = Label.new()
 	suite.text = "▼"
 	suite.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	suite.add_theme_font_size_override("font_size", 10)
 	colonne.add_child(suite)
 	cadre.visible = false
+	appliquer_taille()                                        # Les tailles de police du réglage.
+	Reglages.taille_texte_changee.connect(appliquer_taille)   # Et à chaque changement du réglage.
+
+
+# Règle les polices selon le réglage « taille du texte » (petit, normal, grand, très grand).
+# La boîte garde toujours la place d'au moins 3 lignes, et grandit si une réplique est plus longue.
+func appliquer_taille() -> void:
+	var taille := Reglages.police(12)                         # 12 en « petit » (l'ancienne taille), 15 en « normal »...
+	nom.add_theme_font_size_override("font_size", taille)
+	texte.add_theme_font_size_override("normal_font_size", taille)
+	suite.add_theme_font_size_override("font_size", Reglages.police(10))
+	for b in ligne_choix.get_children():
+		b.add_theme_font_size_override("font_size", taille)
+	var hauteur_ligne := texte.get_theme_font("normal_font").get_height(taille)   # La hauteur d'une ligne.
+	texte.custom_minimum_size.y = ceilf(hauteur_ligne * 3.0)  # Au moins 3 lignes.
+	_ajuster_hauteur()
+
+
+# La hauteur du cadre = celle de son contenu (nom + texte + réponses + triangle), collée en bas de l'écran.
+func _ajuster_hauteur() -> void:
+	cadre.offset_top = cadre.offset_bottom - cadre.get_combined_minimum_size().y
 
 
 # Ouvre la boîte avec une ou plusieurs répliques. "qui" = le nom affiché (vide = pas de nom, ex : un panneau).
@@ -100,7 +121,7 @@ func _montrer_choix() -> void:
 	for i in choix.size():
 		var b := Button.new()
 		b.text = str(choix[i])
-		b.add_theme_font_size_override("font_size", 12)
+		b.add_theme_font_size_override("font_size", Reglages.police(12))
 		b.pressed.connect(_choisir.bind(i))                   # Clic de souris (ou Entrée) sur le bouton.
 		ligne_choix.add_child(b)
 	(ligne_choix.get_child(0) as Button).grab_focus()         # La 1re réponse est choisie au départ (flèches pour changer).
@@ -122,6 +143,7 @@ func choix_actuel() -> int:
 func _process(delta: float) -> void:
 	if not ouverte:
 		return
+	_ajuster_hauteur()                                        # (Le contenu a pu changer : nouvelle réplique, réponses...)
 	ecrites += delta * LETTRES_PAR_SECONDE
 	texte.visible_characters = int(ecrites)
 	if ecrit_en_entier():

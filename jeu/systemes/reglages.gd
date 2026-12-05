@@ -4,6 +4,7 @@
 extends Node  # Un simple nœud, sans image.
 
 signal zoom_change  # Envoyé quand le zoom change (la caméra et l'interface s'adaptent).
+signal taille_texte_changee  # Envoyé quand la taille du texte change (dialogues, bandeau, étiquettes s'adaptent).
 
 const FICHIER := "user://reglages.cfg"  # Où on enregistre les réglages (dossier du joueur, géré par Godot).
 
@@ -15,7 +16,14 @@ const ZOOMS := {
 	"large": Vector2i(960, 540),    # ~30 x 17 cases : on voit loin, persos plus petits.
 }
 
+# Les 4 tailles du texte (dialogues surtout) : chaque taille de police est multipliée par ce nombre.
+# « Petit » = l'ancienne taille (jugée trop petite à côté des jeux du genre) ; « Normal » est 25 % plus grand.
+const TAILLES_TEXTE := ["petit", "normal", "grand", "tres_grand"]   # Dans l'ordre (F7 passe à la suivante).
+const NOMS_TAILLES_TEXTE := {"petit": "Petit", "normal": "Normal", "grand": "Grand", "tres_grand": "Très grand"}
+const FACTEURS_TEXTE := {"petit": 1.0, "normal": 1.25, "grand": 1.5, "tres_grand": 1.8}
+
 var zoom := "normal"          # Le zoom choisi.
+var taille_texte := "normal"  # La taille du texte choisie.
 var echelle_forcee := 0.0     # Utilisé SEULEMENT par les tests (qui tournent sans fenêtre) : simule un écran.
 var plein_ecran := false      # Vrai = le jeu prend tout l'écran.
 
@@ -25,7 +33,10 @@ func _ready() -> void:
 	var fichier := ConfigFile.new()                          # Un fichier de réglages (format simple "clé = valeur").
 	if fichier.load(FICHIER) == OK:                          # S'il existe déjà :
 		zoom = fichier.get_value("ecran", "zoom", zoom)      #   on relit le zoom,
-		plein_ecran = fichier.get_value("ecran", "plein_ecran", plein_ecran)  # et le plein écran.
+		plein_ecran = fichier.get_value("ecran", "plein_ecran", plein_ecran)  # et le plein écran,
+		taille_texte = fichier.get_value("interface", "taille_texte", taille_texte)   # et la taille du texte.
+		if not taille_texte in TAILLES_TEXTE:                # (Valeur inconnue : taille normale.)
+			taille_texte = "normal"
 	appliquer()
 
 
@@ -56,4 +67,24 @@ func enregistrer() -> void:
 	var fichier := ConfigFile.new()
 	fichier.set_value("ecran", "zoom", zoom)
 	fichier.set_value("ecran", "plein_ecran", plein_ecran)
+	fichier.set_value("interface", "taille_texte", taille_texte)
 	fichier.save(FICHIER)
+
+
+# La taille de police à utiliser pour un texte prévu en "taille_de_base" (en taille « petit »).
+# Ex : un dialogue prévu en 12 → 15 en « normal », 18 en « grand », 22 en « très grand ».
+func police(taille_de_base: int) -> int:
+	return roundi(taille_de_base * FACTEURS_TEXTE.get(taille_texte, 1.25))
+
+
+# Change la taille du texte ("petit", "normal", "grand" ou "tres_grand"), prévient tout le jeu et l'enregistre.
+func changer_taille_texte(nouvelle: String) -> void:
+	taille_texte = nouvelle if nouvelle in TAILLES_TEXTE else "normal"
+	taille_texte_changee.emit()
+	enregistrer()
+
+
+# Passe à la taille de texte suivante (après « très grand » : on revient à « petit »).
+func taille_texte_suivante() -> void:
+	var i := TAILLES_TEXTE.find(taille_texte)
+	changer_taille_texte(TAILLES_TEXTE[(i + 1) % TAILLES_TEXTE.size()])
