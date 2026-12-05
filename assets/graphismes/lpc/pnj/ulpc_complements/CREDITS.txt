@@ -1,0 +1,5 @@
+Titre : Universal LPC Spritesheet Character Generator — calques complémentaires (armures, casques, robes, robes de nobles, tabards, couronnes, têtes âgées)
+Auteur(s) : Benjamin K. Smith (BenCreating), Charles Sanchez (CharlesGabriel), DarkwallLKE, Eliza Wyatt (ElizaWy), ElizaWy, JaidynReiman, Johannes Sjölund (wulax), Lanea Zimmerman (Sharm), Luke Mehl, Matthew Krohn (makrohn), Michael Whitlock (bigbeargames), Napsio (Vitruvian Studio), Nila122, Sander Frenken (castelonia), Stephen Challener (Redshrike), Thane Brimhall (pennomi), Tracy, Tuomo Untinen (reemax), bluecarrot16, laetissima, thecilekli
+Licence(s) : CC-BY 3.0 / CC-BY 4.0 / CC-BY-SA 3.0 / CC-BY-SA 4.0 / CC0 / GPL 2.0 / GPL 3.0 / OGA-BY 3.0 (selon chaque calque, voir CREDITS.md)
+Lien : https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator
+Détail fichier par fichier : CREDITS.md

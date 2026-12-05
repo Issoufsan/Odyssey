@@ -258,6 +258,19 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 - 💬 **Fin du chapitre 1 = grand événement à Valcreux** : le héros y retourne pour une raison précise, et une Brèche déborde sur le village. Choix « **sauver ou poursuivre** ». Séquelles : **lieux détruits**, **un personnage meurt**, **blessés et disparus**.
 - 💬 **Durée de la v1** : environ 4 à 6 h (sans l'exploration libre).
 - 💬 **Difficulté** : fixe et **exigeante** (préparer son équipement et ses éléments pour les boss).
+- 💬 **Histoire du chapitre 1** (détails dans `bible/03_scenario.md`, en cours d'écriture) :
+  - Aldren meurt à Valcreux ; il parle de la mère du héros (Amaëlle, ses lettres) et de son mystérieux père (un héros très puissant, mystère long).
+  - Le héros revient grâce à une lettre d'Aldren, impatient de lui raconter ses progrès.
+  - Pierrelune : petite catastrophe en milieu de chapitre, sauvée par une équipe célèbre de rang Or.
+  - Kael disparaît ; il reviendra dans un futur chapitre sur « les Transformés ».
+  - Lysa : belle, vive, mystérieuse, douée en tout ; elle trahira le héros, le regrettera et l'aidera.
+  - Sept : compagne, mais parfois à l'abri chez quelqu'un ; l'histoire a besoin d'elle.
+  - Gorn : comique puis inquiétant. On garde Séraphin (le bug du Système), la Mine Chantante (cristaux qui chantent), la promotion au rang Cuivre.
+  - Rituels du Système : débloqués seulement par des PNJ, quand on accepte ; certains avec la récompense annoncée.
+  - Guidage : journal + marqueurs dorés + panneaux.
+  - Après la catastrophe : maisons brûlées, cicatrice de la Brèche, reconstruction, musique triste, quêtes secondaires (l'histoire principale s'arrête là).
+- 💬 **Décors** : Hautegarde = forteresse vivante ; météo + une saison par chapitre (fin de l'été / début de l'automne au chapitre 1) ; la Mine Chantante = cristaux qui chantent.
+- 💬 **Jeu** : monstres visibles sur la carte (+ hasard dans les herbes et les donjons) ; points de stats à répartir à chaque niveau ; sauvegarde comme décidé (auto + libre dehors + autels dans les donjons, plusieurs parties) ; boutiques en fenêtre façon Minecraft.
 - **Vie** : 3 cœurs au début ; armures de plusieurs classes avec bonus (comme Minecraft).
 - **Monde** : de vraies distances entre les lieux (`plans/DISTANCES.md`), sorties loin des entrées.
 - **Combat** : nom, niveau, barre de vie de chaque combattant ; éléments avec forces et faiblesses.

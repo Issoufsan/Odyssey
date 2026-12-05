@@ -281,3 +281,125 @@ Ordre conseillé : chaque étape débloque la suivante.
 - **LPC style farm animals** (Daniel Eddeland, CC-BY 3.0 / GPL 2.0) : poule et mouton (marche, picore/broute). Pas de coq ni de canard en LPC : le coq = poule teintée.
 - **[LPC] Cats and Dogs** (bluecarrot16, CC-BY 3.0 / GPL / OGA-BY 3.0) : chat roux (marche, dodo, toilette).
 - **[LPC] Birds** (bluecarrot16, CC-BY 4.0 / 3.0 / BY-SA / GPL / OGA-BY 3.0) : moineau (au sol et en vol).
+
+---
+
+## 12. Collecte du 2026-12-05 : 110 packs téléchargés (ville, intérieurs, nature, donjons, monstres, PNJ)
+
+Décision de l'utilisateur : « télécharger le maximum d'objets, même si on ne les utilise pas tous maintenant : il faut un vrai monde vivant ».
+Chaque page OGA a été lue par un script (titre, auteur, licences, fichiers). Seuls les PNG et les fichiers de licence ont été copiés dans `assets/graphismes/lpc/<catégorie>/<pack>/`.
+Description détaillée de chaque pack, avec planche-aperçu et lieux du jeu concernés : **`recherche/inventaire_graphismes.md`**. Crédits : `CREDITS.md` et le `CREDITS.txt` de chaque dossier.
+Écartés après examen des aperçus : « Animated traps and obstacles » (style dessin animé), « cute duck animated set » (canard de profil, hors style), « Tent » (minuscule). Les packs « LPC Revised » (ElizaWy) ne sont pas pris (autre palette).
+
+| Catégorie | Dossier | Nom | Auteur | Licence | URL | Images |
+|---|---|---|---|---|---|---|
+| ville | architecture_grecque | LPC compatible Ancient Greek Architecture | TheraHedwig | CC-BY-SA 3.0 / GPL 3.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-compatible-ancient-greek-architecture | 1 |
+| ville | architecture_romaine | LPC Compatible Ancient Roman Architecture | TheraHedwig | CC-BY-SA 3.0 / GPL 3.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-compatible-ancient-roman-architecture | 3 |
+| ville | atlas2_batiments | LPC Tile Atlas2 | See Attribution.txt (Submitted by adrix89) | CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-tile-atlas2 | 2 |
+| ville | auvent | Canopy (remix) | AntumDeluge | CC-BY-SA 3.0 | https://opengameart.org/content/canopy-remix | 1 |
+| ville | bazar_marche | LPC Bazaar Rework | AntumDeluge | CC-BY-SA 4.0 / CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-bazaar-rework | 6 |
+| ville | chateau_evert | LPC castle | Evert | CC-BY 3.0 | https://opengameart.org/content/lpc-castle | 1 |
+| ville | chateau_megapack | [LPC] Castle Mega-Pack | bluecarrot16 | CC-BY-SA 3.0 | https://opengameart.org/content/lpc-castle-mega-pack | 4 |
+| ville | chateau_theidiotmachine | Another LPC style castle | theidiotmachine | CC-BY 3.0 / CC-BY-SA 3.0 / GPL 2.0 / CC0 | https://opengameart.org/content/another-lpc-style-castle | 1 |
+| ville | chateau_zabin | Castle Tiles for RPG's | Hyptosis, Zabin, Daniel Cook (Submitted by Zabin) | CC-BY 3.0 | https://opengameart.org/content/castle-tiles-for-rpgs | 1 |
+| ville | decorations_victoriennes | [LPC] Victorian Town Decorations | bluecarrot16 | CC-BY-SA 4.0 | https://opengameart.org/content/lpc-victorian-town-decorations | 3 |
+| ville | decorations_village | [LPC] Medieval Village Decorations | bluecarrot16 | CC-BY-SA 4.0 / CC-BY-SA 3.0 | https://opengameart.org/content/lpc-medieval-village-decorations | 2 |
+| ville | divers_sharm | [LPC] Misc | Lanea Zimmerman (Submitted by William.Thompsonj) | CC-BY 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-misc | 1 |
+| ville | elements_arabes | [LPC] Arabic Elements | Sharm (Submitted by William.Thompsonj) | CC-BY 4.0 / CC-BY 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-arabic-elements | 3 |
+| ville | etal_marchand | Vendor's Table (LPC Table Rework) | AntumDeluge | CC-BY-SA 3.0 | https://opengameart.org/content/vendors-table-lpc-table-rework | 4 |
+| ville | fontaine_sharm | [LPC] Water Fountain | Sharm (Submitted by Curt) | CC-BY 3.0 | https://opengameart.org/content/lpc-water-fountain | 1 |
+| ville | gremio_cazador | Gremio del Cazador — LPC derived art (buildings and character sheets) | Darkregal | CC-BY-SA 3.0 | https://opengameart.org/content/gremio-del-cazador-%E2%80%94-lpc-derived-art-buildings-and-character-sheets | 50 |
+| ville | lumieres_chateau | [LPC] Castle Lights Repack | HughSpectrum (Submitted by William.Thompsonj) | CC-BY-SA 3.0 / GPL 3.0 / GPL 2.0 | https://opengameart.org/content/lpc-castle-lights-repack | 1 |
+| ville | maisons_coloniales | [LPC] Colonial Buildings | bluecarrot16 | CC-BY-SA 4.0 / CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-colonial-buildings | 1 |
+| ville | maisons_victoriennes | [LPC] Victorian Buildings | bluecarrot16 | CC-BY-SA 4.0 / CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-victorian-buildings | 4 |
+| ville | paves_objets_ville | RPG Tiles: Cobble stone paths & town objects | Zabin, Daneeklu, Jetrel, Hyptosis, Redshrike, Bertram (Submitted by Zabin) | CC-BY-SA 3.0 | https://opengameart.org/content/rpg-tiles-cobble-stone-paths-town-objects | 2 |
+| ville | pont_bois_antum | LPC Wooden Bridge Rework | AntumDeluge | CC-BY-SA 3.0 / GPL 3.0 / GPL 2.0 | https://opengameart.org/content/lpc-wooden-bridge-rework | 2 |
+| ville | pont_pierre | Stone Bridge tiles 32x32 | Reemax | CC-BY 3.0 | https://opengameart.org/content/stone-bridge-tiles-32x32 | 2 |
+| ville | ponts_bois_xenodora | LPC style wood bridges and steel flooring | Xenodora | CC-BY-SA 3.0 / GPL 3.0 / GPL 2.0 | https://opengameart.org/content/lpc-style-wood-bridges-and-steel-flooring | 5 |
+| ville | portes_chateau_animees | LPC Animated Castle Doors | Daniel Armstrong (AKA HughSpectrum) (Submitted by Xenodora) | CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-animated-castle-doors | 1 |
+| ville | puits | LPC Style Well | Xenodora | CC-BY 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-style-well | 1 |
+| ville | scierie | [LPC] Sawmill | bluecarrot16 | CC-BY 4.0 | https://opengameart.org/content/lpc-sawmill | 7 |
+| ville | statues_fontaines | Statues & Fountains Collection | AntumDeluge | CC-BY-SA 3.0 | https://opengameart.org/content/statues-fountains-collection | 34 |
+| interieurs | base_modifiee_sharm | LPC: Modified base tiles | Sharm | CC-BY 4.0 / CC-BY 3.0 / CC-BY-SA 4.0 / CC-BY-SA 3.0 / GPL 3.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-modified-base-tiles | 16 |
+| interieurs | bougie_animee | [LPC] Animated candle | kendallemm | CC-BY-SA 3.0 / GPL 3.0 / GPL 2.0 | https://opengameart.org/content/lpc-animated-candle | 1 |
+| interieurs | conteneurs | [LPC] Containers | bluecarrot16 | CC-BY-SA 4.0 | https://opengameart.org/content/lpc-containers | 5 |
+| interieurs | eau_feu_anime | [LPC] Animated water and fire | Sharm (Submitted by Curt) | CC-BY 3.0 | https://opengameart.org/content/lpc-animated-water-and-fire | 1 |
+| interieurs | escaliers_bois | [LPC] Wooden Stairs | Nyom | CC-BY-SA 4.0 | https://opengameart.org/content/lpc-wooden-stairs | 19 |
+| interieurs | etageres | LPC Shelves Rework | AntumDeluge | CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-shelves-rework | 4 |
+| interieurs | flammes | [LPC] Flames | William.Thompsonj | CC-BY 3.0 / GPL 3.0 / GPL 2.0 | https://opengameart.org/content/lpc-flames | 1 |
+| interieurs | horloge | [LPC] Clock Animation | William.Thompsonj | CC-BY 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-clock-animation | 1 |
+| interieurs | objets_effets_reemax | [LPC] Items and game effects | Reemax | CC-BY-SA 3.0 / GPL 3.0 / GPL 2.0 | https://opengameart.org/content/lpc-items-and-game-effects | 2 |
+| interieurs | objets_maison_janna | Home Objects | Jannax | CC0 | https://opengameart.org/content/home-objects | 2 |
+| interieurs | repas | [LPC] Meals | bluecarrot16 | CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-meals | 2 |
+| interieurs | table_bougies | LPC Tables Rework | AntumDeluge | CC-BY-SA 4.0 / CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-tables-rework | 2 |
+| interieurs | tableaux | Wall Hanging Pictures & Frames | AntumDeluge | CC0 | https://opengameart.org/content/wall-hanging-pictures-frames | 4 |
+| interieurs | taverne | [LPC] Tavern | bluecarrot16 | CC-BY-SA 3.0 | https://opengameart.org/content/lpc-tavern | 11 |
+| interieurs | tonneaux | Barrels (Mage City Arcanos remix) | AntumDeluge | CC0 | https://opengameart.org/content/barrels-mage-city-arcanos-remix | 4 |
+| interieurs | ville_interieur | [LPC] City inside | Reemax | CC-BY-SA 3.0 / GPL 3.0 / GPL 2.0 | https://opengameart.org/content/lpc-city-inside | 5 |
+| nature | arbres_bluecarrot | [LPC] Trees | bluecarrot16 | CC-BY-SA 3.0 | https://opengameart.org/content/lpc-trees | 5 |
+| nature | arbres_fruitiers | [LPC] Fruit Trees | bluecarrot16 | CC-BY-SA 4.0 / CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-fruit-trees | 2 |
+| nature | arbres_recolores | [LPC] Tree Recolors | William.Thompsonj | CC-BY 4.0 / CC-BY 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-tree-recolors | 10 |
+| nature | bambou_rochers | [LPC] bamboo, cave rocks, misc. objects | tapatilorenzo | CC0 | https://opengameart.org/content/lpc-bamboo-cave-rocks-misc-objects | 2 |
+| nature | champignon_geant | [LPC] Big Mushroom | Baŝto | CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-big-mushroom | 2 |
+| nature | eau_cascades | LPC Animated Water and waterfalls | ZaPaper | CC-BY-SA 3.0 | https://opengameart.org/content/lpc-animated-water-and-waterfalls | 1 |
+| nature | falaises_evert | LPC cliffs/mountains with grass top and more! | Evert | CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-cliffsmountains-with-grass-top-and-more | 4 |
+| nature | feu_de_camp | Camp Fire Animation for RPGs (finished) | Zabin and Jetrel (Submitted by Zabin) | CC-BY-SA 3.0 | https://opengameart.org/content/camp-fire-animation-for-rpgs-finished | 2 |
+| nature | fleurs_plantes_champignons | [LPC] Flowers / Plants / Fungi / Wood | bluecarrot16 | CC-BY-SA 3.0 | https://opengameart.org/content/lpc-flowers-plants-fungi-wood | 1 |
+| nature | foret_reemax | [LPC] Forest tiles | Reemax | CC-BY-SA 3.0 / GPL 3.0 / GPL 2.0 | https://opengameart.org/content/lpc-forest-tiles | 2 |
+| nature | montagnes | [LPC] Mountains | bluecarrot16 | CC-BY-SA 4.0 / CC-BY-SA 3.0 | https://opengameart.org/content/lpc-mountains | 3 |
+| nature | overworld | [LPC] Overworld | BenCreating | CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-overworld-0 | 399 |
+| nature | plantes_repack | [LPC] Plant Repack | various (Submitted by William.Thompsonj) | CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-plant-repack | 1 |
+| nature | poissons | [LPC] Fish | FiveBrosStopMosYT | CC-BY-SA 4.0 / CC-BY-SA 3.0 | https://opengameart.org/content/lpc-fish | 6 |
+| nature | rochers | [LPC] Rocks | bluecarrot16 | CC-BY-SA 4.0 / CC-BY-SA 3.0 | https://opengameart.org/content/lpc-rocks | 3 |
+| nature | ruines_desert | [LPC] Desert Ruins | bluecarrot16 | CC-BY 4.0 / CC-BY 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-desert-ruins | 3 |
+| nature | ruines_jungle | [LPC] Jungle Ruins | bluecarrot16 | CC-BY 4.0 / CC-BY 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-jungle-ruins | 3 |
+| nature | terrains | [LPC] Terrains | bluecarrot16 | CC-BY-SA 4.0 / CC-BY-SA 3.0 | https://opengameart.org/content/lpc-terrains | 3 |
+| donjons | base_assets_lpc | Liberated Pixel Cup (LPC) Base Assets (sprites & map tiles) | See CREDITS.TXT (Submitted by bart) | CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles | 66 |
+| donjons | caverne_ruines | [LPC] Cavern and ruin tiles | Reemax | CC-BY-SA 3.0 / GPL 3.0 / GPL 2.0 | https://opengameart.org/content/lpc-cavern-and-ruin-tiles | 4 |
+| donjons | coffres_cles_grille | [LPC] Misc animations and items | ak-blanc | CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-misc-animations-and-items | 10 |
+| donjons | colonnes_basalte | [LPC] Basalt Column Caverns | Anonymous | CC-BY-SA 3.0 | https://opengameart.org/content/lpc-basalt-column-caverns | 2 |
+| donjons | cristal_tournant | Rotating Crystal Animation (8-Step) | qubodup | CC-BY 3.0 / GPL 3.0 / GPL 2.0 | https://opengameart.org/content/rotating-crystal-animation-8-step | 12 |
+| donjons | elements_donjon | [LPC] Dungeon Elements | Sharm (Submitted by William.Thompsonj) | CC-BY 4.0 / CC-BY 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-dungeon-elements | 4 |
+| donjons | entree_grotte | LPC Additional Mountain and Cave Opening Tiles | sharm (Submitted by mikest) | CC0 | https://opengameart.org/content/lpc-additional-mountain-and-cave-opening-tiles | 1 |
+| donjons | escalier_grotte | LPC Cave Stairs | makrohn | CC-BY-SA 3.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-cave-stairs | 1 |
+| donjons | grotte_interieur_evert | LPC compatible 3/4 view cave interior | Evert | GPL 3.0 / GPL 2.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-compatible-34-view-cave-interior | 1 |
+| donjons | grottes_sharm | LPC Caves | sharm (Submitted by mikest) | CC0 | https://opengameart.org/content/lpc-caves | 1 |
+| donjons | minerai_forge | [LPC] Ore and Forge | bluecarrot16 | CC-BY 4.0 / CC-BY 3.0 / GPL 3.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-ore-and-forge | 1 |
+| donjons | tombes | LPC Grave Markers (remix) | AntumDeluge | CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-grave-markers-remix | 5 |
+| donjons | torche_animee | [LPC] Animated Torch | William.Thompsonj | CC-BY 4.0 / CC-BY 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-animated-torch | 1 |
+| donjons | wagonnets_rails | LPC Mine Carts and Tracks | Xenodora | CC-BY-SA 3.0 / GPL 3.0 / GPL 2.0 | https://opengameart.org/content/lpc-mine-carts-and-tracks | 8 |
+| monstres | arachne | Arachne | AntumDeluge | CC-BY 3.0 / OGA-BY 3.0 | https://opengameart.org/content/arachne | 3 |
+| monstres | araignees | [LPC] Spider | William.Thompsonj | CC-BY 4.0 / CC-BY 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-spider | 11 |
+| monstres | betes_sauvages | [LPC] bears, deer, lions and more | tapatilorenzo | CC-BY 4.0 | https://opengameart.org/content/lpc-bears-deer-lions-and-more | 48 |
+| monstres | chauve_souris | [LPC] Bat combined/extended | Evert | OGA-BY 3.0 | https://opengameart.org/content/lpc-bat-combinedextended | 1 |
+| monstres | diablotin | [LPC] Imp | William.Thompsonj | CC-BY 4.0 / CC-BY 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-imp | 10 |
+| monstres | diablotin2 | [LPC] Imp 2 | William.Thompsonj | CC-BY 4.0 / CC-BY 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-imp-2 | 33 |
+| monstres | dix_ennemis | 10 basic rpg enemies | Redshrike (Submitted by Redshrike) | CC-BY 3.0 / OGA-BY 3.0 | https://opengameart.org/content/10-basic-rpg-enemies | 1 |
+| monstres | dragon_rouge | Red Dragon | ZaPaper | CC-BY 3.0 | https://opengameart.org/content/red-dragon | 4 |
+| monstres | ennemi_volant_1h | 1 Hour LPC Enemy | Redshrike | CC-BY 3.0 / CC-BY-SA 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0 | https://opengameart.org/content/1-hour-lpc-enemy | 1 |
+| monstres | gobelin_complet | [LPC] Goblin - Full Sheet | William.Thompsonj | CC-BY 4.0 / CC-BY 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-goblin-full-sheet | 13 |
+| monstres | golem | [LPC] Golem | William.Thompsonj | CC-BY 4.0 / CC-BY 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-golem | 3 |
+| monstres | golem_blanc | [LPC] Golem but white | RXDG14 | CC-BY 4.0 / CC-BY 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-golem-but-white | 1 |
+| monstres | homme_grenouille | LPC Frogman | Evert | CC-BY 3.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-frogman | 3 |
+| monstres | homme_sanglier | LPC Boarman | BenCreating | CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-boarman | 12 |
+| monstres | loup_garou | LPC Wolfman | BenCreating | CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-wolfman | 168 |
+| monstres | mille_pattes | [LPC] Centipede | FiveBrosStopMosYT | CC-BY-SA 4.0 / CC-BY-SA 3.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-centipede | 2 |
+| monstres | minotaure | Minotaur | AntumDeluge | CC-BY 4.0 / CC-BY 3.0 / OGA-BY 3.0 | https://opengameart.org/content/minotaur-2 | 17 |
+| monstres | monstres_lpc | [LPC] Monsters | bluecarrot16 | CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-monsters | 11 |
+| monstres | morts_monstres | [LPC] Monster Death Animations | pvigier | CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-monster-death-animations | 10 |
+| monstres | rat_chat_chien | [LPC] Rat, Cat and Dog | Reemax | CC-BY 3.0 / CC-BY-SA 3.0 / GPL 3.0 / GPL 2.0 | https://opengameart.org/content/lpc-rat-cat-and-dog | 1 |
+| monstres | sanglier | LPC Wild Boar | BenCreating | CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-wild-boar | 64 |
+| monstres | scarabee | LPC beetle | Redshrike | CC-BY 3.0 / CC-BY-SA 3.0 / GPL 2.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-beetle | 2 |
+| monstres | serpent | [LPC] snake | Baŝto | CC-BY-SA 4.0 / GPL 3.0 / GPL 2.0 | https://opengameart.org/content/lpc-snake | 1 |
+| monstres | squelette | [LPC] Skeleton | wulax (Submitted by rhimlock) | CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-skeleton | 1 |
+| monstres | treant | Treant Monster | Reemax | CC-BY 3.0 | https://opengameart.org/content/treant-monster | 2 |
+| monstres | zombie | [LPC] Zombie | BenCreating | CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-zombie | 6 |
+| pnj | chevaux | LPC Horses Rework | AntumDeluge | CC-BY 3.0 / CC-BY-SA 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-horses-rework | 10 |
+| pnj | elfes_noirs | LPC Dark Elves | Nila122 | CC-BY-SA 3.0 / GPL 3.0 / GPL 2.0 | https://opengameart.org/content/lpc-dark-elves | 8 |
+| pnj | personnages_wulax | [LPC] Medieval fantasy character sprites | wulax | CC-BY-SA 3.0 / GPL 3.0 / OGA-BY 3.0 | https://opengameart.org/content/lpc-medieval-fantasy-character-sprites | 172 |
+| pnj | ulpc_complements | Universal LPC Spritesheet Character Generator — calques complémentaires (armures, casques, robes, robes de nobles, tabards, couronnes, têtes âgées) | Benjamin K. Smith (BenCreating), Charles Sanchez (CharlesGabriel), DarkwallLKE, Eliza Wyat | CC-BY 3.0 / CC-BY 4.0 / CC-BY-SA 3.0 / CC-BY-SA 4.0 / CC0 / GPL 2.0 / GPL 3.0 /  | https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator | 1767 |
+| animaux | belier | LPC style ram (male sheep) | Evert | CC-BY-SA 3.0 / GPL 3.0 | https://opengameart.org/content/lpc-style-ram-male-sheep | 2 |
+| animaux | betail_brooss | Livestock | brooss | CC-BY 3.0 / CC-BY-SA 3.0 / GPL 3.0 / GPL 2.0 | https://opengameart.org/content/livestock-0 | 7 |
+| animaux | cochons | Pigs Rework | AntumDeluge | CC-BY 3.0 | https://opengameart.org/content/pigs-rework | 4 |
+| animaux | lapin | Bunny Rabbit LPC style for PixelFarm | Redshrike | CC-BY 3.0 / CC-BY-SA 3.0 / OGA-BY 3.0 | https://opengameart.org/content/bunny-rabbit-lpc-style-for-pixelfarm | 1 |
+| animaux | poule_antum | LPC Chicken Rework | AntumDeluge | CC-BY 3.0 / GPL 2.0 | https://opengameart.org/content/lpc-chicken-rework | 1 |

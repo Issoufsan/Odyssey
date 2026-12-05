@@ -1,0 +1,6 @@
+Titre : LPC Tile Atlas2
+Auteur(s) : See Attribution.txt (Submitted by adrix89)
+Licence(s) : CC-BY-SA 3.0 / GPL 3.0
+Lien : https://opengameart.org/content/lpc-tile-atlas2
+Instructions d'attribution (page OGA) : The zip contains a nifty attribution file so you can drop it and forget.
+Téléchargé le 2026-12-05 pour Odyssey (seulement les PNG et fichiers de licence).

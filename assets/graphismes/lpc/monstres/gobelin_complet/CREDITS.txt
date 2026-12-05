@@ -1,0 +1,6 @@
+Titre : [LPC] Goblin - Full Sheet
+Auteur(s) : William.Thompsonj
+Licence(s) : CC-BY 4.0 / CC-BY 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0
+Lien : https://opengameart.org/content/lpc-goblin-full-sheet
+Téléchargé le 2026-12-05 pour Odyssey (seulement les PNG et fichiers de licence).
+Note : la page ne donne qu'un fichier .psd (Photoshop). Ses calques ont été extraits en PNG (dossier calques/, 1104x324, grille d'environ 65 px) ; gobelin_casque_epee.png = corps + cuirasse + casque 1 + épée superposés. Dédié au même gobelin que monstres/gobelins/ ([LPC] Goblin), mais avec armures et armes séparées.

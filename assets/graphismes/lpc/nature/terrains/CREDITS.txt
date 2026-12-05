@@ -1,0 +1,6 @@
+Titre : [LPC] Terrains
+Auteur(s) : bluecarrot16
+Licence(s) : CC-BY-SA 4.0 / CC-BY-SA 3.0
+Lien : https://opengameart.org/content/lpc-terrains
+Téléchargé le 2026-12-05 pour Odyssey (seulement les PNG et fichiers de licence).
+Note : terrain-map-v7.png (512x31488) a été coupé en deux (terrain-map-v7_partie1.png = rangées 0-15743 px, partie2 = la suite) car Godot refuse les images de plus de 16384 px.
