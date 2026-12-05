@@ -9,9 +9,13 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 ---
 
 ## 📍 REPRISE (mis à jour à chaque étape : si Claude s'arrête d'un coup, tout est ici)
-- **Dernière mise à jour :** 2026-12-06, soir. **Mode : DUO.**
+- **Dernière mise à jour :** 2026-12-06, soir (« veille » préparée : 96 % des tokens utilisés). **Mode : AUTO.**
 - **Enregistré sur GitHub :** v0.1 complète ; sac, ramasser, coffres, bibliothèques ; animaux ; lampes et panneaux ; combat poli + 3 cœurs ; éléments simples ; bible sans absorption (231 tests).
-- **En cours (agents) :** corrections (cœurs plus grands, créateur fixe + Annuler, bug de la boîte de dialogue) ; touches F1 / F2 / F12 + village d'essai ; émotes et marqueurs de quête.
+- **En cours (3 agents, NON enregistrés ; peuvent être coupés par la limite) :**
+  1. corrections : cœurs/pièces plus grands, créateur fixe + Annuler, bug de la boîte de dialogue ;
+  2. touches F1 = jeu / F2 = village d'essai / F12 = +2 h + village d'essai qui relie les bacs à sable ;
+  3. émotes + marqueurs de quête (« ! » doré).
+- **À la reprise (Claude) :** relancer ces 3 agents (message « reprends là où tu t'es arrêté »), vérifier tests + captures, enregistrer, puis continuer « Ensuite ».
 - **Ensuite :** grand stock d'objets LPC ; ouverture animée du jeu ; dialogues avec choix ; journée au village (prologue 1-3).
 - **Question en attente :** l'histoire sans absorption (partie 2).
 - **Quoi tester :** voir la fin du dernier message de Claude, ou `RAPPORTS.md`.
@@ -56,7 +60,7 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 ## 🔀 MODES DE TRAVAIL 💬 (2026-12-06)
 - **MODE AUTO** : Claude travaille seul et avance en boucle, sans rien te demander (règles ci-dessous). Il te dit ce qu'il a fait et quoi tester.
 - **MODE DUO** : comme avant : questions, choix, explications, validation.
-- Tu changes de mode en écrivant simplement « MODE AUTO » ou « MODE DUO ». **Mode actuel : DUO.**
+- Tu changes de mode en écrivant simplement « MODE AUTO » ou « MODE DUO ». **Mode actuel : AUTO.**
 
 ## 🌙 TRAVAIL EN AUTONOMIE (= MODE AUTO)
 - Claude avance seul vers la **version 1 complète**, **sans l'archiver** : tu la testeras.
@@ -169,19 +173,26 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 - ✅ **Pont** large, aligné et centré (tu l'as trouvé « plus naturel »).
 - ✅ **Champs et moulin** (sortie SUD) : moulin à roue animée (Bertrand), ferme des Gaudin (Margot), étang, épouvantail et chapeau de Léna, poulailler, verger, ruches, ponton (Tobias), lavoir (Pia), Gilles, pierre secrète, barrière à l'est.
 - ✅ **La Lisière** (sortie NORD) : Vieux Chêne, Willem, cabane d'Ysolde, camp d'Osric, gué et clairière cachée, arbre creux, 2 petits détails vivants.
-- ✅ **Scènes animées** (bac à sable **F5**, touches **1** et **2**). Reste : portraits, son.
+- ✅ **Scènes animées** (village d'essai **F2**, chemin du sud ; touches **1** et **2**). Reste : portraits, son.
 - ✅ **Horaires des villageois** (Valcreux, champs, lisière) : chacun a son métier, rentre le soir et dort la nuit (tableau dans le rapport du jour). Répliques du soir. Tes corrections : PNJ qui reprennent leur direction, plus lents (2 cases/s), pauses comme Pokémon, porte qui s'ouvre (noir) et fondu en entrant.
-- ✅ **Créateur de personnage** (**F6**) : 4 onglets, 38 coiffures, 20 couleurs de cheveux, 24 couleurs de tissu, barbe, capes, armures... Crédits dans `CREDITS.md`.
-- ✅ **Taille du texte** (**F7**) : petit / normal / grand / très grand (« normal » 25 % plus grand qu'avant).
+- ✅ **Créateur de personnage** (**F2**, Atelier du créateur) : 4 onglets, 38 coiffures, 20 couleurs de cheveux, 24 couleurs de tissu, barbe, capes, armures... Crédits dans `CREDITS.md`.
+- ✅ **Taille du texte** (**F2**, panneau « Taille du texte ») : petit / normal / grand / très grand (« normal » 25 % plus grand qu'avant).
 - ✅ **Ombres** qui suivent l'heure : essayées au bac à sable, puis **activées dans Valcreux, les champs et la lisière**.
-- ✅ **Combat** (bac à sable **F2**, enclos « Arène d'entraînement » à droite du pont) : écran séparé, nom / niveau / barre de vie, 7 éléments (tableau dans `bible/01_monde.md`, modifiable), attaquer / défendre / objet / fuir, souris.
+- ✅ **Combat** (bac à sable : **F2** puis chemin de l'est, enclos « Arène d'entraînement » à droite du pont) : écran séparé, nom / niveau / barre de vie, 7 éléments (tableau dans `bible/01_monde.md`, modifiable), attaquer / défendre / objet / fuir, souris.
   - ✅ Poli (2026-12-05) : l'attaquant s'arrête devant sa cible (selon sa vraie largeur) ; vrai coup d'épée et blessure du héros créé ; « [E] Combattre » sur les mannequins ; 3 cœurs = 60 PV (1 cœur = 20 PV, règle dans la bible « Vie et armures ») sur la fiche et en haut à gauche de la carte avec les pièces ; fiche qui tremble après un gros coup ; « Le loup attaque ! ».
 - ✅ **Distances du monde** : `plans/DISTANCES.md` (temps de marche voulus, règles des sorties).
 - ✅ Bug corrigé : pendant un changement de carte, un personnage pouvait se ranger dans l'ancienne carte (vu sur les captures, test ajouté).
 - ⬜ Le look du créateur n'est pas encore chargé au lancement (ce sera dans l'ouverture de la 0.2).
 - ⬜ Crédits des packs LPC « bluecarrot » (ferme et cultures).
-- ✅ **Ramasser, sac, coffres et bibliothèques** (comme Minecraft) : essayés au bac à sable (F2, en bas au milieu), puis mis dans le jeu (coffre et livres chez Aldren, livres d'Ysolde, pommes du verger, cèpes et trèfle à la Lisière). Sac : touche **I** ou **Tab**. 22 tests.
+- ✅ **Ramasser, sac, coffres et bibliothèques** (comme Minecraft) : essayés au bac à sable (F2 puis chemin de l'est, en bas au milieu), puis mis dans le jeu (coffre et livres chez Aldren, livres d'Ysolde, pommes du verger, cèpes et trèfle à la Lisière). Sac : touche **I** ou **Tab**. 22 tests.
 - ⬜ Ensuite : dialogues avec choix, animaux, lampes et panneaux revus, ouverture animée.
+- ✅ **Touches de test et village d'essai** (2026-12-06, ta demande « Scénario F1 ») :
+  | Touche | Effet |
+  |---|---|
+  | **F1** | le vrai jeu (Valcreux) |
+  | **F2** | le **village d'essai** : on marche vers chaque bac à sable — **est** : bac à sable principal (arène, sac et coffres, animaux, ombres, pont) ; **nord** : horaires des villageois ; **sud** : scènes animées (touches 1 et 2) ; **ouest** : émotes et marqueurs de quête, Atelier du créateur (porte, E) et panneau « Taille du texte » (E) |
+  | **F12** | +2 heures |
+  - Chaque bac à sable reste **séparé** (petit et rapide) et a une sortie à **gauche** qui ramène au village. Panneau d'accueil + panneau de direction calculé. Les anciennes touches F3 à F7 n'existent plus.
 
 
 ## 💡 IDÉES (pas encore décidées)
@@ -499,11 +510,11 @@ Je veux une histoire ambitieuse et originale, avec un univers assez riche pour p
   - ✅ Passages entre zones :
     - fondu court, écran de chargement pour les longs trajets, le héros ne bouge pas pendant ;
     - jour/nuit : 1 journée = 24 min réelles, lanternes et fenêtres la nuit ;
-    - F1 (test) : +2 heures.
+    - F12 (test) : +2 heures.
   - ✅ Maisons : assemblage LPC, toit transparent, fenêtres allumées la nuit. Lumières de nuit, lune, nom du lieu.
   - ✅ Valcreux (zone 1 sur 3) : chemins aux bords naturels, ruisseau et pont, 13 maisons, ~400 décors, nuit éclairée.
   - ✅ Interactions : parler (texte lettre par lettre, clic souris), lire les panneaux, frapper aux portes fermées.
-  - ✅ **Bac à sable** : F2 pour y aller, F3 pour revenir à Valcreux.
+  - ✅ **Bac à sable** : F2 pour y aller, F3 pour revenir à Valcreux. (Remplacé le 2026-12-06 : F1 = le jeu, F2 = village d'essai, F12 = +2 h.)
   - ✅ Suivi du temps passé : `SUIVI_TEMPS.md` (calculé par `outils/suivi_temps.py`).
   - ✅ Intérieurs des 6 bâtiments (Aldren, boulangerie, auberge, chapelle, forge, échoppe). Sauvegarde GitHub privée (Issoufsan/Odyssey).
   - ✅ **Captures automatiques** (`lancer_captures.bat`), vérifiées par un agent IA.
