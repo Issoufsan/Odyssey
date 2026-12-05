@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://xub46lcdsk2y"
+path="res://.godot/imported/6. Boss Battle Theme (Great Conquerors).ogg-3700b943fa6a62e45d4696362a78c4ab.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/cattus_heroic_journey/6. Boss Battle Theme (Great Conquerors).ogg"
+dest_files=["res://.godot/imported/6. Boss Battle Theme (Great Conquerors).ogg-3700b943fa6a62e45d4696362a78c4ab.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

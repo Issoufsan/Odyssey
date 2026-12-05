@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bdg0sa3kv33it"
+path="res://.godot/imported/Water Walk 1.ogg-47b47f66e533a93ea0caac615ae9b244.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/pas/tommusic_pas/Water Walk 1.ogg"
+dest_files=["res://.godot/imported/Water Walk 1.ogg-47b47f66e533a93ea0caac615ae9b244.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

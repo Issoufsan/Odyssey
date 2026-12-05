@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cljy6h2ipmtiq"
+path="res://.godot/imported/Sword Attack 2.ogg-a3c5e45a458678079d41dedacd4c59c6.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/combat/tommusic_combat/Sword Attack 2.ogg"
+dest_files=["res://.godot/imported/Sword Attack 2.ogg-a3c5e45a458678079d41dedacd4c59c6.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

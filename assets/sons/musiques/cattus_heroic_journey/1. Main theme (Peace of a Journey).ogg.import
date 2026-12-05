@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://10kfnwily1m"
+path="res://.godot/imported/1. Main theme (Peace of a Journey).ogg-856d781bb9844f581a9d0bb611fbbf23.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/cattus_heroic_journey/1. Main theme (Peace of a Journey).ogg"
+dest_files=["res://.godot/imported/1. Main theme (Peace of a Journey).ogg-856d781bb9844f581a9d0bb611fbbf23.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

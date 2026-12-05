@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://ckeahqrh0g100"
+path="res://.godot/imported/4. Dungeon Theme (Unknown Echoes).ogg-e089fc8e4cae26d018893bd83f6b0968.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/cattus_heroic_journey/4. Dungeon Theme (Unknown Echoes).ogg"
+dest_files=["res://.godot/imported/4. Dungeon Theme (Unknown Echoes).ogg-e089fc8e4cae26d018893bd83f6b0968.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

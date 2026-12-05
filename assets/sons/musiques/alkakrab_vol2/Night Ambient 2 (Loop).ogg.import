@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://b01kbs2wxwsqx"
+path="res://.godot/imported/Night Ambient 2 (Loop).ogg-9b575882ce977ef46e7c0ae3290b3b46.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/alkakrab_vol2/Night Ambient 2 (Loop).ogg"
+dest_files=["res://.godot/imported/Night Ambient 2 (Loop).ogg-9b575882ce977ef46e7c0ae3290b3b46.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

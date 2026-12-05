@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://d25b488g6bcde"
+path="res://.godot/imported/Stone Land.ogg-7518ff273cbcfaf1cd00045c4891d72a.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/pas/tommusic_pas/Stone Land.ogg"
+dest_files=["res://.godot/imported/Stone Land.ogg-7518ff273cbcfaf1cd00045c4891d72a.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

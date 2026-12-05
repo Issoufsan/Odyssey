@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cfu0w3su8ilwv"
+path="res://.godot/imported/DavidKBD - Path of Legends - Towering Citadel.ogg-28329967803d95ae5e3882db1c92cde9.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/davidkbd_path_of_legends/DavidKBD - Path of Legends - Towering Citadel.ogg"
+dest_files=["res://.godot/imported/DavidKBD - Path of Legends - Towering Citadel.ogg-28329967803d95ae5e3882db1c92cde9.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

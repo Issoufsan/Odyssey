@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bwyhdyp33vuyn"
+path="res://.godot/imported/Stone Chain Jump.ogg-c68a7a5603f85a1e799d36f2888ba7ef.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/pas/tommusic_pas/Stone Chain Jump.ogg"
+dest_files=["res://.godot/imported/Stone Chain Jump.ogg-c68a7a5603f85a1e799d36f2888ba7ef.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

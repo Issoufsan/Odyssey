@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cifhas7clsaj4"
+path="res://.godot/imported/Pleasant Creek Loop.ogg-43023083d7fb61c3c6669e5450cf6618.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/matthew_pablo/Pleasant Creek Loop.ogg"
+dest_files=["res://.godot/imported/Pleasant Creek Loop.ogg-43023083d7fb61c3c6669e5450cf6618.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

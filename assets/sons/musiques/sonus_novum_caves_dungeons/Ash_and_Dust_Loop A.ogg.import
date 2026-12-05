@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://ch2cv084wwm7e"
+path="res://.godot/imported/Ash_and_Dust_Loop A.ogg-40af2ccf5221c5dc0336c3a6ae04f62c.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/sonus_novum_caves_dungeons/Ash_and_Dust_Loop A.ogg"
+dest_files=["res://.godot/imported/Ash_and_Dust_Loop A.ogg-40af2ccf5221c5dc0336c3a6ae04f62c.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

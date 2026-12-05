@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://4rviojfg8f2p"
+path="res://.godot/imported/Level Up & Quest Completed - Succesful Tromebone.ogg-ade2c27026907e3de081d7a6a4ea17aa.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/cattus_heroic_journey/Level Up & Quest Completed - Succesful Tromebone.ogg"
+dest_files=["res://.godot/imported/Level Up & Quest Completed - Succesful Tromebone.ogg-ade2c27026907e3de081d7a6a4ea17aa.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

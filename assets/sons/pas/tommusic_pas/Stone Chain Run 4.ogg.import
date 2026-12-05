@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://d2ogv5jei8fgn"
+path="res://.godot/imported/Stone Chain Run 4.ogg-999a7c435821191e51458b86c0f0efdf.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/pas/tommusic_pas/Stone Chain Run 4.ogg"
+dest_files=["res://.godot/imported/Stone Chain Run 4.ogg-999a7c435821191e51458b86c0f0efdf.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

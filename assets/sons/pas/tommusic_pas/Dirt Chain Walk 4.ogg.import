@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bcsnpa60sgub5"
+path="res://.godot/imported/Dirt Chain Walk 4.ogg-b9cd9e95047cc620c7cc3c75a9e979d0.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/pas/tommusic_pas/Dirt Chain Walk 4.ogg"
+dest_files=["res://.godot/imported/Dirt Chain Walk 4.ogg-b9cd9e95047cc620c7cc3c75a9e979d0.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bygs28ujcw2bn"
+path="res://.godot/imported/Inside Night.ogg-f9c21966461286b5c6b9094f2143d806.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/ambiances/tommusic_fonds/Inside Night.ogg"
+dest_files=["res://.godot/imported/Inside Night.ogg-f9c21966461286b5c6b9094f2143d806.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

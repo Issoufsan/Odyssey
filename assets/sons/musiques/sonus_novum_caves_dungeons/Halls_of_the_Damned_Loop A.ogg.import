@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://2kn0ub2mgs4l"
+path="res://.godot/imported/Halls_of_the_Damned_Loop A.ogg-fc383e316f5f107cbda9af2ce4020be6.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/sonus_novum_caves_dungeons/Halls_of_the_Damned_Loop A.ogg"
+dest_files=["res://.godot/imported/Halls_of_the_Damned_Loop A.ogg-fc383e316f5f107cbda9af2ce4020be6.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

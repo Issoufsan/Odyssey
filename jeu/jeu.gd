@@ -1,36 +1,161 @@
-# jeu.gd : la scène de départ du jeu. Pour l'instant : elle lance le monde dans les cartes d'essai.
-# (Plus tard : écran titre, créateur de personnage, chargement de partie...)
+# jeu.gd : la scène de départ du jeu.
+# Au lancement : le MENU DE DÉPART (menu de développeur pour l'instant, voir jeu/interface/menu_depart.gd).
+# Selon le choix, on lance le monde dans le village d'essai, à Valcreux, ou on commence l'histoire
+# (scène d'ouverture, créateur de personnage, puis Valcreux).
+# Pour sauter le menu (tests, outils) : menu_au_demarrage = false, ou lancer Godot avec « -- --sans-menu ».
 
 extends Node
 
+const VALCREUX := "res://jeu/cartes/valcreux/valcreux.tscn"   # Le vrai jeu.
+const DEPART_VALCREUX := Vector2i(6, 16)                      # La case de départ à Valcreux.
+const DESSIN_HEROS := "res://assets/graphismes/lpc/personnages/hero1/standard"   # Le dessin du héros si aucun look n'est enregistré.
+const MENU := "res://jeu/interface/menu_depart.tscn"          # Le menu de départ.
+const CREATEUR := "res://jeu/interface/createur_personnage.tscn"   # Le créateur de personnage.
+const ARGUMENT_SANS_MENU := "--sans-menu"                     # L'argument (après « -- ») qui saute le menu : on démarre à Valcreux.
+
+@export var menu_au_demarrage := true                         # Vrai : le menu s'ouvre au lancement. Faux : directement Valcreux.
+var fichier_apparence := ApparenceHeros.FICHIER               # Où est enregistré le look du créateur (les tests en changent).
+var quitter_le_jeu := func(): get_tree().quit()               # Ce que fait « Quitter » (les tests le remplacent : ils ne ferment pas tout).
+var menu: MenuDepart = null                                   # Le menu de départ (null s'il est fermé).
+var monde: Monde = null                                       # Le monde (null tant qu'on est dans le menu).
+
 
 func _ready() -> void:
-	var monde := Monde.new()          # Le monde (zones, héros, jour/nuit).
-	monde.name = "Monde"
-	add_child(monde)
-	monde.demarrer(VALCREUX, DEPART_VALCREUX, Vector2i.DOWN, "res://assets/graphismes/lpc/personnages/hero1/standard")
+	process_mode = Node.PROCESS_MODE_ALWAYS                   # Les touches F1 / F2 / F12 marchent même quand le jeu est en pause.
+	if ARGUMENT_SANS_MENU in OS.get_cmdline_user_args():      # « --sans-menu » donné au lancement ?
+		menu_au_demarrage = false                             # (Alors pas de menu.)
+	if menu_au_demarrage:                                     # Avec menu :
+		ouvrir_menu()                                         # le menu de départ...
+	else:                                                     # Sans menu :
+		lancer("valcreux")                                    # ... directement le vrai jeu.
 
 
-# Touches de TEST (seulement pendant le développement) :
+# ------------------------------------------------------------------ LE MENU
+
+# Ouvre le menu de départ (au lancement).
+func ouvrir_menu() -> void:
+	menu = load(MENU).instantiate()                           # Le menu...
+	menu.choisi.connect(_sur_choix)                           # (on est prévenu du choix)
+	add_child(menu)                                           # ... s'affiche.
+
+
+# Le joueur a choisi dans le menu : on ferme le menu et on lance ce qu'il a choisi.
+func _sur_choix(id: String) -> void:
+	if id == "quitter":                                       # « Quitter » : on ferme le jeu.
+		quitter_le_jeu.call()
+		return
+	fermer_menu()                                             # Le menu s'en va...
+	lancer(id)                                                # ... et on lance le choix.
+
+
+# Ferme le menu (s'il est ouvert).
+func fermer_menu() -> void:
+	if menu and is_instance_valid(menu):                      # Le menu est là :
+		menu.queue_free()                                     # il s'en va.
+	menu = null                                               # (plus de menu)
+
+
+# Lance un choix du menu : "village", "valcreux" ou "histoire".
+func lancer(id: String) -> void:
+	match id:
+		"village":                                            # Le village d'essai.
+			aller(VillageEssai.CHEMIN, VillageEssai.DEPART, VillageEssai.DEPART_REGARD)
+		"valcreux":                                           # Valcreux, libre (sans histoire).
+			aller(VALCREUX, DEPART_VALCREUX, Vector2i.DOWN)
+		"histoire":                                           # L'histoire depuis le début.
+			commencer_histoire()
+
+
+# Va dans une carte : crée le monde la première fois (avec le look enregistré), sinon fait un voyage normal.
+func aller(carte: String, case: Vector2i, regard: Vector2i) -> void:
+	if monde == null:                                         # Pas encore de monde : on le crée.
+		_creer_monde(carte, case, regard)
+	else:                                                     # Déjà un monde : un voyage (fondu au noir).
+		monde.voyager(carte, case, regard)
+
+
+# Crée le monde et y pose le héros. Son look : celui enregistré par le créateur, s'il existe (sinon le dessin de base).
+func _creer_monde(carte: String, case: Vector2i, regard: Vector2i) -> void:
+	monde = Monde.new()                                       # Le monde (zones, héros, jour/nuit).
+	monde.name = "Monde"                                      # (Son nom : les tests le retrouvent avec get_node("Monde").)
+	monde.process_mode = Node.PROCESS_MODE_PAUSABLE           # Lui s'arrête quand le jeu est en pause (créateur, sac).
+	add_child(monde)                                          # (ajouté au jeu)
+	var look := ApparenceHeros.charger_fichier(fichier_apparence)   # Le look enregistré (null s'il n'y en a pas)...
+	monde.demarrer(carte, case, regard, look if look else DESSIN_HEROS)   # ... sinon le dessin de base.
+
+
+# ------------------------------------------------------------------ L'HISTOIRE
+
+# « Commencer l'histoire » : la scène d'ouverture (ciel qui se fend, « Pardonnez-nous. »), puis, pendant le noir,
+# le créateur de personnage, puis « Valcreux, au matin » : le héros se réveille et on joue.
+func commencer_histoire() -> void:
+	aller(VALCREUX, DEPART_VALCREUX, Vector2i.DOWN)           # Le héros à Valcreux...
+	var scene := Cinematique.new()                            # ... et le « metteur en scène »...
+	scene.name = "SceneOuverture"                             # (son nom, pour les tests)
+	monde.zone.add_child(scene)                               # ... posé dans la carte.
+	var etapes := ScenesHistoire.ouverture("", choisir_look)  # L'ouverture, avec le créateur pendant le noir.
+	etapes.push_front(["fondu", "vers_noir", 0.0])            # (Noir tout de suite : on ne voit pas Valcreux avant le ciel.)
+	await scene.jouer(etapes)                                 # La scène se joue jusqu'au bout...
+	if is_instance_valid(scene):                              # ... puis on la range.
+		scene.queue_free()
+
+
+# Le créateur de personnage, pendant la scène d'ouverture. On attend qu'il soit fermé.
+# « Commencer » : le héros prend ce look (enregistré). « Retour » : il garde son look actuel.
+func choisir_look() -> void:
+	var createur: CreateurPersonnage = load(CREATEUR).instantiate()   # L'écran du créateur...
+	createur.preparer(monde.heros.look)                       # ... qui part du look actuel du héros (s'il en a un).
+	var couche := monde.hud.get_parent() as CanvasLayer       # La couche des cœurs et du nom du lieu...
+	couche.visible = false                                    # ... cachée pendant le créateur.
+	var resultat := []                                        # (Le look choisi, s'il y en a un.)
+	createur.fini.connect(func(look: ApparenceHeros): resultat.append(look))   # « Commencer » : on garde le look.
+	monde.add_child(createur)                                 # L'écran s'affiche...
+	createur.layer = 95                                       # ... par-dessus le noir de la scène.
+	await createur.tree_exited                                # On attend qu'il se ferme (Commencer ou Retour).
+	if not is_instance_valid(monde):                          # (Le jeu s'est fermé entre-temps : plus rien à faire.)
+		return
+	couche.visible = true                                     # L'affichage revient.
+	if not resultat.is_empty():                               # « Commencer » :
+		monde.heros.habiller(resultat[0])                     # le héros prend le nouveau look...
+		resultat[0].sauver(fichier_apparence)                 # ... gardé dans un fichier (rechargé au prochain lancement).
+
+
+# ------------------------------------------------------------------ TOUCHES DE TEST
+
+# Touches de TEST (seulement pendant le développement). Elles marchent partout (menu, jeu, scène, créateur, sac) :
 #   F1  : va dans le VRAI JEU (Valcreux) ;
 #   F2  : va dans le VILLAGE D'ESSAI : de là, on marche vers chaque bac à sable
 #         (bac à sable principal, horaires, scènes animées), l'Atelier du créateur et le panneau « Taille du texte » ;
 #   F12 : avance l'horloge de 2 heures.
-const VALCREUX := "res://jeu/cartes/valcreux/valcreux.tscn"   # Le vrai jeu.
-const DEPART_VALCREUX := Vector2i(6, 16)                      # La case de départ à Valcreux.
-
-
+# (Échap n'est pas utilisée ici : elle ouvrira plus tard un menu pause.)
 func _unhandled_input(event: InputEvent) -> void:
 	if not (OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo):   # Seulement un appui (pas la répétition).
 		return
-	var monde: Monde = $Monde                                 # Le monde (il fait les voyages).
 	match event.keycode:
 		KEY_F1:                                               # F1 : le vrai jeu.
-			monde.voyager(VALCREUX, DEPART_VALCREUX, Vector2i.DOWN)
+			_fermer_ecrans()                                  # (Menu, scène, créateur, sac : tout se ferme.)
+			aller(VALCREUX, DEPART_VALCREUX, Vector2i.DOWN)   # (Valcreux.)
 		KEY_F2:                                               # F2 : le village d'essai.
-			monde.voyager(VillageEssai.CHEMIN, VillageEssai.DEPART, VillageEssai.DEPART_REGARD)
+			_fermer_ecrans()                                  # (Tout se ferme.)
+			aller(VillageEssai.CHEMIN, VillageEssai.DEPART, VillageEssai.DEPART_REGARD)   # (Le village d'essai.)
 		KEY_F12:                                              # F12 : +2 heures.
 			Horloge.avancer(2.0)
 		_:                                                    # Une autre touche : pas pour nous.
 			return
 	get_viewport().set_input_as_handled()                     # (La touche est utilisée ici.)
+
+
+# Ferme tout ce qui est ouvert par-dessus le jeu, pour qu'un voyage F1 / F2 marche n'importe quand :
+# le menu de départ, une scène animée en cours, le créateur de personnage, le sac ou un coffre.
+func _fermer_ecrans() -> void:
+	fermer_menu()                                             # Le menu de départ.
+	for scene in get_tree().get_nodes_in_group("cinematiques"):   # Une scène animée en cours : arrêtée net.
+		scene.arreter()
+	for fenetre in get_tree().get_nodes_in_group("fenetre_inventaire"):   # Le sac ou un coffre : fermé.
+		fenetre.fermer()
+	if monde:                                                 # Le monde est là :
+		for enfant in monde.get_children():                   # le créateur de personnage se ferme sans rien changer...
+			if enfant is CreateurPersonnage:
+				enfant.queue_free()
+		(monde.hud.get_parent() as CanvasLayer).visible = true   # ... et les cœurs et le nom du lieu reviennent.
+	get_tree().paused = false                                 # Le jeu reprend (le créateur ou le sac l'avait mis en pause).

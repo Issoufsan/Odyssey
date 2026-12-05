@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bskjf3i71pgml"
+path="res://.godot/imported/The_Labyrinth_Loop A.ogg-edc28a0281ec3a56e98800a64811a5f6.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/sonus_novum_caves_dungeons/The_Labyrinth_Loop A.ogg"
+dest_files=["res://.godot/imported/The_Labyrinth_Loop A.ogg-edc28a0281ec3a56e98800a64811a5f6.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

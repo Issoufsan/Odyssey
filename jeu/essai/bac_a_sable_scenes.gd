@@ -78,32 +78,10 @@ func jouer(etapes: Array) -> void:
 
 # ================================================================== SCÈNE 1 : OUVERTURE
 
-# Le prologue, étape 1 : « un ciel qui se fend, sept lumières qui éclatent, une voix de femme :
-# « Pardonnez-nous. » Noir. Puis Valcreux, au matin. »
+# Le prologue, étape 1 : écrite dans jeu/scenes/scenes_histoire.gd (la même sert à « Commencer l'histoire »).
+# Ici, Bram est le témoin : il regarde le ciel à la fin.
 func scene_ouverture() -> Array:
-	return [
-		["fondu", "vers_noir", 0.8],                                     # L'écran devient noir...
-		["appeler", func(): Horloge.regler(23.5)],                       # ... il fait nuit noire...
-		["ciel_nocturne"],                                               # ... le ciel étoilé au-dessus de Valcreux qui dort.
-		["fondu", "depuis_noir", 2.0],                                   # Le ciel apparaît doucement.
-		["attendre", 1.5],                                               # Un moment de calme (les étoiles scintillent).
-		["ensemble", [["ciel_se_fend", 3.0], ["tremblement", 1.5, 3.0]]],   # Le ciel se fend, la terre tremble un peu...
-		["attendre", 0.6],                                               # ... un silence...
-		["ensemble", [["flash", Color(1.0, 0.95, 0.85), 0.6], ["tremblement", 4.0, 1.0], ["sept_lumieres", 4.5]]],   # ... et sept lumières éclatent !
-		["texte_ecran", "« Pardonnez-nous. »", 4.0],                     # Une voix de femme.
-		["fondu", "vers_noir", 1.5],                                     # Noir.
-		["fin_effets"],                                                  # (Le ciel s'en va, derrière le noir.)
-		["appeler", func(): Horloge.regler(7.0)],                        # Le matin se lève...
-		["zoom", 1.5, 0.0],                                              # ... la caméra, tout près du héros...
-		["camera_vers", "heros", 0.0],                      # ... et centrée sur lui...
-		["attendre", 0.8],                                  # ... un instant de noir...
-		["texte_ecran", "Valcreux, au matin.", 2.6],                     # ... « Valcreux, au matin. »
-		["ensemble", [["fondu", "depuis_noir", 2.0], ["zoom", 1.0, 3.0]]],   # L'image revient en reculant doucement.
-		["emote", "heros", "...", 1.4],                                  # Le héros se réveille, encore perdu...
-		["tourner", "Bram", "haut"],                                     # ... Bram regarde le ciel...
-		["emote", "Bram", "?", 1.2],                                     # ... sans comprendre.
-		["camera_heros", 0.6],                                           # La caméra revient au héros : à lui de jouer.
-	]
+	return ScenesHistoire.ouverture("Bram")                 # L'ouverture, avec Bram qui regarde le ciel.
 
 
 # ================================================================== SCÈNE 2 : RENCONTRE

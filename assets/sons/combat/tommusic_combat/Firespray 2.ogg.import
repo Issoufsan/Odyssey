@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dqe36kqhs0065"
+path="res://.godot/imported/Firespray 2.ogg-79510cf689b4d9f710380073661880f1.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/combat/tommusic_combat/Firespray 2.ogg"
+dest_files=["res://.godot/imported/Firespray 2.ogg-79510cf689b4d9f710380073661880f1.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

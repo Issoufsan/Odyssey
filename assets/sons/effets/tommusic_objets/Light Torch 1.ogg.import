@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://b1vvl6uhvtpta"
+path="res://.godot/imported/Light Torch 1.ogg-8552aa40f1b92dac9f57aac727945407.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/effets/tommusic_objets/Light Torch 1.ogg"
+dest_files=["res://.godot/imported/Light Torch 1.ogg-8552aa40f1b92dac9f57aac727945407.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

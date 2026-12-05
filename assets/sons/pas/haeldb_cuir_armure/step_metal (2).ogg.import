@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cju2b0p24q63k"
+path="res://.godot/imported/step_metal (2).ogg-4bd097ad78e616710002306bc43f7481.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/pas/haeldb_cuir_armure/step_metal (2).ogg"
+dest_files=["res://.godot/imported/step_metal (2).ogg-4bd097ad78e616710002306bc43f7481.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

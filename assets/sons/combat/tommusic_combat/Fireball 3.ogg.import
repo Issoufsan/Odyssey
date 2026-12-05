@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://do2k0r5um8uwp"
+path="res://.godot/imported/Fireball 3.ogg-10d38858b7a5458f3ee0e9f4cd9435ee.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/combat/tommusic_combat/Fireball 3.ogg"
+dest_files=["res://.godot/imported/Fireball 3.ogg-10d38858b7a5458f3ee0e9f4cd9435ee.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

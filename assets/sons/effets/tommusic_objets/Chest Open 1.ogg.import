@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://ce11gocfw5i6u"
+path="res://.godot/imported/Chest Open 1.ogg-1fb11ec7003bc96cc268b16315a492be.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/effets/tommusic_objets/Chest Open 1.ogg"
+dest_files=["res://.godot/imported/Chest Open 1.ogg-1fb11ec7003bc96cc268b16315a492be.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://ppao04nxmiwy"
+path="res://.godot/imported/Inside Day Rain.ogg-0e0a13455436b02fe9fb413f4707537c.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/ambiances/tommusic_fonds/Inside Day Rain.ogg"
+dest_files=["res://.godot/imported/Inside Day Rain.ogg-0e0a13455436b02fe9fb413f4707537c.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

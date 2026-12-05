@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://b67qspw6g43vb"
+path="res://.godot/imported/Stone Jump.ogg-657b65cec82879aebfb9a204c72ab8e3.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/pas/tommusic_pas/Stone Jump.ogg"
+dest_files=["res://.godot/imported/Stone Jump.ogg-657b65cec82879aebfb9a204c72ab8e3.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

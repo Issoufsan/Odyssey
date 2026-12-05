@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bqa45bc5vycrx"
+path="res://.godot/imported/Sword Parry 2.ogg-e6b78baf61d9d619a2ef2133c84a8963.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/combat/tommusic_combat/Sword Parry 2.ogg"
+dest_files=["res://.godot/imported/Sword Parry 2.ogg-e6b78baf61d9d619a2ef2133c84a8963.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cvcdfpdqt0s5b"
+path="res://.godot/imported/Light Ambient 2 (Loop).ogg-0c1b631a15695ca0c9dfb6ec9d37d988.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/alkakrab_vol2/Light Ambient 2 (Loop).ogg"
+dest_files=["res://.godot/imported/Light Ambient 2 (Loop).ogg-0c1b631a15695ca0c9dfb6ec9d37d988.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

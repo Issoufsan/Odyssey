@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://i73lkoxqj4x2"
+path="res://.godot/imported/3. Exploration Theme (Off the Horizon).ogg-b9eefecd3ccc3c5cabd0af000134f149.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/cattus_heroic_journey/3. Exploration Theme (Off the Horizon).ogg"
+dest_files=["res://.godot/imported/3. Exploration Theme (Off the Horizon).ogg-b9eefecd3ccc3c5cabd0af000134f149.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

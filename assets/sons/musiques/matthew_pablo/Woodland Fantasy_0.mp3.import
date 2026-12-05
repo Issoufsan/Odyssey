@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://o2tmditpt2u2"
+path="res://.godot/imported/Woodland Fantasy_0.mp3-74d56c873792f0a33cff045badad0b5b.mp3str"
+
+[deps]
+
+source_file="res://assets/sons/musiques/matthew_pablo/Woodland Fantasy_0.mp3"
+dest_files=["res://.godot/imported/Woodland Fantasy_0.mp3-74d56c873792f0a33cff045badad0b5b.mp3str"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

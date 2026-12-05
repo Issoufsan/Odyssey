@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://vnryrr76in2v"
+path="res://.godot/imported/Dirt Chain Run 5.ogg-018bf41f4274b3f42141fa27edd78706.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/pas/tommusic_pas/Dirt Chain Run 5.ogg"
+dest_files=["res://.godot/imported/Dirt Chain Run 5.ogg-018bf41f4274b3f42141fa27edd78706.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

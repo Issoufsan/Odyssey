@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://b3m31dywpldbg"
+path="res://.godot/imported/Stone Walk 3.ogg-a6f4b93b4681f0eba7d424cd9dd42d72.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/pas/tommusic_pas/Stone Walk 3.ogg"
+dest_files=["res://.godot/imported/Stone Walk 3.ogg-a6f4b93b4681f0eba7d424cd9dd42d72.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

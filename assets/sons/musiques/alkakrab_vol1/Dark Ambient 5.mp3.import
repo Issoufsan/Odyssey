@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://oaonu4woovmx"
+path="res://.godot/imported/Dark Ambient 5.mp3-548d91c9313b579df152e5a682844f1f.mp3str"
+
+[deps]
+
+source_file="res://assets/sons/musiques/alkakrab_vol1/Dark Ambient 5.mp3"
+dest_files=["res://.godot/imported/Dark Ambient 5.mp3-548d91c9313b579df152e5a682844f1f.mp3str"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

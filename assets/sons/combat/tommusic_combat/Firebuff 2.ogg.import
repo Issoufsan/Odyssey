@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://ba1t0pjvosiw5"
+path="res://.godot/imported/Firebuff 2.ogg-0901f4099c1e0ab872f6c8d4f314731c.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/combat/tommusic_combat/Firebuff 2.ogg"
+dest_files=["res://.godot/imported/Firebuff 2.ogg-0901f4099c1e0ab872f6c8d4f314731c.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

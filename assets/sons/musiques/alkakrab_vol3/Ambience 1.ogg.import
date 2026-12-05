@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cerawfrymblv2"
+path="res://.godot/imported/Ambience 1.ogg-1206d871844cb26d8859ab25bedf6c1f.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/alkakrab_vol3/Ambience 1.ogg"
+dest_files=["res://.godot/imported/Ambience 1.ogg-1206d871844cb26d8859ab25bedf6c1f.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

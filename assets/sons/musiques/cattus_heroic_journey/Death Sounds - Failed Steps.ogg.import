@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cjolweljbsqbc"
+path="res://.godot/imported/Death Sounds - Failed Steps.ogg-982f193fe20c34e1c2d72782cd7ca6c3.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/cattus_heroic_journey/Death Sounds - Failed Steps.ogg"
+dest_files=["res://.godot/imported/Death Sounds - Failed Steps.ogg-982f193fe20c34e1c2d72782cd7ca6c3.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

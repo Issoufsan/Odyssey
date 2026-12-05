@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bmb7lpmd2xjsb"
+path="res://.godot/imported/DavidKBD - Path of Legends - Lithica.ogg-790e5798654556830dc372cd2eb5ed9c.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/davidkbd_path_of_legends/DavidKBD - Path of Legends - Lithica.ogg"
+dest_files=["res://.godot/imported/DavidKBD - Path of Legends - Lithica.ogg-790e5798654556830dc372cd2eb5ed9c.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

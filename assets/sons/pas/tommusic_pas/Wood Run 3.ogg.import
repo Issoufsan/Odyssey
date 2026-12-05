@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://b44i35q3va4kf"
+path="res://.godot/imported/Wood Run 3.ogg-e7f87ec4e80a6658b463045a7964beb8.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/pas/tommusic_pas/Wood Run 3.ogg"
+dest_files=["res://.godot/imported/Wood Run 3.ogg-e7f87ec4e80a6658b463045a7964beb8.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

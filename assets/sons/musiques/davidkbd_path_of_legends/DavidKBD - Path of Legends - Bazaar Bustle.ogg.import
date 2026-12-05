@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://neiitrn1kyko"
+path="res://.godot/imported/DavidKBD - Path of Legends - Bazaar Bustle.ogg-633f1ecf35b2e56200551c4fe6f92bea.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/davidkbd_path_of_legends/DavidKBD - Path of Legends - Bazaar Bustle.ogg"
+dest_files=["res://.godot/imported/DavidKBD - Path of Legends - Bazaar Bustle.ogg-633f1ecf35b2e56200551c4fe6f92bea.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

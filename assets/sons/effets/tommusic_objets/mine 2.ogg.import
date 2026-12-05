@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bmaffqdfaobul"
+path="res://.godot/imported/mine 2.ogg-013796697f03e5d43906bf6cf191ed50.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/effets/tommusic_objets/mine 2.ogg"
+dest_files=["res://.godot/imported/mine 2.ogg-013796697f03e5d43906bf6cf191ed50.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

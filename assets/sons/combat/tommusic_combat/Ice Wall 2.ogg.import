@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bntyku4wjhgun"
+path="res://.godot/imported/Ice Wall 2.ogg-284929571b7bdd3f3052d92e9ba13e77.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/combat/tommusic_combat/Ice Wall 2.ogg"
+dest_files=["res://.godot/imported/Ice Wall 2.ogg-284929571b7bdd3f3052d92e9ba13e77.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dkjxknaty0tul"
+path="res://.godot/imported/Chest Creak.wav-95181f8ea661e136442a1497b7c34625.sample"
+
+[deps]
+
+source_file="res://assets/sons/effets/coffre_spookymodem/Chest Creak.wav"
+dest_files=["res://.godot/imported/Chest Creak.wav-95181f8ea661e136442a1497b7c34625.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

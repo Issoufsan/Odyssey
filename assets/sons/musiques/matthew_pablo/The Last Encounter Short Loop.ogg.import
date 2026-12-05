@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://d1np61lg1gtjp"
+path="res://.godot/imported/The Last Encounter Short Loop.ogg-8d82f57ac2f6a5bdacda6f729059056b.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/matthew_pablo/The Last Encounter Short Loop.ogg"
+dest_files=["res://.godot/imported/The Last Encounter Short Loop.ogg-8d82f57ac2f6a5bdacda6f729059056b.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

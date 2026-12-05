@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://nf21bh5bp6rt"
+path="res://.godot/imported/Ambience 5.ogg-5d1400716a2e6b9fae074c566d87ca71.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/alkakrab_vol3/Ambience 5.ogg"
+dest_files=["res://.godot/imported/Ambience 5.ogg-5d1400716a2e6b9fae074c566d87ca71.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

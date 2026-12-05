@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://557sbpb0a4fo"
+path="res://.godot/imported/Medieval Vol. 2 4 (Loop).mp3-d65c2329f9c0d2d2d53fdf57381a7c6b.mp3str"
+
+[deps]
+
+source_file="res://assets/sons/musiques/alkakrab_medieval/Medieval Vol. 2 4 (Loop).mp3"
+dest_files=["res://.godot/imported/Medieval Vol. 2 4 (Loop).mp3-d65c2329f9c0d2d2d53fdf57381a7c6b.mp3str"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

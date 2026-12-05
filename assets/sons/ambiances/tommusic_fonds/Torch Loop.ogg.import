@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://g3vcv3v7ynn1"
+path="res://.godot/imported/Torch Loop.ogg-21cd387b33ecfe975d317a04f03b6efa.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/ambiances/tommusic_fonds/Torch Loop.ogg"
+dest_files=["res://.godot/imported/Torch Loop.ogg-21cd387b33ecfe975d317a04f03b6efa.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

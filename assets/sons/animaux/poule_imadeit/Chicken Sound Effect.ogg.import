@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dy354u8ns1dbi"
+path="res://.godot/imported/Chicken Sound Effect.ogg-103b3dd29565d628842215ff12f6dda5.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/animaux/poule_imadeit/Chicken Sound Effect.ogg"
+dest_files=["res://.godot/imported/Chicken Sound Effect.ogg-103b3dd29565d628842215ff12f6dda5.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

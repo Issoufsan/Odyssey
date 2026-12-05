@@ -49,6 +49,7 @@ func test_touches_f1_f2_f12() -> void:
 	var sauve := [Horloge.heure, Horloge.jour, Horloge.en_pause]   # L'horloge d'avant le test.
 	Horloge.en_pause = true                                   # (arrêtée : seule F12 la fait avancer)
 	var jeu: Node = load("res://jeu/jeu.tscn").instantiate()  # La vraie scène de départ du jeu...
+	jeu.menu_au_demarrage = false                             # (sans le menu de départ : test_menu_depart s'en occupe)
 	lanceur.add_child(jeu)                                    # ... qui démarre à Valcreux.
 	var monde: Monde = jeu.get_node("Monde")                  # Son monde.
 	egal(_carte(monde), "res://jeu/cartes/valcreux/valcreux.tscn", "Le jeu ne démarre pas à Valcreux")

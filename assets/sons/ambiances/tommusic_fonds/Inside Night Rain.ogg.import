@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://kfs6hq53tejm"
+path="res://.godot/imported/Inside Night Rain.ogg-be0039c92c2094f1bdbdb07cf1a6d047.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/ambiances/tommusic_fonds/Inside Night Rain.ogg"
+dest_files=["res://.godot/imported/Inside Night Rain.ogg-be0039c92c2094f1bdbdb07cf1a6d047.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://buop7xev2mmu8"
+path="res://.godot/imported/Action 2 Loop.ogg-bcffd9ecb566e705c0d465de3864c51d.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/alkakrab_vol3/Action 2 Loop.ogg"
+dest_files=["res://.godot/imported/Action 2 Loop.ogg-bcffd9ecb566e705c0d465de3864c51d.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

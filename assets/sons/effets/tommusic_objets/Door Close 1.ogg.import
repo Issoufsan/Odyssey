@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://d04lb5avvet6o"
+path="res://.godot/imported/Door Close 1.ogg-7c2136a48bfa3e52269c91c9b6a2f2d1.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/effets/tommusic_objets/Door Close 1.ogg"
+dest_files=["res://.godot/imported/Door Close 1.ogg-7c2136a48bfa3e52269c91c9b6a2f2d1.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

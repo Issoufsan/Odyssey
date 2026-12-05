@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://db7s6xlpv334a"
+path="res://.godot/imported/2. Town theme (Streets of the Common).ogg-6f64f658952550ccd2d05887c5e13839.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/cattus_heroic_journey/2. Town theme (Streets of the Common).ogg"
+dest_files=["res://.godot/imported/2. Town theme (Streets of the Common).ogg-6f64f658952550ccd2d05887c5e13839.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

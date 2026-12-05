@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://c4j81yd0nxxp"
+path="res://.godot/imported/Stone Run 4.ogg-93d890d94baa0562efae91856e378ebe.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/pas/tommusic_pas/Stone Run 4.ogg"
+dest_files=["res://.godot/imported/Stone Run 4.ogg-93d890d94baa0562efae91856e378ebe.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

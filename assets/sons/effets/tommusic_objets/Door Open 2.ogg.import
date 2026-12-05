@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://b1vivtje3k78r"
+path="res://.godot/imported/Door Open 2.ogg-23b5516e318360db20796d57f41b8b6d.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/effets/tommusic_objets/Door Open 2.ogg"
+dest_files=["res://.godot/imported/Door Open 2.ogg-23b5516e318360db20796d57f41b8b6d.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

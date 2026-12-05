@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://e632hwuhtev6"
+path="res://.godot/imported/Wave Attack 1.ogg-3d38000c9dbec71127c9cfa299924065.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/combat/tommusic_combat/Wave Attack 1.ogg"
+dest_files=["res://.godot/imported/Wave Attack 1.ogg-3d38000c9dbec71127c9cfa299924065.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

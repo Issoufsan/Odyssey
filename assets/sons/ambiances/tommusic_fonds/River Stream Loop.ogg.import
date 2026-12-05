@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dt03hn133mnb0"
+path="res://.godot/imported/River Stream Loop.ogg-14242249f0c6d2a0870726b84f6b71b9.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/ambiances/tommusic_fonds/River Stream Loop.ogg"
+dest_files=["res://.godot/imported/River Stream Loop.ogg-14242249f0c6d2a0870726b84f6b71b9.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

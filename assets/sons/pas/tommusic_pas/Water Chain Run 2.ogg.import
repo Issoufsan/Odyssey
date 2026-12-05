@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dhldmjbjyqvuw"
+path="res://.godot/imported/Water Chain Run 2.ogg-e691b16af5fc09618b3fe3314a4a69c7.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/pas/tommusic_pas/Water Chain Run 2.ogg"
+dest_files=["res://.godot/imported/Water Chain Run 2.ogg-e691b16af5fc09618b3fe3314a4a69c7.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cppesdkyayugs"
+path="res://.godot/imported/Dungeon Theme - Only Scary Noises (No Music).ogg-e57321c29c81c15ed2cbb3aafc41800c.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/ambiances/cattus_donjon_bruits/Dungeon Theme - Only Scary Noises (No Music).ogg"
+dest_files=["res://.godot/imported/Dungeon Theme - Only Scary Noises (No Music).ogg-e57321c29c81c15ed2cbb3aafc41800c.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

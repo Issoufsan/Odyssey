@@ -170,3 +170,31 @@ Objectif : un rendu cohérent (orchestral et sombre, avec des SFX qui vont avec 
 Les autres crédits sont facultatifs mais bienvenus (alkakrab, cattus, TomMusic, Leohpaz, Kenney…).
 
 **Bonne pratique :** dans le dossier du projet, garder un fichier `CREDITS.md` qui associe chaque fichier audio importé à son auteur, son URL et sa licence, en le remplissant au fur et à mesure des téléchargements.
+
+---
+
+## 6. Téléchargements réalisés (5 décembre 2026)
+
+Fait par Claude. Les fichiers sont dans `assets/sons/<catégorie>/<pack>/`, avec un `CREDITS.txt` par pack. Inventaire fichier par fichier : `recherche/inventaire_sons.md`. Crédits : `CREDITS.md`, partie « Sons et musiques ».
+
+**Méthode.** Chaque archive a été téléchargée dans son propre dossier temporaire, hors du projet. Seuls les fichiers audio (.ogg/.wav/.mp3) et les licences ont été copiés. Les gros WAV, les FLAC et les AIFF ont été convertis en OGG Vorbis (qualité ~0,5, avec la bibliothèque libsndfile, car ffmpeg n'est pas installé). 65 fichiers du pack de p0ss étaient des WAV nommés « .ogg » : ils ont été réencodés en vrai OGG. Les musiques et les ambiances longues sont réglées **en boucle** dans leur `.import` (162 fichiers).
+
+**Total** : environ 1 700 fichiers audio, environ 390 Mo.
+
+| Catégorie | Fichiers | Taille | Packs |
+|---|---|---|---|
+| musiques | 84 | 214 Mo | alkakrab vol. 1 (5 dark ambient), vol. 2 (nuit, lumineux, action, jingles), vol. 3, Medieval (8 boucles) ; cattus *A Heroic Journey* (7 thèmes + 2 jingles) ; David KBD *Path of Legends* (13) ; Matthew Pablo (8 morceaux) ; Sonus Novum *Caves and Dungeons* (10 boucles) |
+| ambiances | 90 | 74 Mo | TomMusic (forêt jour/nuit, pluie, intérieur, grotte, mer, rivière, cascade, torche) ; Leohpaz (eau, grillons, cigales, oiseaux, vent) ; Antoinemax ; Lamoot ; kurt ; Ylmir ; IgnasD ; Wolfgang_ ; JaggedStone ; yewbic ; ljudbank ; feu ; forge ; rubberduck ; bruits de donjon de cattus |
+| pas | 289 | 14 Mo | TomMusic (terre, pierre, eau, bois) ; Leohpaz ; TinyWorlds ; Fantozzi ; neige (Corsica_S) ; congusbongus ; HaelDB ; Little Robot ; Antoinemax |
+| interface | 281 | 13 Mo | Kenney (Interface, UI, 85 jingles) ; Leohpaz (menus) ; artisticdude (inventaire) ; Little Robot (jingles, pièces) |
+| combat | 292 | 41 Mo | TomMusic (épée, arc, sorts Feu/Eau/Terre) ; Leohpaz (combat, 8 magies dont Foudre, soins/buffs) ; artisticdude (armes, monstres) ; gobelins ; Ogrebane ; Little Robot ; p0ss (75 sorts) ; sorts divers (qubodup, bart, JaggedStone, DoKashiteru, ViRiX) |
+| effets | 527 | 26 Mo | TomMusic (portes, coffres, grilles, herse, bûcheron, mine, torche) ; Leohpaz (buissons, arbres) ; Kenney RPG Audio ; rubberduck (5 packs) ; qubodup (portes, métal) ; spookymodem (coffre) |
+| voix | 122 | 10 Mo | CSAF *Blip 00* (16 voix × 2) ; Cici Fyre *RPG Voice Starter Pack* (90 cris) |
+| animaux | 18 | 3 Mo | poule (IMadeIt), ferme Mudchute (mouton, agneau, vache, canard, cochon), mouton (AntumDeluge), chat (IgnasD, Kerzoven), oiseaux (isaiah658) |
+
+**Pas pris, et pourquoi**
+- **Sonniss GDC** : chaque archive annuelle fait plusieurs dizaines de Go, sans téléchargement fichier par fichier. Trop gros pour la limite de 400 Mo.
+- **freesound.org** : le téléchargement des originaux demande un compte.
+- **Kenney.nl** : le site refuse les téléchargements automatiques. Les mêmes packs Kenney (CC0) ont été pris sur OpenGameArt.
+- **Firewood (TomMusic)** : 431 Mo pour 5 morceaux en WAV. **SoundQuest Lite** : licence non indiquée sur la page. **Eldritch Realms / Elie Studio / Rusted** : marqués [IA]. **Kashdan Desert** et **Scott Buckley** : pas encore utiles (pas de désert ni d'îles célestes dans le jeu pour l'instant).
+- **Caves and Dungeons** : seulement la boucle A de 10 morceaux sur 14 (chaque WAV pèse 30 à 50 Mo).

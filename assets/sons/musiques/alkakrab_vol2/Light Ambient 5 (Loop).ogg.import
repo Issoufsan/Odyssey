@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://b8mtqy4l40xvk"
+path="res://.godot/imported/Light Ambient 5 (Loop).ogg-f981cf14227256fea9639c79f178f37b.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/alkakrab_vol2/Light Ambient 5 (Loop).ogg"
+dest_files=["res://.godot/imported/Light Ambient 5 (Loop).ogg-f981cf14227256fea9639c79f178f37b.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

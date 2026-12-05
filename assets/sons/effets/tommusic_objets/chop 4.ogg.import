@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bhmlgjypden73"
+path="res://.godot/imported/chop 4.ogg-6fc0efcb60e7d8fba6550e989e9b5926.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/effets/tommusic_objets/chop 4.ogg"
+dest_files=["res://.godot/imported/chop 4.ogg-6fc0efcb60e7d8fba6550e989e9b5926.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

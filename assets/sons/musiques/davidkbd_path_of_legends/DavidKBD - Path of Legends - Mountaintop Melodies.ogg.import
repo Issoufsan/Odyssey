@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dqh30s7l6m7kb"
+path="res://.godot/imported/DavidKBD - Path of Legends - Mountaintop Melodies.ogg-b5587c7e37522eae92d1c3c2dfea9dad.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/davidkbd_path_of_legends/DavidKBD - Path of Legends - Mountaintop Melodies.ogg"
+dest_files=["res://.godot/imported/DavidKBD - Path of Legends - Mountaintop Melodies.ogg-b5587c7e37522eae92d1c3c2dfea9dad.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

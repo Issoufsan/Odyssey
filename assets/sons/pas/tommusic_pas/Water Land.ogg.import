@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bd3g3o8td4gbh"
+path="res://.godot/imported/Water Land.ogg-eaaadc3f5a36f804761588d65ae32ffe.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/pas/tommusic_pas/Water Land.ogg"
+dest_files=["res://.godot/imported/Water Land.ogg-eaaadc3f5a36f804761588d65ae32ffe.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

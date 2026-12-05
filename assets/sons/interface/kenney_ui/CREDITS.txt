@@ -1,0 +1,9 @@
+CRÉDITS — interface/kenney_ui
+============================================================
+
+Pack : 51 UI sound effects (buttons, switches and clicks)
+Auteur : Kenney (www.kenney.nl)
+Licence : CC0
+Lien : https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks
+
+Téléchargé par Claude le 2026-12-05. Seuls les fichiers audio utiles et les licences ont été gardés.

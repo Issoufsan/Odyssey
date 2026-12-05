@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dxjetbewp2q4c"
+path="res://.godot/imported/Spell Impact 2.ogg-44d62d0efe4f2ba293191e40da96a76f.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/combat/tommusic_combat/Spell Impact 2.ogg"
+dest_files=["res://.godot/imported/Spell Impact 2.ogg-44d62d0efe4f2ba293191e40da96a76f.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

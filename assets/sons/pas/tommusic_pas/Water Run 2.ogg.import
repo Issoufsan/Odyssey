@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://6774b6oua0c5"
+path="res://.godot/imported/Water Run 2.ogg-ee4f012887c4cebdbe84885cef6470fc.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/pas/tommusic_pas/Water Run 2.ogg"
+dest_files=["res://.godot/imported/Water Run 2.ogg-ee4f012887c4cebdbe84885cef6470fc.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

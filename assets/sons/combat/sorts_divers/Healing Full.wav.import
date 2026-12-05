@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://byymrdcpu2by4"
+path="res://.godot/imported/Healing Full.wav-b3bb66b1298b432d4078e46b9a5f4a81.sample"
+
+[deps]
+
+source_file="res://assets/sons/combat/sorts_divers/Healing Full.wav"
+dest_files=["res://.godot/imported/Healing Full.wav-b3bb66b1298b432d4078e46b9a5f4a81.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

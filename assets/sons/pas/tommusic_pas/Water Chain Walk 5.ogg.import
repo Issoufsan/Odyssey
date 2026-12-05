@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://br8os1psu8ja4"
+path="res://.godot/imported/Water Chain Walk 5.ogg-22c6b61fcb9957f03de122e0ce5fd74f.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/pas/tommusic_pas/Water Chain Walk 5.ogg"
+dest_files=["res://.godot/imported/Water Chain Walk 5.ogg-22c6b61fcb9957f03de122e0ce5fd74f.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

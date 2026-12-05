@@ -79,13 +79,36 @@ func jouer(etapes: Array) -> void:
 	if en_cours:                                 # Déjà une scène en cours : on ignore.
 		return
 	en_cours = true                              # La scène commence.
+	add_to_group("cinematiques")                 # (Les touches F1 / F2 retrouvent ainsi la scène en cours, pour l'arrêter.)
 	journal.clear()                              # Un journal tout neuf.
 	_preparer()                                  # Héros bloqué, heure arrêtée, caméra et couches prêtes.
 	for etape in etapes:                         # Chaque étape...
 		await _jouer_etape(etape)                # ... attendue jusqu'au bout avant la suivante.
+		if not en_cours:                         # (Scène arrêtée net par arreter() : on s'arrête là.)
+			return
 	await _rendre_la_main()                      # Tout revient à la normale.
 	en_cours = false                             # La scène est finie...
 	finie.emit()                                 # ... on le dit à qui veut l'entendre.
+
+
+# Arrête la scène TOUT DE SUITE (ex : touche F1 ou F2 au milieu) : le héros, l'heure, la caméra et les villageois
+# reviennent à la normale, sans attendre, puis la scène disparaît (les étapes restantes ne seront jamais jouées).
+func arreter() -> void:
+	if not en_cours:                             # Pas de scène en cours : rien à faire.
+		return
+	en_cours = false                             # La scène est finie.
+	for p in _figes:                             # Les villageois reprennent leur vie.
+		if is_instance_valid(p):
+			p.pas_imposes.clear()                # (Plus de pas imposés...)
+			p.fin_de_discussion()                # (... il repart après une petite pause.)
+	_figes.clear()                               # (La liste est vide.)
+	Horloge.en_pause = _horloge_en_pause         # L'heure repart (si elle tournait avant).
+	if monde and is_instance_valid(monde):       # Le monde est encore là :
+		monde.en_scene = false                   # le héros peut de nouveau bouger,
+		monde.nom_du_lieu.visible = true         # le nom du lieu pourra de nouveau s'afficher.
+	if heros and is_instance_valid(heros) and heros.is_inside_tree():   # Le héros est là :
+		heros.camera.make_current()              # sa caméra reprend.
+	queue_free()                                 # La scène disparaît (avec ses couches et sa caméra).
 
 
 # Joue UNE étape : on appelle la fonction "_etape_" + son nom, avec ses réglages.

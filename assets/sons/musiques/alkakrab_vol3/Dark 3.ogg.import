@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://c7wda51j4ebou"
+path="res://.godot/imported/Dark 3.ogg-d014ce3745d39c3a3b6651a6643a38a8.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/musiques/alkakrab_vol3/Dark 3.ogg"
+dest_files=["res://.godot/imported/Dark 3.ogg-d014ce3745d39c3a3b6651a6643a38a8.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

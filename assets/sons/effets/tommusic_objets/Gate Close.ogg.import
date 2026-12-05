@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dif35a4puxx1y"
+path="res://.godot/imported/Gate Close.ogg-79d219f18ee96e116f050411d63da370.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sons/effets/tommusic_objets/Gate Close.ogg"
+dest_files=["res://.godot/imported/Gate Close.ogg-79d219f18ee96e116f050411d63da370.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
