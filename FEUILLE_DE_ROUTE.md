@@ -22,24 +22,23 @@ Je le lis au début de **chaque** étape. Tu peux tout modifier toi-même : dép
 
 ## ❓ 2. MES QUESTIONS POUR TOI (réponds sous chaque question)
 
-- **Le pont** : le chemin fait **2 cases de large**, mais le pont n'a qu'**1 case de tablier**, dessinée trop bas. Il n'est donc pas aligné.
-  Je fais l'essai **dans le bac à sable seulement** (F2), en deux versions côte à côte :
-  - **A. Pont large** : le tablier fait 2 cases, pile en face du chemin. Je le recommande.
-  - **B. Pont étroit** : le chemin se rétrécit à 1 case avant le pont, et le pont est recentré.
-  → ✅ **Essai fait (bac à sable, F2)** : la version **A (pont large)** est prête. Le tablier fait 2 cases, et le pont est pile entre les deux bords du chemin.
-  → ❌ La version B est impossible : le dessin du terrain ne sait pas faire un chemin de moins de 2 cases (il aurait fallu un chemin dessiné à la main).
-  → (2e essai) Le pont n'était pas centré sur le ruisseau (1,5 case de bois à gauche, 2,6 à droite). C'est corrigé.
-  → **Ta réponse** (après avoir testé avec F2) : « OK pour Valcreux » ou ce qui ne va pas : 
+- (pas de question en attente pour l'instant)
 
-- **Plans des 2 dernières zones de Valcreux** : voir `plans/champs_moulin_plan.png`, `plans/lisiere_plan.png` et `plans/PLANS.md`.
-  - **Champs et moulin**, au SUD : moulin à eau (on y entre), étang, champs, ferme des Gaudin (on y entre), verger, ruches, ponton de pêche, et une pierre secrète aux 7 glyphes.
-  - **La Lisière**, au NORD : le Vieux Chêne au carrefour, la cabane de la mère Ysolde (on y entre), le camp du bûcheron Osric. La route du Bois est barrée par le garde Willem. Secrets : un gué et une clairière cachée.
-  1. Valides-tu les deux plans tels quels ? Sinon, que faut-il déplacer (donne les cases) ? → 
-  2. Je propose 6 nouveaux PNJ : Bertrand le meunier, sa fille Pia, Margot Gaudin, Willem, Ysolde, Osric. Plus 2 facultatifs : Gilles et Tobias. Tu gardes tout, ou on réduit ? → 
-  3. En v0.1, le garde Willem bloque la route du Bois des Murmures, qui s'ouvrira en v0.3. D'accord ? → 
-  4. Les intérieurs en plus : le moulin, la ferme et la cabane d'Ysolde. Les trois, ou seulement le moulin ? → 
-  5. On garde la petite quête du chapeau de Léna, posé sur l'épouvantail ? → 
-  6. À l'est des champs, une barrière fermée (vers des fermes, pour plus tard) : on la garde, ou on met de la forêt ? → 
+**Questions déjà répondues :**
+- ✅ **Le pont n'était pas aligné** (le chemin fait 2 cases, le tablier n'en avait qu'1).
+  - 💬 Ta règle : « ponts larges sur les routes larges, ponts normaux sur les routes étroites ».
+  - → Appliquée partout. Le pont de Valcreux devient large, centré sur le ruisseau et sur le chemin.
+- ✅ **Plans de Champs et moulin et de la Lisière** (`plans/`) : tes réponses ne demandent aucun changement, je considère donc les plans validés. S'il faut déplacer quelque chose, écris-le ici.
+  - **PNJ** 💬 « Tant qu'ils ont une fonction. Un petit village n'a pas besoin d'être plein de PNJ. Les grandes villes et les zones de commerce peuvent en avoir beaucoup, pour l'immersion, la plupart avec une interaction limitée (saluer, une phrase, ou rien). »
+    → Chaque nouveau PNJ des plans a un rôle : Bertrand le meunier, Pia, Margot Gaudin, Willem, Ysolde, Osric. Gilles et Tobias deviennent des **figurants** (une phrase).
+    → Les **figurants** (saluer / une phrase / rien) sont notés pour les villes. Je les commence dès maintenant.
+  - **Garde Willem** 💬 « Cela fait partie de l'histoire ? »
+    → Oui. La Crypte des Racines est une **Brèche** (rang Fer), donc la Guilde fait garder la route du Bois : personne n'y va seul. À l'étape 3 du prologue, le héros part comme **porteur** avec l'expédition de Kael, et Willem laisse alors passer le groupe.
+  - **Intérieurs** 💬 « Le jeu doit être le plus vivant et détaillé possible. »
+    → Les trois sont faits : le moulin, la ferme des Gaudin et la cabane d'Ysolde.
+  - **Chapeau de Léna** 💬 « Oui. Ces petites quêtes, encore moins importantes que les quêtes secondaires, rendent le jeu immersif : il en faut. »
+    → Ajoutées à la version 1, sous le nom « **petits détails vivants** » (voir partie 4).
+  - **Barrière à l'est des champs** 💬 « On la garde. » → Gardée.
 
 ---
 
@@ -50,13 +49,14 @@ Je le lis au début de **chaque** étape. Tu peux tout modifier toi-même : dép
 - **Liberté** : tu me laisses plus de liberté de design et de conception.
 - **Essais** : toute nouvelle fonction est essayée **uniquement dans le bac à sable** (F2). Elle va dans le jeu après **ta** validation.
 - **Avancer** : ne pas rester des heures sur un seul point ; essayer plusieurs fonctions, avec des agents en parallèle.
+- **Problème qui revient** 💬 : si tu reviens trop souvent sur le même problème, je continue sur d'autres parties du jeu et je te le dis, pour ne pas perdre de temps sur un problème qui ne dépend pas de toi.
 - **Communication** : par ce fichier. Je le vérifie à chaque étape.
 
 ---
 
 ## 🎯 4. OBJECTIF ACTUEL : VERSION 1 = PROLOGUE + DÉBUT DU CHAPITRE 1 (décidé le 2026-12-04)
 
-On termine et on **peaufine** cette partie (pas de publication pour l'instant) avant d'aller plus loin, sinon il y a trop de travail prévu d'avance.
+On termine et poli cette partie (pas de publication pour l'instant) avant d'aller plus loin, sinon il y a trop de travail prévu d'avance.
 Tout ce qui n'est pas dans cette liste attend (voir « Pas dans la version 1 »).
 
 ### Contenu de la version 1
@@ -66,9 +66,15 @@ Tout ce qui n'est pas dans cette liste attend (voir « Pas dans la version 1 »)
   - Crypte des Racines (donjon tutoriel + salle secrète) ;
   - Vieille Route (où rôdent Gorn et les gobelins) ;
   - Hautegarde : **seulement le quartier de la Guilde**.
-- **Histoire** :
+- **Histoire** : 
   - le prologue complet (étapes 1 à 10 de `bible/03_scenario.md`) ;
   - puis le chapitre 1, jusqu'à **Gorn et ses gobelins** sur la route (1er vrai mini-boss). Avant ça : inscription à la Guilde (rang Fer), rencontre de Lysa, première petite Brèche.
+- **Scènes animées** 💬 (« il doit y avoir des animations pour raconter l'histoire, pas juste des PNJ qui se déplacent ») : de vraies **cinématiques**.
+  - La caméra bouge et zoome ; les personnages se déplacent et font des gestes ; il y a des émotes (« ! », « ... »).
+  - Des effets : le ciel qui se fend, des lumières, des tremblements, des fondus.
+  - Les dialogues continuent pendant l'action, avec des portraits.
+  - Prévu pour la version 0.2 (l'ouverture du jeu).
+- **Petits détails vivants** 💬 : de toutes petites quêtes sans récompense importante (le chapeau de Léna sur l'épouvantail, etc.). Il en faut beaucoup, car elles rendent le monde vivant.
 - **Personnages** : Maître Aldren, Sept, Kael et ses 2 coéquipiers, ~12 villageois de Valcreux, Lysa, les gens de la Guilde, Gorn et sa bande.
 - **Systèmes nécessaires** :
   - créateur de personnage ;

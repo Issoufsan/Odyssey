@@ -261,8 +261,8 @@ func test_tous_les_ponts_sont_alignes() -> void:
 			for y in range(p.rangee, p.rangee + p.largeur):          # Chaque rangée du tablier (2 pour un pont large).
 				for x in range(p.debut - 1, p.fin + 2):
 					verifier(z.est_libre(Vector2i(x, y)), "%s : pont coupé en (%d, %d)" % [chemin.get_file(), x, y])
-				if "cases_chemin" in z:                   # Carte avec chemins de terre : le chemin touche les 2 bouts.
-					for x in [p.debut - 1, p.fin + 1]:
+				if "cases_chemin" in z and y == p.rangee + p.largeur - 1:   # Le milieu de la route = la rangée du bas du tablier :
+					for x in [p.debut - 1, p.fin + 1]:                        # la terre y arrive pleine, des 2 côtés.
 						egal(z.cases_chemin.get(Vector2i(x, y), 0), 15, "%s : le chemin n'arrive pas droit sur le pont en (%d, %d)" % [chemin.get_file(), x, y])
 		z.free()
 	verifier(nb >= 2, "Ponts introuvables")

@@ -254,7 +254,7 @@ func _coins_de_vie() -> void:
 	for c in cases_eau:
 		if hasard.randf() < 0.05:
 			_poser("nenuphars", c, -1, true)
-	_pont(15)                                                 # Le pont de bois vers la maison d'Aldren.
+	_pont(14, 2)                                              # Le pont de bois vers chez Aldren : LARGE (2 rangées, 14 et 15), car la route fait 2 cases.
 
 
 # Forêt dense sur les bords (sauf aux sorties). On ne peut pas y entrer : les cases sont bloquées.
@@ -358,14 +358,16 @@ func _villageois() -> void:
 
 
 # Le pont de bois sur la rangée "y" : il enjambe toute la largeur du ruisseau (voir monde/pont.gd).
-func _pont(y: int) -> void:
+# Règle (2026-12-05) : pont LARGE (2 rangées) sur une route large, pont normal (1 rangée) sur un chemin étroit.
+# Les pieds du héros sont en bas de sa case : pour une route centrée sur 15,5, le tablier est sur les rangées 14 et 15.
+func _pont(y: int, nb_rangees := 1) -> void:
 	var xs := []
-	for c in cases_eau:                                       # Les cases d'eau de cette rangée (et des deux voisines).
-		if abs(c.y - y) <= 1:
+	for c in cases_eau:                                       # Les cases d'eau sous le pont (et juste autour).
+		if c.y >= y - 1 and c.y <= y + nb_rangees:
 			xs.append(c.x)
 	if xs.is_empty():
 		return
-	var pont := Pont.poser(self, y, xs.min() - 1, xs.max() + 1)   # Un peu de terre ferme de chaque côté.
+	var pont := Pont.poser(self, y, xs.min() - 1, xs.max() + 1, nb_rangees)   # Un peu de terre ferme de chaque côté.
 	for c in pont.cases_tablier():
 		cases_pont[c] = true                                  # Le tablier : on y marche.
 		pris[c] = true
