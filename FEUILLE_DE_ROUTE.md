@@ -253,6 +253,11 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 - 💬 **Modes de travail** : MODE AUTO / MODE DUO. En DUO : le plus de questions et de choix possible pendant que tu es là (pas pour ce que Claude gère seul).
 - 💬 **Priorités** : rassembler le maximum de ressources, s'organiser, polir les bases en **mode test**, PUIS l'histoire. Le jeu s'ouvre en mode test (pas l'intro à chaque lancement) ; l'histoire est accessible depuis le mode test.
 - 💬 **Histoire** : fins mises de côté ; Claude gère l'histoire jusqu'à la fin du chapitre 1, avec un mini-final.
+- 💬 **Lancement** : un **menu de développeur** (Village d'essai par défaut, Valcreux libre, Commencer l'histoire, Aller à une étape). Il deviendra le menu principal.
+- 💬 **Ressources à rassembler** : ville et quartiers, intérieurs, nature et donjons, monstres et sons (tout).
+- 💬 **Fin du chapitre 1 = grand événement à Valcreux** : le héros y retourne pour une raison précise, et une Brèche déborde sur le village. Choix « **sauver ou poursuivre** ». Séquelles : **lieux détruits**, **un personnage meurt**, **blessés et disparus**.
+- 💬 **Durée de la v1** : environ 4 à 6 h (sans l'exploration libre).
+- 💬 **Difficulté** : fixe et **exigeante** (préparer son équipement et ses éléments pour les boss).
 - **Vie** : 3 cœurs au début ; armures de plusieurs classes avec bonus (comme Minecraft).
 - **Monde** : de vraies distances entre les lieux (`plans/DISTANCES.md`), sorties loin des entrées.
 - **Combat** : nom, niveau, barre de vie de chaque combattant ; éléments avec forces et faiblesses.
