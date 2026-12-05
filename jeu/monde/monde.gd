@@ -14,6 +14,7 @@ const DUREE_CHARGEMENT := 1.2      # Secondes d'écran de chargement pour un lon
 var zone: Zone                     # La zone affichée.
 var heros: Heros                   # Le héros.
 var en_voyage := false             # Vrai pendant un passage (le héros ne peut plus bouger).
+var en_scene := false              # Vrai pendant une scène animée (cinématique) : le héros ne peut plus bouger.
 var lumiere: CanvasModulate        # Teinte tout le monde (jour, nuit, intérieur).
 var voile: ColorRect               # Le rectangle noir du fondu.
 var titre_trajet: Label            # Le nom du lieu pendant un long trajet.
@@ -158,9 +159,9 @@ func _allumer_eclairages(nuit: bool) -> void:
 	get_tree().call_group("eclairage_nuit", "allumer", nuit)
 
 
-# Vrai si le héros doit rester immobile (passage entre zones, dialogue ouvert...).
+# Vrai si le héros doit rester immobile (passage entre zones, scène animée, dialogue ouvert...).
 func heros_bloque() -> bool:
-	return en_voyage or (dialogue != null and dialogue.ouverte)
+	return en_voyage or en_scene or (dialogue != null and dialogue.ouverte)
 
 
 # Montre le bandeau en bas avec ce texte ("" = le cache).

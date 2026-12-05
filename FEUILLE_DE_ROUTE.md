@@ -146,7 +146,7 @@ La version est alors **archivée** (copie complète datée dans `archives/`), et
   - La nuit, si tu frappes chez Bram : « Chut ! Bram dort. »
 - 🔨 **Champs et moulin** (avec les intérieurs du moulin et de la ferme) : construction en cours, d'après le plan validé.
 - 🔨 **La Lisière** (avec la cabane d'Ysolde, et Willem qui garde la route du Bois) : construction en cours.
-- 🔨 **Scènes animées** (cinématiques) : essai dans un bac à sable dédié (touche F5). Il y aura l'ouverture du jeu (le ciel qui se fend, les 7 lumières) et une rencontre avec un PNJ.
+- ✅ **Scènes animées** (bac à sable, **F5**, puis touche **1** = ouverture du jeu, touche **2** = rencontre). Caméra, zoom, tremblement, PNJ qui marchent, émotes (« ! », « ? », « ... », « ♥ »), dialogues, fondus, ciel qui se fend, 7 lumières. 11 tests. Reste à faire : portraits dans les dialogues, son.
 
 ### Retours de tes tests
 - **2026-12-05 (3e test)** :

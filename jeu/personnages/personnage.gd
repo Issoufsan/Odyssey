@@ -29,6 +29,7 @@ var case_visee := Vector2i.ZERO  # La case vers laquelle il marche.
 var progres := 0.0               # Pixels déjà parcourus dans ce pas (de 0 à 32).
 var zone: Zone                   # La carte où il se trouve (pour savoir où il peut aller).
 var apparence: Apparence         # Son dessin.
+var pas_imposes: Array[Vector2i] = []   # Les pas imposés par une scène animée (cinématique), joués avant tout le reste.
 
 
 # Appelée au démarrage.
@@ -100,7 +101,8 @@ func _process(delta: float) -> void:
 	if progres >= TAILLE_CASE:                             # Case atteinte :
 		var reste := progres - TAILLE_CASE                 #   les pixels « en trop »,
 		_finir_pas()
-		if _continuer() and en_mouvement:                  #   s'il continue tout de suite,
+		var continue_tout_de_suite := _pas_impose() if not pas_imposes.is_empty() else _continuer()   # Une scène lui impose un pas ? Sinon, il décide.
+		if continue_tout_de_suite and en_mouvement:        #   s'il continue tout de suite,
 			progres = reste                                #   on les garde pour le pas suivant (pas d'arrêt).
 		else:
 			apparence.arreter(regard)                      #   sinon il s'arrête, debout.
@@ -123,3 +125,11 @@ func _finir_pas() -> void:
 # S'il continue, il doit appeler tenter_pas() et renvoyer vrai.
 func _continuer() -> bool:
 	return false
+
+
+# Une scène animée lui impose des pas (voir jeu/scenes/cinematique.gd) : il fait le suivant, si la case est libre.
+# (Case prise : il attend sur place ; la cinématique réessaiera à l'image suivante.)
+func _pas_impose() -> bool:
+	if not zone.est_libre(case + pas_imposes[0], self):    # Quelqu'un ou quelque chose sur la case suivante :
+		return false                                       #   il ne force pas le passage.
+	return tenter_pas(pas_imposes.pop_front())             # Sinon : il fait ce pas (et le retire de la liste).
