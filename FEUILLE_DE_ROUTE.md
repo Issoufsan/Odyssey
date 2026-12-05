@@ -30,6 +30,16 @@ Je le lis au début de **chaque** étape. Tu peux tout modifier toi-même : dép
   → ❌ La version B est impossible : le dessin du terrain ne sait pas faire un chemin de moins de 2 cases (il aurait fallu un chemin dessiné à la main).
   → **Ta réponse** (après avoir testé avec F2) : « OK pour Valcreux » ou ce qui ne va pas : 
 
+- **Plans des 2 dernières zones de Valcreux** : voir `plans/champs_moulin_plan.png`, `plans/lisiere_plan.png` et `plans/PLANS.md`.
+  - **Champs et moulin**, au SUD : moulin à eau (on y entre), étang, champs, ferme des Gaudin (on y entre), verger, ruches, ponton de pêche, et une pierre secrète aux 7 glyphes.
+  - **La Lisière**, au NORD : le Vieux Chêne au carrefour, la cabane de la mère Ysolde (on y entre), le camp du bûcheron Osric. La route du Bois est barrée par le garde Willem. Secrets : un gué et une clairière cachée.
+  1. Valides-tu les deux plans tels quels ? Sinon, que faut-il déplacer (donne les cases) ? → 
+  2. Je propose 6 nouveaux PNJ : Bertrand le meunier, sa fille Pia, Margot Gaudin, Willem, Ysolde, Osric. Plus 2 facultatifs : Gilles et Tobias. Tu gardes tout, ou on réduit ? → 
+  3. En v0.1, le garde Willem bloque la route du Bois des Murmures, qui s'ouvrira en v0.3. D'accord ? → 
+  4. Les intérieurs en plus : le moulin, la ferme et la cabane d'Ysolde. Les trois, ou seulement le moulin ? → 
+  5. On garde la petite quête du chapeau de Léna, posé sur l'épouvantail ? → 
+  6. À l'est des champs, une barrière fermée (vers des fermes, pour plus tard) : on la garde, ou on met de la forêt ? → 
+
 ---
 
 ## 📌 3. CONSIGNES PERMANENTES
@@ -112,7 +122,7 @@ La version est alors **archivée** (copie complète datée dans `archives/`), et
 ### En ce moment
 - 🔨 **Pont aligné avec le chemin** : pont large prêt dans le bac à sable. Il attend ta validation avant d'aller dans Valcreux (voir la question 2).
 - 🔨 **Villageois avec horaires** (lever, travail, maison le soir, sommeil) : essai dans le bac à sable.
-- ⬜ **Champs et moulin**, puis **lisière** : je fais d'abord le plan dessiné, que tu valides avant que je les construise.
+- 🔨 **Champs et moulin**, puis **lisière** : les plans dessinés sont prêts (`plans/`). Ils attendent ta validation (questions de la partie 2).
 
 ### Retours de tes tests
 - **2026-12-05 (3e test)** :
