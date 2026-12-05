@@ -112,7 +112,7 @@ func interagir() -> bool:
 		if cible.porte_ouvrable and cible.interieur != "":
 			entrer(cible)
 		else:
-			monde.dialogue.ouvrir([cible.texte_porte_fermee]) # Porte fermée : on frappe.
+			monde.dialogue.ouvrir([Pnj.texte_quand_on_frappe(cible)]) # Porte fermée : on frappe (« ... dort » si un villageois dort dedans).
 	elif cible is Sortie:
 		partir(cible)
 	return true

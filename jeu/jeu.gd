@@ -13,7 +13,8 @@ func _ready() -> void:
 
 # Touches de TEST (seulement pendant le développement) :
 #   F1 : avance l'horloge de 2 heures ;
-#   F2 : va dans la carte de test (« bac à sable »), F3 : revient à Valcreux.
+#   F2 : va dans la carte de test (« bac à sable »), F3 : revient à Valcreux ;
+#   F4 : va dans le bac à sable des HORAIRES (villageois qui suivent leur emploi du temps).
 func _unhandled_input(event: InputEvent) -> void:
 	if not (OS.is_debug_build() and event is InputEventKey and event.pressed):
 		return
@@ -25,3 +26,5 @@ func _unhandled_input(event: InputEvent) -> void:
 			monde.voyager("res://jeu/essai/bac_a_sable.tscn", Vector2i(2, 10), Vector2i.RIGHT)
 		KEY_F3:
 			monde.voyager("res://jeu/cartes/valcreux/valcreux.tscn", Vector2i(6, 16), Vector2i.DOWN)
+		KEY_F4:
+			monde.voyager("res://jeu/essai/bac_a_sable_horaires.tscn", Vector2i(2, 11), Vector2i.RIGHT)  # Le bac à sable des horaires.

@@ -305,3 +305,25 @@ func test_rambardes_solides() -> void:
 				var o = z.occupants.get(c)
 				verifier(not (o is Decor or o is Maison), "%s : un objet est posé dans la rambarde en %s" % [chemin.get_file(), c])
 		z.free()
+
+
+# Bug vu en jeu (2026-12-05) : le pont n'était pas centré sur le ruisseau (1,5 case de bois d'un côté, 2,6 de l'autre).
+# Règle pour TOUS les ponts : il dépasse de l'eau d'autant à gauche qu'à droite (exactement autant).
+func test_ponts_centres_sur_l_eau() -> void:
+	for chemin in ["res://jeu/cartes/valcreux/valcreux.tscn", BAC]:
+		var z: Zone = load(chemin).instantiate()
+		lanceur.add_child(z)
+		for p in z.get_children().filter(func(n): return n is Pont):
+			var y: int = p.rangee - 2                                  # Une rangée d'eau juste au-dessus du pont.
+			var eau := []
+			for x in range(p.debut - 4, p.fin + 5):
+				var c := Vector2i(x, y)
+				var o = z.occupants.get(c)
+				if o == z or (z.obstacles and z.obstacles.get_cell_source_id(c) != -1):
+					eau.append(x)                                     # Case d'eau (bloquée par la carte elle-même).
+			verifier(eau.size() > 0, "%s : pas d'eau trouvée au-dessus du pont" % chemin.get_file())
+			if eau.size() > 0:
+				var gauche: int = eau.min() - p.debut                  # Cases de bois avant l'eau...
+				var droite: int = p.fin - eau.max()                    # ... et après.
+				verifier(gauche == droite, "%s : pont pas centré sur l'eau (%d case(s) à gauche, %d à droite)" % [chemin.get_file(), gauche, droite])
+		z.free()

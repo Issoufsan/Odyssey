@@ -28,6 +28,7 @@ Je le lis au début de **chaque** étape. Tu peux tout modifier toi-même : dép
   - **B. Pont étroit** : le chemin se rétrécit à 1 case avant le pont, et le pont est recentré.
   → ✅ **Essai fait (bac à sable, F2)** : la version **A (pont large)** est prête. Le tablier fait 2 cases, et le pont est pile entre les deux bords du chemin.
   → ❌ La version B est impossible : le dessin du terrain ne sait pas faire un chemin de moins de 2 cases (il aurait fallu un chemin dessiné à la main).
+  → (2e essai) Le pont n'était pas centré sur le ruisseau (1,5 case de bois à gauche, 2,6 à droite). C'est corrigé.
   → **Ta réponse** (après avoir testé avec F2) : « OK pour Valcreux » ou ce qui ne va pas : 
 
 - **Plans des 2 dernières zones de Valcreux** : voir `plans/champs_moulin_plan.png`, `plans/lisiere_plan.png` et `plans/PLANS.md`.
@@ -120,8 +121,13 @@ La version est alors **archivée** (copie complète datée dans `archives/`), et
 ## 🔨 5. OÙ ON EN EST (version 0.1 « Valcreux vivant »)
 
 ### En ce moment
-- 🔨 **Pont aligné avec le chemin** : pont large prêt dans le bac à sable. Il attend ta validation avant d'aller dans Valcreux (voir la question 2).
-- 🔨 **Villageois avec horaires** (lever, travail, maison le soir, sommeil) : essai dans le bac à sable.
+- 🔨 **Pont** (bac à sable, F2) : il est large, aligné sur le chemin et maintenant **centré sur le ruisseau** (test `test_ponts_centres_sur_l_eau`). Il attend ta validation.
+- 🔨 **Villageois avec horaires** : prêt dans un 2e bac à sable (**touche F4**, puis F1 = +2 h). Il attend ta validation.
+  - 6 h : Odile sort de la boulangerie et va à son étal.
+  - 6 h 30 : Bram flâne sur la place, puis va au champ à 9 h.
+  - 8 h : Mira va au puits.
+  - Le soir (19-20 h), chacun rentre chez soi par sa porte.
+  - La nuit, si tu frappes chez Bram : « Chut ! Bram dort. »
 - 🔨 **Champs et moulin**, puis **lisière** : les plans dessinés sont prêts (`plans/`). Ils attendent ta validation (questions de la partie 2).
 
 ### Retours de tes tests

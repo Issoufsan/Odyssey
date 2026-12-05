@@ -37,7 +37,8 @@ func _ready() -> void:
 	# ESSAI (2026-12-05) : pont LARGE, tablier de 2 rangées (9 et 10) pour un chemin de 2 cases (bords à 9,5 et 11,5).
 	# Les pieds du héros sont en BAS de sa case : marcher sur les rangées 9 et 10 = marcher au milieu du chemin.
 	# (Version B « chemin rétréci à 1 case » abandonnée : le dessin du terrain ne fait pas de chemin de moins de 2 cases.)
-	var pont := Pont.poser(self, 9, 18, 24, 2)
+	# Le pont est CENTRÉ sur le ruisseau (milieu de l'eau = colonne 21) : cases 18 à 23, il dépasse autant des deux côtés.
+	var pont := Pont.poser(self, 9, 18, 23, 2)
 	var tablier := pont.cases_tablier()
 	for c in Terrain.cases_couvertes(masques, 2):                         # L'eau bloque, sauf le pont.
 		if not tablier.has(c):
