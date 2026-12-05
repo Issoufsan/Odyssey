@@ -13,9 +13,59 @@
 
 ---
 
+## Rapport du 2026-12-06, soir (ton texte, orthographe corrigée, et mes réponses)
+
+### Organisation
+💬 « Corrige mon orthographe après avoir lu. »
+→ ✅ Fait (tes phrases ci-dessous sont corrigées ; le sens est inchangé).
+
+💬 « Je ne vois aucun texte de ta part sur ce que je dois tester : sans doute que les tokens se sont épuisés avant la fin d'une étape. Si tu peux connaître le pourcentage de tokens restants, prépare ta "veille" à partir d'un certain pourcentage, pour que je sache ce que tu as fait et ce qui n'est pas terminé. »
+→ Je ne peux **pas** connaître le pourcentage de tokens restants. Alors je fais mieux : la feuille de route a maintenant une partie **« 📍 REPRISE »** tout en haut, que je mets à jour **à chaque étape** (pas seulement à la fin). Si je m'arrête d'un coup, tu y trouves toujours : ce qui est fait et enregistré, ce qui est en cours (et par quel agent), ce qui reste, et quoi tester.
+
+### Touches et bac à sable (« Scénario F1 »)
+💬 « F1 (avancer le temps) passe sur F12, et F1 devient le jeu (aujourd'hui sur F3). F2 ne change pas, mais il devrait n'y avoir qu'un seul bac à sable : on marche et on accède au test suivant, comme quand on change de village (distances courtes, il ne sert qu'au développement). Ou est-ce mieux pour toi d'avoir des bacs à sable séparés pour les agents ? Ou tout séparé, mais relié sur F2 ? Comme tu veux, le mieux pour la performance. »
+→ ⬜ Je choisis **la 3e solution** : chaque fonction garde **son propre petit bac à sable** (les agents travaillent en même temps sans se gêner, et chaque carte reste petite et rapide), et **F2 ouvre un « village d'essai »** central. De là, on **marche** vers chaque bac à sable par des sorties (Arène, Horaires, Scènes animées, Créateur, Ombres, Sac et coffres...), comme entre deux villages, avec des panneaux. Touches : **F1 = le jeu**, **F2 = village d'essai**, **F12 = +2 heures**. Je le fais dès que l'agent du sac a fini (il touche aux mêmes fichiers).
+
+### Bugs et défauts
+💬 « Quand je parle à un PNJ, l'affichage (le cadre noir au bord doré) a un bug. Peut-être parce qu'un agent travaillait dessus. J'en reparlerai s'il persiste, sinon je filmerai. »
+→ 🔨 Un agent **cherche ce bug** maintenant : il photographie la boîte image par image pendant que le texte s'écrit, à toutes les tailles de texte et tous les zooms. Si on ne le trouve pas, une petite vidéo de toi aidera beaucoup.
+
+💬 « Les cœurs sont trop petits, l'or aussi. Garde une cohérence des tailles dans le jeu. »
+→ 🔨 En cours : cœurs et pièces plus grands, et une **règle d'échelle commune** pour toute l'interface (avec un test).
+
+💬 « Dans le créateur, le personnage tourne en boucle dans l'aperçu : il doit rester fixe, et on le tourne à la main. »
+→ 🔨 En cours.
+
+💬 « Après "Aléatoire", je n'ai pas pu annuler ni revenir en arrière. »
+→ 🔨 En cours : un bouton **Annuler** (plusieurs pas en arrière) et Ctrl+Z.
+
+### Ce que tu as aimé
+💬 « L'animation du ciel marche sans bugs, même si elle est simple. Continue comme ça. »
+→ Merci, c'est noté.
+
+💬 « Les zooms de caméra et les émotes au-dessus des PNJ : j'aime. On peut les améliorer et les mettre plus souvent : montrer qu'un PNJ a peur de quelque chose, ou repérer facilement le PNJ à qui parler pour une mission. Cette fonction a du potentiel : développe-la, inspire-toi d'un jeu qui le fait bien. »
+→ ⬜ Oui ! Je m'inspire de **Stardew Valley** et de **Pokémon** (bulles d'émotion), et des **marqueurs de quête** des RPG (comme le « ! » doré au-dessus d'un PNJ qui a une mission) :
+- un « ! » doré au-dessus d'un PNJ qui a une mission pour toi, un « ? » quand tu dois lui rendre compte ;
+- des émotions naturelles pendant la journée : 💧 (peur, inquiétude), ♪ (il chante en travaillant), 💢 (colère), … (gêne), 💤 (sommeil), ♥ (affection) ;
+- des réactions à tes actions (un PNJ surpris si tu cours près de lui, content si tu lui rends service).
+Je le prépare au bac à sable.
+
+💬 « Le menu de création est bien, assez personnalisable. Prévois plus de choix plus tard si possible ; pour une v1, il a l'air bien. »
+→ ✅ Noté : plus de choix après la v1.
+
+### Tes remarques dans le rapport précédent (réponses)
+- 💬 Les petits services : « pas trop souvent, sinon ça dérange ; mais s'il y a un vrai intérêt derrière (récompense, relation qui se développe, missions débloquées...) ». → ✅ Noté : peu de services, et chacun a un intérêt (récompense, amitié, mission).
+- 💬 « Le nombre de PNJ dehors doit changer selon l'heure, surtout dans les grandes villes, qui auront des choses à faire et à voir tous les quelques pas. » → ✅ Noté pour les villes (Hautegarde) : foule le jour, rues calmes la nuit, vie nocturne près des tavernes.
+- 💬 « Les zones d'exploration doivent être placées sur ces chemins. » → ✅ Noté dans `plans/DISTANCES.md` : les zones de route sont aussi des zones d'exploration (secrets, ruines, petites Brèches).
+- 💬 Animaux : « OK. Variés selon le village, la ville, la région, la maison. Télécharge le maximum d'objets possible, même si on ne les utilise pas tous maintenant : il faut un vrai monde vivant. » → ✅ Animaux faits (poules, coq, moutons, chat, moineaux). ⬜ Je lance un agent qui télécharge un grand stock d'objets et de décors LPC libres, rangés par type (village, ville, ferme, forêt, intérieur...).
+- 💬 Ombres : « Sans ça, le jeu ressemble à un simple dessin : élément essentiel que tu n'as pas pris en compte dès le début, dommage. » → Tu as raison, c'était un oubli. ✅ Elles sont maintenant dans tout Valcreux.
+- 💬 Moderne : « La seule condition était que les packs gratuits suffisent ; tu m'as fait comprendre que non, donc on laisse. Je me trompe ? » → Tu ne te trompes pas. ✅ Décidé (dialogue du 2026-12-06) : **on reste médiéval-fantasy**, pas d'essai.
+
+---
+
 ## Rapport du 2026-12-06 (après la nuit de travail en autonomie)
 
-### Ressenti général
+### Ressenti général 
 💬 Le monde tient compte des erreurs passées et de tes demandes. Les routes sont plus naturelles, le pont aussi, les maisons et l'animation du moulin sont réussies. À ce rythme, on progressera plus vite, surtout si on teste d'abord les fonctions les plus complexes.
 → Merci ! C'est le but : on règle les fonctions difficiles une fois au bac à sable, et les nouvelles cartes deviennent rapides et sans problème.
 
@@ -24,8 +74,9 @@
 **1. Parler aux PNJ : on ne peut que lire. Quand arrive la vraie interaction ?**
 → ⬜ **Version 0.2.** Ce n'est pas un oubli : la boîte de dialogue sait déjà afficher des choix (le « Dormir ? Oui / Non »).
 - Chaque PNJ important aura 2 choix de réponse.
-- Il y aura de petits services (« Tu peux porter ça à Odile ? »).
-- Les répliques changeront selon l'heure et ce que tu as fait.
+- Il y aura de petits services (« Tu peux porter ça à Odile ? »). #* Pas trop souvent, sinon ça peux deranger, mais si il y a un vrai truc derrire, recopence caque, ou ça pexu developpeur la relation avec le personage, puis debloquer des missions, etc...
+- Les répliques changeront selon l'heure et ce que tu as fait. #*Frequantations des pnj, quantité, dois étre diferé selon l'heure, surtout dans les grandes villes, qui auron des choses à faire et voir à chaque quelque pas.
+
 - Les dialogues profonds (jusqu'à 6 choix) viendront plus tard, comme décidé.
 
 **2. Les villages sont trop proches, les sorties trop proches. C'est fait exprès ?**
@@ -33,7 +84,7 @@
 - ⬜ Je vais écrire `plans/DISTANCES.md` : l'échelle du monde, avec le temps de marche entre chaque lieu.
   - Valcreux → Crypte : la lisière + 2 zones de forêt.
   - Valcreux → Hautegarde : la Vieille Route en 4 ou 5 zones, avec un relais, environ 4 à 5 minutes à pied.
-  - Chaque ville plus loin.
+  - Chaque ville plus loin. #* Justement, les zones de exploirations doivent étre places sur ces chemins, etc.
 - ⬜ Les sorties seront éloignées de l'entrée des villages, et les zones de route auront des choses à voir pour ne pas être ennuyeuses (ruines, campements, petits secrets, rencontres).
 - C'est mis à jour dans les petites versions de la feuille de route.
 
@@ -58,7 +109,7 @@
 → 🔨 En cours : des pauses de quelques secondes, et ils regardent autour d'eux.
 
 **8. Les poules ne bougent pas : pas d'animation (marcher, picorer, battre des ailes) ?**
-→ ⬜ Oui. Les **animaux** (poules, chats, oiseaux, plus tard d'autres) auront de petites animations et se promèneront dans leur enclos. Je cherche les dessins LPC d'animaux.
+→ ⬜ Oui. Les **animaux** (poules, chats, oiseaux, plus tard d'autres) auront de petites animations et se promèneront dans leur enclos. Je cherche les dessins LPC d'animaux. #*Ok
 
 **9. On ne peut rien ramasser.**
 → ⬜ **Version 0.2**, c'est essentiel.
@@ -71,12 +122,13 @@
 - devant l'auberge, la forge, la chapelle et sur la place ;
 - aucune au milieu de nulle part ;
 - des torches seulement aux bâtiments de travail.
+- Variés, et selon la le village, ville, region, maison etc, télécharge le max d'objets possible, je te l'ai dit, méme si on ne vas pas tous utiliser maintenant, il faut un vrai monde vif.
 
 **11. Les panneaux de direction ne servent à rien.**
 → ⬜ Ils montreront la vraie direction, par exemple « ↑ La Lisière · → Champs et moulin · ← Chez Aldren ». Le texte sera calculé d'après les vraies sorties de la carte, donc il ne pourra pas être faux.
 
 **12. Les maisons, arbres et objets n'ont pas d'ombre, qui pourrait changer avec l'heure ?**
-→ ⬜ Oui, c'est faisable, et ce sera très joli :
+→ ⬜ Oui, c'est faisable, et ce sera très joli : #* sans ça le jeu on dirais juste un dessin, element essentiel que tu n'as pas tenu en compte dés le debut, dommage.
 - une ombre douce sous chaque maison, arbre et objet haut ;
 - elle est longue et penchée le matin et le soir, courte à midi ;
 - elle est très légère la nuit (avec la lune).
@@ -102,7 +154,7 @@
   - le **temple de soin** à la place de l'hôpital, avec une prêtresse qui soigne ;
   - une **glacière** ou un **garde-manger** à la place du frigo ;
   - des boutiques bien rangées, une auberge-relais.
-→ Si tu veux quand même essayer le moderne, je peux faire un petit essai dans un bac à sable à part, pour que tu compares en vrai. Dis-le-moi.
+→ Si tu veux quand même essayer le moderne, je peux faire un petit essai dans un bac à sable à part, pour que tu compares en vrai. Dis-le-moi. La seul condition étais de si les ressources des packs gratuits sont suffissantes pour réaliser ce jeu, tu m'as fait comprendre que non, donc on laisse, je me trompe?
 
 **17. Combat : voir le nom, la barre de vie et le niveau des ennemis et alliés, comme Pokémon.**
 → ⬜ Oui (version 0.3). L'écran de combat aura, pour chaque combattant, son nom, son niveau, une barre de vie qui descend en douceur, et ses effets (poison, etc.).
@@ -117,6 +169,7 @@
 → En fait, Pokémon a une carte : la « Carte de la ville », puis le PokéGear dans HeartGold. Mais elle ne montre que les villes et les routes, pas où on est exactement dans la forêt.
 - Je propose la même chose : des **panneaux partout** (qui montrent les vraies directions), et une **carte du monde en parchemin** reçue à la Guilde (c'est déjà prévu à l'inscription).
 - Elle montre les villes et les routes découvertes, et elle se remplit quand on explore.
+#* Ok
 
 ### Tes décisions (rangées dans la feuille de route)
 - ✅ **3 cœurs** au début, qui augmentent ensuite, + des **armures** (comme Minecraft). Il y aura plusieurs classes d'armures, avec des bonus (attaque, vitesse…).

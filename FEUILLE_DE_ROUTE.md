@@ -8,6 +8,16 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 
 ---
 
+## 📍 REPRISE (mis à jour à chaque étape : si Claude s'arrête d'un coup, tout est ici)
+- **Dernière mise à jour :** 2026-12-06, soir. **Mode : DUO.**
+- **Enregistré sur GitHub :** v0.1 complète (horaires, créateur F6, taille du texte F7, ombres, combat au bac à sable).
+- **Fait mais pas encore enregistré :** combat poli + 3 cœurs (HUD) ; animaux, lampes, panneaux ; éléments aux noms simples. (Tests : 231 / 231.)
+- **En cours (agents) :** sac + ramasser + coffres + bibliothèques ; corrections (cœurs plus grands, créateur fixe + Annuler, bug de la boîte de dialogue) ; bible sans absorption.
+- **Ensuite :** touches F1 / F2 / F12 + village d'essai ; émotes et marqueurs de quête ; grand stock d'objets LPC ; ouverture animée du jeu ; dialogues avec choix.
+- **Quoi tester :** voir la fin du dernier message de Claude, ou `RAPPORTS.md`.
+
+---
+
 ## 📬 1. TES DEMANDES POUR CLAUDE (écris ici)
 
 > Écris une ligne ci-dessous (ou n'importe où dans le fichier, en commençant par `#*`). Les longs rapports : dans `RAPPORTS.md`.
@@ -15,26 +25,27 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 - (vide : écris ta prochaine demande ici)
 
 **Dernières demandes traitées** (les anciennes sont tout en bas) :
-- 💬 « Si je pose plein de questions, réponds par texte ou avec des choix. Tu peux me remettre en question. »
-  → ✅ Fait dans `RAPPORTS.md` (20 réponses). Je te remets en question sur le style moderne (question 16).
-- 💬 « Où donner les prochains rapports ? » → ✅ Dans **`RAPPORTS.md`**, en haut, partie « PROCHAIN RAPPORT ».
-- 💬 « Les réponses déjà données rendent le fichier trop long. » → ✅ Déplacées **tout en bas** (partie 10).
-- 💬 « La partie ENSUITE devrait être avant les historiques. » → ✅ Fait : l'historique est maintenant tout en bas.
-- 💬 « Travail en autonomie : je vais te le demander presque tous les jours. » → ✅ C'est la règle par défaut (voir ci-dessous).
-- 💬 Bible : « les couleurs du Système sont futuristes » → ✅ Parchemin, encre d'or, runes ambrées.
+- 💬 « Quand tu reprends, reprends d'abord les tâches que tu n'as pas pu finir, puis lis mes modifications. » → ✅ C'est ce que je fais à chaque reprise (agents relancés, puis lecture complète).
+- 💬 « Un arbre de l'histoire en page web, pour que je puisse modifier l'histoire ; il pourrait aller sur le site abandonné. Après la v1 : rappelle-moi le site, je te dirai comment il doit être, ou tu me proposeras des illustrations. » → ✅ Noté dans « Ensuite (après la v1) ». Je te le rappellerai. (Il existe déjà un graphe des personnages : `bible/graphe.html`, qu'on pourra étendre.)
+- 💬 « Les questions sur la route du jeu se posent ICI ; RAPPORTS.md, c'est pour les rapports et les tests. » → ✅ Compris : mes questions iront dans la partie 2 ci-dessous.
+- 💬 « Ajoute plus de petites versions si besoin. Je ne peux pas savoir quand changer ou archiver une version, mais je sais ce qui manque ou ne va pas. Tu gères l'avancement des versions, tu as juste besoin de mes ressentis. » → ✅ Je gère les versions (partie 4).
+- 💬 « Des bugs peuvent m'échapper car je ne suis pas testeur : mieux vaut un agent spécialisé, puis moi en joueur normal. » → ✅ Ajouté : avant chaque version, un **agent testeur** joue et cherche les bugs ; toi, tu testes ensuite en joueur.
+- 💬 « Pourquoi les raretés sont-elles dans "Ensuite" ? Elles ne seront pas dans la v1 ? » → ✅ Bonne remarque : les raretés 1 à 4 (Commune → Épique) sont **dans la v1**, les autres plus tard. Déplacé dans la partie 4.
+- 💬 « La partie Idées est trop loin : supprime-la ou déplace-la, et récupère mes idées. » → ✅ Déplacée juste après « Où on en est ».
+- 💬 Ton rapport du soir → réponses dans `RAPPORTS.md`.
 
 ---
 
 ## ❓ 2. MES QUESTIONS POUR TOI (réponds sous chaque question)
 
-- (pas de question en attente pour l'instant ; mes propositions sont dans `RAPPORTS.md`, tu peux les contester)
+- (pas de question en attente : celles du 2026-12-06 ont été posées et répondues en direct, voir les décisions)
 
 ---
 
 ## 🔀 MODES DE TRAVAIL 💬 (2026-12-06)
 - **MODE AUTO** : Claude travaille seul et avance en boucle, sans rien te demander (règles ci-dessous). Il te dit ce qu'il a fait et quoi tester.
 - **MODE DUO** : comme avant : questions, choix, explications, validation.
-- Tu changes de mode en écrivant simplement « MODE AUTO » ou « MODE DUO ». **Mode actuel : AUTO.**
+- Tu changes de mode en écrivant simplement « MODE AUTO » ou « MODE DUO ». **Mode actuel : DUO.**
 
 ## 🌙 TRAVAIL EN AUTONOMIE (= MODE AUTO)
 - Claude avance seul vers la **version 1 complète**, **sans l'archiver** : tu la testeras.
@@ -85,7 +96,21 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
   - **journal de quêtes** avec la liste de toutes les missions, leurs détails et leur nombre (« 12 / 40 ») ;
   - **plusieurs sauvegardes** (parties) dans le menu principal ;
   - carte du monde en parchemin (reçue à la Guilde) ;
-  - sons et musiques de ces lieux.
+  - sons et musiques de ces lieux ;
+  - **raretés** 💬 : les 4 premières dans la v1 (voir ci-dessous), les autres plus tard.
+
+**Raretés des armes**, de la moins puissante à la plus puissante :
+  1. Gris : Commune
+  2. Vert : Atypique
+  3. Bleu : Rare
+  4. Violet : Épique
+  5. Orange : Légendaire
+  6. Cyan (bleu clair) : Exotique, une arme spéciale avec un effet particulier.
+  7. Or : Mythique, une arme très rare, souvent obtenue auprès d'un boss ou lors d'un événement.
+  8. Rouge : **Primordiale** 💬 (tu m'avais laissé décider ; décidé le 2026-12-04)
+  9. Noir : **Abyssale** 💬 (décidé le 2026-12-04)
+  10. Blanc : **Divine** 💬 (décidé le 2026-12-04)
+  → **Dans la v1 : 1 à 4** (Commune, Atypique, Rare, Épique). 5 à 10 : plus tard.
 
 ### Fonctionnalités débloquées au fil de l'histoire
 | Moment de l'histoire | Ce qui se débloque |
@@ -114,7 +139,9 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 1. tout ce qui est écrit dans la ligne de la version est **jouable du début à la fin** ;
 2. **tous les tests automatiques réussissent** (et chaque nouvelle fonction a ses tests) ;
 3. **tu as testé** ;
-4. **aucun bug bloquant n'est connu**.
+4. **aucun bug bloquant n'est connu** : un **agent testeur** joue d'abord et cherche les bugs, puis tu testes en joueur normal 💬.
+
+💬 **C'est Claude qui gère les versions** (quand passer à la suivante, quand archiver, ajouter des petites versions si besoin). Toi, tu donnes tes ressentis : ce qui manque, ce qui ne va pas.
 
 ### Pas dans la version 1 (plus tard) 💬 « oui, ça peut attendre »
 - arbre de compétences complet, Éveils, raretés au-delà d'Épique ;
@@ -137,28 +164,53 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 - ✅ **Taille du texte** (**F7**) : petit / normal / grand / très grand (« normal » 25 % plus grand qu'avant).
 - ✅ **Ombres** qui suivent l'heure : essayées au bac à sable, puis **activées dans Valcreux, les champs et la lisière**.
 - ✅ **Combat** (bac à sable **F2**, enclos « Arène d'entraînement » à droite du pont) : écran séparé, nom / niveau / barre de vie, 7 éléments (tableau dans `bible/01_monde.md`, modifiable), attaquer / défendre / objet / fuir, souris.
-  - ⬜ À polir : le héros se pose sur l'ennemi en attaquant ; animations d'épée du héros créé ; « [E] Combattre » sur les mannequins ; lier les 3 cœurs et les PV.
+  - ✅ Poli (2026-12-05) : l'attaquant s'arrête devant sa cible (selon sa vraie largeur) ; vrai coup d'épée et blessure du héros créé ; « [E] Combattre » sur les mannequins ; 3 cœurs = 60 PV (1 cœur = 20 PV, règle dans la bible « Vie et armures ») sur la fiche et en haut à gauche de la carte avec les pièces ; fiche qui tremble après un gros coup ; « Le loup attaque ! ».
 - ✅ **Distances du monde** : `plans/DISTANCES.md` (temps de marche voulus, règles des sorties).
 - ✅ Bug corrigé : pendant un changement de carte, un personnage pouvait se ranger dans l'ancienne carte (vu sur les captures, test ajouté).
 - ⬜ Le look du créateur n'est pas encore chargé au lancement (ce sera dans l'ouverture de la 0.2).
 - ⬜ Crédits des packs LPC « bluecarrot » (ferme et cultures).
-- ⬜ Ensuite : dialogues avec choix, ramasser + sac, coffres et bibliothèques, animaux, lampes et panneaux revus, ouverture animée.
+- ✅ **Ramasser, sac, coffres et bibliothèques** (comme Minecraft) : essayés au bac à sable (F2, en bas au milieu), puis mis dans le jeu (coffre et livres chez Aldren, livres d'Ysolde, pommes du verger, cèpes et trèfle à la Lisière). Sac : touche **I** ou **Tab**. 22 tests.
+- ⬜ Ensuite : dialogues avec choix, animaux, lampes et panneaux revus, ouverture animée.
 
+
+## 💡 IDÉES (pas encore décidées)
+
+> Ajoute ici tes idées : on décidera ensemble quand les faire.
+
+- 💬 **Émotes et marqueurs** (« les émotes ont du potentiel ») : « ! » doré = mission, « ? » = rendre compte, émotions dans la journée (peur, chant, colère, sommeil), réactions à tes actions. Inspiré de Stardew Valley et Pokémon. → ⬜ Prévu (v0.2).
+- 💬 **Monde vivant** : beaucoup d'objets et d'animaux, variés selon le lieu (village, ville, région, maison). → ⬜ Grand stock d'objets LPC à télécharger.
+- 💬 **Grandes villes** : plus ou moins de monde selon l'heure, des choses à voir tous les quelques pas.
+- 💬 **Petits services** : rares, et toujours avec un intérêt (récompense, amitié, mission).
+- **Recherche du 2026-12-05 (jeux du genre)** :
+  - porte qui s'ouvre (animation + son) ;
+  - sons de pas selon le sol (bois sur le pont) ;
+  - fumée des cheminées ;
+  - papillons le jour, lucioles la nuit ;
+  - eau animée, herbe qui bouge, oiseaux qui s'envolent ;
+  - petites phrases des villageois au passage (bulles, sans boîte) et émotes (« ! », « ... ») ;
+  - sons d'ambiance (rivière, oiseaux, grillons) ;
+  - pluie ;
+  - « bips » de texte doux (désactivables), texte qui fait une petite pause aux points, maintenir E pour un texte rapide.
+- 💬 **Jeter des objets** : ils restent visibles au sol et ne disparaissent pas. On peut les ramasser à nouveau ; ils peuvent être volés en notre absence, sinon ils ne bougent pas.
+  → Noté dans « Pas dans la version 1 » (objets posés au sol).
+- 💬 **Souris** : dans les menus, l'inventaire (agrandi grâce à des grimoires ou des sacs ?), le choix de l'ennemi à attaquer, etc.
+  → Pris en compte dans la version 1 : souris dans les menus, le sac (glisser-déposer), le combat et les dialogues. Le sac grandit avec des sacs, puis avec le stockage du Système.
+- 💬 **Moins de choix de conversation** : dans l'ancienne version, on avait tout de suite 6 choix qui se répétaient.
+  - On garde 2 choix au début d'une conversation, ou plus si ça a un intérêt.
+  - Jusqu'à 6 choix seulement pendant une conversation profonde.
+  - Chaque PNJ peut devenir profond, mais petit à petit : des choix se débloquent avec les quêtes, l'amitié, etc.
+  - Le choix « insulter » était trop fort par rapport aux autres et mal fait.
+  → Pris en compte : 2 choix simples dans la version 1. Les « dialogues profonds » sont prévus plus tard, avec des tons mesurés à la place d'« insulter ».
+
+---
 
 ## ⬜ 6. ENSUITE (après la version 1)
 
+- ⬜ 💬 **Arbre de l'histoire en page web** (modifiable par toi), peut-être sur le site mis de côté : Claude te le rappelle après la v1 ; tu diras comment le site doit être, ou Claude proposera des illustrations.
+- ⬜ Plus de choix dans le créateur de personnage.
+- ⬜ Plus d'éléments (Glace, Poison, Vent, Métal, Esprit...).
 - ⬜ Suivre la conception du jeu (partie 9) et réaliser un jeu complet. Ensuite, tu décides ce qu'il faut modifier ou changer, ce que j'ai mal fait, les bugs, etc.
-- **Raretés des armes**, de la moins puissante à la plus puissante :
-  1. Gris : Commune
-  2. Vert : Atypique
-  3. Bleu : Rare
-  4. Violet : Épique
-  5. Orange : Légendaire
-  6. Cyan (bleu clair) : Exotique, une arme spéciale avec un effet particulier.
-  7. Or : Mythique, une arme très rare, souvent obtenue auprès d'un boss ou lors d'un événement.
-  8. Rouge : **Primordiale** 💬 (tu m'avais laissé décider ; décidé le 2026-12-04)
-  9. Noir : **Abyssale** 💬 (décidé le 2026-12-04)
-  10. Blanc : **Divine** 💬 (décidé le 2026-12-04)
+
 
 
 
@@ -170,10 +222,15 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 - **Rapports de test** : dans `RAPPORTS.md` (nouveau fichier). Ce fichier-ci reste court.
 - **Style** : on reste **médiéval-fantasy** (ressources LPC, histoire). Le confort « moderne » en version fantasy (temple de soin, garde-manger...).
 - **Système** : fenêtres en parchemin, encre d'or et runes (pas de bleu futuriste).
-- **Ressources** : pièces (dès le début), gemmes (chapitre 1-2), points de compétence, **Éclats** (améliorer les objets OU les absorber → Faim).
+- **Ressources** : pièces (dès le début), gemmes (chapitre 1-2), points de compétence, **Éclats** (seulement pour améliorer les objets).
+- 💬 **Pas de Faim, plus d'absorption** dans l'histoire : les fins dépendent des autres choix clés et des relations (bible en cours de réécriture).
+- 💬 **Cœurs validés** : 1 cœur = 20 PV, 3 cœurs au début, armures = demi-cœurs gris, soin lent hors combat et complet en dormant.
+- 💬 **Éléments** : noms simples comme Pokémon (Feu, Eau, Plante, Terre, Foudre, Lumière, Ténèbres) ; 7 pour commencer, d'autres plus tard.
+- 💬 **Style** : on reste médiéval-fantasy, pas d'essai moderne.
+- 💬 **Modes de travail** : MODE AUTO / MODE DUO.
 - **Vie** : 3 cœurs au début ; armures de plusieurs classes avec bonus (comme Minecraft).
 - **Monde** : de vraies distances entre les lieux (`plans/DISTANCES.md`), sorties loin des entrées.
-- **Combat** : nom, niveau, barre de vie de chaque combattant ; 7 éléments (un par Primordial) avec forces et faiblesses.
+- **Combat** : nom, niveau, barre de vie de chaque combattant ; éléments avec forces et faiblesses.
 - **Plus tard** : familiers qui suivent et combattent (après la v1).
 - **Bac à sable** = village d'entraînement rempli de fonctions à tester (arène de combat, coffres, Système simple...).
 
@@ -237,33 +294,6 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
   - effets et ambiances immersifs (packs gratuits).
 - **Bible** : fichiers dans `bible/` + **page web interactive** (graphe) alimentée par des tableaux.
 
-
----
-
-## 💡 8. IDÉES (pas encore décidées)
-
-> Ajoute ici tes idées : on décidera ensemble quand les faire.
-
-- **Recherche du 2026-12-05 (jeux du genre)** :
-  - porte qui s'ouvre (animation + son) ;
-  - sons de pas selon le sol (bois sur le pont) ;
-  - fumée des cheminées ;
-  - papillons le jour, lucioles la nuit ;
-  - eau animée, herbe qui bouge, oiseaux qui s'envolent ;
-  - petites phrases des villageois au passage (bulles, sans boîte) et émotes (« ! », « ... ») ;
-  - sons d'ambiance (rivière, oiseaux, grillons) ;
-  - pluie ;
-  - « bips » de texte doux (désactivables), texte qui fait une petite pause aux points, maintenir E pour un texte rapide.
-- 💬 **Jeter des objets** : ils restent visibles au sol et ne disparaissent pas. On peut les ramasser à nouveau ; ils peuvent être volés en notre absence, sinon ils ne bougent pas.
-  → Noté dans « Pas dans la version 1 » (objets posés au sol).
-- 💬 **Souris** : dans les menus, l'inventaire (agrandi grâce à des grimoires ou des sacs ?), le choix de l'ennemi à attaquer, etc.
-  → Pris en compte dans la version 1 : souris dans les menus, le sac (glisser-déposer), le combat et les dialogues. Le sac grandit avec des sacs, puis avec le stockage du Système.
-- 💬 **Moins de choix de conversation** : dans l'ancienne version, on avait tout de suite 6 choix qui se répétaient.
-  - On garde 2 choix au début d'une conversation, ou plus si ça a un intérêt.
-  - Jusqu'à 6 choix seulement pendant une conversation profonde.
-  - Chaque PNJ peut devenir profond, mais petit à petit : des choix se débloquent avec les quêtes, l'amitié, etc.
-  - Le choix « insulter » était trop fort par rapport aux autres et mal fait.
-  → Pris en compte : 2 choix simples dans la version 1. Les « dialogues profonds » sont prévus plus tard, avec des tons mesurés à la place d'« insulter ».
 
 ---
 
