@@ -270,6 +270,7 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
   - Guidage : journal + marqueurs dorés + panneaux.
   - Après la catastrophe : maisons brûlées, cicatrice de la Brèche, reconstruction, musique triste, quêtes secondaires (l'histoire principale s'arrête là).
 - 💬 **Décors** : Hautegarde = forteresse vivante ; météo + une saison par chapitre (fin de l'été / début de l'automne au chapitre 1) ; la Mine Chantante = cristaux qui chantent.
+- 💬 **Bases à polir d'abord** : boutique + journal de quêtes, sons dans le jeu (Claude choisit les musiques ; un juke-box au village d'essai pour tout écouter), météo + saison au bac à sable, Valcreux/champs/lisière plus vivants avec les nouveaux décors.
 - 💬 **Jeu** : monstres visibles sur la carte (+ hasard dans les herbes et les donjons) ; points de stats à répartir à chaque niveau ; sauvegarde comme décidé (auto + libre dehors + autels dans les donjons, plusieurs parties) ; boutiques en fenêtre façon Minecraft.
 - **Vie** : 3 cœurs au début ; armures de plusieurs classes avec bonus (comme Minecraft).
 - **Monde** : de vraies distances entre les lieux (`plans/DISTANCES.md`), sorties loin des entrées.
