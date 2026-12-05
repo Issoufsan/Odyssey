@@ -6,4 +6,4 @@ tests/resultats.txt
 captures/*.png
 tests/sortie_complete.txt
 
-captures/
+/captures/

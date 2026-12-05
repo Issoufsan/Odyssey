@@ -144,8 +144,17 @@ La version est alors **archivée** (copie complète datée dans `archives/`), et
   - 8 h : Mira va au puits.
   - Le soir (19-20 h), chacun rentre chez soi par sa porte.
   - La nuit, si tu frappes chez Bram : « Chut ! Bram dort. »
-- 🔨 **Champs et moulin** (avec les intérieurs du moulin et de la ferme) : construction en cours, d'après le plan validé.
-- 🔨 **La Lisière** (avec la cabane d'Ysolde, et Willem qui garde la route du Bois) : construction en cours.
+- ✅ **Champs et moulin** (sortie SUD de Valcreux) :
+  - le moulin à roue animée (on entre, Bertrand), la ferme des Gaudin (on entre, Margot) ;
+  - l'étang, les champs, l'épouvantail et le chapeau de Léna, le poulailler, le verger, les ruches ;
+  - le ponton avec Tobias, le lavoir avec Pia, Gilles sous le chêne ;
+  - la pierre secrète aux 7 glyphes, la barrière fermée à l'est.
+- ✅ **La Lisière** (sortie NORD de Valcreux) :
+  - le Vieux Chêne au carrefour, Willem qui garde la route du Bois (on ne passe pas en v0.1) ;
+  - la passerelle et la cabane d'Ysolde (on entre), le camp d'Osric ;
+  - les secrets : un gué vers une clairière cachée (lucioles la nuit), un arbre creux ;
+  - 2 petits détails vivants : la hache d'Osric, les champignons d'Ysolde.
+- ⬜ Crédits des nouveaux graphismes (packs LPC « bluecarrot » : ferme et cultures) à ajouter dans les crédits.
 - ✅ **Scènes animées** (bac à sable, **F5**, puis touche **1** = ouverture du jeu, touche **2** = rencontre). Caméra, zoom, tremblement, PNJ qui marchent, émotes (« ! », « ? », « ... », « ♥ »), dialogues, fondus, ciel qui se fend, 7 lumières. 11 tests. Reste à faire : portraits dans les dialogues, son.
 
 ### Retours de tes tests

@@ -5,6 +5,7 @@
 extends TestBase
 
 const BAC := "res://jeu/essai/bac_a_sable.tscn"
+const CARTES_PONTS := ["res://jeu/cartes/valcreux/valcreux.tscn", "res://jeu/cartes/valcreux/lisiere.tscn", "res://jeu/cartes/valcreux/champs.tscn", BAC]   # Les cartes qui ont un pont.
 const HEROS := "res://assets/graphismes/lpc/personnages/hero1/standard"
 
 
@@ -253,7 +254,7 @@ func test_pont_large() -> void:
 # on peut marcher (le chemin arrive là), et on traverse le pont d'un bout à l'autre.
 func test_tous_les_ponts_sont_alignes() -> void:
 	var nb := 0
-	for chemin in ["res://jeu/cartes/valcreux/valcreux.tscn", BAC]:
+	for chemin in CARTES_PONTS:
 		var z: Zone = load(chemin).instantiate()
 		lanceur.add_child(z)
 		for p in z.get_children().filter(func(n): return n is Pont):
@@ -265,7 +266,7 @@ func test_tous_les_ponts_sont_alignes() -> void:
 					for x in [p.debut - 1, p.fin + 1]:                        # la terre y arrive pleine, des 2 côtés.
 						egal(z.cases_chemin.get(Vector2i(x, y), 0), 15, "%s : le chemin n'arrive pas droit sur le pont en (%d, %d)" % [chemin.get_file(), x, y])
 		z.free()
-	verifier(nb >= 2, "Ponts introuvables")
+	verifier(nb >= 4, "Ponts introuvables")
 
 
 # Petite pièce : la caméra reste centrée (pas de vide gris d'un côté).
@@ -296,7 +297,7 @@ func test_interieurs_centres() -> void:
 # 3e bug du pont (vidéo) : on longeait le pont À TRAVERS ses rambardes. Les cases sous les rambardes
 # (juste au-dessus et au-dessous du tablier) sont solides, sur toutes les cartes, et aucun objet n'y est posé.
 func test_rambardes_solides() -> void:
-	for chemin in ["res://jeu/cartes/valcreux/valcreux.tscn", BAC]:
+	for chemin in CARTES_PONTS:
 		var z: Zone = load(chemin).instantiate()
 		lanceur.add_child(z)
 		for p in z.get_children().filter(func(n): return n is Pont):
@@ -310,7 +311,7 @@ func test_rambardes_solides() -> void:
 # Bug vu en jeu (2026-12-05) : le pont n'était pas centré sur le ruisseau (1,5 case de bois d'un côté, 2,6 de l'autre).
 # Règle pour TOUS les ponts : il dépasse de l'eau d'autant à gauche qu'à droite (exactement autant).
 func test_ponts_centres_sur_l_eau() -> void:
-	for chemin in ["res://jeu/cartes/valcreux/valcreux.tscn", BAC]:
+	for chemin in CARTES_PONTS:
 		var z: Zone = load(chemin).instantiate()
 		lanceur.add_child(z)
 		for p in z.get_children().filter(func(n): return n is Pont):

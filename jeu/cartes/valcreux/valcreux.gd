@@ -324,9 +324,9 @@ func _sortie(nom: String, cases_sortie: Rect2i, cible: String, arrivee: Vector2i
 
 func _sorties() -> void:
 	# (Les zones voisines ne sont pas encore construites : zones PROVISOIRES, avec un chemin de retour.)
-	_sortie("VersLisiere", Rect2i(27, 0, 6, 1), "res://jeu/essai/provisoire_lisiere.tscn", Vector2i(15, 18), Vector2i.UP, false, "La Lisière")
+	_sortie("VersLisiere", Rect2i(27, 0, 6, 1), "res://jeu/cartes/valcreux/lisiere.tscn", Vector2i(30, 27), Vector2i.UP, false, "La Lisière")   # La vraie Lisière (plan validé).
 	_sortie("VersHautegarde", Rect2i(55, 18, 1, 6), "res://jeu/essai/provisoire_route.tscn", Vector2i(1, 10), Vector2i.RIGHT, true, "La Vieille Route (vers Hautegarde)")
-	_sortie("VersChamps", Rect2i(17, 43, 6, 1), "res://jeu/essai/provisoire_champs.tscn", Vector2i(15, 3), Vector2i.DOWN, false, "Champs et moulin")
+	_sortie("VersChamps", Rect2i(17, 43, 6, 1), "res://jeu/cartes/valcreux/champs.tscn", Vector2i(19, 2), Vector2i.DOWN, false, "Champs et moulin")
 
 
 # ------------------------------------------------------------------ 5. LES VILLAGEOIS (provisoire)

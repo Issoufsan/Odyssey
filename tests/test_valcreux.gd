@@ -4,10 +4,12 @@
 extends TestBase
 
 const DEPART := Vector2i(6, 16)   # Devant la maison d'Aldren (là où le jeu commence).
+const VALCREUX := "res://jeu/cartes/valcreux/valcreux.tscn"   # Le village.
+const CARTES := [VALCREUX, "res://jeu/cartes/valcreux/lisiere.tscn", "res://jeu/cartes/valcreux/champs.tscn"]   # Les cartes construites (objets vérifiés sur chacune).
 
 
-func _carte() -> Zone:
-	var z: Zone = load("res://jeu/cartes/valcreux/valcreux.tscn").instantiate()
+func _carte(chemin := VALCREUX) -> Zone:
+	var z: Zone = load(chemin).instantiate()
 	lanceur.add_child(z)
 	return z
 
@@ -102,7 +104,12 @@ func _rect_dessin(n: Node2D) -> Rect2:
 
 # Deux objets ne bloquent jamais la même case (un objet posé DANS un autre, ou dans un mur).
 func test_aucun_objet_dans_un_autre() -> void:
-	var z: Zone = _carte()
+	for chemin in CARTES:                                     # Sur chaque carte construite.
+		_aucun_objet_dans(chemin)
+
+
+func _aucun_objet_dans(chemin: String) -> void:
+	var z: Zone = _carte(chemin)
 	var qui := {}
 	var erreurs := []
 	for n in z.get_children():
@@ -112,14 +119,19 @@ func test_aucun_objet_dans_un_autre() -> void:
 			if qui.has(c) and qui[c] != n:
 				erreurs.append("%s et %s en %s" % [_nom(qui[c]), _nom(n), c])
 			qui[c] = n
-	verifier(erreurs.is_empty(), "Objets l'un dans l'autre : " + ", ".join(erreurs.slice(0, 8)))
+	verifier(erreurs.is_empty(), chemin.get_file() + " : objets l'un dans l'autre : " + ", ".join(erreurs.slice(0, 8)))
 	z.free()
 
 
 # Les objets « seuls » (lampadaires, statue, brasero, torches, panneaux...) ne sont jamais dessinés
 # par-dessus un autre objet ou une maison.
 func test_objets_seuls_bien_degages() -> void:
-	var z: Zone = _carte()
+	for chemin in CARTES:                                     # Sur chaque carte construite.
+		_objets_seuls_dans(chemin)
+
+
+func _objets_seuls_dans(chemin: String) -> void:
+	var z: Zone = _carte(chemin)
 	var seuls := z.get_children().filter(func(n): return n is Decor and SOLITAIRES.has(n.type))
 	var autres := z.get_children().filter(func(n): return (n is Decor and not n.type.begins_with("herbe") and not n.type.begins_with("fleur")) or n is Maison)
 	var erreurs := []
@@ -131,9 +143,11 @@ func test_objets_seuls_bien_degages() -> void:
 			# Devant une maison, un lampadaire peut passer sur le mur (normal). DERRIÈRE, il est caché par le toit : interdit.
 			if b is Maison and a.position.y >= b.position.y:
 				continue
+			if b is Decor and b.case_ancrage() == a.case_ancrage():   # Posé exprès dessus (la marmite sur le feu d'Ysolde).
+				continue
 			if ra.intersects(_rect_dessin(b)):
 				erreurs.append("%s %s / %s" % [_nom(a), a.case_ancrage(), _nom(b)])
-	verifier(erreurs.is_empty(), "Objets dessinés l'un sur l'autre : " + ", ".join(erreurs.slice(0, 10)))
+	verifier(erreurs.is_empty(), chemin.get_file() + " : objets dessinés l'un sur l'autre : " + ", ".join(erreurs.slice(0, 10)))
 	z.free()
 
 

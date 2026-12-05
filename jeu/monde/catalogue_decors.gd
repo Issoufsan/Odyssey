@@ -53,6 +53,11 @@ const TAILLEUR := "res://assets/graphismes/lpc/metiers/tailleur/lpc-tailor/lpc-t
 const FENETRES := "res://assets/graphismes/lpc/batiments/portes_fenetres/lpc-windows-doors-v2/lpc-windows-doors-v2/windows-doors.png"  # Fenêtres et portes.
 const SOLS := "res://assets/graphismes/lpc/interieurs/sols/lpc-floors/lpc-floors/floors.png"  # Les sols (et les tapis).
 const PAINS := "res://assets/graphismes/lpc/objets/nourriture/lpc-food-v2/lpc-food-v2/bread-pastry.png"  # Pains et tartes.
+const FERME_BC := "res://assets/graphismes/lpc/divers/ferme_bluecarrot/barn.png"              # [LPC] Farm (bluecarrot16) : ruches, poulailler, meule, baratte.
+const ROUE := "res://assets/graphismes/lpc/divers/ferme_bluecarrot/water-wheel.png"         # [LPC] Farm : la roue à aubes animée (4 images de 64 x 96).
+const CULTURES := "res://assets/graphismes/lpc/divers/cultures_bluecarrot/crops.png"        # [LPC] Crops (bluecarrot16...) : citrouilles, choux.
+const BLE := DOSSIER_FERME + "wheat.png"                                                    # Le champ de blé (bloc de 3 x 3 tuiles).
+const POULE := "res://assets/graphismes/lpc/animaux/chickens/chicken.png"                   # Les poules (3 images par direction).
 
 # Quelques formes de cases qui reviennent souvent.
 const UNE := [Vector2i(0, 0)]                                                      # 1 case.
@@ -199,6 +204,38 @@ const DECORS := {
 	"mais": {"categorie": "village", "image": PLANTES, "region": Rect2(194, 193, 28, 62), "bloque": RIEN},  # Grand pied de maïs.
 	"semis": {"categorie": "village", "image": PLANTES, "region": Rect2(35, 299, 26, 18),         # Petite butte de terre semée.
 		"bloque": RIEN, "au_sol": true},                                                          # Tout plat.
+	# --- Champs et moulin (ajoutés le 2026-12-05) ---
+	"ble": {"categorie": "village", "image": BLE, "region": Rect2(0, 64, 32, 32),                # Champ de blé : 9 morceaux (0 = coin haut-gauche...
+		"variantes": [Rect2(32, 64, 32, 32), Rect2(64, 64, 32, 32), Rect2(0, 96, 32, 32), Rect2(32, 96, 32, 32),  # ... 1 haut, 2 coin haut-droit, 3 gauche, 4 milieu,
+			Rect2(64, 96, 32, 32), Rect2(0, 128, 32, 32), Rect2(32, 128, 32, 32), Rect2(64, 128, 32, 32)],  # 5 droite, 6 coin bas-gauche, 7 bas, 8 coin bas-droit).
+		"au_sol": true, "bloque": RIEN},                                                          # Plat (la clôture du champ empêche d'y entrer).
+	"citrouille": {"categorie": "village", "image": CULTURES, "region": Rect2(864, 224, 32, 32),  # Grosse citrouille sur sa tige.
+		"variantes": [Rect2(864, 161, 32, 27)], "bloque": RIEN},                                  # Variante 1 : plus petite. On marche entre.
+	"chou": {"categorie": "village", "image": CULTURES, "region": Rect2(98, 550, 30, 22),         # Un chou vert.
+		"variantes": [Rect2(160, 553, 31, 20), Rect2(65, 549, 31, 23)], "bloque": RIEN},          # 1 = chou rouge, 2 = salade.
+	"roue_a_aubes": {"categorie": "village", "image": ROUE, "region": Rect2(0, 0, 64, 96),        # La roue à aubes du moulin (animée).
+		"images": [Rect2(0, 0, 64, 96), Rect2(0, 96, 64, 96), Rect2(0, 192, 64, 96), Rect2(0, 288, 64, 96)], "vitesse": 5.0,  # 4 images.
+		"cases": DEUX, "texte": "La grande roue tourne, poussée par l'eau de l'étang. Ploc... ploc... ploc..."},  # 2 cases ; on peut la regarder.
+	"ruche": {"categorie": "village", "image": FERME_BC, "region": Rect2(225, 1017, 31, 39),     # Ruche de paille tressée.
+		"variantes": [Rect2(193, 1025, 31, 31), Rect2(257, 1012, 31, 44)],                        # 1 = petite, 2 = haute.
+		"texte": "Des ruches de paille. Ça bourdonne... Mieux vaut ne pas y mettre la main."},     # On peut la regarder.
+	"poulailler": {"categorie": "village", "image": FERME_BC, "region": Rect2(200, 1060, 47, 88),  # Petit poulailler de bois sur pattes.
+		"cases": DEUX, "haut": true, "pied": 40,                                                  # 2 cases ; le toit s'efface derrière.
+		"texte": "Le poulailler des Gaudin. Ça caquette à l'intérieur."},                         # On peut le regarder.
+	"meule_de_foin": {"categorie": "village", "image": FERME_BC, "region": Rect2(230, 1167, 51, 69),  # Grande meule de foin.
+		"cases": DEUX, "haut": true, "pied": 32},                                                 # 2 cases ; le haut s'efface derrière.
+	"baratte": {"categorie": "interieur", "image": FERME_BC, "region": Rect2(99, 1254, 25, 46)},  # Baratte à beurre.
+	"presse_fromage": {"categorie": "interieur", "image": FERME_BC, "region": Rect2(192, 1251, 32, 49)},  # Presse à fromage.
+	"poule": {"categorie": "village", "image": POULE, "region": Rect2(0, 96, 32, 32),            # Une poule (animée : elle picore).
+		"images": [Rect2(0, 96, 32, 32), Rect2(32, 96, 32, 32), Rect2(64, 96, 32, 32), Rect2(32, 96, 32, 32)], "vitesse": 2.5,
+		"texte": "Cot... cot... codèt !"},                                                        # On peut la regarder.
+	"ponton": {"categorie": "village", "image": BASE, "region": Rect2(704, 608, 96, 64),          # Ponton de pêche (planches + pieux, 3 cases).
+		"cases": [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, -1), Vector2i(1, -1), Vector2i(2, -1)],  # Le plancher (haut) et les pieux (bas).
+		"bloque": RIEN, "au_sol": true, "decalage": Vector2(0, -64)},                             # Plat : on marche sur le plancher.
+	"lavoir": {"categorie": "village", "image": BASE, "region": Rect2(544, 384, 32, 32),          # Bassin de pierre (le lavoir).
+		"texte": "Le lavoir. L'eau est fraîche ; on y lave le linge du hameau."},                 # On peut le regarder.
+	"meule_pierre": {"categorie": "interieur", "image": FORGERON, "region": Rect2(256, 368, 32, 26)},  # Meule de pierre ronde (posée à plat).
+	"meule_a_aiguiser": {"categorie": "interieur", "image": MENUISIER, "region": Rect2(128, 192, 32, 32)},  # Grosse meule sur son bâti.
 	"epouvantail": {"categorie": "village", "image": PANNEAUX, "region": Rect2(96, 3, 32, 61)},   # Épouvantail au chapeau rouge.
 
 	# ============================================================ VILLAGE : CIMETIÈRE
@@ -327,6 +364,29 @@ const DECORS := {
 		"variantes": [Rect2(224, 288, 32, 32), Rect2(256, 288, 32, 26)]},                         # D'autres couleurs.
 	"table_couture": {"categorie": "interieur", "image": TAILLEUR, "region": Rect2(384, 334, 64, 50), "cases": DEUX},  # Table de couture (2 cases).
 	"rouet": {"categorie": "interieur", "image": TAILLEUR, "region": Rect2(32, 2, 30, 30)},       # Rouet à filer.
+
+	# ============================================================ LA LISIÈRE (forêt, cabane d'Ysolde, oratoire) : ajoutés le 2026-12-05
+	"vieux_chene": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(929, 902, 95, 117),   # Le Vieux Chêne : le dessin du chêne, que la carte AGRANDIT 2 fois (scale).
+		"decalage": Vector2(-40, -117),                                                           # Recentré pour qu'une fois agrandi, le tronc soit sur la case d'ancrage.
+		"cases": [Vector2i(-1, 0), Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, -1)],              # Le gros tronc (une fois agrandi)...
+		"haut": true, "pied": 28},                                                                # ... bloque ; le feuillage s'efface.
+	"pilier_lierre": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(640, 387, 32, 93),  # Vieux pilier de pierre couvert de lierre.
+		"haut": true, "pied": 32},                                                                # Le haut s'efface si le héros passe derrière.
+	"pilier_brise": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(608, 485, 32, 91),   # Pilier de pierre fendu (l'oratoire de Sylve).
+		"haut": true, "pied": 32},                                                                # (pareil)
+	"simples": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(295, 839, 19, 21),   # Herbes médicinales (jardin de simples).
+		"variantes": [Rect2(357, 809, 18, 21), Rect2(328, 842, 12, 20)], "bloque": RIEN},         # 3 sortes ; on marche à côté sans être gêné.
+	"buisson_baies": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(417, 864, 31, 30),  # Buisson couvert de baies rouges.
+		"texte": "Des baies bien mûres. Ysolde dit qu'il ne faut manger que les rouges... ou était-ce les noires ?"},  # On peut le regarder.
+	"herbes_sechees": {"categorie": "interieur", "image": TERRAIN, "region": Rect2(357, 809, 18, 21), "bloque": RIEN, "au_sol": true,  # Bouquet d'herbes qui sèche, pendu au mur.
+		"variantes": [Rect2(295, 839, 19, 21), Rect2(384, 873, 31, 20)]},                         # 3 bouquets différents (herbes du terrain LPC).
+	"fioles": {"categorie": "interieur", "image": MAISON, "region": Rect2(289, 128, 31, 16), "bloque": RIEN,  # Fioles vertes, bleues et bocaux (sur une table).
+		"variantes": [Rect2(225, 128, 30, 17)]},                                                  # Variante 1 : un sac d'herbes et des bocaux.
+	"marmite": {"categorie": "interieur", "image": MAISON, "region": Rect2(257, 128, 15, 17), "bloque": RIEN},  # Petite marmite de fonte (le « chaudron »).
+	"alambic": {"categorie": "interieur", "image": MAISON, "region": Rect2(0, 354, 64, 60), "cases": DEUX},  # Table d'herboriste avec alambic et brûleur.
+	"table_bougie": {"categorie": "interieur", "image": MAISON, "region": Rect2(64, 352, 32, 30),  # Petite table avec une coupelle allumée.
+		"lumiere": {"position": Vector2(16, -24), "rayon": 70.0, "couleur": LUEUR_FLAMME, "puissance": 0.8, "scintille": true, "nuit_seulement": false}},  # Toujours allumée.
+	"mortier": {"categorie": "interieur", "image": MAISON, "region": Rect2(96, 399, 18, 17), "bloque": RIEN},  # Mortier et pilon (sur une table).
 }
 
 
