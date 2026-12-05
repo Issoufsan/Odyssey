@@ -11,6 +11,7 @@ const HEROS := "res://assets/graphismes/lpc/personnages/hero1/standard"
 const CARTES := [                                           # Les cartes à photographier.
 	"res://jeu/cartes/valcreux/valcreux.tscn",
 	"res://jeu/essai/bac_a_sable.tscn",
+	"res://jeu/essai/village_essai.tscn",                    # Le village d'essai (F2) : le carrefour des bacs à sable.
 	"res://jeu/cartes/valcreux/lisiere.tscn",
 	"res://jeu/cartes/valcreux/champs.tscn",
 	"res://jeu/essai/provisoire_route.tscn",

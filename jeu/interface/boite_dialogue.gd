@@ -3,6 +3,10 @@
 #   - si le texte s'écrit encore : il s'affiche d'un coup ;
 #   - sinon : réplique suivante (ou fermeture après la dernière).
 # Pendant qu'elle est ouverte, le héros ne bouge pas.
+# Sa hauteur ne bouge JAMAIS pendant une réplique (bug du 2026-12-05 : elle sautait au rythme du triangle « ▼ ») :
+#   - le triangle clignote en devenant transparent (il garde sa place) ;
+#   - la place des réponses (« Oui », « Non ») est gardée dès le début ;
+#   - si une réplique est trop longue pour l'écran, sa police rapetisse un peu (la boîte ne sort jamais de l'écran).
 
 class_name BoiteDialogue
 extends CanvasLayer
@@ -11,6 +15,9 @@ signal fini              # Envoyé quand la dernière réplique est fermée.
 signal choisi(index: int)   # Envoyé quand on a choisi une réponse (0 = la première : « Oui »...).
 
 const LETTRES_PAR_SECONDE := 45.0   # Vitesse d'écriture.
+const HAUTEUR_MAX := 0.9            # La boîte ne dépasse jamais 90 % de la hauteur de l'écran.
+const POLICE_MINI := 8              # La plus petite police permise pour une réplique trop longue.
+const MARGE_COTES := 12             # L'espace entre le bord doré et le texte, à gauche et à droite.
 
 var repliques: Array = []           # Les répliques à afficher, une par une.
 var index := 0                      # La réplique affichée.
@@ -22,6 +29,8 @@ var cadre: PanelContainer           # Le cadre de la boîte.
 var nom: Label                      # Le nom de celui qui parle.
 var texte: RichTextLabel            # Le texte.
 var suite: Label                    # Le petit triangle « suite ».
+var bas: MarginContainer            # Le bas de la boîte : le triangle OU les réponses (au même endroit).
+var hauteur_bouton := 0.0           # La hauteur d'un bouton de réponse (pour lui garder sa place).
 var ligne_choix: HBoxContainer      # Les boutons de réponse (« Oui », « Non »), sous la dernière réplique.
 var choix: Array = []               # Les réponses proposées (vide = pas de question).
 
@@ -39,8 +48,8 @@ func _ready() -> void:
 	style.border_color = Color(0.78, 0.64, 0.38)
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(4)
-	style.content_margin_left = 12
-	style.content_margin_right = 12
+	style.content_margin_left = MARGE_COTES
+	style.content_margin_right = MARGE_COTES
 	style.content_margin_top = 6
 	style.content_margin_bottom = 6
 	cadre.add_theme_stylebox_override("panel", style)
@@ -56,14 +65,18 @@ func _ready() -> void:
 	texte.fit_content = true                                  # La zone de texte prend la hauteur de TOUT le texte...
 	texte.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING   # ... même pendant qu'il s'écrit.
 	colonne.add_child(texte)
+	bas = MarginContainer.new()                               # Le bas : ses enfants sont posés L'UN SUR L'AUTRE.
+	colonne.add_child(bas)
 	ligne_choix = HBoxContainer.new()                         # Les réponses : des boutons (clavier ET souris).
 	ligne_choix.alignment = BoxContainer.ALIGNMENT_CENTER
 	ligne_choix.add_theme_constant_override("separation", 24)
-	colonne.add_child(ligne_choix)
+	ligne_choix.visible = false
+	bas.add_child(ligne_choix)
 	suite = Label.new()
 	suite.text = "▼"
 	suite.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	colonne.add_child(suite)
+	suite.modulate.a = 0.0                                    # Invisible au départ, mais il garde sa place.
+	bas.add_child(suite)
 	cadre.visible = false
 	appliquer_taille()                                        # Les tailles de police du réglage.
 	Reglages.taille_texte_changee.connect(appliquer_taille)   # Et à chaque changement du réglage.
@@ -80,12 +93,47 @@ func appliquer_taille() -> void:
 		b.add_theme_font_size_override("font_size", taille)
 	var hauteur_ligne := texte.get_theme_font("normal_font").get_height(taille)   # La hauteur d'une ligne.
 	texte.custom_minimum_size.y = ceilf(hauteur_ligne * 3.0)  # Au moins 3 lignes.
+	var essai := Button.new()                                 # Un bouton d'essai, pour mesurer sa hauteur...
+	essai.text = "Oui"
+	essai.add_theme_font_size_override("font_size", taille)
+	ligne_choix.add_child(essai)
+	hauteur_bouton = essai.get_combined_minimum_size().y      # ... (c'est la place gardée pour les réponses)...
+	essai.free()                                              # ... puis on l'enlève.
+	_reserver_bas()
 	_ajuster_hauteur()
 
 
+# Le bas de la boîte garde la place des réponses pendant TOUTE une conversation qui finit par une question
+# (sinon la boîte grandirait d'un coup quand les réponses apparaissent).
+func _reserver_bas() -> void:
+	bas.custom_minimum_size.y = 0.0 if choix.is_empty() else hauteur_bouton
+
+
+# Change la police du texte de la réplique (seulement si elle change : sinon Godot refait la mise en page).
+func _police_du_texte(taille: int) -> void:
+	if texte.get_theme_font_size("normal_font_size") != taille:
+		texte.add_theme_font_size_override("normal_font_size", taille)
+
+
 # La hauteur du cadre = celle de son contenu (nom + texte + réponses + triangle), collée en bas de l'écran.
+# Si c'est plus haut que HAUTEUR_MAX de l'écran, la police de la réplique rapetisse jusqu'à ce que ça tienne.
 func _ajuster_hauteur() -> void:
-	cadre.offset_top = cadre.offset_bottom - cadre.get_combined_minimum_size().y
+	var largeur := cadre.size.x - MARGE_COTES * 2             # La largeur du texte (connue tout de suite)...
+	if largeur > 0.0 and texte.size.x != largeur:
+		texte.size.x = largeur                                # ... pour mesurer la hauteur du texte sans attendre.
+	var limite := get_viewport().get_visible_rect().size.y * HAUTEUR_MAX   # La hauteur à ne pas dépasser.
+	var taille := Reglages.police(12)                         # La police prévue pour le réglage...
+	_police_du_texte(taille)
+	while taille > POLICE_MINI and _hauteur_du_contenu() > limite:   # ... trop haut : un cran plus petit.
+		taille -= 1
+		_police_du_texte(taille)
+	cadre.offset_top = cadre.offset_bottom - _hauteur_du_contenu()
+
+
+# La hauteur dont la boîte a besoin, recalculée TOUT DE SUITE (pas à l'image suivante).
+func _hauteur_du_contenu() -> float:
+	texte.update_minimum_size()                               # Le texte a pu changer : on oublie l'ancienne mesure.
+	return cadre.get_combined_minimum_size().y
 
 
 # Ouvre la boîte avec une ou plusieurs répliques. "qui" = le nom affiché (vide = pas de nom, ex : un panneau).
@@ -100,6 +148,7 @@ func ouvrir(lignes: Array, qui := "", reponses: Array = []) -> void:
 	nom.visible = qui != ""
 	ouverte = true
 	_ouverte_depuis = Engine.get_process_frames()
+	_reserver_bas()                                           # La place des réponses (ou pas).
 	cadre.visible = true
 	_afficher()
 
@@ -109,8 +158,12 @@ func _afficher() -> void:
 	ecrites = 0.0
 	texte.visible_characters = 0
 	for b in ligne_choix.get_children():
-		b.queue_free()
+		ligne_choix.remove_child(b)                           # Retiré tout de suite (la mesure ci-dessous ne le compte plus)...
+		b.queue_free()                                        # ... et détruit un peu plus tard (il envoie peut-être encore son clic).
 	ligne_choix.visible = false
+	suite.visible = true                                      # Le triangle reprend sa place (transparent).
+	suite.modulate.a = 0.0
+	_ajuster_hauteur()                                        # La bonne hauteur DÈS la 1re image (pas celle d'avant).
 
 
 # La dernière réplique est écrite : on montre les réponses (s'il y en a).
@@ -118,6 +171,7 @@ func _montrer_choix() -> void:
 	if choix.is_empty() or ligne_choix.visible or index != repliques.size() - 1:
 		return
 	ligne_choix.visible = true
+	suite.visible = false                                     # Les réponses prennent la place du triangle.
 	for i in choix.size():
 		var b := Button.new()
 		b.text = str(choix[i])
@@ -148,7 +202,8 @@ func _process(delta: float) -> void:
 	texte.visible_characters = int(ecrites)
 	if ecrit_en_entier():
 		_montrer_choix()
-	suite.visible = ecrit_en_entier() and not ligne_choix.visible and Engine.get_process_frames() % 60 < 40   # Le triangle clignote.
+	var montre := ecrit_en_entier() and not ligne_choix.visible and Engine.get_process_frames() % 60 < 40
+	suite.modulate.a = 1.0 if montre else 0.0                 # Le triangle clignote SANS changer la taille de la boîte.
 
 
 func ecrit_en_entier() -> bool:

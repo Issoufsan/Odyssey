@@ -117,6 +117,7 @@ const ENSEIGNES := {
 @export var nom_lieu := ""                                              # Le nom affiché devant la porte (« Boulangerie de Mère Odile »).
 @export var case_interieur := Vector2i(-1, -1)                          # Où l'on apparaît dedans ((-1, -1) = l'entrée de l'intérieur).
 @export var texte_porte_fermee := "C'est fermé. Tu frappes... Personne ne répond."  # Message quand on frappe.
+var sur_entree := Callable()                                            # Une fonction appelée quand on « entre » (ex : l'Atelier du créateur ouvre le créateur).
 
 var zone: Zone                                   # La carte où est posée la maison (pour bloquer ses cases).
 var toit: CanvasGroup                            # Tout ce qui fait partie du toit (il devient transparent d'un bloc).

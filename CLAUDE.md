@@ -23,13 +23,13 @@ RPG 2D pixel art (Godot 4.7.2, GDScript). L'utilisateur est débutant et parle f
 - S'inspirer des jeux du genre : faire une vraie recherche avant d'inventer une mécanique.
 
 ## RÈGLES D'EFFICACITÉ (demandées le 2026-12-05)
-- **Tout essai se fait D'ABORD dans le bac à sable** (F2). Décision de l'utilisateur (2026-12-05, « Travail en autonomie ») : une fonction testée (tests + images regardées) au bac à sable va ensuite dans le jeu SANS attendre sa validation ; le dire dans le rapport.
+- **Tout essai se fait D'ABORD dans un bac à sable** (F2 = village d'essai, d'où l'on marche vers chacun). Décision de l'utilisateur (2026-12-05, « Travail en autonomie ») : une fonction testée (tests + images regardées) au bac à sable va ensuite dans le jeu SANS attendre sa validation ; le dire dans le rapport.
 - **Un bug visuel signalé** : d'abord regarder sa vidéo agrandie AVEC la grille des cases, écrire ce qu'on voit, et vérifier que c'est bien CE problème avant de coder (le pont a été « corrigé » 3 fois à côté).
 - **Avancer sur plusieurs fonctions** : ne pas rester des heures sur un seul point. Des agents en parallèle sur des fonctions séparées, chacune dans son bac à sable.
 - Captures et tests complets : seulement à la fin d'une étape, pas après chaque petite retouche.
 
 ## LISTE DE VÉRIFICATION AVANT DE DIRE « TESTE »
-1. **Bac à sable d'abord** : chaque nouvelle fonction va dans `jeu/essai/bac_a_sable.gd` (touche F2 en jeu), puis dans le jeu.
+1. **Bac à sable d'abord** : chaque nouvelle fonction va dans un bac à sable de `jeu/essai/` (le sien, petit et séparé), relié au village d'essai (`village_essai.gd` : une sortie vers lui, et une sortie de retour à gauche du bac à sable), puis dans le jeu.
 2. **Tests** : `outils/verifier.sh` lance les tests et les captures.
    - Il faut 0 échec et 0 `SCRIPT ERROR`.
    - Chaque bug ou nouvelle fonction a son test. On vérifie le test en remettant le bug exprès : le test doit échouer.
@@ -41,6 +41,13 @@ RPG 2D pixel art (Godot 4.7.2, GDScript). L'utilisateur est débutant et parle f
 6. Mettre à jour `FEUILLE_DE_ROUTE.md` et lancer `python outils/suivi_temps.py`.
 7. `git commit` + `git push`. Dépôt privé : `Issoufsan/Odyssey`. Message terminé par la ligne Co-Authored-By.
 8. **Dire à l'utilisateur QUOI tester**, sous forme d'une liste courte et précise : où aller, quoi faire, ce qu'on doit voir.
+
+## Touches de test (seulement pendant le développement, dans `jeu/jeu.gd`)
+| Touche | Effet |
+|---|---|
+| **F1** | Le vrai jeu (Valcreux) |
+| **F2** | Le **village d'essai** : on marche vers chaque bac à sable (est : bac à sable principal ; nord : horaires ; sud : scènes animées, touches 1 et 2 ; ouest : émotes et marqueurs de quête), l'**Atelier du créateur** (personnage) et le panneau **Taille du texte** (E) |
+| **F12** | Avance l'heure de 2 h |
 
 ## Outils
 - Godot : `C:\Users\Sanogo\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe`

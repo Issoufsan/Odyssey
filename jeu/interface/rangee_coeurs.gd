@@ -3,6 +3,7 @@
 # Sert à deux endroits : la fiche du héros en combat (BarreVie) et le petit affichage de la carte (Hud).
 # Règle : 1 cœur = 20 PV (voir jeu/systemes/etat_heros.gd).
 # Les cœurs sont dessinés pixel par pixel (9 × 8 pixels), il n'y a pas d'image à charger.
+# "taille_pixel" agrandit le dessin (ex : 2 = chaque pixel du cœur fait 2 × 2 pixels du jeu).
 
 class_name RangeeCoeurs  # Utilisable partout sous le nom « RangeeCoeurs ».
 extends Control          # Un élément d'interface.
@@ -33,6 +34,7 @@ const GRIS_VIDE := Color(0.22, 0.23, 0.26)      # La moitié vide d'un cœur d'a
 var pv := 60                       # Les PV à montrer.
 var pv_max := 60                   # Les PV maximum (le nombre de cœurs = pv_max ÷ 20).
 var armure := 0                    # Les points d'armure (1 point = 1 demi-cœur gris).
+var taille_pixel := 1.0            # La taille d'un pixel du cœur (1 = taille d'origine, 9 × 8).
 
 
 func _init() -> void:
@@ -46,9 +48,27 @@ func definir(nouveaux_pv: int, nouveaux_pv_max: int, nouvelle_armure := 0) -> vo
 	pv = nouveaux_pv
 	pv_max = nouveaux_pv_max
 	armure = nouvelle_armure
-	custom_minimum_size = Vector2(largeur(), HAUTEUR_COEUR)  # Sa taille suit le nombre de cœurs.
+	_redimensionner()
+
+
+# Change la taille d'un pixel du cœur (agrandit toute la rangée).
+func changer_taille_pixel(nouvelle: float) -> void:
+	if is_equal_approx(nouvelle, taille_pixel):
+		return
+	taille_pixel = nouvelle
+	_redimensionner()
+
+
+# La taille de la rangée suit le nombre de cœurs et la taille des pixels ; puis on redessine.
+func _redimensionner() -> void:
+	custom_minimum_size = Vector2(largeur(), hauteur())
 	size = custom_minimum_size
 	queue_redraw()
+
+
+# La hauteur d'un cœur, en pixels du jeu.
+func hauteur() -> float:
+	return HAUTEUR_COEUR * taille_pixel
 
 
 # Le nombre de cœurs (rouges) dessinés.
@@ -61,12 +81,12 @@ func nombre_coeurs_armure() -> int:
 	return ceili(clampi(armure, 0, EtatHeros.ARMURE_MAX) / 2.0)
 
 
-# La largeur totale de la rangée, en pixels.
+# La largeur totale de la rangée, en pixels du jeu.
 func largeur() -> float:
 	var l := nombre_coeurs() * PAS - 1
 	if nombre_coeurs_armure() > 0:
 		l += ECART_ARMURE + nombre_coeurs_armure() * PAS
-	return l
+	return l * taille_pixel
 
 
 # L'état de chaque cœur, de gauche à droite : 2 = plein, 1 = demi, 0 = vide (pour l'affichage et les tests).
@@ -109,4 +129,4 @@ func _coeur(ou: Vector2, etat: int, plein: Color, reflet: Color, vide: Color) ->
 					couleur = reflet
 				else:
 					couleur = plein
-			draw_rect(Rect2(ou + Vector2(x, y), Vector2.ONE), couleur)
+			draw_rect(Rect2((ou + Vector2(x, y)) * taille_pixel, Vector2.ONE * taille_pixel), couleur)   # Un carré agrandi.

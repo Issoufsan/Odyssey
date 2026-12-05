@@ -49,4 +49,6 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	poser("tapis_long", 3, 6, 0)              # Un tapis à l'entrée.
 	poser("caisse", 9, 6)                     # Une caisse de farine, dans le coin.
 	# --- L'HABITANTE ---
-	habitant("Mère Odile", "lena", 4, 2, ["Bonjour, mon petit ! Le pain sort du four.", "Dis à Aldren que sa miche est prête, il l'oublie toujours."], Vector2i.DOWN, HorairesValcreux.ODILE, "Boulangerie")   # Là de 5 h à 6 h et de 7 h 30 à 20 h.
+	var odile := habitant("Mère Odile", "lena", 4, 2, ["Bonjour, mon petit ! Le pain sort du four.", "Dis à Aldren que sa miche est prête, il l'oublie toujours."], Vector2i.DOWN, HorairesValcreux.ODILE, "Boulangerie")   # Là de 5 h à 6 h et de 7 h 30 à 20 h.
+	odile.emotes_caractere.assign(["♪"])          # Elle chante en pétrissant (une note de temps en temps : voir pnj.gd).
+	odile.intervalle_emotes = 18.0                # (Toutes les 18 secondes environ.)

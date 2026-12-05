@@ -1,12 +1,13 @@
-# bac_a_sable_horaires.gd : le BAC À SABLE des villageois avec horaires (touche F4 en jeu).
+# bac_a_sable_horaires.gd : le BAC À SABLE des villageois avec horaires (F2 = village d'essai, puis le chemin du nord).
 # Une petite carte d'essai : 3 maisons (Bram, la boulangerie d'Odile, Mira), une place avec un puits,
 # un champ, et 3 villageois qui suivent leur emploi du temps (voir horaire.gd) + 1 promeneur SANS horaire.
-# F1 avance l'heure de 2 h : on voit les villageois partir au travail, flâner, rentrer, dormir.
+# F12 avance l'heure de 2 h : on voit les villageois partir au travail, flâner, rentrer, dormir.
 # (Essai seulement : les horaires iront dans Valcreux après validation.)
 
 extends Zone
 
 const TUILES := preload("res://jeu/monde/tuiles_exterieur.tres")   # Les tuiles LPC.
+const BAC_A_SABLE := preload("res://jeu/essai/bac_a_sable.gd")      # (pour sa fonction « sortie vers le village d'essai »)
 const LARGEUR := 30                                                # Taille de la carte, en cases.
 const HAUTEUR := 20
 const PLACE := Vector2i(13, 14)                                    # Le milieu de la place du village.
@@ -81,6 +82,7 @@ func _ready() -> void:
 	_pnj("Mira", "mira", Vector2i(17, 16), HORAIRE_MIRA, ["Je tire l'eau du puits le matin.", "À 15 h, je vais acheter du pain chez Odile."])
 	# Un villageois SANS horaire : il se promène au hasard, exactement comme avant.
 	_pnj("Promeneur", "roland", Vector2i(6, 17), [], ["Moi, je n'ai pas d'horaire : je me promène, jour et nuit."])
+	BAC_A_SABLE.ajouter_retour_village(self, VillageEssai.RETOUR_HORAIRES, Vector2i.DOWN, Rect2i(0, 10, 1, 3))   # Sortie à gauche : retour au village d'essai.
 
 
 # Une couche de terrain (terre, eau...), sous les personnages.

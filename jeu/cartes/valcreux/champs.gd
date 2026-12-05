@@ -226,6 +226,7 @@ func _champs() -> void:  # Les champs clôturés (plan : blé, maïs, choux, cit
 	_ble(Rect2i(28, 11, 3, 3))                                # Le blé...
 	var epouvantail := Decor.poser(self, "epouvantail", Vector2i(29, 13), 0, true)   # ... et l'épouvantail, planté dans le blé.
 	epouvantail.texte_perso = "L'épouvantail porte un joli chapeau rouge à ruban... C'est sûrement le chapeau que Léna cherche partout ! Le vent l'a déposé ici."
+	epouvantail.souvenir = "chapeau"                          # Le regarder : on s'en souvient (Léna aura un « ? » doré, voir emotes.gd).
 	_prendre(Rect2i(27, 10, 5, 5))
 	# Le champ de maïs.
 	Decor.poser_enclos(self, Rect2i(33, 10, 5, 5))            # La clôture...
@@ -458,6 +459,9 @@ func _habitants() -> void:
 		if chez_lui:                                          # puis son horaire le place (au travail, ou chez lui).
 			place = chez_lui.case_porte()
 		pnj.position = Vector2(place) * Personnage.TAILLE_CASE   # ... posé.
+		if h[1] == "Gilles":                                  # Gilles « surveille le chêne »... en dormant :
+			pnj.emotes_caractere.assign(["💤"])               #   des « Z » au-dessus de sa tête pendant sa sieste,
+			pnj.intervalle_emotes = 9.0                       #   assez souvent (il ronfle !).
 		add_child(pnj)                                        # Ajouté.
 
 

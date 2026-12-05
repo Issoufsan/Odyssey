@@ -1,4 +1,4 @@
-# bac_a_sable_scenes.gd : le BAC À SABLE des SCÈNES ANIMÉES (cinématiques), touche F5 en jeu.
+# bac_a_sable_scenes.gd : le BAC À SABLE des SCÈNES ANIMÉES (cinématiques) : F2 = village d'essai, puis le chemin du sud.
 # Une petite place de village avec 2 maisons, un puits, et 2 villageois : Mira (qui attend devant chez elle)
 # et Bram (qui se promène). Deux scènes d'essai, écrites avec Cinematique (jeu/scenes/cinematique.gd) :
 #   touche 1 : « Ouverture » : la nuit, le ciel se fend, sept lumières éclatent, une voix : « Pardonnez-nous. »,
@@ -9,6 +9,7 @@
 extends Zone                                                # Une carte (zone.gd), construite par le code.
 
 const TUILES := preload("res://jeu/monde/tuiles_exterieur.tres")   # Les tuiles LPC.
+const BAC_A_SABLE := preload("res://jeu/essai/bac_a_sable.gd")      # (pour sa fonction « sortie vers le village d'essai »)
 const LARGEUR := 30                                                # Taille de la carte, en cases.
 const HAUTEUR := 20                                         # (20 cases de haut.)
 const PLACE_MIRA := Vector2i(19, 9)                                # Là où Mira attend (devant sa maison).
@@ -47,6 +48,7 @@ func _ready() -> void:
 	Decor.poser(self, "tonneau", Vector2i(22, 9), 0)   # Un tonneau à côté de chez Mira.
 	mira = _pnj("Mira", "mira", PLACE_MIRA, false, ["Touche 2 : je viens te parler (scène « Rencontre »)."])   # Mira reste à sa place.
 	bram = _pnj("Bram", "bram", Vector2i(10, 15), true, ["Touche 1 : la scène d'ouverture du jeu."])          # Bram se promène.
+	BAC_A_SABLE.ajouter_retour_village(self, VillageEssai.RETOUR_SCENES, Vector2i.UP, Rect2i(0, 10, 1, 3))   # Sortie à gauche : retour au village d'essai.
 
 
 # Les touches 1 et 2 lancent les scènes (sauf si une scène, un dialogue ou un passage est déjà en cours).

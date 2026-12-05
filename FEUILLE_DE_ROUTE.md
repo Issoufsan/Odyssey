@@ -9,7 +9,7 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 ---
 
 ## 📍 REPRISE (mis à jour à chaque étape : si Claude s'arrête d'un coup, tout est ici)
-- **Dernière mise à jour :** 2026-12-06, soir (« veille » préparée : 96 % des tokens utilisés). **Mode : AUTO.**
+- **Dernière mise à jour :** 2026-12-06, soir (« veille » préparée : 96 % des tokens utilisés). **Mode : DUO.**
 - **Enregistré sur GitHub :** v0.1 complète ; sac, ramasser, coffres, bibliothèques ; animaux ; lampes et panneaux ; combat poli + 3 cœurs ; éléments simples ; bible sans absorption (231 tests).
 - **En cours (3 agents, NON enregistrés ; peuvent être coupés par la limite) :**
   1. corrections : cœurs/pièces plus grands, créateur fixe + Annuler, bug de la boîte de dialogue ;
@@ -45,7 +45,7 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 - ❓ **L'histoire sans absorption (bible réécrite le 2026-12-06) : tu valides ?**
   - **L'idée centrale :** quand le héros bat un fragment de dieu, le Système récolte **tout seul** son âme et la garde prisonnière. Ce n'est plus un choix du joueur. Le Système ment pour pousser le héros à tuer et à choisir la force.
   - **Le grand choix final :** **garder**, **détruire** ou **retourner** le Système (le « Métier »).
-  - **Les 5 fins :**
+  - **Les 5 fins :** #* Je ne veux pas m'ocuper de la fin en ce moment, je veux me concentrer sur l'idée central et la v1. Après on pourra introduire des choses qu'on n'as pas traité au prochains chapitres dans tous les cas, ou faire des changements, en mode, une histoire sans suite pour le moment. C'est le mieux, sinon on ce perd et on tourne en rond. Donc tu peux me poser les questions necessaires pour polir le chapititre 1.
     1. Ascension (sombre) : tu gardes le Métier, tu deviens le dieu unique.
     2. Possession : Liens faibles, tu perds le dernier combat, Séraphin prend ton corps.
     3. Rupture (douce-amère) : tu détruis le Métier, la magie disparaît.
@@ -53,14 +53,15 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
     5. Le Huitième (secrète) : tout réussi, tu confies le Métier à Sept.
   - **Petit détail :** Kael avait une « greffe d'Éclat » dans le corps. Elle devient une lame sertie d'un Éclat, pour garder la règle « Éclats = objets ». On garde la greffe ou la lame ?
   - Détails : `bible/03_scenario.md` (en haut, la note du changement) et `bible/graphe.html`.
-  - → Ta réponse :
+  - → 💬 Ta réponse : « Je ne veux pas m'occuper de la fin maintenant : idée centrale + v1. Une histoire sans suite pour le moment, on changera plus tard. Pose-moi les questions nécessaires pour polir le chapitre 1. » Et : « Toute l'histoire jusqu'à la fin du chapitre 1, tu gères ; fais un mini-final. »
+  - → ✅ Les 5 fins restent une **piste**, pas une décision. On se concentre sur le chapitre 1, qui aura son **mini-final**.
 
 ---
 
 ## 🔀 MODES DE TRAVAIL 💬 (2026-12-06)
 - **MODE AUTO** : Claude travaille seul et avance en boucle, sans rien te demander (règles ci-dessous). Il te dit ce qu'il a fait et quoi tester.
 - **MODE DUO** : comme avant : questions, choix, explications, validation.
-- Tu changes de mode en écrivant simplement « MODE AUTO » ou « MODE DUO ». **Mode actuel : AUTO.**
+- Tu changes de mode en écrivant simplement « MODE AUTO » ou « MODE DUO ». **Mode actuel : DUO.**
 
 ## 🌙 TRAVAIL EN AUTONOMIE (= MODE AUTO)
 - Claude avance seul vers la **version 1 complète**, **sans l'archiver** : tu la testeras.
@@ -249,7 +250,9 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 - 💬 **Cœurs validés** : 1 cœur = 20 PV, 3 cœurs au début, armures = demi-cœurs gris, soin lent hors combat et complet en dormant.
 - 💬 **Éléments** : noms simples comme Pokémon (Feu, Eau, Plante, Terre, Foudre, Lumière, Ténèbres) ; 7 pour commencer, d'autres plus tard.
 - 💬 **Style** : on reste médiéval-fantasy, pas d'essai moderne.
-- 💬 **Modes de travail** : MODE AUTO / MODE DUO.
+- 💬 **Modes de travail** : MODE AUTO / MODE DUO. En DUO : le plus de questions et de choix possible pendant que tu es là (pas pour ce que Claude gère seul).
+- 💬 **Priorités** : rassembler le maximum de ressources, s'organiser, polir les bases en **mode test**, PUIS l'histoire. Le jeu s'ouvre en mode test (pas l'intro à chaque lancement) ; l'histoire est accessible depuis le mode test.
+- 💬 **Histoire** : fins mises de côté ; Claude gère l'histoire jusqu'à la fin du chapitre 1, avec un mini-final.
 - **Vie** : 3 cœurs au début ; armures de plusieurs classes avec bonus (comme Minecraft).
 - **Monde** : de vraies distances entre les lieux (`plans/DISTANCES.md`), sorties loin des entrées.
 - **Combat** : nom, niveau, barre de vie de chaque combattant ; éléments avec forces et faiblesses.

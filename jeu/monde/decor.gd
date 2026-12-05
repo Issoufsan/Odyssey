@@ -245,14 +245,19 @@ func cases_bloquees() -> Array[Vector2i]:
 # Vrai si le héros peut « regarder » cet objet (panneau, tableau des quêtes...).
 var texte_perso := ""             # Un texte propre à CET objet (ex : la bibliothèque d'Aldren), sinon celui du catalogue.
 var action := ""                  # Une action spéciale quand on appuie sur E (ex : "dormir" pour un lit).
+var sur_action := Callable()      # Une fonction appelée quand on appuie sur E (ex : le panneau « Taille du texte » du village d'essai).
+var verbe_perso := ""             # Le mot affiché au-dessus de l'objet pour cette fonction (ex : « Changer »).
+var souvenir := ""                # Si non vide : regarder cet objet s'en « souvient » (Emotes.souvenirs ; ex : "chapeau" pour l'épouvantail).
 
 
 func est_interactif() -> bool:
-	return texte_perso != "" or action != "" or fiche.has("texte")   # Oui s'il a un texte ou une action.
+	return texte_perso != "" or action != "" or sur_action.is_valid() or fiche.has("texte")   # Oui s'il a un texte, une action ou une fonction.
 
 
 # Le texte à afficher quand le héros regarde l'objet ("" s'il n'y en a pas).
 func texte() -> String:
+	if souvenir != "":                                       # Un objet dont on se souvient (le chapeau de Léna...) :
+		Emotes.souvenir_vu(souvenir)                         #   le héros l'a vu (une quête peut avancer).
 	return texte_perso if texte_perso != "" else fiche.get("texte", "")
 
 

@@ -1,4 +1,4 @@
-# test_ombres.gd : les OMBRES qui suivent l'heure (jeu/monde/ombres.gd), essayées au bac à sable (F2).
+# test_ombres.gd : les OMBRES qui suivent l'heure (jeu/monde/ombres.gd), essayées au bac à sable (F2 puis le chemin de l'est du village d'essai).
 # On vérifie : l'ombre est plus courte à midi que le matin et le soir ; elle part à l'ouest le matin et à l'est
 # le soir ; la nuit, elle est presque invisible et toute droite ; elle change sans saut ; elle est dessinée SOUS
 # les personnages et les objets ; pas d'ombre de soleil dans une maison ; la règle du catalogue ; et c'est rapide.

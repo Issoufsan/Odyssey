@@ -455,6 +455,9 @@ func _habitants() -> void:
 		"Halte-là ! ... Ah, c'est toi, petit. Qu'est-ce que tu fais dehors à cette heure ?",
 		"La nuit, le Bois n'est pas sûr. On entend des choses, là-haut. Rentre chez Aldren, et vite.",
 	])
+	willem.emote_approche = "💧"                              # Le héros s'approche de la barrière : une goutte de sueur (il s'inquiète pour lui).
+	willem.emotes_nuit.assign(["💧", "..."])                 # La nuit, il entend « des choses, là-haut » : inquiet.
+	willem.intervalle_emotes = 20.0                           # (Une émote toutes les 20 secondes environ.)
 	willem.position = Vector2(30, RANGEE_BARRIERE + 1) * Personnage.TAILLE_CASE
 	add_child(willem)
 	# OSRIC, le bûcheron taciturne : à la coupe de bois. Il a perdu sa hache (petit détail vivant n° 1).

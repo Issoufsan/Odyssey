@@ -1,5 +1,5 @@
 # test_horaires.gd : les villageois avec un emploi du temps (horaire.gd + pnj.gd),
-# essayés dans le bac à sable des horaires (bac_a_sable_horaires.tscn, touche F4).
+# essayés dans le bac à sable des horaires (bac_a_sable_horaires.tscn : F2 puis le chemin du nord du village d'essai).
 # On vérifie : la bonne étape selon l'heure, le chemin qui contourne les obstacles, le PNJ qui arrive
 # au bon lieu à la bonne heure, qui rentre chez lui le soir, qui est absent (et dort) la nuit,
 # qui ressort le matin, et qu'un PNJ SANS horaire se comporte comme avant.

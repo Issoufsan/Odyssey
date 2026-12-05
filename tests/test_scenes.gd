@@ -1,5 +1,5 @@
 # test_scenes.gd : les SCÈNES ANIMÉES (cinématiques, jeu/scenes/cinematique.gd),
-# essayées dans leur bac à sable (jeu/essai/bac_a_sable_scenes.tscn, touche F5).
+# essayées dans leur bac à sable (jeu/essai/bac_a_sable_scenes.tscn : F2 puis le chemin du sud du village d'essai).
 # On vérifie : les étapes se jouent dans l'ordre, chacune attendue ; la scène finit et rend la main ;
 # le héros est bloqué pendant la scène ; "deplacer" arrive bien à destination ; après un fondu au noir,
 # l'image revient à la normale ; et les deux scènes du bac à sable (Ouverture, Rencontre) vont jusqu'au bout.
@@ -8,7 +8,7 @@ extends TestBase                                            # La base des tests 
 
 const BAC := "res://jeu/essai/bac_a_sable_scenes.tscn"                  # Le bac à sable des scènes.
 const HEROS := "res://assets/graphismes/lpc/personnages/hero1/standard"  # Le dessin du héros.
-const DEPART := Vector2i(13, 11)                                         # La case de départ du héros (comme avec F5).
+const DEPART := Vector2i(13, 11)                                         # La case de départ du héros (l'ancienne case de F5).
 
 var _sauve := []                                   # L'horloge d'avant le test (rendue à la fin).
 

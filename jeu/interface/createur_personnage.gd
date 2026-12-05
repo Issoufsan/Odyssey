@@ -1,9 +1,11 @@
 # createur_personnage.gd : l'écran du CRÉATEUR DE PERSONNAGE.
-#   - à gauche : le héros en GRAND, qui tourne sur lui-même (4 directions) et peut marcher sur place ;
+#   - à gauche : le héros en GRAND, IMMOBILE et de face ; on le tourne soi-même (flèches ◄ ►, Q / D,
+#     ou gâchettes / boutons de tranche de la manette). Il peut aussi marcher sur place ;
 #   - à droite : 4 onglets (Corps, Cheveux, Tenue, Accessoires) et, pour chaque catégorie, « ◄ choix ► » ;
-#   - en bas : « Aléatoire », « Marcher », « Commencer ».
+#   - en bas : « Aléatoire », « Annuler » (revient au look d'avant, plusieurs fois de suite), « Marcher », « Commencer ».
 # Commandes : flèches (ou manette) haut/bas pour choisir une ligne, gauche/droite pour changer,
-# E / Entrée / bouton A pour valider. Tout se fait aussi à la souris (clic sur les flèches, les onglets, les boutons).
+# E / Entrée / bouton A pour valider, Ctrl+Z pour annuler. Tout se fait aussi à la souris.
+# (Demande du 2026-12-05 : avant, l'aperçu tournait tout seul en boucle, et « Aléatoire » ne s'annulait pas.)
 # Le héros est muet et son prénom n'est PAS choisi ici (Sept le demandera plus tard).
 # À la fin, le signal "fini" donne le look choisi (une ApparenceHeros).
 
@@ -19,19 +21,22 @@ const FOND := Color(0.07, 0.06, 0.1, 0.95)     # Le fond sombre des cadres.
 const TEXTE := Color(0.98, 0.93, 0.8)          # Le texte normal (crème).
 const TEXTE_PALE := Color(0.7, 0.66, 0.6)      # Le texte secondaire.
 const ECHELLE_APERCU := 3                       # Le héros est dessiné 3 fois plus grand (64 px → 192 px).
-const DUREE_PAR_DIRECTION := 1.4                # Secondes avant qu'il se tourne vers la direction suivante.
-const DIRECTIONS := [Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT]   # L'ordre où il tourne.
-const BOUTONS_BAS := ["Aléatoire", "Marcher", "Commencer"]   # Les boutons du bas, de gauche à droite.
+const DIRECTIONS := [Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT]   # L'ordre où il tourne (0 = de face).
+const BOUTONS_BAS := ["Aléatoire", "Annuler", "Marcher", "Commencer"]   # Les boutons du bas, de gauche à droite.
+const BOUTON_ALEATOIRE := 0                     # Le numéro de chaque bouton du bas.
+const BOUTON_ANNULER := 1
+const BOUTON_MARCHER := 2
+const BOUTON_COMMENCER := 3
+const HISTORIQUE_MAX := 50                      # On se souvient des 50 derniers looks (pour « Annuler »).
 
 var look: ApparenceHeros            # Le look en cours de création.
 var onglet := 0                     # L'onglet affiché (0 = Corps).
 var ligne := 1                      # La ligne choisie : 0 = onglets, 1..n = catégories, n+1 = boutons du bas.
-var bouton_bas := 2                 # Le bouton du bas choisi (2 = « Commencer »).
+var bouton_bas := BOUTON_COMMENCER  # Le bouton du bas choisi.
 var marche := false                 # Vrai : le héros de l'aperçu marche sur place.
-var direction := 0                  # La direction de l'aperçu (numéro dans DIRECTIONS).
-var temps_direction := 0.0          # Le temps passé dans cette direction.
-var tourne_tout_seul := true        # Faux après un clic sur « tourner » (il reste dans la direction choisie un moment).
-var pause_rotation := 0.0           # Secondes avant de recommencer à tourner tout seul.
+var direction := 0                  # La direction de l'aperçu (numéro dans DIRECTIONS) : 0 = de face.
+var historique: Array[ApparenceHeros] = []   # Les looks d'avant (le dernier = celui juste avant), pour « Annuler ».
+var gachettes := {}                 # Les gâchettes de la manette déjà enfoncées (pour ne tourner qu'une fois par appui).
 
 var apercu: Apparence               # Le héros dessiné en grand.
 var boutons_onglets: Array[Button] = []   # Les 4 onglets.
@@ -197,7 +202,7 @@ func _construire_bas() -> void:
 		b.mouse_entered.connect(func(): ligne = _nombre_lignes() + 1; bouton_bas = i; _maj_selection())
 		rangee.add_child(b)
 		boutons_du_bas.append(b)
-	aide = _texte("↑ ↓ choisir     ← → changer     E valider     (souris : cliquer)", 9, TEXTE_PALE)
+	aide = _texte("↑ ↓ choisir    ← → changer    Q D tourner    Ctrl+Z annuler    E valider    (souris : cliquer)", 9, TEXTE_PALE)
 	aide.position = Vector2(0, 342)                     # Tout en bas, sur toute la largeur.
 	aide.size = Vector2(640, 14)
 	aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -286,7 +291,10 @@ func _maj_selection() -> void:
 		var choisi := sur_le_bas and i == bouton_bas
 		boutons_du_bas[i].add_theme_stylebox_override("normal", _style_cadre(2 if choisi else 1, Color(0.3, 0.24, 0.14) if choisi else Color(0.12, 0.1, 0.15)))
 		boutons_du_bas[i].add_theme_color_override("font_color", OR_CLAIR if choisi else TEXTE)
-	boutons_du_bas[1].text = "S'arrêter" if marche else "Marcher"
+	boutons_du_bas[BOUTON_MARCHER].text = "S'arrêter" if marche else "Marcher"
+	var rien_a_annuler := historique.is_empty()               # « Annuler » est pâle quand il n'y a rien à annuler.
+	boutons_du_bas[BOUTON_ANNULER].modulate = Color(1, 1, 1, 0.4 if rien_a_annuler else 1.0)
+	boutons_du_bas[BOUTON_ANNULER].tooltip_text = "Rien à annuler" if rien_a_annuler else "Revenir au look d'avant (Ctrl+Z)"
 
 
 # Redessine le héros de l'aperçu avec le look actuel.
@@ -313,9 +321,28 @@ func _nombre_lignes() -> int:
 
 # Change le choix d'une catégorie (+1 suivant, -1 précédent) et redessine.
 func changer(id: String, pas: int) -> void:
+	_memoriser()                                         # On garde le look d'avant (pour « Annuler »).
 	look.changer(id, pas)
 	_maj_textes()
 	_maj_apercu()
+	_maj_selection()
+
+
+# Garde une copie du look actuel dans l'historique, avant de le changer.
+func _memoriser() -> void:
+	historique.append(look.copie())
+	if historique.size() > HISTORIQUE_MAX:               # Trop de souvenirs : on oublie le plus ancien.
+		historique.pop_front()
+
+
+# « Annuler » (ou Ctrl+Z) : on revient au look d'avant. Plusieurs appuis = plusieurs pas en arrière.
+func annuler_modif() -> void:
+	if historique.is_empty():                            # Rien à annuler.
+		return
+	look = historique.pop_back()                         # Le dernier look gardé redevient le look actuel.
+	_maj_textes()
+	_maj_apercu()
+	_maj_selection()
 
 
 # Affiche un autre onglet.
@@ -324,31 +351,33 @@ func choisir_onglet(i: int) -> void:
 	_afficher_onglet()
 
 
-# Tourne l'aperçu d'un quart de tour (le héros reste ensuite tourné ainsi quelques secondes).
+# Tourne l'aperçu d'un quart de tour. Il reste ensuite tourné ainsi (il ne tourne JAMAIS tout seul).
 func tourner(pas: int) -> void:
 	direction = posmod(direction + pas, DIRECTIONS.size())
-	pause_rotation = 4.0
-	temps_direction = 0.0
 	_poser_direction()
 
 
-# Un look entièrement au hasard.
+# Un look entièrement au hasard (l'ancien reste dans l'historique : « Annuler » le rend).
 func aleatoire() -> void:
+	_memoriser()
 	look = ApparenceHeros.aleatoire()
 	_maj_textes()
 	_maj_apercu()
+	_maj_selection()
 
 
 # Les boutons du bas.
 func activer_bouton_bas(i: int) -> void:
 	match i:
-		0:
+		BOUTON_ALEATOIRE:
 			aleatoire()
-		1:
+		BOUTON_ANNULER:
+			annuler_modif()
+		BOUTON_MARCHER:
 			marche = not marche                          # Marcher sur place / s'arrêter.
 			_poser_direction()
 			_maj_selection()
-		2:
+		BOUTON_COMMENCER:
 			commencer()
 
 
@@ -361,20 +390,46 @@ func commencer() -> void:
 
 # ------------------------------------------------------------------ COMMANDES ET ANIMATION
 
-func _process(delta: float) -> void:
-	if pause_rotation > 0.0:                             # Après un clic sur « tourner » : on attend un peu.
-		pause_rotation -= delta
-		return
-	temps_direction += delta
-	if temps_direction >= DUREE_PAR_DIRECTION:           # Il se tourne vers la direction suivante.
-		temps_direction = 0.0
-		direction = posmod(direction + 1, DIRECTIONS.size())
-		_poser_direction()
+# Les commandes qui TOURNENT l'aperçu : -1 (vers la gauche), +1 (vers la droite), ou 0 (pas une de ces commandes).
+#   - touches Q et D (place des touches sur le clavier : Q en AZERTY = A en QWERTY) ;
+#   - boutons de tranche (LB / RB) et gâchettes (LT / RT) de la manette.
+func sens_rotation(event: InputEvent) -> int:
+	if event is InputEventKey and event.pressed and not event.echo and not event.ctrl_pressed:
+		if event.physical_keycode == KEY_A:              # Q (en AZERTY).
+			return -1
+		if event.physical_keycode == KEY_D:              # D.
+			return 1
+	if event is InputEventJoypadButton and event.pressed:
+		if event.button_index == JOY_BUTTON_LEFT_SHOULDER:
+			return -1
+		if event.button_index == JOY_BUTTON_RIGHT_SHOULDER:
+			return 1
+	if event is InputEventJoypadMotion and event.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
+		var enfoncee: bool = event.axis_value > 0.5      # Une gâchette est « appuyée » à plus de la moitié.
+		var deja: bool = gachettes.get(event.axis, false)
+		gachettes[event.axis] = enfoncee
+		if enfoncee and not deja:                        # On ne tourne qu'au moment où on l'enfonce.
+			return -1 if event.axis == JOY_AXIS_TRIGGER_LEFT else 1
+	return 0
+
+
+# Ctrl+Z (annuler) ?
+func est_ctrl_z(event: InputEvent) -> bool:
+	return event is InputEventKey and event.pressed and event.ctrl_pressed and event.keycode == KEY_Z
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	var n := _nombre_lignes()
-	if event.is_action_pressed("haut"):                  # Ligne du dessus (on boucle).
+	var sens := sens_rotation(event)
+	if est_ctrl_z(event):                                # Ctrl+Z : on revient au look d'avant.
+		annuler_modif()
+	elif sens != 0:                                      # Q / D / gâchettes : on tourne l'aperçu.
+		tourner(sens)
+	elif (event is InputEventJoypadMotion and event.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]) \
+			or (event is InputEventKey and event.physical_keycode in [KEY_A, KEY_D]):
+		get_viewport().set_input_as_handled()            # (Gâchette relâchée, Q / D relâchés : on ne fait rien d'autre.)
+		return
+	elif event.is_action_pressed("haut"):                  # Ligne du dessus (on boucle).
 		ligne = posmod(ligne - 1, n + 2)
 	elif event.is_action_pressed("bas"):                 # Ligne du dessous.
 		ligne = posmod(ligne + 1, n + 2)
@@ -393,7 +448,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			changer(lignes_categories[ligne - 1]["id"], 1)   # E sur une catégorie : choix suivant.
 		else:
 			activer_bouton_bas(bouton_bas)
-			if bouton_bas == 2:                          # (L'écran est fermé.)
+			if bouton_bas == BOUTON_COMMENCER:           # (L'écran est fermé.)
 				get_viewport().set_input_as_handled()
 				return
 	elif event.is_action_pressed("annuler"):             # Retour : on ferme sans rien changer.

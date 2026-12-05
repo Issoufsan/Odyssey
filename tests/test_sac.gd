@@ -1,5 +1,5 @@
 # test_sac.gd : le SAC du héros (piles, maximum, sac plein, pièces à part) et RAMASSER les objets par terre.
-# Tout est essayé dans le bac à sable (F2), où 5 objets attendent par terre.
+# Tout est essayé dans le bac à sable (F2 puis le chemin de l'est du village d'essai), où 5 objets attendent par terre.
 
 extends TestBase
 

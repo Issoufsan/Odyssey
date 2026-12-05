@@ -1,0 +1,211 @@
+# village_essai.gd : le VILLAGE D'ESSAI (touche F2 en jeu), le carrefour de tous les bacs à sable.
+# Décision du 2026-12-06 (rapport « Touches et bac à sable ») : chaque fonction garde SON petit bac à sable
+# (les agents travaillent en même temps sans se gêner, les cartes restent petites et rapides),
+# et ce village les relie : on MARCHE vers chacun, comme d'un village à l'autre (distances courtes).
+#
+# PLAN (30 x 20 cases) :
+#                         ↑ Nord : Horaires des villageois
+#      Atelier du créateur        |    (accueil) (puits)
+#  ← Ouest : Émotes ==============+=========== → Est : Bac à sable (arène · sac · animaux)
+#      Taille du texte            |    (panneau de direction)
+#                         ↓ Sud : Scènes animées
+# Chaque bac à sable a une sortie à GAUCHE (bord ouest) qui ramène ici.
+
+class_name VillageEssai
+extends Zone
+
+const TUILES := preload("res://jeu/monde/tuiles_exterieur.tres")   # Les tuiles LPC.
+const LARGEUR := 30                                                # Taille de la carte, en cases.
+const HAUTEUR := 20                                                # (20 cases de haut.)
+
+const CHEMIN := "res://jeu/essai/village_essai.tscn"               # Ce village (les bacs à sable y renvoient).
+const DEPART := Vector2i(13, 9)                                    # Où l'on arrive avec F2 : devant le panneau d'accueil.
+const DEPART_REGARD := Vector2i.UP                                 # (on regarde le panneau)
+
+# Les bacs à sable et leurs sorties : [nom du nœud, cases de la sortie, carte, case d'arrivée là-bas, nom affiché].
+const BAC := "res://jeu/essai/bac_a_sable.tscn"                    # Le grand bac à sable (arène, sac, animaux, ombres...).
+const HORAIRES := "res://jeu/essai/bac_a_sable_horaires.tscn"      # Le bac à sable des horaires.
+const SCENES := "res://jeu/essai/bac_a_sable_scenes.tscn"          # Le bac à sable des scènes animées.
+const NOM_BAC := "Bac à sable (arène · sac · animaux)"               # Les noms affichés (bandeau, panneaux).
+const NOM_HORAIRES := "Horaires des villageois"
+const NOM_SCENES := "Scènes animées"
+const EMOTES := "res://jeu/essai/bac_a_sable_emotes.tscn"          # Le bac à sable des émotes et des marqueurs de quête.
+const NOM_EMOTES := "Émotes et marqueurs"
+const SORTIES := [
+	["VersBacASable", Rect2i(29, 9, 1, 3), BAC, Vector2i(1, 10), NOM_BAC],              # À droite (est).
+	["VersHoraires", Rect2i(14, 0, 3, 1), HORAIRES, Vector2i(1, 11), NOM_HORAIRES],    # En haut (nord).
+	["VersScenes", Rect2i(14, 19, 3, 1), SCENES, Vector2i(1, 11), NOM_SCENES],         # En bas (sud).
+	["VersEmotes", Rect2i(0, 9, 1, 3), EMOTES, Vector2i(1, 11), NOM_EMOTES],           # À gauche (ouest).
+]
+# Où l'on revient dans le village, en venant de chaque bac à sable (juste à côté de la sortie, jamais dessus).
+const RETOUR_BAC := Vector2i(28, 10)                               # Depuis le bac à sable : bord droit.
+const RETOUR_HORAIRES := Vector2i(15, 1)                           # Depuis les horaires : en haut.
+const RETOUR_SCENES := Vector2i(15, 18)                            # Depuis les scènes : en bas.
+const RETOUR_EMOTES := Vector2i(1, 10)                             # Depuis les émotes : bord gauche.
+
+# Les deux « lieux » de l'ouest (ce ne sont pas des sorties : ils agissent sur place).
+const ATELIER_X := 3                                               # La maison de l'atelier : sa colonne de gauche...
+const ATELIER_BAS := 8                                             # ... sa rangée du sol (la porte est en (5, 7), on se tient en (5, 8)).
+const NOM_ATELIER := "Atelier du créateur"                         # Le nom sur la porte.
+const CASE_TAILLE := Vector2i(6, 13)                               # Le panneau « Taille du texte ».
+const NOM_TAILLE := "Taille du texte"                              # (son nom)
+const CASE_ACCUEIL := Vector2i(13, 8)                              # Le panneau d'accueil (au bord de la place).
+const CASE_DIRECTION := Vector2i(18, 13)                           # Le panneau de direction (calculé).
+
+var atelier: Maison                                                # L'Atelier du créateur.
+var panneau_taille: Decor                                          # Le panneau « Taille du texte ».
+var panneau_accueil: Decor                                         # Le panneau d'accueil.
+var panneau_direction: Decor                                       # Le panneau de direction.
+
+
+func _init() -> void:
+	nom_de_la_zone = "Village d'essai"                 # Le nom affiché en arrivant.
+	for nom in ["Sol", "Obstacles"]:                    # Les deux calques que zone.gd cherche par leur nom.
+		var couche := TileMapLayer.new()                # Un calque de tuiles...
+		couche.name = nom                               # ... avec son nom...
+		couche.tile_set = TUILES                        # ... et les tuiles LPC.
+		add_child(couche)                               # (ajouté à la carte)
+
+
+func _ready() -> void:
+	var sol: TileMapLayer = $Sol                       # Le calque du sol.
+	for x in LARGEUR:                                  # De l'herbe partout.
+		for y in HAUTEUR:
+			sol.set_cell(Vector2i(x, y), 0, Vector2i(22, 3))   # La tuile d'herbe.
+	var terre := {}                                    # Les chemins de terre :
+	Terrain.chemin(terre, [Vector2(-1, 10.5), Vector2(31, 10.5)], 2.0)     # la grande rue (d'un bord à l'autre),
+	Terrain.chemin(terre, [Vector2(15.5, 10.5), Vector2(15.5, -1)], 2.0)   # le chemin du nord (horaires),
+	Terrain.chemin(terre, [Vector2(15.5, 10.5), Vector2(15.5, 21)], 2.0)   # le chemin du sud (scènes),
+	Terrain.chemin(terre, [Vector2(12, 10.5), Vector2(19, 10.5)], 4.0)     # la place, au carrefour,
+	Terrain.chemin(terre, [Vector2(5.5, 8), Vector2(5.5, 10.5)], 1.4)      # le petit chemin de la porte de l'atelier,
+	Terrain.chemin(terre, [Vector2(6.5, 10.5), Vector2(6.5, 12.5)], 1.4)   # et celui du panneau « Taille du texte ».
+	Terrain.peindre(_couche("Terre"), terre, Terrain.TERRE)   # On peint toute la terre, avec de jolis bords.
+	super()                                            # La suite normale d'une zone (calques, tri...).
+	_sorties()                                         # D'abord les sorties (le panneau de direction les lit).
+	_atelier()                                         # L'Atelier du créateur (à gauche, en haut).
+	_panneau_taille()                                  # Le panneau « Taille du texte » (à gauche, en bas).
+	_decors()                                          # Un peu de vie : puits, banc, lampadaires, arbres.
+	_panneaux()                                        # Le panneau d'accueil et le panneau de direction.
+
+
+# Les 3 sorties vers les bacs à sable (on part avec E, comme entre deux villages).
+func _sorties() -> void:
+	for info in SORTIES:                               # Chaque sortie de la liste...
+		var s := Sortie.new()                          # ... une nouvelle sortie...
+		s.name = info[0]                               # (son nom)
+		s.cases = info[1]                              # (ses cases)
+		s.zone_cible = info[2]                         # (le bac à sable où elle mène)
+		s.case_arrivee = info[3]                       # (la case d'arrivée là-bas : au bord gauche, sur la rue)
+		s.regard_arrivee = Vector2i.RIGHT              # (on arrive en regardant vers l'intérieur de la carte)
+		s.nom_destination = info[4]                    # (le nom dans le bandeau et sur le panneau)
+		add_child(s)                                   # ... posée dans le village.
+
+
+# L'ATELIER DU CRÉATEUR : une petite maison. « Entrer » ouvre le créateur de personnage (par-dessus le jeu).
+func _atelier() -> void:
+	atelier = Maison.new()                             # Une maison...
+	atelier.name = "AtelierCreateur"                   # (son nom)
+	atelier.largeur = 5                                # (5 cases de large)
+	atelier.porte_colonne = 2                          # (la porte au milieu)
+	atelier.fenetres.assign([0, 4])                    # (une fenêtre à chaque bout)
+	atelier.style_mur = "blanc"                        # (murs blancs : on la reconnaît)
+	atelier.nom_lieu = NOM_ATELIER                     # Le nom dans le bandeau : « Atelier du créateur [E] ».
+	atelier.sur_entree = ouvrir_createur               # « Entrer » = ouvrir le créateur.
+	atelier.position = Vector2(ATELIER_X, ATELIER_BAS) * Personnage.TAILLE_CASE   # (sa place, en pixels)
+	add_child(atelier)                                 # ... posée dans le village.
+
+
+# Ouvre le créateur de personnage par-dessus le jeu (le jeu est en pause derrière).
+# « Commencer » : le héros prend le nouveau look, et reste devant l'atelier. « Retour » : rien ne change.
+func ouvrir_createur() -> CreateurPersonnage:
+	var monde := get_tree().get_first_node_in_group("monde") as Monde   # Le monde (il a le héros).
+	if monde == null:                                  # (Pas de monde : rien à faire.)
+		return null
+	var createur: CreateurPersonnage = load("res://jeu/interface/createur_personnage.tscn").instantiate()   # L'écran du créateur...
+	createur.preparer(monde.heros.look)                # ... qui part du look actuel du héros (s'il en a un).
+	get_tree().paused = true                           # Le jeu s'arrête derrière l'écran.
+	var couche := monde.hud.get_parent() as CanvasLayer   # La couche du HUD, du nom du lieu et du bandeau (au-dessus du créateur)...
+	couche.visible = false                             # ... cachée pendant le créateur (sinon le bandeau et les cœurs passent par-dessus).
+	createur.fini.connect(func(look: ApparenceHeros):  # « Commencer » :
+		get_tree().paused = false                      #   le jeu reprend,
+		couche.visible = true                          #   l'affichage revient,
+		monde.heros.habiller(look)                     #   le héros prend le nouveau look,
+		look.sauver())                                 #   (gardé dans un fichier, pour plus tard)
+	createur.annule.connect(func():                    # « Retour » :
+		get_tree().paused = false                      #   le jeu reprend,
+		couche.visible = true)                         #   l'affichage revient, rien d'autre ne change.
+	monde.add_child(createur)                          # L'écran s'affiche (il marche même pendant la pause).
+	return createur                                    # (renvoyé pour les tests)
+
+
+# Le panneau « TAILLE DU TEXTE » : E passe à la taille suivante (petit, normal, grand, très grand)
+# et montre une réplique d'exemple dans cette taille.
+func _panneau_taille() -> void:
+	panneau_taille = Decor.poser(self, "panneau_affichage", CASE_TAILLE, 0)   # Un panneau d'affichage...
+	panneau_taille.name = "PanneauTailleTexte"         # (son nom)
+	panneau_taille.sur_action = changer_taille_texte   # ... E = changer la taille...
+	panneau_taille.verbe_perso = "Changer"             # ... et le mot au-dessus : « Changer ».
+
+
+# Passe à la taille de texte suivante et montre une réplique d'exemple.
+func changer_taille_texte() -> void:
+	Reglages.taille_texte_suivante()                   # Taille suivante (enregistrée)...
+	var monde := get_tree().get_first_node_in_group("monde") as Monde   # Le monde (il a la boîte de dialogue).
+	if monde:                                          # ... et un exemple :
+		monde.dialogue.ouvrir(["Taille du texte : %s. Voici une réplique un peu longue, pour voir la boîte de dialogue s'adapter à la taille choisie. (E sur le panneau : taille suivante)" % Reglages.NOMS_TAILLES_TEXTE[Reglages.taille_texte]], NOM_TAILLE, ["Oui", "Non"])
+
+
+# Un peu de vie sur la place : un puits, un banc, deux lampadaires, des arbres au bord.
+func _decors() -> void:
+	Decor.poser(self, "puits", Vector2i(19, 7), 0)          # Le puits, au nord-est de la place.
+	Decor.poser(self, "banc", Vector2i(10, 8), 0)           # Un banc, au nord-ouest.
+	Decor.poser(self, "lampadaire", Vector2i(12, 13), 0)    # Un lampadaire au sud-ouest de la place...
+	Decor.poser(self, "lampadaire", Vector2i(18, 8), 0)     # ... et un au nord-est.
+	Decor.poser(self, "tonneau", Vector2i(8, 7), 0)         # Un tonneau à côté de l'atelier.
+	for c in [Vector2i(24, 4), Vector2i(27, 15), Vector2i(3, 17), Vector2i(10, 17), Vector2i(22, 17)]:   # Des chênes au bord...
+		Decor.poser(self, "chene", c, 0)
+	for c in [Vector2i(9, 3), Vector2i(21, 3), Vector2i(26, 7)]:                                         # ... et des pommiers.
+		Decor.poser(self, "pommier", c, 0)
+
+
+# Le PANNEAU D'ACCUEIL (la liste des zones) et le PANNEAU DE DIRECTION (calculé d'après la carte).
+func _panneaux() -> void:
+	panneau_accueil = Decor.poser(self, "panneau", CASE_ACCUEIL, 1)   # Le grand panneau, au bord de la place...
+	panneau_accueil.name = "PanneauAccueil"            # (son nom)
+	panneau_accueil.texte_perso = texte_accueil()      # ... avec la liste des zones.
+	panneau_direction = PanneauDirection.poser(self, CASE_DIRECTION, lieux())   # Le panneau de direction.
+	panneau_direction.name = "PanneauDirection"        # (son nom)
+
+
+# Les lieux de l'ouest, montrés sur le panneau de direction : [[nom, case], ...].
+func lieux() -> Array:
+	return [[NOM_ATELIER, Vector2(atelier.case_de_la_porte())], [NOM_TAILLE, Vector2(CASE_TAILLE)]]
+
+
+# Le texte du panneau d'accueil : une ligne par zone (les noms viennent des vraies sorties et des vrais lieux).
+func texte_accueil() -> String:
+	var lignes: Array[String] = ["VILLAGE D'ESSAI : un chemin vers chaque essai."]   # Le titre.
+	var details := {                                    # Ce qu'on trouve dans chaque zone.
+		NOM_BAC: "combat, sac et coffres, ombres, pont",
+		NOM_HORAIRES: "leur journée (F12 = +2 h)",
+		NOM_SCENES: "touches 1 et 2",
+		NOM_EMOTES: "touches 1 à 9 et 0",
+		NOM_ATELIER: "créer son personnage",
+		NOM_TAILLE: "E pour la changer",
+	}
+	for info in SORTIES:                                # Les bacs à sable...
+		lignes.append("· %s : %s." % [info[4], details[info[4]]])
+	for l in lieux():                                   # ... puis les lieux de l'ouest.
+		lignes.append("· %s : %s." % [l[0], details[l[0]]])
+	lignes.append("Le panneau de direction montre où aller. F1 : le vrai jeu.")   # Le mot de la fin.
+	return "\n".join(lignes)                            # Une ligne par zone.
+
+
+# Une couche de terrain (terre...), sous les personnages.
+func _couche(nom: String) -> TileMapLayer:
+	var c := TileMapLayer.new()                        # Un nouveau calque...
+	c.name = nom                                       # (son nom)
+	c.tile_set = TUILES                                # (les tuiles LPC)
+	c.z_index = -10                                    # ... toujours sous les personnages.
+	add_child(c)                                       # (ajouté à la carte)
+	return c                                           # (renvoyé)

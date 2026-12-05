@@ -345,30 +345,24 @@ func test_ecran_du_createur() -> void:
 	egal(depart.choix["coiffure"], 17, "Le look de départ ne doit pas changer")
 	# Flèche bas jusqu'aux boutons, puis gauche/droite entre les boutons.
 	createur.ligne = createur.lignes_categories.size() + 1
-	createur.bouton_bas = 2
+	createur.bouton_bas = CreateurPersonnage.BOUTON_COMMENCER
 	var gauche := InputEventAction.new()
 	gauche.action = "gauche"
 	gauche.pressed = true
 	createur._unhandled_input(gauche)
-	egal(createur.bouton_bas, 1, "Gauche sur les boutons : bouton « Marcher »")
-	createur.activer_bouton_bas(1)
+	egal(createur.bouton_bas, CreateurPersonnage.BOUTON_MARCHER, "Gauche sur les boutons : bouton « Marcher »")
+	createur.activer_bouton_bas(CreateurPersonnage.BOUTON_MARCHER)
 	verifier(createur.marche and createur.apercu.en_marche, "« Marcher » : l'aperçu devrait marcher sur place")
 	# « Aléatoire ».
 	var choix_avant := str(createur.look.choix)
-	createur.activer_bouton_bas(0)
+	createur.activer_bouton_bas(CreateurPersonnage.BOUTON_ALEATOIRE)
 	verifier(str(createur.look.choix) != choix_avant, "« Aléatoire » devrait changer le look")
 	_verifier_dessin(createur.apercu, createur.look, "Aperçu après « Aléatoire »")
-	# L'aperçu tourne tout seul dans les 4 directions.
-	var lignes_vues := {}
-	for k in 4:
-		createur._process(CreateurPersonnage.DUREE_PAR_DIRECTION + 0.01)
-		lignes_vues[createur.apercu.ligne] = true
-	egal(lignes_vues.size(), 4, "L'aperçu devrait se tourner dans les 4 directions")
 	# « Commencer » : le signal donne le look affiché.
 	var recu := []
 	createur.fini.connect(func(l): recu.append(l))
 	var attendu := createur.look
-	createur.activer_bouton_bas(2)
+	createur.activer_bouton_bas(CreateurPersonnage.BOUTON_COMMENCER)
 	egal(recu.size(), 1, "« Commencer » devrait envoyer le look")
 	if recu.size() == 1:
 		verifier(recu[0] == attendu, "« Commencer » devrait envoyer le look affiché")
@@ -376,7 +370,89 @@ func test_ecran_du_createur() -> void:
 	verifier(not is_instance_valid(createur), "« Commencer » devrait fermer l'écran")
 
 
-# « Commencer » depuis le jeu (comme F6) : le héros du monde prend le look choisi.
+# Un appui de touche (clavier), par sa place sur le clavier ; "ctrl" : avec la touche Ctrl.
+func _touche(place: Key, ctrl := false, code := KEY_NONE) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.physical_keycode = place
+	e.keycode = code if code != KEY_NONE else place
+	e.ctrl_pressed = ctrl
+	e.pressed = true
+	return e
+
+
+# L'aperçu est IMMOBILE et de face (demande du 2026-12-05 : il tournait en boucle tout seul) ;
+# on le tourne soi-même : flèches ◄ ► (souris), Q / D, gâchettes et boutons de tranche de la manette.
+func test_apercu_immobile_et_tourne_a_la_main() -> void:
+	var createur: CreateurPersonnage = load("res://jeu/interface/createur_personnage.tscn").instantiate()
+	createur.preparer(ApparenceHeros.par_defaut())
+	lanceur.add_child(createur)
+	await arbre().process_frame
+	egal(createur.DIRECTIONS[createur.direction], Vector2i.DOWN, "Au départ, l'aperçu est de face")
+	var ligne_face: int = createur.apercu.ligne
+	await arbre().create_timer(1.6).timeout              # 1,6 seconde sans rien toucher (avant : il tournait toutes les 1,4 s)...
+	egal(createur.direction, 0, "Sans rien toucher, l'aperçu ne doit PAS tourner tout seul")
+	egal(createur.apercu.ligne, ligne_face, "Sans rien toucher, le dessin reste de face")
+	createur.tourner(1)                                  # Flèche ► (souris).
+	egal(createur.DIRECTIONS[createur.direction], Vector2i.LEFT, "► : un quart de tour")
+	await arbre().create_timer(1.6).timeout
+	egal(createur.DIRECTIONS[createur.direction], Vector2i.LEFT, "Après ►, il reste tourné ainsi")
+	var look_avant := str(createur.look.choix)
+	var ligne_avant := createur.ligne
+	createur._unhandled_input(_touche(KEY_A))            # Q (AZERTY) : vers la gauche.
+	egal(createur.direction, 0, "Q : il tourne dans l'autre sens")
+	createur._unhandled_input(_touche(KEY_D))            # D : vers la droite.
+	egal(createur.direction, 1, "D : il tourne")
+	egal(str(createur.look.choix), look_avant, "Q / D tournent l'aperçu sans changer le look")
+	egal(createur.ligne, ligne_avant, "Q / D ne changent pas la ligne choisie")
+	var rb := InputEventJoypadButton.new()               # Manette : bouton de tranche droit (RB).
+	rb.button_index = JOY_BUTTON_RIGHT_SHOULDER
+	rb.pressed = true
+	createur._unhandled_input(rb)
+	egal(createur.direction, 2, "RB : il tourne")
+	var lt := InputEventJoypadMotion.new()               # Manette : gâchette gauche (LT), enfoncée puis tenue.
+	lt.axis = JOY_AXIS_TRIGGER_LEFT
+	lt.axis_value = 1.0
+	createur._unhandled_input(lt)
+	createur._unhandled_input(lt)                        # (Tenue : Godot renvoie la même valeur.)
+	egal(createur.direction, 1, "LT : un SEUL quart de tour par appui")
+	lt.axis_value = 0.0                                  # Relâchée puis ré-enfoncée : un autre quart de tour.
+	createur._unhandled_input(lt)
+	lt.axis_value = 1.0
+	createur._unhandled_input(lt)
+	egal(createur.direction, 0, "LT ré-enfoncée : encore un quart de tour")
+
+
+# « Annuler » (et Ctrl+Z) : on revient au look d'avant, plusieurs pas en arrière (demande du 2026-12-05 :
+# après « Aléatoire », impossible de revenir en arrière).
+func test_annuler_revient_en_arriere() -> void:
+	var createur: CreateurPersonnage = load("res://jeu/interface/createur_personnage.tscn").instantiate()
+	createur.preparer(ApparenceHeros.par_defaut())
+	lanceur.add_child(createur)
+	egal(createur.BOUTONS_BAS[CreateurPersonnage.BOUTON_ANNULER], "Annuler", "Il y a un bouton « Annuler »")
+	var etapes := [str(createur.look.choix)]             # Les looks successifs.
+	createur.activer_bouton_bas(CreateurPersonnage.BOUTON_ALEATOIRE)
+	etapes.append(str(createur.look.choix))
+	createur.choisir_onglet(1)
+	createur.changer("coiffure", 1)
+	etapes.append(str(createur.look.choix))
+	createur.activer_bouton_bas(CreateurPersonnage.BOUTON_ALEATOIRE)
+	etapes.append(str(createur.look.choix))
+	verifier(etapes[3] != etapes[2] and etapes[1] != etapes[0], "« Aléatoire » devrait changer le look")
+	createur.activer_bouton_bas(CreateurPersonnage.BOUTON_ANNULER)   # Annuler le 2e « Aléatoire ».
+	egal(str(createur.look.choix), etapes[2], "Annuler : retour au look d'avant le dernier « Aléatoire »")
+	_verifier_dessin(createur.apercu, createur.look, "Aperçu après « Annuler »")
+	createur._unhandled_input(_touche(KEY_W, true, KEY_Z))   # Ctrl+Z (Z en AZERTY = place du W en QWERTY).
+	egal(str(createur.look.choix), etapes[1], "Ctrl+Z : encore un pas en arrière (avant la coiffure)")
+	createur._unhandled_input(_touche(KEY_W, true, KEY_Z))
+	egal(str(createur.look.choix), etapes[0], "Ctrl+Z : retour au tout premier look")
+	_verifier_dessin(createur.apercu, createur.look, "Aperçu après Ctrl+Z")
+	createur.annuler_modif()                             # Plus rien à annuler : rien ne change.
+	egal(str(createur.look.choix), etapes[0], "Plus rien à annuler : le look ne bouge plus")
+	verifier(createur.historique.is_empty(), "L'historique devrait être vide")
+	verifier(createur.boutons_du_bas[CreateurPersonnage.BOUTON_ANNULER].modulate.a < 1.0, "« Annuler » devrait être pâle quand il n'y a rien à annuler")
+
+
+# « Commencer » depuis le jeu (comme l'Atelier du créateur du village d'essai) : le héros du monde prend le look choisi.
 func test_commencer_habille_le_heros() -> void:
 	var monde := Monde.new()
 	lanceur.add_child(monde)

@@ -86,6 +86,8 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 		"Garde ça pour toi. Les gens du village n'aiment pas qu'on parle de ces choses-là.",
 	]
 	ysolde.memoire = LISIERE.souvenirs            # Les souvenirs de la Lisière.
+	ysolde.emotes_nuit.assign(["💧"])             # La nuit, elle s'inquiète (« les racines bougent, là-bas ») : une goutte de sueur.
+	ysolde.intervalle_emotes = 16.0               # (Toutes les 16 secondes environ, la nuit.)
 	ysolde.zone = self
 	ysolde.position = Vector2(ici(3, 2)) * 32     # Entre la cheminée et sa table.
 	add_child(ysolde)

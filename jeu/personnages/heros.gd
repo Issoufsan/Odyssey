@@ -113,13 +113,17 @@ func interagir() -> bool:
 	elif cible is Rangement:                                  # Un coffre, une bibliothèque : la fenêtre s'ouvre.
 		FenetreInventaire.ouvrir(monde, cible)
 	elif cible is Decor:
-		if cible.action == "dormir":                          # Un lit : on propose de dormir.
+		if cible.sur_action.is_valid():                       # Un objet qui a sa propre fonction (ex : « Taille du texte ») :
+			cible.sur_action.call()                           #   on l'appelle.
+		elif cible.action == "dormir":                        # Un lit : on propose de dormir.
 			monde.dialogue.ouvrir(["Dormir jusqu'au matin ?"], "", ["Oui", "Non"])
 			monde.dialogue.choisi.connect(func(i): if i == 0: monde.dormir(), CONNECT_ONE_SHOT)
 		else:
 			monde.dialogue.ouvrir([cible.texte()])            # Panneau, bibliothèque, cheminée... : un petit texte.
 	elif cible is Maison:
-		if cible.porte_ouvrable and cible.interieur != "":
+		if cible.sur_entree.is_valid():                       # Une porte qui a sa propre fonction (ex : l'Atelier du créateur) :
+			cible.sur_entree.call()                           #   on l'appelle.
+		elif cible.porte_ouvrable and cible.interieur != "":
 			entrer(cible)
 		else:
 			monde.dialogue.ouvrir([Pnj.texte_quand_on_frappe(cible)]) # Porte fermée : on frappe (« ... dort » si un villageois dort dedans).
@@ -147,6 +151,8 @@ func texte_bandeau(cible: Node) -> String:
 	if cible is Sortie:
 		return cible.texte_bandeau() + "   [E]"
 	if cible is Maison:
+		if cible.sur_entree.is_valid():                       # Porte à fonction : son nom (« Atelier du créateur [E] »).
+			return cible.nom_lieu + "   [E]"
 		if cible.porte_ouvrable and cible.interieur != "":
 			return (cible.nom_lieu if cible.nom_lieu != "" else "Entrer") + "   [E]"
 		return "Frapper   [E]"
@@ -226,13 +232,15 @@ func verbe_action(cible: Node) -> String:
 	if cible is Rangement:                                       # « Ouvrir » un coffre, « Fouiller » une bibliothèque.
 		return cible.verbe()
 	if cible is Decor:
+		if cible.sur_action.is_valid() and cible.verbe_perso != "":   # Un objet à fonction : son propre mot.
+			return cible.verbe_perso
 		if cible.action == "dormir":
 			return "Dormir"
 		if cible.type in ["panneau", "tableau_quetes", "tableau_affichage", "carte_murale"]:
 			return "Lire"
 		return "Regarder"
 	if cible is Maison:
-		return "Entrer" if cible.porte_ouvrable and cible.interieur != "" else "Frapper"
+		return "Entrer" if cible.sur_entree.is_valid() or (cible.porte_ouvrable and cible.interieur != "") else "Frapper"
 	if cible is Sortie:
 		return "Partir"
 	return ""

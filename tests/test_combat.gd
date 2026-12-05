@@ -345,7 +345,7 @@ func test_coup_reel_sans_se_recouvrir() -> void:
 		e.free()
 
 
-# Le héros CRÉÉ (F6) donne un vrai coup d'épée : les calques « slash » + l'épée, et il plie avec « hurt ».
+# Le héros CRÉÉ (Atelier du créateur, village d'essai F2) donne un vrai coup d'épée : les calques « slash » + l'épée, et il plie avec « hurt ».
 func test_coup_d_epee_du_heros_cree() -> void:
 	var look := ApparenceHeros.par_defaut()
 	var heros := Combattant.heros_de_test()

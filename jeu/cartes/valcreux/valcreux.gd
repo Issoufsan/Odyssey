@@ -396,6 +396,15 @@ const HABITANTS := [
 ]
 
 
+# Le CARACTÈRE de quelques habitants : leurs émotes de la journée (voir pnj.gd et emotes.gd), avec parcimonie.
+# Nom -> [émotes de caractère, secondes en moyenne entre deux émotes, souvenir qui les calme ("" = aucun)].
+const CARACTERES := {
+	"Mère Odile": [["♪"], 18.0, ""],              # Elle chante en installant ses paniers de pain (6 h - 7 h 30).
+	"Léna": [["?", "💧"], 14.0, "chapeau"],       # Inquiète pour son chapeau... jusqu'à ce que le héros ait vu l'épouvantail.
+	"Roland": [["💢", "..."], 26.0, ""],          # Le vieux grincheux, sur son banc.
+}
+
+
 func _villageois() -> void:
 	for h in HABITANTS:
 		var horaire: Array = h[2]                             # Son emploi du temps.
@@ -409,6 +418,10 @@ func _villageois() -> void:
 		pnj.repliques.assign(h[3])                            # ... ce qu'il dit le jour,
 		pnj.repliques_soir.assign(h[4])                       # ... et le soir,
 		pnj.position = Vector2(depart) * Personnage.TAILLE_CASE   # ... posé devant sa porte.
+		if CARACTERES.has(h[1]):                              # ... et son caractère (ses émotes), s'il en a un.
+			pnj.emotes_caractere.assign(CARACTERES[h[1]][0])
+			pnj.intervalle_emotes = CARACTERES[h[1]][1]
+			pnj.souvenir_qui_calme = CARACTERES[h[1]][2]
 		add_child(pnj)                                        # Ajouté (il se place tout de suite selon l'heure).
 
 

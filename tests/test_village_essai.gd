@@ -1,0 +1,225 @@
+# test_village_essai.gd : les TOUCHES DE TEST (F1, F2, F12) et le VILLAGE D'ESSAI (jeu/essai/village_essai.gd).
+# Décision du 2026-12-06 : F1 = le vrai jeu (Valcreux), F2 = le village d'essai, F12 = +2 heures.
+# Du village, on marche vers chaque bac à sable (et chaque bac à sable ramène au village) ;
+# l'Atelier du créateur ouvre le créateur, le panneau « Taille du texte » change la taille ;
+# le panneau d'accueil liste toutes les zones, le panneau de direction montre la bonne direction.
+
+extends TestBase                                                        # La base des tests (verifier, egal...).
+
+const HEROS := "res://assets/graphismes/lpc/personnages/hero1/standard"  # Le dessin du héros.
+const VILLAGE := VillageEssai.CHEMIN                                     # Le village d'essai.
+const FLECHES := {"↑": Vector2i.UP, "←": Vector2i.LEFT, "→": Vector2i.RIGHT, "↓": Vector2i.DOWN}   # Flèche -> direction.
+
+
+# Attend (en vraies images) qu'une condition devienne vraie, au plus "secondes".
+func _attendre(condition: Callable, secondes := 4.0) -> bool:
+	var fin := Time.get_ticks_msec() + int(secondes * 1000)   # L'heure limite.
+	while Time.get_ticks_msec() < fin:                        # Tant qu'on a le temps...
+		if condition.call():                                  # ... c'est bon ?
+			return true
+		await arbre().process_frame                           # ... sinon, image suivante.
+	return condition.call()                                   # Dernier essai.
+
+
+# Un monde avec le héros dans le village d'essai, sur une case donnée.
+func _monde(c := VillageEssai.DEPART, regard := VillageEssai.DEPART_REGARD) -> Monde:
+	var monde := Monde.new()                                  # Le monde...
+	lanceur.add_child(monde)                                  # (ajouté au jeu)
+	monde.demarrer(VILLAGE, c, regard, HEROS)                 # ... avec le héros dans le village.
+	return monde
+
+
+# Simule l'appui d'une touche du clavier sur la scène du jeu.
+func _touche(jeu: Node, touche: Key) -> void:
+	var appui := InputEventKey.new()                          # Un appui de touche...
+	appui.keycode = touche                                    # ... sur cette touche...
+	appui.pressed = true                                      # ... enfoncée.
+	jeu._unhandled_input(appui)                               # Le jeu le reçoit.
+
+
+# Le chemin de la carte affichée (ex : "res://jeu/essai/village_essai.tscn").
+func _carte(monde: Monde) -> String:
+	return monde.zone.scene_file_path
+
+
+# ------------------------------------------------------------------ TOUCHES F1, F2, F12
+
+# F2 = le village d'essai ; F1 = le vrai jeu (Valcreux) ; F12 = +2 heures.
+func test_touches_f1_f2_f12() -> void:
+	var sauve := [Horloge.heure, Horloge.jour, Horloge.en_pause]   # L'horloge d'avant le test.
+	Horloge.en_pause = true                                   # (arrêtée : seule F12 la fait avancer)
+	var jeu: Node = load("res://jeu/jeu.tscn").instantiate()  # La vraie scène de départ du jeu...
+	lanceur.add_child(jeu)                                    # ... qui démarre à Valcreux.
+	var monde: Monde = jeu.get_node("Monde")                  # Son monde.
+	egal(_carte(monde), "res://jeu/cartes/valcreux/valcreux.tscn", "Le jeu ne démarre pas à Valcreux")
+	_touche(jeu, KEY_F2)                                      # F2...
+	var ok: bool = await _attendre(func(): return _carte(monde) == VILLAGE and not monde.en_voyage)
+	verifier(ok, "F2 ne mène pas au village d'essai (carte : %s)" % _carte(monde))
+	egal(monde.heros.case, VillageEssai.DEPART, "F2 : mauvaise case d'arrivée dans le village")
+	_touche(jeu, KEY_F1)                                      # F1...
+	ok = await _attendre(func(): return _carte(monde) == "res://jeu/cartes/valcreux/valcreux.tscn" and not monde.en_voyage)
+	verifier(ok, "F1 ne mène pas au vrai jeu (Valcreux) (carte : %s)" % _carte(monde))
+	Horloge.regler(10.0)                                      # 10 h...
+	_touche(jeu, KEY_F12)                                     # ... F12...
+	verifier(is_equal_approx(Horloge.heure, 12.0), "F12 n'avance pas l'heure de 2 h (heure : %s)" % Horloge.heure)
+	var zone_avant := monde.zone                              # F12 ne doit pas changer de carte.
+	await arbre().process_frame
+	verifier(monde.zone == zone_avant and not monde.en_voyage, "F12 ne doit pas faire voyager")
+	Horloge.heure = sauve[0]                                  # On rend l'horloge comme avant.
+	Horloge.jour = sauve[1]
+	Horloge.en_pause = sauve[2]
+
+
+# ------------------------------------------------------------------ SORTIES : ALLER ET RETOUR
+
+# Chaque sortie du village mène au BON bac à sable, et ce bac à sable a une sortie qui ramène au village,
+# juste à côté de la sortie d'où l'on vient (jamais dessus).
+func test_chaque_sortie_aller_et_retour() -> void:
+	var attendus := {                                         # nom de la sortie -> [bac à sable, case de retour au village].
+		"VersBacASable": [VillageEssai.BAC, VillageEssai.RETOUR_BAC],
+		"VersHoraires": [VillageEssai.HORAIRES, VillageEssai.RETOUR_HORAIRES],
+		"VersScenes": [VillageEssai.SCENES, VillageEssai.RETOUR_SCENES],
+		"VersEmotes": [VillageEssai.EMOTES, VillageEssai.RETOUR_EMOTES],
+	}
+	for nom in attendus:                                      # Chaque sortie...
+		var monde := _monde()                                 # Un monde neuf, dans le village.
+		var sortie := monde.zone.get_node_or_null(nom) as Sortie   # ... la sortie du village.
+		verifier(sortie != null, "Le village n'a pas de sortie « %s »" % nom)
+		if sortie == null:
+			monde.free()
+			continue
+		var cible: String = attendus[nom][0]                  # Le bac à sable attendu.
+		var bord := sortie.cases.position                     # Une case de la sortie : le héros s'y met.
+		monde.heros.quitter_zone()                            # (on le déplace)
+		monde.heros.entrer_dans(monde.zone, bord, Vector2i.UP)
+		monde.heros._maj_indice()                             # Le bandeau doit dire où l'on va.
+		verifier(sortie.nom_destination in monde.texte_du_bandeau.text, "%s : le bandeau ne dit pas « %s » (%s)" % [nom, sortie.nom_destination, monde.texte_du_bandeau.text])
+		verifier(monde.heros.interagir(), "%s : E ne fait rien sur la sortie" % nom)
+		var ok: bool = await _attendre(func(): return _carte(monde) == cible and not monde.en_voyage)
+		verifier(ok, "%s : on n'arrive pas dans %s (carte : %s)" % [nom, cible.get_file(), _carte(monde)])
+		if not ok:
+			monde.free()
+			continue
+		var retour: Sortie = null                             # La sortie du bac à sable vers le village.
+		for s in monde.zone.get_children():
+			if s is Sortie and s.zone_cible == VILLAGE:
+				retour = s
+		verifier(retour != null, "%s n'a pas de sortie vers le village d'essai" % cible.get_file())
+		if retour == null:
+			monde.free()
+			continue
+		monde.heros.quitter_zone()                            # Le héros va sur la sortie de retour...
+		monde.heros.entrer_dans(monde.zone, retour.cases.position, Vector2i.LEFT)
+		verifier(monde.heros.interagir(), "%s : E ne fait rien sur la sortie de retour" % cible.get_file())
+		ok = await _attendre(func(): return _carte(monde) == VILLAGE and not monde.en_voyage)
+		verifier(ok, "%s : la sortie de retour ne ramène pas au village" % cible.get_file())
+		egal(monde.heros.case, attendus[nom][1], "%s : on ne revient pas à côté de la sortie « %s »" % [cible.get_file(), nom])
+		var pres := monde.zone.get_node(nom) as Sortie        # La sortie d'où l'on vient (dans le nouveau village).
+		var ecart := pres.cases.grow(1).has_point(monde.heros.case) and not pres.contient(monde.heros.case)
+		verifier(ecart, "%s : retour en %s, pas juste à côté de la sortie %s" % [cible.get_file(), monde.heros.case, pres.cases])
+		monde.free()                                          # Monde suivant.
+
+
+# On arrive dans chaque bac à sable sur une case libre, en marchant tout de suite vers l'intérieur.
+func test_arrivees_libres_dans_les_bacs_a_sable() -> void:
+	for info in VillageEssai.SORTIES:                         # Chaque bac à sable...
+		var z: Zone = load(info[2]).instantiate()             # ... chargé...
+		lanceur.add_child(z)
+		var arrivee: Vector2i = info[3]                       # ... sa case d'arrivée...
+		verifier(z.est_libre(arrivee), "%s : la case d'arrivée %s est prise" % [info[2].get_file(), arrivee])
+		verifier(z.est_libre(arrivee + Vector2i.RIGHT), "%s : on ne peut pas avancer en arrivant" % info[2].get_file())
+		z.free()
+
+
+# ------------------------------------------------------------------ ATELIER ET TAILLE DU TEXTE
+
+# Devant la porte de l'Atelier du créateur : le bandeau le nomme, E ouvre le créateur (jeu en pause),
+# « Retour » le ferme et le jeu reprend.
+func test_atelier_ouvre_le_createur() -> void:
+	var village: VillageEssai = load(VILLAGE).instantiate()  # Un village, pour lire la place de la porte...
+	lanceur.add_child(village)                                # (posé dans le jeu : il se construit)
+	var devant := village.atelier.case_porte()                # ... la case devant la porte.
+	village.free()                                            # (rangé)
+	var monde := _monde(devant, Vector2i.UP)                  # Le héros devant la porte, face à elle.
+	monde.heros._maj_indice()
+	verifier(VillageEssai.NOM_ATELIER in monde.texte_du_bandeau.text, "Le bandeau ne dit pas « Atelier du créateur » (%s)" % monde.texte_du_bandeau.text)
+	egal(monde.heros.verbe_action(monde.heros.cible_devant()), "Entrer", "Le verbe devant l'atelier")
+	verifier(monde.heros.interagir(), "E ne fait rien devant l'atelier")
+	var createur := monde.get_children().filter(func(n): return n is CreateurPersonnage)   # Le créateur ouvert.
+	egal(createur.size(), 1, "L'atelier n'ouvre pas le créateur de personnage")
+	verifier(arbre().paused, "Le jeu n'est pas en pause derrière le créateur")
+	verifier(not monde.bandeau.is_visible_in_tree(), "Le bandeau « Atelier du créateur » passe par-dessus le créateur")
+	verifier(not monde.hud.is_visible_in_tree(), "Les cœurs passent par-dessus le créateur")
+	if createur.size() == 1:
+		createur[0].annule.emit()                             # « Retour »...
+		createur[0].free()
+	verifier(not arbre().paused, "Le jeu reste en pause après « Retour »")
+	verifier(monde.hud.is_visible_in_tree(), "Les cœurs ne reviennent pas après « Retour »")
+	arbre().paused = false                                    # (sécurité pour les tests suivants)
+	egal(_carte(monde), VILLAGE, "On a quitté le village")
+
+
+# Devant le panneau « Taille du texte » : E passe à la taille suivante et montre une réplique.
+func test_panneau_taille_du_texte() -> void:
+	var avant: String = Reglages.taille_texte                 # La taille d'avant (rendue à la fin).
+	var monde := _monde(VillageEssai.CASE_TAILLE + Vector2i.UP, Vector2i.DOWN)   # Le héros au-dessus du panneau, face à lui.
+	var cible := monde.heros.cible_devant()                   # Ce qu'il a devant lui.
+	verifier(cible != null and cible.name == "PanneauTailleTexte", "Le panneau « Taille du texte » n'est pas devant le héros")
+	egal(monde.heros.verbe_action(cible), "Changer", "Le verbe du panneau")
+	var i := Reglages.TAILLES_TEXTE.find(avant)               # La taille suivante attendue.
+	var suivante: String = Reglages.TAILLES_TEXTE[(i + 1) % Reglages.TAILLES_TEXTE.size()]
+	verifier(monde.heros.interagir(), "E ne fait rien devant le panneau")
+	egal(Reglages.taille_texte, suivante, "E sur le panneau ne passe pas à la taille suivante")
+	verifier(monde.dialogue.ouverte, "Pas de réplique d'exemple")
+	monde.dialogue.fermer()
+	Reglages.changer_taille_texte(avant)                      # On rend la taille d'avant.
+
+
+# ------------------------------------------------------------------ PANNEAUX
+
+# Le panneau d'accueil cite chaque zone (les 4 bacs à sable, l'atelier, la taille du texte) ; le héros arrive devant.
+func test_panneau_accueil() -> void:
+	var monde := _monde()                                     # Le héros arrive comme avec F2.
+	var cible := monde.heros.cible_devant()                   # Ce qu'il a devant lui.
+	verifier(cible != null and cible.name == "PanneauAccueil", "En arrivant (F2), le héros n'est pas devant le panneau d'accueil")
+	var village := monde.zone as VillageEssai                 # Le village.
+	var texte := village.panneau_accueil.texte()              # Le texte du panneau.
+	for s in village.get_children().filter(func(n): return n is Sortie):   # Chaque sortie...
+		verifier(s.nom_destination in texte, "Le panneau d'accueil ne cite pas « %s »" % s.nom_destination)
+	for nom in [VillageEssai.NOM_ATELIER, VillageEssai.NOM_TAILLE]:        # ... et chaque lieu.
+		verifier(nom in texte, "Le panneau d'accueil ne cite pas « %s »" % nom)
+
+
+# Le panneau de direction : chaque flèche pointe vers le bon endroit, et tout y est (4 sorties + 2 lieux).
+func test_panneau_direction_juste() -> void:
+	var z: VillageEssai = load(VILLAGE).instantiate()         # Le village...
+	lanceur.add_child(z)
+	var p := z.panneau_direction                              # ... son panneau de direction.
+	verifier(p != null, "Pas de panneau de direction")
+	if p == null:
+		return
+	var endroits := {}                                        # nom -> position, lus sur la VRAIE carte.
+	for s in z.get_children().filter(func(n): return n is Sortie):
+		endroits[s.nom_destination] = Vector2(s.cases.position) + Vector2(s.cases.size - Vector2i.ONE) / 2.0
+	endroits[VillageEssai.NOM_ATELIER] = Vector2(z.atelier.case_de_la_porte())
+	endroits[VillageEssai.NOM_TAILLE] = Vector2(z.panneau_taille.case_ancrage())
+	var ici := Vector2(p.case_ancrage())                      # La case du panneau.
+	var vus := {}                                             # Les noms vus sur le panneau.
+	for ligne in p.texte().split("\n"):                       # Chaque ligne...
+		var fleche := ligne.substr(0, 1)                      # ... sa flèche...
+		verifier(FLECHES.has(fleche), "Ligne sans flèche : « %s »" % ligne)
+		if not FLECHES.has(fleche):
+			continue
+		var sens: Vector2i = FLECHES[fleche]
+		for nom: String in ligne.substr(2).split(", "):       # ... et chaque endroit de la ligne.
+			vus[nom] = true
+			verifier(endroits.has(nom), "« %s » n'existe pas dans le village" % nom)
+			if not endroits.has(nom):
+				continue
+			var ecart: Vector2 = endroits[nom] - ici          # Où il est vraiment.
+			var le_long := ecart.x * sens.x + ecart.y * sens.y                 # L'écart dans le sens de la flèche...
+			var de_cote := absf(ecart.x * sens.y) + absf(ecart.y * sens.x)     # ... doit être plus grand que l'écart de côté.
+			verifier(le_long > 0 and le_long >= de_cote, "« %s %s » pointe du mauvais côté (écart %s)" % [fleche, nom, ecart])
+	for nom in endroits:                                      # Tout est sur le panneau.
+		verifier(vus.has(nom), "Le panneau de direction n'indique pas « %s »" % nom)
+	z.free()

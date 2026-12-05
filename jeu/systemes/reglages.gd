@@ -18,7 +18,7 @@ const ZOOMS := {
 
 # Les 4 tailles du texte (dialogues surtout) : chaque taille de police est multipliée par ce nombre.
 # « Petit » = l'ancienne taille (jugée trop petite à côté des jeux du genre) ; « Normal » est 25 % plus grand.
-const TAILLES_TEXTE := ["petit", "normal", "grand", "tres_grand"]   # Dans l'ordre (F7 passe à la suivante).
+const TAILLES_TEXTE := ["petit", "normal", "grand", "tres_grand"]   # Dans l'ordre (le panneau « Taille du texte » du village d'essai passe à la suivante).
 const NOMS_TAILLES_TEXTE := {"petit": "Petit", "normal": "Normal", "grand": "Grand", "tres_grand": "Très grand"}
 const FACTEURS_TEXTE := {"petit": 1.0, "normal": 1.25, "grand": 1.5, "tres_grand": 1.8}
 
@@ -71,10 +71,37 @@ func enregistrer() -> void:
 	fichier.save(FICHIER)
 
 
+# ---------------------------------------------------------------- RÈGLE D'ÉCHELLE DE L'INTERFACE
+# Demande du 2026-12-05 : « veille à tenir la cohérence des tailles dans le jeu ».
+# Règle commune : TOUT ce qui est interface (textes, cœurs, pièces, cadres) est prévu en taille « petit »,
+# puis multiplié par le MÊME facteur (le réglage « taille du texte »). Le zoom, lui, agrandit déjà toute
+# l'image du jeu (interface comprise) de la même façon : les rapports de taille restent donc les mêmes.
+const HAUTEUR_ICONES := 11.0  # La hauteur des cœurs et des pièces en « petit » (≈ la hauteur du texte de l'étiquette « [E] Parler »).
+
+
+# Le facteur de taille de l'interface (1 en « petit », 1,25 en « normal »...).
+func facteur_interface() -> float:
+	return FACTEURS_TEXTE.get(taille_texte, 1.25)
+
+
+# Une taille d'interface (en pixels du jeu) prévue en "taille_de_base" (en « petit »), pour le réglage actuel.
+func taille_interface(taille_de_base: float) -> float:
+	return taille_de_base * facteur_interface()
+
+
+# Arrondit une longueur au pixel de l'ÉCRAN le plus proche (sinon les petits carrés d'un dessin pixel
+# n'auraient pas tous la même largeur à l'écran). Jamais moins d'un pixel d'écran.
+# "vers_le_haut" : on arrondit au pixel d'écran du DESSUS (pour ne jamais être plus petit que prévu).
+func pixel_net(longueur: float, vers_le_haut := false) -> float:
+	var e := echelle()                                       # Pixels d'écran par pixel du jeu.
+	var pixels := ceilf(longueur * e - 0.01) if vers_le_haut else roundf(longueur * e)
+	return maxf(1.0, pixels) / e
+
+
 # La taille de police à utiliser pour un texte prévu en "taille_de_base" (en taille « petit »).
 # Ex : un dialogue prévu en 12 → 15 en « normal », 18 en « grand », 22 en « très grand ».
 func police(taille_de_base: int) -> int:
-	return roundi(taille_de_base * FACTEURS_TEXTE.get(taille_texte, 1.25))
+	return roundi(taille_interface(taille_de_base))
 
 
 # Change la taille du texte ("petit", "normal", "grand" ou "tres_grand"), prévient tout le jeu et l'enregistre.

@@ -1,5 +1,6 @@
 # bac_a_sable.gd : la carte de TEST (« bac à sable »), à côté du vrai jeu.
-# Chaque nouvelle fonction est d'abord mise ici et testée (à la main avec F2, et par les tests automatiques),
+# Chaque nouvelle fonction est d'abord mise ici et testée (à la main : F2 = village d'essai, puis sortie de droite ;
+# et par les tests automatiques),
 # puis seulement ensuite ajoutée au jeu. Elle contient un exemple de tout ce qui existe déjà :
 # porte ouverte (intérieur), porte fermée, villageois qui parle, villageois qui se promène, panneau à lire,
 # ruisseau + pont, lampadaire, arbre, sortie vers une autre zone (et retour).
@@ -74,6 +75,7 @@ func _ready() -> void:
 	s.regard_arrivee = Vector2i.RIGHT
 	s.nom_destination = "La Prairie (test)"
 	add_child(s)
+	ajouter_retour_village(self, VillageEssai.RETOUR_BAC, Vector2i.LEFT, Rect2i(0, 9, 1, 3))   # Sortie à gauche : retour au village d'essai.
 	_animaux_et_panneau()                                 # ESSAI ANIMAUX + PANNEAU CALCULÉ (2026-12-06).
 	_sac_et_coffres()                                     # ESSAI SAC (2026-12-06) : objets à ramasser, coffres, bibliothèque.
 
@@ -139,6 +141,20 @@ func _mannequin(nom: String, c: Vector2i, liste: Array, dessin: String, taille: 
 	m.position = Vector2(c) * Personnage.TAILLE_CASE
 	add_child(m)
 	return m
+
+
+# Pose, au bord gauche d'un bac à sable, la sortie qui ramène au VILLAGE D'ESSAI (servie aussi aux autres bacs à sable).
+# retour : la case d'arrivée dans le village ; regard : où l'on regarde en arrivant ; cases : les cases de la sortie.
+static func ajouter_retour_village(z: Zone, retour: Vector2i, regard: Vector2i, cases: Rect2i) -> Sortie:
+	var s := Sortie.new()                                 # Une nouvelle sortie...
+	s.name = "VersVillageEssai"                           # (son nom)
+	s.cases = cases                                       # (ses cases, au bord gauche)
+	s.zone_cible = VillageEssai.CHEMIN                    # ... vers le village d'essai...
+	s.case_arrivee = retour                               # ... on arrive à côté de la sortie qui mène ici...
+	s.regard_arrivee = regard                             # ... en regardant vers le village.
+	s.nom_destination = "Village d'essai"                 # (le nom dans le bandeau)
+	z.add_child(s)                                        # Posée dans la carte.
+	return s                                              # (renvoyée)
 
 
 func _couche(nom: String) -> TileMapLayer:

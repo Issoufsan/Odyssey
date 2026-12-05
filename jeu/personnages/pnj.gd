@@ -37,6 +37,29 @@ var _anim_porte := 0.0             # Secondes restantes du passage de porte (0 =
 var _anim_entre := true            # Vrai : il entre (il s'efface) ; faux : il sort (il apparaît).
 var _anim_maison: Maison = null    # La maison dont il passe la porte.
 
+# --- LES ÉMOTES (bulles d'émotion au-dessus de la tête, voir emotes.gd et bulle_emote.gd) ---
+@export var emotes_caractere: Array[String] = []   # Ses émotions de tous les jours, choisies au hasard (ex : ["♪"] = il chante en travaillant).
+@export var emotes_nuit: Array[String] = []        # La nuit, à la place (ex : ["💧"] = inquiète quand il fait noir).
+@export var intervalle_emotes := 25.0              # Secondes en moyenne entre deux de ses émotes (plus petit = plus souvent).
+@export var emote_approche := ""                   # Une émote quand le héros s'approche (ex : "💧" : Willem, près de la barrière).
+@export var rayon_approche := 3                    # (À combien de cases le héros « s'approche ».)
+@export var surpris_si_on_court := true            # « ! » si le héros passe en COURANT tout près de lui (comme dans Pokémon).
+@export var souvenir_qui_calme := ""               # Quand le héros a vu ce souvenir (Emotes.souvenirs), ses émotes de caractère s'arrêtent.
+var marqueur: String:                              # Son marqueur de quête : "mission", "rendre", "plus_tard" ou "" (voir marqueur_quete.gd).
+	get:                                           # (Rangé dans emotes.gd, par son nom : le même villageois dehors
+		return Emotes.marqueur_de(nom_affiche)     #  et dans sa maison garde le même marqueur.)
+	set(etat):
+		Emotes.changer_marqueur(nom_affiche, etat)
+var marqueur_noeud: MarqueurQuete                  # Le dessin de son marqueur (posé sur la carte, pas dans le villageois).
+var _avant_emote := 0.0                            # Secondes avant sa prochaine émote « de vie ».
+var _avant_surprise := 0.0                         # Secondes avant de pouvoir être surpris de nouveau.
+var _a_parle_de_la_quete := false                  # Vrai s'il vient de dire ses répliques de quête (voir repliques_pour).
+var _heros_etait_pres := false                     # Le héros était-il près de lui à l'image d'avant ? (pour emote_approche)
+const DISTANCE_SURPRISE := 2.0                     # Cases : le héros qui court à 2 cases ou moins le surprend.
+const PAUSE_SURPRISE := 10.0                       # Secondes : on n'est pas surpris deux fois de suite.
+const INTERVALLE_SOMMEIL := 9.0                    # Secondes en moyenne entre deux « Z » d'un dormeur (dans sa maison).
+const HAUTEUR_BULLE_PORTE := -20.0                 # La bulle « Z » d'un dormeur : sa pointe, au-dessus de la case de la porte.
+
 
 func _ready() -> void:
 	vitesse = VITESSE_PNJ          # Plus lent que le héros qui marche (120), bien plus que la course (200).
@@ -53,10 +76,15 @@ func _ready() -> void:
 		if ancien != null and ancien != self:
 			zone.occuper(depart, ancien)  # (d'abord on rend la case de départ à celui qui y était : bug vu sur une capture,
 		_se_placer_selon_horaire() # deux villageois sur la même case) ; comme Stardew Valley quand on arrive sur une carte.
+	_avant_emote = randf_range(0.3, 1.0) * intervalle_emotes   # Sa 1re émote : dans un moment (pas tous en même temps).
+	marqueur_noeud = MarqueurQuete.new()           # Son marqueur de quête (caché s'il n'en a pas)...
+	marqueur_noeud.pnj = self
+	get_parent().add_child.call_deferred(marqueur_noeud)   # ... posé sur la carte, à côté de lui (après son arrivée).
 
 
 func _process(delta: float) -> void:
 	super(delta)                                   # Le déplacement commun (personnage.gd).
+	vivre_emotes(delta)                            # Ses émotes : chant, sommeil, surprise... (voir plus bas).
 	if _anim_porte > 0.0:                          # Il passe une porte (fondu) : il ne fait rien d'autre.
 		_animer_porte(delta)
 		return
@@ -136,6 +164,10 @@ func parler(heros: Personnage) -> void:
 # Ce qu'il dit : le soir (19 h - 5 h 30), ses répliques du soir s'il en a ; sinon les répliques habituelles.
 # (Plus tard : selon l'amitié, les quêtes...)
 func repliques_pour(_heros: Personnage) -> Array:
+	var speciales := Emotes.paroles(nom_affiche)                                # Il a un marqueur de quête (ou une quête finie) :
+	if not speciales.is_empty():                                                #   il parle de la quête.
+		_a_parle_de_la_quete = true                                             #   (à la fin, la quête avancera)
+		return speciales
 	if not repliques_soir.is_empty() and Horaire.est_le_soir(Horloge.heure):   # C'est le soir et il a quelque chose à dire :
 		return repliques_soir                                                   #   ses répliques du soir.
 	return repliques                                                            # Sinon : comme d'habitude.
@@ -150,6 +182,108 @@ func fin_de_discussion() -> void:
 		regard = regard_de_depart                  # (le garde regarde de nouveau la route, le marchand son étal...).
 		apparence.arreter(regard)
 	_tourne_pour_parler = false                    # (Après une scène animée, il garde la direction choisie par la scène.)
+	if _a_parle_de_la_quete:                       # Il vient de parler de sa quête (pas après une scène animée) :
+		_a_parle_de_la_quete = false
+		var reaction := Emotes.apres_discussion(nom_affiche)   # la quête avance (son marqueur change)...
+		if reaction != "":
+			emote(reaction)                        # ... et il réagit : un cœur s'il est content, une étincelle...
+
+
+# ================================================================== LES ÉMOTES (bulles d'émotion)
+# Inspiré de Stardew Valley (émotions de la journée, avec parcimonie) et de Pokémon (« ! » quand on le remarque).
+# Les règles communes (au plus 3 bulles à l'écran, une à la fois) sont dans emotes.gd.
+
+# Montre une émote au-dessus de sa tête TOUT DE SUITE (réaction à une action du héros : merci, surprise...).
+# Renvoie la bulle (null s'il est invisible ou a déjà une bulle).
+func emote(symbole: String, duree := Emotes.DUREE_VIE) -> BulleEmote:
+	if not visible or not is_inside_tree():                   # Invisible (dans une maison) : pas de bulle.
+		return null
+	return Emotes.bulle_sur(self, symbole, duree)
+
+
+# Le héros lui a rendu un service : un cœur au-dessus de sa tête (comme un cadeau aimé dans Stardew Valley).
+func remercier() -> BulleEmote:
+	return emote("♥", 1.8)
+
+
+# Appelée à chaque image : décide s'il montre une émote (surprise, approche, ou émote « de vie »).
+func vivre_emotes(delta: float) -> void:
+	_avant_surprise = maxf(0.0, _avant_surprise - delta)      # Le temps passe pour la surprise...
+	_avant_emote -= delta                                     # ... et pour la prochaine émote de vie.
+	if en_discussion or Emotes.monde_occupe(self):            # Il parle, ou une scène / un dialogue est en cours : rien.
+		return
+	var heros := _heros_ici()                                 # Le héros, s'il est sur la même carte.
+	if heros != null and visible and dedans == null:
+		var distance := Vector2(heros.case - case).length()   # À combien de cases est le héros ?
+		# 1. SURPRISE : le héros passe en courant tout près (« ! », et il se tourne vers lui, comme dans Pokémon).
+		if surpris_si_on_court and _avant_surprise <= 0.0 and heros_court(heros) and distance <= DISTANCE_SURPRISE:
+			_avant_surprise = PAUSE_SURPRISE                  # (Pas deux fois de suite.)
+			if Emotes.bulles_a_l_ecran(self) < Emotes.MAX_A_L_ECRAN and emote("!", 0.9) != null:
+				_se_tourner_vers(heros)                       # Il regarde qui l'a surpris.
+				return
+		# 2. APPROCHE : le héros vient d'entrer dans son rayon (Willem s'inquiète quand on approche de la barrière).
+		var pres := distance <= rayon_approche
+		if emote_approche != "" and pres and not _heros_etait_pres and Emotes.place_libre(self):
+			_heros_etait_pres = true
+			emote(emote_approche)
+			return
+		_heros_etait_pres = pres
+	# 3. ÉMOTE DE VIE : de temps en temps, selon son caractère (chant, colère...) ou son sommeil.
+	if _avant_emote > 0.0:
+		return
+	var symbole := emote_de_vie()                             # Quelle émote, en ce moment ? ("" = aucune)
+	if symbole == "":
+		_avant_emote = intervalle_emotes * randf_range(0.6, 1.4)   # Rien à montrer : on réessaiera plus tard.
+		return
+	if not Emotes.place_libre(self):                          # Trop de bulles à l'écran, ou une toute nouvelle :
+		_avant_emote = randf_range(1.0, 3.0)                  #   on réessaie bientôt.
+		return
+	if dort and dedans != null:                               # Il dort dans sa maison : les « Z » sortent de sa porte.
+		Emotes.bulle_a(get_parent(), position + Vector2(0, HAUTEUR_BULLE_PORTE), "💤")
+		_avant_emote = INTERVALLE_SOMMEIL * randf_range(0.6, 1.4)
+		return
+	emote(symbole)                                            # Sinon : la bulle au-dessus de sa tête.
+	_avant_emote = intervalle_emotes * randf_range(0.6, 1.4)  # La prochaine, dans un moment (± 40 % : pas de rythme régulier).
+
+
+# L'émote « de vie » qu'il montrerait maintenant ("" = aucune).
+func emote_de_vie() -> String:
+	if dedans != null:                                        # Dans une maison : seulement les « Z » s'il dort.
+		return "💤" if dort else ""
+	if not visible or en_mouvement or passe_la_porte():       # Il marche ou on ne le voit pas : pas d'émote.
+		return ""
+	if not emotes_nuit.is_empty() and Horloge.est_nuit():     # La nuit, il a ses émotes de nuit (inquiet...).
+		return emotes_nuit.pick_random()
+	if emotes_caractere.is_empty():                           # Pas d'émotes de caractère.
+		return ""
+	if souvenir_qui_calme != "" and Emotes.souvenirs.get(souvenir_qui_calme, false):   # Le héros a vu ce qui le rassure :
+		return ""                                             #   il ne s'inquiète plus.
+	return emotes_caractere.pick_random()                     # Une de ses émotes, au hasard.
+
+
+# Vrai si le héros est en train de COURIR (en plein pas, à la vitesse de course).
+static func heros_court(heros: Personnage) -> bool:
+	return heros.en_mouvement and heros.vitesse >= Heros.VITESSE_COURSE - 1.0
+
+
+# Le héros, s'il est sur la même carte que lui (sinon null).
+func _heros_ici() -> Personnage:
+	var heros := get_tree().get_first_node_in_group("heros") as Personnage
+	if heros == null or heros.get_parent() != get_parent():   # Pas de héros, ou il est ailleurs.
+		return null
+	return heros
+
+
+# Il se tourne vers le héros (sans bouger), s'il est arrêté.
+func _se_tourner_vers(heros: Personnage) -> void:
+	if en_mouvement:                                          # En plein pas : il garde sa direction.
+		return
+	var vers := heros.case - case                             # La direction du héros...
+	vers = Vector2i(signi(vers.x), 0) if absi(vers.x) >= absi(vers.y) else Vector2i(0, signi(vers.y))   # ... réduite à haut/bas/gauche/droite.
+	if vers != Vector2i.ZERO:
+		regard = vers
+		apparence.arreter(regard)
+		_coup_d_oeil = 2.0                                    # (Il le regarde un moment avant de regarder ailleurs.)
 
 
 # ================================================================== L'EMPLOI DU TEMPS (horaire)
