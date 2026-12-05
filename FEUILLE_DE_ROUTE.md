@@ -49,6 +49,7 @@ Je le lis au début de **chaque** étape. Tu peux tout modifier toi-même : dép
 - **Combat** : sur un **écran de combat séparé** (transition avec zoom), comme Pokémon ou Final Fantasy.
 - **Sons et musiques** : Claude télécharge lui-même des packs gratuits (licences libres, notées dans les crédits).
 - **Créateur de personnage** 💬 « le plus détaillé possible, donc tout, voire plus » : peau, cheveux (coiffure + couleur), tenue + couleurs, corps, et plus si les calques LPC le permettent (yeux, barbe, accessoires...).
+- 💬 **Après la v1** : tant que tu ne m'interromps pas, je continue à **polir le jeu** : je corrige les problèmes, je vérifie tout en boucle (tests, captures, images regardées) et j'améliore les détails. Il y a toujours de quoi faire.
 - Ordre de travail : finir la 0.1 (champs, lisière, horaires dans Valcreux) → 0.2 (créateur, scènes animées, ouverture, journée au village) → 0.3 (Crypte, combat, Système, Sept, Gardien) → 0.4 → 0.5 → 1.0.
 
 ## 📌 3. CONSIGNES PERMANENTES
