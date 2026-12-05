@@ -3,6 +3,7 @@
 RPG 2D pixel art (Godot 4.7.2, GDScript). L'utilisateur est débutant et parle français.
 
 ## À LIRE AU DÉBUT DE CHAQUE SÉANCE
+0. `RAPPORTS.md` : les rapports de test de l'utilisateur. Lire la partie « PROCHAIN RAPPORT » et répondre sous chaque point (→), puis ranger les décisions dans la feuille de route. Aussi : `git status` / `git diff` au début, l'utilisateur modifie parfois des fichiers lui-même (ex. une remarque `#*` dans la bible).
 1. `FEUILLE_DE_ROUTE.md` : c'est NOTRE CANAL DE COMMUNICATION. Le lire EN ENTIER à chaque étape, pas seulement les `#*` :
    - partie « 📬 1. TES DEMANDES » + toute consigne écrite ailleurs (ex. « à faire ! ») + lignes `#*` + réponses sous « ❓ 2. MES QUESTIONS » ;
    - appliquer, ranger au bon endroit, marquer 💬 avec la réponse ; garder le fichier bien organisé ;

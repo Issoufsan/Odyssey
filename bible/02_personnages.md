@@ -26,7 +26,7 @@
 
 ## Le Système
 
-**Ce qu'il montre :** des fenêtres bleu-violet, avec :
+**Ce qu'il montre :** des fenêtres en **parchemin ancien**, écrites à l'**encre d'or lumineuse**, bordées de **runes ambrées** qui brillent doucement (adapté à l'époque, rien de futuriste 💬). Quand il ment ou cache quelque chose, l'encre tremble et des lettres s'effacent. Elles contiennent :
 - niveaux et points de statistiques ;
 - compétences ;
 - « **Rituels** » quotidiens : petits défis qui donnent des bonus ;
