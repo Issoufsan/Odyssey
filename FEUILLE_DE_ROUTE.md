@@ -31,7 +31,12 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 
 ---
 
-## 🌙 TRAVAIL EN AUTONOMIE (règle par défaut, tous les jours)
+## 🔀 MODES DE TRAVAIL 💬 (2026-12-06)
+- **MODE AUTO** : Claude travaille seul et avance en boucle, sans rien te demander (règles ci-dessous). Il te dit ce qu'il a fait et quoi tester.
+- **MODE DUO** : comme avant : questions, choix, explications, validation.
+- Tu changes de mode en écrivant simplement « MODE AUTO » ou « MODE DUO ». **Mode actuel : AUTO.**
+
+## 🌙 TRAVAIL EN AUTONOMIE (= MODE AUTO)
 - Claude avance seul vers la **version 1 complète**, **sans l'archiver** : tu la testeras.
 - Il continue après chaque limite de tokens (reprise automatique), jusqu'à ce que tu l'interrompes.
 - **Intégration** : une fonction qui marche au bac à sable (tests + images vérifiées) va dans le jeu sans attendre ta validation. Chaque étape est enregistrée sur GitHub, on peut revenir en arrière.
