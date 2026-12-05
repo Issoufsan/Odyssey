@@ -10,10 +10,10 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 
 ## 📍 REPRISE (mis à jour à chaque étape : si Claude s'arrête d'un coup, tout est ici)
 - **Dernière mise à jour :** 2026-12-06, soir. **Mode : DUO.**
-- **Enregistré sur GitHub :** v0.1 complète (horaires, créateur F6, taille du texte F7, ombres, combat au bac à sable).
-- **Fait mais pas encore enregistré :** combat poli + 3 cœurs (HUD) ; animaux, lampes, panneaux ; éléments aux noms simples. (Tests : 231 / 231.)
-- **En cours (agents) :** sac + ramasser + coffres + bibliothèques ; corrections (cœurs plus grands, créateur fixe + Annuler, bug de la boîte de dialogue) ; bible sans absorption.
-- **Ensuite :** touches F1 / F2 / F12 + village d'essai ; émotes et marqueurs de quête ; grand stock d'objets LPC ; ouverture animée du jeu ; dialogues avec choix.
+- **Enregistré sur GitHub :** v0.1 complète ; sac, ramasser, coffres, bibliothèques ; animaux ; lampes et panneaux ; combat poli + 3 cœurs ; éléments simples ; bible sans absorption (231 tests).
+- **En cours (agents) :** corrections (cœurs plus grands, créateur fixe + Annuler, bug de la boîte de dialogue) ; touches F1 / F2 / F12 + village d'essai ; émotes et marqueurs de quête.
+- **Ensuite :** grand stock d'objets LPC ; ouverture animée du jeu ; dialogues avec choix ; journée au village (prologue 1-3).
+- **Question en attente :** l'histoire sans absorption (partie 2).
 - **Quoi tester :** voir la fin du dernier message de Claude, ou `RAPPORTS.md`.
 
 ---
