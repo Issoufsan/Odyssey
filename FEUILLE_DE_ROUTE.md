@@ -9,15 +9,17 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 ---
 
 ## 📍 REPRISE (mis à jour à chaque étape : si Claude s'arrête d'un coup, tout est ici)
-- **Dernière mise à jour :** 2026-12-06, soir (« veille » préparée : 96 % des tokens utilisés). **Mode : DUO.**
-- **Enregistré sur GitHub :** v0.1 complète ; sac, ramasser, coffres, bibliothèques ; animaux ; lampes et panneaux ; combat poli + 3 cœurs ; éléments simples ; bible sans absorption (231 tests).
-- **En cours (3 agents, NON enregistrés ; peuvent être coupés par la limite) :**
-  1. corrections : cœurs/pièces plus grands, créateur fixe + Annuler, bug de la boîte de dialogue ;
-  2. touches F1 = jeu / F2 = village d'essai / F12 = +2 h + village d'essai qui relie les bacs à sable ;
-  3. émotes + marqueurs de quête (« ! » doré).
-- **À la reprise (Claude) :** relancer ces 3 agents (message « reprends là où tu t'es arrêté »), vérifier tests + captures, enregistrer, puis continuer « Ensuite ».
-- **Ensuite :** grand stock d'objets LPC ; ouverture animée du jeu ; dialogues avec choix ; journée au village (prologue 1-3).
-- **Question en attente :** l'histoire sans absorption (partie 2).
+- **Dernière mise à jour :** 2026-12-06, nuit. **Mode : DUO.**
+- **Enregistré sur GitHub :** v0.1 ; sac, coffres, animaux, lampes, combat + cœurs, éléments ; village d'essai (F1/F2/F12) ; émotes et marqueurs de quête ; boîte de dialogue corrigée ; créateur fixe + Annuler ; **menu de départ (développeur)** + « Commencer l'histoire » ; look rechargé ; **1 703 sons et musiques** ; **110 packs graphiques LPC** (261 tests).
+- **En cours (5 agents, NON enregistrés) :**
+  1. chapitre 1 détaillé dans la bible (étapes, quêtes, mini-final à Valcreux) ;
+  2. sons branchés dans le jeu + juke-box au village d'essai ;
+  3. boutique (façon Minecraft) + journal de quêtes (touche J) ;
+  4. météo + saison (fin de l'été) au bac à sable, puis dans le jeu ;
+  5. Valcreux, champs et lisière plus vivants (nouveaux décors).
+- **À la reprise (Claude) :** relancer les agents coupés, vérifier tests + captures, enregistrer, donner « quoi tester ».
+- **Ensuite :** combat complet (niveaux, points de stats, monstres visibles), sauvegarde, puis l'histoire (prologue).
+- **Questions en attente :** celles que l'agent du chapitre 1 proposera.
 - **Quoi tester :** voir la fin du dernier message de Claude, ou `RAPPORTS.md`.
 
 ---
@@ -42,7 +44,7 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 
 ## ❓ 2. MES QUESTIONS POUR TOI (réponds sous chaque question)
 
-- ❓ **L'histoire sans absorption (bible réécrite le 2026-12-06) : tu valides ?**
+- ✅ (répondu) **L'histoire sans absorption : fins mises de côté, on se concentre sur le chapitre 1.**
   - **L'idée centrale :** quand le héros bat un fragment de dieu, le Système récolte **tout seul** son âme et la garde prisonnière. Ce n'est plus un choix du joueur. Le Système ment pour pousser le héros à tuer et à choisir la force.
   - **Le grand choix final :** **garder**, **détruire** ou **retourner** le Système (le « Métier »).
   - **Les 5 fins :** #* Je ne veux pas m'ocuper de la fin en ce moment, je veux me concentrer sur l'idée central et la v1. Après on pourra introduire des choses qu'on n'as pas traité au prochains chapitres dans tous les cas, ou faire des changements, en mode, une histoire sans suite pour le moment. C'est le mieux, sinon on ce perd et on tourne en rond. Donc tu peux me poser les questions necessaires pour polir le chapititre 1.
