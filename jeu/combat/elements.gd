@@ -1,4 +1,4 @@
-# elements.gd : les 7 ÉLÉMENTS du combat, un par Primordial, et leur tableau de forces et faiblesses.
+# elements.gd : les ÉLÉMENTS du combat (7 pour commencer), un par Primordial, et leur tableau de forces et faiblesses.
 # (PROPOSITION, modifiable : le même tableau est écrit dans bible/01_monde.md, partie « Les éléments ».)
 # Une attaque d'un élément FORT contre l'élément de la cible fait ×2 (« Super efficace ! »),
 # une attaque FAIBLE contre elle fait ×0,5 (« Ce n'est pas très efficace... »), sinon ×1.
@@ -7,67 +7,68 @@ class_name Elements  # Utilisable partout sous le nom « Elements ».
 extends RefCounted   # Une simple boîte à outils (rien à afficher).
 
 const NEUTRE := "Neutre"     # Pas d'élément : toujours ×1 (coup d'épée, morsure...).
-const FLAMME := "Flamme"     # Ishkar : flamme, volonté, passion.
-const MAREE := "Marée"       # Vaëlis : eaux, mémoire.
-const SYLVE := "Sylve"       # Sylve : vie, croissance, forêts.
-const ROCHE := "Roche"       # Korrun : pierre, forge, endurance.
-const TEMPETE := "Tempête"   # Zéphyrine : vents, liberté, voyage.
+const FEU := "Feu"           # Ishkar : flamme, volonté, passion.
+const EAU := "Eau"           # Vaëlis : eaux, mémoire.
+const PLANTE := "Plante"     # Sylve : vie, croissance, forêts.
+const TERRE := "Terre"       # Korrun : pierre, forge, endurance.
+const FOUDRE := "Foudre"     # Zéphyrine : vents, orages, liberté.
 const LUMIERE := "Lumière"   # Aurel : lumière, ordre, loi.
-const OMBRE := "Ombre"       # Nyxa : nuit, rêves, mort douce.
+const TENEBRES := "Ténèbres" # Nyxa : nuit, rêves, mort douce.
+# Décision de l'utilisateur (2026-12-06) : des noms SIMPLES comme Pokémon ; on commence avec ces 7, on en ajoutera d'autres plus tard.
 
-const LISTE := [FLAMME, MAREE, SYLVE, ROCHE, TEMPETE, LUMIERE, OMBRE]   # Les 7 éléments, dans l'ordre.
+const LISTE := [FEU, EAU, PLANTE, TERRE, FOUDRE, LUMIERE, TENEBRES]   # Les 7 éléments, dans l'ordre.
 
 # Le Primordial de chaque élément (pour la bible et les textes).
 const PRIMORDIAL := {
-	FLAMME: "Ishkar", MAREE: "Vaëlis", SYLVE: "Sylve", ROCHE: "Korrun",
-	TEMPETE: "Zéphyrine", LUMIERE: "Aurel", OMBRE: "Nyxa",
+	FEU: "Ishkar", EAU: "Vaëlis", PLANTE: "Sylve", TERRE: "Korrun",
+	FOUDRE: "Zéphyrine", LUMIERE: "Aurel", TENEBRES: "Nyxa",
 }
 
 # La couleur de chaque élément (celle de son Primordial, dans la bible).
 const COULEUR := {
 	NEUTRE: Color(0.85, 0.85, 0.8),     # Gris clair.
-	FLAMME: Color(1.0, 0.55, 0.2),      # Orange.
-	MAREE: Color(0.3, 0.5, 1.0),        # Bleu profond.
-	SYLVE: Color(0.4, 0.85, 0.35),      # Vert.
-	ROCHE: Color(0.75, 0.45, 0.3),      # Brun-rouge.
-	TEMPETE: Color(0.45, 0.9, 0.95),    # Cyan.
-	LUMIERE: Color(1.0, 0.92, 0.55),    # Blanc-or.
-	OMBRE: Color(0.7, 0.45, 0.95),      # Violet.
+	FEU: Color(1.0, 0.55, 0.2),         # Orange.
+	EAU: Color(0.3, 0.5, 1.0),          # Bleu profond.
+	PLANTE: Color(0.4, 0.85, 0.35),     # Vert.
+	TERRE: Color(0.75, 0.45, 0.3),      # Brun-rouge.
+	FOUDRE: Color(1.0, 0.9, 0.3),       # Jaune éclair.
+	LUMIERE: Color(1.0, 0.95, 0.75),    # Blanc-or.
+	TENEBRES: Color(0.7, 0.45, 0.95),   # Violet.
 }
 
 # L'icône de chaque élément (petites images 34 × 34 déjà dans le projet).
 const ICONES := "res://assets/graphismes/lpc/objets/icones/rpg/"
 const ICONE := {
 	NEUTRE: ICONES + "S_Sword01.png",      # Une épée.
-	FLAMME: ICONES + "S_Fire01.png",       # Une flamme.
-	MAREE: ICONES + "S_Water01.png",       # Une vague.
-	SYLVE: ICONES + "I_Leaf.png",          # Une feuille.
-	ROCHE: ICONES + "S_Earth01.png",       # Un rocher.
-	TEMPETE: ICONES + "S_Wind01.png",      # Un tourbillon.
+	FEU: ICONES + "S_Fire01.png",          # Une flamme.
+	EAU: ICONES + "S_Water01.png",         # Une vague.
+	PLANTE: ICONES + "I_Leaf.png",         # Une feuille.
+	TERRE: ICONES + "S_Earth01.png",       # Un rocher.
+	FOUDRE: ICONES + "S_Thunder01.png",    # Un éclair.
 	LUMIERE: ICONES + "S_Holy01.png",      # Un éclat sacré.
-	OMBRE: ICONES + "S_Shadow01.png",      # Une ombre.
+	TENEBRES: ICONES + "S_Shadow01.png",   # Une ombre.
 }
 
 # Le TABLEAU : pour chaque élément qui ATTAQUE, les éléments contre lesquels il fait ×2...
 const FORT_CONTRE := {
-	FLAMME: [SYLVE],             # Le feu brûle la forêt.
-	MAREE: [FLAMME, ROCHE],      # L'eau éteint le feu et use la pierre.
-	SYLVE: [MAREE, ROCHE],       # Les plantes boivent l'eau et fendent la pierre.
-	ROCHE: [FLAMME, TEMPETE],    # La pierre étouffe le feu et arrête le vent.
-	TEMPETE: [SYLVE],            # Le vent arrache les feuilles.
-	LUMIERE: [OMBRE],            # La lumière chasse la nuit...
-	OMBRE: [LUMIERE],            # ... et la nuit avale la lumière (les deux sont fortes l'une contre l'autre).
+	FEU: [PLANTE],               # Le feu brûle les plantes.
+	EAU: [FEU, TERRE],           # L'eau éteint le feu et emporte la terre.
+	PLANTE: [EAU, TERRE],        # Les plantes boivent l'eau et poussent dans la terre.
+	TERRE: [FEU, FOUDRE],        # La terre étouffe le feu et absorbe la foudre.
+	FOUDRE: [EAU],               # La foudre traverse l'eau.
+	LUMIERE: [TENEBRES],         # La lumière chasse les ténèbres...
+	TENEBRES: [LUMIERE],         # ... et les ténèbres avalent la lumière (fortes l'une contre l'autre).
 }
 
 # ... et ceux contre lesquels il ne fait que ×0,5.
 const FAIBLE_CONTRE := {
-	FLAMME: [MAREE, ROCHE, FLAMME],     # Le feu s'éteint dans l'eau, ne brûle pas la pierre, ni le feu.
-	MAREE: [SYLVE, MAREE],              # Les plantes boivent l'eau ; l'eau contre l'eau ne fait rien.
-	SYLVE: [FLAMME, TEMPETE, SYLVE],    # Les plantes brûlent, le vent les plie ; plante contre plante.
-	ROCHE: [SYLVE],                     # Les racines s'accrochent à la pierre.
-	TEMPETE: [ROCHE],                   # Le vent se brise sur la montagne.
+	FEU: [EAU, TERRE, FEU],             # Le feu s'éteint dans l'eau, ne brûle pas la terre, ni le feu.
+	EAU: [PLANTE, EAU],                 # Les plantes boivent l'eau ; eau contre eau ne fait rien.
+	PLANTE: [FEU, PLANTE],              # Les plantes brûlent ; plante contre plante.
+	TERRE: [PLANTE],                    # Les racines tiennent la terre.
+	FOUDRE: [TERRE, FOUDRE],            # La terre absorbe la foudre ; foudre contre foudre.
 	LUMIERE: [LUMIERE],                 # Lumière contre lumière.
-	OMBRE: [OMBRE],                     # Ombre contre ombre.
+	TENEBRES: [TENEBRES],               # Ténèbres contre ténèbres.
 }
 
 const FORT := 2.0     # Multiplicateur « super efficace ».

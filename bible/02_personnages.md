@@ -16,11 +16,11 @@
 - **Vérité :**
   - il est le **Vide n° 7** du Projet Réceptacle de l'Église ;
   - sa « mère » était **Sœur Amaëlle**, une prêtresse qui l'a volé pour le sauver, puis a été retrouvée et tuée. Aldren le sait ; il a promis de se taire.
-- **Évolution :** elle dépend du joueur. Le jeu mesure deux jauges cachées :
-  - **Faim** : combien d'Éclats tu as absorbés plutôt qu'épargnés ;
-  - **Liens** : tes relations.
+- **Évolution :** elle dépend du joueur. Le jeu retient deux choses :
+  - les **choix clés** (Pierrelune, Korrun, Ilian, Morvane, Kael…) ;
+  - **Liens** : une jauge cachée, tes relations.
 
-  Beaucoup de Faim te rend plus fort, mais tes yeux changent de couleur, certains PNJ ont peur de toi, et le Système te parle de plus en plus comme à un outil.
+  Plus tu suis les conseils du Système dans les choix clés, plus il te parle comme à un outil.
 
 ---
 
@@ -30,7 +30,8 @@
 - niveaux et points de statistiques ;
 - compétences ;
 - « **Rituels** » quotidiens : petits défis qui donnent des bonus ;
-- « **Éveils** » : de grands paliers.
+- « **Éveils** » : de grands paliers ;
+- l'**amélioration des objets** avec les Éclats (comme les enchantements).
 
 **Sa voix change au fil du jeu :**
 
@@ -39,10 +40,10 @@
 | Prologue | Neutre, technique : *« Hôte compatible détecté. Initialisation. »* |
 | Chapitre 2 | Il commence à **flatter** : *« Excellent travail, Hôte. »* |
 | Chapitre 3 | Des messages bizarres, effacés aussitôt : *« Récolte à 2,1 %. »* |
-| Chapitre 5 | Il **ment** pour te pousser à absorber. |
-| Chapitre 6 | Une deuxième voix apparaît, plus douce : c'est la conscience d'un dieu absorbé (Nyxa si tu l'as absorbée), qui essaie de te prévenir. |
+| Chapitre 5 | Il **ment** pour te pousser à tuer : il dit que les boss « ne souffrent pas », il double les récompenses quand tu achèves un fragment de dieu, et il te pousse vers la force dans les choix clés (poursuivre, tuer, combattre). |
+| Chapitre 6 | Une deuxième voix apparaît, plus douce : c'est **Nyxa**, enfermée dans le Système depuis le chapitre 2. Elle essaie de te prévenir. |
 
-**Vérité :** le Système est le Métier à Dieux d'Ascalon. Séraphin y a laissé une **porte dérobée** pour prendre le contrôle du corps de l'Hôte quand la récolte atteindra 100 %.
+**Vérité :** le Système est le Métier à Dieux d'Ascalon. Séraphin y a laissé une **porte dérobée** pour prendre le contrôle du corps de l'Hôte quand la récolte atteindra 100 %. Chaque fragment de dieu vaincu y reste prisonnier.
 
 ---
 
@@ -87,8 +88,8 @@
 | **Peuple** | Écho, une fille née d'un **Éclat de Sylve**. Elle a l'air d'avoir 12 ans. |
 | **Caractère** | Au début, comme une enfant qui découvre tout : curieuse, littérale, drôle sans le vouloir. Elle grandit en esprit au fil de l'histoire. |
 | **Passé** | Elle dormait dans un cocon de racines, dans la salle secrète de la Crypte, à côté du Système. **Sylve l'a créée** pour garder le Métier et prévenir son futur porteur, mais elle se réveille sans mémoire. |
-| **Rôle** | Les fleurs poussent où elle marche. Elle **sent** les Éclats. Elle est la seule à entendre les dieux pleurer quand tu absorbes. |
-| **Évolution** | Enlevée (chapitre 4), sauvée (chapitre 5). Elle retrouve peu à peu la mémoire. **Clé des fins :** dans la finale, le Système te propose de l'absorber, car elle est un Éclat parfait. C'est le choix le plus dur du jeu. |
+| **Rôle** | Les fleurs poussent où elle marche. Elle **sent** les Éclats. Elle est la seule à entendre les dieux pleurer quand un fragment meurt et que le Système le récolte. |
+| **Évolution** | Enlevée (chapitre 4), sauvée (chapitre 5). Elle retrouve peu à peu la mémoire. Le Système la déteste : il l'appelle « anomalie ». **Clé des fins :** Sylve l'a faite pour savoir **retourner** le Métier. Dans la finale, elle ne peut t'aider que si votre lien est fort. Si le lien est faible, ou si tu gardes le Métier pour toi, elle s'en va. |
 
 ### Les départs et retrouvailles
 
@@ -119,7 +120,7 @@ Les compagnons ne restent pas tous collés au héros. À certains moments, l'un 
 | **Caractère** | Brillant, arrogant, mais un vrai sens de l'honneur au départ. Il méprise le héros, puis le craint, puis l'envie. |
 | **Passé** | Fils du capitaine de la Guilde de Hautegarde. Toute sa valeur a toujours été mesurée à son talent. |
 | **Rôle** | Au prologue, c'est **lui** qui abandonne le héros dans la Crypte quand le piège se déclenche. Il le croit mort, et il en a honte en secret. |
-| **Évolution** | Le héros le dépasse ; humilié, il accepte la **Bénédiction de l'Aube** (une greffe d'Éclat d'Aurel) au chapitre 3. Il devient **Champion de l'Aube** : puissant, mais l'Éclat le ronge. Duel au chapitre 6. Ensuite : **rédemption** (il meurt en héros dans la finale, ou survit si tu as fait ses 3 rencontres « Kael ») ou **boss** dans la finale. |
+| **Évolution** | Le héros le dépasse ; humilié, il accepte la **Bénédiction de l'Aube** (une lame bénie, sertie d'un Éclat d'Aurel) au chapitre 3. Il devient **Champion de l'Aube** : puissant, mais l'Éclat le ronge. Duel au chapitre 6. Ensuite : **rédemption** (il meurt en héros dans la finale, ou survit si tu as fait ses 3 rencontres « Kael ») ou **boss** dans la finale. |
 
 ---
 
@@ -146,7 +147,7 @@ Les compagnons ne restent pas tous collés au héros. À certains moments, l'un 
   - Un seul dieu rationnel, lui, mettrait fin aux Brèches, aux monstres, à la souffrance.
 
   **Il n'a pas complètement tort, et c'est ce qui le rend dangereux.**
-- **Plan :** laisser le héros récolter les Éclats à sa place, car seul un Vide peut porter le Métier. À 100 %, prendre son corps.
+- **Plan :** laisser le héros vaincre les fragments de dieux à sa place, car seul un Vide peut porter le Métier. Le Métier les récolte pendant ce temps. À 100 %, prendre son corps.
 - **Boss final en 3 phases :**
   1. le Hiérophante (lumière) ;
   2. Ordo l'ancien (fils de Trame) ;
@@ -173,7 +174,7 @@ Les compagnons ne restent pas tous collés au héros. À certains moments, l'un 
 ### Gorn, chef gobelin (ennemi récurrent)
 
 - **Au début :** comique et pathétique. Il rackette les routes.
-- **Plus tard :** il absorbe un Éclat volé et devient une vraie menace. Il reflète le héros : un faible qui devient fort avec un pouvoir qu'il ne comprend pas.
+- **Plus tard :** il sertit un Éclat volé dans sa massue (une arme Abyssale qui le ronge) et devient une vraie menace. Il reflète le héros : un faible qui devient fort avec un pouvoir qu'il ne comprend pas.
 
 ### Mère Cendrine (antagoniste secondaire)
 

@@ -2,6 +2,8 @@
 # On vérifie : les dégâts et les multiplicateurs des éléments (×2, ×0,5), l'ordre des tours selon la vitesse,
 # la défense qui divise les dégâts, la victoire / la défaite / la fuite, la barre de vie qui glisse jusqu'à
 # la bonne valeur, le poison, et le retour du héros à la même place sur la carte.
+# Polissage : l'attaquant s'arrête DEVANT sa cible (sans la recouvrir), le vrai coup d'épée du héros créé,
+# les cœurs (1 cœur = 20 PV) sur la fiche et sur la carte, l'armure, la fiche qui tremble, « Le loup attaque ! ».
 
 extends TestBase
 
@@ -28,13 +30,13 @@ func _frapper(ecran: EcranCombat, c: Combattant) -> Dictionary:
 
 func test_multiplicateurs_des_elements() -> void:
 	egal(Elements.LISTE.size(), 7, "Il faut 7 éléments (un par Primordial)")
-	egal(Elements.multiplicateur(Elements.FLAMME, Elements.SYLVE), 2.0, "Flamme contre Sylve doit faire ×2")
-	egal(Elements.multiplicateur(Elements.SYLVE, Elements.FLAMME), 0.5, "Sylve contre Flamme doit faire ×0,5")
-	egal(Elements.multiplicateur(Elements.MAREE, Elements.FLAMME), 2.0, "Marée contre Flamme doit faire ×2")
-	egal(Elements.multiplicateur(Elements.LUMIERE, Elements.OMBRE), 2.0, "Lumière contre Ombre doit faire ×2")
-	egal(Elements.multiplicateur(Elements.OMBRE, Elements.LUMIERE), 2.0, "Ombre contre Lumière doit faire ×2")
-	egal(Elements.multiplicateur(Elements.FLAMME, Elements.TEMPETE), 1.0, "Flamme contre Tempête doit faire ×1")
-	egal(Elements.multiplicateur(Elements.NEUTRE, Elements.SYLVE), 1.0, "Une attaque Neutre fait toujours ×1")
+	egal(Elements.multiplicateur(Elements.FEU, Elements.PLANTE), 2.0, "Feu contre Plante doit faire ×2")
+	egal(Elements.multiplicateur(Elements.PLANTE, Elements.FEU), 0.5, "Plante contre Feu doit faire ×0,5")
+	egal(Elements.multiplicateur(Elements.EAU, Elements.FEU), 2.0, "Eau contre Feu doit faire ×2")
+	egal(Elements.multiplicateur(Elements.LUMIERE, Elements.TENEBRES), 2.0, "Lumière contre Ténèbres doit faire ×2")
+	egal(Elements.multiplicateur(Elements.TENEBRES, Elements.LUMIERE), 2.0, "Ténèbres contre Lumière doit faire ×2")
+	egal(Elements.multiplicateur(Elements.FEU, Elements.FOUDRE), 1.0, "Feu contre Foudre doit faire ×1")
+	egal(Elements.multiplicateur(Elements.NEUTRE, Elements.PLANTE), 1.0, "Une attaque Neutre fait toujours ×1")
 	for e in Elements.LISTE:                                  # Chaque élément a au moins une force et une faiblesse.
 		verifier(not Elements.FORT_CONTRE[e].is_empty(), "%s n'est fort contre rien" % e)
 		verifier(not Elements.faiblesses(e).is_empty(), "%s n'a aucune faiblesse" % e)
@@ -46,22 +48,22 @@ func test_multiplicateurs_des_elements() -> void:
 
 func test_degats_et_elements() -> void:
 	var heros := Combattant.heros_de_test()
-	var gobelin := Combattant.ennemi("gobelin")              # Sylve, défense 4.
-	var loup := Combattant.ennemi("loup")                    # Ombre, défense 3.
+	var gobelin := Combattant.ennemi("gobelin")              # Plante, défense 4.
+	var loup := Combattant.ennemi("loup")                    # Ténèbres, défense 3.
 	var epee: Attaque = heros.attaques[0]                    # Neutre, puissance 10.
-	var flamme: Attaque = heros.attaques[1]                  # Flamme, puissance 9.
+	var flamme: Attaque = heros.attaques[1]                  # Feu, puissance 9.
 	var aube: Attaque = heros.attaques[2]                    # Lumière, puissance 9.
 	# Dégâts = (puissance + force - défense / 2) × élément.
 	egal(EcranCombat.calculer_degats(heros, gobelin, epee, TIRAGE_NORMAL)["degats"], 17, "Coup d'épée sur le gobelin : 10 + 9 - 2")
 	var r := EcranCombat.calculer_degats(heros, gobelin, flamme, TIRAGE_NORMAL)
-	egal(r["multiplicateur"], 2.0, "Lame ardente sur un gobelin (Sylve) : multiplicateur")
+	egal(r["multiplicateur"], 2.0, "Lame ardente sur un gobelin (Plante) : multiplicateur")
 	egal(r["degats"], 32, "Lame ardente sur le gobelin : (9 + 9 - 2) × 2")
-	egal(EcranCombat.calculer_degats(heros, loup, aube, TIRAGE_NORMAL)["degats"], 33, "Éclat d'aube sur le loup (Ombre) : (9 + 9 - 1,5) × 2")
-	var faible := EcranCombat.calculer_degats(gobelin, heros, Attaque.creer("Test", Elements.SYLVE, 10, 100), TIRAGE_NORMAL)
+	egal(EcranCombat.calculer_degats(heros, loup, aube, TIRAGE_NORMAL)["degats"], 33, "Éclat d'aube sur le loup (Ténèbres) : (9 + 9 - 1,5) × 2")
+	var faible := EcranCombat.calculer_degats(gobelin, heros, Attaque.creer("Test", Elements.PLANTE, 10, 100), TIRAGE_NORMAL)
 	egal(faible["degats"], 11, "Une attaque ×1 sur le héros (Neutre) : 10 + 4 - 3")
 	var contre_flamme := Combattant.heros_de_test()
-	contre_flamme.element = Elements.FLAMME
-	egal(EcranCombat.calculer_degats(gobelin, contre_flamme, Attaque.creer("Ronces", Elements.SYLVE, 10, 100), TIRAGE_NORMAL)["degats"], 6, "Sylve sur Flamme : 11 × 0,5")
+	contre_flamme.element = Elements.FEU
+	egal(EcranCombat.calculer_degats(gobelin, contre_flamme, Attaque.creer("Ronces", Elements.PLANTE, 10, 100), TIRAGE_NORMAL)["degats"], 6, "Plante sur Feu : 11 × 0,5")
 	var critique := EcranCombat.calculer_degats(heros, gobelin, epee, {"precision": 1, "critique": 1, "variation": 1.0})
 	verifier(critique["critique"], "Le tirage de critique n'a pas donné de critique")
 	egal(critique["degats"], 26, "Critique : 17 × 1,5 (arrondi)")
@@ -185,7 +187,7 @@ func test_poison() -> void:
 	var ecran := _ecran(equipe, adversaires, _frapper)
 	heros.effets["poison"] = 2
 	await ecran._effets_fin_de_tour(heros)
-	egal(heros.pv, 80 - 8, "Le poison retire 1/10 de la vie à la fin du tour")
+	egal(heros.pv, 60 - 6, "Le poison retire 1/10 de la vie à la fin du tour")
 	egal(heros.effets.get("poison", 0), 1, "Le poison perd un tour")
 	ecran._maj_fiche(heros)
 	verifier(ecran.fiches[heros].ligne_effets.get_child_count() == 1, "L'icône du poison doit s'afficher sur la fiche")
@@ -194,18 +196,18 @@ func test_poison() -> void:
 
 
 func test_barre_de_vie_glisse_jusqu_a_la_valeur() -> void:
-	var c := Combattant.heros_de_test()                       # 80 PV.
+	var c := Combattant.heros_de_test()                       # 60 PV (3 cœurs).
 	var f := BarreVie.new()
 	lanceur.add_child(f)
 	f.preparer(c, true)
-	egal(f.etiquette_valeur.text, "PV 80 / 80", "La fiche du héros doit écrire ses PV")
+	egal(f.etiquette_valeur.text, "PV 60 / 60", "La fiche du héros doit écrire ses PV")
 	f.definir_pv(30)
 	f._process(0.05)
-	verifier(f.pv_affiche < 80.0 and f.pv_affiche > 30.0, "La barre doit descendre EN DOUCEUR (pas d'un coup) : %s" % f.pv_affiche)
+	verifier(f.pv_affiche < 60.0 and f.pv_affiche > 30.0, "La barre doit descendre EN DOUCEUR (pas d'un coup) : %s" % f.pv_affiche)
 	for i in 120:
 		f._process(1.0 / 60.0)
 	egal(f.pv_affiche, 30.0, "La barre doit finir exactement à la nouvelle valeur")
-	egal(f.etiquette_valeur.text, "PV 30 / 80", "Le texte des PV doit finir à la bonne valeur")
+	egal(f.etiquette_valeur.text, "PV 30 / 60", "Le texte des PV doit finir à la bonne valeur")
 	egal(BarreVie.couleur(0.9), Color(0.3, 0.85, 0.35), "Plus de la moitié : vert")
 	egal(BarreVie.couleur(0.35), Color(0.95, 0.8, 0.2), "Entre 20 et 50 % : jaune")
 	egal(BarreVie.couleur(0.1), Color(0.9, 0.25, 0.2), "Moins de 20 % : rouge")
@@ -227,7 +229,7 @@ func test_arene_et_retour_a_la_meme_place() -> void:
 	if boss is Mannequin:
 		egal(boss.ennemis, ["chef_gobelin"], "Le mannequin du milieu doit lancer le boss")
 		var element: String = Combattant.ennemi("chef_gobelin").element
-		verifier(Elements.FLAMME in Elements.faiblesses(element), "Le boss doit être faible à la Flamme")
+		verifier(Elements.FEU in Elements.faiblesses(element), "Le boss doit être faible au Feu")
 		verifier(monde.heros.interagir(), "E ne fait rien face au mannequin")
 		egal(monde.dialogue.nom.text, "Chef gobelin (boss)", "Mauvais nom dans le dialogue")
 	var groupe := mannequins.filter(func(m): return m.ennemis.size() == 3)
@@ -264,3 +266,222 @@ func test_arene_et_retour_a_la_meme_place() -> void:
 	egal(monde.heros.case, Vector2i(2, 10), "Après une défaite, le héros se réveille à l'entrée du bac à sable")
 	verifier(monde.dialogue.ouverte and "réveillez" in monde.dialogue.texte.text, "Le message de réveil doit s'afficher")
 	verifier(not monde.en_scene, "Après la défaite, le héros doit pouvoir rebouger")
+
+
+# ------------------------------------------------------------------ POLISSAGE DU COMBAT
+
+# Vérifie qu'à l'instant du coup, l'attaquant est JUSTE DEVANT sa cible : les rectangles de leurs dessins
+# se touchent presque (chevauchement de 4 pixels au plus, écart de 8 pixels au plus), et du bon côté.
+func _verifier_devant(va: CombattantVisuel, vc: CombattantVisuel, quoi: String) -> void:
+	var ra := va.rectangle()
+	var rc := vc.rectangle()
+	var chevauchement := minf(ra.end.x, rc.end.x) - maxf(ra.position.x, rc.position.x)   # > 0 : ils se recouvrent.
+	verifier(chevauchement <= 4.0, "%s : l'attaquant recouvre sa cible de %.0f pixels (%s / %s)" % [quoi, chevauchement, ra, rc])
+	verifier(chevauchement >= -8.0, "%s : l'attaquant s'arrête trop loin de sa cible (%.0f pixels)" % [quoi, -chevauchement])
+	if va.donnees.est_allie:
+		verifier(ra.get_center().x < rc.get_center().x, "%s : le héros doit être À GAUCHE de sa cible" % quoi)
+	else:
+		verifier(ra.get_center().x > rc.get_center().x, "%s : l'ennemi doit être À DROITE du héros" % quoi)
+
+
+# Le calcul de la place d'attaque, pour chaque paire (sans attendre les animations) : héros normal et héros créé,
+# contre le gobelin, le loup et le chef gobelin (plus grand), et chaque ennemi contre le héros.
+func test_attaquant_s_arrete_devant_la_cible() -> void:
+	for look in [null, ApparenceHeros.par_defaut()]:
+		for id in ["gobelin", "loup", "chef_gobelin"]:
+			var heros := Combattant.heros_de_test()
+			var equipe: Array[Combattant] = [heros]
+			var adversaires: Array[Combattant] = [Combattant.ennemi(id)]
+			var e: EcranCombat = load(EcranCombat.SCENE).instantiate()
+			e.rapide = true
+			e.preparer(equipe, adversaires, {}, HEROS, look)
+			lanceur.add_child(e)
+			var quel := "héros créé" if look else "héros"
+			for paire in [[heros, adversaires[0]], [adversaires[0], heros]]:   # Le héros attaque, puis l'ennemi.
+				var va: CombattantVisuel = e.visuels[paire[0]]
+				var vc: CombattantVisuel = e.visuels[paire[1]]
+				va.position = e.position_d_attaque(va, vc)    # Il arrive à sa place d'attaque...
+				va.jouer("attaque", false)
+				va.montrer_image(va.image_du_coup())   # ... et frappe.
+				_verifier_devant(va, vc, "%s → %s" % [paire[0].nom if paire[0] != heros else quel, paire[1].nom if paire[1] != heros else quel])
+				for c in e.fiches:                            # Aucune fiche ne cache l'attaquant ni sa cible.
+					var fiche := Rect2(e.fiches[c].position, e.fiches[c].size)
+					verifier(not fiche.intersects(va.rectangle().grow(-6)) and not fiche.intersects(vc.rectangle().grow(-6)), "La fiche de %s cache le combat (%s → %s)" % [c.nom, paire[0].nom, paire[1].nom])
+				va.position = va.place
+				va.jouer("attente", true)
+			e.free()
+	# Le chef gobelin est vraiment plus large qu'un gobelin : le héros s'arrête donc plus tôt devant lui.
+	var places := []
+	for id in ["gobelin", "chef_gobelin"]:
+		var equipe: Array[Combattant] = [Combattant.heros_de_test()]
+		var adversaires: Array[Combattant] = [Combattant.ennemi(id)]
+		var e := _ecran(equipe, adversaires, _frapper)
+		places.append(e.position_d_attaque(e.visuels[equipe[0]], e.visuels[adversaires[0]]).x)
+		verifier(e.visuels[adversaires[0]].rectangle().size.x > 30.0, "%s : rectangle du dessin trop petit" % id)
+		e.free()
+	verifier(places[1] < places[0] - 3.0, "Devant le chef (plus large), le héros doit s'arrêter plus loin : %s" % [places])
+
+
+# Le VRAI déroulement (avec les animations) : à l'instant où le coup porte, aucun ne recouvre l'autre.
+func test_coup_reel_sans_se_recouvrir() -> void:
+	for cas in [[null, "chef_gobelin", true], [null, "chef_gobelin", false], [ApparenceHeros.par_defaut(), "loup", true]]:
+		var heros := Combattant.heros_de_test()
+		var ennemi := Combattant.ennemi(cas[1])
+		var equipe: Array[Combattant] = [heros]
+		var adversaires: Array[Combattant] = [ennemi]
+		var e: EcranCombat = load(EcranCombat.SCENE).instantiate()
+		e.preparer(equipe, adversaires, {}, HEROS, cas[0])
+		lanceur.add_child(e)
+		var vus := []                                         # Ce qu'on a vu à l'instant du coup.
+		e.coup_porte.connect(func(a, c):
+			_verifier_devant(e.visuels[a], e.visuels[c], "Coup réel de %s sur %s" % [a.nom, c.nom])
+			vus.append(e.visuels[a].anim))
+		var attaquant: Combattant = heros if cas[2] else ennemi
+		await e._attaquer(attaquant, attaquant.attaques[0], ennemi if cas[2] else heros)
+		egal(vus, ["attaque"], "Le coup doit porter une fois, pendant l'animation d'attaque")
+		if attaquant == heros:
+			egal(e.visuels[heros].anim_corps, "walk" if cas[0] else "combat", "Après le coup, le héros doit être revenu en attente")
+		egal(e.visuels[attaquant].position, e.visuels[attaquant].place, "L'attaquant doit revenir à sa place")
+		e.free()
+
+
+# Le héros CRÉÉ (F6) donne un vrai coup d'épée : les calques « slash » + l'épée, et il plie avec « hurt ».
+func test_coup_d_epee_du_heros_cree() -> void:
+	var look := ApparenceHeros.par_defaut()
+	var heros := Combattant.heros_de_test()
+	var equipe: Array[Combattant] = [heros]
+	var adversaires: Array[Combattant] = [Combattant.ennemi("gobelin")]
+	var e: EcranCombat = load(EcranCombat.SCENE).instantiate()
+	e.rapide = true
+	e.preparer(equipe, adversaires, {}, "", look)
+	lanceur.add_child(e)
+	var v: CombattantVisuel = e.visuels[heros]
+	v.jouer("attaque", false)
+	v.montrer_image(v.image_du_coup())
+	egal(v.anim_corps, "slash", "Le héros créé doit jouer l'animation « slash » (pas la marche)")
+	egal(v.corps.calques.size(), look.calques.size(), "Tous les calques du héros créé doivent avoir leur image « slash »")
+	for calque in v.corps.calques:
+		verifier(calque.texture.resource_path.ends_with("/slash.png"), "Calque sans coup d'épée : %s" % calque.texture.resource_path)
+		egal(calque.frame_coords, Vector2i(v.image_du_coup(), 3), "Calque pas sur la bonne image : %s" % calque.texture.resource_path)
+	verifier(v.epee_devant.visible and v.epee_derriere.visible, "L'épée doit se voir pendant le coup du héros créé")
+	v.jouer("touche", false)
+	egal(v.anim_corps, "hurt", "Touché, le héros créé doit plier (animation « hurt »)")
+	verifier(v.corps.calques.size() >= look.calques.size() - 1, "Il manque des calques « hurt » (seul le visage peut manquer)")
+	verifier(not v.epee_devant.visible, "L'épée ne doit pas se voir quand il est touché")
+	v.jouer("attente", true)
+	egal(v.anim_corps, "walk", "À l'attente, le héros créé est debout (image de marche)")
+
+
+# La RÈGLE DES CŒURS : 1 cœur = 20 PV, 3 cœurs au départ, demi-cœurs arrondis au-dessus.
+func test_regle_des_coeurs() -> void:
+	EtatHeros.reinitialiser()
+	egal(EtatHeros.pv_max(), 60, "3 cœurs au départ = 60 PV")
+	egal(Combattant.heros_de_test().pv_max, 60, "Le héros de combat a 3 cœurs = 60 PV")
+	egal(EtatHeros.demi_coeurs(60), 6, "60 PV = 6 demi-cœurs (3 cœurs pleins)")
+	egal(EtatHeros.demi_coeurs(50), 5, "50 PV = 2 cœurs et demi")
+	egal(EtatHeros.demi_coeurs(1), 1, "1 PV : on voit encore un demi-cœur")
+	egal(EtatHeros.demi_coeurs(0), 0, "0 PV : aucun cœur")
+	var r := RangeeCoeurs.new()
+	lanceur.add_child(r)
+	r.definir(50, 60)
+	egal(r.etats(), [2, 2, 1], "50 / 60 PV : plein, plein, demi")
+	r.definir(15, 60)
+	egal(r.etats(), [2, 0, 0], "15 / 60 PV : un cœur plein (arrondi au demi-cœur au-dessus), deux vides")
+	r.definir(60, 80, 5)
+	egal(r.nombre_coeurs(), 4, "80 PV max = 4 cœurs")
+	egal(r.nombre_coeurs_armure(), 3, "5 points d'armure = 3 cœurs gris (le dernier à moitié)")
+	verifier(r.size.x > 4 * 10 + 3 * 10, "La rangée doit s'élargir avec l'armure")
+	# L'armure retire 4 % des dégâts par point (comme Minecraft).
+	var gobelin := Combattant.ennemi("gobelin")
+	var heros := Combattant.heros_de_test()
+	var lance: Attaque = gobelin.attaques[0]
+	var sans: int = EcranCombat.calculer_degats(gobelin, heros, lance, TIRAGE_NORMAL)["degats"]
+	heros.armure = 10
+	var avec: int = EcranCombat.calculer_degats(gobelin, heros, lance, TIRAGE_NORMAL)["degats"]
+	egal(avec, roundi(sans * 0.6), "10 points d'armure : 40 % de dégâts en moins")
+	# La vie remonte doucement hors combat : 1 PV toutes les 3 secondes.
+	EtatHeros.pv = 30
+	EtatHeros.regenerer(9.5)
+	egal(EtatHeros.pv, 33, "9,5 secondes de repos = 3 PV")
+	EtatHeros.reinitialiser()
+
+
+# La fiche du héros montre des CŒURS (qui se vident avec la barre) ; elle tremble après un gros coup.
+func test_fiche_avec_coeurs_et_tremblement() -> void:
+	var heros := Combattant.heros_de_test()
+	var equipe: Array[Combattant] = [heros]
+	var adversaires: Array[Combattant] = [Combattant.ennemi("chef_gobelin")]
+	var e := _ecran(equipe, adversaires, _frapper)
+	var f: BarreVie = e.fiches[heros]
+	verifier(f.coeurs != null, "La fiche du héros doit avoir des cœurs")
+	verifier(e.fiches[adversaires[0]].coeurs == null, "La fiche d'un ennemi n'a pas de cœurs (seulement sa barre)")
+	if f.coeurs:
+		egal(f.coeurs.etats(), [2, 2, 2], "Au départ : 3 cœurs pleins")
+		verifier(Rect2(Vector2.ZERO, f.size).encloses(Rect2(f.coeurs.position, f.coeurs.size)), "Les cœurs doivent tenir dans la fiche")
+		var texte := Rect2(f.etiquette_valeur.position + Vector2(f.etiquette_valeur.size.x - 50, 0), Vector2(50, 12))
+		verifier(not texte.intersects(Rect2(f.coeurs.position, f.coeurs.size)), "Les cœurs ne doivent pas cacher « PV 60 / 60 »")
+	var place := f.position
+	e._encaisser(heros, {"rate": false, "degats": 25, "multiplicateur": 1.0, "critique": false}, Attaque.creer("Test", Elements.NEUTRE, 1, 100))
+	verifier(f.tremble, "Un gros coup (25 PV sur 60) doit faire trembler la fiche")
+	for i in 120:
+		f._process(1.0 / 60.0)
+	if f.coeurs:
+		egal(f.coeurs.etats(), [2, 2, 0], "35 PV = 1,75 cœur, arrondi au demi-cœur au-dessus : deux cœurs pleins, un vide")
+	await arbre().create_timer(0.5).timeout
+	egal(f.position, place, "Après avoir tremblé, la fiche revient à sa place")
+	var f2: BarreVie = e.fiches[adversaires[0]]
+	e._encaisser(adversaires[0], {"rate": false, "degats": 5, "multiplicateur": 1.0, "critique": false}, Attaque.creer("Test", Elements.NEUTRE, 1, 100))
+	verifier(not f2.tremble, "Un petit coup (5 PV sur 75) ne fait pas trembler la fiche")
+
+
+# Le tour d'un ennemi est annoncé (« Le loup attaque ! ») ; un coup raté écrit « Raté ! ».
+func test_annonce_et_rate() -> void:
+	egal(EcranCombat.nom_avec_article(Combattant.ennemi("loup")), "Le loup", "Nom avec article")
+	egal(EcranCombat.nom_avec_article(Combattant.ennemi("chef_gobelin")), "Le chef gobelin", "Nom avec article (boss)")
+	var heros := Combattant.heros_de_test()
+	var loup := Combattant.ennemi("loup")
+	var equipe: Array[Combattant] = [heros]
+	var adversaires: Array[Combattant] = [loup]
+	var e := _ecran(equipe, adversaires, _frapper)
+	await e._attaquer(loup, loup.attaques[0], heros)
+	verifier("Le loup attaque !" in e.journal, "Le tour du loup doit être annoncé : « Le loup attaque ! » (%s)" % [e.journal])
+	verifier(e.message.text.begins_with("Le loup : "), "Le message de l'attaque du loup doit commencer par « Le loup : » (%s)" % e.message.text)
+	e._encaisser(heros, {"rate": true, "degats": 0, "multiplicateur": 1.0, "critique": false}, loup.attaques[0])
+	var textes := e.interface.get_children().filter(func(n): return n is Label).map(func(n): return n.text)
+	verifier("Raté !" in textes, "Un coup raté doit écrire « Raté ! » au-dessus de la cible")
+
+
+# Sur la carte : « [E] Combattre » devant un mannequin, et le petit affichage (cœurs + pièces) en haut à gauche,
+# caché pendant le combat, qui garde la vie perdue et les pièces gagnées.
+func test_combattre_et_hud_sur_la_carte() -> void:
+	EtatHeros.reinitialiser()
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(BAC, Vector2i(26, 7), Vector2i.UP, HEROS)  # Devant le boss, dans l'arène.
+	await arbre().process_frame
+	var boss := monde.heros.cible_devant()
+	egal(monde.heros.verbe_action(boss), "Combattre", "Devant un mannequin, l'action doit être « Combattre » (pas « Parler »)")
+	var hud := monde.hud
+	verifier(hud != null and hud.visible, "Le petit affichage (cœurs, pièces) doit se voir sur la carte")
+	if hud == null:
+		return
+	verifier(hud.get_global_rect().position.x < 20 and hud.get_global_rect().position.y < 20, "Le petit affichage doit être en haut à gauche")
+	egal(hud.coeurs.etats(), [2, 2, 2], "Sur la carte : 3 cœurs pleins au départ")
+	egal(hud.texte_pieces.text, "0", "Sur la carte : 0 pièce au départ")
+	verifier(monde.get_tree().get_nodes_in_group("monde").size() == 1 and monde.find_children("Hud", "", true, false).size() == 1, "Un seul petit affichage")
+	var vu_pendant := [true]
+	var gagner := func(e, c):                                 # Pendant le combat : l'affichage est caché.
+		hud._process(0.0)
+		vu_pendant[0] = hud.visible
+		c.pv = 25                                             # (Le héros a perdu de la vie...)
+		c.force = 999                                         # (... puis gagne d'un coup.)
+		return _frapper(e, c)
+	var fin: String = await EcranCombat.lancer(monde, ["gobelin"], {"rapide": true, "choix_auto": gagner})
+	egal(fin, "victoire", "Le combat de test doit être gagné")
+	verifier(not vu_pendant[0], "Le petit affichage doit être caché pendant le combat")
+	hud._process(0.0)
+	verifier(hud.visible, "Le petit affichage doit revenir après le combat")
+	verifier(EtatHeros.pv <= 25, "Le héros garde la vie perdue en combat (%d)" % EtatHeros.pv)
+	egal(hud.coeurs.etats(), [2, 1, 0], "25 PV sur la carte : un cœur et demi")
+	egal(hud.texte_pieces.text, "5", "Les pièces gagnées (5 pour un gobelin) s'affichent")
+	EtatHeros.reinitialiser()

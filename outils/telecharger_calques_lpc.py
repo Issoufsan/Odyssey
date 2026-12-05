@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor   # Pour télécharger plusieu
 DEPOT = "https://raw.githubusercontent.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/master/"
 RACINE = os.path.join(os.path.dirname(__file__), "..")                     # La racine du projet.
 DESTINATION = os.path.join(RACINE, "assets/graphismes/lpc/personnages/createur")   # Où ranger les images.
-ANIMATIONS = ["walk"]            # Les animations à télécharger (le jeu n'utilise que la marche pour l'instant).
+ANIMATIONS = ["walk", "slash", "hurt"]   # Les animations à télécharger : marche (carte), coup d'épée et blessure (combat).
 CORPS = ["male", "female"]       # Les deux corps proposés (masculin, féminin).
 
 # Les fiches à télécharger : (chemin de la fiche dans sheet_definitions/, variante de couleur ou None).

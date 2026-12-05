@@ -21,6 +21,9 @@ const RANGEE_PONT := 19                                            # La 1re rang
 const RANGEE_BARRIERE := 4                                         # La rangée de la barrière de Willem.
 const ARRIVEE := Vector2i(30, 27)                                  # Où l'on arrive depuis Valcreux (en bas, sur le chemin).
 const PNJ := "res://assets/graphismes/lpc/personnages/pnj/%s/standard"   # Le dossier des dessins des PNJ.
+const PANNEAU := Vector2i(31, 14)                                  # Le panneau du carrefour.
+# La Lisière est une FORÊT : très peu de lumières, seulement aux maisons (règle du 2026-12-06) :
+# une torche à la guérite de Willem, une devant la cabane d'Ysolde, et le feu de camp de la coupe d'Osric.
 const COUPE_DE_BOIS := Vector2i(33, 21)                            # Là où Osric fend son bois (la coupe, sous sa cabane).
 # L'EMPLOI DU TEMPS d'Osric le bûcheron (voir horaire.gd) : à la coupe le jour, chez lui le soir et la nuit.
 # (Willem, lui, n'a pas d'horaire : il garde la barrière jour et nuit.)
@@ -74,7 +77,10 @@ func _ready() -> void:  # La carte se construit, dans l'ordre.
 	_herbe_et_fleurs()                                        #    Les petits détails partout.
 	_ombre_du_bois()                                          #    L'ombre du Bois, au nord.
 	_sorties()                                                # 5. Les sorties...
+	_panneau()                                                #    ... le panneau (texte calculé d'après les sorties)...
 	_habitants()                                              #    ... et les habitants.
+	ObjetAuSol.poser_objet(self, "champignon", Vector2i(24, 8), "cepes", 2)   # À ramasser : deux cèpes près de la vieille borne...
+	ObjetAuSol.poser_objet(self, "trefle", Vector2i(18, 19), "trefle")       # ... et un trèfle à quatre feuilles dans l'herbe.
 
 
 # ------------------------------------------------------------------ 1. LE SOL
@@ -231,8 +237,8 @@ func _lieux() -> void:  # Les points d'intérêt du plan (numéros entre parenth
 			pris[Vector2i(x, y)] = true
 	# Petit détail vivant n° 1 : la hache perdue d'Osric, plantée dans une souche près du Vieux Chêne.
 	_poser_souvenir("souche", Vector2i(19, 15), "hache", "Une vieille hache est plantée dans cette souche. Le manche est gravé d'un « O ». C'est sûrement celle d'Osric le bûcheron.")
-	# (2) Le panneau du carrefour.
-	_poser_texte("panneau", Vector2i(31, 14), "↑ Bois des Murmures (route gardée)\n← Cabane de la mère Ysolde   → Coupe d'Osric\n↓ Valcreux")
+	# (2) Le panneau du carrefour : posé après les sorties (son texte est calculé). Sa place est gardée.
+	pris[PANNEAU] = true
 	# (3) LA BARRIÈRE de Willem : elle ferme toute la route du Bois (de la forêt jusqu'au mur de la guérite).
 	for morceau in Decor.poser_ligne(self, "cloture", Vector2i(28, RANGEE_BARRIERE), Vector2i(32, RANGEE_BARRIERE)):
 		if morceau:                                           # Chaque morceau de la barrière...
@@ -262,7 +268,7 @@ func _lieux() -> void:  # Les points d'intérêt du plan (numéros entre parenth
 			morceau.position += Vector2(0, -12)
 	feu.z_index = 0                                           # (le feu reste trié avec les personnages)
 	_poser("seau", Vector2i(8, 24), 0, true)                  # Un seau d'eau du ruisseau.
-	_poser("torche", Vector2i(9, 18), 0, true)                # Une torche devant la cabane (allumée la nuit).
+	_poser("torche", Vector2i(8, 18), 0, true)                # Une torche devant la cabane, près de la porte (allumée la nuit).
 	_poser("tonneau", Vector2i(3, 19), 0, true)               # Un tonneau d'eau de pluie, contre la cabane.
 	# (11) La coupe de bois d'Osric : souches, rondins, billot, bois coupé.
 	for c in [Vector2i(31, 23), Vector2i(35, 22), Vector2i(37, 21), Vector2i(33, 25), Vector2i(36, 25), Vector2i(38, 23)]:
@@ -418,6 +424,15 @@ func _sorties() -> void:
 	s.nom_destination = "Valcreux"
 	add_child(s)
 	# (La sortie vers le Bois des Murmures, en haut, s'ouvrira en v0.3 : la barrière et Willem la ferment.)
+
+
+# Le panneau du carrefour : la sortie vers Valcreux, et les lieux de la Lisière.
+func _panneau() -> void:
+	PanneauDirection.poser(self, PANNEAU, [
+		["Bois des Murmures (route gardée)", Vector2(30.5, 0)],   # La route du nord, derrière la barrière.
+		["Cabane de la mère Ysolde", Vector2(6, 18)],            # La porte d'Ysolde.
+		["Coupe d'Osric", Vector2(37, 19)],                      # Le bout du chemin de l'est (la coupe de bois).
+	])
 
 
 # ------------------------------------------------------------------ 5. LES HABITANTS

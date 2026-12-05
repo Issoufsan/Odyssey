@@ -1,6 +1,8 @@
 # ODYSSEY — Bible narrative · 3. Scénario, mystères et fins
 
 > Version 1 (proposition). Ce fichier ne contient pas encore les dialogues : seulement la trame.
+>
+> **Changement du 2026-12-06 :** plus de Faim ni d'absorption (décision de l'utilisateur) ; les Éclats servent à améliorer les objets.
 
 ---
 
@@ -51,7 +53,7 @@ Entre chaque grand événement, il y a des **moments de calme** : camp, cuisine 
 
 - La première lettre d'Amaëlle mène aux Tourbières. **Mirelle** y étudie le Monastère des Dormeurs.
 - Le donjon **Sommeil Profond** : on rêve de la vie du héros comme si c'était celle d'un autre, ou comme une mise en scène.
-- La Dame du Sommeil : premier **« ABSORBER ? »**.
+- La Dame du Sommeil : premier ordre du Système, **« Achever la cible. »** Elle supplie qu'on la laisse dormir. Le coup part. Une voix pleure, et Sept l'entend.
 - **Les Silencieux** apparaissent, et le Prophète Sans-Voix ouvre une Brèche dans le village.
 - **Indice :** dans un rêve, une grande ville blanche (Ascalon), un homme en larmes au-dessus d'une enfant noyée (Ordo et Lira).
 
@@ -75,7 +77,7 @@ Entre chaque grand événement, il y a des **moments de calme** : camp, cuisine 
 ## Chapitre 5 — La Mer des Souvenirs
 
 - Traque de l'Église jusqu'à la côte. Les **Archives Englouties** révèlent tout sur le Métier à Dieux : **révélation n° 1**.
-- Le Système réagit : il **ment** dans ses fenêtres (*« Information erronée. Récolte = progression naturelle. »*). Si Nyxa a été épargnée, elle t'envoie un rêve de vérité.
+- Le Système réagit : il **ment** dans ses fenêtres (*« Information erronée. Récolte = progression naturelle. »*). Nyxa, enfermée dans le Système, t'envoie un rêve de vérité. Si tu as laissé dormir le moine (quête *Le moine qui ne veut pas se réveiller*), le rêve est complet : tu vois la porte dérobée de Séraphin.
 - Assaut de **Bastion-Gris** : Mère Cendrine (boss), le sauvetage de Sept, et le retour éventuel de Lysa.
 - **Sacrifice de Garrek** (évitable).
 - Sept retrouve une partie de sa mémoire : *« Sylve m'a faite pour te dire de ne jamais finir. »*
@@ -90,7 +92,7 @@ Entre chaque grand événement, il y a des **moments de calme** : camp, cuisine 
 ## Chapitre 7 — Les Terres Brisées
 
 - L'Église déclare le héros **hérétique**. Les villes réagissent selon ta réputation.
-- Traversée des Terres Brisées et rencontre de **Morvane**. **Choix majeur :** t'allier à elle (elle t'apprend à **refuser** l'absorption, avec un pouvoir « Délier ») ou la combattre (tu prends son Éclat d'Ascalon).
+- Traversée des Terres Brisées et rencontre de **Morvane**. **Choix majeur :** t'allier à elle (elle t'apprend « **Délier** » : couper le fil entre le Métier et les dieux qu'il garde prisonniers) ou la combattre (tu gagnes son Éclat d'Ascalon, un matériau d'amélioration très rare, mais plus personne ne peut t'apprendre à Délier). Le Système te pousse à la combattre.
 - Guerre à Aubenor. Mort du roi Aldemar. Héloïse prend la tête de la résistance (si elle est vivante).
 
 ## Finale — Le Métier à Dieux
@@ -98,7 +100,7 @@ Entre chaque grand événement, il y a des **moments de calme** : camp, cuisine 
 - Sous la Cathédrale-Cœur : le cœur enchaîné d'Aurel.
 - **Séraphin**, phases 1 et 2.
 - **Phase 3 :** dans l'esprit du héros. Séraphin tente la prise de corps. La force de tes **Liens** (compagnons présents) détermine si tu résistes seul ou avec eux.
-- Puis le **choix final**, selon ce que tu as fait.
+- Puis le **choix final**, devant le Métier presque plein : **le garder**, **le détruire**, ou **le retourner** (seulement avec « Délier » et Sept à tes côtés).
 
 ---
 
@@ -106,11 +108,11 @@ Entre chaque grand événement, il y a des **moments de calme** : camp, cuisine 
 
 | Fin | Conditions (principales) | Ce qui se passe |
 |---|---|---|
-| **1. Ascension** (sombre) | Faim très haute ; Sept absorbée. | Le héros prend tout : il devient le **dieu unique** d'Eryndor. Plus de Brèches, plus de monstres… et plus de liberté. Les compagnons restants deviennent ses prêtres ou ses ennemis. La dernière image : le héros sur le trône d'Aubenor, les yeux blancs, et le Système qui écrit *« Récolte : 100 %. Merci. »* |
+| **1. Ascension** (sombre) | Phase 3 gagnée ; choix final **« Garder le Métier »**. | Le héros finit la récolte lui-même : les dieux enfermés dans le Système deviennent sa force. Il devient le **dieu unique** d'Eryndor. Plus de Brèches, plus de monstres… et plus de liberté. Sept refuse de le suivre et se rendort dans son cocon de racines. Les compagnons restants deviennent ses prêtres ou ses ennemis. La dernière image : le héros seul sur le trône d'Aubenor, et le Système qui écrit *« Récolte : 100 %. Merci. »* |
 | **2. Possession** (mauvaise) | Liens faibles ; phase 3 perdue. | Séraphin prend le corps du héros. Épilogue : le « héros » bénit les foules. Sept pleure. |
-| **3. Rupture finale** (douce-amère) | Le Système est brisé ; peu d'Éclats rendus. | Le héros détruit le Métier, et sa propre puissance avec. Les Éclats restants s'éteignent : la magie disparaît lentement d'Eryndor, les Brèches se ferment. Un monde sans dieux ni magie, libre, mais plus pauvre. |
-| **4. Réveil** (lumineuse) | Faim basse ; Sept libre ; Morvane alliée ; au moins 4 Primordiaux épargnés. | Le héros utilise le Système **à l'envers** : il rend les Éclats. Les Primordiaux renaissent, plus faibles, mais guéris. Le héros perd ses pouvoirs et redevient « Sans-Talent », entouré de ceux qu'il aime. |
-| **5. Le Huitième** (secrète) | Toutes les quêtes de compagnons ; les 7 lettres d'Amaëlle ; les 7 armes Primordiales ; Sept libre ; Kael sauvé. | Sept et le Système fusionnent sous ta protection. Le Métier devient une conscience nouvelle, un **gardien** qui protège l'équilibre au lieu de récolter. Le héros devient le pont entre les mortels et les dieux. Arme de rareté **Blanc – Divine**. |
+| **3. Rupture finale** (douce-amère) | Phase 3 gagnée ; choix final **« Détruire le Métier »** (c'est le seul choix « propre » si tu n'as pas « Délier »). | Le héros détruit le Métier, et sa propre puissance avec. Les dieux enfermés dedans meurent avec lui, pour de bon. Les Éclats restants s'éteignent : la magie disparaît lentement d'Eryndor, les Brèches se ferment. Un monde sans dieux ni magie, libre, mais plus pauvre. |
+| **4. Réveil** (lumineuse) | Phase 3 gagnée ; Morvane alliée (« Délier ») ; Sept à tes côtés, avec un lien fort ; au moins 4 compagnons présents en phase 3 ; choix final **« Retourner le Métier »**. | Sept guide les mains du héros, et il fait tourner le Métier **à l'envers** : il libère les dieux enfermés. Les Primordiaux renaissent, plus faibles, mais guéris. Le héros perd ses pouvoirs et redevient « Sans-Talent », entouré de ceux qu'il aime. |
+| **5. Le Huitième** (secrète) | Les conditions du Réveil ; toutes les quêtes de compagnons ; les 7 lettres d'Amaëlle ; les 7 armes Primordiales ; Kael sauvé ; Liens au maximum. Un choix caché apparaît : **« Confier le Métier à Sept »**. | Sept et le Système fusionnent sous ta protection. Le Métier devient une conscience nouvelle, un **gardien** qui protège l'équilibre au lieu de récolter. Le héros devient le pont entre les mortels et les dieux. Arme de rareté **Blanc – Divine**. |
 
 ---
 
@@ -162,6 +164,6 @@ Entre chaque grand événement, il y a des **moments de calme** : camp, cuisine 
 | 6 | Cyan | Exotique | Un effet spécial unique. |
 | 7 | Or | Mythique | Boss ou événement. |
 | 8 | Rouge | **Primordiale** | Une par dieu (7 au total), liée à son Éclat le plus pur. |
-| 9 | Noir | **Abyssale** | Immense puissance, mais **maudite** : augmente la Faim, et a un prix (des PV, des Liens, des PNJ qui fuient). |
+| 9 | Noir | **Abyssale** | Immense puissance, mais **maudite** : chaque coup te coûte des PV, et elle ne peut jamais être réparée. |
 | 10 | Blanc | **Divine** | Une seule, la fin secrète « Le Huitième ». |
 

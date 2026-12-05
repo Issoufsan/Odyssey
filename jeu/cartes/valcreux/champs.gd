@@ -19,6 +19,8 @@ const FERME := "res://jeu/cartes/valcreux/interieurs/ferme.tscn"   # L'intérieu
 const RANGEE_PONT := 15                                            # Le tablier du pont : rangées 15 et 16 (la route passe en 16,5).
 const RANGEE_PONTON := 9                                           # Le plancher du ponton de pêche (rangée 9, plan n° 6).
 const ARRIVEE := Vector2i(19, 2)                                   # Où l'on arrive depuis Valcreux (en haut du chemin).
+const POULAILLER := Rect2i(20, 22, 7, 4)                           # L'enclos des poules : clôture de x 20 à 26, y 22 à 25.
+const PANNEAU := Vector2i(22, 11)                                  # Le panneau, à la fourche des chemins (moulin, champs, ferme).
 
 var hasard := RandomNumberGenerator.new()   # Le hasard (graine fixe).
 var pris := {}                              # Les cases déjà utilisées (chemin, eau, maison, champ...) : on n'y pose plus rien.
@@ -53,6 +55,10 @@ func _ready() -> void:  # Construction de la carte, étape par étape.
 	_herbe_et_fleurs()                                        # 5a. Les petits détails partout (et l'eau bloque).
 	_sorties()                                                # 5b. Le chemin du retour vers Valcreux.
 	_habitants()                                              # 5c. Pia, Gilles, le vieux Tobias.
+	ObjetAuSol.poser_objet(self, "pomme", Vector2i(5, 19), "verger_1", 2)   # 5d. Des pommes tombées dans le verger (à ramasser)...
+	ObjetAuSol.poser_objet(self, "pomme", Vector2i(3, 19), "verger_2")      #     ... une autre, plus bas.
+	_panneau()                                                # 5d. Le panneau (texte calculé d'après la sortie et les lieux).
+	_animaux()                                                # 5e. Les poules, le coq et les moineaux (en dernier : cases libres).
 
 
 # ------------------------------------------------------------------ 1. LE SOL
@@ -242,12 +248,10 @@ func _champs() -> void:  # Les champs clôturés (plan : blé, maïs, choux, cit
 
 
 func _ferme() -> void:  # La cour des Gaudin : le poulailler et ses poules, le puits, la meule de foin, du bois.
-	# 13. Le poulailler et son petit enclos.
-	Decor.poser_enclos(self, Rect2i(22, 22, 5, 4), 1)         # L'enclos, avec un portail en bas (on entre par la case 24)...
-	Decor.poser(self, "poulailler", Vector2i(23, 23))         # ... le poulailler (2 cases), devant la clôture du fond,
-	for c in [Vector2i(23, 24), Vector2i(25, 24), Vector2i(21, 23)]:   # ... et les poules qui picorent (une s'est échappée !).
-		Decor.poser(self, "poule", c)
-	_prendre(Rect2i(22, 22, 5, 4))
+	# 13. Le poulailler et son enclos (agrandi le 2026-12-06 pour que les poules aient la place de se promener).
+	Decor.poser_enclos(self, POULAILLER, 3)                   # L'enclos, avec un portail en bas (cases 23 à 25 : on entre par la 24)...
+	Decor.poser(self, "poulailler", Vector2i(23, 23))         # ... le poulailler (2 cases), devant la clôture du fond.
+	_prendre(POULAILLER)                                      # (Les poules et le coq arrivent à la fin : voir _animaux.)
 	# 18. Le puits de la ferme, la meule de foin, et ce qui traîne dans une cour.
 	_poser("puits", Vector2i(29, 25), 0, true)                # Le puits (2 x 2).
 	_poser("meule_de_foin", Vector2i(34, 25), 0, true)        # La meule de foin (2 cases).
@@ -276,7 +280,7 @@ func _rive_ouest() -> void:  # De l'autre côté du ruisseau : le coin calme (ve
 		bout_du_ponton = Vector2i(bord + 2, RANGEE_PONTON)    # Le bout du ponton (Tobias y pêche).
 		var etang := Decor.poser(self, "nenuphars", Vector2i(bord + 1, RANGEE_PONTON - 1), 0, true)   # Des nénuphars juste au nord du ponton :
 		etang.texte_perso = "L'étang du moulin. Des nénuphars, des libellules... et parfois l'éclair argenté d'un poisson."   # on regarde l'étang.
-		_poser("torche", Vector2i(bord - 1, RANGEE_PONTON - 1), 0, true)   # Une torche à l'entrée du ponton (allumée la nuit).
+		# (Plus de torche au ponton : les torches sont réservées aux bâtiments de travail. Règle du 2026-12-06.)
 	# Des nénuphars sur l'étang.
 	for c in [Vector2i(9, 7), Vector2i(6, 11), Vector2i(10, 11)]:
 		Decor.poser(self, "nenuphars", c, 0, true)
@@ -303,9 +307,8 @@ func _rive_ouest() -> void:  # De l'autre côté du ruisseau : le coin calme (ve
 
 
 func _reperes() -> void:  # Ce qui aide à se repérer : panneau, grand chêne, barrière, lanternes.
-	# 16. Le panneau, au bord de la grand-route.
-	var panneau := _poser("panneau", Vector2i(17, 3), 1, true)
-	panneau.texte_perso = "↑ Valcreux     ← Moulin de Bertrand     → Ferme des Gaudin"
+	# 16. Le panneau : posé à la fin (son texte est calculé d'après la sortie). Sa place, à la fourche, est gardée.
+	pris[PANNEAU] = true
 	# 19. Le grand chêne isolé (Gilles fait la sieste dessous).
 	_poser("chene", Vector2i(20, 15), 0, true)
 	# 17. La barrière fermée vers les fermes isolées (plus tard).
@@ -313,8 +316,8 @@ func _reperes() -> void:  # Ce qui aide à se repérer : panneau, grand chêne, 
 		if piece and piece.case_ancrage().y >= 21 and piece.case_ancrage().y <= 23:   # (les morceaux devant le chemin)
 			piece.texte_perso = "La barrière est fermée. Un écriteau : « Fermes isolées — passage fermé jusqu'à la fin des moissons. »"
 	_prendre(Rect2i(38, 20, 2, 5))
-	# Les lanternes : devant le moulin et la ferme (allumées la nuit).
-	for c in [Vector2i(13, 11), Vector2i(17, 11), Vector2i(30, 21), Vector2i(34, 21)]:
+	# Les torches : seulement devant les bâtiments de travail (moulin, ferme, grange), allumées la nuit.
+	for c in [Vector2i(13, 11), Vector2i(17, 11), Vector2i(30, 21), Vector2i(34, 21), Vector2i(36, 21)]:
 		_poser("torche", c, 0, true)
 	_poser("lampadaire", Vector2i(22, 6), 0, true)            # Un lampadaire devant la maison du meunier.
 	# Petits détails près des bâtiments.
@@ -473,3 +476,25 @@ func _pont(y: int, nb_rangees := 1) -> void:
 		pris[c] = true
 	for c in pont.cases_rambardes():
 		pris[c] = true                                        # (rien sous les rambardes)
+
+
+# ------------------------------------------------------------------ 6. LE PANNEAU ET LES ANIMAUX
+
+# Le panneau de la fourche : la sortie vers Valcreux, et les lieux importants des champs.
+func _panneau() -> void:
+	PanneauDirection.poser(self, PANNEAU, [
+		["Moulin de Bertrand", Vector2(15, 11)],              # La porte du moulin.
+		["Champs de blé", Vector2(34.5, 3.5)],                # Le grand champ de blé du nord.
+		["Ferme des Gaudin", Vector2(32, 21)],                # La porte de la ferme.
+	], 1)
+
+
+# Les animaux (voir monde/animal.gd) : 2 poules et le coq dans l'enclos, une poule échappée, des moineaux au verger.
+func _animaux() -> void:
+	var dedans := Rect2i(21, 23, 5, 2)                        # L'intérieur de l'enclos (x 21 à 25, y 23 et 24).
+	Animal.placer(self, "poule", Vector2i(21, 23), dedans)    # (La case 24, 24, devant le portail, reste libre au départ.)
+	Animal.placer(self, "poule", Vector2i(25, 23), dedans)
+	Animal.placer(self, "coq", Vector2i(21, 24), dedans)      # Le coq.
+	Animal.placer(self, "poule", Vector2i(19, 22), Rect2i(18, 21, 3, 3))   # La poule échappée, près du champ de citrouilles.
+	for c in [Vector2i(6, 24), Vector2i(7, 25), Vector2i(5, 25)]:          # Trois moineaux sous les pommiers du verger.
+		Animal.placer(self, "oiseau", c, Rect2i(4, 23, 5, 4))

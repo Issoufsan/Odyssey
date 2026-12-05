@@ -60,24 +60,35 @@ Il y a mille ans, sept divinités veillaient sur Eryndor. On les priait, on les 
 | **Vaëlis** | Eaux, mémoire | Bleu profond | Côte des Souvenirs |
 | **Zéphyrine** | Vents, liberté, voyage | Cyan | Archipel Céleste |
 
-### Les éléments (proposition, modifiable)
+### Les éléments 💬 (décidé le 2026-12-06 : noms simples comme Pokémon ; 7 pour commencer, d'autres viendront)
 
 Chaque Primordial a laissé un **élément**, que portent les attaques et les créatures (comme les types de Pokémon).
 Une attaque **forte** contre l'élément de la cible fait **×2** (« Super efficace ! »), une attaque **faible** fait **×0,5**. Sans élément (Neutre) : toujours ×1.
 
 | Élément | Primordial | Fort contre (×2) | Faible contre (×0,5) |
 |---|---|---|---|
-| **Flamme** | Ishkar | Sylve | Marée, Roche, Flamme |
-| **Marée** | Vaëlis | Flamme, Roche | Sylve, Marée |
-| **Sylve** | Sylve | Marée, Roche | Flamme, Tempête, Sylve |
-| **Roche** | Korrun | Flamme, Tempête | Sylve |
-| **Tempête** | Zéphyrine | Sylve | Roche |
-| **Lumière** | Aurel | Ombre | Lumière |
-| **Ombre** | Nyxa | Lumière | Ombre |
+| **Feu** | Ishkar | Plante | Eau, Terre, Feu |
+| **Eau** | Vaëlis | Feu, Terre | Plante, Eau |
+| **Plante** | Sylve | Eau, Terre | Feu, Plante |
+| **Terre** | Korrun | Feu, Foudre | Plante |
+| **Foudre** | Zéphyrine | Eau | Terre, Foudre |
+| **Lumière** | Aurel | Ténèbres | Lumière |
+| **Ténèbres** | Nyxa | Lumière | Ténèbres |
 
-- La logique : le feu brûle la forêt, l'eau éteint le feu et use la pierre, les racines boivent l'eau et fendent la roche, la pierre étouffe le feu et arrête le vent, le vent arrache les feuilles ; la Lumière et l'Ombre se blessent mutuellement (×2 l'une contre l'autre).
-- Premiers exemples (arène du bac à sable) : les **gobelins** du Val d'Aube sont de **Sylve** (faibles à la Flamme), les **loups** sont d'**Ombre** (faibles à la Lumière).
+- La logique : le feu brûle les plantes, l'eau éteint le feu, les plantes boivent l'eau, la terre étouffe le feu et absorbe la foudre, la foudre traverse l'eau ; la Lumière et les Ténèbres se blessent mutuellement.
+- **Plus tard** (pour aller vers la richesse de Pokémon) : Glace, Poison, Vent, Métal, Esprit...
+- Premiers exemples (arène du bac à sable) : les **gobelins** du Val d'Aube sont de type **Plante** (faibles au Feu), les **loups** sont de **Ténèbres** (faibles à la Lumière).
 - Le tableau est dans le code : `jeu/combat/elements.gd` (à changer aux deux endroits).
+
+### Vie et armures (décidé le 2026-12-05, inspiré de Minecraft)
+
+- **1 cœur = 20 PV** (un demi-cœur = 10 PV). Le héros commence avec **3 cœurs = 60 PV**.
+- Plus tard, des objets rares (et la progression) ajoutent des **cœurs** : +20 PV chacun.
+- Les cœurs montrés sont **arrondis au demi-cœur au-dessus** : tant qu'il reste 1 PV, on voit au moins un demi-cœur.
+- Où on les voit : sur la **fiche du héros** en combat (cœurs pleins, demi, vides + « PV 45 / 60 »), et dans le **petit affichage de la carte** (en haut à gauche, avec les pièces).
+- **Armures** (plus tard, plusieurs classes) : chaque **point d'armure** = un **demi-cœur gris** à côté des cœurs, et retire **4 % des dégâts** (20 points au plus = 10 cœurs gris = 80 % de dégâts en moins), comme Minecraft.
+- La vie **reste perdue** après un combat ; elle remonte doucement hors combat (1 PV toutes les 3 secondes), en dormant (tout), ou avec une potion. Après une défaite, on se réveille avec tous ses cœurs.
+- Dans le code : `jeu/systemes/etat_heros.gd` (règle et valeurs), `jeu/interface/rangee_coeurs.gd` (dessin des cœurs).
 
 ### Ce que tout le monde croit
 
@@ -119,7 +130,8 @@ Le héros n'est donc **pas** « l'unique faible » : il est un Terne parmi des m
 4. **Chaque Brèche est un Éclat de dieu.** Le donjon derrière, c'est un **rêve ou un souvenir** de ce dieu. Les monstres sont ses cauchemars ; les ruines sont ses souvenirs du monde d'avant.
 5. Le Métier à Dieux n'a pas été détruit : il a été **endormi**, en morceaux.
    **Le Système, c'est le Métier à Dieux.** Il s'est réveillé dans le héros.
-   - Chaque Brèche fermée, chaque boss vaincu, nourrit le héros d'essence divine : c'est l'**expérience**.
+   - Chaque Brèche fermée, chaque boss vaincu, nourrit le Métier d'essence divine. Le héros en reçoit une petite part : c'est l'**expérience**. L'âme du dieu, elle, reste **enfermée dans le Système**.
+   - Le boss laisse un **Éclat** : un cristal froid, sans conscience. Il sert **seulement à améliorer les objets** (comme un enchantement).
    - **Monter de niveau, c'est achever un dieu, morceau par morceau.**
 6. Un Tisseur a survécu, **Ordo Ascaris**. Depuis mille ans, il se fait appeler **Séraphin**, Grand Hiérophante de l'Église de l'Aube.
    Les « miracles » de l'Église sont de l'essence volée à Aurel, dont il garde le cœur enchaîné sous la cathédrale.
@@ -214,7 +226,7 @@ Chaque région correspond à un **chapitre** de l'histoire et à un **Primordial
   - **Le Sommeil Profond** : on entre en dormant, et le donjon change selon tes peurs ;
   - **la Tour Noyée**.
 - **Boss :** **La Dame du Sommeil**, un fragment de Nyxa qui veut juste qu'on la laisse dormir.
-- **Événement :** **première fois que le Système demande « ABSORBER l'Éclat ? »**. Une voix pleure quand tu acceptes. Choix : absorber (beaucoup de puissance) ou épargner (Nyxa t'aidera plus tard, en rêve).
+- **Événement :** **premier ordre du Système : « Achever la cible. »**. Vaincue, la Dame demande seulement qu'on la laisse dormir. L'encre tremble, l'ordre revient. Au coup final, une voix pleure, et Sept tombe à genoux : elle l'a entendue. La Dame laisse un Éclat violet et un murmure : *« Je viendrai dans tes rêves. »*
 
 ### 5.3 Monts de Korrun (chapitre 3) — Korrun
 

@@ -6,7 +6,7 @@ class_name Attaque  # Utilisable partout sous le nom « Attaque ».
 extends RefCounted  # De simples données (rien à afficher).
 
 var nom := "Attaque"               # Le nom montré dans le menu (« Lame ardente »).
-var element := Elements.NEUTRE     # Son élément (Flamme, Sylve... ou Neutre).
+var element := Elements.NEUTRE     # Son élément (Feu, Plante... ou Neutre).
 var puissance := 10                # Sa force de base (ajoutée à la force de l'attaquant).
 var precision := 95                # Chance de toucher, en % (100 = touche toujours).
 var chance_critique := 10          # Chance de coup critique, en % (dégâts × 1,5).
@@ -15,7 +15,7 @@ var chance_effet := 0              # Chance de poser l'effet, en %.
 var description := ""              # Une phrase d'aide affichée dans le menu.
 
 
-# Fabrique une attaque en une ligne. Exemple : Attaque.creer("Lame ardente", Elements.FLAMME, 9, 90).
+# Fabrique une attaque en une ligne. Exemple : Attaque.creer("Lame ardente", Elements.FEU, 9, 90).
 static func creer(n: String, e: String, p: int, prec := 95, crit := 10, eff := "", chance_eff := 0, desc := "") -> Attaque:
 	var a := Attaque.new()     # Une nouvelle attaque...
 	a.nom = n                  # ... son nom,

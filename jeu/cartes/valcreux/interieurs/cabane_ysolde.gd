@@ -37,7 +37,7 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	accrocher("fenetre", 6, 30)                   # Une petite fenêtre, à côté de la table.
 	# --- LES ÉTAGÈRES (à droite) ---
 	poser("placard", 7, 0, 0)                     # Des étagères de bocaux...
-	poser("placard", 8, 0, 1)                     # ... et de vieux livres.
+	Rangement.poser_bibliotheque(self, ici(8, 0), "bibliotheque", [["herbier_ysolde", 1], ["remedes_ysolde", 1], ["sauge", 3]], "Les livres d'Ysolde")   # ... et de vieux livres (« [E] Fouiller »).
 	accrocher("sacs_suspendus", 9, 40)            # Des sacs d'herbes pendus.
 	poser("lit", 9, 2, 1)                         # Le lit d'Ysolde, dans le coin.
 	# --- LA TABLE DU MILIEU (fioles, mortier) ---

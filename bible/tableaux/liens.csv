@@ -106,7 +106,8 @@ c_finale;f_possession;peut mener à;Finale;oui
 c_finale;f_rupture;peut mener à;Finale;oui
 c_finale;f_reveil;peut mener à;Finale;oui
 c_finale;f_huitieme;peut mener à;Finale;oui
-f_ascension;sept;absorbée;Finale;oui
+f_ascension;sept;la fait partir;Finale;oui
+f_reveil;sept;exige;Finale;oui
 f_reveil;morvane;alliée;Finale;oui
 f_huitieme;q_lettres;exige;Finale;oui
 q_lettres;amaelle;écrites par;Ch. 1;non

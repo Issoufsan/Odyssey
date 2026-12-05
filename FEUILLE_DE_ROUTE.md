@@ -38,7 +38,18 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 
 ## ❓ 2. MES QUESTIONS POUR TOI (réponds sous chaque question)
 
-- (pas de question en attente : celles du 2026-12-06 ont été posées et répondues en direct, voir les décisions)
+- ❓ **L'histoire sans absorption (bible réécrite le 2026-12-06) : tu valides ?**
+  - **L'idée centrale :** quand le héros bat un fragment de dieu, le Système récolte **tout seul** son âme et la garde prisonnière. Ce n'est plus un choix du joueur. Le Système ment pour pousser le héros à tuer et à choisir la force.
+  - **Le grand choix final :** **garder**, **détruire** ou **retourner** le Système (le « Métier »).
+  - **Les 5 fins :**
+    1. Ascension (sombre) : tu gardes le Métier, tu deviens le dieu unique.
+    2. Possession : Liens faibles, tu perds le dernier combat, Séraphin prend ton corps.
+    3. Rupture (douce-amère) : tu détruis le Métier, la magie disparaît.
+    4. Réveil (lumineuse) : tu le retournes avec Morvane, Sept et tes compagnons, les dieux renaissent guéris.
+    5. Le Huitième (secrète) : tout réussi, tu confies le Métier à Sept.
+  - **Petit détail :** Kael avait une « greffe d'Éclat » dans le corps. Elle devient une lame sertie d'un Éclat, pour garder la règle « Éclats = objets ». On garde la greffe ou la lame ?
+  - Détails : `bible/03_scenario.md` (en haut, la note du changement) et `bible/graphe.html`.
+  - → Ta réponse :
 
 ---
 

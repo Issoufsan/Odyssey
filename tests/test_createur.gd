@@ -390,3 +390,73 @@ func test_commencer_habille_le_heros() -> void:
 	createur.commencer()
 	verifier(monde.heros.look == choisi, "Le héros devrait avoir le look choisi")
 	_verifier_dessin(monde.heros.apparence, choisi, "Héros après « Commencer »")
+
+
+# ------------------------------------------------------------------ ANIMATIONS DE COMBAT (slash, hurt)
+
+# La partie visible d'un calque à son image actuelle (dans le repère de sa planche découpée), ou un rectangle vide.
+func _zone(calque: Sprite2D, images: Dictionary) -> Rect2:
+	var chemin := calque.texture.resource_path
+	if not images.has(chemin):
+		images[chemin] = calque.texture.get_image()          # (Lue une seule fois.)
+	var l := calque.texture.get_width() / calque.hframes
+	var h := calque.texture.get_height() / calque.vframes
+	var morceau: Image = images[chemin].get_region(Rect2i(calque.frame_coords.x * l, calque.frame_coords.y * h, l, h))
+	return Rect2(morceau.get_used_rect())
+
+
+# 30 looks au hasard : dans le coup d'épée (« slash », vers la droite) et la blessure (« hurt »), chaque calque
+# est découpé en images de 64 × 64 et reste ALIGNÉ : sa partie visible touche ce qu'elle habille (la TÊTE pour
+# les cheveux, yeux, nez, barbe, chapeau ; le CORPS pour les habits), et son milieu n'en est jamais à plus de
+# 8 pixels (sinon : cheveux ou habits décalés).
+func test_calques_de_combat_alignes() -> void:
+	var hasard := RandomNumberGenerator.new()
+	var images := {}
+	var pire := 0.0                                           # Le plus grand décalage vu (pour le message).
+	for graine in 30:
+		hasard.seed = 500 + graine
+		var look := ApparenceHeros.aleatoire(hasard)
+		for anim in [["slash", 6, 3], ["hurt", 6, 0]]:        # [animation, nombre d'images, ligne « vers la droite »].
+			var app := Apparence.new()
+			app.set_process(false)
+			lanceur.add_child(app)
+			app.ligne = 0                                     # (Ligne 0 au chargement : « hurt » n'a qu'une ligne.)
+			app.charger_heros(look, anim[0])
+			app.ligne = anim[2]
+			verifier(app.calques.size() >= look.calques.size() - 1, "Look %d, %s : calques manquants" % [graine, anim[0]])
+			var corps_calque: Sprite2D = null
+			var tete_calque: Sprite2D = null
+			for calque in app.calques:
+				egal(calque.texture.get_width() / calque.hframes, 64, "%s : découpage en largeur" % calque.texture.resource_path)
+				egal(calque.hframes, anim[1], "%s : nombre d'images" % calque.texture.resource_path)
+				if "/body/" in calque.texture.resource_path:
+					corps_calque = calque
+				elif "/head/heads/" in calque.texture.resource_path:
+					tete_calque = calque
+			verifier(corps_calque != null and tete_calque != null, "Look %d, %s : pas de calque du corps ou de la tête" % [graine, anim[0]])
+			if corps_calque == null or tete_calque == null:
+				app.free()
+				continue
+			for colonne in anim[1]:
+				app._afficher(colonne)
+				var corps := _zone(corps_calque, images)
+				var tete := _zone(tete_calque, images)
+				verifier(corps.size.x > 10 and tete.size.x > 6, "Look %d, %s, image %d : corps ou tête invisible" % [graine, anim[0], colonne])
+				verifier(tete.intersects(corps.grow(2)), "Look %d, %s, image %d : la tête ne touche pas le corps" % [graine, anim[0], colonne])
+				for calque in app.calques:
+					var chemin := calque.texture.resource_path
+					var sur_la_tete := ["/head/", "/eyes/", "/hair/", "/beards/", "/hat/", "/facial/"].any(func(m): return m in chemin)
+					var repere := tete if sur_la_tete else corps   # Ce que ce calque habille.
+					if calque == corps_calque or calque == tete_calque or "shadow" in chemin or "/cape/" in chemin:
+						continue                                  # (L'ombre et la cape dépassent du corps : normal.)
+					var z := _zone(calque, images)
+					if z.size == Vector2.ZERO:
+						continue                                  # (Calque vide sur cette image.)
+					var ecart := absf(z.get_center().x - repere.get_center().x)
+					if chemin.get_base_dir().ends_with("/bg"):
+						ecart = 0.0                               # (Partie « derrière » : la queue de cheval pend dans le dos, c'est normal.)
+					pire = maxf(pire, ecart)
+					verifier(z.intersects(repere.grow(2)), "Look %d, %s, image %d : %s ne touche pas ce qu'il habille" % [graine, anim[0], colonne, chemin.get_base_dir()])
+					verifier(ecart <= 8.0, "Look %d, %s, image %d : %s décalé de %.0f pixels" % [graine, anim[0], colonne, chemin.get_base_dir(), ecart])
+			app.free()
+	print("    (décalage maximum vu entre un calque et ce qu'il habille : %.1f pixels)" % pire)

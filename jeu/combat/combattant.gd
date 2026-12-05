@@ -14,6 +14,7 @@ var pv := 10                       # Points de vie actuels.
 var pv_max := 10                   # Points de vie maximum.
 var force := 5                     # Ajoutée à la puissance de ses attaques.
 var defense := 3                   # Retire la moitié de sa valeur aux dégâts reçus.
+var armure := 0                    # Points d'armure : chacun retire 4 % des dégâts (voir EtatHeros, comme Minecraft).
 var vitesse := 5                   # Le plus rapide joue en premier.
 var element := Elements.NEUTRE     # Son élément (ses faiblesses en dépendent).
 var attaques: Array[Attaque] = []  # Ses attaques (le héros choisit, les ennemis tirent au hasard).
@@ -27,18 +28,18 @@ var xp := 0                        # Expérience gagnée en le battant.
 var pieces := 0                    # Pièces gagnées en le battant.
 
 # La liste des ENNEMIS (reprise et complétée de l'ancienne version : donnees/tableaux/ennemis.csv).
-# Les loups sont d'Ombre (créatures de la nuit) : la Lumière les blesse ×2.
-# Les gobelins du Val d'Aube sont de Sylve (la forêt) : la Flamme les blesse ×2.
+# Les loups sont de Ténèbres (créatures de la nuit) : la Lumière les blesse ×2.
+# Les gobelins du Val d'Aube sont de Plante (la forêt) : la Flamme les blesse ×2.
 const ENNEMIS := {
 	"gobelin": {"nom": "Gobelin", "niveau": 2, "pv": 24, "force": 4, "defense": 4, "vitesse": 6,
-		"element": Elements.SYLVE, "dessin": "gobelin", "xp": 12, "pieces": 5,
-		"attaques": [["Coup de lance", Elements.NEUTRE, 8, 90, 10], ["Jet de ronces", Elements.SYLVE, 6, 85, 5, "poison", 35]]},
+		"element": Elements.PLANTE, "dessin": "gobelin", "xp": 12, "pieces": 5,
+		"attaques": [["Coup de lance", Elements.NEUTRE, 8, 90, 10], ["Jet de ronces", Elements.PLANTE, 6, 85, 5, "poison", 35]]},
 	"loup": {"nom": "Loup", "niveau": 2, "pv": 18, "force": 4, "defense": 3, "vitesse": 11,
-		"element": Elements.OMBRE, "dessin": "loup", "xp": 10, "pieces": 3,
-		"attaques": [["Morsure", Elements.NEUTRE, 8, 90, 15], ["Croc d'ombre", Elements.OMBRE, 7, 85, 10]]},
+		"element": Elements.TENEBRES, "dessin": "loup", "xp": 10, "pieces": 3,
+		"attaques": [["Morsure", Elements.NEUTRE, 8, 90, 15], ["Croc d'ombre", Elements.TENEBRES, 7, 85, 10]]},
 	"chef_gobelin": {"nom": "Chef gobelin", "niveau": 6, "pv": 75, "force": 7, "defense": 6, "vitesse": 5,
-		"element": Elements.SYLVE, "dessin": "gobelin", "xp": 60, "pieces": 40, "taille": 1.3, "teinte": Color(1.0, 0.75, 0.65),
-		"attaques": [["Grand coup", Elements.NEUTRE, 12, 85, 10], ["Racines", Elements.SYLVE, 9, 90, 5, "poison", 40]]},
+		"element": Elements.PLANTE, "dessin": "gobelin", "xp": 60, "pieces": 40, "taille": 1.3, "teinte": Color(1.0, 0.75, 0.65),
+		"attaques": [["Grand coup", Elements.NEUTRE, 12, 85, 10], ["Racines", Elements.PLANTE, 9, 90, 5, "poison", 40]]},
 }
 
 
@@ -64,12 +65,13 @@ static func ennemi(identifiant: String) -> Combattant:
 	return c
 
 
-# Le héros pour l'arène d'entraînement (plus tard : ses vrais chiffres, son niveau, son arme...).
+# Le héros pour l'arène d'entraînement, en pleine forme (plus tard : ses vrais chiffres, son niveau, son arme...).
+# Sa vie suit la règle des cœurs : 3 cœurs = 60 PV. En jeu, EcranCombat.lancer reprend ses PV actuels (EtatHeros).
 static func heros_de_test() -> Combattant:
 	var c := Combattant.new()
 	c.nom = "Héros"
 	c.niveau = 5
-	c.pv_max = 80
+	c.pv_max = EtatHeros.COEURS_DEPART * EtatHeros.PV_PAR_COEUR   # 3 cœurs = 60 PV (1 cœur = 20 PV).
 	c.pv = c.pv_max
 	c.force = 9
 	c.defense = 6
@@ -77,8 +79,8 @@ static func heros_de_test() -> Combattant:
 	c.est_allie = true
 	c.dessin = "heros"
 	c.attaques.append(Attaque.creer("Coup d'épée", Elements.NEUTRE, 10, 95, 10, "", 0, "Un coup simple et sûr."))
-	c.attaques.append(Attaque.creer("Lame ardente", Elements.FLAMME, 9, 90, 10, "", 0, "La lame s'enflamme. Forte contre Sylve."))
-	c.attaques.append(Attaque.creer("Éclat d'aube", Elements.LUMIERE, 9, 90, 10, "", 0, "Un éclair de lumière. Fort contre Ombre."))
+	c.attaques.append(Attaque.creer("Lame ardente", Elements.FEU, 9, 90, 10, "", 0, "La lame s'enflamme. Forte contre Plante."))
+	c.attaques.append(Attaque.creer("Éclat d'aube", Elements.LUMIERE, 9, 90, 10, "", 0, "Un éclair de lumière. Fort contre Ténèbres."))
 	return c
 
 

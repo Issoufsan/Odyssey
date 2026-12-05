@@ -19,7 +19,7 @@ ordo;Ordo Ascaris;mystere;Ch. 6;Séraphin est le dernier Tisseur d'Ascalon, 1 10
 lira;Lira Ascaris;personnage;Avant le jeu;Fille d'Ordo, noyée par Vaëlis devenue folle. Origine de la haine d'Ordo envers les dieux.;oui
 morvane;Morvane, la Reine Pâle;antagoniste;Ch. 7;Liche des Terres Brisées. Crainte de tous. Garde le cœur du Métier. Ennemie ou alliée.;non
 ilian;Ilian Mercaz;antagoniste;Ch. 3;« Le Collectionneur », prince-marchand de la Ligue. Trafic d'Éclats et d'esclaves. Veut acheter Sept.;non
-gorn;Gorn;antagoniste;Ch. 1;Chef gobelin comique, puis menace réelle après avoir absorbé un Éclat volé.;non
+gorn;Gorn;antagoniste;Ch. 1;Chef gobelin comique, puis menace réelle avec une massue sertie d'un Éclat volé.;non
 cendrine;Mère Cendrine;antagoniste;Ch. 3;Cheffe des Yeux de l'Aube, « mère » de Lysa. Boss au ch. 5.;non
 prophete;Le Prophète Sans-Voix;antagoniste;Ch. 2;Chef des Silencieux, veut ouvrir toutes les Brèches. Reflet inversé du héros.;non
 aldemar;Roi Aldemar IV;personnage;Ch. 3;Roi de Valtheris sous l'influence de l'Église. Meurt au ch. 7.;non
@@ -67,25 +67,25 @@ d_spirale;Spirale des Vents;donjon;Ch. 6;Tour verticale.;non
 d_cathedrale;Cathédrale-Cœur;donjon;Finale;Sous Aubenor, le cœur enchaîné d'Aurel.;non
 b_gardien;Gardien Sans Visage;boss;Prologue;Pleure avec une voix de femme en mourant.;non
 b_racines;Roi des Racines Pourries;boss;Ch. 1;Treant infecté, cauchemar de Sylve.;non
-b_dame;Dame du Sommeil;boss;Ch. 2;Fragment de Nyxa. Premier choix « ABSORBER ? ».;non
+b_dame;Dame du Sommeil;boss;Ch. 2;Fragment de Nyxa. Premier ordre du Système : « Achever la cible. »;non
 b_marteau;Marteau Sans Bras;boss;Ch. 3;Armure animée par la colère de Korrun.;non
 b_ishkhan;Ishkhan, le Dernier Champion;boss;Ch. 4;Guerrier-souvenir qui combat depuis mille ans.;non
 b_maree;La Marée qui se Souvient;boss;Ch. 5;Vaëlis revivant le raz-de-marée.;non
 b_roc;Le Roc Sans Ailes;boss;Ch. 6;Oiseau-dieu enchaîné.;non
 c_prologue;Prologue : Sans-Talent;chapitre;Prologue;La Crypte, le Système, Sept, le prénom.;non
 c_1;Chapitre 1 : Le Joueur;chapitre;Ch. 1;Guilde, Lysa, Séraphin, Brèche Rouge, mort d'Aldren.;non
-c_2;Chapitre 2 : Ce que rêvent les dieux;chapitre;Ch. 2;Mirelle, premier ABSORBER, les Silencieux.;non
+c_2;Chapitre 2 : Ce que rêvent les dieux;chapitre;Ch. 2;Mirelle, premier ordre « Achever la cible », les Silencieux.;non
 c_3;Chapitre 3 : La Forge Silencieuse;chapitre;Ch. 3;Politique Korrish, Héloïse, mort de Corwin, Kael béni.;non
 c_4;Chapitre 4 : Sable et Trahison;chapitre;Ch. 4;Garrek, Ilian, trahison de Lysa.;non
 c_5;Chapitre 5 : La Mer des Souvenirs;chapitre;Ch. 5;Révélation n° 1, Bastion-Gris, sacrifice de Garrek.;non
 c_6;Chapitre 6 : Ce que le vent sait;chapitre;Ch. 6;Révélation n° 2, duel contre Kael.;non
 c_7;Chapitre 7 : Les Terres Brisées;chapitre;Ch. 7;Morvane, guerre à Aubenor, mort du roi.;non
 c_finale;Finale : Le Métier à Dieux;chapitre;Finale;Séraphin en 3 phases, choix final.;non
-f_ascension;Fin : Ascension;fin;Finale;Faim très haute, Sept absorbée. Le héros devient dieu unique.;oui
+f_ascension;Fin : Ascension;fin;Finale;Choix « Garder le Métier ». Le héros devient dieu unique, Sept s'en va.;oui
 f_possession;Fin : Possession;fin;Finale;Liens faibles. Séraphin prend le corps du héros.;oui
-f_rupture;Fin : Rupture finale;fin;Finale;Le Système est brisé, la magie disparaît.;oui
-f_reveil;Fin : Réveil;fin;Finale;Faim basse, Sept libre, Morvane alliée : les dieux renaissent.;oui
-f_huitieme;Fin secrète : Le Huitième;fin;Finale;Toutes les quêtes, lettres, armes Primordiales : le Métier devient gardien.;oui
+f_rupture;Fin : Rupture finale;fin;Finale;Choix « Détruire le Métier ». Les dieux enfermés meurent, la magie disparaît.;oui
+f_reveil;Fin : Réveil;fin;Finale;Choix « Retourner le Métier » avec Délier, Sept et des Liens forts : les dieux renaissent.;oui
+f_huitieme;Fin secrète : Le Huitième;fin;Finale;Réveil + toutes les quêtes, lettres, armes Primordiales : le Métier, confié à Sept, devient gardien.;oui
 q_lettre;La lettre jamais envoyée;quete;Ch. 1;Un vieux soldat de Pierrelune et son fils.;non
 q_loup;Le loup blanc;quete;Ch. 1;Épargner une louve qui reviendra au ch. 7.;non
 q_moine;Le moine qui ne veut pas se réveiller;quete;Ch. 2;Le réveiller ou le laisser rêver.;non

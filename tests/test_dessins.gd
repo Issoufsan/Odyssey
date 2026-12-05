@@ -27,8 +27,26 @@ func test_tailles_des_planches() -> void:
 				continue
 			var t: Texture2D = load(dossier.path_join(f))
 			verifier(t.get_width() % 64 == 0 and t.get_height() % 64 == 0, "%s/%s : taille %dx%d pas multiple de 64" % [dossier, f, t.get_width(), t.get_height()])
+			if "/createur/" in dossier:
+				continue                                      # (Créateur : un fichier PAR animation, walk / slash / hurt, de tailles différentes : vérifié à part.)
 			tailles[t.get_size()] = true
 		verifier(tailles.size() <= 1, "%s : calques de tailles différentes %s" % [dossier, str(tailles.keys())])
+
+
+# Le créateur : chaque animation a la même taille dans tous ses calques (sinon ils seraient décalés).
+func test_tailles_des_planches_du_createur() -> void:
+	var tailles := {}                                         # Animation (walk, slash, hurt) → les tailles vues.
+	for dossier in _dossiers_animation(RACINE + "createur", []):
+		for f in DirAccess.get_files_at(dossier):
+			if f.ends_with(".png"):
+				var t: Texture2D = load(dossier.path_join(f))
+				if not tailles.has(f):
+					tailles[f] = {}
+				tailles[f][t.get_size()] = true
+	for f in ["walk.png", "slash.png", "hurt.png"]:
+		verifier(tailles.has(f), "Créateur : aucune image %s" % f)
+	for f in tailles:
+		verifier(tailles[f].size() == 1, "Créateur : les calques %s n'ont pas tous la même taille %s" % [f, str(tailles[f].keys())])
 
 
 # Les marches ont 4 directions et au moins 9 images (0 = debout, 1 à 8 = marche).

@@ -1,0 +1,157 @@
+# test_sac.gd : le SAC du héros (piles, maximum, sac plein, pièces à part) et RAMASSER les objets par terre.
+# Tout est essayé dans le bac à sable (F2), où 5 objets attendent par terre.
+
+extends TestBase
+
+const BAC := "res://jeu/essai/bac_a_sable.tscn"
+const HEROS := "res://assets/graphismes/lpc/personnages/hero1/standard"
+
+
+# Un monde sur le bac à sable, le héros à cette case, regardant dans cette direction (sac vide au départ).
+func _monde(c: Vector2i, regard: Vector2i) -> Monde:
+	Sac.reinitialiser()
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(BAC, c, regard, HEROS)
+	await arbre().process_frame
+	return monde
+
+
+# L'objet par terre qui porte cet identifiant, ou null.
+func _objet(monde: Monde, identifiant: String) -> ObjetAuSol:
+	return monde.zone.get_node_or_null("Objet_" + identifiant) as ObjetAuSol
+
+
+# ------------------------------------------------------------------ LE SAC
+
+# Les objets pareils s'empilent jusqu'à leur maximum (16 pommes), puis prennent une nouvelle case.
+func test_piles_et_maximum() -> void:
+	Sac.reinitialiser()
+	egal(Sac.contenu.taille(), 12, "La besace du début doit avoir 12 cases")
+	egal(Sac.ajouter("pomme", 20), 0, "20 pommes doivent rentrer")
+	egal(Sac.contenu.pile_a(0), {"id": "pomme", "n": 16}, "La 1re pile doit être pleine (16)")
+	egal(Sac.contenu.pile_a(1), {"id": "pomme", "n": 4}, "Le reste dans la 2e case")
+	Sac.ajouter("pomme", 3)
+	egal(Sac.contenu.pile_a(1), {"id": "pomme", "n": 7}, "Les nouvelles pommes complètent la pile entamée")
+	Sac.ajouter("pomme", 12)
+	egal(Sac.contenu.pile_a(1), {"id": "pomme", "n": 16}, "Une pile ne dépasse jamais 16")
+	egal(Sac.contenu.pile_a(2), {"id": "pomme", "n": 3}, "Le surplus va dans une nouvelle case")
+	Sac.retirer("pomme", 12)
+	Sac.ajouter("livre_guilde", 1)
+	Sac.ajouter("livre_breches", 1)
+	egal(Sac.contenu.pile_a(2)["id"], "livre_guilde", "Un livre prend sa propre case")
+	egal(Sac.contenu.pile_a(3)["id"], "livre_breches", "Un livre ne s'empile pas (1 par case)")
+	egal(Sac.compter("pomme"), 23, "Compter les pommes")
+	verifier(Sac.retirer("pomme", 10), "Retirer 10 pommes doit marcher")
+	egal(Sac.compter("pomme"), 13, "Il doit rester 13 pommes")
+	verifier(not Sac.retirer("pomme", 50), "On ne peut pas retirer plus qu'on n'a")
+	egal(Sac.compter("pomme"), 13, "Un retrait refusé ne change rien")
+	Sac.reinitialiser()
+
+
+# Sac plein : ce qui ne rentre pas est rendu (rien ne disparaît).
+func test_sac_plein() -> void:
+	Sac.reinitialiser()
+	egal(Sac.ajouter("pomme", 12 * 16), 0, "12 piles de 16 pommes doivent rentrer")
+	verifier(Sac.contenu.est_plein(), "Le sac doit être plein")
+	egal(Sac.ajouter("pomme", 3), 3, "Sac plein : les 3 pommes de trop doivent être rendues")
+	egal(Sac.ajouter("pain", 1), 1, "Sac plein : le pain doit être rendu")
+	egal(Sac.compter("pomme"), 12 * 16, "Le contenu ne change pas")
+	Sac.agrandir(18)                                          # Le sac grandit (prévu pour plus tard).
+	egal(Sac.contenu.taille(), 18, "Le sac doit pouvoir grandir")
+	egal(Sac.ajouter("pain", 1), 0, "Après agrandissement, le pain rentre")
+	Sac.reinitialiser()
+	egal(Sac.contenu.taille(), 12, "Une nouvelle partie revient à la besace")
+
+
+# Les pièces vont dans un compteur à part (elles ne prennent pas de case).
+func test_pieces_a_part() -> void:
+	Sac.reinitialiser()
+	egal(Sac.ajouter(Sac.PIECES, 7), 0, "Les pièces sont toujours acceptées")
+	egal(Sac.pieces(), 7, "Le compteur de pièces")
+	egal(EtatHeros.pieces, 7, "Les pièces du sac sont celles du héros (affichées en haut à gauche)")
+	verifier(Sac.contenu.pile_a(0) == null, "Les pièces ne doivent pas prendre de case")
+	verifier(Sac.retirer(Sac.PIECES, 5) and Sac.pieces() == 2, "Payer 5 pièces")
+	Sac.reinitialiser()
+
+
+# Le sac prévient quand il change (pour l'affichage), et se sauvegarde / se recharge.
+func test_signal_et_sauvegarde() -> void:
+	Sac.reinitialiser()
+	var compte := [0]
+	var quand := func(): compte[0] += 1
+	Sac.contenu.change.connect(quand)
+	Sac.ajouter("pain", 2)
+	Sac.contenu.change.disconnect(quand)
+	verifier(compte[0] >= 1, "Le signal « change » n'est pas envoyé")
+	Sac.noter_pris("bac_a_sable/pomme", 1)
+	var donnees := Sac.vers_donnees()
+	Sac.reinitialiser()
+	Sac.depuis_donnees(donnees)
+	egal(Sac.compter("pain"), 2, "Le contenu du sac doit revenir après rechargement")
+	egal(Sac.deja_pris("bac_a_sable/pomme"), 1, "Les objets ramassés doivent être retenus")
+	Sac.reinitialiser()
+
+
+# ------------------------------------------------------------------ RAMASSER
+
+# « [E] Ramasser » : l'objet va dans le sac, « +1 Pomme » monte, l'objet disparaît... et ne revient JAMAIS.
+func test_ramasser_une_seule_fois() -> void:
+	var monde: Monde = await _monde(Vector2i(10, 13), Vector2i.UP)   # La pomme est juste au-dessus.
+	var h := monde.heros
+	var pomme := _objet(monde, "pomme")
+	verifier(pomme != null, "Pas de pomme par terre dans le bac à sable")
+	if pomme == null:
+		return
+	egal(h.cible_devant(), pomme, "Le héros ne voit pas la pomme devant lui")
+	h._maj_indice()
+	egal(h.etiquette.verbe.text, "Ramasser", "Face à un objet par terre : « Ramasser »")
+	verifier(h.interagir(), "E ne fait rien face à la pomme")
+	egal(Sac.compter("pomme"), 1, "La pomme n'est pas dans le sac")
+	verifier(_objet(monde, "pomme") == null, "La pomme est toujours par terre")
+	verifier(monde.zone.est_libre(Vector2i(10, 12)), "La case de la pomme doit se libérer")
+	var messages := monde.zone.get_children().filter(func(n): return n is MessageFlottant)
+	verifier(messages.size() == 1 and messages[0].texte.text == "+1 Pomme", "Pas de message « +1 Pomme »")
+	h._maj_indice()
+	verifier(not h.etiquette.visible, "L'étiquette « Ramasser » reste affichée après le ramassage")
+	verifier(not h.interagir(), "On ne peut pas ramasser deux fois")
+	egal(Sac.compter("pomme"), 1, "Une seule pomme doit être prise")
+	monde._installer("res://jeu/essai/essai_prairie.tscn", Vector2i(1, 10), Vector2i.RIGHT)   # On part...
+	monde._installer(BAC, Vector2i(10, 13), Vector2i.UP)                                       # ... et on revient.
+	verifier(_objet(monde, "pomme") == null, "La pomme est revenue après un changement de carte")
+	verifier(_objet(monde, "pain") != null, "Les objets pas encore ramassés doivent rester")
+	Sac.reinitialiser()
+
+
+# Sac plein : l'objet reste par terre, un message prévient.
+func test_ramasser_sac_plein() -> void:
+	var monde: Monde = await _monde(Vector2i(10, 13), Vector2i.UP)
+	Sac.ajouter("pain", 12 * 8)                               # Le sac est plein de pain.
+	monde.heros.interagir()
+	verifier(_objet(monde, "pomme") != null, "Sac plein : la pomme ne doit pas disparaître")
+	verifier(monde.dialogue.ouverte and "plein" in monde.dialogue.texte.text, "Pas de message « sac plein »")
+	egal(Sac.deja_pris(Sac.cle_carte(monde.zone) + "/pomme"), 0, "Une pomme pas prise ne doit pas être notée")
+	Sac.reinitialiser()
+
+
+# Les pièces par terre vont dans le compteur.
+func test_ramasser_des_pieces() -> void:
+	var monde: Monde = await _monde(Vector2i(15, 15), Vector2i.DOWN)   # Les 5 pièces sont juste en dessous.
+	verifier(monde.heros.interagir(), "E ne fait rien face aux pièces")
+	egal(Sac.pieces(), 5, "Les 5 pièces ne sont pas dans le compteur")
+	verifier(Sac.contenu.pile_a(0) == null, "Les pièces ne doivent pas prendre de case du sac")
+	Sac.reinitialiser()
+
+
+# Tous les objets à ramasser du bac à sable sont là, et chacun est accessible (une case libre à côté).
+func test_cinq_objets_au_bac_a_sable() -> void:
+	var monde: Monde = await _monde(Vector2i(2, 10), Vector2i.RIGHT)
+	var objets := monde.zone.get_children().filter(func(n): return n is ObjetAuSol)
+	egal(objets.size(), 5, "Il faut 5 objets à ramasser au bac à sable")
+	for o in objets:
+		var c: Vector2i = o.case_ancrage()
+		var accessible := false
+		for d in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			accessible = accessible or monde.zone.est_libre(c + d)
+		verifier(accessible, "Objet inaccessible : %s en %s" % [o.objet, c])
+	Sac.reinitialiser()

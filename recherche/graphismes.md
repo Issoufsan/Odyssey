@@ -276,3 +276,8 @@ Ordre conseillé : chaque étape débloque la suivante.
 14. Effets : **Extended LPC Magic pack** et **LPC explosions** (CC0).
 
 **Rappel** : créer dès maintenant un fichier `CREDITS.md` dans le projet et y ajouter chaque asset au moment de son téléchargement (auteur, titre, URL, licence choisie).
+
+**Ajout du 2026-12-05 — animaux vivants** (dans `assets/graphismes/lpc/animaux/`, crédités dans `CREDITS.md`) :
+- **LPC style farm animals** (Daniel Eddeland, CC-BY 3.0 / GPL 2.0) : poule et mouton (marche, picore/broute). Pas de coq ni de canard en LPC : le coq = poule teintée.
+- **[LPC] Cats and Dogs** (bluecarrot16, CC-BY 3.0 / GPL / OGA-BY 3.0) : chat roux (marche, dodo, toilette).
+- **[LPC] Birds** (bluecarrot16, CC-BY 4.0 / 3.0 / BY-SA / GPL / OGA-BY 3.0) : moineau (au sol et en vol).

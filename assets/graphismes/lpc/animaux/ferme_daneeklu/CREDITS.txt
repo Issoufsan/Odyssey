@@ -1,0 +1,4 @@
+"LPC style farm animals" - Daniel Eddeland (daneeklu)
+Licence : CC-BY 3.0 / GPL 2.0
+https://opengameart.org/content/lpc-style-farm-animals
+Fichiers renommés : chicken_walk -> poule_marche, chicken_eat -> poule_picore, sheep_walk -> mouton_marche, sheep_eat -> mouton_broute.

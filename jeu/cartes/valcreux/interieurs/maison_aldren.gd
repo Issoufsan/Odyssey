@@ -26,7 +26,7 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	poser("petite_table", 1, 0)                   # La table de chevet, entre les deux lits...
 	poser_sur("bougie", 1, 0, Vector2(0, -18))    # ... avec sa bougie.
 	poser("lit", 2, 1, 1)                         # Le lit d'Aldren (couverture rouge).
-	poser("coffre_bois", 0, 3)                    # Le coffre au pied du lit du héros.
+	Rangement.poser_coffre(self, ici(0, 3), "coffre_heros", [["tunique", 1], ["gourde", 1], ["pain", 2], ["pieces", 5]], "Tes affaires")   # Le coffre au pied de ton lit (« [E] Ouvrir »).
 	accrocher("fenetre", 0, 30)                   # Une fenêtre au-dessus du lit du héros.
 	accrocher("epees_murales", 2, 34)             # Au-dessus du lit d'Aldren : sa vieille épée...
 	accrocher("bouclier", 3, 36)                  # ... et son bouclier cabossé.
@@ -39,7 +39,7 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	poser("bois_de_chauffage", 7, 0)              # Les bûches prêtes.
 	# --- LES LIVRES ET LES CARTES (à droite) ---
 	accrocher("carte_murale", 8, 36)              # Ses vieilles cartes épinglées au mur.
-	poser("placard", 9, 0, 1)                     # Deux bibliothèques pleines de livres...
+	Rangement.poser_bibliotheque(self, ici(9, 0), "bibliotheque", [["livre_val_aube", 1], ["carnet_arpenteur", 1], ["livre_breches", 1], ["contes_lisiere", 1]], "Les livres de Maître Aldren")   # Deux bibliothèques : celle-ci se fouille...
 	poser("placard", 10, 0, 1)  # Encore un meuble.
 	poser("placard", 11, 0, 3)                    # ... et un meuble à tiroirs.
 	accrocher("cordes", 8, 6)                     # Des cordes d'explorateur, sous les cartes.

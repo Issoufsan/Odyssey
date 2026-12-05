@@ -63,8 +63,11 @@ func charger_heros(nouveau_look: ApparenceHeros, animation := "walk") -> void:
 	calques.clear()
 	look = nouveau_look
 	for infos in nouveau_look.calques:                       # Du dessous (ombre) au dessus (chapeau).
+		var fichier: String = infos["dossier"] + "/" + animation + ".png"   # Ex : ".../hair/afro/adult/walk.png".
+		if not ResourceLoader.exists(fichier):
+			continue                                         # (Le visage n'existe pas dans « hurt » : on s'en passe.)
 		var calque := Sprite2D.new()
-		calque.texture = load(infos["dossier"] + "/" + animation + ".png")   # Ex : ".../hair/afro/adult/walk.png".
+		calque.texture = load(fichier)
 		calque.hframes = calque.texture.get_width() / TAILLE_IMAGE    # Colonnes de CETTE planche (9 ici)...
 		calque.vframes = calque.texture.get_height() / TAILLE_IMAGE   # ... et lignes (4 directions).
 		calque.offset = DECALAGE

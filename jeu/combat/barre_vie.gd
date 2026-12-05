@@ -1,7 +1,7 @@
 # barre_vie.gd : la petite fiche d'un combattant, comme dans Pokémon :
 #   NOM          Nv 5
 #   [██████████░░░░]        (verte, puis jaune sous la moitié, rouge sous 20 %)
-#   PV 45 / 80              (seulement pour les alliés)
+#   ♥♥♡  PV 45 / 60         (seulement pour les alliés : les CŒURS, 1 cœur = 20 PV, et le nombre de PV)
 #   ☠ (icônes des effets : poison...)
 # La barre DESCEND EN DOUCEUR : elle glisse vers la nouvelle valeur au lieu de sauter.
 
@@ -23,11 +23,16 @@ var etiquette_nom: Label           # Le nom.
 var etiquette_niveau: Label        # « Nv 5 ».
 var etiquette_valeur: Label        # « PV 45 / 80 ».
 var ligne_effets: HBoxContainer    # Les icônes des effets.
+var coeurs: RangeeCoeurs = null    # Les cœurs (alliés seulement).
+var armure := 0                    # Les points d'armure (cœurs gris à côté des rouges).
+var place_fixe := Vector2.ZERO     # La place de la fiche (elle y revient après avoir tremblé).
+var tremble := false               # Vrai pendant qu'elle tremble (après un gros coup).
 
 
 # Prépare la fiche pour un combattant.
 func preparer(c: Combattant, avec_valeur: bool) -> void:
 	montrer_valeur = avec_valeur
+	armure = c.armure
 	pv_max = c.pv_max
 	pv_cible = c.pv                                           # Au départ, la barre est déjà à la bonne valeur.
 	pv_affiche = c.pv
@@ -49,6 +54,15 @@ func preparer(c: Combattant, avec_valeur: bool) -> void:
 	etiquette_valeur.size.x = largeur_barre + 2
 	etiquette_valeur.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	etiquette_valeur.visible = avec_valeur
+	if avec_valeur:                                           # Les cœurs, à gauche de la ligne « PV ».
+		coeurs = RangeeCoeurs.new()
+		coeurs.position = Vector2(6, 27)
+		add_child(coeurs)
+		largeur_barre = maxf(largeur_barre, coeurs.largeur() + 58)   # (Assez de place pour les cœurs ET « PV 60 / 60 ».)
+		custom_minimum_size.x = largeur_barre + 12
+		size = custom_minimum_size
+		etiquette_niveau.size.x = largeur_barre + 2
+		etiquette_valeur.size.x = largeur_barre + 2
 	ligne_effets = HBoxContainer.new()                        # Les icônes d'effets : à droite de la fiche.
 	ligne_effets.position = Vector2(largeur_barre + 15, 4)
 	ligne_effets.add_theme_constant_override("separation", 1)
@@ -113,12 +127,29 @@ func _process(delta: float) -> void:
 		return
 	var vitesse := pv_max / DUREE_DESCENTE                    # PV par seconde.
 	pv_affiche = move_toward(pv_affiche, pv_cible, vitesse * delta)
+	if absf(pv_affiche - pv_cible) < 0.01:
+		pv_affiche = pv_cible                                 # (Arrivée : on tombe pile sur la valeur, sans miette de calcul.)
 	_maj_texte()
 	queue_redraw()                                            # On redessine la barre.
 
 
 func _maj_texte() -> void:
 	etiquette_valeur.text = "PV %d / %d" % [roundi(pv_affiche), pv_max]
+	if coeurs:                                                # Les cœurs suivent la barre (ils se vident en même temps).
+		coeurs.definir(roundi(pv_affiche), pv_max, armure)
+
+
+# Un gros coup : la fiche tremble un instant (puis revient à sa place).
+func trembler() -> void:
+	if tremble:
+		return                                                # (Elle tremble déjà.)
+	tremble = true
+	place_fixe = position
+	var t := create_tween()
+	for k in 6:                                               # 6 petites secousses de gauche à droite...
+		t.tween_property(self, "position", place_fixe + Vector2(3.0 if k % 2 == 0 else -3.0, 0), 0.04)
+	t.tween_property(self, "position", place_fixe, 0.04)      # ... puis retour à sa place.
+	t.tween_callback(func(): tremble = false)
 
 
 # Dessine le fond de la fiche et la barre.

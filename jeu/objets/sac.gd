@@ -1,0 +1,115 @@
+# sac.gd : le SAC du héros, et ce que la partie doit retenir sur les objets.
+#   - le sac : au début, la BESACE de 12 cases (elle grandira : sacs, puis le stockage du Système) ;
+#   - les PIÈCES : à part, dans un compteur (EtatHeros.pieces, montré en haut à gauche) ;
+#   - les objets déjà RAMASSÉS (par carte + identifiant) : ils ne reviennent pas ;
+#   - le contenu de chaque COFFRE et BIBLIOTHÈQUE : gardé même quand on change de carte.
+# Tout est « static » : une seule copie, que tout le jeu lit avec « Sac. » (comme EtatHeros).
+# Prévu pour la sauvegarde : vers_donnees() / depuis_donnees().
+
+class_name Sac       # Utilisable partout sous le nom « Sac ».
+extends RefCounted   # De simples données.
+
+const TAILLE_BESACE := 12                       # La besace du début : 12 cases (2 rangées de 6).
+const PIECES := CatalogueObjets.PIECES          # L'identifiant des pièces.
+
+static var contenu := Inventaire.new(TAILLE_BESACE)   # Les cases du sac (son signal « change » prévient l'affichage).
+static var ramasses := {}                       # Objets ramassés : "carte/identifiant" -> combien on en a déjà pris.
+static var rangements := {}                     # Coffres et bibliothèques : "carte/identifiant" -> leur Inventaire.
+
+
+# Remet tout comme au début d'une partie : besace vide, 0 pièce, rien ramassé, coffres pleins.
+static func reinitialiser() -> void:
+	contenu.tout_vider(TAILLE_BESACE)                            # La besace, vide.
+	EtatHeros.pieces = 0                                         # Plus de pièces.
+	ramasses.clear()                                             # Les objets sont de retour au sol.
+	rangements.clear()                                           # Les coffres retrouvent leur contenu de départ.
+
+
+# Ajoute des objets au sac (les pièces vont dans le compteur). Renvoie ce qui n'a pas trouvé de place.
+static func ajouter(id: String, n := 1) -> int:
+	if id == PIECES:                                             # Des pièces :
+		EtatHeros.pieces += n                                    #   dans le compteur (jamais plein),
+		contenu.change.emit()                                    #   on prévient l'affichage,
+		return 0                                                 #   tout est pris.
+	return contenu.ajouter(id, n)                                # Sinon : dans les cases.
+
+
+# Retire des objets du sac (ou des pièces). Faux s'il n'y en a pas assez.
+static func retirer(id: String, n := 1) -> bool:
+	if id == PIECES:                                             # Des pièces :
+		if EtatHeros.pieces < n:                                 #   pas assez :
+			return false                                         #   refusé.
+		EtatHeros.pieces -= n                                    #   payé,
+		contenu.change.emit()                                    #   on prévient l'affichage.
+		return true
+	return contenu.retirer(id, n)                                # Sinon : dans les cases.
+
+
+# Combien de cet objet le héros a (les pièces : le compteur).
+static func compter(id: String) -> int:
+	return EtatHeros.pieces if id == PIECES else contenu.compter(id)   # Le compte.
+
+
+# Le nombre de pièces.
+static func pieces() -> int:
+	return EtatHeros.pieces                                      # Le compteur.
+
+
+# Le sac grandit (nouvelle taille en cases).
+static func agrandir(nouvelle_taille: int) -> void:
+	contenu.agrandir(nouvelle_taille)                            # Les nouvelles cases sont vides.
+
+
+# ------------------------------------------------------------------ OBJETS RAMASSÉS ET RANGEMENTS
+
+# Le nom court d'une carte, pour les clés (« valcreux », « maison_aldren », « bac_a_sable »...).
+static func cle_carte(carte: Node) -> String:
+	if carte == null:                                            # Pas de carte :
+		return "?"
+	if carte.scene_file_path != "":                              # Une carte chargée d'un fichier :
+		return carte.scene_file_path.get_file().get_basename()  #   le nom du fichier.
+	return str(carte.name)                                       # Sinon (tests) : son nom.
+
+
+# Combien d'objets ont déjà été pris à cet endroit (0 = jamais ramassé).
+static func deja_pris(cle: String) -> int:
+	return int(ramasses.get(cle, 0))                             # Le nombre noté.
+
+
+# Note que le héros a pris « n » objets à cet endroit (ils ne reviendront pas).
+static func noter_pris(cle: String, n: int) -> void:
+	ramasses[cle] = deja_pris(cle) + n                           # Ajouté à ce qui était déjà pris.
+
+
+# Le contenu d'un coffre ou d'une bibliothèque : créé la 1re fois avec son contenu de départ, puis GARDÉ.
+# depart : une liste de [identifiant, nombre].
+static func rangement(cle: String, taille: int, depart: Array) -> Inventaire:
+	if not rangements.has(cle):                                  # Première ouverture :
+		var inv := Inventaire.new(taille)                        #   une grille vide...
+		for e in depart:                                         #   ... remplie du contenu de départ.
+			inv.ajouter(e[0], e[1])
+		rangements[cle] = inv                                    #   Gardée.
+	return rangements[cle]                                       # Le même contenu, à chaque fois.
+
+
+# ------------------------------------------------------------------ SAUVEGARDE (prévu)
+
+# Tout ce qu'il faut retenir, sous forme de données simples.
+static func vers_donnees() -> Dictionary:
+	var coffres := {}                                            # Le contenu des rangements déjà ouverts.
+	for cle in rangements:
+		coffres[cle] = (rangements[cle] as Inventaire).vers_donnees()
+	return {"sac": contenu.vers_donnees(), "pieces": EtatHeros.pieces, "ramasses": ramasses.duplicate(), "rangements": coffres}
+
+
+# Recharge tout depuis des données simples.
+static func depuis_donnees(d: Dictionary) -> void:
+	contenu.depuis_donnees(d.get("sac", []))                     # Le sac.
+	EtatHeros.pieces = int(d.get("pieces", 0))                   # Les pièces.
+	ramasses = (d.get("ramasses", {}) as Dictionary).duplicate()  # Ce qui a été ramassé.
+	rangements.clear()                                           # Les coffres :
+	var coffres: Dictionary = d.get("rangements", {})
+	for cle in coffres:                                          # chacun retrouve son contenu.
+		var inv := Inventaire.new(0)
+		inv.depuis_donnees(coffres[cle])
+		rangements[cle] = inv

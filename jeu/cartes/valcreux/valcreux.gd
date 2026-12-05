@@ -13,6 +13,14 @@ const TUILES := preload("res://jeu/monde/tuiles_exterieur.tres")   # Les tuiles 
 const LARGEUR := 56                                                # Taille de la carte, en cases.
 const HAUTEUR := 44
 const PLACE := Vector2(26, 21)                                     # Le centre de la place (le puits).
+# LES LAMPES (demande du 2026-12-06 : « emplacements pas cohérents, pas organisés »). La règle :
+#   - le long de la GRAND-RUE (la route principale, vers Hautegarde), du côté nord, toutes les 9 cases ;
+#   - sur la place, devant la chapelle et chez Aldren ; jamais au milieu de nulle part ;
+#   - une torche seulement devant un bâtiment de travail (la forge). Vérifié par tests/test_lampes_panneaux.gd.
+const LAMPES_ROUTE := [Vector2i(30, 19), Vector2i(39, 19), Vector2i(48, 19)]   # La grand-rue : x = 30, 39, 48 (écart 9).
+const AUTRES_LAMPES := [Vector2i(19, 19), Vector2i(28, 27), Vector2i(42, 16), Vector2i(9, 16)]   # Place (ouest, sud), chapelle, chez Aldren.
+# LES PANNEAUX DE DIRECTION : leur texte est calculé (voir panneau_direction.gd).
+const PANNEAUX := [Vector2i(20, 20), Vector2i(33, 5), Vector2i(53, 19), Vector2i(21, 39)]   # Place, sortie nord, sortie est, sortie sud.
 
 var hasard := RandomNumberGenerator.new()   # Le hasard (graine fixe).
 var pris := {}                              # Les cases déjà utilisées (chemin, eau, maison, décor) : on n'y pose plus rien.
@@ -42,7 +50,9 @@ func _ready() -> void:
 	_foret()
 	_herbe_et_fleurs()
 	_sorties()
+	_panneaux()                                               # Les panneaux (leur texte est calculé d'après les sorties).
 	_villageois()
+	_animaux()                                                # Les animaux (posés en dernier : sur des cases libres).
 
 
 # ------------------------------------------------------------------ 1. LE SOL
@@ -185,13 +195,12 @@ func _place_et_rues() -> void:
 	_poser("banc", p + Vector2i(-3, -3), 0, true)
 	_poser("banc", p + Vector2i(4, 1), 0, true)
 	_poser("statue", p + Vector2i(-5, -2), 0, true)
-	# Lampadaires le long des rues (allumés la nuit).
-	for c in [Vector2i(19, 19), Vector2i(30, 20), Vector2i(42, 24), Vector2i(48, 19), Vector2i(29, 11), Vector2i(23, 26), Vector2i(17, 18), Vector2i(41, 17), Vector2i(20, 34), Vector2i(53, 23)]:
+	# LAMPADAIRES (règle du 2026-12-06, voir LAMPES_ROUTE et AUTRES_LAMPES) : allumés la nuit.
+	for c in LAMPES_ROUTE + AUTRES_LAMPES:
 		_poser("lampadaire", c, 0, true)
-	# Panneaux aux sorties.
-	_poser("panneau", Vector2i(33, 5), 0, true)
-	_poser("panneau", Vector2i(54, 21), 1, true)
-	_poser("panneau", Vector2i(23, 40), 0, true)
+	_poser("torche", Vector2i(35, 28), 0, true)               # La seule torche : devant la forge (un bâtiment de travail).
+	for c in PANNEAUX:                                        # La place des panneaux est gardée (ils sont posés après les sorties).
+		pris[c] = true
 
 
 # Petits groupes d'objets autour des maisons et des métiers : c'est ce qui rend le village vivant.
@@ -214,16 +223,15 @@ func _coins_de_vie() -> void:
 		_poser("sacs", c)
 	_poser("tonneaux", Vector2i(29, 16))
 	# Auberge : tonneaux, caisses, bancs, brasero devant la porte.
-	for c in [Vector2i(38, 18), Vector2i(39, 19), Vector2i(38, 19)]:     # (à côté du mur, plus dedans)
-		_poser(["tonneau", "tonneaux", "caisses"][hasard.randi_range(0, 2)], c, -1, true)
+	for c in [Vector2i(38, 18), Vector2i(37, 19), Vector2i(38, 19)]:     # (contre le mur ; la case 39 est au lampadaire de la grand-rue)
+		_poser(["tonneau", "tonneau", "caisse"][hasard.randi_range(0, 2)], c, -1, true)   # (une case chacun : rien sur le lampadaire)
 	_poser("brasero", Vector2i(37, 20), 0, true)
 	# Chapelle : cimetière fermé par un muret, tombes, torches.
 	Decor.poser_ligne(self, "muret", Vector2i(44, 4), Vector2i(52, 4))
 	for i in 7:
 		var c := Vector2i(45 + i, 6 + (i % 2) * 3)
 		_poser(["stele", "croix_tombe", "stele_ancienne", "croix"][i % 4], c, -1)
-	_poser("torche", Vector2i(37, 16), 0, true)                # (devant le pignon de la chapelle, plus derrière un toit)
-	_poser("torche", Vector2i(43, 16), 0, true)
+	# (La chapelle n'a plus de torches : c'est un lampadaire, devant elle, qui l'éclaire. Voir AUTRES_LAMPES.)
 	for x in range(44, 53):
 		for y in range(4, 12):
 			pris[Vector2i(x, y)] = true
@@ -333,6 +341,15 @@ func _sorties() -> void:
 	_sortie("VersChamps", Rect2i(17, 43, 6, 1), "res://jeu/cartes/valcreux/champs.tscn", Vector2i(19, 2), Vector2i.DOWN, false, "Champs et moulin")
 
 
+# Les panneaux de direction : ils montrent les 3 sorties, et un lieu de plus (la place, ou chez Aldren).
+func _panneaux() -> void:
+	var place := ["Place de Valcreux", PLACE]                 # La place (pour les panneaux des sorties).
+	var aldren := ["Chez Maître Aldren", Vector2(6, 15)]      # La porte d'Aldren (pour le panneau de la place).
+	PanneauDirection.poser(self, PANNEAUX[0], [aldren], 1)    # Sur la place : le grand panneau (sorties + chez Aldren).
+	for c in PANNEAUX.slice(1):                               # Près de chaque sortie : les sorties + la place.
+		PanneauDirection.poser(self, c, [place], 0)
+
+
 # ------------------------------------------------------------------ 5. LES VILLAGEOIS (avec leur emploi du temps)
 
 # Chaque habitant suit son horaire (voir horaires_valcreux.gd) : il va travailler, flâne sur la place,
@@ -409,3 +426,16 @@ func _pont(y: int, nb_rangees := 1) -> void:
 	for c in pont.cases_tablier():
 		cases_pont[c] = true                                  # Le tablier : on y marche.
 		pris[c] = true
+
+
+# ------------------------------------------------------------------ 6. LES ANIMAUX (voir monde/animal.gd)
+
+# Les moutons de Bram (il les garde l'après-midi, voir horaires_valcreux.gd), un chat roux qui dort au soleil
+# sur la pelouse près du ruisseau, et des moineaux dans le pré du nord (ils s'envolent quand on approche).
+func _animaux() -> void:
+	var pre := Rect2i(39, 35, 7, 4)                           # L'intérieur de l'enclos à moutons (x 39 à 45, y 35 à 38).
+	for c in [Vector2i(39, 37), Vector2i(43, 36), Vector2i(45, 35)]:   # Trois moutons (le passage du portail, en 42, reste libre).
+		Animal.placer(self, "mouton", c, pre)
+	Animal.placer(self, "chat", Vector2i(17, 21), Rect2i(16, 20, 4, 4))   # Le chat, sur la pelouse au soleil.
+	for c in [Vector2i(36, 8), Vector2i(37, 9), Vector2i(35, 9)]:          # Trois moineaux dans le pré du nord.
+		Animal.placer(self, "oiseau", c, Rect2i(34, 7, 5, 4))

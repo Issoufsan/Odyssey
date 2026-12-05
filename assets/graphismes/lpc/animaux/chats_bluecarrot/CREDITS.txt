@@ -1,0 +1,4 @@
+"[LPC] Cats and Dogs" - Artist: bluecarrot16
+Licence : CC-BY 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0
+http://opengameart.org/content/lpc-cats-and-dogs
+Fichier renommé : cat.png -> chats.png

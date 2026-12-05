@@ -53,7 +53,7 @@ func _ready() -> void:
 	_pnj("Testeur", "bram", Vector2i(8, 13), false, ["Bonjour ! Je sers à tester les dialogues.", "Appuie encore sur E pour la suite...", "Fin du test."])
 	_pnj("Promeneuse", "mira", Vector2i(13, 15), true, ["Je me promène, et je m'arrête quand on me parle."])
 	# Un panneau à lire, un lampadaire, un arbre.
-	Decor.poser(self, "panneau", Vector2i(2, 12), 0)
+	# (le panneau de direction est posé à la fin, quand la sortie existe : son texte est calculé d'après elle)
 	Decor.poser(self, "lampadaire", Vector2i(16, 9), 0)
 	Decor.poser(self, "chene", Vector2i(26, 4), 0)
 	# ESSAI OMBRES : un coin avec des objets de toutes les tailles, pour voir leurs ombres changer avec l'heure.
@@ -74,6 +74,39 @@ func _ready() -> void:
 	s.regard_arrivee = Vector2i.RIGHT
 	s.nom_destination = "La Prairie (test)"
 	add_child(s)
+	_animaux_et_panneau()                                 # ESSAI ANIMAUX + PANNEAU CALCULÉ (2026-12-06).
+	_sac_et_coffres()                                     # ESSAI SAC (2026-12-06) : objets à ramasser, coffres, bibliothèque.
+
+
+# ESSAI (2026-12-06) : des ANIMAUX vivants et un PANNEAU DE DIRECTION calculé.
+# - En haut, au milieu : un petit poulailler (clôture 15 à 19, rangées 1 à 4, portail en bas) : 2 poules et le coq.
+# - En bas à droite : un chat qui dort au soleil. En bas à gauche : des moineaux qui s'envolent quand on approche.
+# - Le panneau (2, 12) montre la vraie direction de la sortie, de l'intérieur de test et de l'arène.
+func _animaux_et_panneau() -> void:
+	Decor.poser_enclos(self, Rect2i(15, 1, 5, 4), 1)                       # L'enclos (portail : cases 16 à 18, on passe en 17).
+	var dedans := Rect2i(16, 2, 3, 2)                                      # L'intérieur de l'enclos (x 16 à 18, y 2 et 3).
+	Animal.placer(self, "poule", Vector2i(16, 2), dedans)                  # Deux poules...
+	Animal.placer(self, "poule", Vector2i(18, 3), dedans)
+	Animal.placer(self, "coq", Vector2i(18, 2), dedans)                    # ... et le coq.
+	Animal.placer(self, "chat", Vector2i(18, 15), Rect2i(16, 14, 4, 3))    # Le chat, dans son coin de soleil.
+	for c in [Vector2i(2, 15), Vector2i(4, 14), Vector2i(3, 16)]:          # Trois moineaux dans l'herbe.
+		Animal.placer(self, "oiseau", c, Rect2i(1, 13, 5, 4))
+	PanneauDirection.poser(self, Vector2i(2, 12), [["Intérieur de test", Vector2(6, 8)], ["Arène d'entraînement", Vector2(26, 8)]])   # Le panneau calculé.
+
+
+# ESSAI SAC (2026-12-06) : RAMASSER, COFFRES et BIBLIOTHÈQUE (comme Minecraft), en bas au milieu de la carte.
+# - 5 objets par terre (ils brillent) : « [E] Ramasser » ; une fois pris, ils ne reviennent pas.
+# - 2 coffres (« [E] Ouvrir ») et une bibliothèque (« [E] Fouiller ») avec 3 livres qu'on peut lire.
+# - Le sac s'ouvre avec I ou Tab.
+func _sac_et_coffres() -> void:
+	Rangement.poser_coffre(self, Vector2i(14, 13), "coffre_vivres", [["pomme", 10], ["pain", 3], ["potion_soin", 2], ["pieces", 12], ["cle_rouillee", 1]], "Coffre d'essai (vivres)")
+	Rangement.poser_bibliotheque(self, Vector2i(15, 13), "bibliotheque", [["livre_primordiaux", 1], ["livre_guilde", 1], ["livre_breches", 1]], "Bibliothèque d'essai")
+	Rangement.poser_coffre(self, Vector2i(16, 13), "coffre_bazar", [["pomme", 16], ["plume", 5], ["trefle", 1], ["sauge", 4], ["fromage", 2]], "Coffre d'essai (bric-à-brac)")
+	ObjetAuSol.poser_objet(self, "pomme", Vector2i(10, 12), "pomme")            # Une pomme...
+	ObjetAuSol.poser_objet(self, "champignon", Vector2i(12, 13), "champignon")  # ... un cèpe,
+	ObjetAuSol.poser_objet(self, "pain", Vector2i(10, 15), "pain")              # ... une miche de pain,
+	ObjetAuSol.poser_objet(self, "potion_soin", Vector2i(6, 12), "potion")      # ... une potion,
+	ObjetAuSol.poser_objet(self, Sac.PIECES, Vector2i(15, 16), "pieces", 5)     # ... et 5 pièces (elles vont au compteur).
 
 
 # ESSAI COMBAT : l'ARÈNE D'ENTRAÎNEMENT. Un enclos (cases 24 à 29, rangées 5 à 8), portail en bas (on entre par la case 26),
@@ -82,13 +115,13 @@ func _arene() -> void:
 	Decor.poser_enclos(self, Rect2i(24, 5, 6, 4), 1)                       # La clôture et son portail (cases 25 à 27). (En 23, le pont gênait le coin.)
 	var panneau := Decor.poser(self, "panneau", Vector2i(28, 9), 1)       # Le panneau devant l'entrée.
 	if panneau:
-		panneau.texte_perso = "ARÈNE D'ENTRAÎNEMENT\nParle à un mannequin pour lancer un combat.\nGauche : facile · Milieu : boss (faible à la Flamme) · Droite : groupe de 3."
+		panneau.texte_perso = "ARÈNE D'ENTRAÎNEMENT\nParle à un mannequin pour lancer un combat.\nGauche : facile · Milieu : boss (faible au Feu) · Droite : groupe de 3."
 	_mannequin("Gobelin d'entraînement", Vector2i(25, 6), ["gobelin"], "gobelin", 1.0, Color.WHITE,
-		"Un mannequin de gobelin. Combat FACILE : un seul gobelin (élément Sylve).")
+		"Un mannequin de gobelin. Combat FACILE : un seul gobelin (élément Plante).")
 	_mannequin("Chef gobelin (boss)", Vector2i(26, 6), ["chef_gobelin"], "gobelin", 1.15, Color(1.0, 0.75, 0.65),
-		"Le « boss » de l'arène : un chef gobelin, élément Sylve. Sa faiblesse : la FLAMME (Lame ardente, ×2).")
+		"Le « boss » de l'arène : un chef gobelin, élément Plante. Sa faiblesse : le FEU (Lame ardente, ×2).")
 	_mannequin("Meute d'entraînement", Vector2i(28, 6), ["loup", "gobelin", "loup"], "loup", 1.0, Color.WHITE,
-		"Un GROUPE de 3 : deux loups (Ombre, faibles à la Lumière) et un gobelin. Les loups sont rapides !")
+		"Un GROUPE de 3 : deux loups (Ténèbres, faibles à la Lumière) et un gobelin. Les loups sont rapides !")
 
 
 # Pose un mannequin d'entraînement : on lui parle, il présente le combat, puis demande « Combattre ? ».

@@ -19,6 +19,8 @@ const IMAGE_LOUP := "res://assets/graphismes/lpc/monstres/loups/wolfsheet6_0.png
 const DOSSIER_EPEE := "res://assets/graphismes/lpc/armes/epee/grand_slash/"                # L'épée du héros (images de 192 × 192).
 # Nombre d'images des animations du héros (ligne « vers la droite » des planches LPC).
 const IMAGES_HEROS := {"combat": 2, "slash": 6, "hurt": 6, "walk": 8}
+const IMAGE_DU_COUP := 3         # Dans l'animation « attaque » d'un monstre, l'image où le coup porte (lance en avant).
+const IMAGE_DU_COUP_HEROS := 4   # Pour le héros : l'image 4, quand l'épée passe DEVANT lui (avant : elle est encore dans son dos).
 
 var donnees: Combattant              # Ses chiffres (nom, vie...).
 var place := Vector2.ZERO            # Sa place dans le combat (il y revient après avoir attaqué).
@@ -37,6 +39,7 @@ var anim := ""                       # Le nom de l'animation en cours.
 var anim_corps := ""                 # Héros : l'animation dont les calques sont chargés.
 var termine := false                 # Vrai quand l'animation (non répétée) est finie.
 var respiration := 0.0               # Pour un léger mouvement de respiration à l'arrêt.
+static var _zones_visibles := {}     # Mémoire : [image, rectangle découpé] → la partie NON transparente (calculée une fois).
 
 
 # Prépare le dessin d'un combattant. Pour le héros, on donne son dossier de calques OU son look.
@@ -100,21 +103,19 @@ func jouer(nom_anim: String, boucle := false, images_par_seconde := 10.0) -> voi
 
 # Les images du héros. Chaque image = [animation LPC, colonne, ligne].
 func _images_heros(nom_anim: String) -> Array:
-	if look_heros != null:                                     # Look du créateur : seule la marche existe.
-		match nom_anim:
-			"marche", "attaque":
-				return range(1, 9).map(func(i): return ["walk", i, 3])   # Il marche (et « frappe » en fonçant).
-			_:
-				return [["walk", 0, 3]]                        # Debout, tourné vers la droite.
+	# Le look du créateur a la marche, le coup d'épée et la blessure (pas la « garde ») : il attend debout.
+	var repos := ["walk", 0, 3] if look_heros != null else ["combat", 0, 3]
 	match nom_anim:
 		"marche":
 			return range(1, 9).map(func(i): return ["walk", i, 3])       # Marche vers la droite (colonnes 1 à 8).
 		"attaque":
 			return range(6).map(func(i): return ["slash", i, 3])         # Coup d'épée vers la droite.
 		"touche":
-			return [["hurt", 0, 0], ["hurt", 1, 0], ["combat", 0, 3]]    # Il plie sous le coup, puis se redresse.
+			return [["hurt", 0, 0], ["hurt", 1, 0], repos]               # Il plie sous le coup, puis se redresse.
 		"mort":
 			return range(6).map(func(i): return ["hurt", i, 0])          # Il tombe (la planche « hurt » n'a qu'une ligne).
+	if look_heros != null:
+		return [repos]                                                   # Attente (créateur) : debout, vers la droite.
 	return [["combat", 0, 3], ["combat", 1, 3]]                          # Attente : en garde, vers la droite.
 
 
@@ -189,7 +190,7 @@ func _afficher_image() -> void:
 				corps.charger(dossier_heros, nom_corps)
 		for calque in corps.calques:                           # Chaque calque (ligne bornée à sa planche).
 			calque.frame_coords = Vector2i(mini(i[1], calque.hframes - 1), mini(i[2], calque.vframes - 1))
-		var avec_epee: bool = nom_corps == "slash" and look_heros == null   # L'épée ne se voit que pendant la frappe.
+		var avec_epee: bool = nom_corps == "slash"            # L'épée ne se voit que pendant la frappe.
 		for e in [epee_derriere, epee_devant]:
 			e.visible = avec_epee
 			if avec_epee:
@@ -198,6 +199,64 @@ func _afficher_image() -> void:
 		image.region_rect = i
 	else:
 		image.frame = int(i)
+
+
+# L'image de l'animation « attaque » où le coup porte (le héros et les monstres n'ont pas la même).
+func image_du_coup() -> int:
+	return IMAGE_DU_COUP_HEROS if donnees.dessin == "heros" else IMAGE_DU_COUP
+
+
+# Montre tout de suite une image précise de l'animation en cours (ex : l'image du coup, au moment où il porte).
+func montrer_image(numero: int) -> void:
+	index_image = clampi(numero, 0, images.size() - 1)
+	temps_image = 0.0
+	_afficher_image()
+
+
+# Le RECTANGLE qu'occupe vraiment le dessin (ses pixels non transparents), dans le repère du plateau de combat.
+# On ne compte que le corps (pas l'épée : elle doit pouvoir toucher la cible). C'est la « vraie largeur »
+# du combattant : le chef gobelin (plus grand) a un rectangle plus large qu'un gobelin.
+func rectangle() -> Rect2:
+	var total := Rect2()                                       # (Vide au départ.)
+	var premier := true
+	var vers_parent := get_transform() * get_global_transform().affine_inverse()   # Du repère de l'écran à celui du plateau.
+	for s in find_children("*", "Sprite2D", true, false):
+		var sprite := s as Sprite2D
+		if sprite == epee_derriere or sprite == epee_devant or not sprite.visible or sprite.texture == null:
+			continue                                           # L'épée et les calques cachés ne comptent pas...
+		if "shadow" in sprite.texture.resource_path:
+			continue                                           # ... ni l'ombre au sol (ce n'est pas le corps).
+		var zone := _zone_visible(sprite)                      # Ses pixels visibles, dans son propre repère.
+		if zone.size == Vector2.ZERO:
+			continue
+		var passage := vers_parent * sprite.get_global_transform()   # Du repère du calque à celui du plateau.
+		var coins := [passage * zone.position, passage * zone.end, passage * Vector2(zone.position.x, zone.end.y), passage * Vector2(zone.end.x, zone.position.y)]
+		var r := Rect2(coins[0], Vector2.ZERO)
+		for coin in coins:
+			r = r.expand(coin)                                 # Le rectangle qui contient les 4 coins.
+		total = r if premier else total.merge(r)
+		premier = false
+	return total
+
+
+# La partie non transparente de l'image affichée par un calque, dans le repère du calque (décalage compris).
+func _zone_visible(sprite: Sprite2D) -> Rect2:
+	var decoupe: Rect2                                         # Le morceau de la planche affiché.
+	if sprite.region_enabled:
+		decoupe = sprite.region_rect                           # (Le loup : un rectangle choisi à la main.)
+	else:
+		var l := sprite.texture.get_width() / sprite.hframes   # Taille d'une image de la planche...
+		var h := sprite.texture.get_height() / sprite.vframes
+		decoupe = Rect2(sprite.frame_coords.x * l, sprite.frame_coords.y * h, l, h)   # ... et sa place.
+	var cle := [sprite.texture.resource_path, decoupe]
+	if not _zones_visibles.has(cle):                           # Calculé une seule fois par image.
+		var image := sprite.texture.get_image().get_region(Rect2i(decoupe))
+		_zones_visibles[cle] = Rect2(image.get_used_rect())    # Le plus petit rectangle des pixels non transparents.
+	var utile: Rect2 = _zones_visibles[cle]
+	if utile.size == Vector2.ZERO:
+		return Rect2()
+	var coin := sprite.offset - decoupe.size / 2.0 if sprite.centered else sprite.offset   # Le coin haut gauche de l'image.
+	return Rect2(coin + utile.position, utile.size)
 
 
 # Attend la fin de l'animation en cours (sans rester bloqué si elle est déjà finie ou si elle boucle).
@@ -215,16 +274,6 @@ func hauteur() -> float:
 	elif donnees.dessin == "loup":
 		haut = 26.0
 	return haut * absf(scale.y)
-
-
-# La moitié de la largeur du dessin, en pixels de l'écran (pour s'arrêter juste devant lui en attaquant).
-func demi_largeur() -> float:
-	var demi := 14.0                          # Le héros.
-	if donnees.dessin == "gobelin":
-		demi = 15.0
-	elif donnees.dessin == "loup":
-		demi = 26.0
-	return demi * absf(scale.x)
 
 
 # Fait clignoter le combattant d'une couleur (blanc quand il est touché, vert quand il est soigné...).

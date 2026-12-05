@@ -1,0 +1,164 @@
+# catalogue_objets.gd : la LISTE de tous les objets qu'on peut ramasser, ranger dans le sac ou dans un coffre.
+# Chaque objet a une « fiche » (un petit dictionnaire). Le sac, les coffres et l'affichage lisent ces fiches.
+#
+# CE QU'ON PEUT METTRE DANS UNE FICHE :
+#   "nom"         : le nom affiché (« Pomme »).
+#   "pluriel"     : (facultatif) le nom au pluriel (« Pommes »), pour le petit message « +3 Pommes ».
+#   "description" : la phrase de la bulle d'info (au survol de la souris).
+#   "icone"       : l'image (une icône LPC / RPG), et "region" : le carré de cette image à montrer.
+#   "max"         : combien on peut en empiler dans UNE case (1 = pas empilable, comme un livre).
+#   "categorie"   : "nourriture", "potion", "livre", "materiau", "outil", "tresor", "monnaie"...
+#   "soin"        : (facultatif) les PV rendus quand on l'utilise (une potion, une pomme...).
+#   "texte"       : (livres seulement) ce qu'on lit en ouvrant le livre.
+#
+# Les icônes : « 496 pixel art icons for medieval/fantasy RPG » (CC0) et « [LPC] Foods » (voir assets/CREDITS.txt).
+
+class_name CatalogueObjets  # Utilisable partout sous le nom « CatalogueObjets ».
+extends RefCounted          # De simples données.
+
+const RPG := "res://assets/graphismes/lpc/objets/icones/rpg/"                                       # Le dossier des icônes RPG (34 x 34).
+const FRUITS := "res://assets/graphismes/lpc/objets/nourriture/lpc-food-v2/lpc-food-v2/fruits-veggies.png"  # La planche LPC des fruits.
+const CARRE_RPG := Rect2(1, 1, 32, 32)       # Dans une icône RPG de 34 px : le carré de 32 px du milieu.
+const PIECES := "pieces"                     # Les pièces : un objet à part (elles vont dans le compteur, pas dans une case).
+
+# LA LISTE DES OBJETS : identifiant -> fiche.
+const OBJETS := {
+	# ============================================================ NOURRITURE
+	"pomme": {"nom": "Pomme", "pluriel": "Pommes", "categorie": "nourriture", "max": 16, "soin": 5,
+		"icone": FRUITS, "region": Rect2(136, 966, 16, 16),                                     # La pomme rouge LPC (agrandie 2 fois dans le sac).
+		"description": "Une pomme rouge du verger des champs. Croquante et sucrée. (+5 PV)"},
+	"pain": {"nom": "Miche de pain", "pluriel": "Miches de pain", "categorie": "nourriture", "max": 8, "soin": 10,
+		"icone": RPG + "I_C_Bread.png", "region": CARRE_RPG,
+		"description": "Une miche encore tiède de la boulangerie d'Odile. (+10 PV)"},
+	"champignon": {"nom": "Cèpe", "pluriel": "Cèpes", "categorie": "nourriture", "max": 16, "soin": 3,
+		"icone": RPG + "I_C_Mushroom.png", "region": CARRE_RPG,                                 # Le cèpe.
+		"description": "Un cèpe ramassé à la Lisière. Ysolde dit qu'il se mange... cuit. (+3 PV)"},
+	"fromage": {"nom": "Fromage", "pluriel": "Fromages", "categorie": "nourriture", "max": 8, "soin": 8,
+		"icone": RPG + "I_C_Cheese.png", "region": CARRE_RPG,
+		"description": "Un morceau de fromage de la ferme des Gaudin. Il sent fort. (+8 PV)"},
+	# ============================================================ POTIONS ET HERBES
+	"potion_soin": {"nom": "Potion de soin", "pluriel": "Potions de soin", "categorie": "potion", "max": 5, "soin": 20,
+		"icone": RPG + "P_Red01.png", "region": CARRE_RPG,
+		"description": "Une fiole rouge préparée par Ysolde. Rend un cœur entier. (+20 PV)"},
+	"sauge": {"nom": "Feuille de sauge", "pluriel": "Feuilles de sauge", "categorie": "materiau", "max": 16,
+		"icone": RPG + "I_Leaf.png", "region": CARRE_RPG,
+		"description": "Une feuille de sauge du jardin d'Ysolde. Elle entre dans les remèdes."},
+	"trefle": {"nom": "Trèfle à quatre feuilles", "categorie": "tresor", "max": 1,
+		"icone": RPG + "I_Clover.png", "region": CARRE_RPG,
+		"description": "Un trèfle à quatre feuilles. Pia dirait que ça porte bonheur."},
+	# ============================================================ OBJETS DIVERS
+	"plume": {"nom": "Plume", "pluriel": "Plumes", "categorie": "materiau", "max": 16,
+		"icone": RPG + "I_Feather01.png", "region": CARRE_RPG,
+		"description": "Une longue plume blanche. Une poule de Margot l'a perdue."},
+	"cle_rouillee": {"nom": "Vieille clé", "categorie": "outil", "max": 1,
+		"icone": RPG + "I_Key01.png", "region": CARRE_RPG,
+		"description": "Une petite clé rouillée. Elle n'ouvre rien... pour l'instant."},
+	"gourde": {"nom": "Gourde", "categorie": "outil", "max": 1,
+		"icone": RPG + "I_Water.png", "region": CARRE_RPG,
+		"description": "Ta vieille gourde de cuir. Aldren te l'a donnée pour ton premier voyage."},
+	"tunique": {"nom": "Tunique de rechange", "categorie": "habit", "max": 1,
+		"icone": RPG + "A_Clothing01.png", "region": CARRE_RPG,
+		"description": "Une tunique propre, raccommodée aux coudes par Aldren."},
+	PIECES: {"nom": "Pièces", "pluriel": "pièces", "categorie": "monnaie", "max": 999,
+		"icone": RPG + "I_GoldCoin.png", "region": CARRE_RPG,
+		"description": "Des pièces de cuivre du royaume de Valtheris."},
+	# ============================================================ LIVRES (on peut les LIRE depuis le sac)
+	"livre_primordiaux": {"nom": "Les Sept Primordiaux", "categorie": "livre", "max": 1,
+		"icone": RPG + "W_Book02.png", "region": CARRE_RPG,
+		"description": "Un livre d'images pour enfants, aux coins usés.",
+		"texte": "Il y a très longtemps, sept dieux veillaient sur Eryndor. On les appelait les Primordiaux.\n\nAurel, la Lumière, qui fait la loi. Sylve, la Vie, qui fait pousser les forêts. Nyxa, la Nuit, qui donne les rêves. Korrun, la Pierre, qui aime la forge. Ishkar, la Flamme, qui donne le courage. Vaëlis, les Eaux, qui garde la mémoire. Et le septième, dont le nom est effacé de la page.\n\nUn jour, le ciel s'est fendu : c'était la Grande Rupture. Les dieux sont partis.\n\nL'Église de l'Aube enseigne qu'ils reviendront quand le monde sera pur. Sois sage, et prie bien."},
+	"livre_guilde": {"nom": "La Guilde des Arpenteurs", "categorie": "livre", "max": 1,
+		"icone": RPG + "W_Book04.png", "region": CARRE_RPG,
+		"description": "Un petit guide pour les jeunes qui rêvent d'aventure.",
+		"texte": "La Guilde des Arpenteurs fut fondée il y a sept cents ans pour fermer les Brèches.\n\nSes membres portent un rang : Fer, Cuivre, Argent, Or, Mithril, et enfin Astral. Trois Arpenteurs Astraux seulement vivent aujourd'hui.\n\nPour entrer à la Guilde comme combattant, il faut avoir montré une affinité à la Trame lors de la Cérémonie d'Éveil.\n\n(Quelqu'un a écrit au crayon, dans la marge : « Et les autres ? »)"},
+	"livre_breches": {"nom": "Petit traité des Brèches", "categorie": "livre", "max": 1,
+		"icone": RPG + "W_Book06.png", "region": CARRE_RPG,
+		"description": "Un vieux traité couvert de notes. L'encre a pâli.",
+		"texte": "Une Brèche est une déchirure dans le monde. Derrière, on trouve un donjon, des monstres, et parfois les ruines d'un pays qui n'existe plus.\n\nOn ne sait pas d'où elles viennent. Certains savants disent qu'elles « ressemblent à des rêves ». L'Église interdit ce genre de phrase.\n\nRègle d'or de l'Arpenteur : on n'entre jamais seul dans une Brèche, et on n'y entre jamais la nuit."},
+	"livre_val_aube": {"nom": "Histoire du Val d'Aube", "categorie": "livre", "max": 1,
+		"icone": RPG + "W_Book01.png", "region": CARRE_RPG,
+		"description": "Un gros livre d'histoire, plein de cartes dessinées à la main.",
+		"texte": "Le Val d'Aube est la terre de Sylve : des plaines vertes, des champs, des rivières et des forêts si vieilles que leurs arbres ont des noms.\n\nValcreux n'était d'abord qu'une ferme, au bord du Bois des Murmures. Le moulin fut bâti plus tard, quand le blé du val devint le meilleur du royaume.\n\nÀ l'est, Pierrelune garde ses pierres levées. Au nord-est, Hautegarde abrite le siège de la Guilde.\n\nLes anciens disent que le Bois des Murmures parle, les nuits sans vent. Les sages répondent que ce sont les racines qui bougent. Ce qui n'est pas plus rassurant."},
+	"carnet_arpenteur": {"nom": "Carnet d'un Arpenteur", "categorie": "livre", "max": 1,
+		"icone": RPG + "W_Book05.png", "region": CARRE_RPG,
+		"description": "Un carnet de cuir sombre. Les initiales « A. » sont gravées sur la couverture.",
+		"texte": "Jour 3. Brèche fermée près de la Vieille Route. Deux loups d'Ombre, un gobelin. Rien de grave.\n\nJour 9. Le rang Cuivre m'a été donné. Je ne m'en sens pas plus sage.\n\nJour 40. Les Brèches s'ouvrent plus souvent qu'avant. Personne à Hautegarde ne veut l'entendre.\n\n(Les pages suivantes ont été arrachées. Il ne reste que ces mots, au bas d'une feuille : « ... le petit doit rester à Valcreux. »)"},
+	"contes_lisiere": {"nom": "Contes de la Lisière", "categorie": "livre", "max": 1,
+		"icone": RPG + "W_Book03.png", "region": CARRE_RPG,
+		"description": "Un recueil de contes qu'on raconte aux enfants du village.",
+		"texte": "LE ROND DE SYLVE\n\nQuand les champignons poussent en cercle parfait, c'est que Sylve s'est assise là pour se reposer.\n\nIl ne faut jamais marcher dans le cercle. Il ne faut jamais cueillir ses champignons. Et si l'on entend chanter la vieille pierre, il faut saluer, et passer son chemin.\n\nLes enfants qui obéissent grandissent forts. Les autres... grandissent quand même, mais ils font de drôles de rêves."},
+	"herbier_ysolde": {"nom": "Herbier de la Lisière", "categorie": "livre", "max": 1,
+		"icone": RPG + "W_Book07.png", "region": CARRE_RPG,
+		"description": "Un herbier épais, des feuilles séchées collées entre les pages.",
+		"texte": "SAUGE : contre la toux et la fatigue. Cueillir le matin, quand la rosée est partie.\n\nTHYM : contre les maux de ventre. Se marie bien avec le lapin.\n\nCÈPE : bon à manger, s'il est cuit. Le chapeau doit être brun, jamais rouge.\n\nAMANITE (rouge à points blancs) : NE PAS MANGER. Même pas un peu. Surtout pas Tobias.\n\nRACINE DE LUNE : JAMAIS après le coucher du soleil. (Ysolde a souligné trois fois.)"},
+	"remedes_ysolde": {"nom": "Remèdes de grand-mère", "categorie": "livre", "max": 1,
+		"icone": RPG + "W_Book02.png", "region": CARRE_RPG,
+		"description": "Un cahier de recettes, d'une écriture penchée.",
+		"texte": "POTION DE SOIN (la rouge) : trois feuilles de sauge, une pincée de mousse de Sylve, l'eau qui vient du Bois. Faire chauffer sans bouillir. Chanter doucement (ça ne sert à rien, mais ça passe le temps).\n\nPOUR SANA, CONTRE LA TOUX : miel, thym, et une histoire avant de dormir.\n\nPOUR LES GENS DU VILLAGE QUI ONT PEUR DE MOI : rien. Ça leur passera."},
+}
+
+
+# La fiche d'un objet (vide si l'identifiant est inconnu).
+static func fiche(id: String) -> Dictionary:
+	return OBJETS.get(id, {})                                    # Le dictionnaire de l'objet.
+
+
+# Vrai si cet objet existe dans le catalogue.
+static func existe(id: String) -> bool:
+	return OBJETS.has(id)                                        # Présent dans la liste ?
+
+
+# Le nom affiché d'un objet (au pluriel si n > 1 et qu'un pluriel est connu).
+static func nom(id: String, n := 1) -> String:
+	var f := fiche(id)                                           # Sa fiche.
+	if n > 1 and f.has("pluriel"):                               # Plusieurs, et un pluriel existe :
+		return f["pluriel"]                                      #   le pluriel.
+	return f.get("nom", id)                                      # Sinon le nom (ou l'identifiant, s'il est inconnu).
+
+
+# La phrase de la bulle d'info.
+static func description(id: String) -> String:
+	return fiche(id).get("description", "")                      # Sa description.
+
+
+# Combien on peut en empiler dans une seule case (au moins 1).
+static func max_pile(id: String) -> int:
+	return maxi(1, int(fiche(id).get("max", 1)))                 # Le maximum par pile.
+
+
+# La catégorie de l'objet ("livre", "potion"...).
+static func categorie(id: String) -> String:
+	return fiche(id).get("categorie", "")                        # Sa catégorie.
+
+
+# Vrai si c'est un livre (on peut le lire).
+static func est_livre(id: String) -> bool:
+	return categorie(id) == "livre" and fiche(id).has("texte")   # Un livre, avec du texte.
+
+
+# Le texte d'un livre ("" si ce n'est pas un livre).
+static func texte_livre(id: String) -> String:
+	return fiche(id).get("texte", "")                            # Son texte.
+
+
+# Les PV rendus quand on l'utilise (0 = ne soigne pas).
+static func soin(id: String) -> int:
+	return int(fiche(id).get("soin", 0))                         # Le soin.
+
+
+static var _icones := {}   # Les icônes déjà fabriquées (identifiant -> texture), pour ne pas les refaire.
+
+
+# L'icône d'un objet : le carré de l'image (une petite texture « atlas »), ou null s'il est inconnu.
+static func icone(id: String) -> Texture2D:
+	if _icones.has(id):                                          # Déjà fabriquée :
+		return _icones[id]                                       #   on la reprend.
+	var f := fiche(id)                                           # Sa fiche.
+	if f.is_empty():                                             # Objet inconnu :
+		return null                                              #   pas d'icône.
+	var image: Texture2D = load(f["icone"])                      # La planche (ou l'icône seule).
+	var t := AtlasTexture.new()                                  # Une texture qui ne montre qu'un morceau...
+	t.atlas = image                                              # ... de cette image,
+	t.region = f.get("region", Rect2(Vector2.ZERO, image.get_size()))   # ... ce carré-là.
+	_icones[id] = t                                              # Gardée pour la prochaine fois.
+	return t                                                     # L'icône.

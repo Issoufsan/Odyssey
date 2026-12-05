@@ -22,6 +22,7 @@ var dialogue: BoiteDialogue        # La boîte de texte (paroles, panneaux, mess
 var nom_du_lieu: Label             # Le nom du lieu affiché quelques secondes en arrivant.
 var bandeau: PanelContainer        # Le bandeau en bas : « → Hautegarde [E] », « Boulangerie [E] »...
 var texte_du_bandeau: Label
+var hud: Hud                       # Le petit affichage en haut à gauche (cœurs, pièces).
 var _dernier_nom := ""             # Le dernier nom affiché (on ne le répète pas en revenant dans la même zone).
 
 
@@ -33,6 +34,8 @@ func _ready() -> void:
 	var couche := CanvasLayer.new()                        # Une couche AU-DESSUS du jeu (la teinte ne l'assombrit pas).
 	couche.layer = 100
 	add_child(couche)
+	hud = Hud.new()                                        # Les cœurs et les pièces, en haut à gauche...
+	couche.add_child(hud)                                  # ... sous le voile (le fondu au noir les cache aussi).
 	voile = ColorRect.new()                                # Le voile noir, transparent au départ.
 	voile.color = Color(0, 0, 0, 0)
 	voile.set_anchors_preset(Control.PRESET_FULL_RECT)     # Il couvre tout l'écran.
@@ -190,6 +193,7 @@ func dormir() -> void:
 	if attente <= 0.0:
 		attente += 24.0                                    # ... du lendemain si 7 h est déjà passée.
 	Horloge.avancer(attente)
+	EtatHeros.soigner_tout()                               # Une nuit de sommeil rend tous les cœurs.
 	_maj_lumiere()
 	_allumer_eclairages(Horloge.est_nuit())
 	await get_tree().create_timer(0.6).timeout

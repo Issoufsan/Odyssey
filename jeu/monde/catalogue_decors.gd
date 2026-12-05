@@ -59,7 +59,6 @@ const FERME_BC := "res://assets/graphismes/lpc/divers/ferme_bluecarrot/barn.png"
 const ROUE := "res://assets/graphismes/lpc/divers/ferme_bluecarrot/water-wheel.png"         # [LPC] Farm : la roue à aubes animée (4 images de 64 x 96).
 const CULTURES := "res://assets/graphismes/lpc/divers/cultures_bluecarrot/crops.png"        # [LPC] Crops (bluecarrot16...) : citrouilles, choux.
 const BLE := DOSSIER_FERME + "wheat.png"                                                    # Le champ de blé (bloc de 3 x 3 tuiles).
-const POULE := "res://assets/graphismes/lpc/animaux/chickens/chicken.png"                   # Les poules (3 images par direction).
 
 # Quelques formes de cases qui reviennent souvent.
 const UNE := [Vector2i(0, 0)]                                                      # 1 case.
@@ -228,9 +227,7 @@ const DECORS := {
 		"cases": DEUX, "haut": true, "pied": 32},                                                 # 2 cases ; le haut s'efface derrière.
 	"baratte": {"categorie": "interieur", "image": FERME_BC, "region": Rect2(99, 1254, 25, 46)},  # Baratte à beurre.
 	"presse_fromage": {"categorie": "interieur", "image": FERME_BC, "region": Rect2(192, 1251, 32, 49)},  # Presse à fromage.
-	"poule": {"categorie": "village", "image": POULE, "region": Rect2(0, 96, 32, 32),            # Une poule (animée : elle picore).
-		"images": [Rect2(0, 96, 32, 32), Rect2(32, 96, 32, 32), Rect2(64, 96, 32, 32), Rect2(32, 96, 32, 32)], "vitesse": 2.5,
-		"texte": "Cot... cot... codèt !"},                                                        # On peut la regarder.
+	# (La poule n'est plus un décor immobile : c'est un vrai animal qui se promène, voir monde/animal.gd.)
 	"ponton": {"categorie": "village", "image": BASE, "region": Rect2(704, 608, 96, 64),          # Ponton de pêche (planches + pieux, 3 cases).
 		"cases": [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(0, -1), Vector2i(1, -1), Vector2i(2, -1)],  # Le plancher (haut) et les pieux (bas).
 		"bloque": RIEN, "au_sol": true, "decalage": Vector2(0, -64)},                             # Plat : on marche sur le plancher.

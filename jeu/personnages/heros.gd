@@ -64,6 +64,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interagir") and not en_mouvement and not bloque():
 		if interagir():
 			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("sac") and not bloque():       # I / Tab : ouvrir le sac.
+		var monde := _monde()
+		if monde:
+			FenetreInventaire.ouvrir(monde)                       # La fenêtre du sac (le jeu se met en pause).
+			get_viewport().set_input_as_handled()
 
 
 # Ce qui est devant le héros, s'il y a quelque chose avec quoi agir, sinon null :
@@ -102,6 +107,11 @@ func interagir() -> bool:
 		cible.parler(self)                                    # Le villageois se tourne vers le héros et parle.
 		monde.dialogue.ouvrir(cible.repliques_pour(self), cible.nom_affiche)
 		monde.dialogue.fini.connect(cible.fin_de_discussion, CONNECT_ONE_SHOT)
+	elif cible is ObjetAuSol:                                 # Un objet par terre : on le ramasse.
+		cible.ramasser(monde)
+		_dernier_etat = []                                    # (l'étiquette « Ramasser » disparaît tout de suite)
+	elif cible is Rangement:                                  # Un coffre, une bibliothèque : la fenêtre s'ouvre.
+		FenetreInventaire.ouvrir(monde, cible)
 	elif cible is Decor:
 		if cible.action == "dormir":                          # Un lit : on propose de dormir.
 			monde.dialogue.ouvrir(["Dormir jusqu'au matin ?"], "", ["Oui", "Non"])
@@ -207,8 +217,14 @@ func _maj_indice() -> void:
 
 # Le verbe de l'action : ce qui va se passer si on appuie sur E.
 func verbe_action(cible: Node) -> String:
+	if cible is Mannequin:                                       # Un mannequin de l'arène : on vient pour se battre.
+		return "Combattre"
 	if cible is Pnj:
 		return "Parler"
+	if cible is ObjetAuSol:                                      # Un objet par terre.
+		return "Ramasser"
+	if cible is Rangement:                                       # « Ouvrir » un coffre, « Fouiller » une bibliothèque.
+		return cible.verbe()
 	if cible is Decor:
 		if cible.action == "dormir":
 			return "Dormir"

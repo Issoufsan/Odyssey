@@ -22,6 +22,7 @@ extends CanvasLayer     # Une couche dessinée par-dessus la carte.
 
 signal action_choisie(action: Dictionary)   # Envoyé quand le joueur a choisi ce que fait son combattant.
 signal continuer                             # Envoyé quand le joueur appuie pour continuer (écran de victoire).
+signal coup_porte(attaquant: Combattant, cible: Combattant)   # Envoyé à l'instant où un coup porte (pour les tests).
 
 const SCENE := "res://jeu/combat/combat.tscn"                 # La scène de cet écran.
 const TUILES := preload("res://jeu/monde/tuiles_exterieur.tres")   # Les tuiles de la carte (pour l'herbe du fond).
@@ -38,6 +39,7 @@ const HAUT_PANNEAU := 296.0                                   # Le haut du panne
 const SOIN_POTION := 30                                       # PV rendus par une potion.
 const MULTIPLICATEUR_CRITIQUE := 1.5                          # Coup critique : dégâts × 1,5.
 const TOURS_POISON := 3                                       # Le poison dure 3 tours.
+const ECART_DEVANT := 2.0                                     # En attaquant : l'espace (pixels) entre l'attaquant et sa cible.
 
 var allies: Array[Combattant] = []     # Le héros (et plus tard ses compagnons).
 var ennemis: Array[Combattant] = []    # Les ennemis.
@@ -50,6 +52,7 @@ var choix_auto := Callable()           # Tests : une fonction qui choisit l'acti
 var resultat := ""                     # "victoire", "defaite" ou "fuite" à la fin.
 var xp_gagnee := 0                     # L'expérience gagnée.
 var pieces_gagnees := 0                # Les pièces gagnées.
+var journal: Array[String] = []        # Tous les messages écrits pendant le combat, dans l'ordre.
 
 # Ce qu'on voit.
 var plateau: Node2D                    # Le décor et les combattants (c'est lui qui tremble).
@@ -88,7 +91,11 @@ static func lancer(monde: Monde, ids_ennemis: Array, opts := {}) -> String:
 	var ecran: EcranCombat = load(SCENE).instantiate()
 	ecran.rapide = opts.get("rapide", false)
 	ecran.choix_auto = opts.get("choix_auto", Callable())
-	var equipe: Array[Combattant] = [Combattant.heros_de_test()]   # Le héros (plus tard : ses vrais chiffres).
+	var heros_combat := Combattant.heros_de_test()         # Le héros (plus tard : ses vrais chiffres)...
+	heros_combat.pv_max = EtatHeros.pv_max()               # ... avec ses cœurs (1 cœur = 20 PV)...
+	heros_combat.pv = clampi(EtatHeros.pv, 1, heros_combat.pv_max)   # ... la vie qui lui reste...
+	heros_combat.armure = EtatHeros.armure                 # ... et son armure.
+	var equipe: Array[Combattant] = [heros_combat]
 	var adversaires: Array[Combattant] = []
 	for id in ids_ennemis.slice(0, 3):                     # 3 ennemis au plus.
 		adversaires.append(Combattant.ennemi(id))
@@ -96,6 +103,10 @@ static func lancer(monde: Monde, ids_ennemis: Array, opts := {}) -> String:
 	monde.add_child(ecran)
 	await ecran.entree(heros.camera)                       # Zoom + flash.
 	var fin: String = await ecran.deroulement()            # Le combat lui-même.
+	EtatHeros.pv = heros_combat.pv                         # Le héros garde la vie qui lui reste (ses cœurs sur la carte)...
+	EtatHeros.pieces += ecran.pieces_gagnees if fin == "victoire" else 0   # ... et ses pièces gagnées.
+	if fin == "defaite":
+		EtatHeros.soigner_tout()                           # Après une défaite, il se réveille en pleine forme.
 	await ecran.fondu(1.0)                                 # Noir.
 	heros.camera.zoom = Vector2.ONE                        # La caméra de la carte redevient normale.
 	if fin == "defaite" and opts.has("retour_defaite"):    # DÉFAITE : on se réveille ailleurs (ex : entrée du bac à sable).
@@ -275,7 +286,8 @@ func _placer_fiches() -> void:
 		var f: BarreVie = fiches[c]
 		var v: CombattantVisuel = visuels[c]
 		if c.est_allie:
-			f.position = v.place + Vector2(52, -60)        # À droite du héros, à hauteur de sa poitrine.
+			# À GAUCHE du héros, à hauteur de sa poitrine (à droite, elle cachait l'ennemi qui vient le frapper).
+			f.position = Vector2(maxf(4.0, v.place.x - 44.0 - f.size.x), v.place.y - 60.0)
 		else:
 			var x := clampf(v.place.x - f.size.x / 2, 4, LARGEUR - f.size.x - 18)   # (jamais hors de l'écran)
 			f.position = Vector2(x, v.place.y - v.hauteur() - f.size.y - 8)
@@ -355,6 +367,7 @@ static func calculer_degats(attaquant: Combattant, defenseur: Combattant, attaqu
 		degats *= MULTIPLICATEUR_CRITIQUE                  # Critique : × 1,5.
 	if defenseur.en_defense:
 		degats *= 0.5                                      # Il se défend : ÷ 2.
+	degats *= EtatHeros.part_apres_armure(defenseur.armure)   # L'armure : -4 % par point (comme Minecraft).
 	return {"rate": false, "degats": maxi(1, roundi(degats)), "multiplicateur": mult, "critique": critique}
 
 
@@ -467,12 +480,14 @@ func _attaquer(c: Combattant, attaque: Attaque, visee_cible: Combattant) -> void
 		if autres.is_empty():
 			return
 		visee_cible = autres[0]
-	_message("%s : %s !" % [c.nom, attaque.nom])
 	var v: CombattantVisuel = visuels[c]
 	var vc: CombattantVisuel = visuels[visee_cible]
-	var sens := 1.0 if c.est_allie else -1.0
-	var ecart := vc.demi_largeur() + v.demi_largeur() + 4.0  # Juste devant la cible, sans lui marcher dessus.
-	var arrivee := vc.place + Vector2(-ecart * sens, 6 if c.est_allie else 0)
+	if c.est_allie:
+		_message("%s : %s !" % [c.nom, attaque.nom])
+	else:                                                  # Le tour d'un ennemi est annoncé : « Le loup attaque ! »
+		await _dire("%s attaque !" % nom_avec_article(c), 0.6)
+		_message("%s : %s !" % [nom_avec_article(c), attaque.nom])
+	var arrivee := position_d_attaque(v, vc)               # Juste DEVANT la cible (selon sa vraie largeur).
 	if not rapide:                                         # Il court vers sa cible...
 		v.jouer("marche", true, 16.0)
 		v.z_index = 1000                                   # (devant tout le monde pendant l'attaque)
@@ -480,7 +495,9 @@ func _attaquer(c: Combattant, attaque: Attaque, visee_cible: Combattant) -> void
 		aller.tween_property(v, "position", arrivee, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		await aller.finished
 		v.jouer("attaque", false, 14.0)                    # ... et frappe.
-		await _attendre(0.2)                               # (Le moment où le coup porte.)
+		await _attendre(v.image_du_coup() / 14.0)          # (Le temps d'arriver à l'image du coup.)
+		v.montrer_image(v.image_du_coup())                 # Le coup porte : l'épée (ou la lance) passe devant.
+		coup_porte.emit(c, visee_cible)
 	var r := calculer_degats(c, visee_cible, attaque)
 	await _encaisser(visee_cible, r, attaque)
 	if not rapide:
@@ -494,6 +511,35 @@ func _attaquer(c: Combattant, attaque: Attaque, visee_cible: Combattant) -> void
 	await _attendre(0.25)
 
 
+# Où l'attaquant s'arrête pour frapper : JUSTE DEVANT sa cible, sans la recouvrir.
+# On mesure les vrais rectangles des dessins (pixels non transparents) : celui de l'attaquant à l'image du coup,
+# celui de la cible à sa place. Le héros se pose à GAUCHE de l'ennemi ; un ennemi se pose à DROITE du héros.
+func position_d_attaque(v: CombattantVisuel, vc: CombattantVisuel) -> Vector2:
+	var anim_avant := v.anim                               # (On remettra son animation après la mesure.)
+	var boucle_avant := v.en_boucle
+	v.jouer("attaque", false)                              # L'attaquant à l'image du coup (bras ou lance en avant)...
+	v.montrer_image(v.image_du_coup())
+	var r_attaquant := v.rectangle()                       # ... et son rectangle.
+	v.jouer(anim_avant, boucle_avant, 4.0)                 # (Rien ne s'est vu : l'image n'a pas encore été dessinée.)
+	var r_cible := vc.rectangle()
+	var decalage_cible := vc.place.x - vc.position.x       # (Si la cible recule encore, on vise sa vraie place.)
+	var y := vc.place.y + (6.0 if v.donnees.est_allie else 0.0)   # Le héros un peu plus bas (devant l'ennemi à l'écran).
+	if v.donnees.est_allie:                                # Le héros : son bord DROIT contre le bord GAUCHE de la cible.
+		var bord_gauche_cible := r_cible.position.x + decalage_cible
+		var droite_attaquant := r_attaquant.end.x - v.position.x   # Du centre de ses pieds à son bord droit.
+		return Vector2(bord_gauche_cible - ECART_DEVANT - droite_attaquant, y)
+	var bord_droit_cible := r_cible.end.x + decalage_cible       # Un ennemi : son bord GAUCHE contre le bord DROIT du héros.
+	var gauche_attaquant := v.position.x - r_attaquant.position.x
+	return Vector2(bord_droit_cible + ECART_DEVANT + gauche_attaquant, y)
+
+
+# Le nom d'un combattant avec « Le » devant, pour les phrases (« Le chef gobelin attaque ! »).
+static func nom_avec_article(c: Combattant) -> String:
+	if c.est_allie:
+		return c.nom                                       # Le héros : son nom tout seul.
+	return "Le " + c.nom.to_lower()
+
+
 # La cible encaisse le résultat d'une attaque.
 func _encaisser(c: Combattant, r: Dictionary, attaque: Attaque) -> void:
 	var v: CombattantVisuel = visuels[c]
@@ -504,8 +550,10 @@ func _encaisser(c: Combattant, r: Dictionary, attaque: Attaque) -> void:
 		saut.tween_property(v, "position:y", v.place.y, 0.15).set_ease(Tween.EASE_IN)
 		await _attendre(0.5)
 		return
-	c.perdre_pv(r["degats"])
+	var perdus := c.perdre_pv(r["degats"])
 	fiches[c].definir_pv(c.pv)                             # La barre va descendre en douceur.
+	if perdus * 4 >= c.pv_max:                             # Un gros coup (un quart de la vie ou plus) : la fiche tremble.
+		fiches[c].trembler()
 	_eclat(v, Elements.COULEUR.get(attaque.element, Color.WHITE), 18 if r["multiplicateur"] > 1.0 else 10)   # Des éclats de la couleur de l'élément.
 	v.clignoter(Color(3, 3, 3) if not r["critique"] else Color(3, 1.6, 1.2))   # Flash blanc (orangé si critique).
 	v.reculer(20.0 if r["critique"] else 12.0)
@@ -853,6 +901,7 @@ func _ennemi_sous(point: Vector2) -> int:
 # Écrit un message dans le panneau du bas.
 func _message(texte: String) -> void:
 	message.text = texte
+	journal.append(texte)                                  # (On garde la liste des messages : les tests la relisent.)
 	aide.text = ""
 
 
@@ -883,7 +932,7 @@ func _texte_flottant(v: CombattantVisuel, texte: String, couleur: Color, taille:
 	t.tween_callback(e.queue_free)
 
 
-# Des éclats colorés qui jaillissent de la cible (la couleur de l'élément de l'attaque : orange pour la Flamme...).
+# Des éclats colorés qui jaillissent de la cible (la couleur de l'élément de l'attaque : orange pour le Feu...).
 func _eclat(v: CombattantVisuel, couleur: Color, nombre: int) -> void:
 	var centre := v.place + Vector2(0, -v.hauteur() * 0.5)  # Le milieu de son corps.
 	for k in nombre:
