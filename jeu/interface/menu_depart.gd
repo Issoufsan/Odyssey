@@ -36,7 +36,7 @@ const ETAPES_HISTOIRE := []
 const ORDRE_ZOOMS := ["proche", "normal", "large"]   # Les zooms, dans l'ordre (voir Reglages.ZOOMS).
 const NOMS_ZOOMS := {"proche": "Proche", "normal": "Normal", "large": "Large"}   # Leurs noms affichés.
 
-var page := "principal"     # La page affichée : "principal", "etapes" ou "reglages".
+var page := "principal"     # La page affichée : "principal", "etapes", "reglages" ou "son".
 var choix := 0              # Le numéro du choix en cours (en surbrillance) dans la page.
 var entrees: Array = []     # Les choix de la page affichée : [{id, texte, actif}, ...].
 var boutons: Array[Button] = []   # Un bouton par choix (même ordre que "entrees").
@@ -55,6 +55,7 @@ var aide: Label                   # L'aide en bas de l'écran (les touches).
 
 func _ready() -> void:
 	layer = 80                                          # Au-dessus du jeu (et sous le fondu noir du monde).
+	add_to_group("menu_depart")                         # (Le gestionnaire audio joue le thème du menu tant qu'il est là.)
 	process_mode = Node.PROCESS_MODE_ALWAYS             # Il marche même si le jeu est en pause.
 	_construire_ecran()                                 # On fabrique l'écran...
 	afficher_page("principal")                          # ... et on montre la page principale.
@@ -153,7 +154,7 @@ func afficher_page(nom: String) -> void:
 	choix = _premier_actif()                            # Le choix d'avance : le premier possible (« Village d'essai »).
 	if page == "etapes" and ETAPES_HISTOIRE.is_empty(): # (Pas encore d'étapes : on se place sur « Retour ».)
 		choix = entrees.size() - 1
-	sous_titre.text = {"principal": "Menu de développement", "etapes": "Aller à une étape de l'histoire", "reglages": "Réglages"}[page]   # Le sous-titre.
+	sous_titre.text = {"principal": "Menu de développement", "etapes": "Aller à une étape de l'histoire", "reglages": "Réglages", "son": "Réglages : son"}[page]   # Le sous-titre.
 	_appliquer_tailles()                                # Polices et cadres à la bonne taille, textes et surbrillance à jour.
 
 
@@ -173,7 +174,12 @@ func _entrees_de_la_page() -> Array:
 		"reglages":                                     # Page des réglages :
 			resultat.append({"id": "taille_texte", "texte": "", "actif": true})  # la taille du texte (texte calculé plus bas),
 			resultat.append({"id": "zoom", "texte": "", "actif": true})          # le zoom,
+			resultat.append({"id": "son", "texte": "Son (volumes)", "actif": true})   # la page du son,
 			resultat.append({"id": "retour", "texte": "Retour", "actif": true})  # et « Retour ».
+		"son":                                          # Page du son (ouverte depuis les réglages) :
+			for nom_bus in Reglages.BUS_SON:            # les 4 volumes (Musique, Ambiance, Effets, Voix),
+				resultat.append({"id": "volume:" + nom_bus, "texte": "", "actif": true})
+			resultat.append({"id": "retour", "texte": "Retour", "actif": true})  # et « Retour » (vers les réglages).
 	return resultat
 
 
@@ -184,6 +190,9 @@ func _texte_entree(e: Dictionary) -> String:
 			return "Taille du texte :  ◄ %s ►" % Reglages.NOMS_TAILLES_TEXTE[Reglages.taille_texte]
 		"zoom":                                         # Le zoom et sa valeur.
 			return "Zoom :  ◄ %s ►" % NOMS_ZOOMS.get(Reglages.zoom, "Normal")
+	if e["id"].begins_with("volume:"):                  # Un volume et sa valeur : « Musique :  ◄ 80 % ► ».
+		var nom_bus: String = e["id"].trim_prefix("volume:")
+		return "%s :  ◄ %d %% ►" % [nom_bus, roundi(Reglages.volumes[nom_bus] * 100.0)]
 	return e["texte"]                                   # Les autres : leur texte fixe.
 
 
@@ -249,7 +258,7 @@ func _maj_selection() -> void:
 	for i in boutons.size():                            # Chaque bouton...
 		var b := boutons[i]
 		var choisi_ici := i == choix                    # ... est-il le choix en cours ?
-		var reglage: bool = entrees[i]["id"] in ["taille_texte", "zoom"]   # (Un réglage a déjà ses flèches ◄ ►.)
+		var reglage := _est_reglage(entrees[i]["id"])   # (Un réglage a déjà ses flèches ◄ ►.)
 		b.text = ("►  %s  ◄" if choisi_ici and not reglage else "%s") % _texte_entree(entrees[i])   # (des flèches autour du choix en cours)
 		var style := _style_cadre(Color(0.3, 0.22, 0.1, 0.75), OR, 1, marge_x, marge_y) if choisi_ici else _style_cadre(transparent, transparent, 0, marge_x, marge_y)   # Choix en cours : fond brun et bord doré.
 		for etat in ["normal", "hover", "pressed", "disabled"]:   # Le même style dans tous les états (c'est nous qui gérons la surbrillance).
@@ -275,6 +284,7 @@ func deplacer(pas: int) -> void:
 		choix = posmod(choix + pas, entrees.size())     # Le choix voisin (on boucle au bout)...
 		if entrees[choix]["actif"]:                     # ... s'il est possible, on s'arrête là.
 			break
+	Sons.jouer_effet("menu_deplacer")                   # (petit « tic »)
 	_maj_selection()                                    # (surbrillance à jour)
 
 
@@ -284,8 +294,13 @@ func activer(i: int) -> void:
 		return
 	choix = i                                           # (Il devient le choix en cours.)
 	var id: String = entrees[i]["id"]                   # Son nom.
+	if id != "retour":                                  # (« Retour » a son propre son, dans revenir().)
+		Sons.jouer_effet("menu_valider")                # Petit son de validation.
+	if id.begins_with("volume:"):                       # Un volume : le cran suivant.
+		changer_reglage(id, 1)
+		return
 	match id:
-		"etapes", "reglages":                           # Une page : on l'ouvre.
+		"etapes", "reglages", "son":                    # Une page : on l'ouvre.
 			afficher_page(id)
 		"retour":                                       # « Retour » : la page principale.
 			revenir()
@@ -299,8 +314,9 @@ func activer(i: int) -> void:
 func revenir() -> void:
 	if page == "principal":                             # Déjà sur la page principale : rien.
 		return
+	Sons.jouer_effet("menu_retour")                     # (petit son de retour)
 	var ancienne := page                                # La page qu'on quitte...
-	afficher_page("principal")                          # ... on revient à la page principale...
+	afficher_page("reglages" if ancienne == "son" else "principal")   # ... on revient à la page d'avant (les réglages pour « Son »)...
 	for i in entrees.size():                            # ... sur le choix qui l'avait ouverte.
 		if entrees[i]["id"] == ancienne:
 			choix = i
@@ -315,7 +331,17 @@ func changer_reglage(id: String, pas: int) -> void:
 	elif id == "zoom":                                  # Le zoom :
 		var i := ORDRE_ZOOMS.find(Reglages.zoom)        # sa place dans la liste...
 		Reglages.changer_zoom(ORDRE_ZOOMS[posmod(i + pas, ORDRE_ZOOMS.size())])   # ... le voisin (appliqué et enregistré).
+	elif id.begins_with("volume:"):                     # Un volume : ± 10 % (de 0 à 100 %, on boucle).
+		var nom_bus := id.trim_prefix("volume:")        # (Musique, Ambiance, Effets ou Voix)
+		var dixiemes := posmod(roundi(Reglages.volumes[nom_bus] * 10.0) + pas, 11)   # Le cran voisin (0 à 10)...
+		Reglages.changer_volume(nom_bus, dixiemes / 10.0)   # ... appliqué au bus et enregistré.
+		Sons.jouer_effet("menu_deplacer")               # (on entend le nouveau volume des effets)
 	_maj_selection()                                    # (le texte montre la nouvelle valeur)
+
+
+# Vrai si ce choix est un réglage qui se change avec ◄ ► (taille du texte, zoom, volumes).
+func _est_reglage(id: String) -> bool:
+	return id in ["taille_texte", "zoom"] or id.begins_with("volume:")
 
 
 # ------------------------------------------------------------------ COMMANDES ET ANIMATION
@@ -327,7 +353,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		deplacer(1)
 	elif event.is_action_pressed("gauche") or event.is_action_pressed("droite"):             # Gauche / droite : un réglage change.
 		var id: String = entrees[choix]["id"]           # Le choix en cours...
-		if id in ["taille_texte", "zoom"]:              # ... si c'est un réglage :
+		if _est_reglage(id):                            # ... si c'est un réglage :
 			changer_reglage(id, -1 if event.is_action_pressed("gauche") else 1)   # valeur précédente ou suivante.
 	elif (event.is_action_pressed("interagir") or event.is_action_pressed("ui_accept")) and not event is InputEventMouseButton:   # Entrée, E, Espace, bouton A.
 		activer(choix)                                  # On valide le choix en cours.

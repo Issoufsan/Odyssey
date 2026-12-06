@@ -43,15 +43,18 @@ func _init() -> void:  # Les calques que zone.gd attend (créés AVANT _ready).
 func _ready() -> void:  # Construction de la carte, étape par étape.
 	# Ombres qui suivent l'heure : validées au bac à sable (tests + images), donc activées ici.
 	ombres = true
+	meteo = "champs"                                          # Météo + saison (voir meteo.gd), validées au bac à sable.
 	hasard.seed = 1987                                        # Toujours le même hasard : la carte ne change pas.
 	_sol()                                                    # 1. Le sol, les chemins, l'eau.
 	super()                                                   # zone.gd : calques, tri devant/derrière...
 	_batiments()                                              # 2. Le moulin, les maisons, la grange.
 	_champs()                                                 # 3a. Les champs clôturés et l'épouvantail.
 	_ferme()                                                  # 3b. La cour de la ferme, le poulailler, la meule.
+	_vie_de_ferme()                                           # 3b bis. Les cochons, le linge, le foin rentré.
 	_rive_ouest()                                             # 3c. Le pont, le verger, les ruches, le ponton, le lavoir, le secret.
 	_reperes()                                                # 3d. Le panneau, le grand chêne, la barrière, les lanternes.
 	_foret()                                                  # 4. La forêt sur les bords et les groupes d'arbres.
+	_degager_porcherie()                                      # 4 bis. Des buissons (pas de grands arbres) derrière la porcherie.
 	_herbe_et_fleurs()                                        # 5a. Les petits détails partout (et l'eau bloque).
 	_sorties()                                                # 5b. Le chemin du retour vers Valcreux.
 	_habitants()                                              # 5c. Pia, Gilles, le vieux Tobias.
@@ -263,6 +266,56 @@ func _ferme() -> void:  # La cour des Gaudin : le poulailler et ses poules, le p
 	_poser("tonneau", Vector2i(35, 20), 0, true)              # Un tonneau entre la ferme et la grange.
 	_poser("caisse_legumes", Vector2i(29, 20), 2, true)       # Une caisse de choux devant la ferme.
 
+
+# ------------------------------------------------------------------ 3 bis. LA FERME PLUS VIVANTE (ajouté le 2026-12-06)
+# Fin d'été, début d'automne : les cochons des Gaudin et la charrette de la moisson.
+# RÈGLE : jamais en plein sur un chemin, ni devant une porte (tests/test_trajets_pnj.gd suit chaque emploi du temps).
+const PORCHERIE := Rect2i(13, 23, 6, 4)        # L'enclos des cochons : clôture de x 13 à 18, y 23 à 26 (le couloir y = 22 reste libre pour Pia).
+
+# Pose un objet sur la PREMIÈRE case possible de la liste (même près d'une maison, où les cases sont « prises »).
+# Refusé : une case de chemin (entièrement en terre), d'eau, de forêt, une porte ou la case juste devant une porte.
+func _poser_si_possible(nom: String, candidates: Array, variante := 0) -> Decor:
+	var portes := {}                                          # Les portes et la case devant chacune : interdites.
+	for m in get_children().filter(func(n): return n is Maison):   # Chaque maison de la carte :
+		portes[m.case_porte()] = true                         #   sa porte,
+		portes[m.case_porte() + Vector2i.DOWN] = true         #   et la case juste devant.
+	var formes: Array = CatalogueDecors.fiche(nom).get("cases", CatalogueDecors.UNE)   # Les cases de l'objet (depuis l'ancrage).
+	for c in candidates:                                      # Chaque case proposée, dans l'ordre...
+		var ok := true                                        # (possible, jusqu'à preuve du contraire)
+		for f in formes:                                      # ... chaque case que l'objet couvrirait :
+			var cc: Vector2i = c + f                          #   la case sur la carte,
+			if not bords_en_cases().has_point(cc) or cases_chemin.get(cc, 0) == 15 or cases_eau.has(cc) or portes.has(cc) or cases_pont.has(cc) or occupants.has(cc):
+				ok = false                                    #   chemin, eau, porte, pont ou déjà occupée : non.
+		if ok:                                                # Toutes ses cases sont bonnes :
+			var d := _poser(nom, c, variante, true)           # Possible : posé (Decor.poser refuse encore un objet dans un autre).
+			if d:                                             #   s'il a bien été posé...
+				return d                                      # Posé : terminé.
+	return null                                               # Aucune case possible : rien.
+
+
+func _vie_de_ferme() -> void:  # La porcherie et la charrette de foin.
+	# La porcherie des Gaudin, à côté du poulailler (les cochons arrivent avec les autres animaux, à la fin).
+	Decor.poser_enclos(self, PORCHERIE, 2)                    # La clôture, avec un portail en bas (on entre par x = 16 ; les cochons restent dedans).
+	_poser("mangeoire", Vector2i(16, 24), 0, true)            # Leur mangeoire, dans l'enclos.
+	_prendre(PORCHERIE)                                       # (plus de fleurs dedans)
+	_prendre(Rect2i(PORCHERIE.position.x, PORCHERIE.end.y, PORCHERIE.size.x, 1))   # (ni de souche devant le portail : on doit pouvoir entrer)
+	# (La cour de la ferme est déjà pleine, et le bas de la carte est caché par les arbres : rien de plus ici.)
+	# À côté du champ de l'épouvantail : la charrette de foin de la moisson.
+	var foin := _poser_si_possible("charrette_foin", [Vector2i(25, 11), Vector2i(30, 6)])
+	if foin:                                                  # (posée : sa phrase à elle)
+		foin.texte_perso = "La charrette de la moisson. Margot Gaudin dit qu'il faut tout rentrer avant les pluies d'automne."
+
+
+# Derrière la porcherie, les grands arbres de la forêt cachaient l'enclos : on les remplace par des buissons.
+# (Fait APRÈS la forêt, pour ne pas changer le hasard : le reste de la carte reste exactement le même.)
+func _degager_porcherie() -> void:
+	var derriere := Rect2i(PORCHERIE.position.x - 1, PORCHERIE.end.y, PORCHERIE.size.x + 2, 4)   # Les 4 rangées sous l'enclos.
+	for n in get_children():                                  # Chaque objet de la carte...
+		if n is Decor and not n is Animal and n.type in ["chene", "sapin", "arbre_rond", "jeune_arbre", "pommier"] and derriere.has_point(n.case_ancrage()):
+			var c: Vector2i = n.case_ancrage()                #   ... un grand arbre derrière l'enclos :
+			n.free()                                          #   enlevé (il rend sa case),
+			occuper(c, self)                                  #   la case reste bloquée (c'est toujours la forêt),
+			Decor.poser(self, "buisson_rond", c, 0)           #   et un buisson pousse à sa place.
 
 func _rive_ouest() -> void:  # De l'autre côté du ruisseau : le coin calme (verger, ruches, ponton, secret).
 	# 5. Le pont de bois LARGE (la route fait 2 cases) : rangées 15 et 16, centré sur le ruisseau.
@@ -493,7 +546,8 @@ func _panneau() -> void:
 	], 1)
 
 
-# Les animaux (voir monde/animal.gd) : 2 poules et le coq dans l'enclos, une poule échappée, des moineaux au verger.
+# Les animaux (voir monde/animal.gd) : 2 poules et le coq dans l'enclos, une poule échappée, des moineaux au verger,
+# et les cochons des Gaudin dans leur porcherie.
 func _animaux() -> void:
 	var dedans := Rect2i(21, 23, 5, 2)                        # L'intérieur de l'enclos (x 21 à 25, y 23 et 24).
 	Animal.placer(self, "poule", Vector2i(21, 23), dedans)    # (La case 24, 24, devant le portail, reste libre au départ.)
@@ -502,3 +556,8 @@ func _animaux() -> void:
 	Animal.placer(self, "poule", Vector2i(19, 22), Rect2i(18, 21, 3, 3))   # La poule échappée, près du champ de citrouilles.
 	for c in [Vector2i(6, 24), Vector2i(7, 25), Vector2i(5, 25)]:          # Trois moineaux sous les pommiers du verger.
 		Animal.placer(self, "oiseau", c, Rect2i(4, 23, 5, 4))
+	# Les cochons des Gaudin dans leur porcherie (l'intérieur : x 14 à 17, y 24 et 25 ; la mangeoire prend 16-17, 24).
+	var dedans_porcherie := Rect2i(PORCHERIE.position + Vector2i.ONE, PORCHERIE.size - Vector2i(2, 2))   # L'intérieur de la clôture.
+	Animal.placer(self, "cochon", Vector2i(14, 24), dedans_porcherie)    # Un gros cochon...
+	Animal.placer(self, "cochon", Vector2i(17, 25), dedans_porcherie)    # ... un autre...
+	Animal.placer(self, "porcelet", Vector2i(15, 25), dedans_porcherie)  # ... et un porcelet.

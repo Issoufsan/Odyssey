@@ -53,6 +53,7 @@ var resultat := ""                     # "victoire", "defaite" ou "fuite" à la 
 var xp_gagnee := 0                     # L'expérience gagnée.
 var pieces_gagnees := 0                # Les pièces gagnées.
 var journal: Array[String] = []        # Tous les messages écrits pendant le combat, dans l'ordre.
+var boss := false                      # Vrai : combat de boss (le gestionnaire audio joue la musique de boss).
 
 # Ce qu'on voit.
 var plateau: Node2D                    # Le décor et les combattants (c'est lui qui tremble).
@@ -100,7 +101,9 @@ static func lancer(monde: Monde, ids_ennemis: Array, opts := {}) -> String:
 	for id in ids_ennemis.slice(0, 3):                     # 3 ennemis au plus.
 		adversaires.append(Combattant.ennemi(id))
 	ecran.preparer(equipe, adversaires, opts, heros.dossier_apparence, heros.look)
+	ecran.boss = opts.get("boss", Sons.est_boss(ids_ennemis))   # Boss ? (option "boss", sinon d'après les ennemis : voir sons.gd.)
 	monde.add_child(ecran)
+	Sons.jouer_effet("rencontre")                          # Le son de rencontre (la musique de combat arrive en fondu).
 	await ecran.entree(heros.camera)                       # Zoom + flash.
 	var fin: String = await ecran.deroulement()            # Le combat lui-même.
 	EtatHeros.pv = heros_combat.pv                         # Le héros garde la vie qui lui reste (ses cœurs sur la carte)...
@@ -137,6 +140,7 @@ func preparer(equipe: Array[Combattant], adversaires: Array[Combattant], opts :=
 	allies = equipe
 	ennemis = adversaires
 	options = opts
+	add_to_group("ecran_combat")                           # (Le gestionnaire audio joue la musique de combat tant qu'il est là.)
 	layer = 50                                             # Au-dessus de la carte et de son interface.
 	plateau = Node2D.new()
 	add_child(plateau)
@@ -453,11 +457,13 @@ func _executer(c: Combattant, action: Dictionary) -> String:
 			await _attaquer(c, action["attaque"], action["cible"])
 		"defendre":
 			c.en_defense = true
+			Sons.jouer_effet("defendre")                   # Bruit de garde.
 			_maj_fiche(c)
 			visuels[c].clignoter(Color(0.6, 0.8, 1.6), 0.4)  # Lueur bleue : il se met en garde.
 			await _dire("%s se met en garde !" % c.nom, 0.9)
 		"objet":
 			potions -= 1
+			Sons.jouer_effet("potion")                     # Glouglou de la potion.
 			var soin := c.soigner(SOIN_POTION)
 			fiches[c].definir_pv(c.pv)
 			visuels[c].clignoter(Color(0.6, 1.6, 0.7), 0.5) # Lueur verte : soigné.
@@ -466,6 +472,7 @@ func _executer(c: Combattant, action: Dictionary) -> String:
 		"fuir":
 			var chance := chance_de_fuite(allies, ennemis)
 			if options.get("fuite_possible", true) and (action.get("reussite", randi_range(1, 100) <= chance)):
+				Sons.jouer_effet("fuite")                  # Bruit de fuite.
 				await _dire("Vous prenez la fuite !", 0.9)
 				return "fuite"
 			await _dire("Impossible de fuir !", 0.9)
@@ -544,12 +551,16 @@ static func nom_avec_article(c: Combattant) -> String:
 func _encaisser(c: Combattant, r: Dictionary, attaque: Attaque) -> void:
 	var v: CombattantVisuel = visuels[c]
 	if r["rate"]:                                          # Raté : la cible esquive d'un petit saut.
+		Sons.jouer_effet("rate")                           # (le « whoosh » de l'esquive)
 		_texte_flottant(v, "Raté !", Color(0.8, 0.8, 0.85), 12)
 		var saut := create_tween()
 		saut.tween_property(v, "position:y", v.place.y - 16, 0.12).set_ease(Tween.EASE_OUT)
 		saut.tween_property(v, "position:y", v.place.y, 0.15).set_ease(Tween.EASE_IN)
 		await _attendre(0.5)
 		return
+	Sons.jouer_effet("coup" if attaque.element == Elements.NEUTRE else "sort_" + attaque.element)   # Le coup (ou le sort de son élément)...
+	if r["critique"]:                                      # ... et en plus, pour un critique,
+		Sons.jouer_effet("coup_critique")                  # une entaille bien sonore.
 	var perdus := c.perdre_pv(r["degats"])
 	fiches[c].definir_pv(c.pv)                             # La barre va descendre en douceur.
 	if perdus * 4 >= c.pv_max:                             # Un gros coup (un quart de la vie ou plus) : la fiche tremble.
@@ -591,6 +602,7 @@ func _mettre_a_terre(c: Combattant) -> void:
 	v.jouer("mort", false, 9.0)
 	c.effets.clear()
 	if not c.est_allie:
+		Sons.jouer_effet("ennemi_vaincu")                  # L'ennemi tombe.
 		xp_gagnee += c.xp                                  # Son butin (donné à la fin, si on gagne).
 		pieces_gagnees += c.pieces
 		var t := create_tween()
@@ -624,6 +636,7 @@ func _fin(r: String) -> String:
 	_vider_menu()
 	match r:
 		"victoire":
+			Sons.jouer_effet("victoire")                   # Petite fanfare.
 			_message("Victoire !")
 			aide.text = ""
 			for c in allies:
@@ -634,6 +647,7 @@ func _fin(r: String) -> String:
 				attend_continuer = true                    # On attend que le joueur appuie.
 				await continuer
 		"defaite":
+			Sons.jouer_effet("defaite")                    # Petit air triste.
 			if not rapide:
 				var t := create_tween()
 				t.tween_property(voile, "color", Color(0, 0, 0, 1), 0.8)

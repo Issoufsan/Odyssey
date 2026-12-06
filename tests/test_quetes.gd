@@ -1,0 +1,238 @@
+# test_quetes.gd : le SYSTÈME DE QUÊTES (jeu/systemes/quetes.gd), le JOURNAL (touche J, journal_quetes.gd),
+# le BANDEAU d'objectif (bandeau_objectif.gd), les MARQUEURS qui suivent la quête,
+# et la quête de démonstration « Le chapeau de Léna » branchée dessus (même comportement visible qu'avant).
+
+extends TestBase
+
+const HEROS := "res://assets/graphismes/lpc/personnages/hero1/standard"
+const BAC := "res://jeu/essai/bac_a_sable_boutique.tscn"
+
+
+# Tout comme au début.
+func _remettre() -> void:
+	Emotes.reinitialiser()                                     # (remet aussi les quêtes et les marqueurs du début)
+	Sac.reinitialiser()
+	EtatHeros.reinitialiser()
+	Boutique.reinitialiser()
+	Amitie.reinitialiser()
+	arbre().paused = false
+
+
+# ------------------------------------------------------------------ LE SYSTÈME
+
+# Ajouter, avancer d'étape, terminer : l'état, l'objectif, les marqueurs de chaque étape, le gain.
+func test_etapes_et_marqueurs() -> void:
+	_remettre()
+	egal(Emotes.marqueur_de("Maëlle"), "mission", "Avant la quête : « ! » doré (marqueurs « avant »)")
+	verifier(not Quetes.est_connue("essai_gateau"), "Au début, la quête est inconnue")
+	verifier(Quetes.ajouter("essai_gateau"), "ajouter() doit commencer la quête")
+	verifier(not Quetes.ajouter("essai_gateau"), "ajouter() deux fois ne la recommence pas")
+	egal(Quetes.etape("essai_gateau"), 0, "Elle commence à l'étape 0")
+	egal(Quetes.objectif_actuel("essai_gateau"), "Achète un gâteau au miel chez la Marchande d'essai.", "L'objectif de l'étape 0")
+	egal(Emotes.marqueur_de("Maëlle"), "", "Étape 0 : Maëlle n'a plus de marqueur")
+	egal(Quetes.en_cours(), ["essai_gateau"], "Elle est en cours")
+	Quetes.avancer("essai_gateau")
+	egal(Quetes.etape("essai_gateau"), 1, "avancer() : étape 1")
+	egal(Emotes.marqueur_de("Maëlle"), "rendre", "Étape 1 : Maëlle a un « ? » doré")
+	Quetes.aller_a_etape("essai_gateau", 0)
+	egal(Quetes.etape("essai_gateau"), 1, "On ne revient jamais en arrière")
+	Quetes.avancer("essai_gateau")
+	egal(Emotes.marqueur_de("Marchande d'essai"), "rendre", "Étape 2 : la marchande a un « ? » doré")
+	Quetes.avancer("essai_gateau")                             # Après la dernière étape : terminée.
+	verifier(Quetes.est_terminee("essai_gateau"), "Après la dernière étape, la quête est terminée")
+	egal(Quetes.objectif_actuel("essai_gateau"), "Quête terminée.", "L'objectif d'une quête terminée")
+	egal(Emotes.marqueur_de("Maëlle"), "", "Terminée : plus de marqueur (Maëlle)")
+	egal(Emotes.marqueur_de("Marchande d'essai"), "", "Terminée : plus de marqueur (marchande)")
+	egal(Sac.pieces(), 10, "Le gain : 10 pièces")
+	egal(Amitie.de("Marchande d'essai"), 6, "Le gain : +1 d'amitié")
+	egal(Quetes.en_cours(), [], "Plus en cours")
+	egal(Quetes.terminees(), ["essai_gateau"], "Dans les quêtes terminées")
+	Quetes.avancer("essai_gateau")                             # Terminée : plus rien ne bouge (pas deux gains).
+	egal(Sac.pieces(), 10, "Pas deux fois le gain")
+	_remettre()
+
+
+# Les marqueurs dessinés au-dessus d'un villageois suivent la quête (pnj.marqueur lit l'état rangé par Emotes).
+func test_marqueur_du_villageois_suit_la_quete() -> void:
+	_remettre()
+	var z := creer_zone()
+	var p := Pnj.new()
+	p.nom_affiche = "Maëlle"
+	p.se_promene = false
+	ajouter(z, p, Vector2i(5, 5))
+	await arbre().process_frame
+	egal(p.marqueur, "mission", "Avant la quête : « ! » doré au-dessus de Maëlle")
+	verifier(p.marqueur_noeud != null, "Maëlle doit avoir son dessin de marqueur")
+	Quetes.aller_a_etape("essai_gateau", 1)
+	egal(p.marqueur, "rendre", "À l'étape « apporte le gâteau » : « ? » doré")
+	if p.marqueur_noeud:
+		p.marqueur_noeud._process(0.0)
+		egal(p.marqueur_noeud.etat, "rendre", "Le dessin du marqueur suit (« ? »)")
+	Quetes.terminer("essai_gateau")
+	egal(p.marqueur, "", "Quête finie : plus de marqueur")
+	_remettre()
+
+
+# La quête d'essai jouée par les dialogues : accepter → acheter (étape finie toute seule) → donner → rendre compte.
+func test_quete_essai_par_dialogues() -> void:
+	_remettre()
+	Sac.ajouter(Sac.PIECES, 30)
+	egal(Emotes.paroles("Maëlle"), DonneesQuetes.QUETES["essai_gateau"]["accepter"]["paroles"], "Maëlle propose la quête")
+	egal(Emotes.apres_discussion("Maëlle"), "✦", "Après lui avoir parlé, la quête commence")
+	verifier(Quetes.est_en_cours("essai_gateau"), "La quête doit être en cours")
+	var i := -1                                                # Le gâteau dans le stock de la marchande.
+	for k in Boutique.stock("essai").taille():
+		var pile = Boutique.stock("essai").pile_a(k)
+		if pile != null and pile["id"] == "gateau":
+			i = k
+	Boutique.acheter("essai", i, 1)                            # On l'achète...
+	egal(Quetes.etape("essai_gateau"), 1, "Acheter le gâteau finit l'étape toute seule")
+	Sac.retirer("gateau", 1)                                   # Sans le gâteau, Maëlle le réclame, rien n'avance.
+	egal(Emotes.paroles("Maëlle"), DonneesQuetes.QUETES["essai_gateau"]["etapes"][1]["paroles_sans"], "Sans le gâteau : « Tu n'as plus le gâteau ? »")
+	Emotes.apres_discussion("Maëlle")
+	egal(Quetes.etape("essai_gateau"), 1, "Sans le gâteau, l'étape ne finit pas")
+	Sac.ajouter("gateau", 1)
+	egal(Emotes.apres_discussion("Maëlle"), "✦", "Le gâteau donné : étape suivante")
+	egal(Sac.compter("gateau"), 0, "Le gâteau est donné (retiré du sac)")
+	egal(Quetes.etape("essai_gateau"), 2, "Étape 2 : le dire à la marchande")
+	egal(Emotes.apres_discussion("Marchande d'essai"), "♥", "La marchande remercie : quête finie (un cœur)")
+	verifier(Quetes.est_terminee("essai_gateau"), "La quête doit être terminée")
+	_remettre()
+
+
+# La sauvegarde (prévue) : l'état des quêtes et les marqueurs reviennent pareils.
+func test_sauvegarde_quetes() -> void:
+	_remettre()
+	Quetes.aller_a_etape("essai_gateau", 1)
+	Quetes.ajouter("chapeau_lena")
+	var d := Quetes.vers_donnees()
+	_remettre()
+	Quetes.depuis_donnees(d)
+	egal(Quetes.etape("essai_gateau"), 1, "L'étape revient")
+	egal(Quetes.en_cours(), ["essai_gateau", "chapeau_lena"], "Les quêtes reviennent, dans l'ordre")
+	egal(Emotes.marqueur_de("Maëlle"), "rendre", "Les marqueurs reviennent")
+	egal(Emotes.marqueur_de("Léna"), "mission", "Les marqueurs reviennent (Léna)")
+	_remettre()
+
+
+# ------------------------------------------------------------------ « LE CHAPEAU DE LÉNA » BRANCHÉ SUR LES QUÊTES
+
+# Même chemin qu'avant (Aldren → Léna → épouvantail → Léna), et la quête suit à chaque étape.
+func test_chapeau_lena_suit_la_quete() -> void:
+	_remettre()
+	egal(Emotes.marqueur_de("Maître Aldren"), "mission", "Au début : Aldren « ! » doré")
+	egal(Emotes.marqueur_de("Léna"), "plus_tard", "Au début : Léna « ! » gris")
+	verifier(not Quetes.est_connue("chapeau_lena"), "Au début, la quête n'est pas dans le journal")
+	Emotes.apres_discussion("Maître Aldren")
+	egal(Quetes.etape("chapeau_lena"), 0, "Après Aldren : quête en cours, étape 0")
+	egal(Emotes.marqueur_de("Léna"), "mission", "Après Aldren : Léna « ! » doré")
+	Emotes.apres_discussion("Léna")
+	egal(Quetes.etape("chapeau_lena"), 1, "Après Léna : étape 1 (chercher le chapeau)")
+	var z := creer_zone()
+	var epouvantail := Decor.poser(z, "epouvantail", Vector2i(3, 3), 0, true)
+	epouvantail.souvenir = "chapeau"
+	epouvantail.texte()                                        # On regarde l'épouvantail.
+	egal(Quetes.etape("chapeau_lena"), 2, "Après l'épouvantail : étape 2 (le dire à Léna)")
+	egal(Emotes.marqueur_de("Léna"), "rendre", "Après l'épouvantail : Léna « ? » doré")
+	egal(Emotes.apres_discussion("Léna"), "♥", "Léna remercie avec un cœur")
+	verifier(Quetes.est_terminee("chapeau_lena"), "La quête est terminée")
+	egal(Emotes.marqueur_de("Léna"), "", "Plus de marqueur (Léna)")
+	egal(Emotes.marqueur_de("Maître Aldren"), "", "Plus de marqueur (Aldren)")
+	egal(Emotes.paroles("Léna"), Emotes.PAROLES_APRES["chapeau_rendu"]["Léna"], "Après la quête, Léna dit merci")
+	_remettre()
+
+
+# Cas rare gardé comme avant : l'épouvantail vu AVANT de parler à Aldren.
+func test_chapeau_vu_avant_aldren() -> void:
+	_remettre()
+	Emotes.souvenir_vu("chapeau")
+	egal(Emotes.marqueur_de("Léna"), "rendre", "Léna a tout de suite son « ? » doré")
+	egal(Emotes.marqueur_de("Maître Aldren"), "mission", "Aldren garde son « ! » doré (comme avant)")
+	egal(Quetes.etape("chapeau_lena"), 2, "La quête est dans le journal, à l'étape « dis-le à Léna »")
+	Emotes.apres_discussion("Maître Aldren")
+	egal(Emotes.marqueur_de("Maître Aldren"), "", "Aldren n'a plus de marqueur")
+	egal(Emotes.marqueur_de("Léna"), "rendre", "Léna garde son « ? »")
+	egal(Quetes.etape("chapeau_lena"), 2, "La quête ne recule pas")
+	_remettre()
+
+
+# ------------------------------------------------------------------ LE BANDEAU ET LE JOURNAL
+
+# Quand l'objectif change, il s'affiche brièvement en haut de l'écran.
+func test_bandeau_objectif() -> void:
+	_remettre()
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	await arbre().process_frame
+	verifier(monde.bandeau_objectif != null, "Le monde doit avoir un bandeau d'objectif")
+	if monde.bandeau_objectif == null:
+		return
+	verifier(not monde.bandeau_objectif.est_visible(), "Au début, pas de bandeau")
+	Quetes.ajouter("essai_gateau")
+	verifier(monde.bandeau_objectif.est_visible(), "Nouvelle quête : le bandeau s'affiche")
+	verifier("Achète un gâteau" in monde.bandeau_objectif.texte.text, "Le bandeau montre l'objectif (%s)" % monde.bandeau_objectif.texte.text)
+	verifier("Un gâteau pour Maëlle" in monde.bandeau_objectif.titre.text, "Le bandeau montre le titre")
+	Quetes.avancer("essai_gateau")                             # Un 2e objectif : il attend son tour.
+	egal(monde.bandeau_objectif.file.size(), 1, "Le 2e objectif attend dans la file")
+	monde.bandeau_objectif._process(BandeauObjectif.DUREE + 1.0)   # Le temps passe...
+	verifier("Apporte le gâteau" in monde.bandeau_objectif.texte.text, "Puis le 2e objectif s'affiche")
+	monde.bandeau_objectif._process(BandeauObjectif.DUREE + 1.0)
+	verifier(not monde.bandeau_objectif.est_visible(), "Puis le bandeau s'efface")
+	_remettre()
+
+
+# Le journal : J l'ouvre (jeu en pause) ; en cours / terminées ; titre, donneur, objectif, récompense ; J le ferme.
+func test_journal() -> void:
+	_remettre()
+	verifier(InputMap.has_action("journal"), "L'action « journal » doit exister (project.godot)")
+	var touche_j := false
+	var manette := false
+	for e in InputMap.action_get_events("journal"):
+		touche_j = touche_j or (e is InputEventKey and e.physical_keycode == KEY_J)
+		manette = manette or e is InputEventJoypadButton
+	verifier(touche_j, "La touche J doit ouvrir le journal")
+	verifier(manette, "Un bouton de manette doit ouvrir le journal")
+	Quetes.ajouter("chapeau_lena")
+	Quetes.ajouter("essai_gateau")
+	Quetes.terminer("essai_gateau")
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(BAC, Vector2i(5, 11), Vector2i.RIGHT, HEROS)
+	await arbre().process_frame
+	var appui := InputEventAction.new()                        # J...
+	appui.action = "journal"
+	appui.pressed = true
+	monde.heros._unhandled_input(appui)
+	var j := arbre().get_first_node_in_group("journal_quetes") as JournalQuetes
+	verifier(j != null, "J n'ouvre pas le journal")
+	if j == null:
+		_remettre()
+		return
+	verifier(arbre().paused, "Le jeu doit être en pause derrière le journal")
+	egal(j.fiches.size(), 1, "Onglet « en cours » : une quête")
+	var texte := _textes(j.fiches[0])
+	for attendu in ["Le chapeau de Léna", "Maître Aldren", "Va voir Léna"]:
+		verifier(attendu in texte, "La fiche doit montrer « %s » (%s)" % [attendu, texte])
+	verifier(not ("Récompense" in texte), "Pas de récompense annoncée pour Léna : rien d'écrit")
+	verifier("1 / 2" in j.compteur.text, "Le compteur des quêtes terminées (%s)" % j.compteur.text)
+	j.changer_onglet(JournalQuetes.TERMINEES)
+	egal(j.fiches.size(), 1, "Onglet « terminées » : une quête")
+	texte = _textes(j.fiches[0])
+	for attendu in ["Un gâteau pour Maëlle", "Maëlle", "10 pièces", "Récompense"]:
+		verifier(attendu in texte, "La fiche terminée doit montrer « %s » (%s)" % [attendu, texte])
+	j._input(appui)                                            # J de nouveau : fermé.
+	verifier(not j.is_inside_tree(), "J doit fermer le journal")
+	verifier(not arbre().paused, "Le jeu doit reprendre")
+	_remettre()
+
+
+# Tous les textes d'une fiche du journal, mis bout à bout.
+func _textes(n: Node) -> String:
+	var t := ""
+	if n is Label:
+		t += n.text + " | "
+	elif n is RichTextLabel:
+		t += n.get_parsed_text() + " | "
+	for e in n.get_children():
+		t += _textes(e)
+	return t

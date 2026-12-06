@@ -52,3 +52,4 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	var odile := habitant("Mère Odile", "lena", 4, 2, ["Bonjour, mon petit ! Le pain sort du four.", "Dis à Aldren que sa miche est prête, il l'oublie toujours."], Vector2i.DOWN, HorairesValcreux.ODILE, "Boulangerie")   # Là de 5 h à 6 h et de 7 h 30 à 20 h.
 	odile.emotes_caractere.assign(["♪"])          # Elle chante en pétrissant (une note de temps en temps : voir pnj.gd).
 	odile.intervalle_emotes = 18.0                # (Toutes les 18 secondes environ.)
+	odile.marchand = "odile"                      # Elle vend pain et gâteaux (E, puis « Acheter / vendre » : donnees_boutiques.gd).

@@ -88,6 +88,7 @@ func inventaire() -> Inventaire:
 # Ouvre (le couvercle se lève, petit rebond) ou ferme le dessin. L'animation marche même jeu en pause.
 func animer_ouverture(oui: bool) -> void:
 	ouvert = oui                                                 # Ouvert ou fermé.
+	Sons.jouer_effet(("coffre_" if genre == "coffre" else "livre_") + ("ouvrir" if oui else "fermer"))   # Le coffre grince (ou le livre s'ouvre).
 	if genre != "coffre" or dessin == null:                      # Une bibliothèque ne bouge pas.
 		return
 	dessin.region_rect = COFFRE_OUVERT if oui else COFFRE_FERME  # Le couvercle levé, ou baissé.

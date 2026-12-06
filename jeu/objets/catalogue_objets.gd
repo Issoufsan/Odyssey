@@ -36,6 +36,9 @@ const OBJETS := {
 	"fromage": {"nom": "Fromage", "pluriel": "Fromages", "categorie": "nourriture", "max": 8, "soin": 8,
 		"icone": RPG + "I_C_Cheese.png", "region": CARRE_RPG,
 		"description": "Un morceau de fromage de la ferme des Gaudin. Il sent fort. (+8 PV)"},
+	"gateau": {"nom": "Gâteau au miel", "pluriel": "Gâteaux au miel", "categorie": "nourriture", "max": 4, "soin": 25,
+		"icone": RPG + "I_C_Pie.png", "region": CARRE_RPG,                                       # Vendu à la boulangerie d'Odile.
+		"description": "Un gâteau doré au miel, la fierté de Mère Odile. (+25 PV)"},
 	# ============================================================ POTIONS ET HERBES
 	"potion_soin": {"nom": "Potion de soin", "pluriel": "Potions de soin", "categorie": "potion", "max": 5, "soin": 20,
 		"icone": RPG + "P_Red01.png", "region": CARRE_RPG,
@@ -59,6 +62,15 @@ const OBJETS := {
 	"tunique": {"nom": "Tunique de rechange", "categorie": "habit", "max": 1,
 		"icone": RPG + "A_Clothing01.png", "region": CARRE_RPG,
 		"description": "Une tunique propre, raccommodée aux coudes par Aldren."},
+	"torche": {"nom": "Torche", "pluriel": "Torches", "categorie": "outil", "max": 8,               # Les outils de la forge de Brunn.
+		"icone": RPG + "I_Torch01.png", "region": CARRE_RPG,
+		"description": "Une torche de résine. Elle éclaire les caves et les cryptes."},
+	"couteau": {"nom": "Couteau", "pluriel": "Couteaux", "categorie": "outil", "max": 1,
+		"icone": RPG + "W_Dagger001.png", "region": CARRE_RPG,
+		"description": "Un couteau solide forgé par Brunn. Pour couper les cordes... et le pain."},
+	"hachette": {"nom": "Hachette", "pluriel": "Hachettes", "categorie": "outil", "max": 1,
+		"icone": RPG + "W_Axe001.png", "region": CARRE_RPG,
+		"description": "Une hachette de bûcheron. Brunn dit qu'elle coupe une bûche d'un coup."},
 	PIECES: {"nom": "Pièces", "pluriel": "pièces", "categorie": "monnaie", "max": 999,
 		"icone": RPG + "I_GoldCoin.png", "region": CARRE_RPG,
 		"description": "Des pièces de cuivre du royaume de Valtheris."},

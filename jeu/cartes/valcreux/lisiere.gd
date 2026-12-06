@@ -67,6 +67,7 @@ func _init() -> void:  # Avant _ready : les calques que zone.gd attend.
 func _ready() -> void:  # La carte se construit, dans l'ordre.
 	# Ombres qui suivent l'heure : validées au bac à sable (tests + images), donc activées ici.
 	ombres = true
+	meteo = "lisiere"                                         # Météo + saison (voir meteo.gd) : plus de brouillard ici.
 	hasard.seed = 1407                                        # Graine fixe : toujours la même carte.
 	_sol()                                                    # 1. Le sol.
 	super()                                                   # zone.gd : calques, tri devant/derrière...
@@ -74,6 +75,7 @@ func _ready() -> void:  # La carte se construit, dans l'ordre.
 	_lieux()                                                  # 3. Les lieux importants.
 	_clairiere()                                              #    La clairière cachée (secret).
 	_foret()                                                  # 4. La forêt.
+	_vie_de_lisiere()                                         #    Plus de vie : billot, bois, pots d'herbes...
 	_herbe_et_fleurs()                                        #    Les petits détails partout.
 	_ombre_du_bois()                                          #    L'ombre du Bois, au nord.
 	_sorties()                                                # 5. Les sorties...
@@ -81,6 +83,7 @@ func _ready() -> void:  # La carte se construit, dans l'ordre.
 	_habitants()                                              #    ... et les habitants.
 	ObjetAuSol.poser_objet(self, "champignon", Vector2i(24, 8), "cepes", 2)   # À ramasser : deux cèpes près de la vieille borne...
 	ObjetAuSol.poser_objet(self, "trefle", Vector2i(18, 19), "trefle")       # ... et un trèfle à quatre feuilles dans l'herbe.
+	_animaux()                                                # Les lapins (en dernier : sur des cases libres).
 
 
 # ------------------------------------------------------------------ 1. LE SOL
@@ -292,6 +295,54 @@ func _lieux() -> void:  # Les points d'intérêt du plan (numéros entre parenth
 				_poser("herbe_haute", Vector2i(x, y), 0)
 	# La passerelle de bois (9) : LARGE (2 rangées, 19 et 20), car le chemin fait 2 cases, centrée sur le ruisseau.
 	_pont(RANGEE_PONT, 2)
+
+
+# ------------------------------------------------------------------ 3 bis. UNE LISIÈRE PLUS VIVANTE (ajouté le 2026-12-06)
+# La coupe d'Osric (billot, bois de l'hiver, brouette), des pots d'herbes chez Ysolde, une caisse chez Willem,
+# et des lapins dans les prés du sud. RÈGLE : jamais sur un chemin ni devant une porte (tests/test_trajets_pnj.gd).
+
+# Pose un objet sur la PREMIÈRE case possible de la liste (même près d'une maison, où les cases sont « prises »).
+# Refusé : une case de chemin (entièrement en terre), d'eau, de forêt, une porte ou la case juste devant une porte.
+func _poser_si_possible(nom: String, candidates: Array, variante := 0) -> Decor:
+	var portes := {}                                          # Les portes et la case devant chacune : interdites.
+	for m in get_children().filter(func(n): return n is Maison):   # Chaque maison de la carte :
+		portes[m.case_porte()] = true                         #   sa porte,
+		portes[m.case_porte() + Vector2i.DOWN] = true         #   et la case juste devant.
+	var formes: Array = CatalogueDecors.fiche(nom).get("cases", CatalogueDecors.UNE)   # Les cases de l'objet (depuis l'ancrage).
+	for c in candidates:                                      # Chaque case proposée, dans l'ordre...
+		var ok := true                                        # (possible, jusqu'à preuve du contraire)
+		for f in formes:                                      # ... chaque case que l'objet couvrirait :
+			var cc: Vector2i = c + f                          #   la case sur la carte,
+			if not bords_en_cases().has_point(cc) or cases_chemin.get(cc, 0) == 15 or cases_eau.has(cc) or portes.has(cc) or cases_pont.has(cc) or occupants.has(cc):
+				ok = false                                    #   chemin, eau, porte, pont ou déjà occupée : non.
+		if ok:                                                # Toutes ses cases sont bonnes :
+			var d := _poser(nom, c, variante, true)           # Possible : posé (Decor.poser refuse encore un objet dans un autre).
+			if d:                                             #   s'il a bien été posé...
+				return d                                      # Posé : terminé.
+	return null                                               # Aucune case possible : rien.
+
+
+func _vie_de_lisiere() -> void:  # La coupe d'Osric, les pots d'Ysolde, la caisse de Willem.
+	# La coupe d'Osric : le billot où il fend son bois, le bois rangé pour l'hiver, sa brouette.
+	var billot := _poser_si_possible("billot", [Vector2i(34, 21), Vector2i(34, 22)])
+	if billot:                                                # (posé : sa phrase à lui)
+		billot.texte_perso = "Le billot d'Osric. La hache n'est pas la sienne : il en a emprunté une en attendant de retrouver la vieille."
+	_poser_si_possible("bois_empile", [Vector2i(32, 24), Vector2i(37, 24)])   # Le bois de l'hiver.
+	_poser_si_possible("brouette", [Vector2i(31, 26), Vector2i(34, 26)])      # Sa brouette.
+	# Chez la mère Ysolde : deux pots d'herbes de chaque côté de la porte.
+	for c in [Vector2i(5, 18), Vector2i(7, 18)]:              # (la porte est en 6, 18 : elle reste libre)
+		var pot := _poser_si_possible("jardiniere", [c], 2 if c.x == 5 else 1)
+		if pot:                                               # (posé : sa phrase à lui)
+			pot.texte_perso = "Un pot d'herbes de la mère Ysolde : menthe, sauge, thym... Ça sent bon quand on frôle les feuilles."
+	# Chez Willem : une caisse de provisions à côté de la guérite.
+	_poser_si_possible("caisse", [Vector2i(35, 6), Vector2i(36, 7)])          # La caisse.
+
+
+# Les lapins de garenne, dans les prés du sud : ils détalent quand on approche (voir monde/animal.gd).
+func _animaux() -> void:  # Trois lapins.
+	Animal.placer(self, "lapin", Vector2i(15, 25), Rect2i(14, 23, 9, 4))   # Deux lapins près des buissons à baies...
+	Animal.placer(self, "lapin", Vector2i(21, 26), Rect2i(14, 23, 9, 4))   # (le 2e)
+	Animal.placer(self, "lapin", Vector2i(34, 27), Rect2i(31, 26, 7, 3))   # ... et un près de la coupe d'Osric.
 
 
 # La clairière cachée (14) : le vieil oratoire de Sylve, un cercle de champignons, des lucioles la nuit.

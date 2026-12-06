@@ -36,7 +36,15 @@ const SORTIES := [
 	["VersHoraires", Rect2i(14, 0, 3, 1), HORAIRES, Vector2i(1, 11), NOM_HORAIRES],    # En haut (nord).
 	["VersScenes", Rect2i(14, 19, 3, 1), SCENES, Vector2i(1, 11), NOM_SCENES],         # En bas (sud).
 	["VersEmotes", Rect2i(0, 9, 1, 3), EMOTES, Vector2i(1, 11), NOM_EMOTES],           # À gauche (ouest).
+	["VersMeteo", Rect2i(26, 0, 3, 1), METEO, Vector2i(1, 11), NOM_METEO],             # En haut à droite (nord-est).
+	["VersBoutique", Rect2i(24, 19, 3, 1), BOUTIQUE, Vector2i(1, 11), NOM_BOUTIQUE],   # En bas à droite (sud-est).
 ]
+const BOUTIQUE := "res://jeu/essai/bac_a_sable_boutique.tscn"      # Le bac à sable de la boutique et du journal de quêtes.
+const NOM_BOUTIQUE := "Boutique et journal"
+const RETOUR_BOUTIQUE := Vector2i(25, 18)                          # Depuis la boutique : en bas à droite.
+const METEO := "res://jeu/essai/bac_a_sable_meteo.tscn"            # Le bac à sable de la météo et des saisons.
+const NOM_METEO := "Météo et saisons"
+const RETOUR_METEO := Vector2i(27, 1)                              # Depuis la météo : en haut à droite.
 # Où l'on revient dans le village, en venant de chaque bac à sable (juste à côté de la sortie, jamais dessus).
 const RETOUR_BAC := Vector2i(28, 10)                               # Depuis le bac à sable : bord droit.
 const RETOUR_HORAIRES := Vector2i(15, 1)                           # Depuis les horaires : en haut.
@@ -79,6 +87,7 @@ func _ready() -> void:
 	Terrain.chemin(terre, [Vector2(12, 10.5), Vector2(19, 10.5)], 4.0)     # la place, au carrefour,
 	Terrain.chemin(terre, [Vector2(5.5, 8), Vector2(5.5, 10.5)], 1.4)      # le petit chemin de la porte de l'atelier,
 	Terrain.chemin(terre, [Vector2(6.5, 10.5), Vector2(6.5, 12.5)], 1.4)   # et celui du panneau « Taille du texte ».
+	Terrain.chemin(terre, [Vector2(25.5, 10.5), Vector2(25.5, 21)], 2.0)   # le chemin du sud-est (boutique et journal).
 	Terrain.peindre(_couche("Terre"), terre, Terrain.TERRE)   # On peint toute la terre, avec de jolis bords.
 	super()                                            # La suite normale d'une zone (calques, tri...).
 	_sorties()                                         # D'abord les sorties (le panneau de direction les lit).
@@ -86,6 +95,7 @@ func _ready() -> void:
 	_panneau_taille()                                  # Le panneau « Taille du texte » (à gauche, en bas).
 	_decors()                                          # Un peu de vie : puits, banc, lampadaires, arbres.
 	_panneaux()                                        # Le panneau d'accueil et le panneau de direction.
+	_juke_box()                                        # Le juke-box (un orgue) : écouter toutes les musiques.
 
 
 # Les 3 sorties vers les bacs à sable (on part avec E, comme entre deux villages).
@@ -168,6 +178,22 @@ func _decors() -> void:
 		Decor.poser(self, "pommier", c, 0)
 
 
+# Le JUKE-BOX : un orgue au sud-est de la place. E ouvre la liste de toutes les musiques du jeu (voir juke_box.gd).
+const CASE_JUKE_BOX := Vector2i(21, 14)                           # Sa case (l'orgue fait 3 cases de large et 2 de haut).
+var juke_box: Decor                                               # L'orgue du juke-box.
+
+
+func _juke_box() -> void:
+	juke_box = Decor.poser(self, "orgue", CASE_JUKE_BOX, 0)       # L'orgue...
+	if juke_box == null:                                          # (Place prise : pas de juke-box, le test le dira.)
+		return
+	juke_box.name = "JukeBox"                                     # (son nom)
+	juke_box.verbe_perso = "Écouter"                              # Le mot au-dessus : « [E] Écouter ».
+	juke_box.sur_action = func():                                 # E : la fenêtre du juke-box s'ouvre.
+		var monde := get_tree().get_first_node_in_group("monde")  # (dans le monde, au-dessus du jeu)
+		JukeBox.ouvrir(monde if monde else self)
+
+
 # Le PANNEAU D'ACCUEIL (la liste des zones) et le PANNEAU DE DIRECTION (calculé d'après la carte).
 func _panneaux() -> void:
 	panneau_accueil = Decor.poser(self, "panneau", CASE_ACCUEIL, 1)   # Le grand panneau, au bord de la place...
@@ -190,6 +216,8 @@ func texte_accueil() -> String:
 		NOM_HORAIRES: "leur journée (F12 = +2 h)",
 		NOM_SCENES: "touches 1 et 2",
 		NOM_EMOTES: "touches 1 à 9 et 0",
+		NOM_METEO: "touches 1 à 5 et 0, F12 = +2 h",
+		NOM_BOUTIQUE: "acheter, vendre ; J = journal",
 		NOM_ATELIER: "créer son personnage",
 		NOM_TAILLE: "E pour la changer",
 	}

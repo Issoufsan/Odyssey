@@ -11,6 +11,7 @@ extends Node2D
 @export var exterieur := true      # Dehors = lumière selon l'heure ; dedans = lumière fixe.
 @export var lumiere_interieure := Color(1, 0.93, 0.82)   # La lumière d'un intérieur (bougies : un peu chaude).
 @export var ombres := false         # Vrai = ombres qui suivent l'heure (voir ombres.gd). Essai : le bac à sable seulement.
+@export var meteo := ""          # Le LIEU pour la météo (voir meteo.gd) : "village", "champs", "lisiere"... ("" = pas de météo).
 
 var occupants := {}                # case -> qui l'occupe (personnage, objet...).
 var sol: TileMapLayer              # Le calque du sol (donne la taille de la carte).
@@ -35,6 +36,8 @@ func _ready() -> void:
 		obstacles.z_index = -9   # (rochers plats pour l'instant ; les objets hauts seront triés comme les persos)
 	if ombres and Ombres.actives and get_node_or_null("Ombres") == null:   # Ombres demandées (et pas encore là) :
 		add_child(Ombres.new())                                              #   un seul nœud dessine toutes les ombres.
+	if meteo != "" and get_node_or_null("Meteo") == null:                 # Météo demandée (et pas encore là) :
+		add_child(Meteo.new())                                               #   un seul nœud dessine la pluie, la brume, les feuilles.
 
 
 # TRANSPARENCE AUTOMATIQUE : à chaque image, la carte prévient les objets proches du héros

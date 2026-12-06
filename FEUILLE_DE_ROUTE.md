@@ -11,14 +11,10 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 ## 📍 REPRISE (mis à jour à chaque étape : si Claude s'arrête d'un coup, tout est ici)
 - **Dernière mise à jour :** 2026-12-06, nuit. **Mode : AUTO.**
 - **Enregistré sur GitHub :** v0.1 ; sac, coffres, animaux, lampes, combat + cœurs, éléments ; village d'essai (F1/F2/F12) ; émotes et marqueurs de quête ; boîte de dialogue corrigée ; créateur fixe + Annuler ; **menu de départ (développeur)** + « Commencer l'histoire » ; look rechargé ; **1 703 sons et musiques** ; **110 packs graphiques LPC** (261 tests).
-- **En cours (5 agents, NON enregistrés) :**
-  1. chapitre 1 détaillé dans la bible (étapes, quêtes, mini-final à Valcreux) ;
-  2. sons branchés dans le jeu + juke-box au village d'essai ;
-  3. boutique (façon Minecraft) + journal de quêtes (touche J) ;
-  4. météo + saison (fin de l'été) au bac à sable, puis dans le jeu ;
-  5. Valcreux, champs et lisière plus vivants (nouveaux décors).
+- **Aussi enregistré :** chapitre 1 détaillé (bible) ; sons dans le jeu + juke-box ; boutique + journal (J) ; météo + saison (F11) ; décors plus vivants (307 tests).
+- **En cours :** rien.
 - **À la reprise (Claude) :** relancer les agents coupés, vérifier tests + captures, enregistrer, donner « quoi tester ».
-- **Ensuite :** combat complet (niveaux, points de stats, monstres visibles), sauvegarde, puis l'histoire (prologue).
+- **Ensuite :** combat complet (niveaux, points de stats, monstres visibles sur la carte), sauvegarde, dialogues à choix + affinités, puis l'histoire (prologue).
 - **Questions en attente :** celles que l'agent du chapitre 1 proposera.
 - **Quoi tester :** voir la fin du dernier message de Claude, ou `RAPPORTS.md`.
 

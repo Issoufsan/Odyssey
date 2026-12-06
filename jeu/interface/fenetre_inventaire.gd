@@ -69,6 +69,8 @@ static func ouvrir(parent: Node, r: Rangement = null) -> FenetreInventaire:
 		return deja                                              #   on garde celle-là.
 	var f := FenetreInventaire.new()                             # Une nouvelle fenêtre...
 	f.rangement = r                                              # ... pour ce coffre (ou le sac seul),
+	if r == null:                                                # (Le sac seul : on entend le sac s'ouvrir ; un coffre a son propre son.)
+		Sons.jouer_effet("sac_ouvrir")
 	parent.add_child(f)                                          # ... affichée.
 	return f                                                     # Renvoyée.
 
@@ -121,7 +123,7 @@ func _ready() -> void:
 	_construire_main()                                           # La pile tenue.
 	_construire_page()                                           # Le livre ouvert.
 	_creer_cases()                                               # Les cases des deux grilles.
-	curseur = [HAUT, 0] if rangement else [BAS, 0]               # Le curseur commence en haut à gauche.
+	curseur = [HAUT, 0] if a_une_grille_haut() else [BAS, 0]     # Le curseur commence en haut à gauche.
 	if rangement:                                                # Un coffre : son couvercle se lève,
 		rangement.animer_ouverture(true)
 		rangement.inventaire().change.connect(_maj)              #   et la fenêtre suit son contenu.
@@ -498,6 +500,8 @@ func fermer() -> void:
 	_rendre_main()
 	if rangement and is_instance_valid(rangement):
 		rangement.animer_ouverture(false)
+	elif rangement == null:                                      # Le sac seul : on l'entend se refermer.
+		Sons.jouer_effet("sac_fermer")
 	get_tree().paused = _pause_avant                             # Le jeu reprend.
 	ferme.emit()
 	get_parent().remove_child(self)                              # Elle quitte l'écran tout de suite...
@@ -520,13 +524,14 @@ func _rendre_main() -> void:
 
 # Déplace le curseur du clavier (on passe du coffre au sac en descendant).
 func deplacer_curseur(direction: Vector2i) -> void:
+	Sons.jouer_effet("menu_deplacer")                            # Petit « tic » du curseur.
 	var g: String = curseur[0]
 	var x: int = curseur[1] % COLONNES
 	var y: int = curseur[1] / COLONNES
 	x = clampi(x + direction.x, 0, COLONNES - 1)
 	y += direction.y
 	if y < 0:                                                    # Au-dessus de la grille :
-		if g == BAS and rangement:                               #   du sac, on monte dans le coffre.
+		if g == BAS and a_une_grille_haut():                     #   du sac, on monte dans le coffre (ou le stock d'une boutique).
 			g = HAUT
 			y = _rangees(HAUT) - 1
 		else:
@@ -539,6 +544,11 @@ func deplacer_curseur(direction: Vector2i) -> void:
 			y = _rangees(g) - 1
 	curseur = [g, mini(y * COLONNES + x, inv(g).taille() - 1)]
 	_maj()
+
+
+# Vrai s'il y a une grille en haut (un coffre ; la boutique, fenetre_boutique.gd, répond aussi vrai).
+func a_une_grille_haut() -> bool:
+	return rangement != null
 
 
 # Le nombre de rangées d'une grille.

@@ -87,6 +87,7 @@ static var _jeu_de_tuiles: TileSet       # Le jeu de tuiles des intérieurs, fab
 func _ready() -> void:  # Quand la carte arrive dans le jeu : elle se construit.
 	_preparer_calques()                  # Les calques "Sol", "Obstacles" et "Murs".
 	_construire_piece()                  # Le noir, le plancher, les murs, le bord, la porte.
+	meteo = "village"                    # La météo du village : rien de dessiné dedans, seulement la pluie entendue (étouffée).
 	super()                              # zone.gd : calques, tri devant/derrière...
 	obstacles.visible = false            # Les obstacles sont une carte invisible (les murs ont leur propre dessin).
 	meubler()                            # Les meubles (écrits par chaque intérieur).

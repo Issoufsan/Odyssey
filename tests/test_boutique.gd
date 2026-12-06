@@ -1,0 +1,212 @@
+# test_boutique.gd : les BOUTIQUES (jeu/objets/boutique.gd, donnees_boutiques.gd) et leur FENÊTRE façon Minecraft
+# (jeu/interface/fenetre_boutique.gd) : acheter, vendre, refus clairs, prix selon l'amitié, marchands de Valcreux.
+# Essayé dans le bac à sable « Boutique et journal » (village d'essai, F2, sortie sud-est).
+
+extends TestBase
+
+const BAC := "res://jeu/essai/bac_a_sable_boutique.tscn"
+const HEROS := "res://assets/graphismes/lpc/personnages/hero1/standard"
+const H := FenetreInventaire.HAUT
+const B := FenetreInventaire.BAS
+
+
+# Tout comme au début : sac vide, 0 pièce, stocks de départ, amitié 5 pour tous, aucune quête.
+func _remettre() -> void:
+	Sac.reinitialiser()
+	EtatHeros.reinitialiser()
+	Boutique.reinitialiser()
+	Amitie.reinitialiser()
+	Emotes.reinitialiser()
+	arbre().paused = false
+
+
+# La case d'un inventaire qui contient cet objet (-1 sinon).
+func _case_de(inv: Inventaire, id: String) -> int:
+	for i in inv.taille():
+		var p = inv.pile_a(i)
+		if p != null and p["id"] == id:
+			return i
+	return -1
+
+
+# ------------------------------------------------------------------ PRIX
+
+# Le prix d'achat baisse de 1 % par point d'amitié au-delà de 5 ; la vente = 40 % (arrondi en dessous, au moins 1).
+func test_prix_selon_amitie() -> void:
+	_remettre()
+	egal(Boutique.prix_achat("hachette", "essai"), 40, "Amitié 5 : le prix de base")
+	Amitie.regler("Marchande d'essai", 10)
+	egal(Boutique.prix_achat("hachette", "essai"), 38, "Amitié 10 : -5 % (40 → 38)")
+	Amitie.regler("Marchande d'essai", 7)
+	egal(Boutique.prix_achat("hachette", "essai"), 39, "Amitié 7 : -2 % (40 → 39)")
+	Amitie.regler("Marchande d'essai", 0)
+	egal(Boutique.prix_achat("hachette", "essai"), 40, "En dessous de 5 : pas de hausse")
+	Amitie.regler("Marchande d'essai", 25)
+	egal(Amitie.de("Marchande d'essai"), 10, "L'amitié ne dépasse pas 10")
+	egal(Boutique.prix_achat("hachette", "brunn"), 40, "L'amitié d'un marchand ne change pas les prix d'un autre")
+	egal(Boutique.prix_vente("hachette"), 16, "Vente : 40 % de 40")
+	egal(Boutique.prix_vente("pain"), 2, "Vente : 40 % de 6, arrondi en dessous")
+	egal(Boutique.prix_vente("plume"), 1, "Vente : au moins 1 pièce")
+	egal(Boutique.prix_vente("gourde"), 0, "Un objet sans prix ne se vend pas")
+	for m in DonneesBoutiques.MARCHANDS:                       # Chaque objet vendu par un marchand existe et a un prix.
+		for e in DonneesBoutiques.MARCHANDS[m]["stock"]:
+			verifier(CatalogueObjets.existe(e[0]), "%s vend « %s », absent du catalogue" % [m, e[0]])
+			verifier(Boutique.prix_de_base(e[0]) > 0, "%s vend « %s » sans prix" % [m, e[0]])
+	_remettre()
+
+
+# ------------------------------------------------------------------ ACHETER, VENDRE, REFUSER
+
+# Acheter : on paie, l'objet va dans le sac, le stock baisse.
+func test_acheter() -> void:
+	_remettre()
+	Sac.ajouter(Sac.PIECES, 20)
+	var etal := Boutique.stock("essai")
+	var i := _case_de(etal, "pain")
+	verifier(i >= 0, "La marchande d'essai vend du pain")
+	var r := Boutique.acheter("essai", i, 1)
+	egal(r["n"], 1, "Une miche achetée")
+	egal(Sac.pieces(), 14, "Le pain coûte 6 pièces")
+	egal(Sac.compter("pain"), 1, "Le pain est dans le sac")
+	egal(int(etal.pile_a(i)["n"]), 7, "Le stock baisse")
+	r = Boutique.acheter("essai", i, 5)                        # 5 de plus, mais seulement 14 pièces : 2 miches.
+	egal(r["n"], 2, "On n'achète que ce qu'on peut payer")
+	egal(Sac.pieces(), 2, "Il reste 2 pièces")
+	_remettre()
+
+
+# Refus : pas assez de pièces (rien ne change, message clair).
+func test_refus_pas_assez_de_pieces() -> void:
+	_remettre()
+	Sac.ajouter(Sac.PIECES, 3)
+	var i := _case_de(Boutique.stock("essai"), "pain")
+	var r := Boutique.acheter("essai", i, 1)
+	egal(r["n"], 0, "Sans assez de pièces, rien n'est acheté")
+	verifier("Pas assez de pièces" in str(r["message"]), "Le refus doit dire « Pas assez de pièces » (%s)" % r["message"])
+	egal(Sac.pieces(), 3, "Les pièces ne bougent pas")
+	egal(Sac.compter("pain"), 0, "Pas de pain dans le sac")
+	egal(int(Boutique.stock("essai").pile_a(i)["n"]), 8, "Le stock ne bouge pas")
+	_remettre()
+
+
+# Refus : sac plein (rien ne change, message clair).
+func test_refus_sac_plein() -> void:
+	_remettre()
+	Sac.ajouter(Sac.PIECES, 100)
+	Sac.ajouter("gourde", Sac.TAILLE_BESACE)                   # 12 gourdes (une par case) : le sac est plein.
+	verifier(Sac.contenu.est_plein(), "(le sac devrait être plein)")
+	var i := _case_de(Boutique.stock("essai"), "pain")
+	var r := Boutique.acheter("essai", i, 1)
+	egal(r["n"], 0, "Sac plein : rien n'est acheté")
+	verifier("plein" in str(r["message"]), "Le refus doit dire que le sac est plein (%s)" % r["message"])
+	egal(Sac.pieces(), 100, "Sac plein : on ne paie pas")
+	_remettre()
+
+
+# Vendre : 40 % du prix, la case du sac se vide, l'objet va dans le stock ; un objet sans prix est refusé.
+func test_vendre() -> void:
+	_remettre()
+	Sac.ajouter("hachette", 1)
+	Sac.ajouter("gourde", 1)
+	var i := _case_de(Sac.contenu, "hachette")
+	var r := Boutique.vendre("brunn", i, 1)
+	egal(r["n"], 1, "La hachette est vendue")
+	egal(Sac.pieces(), 16, "Vendue 40 % de 40 = 16 pièces")
+	egal(Sac.compter("hachette"), 0, "Elle n'est plus dans le sac")
+	egal(Boutique.stock("brunn").compter("hachette"), 2, "Elle est dans le stock du forgeron (on peut la racheter)")
+	r = Boutique.vendre("brunn", _case_de(Sac.contenu, "gourde"), 1)
+	egal(r["n"], 0, "La gourde d'Aldren ne se vend pas")
+	verifier("n'en veut pas" in str(r["message"]), "Le refus doit être clair (%s)" % r["message"])
+	egal(Sac.compter("gourde"), 1, "La gourde reste dans le sac")
+	_remettre()
+
+
+# ------------------------------------------------------------------ LA FENÊTRE (dans le bac à sable)
+
+# Parler à la marchande → « Acheter / vendre » → la fenêtre ; clic = acheter, Maj = une pile, refus en rouge ; prix sur les cases et au survol.
+func test_fenetre_boutique() -> void:
+	_remettre()
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(BAC, Vector2i(12, 10), Vector2i.UP, HEROS)   # Le héros juste sous la marchande, face à elle.
+	await arbre().process_frame
+	Sac.reinitialiser()                                        # (pas les 60 pièces de la 1re visite : on choisit)
+	Sac.ajouter(Sac.PIECES, 20)
+	var cible := monde.heros.cible_devant()
+	verifier(cible is Pnj and cible.marchand == "essai", "La marchande n'est pas devant le héros")
+	verifier(monde.heros.interagir(), "E ne fait rien devant la marchande")
+	verifier(monde.dialogue.ouverte, "La marchande ne parle pas")
+	egal(monde.dialogue.choix, ["Acheter / vendre", "Au revoir"], "La marchande propose « Acheter / vendre »")
+	monde.dialogue._choisir(0)                                 # « Acheter / vendre ».
+	await arbre().process_frame
+	var f := arbre().get_first_node_in_group("fenetre_inventaire") as FenetreBoutique
+	verifier(f != null, "« Acheter / vendre » n'ouvre pas la boutique")
+	if f == null:
+		_remettre()
+		return
+	verifier(arbre().paused, "Le jeu doit être en pause derrière la boutique")
+	var i := _case_de(f.inv(H), "pain")
+	egal(f.prix_haut[i].text, "6", "Le prix d'achat est écrit sur la case")
+	f.curseur = [H, i]
+	f._maj_bulle()
+	verifier("Prix : 6 pièces" in f.bulle_texte.text, "La bulle doit montrer le prix (%s)" % f.bulle_texte.text)
+	f.cliquer(H, i)                                            # Clic : une miche.
+	egal(Sac.compter("pain"), 1, "Un clic achète une miche")
+	egal(Sac.pieces(), 14, "La miche est payée")
+	egal(f.main, null, "En boutique, le clic n'attrape pas la pile")
+	var j := _case_de(Sac.contenu, "pain")
+	egal(f.prix_sac[j].text, "2", "Le prix de vente est écrit sur la case du sac")
+	f.transfert_rapide(H, i)                                   # Maj+clic : une pile (au plus ce qu'on peut payer : 2).
+	egal(Sac.compter("pain"), 3, "Maj : on achète autant que possible d'un coup")
+	f.cliquer(H, _case_de(f.inv(H), "hachette"))               # 40 pièces : refusé.
+	verifier("Pas assez" in f.dernier_refus, "Le refus doit s'afficher (%s)" % f.dernier_refus)
+	egal(f.message.get_theme_color("font_color"), FenetreBoutique.COULEUR_REFUS, "Le refus est écrit en rouge")
+	f.transfert_rapide(B, _case_de(Sac.contenu, "pain"))       # Maj sur le sac : toute la pile vendue (3 × 2).
+	egal(Sac.compter("pain"), 0, "Maj sur le sac : toute la pile est vendue")
+	egal(Sac.pieces(), 8, "3 miches vendues 2 pièces chacune")
+	f.fermer()
+	verifier(not arbre().paused, "Le jeu doit reprendre en fermant la boutique")
+	_remettre()
+
+
+# Un villageois qui n'est pas marchand ne propose pas « Acheter / vendre » ; la marchande avec une quête parle d'abord de la quête.
+func test_dialogue_marchand_ou_pas() -> void:
+	_remettre()
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(BAC, Vector2i(21, 10), Vector2i.UP, HEROS)   # Face à Maëlle (pas marchande).
+	await arbre().process_frame
+	monde.heros.interagir()
+	verifier(monde.dialogue.ouverte, "Maëlle ne parle pas")
+	egal(monde.dialogue.choix, [], "Maëlle ne doit pas proposer « Acheter / vendre »")
+	monde.dialogue.fermer()
+	_remettre()
+
+
+# À Valcreux : Mère Odile (boulangerie) et Brunn (forge) sont marchands, avec du pain/des gâteaux et des outils.
+func test_marchands_de_valcreux() -> void:
+	_remettre()
+	var attendus := {"res://jeu/cartes/valcreux/interieurs/boulangerie.tscn": ["Mère Odile", "odile", ["pain", "gateau"]],
+		"res://jeu/cartes/valcreux/interieurs/forge.tscn": ["Brunn le forgeron", "brunn", ["torche", "couteau", "hachette"]]}
+	for chemin in attendus:
+		var z: Zone = load(chemin).instantiate()
+		lanceur.add_child(z)
+		var p := z.get_node_or_null(attendus[chemin][0]) as Pnj
+		verifier(p != null, "%s : pas de « %s »" % [chemin.get_file(), attendus[chemin][0]])
+		if p:
+			egal(p.marchand, attendus[chemin][1], "%s doit tenir sa boutique" % attendus[chemin][0])
+			egal(Boutique.nom_marchand(p.marchand), p.nom_affiche, "Le nom du marchand doit être le même que dans le jeu (amitié)")
+		for id in attendus[chemin][2]:
+			verifier(Boutique.stock(attendus[chemin][1]).compter(id) > 0, "%s doit vendre « %s »" % [attendus[chemin][0], id])
+		z.free()
+	_remettre()
+
+
+# Le son : seulement si le gestionnaire « Sons » existe ; sinon rien (et pas d'erreur).
+func test_son_sans_erreur() -> void:
+	var n := Node.new()
+	lanceur.add_child(n)
+	Boutique.jouer_son(n, "pieces")                            # (avec ou sans Sons : pas d'erreur)
+	Boutique.jouer_son(null, "pieces")                         # (sans nœud : rien)
+	n.free()
+	verifier(true, "")

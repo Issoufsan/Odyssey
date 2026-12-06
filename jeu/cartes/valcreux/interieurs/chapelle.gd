@@ -24,8 +24,8 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	# --- LE CHŒUR (au fond) ---
 	poser("tapis_rouge", 4, 2)                # Le grand tapis rouge devant l'autel.
 	poser("table_longue", 4, 1)               # L'autel (3 cases)...
-	poser_sur("bougie", 4, 1, Vector2(6, -22))   # ... deux bougies,
-	poser_sur("bougie", 6, 1, Vector2(-6, -22))  # Encore une bougie, posée dessus.
+	poser_sur("bougie_animee", 4, 1, Vector2(6, -22))   # ... deux bougies,
+	poser_sur("bougie_animee", 6, 1, Vector2(-6, -22))  # Encore une bougie, posée dessus.
 	poser_sur("bouteilles", 5, 1, Vector2(0, -22), 1)  # ... la fiole d'huile sainte.
 	poser("candelabre", 3, 0)                 # Un chandelier de chaque côté.
 	poser("candelabre", 7, 0)  # Encore un chandelier.

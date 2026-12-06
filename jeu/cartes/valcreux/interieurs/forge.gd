@@ -42,4 +42,5 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	accrocher("epees_murales", 6, 40)         # Des épées finies, accrochées au mur.
 	lumiere(3, 3, 90.0, Color(1.0, 0.5, 0.25), 0.7, true)   # La lueur du métal chaud sur l'enclume.
 	# --- L'HABITANT ---
-	habitant("Brunn le forgeron", "gaspard", 5, 3, ["*Clang* *Clang*", "Le métal, c'est comme les gens : il faut le chauffer pour voir ce qu'il vaut."], Vector2i.DOWN, HorairesValcreux.BRUNN, "Forge")   # Pas là à midi ni le soir (il est à l'auberge).
+	var brunn := habitant("Brunn le forgeron", "gaspard", 5, 3, ["*Clang* *Clang*", "Le métal, c'est comme les gens : il faut le chauffer pour voir ce qu'il vaut."], Vector2i.DOWN, HorairesValcreux.BRUNN, "Forge")   # Pas là à midi ni le soir (il est à l'auberge).
+	brunn.marchand = "brunn"                      # Il vend des outils : torches, couteau, hachette (donnees_boutiques.gd).

@@ -46,7 +46,7 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	poser("coffre_bois", 11, 3)               # Le coffre au pied des lits.
 	# --- LA GRANDE TABLE DE FAMILLE ---
 	poser("grande_table", 5, 5)               # La grande table (2 x 2)...
-	poser_sur("bougie", 5, 5, Vector2(16, -40))   # ... une bougie,
+	poser_sur("bougie_animee", 5, 5, Vector2(16, -40))   # ... une bougie,
 	poser_sur("pain", 6, 5, Vector2(-8, -52), 5)  # ... une tarte aux pommes du verger,
 	poser("chaise", 4, 5, 2)                  # ... des chaises tout autour.
 	poser("chaise", 7, 5, 3)  # (la chaise de droite)

@@ -27,12 +27,9 @@ static var ecart_min := 1.5              # Secondes au moins entre deux bulles a
 # ------------------------------------------------------------------ LES MARQUEURS DE QUÊTE
 # Nom affiché du villageois -> son marqueur : "mission" (« ! » doré), "rendre" (« ? » doré), "plus_tard" (« ! » gris).
 # Rangé ici (et pas dans le villageois) : le même Maître Aldren existe dehors ET dans sa maison, il garde le même marqueur.
-# (Plus tard : rangé dans la sauvegarde.)
-const MARQUEURS_DEPART := {               # Au début du jeu : la petite quête de démonstration « Le chapeau de Léna ».
-	"Maître Aldren": "mission",           # Aldren a un service à te demander (« ! » doré).
-	"Léna": "plus_tard",                  # Léna aura besoin de toi... mais il faut d'abord parler à Aldren (« ! » gris).
-}
-static var marqueurs := MARQUEURS_DEPART.duplicate()   # Les marqueurs en ce moment.
+# LES MARQUEURS SUIVENT LES QUÊTES (jeu/systemes/quetes.gd) : au départ, les marqueurs « avant » de chaque quête
+# (donnees_quetes.gd : Aldren « ! » doré, Léna « ! » gris), puis ceux de chaque étape. (Sauvegarde : Quetes.vers_donnees.)
+static var marqueurs := Quetes.marqueurs_depart()   # Les marqueurs en ce moment.
 
 # Les SOUVENIRS : ce que le héros a vu (ex : souvenirs["chapeau"] = vrai quand il a regardé l'épouvantail).
 static var souvenirs := {}
@@ -68,7 +65,8 @@ const PAROLES_APRES := {
 
 # Remet tout comme au début du jeu (nouvelle partie, tests).
 static func reinitialiser() -> void:
-	marqueurs = MARQUEURS_DEPART.duplicate()               # Les marqueurs du début...
+	Quetes.reinitialiser()                                 # Aucune quête commencée...
+	marqueurs = Quetes.marqueurs_depart()                  # ... les marqueurs du début...
 	souvenirs = {}                                         # ... aucun souvenir...
 	ecart_min = 1.5                                        # ... et l'écart normal entre deux bulles.
 
@@ -94,6 +92,9 @@ static func paroles(nom: String) -> Array:
 	var etat := marqueur_de(nom)                           # Son marqueur...
 	if PAROLES_MARQUEUR.has(nom) and PAROLES_MARQUEUR[nom].has(etat):
 		return PAROLES_MARQUEUR[nom][etat]                 # ... il a quelque chose à dire pour ce marqueur.
+	var de_quete := Quetes.paroles(nom)                    # Une quête générique (donnees_quetes.gd) le fait parler ?
+	if not de_quete.is_empty():
+		return de_quete
 	for cle in PAROLES_APRES:                              # Une quête finie qui change ce qu'il dit ?
 		if souvenirs.get(cle, false) and PAROLES_APRES[cle].has(nom):
 			return PAROLES_APRES[cle][nom]
@@ -104,28 +105,25 @@ static func paroles(nom: String) -> Array:
 static func souvenir_vu(cle: String) -> void:
 	souvenirs[cle] = true                                  # On s'en souvient.
 	if cle == "chapeau" and not souvenirs.get("chapeau_rendu", false):   # Le chapeau de Léna, pas encore rendu :
-		changer_marqueur("Léna", "rendre")                 # « ? » doré : il faut aller le lui dire.
+		Quetes.aller_a_etape("chapeau_lena", 2)            # « Dis-le à Léna » : son « ? » doré (marqueurs de l'étape).
 
 
 # Le héros vient de finir de parler à ce villageois : la quête avance. Renvoie l'émote à jouer ("" = aucune).
 static func apres_discussion(nom: String) -> String:
 	var etat := marqueur_de(nom)                           # Son marqueur pendant la discussion.
 	if etat == "" or not PAROLES_MARQUEUR.has(nom) or not PAROLES_MARQUEUR[nom].has(etat):
-		return ""                                          # Pas de marqueur (ou rien de dit pour lui) : rien ne change.
-	match [nom, etat]:
+		return Quetes.apres_discussion(nom)                # Pas de réplique ici : peut-être une quête générique (donnees_quetes.gd).
+	match [nom, etat]:                                     # « Le chapeau de Léna » (ses marqueurs : donnees_quetes.gd) :
 		["Maître Aldren", "mission"]:                      # Aldren t'a demandé d'aller voir Léna :
 			changer_marqueur("Maître Aldren", "")          #   son « ! » disparaît,
-			if marqueur_de("Léna") == "plus_tard":         #   et celui de Léna devient doré (la mission est disponible).
-				changer_marqueur("Léna", "mission")
+			Quetes.ajouter("chapeau_lena")                 #   la quête commence (étape 0 : Léna « ! » doré), si ce n'est déjà fait.
 			return "✦"                                     #   (Petite étincelle : « bonne idée ! ».)
 		["Léna", "mission"]:                               # Léna t'a expliqué : son « ! » disparaît (tu cherches le chapeau).
-			changer_marqueur("Léna", "")
+			Quetes.aller_a_etape("chapeau_lena", 1)
 			return "💧"                                    #   (Elle est encore inquiète.)
 		["Léna", "rendre"]:                                # Tu lui as dit où est son chapeau :
-			changer_marqueur("Léna", "")                   #   plus de marqueur,
 			souvenirs["chapeau_rendu"] = true              #   la quête est finie,
-			if marqueur_de("Maître Aldren") == "mission":  #   (et Aldren n'a plus besoin de te le demander).
-				changer_marqueur("Maître Aldren", "")
+			Quetes.terminer("chapeau_lena")                #   plus de marqueur (ni Léna, ni Aldren).
 			return "♥"                                     #   elle est contente : un cœur !
 	return ""
 

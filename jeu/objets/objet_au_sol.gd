@@ -103,6 +103,7 @@ func ramasser(monde: Monde = null) -> int:
 			monde.dialogue.ouvrir(["Ton sac est plein. Fais de la place (touche I) pour ramasser : %s." % nom_affiche()])
 		return 0
 	Sac.noter_pris(cle, pris)                                    # On retient ce qui a été pris (ne reviendra pas).
+	Sons.jouer_effet("pieces" if objet == Sac.PIECES else "ramasser")   # Un tintement (pièces) ou un petit « pop » (objet).
 	var parent := get_parent()                                   # La carte.
 	MessageFlottant.montrer(parent, position + Vector2(16, -26), "+%d %s" % [pris, CatalogueObjets.nom(objet, pris)])   # « +1 Pomme ».
 	if reste > 0:                                                # Il en reste par terre :

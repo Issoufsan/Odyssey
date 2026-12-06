@@ -23,6 +23,7 @@ var nom_du_lieu: Label             # Le nom du lieu affiché quelques secondes e
 var bandeau: PanelContainer        # Le bandeau en bas : « → Hautegarde [E] », « Boulangerie [E] »...
 var texte_du_bandeau: Label
 var hud: Hud                       # Le petit affichage en haut à gauche (cœurs, pièces).
+var bandeau_objectif: BandeauObjectif   # L'objectif d'une quête qui change, affiché quelques secondes en haut.
 var _dernier_nom := ""             # Le dernier nom affiché (on ne le répète pas en revenant dans la même zone).
 
 
@@ -81,6 +82,8 @@ func _ready() -> void:
 	couche.add_child(bandeau)
 	dialogue = BoiteDialogue.new()                         # La boîte de dialogue (une seule pour tout le jeu).
 	add_child(dialogue)
+	bandeau_objectif = BandeauObjectif.new()               # Le bandeau « nouvel objectif » des quêtes, en haut de l'écran.
+	add_child(bandeau_objectif)
 	Horloge.nuit_changee.connect(_allumer_eclairages)      # À la tombée de la nuit : lanternes et fenêtres.
 	_appliquer_taille_texte()                              # Les polices du réglage « taille du texte »...
 	Reglages.taille_texte_changee.connect(_appliquer_taille_texte)   # ... et à chaque changement.
@@ -164,6 +167,9 @@ func _process(_delta: float) -> void:
 func _maj_lumiere() -> void:
 	if zone:
 		lumiere.color = Horloge.couleur() if zone.exterieur else zone.lumiere_interieure
+		var meteo := zone.get_node_or_null("Meteo") as Meteo   # La météo de la carte (si elle en a une) :
+		if meteo and zone.exterieur:                           # dehors, elle grise, assombrit, réchauffe (saison), éclaire (éclair).
+			lumiere.color = meteo.teinter(lumiere.color)
 
 
 # Allume (ou éteint) tout ce qui éclaire la nuit : lanternes, fenêtres...

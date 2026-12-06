@@ -40,6 +40,7 @@ func entrer_dans(nouvelle_zone: Zone, c: Vector2i, direction: Vector2i) -> void:
 # Fin d'un pas : s'il arrive sur une sortie (qu'on traverse en marchant), il voyage.
 func _finir_pas() -> void:
 	super()
+	Sons.jouer_pas(zone, case, vitesse > VITESSE_MARCHE)      # Un bruit de pas selon le sol (herbe, terre, bois...).
 	var sortie := zone.sortie_a(case)
 	if sortie and not sortie.demande_action:                  # (Rare : sortie où l'on part en marchant dessus.)
 		var monde := get_tree().get_first_node_in_group("monde") as Monde
@@ -68,6 +69,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		var monde := _monde()
 		if monde:
 			FenetreInventaire.ouvrir(monde)                       # La fenêtre du sac (le jeu se met en pause).
+			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("journal") and not bloque():   # J (manette : Select) : le journal de quêtes.
+		var monde := _monde()
+		if monde:
+			JournalQuetes.ouvrir(monde)                           # Le parchemin du journal (le jeu se met en pause).
 			get_viewport().set_input_as_handled()
 
 
@@ -105,8 +111,12 @@ func interagir() -> bool:
 		return false
 	if cible is Pnj:
 		cible.parler(self)                                    # Le villageois se tourne vers le héros et parle.
-		monde.dialogue.ouvrir(cible.repliques_pour(self), cible.nom_affiche)
+		var boutique: bool = cible.marchand != "" and Emotes.paroles(cible.nom_affiche).is_empty()   # Un marchand (sans quête à dire) :
+		monde.dialogue.ouvrir(cible.repliques_pour(self), cible.nom_affiche, ["Acheter / vendre", "Au revoir"] if boutique else [])
 		monde.dialogue.fini.connect(cible.fin_de_discussion, CONNECT_ONE_SHOT)
+		if boutique:                                          #   « Acheter / vendre » ouvre sa boutique (fenetre_boutique.gd).
+			var id_marchand: String = cible.marchand
+			monde.dialogue.choisi.connect(func(i): if i == 0: FenetreBoutique.ouvrir_boutique(monde, id_marchand), CONNECT_ONE_SHOT)
 	elif cible is ObjetAuSol:                                 # Un objet par terre : on le ramasse.
 		cible.ramasser(monde)
 		_dernier_etat = []                                    # (l'étiquette « Ramasser » disparaît tout de suite)
@@ -136,6 +146,7 @@ func interagir() -> bool:
 func entrer(maison: Maison) -> void:
 	var monde := _monde()
 	if monde:
+		Sons.jouer_effet("porte_ouvrir")                      # La porte s'ouvre (on l'entend).
 		monde.voyager(maison.interieur, maison.case_interieur, Vector2i.UP)
 
 
@@ -143,6 +154,8 @@ func entrer(maison: Maison) -> void:
 func partir(sortie: Sortie) -> void:
 	var monde := _monde()
 	if monde:
+		if zone and not zone.exterieur:                       # On sort d'un bâtiment : la porte se referme derrière nous.
+			Sons.jouer_effet("porte_fermer")
 		monde.voyager(sortie.cible(), sortie.case_arrivee, sortie.regard_arrivee, sortie.trajet_long, sortie.nom_destination)
 
 

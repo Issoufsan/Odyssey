@@ -24,7 +24,7 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	# --- LE COIN DES LITS (à gauche) ---
 	poser("lit", 0, 1, 2).action = "dormir"       # Le lit du héros (draps blancs), la tête contre le mur : on peut y dormir.
 	poser("petite_table", 1, 0)                   # La table de chevet, entre les deux lits...
-	poser_sur("bougie", 1, 0, Vector2(0, -18))    # ... avec sa bougie.
+	poser_sur("bougie_animee", 1, 0, Vector2(0, -18))    # ... avec sa bougie.
 	poser("lit", 2, 1, 1)                         # Le lit d'Aldren (couverture rouge).
 	Rangement.poser_coffre(self, ici(0, 3), "coffre_heros", [["tunique", 1], ["gourde", 1], ["pain", 2], ["pieces", 5]], "Tes affaires")   # Le coffre au pied de ton lit (« [E] Ouvrir »).
 	accrocher("fenetre", 0, 30)                   # Une fenêtre au-dessus du lit du héros.
@@ -45,7 +45,7 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	accrocher("cordes", 8, 6)                     # Des cordes d'explorateur, sous les cartes.
 	# --- LA TABLE (à droite, au milieu) ---
 	poser("table_ronde", 8, 4)                    # La table ronde (2 x 2)...
-	poser_sur("bougie", 8, 4, Vector2(16, -30))   # ... une bougie au milieu,
+	poser_sur("bougie_animee", 8, 4, Vector2(16, -30))   # ... une bougie au milieu,
 	poser_sur("pain", 9, 4, Vector2(-8, -28), 1)  # ... une miche de pain,
 	poser("chaise", 7, 4, 2)                      # ... une chaise de chaque côté.
 	poser("chaise", 10, 4, 3)  # Encore une chaise.

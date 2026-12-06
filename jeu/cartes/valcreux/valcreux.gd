@@ -41,6 +41,7 @@ func _init() -> void:
 func _ready() -> void:
 	# Ombres qui suivent l'heure : validées au bac à sable (tests + images), donc activées ici.
 	ombres = true
+	meteo = "village"                                         # Météo + saison (voir meteo.gd), validées au bac à sable.
 	hasard.seed = 2026
 	_sol()
 	super()                                                   # zone.gd : calques, tri devant/derrière...
@@ -48,6 +49,7 @@ func _ready() -> void:
 	_place_et_rues()
 	_coins_de_vie()
 	_foret()
+	_village_vivant()                                         # Plus de vie : foin, bois, outils, linge, pots de fleurs.
 	_herbe_et_fleurs()
 	_sorties()
 	_panneaux()                                               # Les panneaux (leur texte est calculé d'après les sorties).
@@ -267,6 +269,61 @@ func _coins_de_vie() -> void:
 		if hasard.randf() < 0.05:
 			_poser("nenuphars", c, -1, true)
 	_pont(14, 2)                                              # Le pont de bois vers chez Aldren : LARGE (2 rangées, 14 et 15), car la route fait 2 cases.
+
+
+# ------------------------------------------------------------------ 3 bis. UN VILLAGE PLUS VIVANT (ajouté le 2026-12-06)
+# Fin d'été, début d'automne : on rentre le foin, on empile le bois pour l'hiver, le linge sèche, des outils traînent.
+# RÈGLE : jamais en plein sur un chemin, ni devant une porte, ni dans la forêt : les trajets des villageois
+# restent libres (vérifié par tests/test_trajets_pnj.gd, qui suit chaque emploi du temps).
+
+# Pose un objet sur la PREMIÈRE case possible de la liste (même près d'une maison, où les cases sont « prises »).
+# Refusé : une case de chemin (entièrement en terre), d'eau, de forêt, une porte ou la case juste devant une porte.
+func _poser_si_possible(nom: String, candidates: Array, variante := 0) -> Decor:
+	var portes := {}                                          # Les portes et la case devant chacune : interdites.
+	for m in get_children().filter(func(n): return n is Maison):   # Chaque maison de la carte :
+		portes[m.case_porte()] = true                         #   sa porte,
+		portes[m.case_porte() + Vector2i.DOWN] = true         #   et la case juste devant.
+	var formes: Array = CatalogueDecors.fiche(nom).get("cases", CatalogueDecors.UNE)   # Les cases de l'objet (depuis l'ancrage).
+	for c in candidates:                                      # Chaque case proposée, dans l'ordre...
+		var ok := true                                        # (possible, jusqu'à preuve du contraire)
+		for f in formes:                                      # ... chaque case que l'objet couvrirait :
+			var cc: Vector2i = c + f                          #   la case sur la carte,
+			if not bords_en_cases().has_point(cc) or cases_chemin.get(cc, 0) == 15 or cases_eau.has(cc) or portes.has(cc) or cases_pont.has(cc) or occupants.has(cc):
+				ok = false                                    #   chemin, eau, porte, pont ou déjà occupée : non.
+		if ok:                                                # Toutes ses cases sont bonnes :
+			var d := _poser(nom, c, variante, true)           # Possible : posé (Decor.poser refuse encore un objet dans un autre).
+			if d:                                             #   s'il a bien été posé...
+				return d                                      # Posé : terminé.
+	return null                                               # Aucune case possible : rien.
+
+
+func _village_vivant() -> void:  # Les petits objets de la vie de tous les jours.
+	# Chez Aldren : le bois de l'hiver contre le mur, le billot, des outils, la brouette du potager, le linge au soleil.
+	_poser_si_possible("bois_empile", [Vector2i(9, 12), Vector2i(9, 11)])   # Le bois, contre le mur est.
+	_poser_si_possible("billot", [Vector2i(9, 10), Vector2i(10, 11)])        # Le billot, juste derrière.
+	var outils := _poser_si_possible("outils_mur", [Vector2i(3, 15), Vector2i(4, 15)], 0)
+	if outils:                                                # (posés : leur phrase à eux)
+		outils.texte_perso = "La pelle et le râteau d'Aldren. « Un explorateur doit savoir creuser », dit-il toujours."
+	var brouette := _poser_si_possible("brouette", [Vector2i(5, 23), Vector2i(4, 23)])
+	if brouette:                                              # (posée : sa phrase à elle)
+		brouette.texte_perso = "La brouette d'Aldren, pleine de terre du potager. Sa roue grince depuis des années."
+	_poser_si_possible("corde_a_linge", [Vector2i(5, 25), Vector2i(6, 24)])  # Le linge qui sèche dans le pré.
+	# Le petit marché : un tonneau de pommes à côté du grand étal.
+	_poser_si_possible("tonneau", [Vector2i(20, 22), Vector2i(20, 23)])     # (seulement si la case n'est pas en plein chemin)
+	# Le pré du nord : on rentre le foin (une charrette chargée, des bottes).
+	_poser_si_possible("charrette_foin", [Vector2i(37, 6), Vector2i(36, 6)])   # La charrette chargée...
+	_poser_si_possible("botte_longue", [Vector2i(37, 8), Vector2i(38, 8)])     # ... et une botte tombée.
+	# Grand-rue : des pots de fleurs devant les maisons de Mira et de Léna, et chez le doyen.
+	for c in [Vector2i(47, 19), Vector2i(52, 19), Vector2i(25, 36), Vector2i(29, 36)]:   # (jamais devant une porte)
+		_poser_si_possible("jardiniere", [c], (c.x + c.y) % 3)   # Une jardinière (roses, orange ou bleue).
+	# Derrière la forge et les maisons du rang sud : bois, billot, tonneau, brouette.
+	_poser_si_possible("bois_empile", [Vector2i(29, 33), Vector2i(28, 33), Vector2i(27, 34), Vector2i(31, 33)])   # Le bois de la forge.
+	_poser_si_possible("billot", [Vector2i(37, 32), Vector2i(38, 32)])       # Le billot, près des rondins.
+	_poser_si_possible("tonneau", [Vector2i(51, 28), Vector2i(50, 28)])      # Un tonneau chez les parents de Joren.
+	_poser_si_possible("charrette", [Vector2i(44, 30), Vector2i(44, 31)])     # Une vieille charrette garée dans la ruelle.
+	_poser_si_possible("brouette", [Vector2i(49, 31), Vector2i(50, 31)])     # Une brouette dans leur jardin.
+	# À côté de l'enclos à moutons : les bottes de foin pour l'hiver.
+	_poser_si_possible("bottes_empilees", [Vector2i(36, 34), Vector2i(36, 33)])   # Les bottes empilées.
 
 
 # Forêt dense sur les bords (sauf aux sorties). On ne peut pas y entrer : les cases sont bloquées.

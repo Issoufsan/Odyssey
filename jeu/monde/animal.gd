@@ -1,6 +1,6 @@
-# animal.gd : un ANIMAL vivant (poule, coq, mouton, chat, oiseau).
+# animal.gd : un ANIMAL vivant (poule, coq, mouton, chat, oiseau, cochon, porcelet, lapin).
 # Il se promène dans sa zone (son enclos) sans jamais en sortir, fait des pauses, picore ou broute,
-# bat des ailes, dort la nuit (ou au soleil, pour le chat). Les oiseaux s'envolent quand on approche.
+# bat des ailes, dort la nuit (ou au soleil, pour le chat). Les oiseaux s'envolent et les lapins détalent quand on approche.
 # On peut le regarder : « [E] Regarder » donne une petite phrase (« Une poule. Elle te fixe d'un air suspicieux. »).
 #
 # POURQUOI « extends Decor » ? Le héros sait déjà regarder un décor (touche E, étiquette « Regarder ») :
@@ -104,6 +104,47 @@ const ESPECES := {
 		"phrases": ["Un moineau sautille dans l'herbe."],
 		"phrases_dort": [],
 	},
+	# --- Ajoutés le 2026-12-06 (« Pigs Rework » et « Bunny Rabbit », licences dans les CREDITS des dossiers) ---
+	"cochon": {
+		"image": DOSSIER + "cochons/PNG/64x64/pig.png",                  # Le cochon (3 images par direction).
+		"image_action": DOSSIER + "cochons/PNG/64x64/pig.png",           # (pas d'images à part : il renifle sur place)
+		"cellule": 64, "colonne0": 0, "nb_images": 3, "pied": 62,        # Images de 64 px, pattes tout en bas.
+		"lignes": {HAUT: 0, DROITE: 1, BAS: 2, GAUCHE: 3},               # Haut, droite, bas, gauche (vérifié sur la planche).
+		"action": [0, 1, 1, 0, 0], "vitesse_action": 3.0,                # Il piétine en reniflant le sol.
+		"vitesse": 16.0,                                                 # Il marche lentement.
+		"envies": {"marche": 2, "action": 3, "pause": 4},                # Surtout ne rien faire.
+		"dort_la_nuit": true, "bloque": true,                            # Il dort la nuit ; on ne passe pas au travers.
+		"phrases": ["Un cochon des Gaudin. Il fouille la boue avec son groin, très content de lui.",
+			"« Groin ! » Le cochon renifle tes chaussures, au cas où elles se mangeraient."],
+		"phrases_dort": ["Le cochon ronfle, couché dans la paille. Il rêve sûrement de pommes."],
+	},
+	"porcelet": {
+		"image": DOSSIER + "cochons/PNG/48x64/piglet.png",               # Le porcelet (images de 48 x 64 px).
+		"image_action": DOSSIER + "cochons/PNG/48x64/piglet.png",        # (pareil)
+		"cellule": 48, "cellule_h": 64, "colonne0": 0, "nb_images": 3, "pied": 62,   # 48 de large, 64 de haut.
+		"lignes": {HAUT: 0, DROITE: 1, BAS: 2, GAUCHE: 3},               # Comme le cochon.
+		"action": [0, 1, 0, 1, 0], "vitesse_action": 5.0,                # Il piétine, tout excité.
+		"vitesse": 26.0,                                                 # Il trottine plus vite que les grands.
+		"envies": {"marche": 4, "action": 2, "pause": 2},                # Il bouge tout le temps.
+		"dort_la_nuit": true, "bloque": true,                            # Il dort la nuit ; on ne passe pas au travers.
+		"phrases": ["Un porcelet tout rose. Il court partout, puis s'arrête net pour te regarder."],
+		"phrases_dort": ["Le porcelet dort, serré contre la paille."],
+	},
+	"lapin": {
+		"image": DOSSIER + "lapin/lapin_grille.png",                     # Le lapin, rangé en grille régulière de 40 px.
+		"image_action": DOSSIER + "lapin/lapin_grille.png",              # (même planche)
+		"cellule": 40, "colonne0": 0, "nb_images": 4, "pied": 37,        # 4 images de saut, puis 4 images assis.
+		"lignes": {HAUT: 0, GAUCHE: 1, BAS: 2, DROITE: 3},               # Haut, gauche, bas, droite.
+		"lignes_vol": {HAUT: 0, GAUCHE: 1, BAS: 2, DROITE: 3},           # Quand il détale : les mêmes lignes (il saute).
+		"action": [4, 5, 4, 6, 7, 6, 4], "vitesse_action": 5.0,          # Assis, il grignote et remue les oreilles.
+		"vitesse": 45.0,                                                 # Petits bonds rapides.
+		"envies": {"marche": 3, "action": 4, "pause": 3},                # Il grignote souvent.
+		"dort_la_nuit": true, "bloque": false,                           # La nuit, il est dans son terrier (invisible).
+		"fuit": true,                                                    # Il détale quand le héros approche (comme l'oiseau s'envole).
+		"teinte": Color(0.82, 0.68, 0.54),                               # Brun clair : un lapin de garenne (le dessin est blanc).
+		"phrases": ["Un lapin de garenne. Il remue le nez."],
+		"phrases_dort": [],
+	},
 }
 
 var espece := "poule"              # Quelle espèce (une clé de ESPECES).
@@ -175,7 +216,7 @@ func construire() -> void:
 	ombre_sol.name = "OmbreSol"
 	ombre_sol.texture = Ombres.tache()                                 # ... une tache ronde et floue,
 	ombre_sol.modulate = Color(0, 0, 0, 0.28)                          # ... noire et légère,
-	var largeur := 34.0 if espece == "mouton" else 18.0                # ... plus large sous un mouton,
+	var largeur := 34.0 if espece in ["mouton", "cochon"] else 18.0    # ... plus large sous un mouton ou un cochon,
 	ombre_sol.scale = Vector2(largeur / 32.0, largeur * 0.4 / 32.0) * esp.get("echelle", 1.0)   # ... aplatie,
 	ombre_sol.position = Vector2(0, PIED)                              # ... sous ses pattes.
 	add_child(ombre_sol)                                               # (ajoutée en premier : dessinée dessous)
@@ -259,12 +300,17 @@ func _nuit() -> bool:
 	return Horloge.est_nuit()
 
 
+# Vrai pour un animal qui se sauve quand le héros approche (l'oiseau s'envole, le lapin détale).
+func _fuyard() -> bool:
+	return espece == "oiseau" or esp.get("fuit", false)
+
+
 # Choisit sa prochaine activité, au hasard (selon les envies de son espèce).
 func _choisir() -> void:
 	corps.scale = Vector2.ONE * esp.get("echelle", 1.0)                # Il reprend sa taille normale...
 	corps.position = Vector2(0, PIED)                                  # ... et les pattes au sol.
 	if esp["dort_la_nuit"] and _nuit():                                # La nuit :
-		if espece == "oiseau":                                         #   l'oiseau va dormir dans les arbres :
+		if _fuyard():                                                  #   l'oiseau va dormir dans les arbres (le lapin, au terrier) :
 			visible = false                                            #   on ne le voit plus,
 			etat = "parti"
 			_temps_etat = 5.0                                          #   (on revérifie de temps en temps)
@@ -341,21 +387,25 @@ func _commencer_pas() -> bool:
 # À chaque image : il avance, il anime, il change d'activité quand c'est le moment.
 func _process(delta: float) -> void:
 	_temps_total += delta                                              # Le temps passe.
-	if espece == "oiseau":                                             # L'oiseau surveille le héros.
+	if _fuyard():                                                      # L'oiseau (et le lapin) surveille le héros.
 		_surveiller_heros()
 	match etat:
 		"marche":                                                      # Il marche :
 			_avance += delta * esp["vitesse"] / Personnage.TAILLE_CASE #   un peu plus loin,
 			position = _de.lerp(_vers, minf(_avance, 1.0)).round()     #   (au pixel près)
-			if espece == "oiseau":                                     #   (l'oiseau avance en sautillant)
+			if _fuyard():                                              #   (l'oiseau et le lapin avancent en sautillant)
 				corps.position.y = PIED - absf(sin(_avance * PI)) * 4.0
 			if _avance >= 1.0:                                         #   arrivé :
 				_pas_restants -= 1
 				if _pas_restants <= 0 or not _commencer_pas():         #   encore un pas, ou c'est fini.
 					position = _vers
 					_choisir()
-		"envol":                                                       # L'oiseau s'envole :
-			position += Vector2(_sens_vol * 110.0, -80.0) * delta      #   en biais, vers le haut,
+		"envol":                                                       # L'oiseau s'envole (le lapin détale) :
+			if espece == "oiseau":                                     #   l'oiseau : en biais, vers le haut,
+				position += Vector2(_sens_vol * 110.0, -80.0) * delta
+			else:                                                      #   le lapin : à toute vitesse, au ras du sol, en bonds.
+				position += Vector2(_sens_vol * 150.0, 0.0) * delta
+				corps.position.y = PIED - absf(sin(_temps_total * 14.0)) * 6.0
 			modulate.a = maxf(0.0, _temps_etat / 1.4)                  #   et il s'efface au loin.
 			_temps_etat -= delta
 			if _temps_etat <= 0.0:                                     #   Parti :
@@ -441,8 +491,9 @@ func _afficher() -> void:
 				corps.scale.y = 0.88 * esp.get("echelle", 1.0)
 			else:                                                      # La poule, blottie (un peu écrasée).
 				corps.scale.y = 0.82 * esp.get("echelle", 1.0)
+	var haut_cellule: int = esp.get("cellule_h", cellule)              # (le porcelet a des images plus hautes que larges)
 	dessin.texture = Decor._texture(planche)                           # La bonne planche...
-	dessin.region_rect = Rect2(x0 + colonne * cellule, ligne * cellule, cellule, cellule)   # ... et la bonne image.
+	dessin.region_rect = Rect2(x0 + colonne * cellule, ligne * haut_cellule, cellule, haut_cellule)   # ... et la bonne image.
 
 
 # ------------------------------------------------------------------ LES OISEAUX
@@ -481,7 +532,7 @@ func _revenir() -> void:
 	visible = true
 	case = depart_case
 	_vers = Personnage.centre(depart_case)                             # Où il se pose...
-	_de = _vers + Vector2(-_sens_vol * 90.0, -70.0)                    # ... en venant d'en haut, de côté.
+	_de = _vers + Vector2(-_sens_vol * 90.0, -70.0 if espece == "oiseau" else 0.0)   # ... en venant de côté (d'en haut pour l'oiseau).
 	position = _de
 	_avance = 0.0
 	etat = "atterrit"

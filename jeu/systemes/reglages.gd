@@ -5,6 +5,7 @@ extends Node  # Un simple nœud, sans image.
 
 signal zoom_change  # Envoyé quand le zoom change (la caméra et l'interface s'adaptent).
 signal taille_texte_changee  # Envoyé quand la taille du texte change (dialogues, bandeau, étiquettes s'adaptent).
+signal volume_change  # Envoyé quand un volume change (le gestionnaire audio Sons règle ses bus).
 
 const FICHIER := "user://reglages.cfg"  # Où on enregistre les réglages (dossier du joueur, géré par Godot).
 
@@ -26,6 +27,8 @@ var zoom := "normal"          # Le zoom choisi.
 var taille_texte := "normal"  # La taille du texte choisie.
 var echelle_forcee := 0.0     # Utilisé SEULEMENT par les tests (qui tournent sans fenêtre) : simule un écran.
 var plein_ecran := false      # Vrai = le jeu prend tout l'écran.
+const BUS_SON := ["Musique", "Ambiance", "Effets", "Voix"]   # Les 4 volumes du son (un bus audio chacun, voir sons.gd).
+var volumes := {"Musique": 0.8, "Ambiance": 0.8, "Effets": 0.8, "Voix": 0.8}   # Leur volume, de 0 (muet) à 1 (plein).
 
 
 # Appelée au lancement : on relit les réglages enregistrés, puis on les applique.
@@ -35,6 +38,8 @@ func _ready() -> void:
 		zoom = fichier.get_value("ecran", "zoom", zoom)      #   on relit le zoom,
 		plein_ecran = fichier.get_value("ecran", "plein_ecran", plein_ecran)  # et le plein écran,
 		taille_texte = fichier.get_value("interface", "taille_texte", taille_texte)   # et la taille du texte.
+		for nom_bus in BUS_SON:                              # Les volumes du son, un par un.
+			volumes[nom_bus] = clampf(float(fichier.get_value("son", nom_bus, volumes[nom_bus])), 0.0, 1.0)
 		if not taille_texte in TAILLES_TEXTE:                # (Valeur inconnue : taille normale.)
 			taille_texte = "normal"
 	appliquer()
@@ -68,6 +73,8 @@ func enregistrer() -> void:
 	fichier.set_value("ecran", "zoom", zoom)
 	fichier.set_value("ecran", "plein_ecran", plein_ecran)
 	fichier.set_value("interface", "taille_texte", taille_texte)
+	for nom_bus in BUS_SON:                                  # Les volumes du son.
+		fichier.set_value("son", nom_bus, volumes[nom_bus])
 	fichier.save(FICHIER)
 
 
@@ -115,3 +122,12 @@ func changer_taille_texte(nouvelle: String) -> void:
 func taille_texte_suivante() -> void:
 	var i := TAILLES_TEXTE.find(taille_texte)
 	changer_taille_texte(TAILLES_TEXTE[(i + 1) % TAILLES_TEXTE.size()])
+
+
+# Change un volume ("Musique", "Ambiance", "Effets" ou "Voix") : de 0 (muet) à 1 (plein). Appliqué et enregistré.
+func changer_volume(nom_bus: String, valeur: float) -> void:
+	if not nom_bus in BUS_SON:                               # Bus inconnu : rien.
+		return
+	volumes[nom_bus] = clampf(snappedf(valeur, 0.1), 0.0, 1.0)   # Arrondi à 10 % près, entre 0 et 1.
+	volume_change.emit()                                     # Le gestionnaire audio règle le bus.
+	enregistrer()                                            # Gardé pour la prochaine fois.

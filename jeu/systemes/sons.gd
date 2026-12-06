@@ -1,0 +1,544 @@
+# sons.gd : le GESTIONNAIRE AUDIO du jeu. C'est un "autoload" : tout le jeu l'appelle avec "Sons.".
+# Il s'occupe de tout ce qu'on entend :
+#   - la MUSIQUE : choisie tout seul selon l'endroit (zone) et l'heure (jour / nuit), avec un FONDU ENCHAÎNÉ
+#     (l'ancienne baisse pendant que la nouvelle monte). Combat, boss et menu de départ passent avant ;
+#   - les AMBIANCES superposées : oiseaux le jour, grillons la nuit, rivière près de l'eau, feu à l'auberge,
+#     et celles de la météo (pluie, orage, vent) demandées par meteo.gd avec Sons.jouer_ambiance("pluie") ;
+#   - les EFFETS ponctuels (pas, portes, coffres, menus, combat, animaux...), chacun avec une légère
+#     variation de hauteur pour ne pas sonner « robot » ;
+#   - les petits « BLIPS » de voix pendant qu'un villageois parle (une voix et une hauteur par villageois).
+# 4 bus de volume (réglés dans la page « Réglages » du menu de départ) : Musique, Ambiance, Effets, Voix.
+# Sans carte son (tests « headless »), tout marche pareil : on n'entend simplement rien.
+
+extends Node  # Un simple nœud, sans image.
+
+const DOSSIER := "res://assets/sons/"          # Le dossier de tous les sons (1 703 fichiers, crédits dans chaque pack).
+const SILENCE_DB := -80.0                      # Le volume « muet », en décibels.
+const VARIATION_HAUTEUR := 0.06                # Effets : la hauteur change au hasard de ± 6 % à chaque fois.
+const DUREE_FONDU_ZONE := 1.5                  # Secondes de fondu enchaîné en changeant de lieu.
+const DUREE_FONDU_HEURE := 5.0                 # Secondes de fondu quand le jour se lève ou que la nuit tombe (tout doux).
+const DUREE_FONDU_COMBAT := 0.6                # Secondes de fondu en entrant ou en sortant d'un combat (rapide).
+const VITESSE_AMBIANCE := 0.5                  # Les ambiances montent ou baissent de 50 % par seconde (pas d'à-coup).
+const NB_LECTEURS_EFFETS := 12                 # Combien d'effets peuvent sonner en même temps.
+const PORTEE_RIVIERE := 7                      # On entend la rivière à moins de 7 cases de l'eau.
+const PORTEE_ANIMAUX := 5 * 32                 # On entend un animal à moins de 5 cases (en pixels).
+
+# ------------------------------------------------------------------ LA TABLE DES MUSIQUES (facile à changer)
+# Lieu → musique du jour / musique de la nuit (chemins à partir de assets/sons/musiques/).
+# Le lieu = le nom du fichier de la carte (valcreux.tscn → "valcreux"). Pour changer une musique : changer la ligne.
+# Lieux spéciaux : "menu" (menu de départ), "combat", "boss", "interieur" (tout intérieur sans ligne à lui),
+# "defaut" (tout extérieur sans ligne à lui : bacs à sable...).
+const TABLE_MUSIQUES := {
+	"menu": {"jour": "cattus_heroic_journey/1. Main theme (Peace of a Journey).ogg", "nuit": "cattus_heroic_journey/1. Main theme (Peace of a Journey).ogg"},
+	"valcreux": {"jour": "cattus_heroic_journey/2. Town theme (Streets of the Common).ogg", "nuit": "alkakrab_vol2/Night Ambient 2 (Loop).ogg"},
+	"champs": {"jour": "matthew_pablo/Pleasant Creek Loop.ogg", "nuit": "alkakrab_vol2/Night Ambient 3 (Loop).ogg"},
+	"lisiere": {"jour": "alkakrab_vol2/Light Ambient 2 (Loop).ogg", "nuit": "alkakrab_vol2/Night Ambient 4 (Loop).ogg"},
+	"auberge": {"jour": "davidkbd_path_of_legends/DavidKBD - Path of Legends - Tavern.ogg", "nuit": "davidkbd_path_of_legends/DavidKBD - Path of Legends - Tavern.ogg"},
+	"chapelle": {"jour": "alkakrab_vol3/Ambience 2.ogg", "nuit": "alkakrab_vol3/Ambience 2.ogg"},
+	"interieur": {"jour": "alkakrab_medieval/Medieval Vol. 2 4 (Loop).mp3", "nuit": "alkakrab_vol2/Night Ambient 5 (Loop).ogg"},
+	"village_essai": {"jour": "davidkbd_path_of_legends/DavidKBD - Path of Legends - Vilacargol.ogg", "nuit": "alkakrab_vol2/Night Ambient 3 (Loop).ogg"},
+	"defaut": {"jour": "cattus_heroic_journey/3. Exploration Theme (Off the Horizon).ogg", "nuit": "alkakrab_vol2/Night Ambient 5 (Loop).ogg"},
+	"combat": {"jour": "cattus_heroic_journey/5. Normal Battle Theme (Familiar Obstacles).ogg", "nuit": "cattus_heroic_journey/5. Normal Battle Theme (Familiar Obstacles).ogg"},
+	"boss": {"jour": "cattus_heroic_journey/6. Boss Battle Theme (Great Conquerors).ogg", "nuit": "cattus_heroic_journey/6. Boss Battle Theme (Great Conquerors).ogg"},
+}
+const ENNEMIS_BOSS := ["chef_gobelin"]         # Les ennemis qui lancent la musique de boss (identifiants de Combattant.ENNEMIS).
+
+# ------------------------------------------------------------------ LES AMBIANCES (boucles superposées)
+# Nom → [fichier (à partir de assets/sons/), volume de base en décibels].
+const AMBIANCES := {
+	"oiseaux": ["ambiances/leohpaz_forgotten_plains/13_Birds_loop.ogg", -10.0],     # Le jour, dehors.
+	"grillons": ["ambiances/leohpaz_forgotten_plains/11_Crickets_2_loop.ogg", -9.0], # La nuit, dehors.
+	"riviere": ["ambiances/ruisseau_kurt/stream1.ogg", -8.0],                       # Près de l'eau.
+	"feu": ["ambiances/feu/fire.ogg", -12.0],                                       # Cheminée (auberge, maison d'Aldren).
+	"pluie": ["ambiances/pluie_ylmir/1.ogg", -6.0],                                 # Météo (pour meteo.gd).
+	"orage": ["ambiances/nature_antoinemax/AmbientNatureStormRainThunder02.ogg", -5.0],   # Météo.
+	"vent": ["ambiances/leohpaz_forgotten_plains/14_Wind_loop.ogg", -8.0],          # Météo.
+}
+const LIEUX_AVEC_FEU := ["auberge", "maison_aldren"]   # Les intérieurs où crépite une cheminée.
+
+# ------------------------------------------------------------------ LES EFFETS
+# Nom → [volume en décibels, [fichiers possibles (à partir de assets/sons/) : un est tiré au hasard]].
+const P := "pas/tommusic_pas/"                 # (raccourci : le dossier des pas de TomMusic)
+const C := "combat/leohpaz_essentials/"        # (raccourci : les sons de combat de Leohpaz)
+const UI := "interface/kenney_interface/"      # (raccourci : les petits sons d'interface de Kenney)
+const EFFETS := {
+	# Le tonnerre de l'orage (demandé par meteo.gd après chaque éclair).
+	"tonnerre": [-6.0, ["effets/rubberduck_100_v2/sfx100v2_thunder_01.ogg"]],
+	# Les pas, selon le sol.
+	"pas_herbe": [-13.0, ["pas/herbe_antoinemax/FootstepGrass01.wav", "pas/herbe_antoinemax/FootstepGrass02.wav", "pas/herbe_antoinemax/FootstepGrass03.wav", "pas/herbe_antoinemax/FootstepGrass04.wav", "pas/herbe_antoinemax/FootstepGrass05.wav", "pas/herbe_antoinemax/FootstepGrass06.wav"]],
+	"pas_terre": [-12.0, [P + "Dirt Walk 1.ogg", P + "Dirt Walk 2.ogg", P + "Dirt Walk 3.ogg", P + "Dirt Walk 4.ogg", P + "Dirt Walk 5.ogg"]],
+	"pas_pierre": [-12.0, [P + "Stone Walk 1.ogg", P + "Stone Walk 2.ogg", P + "Stone Walk 3.ogg", P + "Stone Walk 4.ogg", P + "Stone Walk 5.ogg"]],
+	"pas_bois": [-11.0, [P + "Wood Walk 1.ogg", P + "Wood Walk 2.ogg", P + "Wood Walk 3.ogg", P + "Wood Walk 4.ogg", P + "Wood Walk 5.ogg"]],
+	"pas_interieur": [-12.0, ["effets/kenney_rpg/footstep00.ogg", "effets/kenney_rpg/footstep01.ogg", "effets/kenney_rpg/footstep02.ogg", "effets/kenney_rpg/footstep03.ogg", "effets/kenney_rpg/footstep04.ogg"]],
+	# Portes, coffres, sac, livres, ramasser.
+	"porte_ouvrir": [-6.0, ["effets/tommusic_objets/Door Open 1.ogg", "effets/tommusic_objets/Door Open 2.ogg"]],
+	"porte_fermer": [-6.0, ["effets/tommusic_objets/Door Close 1.ogg", "effets/tommusic_objets/Door Close 2.ogg"]],
+	"coffre_ouvrir": [-6.0, ["effets/tommusic_objets/Chest Open 1.ogg", "effets/tommusic_objets/Chest Open 2.ogg"]],
+	"coffre_fermer": [-6.0, ["effets/tommusic_objets/Chest Close 1.ogg", "effets/tommusic_objets/Chest Close 2.ogg"]],
+	"livre_ouvrir": [-6.0, ["effets/kenney_rpg/bookOpen.ogg"]],
+	"livre_fermer": [-6.0, ["effets/kenney_rpg/bookClose.ogg"]],
+	"sac_ouvrir": [-8.0, ["interface/lrsf_jingles_objets/Inventory_Open_00.wav", "interface/lrsf_jingles_objets/Inventory_Open_01.wav"]],
+	"sac_fermer": [-8.0, ["effets/kenney_rpg/handleSmallLeather.ogg", "effets/kenney_rpg/handleSmallLeather2.ogg"]],
+	"ramasser": [-6.0, ["interface/artisticdude_inventaire/bubble.wav", "interface/artisticdude_inventaire/bubble2.wav", "interface/artisticdude_inventaire/bubble3.wav"]],
+	"pieces": [-8.0, ["interface/lrsf_jingles_objets/Pickup_Gold_00.wav", "interface/lrsf_jingles_objets/Pickup_Gold_01.wav", "interface/lrsf_jingles_objets/Pickup_Gold_02.wav"]],
+	# Menus.
+	"menu_deplacer": [-10.0, [UI + "tick_001.ogg", UI + "tick_002.ogg", UI + "tick_004.ogg"]],
+	"menu_valider": [-8.0, [UI + "confirmation_001.ogg", UI + "confirmation_002.ogg"]],
+	"menu_retour": [-8.0, [UI + "back_001.ogg", UI + "back_002.ogg"]],
+	# Émotes.
+	"emote_exclamation": [-6.0, [UI + "bong_001.ogg"]],
+	"emote_question": [-8.0, [UI + "question_001.ogg", UI + "question_002.ogg"]],
+	# Combat.
+	"rencontre": [-6.0, [C + "10_Battle_SFX/55_Encounter_02.ogg"]],
+	"coup": [-5.0, ["combat/tommusic_combat/Sword Impact Hit 1.ogg", "combat/tommusic_combat/Sword Impact Hit 2.ogg", "combat/tommusic_combat/Sword Impact Hit 3.ogg"]],
+	"coup_critique": [-3.0, [C + "10_Battle_SFX/22_Slash_04.wav"]],
+	"rate": [-6.0, [C + "10_Battle_SFX/35_Miss_Evade_02.wav"]],
+	"defendre": [-7.0, [C + "10_Battle_SFX/39_Block_03.wav"]],
+	"potion": [-7.0, ["interface/leohpaz_essentials_menus/051_use_item_01.wav"]],
+	"fuite": [-7.0, [C + "10_Battle_SFX/51_Flee_02.wav"]],
+	"ennemi_vaincu": [-7.0, [C + "10_Battle_SFX/69_Enemy_death_01.wav"]],
+	"victoire": [-4.0, ["musiques/alkakrab_vol2/Victory.ogg"]],
+	"defaite": [-4.0, ["musiques/alkakrab_vol2/Death.ogg"]],
+	# Un sort par élément (les noms viennent de elements.gd).
+	"sort_Feu": [-5.0, ["combat/tommusic_combat/Fireball 1.ogg", "combat/tommusic_combat/Fireball 2.ogg", "combat/tommusic_combat/Fireball 3.ogg"]],
+	"sort_Eau": [-5.0, ["combat/tommusic_combat/Waterspray 1.ogg", "combat/tommusic_combat/Waterspray 2.ogg"]],
+	"sort_Plante": [-5.0, [C + "8_Atk_Magic_SFX/46_Poison_01.wav"]],
+	"sort_Terre": [-5.0, ["combat/tommusic_combat/Rock Meteor Throw 1.ogg", "combat/tommusic_combat/Rock Meteor Throw 2.ogg"]],
+	"sort_Foudre": [-5.0, ["combat/sorts_divers/qubodupElectricityDamage01.ogg", "combat/sorts_divers/qubodupElectricityDamage02.ogg"]],
+	"sort_Lumière": [-5.0, [C + "8_Buffs_Heals_SFX/02_Heal_02.wav"]],
+	"sort_Ténèbres": [-5.0, [C + "8_Buffs_Heals_SFX/21_Debuff_01.wav"]],
+	# Animaux (quand on passe près d'eux).
+	"poule": [-12.0, ["animaux/poule_imadeit/Chicken Sound Effect.ogg"]],
+	"coq": [-12.0, ["animaux/poule_imadeit/Chicken Sound Effect.ogg"]],
+	"mouton": [-10.0, ["animaux/ferme_mudchute/Mudchute_sheep_1.ogg", "animaux/mouton_antumdeluge/sheep_baa_0.ogg"]],
+	"chat": [-10.0, ["animaux/chat/Meow.ogg", "animaux/chat/cat_softmew.wav", "animaux/chat/cat_mewfood.wav"]],
+}
+const HAUTEUR_ANIMAL := {"coq": 0.8, "poule": 1.1}   # Le coq : plus grave ; la poule : un peu plus aiguë.
+
+# ------------------------------------------------------------------ LES VOIX (blips, style Animal Crossing)
+const DOSSIER_VOIX := "voix/csaf_blip00/"      # Les petits blips de voix (un timbre par « métier »).
+const TIMBRES := ["youth", "classmate", "peddler", "innkeeper", "blacksmith", "knight", "principal", "envoy", "fae", "rival", "mail"]   # Les timbres tirés pour un villageois quelconque.
+# Quelques voix choisies à la main : nom affiché → [timbre, hauteur].
+const VOIX_PNJ := {
+	"Sept": ["automaton", 1.0],                # Le Système : voix d'automate.
+	"Aldren": ["principal", 0.85],             # Le vieil Aldren : grave.
+}
+const VOLUME_BLIP_DB := -10.0                  # Le volume des blips (discrets).
+
+var lecteurs_musique: Array[AudioStreamPlayer] = []   # Les 2 lecteurs de musique (pour le fondu enchaîné).
+var lecteur_actif := 0                         # Le lecteur de la musique qui monte (ou qui joue).
+var fichier_musique := ""                      # Le fichier de la musique voulue en ce moment ("" = silence).
+var fondu := 1.0                               # L'avancée du fondu enchaîné : 0 = début, 1 = fini.
+var duree_fondu := DUREE_FONDU_ZONE            # La durée du fondu en cours (secondes).
+var _volume_depart_ancien := 1.0               # Le volume (0 à 1) de l'ancienne musique quand le fondu a commencé.
+var situation := ["", "jour"]                  # Le lieu de la table et le moment ("jour" / "nuit") de la musique actuelle.
+var musique_jukebox := ""                      # Le fichier choisi au juke-box ("" = la musique normale du lieu).
+var _zone_jukebox: Node = null                 # La carte où le juke-box a été lancé (on revient à la normale en la quittant).
+var auto := true                               # Vrai : la musique et les ambiances suivent le jeu tout seuls (les tests le coupent parfois).
+
+var lecteurs_ambiance := {}                    # Nom d'ambiance → son lecteur (créé la 1re fois).
+var cibles_ambiance := {}                      # Nom → volume voulu (0 à 1), calculé selon le lieu et l'heure.
+var ambiances_imposees := {}                   # Nom → volume demandé par le jeu (météo : pluie, orage, vent).
+var niveaux_ambiance := {}                     # Nom → volume actuel (0 à 1), qui suit la cible en douceur.
+
+var lecteurs_effets: Array[AudioStreamPlayer] = []    # Les lecteurs d'effets (plusieurs effets en même temps).
+var _prochain_lecteur := 0                     # Le prochain lecteur d'effets à utiliser (chacun son tour).
+var derniers_effets: Array[String] = []        # Les derniers effets joués (pour les tests et le bac à sable).
+var lecteur_voix: AudioStreamPlayer            # Le lecteur des blips de voix.
+var blips_joues := 0                           # Combien de blips ont été joués (pour les tests).
+var derniere_voix := []                        # La dernière voix utilisée : [timbre, hauteur] (pour les tests).
+
+var _minuterie := 0.0                          # Le temps avant la prochaine vérification du lieu et de l'heure.
+var _cris_animaux := {}                        # Animal (son identifiant) → moment (ms) où il pourra crier à nouveau.
+var _sons_charges := {}                        # Chemin → son déjà chargé (chargé une seule fois).
+
+
+# Appelée au lancement : on crée les bus, les lecteurs, et on applique les volumes des réglages.
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS                  # La musique continue pendant la pause (sac, créateur...).
+	for nom_bus in Reglages.BUS_SON:                         # Les 4 bus : Musique, Ambiance, Effets, Voix.
+		if AudioServer.get_bus_index(nom_bus) == -1:         # (S'il n'existe pas encore...)
+			AudioServer.add_bus()                            #   un nouveau bus, à la fin...
+			var i := AudioServer.bus_count - 1               #   (son numéro)
+			AudioServer.set_bus_name(i, nom_bus)             #   ... avec son nom...
+			AudioServer.set_bus_send(i, "Master")            #   ... qui envoie le son au bus principal.
+	for i in 2:                                              # Les 2 lecteurs de musique :
+		var l := AudioStreamPlayer.new()                     # un lecteur...
+		l.bus = "Musique"                                    # ... sur le bus Musique...
+		l.volume_db = SILENCE_DB                             # ... muet au départ.
+		add_child(l)                                         # (ajouté)
+		lecteurs_musique.append(l)                           # (gardé)
+	for i in NB_LECTEURS_EFFETS:                             # Les lecteurs d'effets :
+		var l := AudioStreamPlayer.new()                     # un lecteur...
+		l.bus = "Effets"                                     # ... sur le bus Effets.
+		add_child(l)                                         # (ajouté)
+		lecteurs_effets.append(l)                            # (gardé)
+	lecteur_voix = AudioStreamPlayer.new()                   # Le lecteur des voix...
+	lecteur_voix.bus = "Voix"                                # ... sur le bus Voix.
+	add_child(lecteur_voix)                                  # (ajouté)
+	appliquer_volumes()                                      # Les volumes des réglages...
+	Reglages.volume_change.connect(appliquer_volumes)        # ... et à chaque changement.
+
+
+# Met le volume de chaque bus d'après les réglages (0 = muet, 1 = plein volume).
+func appliquer_volumes() -> void:
+	for nom_bus in Reglages.BUS_SON:                         # Chaque bus...
+		var i := AudioServer.get_bus_index(nom_bus)          # (son numéro)
+		if i == -1:                                          # (Pas de bus : rien à faire.)
+			continue
+		var v: float = Reglages.volumes.get(nom_bus, 1.0)    # ... son volume réglé (0 à 1)...
+		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.0001)))   # ... en décibels...
+		AudioServer.set_bus_mute(i, v <= 0.0)                # ... et coupé tout à fait à 0.
+
+
+# Charge un son (une seule fois). "chemin" : complet (res://...) ou à partir de assets/sons/.
+func charger(chemin: String) -> AudioStream:
+	var complet := chemin if chemin.begins_with("res://") else DOSSIER + chemin   # Le chemin complet.
+	if not _sons_charges.has(complet):                       # Pas encore chargé :
+		_sons_charges[complet] = load(complet) if ResourceLoader.exists(complet) else null   # on le charge (null s'il manque).
+	return _sons_charges[complet]                            # Le son (ou null).
+
+
+# ------------------------------------------------------------------ À CHAQUE IMAGE
+
+func _process(delta: float) -> void:
+	maj_fondu(delta)                                         # Le fondu enchaîné de la musique avance.
+	maj_ambiances(delta)                                     # Les ambiances suivent leur cible en douceur.
+	_minuterie -= delta                                      # Le temps passe...
+	if _minuterie <= 0.0 and auto:                           # ... 4 fois par seconde :
+		_minuterie = 0.25                                    # (prochaine fois dans 0,25 s)
+		actualiser()                                         # on regarde où on est et quelle heure il est.
+
+
+# Regarde le lieu et l'heure : bonne musique, bonnes ambiances, cris des animaux proches.
+func actualiser() -> void:
+	var z := zone_actuelle()                                 # La carte où est le héros.
+	if musique_jukebox != "" and z != _zone_jukebox:         # On a quitté la carte du juke-box :
+		musique_jukebox = ""                                 # retour à la musique normale.
+	var nouvelle := situation_actuelle()                     # Le lieu et le moment voulus.
+	var fichier := musique_voulue(nouvelle)                  # La musique qui va avec.
+	if fichier != fichier_musique:                           # Elle change :
+		var duree := DUREE_FONDU_ZONE                        # (fondu normal entre deux lieux)
+		if nouvelle[0] == situation[0]:                      # Même lieu, autre moment : le jour se lève ou la nuit tombe...
+			duree = DUREE_FONDU_HEURE                        # ... fondu très doux.
+		if nouvelle[0] in ["combat", "boss"] or situation[0] in ["combat", "boss"]:   # Entrée ou sortie de combat :
+			duree = DUREE_FONDU_COMBAT                       # ... fondu rapide.
+		jouer_musique(fichier, duree)                        # On lance le fondu enchaîné.
+	situation = nouvelle                                     # (On retient où on en est.)
+	_calculer_ambiances(z, nouvelle[0])                      # Les ambiances du lieu et de l'heure.
+	_animaux_proches(z)                                      # Les animaux tout près crient parfois.
+
+
+# La carte où se trouve le héros (ou, sans héros, la dernière carte du jeu), ou null.
+func zone_actuelle() -> Zone:
+	var heros := get_tree().get_first_node_in_group("heros")   # Le héros...
+	if heros and is_instance_valid(heros) and heros.get("zone") is Zone and is_instance_valid(heros.zone) and heros.zone.is_inside_tree():
+		return heros.zone                                    # ... est dans une carte : c'est elle.
+	var cartes := get_tree().get_nodes_in_group("zone")      # Sinon : les cartes du jeu...
+	for i in range(cartes.size() - 1, -1, -1):               # ... la dernière arrivée...
+		if not cartes[i].is_queued_for_deletion():           # ... qui n'est pas en train de partir.
+			return cartes[i] as Zone
+	return null                                              # (Aucune carte.)
+
+
+# Le nom d'une carte pour la table : le nom de son fichier (valcreux.tscn → "valcreux"), ou "" (carte faite par le code).
+static func cle_zone(z: Node) -> String:
+	if z == null:                                            # Pas de carte :
+		return ""                                            # rien.
+	return z.scene_file_path.get_file().get_basename()       # Le nom du fichier, sans « .tscn ».
+
+
+# Le lieu de la table pour une carte : sa ligne si elle en a une, sinon "interieur" ou "defaut".
+static func lieu_de_la_table(z: Zone) -> String:
+	var cle := cle_zone(z)                                   # Le nom de la carte.
+	if TABLE_MUSIQUES.has(cle):                              # Elle a sa ligne :
+		return cle                                           # c'est elle.
+	return "defaut" if z.exterieur else "interieur"          # Sinon : extérieur ou intérieur quelconque.
+
+
+# Le lieu et le moment voulus en ce moment : [lieu de la table, "jour" ou "nuit"].
+# Ordre : combat (ou boss) > menu de départ > la carte du héros.
+func situation_actuelle() -> Array:
+	var combat := get_tree().get_first_node_in_group("ecran_combat")   # Un combat en cours ?
+	if combat and not combat.is_queued_for_deletion():       # Oui :
+		return ["boss" if combat.get("boss") else "combat", "jour"]   # musique de combat (ou de boss).
+	var menu := get_tree().get_first_node_in_group("menu_depart")      # Le menu de départ est ouvert ?
+	if menu and not menu.is_queued_for_deletion():           # Oui :
+		return ["menu", "jour"]                              # son thème.
+	var z := zone_actuelle()                                 # Sinon : la carte du héros.
+	if z == null:                                            # (Aucune carte : silence.)
+		return ["", "jour"]
+	return [lieu_de_la_table(z), "nuit" if Horloge.est_nuit() else "jour"]   # Son lieu, et le moment de la journée.
+
+
+# Le fichier de musique pour un lieu et un moment (ou le juke-box, s'il joue). "" = silence.
+func musique_voulue(quoi: Array) -> String:
+	if musique_jukebox != "" and not quoi[0] in ["combat", "boss"]:   # Le juke-box passe avant (sauf en combat).
+		return musique_jukebox
+	return musique_de(quoi[0], quoi[1])                      # Sinon : la table.
+
+
+# Le fichier complet de la table pour un lieu et un moment ("" si le lieu n'existe pas).
+static func musique_de(lieu: String, moment: String) -> String:
+	if not TABLE_MUSIQUES.has(lieu):                         # Lieu inconnu :
+		return ""                                            # silence.
+	return DOSSIER + "musiques/" + str(TABLE_MUSIQUES[lieu].get(moment, TABLE_MUSIQUES[lieu]["jour"]))   # Le chemin complet.
+
+
+# Vrai si un de ces ennemis est un boss (musique de boss).
+static func est_boss(ids_ennemis: Array) -> bool:
+	for id in ids_ennemis:                                   # Chaque ennemi...
+		if id in ENNEMIS_BOSS:                               # ... est-il un boss ?
+			return true
+	return false
+
+
+# ------------------------------------------------------------------ LA MUSIQUE ET LE FONDU ENCHAÎNÉ
+
+# Lance une musique avec un fondu enchaîné de "duree" secondes ("" = silence en fondu ; 0 s = tout de suite).
+func jouer_musique(fichier: String, duree := DUREE_FONDU_ZONE) -> void:
+	if fichier == fichier_musique:                           # C'est déjà elle : rien à faire.
+		return
+	fichier_musique = fichier                                # La nouvelle musique voulue.
+	var ancien := lecteurs_musique[lecteur_actif]            # Le lecteur qui jouait jusque-là...
+	_volume_depart_ancien = db_to_linear(ancien.volume_db) if ancien.playing else 0.0   # (son volume à cet instant)
+	lecteur_actif = 1 - lecteur_actif                        # ... on passe à l'autre lecteur.
+	var nouveau := lecteurs_musique[lecteur_actif]           # Le lecteur de la nouvelle musique.
+	nouveau.stop()                                           # (Il jouait peut-être encore la fin d'un vieux fondu.)
+	nouveau.stream = charger(fichier) if fichier != "" else null   # Son morceau...
+	nouveau.volume_db = SILENCE_DB                           # ... muet au départ...
+	if nouveau.stream:                                       # ... et il démarre.
+		nouveau.play()
+	duree_fondu = maxf(duree, 0.0)                           # La durée du fondu.
+	fondu = 0.0 if duree_fondu > 0.0 else 1.0                # On part du début (ou tout de suite à la fin si 0 s).
+	_appliquer_fondu()                                       # Les volumes de départ.
+
+
+# Fait avancer le fondu enchaîné (appelée à chaque image, et par les tests).
+func maj_fondu(delta: float) -> void:
+	if fondu >= 1.0:                                         # Fondu fini : rien à faire.
+		return
+	fondu = minf(1.0, fondu + delta / maxf(duree_fondu, 0.001))   # Il avance selon le temps écoulé.
+	_appliquer_fondu()                                       # Les nouveaux volumes.
+
+
+# Les volumes des 2 lecteurs selon l'avancée du fondu : la nouvelle monte, l'ancienne baisse.
+func _appliquer_fondu() -> void:
+	var nouveau := lecteurs_musique[lecteur_actif]           # La musique qui monte...
+	var ancien := lecteurs_musique[1 - lecteur_actif]        # ... et celle qui baisse.
+	nouveau.volume_db = linear_to_db(maxf(fondu, 0.0001))    # Volume « linéaire » de 0 à 1, en décibels.
+	ancien.volume_db = linear_to_db(maxf(_volume_depart_ancien * (1.0 - fondu), 0.0001))   # L'ancienne part de là où elle était.
+	if fondu >= 1.0:                                         # Fondu fini :
+		ancien.stop()                                        # l'ancienne s'arrête pour de bon.
+
+
+# Le lecteur de la musique actuelle (pour les tests et le juke-box).
+func lecteur_musique() -> AudioStreamPlayer:
+	return lecteurs_musique[lecteur_actif]
+
+
+# Le juke-box joue ce fichier ("" = arrête le juke-box : retour à la musique du lieu).
+func choisir_jukebox(fichier: String) -> void:
+	musique_jukebox = fichier                                # Le morceau choisi...
+	_zone_jukebox = zone_actuelle()                          # ... sur cette carte.
+	jouer_musique(musique_voulue(situation_actuelle()), 0.8) # Fondu court vers lui (ou vers la musique du lieu).
+
+
+# Toutes les musiques du jeu (pour le juke-box) : [[nom lisible, fichier complet], ...], rangées par dossier.
+static func toutes_les_musiques() -> Array:
+	var liste := []                                          # La liste à remplir.
+	var racine := DOSSIER + "musiques/"                      # Le dossier des musiques.
+	var dossiers := Array(DirAccess.get_directories_at(racine))   # Ses sous-dossiers (un par pack)...
+	dossiers.sort()                                          # ... dans l'ordre.
+	for d in dossiers:                                       # Chaque pack...
+		var fichiers := Array(ResourceLoader.list_directory(racine + d + "/"))   # ... ses fichiers (marche aussi dans le jeu exporté)...
+		fichiers.sort()                                      # (dans l'ordre)
+		for f in fichiers:                                   # ... chaque musique :
+			if f.get_extension().to_lower() in ["ogg", "mp3", "wav"]:   # (seulement les sons)
+				liste.append([_nom_lisible(d, f), racine + d + "/" + f])   # son nom lisible et son chemin.
+	return liste
+
+
+# Un nom lisible pour le juke-box : « Cattus — Town theme (Streets of the Common) ».
+static func _nom_lisible(dossier: String, fichier: String) -> String:
+	var auteur := dossier.split("_")[0].capitalize()         # L'auteur : le début du nom du dossier.
+	var titre := fichier.get_basename().replace("DavidKBD - Path of Legends - ", "").replace("_", " ")   # Le titre : le nom du fichier, nettoyé.
+	return "%s — %s" % [auteur, titre]                       # Les deux ensemble.
+
+
+# ------------------------------------------------------------------ LES AMBIANCES
+
+# Calcule le volume voulu de chaque ambiance automatique selon le lieu et l'heure.
+func _calculer_ambiances(z: Zone, lieu: String) -> void:
+	for nom in AMBIANCES:                                    # Tout à zéro d'abord...
+		cibles_ambiance[nom] = 0.0
+	if z == null or lieu in ["menu", "combat", "boss"]:      # Menu ou combat : pas d'ambiance de carte.
+		return
+	if z.exterieur:                                          # DEHORS :
+		var h := Horloge.heure                               # l'heure...
+		if h >= 5.5 and h < 20.0:                            # le jour : les oiseaux (plus doux à l'aube et au soir)...
+			cibles_ambiance["oiseaux"] = 0.8 if h >= 7.0 and h < 19.0 else 0.45
+		if h >= 19.5 or h < 6.0:                             # le soir et la nuit : les grillons.
+			cibles_ambiance["grillons"] = 0.85
+		cibles_ambiance["riviere"] = volume_riviere(z)       # La rivière, si l'eau est proche.
+	elif cle_zone(z) in LIEUX_AVEC_FEU:                      # DEDANS, avec une cheminée :
+		cibles_ambiance["feu"] = 0.7                         # le feu crépite.
+
+
+# Le volume de la rivière (0 à 1) selon la distance entre le héros et l'eau la plus proche (calque « Eau »).
+func volume_riviere(z: Zone) -> float:
+	var eau := z.get_node_or_null("Eau") as TileMapLayer     # Le calque de l'eau...
+	var heros := get_tree().get_first_node_in_group("heros") as Node2D   # ... et le héros.
+	if eau == null or heros == null or heros.get_parent() != z:   # (Pas d'eau, ou pas de héros ici : rien.)
+		return 0.0
+	var ici := Vector2i((heros.position / Personnage.TAILLE_CASE).floor())   # La case du héros.
+	var plus_proche := 999.0                                 # La distance de l'eau la plus proche (en cases).
+	for dx in range(-PORTEE_RIVIERE, PORTEE_RIVIERE + 1):    # On regarde les cases autour...
+		for dy in range(-PORTEE_RIVIERE, PORTEE_RIVIERE + 1):
+			if eau.get_cell_source_id(ici + Vector2i(dx, dy)) != -1:   # ... celle-ci a de l'eau :
+				plus_proche = minf(plus_proche, Vector2(dx, dy).length())   # (la plus proche gagne)
+	return clampf(1.0 - plus_proche / PORTEE_RIVIERE, 0.0, 1.0)   # Tout près = 1, à 7 cases = 0.
+
+
+# MÉTÉO (pour meteo.gd) : fait entendre une ambiance ("pluie", "orage", "vent") à ce volume (0 à 1), en fondu.
+func jouer_ambiance(nom: String, volume := 1.0) -> void:
+	if not AMBIANCES.has(nom):                               # Ambiance inconnue : on prévient.
+		push_warning("Sons : ambiance inconnue « %s »" % nom)
+		return
+	ambiances_imposees[nom] = clampf(volume, 0.0, 1.0)       # Elle sera entendue (dedans : plus faible).
+
+
+# MÉTÉO : arrête une ambiance demandée avec jouer_ambiance (elle baisse en douceur).
+func arreter_ambiance(nom: String) -> void:
+	ambiances_imposees.erase(nom)                            # Plus demandée : elle va s'éteindre doucement.
+
+
+# Fait suivre à chaque ambiance son volume voulu, en douceur, et règle ses lecteurs.
+func maj_ambiances(delta: float) -> void:
+	var dedans := false                                      # Le héros est-il à l'intérieur ?
+	var z := zone_actuelle() if not ambiances_imposees.is_empty() else null   # (seulement utile s'il y a de la météo)
+	if z and not z.exterieur:                                # Dedans : la pluie s'entend à travers les murs, plus faible.
+		dedans = true
+	for nom in AMBIANCES:                                    # Chaque ambiance...
+		var cible: float = cibles_ambiance.get(nom, 0.0)     # ... son volume voulu (lieu et heure)...
+		if ambiances_imposees.has(nom):                      # ... ou celui de la météo, s'il est plus fort.
+			cible = maxf(cible, ambiances_imposees[nom] * (0.3 if dedans else 1.0))
+		var niveau: float = niveaux_ambiance.get(nom, 0.0)   # Son volume actuel...
+		niveau = move_toward(niveau, cible, VITESSE_AMBIANCE * delta)   # ... va vers la cible, sans à-coup.
+		niveaux_ambiance[nom] = niveau                       # (retenu)
+		if niveau <= 0.0 and not lecteurs_ambiance.has(nom): # Muette et jamais lancée : rien à faire.
+			continue
+		var l := _lecteur_ambiance(nom)                      # Son lecteur.
+		if niveau <= 0.0:                                    # Muette :
+			if l.playing:                                    # on l'arrête.
+				l.stop()
+			continue
+		l.volume_db = float(AMBIANCES[nom][1]) + linear_to_db(niveau)   # Son volume de base, baissé selon le niveau.
+		if not l.playing and l.stream:                       # Pas encore lancée :
+			l.play()                                         # elle démarre (les fichiers bouclent tout seuls).
+
+
+# Le lecteur d'une ambiance (créé la 1re fois).
+func _lecteur_ambiance(nom: String) -> AudioStreamPlayer:
+	if not lecteurs_ambiance.has(nom):                       # Pas encore créé :
+		var l := AudioStreamPlayer.new()                     # un lecteur...
+		l.bus = "Ambiance"                                   # ... sur le bus Ambiance...
+		l.stream = charger(AMBIANCES[nom][0])                # ... avec sa boucle.
+		add_child(l)                                         # (ajouté)
+		lecteurs_ambiance[nom] = l                           # (gardé)
+	return lecteurs_ambiance[nom]
+
+
+# ------------------------------------------------------------------ LES EFFETS
+
+# Joue un effet ("porte_ouvrir", "coup"...), avec une légère variation de hauteur.
+# "volume" : 0 à 1 (ex : un animal lointain) ; "hauteur" : 1 = normal, 2 = une octave plus haut.
+func jouer_effet(nom: String, volume := 1.0, hauteur := 1.0) -> void:
+	if not EFFETS.has(nom):                                  # Effet inconnu : on prévient (sans planter).
+		push_warning("Sons : effet inconnu « %s »" % nom)
+		return
+	var info: Array = EFFETS[nom]                            # [volume en dB, fichiers possibles].
+	var son := charger(info[1].pick_random())                # Un des fichiers, au hasard.
+	derniers_effets.append(nom)                              # (On le note : tests et bac à sable.)
+	if derniers_effets.size() > 30:                          # (On garde seulement les 30 derniers.)
+		derniers_effets.pop_front()
+	if son == null or volume <= 0.0:                         # (Fichier manquant ou muet : rien à jouer.)
+		return
+	var l := lecteurs_effets[_prochain_lecteur]              # Le lecteur suivant (chacun son tour)...
+	_prochain_lecteur = (_prochain_lecteur + 1) % lecteurs_effets.size()
+	l.stream = son                                           # ... reçoit le son...
+	l.volume_db = float(info[0]) + linear_to_db(volume)      # ... à son volume...
+	l.pitch_scale = hauteur * randf_range(1.0 - VARIATION_HAUTEUR, 1.0 + VARIATION_HAUTEUR)   # ... avec une hauteur un peu différente...
+	l.play()                                                 # ... et joue.
+
+
+# Un pas du héros : le son dépend du sol sous ses pieds. "course" : un peu plus fort et plus vif.
+func jouer_pas(z: Zone, c: Vector2i, course := false) -> void:
+	jouer_effet("pas_" + sol_a(z, c), 1.0 if course else 0.75, 1.08 if course else 1.0)
+
+
+# Le sol d'une case : "herbe", "terre", "pierre", "bois" (pont, plancher) ou "interieur".
+static func sol_a(z: Zone, c: Vector2i) -> String:
+	if z == null:                                            # Pas de carte : de l'herbe.
+		return "herbe"
+	for enfant in z.get_children():                          # Un pont sous les pieds ?
+		if enfant is Pont and c.x >= enfant.debut and c.x <= enfant.fin and c.y >= enfant.rangee and c.y < enfant.rangee + enfant.largeur:
+			return "bois"                                    # Des planches.
+	if not z.exterieur:                                      # Dedans :
+		return "pierre" if cle_zone(z) in ["chapelle", "forge"] else "interieur"   # dalles à la chapelle et à la forge, plancher ailleurs.
+	for nom in ["Pave", "Pierre", "Dalles"]:                 # Un calque de pierre (s'il y en a un un jour) :
+		var pierre := z.get_node_or_null(nom) as TileMapLayer
+		if pierre and pierre.get_cell_source_id(c) != -1:
+			return "pierre"
+	for nom in ["Terre", "Labour"]:                          # Un chemin de terre ou un champ labouré :
+		var terre := z.get_node_or_null(nom) as TileMapLayer
+		if terre and terre.get_cell_source_id(c) != -1:
+			return "terre"
+	return "herbe"                                           # Sinon : de l'herbe.
+
+
+# Les animaux tout près du héros crient de temps en temps (pas la nuit : ils dorment).
+func _animaux_proches(z: Zone) -> void:
+	if z == null or Horloge.est_nuit():                      # Pas de carte, ou la nuit : silence.
+		return
+	var heros := get_tree().get_first_node_in_group("heros") as Node2D   # Le héros.
+	if heros == null or heros.get_parent() != z:             # (Pas de héros ici : rien.)
+		return
+	var maintenant := Time.get_ticks_msec()                  # L'heure réelle (millisecondes).
+	for enfant in z.get_children():                          # Chaque animal de la carte...
+		if not enfant is Animal or not EFFETS.has(enfant.espece):   # (seulement les animaux qui ont un cri)
+			continue
+		var distance: float = enfant.position.distance_to(heros.position)   # ... à quelle distance ?
+		if distance > PORTEE_ANIMAUX or maintenant < _cris_animaux.get(enfant.get_instance_id(), 0):   # Trop loin, ou il vient de crier.
+			continue
+		if randf() < 0.05:                                   # Une chance sur 20 à chaque coup d'œil (4 fois par seconde) :
+			jouer_effet(enfant.espece, 1.0 - distance / PORTEE_ANIMAUX * 0.6, HAUTEUR_ANIMAL.get(enfant.espece, 1.0))   # il crie (moins fort s'il est loin)...
+			_cris_animaux[enfant.get_instance_id()] = maintenant + randi_range(5000, 10000)   # ... puis se tait 5 à 10 secondes.
+
+
+# ------------------------------------------------------------------ LES VOIX (blips)
+
+# La voix d'un villageois : [timbre, hauteur]. Toujours la même pour un même nom.
+static func voix_de(qui: String) -> Array:
+	if VOIX_PNJ.has(qui):                                    # Une voix choisie à la main :
+		return VOIX_PNJ[qui]
+	var h := absi(hash(qui))                                 # Un nombre tiré du nom (toujours le même pour ce nom).
+	var timbre: String = TIMBRES[h % TIMBRES.size()]         # Un timbre...
+	var hauteur := 0.8 + float((h / 7) % 50) / 100.0         # ... et une hauteur entre 0,8 et 1,29.
+	return [timbre, hauteur]
+
+
+# Un petit blip de voix (appelé par la boîte de dialogue pendant que le texte s'écrit). "qui" : le nom affiché.
+func blip(qui: String) -> void:
+	if qui == "":                                            # Pas de nom (panneau, message) : pas de voix.
+		return
+	var voix := voix_de(qui)                                 # Sa voix.
+	derniere_voix = voix                                     # (retenue pour les tests)
+	blips_joues += 1                                         # (comptée pour les tests)
+	var son := charger(DOSSIER_VOIX + voix[0] + "_blip_01.ogg")   # Le blip de ce timbre.
+	if son == null:                                          # (Fichier manquant : rien.)
+		return
+	lecteur_voix.stream = son                                # Le blip...
+	lecteur_voix.volume_db = VOLUME_BLIP_DB                  # ... discret...
+	lecteur_voix.pitch_scale = float(voix[1]) * randf_range(0.97, 1.03)   # ... à la hauteur de ce villageois (un poil variée)...
+	lecteur_voix.play()                                      # ... joue (il coupe le blip d'avant : c'est voulu).

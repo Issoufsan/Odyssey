@@ -45,7 +45,7 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	poser("tonneau_debout", 8, 0)             # Encore un tonneau.
 	# --- LA TABLE (à droite) : la pause de Bertrand ---
 	poser("table_ronde", 8, 4)                # La petite table ronde (2 x 2)...
-	poser_sur("bougie", 8, 4, Vector2(16, -30))   # ... une bougie,
+	poser_sur("bougie_animee", 8, 4, Vector2(16, -30))   # ... une bougie,
 	poser_sur("pain", 9, 4, Vector2(-8, -28), 1)  # ... une miche de Mère Odile, faite avec SA farine.
 	poser("chaise", 7, 4, 2)                  # ... une chaise.
 	poser("candelabre", 10, 6)                # Un grand chandelier dans le coin.

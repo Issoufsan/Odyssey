@@ -126,7 +126,8 @@ func choisir_look() -> void:
 #   F1  : va dans le VRAI JEU (Valcreux) ;
 #   F2  : va dans le VILLAGE D'ESSAI : de là, on marche vers chaque bac à sable
 #         (bac à sable principal, horaires, scènes animées), l'Atelier du créateur et le panneau « Taille du texte » ;
-#   F12 : avance l'horloge de 2 heures.
+#   F12 : avance l'horloge de 2 heures ;
+#   F11 : force la météo suivante (hasard → clair → nuageux → pluie → brouillard → orage → hasard), voir meteo.gd.
 # (Échap n'est pas utilisée ici : elle ouvrira plus tard un menu pause.)
 func _unhandled_input(event: InputEvent) -> void:
 	if not (OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo):   # Seulement un appui (pas la répétition).
@@ -140,6 +141,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			aller(VillageEssai.CHEMIN, VillageEssai.DEPART, VillageEssai.DEPART_REGARD)   # (Le village d'essai.)
 		KEY_F12:                                              # F12 : +2 heures.
 			Horloge.avancer(2.0)
+		KEY_F11:                                              # F11 : la météo suivante (forcée).
+			Meteo.forcer_suivant()
+			if monde and monde.heros and monde.zone:          # (le nom du temps s'affiche au-dessus du héros)
+				MessageFlottant.montrer(monde.zone, monde.heros.position + Vector2(0, -40), "Météo : " + Meteo.texte(monde.zone.meteo if monde.zone.meteo != "" else "village"))
 		_:                                                    # Une autre touche : pas pour nous.
 			return
 	get_viewport().set_input_as_handled()                     # (La touche est utilisée ici.)

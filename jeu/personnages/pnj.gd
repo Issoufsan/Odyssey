@@ -36,6 +36,7 @@ var _but := Vector2i.ZERO          # La case où il marche MAINTENANT (le lieu, 
 var _anim_porte := 0.0             # Secondes restantes du passage de porte (0 = pas de passage en cours).
 var _anim_entre := true            # Vrai : il entre (il s'efface) ; faux : il sort (il apparaît).
 var _anim_maison: Maison = null    # La maison dont il passe la porte.
+var a_l_abri := false              # Vrai s'il est rentré chez lui à cause de la pluie (voir doit_s_abriter).
 
 # --- LES ÉMOTES (bulles d'émotion au-dessus de la tête, voir emotes.gd et bulle_emote.gd) ---
 @export var emotes_caractere: Array[String] = []   # Ses émotions de tous les jours, choisies au hasard (ex : ["♪"] = il chante en travaillant).
@@ -51,6 +52,7 @@ var marqueur: String:                              # Son marqueur de quête : "m
 	set(etat):
 		Emotes.changer_marqueur(nom_affiche, etat)
 var marqueur_noeud: MarqueurQuete                  # Le dessin de son marqueur (posé sur la carte, pas dans le villageois).
+var marchand := ""                                 # S'il tient une boutique : son identifiant (donnees_boutiques.gd), ex : "odile". "" = pas marchand.
 var _avant_emote := 0.0                            # Secondes avant sa prochaine émote « de vie ».
 var _avant_surprise := 0.0                         # Secondes avant de pouvoir être surpris de nouveau.
 var _a_parle_de_la_quete := false                  # Vrai s'il vient de dire ses répliques de quête (voir repliques_pour).
@@ -291,7 +293,7 @@ func _se_tourner_vers(heros: Personnage) -> void:
 # Appelée à chaque image (pour un PNJ qui a un horaire).
 func _vivre_selon_horaire(delta: float) -> void:
 	var e := Horaire.etape_a(horaire, Horloge.heure)          # L'étape qui correspond à l'heure actuelle.
-	if e != etape:                                            # L'heure de changer d'activité !
+	if e != etape or doit_s_abriter(e) != a_l_abri:           # L'heure de changer d'activité (ou la pluie commence / s'arrête) !
 		etape = e
 		_preparer_etape()
 	if dedans:                                                # Il est dans une maison :
@@ -332,9 +334,31 @@ func _preparer_etape() -> void:
 		_lieu = _maison_visee.case_porte() if _maison_visee else case   # on va devant sa porte.
 	else:                                                     # Le lieu est une case :
 		_lieu = e[1]
+	a_l_abri = doit_s_abriter(etape)                          # Il pleut et il flâne sans raison : il rentre chez lui.
+	if a_l_abri:
+		_action = "entrer"                                    # (il entre, réveillé : il ressortira quand la pluie cessera)
+		_maison_visee = chez_lui()
+		_lieu = _maison_visee.case_porte()
 	_but = _lieu                                              # C'est là qu'il marche.
 	chemin.clear()                                            # L'ancien chemin ne sert plus.
 	attente = 0.0                                             # Il part tout de suite.
+
+
+# LA PLUIE (voir meteo.gd) : vrai s'il doit rentrer chez lui à cette étape de son horaire.
+# Règle simple : il pleut dehors ici, il FLÂNE (dehors sans raison : pas son travail), il a une maison sur cette
+# carte, et il n'a pas de quête en cours (marqueur « ! » ou autre : il reste là, pour ne pas casser la quête).
+func doit_s_abriter(e: int) -> bool:
+	if e < 0 or e >= horaire.size() or horaire[e][2] != "flaner":   # Il travaille, ou il est déjà dedans : non.
+		return false
+	return marqueur == "" and chez_lui() != null and Meteo.pluie_sur(zone)
+
+
+# Sa maison : celle où il dort (la 1re étape « dormir » de son horaire), si elle est sur cette carte (sinon null).
+func chez_lui() -> Maison:
+	for e in horaire:
+		if e[2] == "dormir" and e[1] is String and zone:
+			return zone.get_node_or_null(e[1]) as Maison
+	return null
 
 
 # Il est arrivé à sa case : il fait l'action de l'étape.

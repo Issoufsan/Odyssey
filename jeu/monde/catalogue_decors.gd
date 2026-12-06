@@ -59,6 +59,8 @@ const FERME_BC := "res://assets/graphismes/lpc/divers/ferme_bluecarrot/barn.png"
 const ROUE := "res://assets/graphismes/lpc/divers/ferme_bluecarrot/water-wheel.png"         # [LPC] Farm : la roue à aubes animée (4 images de 64 x 96).
 const CULTURES := "res://assets/graphismes/lpc/divers/cultures_bluecarrot/crops.png"        # [LPC] Crops (bluecarrot16...) : citrouilles, choux.
 const BLE := DOSSIER_FERME + "wheat.png"                                                    # Le champ de blé (bloc de 3 x 3 tuiles).
+const MEDIEVAL := "res://assets/graphismes/lpc/ville/decorations_village/decorations-medieval.png"  # [LPC] Medieval Village Decorations (bluecarrot16) : charrettes, foin, bois, outils.
+const BOUGIE_ANIMEE := "res://assets/graphismes/lpc/interieurs/bougie_animee/animated-candle.png"  # Une bougie animée (3 images de 32 x 32).
 
 # Quelques formes de cases qui reviennent souvent.
 const UNE := [Vector2i(0, 0)]                                                      # 1 case.
@@ -387,6 +389,33 @@ const DECORS := {
 	"table_bougie": {"categorie": "interieur", "image": MAISON, "region": Rect2(64, 352, 32, 30),  # Petite table avec une coupelle allumée.
 		"lumiere": {"position": Vector2(16, -24), "rayon": 70.0, "couleur": LUEUR_FLAMME, "puissance": 0.8, "scintille": true, "nuit_seulement": false}},  # Toujours allumée.
 	"mortier": {"categorie": "interieur", "image": MAISON, "region": Rect2(96, 399, 18, 17), "bloque": RIEN},  # Mortier et pilon (sur une table).
+
+	# ============================================================ VILLAGE PLUS VIVANT (ajoutés le 2026-12-06 : fin d'été, début d'automne)
+	# (Planche « decorations-medieval » : son fond vert olive n'est QUE dans les cases vides ; les rectangles ci-dessous l'évitent.)
+	"brouette": {"categorie": "village", "image": MEDIEVAL, "region": Rect2(196, 514, 82, 62), "cases": DEUX,  # Une brouette de bois (2 cases).
+		"texte": "Une brouette pleine de terre. Quelqu'un a laissé le travail en plan."},       # On peut la regarder.
+	"charrette": {"categorie": "village", "image": MEDIEVAL, "region": Rect2(224, 708, 64, 55), "cases": DEUX,  # Une charrette à bras, vide (2 cases).
+		"texte": "Une vieille charrette. Une roue est fendue : elle attend le charron de Hautegarde."},  # On peut la regarder.
+	"charrette_foin": {"categorie": "village", "image": MEDIEVAL, "region": Rect2(136, 739, 80, 55), "cases": DEUX,  # Une charrette pleine de foin, et sa fourche.
+		"texte": "Une charrette chargée de foin. L'automne approche : on remplit les granges."},   # On peut la regarder.
+	"bottes_empilees": {"categorie": "village", "image": MEDIEVAL, "region": Rect2(128, 702, 96, 34),  # Trois bottes de foin en bas...
+		"calques": [{"region": Rect2(143, 686, 32, 16), "position": Vector2(15, -16)}],          # ... et le haut de la 4e, posée dessus.
+		"cases": TROIS, "ombre": true,                                                            # 3 cases (centrées sur l'ancrage), avec une ombre.
+		"texte": "Des bottes de foin bien serrées. Ça sent la fin de l'été."},                   # On peut les regarder.
+	"botte_longue": {"categorie": "village", "image": MEDIEVAL, "region": Rect2(4, 738, 52, 28), "cases": DEUX},  # Une botte de foin couchée (2 cases).
+	"tas_de_foin": {"categorie": "village", "image": MEDIEVAL, "region": Rect2(70, 646, 51, 45), "cases": DEUX},  # Un tas de foin en vrac (2 cases).
+	"bois_empile": {"categorie": "village", "image": MEDIEVAL, "region": Rect2(455, 646, 52, 55), "cases": DEUX,  # Grosse pile de bûches (2 cases).
+		"texte": "Du bois bien rangé pour l'hiver. Ici, on n'attend pas les premiers froids."},  # On peut le regarder.
+	"billot": {"categorie": "village", "image": MEDIEVAL, "region": Rect2(448, 705, 32, 31),     # Un billot, une hache plantée dedans.
+		"texte": "Un billot, avec une hache plantée dedans. Fendre du bois, c'est le travail de tous les matins."},  # On peut le regarder.
+	"mangeoire": {"categorie": "village", "image": MEDIEVAL, "region": Rect2(426, 536, 74, 40), "cases": DEUX,  # Mangeoire de bois pleine de foin.
+		"texte": "Une mangeoire pleine de foin et d'épluchures. Les cochons ont déjà tout fouillé."},  # On peut la regarder.
+	"outils_mur": {"categorie": "village", "image": MEDIEVAL, "region": Rect2(200, 586, 46, 53),  # Outils appuyés contre un mur : 0 = pelle et râteau,
+		"variantes": [Rect2(259, 582, 52, 57)],                                                   # 1 = houe et fourche.
+		"texte": "Des outils appuyés contre le mur. Le manche est usé par les mains."},          # On peut les regarder.
+	"bougie_animee": {"categorie": "interieur", "image": BOUGIE_ANIMEE, "region": Rect2(0, 0, 32, 32), "bloque": RIEN,  # Bougie dont la flamme bouge (à poser sur une table).
+		"images": [Rect2(0, 0, 32, 32), Rect2(32, 0, 32, 32), Rect2(64, 0, 32, 32)], "vitesse": 6.0,  # 3 images, 6 par seconde.
+		"lumiere": {"position": Vector2(16, -24), "rayon": 80.0, "couleur": Color(1.0, 0.78, 0.48), "puissance": 0.9, "scintille": true, "nuit_seulement": false}},  # Toujours allumée.
 }
 
 

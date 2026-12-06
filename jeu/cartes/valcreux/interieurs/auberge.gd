@@ -28,7 +28,7 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	poser("placard", 4, 0, 3)                 # ... un meuble à tiroirs.
 	comptoir(1, 3, 5)                         # Le comptoir (5 cases) ; on passe derrière par la gauche.
 	poser_sur("bouteilles", 1, 3, Vector2(0, -26))  # Des bouteilles...
-	poser_sur("bougie", 3, 3, Vector2(0, -26))      # ... une bougie,
+	poser_sur("bougie_animee", 3, 3, Vector2(0, -26))      # ... une bougie,
 	poser_sur("bouteilles", 5, 3, Vector2(0, -26), 1)  # ... une bouteille.
 	lumiere(3, 1, 120.0, Color(1.0, 0.78, 0.45), 0.8)   # Une lanterne pendue au-dessus du comptoir.
 	poser("tabouret", 2, 4)                   # Les tabourets devant le comptoir.
@@ -49,17 +49,17 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	poser("bois_de_chauffage", 14, 0)         # Les bûches.
 	# --- LES TABLES ---
 	poser("table_ronde", 7, 4)                # Table ronde (près du comptoir)...
-	poser_sur("bougie", 7, 4, Vector2(16, -30))  # Encore une bougie, posée dessus.
+	poser_sur("bougie_animee", 7, 4, Vector2(16, -30))  # Encore une bougie, posée dessus.
 	poser("chaise", 6, 4, 2)                  # ... ses chaises.
 	poser("chaise", 9, 4, 3)  # Encore une chaise.
 	poser("table_longue", 11, 6)              # La longue table des habitués...
-	poser_sur("bougie", 12, 6, Vector2(0, -22))  # Encore une bougie, posée dessus.
+	poser_sur("bougie_animee", 12, 6, Vector2(0, -22))  # Encore une bougie, posée dessus.
 	poser_sur("pain", 11, 6, Vector2(8, -22), 2)  # Encore du pain, posé dessus.
 	poser_sur("bouteilles", 13, 6, Vector2(-4, -22))  # Encore des bouteilles, posées dessus.
 	poser("banc_long", 11, 5)                 # ... un banc derrière,
 	poser("banc_long", 11, 7)                 # ... un banc devant.
 	poser("table_ronde", 2, 7)                # Une table dans le coin, près de la porte...
-	poser_sur("bougie", 2, 7, Vector2(16, -30))  # Encore une bougie, posée dessus.
+	poser_sur("bougie_animee", 2, 7, Vector2(16, -30))  # Encore une bougie, posée dessus.
 	poser("chaise", 1, 7, 2)                  # ... ses chaises.
 	poser("chaise", 4, 7, 3)  # Encore une chaise.
 	# --- LES COINS ---

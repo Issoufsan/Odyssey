@@ -24,6 +24,8 @@ var index := 0                      # La réplique affichée.
 var ecrites := 0.0                  # Combien de lettres sont déjà écrites.
 var ouverte := false                # Vrai pendant qu'on lit.
 var _ouverte_depuis := 0            # (Pour ne pas fermer avec le même appui qui a ouvert.)
+var _lettres_dites := 0             # Les lettres déjà « dites » (un petit blip de voix toutes les 2 lettres, voir sons.gd).
+const LETTRES_PAR_BLIP := 2         # Un blip toutes les 2 lettres (style Animal Crossing).
 
 var cadre: PanelContainer           # Le cadre de la boîte.
 var nom: Label                      # Le nom de celui qui parle.
@@ -156,6 +158,7 @@ func ouvrir(lignes: Array, qui := "", reponses: Array = []) -> void:
 func _afficher() -> void:
 	texte.text = str(repliques[index])
 	ecrites = 0.0
+	_lettres_dites = 0                                        # (Les blips repartent du début de la réplique.)
 	texte.visible_characters = 0
 	for b in ligne_choix.get_children():
 		ligne_choix.remove_child(b)                           # Retiré tout de suite (la mesure ci-dessous ne le compte plus)...
@@ -200,10 +203,22 @@ func _process(delta: float) -> void:
 	_ajuster_hauteur()                                        # (Le contenu a pu changer : nouvelle réplique, réponses...)
 	ecrites += delta * LETTRES_PAR_SECONDE
 	texte.visible_characters = int(ecrites)
+	_dire_lettres()                                           # Petits blips de voix pendant l'écriture.
 	if ecrit_en_entier():
 		_montrer_choix()
 	var montre := ecrit_en_entier() and not ligne_choix.visible and Engine.get_process_frames() % 60 < 40
 	suite.modulate.a = 1.0 if montre else 0.0                 # Le triangle clignote SANS changer la taille de la boîte.
+
+
+# Pendant que le texte s'écrit : un blip de voix (celle de celui qui parle) toutes les 2 lettres,
+# mais pas sur une espace ou une ponctuation (le blip « respire » entre les mots). Rien quand tout s'affiche d'un coup.
+func _dire_lettres() -> void:
+	if ecrit_en_entier() or int(ecrites) < _lettres_dites + LETTRES_PAR_BLIP:   # Texte fini, ou pas encore 2 lettres de plus.
+		return
+	_lettres_dites = int(ecrites)                             # Ces lettres sont dites.
+	var lettre := texte.get_parsed_text().substr(_lettres_dites - 1, 1)   # La dernière lettre écrite.
+	if lettre.strip_edges() != "" and not lettre in ".,;:!?…«»()-—":    # Une vraie lettre :
+		Sons.blip(nom.text if nom.visible else "")            # un blip à la voix de celui qui parle (rien pour un panneau).
 
 
 func ecrit_en_entier() -> bool:
