@@ -14,7 +14,8 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 - **Aussi enregistré :** chapitre 1 détaillé (bible) ; sons dans le jeu + juke-box ; boutique + journal (J) ; météo + saison (F11) ; décors plus vivants (307 tests).
 - **À corriger après les agents :** textes du jeu encore en métaux (« Rang Fer » dans lisiere.gd et dialogues/valcreux.gd, livre et journal dans catalogue_objets.gd).
 - **⏸️ PAUSE (2e, demandée le 2026-12-07).** Bible (rangs E à S, Guilde des Arpenteurs) : ✅ enregistrée. 5 agents arrêtés en plein travail, **NON enregistré, peut-être incomplet** (le jeu peut afficher des erreurs ; ne pas tester avant la reprise) : 1. combat complet ; 2. sauvegarde + menu pause (Échap) + autels ; 3. dialogues à choix + liens + PNJ qui parlent de la météo ; 4. boutique retouchée + piles 99/20/1 + miroir dans l'Atelier + petits objets traversables ; 5. monde vivant (eau, herbes, flaques, vent, PNJ et météo) ;
-- **À la reprise (Claude) :** relancer ces 5 agents (« reprends là où tu t'es arrêté »), puis tous les tests, captures, enregistrer, « quoi tester ».
+- **En cours :** les dialogues à choix (repris seuls : le plus important pour le prologue). Les 4 autres (combat, sauvegarde, boutique, monde vivant) restent arrêtés.
+- **À la reprise (Claude) :** relancer ces 4 agents (« reprends là où tu t'es arrêté »), puis tous les tests, captures, enregistrer, « quoi tester ».
 - **Ensuite :** menu du héros à onglets (sac, équipement, tenue, stats et pouvoirs, journal, liens), plus d'animaux en forêt, puis l'histoire (prologue).
 - **Questions en attente :** celles que l'agent du chapitre 1 proposera.
 - **Quoi tester :** voir la fin du dernier message de Claude, ou `RAPPORTS.md`.
@@ -25,12 +26,14 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 
 > Écris une ligne ci-dessous (ou n'importe où dans le fichier, en commençant par `#*`). Les longs rapports : dans `RAPPORTS.md`.
 
+- (vide : écris ta prochaine demande ici)
 
 - Ce que je comprends pas, c'est que, commence c'est possible que je ne peux toujours pas mettre de pause pour changer les parametres, donc à chaque fois je dois relancer le jeu? Comment ça t'a échapé.
 
 - Pourquoi le dossier "donnees" est vide, quelle est sa fonction, des dossier qui n'apportent rien? revois les dossier, il faut mieux les structurer, tous. Tu peux le faire plus tard, mais tu le fait sans que je te le demande encore.
 
 **Dernières demandes traitées** (les anciennes sont tout en bas) :
+- 💬 « Utilise des system prompts pour communiquer et expliquer aux agents : c'est plus performant et efficace pour vous, non ? J'ai vu que tu leur parlais en user prompt. » → ✅ Oui ! 3 agents Odyssey créés, avec toutes les règles dans leur system prompt (`.claude/agents/`) : **odyssey-dev** (code), **odyssey-ecrivain** (bible, histoire), **odyssey-testeur** (joue et cherche les bugs). Je n'ai plus qu'à leur donner la tâche.
 - 💬 « Quand tu reprends, reprends d'abord les tâches que tu n'as pas pu finir, puis lis mes modifications. » → ✅ C'est ce que je fais à chaque reprise (agents relancés, puis lecture complète).
 - 💬 « Un arbre de l'histoire en page web, pour que je puisse modifier l'histoire ; il pourrait aller sur le site abandonné. Après la v1 : rappelle-moi le site, je te dirai comment il doit être, ou tu me proposeras des illustrations. » → ✅ Noté dans « Ensuite (après la v1) ». Je te le rappellerai. (Il existe déjà un graphe des personnages : `bible/graphe.html`, qu'on pourra étendre.)
 - 💬 « Les questions sur la route du jeu se posent ICI ; RAPPORTS.md, c'est pour les rapports et les tests. » → ✅ Compris : mes questions iront dans la partie 2 ci-dessous.
