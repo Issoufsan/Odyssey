@@ -44,6 +44,13 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 
 ## ❓ 2. MES QUESTIONS POUR TOI (réponds sous chaque question)
 
+- ❓ **L'équipe célèbre de rang Or (qui sauve la Carrière de Pierrelune)** : les premiers noms ne te plaisaient pas. Dis-moi ce que tu veux : un style (sérieux, flamboyant, mystérieux, inquiétant ?), des noms plutôt courts ou des titres (« la Lame Blanche »), des hommes, des femmes, des âges différents ? Ou des personnages qui t'inspirent (autres jeux, mangas) ?
+  - → Ta réponse :
+- ❓ **Le père du héros** : 3 pistes dans `bible/03_scenario.md` (A : un Arpenteur dont le nom a été effacé ; B : un Champion de l'Aube déchu, peut-être devenu un Transformé ; C : le Prophète Sans-Voix). On décide plus tard, mais laquelle te plaît le plus ?
+  - → Ta réponse :
+- ❓ **La « prière de l'aube »** (un Rituel donné par l'Église, qui nourrit en secret le Système de Séraphin) : on la garde ?
+  - → Ta réponse :
+
 - ✅ (répondu) **L'histoire sans absorption : fins mises de côté, on se concentre sur le chapitre 1.**
   - **L'idée centrale :** quand le héros bat un fragment de dieu, le Système récolte **tout seul** son âme et la garde prisonnière. Ce n'est plus un choix du joueur. Le Système ment pour pousser le héros à tuer et à choisir la force.
   - **Le grand choix final :** **garder**, **détruire** ou **retourner** le Système (le « Métier »).
@@ -275,7 +282,10 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
   - Après la catastrophe : maisons brûlées, cicatrice de la Brèche, reconstruction, musique triste, quêtes secondaires (l'histoire principale s'arrête là).
 - 💬 **Sept, quand elle ne suit pas** : ça dépend du moment ; fatiguée après un trajet ou un événement, elle se repose à la maison du héros ou à l'auberge. Idée : on revient, elle n'est pas là, on la cherche, stressé… elle était dans un restaurant qu'elle adore, ou avec un nouvel ami. Pendant la catastrophe de Valcreux, elle est avec le héros et sent la Brèche.
 - 💬 **Le héros parle seulement par des choix de réponses** : élément important pour les relations.
-- 💬 **Lysa trahit au chapitre 2** (au chapitre 1 : relation + indices).
+- 💬 **Lysa trahit au chapitre 4** (ta note `#*4` dans la bible, plus récente que ta réponse « chapitre 2 ») : avant, elle doute ; à la fin, les conséquences et la pression l'y obligent. Au chapitre 1 : relation + indices.
+- ✅ **Chapitre 1 détaillé** : 18 étapes dans `bible/03_scenario.md` (environ 5 h, 6 h avec les quêtes secondaires), 8 quêtes secondaires, 5 Rituels donnés par des PNJ, tableau des affinités. La quête secrète pour sauver Aldren est supprimée (il meurt).
+- → **Récompense « Légendaire » du choix Poursuivre** (ta note) : la v1 n'a que les raretés 1 à 4. Ma solution : un objet **Légendaire scellé** ; on l'obtient au chapitre 1, mais il se réveille plus tard (chapitre 2). Tu as ta récompense légendaire sans casser la règle. Dis-moi si ça ne te va pas.
+- → **L'équipe de rang Or** : les noms proposés sont refusés. J'en propose d'autres dans la partie 2.
 - 💬 **Décors** : Hautegarde = forteresse vivante ; météo + une saison par chapitre (fin de l'été / début de l'automne au chapitre 1) ; la Mine Chantante = cristaux qui chantent.
 - 💬 **Bases à polir d'abord** : boutique + journal de quêtes, sons dans le jeu (Claude choisit les musiques ; un juke-box au village d'essai pour tout écouter), météo + saison au bac à sable, Valcreux/champs/lisière plus vivants avec les nouveaux décors.
 - 💬 **Jeu** : monstres visibles sur la carte (+ hasard dans les herbes et les donjons) ; points de stats à répartir à chaque niveau ; sauvegarde comme décidé (auto + libre dehors + autels dans les donjons, plusieurs parties) ; boutiques en fenêtre façon Minecraft.

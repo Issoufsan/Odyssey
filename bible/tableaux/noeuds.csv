@@ -3,13 +3,13 @@ heros;Le héros;personnage;Prologue;Terne (Sans-Talent) de 17 ans, créé par le
 heros_vide;Vide n° 7;mystere;Ch. 6;Le héros est un Vide fabriqué par le Projet Réceptacle pour servir de corps à Séraphin.;oui
 systeme;Le Système;personnage;Prologue;Fenêtres bleues : niveaux, stats, compétences, Rituels, Éveils. Sa voix change au fil du jeu.;non
 metier;Le Métier à Dieux;mystere;Ch. 5;La vraie nature du Système : machine d'Ascalon qui récolte l'essence des dieux. Monter de niveau tue les dieux.;oui
-sept;Sept;personnage;Prologue;Écho née d'un Éclat de Sylve. Demande son prénom au héros. Sent les Éclats, entend les dieux pleurer.;non
-lysa;Lysa Corvain;personnage;Ch. 1;Archère rieuse. Espionne des Yeux de l'Aube. Trahit au ch. 4, arc de retrouvailles ensuite.;non
+sept;Sept;personnage;Prologue;Écho née d'un Éclat de Sylve. Demande son prénom au héros. Sent les Éclats et les Brèches, entend les dieux pleurer. Pas toujours avec le héros au ch. 1.;non
+lysa;Lysa Corvain;personnage;Ch. 1;Archère belle, vive, mystérieuse, douée en tout. Espionne des Yeux de l'Aube. Trahira le héros (ch. 2 ou 4, à confirmer), obligée par les conséquences ; le regrettera et l'aidera.;non
 mirelle;Mirelle Aubépine;personnage;Ch. 2;Érudite sarcastique, déchiffre l'ascalonien. Découvre la vérité sur le Système.;non
 garrek;Garrek Main-de-Cendre;personnage;Ch. 4;Varg ancien gladiateur, figure paternelle, cuisinier. Peut se sacrifier au ch. 5.;non
 heloise;Héloïse de Valtheris;personnage;Ch. 3;Princesse exilée pour avoir accusé l'Église. Compagne optionnelle, peut devenir reine.;non
-kael;Kael Dorran;personnage;Prologue;Rival prodige. Abandonne le héros dans la Crypte. Devient Champion de l'Aube.;non
-aldren;Maître Aldren;personnage;Prologue;Père adoptif, ancien Arpenteur boiteux. Connaît l'origine du héros. Tué fin ch. 1 (sauf quête secrète).;non
+kael;Kael Dorran;personnage;Prologue;Rival prodige. Abandonne le héros dans la Crypte. Disparaît au ch. 1 ; reviendra dans un futur chapitre sur les Transformés.;non
+aldren;Maître Aldren;personnage;Prologue;Père adoptif, ancien Arpenteur boiteux. Connaît l'origine du héros. Meurt à la fin du ch. 1 (Brèche Rouge de Valcreux). Derniers mots : Amaëlle, ses lettres, le père.;non
 corwin;Corwin Halde;personnage;Ch. 1;Grand-Maître de la Guilde, Arpenteur Astral. Enquête sur l'Église. Assassiné au ch. 3.;non
 voyageur;Le Voyageur Gris;personnage;Prologue;Vieillard conteur qui apparaît dans chaque région.;non
 zephyrine_secret;Voyageur = Zéphyrine;mystere;Ch. 6;Le Voyageur Gris est Zéphyrine, la Primordiale restée à demi consciente.;oui
@@ -19,7 +19,7 @@ ordo;Ordo Ascaris;mystere;Ch. 6;Séraphin est le dernier Tisseur d'Ascalon, 1 10
 lira;Lira Ascaris;personnage;Avant le jeu;Fille d'Ordo, noyée par Vaëlis devenue folle. Origine de la haine d'Ordo envers les dieux.;oui
 morvane;Morvane, la Reine Pâle;antagoniste;Ch. 7;Liche des Terres Brisées. Crainte de tous. Garde le cœur du Métier. Ennemie ou alliée.;non
 ilian;Ilian Mercaz;antagoniste;Ch. 3;« Le Collectionneur », prince-marchand de la Ligue. Trafic d'Éclats et d'esclaves. Veut acheter Sept.;non
-gorn;Gorn;antagoniste;Ch. 1;Chef gobelin comique, puis menace réelle avec une massue sertie d'un Éclat volé.;non
+gorn;Gorn;antagoniste;Ch. 1;Chef gobelin comique (le péage royal), puis inquiétant : quelqu'un le manipule (piste). Plus tard, massue sertie d'un Éclat volé.;non
 cendrine;Mère Cendrine;antagoniste;Ch. 3;Cheffe des Yeux de l'Aube, « mère » de Lysa. Boss au ch. 5.;non
 prophete;Le Prophète Sans-Voix;antagoniste;Ch. 2;Chef des Silencieux, veut ouvrir toutes les Brèches. Reflet inversé du héros.;non
 aldemar;Roi Aldemar IV;personnage;Ch. 3;Roi de Valtheris sous l'influence de l'Église. Meurt au ch. 7.;non
@@ -51,13 +51,13 @@ r_sahrka;Désert de Sahr'Ka;region;Ch. 4;Dunes rouges, cités de grès, arène.;
 r_cote;Côte des Souvenirs;region;Ch. 5;Ports, phares, villes englouties.;non
 r_archipel;Archipel Céleste;region;Ch. 6;Îles flottantes.;non
 r_brisees;Terres Brisées et Aubenor;region;Ch. 7;Ruines d'Ascalon et capitale.;non
-valcreux;Valcreux;lieu;Prologue;Village du héros.;non
-pierrelune;Pierrelune;lieu;Ch. 1;Village de carriers.;non
-hautegarde;Hautegarde;lieu;Ch. 1;Ville fortifiée, siège de la Guilde.;non
+valcreux;Valcreux;lieu;Prologue;Village du héros. Frappé par la Brèche Rouge à la fin du ch. 1.;non
+pierrelune;Pierrelune;lieu;Ch. 1;Village de carriers. Petite catastrophe (Brèche de la Carrière), sauvée par les Faucons d'Aubenor.;non
+hautegarde;Hautegarde;lieu;Ch. 1;Forteresse vivante, siège de la Guilde. Cathédrale blanche en haut, pauvres en bas.;non
 aubenor;Aubenor;lieu;Ch. 7;Capitale blanche et dorée, bâtie sur la Cathédrale-Cœur.;non
 d_crypte;Crypte des Racines;donjon;Prologue;Salle secrète du Système et cocon de Sept.;non
-d_mine;Mine Chantante;donjon;Ch. 1;Galeries qui chantent des souvenirs de Sylve.;non
-d_breche_rouge;Brèche Rouge de Pierrelune;donjon;Ch. 1;Rupture de donjon dans le village. Choix sauver / poursuivre.;non
+d_mine;Mine Chantante;donjon;Ch. 1;Vieille mine de nains : cristaux qui chantent des souvenirs de Sylve, wagonnets et rails.;non
+d_breche_rouge;Brèche Rouge de Valcreux;donjon;Ch. 1;Mini-final du ch. 1 : une Brèche déborde sur Valcreux. Choix sauver / poursuivre. Mort d'Aldren.;non
 d_sommeil;Sommeil Profond;donjon;Ch. 2;Donjon de rêve qui change selon tes peurs.;non
 d_forge;Forge Silencieuse;donjon;Ch. 3;La forge éteinte de Korrun.;non
 d_arene;Arène Éternelle;donjon;Ch. 4;Combats d'épreuves.;non
@@ -66,14 +66,14 @@ d_bastion;Bastion-Gris;donjon;Ch. 5;Île-prison de l'Église.;non
 d_spirale;Spirale des Vents;donjon;Ch. 6;Tour verticale.;non
 d_cathedrale;Cathédrale-Cœur;donjon;Finale;Sous Aubenor, le cœur enchaîné d'Aurel.;non
 b_gardien;Gardien Sans Visage;boss;Prologue;Pleure avec une voix de femme en mourant.;non
-b_racines;Roi des Racines Pourries;boss;Ch. 1;Treant infecté, cauchemar de Sylve.;non
+b_racines;Roi des Racines Pourries;boss;Ch. 1;Treant infecté, cauchemar de Sylve. Boss de la Brèche Rouge de Valcreux (si on le poursuit).;non
 b_dame;Dame du Sommeil;boss;Ch. 2;Fragment de Nyxa. Premier ordre du Système : « Achever la cible. »;non
 b_marteau;Marteau Sans Bras;boss;Ch. 3;Armure animée par la colère de Korrun.;non
 b_ishkhan;Ishkhan, le Dernier Champion;boss;Ch. 4;Guerrier-souvenir qui combat depuis mille ans.;non
 b_maree;La Marée qui se Souvient;boss;Ch. 5;Vaëlis revivant le raz-de-marée.;non
 b_roc;Le Roc Sans Ailes;boss;Ch. 6;Oiseau-dieu enchaîné.;non
 c_prologue;Prologue : Sans-Talent;chapitre;Prologue;La Crypte, le Système, Sept, le prénom.;non
-c_1;Chapitre 1 : Le Joueur;chapitre;Ch. 1;Guilde, Lysa, Séraphin, Brèche Rouge, mort d'Aldren.;non
+c_1;Chapitre 1 : Le Joueur;chapitre;Ch. 1;Guilde, Lysa, Séraphin, disparition de Kael, Mine Chantante, Pierrelune et les Faucons, Gorn, rang Cuivre, lettre d'Aldren, Brèche Rouge de Valcreux, mort d'Aldren.;non
 c_2;Chapitre 2 : Ce que rêvent les dieux;chapitre;Ch. 2;Mirelle, premier ordre « Achever la cible », les Silencieux.;non
 c_3;Chapitre 3 : La Forge Silencieuse;chapitre;Ch. 3;Politique Korrish, Héloïse, mort de Corwin, Kael béni.;non
 c_4;Chapitre 4 : Sable et Trahison;chapitre;Ch. 4;Garrek, Ilian, trahison de Lysa.;non
@@ -94,3 +94,21 @@ q_frere;Le frère de l'arène;quete;Ch. 4;Quête personnelle de Garrek.;non
 q_bouteille;La bouteille de 1 000 ans;quete;Ch. 5;Dernière lettre de Lira : option unique face à Séraphin.;non
 q_meche;La Mèche;quete;Ch. 1;Aider ou dénoncer le réseau des Ternes.;non
 q_lettres;Les lettres d'Amaëlle;quete;Ch. 1;7 lettres cachées qui racontent le Projet Réceptacle.;non
+pere;Le père du héros;mystere;Ch. 1;Inconnu. Un héros très puissant. Pistes non décidées : l'Astral effacé, le Champion déchu, le Prophète Sans-Voix.;oui
+transformes;Les Transformés;mystere;Ch. 1;Futur chapitre (non écrit). Kael y reviendra.;oui
+faucons;Les Faucons d'Aubenor;faction;Ch. 1;Équipe célèbre de rang Or envoyée par Corwin. Sauve Pierrelune.;non
+isaure;Dame Isaure Valmont;personnage;Ch. 1;Cheffe des Faucons, chevalière au bouclier-tour. « Reculez. Je m'en charge. »;non
+fenn;Fenn Mille-Lames;personnage;Ch. 1;Duelliste des Faucons, se déplace en éclairs. « Trois secondes. Comptez, si vous voulez. »;non
+sorrel;Maître Sorrel;personnage;Ch. 1;Mage du feu aveugle des Faucons. « Tu me rappelles quelqu'un. »;non
+bertille;Bertille;personnage;Ch. 1;Aubergiste du Relais du Vieux Pont. Garde Sept à l'abri.;non
+brenna;Brenna;personnage;Prologue;Coéquipière de Kael, archère. A honte d'avoir fui.;non
+tomas;Tomas;personnage;Prologue;Coéquipier de Kael, bouclier. Fils du vieux Mathurin de Pierrelune.;non
+relais;Relais du Vieux Pont;lieu;Ch. 1;Auberge-relais au milieu de la Vieille Route. Autel de sauvegarde.;non
+d_puits;Puits aux Rats;donjon;Ch. 1;Petite Brèche dans le bas quartier de Hautegarde. Première mission avec Lysa.;non
+d_carriere;Brèche de la Carrière;donjon;Ch. 1;Petite catastrophe à Pierrelune, fermée par les Faucons.;non
+b_reine_rats;Reine des Rats;boss;Ch. 1;Boss du Puits aux Rats.;non
+b_chants;Gardien des Chants;boss;Ch. 1;Golem de cristal de la Mine Chantante. En mourant : « … ne le finis jamais… ».;non
+q_moutons;Les moutons qui comptent;quete;Ch. 1;Comique : une Brèche minuscule dans les champs de Valcreux.;non
+q_kael;Ce que Kael a laissé;quete;Ch. 1;Brenna suit les traces de Kael jusqu'à la cathédrale. Sans réponse au ch. 1.;non
+q_disparus;Les disparus de Valcreux;quete;Ch. 1;Après la Brèche Rouge. Sana reste introuvable.;non
+q_epee;L'épée d'Aldren;quete;Ch. 1;Rebâtir la forge de Valcreux et reforger l'épée d'Aldren.;non

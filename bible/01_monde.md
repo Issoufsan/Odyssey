@@ -100,9 +100,9 @@ Depuis, des **Brèches** (portails) s'ouvrent partout. Derrière chacune, il y a
 
 L'**Église de l'Aube** enseigne que les dieux sont partis à cause des péchés des mortels. Elle affirme qu'ils reviendront le jour où le monde sera « purifié ».
 
-La **Guilde des Arpenteurs** explore et ferme les Brèches. Elle classe ses membres par rang :
+La **Guilde des Arpenteurs/#* heros ou avantureux, ou autre chose**  explore et ferme les Brèches. Elle classe ses membres par rang :
 
-| Rang | Niveau |
+| Rang | Niveau | #*Rang inspirés de solo leveling, recherche.
 |---|---|
 | **Fer** | Débutant |
 | **Cuivre** | — |
@@ -115,13 +115,13 @@ Chaque enfant passe à 16 ans la **Cérémonie d'Éveil** : un cristal de l'Égl
 Le héros n'a rien fait briller. Il est classé **Sans-Talent**, comme environ **un enfant sur cinq**. Les Sans-Talent forment une vraie couche de la société :
 - on les appelle avec mépris les « **Ternes** » ;
 - ils sont porteurs, mineurs, serviteurs, et n'ont pas le droit d'entrer à la Guilde comme combattants ;
-- certains se révoltent : une organisation clandestine, **la Mèche**, lutte pour leurs droits (des quêtes et des PNJ marquants en sortiront) ;
+- certains se révoltent : une organisation clandestine, **la Mèche**, lutte pour leurs droits (des quêtes et des PNJ marquants en sortiront #* et sertents, très 1 ou 3 sont puissants sans magie, inspiré de jujutsu kaisen.) ;
 - l'Église les dit « oubliés des dieux ».
 
 Le héros n'est donc **pas** « l'unique faible » : il est un Terne parmi des milliers. Ce qui le rend unique, c'est le Système, et pourquoi lui (un Vide, ce qui est différent d'un simple Terne : voir le secret).
 
 ### Ce qui s'est vraiment passé (secret, révélé petit à petit)
-
+Je n'aime pas trop cette histoire de lisseurs, et tisser, je ne sais meme pas ce que c'est. Les primordieaux, c'est comprehenssible, mais pas ça, les primordieux pourrai avoir un autre nom, ils pourrait étre les heros les plus puissant du monde, ils n'etait pas forcement un groupe, ils se conaissent car ils se sont forment rencotré dans tournois de combat dans une grande ville, et certains, leurs origine sont incunu. Un grand evenement les as fait reunir, ils ont senti ce danger, ils se sont retrouvé. fait moi d'autres propositions.
 1. Il y a 1 600 ans, l'empire humain d'**Ascalon** découvre comment **tisser** l'essence des dieux : c'est la Trame.
    Ses mages, les **Tisseurs**, deviennent immensément puissants.
 2. Pour aller plus loin, ils construisent le **Métier à Dieux**. C'est une machine-esprit qui **récolte** l'essence des Primordiaux comme on récolte du blé.
@@ -133,7 +133,7 @@ Le héros n'est donc **pas** « l'unique faible » : il est un Terne parmi des m
    - Chaque Brèche fermée, chaque boss vaincu, nourrit le Métier d'essence divine. Le héros en reçoit une petite part : c'est l'**expérience**. L'âme du dieu, elle, reste **enfermée dans le Système**.
    - Le boss laisse un **Éclat** : un cristal froid, sans conscience. Il sert **seulement à améliorer les objets** (comme un enchantement).
    - **Monter de niveau, c'est achever un dieu, morceau par morceau.**
-6. Un Tisseur a survécu, **Ordo Ascaris**. Depuis mille ans, il se fait appeler **Séraphin**, Grand Hiérophante de l'Église de l'Aube.
+6. #* cette idée me plait, le seul# Un Tisseur a survécu, **Ordo Ascaris**. Depuis mille ans, il se fait appeler **Séraphin**, Grand Hiérophante de l'Église de l'Aube.
    Les « miracles » de l'Église sont de l'essence volée à Aurel, dont il garde le cœur enchaîné sous la cathédrale.
    Il veut terminer la récolte et devenir **le seul dieu**.
 
@@ -191,26 +191,30 @@ Chaque région correspond à un **chapitre** de l'histoire et à un **Primordial
   - forêts anciennes aux arbres énormes ;
   - rivières, moulins.
 - **Ambiance :** lumineuse, accueillante, au début.
+- **Saison** 💬 (une saison par chapitre) : prologue et chapitre 1 = **fin de l'été, début de l'automne**. Météo : pluie, brouillard, orage.
 - **Lieux :**
   - **Valcreux** : village du héros, au bord d'une forêt ;
   - **Pierrelune** : village de carriers, au pied d'une colline aux pierres levées ;
-  - **Hautegarde** : ville fortifiée, avec le siège régional de la Guilde, le marché et l'arène d'entraînement ;
-  - le **Bois des Murmures** et la **Vieille Route** ;
+  - **Hautegarde** 💬 : une **forteresse vivante**. Hautes murailles grises, rues pavées en pente, marché animé, bannières de la Guilde. La **cathédrale blanche** de l'Église domine tout. Les riches vivent **en haut** (cathédrale, Guilde), les pauvres **en bas** (lavoirs, Ternes, le Puits aux Rats) ;
+  - le **Bois des Murmures** et la **Vieille Route** (5 zones, voir `plans/DISTANCES.md`) ; à mi-chemin, le **Relais du Vieux Pont** (auberge de Bertille, où Sept se repose parfois) ;
   - des fermes isolées ;
   - un camp de gobelins.
 - **Créatures :** gobelins, loups, sangliers, slimes de rosée, araignées des bois, treants malades.
 - **Donjons :**
   1. **La Crypte des Racines** (prologue) : la salle secrète du Système et le cocon de Sept.
-  2. **La Mine Chantante** : les galeries « chantent » des souvenirs de Sylve. Énigmes de sons.
-  3. **La Brèche Rouge de Pierrelune** : une rupture de donjon, des monstres sortent dans le village. Événement majeur.
+  2. **Le Puits aux Rats** : une petite Brèche dans le bas quartier de Hautegarde (première mission avec Lysa).
+  3. **La Mine Chantante** : une vieille mine de nains près de Pierrelune. Ses cristaux bleus et verts « chantent » des souvenirs de Sylve. Énigmes : frapper les cristaux dans l'ordre des souvenirs chantés ; wagonnets et rails.
+  4. **La Brèche de la Carrière** (Pierrelune) : une petite catastrophe, arrêtée par les Faucons d'Aubenor (rang Or).
+  5. **La Brèche Rouge de Valcreux** : le mini-final du chapitre 1. Une Brèche déborde sur le village du héros.
 - **Boss :**
-  - **Le Roi des Racines Pourries** : un treant infecté, un cauchemar de Sylve qui « oublie » qu'elle protégeait la vie ;
+  - **La Reine des Rats** (Puits aux Rats) et **le Gardien des Chants**, un golem de cristal (Mine Chantante) ;
+  - **Le Roi des Racines Pourries** (Brèche Rouge de Valcreux) : un treant infecté, un cauchemar de Sylve qui « oublie » qu'elle protégeait la vie ;
   - **Gorn**, chef gobelin (un ennemi récurrent et comique au début, moins à la fin).
 - **Quêtes secondaires (exemples) :**
   - *« La lettre jamais envoyée »* : un vieux soldat et le fils qu'il n'a jamais revu.
   - *« Le loup blanc »* : un loup protège une portée. Tu peux le tuer pour sa fourrure rare ou l'épargner ; il réapparaît plus tard.
   - *« Les moutons qui comptent »* : comique, une fermière dont les moutons disparaissent par Brèche miniature.
-- **Événement majeur :** la Brèche Rouge détruit une partie de Pierrelune. **Premier choix lourd :** sauver les villageois ou poursuivre le boss avant qu'il ne s'enfuie. Sauver = moins d'expérience, mais Pierrelune se reconstruit et t'aime. Poursuivre = un grand gain de puissance, des morts, un village qui te garde rancune.
+- **Événement majeur** 💬 (changé le 2026-12-06) : la **Brèche Rouge de Valcreux**, le soir où le héros rentre voir Aldren. **Premier choix lourd :** sauver les villageois ou poursuivre le monstre. Sauver = moins d'expérience, moins de dégâts, un village reconnaissant. Poursuivre = un grand gain de puissance, plus de maisons brûlées et de blessés, un village qui te garde rancune. Dans les deux cas : **Maître Aldren meurt**, des villageois sont **disparus**, et une **cicatrice** de cristaux rouges reste à la Lisière. (Pierrelune n'a plus qu'une petite catastrophe : la Brèche de la Carrière.)
 
 ### 5.2 Tourbières d'Ombrebrume (chapitre 2) — Nyxa
 
@@ -315,8 +319,8 @@ Chaque région correspond à un **chapitre** de l'histoire et à un **Primordial
 |---|---|---|
 | Durée de jeu | 4 à 6 h | 40 à 60 h |
 | Villes / villages | 3 | ~25 |
-| Donjons | 3 + la Crypte | ~22 |
-| Boss | 3-4 | ~25 |
+| Donjons | 4 Brèches + la Crypte | ~22 |
+| Boss | 5 (dont Gorn) | ~25 |
 | PNJ avec dialogues | ~25 | ~250 |
 | Taille sur le disque | ~150-300 Mo | ~800 Mo à 1,5 Go (surtout musiques et sons) |
 

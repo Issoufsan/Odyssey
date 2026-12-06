@@ -19,7 +19,7 @@ lysa;sept;livre à l'Église;Ch. 4;non
 cendrine;yeux;dirige;Ch. 3;non
 yeux;eglise;sert;Ch. 3;oui
 cendrine;corwin;assassine;Ch. 3;oui
-cendrine;aldren;fait tuer;Ch. 1;oui
+heros;pere;fils de;Ch. 1;oui
 seraphin;eglise;dirige;Prologue;non
 seraphin;kael;bénit;Ch. 3;non
 seraphin;heros_vide;a créé;Ch. 6;oui
@@ -66,7 +66,7 @@ hautegarde;r_val;dans;Ch. 1;non
 aubenor;r_brisees;dans;Ch. 7;non
 d_crypte;r_val;dans;Prologue;non
 d_mine;r_val;dans;Ch. 1;non
-d_breche_rouge;pierrelune;à;Ch. 1;non
+d_breche_rouge;valcreux;à;Ch. 1;non
 d_sommeil;r_brume;dans;Ch. 2;non
 d_forge;r_korrun;dans;Ch. 3;non
 d_arene;r_sahrka;dans;Ch. 4;non
@@ -118,3 +118,29 @@ q_loup;r_val;à;Ch. 1;non
 q_lettre;pierrelune;à;Ch. 1;non
 q_moine;r_brume;à;Ch. 2;non
 q_marteau;r_korrun;à;Ch. 3;non
+aldren;pere;a connu;Ch. 1;oui
+sorrel;pere;a peut-être connu;Ch. 1;oui
+kael;transformes;reviendra dans;Ch. 1;oui
+lysa;heros;trahira;Ch. 1;oui
+faucons;pierrelune;sauvent;Ch. 1;non
+corwin;faucons;envoie;Ch. 1;non
+isaure;faucons;dirige;Ch. 1;non
+fenn;faucons;membre;Ch. 1;non
+sorrel;faucons;membre;Ch. 1;non
+sept;bertille;à l'abri chez;Ch. 1;non
+bertille;relais;tient;Ch. 1;non
+relais;r_val;dans;Ch. 1;non
+brenna;kael;coéquipière;Prologue;non
+tomas;kael;coéquipier;Prologue;non
+q_lettre;tomas;concerne;Ch. 1;non
+d_puits;hautegarde;sous;Ch. 1;non
+d_carriere;pierrelune;à;Ch. 1;non
+b_reine_rats;d_puits;boss de;Ch. 1;non
+b_chants;d_mine;boss de;Ch. 1;non
+b_chants;sylve;souvenir de;Ch. 1;oui
+d_breche_rouge;aldren;tue;Ch. 1;non
+gorn;d_breche_rouge;carte au cercle rouge (piste);Ch. 1;oui
+q_moutons;valcreux;à;Ch. 1;non
+q_kael;kael;concerne;Ch. 1;non
+q_disparus;valcreux;à;Ch. 1;non
+q_epee;aldren;concerne;Ch. 1;non
