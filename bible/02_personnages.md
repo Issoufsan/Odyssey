@@ -117,7 +117,7 @@ Les compagnons ne restent pas tous collés au héros. À certains moments, l'un 
 
 | | |
 |---|---|
-| **Peuple / classe** | Humain, 18 ans, épéiste. Prodige « Or » à l'Éveil. |
+| **Peuple / classe** | Humain, 18 ans, épéiste. Prodige à la **lueur dorée** à l'Éveil (la lueur du cristal, pas un rang de la Guilde). |
 | **Caractère** | Brillant, arrogant, mais un vrai sens de l'honneur au départ. Il méprise le héros, puis le craint, puis l'envie. |
 | **Passé** | Fils du capitaine de la Guilde de Hautegarde. Toute sa valeur a toujours été mesurée à son talent. |
 | **Rôle** | Au prologue, c'est **lui** qui abandonne le héros dans la Crypte quand le piège se déclenche. Il le croit mort, et il en a honte en secret. |
@@ -133,7 +133,7 @@ Les compagnons ne restent pas tous collés au héros. À certains moments, l'un 
 | Personnage | Rôle | Secret |
 |---|---|---|
 | **Maître Aldren** | Ancien Arpenteur, père adoptif du héros, à Valcreux. Bourru, tendre. | Il connaît l'origine du héros. Il **meurt à la fin du chapitre 1**, pendant la Brèche Rouge de Valcreux, quel que soit le choix. Ses derniers mots parlent d'**Amaëlle**, de ses **lettres** et du **père** du héros. (L'ancienne quête secrète pour le sauver est supprimée.) |
-| **Grand-Maître Corwin Halde** | Chef de la Guilde, Arpenteur Astral. Mentor au chapitre 1-3. | Il enquête sur l'Église depuis 20 ans. Assassiné au chapitre 3. |
+| **Grand-Maître Corwin Halde** | Chef de la Guilde, Arpenteur de rang SS (un des 3 « Astraux »). Mentor au chapitre 1-3. | Il enquête sur l'Église depuis 20 ans. Assassiné au chapitre 3. |
 | **Le Voyageur Gris** | Un vieillard qui apparaît dans chaque région et raconte des contes. On peut lui parler, il donne des conseils étranges. | C'est **Zéphyrine**, la seule Primordiale restée à demi consciente, qui voyage dans un corps de vent. |
 | **Sœur Amaëlle** | Morte avant le jeu. On découvre ses lettres, cachées dans plusieurs régions. | La mère de cœur du héros. Ses lettres racontent le Projet Réceptacle. |
 
@@ -141,16 +141,16 @@ Les compagnons ne restent pas tous collés au héros. À certains moments, l'un 
 
 Personne ne sait qui il est. On sait seulement que c'était un **héros très puissant**. Aldren ne l'a vu qu'une fois : *« le plus fort de tous… Ne le cherche pas… pas encore… »*
 
-**Pistes, non décidé :**
-- **A. L'Astral effacé.** Un quatrième Arpenteur Astral, disparu il y a 17 ans dans une Brèche. La Guilde a gratté son nom : c'est le **cadre vide** entre les portraits du hall. Corwin le connaissait.
+**Pistes, non décidé** (⏸ reporté, 2026-12-07 : « on verra plus tard ») :
+- **A. L'Astral effacé.** Un quatrième Astral (Arpenteur de rang SS), disparu il y a 17 ans dans une Brèche. La Guilde a gratté son nom : c'est le **cadre vide** entre les portraits du hall. Corwin le connaissait.
 - **B. Le Champion déchu.** Un Champion de l'Aube, l'épée de l'Église. Il a aimé Amaëlle et l'a aidée à fuir. Officiellement : traître et mort. En vrai : prisonnier à Bastion-Gris, ou devenu un des **Transformés** (lien possible avec le retour de Kael).
 - **C. Le reflet.** Il est vivant : c'est le **Prophète Sans-Voix**. Muet comme son fils, il veut ouvrir toutes les Brèches. Le Projet Réceptacle a choisi son sang parce qu'il était le plus fort.
 
 (Les trois pistes restent compatibles avec le Projet Réceptacle : l'Église a choisi les parents de ses Vides.)
 
-### Les Faucons d'Aubenor (équipe de rang Or, chapitre 1)
+### Les Faucons d'Aubenor (équipe de rang A, chapitre 1)
 
-Une équipe célèbre, envoyée d'Aubenor par Corwin pour enquêter sur la nuit des sept lumières. Elle sauve Pierrelune au chapitre 1. On les recroisera.
+Une équipe célèbre, envoyée d'Aubenor par Corwin pour enquêter sur la nuit des sept lumières. Elle sauve Pierrelune au chapitre 1, avec le renfort d'un **Arpenteur de rang S**, un des plus puissants d'aujourd'hui (qui il est, son style : à voir 💬). C'est un événement important : il faut des héros forts. On les recroisera.
 
 | Nom | Rôle | Style | Une phrase |
 |---|---|---|---|
@@ -178,7 +178,7 @@ Le réseau clandestin des Ternes (les Sans-Talent). La plupart de ses membres so
 | Nom | Rôle | Une phrase | Où le croiser |
 |---|---|---|---|
 | **Oswin Taillefer**, « le Mulet » | Garde du corps des chefs de la Mèche. Ancien porteur de la Guilde : 20 ans à porter des sacs dans les Brèches. Il soulève une charrette seul et arrête une lame à mains nues. Calme, lent, gentil. | *« La magie, ça s'épuise. Mes bras, non. »* | Chapitre 1 : seulement **aperçu** (une grande silhouette qui surveille Nell, dans la quête *La Mèche*). On lui parle au chapitre 2 ou 3. |
-| **Agathe Sans-Lueur** | La lame de la Mèche. Duelliste à la lance ferrée, très rapide. Elle a battu en duel un Arpenteur de rang Argent, en public : l'Église la recherche. Fière, dure, drôle quand elle a bu. | *« Ils disent que les dieux m'ont oubliée. Tant mieux : je ne leur dois rien. »* | Plus tard (chapitre 3, à Korrun, où elle se cache chez les mineurs). Elle peut combattre aux côtés du héros pendant le soulèvement des Ternes (chapitre 6). |
+| **Agathe Sans-Lueur** | La lame de la Mèche. Duelliste à la lance ferrée, très rapide. Elle a battu en duel un Arpenteur de rang C, en public : l'Église la recherche. Fière, dure, drôle quand elle a bu. | *« Ils disent que les dieux m'ont oubliée. Tant mieux : je ne leur dois rien. »* | Plus tard (chapitre 3, à Korrun, où elle se cache chez les mineurs). Elle peut combattre aux côtés du héros pendant le soulèvement des Ternes (chapitre 6). |
 | **Le vieux Tobias** | Maître d'armes. Il entraîne les Ternes en secret, dans une cave sous les lavoirs de Hautegarde (« la Cave »). Il attrape une flèche en vol. | *« Respire. Puis frappe. Le reste, c'est du bruit. »* | Après le chapitre 1, si on a **aidé** la Mèche : on peut s'entraîner avec lui (un Rituel possible, donné par un PNJ comme toujours). |
 
 ---

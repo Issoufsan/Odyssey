@@ -34,7 +34,7 @@ Entre chaque grand événement, il y a des **moments de calme** : camp, cuisine 
 
 1. **Ouverture (scène narrative) :** un ciel qui se fend, sept lumières qui éclatent, une voix de femme : *« Pardonnez-nous. »* ~~Noir. Puis Valcreux, au matin.~~ Intro trop court. On aparait dans un forêt, animations d'intro, feilles, clame; on dois chercher quelque chose puur notre m'aitre, en meme temps, le tuto de mouvement, sprint.
 2. Le héros (créé par le joueur, sans nom pour l'instant) se réveille chez Maître Aldren. Une journée de village : petits services, les PNJ le surnomment « ~~le petit d'Aldren~~ » ou « le Sans-Talent~».
-3. La Guilde de Hautegarde cherche des **porteurs** pour une expédition dans la **Crypte des Racines**, une Brèche de rang Fer. Le groupe : Kael Dorran et ses deux coéquipiers. Kael se moque, mais accepte.
+3. La Guilde de Hautegarde cherche des **porteurs** pour une expédition dans la **Crypte des Racines**, une Brèche de rang E. Le groupe : Kael Dorran et ses deux coéquipiers. Kael se moque, mais accepte.
 4. **Le donjon (tutoriel) :** combats simples, énigme de racines.
 5. Au fond, un piège se déclenche. Une salle s'effondre et une créature surgit (le Gardien Sans Visage). **Kael choisit de fuir** et ferme la grille. Le héros est laissé derrière.
 6. Le héros, blessé, rampe dans une fissure et trouve la **salle secrète** : des glyphes ascaloniens, un cocon de racines lumineuses, et une forme suspendue, comme un cœur de verre.
@@ -96,15 +96,15 @@ Entre chaque grand événement, il y a des **moments de calme** : camp, cuisine 
      - **Kael** est là, avec ses coéquipiers **Brenna** et **Tomas**. Il devient blanc. Il bégaie : *« Je… la grille… je croyais… »* Son père, le **capitaine Hadrien Dorran**, le regarde comme un étranger. Kael sort sans un mot.
      - *Choix (face à Kael) :* « Tu m'as laissé mourir. » / silence / « Je suis vivant. C'est tout. » (affinité de Kael, gardée pour son retour).
      - Inscription chez **Garance**, la greffière. Le **cristal d'Éveil** reste **éteint**, pas faible : éteint. *« Jamais vu ça. Même un Terne fait une petite lueur. »* (indice)
-     - Le héros reçoit le **rang Fer**, la **carte du monde en parchemin** et l'accès au **tableau des missions**.
-     - Dans le hall, les portraits des Arpenteurs Astraux. Entre deux portraits, un **cadre vide**, avec une plaque grattée (indice du père, piste A).
+     - Le héros reçoit le **rang E**, la **carte du monde en parchemin** et l'accès au **tableau des missions**.
+     - Dans le hall, les portraits des Astraux (les Arpenteurs de rang SS). Entre deux portraits, un **cadre vide**, avec une plaque grattée (indice du père, piste A).
    - *PNJ :* Garance, Kael, Brenna, Tomas, Hadrien Dorran, Ulric (le forgeron de la Guilde).
    - *Rituel :* Ulric, **« Cent coups »** : réussir 100 attaques. Récompense : **« ??? »** (c'est la compétence *Coup puissant*).
-   - *Journal :* « Trouver un partenaire : un rang Fer ne part pas seul en Brèche. »
+   - *Journal :* « Trouver un partenaire : un rang E ne part pas seul en Brèche. »
    - *Durée :* 15 min.
 
 6. **Lysa, « par hasard » — le Puits aux Rats.**
-   - *Lieu :* la taverne de la Guilde, puis le bas quartier : un vieux puits où s'est ouverte une petite Brèche de rang Fer.
+   - *Lieu :* la taverne de la Guilde, puis le bas quartier : un vieux puits où s'est ouverte une petite Brèche de rang E.
    - *Ce qui se passe :* **Lysa** fait tomber son carquois aux pieds du héros. Elle rit. *« Il me faut un partenaire. Tu as l'air de quelqu'un qui ne meurt pas facilement. »* Elle connaît déjà le prénom du héros. (Si on demande : *« C'est écrit sur le mur des morts, idiot. »*)
    - *Choix :* « D'accord. » / « Pourquoi moi ? » (*« Parce que tu ne me regardes pas comme un trophée. »* : affinité +) / « Je travaille seul. » (elle insiste ; affinité −).
    - *Donjon :* **le Puits aux Rats**, 2 petits étages : rats géants, slimes, chauves-souris. Une porte à ouvrir avec 2 leviers (un pour chacun).
@@ -128,7 +128,7 @@ Entre chaque grand événement, il y a des **moments de calme** : camp, cuisine 
 8. **Kael a disparu.**
    - *Lieu :* la Guilde, le lendemain matin.
    - *Ce qui se passe :* le lit de Kael est vide. Son épée n'est plus là. Sur l'oreiller, un mot : *« Je reviendrai quand je vaudrai quelque chose. »* Brenna l'a vu, la nuit, **sur les marches de la cathédrale**, avec un prêtre en blanc. Le capitaine Dorran interdit qu'on en parle.
-   - *Mission suivante :* Garance donne une mission de rang Fer. À **Pierrelune**, la vieille mine naine s'est mise à **chanter** depuis la nuit des sept lumières. Deux mineurs ont disparu dedans. Lysa : *« Des chants ? Il nous faudrait quelqu'un qui comprend les chants… »* Le héros pense à Sept.
+   - *Mission suivante :* Garance donne une mission de rang E. À **Pierrelune**, la vieille mine naine s'est mise à **chanter** depuis la nuit des sept lumières. Deux mineurs ont disparu dedans. Lysa : *« Des chants ? Il nous faudrait quelqu'un qui comprend les chants… »* Le héros pense à Sept.
    - *Journal :* « Aller chercher Sept au Relais du Vieux Pont. » puis « Aller à Pierrelune. »
    - *Durée :* 10 min (avec l'aller-retour au Relais).
 
@@ -167,7 +167,7 @@ Entre chaque grand événement, il y a des **moments de calme** : camp, cuisine 
     - *Lieu :* Pierrelune, au retour de la Mine. Le ciel se couvre : **premier orage de l'automne**.
     - *Ce qui se passe :* Sept s'arrête net. *« Ça va s'ouvrir ! »* Une Brèche se déchire au-dessus de la carrière. Des araignées de pierre et des petits golems descendent sur le village.
     - *Combat :* 2 vagues, pour protéger les villageois (avec Lysa). Puis arrive **le Briseur**, un minotaure de pierre. **Ce combat ne peut pas être gagné** : le héros tombe à un demi-cœur.
-    - *Scène animée :* un cor sonne. **Les Faucons d'Aubenor** (rang Or) arrivent.
+    - *Scène animée :* un cor sonne. **Les Faucons d'Aubenor** (rang A) arrivent, puis, en renfort, un **Arpenteur de rang S**, un des plus puissants d'aujourd'hui (qui il est, son style : à voir 💬). C'est un événement important : il faut des héros forts.
       - **Dame Isaure** plante son bouclier : le Briseur s'écrase dessus.
       - **Fenn** traverse la carrière en trois éclairs : dix araignées tombent.
       - **Maître Sorrel** lève la main : une pluie de feu, puis la Brèche se referme.
@@ -195,11 +195,11 @@ Entre chaque grand événement, il y a des **moments de calme** : camp, cuisine 
     - *Journal :* « Rendre compte à la Guilde. »
     - *Durée :* 30 min (avec le rapport, la route et la recherche de Sept).
 
-14. **Le rang Cuivre et la lettre d'Aldren.**
+14. **Le rang D et la lettre d'Aldren.**
     - *Lieu :* le hall de la Guilde.
-    - *Ce qui se passe :* le **Grand-Maître Corwin Halde** est de passage. Devant tout le hall, il promeut le héros au **rang Cuivre**. La place de Kael reste vide ; son père la regarde.
+    - *Ce qui se passe :* le **Grand-Maître Corwin Halde** est de passage. Devant tout le hall, il promeut le héros au **rang D**. La place de Kael reste vide ; son père la regarde.
     - *En privé :* Corwin pose des questions sur le cristal éteint et sur la nuit des sept lumières. Il regarde longtemps le cadre vide entre les portraits. *« Méfie-toi des gens qui te sourient trop. »*
-    - *La lettre :* un coursier arrive. Une lettre d'**Aldren**, d'une écriture tremblante : *« Reviens. Je dois te parler de quelque chose d'important. »* Le héros a hâte : il veut raconter la Mine, les Faucons, le rang Cuivre.
+    - *La lettre :* un coursier arrive. Une lettre d'**Aldren**, d'une écriture tremblante : *« Reviens. Je dois te parler de quelque chose d'important. »* Le héros a hâte : il veut raconter la Mine, les Faucons, le rang D.
     - *Indice Lysa :* elle lit la lettre **par-dessus son épaule**. Elle insiste pour venir : *« Je veux voir où tu as grandi. »*
     - *Choix :* « Viens. » (affinité +) / « C'est entre lui et moi. » (elle vient quand même, « pour la route »).
     - *Journal :* « Rentrer à Valcreux : Maître Aldren veut te parler. »
@@ -245,7 +245,7 @@ Entre chaque grand événement, il y a des **moments de calme** : camp, cuisine 
     - *Journal :* « Chapitre 1 terminé. »
     - *Durée :* 8 min (sans les quêtes secondaires).
 
-### Les Faucons d'Aubenor (équipe de rang Or)
+### Les Faucons d'Aubenor (équipe de rang A)
 
 Une équipe célèbre, envoyée d'Aubenor par Corwin. Les enfants de Hautegarde jouent « aux Faucons » avec des bâtons. On les recroisera.
 
@@ -275,7 +275,7 @@ Une équipe célèbre, envoyée d'Aubenor par Corwin. Les enfants de Hautegarde 
 - Pia demande encore si le ciel « peut se refendre ». Après la Brèche, elle ne pose plus la question.
 - Le vieux Roland se plaint des prix de Hautegarde, alors qu'il n'y est jamais allé.
 - Fenouil le colporteur et sa « véritable dent de dragon ». Après l'attaque de Gorn, il fait une réduction au héros, pour toujours.
-- Le **chat de la Guilde**, que tout le monde appelle « Rang-Fer ». Il dort sur le tableau des missions.
+- Le **chat de la Guilde**, que tout le monde appelle « Rang-E ». Il dort sur le tableau des missions.
 - Un crieur annonce la procession du Hiérophante dans toute la ville.
 - Des enfants jouent « aux Faucons » dans les rues de Hautegarde (après l'étape 12).
 - Le **mur des porteurs morts** : le prénom du héros est barré, mais on le lit encore.
@@ -336,14 +336,14 @@ Le héros ne parle que par ses choix. Le jeu retient l'**affinité** de chaque p
 
 ### Questions pour l'utilisateur
 
-1. **Le père :** quelle piste préfères-tu (A, B ou C, voir `02_personnages.md`) ? Ou on garde les 3 ouvertes ?
+1. **Le père :** quelle piste préfères-tu (A, B ou C, voir `02_personnages.md`) ? Ou on garde les 3 ouvertes ? → ⏸ Reporté (2026-12-07) : « on verra plus tard » ; les 3 pistes restent ouvertes.
 2. **Lysa :** sa trahison au **chapitre 4** (comme prévu) ou plus tôt, à la **fin du chapitre 2** ? → 💬 « 4 » → ✅ Chapitre 4 (voir plus haut).
 3. **Sana disparue** dans les deux choix (une accroche pour plus tard) : d'accord ? Ou on la retrouve dans une quête du chapitre 1 ?
 plus tard
 4. **Les Faucons d'Aubenor** (Isaure, Fenn, Sorrel) : les noms et les styles te plaisent ? Non
 5. **Sept à l'abri au Relais**, chez Bertille : d'accord, ou tu préfères un autre lieu (Pierrelune, Valcreux) ? → 💬 Réglé (2026-12-06) : ça dépend du moment (maison du héros, auberges ; événement « Où est Sept ? » à l'étape 13). 
 6. **Après le titre de fin**, une toute petite scène : une silhouette en cape grise et rouge ramasse un cristal rouge dans la cicatrice. Oui ou non ? Oui, on sait pas c'est qui.
-7. **La prière de l'aube**, un Rituel donné par l'Église : on le garde (c'est un indice discret) ?
+7. **La prière de l'aube**, un Rituel donné par l'Église : on le garde (c'est un indice discret) ? → ✅ (répondu, 2026-12-07) Gardée.
 8. **Le choix Poursuivre** donne +2 niveaux, un Éclat rare et une arme Épique : trop fort, ou juste ce qu'il faut pour rendre le choix difficile ? 
 Une bonne recompense pour la fin de chapitre, onn devrai donner quelque chose de legendaire.
 → 💬 « Une bonne récompense pour la fin de chapitre ; on devrait donner quelque chose de Légendaire. » → ✅ La v1 n'a que les raretés 1 à 4. Donc : un **objet Légendaire scellé**, obtenu au chapitre 1 (choix Poursuivre), qui **se réveille au chapitre 2** (étape 16).

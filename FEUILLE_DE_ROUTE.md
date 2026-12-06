@@ -12,6 +12,7 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 - **Dernière mise à jour :** 2026-12-06, nuit. **Mode : DUO.**
 - **Enregistré sur GitHub :** v0.1 ; sac, coffres, animaux, lampes, combat + cœurs, éléments ; village d'essai (F1/F2/F12) ; émotes et marqueurs de quête ; boîte de dialogue corrigée ; créateur fixe + Annuler ; **menu de départ (développeur)** + « Commencer l'histoire » ; look rechargé ; **1 703 sons et musiques** ; **110 packs graphiques LPC** (261 tests).
 - **Aussi enregistré :** chapitre 1 détaillé (bible) ; sons dans le jeu + juke-box ; boutique + journal (J) ; météo + saison (F11) ; décors plus vivants (307 tests).
+- **À corriger après les agents :** textes du jeu encore en métaux (« Rang Fer » dans lisiere.gd et dialogues/valcreux.gd, livre et journal dans catalogue_objets.gd).
 - **▶️ Repris après la pause.** 6 agents en cours, travail **NON enregistré** (le jeu peut afficher des erreurs tant qu'ils n'ont pas fini) : 1. combat complet ; 2. sauvegarde + menu pause (Échap) + autels ; 3. dialogues à choix + liens + PNJ qui parlent de la météo ; 4. boutique retouchée + piles 99/20/1 + miroir dans l'Atelier + petits objets traversables ; 5. monde vivant (eau, herbes, flaques, vent, PNJ et météo) ; 6. bible : rangs E à S, Guilde des Arpenteurs.
 - **À la reprise (Claude) :** relancer ces 6 agents (« reprends là où tu t'es arrêté »), puis tous les tests, captures, enregistrer, « quoi tester ».
 - **Ensuite :** menu du héros à onglets (sac, équipement, tenue, stats et pouvoirs, journal, liens), plus d'animaux en forêt, puis l'histoire (prologue).
@@ -45,11 +46,11 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 
 - ❓ **L'équipe célèbre de rang Or (qui sauve la Carrière de Pierrelune)** : les premiers noms ne te plaisaient pas. Dis-moi ce que tu veux : un style (sérieux, flamboyant, mystérieux, inquiétant ?), des noms plutôt courts ou des titres (« la Lame Blanche »), des hommes, des femmes, des âges différents ? Ou des personnages qui t'inspirent (autres jeux, mangas) ?
   - → Ta réponse : Inspire toi des noms des mangas, ils sont beacoup plus insteressant et stylés. Et fait moi des propositions, ici.
-- ❓ **Le père du héros** : 3 pistes dans `bible/03_scenario.md` (A : un Arpenteur dont le nom a été effacé ; B : un Champion de l'Aube déchu, peut-être devenu un Transformé ; C : le Prophète Sans-Voix). On décide plus tard, mais laquelle te plaît le plus ?
+- ⏸ (reporté : « on verra plus tard ») **Le père du héros** : 3 pistes dans `bible/03_scenario.md` (A : un Arpenteur dont le nom a été effacé ; B : un Champion de l'Aube déchu, peut-être devenu un Transformé ; C : le Prophète Sans-Voix). On décide plus tard, mais laquelle te plaît le plus ?
   - → Ta réponse : Je n'ais pas d'idée en ce moment, sois pour plus tard (de toute façon, ce n'est pas important pour la v1), sois tu me fait des propositons. Peut étre inspirés des mangas.
-- ❓ **La « prière de l'aube »** (un Rituel donné par l'Église, qui nourrit en secret le Système de Séraphin) : on la garde ?
+- ✅ (répondu : gardée) **La « prière de l'aube »** (un Rituel donné par l'Église, qui nourrit en secret le Système de Séraphin) : on la garde ?
   - → Ta réponse : Je ne comprend pas trop la sense, donc tu peux me guider? pour changer ou me proposer, en attandant, c'est gardé.
-- ❓ **Le nom de la Guilde** : on garde « **Arpenteurs** » (original, médiéval, va avec le Rituel « Le pas de l'Arpenteur ») ? Ou « **Aventuriers** » (clair pour tous, mais très courant), « **Chasseurs de Brèches** » (dit ce qu'ils font, proche de Solo Leveling), « **Veilleurs** » (plus sombre, des gardiens) ? Ou un autre nom ? Détails dans `bible/01_monde.md`.
+- ✅ (répondu) **Le nom de la Guilde** : Guilde des Arpenteurs (2026-12-07). Détails dans `bible/01_monde.md`.
   - → Ta réponse : Oui, on peux garder
 
 - ✅ (répondu) **L'histoire sans absorption : fins mises de côté, on se concentre sur le chapitre 1.**
@@ -103,7 +104,7 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
   - Bois des Murmures ; Crypte des Racines (donjon tutoriel + salle secrète) ;
   - Vieille Route (plusieurs zones, avec un relais) ;
   - Hautegarde : le quartier de la Guilde et ce dont le chapitre 1 a besoin.
-- **Histoire** : le prologue complet (étapes 1 à 10 de `bible/03_scenario.md`), puis **tout le chapitre 1** (Guilde, rang Fer, Lysa, Brèches, Gorn et ses gobelins, jusqu'à la fin du chapitre).
+- **Histoire** : le prologue complet (étapes 1 à 10 de `bible/03_scenario.md`), puis **tout le chapitre 1** (Guilde, rang E, Lysa, Brèches, Gorn et ses gobelins, jusqu'à la fin du chapitre).
 - **Scènes animées** 💬 : de vraies cinématiques (caméra, gestes, émotes, effets, portraits).
 - **Petits détails vivants** 💬 : beaucoup de toutes petites quêtes (le chapeau de Léna, etc.).
 - **Vie du monde** : PNJ avec horaires 💬 (« simples pour la plupart, mais on doit sentir qu'ils ne sont pas là pour décorer : vendeurs qui rangent, qui vont dormir »), pauses comme dans Pokémon, **animaux animés** (poules, chats, oiseaux), **ombres** qui suivent l'heure, lampes bien placées, panneaux avec les vraies directions.
@@ -146,7 +147,7 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 | Le cœur de verre | **le Système** : fenêtre de statut, niveaux, points de stats, Éclats |
 | Victoire sur le Gardien | 1re compétence ; **Sept** rejoint le héros |
 | Retour à Valcreux | sauvegarde libre, journal de quêtes, boutiques, coffres |
-| Inscription à la Guilde | rang Fer, tableau des missions, Brèches, carte du monde |
+| Inscription à la Guilde | rang E, tableau des missions, Brèches, carte du monde |
 | Rencontre de Lysa | combat en équipe : chaque compagnon a **ses propres attaques**, on peut **le soigner**, il peut **garder 1 ou 2 objets** |
 | Chapitre 1-2 | gemmes, amélioration des objets |
 
@@ -157,7 +158,7 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 | 0.2 | Le réveil | Créateur de personnage, ouverture animée, journée au village (étapes 1 à 3), dialogues avec choix, ramasser, sac, coffres et bibliothèques, ombres, animaux, panneaux et lampes revus. |
 | 0.3 | La Crypte | Bois des Murmures (vraie distance, rebords à sauter), Crypte, combat (barres de vie, éléments), 3 cœurs, cœur de verre, le Système, Sept, le Gardien (étapes 4 à 9). |
 | 0.4 | Le retour | Fin du prologue (étape 10), plusieurs sauvegardes, journal de quêtes complet, boutiques, armures, sac qui grandit. |
-| 0.5 | La Guilde | Vieille Route (plusieurs zones + relais), quartier de la Guilde, rang Fer, carte du monde, Lysa, 1re Brèche en équipe, Éclats et amélioration. |
+| 0.5 | La Guilde | Vieille Route (plusieurs zones + relais), quartier de la Guilde, rang E, carte du monde, Lysa, 1re Brèche en équipe, Éclats et amélioration. |
 | 0.6 | Chapitre 1 | Le reste du chapitre 1 : missions de la Guilde, Gorn et ses gobelins, fin du chapitre. |
 | 1.0 | Version 1 | Tout est peaufiné : sons, musiques, effets, détails vivants partout, aucun bug connu. |
 
@@ -277,7 +278,7 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
   - Kael disparaît ; il reviendra dans un futur chapitre sur « les Transformés ».
   - Lysa : belle, vive, mystérieuse, douée en tout ; elle trahira le héros, le regrettera et l'aidera.
   - Sept : compagne, mais parfois à l'abri chez quelqu'un ; l'histoire a besoin d'elle.
-  - Gorn : comique puis inquiétant. On garde Séraphin (le bug du Système), la Mine Chantante (cristaux qui chantent), la promotion au rang Cuivre.
+  - Gorn : comique puis inquiétant. On garde Séraphin (le bug du Système), la Mine Chantante (cristaux qui chantent), la promotion au rang D.
   - Rituels du Système : débloqués seulement par des PNJ, quand on accepte ; certains avec la récompense annoncée.
   - Guidage : journal + marqueurs dorés + panneaux.
   - Après la catastrophe : maisons brûlées, cicatrice de la Brèche, reconstruction, musique triste, quêtes secondaires (l'histoire principale s'arrête là).
@@ -514,7 +515,7 @@ Je veux une histoire ambitieuse et originale, avec un univers assez riche pour p
     → Chaque nouveau PNJ des plans a un rôle : Bertrand le meunier, Pia, Margot Gaudin, Willem, Ysolde, Osric. Gilles et Tobias deviennent des **figurants** (une phrase).
     → Les **figurants** (saluer / une phrase / rien) sont notés pour les villes. Je les commence dès maintenant.
   - **Garde Willem** 💬 « Cela fait partie de l'histoire ? »
-    → Oui. La Crypte des Racines est une **Brèche** (rang Fer), donc la Guilde fait garder la route du Bois : personne n'y va seul. À l'étape 3 du prologue, le héros part comme **porteur** avec l'expédition de Kael, et Willem laisse alors passer le groupe.
+    → Oui. La Crypte des Racines est une **Brèche** (rang E), donc la Guilde fait garder la route du Bois : personne n'y va seul. À l'étape 3 du prologue, le héros part comme **porteur** avec l'expédition de Kael, et Willem laisse alors passer le groupe.
   - **Intérieurs** 💬 « Le jeu doit être le plus vivant et détaillé possible. »
     → Les trois sont faits : le moulin, la ferme des Gaudin et la cabane d'Ysolde.
   - **Chapeau de Léna** 💬 « Oui. Ces petites quêtes, encore moins importantes que les quêtes secondaires, rendent le jeu immersif : il en faut. »

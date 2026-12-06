@@ -10,7 +10,7 @@ garrek;Garrek Main-de-Cendre;personnage;Ch. 4;Varg ancien gladiateur, figure pat
 heloise;Héloïse de Valtheris;personnage;Ch. 3;Princesse exilée pour avoir accusé l'Église. Compagne optionnelle, peut devenir reine.;non
 kael;Kael Dorran;personnage;Prologue;Rival prodige. Abandonne le héros dans la Crypte. Disparaît au ch. 1 ; reviendra dans un futur chapitre sur les Transformés.;non
 aldren;Maître Aldren;personnage;Prologue;Père adoptif, ancien Arpenteur boiteux. Connaît l'origine du héros. Meurt à la fin du ch. 1 (Brèche Rouge de Valcreux). Derniers mots : Amaëlle, ses lettres, le père.;non
-corwin;Corwin Halde;personnage;Ch. 1;Grand-Maître de la Guilde, Arpenteur Astral. Enquête sur l'Église. Assassiné au ch. 3.;non
+corwin;Corwin Halde;personnage;Ch. 1;Grand-Maître de la Guilde, rang SS (un des 3 Astraux). Enquête sur l'Église. Assassiné au ch. 3.;non
 voyageur;Le Voyageur Gris;personnage;Prologue;Vieillard conteur qui apparaît dans chaque région.;non
 zephyrine_secret;Voyageur = Zéphyrine;mystere;Ch. 5;Le Voyageur Gris est Zéphyrine, la Primordiale restée à demi consciente.;oui
 amaelle;Sœur Amaëlle;personnage;Avant le jeu;Prêtresse qui a volé le bébé héros pour le sauver. Ses 7 lettres sont cachées dans le monde.;non
@@ -35,7 +35,7 @@ vaelis;Vaëlis;dieu;Ch. 5;Primordiale des Eaux et de la Mémoire.;non
 zephyrine;Zéphyrine;dieu;Ch. 5;Primordiale des Vents et de la Liberté.;non
 eglise;Église de l'Aube;faction;Prologue;Officiellement : purifier le monde. En vrai : récolter les Éclats pour Séraphin.;non
 yeux;Les Yeux de l'Aube;faction;Ch. 1;Espions et assassins secrets de l'Église.;oui
-guilde;Guilde des Arpenteurs;faction;Prologue;Explore et ferme les Brèches. Rangs Fer à Astral. Divisée.;non
+guilde;Guilde des Arpenteurs;faction;Prologue;Explore et ferme les Brèches. Rangs en lettres E à S (avec +), puis SS et Hors classe. Divisée.;non
 valtheris;Royaume de Valtheris;faction;Prologue;Royaume humain, capitale Aubenor.;non
 concile;Concile Sylvan;faction;Ch. 2;Peuple des forêts, méfiant.;non
 korrish;Empire Korrish;faction;Ch. 3;Nains des montagnes, guerre civile qui couve.;non
@@ -46,7 +46,7 @@ silencieux;Les Silencieux;faction;Ch. 2;Culte fanatique des Brèches.;non
 meche;La Mèche;faction;Ch. 1;Réseau clandestin des Ternes (Sans-Talent).;non
 oswin;Oswin Taillefer « le Mulet »;personnage;Ch. 1;Garde du corps de la Mèche, ancien porteur. Très fort sans aucune magie (corps entraîné). Seulement aperçu au ch. 1.;non
 tobias;Le vieux Tobias;personnage;Ch. 2;Maître d'armes de la Mèche, sans magie. Entraîne les Ternes dans « la Cave » sous les lavoirs de Hautegarde.;non
-agathe;Agathe Sans-Lueur;personnage;Ch. 3;La lame de la Mèche, duelliste à la lance, sans magie. A battu un rang Argent ; recherchée par l'Église.;non
+agathe;Agathe Sans-Lueur;personnage;Ch. 3;La lame de la Mèche, duelliste à la lance, sans magie. A battu un rang C ; recherchée par l'Église.;non
 r_val;Val d'Aube;region;Prologue;Plaines, forêts, villages. Région de départ.;non
 r_brume;Tourbières d'Ombrebrume;region;Ch. 2;Marais violets et brumes.;non
 r_korrun;Monts de Korrun;region;Ch. 3;Montagnes, forges, cités souterraines.;non
@@ -76,7 +76,7 @@ b_ishkhan;Ishkhan, le Dernier Champion;boss;Ch. 4;Guerrier-souvenir qui combat d
 b_maree;La Marée qui se Souvient;boss;Ch. 5;Vaëlis revivant le raz-de-marée.;non
 b_roc;Le Roc Sans Ailes;boss;Ch. 5;Oiseau-dieu enchaîné.;non
 c_prologue;Prologue : Sans-Talent;chapitre;Prologue;La Crypte, le Système, Sept, le prénom.;non
-c_1;Chapitre 1 : Le Joueur;chapitre;Ch. 1;Guilde, Lysa, Séraphin, disparition de Kael, Mine Chantante, Pierrelune et les Faucons, Gorn, rang Cuivre, lettre d'Aldren, Brèche Rouge de Valcreux, mort d'Aldren.;non
+c_1;Chapitre 1 : Le Joueur;chapitre;Ch. 1;Guilde, Lysa, Séraphin, disparition de Kael, Mine Chantante, Pierrelune et les Faucons, Gorn, rang D, lettre d'Aldren, Brèche Rouge de Valcreux, mort d'Aldren.;non
 c_2;Chapitre 2 : Ce que rêvent les dieux (titre provisoire);chapitre;Ch. 2;Mirelle, premier ordre « Achever la cible », les Silencieux.;non
 c_3;Chapitre 3 : La Forge Silencieuse;chapitre;Ch. 3;Politique Korrish, Héloïse, mort de Corwin, Kael béni.;non
 c_4;Chapitre 4 : Sable et Trahison;chapitre;Ch. 4;Garrek, Ilian, trahison de Lysa.;non
@@ -97,9 +97,9 @@ q_frere;Le frère de l'arène;quete;Ch. 4;Quête personnelle de Garrek.;non
 q_bouteille;La bouteille de 1 000 ans;quete;Ch. 5;Dernière lettre de Lira : option unique face à Séraphin.;non
 q_meche;La Mèche;quete;Ch. 1;Aider ou dénoncer le réseau des Ternes.;non
 q_lettres;Les lettres d'Amaëlle;quete;Ch. 1;7 lettres cachées qui racontent le Projet Réceptacle.;non
-pere;Le père du héros;mystere;Ch. 1;Inconnu. Un héros très puissant. Pistes non décidées : l'Astral effacé, le Champion déchu, le Prophète Sans-Voix.;oui
+pere;Le père du héros;mystere;Ch. 1;Inconnu. Un héros très puissant. Pistes non décidées (reporté) : l'Astral effacé, le Champion déchu, le Prophète Sans-Voix.;oui
 transformes;Les Transformés;mystere;Ch. 1;Futur chapitre (non écrit). Kael y reviendra.;oui
-faucons;Les Faucons d'Aubenor;faction;Ch. 1;Équipe célèbre de rang Or envoyée par Corwin. Sauve Pierrelune.;non
+faucons;Les Faucons d'Aubenor;faction;Ch. 1;Équipe célèbre de rang A envoyée par Corwin. Sauve Pierrelune, avec le renfort d'un rang S.;non
 isaure;Dame Isaure Valmont;personnage;Ch. 1;Cheffe des Faucons, chevalière au bouclier-tour. « Reculez. Je m'en charge. »;non
 fenn;Fenn Mille-Lames;personnage;Ch. 1;Duelliste des Faucons, se déplace en éclairs. « Trois secondes. Comptez, si vous voulez. »;non
 sorrel;Maître Sorrel;personnage;Ch. 1;Mage du feu aveugle des Faucons. « Tu me rappelles quelqu'un. »;non

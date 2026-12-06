@@ -102,33 +102,30 @@ L'**Église de l'Aube** enseigne que les dieux sont partis à cause des péchés
 
 La **Guilde des Arpenteurs** explore et ferme les Brèches. Elle classe ses membres par rang.
 
-> 💬 « Guilde des Arpenteurs : héros ou aventuriers, ou autre chose ? » → On garde **Arpenteurs** en attendant ta réponse. Propositions :
-> - **Guilde des Arpenteurs** : « arpenter », c'est parcourir et mesurer. Original et médiéval. Va bien avec le Rituel « Le pas de l'Arpenteur ». Moins clair au premier coup d'œil.
-> - **Guilde des Aventuriers** : tout le monde comprend tout de suite. Mais on le voit dans beaucoup de jeux.
-> - **Guilde des Chasseurs de Brèches** : dit exactement ce qu'ils font. Proche des « chasseurs » de Solo Leveling. Un peu long (on dirait vite « les Chasseurs »).
-> - **Guilde des Veilleurs** : plus sombre, des gardiens du monde. Moins « aventure », plus « protection ».
->
-> Question posée dans `FEUILLE_DE_ROUTE.md` (partie 2).
+> 💬 Nom de la Guilde : ✅ (répondu, 2026-12-07) **Guilde des Arpenteurs** (« arpenter », c'est parcourir et mesurer ; va bien avec le Rituel « Le pas de l'Arpenteur »). Noms écartés : Guilde des Aventuriers, Guilde des Chasseurs de Brèches, Guilde des Veilleurs.
+
+Les rangs sont des **lettres**, de la plus faible à la plus forte : **E, D, C, B, A, S**. Un **« + »** veut dire « en haut du rang » (ex. **B+** : un rang B presque prêt pour le rang A). Au-dessus du S, il y a encore **SS** et un titre, **Hors classe**.
 
 | Rang | Plaque | Qui | Brèches de ce rang |
 |---|---|---|---|
-| **Fer** | Plaque de fer | Débutants. Tout nouvel inscrit commence ici (le héros, au chapitre 1). | Petites Brèches : quelques monstres, un petit boss (la Crypte des Racines, le Puits aux Rats). |
-| **Cuivre** | Plaque de cuivre | Confirmés. Le premier vrai pas (le héros y est promu à la fin du chapitre 1). | Brèches d'une journée, danger réel. |
-| **Argent** | Plaque d'argent | Vétérans. Chefs d'équipe dans une ville. | Brèches qui peuvent menacer un village. |
-| **Or** | Plaque d'or | Élite. Les équipes célèbres (les **Faucons d'Aubenor**). | Brèches qui peuvent raser une ville. |
-| **Mithril** | Plaque de mithril | Champions d'un royaume. Quelques dizaines dans tout Eryndor. | Brèches qui menacent une région. |
-| **Astral** | Étoile de cristal | Légendes vivantes ; **3 en activité seulement** (dont le Grand-Maître Corwin). | Les pires Brèches. On mobilise tout un royaume. |
-| **Hors classe** | Aucune plaque | Pas un vrai rang : un titre, au-dessus des Astraux, pour quelqu'un que les rangs ne peuvent plus mesurer. Officiellement, **personne** aujourd'hui. Les vieux contes en parlent. | Toutes. |
+| **E** | Plaque gravée « E » | Débutants. Tout nouvel inscrit commence ici (le héros, au chapitre 1). | Petites Brèches : quelques monstres, un petit boss (la Crypte des Racines, le Puits aux Rats). |
+| **D** | Plaque gravée « D » | Confirmés. Le premier vrai pas (le héros y est promu à la fin du chapitre 1). | Brèches d'une journée, danger réel. |
+| **C** | Plaque gravée « C » | Vétérans. Chefs d'équipe dans une ville. | Brèches qui peuvent menacer un village. |
+| **B** | Plaque gravée « B » | Les meilleurs d'une grande ville. | Brèches qui peuvent menacer une petite ville. |
+| **A** | Plaque gravée « A » | Élite. Les équipes célèbres (les **Faucons d'Aubenor**, à Pierrelune au chapitre 1). | Brèches qui peuvent raser une ville. |
+| **S** | Plaque gravée « S » | Champions d'un royaume. Quelques-uns seulement dans tout Eryndor : les plus puissants d'aujourd'hui (l'un d'eux vient en renfort à Pierrelune). | Brèches qui menacent une région. |
+| **SS** | Étoile de cristal | Légendes vivantes, qu'on surnomme les **Astraux** ; **3 en activité seulement** (dont le Grand-Maître Corwin). | Les pires Brèches. On mobilise tout un royaume. |
+| **Hors classe** | Aucune plaque | Pas un vrai rang : un titre, au-dessus des SS, pour quelqu'un que les rangs ne peuvent plus mesurer. Officiellement, **personne** aujourd'hui. Les vieux contes en parlent. | Toutes. |
 
-**Les règles des rangs** (inspirées de Solo Leveling, adaptées) :
+**Les règles des rangs** (système de lettres très répandu, adapté) :
 - Les **Brèches sont classées avec les mêmes rangs**. Les **Mesureurs** de la Guilde estiment leur force (au cristal, selon l'énergie qui en sort).
 - On entre dans une Brèche **de son rang**. Un rang au-dessus : **seulement en équipe**, avec un chef de ce rang.
 - Une Brèche peut être **mal classée**, ou **changer** d'un coup (comme la Brèche Rouge de Valcreux). C'est le plus grand danger du métier.
-- Le rang est donné à l'**inscription** (cristal + épreuve). Il **monte rarement** : il faut des exploits prouvés, validés par un Grand-Maître (le héros passe Cuivre devant Corwin).
+- Le rang est donné à l'**inscription** (cristal + épreuve). Il **monte rarement** : il faut des exploits prouvés, validés par un Grand-Maître (le héros passe D devant Corwin).
 - Une **réévaluation** (repasser au grand cristal pour sauter des rangs) est **très rare**. La plupart des Arpenteurs finissent leur vie à leur rang de départ, ou un seul au-dessus. Le héros, lui, monte trop vite : ça fait parler, et ça inquiète l'Église.
-- Attention : « prodige Or » (Kael) parle de la **lueur du cristal à l'Éveil**, pas du rang de la Guilde.
+- Attention : le « prodige à la **lueur dorée** » (Kael) parle de la **lueur du cristal à l'Éveil**, pas du rang de la Guilde.
 
-> 💬 « Des rangs inspirés de Solo Leveling : faire une recherche. » → Recherche faite (`recherche/rangs.md`). Adapté **sans copier** : des métaux au lieu des lettres E à S #* justement, je voulais des lettre, plus simple à comprendre, ce systeme n'apartien pas à solo leveling, c'est ce que tu crois?, des Brèches classées du même rang, une promotion rare, et un titre « hors classe » au-dessus des Astraux (comme les chasseurs « de niveau national »). Le chapitre 1 ne change pas (Fer, puis Cuivre ; les Faucons sont de rang Or).
+> 💬 « Des rangs inspirés de Solo Leveling : faire une recherche. » → Recherche faite (`recherche/rangs.md`). ✅ (répondu, 2026-12-07) Tu avais raison : les lettres E à S ne sont **pas** à Solo Leveling, on les trouve partout (notes d'école, jeux vidéo, mangas). On passe donc aux **lettres** (E, D, C, B, A, S, avec « + », puis SS et Hors classe). Chapitre 1 : le héros commence **E**, passe **D** ; les Faucons sont de rang **A** ; un rang **S** vient en renfort à Pierrelune.
 
 Chaque enfant passe à 16 ans la **Cérémonie d'Éveil** : un cristal de l'Église mesure son « affinité » à la magie, appelée la Trame.
 Le héros n'a rien fait briller. Il est classé **Sans-Talent**, comme environ **un enfant sur cinq**. Les Sans-Talent forment une vraie couche de la société :
@@ -225,7 +222,7 @@ Chaque région correspond à un **chapitre** de l'histoire et à un **Primordial
   1. **La Crypte des Racines** (prologue) : la salle secrète du Système et le cocon de Sept.
   2. **Le Puits aux Rats** : une petite Brèche dans le bas quartier de Hautegarde (première mission avec Lysa).
   3. **La Mine Chantante** : une vieille mine de nains près de Pierrelune. Ses cristaux bleus et verts « chantent » des souvenirs de Sylve. Énigmes : frapper les cristaux dans l'ordre des souvenirs chantés ; wagonnets et rails.
-  4. **La Brèche de la Carrière** (Pierrelune) : une petite catastrophe, arrêtée par les Faucons d'Aubenor (rang Or).
+  4. **La Brèche de la Carrière** (Pierrelune) : une petite catastrophe, arrêtée par les Faucons d'Aubenor (rang A), avec le renfort d'un Arpenteur de rang S (style à voir).
   5. **La Brèche Rouge de Valcreux** : le mini-final du chapitre 1. Une Brèche déborde sur le village du héros.
 - **Boss :**
   - **La Reine des Rats** (Puits aux Rats) et **le Gardien des Chants**, un golem de cristal (Mine Chantante) ;
