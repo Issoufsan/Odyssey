@@ -24,39 +24,64 @@ func _objet(monde: Monde, identifiant: String) -> ObjetAuSol:
 
 # ------------------------------------------------------------------ LE SAC
 
-# Les objets pareils s'empilent jusqu'à leur maximum (16 pommes), puis prennent une nouvelle case.
+# Les objets pareils s'empilent jusqu'à leur maximum (99 pommes), puis prennent une nouvelle case.
 func test_piles_et_maximum() -> void:
 	Sac.reinitialiser()
 	egal(Sac.contenu.taille(), 12, "La besace du début doit avoir 12 cases")
-	egal(Sac.ajouter("pomme", 20), 0, "20 pommes doivent rentrer")
-	egal(Sac.contenu.pile_a(0), {"id": "pomme", "n": 16}, "La 1re pile doit être pleine (16)")
+	egal(Sac.ajouter("pomme", 103), 0, "103 pommes doivent rentrer")
+	egal(Sac.contenu.pile_a(0), {"id": "pomme", "n": 99}, "La 1re pile doit être pleine (99)")
 	egal(Sac.contenu.pile_a(1), {"id": "pomme", "n": 4}, "Le reste dans la 2e case")
 	Sac.ajouter("pomme", 3)
 	egal(Sac.contenu.pile_a(1), {"id": "pomme", "n": 7}, "Les nouvelles pommes complètent la pile entamée")
-	Sac.ajouter("pomme", 12)
-	egal(Sac.contenu.pile_a(1), {"id": "pomme", "n": 16}, "Une pile ne dépasse jamais 16")
+	Sac.ajouter("pomme", 95)
+	egal(Sac.contenu.pile_a(1), {"id": "pomme", "n": 99}, "Une pile ne dépasse jamais 99")
 	egal(Sac.contenu.pile_a(2), {"id": "pomme", "n": 3}, "Le surplus va dans une nouvelle case")
-	Sac.retirer("pomme", 12)
+	Sac.retirer("pomme", 95)                                  # 201 - 95 = 106 pommes : la 3e case se vide, la 2e garde 7.
 	Sac.ajouter("livre_guilde", 1)
 	Sac.ajouter("livre_breches", 1)
 	egal(Sac.contenu.pile_a(2)["id"], "livre_guilde", "Un livre prend sa propre case")
 	egal(Sac.contenu.pile_a(3)["id"], "livre_breches", "Un livre ne s'empile pas (1 par case)")
-	egal(Sac.compter("pomme"), 23, "Compter les pommes")
+	egal(Sac.compter("pomme"), 106, "Compter les pommes")
 	verifier(Sac.retirer("pomme", 10), "Retirer 10 pommes doit marcher")
-	egal(Sac.compter("pomme"), 13, "Il doit rester 13 pommes")
-	verifier(not Sac.retirer("pomme", 50), "On ne peut pas retirer plus qu'on n'a")
-	egal(Sac.compter("pomme"), 13, "Un retrait refusé ne change rien")
+	egal(Sac.compter("pomme"), 96, "Il doit rester 96 pommes")
+	verifier(not Sac.retirer("pomme", 200), "On ne peut pas retirer plus qu'on n'a")
+	egal(Sac.compter("pomme"), 96, "Un retrait refusé ne change rien")
+	Sac.reinitialiser()
+
+
+# Le maximum par case SELON L'OBJET (décision du 2026-12-07) : 99 petits objets, 20 potions, 1 arme / outil / livre.
+func test_maximum_selon_l_objet() -> void:
+	for id in ["pomme", "pain", "gateau", "champignon", "sauge", "plume"]:
+		egal(CatalogueObjets.max_pile(id), 99, "%s : 99 par case (petit objet)" % id)
+	egal(CatalogueObjets.max_pile("potion_soin"), 20, "Potion : 20 par case")
+	for id in ["hachette", "couteau", "tunique", "gourde", "livre_guilde"]:
+		egal(CatalogueObjets.max_pile(id), 1, "%s : 1 par case" % id)
+	for id in CatalogueObjets.OBJETS:                         # Règle générale, par catégorie.
+		var cat := CatalogueObjets.categorie(id)
+		if cat in ["nourriture", "materiau"]:
+			egal(CatalogueObjets.max_pile(id), CatalogueObjets.PETIT, "%s (%s) : 99 par case" % [id, cat])
+		elif cat == "potion":
+			egal(CatalogueObjets.max_pile(id), CatalogueObjets.POTION, "%s (potion) : 20 par case" % id)
+		elif cat in ["livre", "habit"]:
+			egal(CatalogueObjets.max_pile(id), CatalogueObjets.UNIQUE, "%s (%s) : 1 par case" % [id, cat])
+	Sac.reinitialiser()
+	egal(Sac.ajouter("potion_soin", 25), 0, "25 potions rentrent...")
+	egal(Sac.contenu.pile_a(0), {"id": "potion_soin", "n": 20}, "... 20 dans la 1re case")
+	egal(Sac.contenu.pile_a(1), {"id": "potion_soin", "n": 5}, "... et 5 dans la 2e")
+	Sac.ajouter("hachette", 2)
+	egal(Sac.contenu.pile_a(2), {"id": "hachette", "n": 1}, "Les hachettes ne s'empilent pas")
+	egal(Sac.contenu.pile_a(3), {"id": "hachette", "n": 1}, "Une hachette par case")
 	Sac.reinitialiser()
 
 
 # Sac plein : ce qui ne rentre pas est rendu (rien ne disparaît).
 func test_sac_plein() -> void:
 	Sac.reinitialiser()
-	egal(Sac.ajouter("pomme", 12 * 16), 0, "12 piles de 16 pommes doivent rentrer")
+	egal(Sac.ajouter("pomme", 12 * 99), 0, "12 piles de 99 pommes doivent rentrer")
 	verifier(Sac.contenu.est_plein(), "Le sac doit être plein")
 	egal(Sac.ajouter("pomme", 3), 3, "Sac plein : les 3 pommes de trop doivent être rendues")
 	egal(Sac.ajouter("pain", 1), 1, "Sac plein : le pain doit être rendu")
-	egal(Sac.compter("pomme"), 12 * 16, "Le contenu ne change pas")
+	egal(Sac.compter("pomme"), 12 * 99, "Le contenu ne change pas")
 	Sac.agrandir(18)                                          # Le sac grandit (prévu pour plus tard).
 	egal(Sac.contenu.taille(), 18, "Le sac doit pouvoir grandir")
 	egal(Sac.ajouter("pain", 1), 0, "Après agrandissement, le pain rentre")
@@ -126,7 +151,7 @@ func test_ramasser_une_seule_fois() -> void:
 # Sac plein : l'objet reste par terre, un message prévient.
 func test_ramasser_sac_plein() -> void:
 	var monde: Monde = await _monde(Vector2i(10, 13), Vector2i.UP)
-	Sac.ajouter("pain", 12 * 8)                               # Le sac est plein de pain.
+	Sac.ajouter("pain", 12 * CatalogueObjets.max_pile("pain"))   # Le sac est plein de pain.
 	monde.heros.interagir()
 	verifier(_objet(monde, "pomme") != null, "Sac plein : la pomme ne doit pas disparaître")
 	verifier(monde.dialogue.ouverte and "plein" in monde.dialogue.texte.text, "Pas de message « sac plein »")

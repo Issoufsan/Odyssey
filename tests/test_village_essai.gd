@@ -82,6 +82,7 @@ func test_chaque_sortie_aller_et_retour() -> void:
 		"VersScenes": [VillageEssai.SCENES, VillageEssai.RETOUR_SCENES],
 		"VersEmotes": [VillageEssai.EMOTES, VillageEssai.RETOUR_EMOTES],
 		"VersBoutique": [VillageEssai.BOUTIQUE, VillageEssai.RETOUR_BOUTIQUE],
+		"VersDialogues": [VillageEssai.DIALOGUES, VillageEssai.RETOUR_DIALOGUES],
 	}
 	for nom in attendus:                                      # Chaque sortie...
 		var monde := _monde()                                 # Un monde neuf, dans le village.

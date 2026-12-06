@@ -163,13 +163,18 @@ func parler(heros: Personnage) -> void:
 		apparence.arreter(regard)
 
 
-# Ce qu'il dit : le soir (19 h - 5 h 30), ses répliques du soir s'il en a ; sinon les répliques habituelles.
-# (Plus tard : selon l'amitié, les quêtes...)
+# Ce qu'il dit : 1. sa quête ; 2. ses répliques de jeu/dialogues/ (selon l'heure, la météo, l'affinité...) ;
+# 3. le soir (19 h - 5 h 30), ses répliques du soir s'il en a ; 4. sinon les répliques habituelles.
+# (Les conversations À CHOIX passent par Dialogues.lancer, appelé par le héros avant celle-ci.)
 func repliques_pour(_heros: Personnage) -> Array:
 	var speciales := Emotes.paroles(nom_affiche)                                # Il a un marqueur de quête (ou une quête finie) :
 	if not speciales.is_empty():                                                #   il parle de la quête.
 		_a_parle_de_la_quete = true                                             #   (à la fin, la quête avancera)
 		return speciales
+	Amitie.rencontrer(nom_affiche)                                              # (Le héros lui parle : plus « Inconnu ».)
+	var variees := Dialogues.repliques_de(nom_affiche, Dialogues.lieu_de(self)) # Ses répliques de jeu/dialogues/, s'il en a ici.
+	if not variees.is_empty():
+		return variees
 	if not repliques_soir.is_empty() and Horaire.est_le_soir(Horloge.heure):   # C'est le soir et il a quelque chose à dire :
 		return repliques_soir                                                   #   ses répliques du soir.
 	return repliques                                                            # Sinon : comme d'habitude.

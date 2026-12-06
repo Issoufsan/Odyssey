@@ -5,35 +5,22 @@
 class_name Mannequin  # Utilisable partout sous le nom « Mannequin ».
 extends Pnj           # Tout ce que sait faire un villageois (parler, se tourner...).
 
-const IMAGE_GOBELIN := "res://assets/graphismes/lpc/monstres/gobelins/goblinsword_0.png"
-const IMAGE_LOUP := "res://assets/graphismes/lpc/monstres/loups/wolfsheet6_0.png"
 
-var ennemis: Array = ["gobelin"]          # Les ennemis du combat (identifiants de Combattant.ENNEMIS).
+var ennemis: Array = ["gobelin"]          # Les ennemis du combat (identifiants de DonneesMonstres.FICHES).
 var dessin := "gobelin"                   # Son dessin sur la carte : "gobelin" ou "loup".
 var taille := 1.0                         # Taille du dessin (le « boss » est plus grand).
 var teinte := Color.WHITE                 # Couleur du dessin (le « boss » est plus rouge).
 var retour_defaite: Array = []            # Où l'on se réveille après une défaite : [scène, case, regard].
-var image: Sprite2D                       # Son dessin.
+var image: ApparenceMonstre               # Son dessin (voir apparence_monstre.gd).
 
 
 func _ready() -> void:
 	se_promene = false                    # Il reste à sa place.
 	dossier_apparence = ""                # (Pas de calques de villageois : on dessine le monstre.)
 	super()
-	image = Sprite2D.new()
-	if dessin == "loup":
-		image.texture = load(IMAGE_LOUP)
-		image.region_enabled = true
-		image.region_rect = Rect2(320, 192, 64, 32)   # Le loup assis, tourné vers la gauche.
-		image.offset = Vector2(0, -4)                  # Les pattes en bas de la case.
-	else:
-		image.texture = load(IMAGE_GOBELIN)
-		image.hframes = 11
-		image.vframes = 5
-		image.frame = 22                               # Le gobelin de face (ligne 2 de la planche).
-		image.offset = Vector2(0, -16)                 # Comme les villageois : les pieds en bas de la case.
+	image = ApparenceMonstre.new()                     # Le monstre qu'il représente, DE FACE (vers le bas, vers le héros qui arrive).
+	image.preparer(dessin, "bas")                      # (Avant : l'image 22 du gobelin, qui le montrait DE DOS.)
 	image.scale = Vector2.ONE * taille
-	image.position.y = -16.0 * (taille - 1.0)          # (Plus grand : on le remonte pour garder les pieds au sol.)
 	image.self_modulate = teinte
 	add_child(image)
 

@@ -192,7 +192,15 @@ static func paroles(nom: String) -> Array:
 			if e.has("donner") and Sac.compter(e["donner"]) <= 0:   # Il faut lui donner un objet qu'on n'a pas :
 				return e.get("paroles_sans", [])
 			return e.get("paroles", [])
+		if _apres_possible(id, nom):                             # ... finie, et une petite discussion « en plus » l'attend :
+			return fiche(id)["apres"].get("paroles", [])
 	return []
+
+
+# Vrai si, la quête finie, ce villageois a encore sa petite discussion « en plus » (« apres », une seule fois).
+static func _apres_possible(id: String, nom: String) -> bool:
+	var apres: Dictionary = fiche(id).get("apres", {})           # La discussion « en plus » (vide si aucune).
+	return est_terminee(id) and apres.get("parler_a", "") == nom and not etats[id].get("apres_fait", false)
 
 
 # Le héros a fini de parler à ce villageois : une quête commence ou avance. Renvoie l'émote à jouer ("" = rien).
@@ -209,6 +217,11 @@ static func apres_discussion(nom: String) -> String:
 					return ""
 			avancer(id)                                          #   l'étape est finie.
 			return "♥" if est_terminee(id) else "✦"              #   (un cœur si la quête est finie)
+		if _apres_possible(id, nom):                             # La discussion « en plus » après la quête :
+			etats[id]["apres_fait"] = true                       #   une seule fois,
+			Amitie.ajouter(nom, int(fiche(id)["apres"].get("amitie", 0)))   #   un petit bonus d'amitié,
+			annonces.quetes_changees.emit()
+			return "♥"                                           #   et un cœur.
 	return ""
 
 

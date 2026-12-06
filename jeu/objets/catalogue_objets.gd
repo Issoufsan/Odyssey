@@ -6,9 +6,12 @@
 #   "pluriel"     : (facultatif) le nom au pluriel (« Pommes »), pour le petit message « +3 Pommes ».
 #   "description" : la phrase de la bulle d'info (au survol de la souris).
 #   "icone"       : l'image (une icône LPC / RPG), et "region" : le carré de cette image à montrer.
-#   "max"         : combien on peut en empiler dans UNE case (1 = pas empilable, comme un livre).
+#   "max"         : combien on peut en empiler dans UNE case (décision du 2026-12-07, comme Minecraft) :
+#                   PETIT (99) = nourriture, herbes, matériaux ; POTION (20) = potions, remèdes, torches ;
+#                   UNIQUE (1) = armes, armures, habits, outils, livres, trésors. La bulle l'affiche : « 12/99 ».
 #   "categorie"   : "nourriture", "potion", "livre", "materiau", "outil", "tresor", "monnaie"...
-#   "soin"        : (facultatif) les PV rendus quand on l'utilise (une potion, une pomme...).
+#   "soin"        : (facultatif) les PV rendus quand on l'utilise (une potion, une pomme...). La bulle l'écrit
+#                   dans les EFFETS (« Rend 10 PV »), pas besoin de le répéter dans la description.
 #   "texte"       : (livres seulement) ce qu'on lit en ouvrant le livre.
 #
 # Les icônes : « 496 pixel art icons for medieval/fantasy RPG » (CC0) et « [LPC] Foods » (voir assets/CREDITS.txt).
@@ -20,93 +23,127 @@ const RPG := "res://assets/graphismes/lpc/objets/icones/rpg/"                   
 const FRUITS := "res://assets/graphismes/lpc/objets/nourriture/lpc-food-v2/lpc-food-v2/fruits-veggies.png"  # La planche LPC des fruits.
 const CARRE_RPG := Rect2(1, 1, 32, 32)       # Dans une icône RPG de 34 px : le carré de 32 px du milieu.
 const PIECES := "pieces"                     # Les pièces : un objet à part (elles vont dans le compteur, pas dans une case).
+const PETIT := 99                            # Le maximum par case des petits objets (nourriture, herbes, matériaux).
+const POTION := 20                           # Celui des potions et remèdes (et des torches, qui s'usent).
+const UNIQUE := 1                            # Armes, armures, habits, outils, livres, trésors : un par case.
 
 # LA LISTE DES OBJETS : identifiant -> fiche.
 const OBJETS := {
 	# ============================================================ NOURRITURE
-	"pomme": {"nom": "Pomme", "pluriel": "Pommes", "categorie": "nourriture", "max": 16, "soin": 5,
+	"pomme": {"nom": "Pomme", "pluriel": "Pommes", "categorie": "nourriture", "max": PETIT, "soin": 5,
 		"icone": FRUITS, "region": Rect2(136, 966, 16, 16),                                     # La pomme rouge LPC (agrandie 2 fois dans le sac).
-		"description": "Une pomme rouge du verger des champs. Croquante et sucrée. (+5 PV)"},
-	"pain": {"nom": "Miche de pain", "pluriel": "Miches de pain", "categorie": "nourriture", "max": 8, "soin": 10,
+		"description": "Une pomme rouge du verger des champs. Croquante et sucrée."},
+	"pain": {"nom": "Miche de pain", "pluriel": "Miches de pain", "categorie": "nourriture", "max": PETIT, "soin": 10,
 		"icone": RPG + "I_C_Bread.png", "region": CARRE_RPG,
-		"description": "Une miche encore tiède de la boulangerie d'Odile. (+10 PV)"},
-	"champignon": {"nom": "Cèpe", "pluriel": "Cèpes", "categorie": "nourriture", "max": 16, "soin": 3,
+		"description": "Une miche encore tiède de la boulangerie d'Odile."},
+	"champignon": {"nom": "Cèpe", "pluriel": "Cèpes", "categorie": "nourriture", "max": PETIT, "soin": 3,
 		"icone": RPG + "I_C_Mushroom.png", "region": CARRE_RPG,                                 # Le cèpe.
-		"description": "Un cèpe ramassé à la Lisière. Ysolde dit qu'il se mange... cuit. (+3 PV)"},
-	"fromage": {"nom": "Fromage", "pluriel": "Fromages", "categorie": "nourriture", "max": 8, "soin": 8,
+		"description": "Un cèpe ramassé à la Lisière. Ysolde dit qu'il se mange... cuit."},
+	"fromage": {"nom": "Fromage", "pluriel": "Fromages", "categorie": "nourriture", "max": PETIT, "soin": 8,
 		"icone": RPG + "I_C_Cheese.png", "region": CARRE_RPG,
-		"description": "Un morceau de fromage de la ferme des Gaudin. Il sent fort. (+8 PV)"},
-	"gateau": {"nom": "Gâteau au miel", "pluriel": "Gâteaux au miel", "categorie": "nourriture", "max": 4, "soin": 25,
+		"description": "Un morceau de fromage de la ferme des Gaudin. Il sent fort."},
+	"gateau": {"nom": "Gâteau au miel", "pluriel": "Gâteaux au miel", "categorie": "nourriture", "max": PETIT, "soin": 25,
 		"icone": RPG + "I_C_Pie.png", "region": CARRE_RPG,                                       # Vendu à la boulangerie d'Odile.
-		"description": "Un gâteau doré au miel, la fierté de Mère Odile. (+25 PV)"},
+		"description": "Un gâteau doré au miel, la fierté de Mère Odile."},
 	# ============================================================ POTIONS ET HERBES
-	"potion_soin": {"nom": "Potion de soin", "pluriel": "Potions de soin", "categorie": "potion", "max": 5, "soin": 20,
+	"potion_soin": {"nom": "Potion de soin", "pluriel": "Potions de soin", "categorie": "potion", "max": POTION, "soin": 20,
 		"icone": RPG + "P_Red01.png", "region": CARRE_RPG,
-		"description": "Une fiole rouge préparée par Ysolde. Rend un cœur entier. (+20 PV)"},
-	"sauge": {"nom": "Feuille de sauge", "pluriel": "Feuilles de sauge", "categorie": "materiau", "max": 16,
+		"description": "Une fiole rouge préparée par Ysolde. Rend un cœur entier."},
+	"sauge": {"nom": "Feuille de sauge", "pluriel": "Feuilles de sauge", "categorie": "materiau", "max": PETIT,
 		"icone": RPG + "I_Leaf.png", "region": CARRE_RPG,
 		"description": "Une feuille de sauge du jardin d'Ysolde. Elle entre dans les remèdes."},
-	"trefle": {"nom": "Trèfle à quatre feuilles", "categorie": "tresor", "max": 1,
+	"trefle": {"nom": "Trèfle à quatre feuilles", "categorie": "tresor", "max": UNIQUE,
 		"icone": RPG + "I_Clover.png", "region": CARRE_RPG,
 		"description": "Un trèfle à quatre feuilles. Pia dirait que ça porte bonheur."},
 	# ============================================================ OBJETS DIVERS
-	"plume": {"nom": "Plume", "pluriel": "Plumes", "categorie": "materiau", "max": 16,
+	"plume": {"nom": "Plume", "pluriel": "Plumes", "categorie": "materiau", "max": PETIT,
 		"icone": RPG + "I_Feather01.png", "region": CARRE_RPG,
 		"description": "Une longue plume blanche. Une poule de Margot l'a perdue."},
-	"cle_rouillee": {"nom": "Vieille clé", "categorie": "outil", "max": 1,
+	"cle_rouillee": {"nom": "Vieille clé", "categorie": "outil", "max": UNIQUE,
 		"icone": RPG + "I_Key01.png", "region": CARRE_RPG,
 		"description": "Une petite clé rouillée. Elle n'ouvre rien... pour l'instant."},
-	"gourde": {"nom": "Gourde", "categorie": "outil", "max": 1,
+	"gourde": {"nom": "Gourde", "categorie": "outil", "max": UNIQUE,
 		"icone": RPG + "I_Water.png", "region": CARRE_RPG,
 		"description": "Ta vieille gourde de cuir. Aldren te l'a donnée pour ton premier voyage."},
-	"tunique": {"nom": "Tunique de rechange", "categorie": "habit", "max": 1,
+	"tunique": {"nom": "Tunique de rechange", "categorie": "habit", "max": UNIQUE,
 		"icone": RPG + "A_Clothing01.png", "region": CARRE_RPG,
 		"description": "Une tunique propre, raccommodée aux coudes par Aldren."},
-	"torche": {"nom": "Torche", "pluriel": "Torches", "categorie": "outil", "max": 8,               # Les outils de la forge de Brunn.
+	"torche": {"nom": "Torche", "pluriel": "Torches", "categorie": "outil", "max": POTION,               # Les outils de la forge de Brunn.
 		"icone": RPG + "I_Torch01.png", "region": CARRE_RPG,
 		"description": "Une torche de résine. Elle éclaire les caves et les cryptes."},
-	"couteau": {"nom": "Couteau", "pluriel": "Couteaux", "categorie": "outil", "max": 1,
+	"couteau": {"nom": "Couteau", "pluriel": "Couteaux", "categorie": "outil", "max": UNIQUE,
 		"icone": RPG + "W_Dagger001.png", "region": CARRE_RPG,
 		"description": "Un couteau solide forgé par Brunn. Pour couper les cordes... et le pain."},
-	"hachette": {"nom": "Hachette", "pluriel": "Hachettes", "categorie": "outil", "max": 1,
+	"hachette": {"nom": "Hachette", "pluriel": "Hachettes", "categorie": "outil", "max": UNIQUE,
 		"icone": RPG + "W_Axe001.png", "region": CARRE_RPG,
 		"description": "Une hachette de bûcheron. Brunn dit qu'elle coupe une bûche d'un coup."},
 	PIECES: {"nom": "Pièces", "pluriel": "pièces", "categorie": "monnaie", "max": 999,
 		"icone": RPG + "I_GoldCoin.png", "region": CARRE_RPG,
 		"description": "Des pièces de cuivre du royaume de Valtheris."},
 	# ============================================================ LIVRES (on peut les LIRE depuis le sac)
-	"livre_primordiaux": {"nom": "Les Sept Primordiaux", "categorie": "livre", "max": 1,
+	"livre_primordiaux": {"nom": "Les Sept Primordiaux", "categorie": "livre", "max": UNIQUE,
 		"icone": RPG + "W_Book02.png", "region": CARRE_RPG,
 		"description": "Un livre d'images pour enfants, aux coins usés.",
 		"texte": "Il y a très longtemps, sept dieux veillaient sur Eryndor. On les appelait les Primordiaux.\n\nAurel, la Lumière, qui fait la loi. Sylve, la Vie, qui fait pousser les forêts. Nyxa, la Nuit, qui donne les rêves. Korrun, la Pierre, qui aime la forge. Ishkar, la Flamme, qui donne le courage. Vaëlis, les Eaux, qui garde la mémoire. Et le septième, dont le nom est effacé de la page.\n\nUn jour, le ciel s'est fendu : c'était la Grande Rupture. Les dieux sont partis.\n\nL'Église de l'Aube enseigne qu'ils reviendront quand le monde sera pur. Sois sage, et prie bien."},
-	"livre_guilde": {"nom": "La Guilde des Arpenteurs", "categorie": "livre", "max": 1,
+	"livre_guilde": {"nom": "La Guilde des Arpenteurs", "categorie": "livre", "max": UNIQUE,
 		"icone": RPG + "W_Book04.png", "region": CARRE_RPG,
 		"description": "Un petit guide pour les jeunes qui rêvent d'aventure.",
-		"texte": "La Guilde des Arpenteurs fut fondée il y a sept cents ans pour fermer les Brèches.\n\nSes membres portent un rang : Fer, Cuivre, Argent, Or, Mithril, et enfin Astral. Trois Arpenteurs Astraux seulement vivent aujourd'hui.\n\nPour entrer à la Guilde comme combattant, il faut avoir montré une affinité à la Trame lors de la Cérémonie d'Éveil.\n\n(Quelqu'un a écrit au crayon, dans la marge : « Et les autres ? »)"},
-	"livre_breches": {"nom": "Petit traité des Brèches", "categorie": "livre", "max": 1,
+		"texte": "La Guilde des Arpenteurs fut fondée il y a sept cents ans pour fermer les Brèches.\n\nSes membres portent un rang, une lettre comme à l'école : E, D, C, B, A, et enfin S. Un « + » veut dire « en haut du rang » (B+ : presque A). Au-dessus du S, il y a les SS, qu'on appelle « les Astraux » : trois seulement vivent aujourd'hui. Plus haut encore, il n'y a qu'un titre : « Hors classe ». Officiellement, personne ne le porte aujourd'hui.\n\nPour entrer à la Guilde comme combattant, il faut avoir montré une affinité à la Trame lors de la Cérémonie d'Éveil.\n\n(Quelqu'un a écrit au crayon, dans la marge : « Et les autres ? »)"},
+	"livre_breches": {"nom": "Petit traité des Brèches", "categorie": "livre", "max": UNIQUE,
 		"icone": RPG + "W_Book06.png", "region": CARRE_RPG,
 		"description": "Un vieux traité couvert de notes. L'encre a pâli.",
 		"texte": "Une Brèche est une déchirure dans le monde. Derrière, on trouve un donjon, des monstres, et parfois les ruines d'un pays qui n'existe plus.\n\nOn ne sait pas d'où elles viennent. Certains savants disent qu'elles « ressemblent à des rêves ». L'Église interdit ce genre de phrase.\n\nRègle d'or de l'Arpenteur : on n'entre jamais seul dans une Brèche, et on n'y entre jamais la nuit."},
-	"livre_val_aube": {"nom": "Histoire du Val d'Aube", "categorie": "livre", "max": 1,
+	"livre_val_aube": {"nom": "Histoire du Val d'Aube", "categorie": "livre", "max": UNIQUE,
 		"icone": RPG + "W_Book01.png", "region": CARRE_RPG,
 		"description": "Un gros livre d'histoire, plein de cartes dessinées à la main.",
 		"texte": "Le Val d'Aube est la terre de Sylve : des plaines vertes, des champs, des rivières et des forêts si vieilles que leurs arbres ont des noms.\n\nValcreux n'était d'abord qu'une ferme, au bord du Bois des Murmures. Le moulin fut bâti plus tard, quand le blé du val devint le meilleur du royaume.\n\nÀ l'est, Pierrelune garde ses pierres levées. Au nord-est, Hautegarde abrite le siège de la Guilde.\n\nLes anciens disent que le Bois des Murmures parle, les nuits sans vent. Les sages répondent que ce sont les racines qui bougent. Ce qui n'est pas plus rassurant."},
-	"carnet_arpenteur": {"nom": "Carnet d'un Arpenteur", "categorie": "livre", "max": 1,
+	"carnet_arpenteur": {"nom": "Carnet d'un Arpenteur", "categorie": "livre", "max": UNIQUE,
 		"icone": RPG + "W_Book05.png", "region": CARRE_RPG,
 		"description": "Un carnet de cuir sombre. Les initiales « A. » sont gravées sur la couverture.",
-		"texte": "Jour 3. Brèche fermée près de la Vieille Route. Deux loups d'Ombre, un gobelin. Rien de grave.\n\nJour 9. Le rang Cuivre m'a été donné. Je ne m'en sens pas plus sage.\n\nJour 40. Les Brèches s'ouvrent plus souvent qu'avant. Personne à Hautegarde ne veut l'entendre.\n\n(Les pages suivantes ont été arrachées. Il ne reste que ces mots, au bas d'une feuille : « ... le petit doit rester à Valcreux. »)"},
-	"contes_lisiere": {"nom": "Contes de la Lisière", "categorie": "livre", "max": 1,
+		"texte": "Jour 3. Brèche fermée près de la Vieille Route. Deux loups d'Ombre, un gobelin. Rien de grave.\n\nJour 9. Le rang D m'a été donné. Je ne m'en sens pas plus sage.\n\nJour 40. Les Brèches s'ouvrent plus souvent qu'avant. Personne à Hautegarde ne veut l'entendre.\n\n(Les pages suivantes ont été arrachées. Il ne reste que ces mots, au bas d'une feuille : « ... le petit doit rester à Valcreux. »)"},
+	"contes_lisiere": {"nom": "Contes de la Lisière", "categorie": "livre", "max": UNIQUE,
 		"icone": RPG + "W_Book03.png", "region": CARRE_RPG,
 		"description": "Un recueil de contes qu'on raconte aux enfants du village.",
 		"texte": "LE ROND DE SYLVE\n\nQuand les champignons poussent en cercle parfait, c'est que Sylve s'est assise là pour se reposer.\n\nIl ne faut jamais marcher dans le cercle. Il ne faut jamais cueillir ses champignons. Et si l'on entend chanter la vieille pierre, il faut saluer, et passer son chemin.\n\nLes enfants qui obéissent grandissent forts. Les autres... grandissent quand même, mais ils font de drôles de rêves."},
-	"herbier_ysolde": {"nom": "Herbier de la Lisière", "categorie": "livre", "max": 1,
+	"herbier_ysolde": {"nom": "Herbier de la Lisière", "categorie": "livre", "max": UNIQUE,
 		"icone": RPG + "W_Book07.png", "region": CARRE_RPG,
 		"description": "Un herbier épais, des feuilles séchées collées entre les pages.",
 		"texte": "SAUGE : contre la toux et la fatigue. Cueillir le matin, quand la rosée est partie.\n\nTHYM : contre les maux de ventre. Se marie bien avec le lapin.\n\nCÈPE : bon à manger, s'il est cuit. Le chapeau doit être brun, jamais rouge.\n\nAMANITE (rouge à points blancs) : NE PAS MANGER. Même pas un peu. Surtout pas Tobias.\n\nRACINE DE LUNE : JAMAIS après le coucher du soleil. (Ysolde a souligné trois fois.)"},
-	"remedes_ysolde": {"nom": "Remèdes de grand-mère", "categorie": "livre", "max": 1,
+	"remedes_ysolde": {"nom": "Remèdes de grand-mère", "categorie": "livre", "max": UNIQUE,
 		"icone": RPG + "W_Book02.png", "region": CARRE_RPG,
 		"description": "Un cahier de recettes, d'une écriture penchée.",
 		"texte": "POTION DE SOIN (la rouge) : trois feuilles de sauge, une pincée de mousse de Sylve, l'eau qui vient du Bois. Faire chauffer sans bouillir. Chanter doucement (ça ne sert à rien, mais ça passe le temps).\n\nPOUR SANA, CONTRE LA TOUX : miel, thym, et une histoire avant de dormir.\n\nPOUR LES GENS DU VILLAGE QUI ONT PEUR DE MOI : rien. Ça leur passera."},
+	# ============================================================ BUTIN DES MONSTRES (voir jeu/combat/donnees_monstres.gd)
+	"gelee_verte": {"nom": "Gelée verte", "pluriel": "Gelées vertes", "categorie": "materiau", "max": PETIT,
+		"icone": RPG + "P_Green01.png", "region": CARRE_RPG,
+		"description": "Un morceau de gelée tiède et collante. Ysolde s'en sert dans ses onguents."},
+	"aile_chauve_souris": {"nom": "Aile de chauve-souris", "pluriel": "Ailes de chauve-souris", "categorie": "materiau", "max": PETIT,
+		"icone": RPG + "I_BatWing.png", "region": CARRE_RPG,
+		"description": "Une aile fine comme du parchemin. Elle sent la cave."},
+	"soie_araignee": {"nom": "Soie d'araignée", "pluriel": "Soies d'araignée", "categorie": "materiau", "max": PETIT,
+		"icone": RPG + "I_Fabric.png", "region": CARRE_RPG,
+		"description": "Une pelote de soie solide, tirée d'une araignée des bois."},
+	"croc_loup": {"nom": "Croc de loup", "pluriel": "Crocs de loup", "categorie": "materiau", "max": PETIT,
+		"icone": RPG + "I_Fang.png", "region": CARRE_RPG,
+		"description": "Un croc long et pointu. Brunn le forgeron en fait des pointes de flèche."},
+	"fourrure_loup": {"nom": "Fourrure de loup", "pluriel": "Fourrures de loup", "categorie": "materiau", "max": PETIT,
+		"icone": RPG + "I_WolfFur.png", "region": CARRE_RPG,
+		"description": "Une fourrure grise et chaude. Elle se vend bien avant l'hiver."},
+	"viande_crue": {"nom": "Viande crue", "pluriel": "Viandes crues", "categorie": "materiau", "max": PETIT,
+		"icone": RPG + "I_C_RawMeat.png", "region": CARRE_RPG,
+		"description": "Un beau morceau de sanglier. À faire cuire avant de le manger."},
+	"defense_sanglier": {"nom": "Défense de sanglier", "pluriel": "Défenses de sanglier", "categorie": "materiau", "max": PETIT,
+		"icone": RPG + "E_Bones02.png", "region": CARRE_RPG,
+		"description": "Une défense recourbée, dure comme la pierre."},
+	"dague_rouillee": {"nom": "Dague rouillée", "pluriel": "Dagues rouillées", "categorie": "materiau", "max": PETIT,
+		"icone": RPG + "W_Dagger001.png", "region": CARRE_RPG,
+		"description": "Une dague de gobelin, plus rouillée que tranchante. Le forgeron la rachète pour le métal."},
+	"os": {"nom": "Os", "pluriel": "Os", "categorie": "materiau", "max": PETIT,
+		"icone": RPG + "I_Bone.png", "region": CARRE_RPG,
+		"description": "Un vieil os jauni. Il vient de la Crypte... mieux vaut ne pas y penser."},
+	"insigne_gorn": {"nom": "Insigne de Gorn", "categorie": "tresor", "max": UNIQUE,
+		"icone": RPG + "Ac_Medal01.png", "region": CARRE_RPG,
+		"description": "L'insigne cabossé du chef gobelin Gorn. La preuve de ta victoire."},
 }
 
 
@@ -136,6 +173,15 @@ static func description(id: String) -> String:
 # Combien on peut en empiler dans une seule case (au moins 1).
 static func max_pile(id: String) -> int:
 	return maxi(1, int(fiche(id).get("max", 1)))                 # Le maximum par pile.
+
+
+# Les EFFETS d'un objet, pour la bulle (« Rend 10 PV »), ou "" s'il n'en a pas.
+static func effets(id: String) -> String:
+	var lignes: Array = []                                       # Les effets, un par ligne.
+	if soin(id) > 0:                                             # Il soigne :
+		lignes.append("Rend %d PV" % soin(id))                   #   « Rend 10 PV ».
+	return "
+".join(lignes)                                     # (rien = pas d'effet)
 
 
 # La catégorie de l'objet ("livre", "potion"...).

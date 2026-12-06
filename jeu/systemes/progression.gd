@@ -1,0 +1,251 @@
+# progression.gd : la PROGRESSION du héros (le Système) : niveau, expérience (XP), points de stats, PM,
+# et le POINT DE RETOUR après une défaite. Toutes les valeurs sont « static » : une seule copie, lue partout
+# avec « Progression. ». (EtatHeros garde la vie, l'armure et les pièces ; il demande ici le bonus de PV.)
+#
+# ============================================================================================
+# 1. LA COURBE D'EXPÉRIENCE (décidée le 2026-12-06)
+#    XP pour passer du niveau n au niveau n + 1 = 5 × n × (n + 3)
+#      Nv 1 → 2 :  20 XP      (total depuis le début :    20)   ≈ 3 slimes
+#      Nv 2 → 3 :  50 XP      (total :    70)
+#      Nv 3 → 4 :  90 XP      (total :   160)
+#      Nv 4 → 5 : 140 XP      (total :   300)
+#      Nv 5 → 6 : 200 XP      (total :   500)
+#      Nv 6 → 7 : 270 XP      (total :   770)   ← niveau conseillé pour Gorn : 7 à 8
+#      Nv 7 → 8 : 350 XP      (total : 1 120)
+#      Nv 8 → 9 : 440 XP      (total : 1 560)
+#      Nv 9 → 10 : 540 XP     (total : 2 100)
+#    Un monstre donne environ 5 XP par niveau (voir donnees_monstres.gd) : 3 à 4 combats par niveau au début,
+#    6 à 8 vers le niveau 8. L'XP en trop passe au niveau suivant (on peut gagner 2 niveaux d'un coup).
+#
+# 2. LES 4 STATS (5 points chacune au niveau 1 ; +3 POINTS À RÉPARTIR à chaque niveau, fenêtre du Système, touche C)
+#    - FORCE     : dégâts des coups PHYSIQUES (Coup d'épée) : +1 dégât par point (avant la défense de la cible).
+#    - AGILITÉ   : vitesse (le plus rapide agit d'abord dans le tour) ; ESQUIVE : +2 % par point d'avance
+#                  sur la vitesse de l'attaquant (20 % au plus) ; CRITIQUE : +1 % tous les 2 points.
+#    - ENDURANCE : défense PHYSIQUE (chaque point retire 0,5 dégât) ; PV max : +1 DEMI-CŒUR (10 PV)
+#                  tous les 3 points au-dessus de 5 (5 → 0, 8 → +10 PV, 11 → +20 PV...).
+#    - ESPRIT    : dégâts des attaques d'ÉLÉMENT (Lame ardente, Éclat d'aube) : +1 par point ;
+#                  défense contre les éléments (0,5 dégât retiré par point) ; PM max = 2 × Esprit.
+#    Les sorts coûtent des PM (4 PM chacun) ; le Coup d'épée est gratuit. Les PM remontent hors combat
+#    (1 PM toutes les 6 secondes) et d'un coup en dormant.
+#
+# 3. LA DÉFAITE (jamais de perte d'objet) : réveil au POINT DE RETOUR (la maison d'Aldren pour l'instant ;
+#    plus tard le dernier autel : la sauvegarde appelle definir_point_de_retour), tous les PV et PM rendus,
+#    et 10 % des pièces perdues (arrondi en dessous).
+# ============================================================================================
+
+class_name Progression  # Utilisable partout sous le nom « Progression ».
+extends RefCounted      # De simples données (rien à afficher).
+
+const NIVEAU_MAX := 30                     # Le niveau le plus haut (pour l'instant).
+const POINTS_PAR_NIVEAU := 3               # Points de stats gagnés à chaque niveau.
+const STAT_DEPART := 5                     # Chaque stat vaut 5 au niveau 1.
+const STATS := ["force", "agilite", "endurance", "esprit"]   # Les 4 stats, dans l'ordre de la fenêtre.
+const NOMS := {"force": "Force", "agilite": "Agilité", "endurance": "Endurance", "esprit": "Esprit"}   # Leurs noms affichés.
+const EFFETS := {                          # L'effet de chaque stat, en une phrase (fenêtre du Système).
+	"force": "Dégâts des coups physiques : +1 par point.",
+	"agilite": "Agir plus tôt, esquiver (+2 % par point d'avance), critiques (+1 % / 2 points).",
+	"endurance": "Défense physique ; +1 demi-cœur de vie tous les 3 points.",
+	"esprit": "Dégâts et défense des éléments ; PM max = 2 × Esprit.",
+}
+const POINTS_PAR_DEMI_COEUR := 3           # Endurance : +1 demi-cœur (10 PV) tous les 3 points au-dessus de 5.
+const PM_PAR_ESPRIT := 2                   # PM max = 2 × Esprit.
+const COUT_SORT := 4                       # Un sort (attaque d'élément) coûte 4 PM.
+const SECONDES_PAR_PM := 6.0               # Hors combat : 1 PM regagné toutes les 6 secondes.
+const PART_PERDUE_DEFAITE := 0.10          # Défaite : 10 % des pièces perdues.
+const RETOUR_PAR_DEFAUT := ["res://jeu/cartes/valcreux/interieurs/maison_aldren.tscn", Vector2i(-1, -1), Vector2i.UP]   # Chez Aldren, à l'entrée.
+
+static var niveau := 1                     # Le niveau actuel.
+static var xp := 0                         # L'XP gagnée DEPUIS le début du niveau actuel.
+static var stats := {"force": STAT_DEPART, "agilite": STAT_DEPART, "endurance": STAT_DEPART, "esprit": STAT_DEPART}   # Les 4 stats.
+static var points := 0                     # Les points pas encore répartis.
+static var pm := 10                        # Les PM actuels (points de magie).
+static var point_de_retour: Array = RETOUR_PAR_DEFAUT.duplicate()   # Où l'on se réveille après une défaite : [scène, case, regard].
+static var monstres_vaincus := {}          # Les monstres de la carte battus : "carte/nom" → l'heure absolue de leur défaite (voir monstre_carte.gd).
+static var _temps_pm := 0.0                # Le temps passé depuis le dernier PM regagné.
+
+
+# Remet tout comme au début d'une partie (niveau 1, stats à 5, aucun point, PM pleins, retour chez Aldren).
+static func reinitialiser() -> void:
+	niveau = 1
+	xp = 0
+	for s in STATS:                         # Chaque stat revient à 5.
+		stats[s] = STAT_DEPART
+	points = 0
+	pm = pm_max()
+	point_de_retour = RETOUR_PAR_DEFAUT.duplicate()
+	monstres_vaincus.clear()                # Tous les monstres de la carte sont là.
+	_temps_pm = 0.0
+
+
+# ------------------------------------------------------------------ EXPÉRIENCE ET NIVEAUX
+
+# L'XP qu'il faut pour passer du niveau n au niveau n + 1 (voir la table en haut).
+static func xp_pour_niveau(n: int) -> int:
+	return 5 * n * (n + 3)
+
+
+# L'XP totale qu'il faut depuis le début pour atteindre le niveau n (niveau 1 = 0).
+static func xp_totale_pour(n: int) -> int:
+	var total := 0
+	for k in range(1, n):                   # La somme des marches d'avant.
+		total += xp_pour_niveau(k)
+	return total
+
+
+# Gagne de l'XP. Renvoie le nombre de niveaux gagnés (0, 1, parfois 2...). Chaque niveau donne 3 points.
+static func gagner_xp(quantite: int) -> int:
+	if quantite <= 0 or niveau >= NIVEAU_MAX:
+		return 0
+	xp += quantite
+	var gagnes := 0
+	while niveau < NIVEAU_MAX and xp >= xp_pour_niveau(niveau):   # Assez pour monter :
+		xp -= xp_pour_niveau(niveau)        #   on « paie » la marche,
+		niveau += 1                         #   un niveau de plus,
+		points += POINTS_PAR_NIVEAU         #   3 points à répartir,
+		gagnes += 1
+	if niveau >= NIVEAU_MAX:
+		xp = 0                              # (Au niveau maximum, la barre reste vide.)
+	return gagnes
+
+
+# ------------------------------------------------------------------ LES STATS ET LEURS EFFETS
+
+# La valeur d'une stat ("force", "agilite", "endurance", "esprit").
+static func valeur(stat: String) -> int:
+	return int(stats.get(stat, STAT_DEPART))
+
+
+# Répartit des points : {"force": 2, "esprit": 1}. Refusé (faux) si on n'a pas assez de points ou une stat inconnue.
+static func repartir(repartition: Dictionary) -> bool:
+	var total := 0
+	for s in repartition:                   # On vérifie d'abord tout...
+		if not s in STATS or int(repartition[s]) < 0:
+			return false
+		total += int(repartition[s])
+	if total > points:
+		return false
+	var pv_avant := bonus_pv()              # (Pour donner la vie gagnée avec l'Endurance.)
+	var pm_avant := pm_max()
+	for s in repartition:                   # ... puis on applique.
+		stats[s] = valeur(s) + int(repartition[s])
+	points -= total
+	EtatHeros.pv += bonus_pv() - pv_avant   # Les PV et PM max gagnés arrivent pleins (comme un cœur trouvé).
+	pm += pm_max() - pm_avant
+	return true
+
+
+# Les PV en plus grâce à l'Endurance : +10 PV (un demi-cœur) tous les 3 points au-dessus de 5.
+static func bonus_pv_pour(endurance: int) -> int:
+	return 10 * (maxi(0, endurance - STAT_DEPART) / POINTS_PAR_DEMI_COEUR)
+
+
+static func bonus_pv() -> int:
+	return bonus_pv_pour(valeur("endurance"))
+
+
+# Les PM maximum : 2 × Esprit.
+static func pm_max_pour(esprit: int) -> int:
+	return PM_PAR_ESPRIT * esprit
+
+
+static func pm_max() -> int:
+	return pm_max_pour(valeur("esprit"))
+
+
+# Le bonus de coup critique (en %) : +1 % tous les 2 points d'Agilité.
+static func bonus_critique_pour(agilite: int) -> int:
+	return agilite / 2
+
+
+# La chance d'esquive (en %) d'un défenseur contre un attaquant : +2 % par point de vitesse d'avance (20 % au plus).
+static func esquive(vitesse_defenseur: int, vitesse_attaquant: int) -> int:
+	return clampi((vitesse_defenseur - vitesse_attaquant) * 2, 0, 20)
+
+
+# Hors combat : les PM remontent doucement (appelée avec la vie, par EtatHeros.regenerer).
+static func regenerer_pm(delta: float) -> void:
+	if pm >= pm_max():
+		_temps_pm = 0.0
+		return
+	_temps_pm += delta
+	while _temps_pm >= SECONDES_PAR_PM and pm < pm_max():   # Un PM toutes les 6 secondes.
+		_temps_pm -= SECONDES_PAR_PM
+		pm += 1
+
+
+# ------------------------------------------------------------------ LE HÉROS DE COMBAT
+
+# Le héros pour un combat, avec ses VRAIS chiffres : niveau, stats, vie (cœurs + Endurance), PM, armure.
+static func combattant() -> Combattant:
+	var c := Combattant.new()
+	c.nom = "Héros"
+	c.niveau = niveau
+	c.est_allie = true
+	c.dessin = "heros"
+	appliquer_stats(c, valeur("force"), valeur("agilite"), valeur("endurance"), valeur("esprit"))
+	c.pv_max = EtatHeros.pv_max()                       # Les cœurs + le bonus d'Endurance.
+	c.pv = clampi(EtatHeros.pv, 1, c.pv_max)            # La vie qui lui reste.
+	c.pm = clampi(pm, 0, c.pm_max)                      # Les PM qui lui restent.
+	c.armure = EtatHeros.armure
+	ajouter_attaques(c)
+	return c
+
+
+# Traduit les 4 stats en chiffres de combat (voir la partie 2 en haut).
+static func appliquer_stats(c: Combattant, force: int, agilite: int, endurance: int, esprit: int) -> void:
+	c.force = force                                     # Force → dégâts physiques.
+	c.vitesse = agilite                                 # Agilité → ordre du tour et esquive...
+	c.bonus_critique = bonus_critique_pour(agilite)     # ... et critiques.
+	c.defense = endurance                               # Endurance → défense physique.
+	c.esprit = esprit                                   # Esprit → dégâts d'élément...
+	c.resistance = esprit                               # ... défense contre les éléments...
+	c.pm_max = pm_max_pour(esprit)                      # ... et PM max.
+
+
+# Les attaques du héros (plus tard : selon son arme et ses compétences).
+static func ajouter_attaques(c: Combattant) -> void:
+	c.attaques.clear()
+	c.attaques.append(Attaque.creer("Coup d'épée", Elements.NEUTRE, 8, 95, 10, "", 0, "Un coup simple et sûr (Force). Gratuit."))
+	var flamme := Attaque.creer("Lame ardente", Elements.FEU, 8, 90, 10, "", 0, "La lame s'enflamme (Esprit). Forte contre Plante.")
+	flamme.cout_pm = COUT_SORT                          # Un sort : 4 PM.
+	c.attaques.append(flamme)
+	var aube := Attaque.creer("Éclat d'aube", Elements.LUMIERE, 8, 90, 10, "", 0, "Un éclair de lumière (Esprit). Fort contre Ténèbres.")
+	aube.cout_pm = COUT_SORT
+	c.attaques.append(aube)
+
+
+# ------------------------------------------------------------------ LA DÉFAITE ET LE POINT DE RETOUR
+
+# Change l'endroit où l'on se réveille après une défaite (ex : la sauvegarde, à chaque autel touché).
+static func definir_point_de_retour(scene: String, case: Vector2i, regard := Vector2i.DOWN) -> void:
+	point_de_retour = [scene, case, regard]
+
+
+# Les pièces perdues lors d'une défaite : 10 % (arrondi en dessous). Les objets, eux, ne sont jamais perdus.
+static func perte_defaite(pieces: int) -> int:
+	return int(floor(maxi(0, pieces) * PART_PERDUE_DEFAITE))
+
+
+# ------------------------------------------------------------------ SAUVEGARDE (pour l'agent « sauvegarde »)
+
+# Tout ce qu'il faut retenir, en données simples (les cases en tableaux de 2 nombres).
+static func vers_donnees() -> Dictionary:
+	var retour: Array = [point_de_retour[0], [point_de_retour[1].x, point_de_retour[1].y], [point_de_retour[2].x, point_de_retour[2].y]]
+	return {"niveau": niveau, "xp": xp, "stats": stats.duplicate(), "points": points, "pm": pm,
+		"point_de_retour": retour, "monstres_vaincus": monstres_vaincus.duplicate()}
+
+
+# Recharge tout depuis des données simples (ce qui manque garde sa valeur de départ).
+static func depuis_donnees(d: Dictionary) -> void:
+	reinitialiser()
+	niveau = int(d.get("niveau", 1))
+	xp = int(d.get("xp", 0))
+	var s: Dictionary = d.get("stats", {})
+	for nom in STATS:
+		stats[nom] = int(s.get(nom, STAT_DEPART))
+	points = int(d.get("points", 0))
+	pm = clampi(int(d.get("pm", pm_max())), 0, pm_max())
+	var r: Array = d.get("point_de_retour", [])
+	if r.size() == 3:                                   # [scène, [x, y], [x, y]]
+		point_de_retour = [str(r[0]), Vector2i(int(r[1][0]), int(r[1][1])), Vector2i(int(r[2][0]), int(r[2][1]))]
+	monstres_vaincus = (d.get("monstres_vaincus", {}) as Dictionary).duplicate()

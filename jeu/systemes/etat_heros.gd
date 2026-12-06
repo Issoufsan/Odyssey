@@ -27,11 +27,12 @@ static var _temps_repos := 0.0              # Le temps passé depuis le dernier 
 
 # Les PV maximum : le nombre de cœurs × 20.
 static func pv_max() -> int:
-	return coeurs_max * PV_PAR_COEUR
+	return coeurs_max * PV_PAR_COEUR + Progression.bonus_pv()   # (+ un demi-cœur tous les 3 points d'Endurance, voir progression.gd)
 
 
 # Remet tout comme au début d'une partie (3 cœurs pleins, pas d'armure, 0 pièce).
 static func reinitialiser() -> void:
+	Progression.reinitialiser()                 # Niveau 1, stats de départ, PM pleins (voir progression.gd).
 	coeurs_max = COEURS_DEPART
 	pv = pv_max()
 	armure = 0
@@ -42,6 +43,7 @@ static func reinitialiser() -> void:
 # Remet la vie au maximum (ex : réveil après une défaite).
 static func soigner_tout() -> void:
 	pv = pv_max()
+	Progression.pm = Progression.pm_max()       # (Les PM aussi reviennent : nuit de sommeil, réveil après une défaite.)
 
 
 # Le nombre de DEMI-cœurs à montrer pleins pour une vie donnée (arrondi au-dessus : 1 PV = un demi-cœur).
@@ -56,6 +58,7 @@ static func part_apres_armure(points: int) -> float:
 
 # Hors combat : la vie remonte doucement (appelée à chaque image par le petit affichage de la carte).
 static func regenerer(delta: float) -> void:
+	Progression.regenerer_pm(delta)             # Les PM remontent aussi doucement (voir progression.gd).
 	if pv >= pv_max():
 		_temps_repos = 0.0
 		return

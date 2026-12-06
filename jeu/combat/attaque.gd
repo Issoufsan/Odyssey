@@ -13,6 +13,7 @@ var chance_critique := 10          # Chance de coup critique, en % (dégâts × 
 var effet := ""                    # Un effet en plus : "" (aucun) ou "poison".
 var chance_effet := 0              # Chance de poser l'effet, en %.
 var description := ""              # Une phrase d'aide affichée dans le menu.
+var cout_pm := 0                   # Les PM qu'elle coûte (0 = gratuite ; les sorts du héros : 4, voir progression.gd).
 
 
 # Fabrique une attaque en une ligne. Exemple : Attaque.creer("Lame ardente", Elements.FEU, 9, 90).

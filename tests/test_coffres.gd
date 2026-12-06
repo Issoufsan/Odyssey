@@ -92,10 +92,10 @@ func test_clic_prendre_et_poser() -> void:
 	f.cliquer(B, 0)
 	egal(Sac.contenu.pile_a(0), {"id": "pomme", "n": 10}, "Le clic doit poser la pile dans le sac")
 	verifier(f.main == null, "La main doit être vide après avoir posé")
-	Sac.contenu.mettre(1, Inventaire.pile("pomme", 10))       # Encore 10 pommes : on complète la 1re pile (max 16).
+	Sac.contenu.mettre(1, Inventaire.pile("pomme", 93))       # Encore 93 pommes : on complète la 1re pile (max 99).
 	f.cliquer(B, 1)
 	f.cliquer(B, 0)
-	egal(Sac.contenu.pile_a(0), {"id": "pomme", "n": 16}, "La pile doit se compléter jusqu'à 16")
+	egal(Sac.contenu.pile_a(0), {"id": "pomme", "n": 99}, "La pile doit se compléter jusqu'à 99")
 	egal(f.main, {"id": "pomme", "n": 4}, "Le reste (4) doit rester en main")
 	var i_pain := _case_de(coffre, "pain")
 	f.cliquer(H, i_pain)                                      # Sur le pain : échange.

@@ -13,6 +13,8 @@
 #   └────────────────────────────────────────────────┘
 # Le jeu est EN PAUSE pendant que le journal est ouvert. La souris : clic sur un onglet, molette pour défiler.
 # Les quêtes viennent de jeu/systemes/quetes.gd.
+# 3e onglet « LIENS » : les personnages rencontrés et le palier de votre lien (« Ami », « Proche »...),
+# avec une petite phrase, SANS chiffre (voir jeu/systemes/amitie.gd).
 
 class_name JournalQuetes  # Utilisable partout sous le nom « JournalQuetes ».
 extends CanvasLayer       # Une couche d'interface, au-dessus du jeu.
@@ -25,8 +27,10 @@ const ENCRE_OR := Color(0.6, 0.4, 0.04)           # L'encre dorée (titres) : un
 const OR_CLAIR := Color(0.85, 0.65, 0.2)          # Le bord doré (cadre, quête choisie).
 const ENCRE := Color(0.24, 0.15, 0.06)            # L'encre brune (le texte).
 const ENCRE_PALE := Color(0.45, 0.35, 0.22)       # L'encre pâle (aide, onglet pas choisi).
-const EN_COURS := "en_cours"                      # Les deux onglets.
+const EN_COURS := "en_cours"                      # Les trois onglets.
 const TERMINEES := "terminees"
+const LIENS := "liens"                            # (les personnages rencontrés et vos liens)
+const ONGLETS := [EN_COURS, TERMINEES, LIENS]     # Dans l'ordre (← → passent de l'un à l'autre).
 
 var onglet := EN_COURS             # L'onglet montré.
 var choix := 0                     # La quête choisie dans la liste (cadre doré).
@@ -36,6 +40,7 @@ var cadre: PanelContainer          # Le parchemin.
 var titre: Label                   # « ✦ Journal de quêtes ✦ ».
 var onglet_cours: Label            # « En cours (2) ».
 var onglet_fini: Label             # « Terminées (1) ».
+var onglet_liens: Label            # « Liens (5) ».
 var compteur: Label                # « 1 / 3 » (terminées / connues).
 var defile: ScrollContainer        # La liste défile si elle est longue.
 var liste: VBoxContainer           # Les quêtes.
@@ -91,6 +96,10 @@ func _ready() -> void:
 	onglet_fini.mouse_filter = Control.MOUSE_FILTER_STOP
 	onglet_fini.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: changer_onglet(TERMINEES))
 	ligne.add_child(onglet_fini)
+	onglet_liens = _label(ENCRE_PALE)                            # 3e onglet : les liens avec les personnages.
+	onglet_liens.mouse_filter = Control.MOUSE_FILTER_STOP
+	onglet_liens.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: changer_onglet(LIENS))
+	ligne.add_child(onglet_liens)
 	compteur = _label(ENCRE_PALE)                                # « Terminées : 1 / 3 ».
 	compteur.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	compteur.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -140,7 +149,7 @@ func _label(couleur: Color) -> Label:
 # Les polices (réglage « taille du texte »).
 func appliquer_taille() -> void:
 	titre.add_theme_font_size_override("font_size", Reglages.police(14))
-	for l in [onglet_cours, onglet_fini, compteur]:
+	for l in [onglet_cours, onglet_fini, onglet_liens, compteur]:
 		l.add_theme_font_size_override("font_size", Reglages.police(10))
 	vide.add_theme_font_size_override("font_size", Reglages.police(9))
 	pied.add_theme_font_size_override("font_size", Reglages.police(8))
@@ -149,8 +158,10 @@ func appliquer_taille() -> void:
 
 # ------------------------------------------------------------------ CONTENU
 
-# Les quêtes de l'onglet montré.
+# Ce que montre l'onglet : les quêtes (en cours / terminées), ou les noms des personnages rencontrés (« Liens »).
 func quetes_montrees() -> Array:
+	if onglet == LIENS:
+		return Amitie.connus()                                   # Les personnages rencontrés (ordre alphabétique).
 	return Quetes.en_cours() if onglet == EN_COURS else Quetes.terminees()
 
 
@@ -170,12 +181,17 @@ func remplir() -> void:
 	onglet_fini.add_theme_color_override("font_color", ENCRE_OR if onglet == TERMINEES else ENCRE_PALE)
 	onglet_cours.text = ("▸ " if onglet == EN_COURS else "") + onglet_cours.text   # (l'onglet choisi a une petite flèche)
 	onglet_fini.text = ("▸ " if onglet == TERMINEES else "") + onglet_fini.text
+	onglet_liens.text = ("▸ " if onglet == LIENS else "") + "Liens (%d)" % Amitie.connus().size()   # 3e onglet.
+	onglet_liens.add_theme_color_override("font_color", ENCRE_OR if onglet == LIENS else ENCRE_PALE)
 	compteur.text = "Terminées : %d / %d" % [nb_fini, nb_cours + nb_fini]   # ... et le compteur (« 12 / 40 » plus tard).
 	vide.visible = ids.is_empty()                                # Rien à montrer :
 	vide.text = "Aucune quête en cours. Parle aux villageois qui ont un « ! » doré au-dessus de la tête." if onglet == EN_COURS else "Aucune quête terminée pour l'instant."
+	if onglet == LIENS:
+		vide.text = "Tu n'as encore parlé à personne."
+	compteur.visible = onglet != LIENS                            # (Le compteur des quêtes : pas dans « Liens ».)
 	choix = clampi(choix, 0, maxi(0, ids.size() - 1))
-	for i in ids.size():                                         # Une fiche par quête.
-		var f := _fiche(ids[i], i == choix)
+	for i in ids.size():                                         # Une fiche par quête (ou par personnage).
+		var f := _fiche_lien(ids[i], i == choix) if onglet == LIENS else _fiche(ids[i], i == choix)
 		liste.add_child(f)
 		fiches.append(f)
 
@@ -196,6 +212,22 @@ func _fiche(id: String, choisie: bool) -> PanelContainer:
 	col.add_child(_ligne("Objectif : ", Quetes.objectif_actuel(id)))                    # L'objectif actuel.
 	if str(donnees.get("recompense", "")) != "":                                       # La récompense, si elle a été annoncée.
 		col.add_child(_ligne("Récompense : ", donnees["recompense"]))
+	return f
+
+
+# La fiche d'un LIEN : le nom (encre dorée), le palier (« Lien : Ami ») et sa petite phrase. Aucun chiffre.
+func _fiche_lien(nom: String, choisie: bool) -> PanelContainer:
+	var f := PanelContainer.new()                                # Le même cadre que pour une quête.
+	f.add_theme_stylebox_override("panel", _style(PARCHEMIN_FONCE, OR_CLAIR if choisie else PARCHEMIN_FONCE.darkened(0.12), 2 if choisie else 1, 7))
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 2)
+	f.add_child(col)
+	var t := _label(ENCRE_OR)                                    # Le nom.
+	t.text = "♥ " + nom
+	t.add_theme_font_size_override("font_size", Reglages.police(11))
+	col.add_child(t)
+	var p := Amitie.palier(nom)                                  # Le palier (« Connaissance », « Ami »...).
+	col.add_child(_ligne("Lien : ", "%s. %s" % [p, Amitie.PHRASES.get(p, "")]))
 	return f
 
 
@@ -262,10 +294,10 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		fermer()                                                 # Fermer.
 		return
-	if event.is_action_pressed("gauche"):                        # ← → : l'onglet.
-		changer_onglet(EN_COURS)
+	if event.is_action_pressed("gauche"):                        # ← → : l'onglet d'avant / d'après.
+		changer_onglet(ONGLETS[maxi(ONGLETS.find(onglet) - 1, 0)])
 	elif event.is_action_pressed("droite"):
-		changer_onglet(TERMINEES)
+		changer_onglet(ONGLETS[mini(ONGLETS.find(onglet) + 1, ONGLETS.size() - 1)])
 	elif event.is_action_pressed("haut", true):                  # ↑ ↓ : la quête choisie.
 		choisir(-1)
 	elif event.is_action_pressed("bas", true):

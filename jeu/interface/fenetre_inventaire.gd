@@ -14,7 +14,7 @@
 #          Maj+clic = la ranger d'un coup dans l'autre grille ; clic droit = lire un livre / utiliser.
 # CLAVIER / MANETTE : flèches = le curseur (cadre doré) ; E (A) = prendre / poser ; Maj+E (X+A) = ranger d'un coup ;
 #          Espace (Y) = lire / utiliser ; Échap, Retour ou I (B) = fermer.
-# Au survol : une bulle d'info (nom + description). Le jeu est EN PAUSE pendant que la fenêtre est ouverte.
+# Au survol : une bulle d'info, dans cet ordre : NOM (et « 12/99 »), PRIX (en boutique), EFFETS, DESCRIPTION. Le jeu est EN PAUSE pendant que la fenêtre est ouverte.
 
 class_name FenetreInventaire  # Utilisable partout sous le nom « FenetreInventaire ».
 extends CanvasLayer           # Une couche d'interface, au-dessus du jeu.
@@ -50,6 +50,11 @@ var grille_sac: GridContainer          # Les cases du sac.
 var message: Label                     # L'aide, ou un petit message (« Tu es déjà en pleine forme »).
 var bulle: PanelContainer              # La bulle d'info.
 var bulle_nom: Label                   # Son nom.
+var bulle_pile: Label                  # Combien dans la case, sur le maximum (« 12/99 »), à droite du nom.
+var ligne_prix: HBoxContainer          # La ligne du prix (seulement en boutique) : la pièce et le prix.
+var bulle_piece: IconePiece            # La petite pièce dessinée devant le prix.
+var bulle_prix: Label                  # Le prix (« 6 », « 38 (prix d'ami, au lieu de 40) »).
+var bulle_effets: Label                # Les avantages, effets (« Rend 10 PV »), en vert.
 var bulle_texte: Label                 # Sa description.
 var dessin_main: Control               # La pile tenue, dessinée sous la souris.
 var icone_main: TextureRect
@@ -191,8 +196,26 @@ func _construire_bulle() -> void:
 	var col := VBoxContainer.new()
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bulle.add_child(col)
-	bulle_nom = _label(OR)                                       # Le nom, en doré.
-	col.add_child(bulle_nom)
+	var ligne_nom := HBoxContainer.new()                         # 1. Le nom, et à droite « 12/99 ».
+	ligne_nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ligne_nom.add_theme_constant_override("separation", 8)
+	col.add_child(ligne_nom)
+	bulle_nom = _label(OR)                                       #   Le nom, en doré.
+	bulle_nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL   #   (il pousse le nombre tout à droite)
+	ligne_nom.add_child(bulle_nom)
+	bulle_pile = _label(Color(0.7, 0.68, 0.62))                  #   « 12/99 », en gris clair.
+	ligne_nom.add_child(bulle_pile)
+	ligne_prix = HBoxContainer.new()                             # 2. Le prix (boutique) : la pièce, puis le nombre.
+	ligne_prix.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ligne_prix.add_theme_constant_override("separation", 3)
+	ligne_prix.visible = false                                   #   (caché dans le sac et les coffres)
+	col.add_child(ligne_prix)
+	bulle_piece = IconePiece.new()                               #   La petite pièce dessinée...
+	ligne_prix.add_child(bulle_piece)
+	bulle_prix = _label(Color(1.0, 0.86, 0.4))                   #   ... et le prix, en doré (rouge si trop cher).
+	ligne_prix.add_child(bulle_prix)
+	bulle_effets = _label(Color(0.62, 0.92, 0.55))               # 3. Les effets, en vert (« Rend 10 PV »).
+	col.add_child(bulle_effets)
 	bulle_texte = _label(Color(0.92, 0.9, 0.85))                 # La description, qui revient à la ligne.
 	bulle_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(bulle_texte)
@@ -246,6 +269,10 @@ func appliquer_taille() -> void:
 	message.add_theme_font_size_override("font_size", Reglages.police(8))   # L'aide.
 	bulle_nom.add_theme_font_size_override("font_size", Reglages.police(10))   # La bulle.
 	bulle_texte.add_theme_font_size_override("font_size", Reglages.police(9))
+	bulle_pile.add_theme_font_size_override("font_size", Reglages.police(9))     # « 12/99 ».
+	bulle_prix.add_theme_font_size_override("font_size", Reglages.police(10))    # Le prix.
+	bulle_effets.add_theme_font_size_override("font_size", Reglages.police(9))   # Les effets.
+	bulle_piece.regler_hauteur(Reglages.police(10))              # La pièce : la hauteur du texte du prix.
 	nombre_main.add_theme_font_size_override("font_size", Reglages.police(8))
 	page_titre.add_theme_font_size_override("font_size", Reglages.police(13))   # Le livre.
 	page_texte.add_theme_font_size_override("font_size", Reglages.police(10))
@@ -364,15 +391,42 @@ func _maj_bulle() -> void:
 	bulle.visible = p != null and main == null and not lecture_ouverte
 	if not bulle.visible:
 		return
-	var n := int(p["n"])
-	bulle_nom.text = CatalogueObjets.nom(p["id"]) + (" ×%d" % n if n > 1 else "")
-	var texte := CatalogueObjets.description(p["id"])
-	if CatalogueObjets.est_livre(p["id"]):                       # Un livre : on rappelle qu'on peut le lire.
-		texte += "\n(Clic droit ou Espace : lire)"
-	elif CatalogueObjets.soin(p["id"]) > 0:
-		texte += "\n(Clic droit ou Espace : utiliser)"
+	remplir_bulle(curseur[0], p)                                 # Le texte : nom, prix, effets, description.
+	_placer_bulle()                                              # Puis la bulle va à côté de la case.
+
+
+# Remplit la bulle pour cette pile, dans l'ordre : NOM (« 12/99 »), PRIX, EFFETS, DESCRIPTION (et l'aide).
+func remplir_bulle(g: String, p: Dictionary) -> void:
+	var id: String = p["id"]                                     # L'objet.
+	bulle_nom.text = CatalogueObjets.nom(id)                     # 1. Le nom...
+	bulle_pile.text = "%d/%d" % [int(p["n"]), CatalogueObjets.max_pile(id)]   #    ... et « 12/99 ».
+	remplir_prix(g, id)                                          # 2. Le prix (seulement en boutique).
+	bulle_effets.text = CatalogueObjets.effets(id)               # 3. Les effets (« Rend 10 PV »)...
+	bulle_effets.visible = bulle_effets.text != ""               #    ... cachés s'il n'y en a pas.
+	var texte := CatalogueObjets.description(id)                 # 4. La description.
+	if not a_des_prix():                                         # (Dans le sac : l'aide pour lire ou utiliser.)
+		if CatalogueObjets.est_livre(id):                        #   Un livre : on rappelle qu'on peut le lire.
+			texte += "
+(Clic droit ou Espace : lire)"
+		elif CatalogueObjets.soin(id) > 0:                       #   Nourriture, potion : on peut l'utiliser.
+			texte += "
+(Clic droit ou Espace : utiliser)"
 	bulle_texte.text = texte
-	bulle.reset_size()
+
+
+# La ligne du prix : rien dans le sac et les coffres (la boutique la remplit, voir fenetre_boutique.gd).
+func remplir_prix(_g: String, _id: String) -> void:
+	ligne_prix.visible = false                                   # Pas de prix ici.
+
+
+# Vrai si cette fenêtre montre des prix (la boutique le dit).
+func a_des_prix() -> bool:
+	return false                                                 # Le sac et les coffres : non.
+
+
+# Place la bulle à droite de la case choisie (ou à gauche s'il n'y a pas la place).
+func _placer_bulle() -> void:
+	bulle.reset_size()                                           # La bulle prend la taille de son texte.
 	var r := _rect_case(curseur)                                 # À droite de la case...
 	var ecran := get_viewport().get_visible_rect().size
 	var ou := Vector2(r.end.x + 4, r.position.y)

@@ -42,7 +42,7 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	for y in [3, 5]:                          # Deux rangées (avec des allées entre elles)...
 		poser("banc_eglise", 1, y)            # ... à gauche,
 		poser("banc_eglise", 7, y)            # ... à droite.
-	poser("candelabre", 0, 6)                 # Deux chandeliers près de la porte.
-	poser("candelabre", 10, 6)  # Encore un chandelier.
+	poser("candelabre", 0, 6)                 # Un chandelier près de la porte...
+	Autel.poser_autel(self, ici(10, 6))       # ... et, de l'autre côté, la statue d'ange : l'AUTEL où l'on prie (soin + sauvegarde + point de retour).
 	# --- L'HABITANT ---
 	habitant("Frère Anselme", "roland", 9, 1, ["Que l'Aube te garde, mon enfant.", "On dit que les Primordiaux veillaient sur nous, autrefois. Je prie pour qu'ils reviennent."], Vector2i.DOWN, HorairesValcreux.ANSELME, "Chapelle")   # Pas là pendant qu'il est au cimetière, ni la nuit.

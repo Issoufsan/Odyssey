@@ -70,6 +70,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if monde:
 			FenetreInventaire.ouvrir(monde)                       # La fenêtre du sac (le jeu se met en pause).
 			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("stats") and not bloque():     # C : la fenêtre du Système (niveau, stats, points à répartir).
+		var monde_stats := _monde()
+		if monde_stats:
+			FenetreStats.ouvrir(monde_stats)                      # (le jeu se met en pause)
+			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("journal") and not bloque():   # J (manette : Select) : le journal de quêtes.
 		var monde := _monde()
 		if monde:
@@ -85,6 +90,8 @@ func cible_devant() -> Node:
 	var devant := case + regard
 	var qui = zone.occupants.get(devant)
 	if qui is Pnj:
+		return qui
+	if qui is MonstreCarte:                                   # Un monstre sur la carte : on peut l'attaquer (avantage s'il ne nous a pas vus).
 		return qui
 	if qui is Decor and qui.type == "comptoir":               # Un comptoir : on parle à celui qui est derrière.
 		var derriere = zone.occupants.get(devant + regard)
@@ -111,12 +118,16 @@ func interagir() -> bool:
 		return false
 	if cible is Pnj:
 		cible.parler(self)                                    # Le villageois se tourne vers le héros et parle.
+		if Dialogues.lancer(monde.dialogue, cible):           # Une conversation de jeu/dialogues/ (avec choix...) : elle s'occupe de tout.
+			return true
 		var boutique: bool = cible.marchand != "" and Emotes.paroles(cible.nom_affiche).is_empty()   # Un marchand (sans quête à dire) :
 		monde.dialogue.ouvrir(cible.repliques_pour(self), cible.nom_affiche, ["Acheter / vendre", "Au revoir"] if boutique else [])
 		monde.dialogue.fini.connect(cible.fin_de_discussion, CONNECT_ONE_SHOT)
 		if boutique:                                          #   « Acheter / vendre » ouvre sa boutique (fenetre_boutique.gd).
 			var id_marchand: String = cible.marchand
 			monde.dialogue.choisi.connect(func(i): if i == 0: FenetreBoutique.ouvrir_boutique(monde, id_marchand), CONNECT_ONE_SHOT)
+	elif cible is MonstreCarte:                               # Un monstre : on l'attaque (E), le combat commence.
+		cible.attaque_du_heros(self)
 	elif cible is ObjetAuSol:                                 # Un objet par terre : on le ramasse.
 		cible.ramasser(monde)
 		_dernier_etat = []                                    # (l'étiquette « Ramasser » disparaît tout de suite)
@@ -236,6 +247,8 @@ func _maj_indice() -> void:
 
 # Le verbe de l'action : ce qui va se passer si on appuie sur E.
 func verbe_action(cible: Node) -> String:
+	if cible is MonstreCarte:                                    # Un monstre sur la carte : « Attaquer ».
+		return "Attaquer"
 	if cible is Mannequin:                                       # Un mannequin de l'arène : on vient pour se battre.
 		return "Combattre"
 	if cible is Pnj:

@@ -1,7 +1,8 @@
 # jeu.gd : la scène de départ du jeu.
-# Au lancement : le MENU DE DÉPART (menu de développeur pour l'instant, voir jeu/interface/menu_depart.gd).
-# Selon le choix, on lance le monde dans le village d'essai, à Valcreux, ou on commence l'histoire
-# (scène d'ouverture, créateur de personnage, puis Valcreux).
+# Au lancement : le MENU DE DÉPART (voir jeu/interface/menu_depart.gd).
+# Selon le choix : on CONTINUE la dernière partie, on en CHARGE une, on commence une NOUVELLE partie
+# (scène d'ouverture, créateur de personnage, puis Valcreux), ou (développeur) le village d'essai / Valcreux libre.
+# En jeu, Échap ouvre le MENU PAUSE (le même menu, en mode pause) ; « Retour au menu principal » revient ici.
 # Pour sauter le menu (tests, outils) : menu_au_demarrage = false, ou lancer Godot avec « -- --sans-menu ».
 
 extends Node
@@ -22,6 +23,7 @@ var monde: Monde = null                                       # Le monde (null t
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS                   # Les touches F1 / F2 / F12 marchent même quand le jeu est en pause.
+	add_to_group("jeu")                                       # (Le menu pause le retrouve : « Retour au menu principal ».)
 	if ARGUMENT_SANS_MENU in OS.get_cmdline_user_args():      # « --sans-menu » donné au lancement ?
 		menu_au_demarrage = false                             # (Alors pas de menu.)
 	if menu_au_demarrage:                                     # Avec menu :
@@ -55,15 +57,59 @@ func fermer_menu() -> void:
 	menu = null                                               # (plus de menu)
 
 
-# Lance un choix du menu : "village", "valcreux" ou "histoire".
+# Lance un choix du menu : "continuer", "nouvelle:2", "charger:1", "village", "valcreux" ou "histoire".
 func lancer(id: String) -> void:
-	match id:
-		"village":                                            # Le village d'essai.
+	var n := int(id.get_slice(":", 1)) if id.contains(":") else 0   # (l'emplacement : 2 pour « nouvelle:2 »)
+	match id.get_slice(":", 0):
+		"continuer":                                          # La dernière partie sauvegardée.
+			charger_partie(Sauvegarde.plus_recente())
+		"charger":                                            # Une partie choisie.
+			charger_partie(n)
+		"nouvelle":                                           # Une nouvelle partie dans l'emplacement n : tout recommence...
+			Sauvegarde.effacer(n)                             # (l'ancienne partie de cet emplacement s'en va)
+			Sauvegarde.nouvelle_partie(n)
+			commencer_histoire()                              # ... avec l'histoire depuis le début.
+		"village":                                            # Le village d'essai (pas une partie : pas de sauvegarde auto).
+			Sauvegarde.emplacement_actif = 0
 			aller(VillageEssai.CHEMIN, VillageEssai.DEPART, VillageEssai.DEPART_REGARD)
-		"valcreux":                                           # Valcreux, libre (sans histoire).
+		"valcreux":                                           # Valcreux, libre (sans histoire, pas une partie).
+			Sauvegarde.emplacement_actif = 0
 			aller(VALCREUX, DEPART_VALCREUX, Vector2i.DOWN)
-		"histoire":                                           # L'histoire depuis le début.
+		"histoire":                                           # L'histoire depuis le début (sans emplacement).
 			commencer_histoire()
+
+
+# CHARGE la partie n : tout l'état du jeu est remis (Sauvegarde.charger), puis le monde est refait
+# avec le héros à sa place (zone, case, direction) et son look. Faux si la partie est vide.
+func charger_partie(n: int) -> bool:
+	var d := Sauvegarde.charger(n)                            # L'état du jeu (sac, quêtes, heure...).
+	if d.is_empty():                                          # Rien à charger : retour au menu.
+		if monde == null and menu == null:
+			ouvrir_menu()
+		return false
+	_fermer_ecrans()                                          # (Tout ce qui était ouvert se ferme.)
+	if monde:                                                 # Un ancien monde : il s'en va.
+		_retirer_monde()
+	var lieu := Sauvegarde.lieu_de(d)                         # Où remettre le héros...
+	_creer_monde(lieu["zone"], lieu["case"], lieu["regard"], Sauvegarde.apparence_de(d))   # ... avec son look.
+	return true
+
+
+# Le menu pause : « Retour au menu principal » (après confirmation). La partie se ferme, le menu de départ revient.
+func retour_menu_principal() -> void:
+	_fermer_ecrans()                                          # Tout ce qui était ouvert se ferme (et la pause s'arrête).
+	if monde:                                                 # Le monde s'en va.
+		_retirer_monde()
+	Sauvegarde.emplacement_actif = 0                          # Plus de partie en cours.
+	Horloge.en_pause = false                                  # (l'horloge repart au prochain lancement)
+	ouvrir_menu()                                             # Le menu de départ revient.
+
+
+# Retire le monde tout de suite (plus dans le groupe "monde"), puis le détruit.
+func _retirer_monde() -> void:
+	remove_child(monde)                                       # Hors du jeu tout de suite...
+	monde.queue_free()                                        # ... et détruit.
+	monde = null
 
 
 # Va dans une carte : crée le monde la première fois (avec le look enregistré), sinon fait un voyage normal.
@@ -74,12 +120,16 @@ func aller(carte: String, case: Vector2i, regard: Vector2i) -> void:
 		monde.voyager(carte, case, regard)
 
 
-# Crée le monde et y pose le héros. Son look : celui enregistré par le créateur, s'il existe (sinon le dessin de base).
-func _creer_monde(carte: String, case: Vector2i, regard: Vector2i) -> void:
+# Crée le monde et y pose le héros. Son look : "look" s'il est donné (une partie chargée : un ApparenceHeros
+# ou un dossier de calques), sinon celui enregistré par le créateur, s'il existe (sinon le dessin de base).
+func _creer_monde(carte: String, case: Vector2i, regard: Vector2i, look_donne: Variant = null) -> void:
 	monde = Monde.new()                                       # Le monde (zones, héros, jour/nuit).
 	monde.name = "Monde"                                      # (Son nom : les tests le retrouvent avec get_node("Monde").)
 	monde.process_mode = Node.PROCESS_MODE_PAUSABLE           # Lui s'arrête quand le jeu est en pause (créateur, sac).
 	add_child(monde)                                          # (ajouté au jeu)
+	if look_donne != null:                                    # Le look de la partie chargée :
+		monde.demarrer(carte, case, regard, look_donne)
+		return
 	var look := ApparenceHeros.charger_fichier(fichier_apparence)   # Le look enregistré (null s'il n'y en a pas)...
 	monde.demarrer(carte, case, regard, look if look else DESSIN_HEROS)   # ... sinon le dessin de base.
 
@@ -98,6 +148,8 @@ func commencer_histoire() -> void:
 	await scene.jouer(etapes)                                 # La scène se joue jusqu'au bout...
 	if is_instance_valid(scene):                              # ... puis on la range.
 		scene.queue_free()
+	if is_instance_valid(monde):                              # Le héros se réveille : première sauvegarde automatique.
+		Sauvegarde.auto("debut")
 
 
 # Le créateur de personnage, pendant la scène d'ouverture. On attend qu'il soit fermé.
@@ -128,8 +180,12 @@ func choisir_look() -> void:
 #         (bac à sable principal, horaires, scènes animées), l'Atelier du créateur et le panneau « Taille du texte » ;
 #   F12 : avance l'horloge de 2 heures ;
 #   F11 : force la météo suivante (hasard → clair → nuageux → pluie → brouillard → orage → hasard), voir meteo.gd.
-# (Échap n'est pas utilisée ici : elle ouvrira plus tard un menu pause.)
+# Échap (en jeu seulement) : le MENU PAUSE.
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("menu") and peut_ouvrir_pause():   # Échap en jeu : le menu pause.
+		MenuDepart.ouvrir_pause(monde)
+		get_viewport().set_input_as_handled()
+		return
 	if not (OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo):   # Seulement un appui (pas la répétition).
 		return
 	match event.keycode:
@@ -150,10 +206,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()                     # (La touche est utilisée ici.)
 
 
+# Vrai si Échap peut ouvrir le menu pause : en jeu (pas dans le menu de départ), rien d'autre d'ouvert,
+# pas de pause en cours (sac, journal, boutique...), pas de dialogue, de voyage ni de scène animée.
+func peut_ouvrir_pause() -> bool:
+	return monde != null and menu == null and not get_tree().paused and not monde.heros_bloque() \
+		and get_tree().get_nodes_in_group("menu_pause").is_empty()
+
+
 # Ferme tout ce qui est ouvert par-dessus le jeu, pour qu'un voyage F1 / F2 marche n'importe quand :
 # le menu de départ, une scène animée en cours, le créateur de personnage, le sac ou un coffre.
 func _fermer_ecrans() -> void:
 	fermer_menu()                                             # Le menu de départ.
+	for pause in get_tree().get_nodes_in_group("menu_pause"): # Le menu pause.
+		pause.queue_free()
 	for scene in get_tree().get_nodes_in_group("cinematiques"):   # Une scène animée en cours : arrêtée net.
 		scene.arreter()
 	for fenetre in get_tree().get_nodes_in_group("fenetre_inventaire"):   # Le sac ou un coffre : fermé.

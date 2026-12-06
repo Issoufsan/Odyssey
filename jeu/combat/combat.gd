@@ -9,7 +9,10 @@
 #   2. Chaque tour, tout le monde joue dans l'ordre de sa VITESSE (le plus rapide d'abord).
 #      Le héros choisit : Attaquer (3 attaques, chacune avec un élément), Défendre, Objet (potion), Fuir.
 #      Au clavier/manette (flèches + E, Échap = retour) ou à la souris (clic sur les boutons et sur les ennemis).
-#   3. Fin : victoire (XP et pièces), défaite (« Vous vous réveillez... »), ou fuite.
+#   3. Fin : victoire (écran de BUTIN : XP, pièces, objets, « Niveau supérieur ! »), défaite (réveil au point de retour,
+#      10 % des pièces perdues, jamais d'objet), ou fuite.
+# Options d'un combat venu de la carte (monstre_carte.gd) : "avantage" = "avantage" (le héros joue seul au 1er tour),
+# "desavantage" (les monstres jouent seuls au 1er tour) ou "" (normal).
 #
 # Repris de l'ancienne version (archives/version_1/jeu/combat/combat.gd) : le zoom + flash d'entrée, l'arrivée
 # des combattants en glissant, les estrades ovales, la course vers la cible puis le retour, les chiffres de dégâts
@@ -36,7 +39,8 @@ const PLACES_ENNEMIS := {                                     # Les pieds des en
 	3: [Vector2(420, 188), Vector2(505, 152), Vector2(580, 188)],   # (Le 2e au fond : les autres devant lui.)
 }
 const HAUT_PANNEAU := 296.0                                   # Le haut du panneau du bas (message + menu).
-const SOIN_POTION := 30                                       # PV rendus par une potion.
+const SOIN_POTION := 20                                       # PV rendus par une potion de soin (comme dans le sac : un cœur).
+const POTION := "potion_soin"                                 # L'objet du sac utilisé par le bouton « Objet ».
 const MULTIPLICATEUR_CRITIQUE := 1.5                          # Coup critique : dégâts × 1,5.
 const TOURS_POISON := 3                                       # Le poison dure 3 tours.
 const ECART_DEVANT := 2.0                                     # En attaquant : l'espace (pixels) entre l'attaquant et sa cible.
@@ -54,6 +58,12 @@ var xp_gagnee := 0                     # L'expérience gagnée.
 var pieces_gagnees := 0                # Les pièces gagnées.
 var journal: Array[String] = []        # Tous les messages écrits pendant le combat, dans l'ordre.
 var boss := false                      # Vrai : combat de boss (le gestionnaire audio joue la musique de boss).
+var objets_gagnes := {}                # Le butin des ennemis vaincus : objet → nombre.
+var donner_gains := false              # Vrai (combat venu de la carte) : l'XP, les pièces et le butin vont au héros à la victoire.
+var niveaux_gagnes := 0                # Les niveaux gagnés à la fin du combat (pour « Niveau supérieur ! »).
+var objets_perdus := {}                # Le butin qui n'a pas trouvé de place dans le sac (plein).
+var potions_bues := 0                  # Les potions bues pendant le combat (retirées du sac à la fin).
+var hasard_butin: RandomNumberGenerator = null   # Tests : un hasard fixé pour les pièces et le butin.
 
 # Ce qu'on voit.
 var plateau: Node2D                    # Le décor et les combattants (c'est lui qui tremble).
@@ -92,33 +102,36 @@ static func lancer(monde: Monde, ids_ennemis: Array, opts := {}) -> String:
 	var ecran: EcranCombat = load(SCENE).instantiate()
 	ecran.rapide = opts.get("rapide", false)
 	ecran.choix_auto = opts.get("choix_auto", Callable())
-	var heros_combat := Combattant.heros_de_test()         # Le héros (plus tard : ses vrais chiffres)...
-	heros_combat.pv_max = EtatHeros.pv_max()               # ... avec ses cœurs (1 cœur = 20 PV)...
-	heros_combat.pv = clampi(EtatHeros.pv, 1, heros_combat.pv_max)   # ... la vie qui lui reste...
-	heros_combat.armure = EtatHeros.armure                 # ... et son armure.
+	ecran.hasard_butin = opts.get("hasard", null)          # (Tests : un hasard fixé pour le butin.)
+	ecran.donner_gains = true                              # L'XP, les pièces et le butin iront au héros.
+	var heros_combat := Progression.combattant()           # Le VRAI héros : niveau, stats, cœurs, PM, armure.
 	var equipe: Array[Combattant] = [heros_combat]
 	var adversaires: Array[Combattant] = []
 	for id in ids_ennemis.slice(0, 3):                     # 3 ennemis au plus.
 		adversaires.append(Combattant.ennemi(id))
 	ecran.preparer(equipe, adversaires, opts, heros.dossier_apparence, heros.look)
+	ecran.potions = Sac.compter(POTION)                    # Les potions : celles du sac.
 	ecran.boss = opts.get("boss", Sons.est_boss(ids_ennemis))   # Boss ? (option "boss", sinon d'après les ennemis : voir sons.gd.)
 	monde.add_child(ecran)
 	Sons.jouer_effet("rencontre")                          # Le son de rencontre (la musique de combat arrive en fondu).
 	await ecran.entree(heros.camera)                       # Zoom + flash.
 	var fin: String = await ecran.deroulement()            # Le combat lui-même.
 	EtatHeros.pv = heros_combat.pv                         # Le héros garde la vie qui lui reste (ses cœurs sur la carte)...
-	EtatHeros.pieces += ecran.pieces_gagnees if fin == "victoire" else 0   # ... et ses pièces gagnées.
-	if fin == "defaite":
-		EtatHeros.soigner_tout()                           # Après une défaite, il se réveille en pleine forme.
+	Progression.pm = heros_combat.pm                       # ... ses PM...
+	if ecran.potions_bues > 0:                             # ... et les potions bues sont retirées du sac.
+		Sac.retirer(POTION, ecran.potions_bues)
 	await ecran.fondu(1.0)                                 # Noir.
 	heros.camera.zoom = Vector2.ONE                        # La caméra de la carte redevient normale.
-	if fin == "defaite" and opts.has("retour_defaite"):    # DÉFAITE : on se réveille ailleurs (ex : entrée du bac à sable).
+	if fin == "defaite":                                   # DÉFAITE : réveil au point de retour (ou celui du combat).
+		var perte := Progression.perte_defaite(EtatHeros.pieces)   # 10 % des pièces perdues (jamais d'objet).
+		EtatHeros.pieces -= perte
+		EtatHeros.soigner_tout()                           # Il se réveille en pleine forme (PV et PM).
 		monde.voile.color.a = 1.0                          # (L'écran du monde reste noir pendant le voyage.)
 		ecran.queue_free()
-		var r: Array = opts["retour_defaite"]
+		var r: Array = opts.get("retour_defaite", Progression.point_de_retour)
 		await monde.voyager(r[0], r[1], r[2])
 		monde.en_scene = false
-		monde.dialogue.ouvrir(["Vous vous réveillez, un peu sonné... L'entraînement, ça forge !"])
+		monde.dialogue.ouvrir([texte_reveil(opts.has("retour_defaite"), perte)])
 		return fin
 	if heros.case != case_depart:                          # (Sécurité : le héros retrouve exactement sa case.)
 		heros.position = Personnage.centre(case_depart)
@@ -128,7 +141,17 @@ static func lancer(monde: Monde, ids_ennemis: Array, opts := {}) -> String:
 	await ecran.fondu(0.0)                                 # ... qui s'efface : la carte réapparaît.
 	ecran.queue_free()
 	monde.en_scene = false
+	if fin == "victoire" and ecran.niveaux_gagnes > 0 and not ecran.rapide:   # Un niveau de plus : la fenêtre du Système s'ouvre.
+		FenetreStats.ouvrir(monde, true)
 	return fin
+
+
+# Le message du réveil après une défaite (entraînement ou vrai combat, avec les pièces perdues).
+static func texte_reveil(entrainement: bool, perte: int) -> String:
+	var texte := "Vous vous réveillez, un peu sonné... L'entraînement, ça forge !" if entrainement else "Vous vous réveillez, le corps endolori. Quelqu'un vous a ramené à l'abri..."
+	if perte > 0:                                          # Les pièces perdues (10 %).
+		texte += " (%d pièce%s perdue%s)" % [perte, "s" if perte > 1 else "", "s" if perte > 1 else ""]
+	return texte
 
 
 # ===========================================================================
@@ -360,12 +383,16 @@ func fondu(opacite: float) -> void:
 #   "critique" (1 à 100 ; inférieur ou égal à la chance de critique = critique), "variation" (0,9 à 1).
 # Renvoie {"rate": bool, "degats": int, "multiplicateur": float, "critique": bool}.
 static func calculer_degats(attaquant: Combattant, defenseur: Combattant, attaque: Attaque, tirage := {}) -> Dictionary:
-	if int(tirage.get("precision", randi_range(1, 100))) > attaque.precision:      # Raté !
+	var esquive := Progression.esquive(defenseur.vitesse, attaquant.vitesse)       # Plus rapide que l'attaquant : il esquive parfois (2 % par point, 20 % au plus).
+	if int(tirage.get("precision", randi_range(1, 100))) > attaque.precision - esquive:   # Raté (ou esquivé) !
 		return {"rate": true, "degats": 0, "multiplicateur": 1.0, "critique": false}
 	var mult := Elements.multiplicateur(attaque.element, defenseur.element)       # ×2, ×1 ou ×0,5.
-	var critique: bool = int(tirage.get("critique", randi_range(1, 100))) <= attaque.chance_critique
+	var critique: bool = int(tirage.get("critique", randi_range(1, 100))) <= attaque.chance_critique + attaquant.bonus_critique   # (+ l'Agilité du héros)
 	var variation: float = tirage.get("variation", randf_range(0.9, 1.0))         # Un peu de hasard (90 à 100 %).
-	var base := maxf(1.0, attaque.puissance + attaquant.force - defenseur.defense * 0.5)   # La défense retire la moitié de sa valeur.
+	var physique := attaque.element == Elements.NEUTRE                            # Un coup physique (Force contre Défense)...
+	var bonus := attaquant.force if physique else attaquant.esprit                # ... ou un coup d'élément (Esprit contre Résistance).
+	var protection := defenseur.defense if physique else defenseur.resistance
+	var base := maxf(1.0, attaque.puissance + bonus - protection * 0.5)           # La protection retire la moitié de sa valeur.
 	var degats := base * mult * variation
 	if critique:
 		degats *= MULTIPLICATEUR_CRITIQUE                  # Critique : × 1,5.
@@ -419,9 +446,13 @@ static func etat(equipe: Array, adversaires: Array) -> String:
 
 func deroulement() -> String:
 	await _dire(options.get("intro", _intro_par_defaut()), 1.2)
+	var tour := 0                                          # Le numéro du tour.
 	while true:
+		tour += 1
 		for c in ordre_des_tours(allies + ennemis):        # Chacun son tour, selon la vitesse.
 			if not c.est_vivant():                         # (Tombé pendant ce tour : il ne joue plus.)
+				continue
+			if tour == 1 and not joue_au_premier_tour(c, options.get("avantage", "")):   # Surprise : un camp ne joue pas au 1er tour.
 				continue
 			actif = c
 			c.en_defense = false                           # La défense ne dure que jusqu'à son tour suivant.
@@ -435,6 +466,15 @@ func deroulement() -> String:
 			if e != "":
 				return await _fin(e)
 	return ""
+
+
+# Au 1er tour : "avantage" → seuls les alliés jouent ; "desavantage" → seuls les ennemis ; sinon tout le monde.
+static func joue_au_premier_tour(c: Combattant, avantage: String) -> bool:
+	if avantage == "avantage":
+		return c.est_allie                                 # Le héros a surpris les monstres.
+	if avantage == "desavantage":
+		return not c.est_allie                             # Les monstres ont surpris le héros.
+	return true
 
 
 # Le texte d'introduction selon les ennemis.
@@ -454,7 +494,11 @@ func _action_ennemie(c: Combattant) -> Dictionary:
 func _executer(c: Combattant, action: Dictionary) -> String:
 	match action.get("type", ""):
 		"attaque":
-			await _attaquer(c, action["attaque"], action["cible"])
+			var a: Attaque = action["attaque"]
+			if a.cout_pm > 0:                              # Un sort : il coûte des PM.
+				c.pm = maxi(0, c.pm - a.cout_pm)
+				fiches[c].definir_pm(c.pm)
+			await _attaquer(c, a, action["cible"])
 		"defendre":
 			c.en_defense = true
 			Sons.jouer_effet("defendre")                   # Bruit de garde.
@@ -463,6 +507,7 @@ func _executer(c: Combattant, action: Dictionary) -> String:
 			await _dire("%s se met en garde !" % c.nom, 0.9)
 		"objet":
 			potions -= 1
+			potions_bues += 1                              # (Retirée du sac à la fin du combat.)
 			Sons.jouer_effet("potion")                     # Glouglou de la potion.
 			var soin := c.soigner(SOIN_POTION)
 			fiches[c].definir_pv(c.pv)
@@ -603,8 +648,11 @@ func _mettre_a_terre(c: Combattant) -> void:
 	c.effets.clear()
 	if not c.est_allie:
 		Sons.jouer_effet("ennemi_vaincu")                  # L'ennemi tombe.
-		xp_gagnee += c.xp                                  # Son butin (donné à la fin, si on gagne).
-		pieces_gagnees += c.pieces
+		xp_gagnee += c.xp                                  # Son butin (donné à la fin, si on gagne) : XP...
+		pieces_gagnees += DonneesMonstres.tirer_pieces(c.id, hasard_butin) if c.id != "" else c.pieces   # ... pièces (tirées au hasard)...
+		var butin := DonneesMonstres.tirer_butin(c.id, hasard_butin)   # ... et objets (chacun sa chance).
+		for objet in butin:
+			objets_gagnes[objet] = int(objets_gagnes.get(objet, 0)) + int(butin[objet])
 		var t := create_tween()
 		t.tween_interval(0.5)
 		t.tween_property(v, "modulate:a", 0.0, 0.5)        # Il s'efface...
@@ -637,6 +685,8 @@ func _fin(r: String) -> String:
 	match r:
 		"victoire":
 			Sons.jouer_effet("victoire")                   # Petite fanfare.
+			if donner_gains:                               # Venu de la carte : le héros reçoit tout.
+				donner_les_gains()
 			_message("Victoire !")
 			aide.text = ""
 			for c in allies:
@@ -665,27 +715,96 @@ func _fin(r: String) -> String:
 	return r
 
 
-# Le panneau de victoire, au milieu de l'écran.
+# La victoire venue de la carte : le héros reçoit l'XP (et peut-être un niveau), les pièces et le butin.
+func donner_les_gains() -> void:
+	niveaux_gagnes = Progression.gagner_xp(xp_gagnee)      # L'XP (et les niveaux gagnés : 3 points chacun).
+	EtatHeros.pieces += pieces_gagnees                     # Les pièces.
+	for objet in objets_gagnes:                            # Le butin, dans le sac...
+		var reste := Sac.ajouter(objet, int(objets_gagnes[objet]))
+		if reste > 0:                                      # ... sac plein : ce qui ne rentre pas est noté.
+			objets_perdus[objet] = reste
+	if niveaux_gagnes > 0:
+		Sons.jouer_effet("niveau_superieur")               # La fanfare du niveau.
+
+
+# L'ÉCRAN DE BUTIN, au milieu de l'écran : un parchemin du Système (encre dorée, jamais de bleu).
+#   ᛟ VICTOIRE ! ᛟ
+#   +32 XP      +11 pièces
+#   [barre d'XP] Niveau 3 · XP 40 / 90   (et « NIVEAU SUPÉRIEUR ! Nv 3 → 4 · +3 points (touche C) »)
+#   [icône] Croc de loup ×1   [icône] Gelée verte ×1
+#   E ou clic : continuer
 func _panneau_victoire() -> void:
-	var p := PanelContainer.new()
+	var parchemin := Color(0.93, 0.87, 0.72)               # Les couleurs du Système (comme la fenêtre des stats).
+	var encre_or := Color(0.6, 0.4, 0.04)                  # L'encre dorée.
+	var encre := Color(0.24, 0.15, 0.06)                   # L'encre brune.
+	var p := PanelContainer.new()                          # Le parchemin...
 	p.name = "Victoire"
-	p.add_theme_stylebox_override("panel", _style(Color(0.09, 0.07, 0.06, 0.95), Color(1, 0.82, 0.4)))
-	var colonne := VBoxContainer.new()
+	var style := StyleBoxFlat.new()                        # ... bord doré épais.
+	style.bg_color = parchemin
+	style.border_color = Color(0.85, 0.65, 0.2).darkened(0.25)
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(3)
+	style.set_content_margin_all(8)
+	p.add_theme_stylebox_override("panel", style)
+	var colonne := VBoxContainer.new()                     # Tout, de haut en bas.
 	colonne.alignment = BoxContainer.ALIGNMENT_CENTER
+	colonne.add_theme_constant_override("separation", 3)
 	p.add_child(colonne)
-	var titre := _etiquette("VICTOIRE !", Reglages.police(18), Color(1, 0.85, 0.35))
-	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	colonne.add_child(titre)
-	var gains := _etiquette("+%d XP     +%d pièces" % [xp_gagnee, pieces_gagnees], Reglages.police(12), Color.WHITE)
-	gains.name = "Gains"
-	gains.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	colonne.add_child(_texte_parchemin("ᛟ  VICTOIRE !  ᛟ", Reglages.police(16), encre_or))   # Le titre.
+	var gains := _texte_parchemin("+%d XP      +%d pièces" % [xp_gagnee, pieces_gagnees], Reglages.police(11), encre)
+	gains.name = "Gains"                                   # (Pour les tests.)
 	colonne.add_child(gains)
-	var suite := _etiquette("E ou clic : continuer", Reglages.police(8), Color(0.7, 0.68, 0.6))
-	suite.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	colonne.add_child(suite)
+	if donner_gains:                                       # La barre d'XP du héros (après les gains).
+		var barre := ProgressBar.new()
+		barre.name = "BarreXP"
+		barre.show_percentage = false
+		barre.custom_minimum_size = Vector2(160, 6)
+		barre.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		var fond := StyleBoxFlat.new()                     # Fond de parchemin foncé...
+		fond.bg_color = parchemin.darkened(0.2)
+		var plein := StyleBoxFlat.new()                    # ... remplissage doré.
+		plein.bg_color = Color(0.85, 0.65, 0.2)
+		barre.add_theme_stylebox_override("background", fond)
+		barre.add_theme_stylebox_override("fill", plein)
+		barre.max_value = Progression.xp_pour_niveau(Progression.niveau)
+		barre.value = Progression.xp
+		colonne.add_child(barre)
+		colonne.add_child(_texte_parchemin("Niveau %d · XP %d / %d" % [Progression.niveau, Progression.xp, Progression.xp_pour_niveau(Progression.niveau)], Reglages.police(8), encre))
+	if niveaux_gagnes > 0:                                 # Un niveau de plus : le Système l'annonce.
+		var monte := _texte_parchemin("NIVEAU SUPÉRIEUR !  Nv %d → %d  ·  +%d points (touche C)" % [Progression.niveau - niveaux_gagnes, Progression.niveau, niveaux_gagnes * Progression.POINTS_PAR_NIVEAU], Reglages.police(11), encre_or)
+		monte.name = "NiveauSuperieur"
+		colonne.add_child(monte)
+	if not objets_gagnes.is_empty():                       # Les objets, chacun avec son icône.
+		var ligne := HBoxContainer.new()
+		ligne.name = "Objets"
+		ligne.alignment = BoxContainer.ALIGNMENT_CENTER
+		ligne.add_theme_constant_override("separation", 6)
+		for objet in objets_gagnes:
+			var icone := TextureRect.new()                 # L'icône...
+			icone.texture = CatalogueObjets.icone(objet)
+			icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icone.custom_minimum_size = Vector2(16, 16)
+			icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			ligne.add_child(icone)
+			ligne.add_child(_texte_parchemin("%s ×%d" % [CatalogueObjets.nom(objet), objets_gagnes[objet]], Reglages.police(9), encre))   # ... et le nom.
+		colonne.add_child(ligne)
+	if not objets_perdus.is_empty():                       # Sac plein : on le dit.
+		colonne.add_child(_texte_parchemin("Sac plein : une partie du butin est restée au sol.", Reglages.police(8), Color(0.55, 0.2, 0.1)))
+	colonne.add_child(_texte_parchemin("E ou clic : continuer", Reglages.police(8), Color(0.45, 0.35, 0.22)))
 	interface.add_child(p)
 	p.reset_size()
-	p.position = Vector2((LARGEUR - p.size.x) / 2, 92)      # Au milieu, en haut (au-dessus des combattants).
+	p.position = Vector2(floorf((LARGEUR - p.size.x) / 2), 56)   # Au milieu, en haut (au-dessus des combattants).
+
+
+# Un texte d'encre pour le parchemin (sans contour, centré).
+func _texte_parchemin(texte: String, taille: int, couleur: Color) -> Label:
+	var e := Label.new()
+	e.text = texte
+	e.add_theme_font_size_override("font_size", taille)
+	e.add_theme_color_override("font_color", couleur)
+	e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	e.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return e
 
 
 # ===========================================================================
@@ -709,7 +828,7 @@ func _menu_principal(c: Combattant) -> void:
 	retour_menu = Callable()                               # (Échap ne fait rien ici.)
 	_bouton("Attaquer", "", "Choisir une attaque (chacune a son élément).", _menu_attaques.bind(c))
 	_bouton("Défendre", "res://assets/graphismes/lpc/objets/icones/rpg/S_Buff01.png", "Dégâts reçus divisés par 2 jusqu'à ton prochain tour.", func(): action_choisie.emit({"type": "defendre"}))
-	var b := _bouton("Objet (%d)" % potions, ICONE_POTION, "Potion de test : rend %d PV." % SOIN_POTION, func(): action_choisie.emit({"type": "objet"}))
+	var b := _bouton("Potion (%d)" % potions, ICONE_POTION, "Potion de soin (du sac) : rend %d PV." % SOIN_POTION, func(): action_choisie.emit({"type": "objet"}))
 	b.disabled = potions <= 0                              # Plus de potion : bouton grisé.
 	_bouton("Fuir", "", "Tenter de prendre la fuite (%d %% de chances)." % chance_de_fuite(allies, ennemis), func(): action_choisie.emit({"type": "fuir"}))
 	_focus(0)
@@ -721,8 +840,11 @@ func _menu_attaques(c: Combattant) -> void:
 	_vider_menu()
 	retour_menu = _menu_principal.bind(c)                  # Échap : retour au menu principal.
 	for a in c.attaques:
-		var aide_attaque := "%s · Puissance %d · Précision %d %%\n%s" % [a.element, a.puissance, a.precision, a.description]
-		_bouton(a.nom, Elements.ICONE.get(a.element, ""), aide_attaque, _choisir_cible.bind(c, a), Elements.COULEUR.get(a.element, Color.WHITE))
+		var cout := " · %d PM" % a.cout_pm if a.cout_pm > 0 else ""   # (Un sort : son prix en PM.)
+		var aide_attaque := "%s · Puissance %d · Précision %d %%%s\n%s" % [a.element, a.puissance, a.precision, cout, a.description]
+		var texte := a.nom + (" (%d PM)" % a.cout_pm if a.cout_pm > 0 else "")
+		var b := _bouton(texte, Elements.ICONE.get(a.element, ""), aide_attaque, _choisir_cible.bind(c, a), Elements.COULEUR.get(a.element, Color.WHITE))
+		b.disabled = not c.peut_lancer(a)                  # Pas assez de PM : grisé.
 	_bouton("Retour", "", "Revenir au menu.", _menu_principal.bind(c))
 	_focus(0)
 

@@ -99,6 +99,7 @@ const EFFETS := {
 	"ennemi_vaincu": [-7.0, [C + "10_Battle_SFX/69_Enemy_death_01.wav"]],
 	"victoire": [-4.0, ["musiques/alkakrab_vol2/Victory.ogg"]],
 	"defaite": [-4.0, ["musiques/alkakrab_vol2/Death.ogg"]],
+	"niveau_superieur": [-4.0, ["interface/lrsf_jingles_objets/Jingle_Achievement_00.ogg"]],   # « Niveau supérieur ! » (fenêtre du Système).
 	# Un sort par élément (les noms viennent de elements.gd).
 	"sort_Feu": [-5.0, ["combat/tommusic_combat/Fireball 1.ogg", "combat/tommusic_combat/Fireball 2.ogg", "combat/tommusic_combat/Fireball 3.ogg"]],
 	"sort_Eau": [-5.0, ["combat/tommusic_combat/Waterspray 1.ogg", "combat/tommusic_combat/Waterspray 2.ogg"]],
@@ -288,7 +289,7 @@ static func musique_de(lieu: String, moment: String) -> String:
 # Vrai si un de ces ennemis est un boss (musique de boss).
 static func est_boss(ids_ennemis: Array) -> bool:
 	for id in ids_ennemis:                                   # Chaque ennemi...
-		if id in ENNEMIS_BOSS:                               # ... est-il un boss ?
+		if id in ENNEMIS_BOSS or DonneesMonstres.est_boss(id):   # ... est-il un boss ? (liste, ou « boss » dans sa fiche : Gorn...)
 			return true
 	return false
 

@@ -50,6 +50,12 @@ RPG 2D pixel art (Godot 4.7.2, GDScript). L'utilisateur est débutant et parle f
 | **F12** | Avance l'heure de 2 h |
 | **F11** | Force la météo suivante : hasard → clair → nuageux → pluie → brouillard → orage → hasard (le nom s'affiche au-dessus du héros). Au village d'essai, sortie **nord-est** : bac à sable « Météo et saisons » (touches 1 à 5 et 0) |
 
+## Dialogues à choix et affinités
+- Les textes : `jeu/dialogues/<lieu>.gd` (format expliqué en tête de `jeu/dialogues/valcreux.gd`). Le moteur : `jeu/systemes/dialogues.gd`. Nouveau fichier de lieu : l'ajouter à `Dialogues.FICHIERS`.
+- Un personnage dit la **1re conversation** de sa liste dont les conditions (`"si"`) sont vraies (moment, météo, drapeau, quête, affinité, lieu) ; sinon ses répliques habituelles. Les répliques de **quête** passent toujours avant.
+- Le héros parle **seulement par des choix** (2-3 réponses, 1re personne, 40 lettres max). Conséquences : `affinite`, `drapeau`, `quete_...`, `objet`, `pieces` ; l'affinité ne compte qu'à la 1re fois (choix déjà vu = plus pâle).
+- Affinité 0-10 (`amitie.gd`), jamais de chiffre à l'écran : paliers Inconnu, Brouillé, Distant, Connaissance, Ami, Proche, Lié (journal, onglet « Liens ») ; ♥ / 💢 sur le PNJ quand elle change. Sauvegarde : `Amitie.vers_donnees()` (contient aussi les drapeaux et choix vus).
+
 ## Outils
 - Godot : `C:\Users\Sanogo\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe`
 - Tests : `godot --headless --path . res://tests/lanceur.tscn`. Les résultats vont dans `tests/resultats.txt`.

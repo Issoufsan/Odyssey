@@ -149,7 +149,7 @@ func test_fenetre_boutique() -> void:
 	egal(f.prix_haut[i].text, "6", "Le prix d'achat est écrit sur la case")
 	f.curseur = [H, i]
 	f._maj_bulle()
-	verifier("Prix : 6 pièces" in f.bulle_texte.text, "La bulle doit montrer le prix (%s)" % f.bulle_texte.text)
+	verifier("6 pièces" in f.bulle_prix.text and f.ligne_prix.visible, "La bulle doit montrer le prix (%s)" % f.bulle_prix.text)
 	f.cliquer(H, i)                                            # Clic : une miche.
 	egal(Sac.compter("pain"), 1, "Un clic achète une miche")
 	egal(Sac.pieces(), 14, "La miche est payée")
@@ -166,6 +166,61 @@ func test_fenetre_boutique() -> void:
 	egal(Sac.pieces(), 8, "3 miches vendues 2 pièces chacune")
 	f.fermer()
 	verifier(not arbre().paused, "Le jeu doit reprendre en fermant la boutique")
+	_remettre()
+
+
+# La bulle d'un objet, dans l'ordre : NOM (« 8/99 »), PRIX (pièce dessinée + nombre), EFFETS, DESCRIPTION.
+# Le prix est ROUGE quand on n'a pas assez de pièces (sur la case et dans la bulle), doré sinon ; une pièce devant chaque prix.
+func test_bulle_et_prix_rouge() -> void:
+	_remettre()
+	Sac.ajouter(Sac.PIECES, 20)                                # 20 pièces : le pain (6) oui, la hachette (40) non.
+	var f := FenetreBoutique.ouvrir_boutique(lanceur, "essai") as FenetreBoutique
+	await arbre().process_frame
+	var i_pain := _case_de(f.inv(H), "pain")
+	var i_hache := _case_de(f.inv(H), "hachette")
+	# Les cases : une petite pièce dessinée devant chaque prix ; rouge si trop cher.
+	var piece_case = f.prix_haut[i_pain].get_parent().get_child(0)
+	verifier(piece_case is IconePiece and piece_case.visible, "Une petite pièce doit être dessinée devant le prix de la case")
+	egal(f.prix_haut[i_pain].get_theme_color("font_color"), FenetreBoutique.COULEUR_ACHAT, "Prix payable : doré")
+	egal(f.prix_haut[i_hache].get_theme_color("font_color"), FenetreBoutique.COULEUR_TROP_CHER, "Pas assez de pièces : le prix est ROUGE")
+	# La bulle du pain : l'ordre, « 8/99 », le prix doré, les effets à part.
+	f.curseur = [H, i_pain]
+	f._maj_bulle()
+	var col := f.bulle_nom.get_parent().get_parent()           # La colonne de la bulle.
+	var ordre := [f.bulle_nom.get_parent(), f.ligne_prix, f.bulle_effets, f.bulle_texte].map(func(n): return n.get_index())
+	egal(ordre, [0, 1, 2, 3], "Ordre de la bulle : nom, prix, effets, description")
+	egal(col.get_child_count(), 4, "La bulle a 4 lignes")
+	egal(f.bulle_nom.text, "Miche de pain", "1. Le nom")
+	egal(f.bulle_pile.text, "8/99", "À côté du nom : combien dans la case, sur le maximum")
+	verifier(f.ligne_prix.visible and f.bulle_piece.visible, "2. Le prix, avec sa pièce dessinée")
+	egal(f.bulle_prix.get_theme_color("font_color"), FenetreBoutique.COULEUR_ACHAT, "Prix payable : doré dans la bulle")
+	egal(f.bulle_effets.text, "Rend 10 PV", "3. Les effets")
+	verifier(not ("PV" in f.bulle_texte.text), "La description ne répète pas les effets (%s)" % f.bulle_texte.text)
+	# La bulle de la hachette : prix rouge, pas d'effet, « 1/1 ».
+	f.curseur = [H, i_hache]
+	f._maj_bulle()
+	egal(f.bulle_prix.get_theme_color("font_color"), FenetreBoutique.COULEUR_TROP_CHER, "Pas assez de pièces : le prix est ROUGE dans la bulle")
+	egal(f.bulle_pile.text, "1/1", "Un outil : un seul par case")
+	verifier(not f.bulle_effets.visible, "Pas d'effet : la ligne des effets est cachée")
+	Sac.ajouter(Sac.PIECES, 30)                                # 50 pièces : la hachette devient payable.
+	f._maj()
+	egal(f.prix_haut[i_hache].get_theme_color("font_color"), FenetreBoutique.COULEUR_ACHAT, "Assez de pièces : le prix redevient doré")
+	f.fermer()
+	_remettre()
+
+
+# Le SAC seul (pas de boutique) : la bulle montre « 12/99 » mais pas de prix.
+func test_bulle_du_sac() -> void:
+	_remettre()
+	Sac.ajouter("pomme", 12)
+	var f := FenetreInventaire.ouvrir(lanceur)
+	await arbre().process_frame
+	f.curseur = [B, 0]
+	f._maj_bulle()
+	egal(f.bulle_nom.text, "Pomme", "Le nom")
+	egal(f.bulle_pile.text, "12/99", "Le sac montre « 12/99 »")
+	verifier(not f.ligne_prix.visible, "Pas de prix dans le sac")
+	f.fermer()
 	_remettre()
 
 

@@ -33,6 +33,9 @@ func _jeu(fichier := FICHIER_ABSENT) -> Node:
 	if _sauve_horloge.is_empty():                                         # (on note l'horloge, une fois par test)
 		_sauve_horloge = [Horloge.heure, Horloge.jour, Horloge.en_pause]
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(FICHIER_ABSENT))   # (sûr : ce fichier n'existe pas)
+	Sauvegarde.dossier = Sauvegarde.DOSSIER_TESTS                         # Les parties : celles des tests (jamais les vraies)...
+	for f in DirAccess.get_files_at(Sauvegarde.DOSSIER_TESTS):           # ... et aucune au départ (pas de « Continuer »).
+		DirAccess.remove_absolute(Sauvegarde.DOSSIER_TESTS + f)
 	var jeu: Node = load("res://jeu/jeu.tscn").instantiate()              # La scène de départ...
 	jeu.fichier_apparence = fichier                                       # (le look : celui du test)
 	jeu.quitter_le_jeu = func(): quitte = true                            # (« Quitter » ne ferme pas les tests)
@@ -50,6 +53,15 @@ func _remettre() -> void:
 		Horloge.en_pause = _sauve_horloge[2]
 	_sauve_horloge = []                                                   # (prêt pour le test suivant)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(FICHIER_TEST))   # Le fichier de test s'en va.
+	Sauvegarde.emplacement_actif = 0                                      # Plus de partie en cours (« Nouvelle partie » en a créé une)...
+	for f in DirAccess.get_files_at(Sauvegarde.DOSSIER_TESTS):           # ... et ses sauvegardes de test s'en vont.
+		DirAccess.remove_absolute(Sauvegarde.DOSSIER_TESTS + f)
+
+
+# « Nouvelle partie » dans l'emplacement 1 (comme le joueur : le choix, puis l'emplacement) : l'histoire commence.
+func _nouvelle_partie(jeu: Node) -> void:
+	jeu.menu.activer(_numero(jeu.menu, "nouvelle"))                       # « Nouvelle partie »...
+	jeu.menu.activer(_numero(jeu.menu, "nouvelle:1"))                     # ... emplacement 1 (vide).
 
 
 # Le chemin de la carte affichée (ou "" s'il n'y a pas encore de monde).
@@ -101,10 +113,11 @@ func test_menu_au_demarrage() -> void:
 		return
 	egal(menu.page, "principal", "Le menu ne s'ouvre pas sur la page principale")
 	var noms := menu.entrees.map(func(e): return e["texte"])              # Les textes des choix.
-	egal(noms, ["Village d'essai", "Valcreux (libre)", "Commencer l'histoire", "Aller à une étape de l'histoire", "Réglages", "Quitter"], "Les choix du menu")
+	egal(noms, ["Nouvelle partie", "Charger une partie", "Village d'essai", "Valcreux (libre)", "Aller à une étape de l'histoire", "Réglages", "Quitter"], "Les choix du menu (sans partie enregistrée)")
 	egal(menu.entrees[menu.choix]["id"], "village", "« Village d'essai » n'est pas choisi d'avance")
-	egal(menu.boutons.size(), 6, "Il n'y a pas un bouton par choix")
-	verifier(menu.boutons[0].text.contains("Village d'essai") and menu.boutons[0].text.contains("►"), "Le choix d'avance n'est pas en surbrillance")
+	egal(menu.boutons.size(), 7, "Il n'y a pas un bouton par choix")
+	var village := _numero(menu, "village")                               # (le bouton du village d'essai)
+	verifier(menu.boutons[village].text.contains("Village d'essai") and menu.boutons[village].text.contains("►"), "Le choix d'avance n'est pas en surbrillance")
 	egal(menu.titre.text, "ODYSSEY", "Le titre du menu")
 	_remettre()
 
@@ -219,7 +232,7 @@ func test_look_recharge_au_lancement() -> void:
 		jeu.free()
 	var jeu := _jeu(FICHIER_ABSENT)                                       # Aucun look enregistré : le dessin de base.
 	await arbre().process_frame
-	jeu.menu.activer(0)
+	jeu.menu.activer(_numero(jeu.menu, "village"))
 	await arbre().process_frame
 	verifier(jeu.monde.heros.look == null and jeu.monde.heros.dossier_apparence == jeu.DESSIN_HEROS, "Sans look enregistré, le héros n'a pas le dessin de base")
 	_remettre()
@@ -233,7 +246,7 @@ func test_commencer_histoire() -> void:
 	var jeu := _jeu(FICHIER_TEST)
 	await arbre().process_frame
 	Engine.time_scale = 8.0                                               # (En accéléré : la scène dure ~30 secondes.)
-	jeu.menu.activer(_numero(jeu.menu, "histoire"))                       # On commence l'histoire.
+	_nouvelle_partie(jeu)                                                 # On commence l'histoire (nouvelle partie).
 	egal(_carte(jeu), VALCREUX, "L'histoire ne commence pas à Valcreux")
 	var scene: Cinematique = jeu.monde.zone.get_node_or_null("SceneOuverture") if jeu.monde else null
 	verifier(scene != null and scene.en_cours, "La scène d'ouverture ne se joue pas")
@@ -286,7 +299,7 @@ func test_touches_depuis_le_menu_et_l_histoire() -> void:
 	jeu.free()
 	jeu = _jeu()                                                          # L'histoire...
 	await arbre().process_frame
-	jeu.menu.activer(_numero(jeu.menu, "histoire"))
+	_nouvelle_partie(jeu)
 	await arbre().create_timer(0.5).timeout                               # ... déjà commencée...
 	_touche(KEY_F1)                                                       # ... F1 au milieu.
 	ok = await _attendre(func(): return not jeu.monde.en_voyage and arbre().get_nodes_in_group("cinematiques").is_empty())

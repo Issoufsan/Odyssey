@@ -14,12 +14,9 @@ signal anim_finie            # Envoyé quand une animation qui ne se répète pa
 
 const ECHELLE_HEROS := 2.0       # Le héros est dessiné deux fois plus grand que sur la carte.
 const ECHELLE_MONSTRE := 1.6     # Les monstres un peu moins (ils peuvent être plusieurs).
-const IMAGE_GOBELIN := "res://assets/graphismes/lpc/monstres/gobelins/goblinsword_0.png"   # 11 colonnes × 5 lignes de 64 × 64.
-const IMAGE_LOUP := "res://assets/graphismes/lpc/monstres/loups/wolfsheet6_0.png"          # Découpé à la main (64 × 32).
 const DOSSIER_EPEE := "res://assets/graphismes/lpc/armes/epee/grand_slash/"                # L'épée du héros (images de 192 × 192).
 # Nombre d'images des animations du héros (ligne « vers la droite » des planches LPC).
 const IMAGES_HEROS := {"combat": 2, "slash": 6, "hurt": 6, "walk": 8}
-const IMAGE_DU_COUP := 3         # Dans l'animation « attaque » d'un monstre, l'image où le coup porte (lance en avant).
 const IMAGE_DU_COUP_HEROS := 4   # Pour le héros : l'image 4, quand l'épée passe DEVANT lui (avant : elle est encore dans son dos).
 
 var donnees: Combattant              # Ses chiffres (nom, vie...).
@@ -29,7 +26,7 @@ var look_heros: ApparenceHeros = null   # ... ou le look fait dans le créateur 
 var corps: Apparence                 # Héros : ses calques LPC (le même script que sur la carte).
 var epee_derriere: Sprite2D          # Héros : la partie de l'épée derrière le corps (pendant la frappe).
 var epee_devant: Sprite2D            # Héros : la partie de l'épée devant le corps.
-var image: Sprite2D                  # Monstre : son image (une seule planche).
+var image: ApparenceMonstre          # Monstre : son dessin (planches LPC, voir apparence_monstre.gd), tourné vers la gauche.
 var images: Array = []               # Les images de l'animation en cours (numéros ou rectangles).
 var index_image := 0                 # L'image affichée.
 var temps_image := 0.0               # Temps passé sur l'image actuelle.
@@ -56,17 +53,10 @@ func preparer(c: Combattant, dossier := "", look: ApparenceHeros = null) -> void
 		epee_devant = _sprite_epee("fg.png")                   # ... puis l'épée devant.
 	else:                                                      # UN MONSTRE (une seule planche, regard vers la gauche).
 		scale = Vector2.ONE * ECHELLE_MONSTRE * c.taille
-		image = Sprite2D.new()
-		if c.dessin == "loup":
-			image.texture = load(IMAGE_LOUP)
-			image.region_enabled = true                        # Le loup : on découpe un rectangle par image.
-			image.offset = Vector2(0, -12)                     # Les pattes à la position du combattant.
-		else:
-			image.texture = load(IMAGE_GOBELIN)
-			image.hframes = 11
-			image.vframes = 5
-			image.offset = Vector2(0, -20)                     # Les pieds à la position du combattant.
-		image.self_modulate = c.teinte                         # Le chef est plus rouge.
+		image = ApparenceMonstre.new()                         # Son dessin, tourné vers la gauche (vers le héros).
+		image.preparer(c.dessin, "gauche")
+		image.set_process(false)                               # (C'est nous qui faisons avancer les images.)
+		image.self_modulate = c.teinte                         # Les chefs sont plus rouges.
 		add_child(image)
 	jouer("attente", true)
 
@@ -94,10 +84,9 @@ func jouer(nom_anim: String, boucle := false, images_par_seconde := 10.0) -> voi
 	temps_image = 0.0
 	if donnees.dessin == "heros":
 		images = _images_heros(nom_anim)
-	elif donnees.dessin == "loup":
-		images = _images_loup(nom_anim)
-	else:
-		images = _images_gobelin(nom_anim)
+	else:                                                      # Un monstre : ses images viennent de DonneesMonstres.
+		image.jouer(nom_anim, boucle, images_par_seconde)
+		images = image.rects
 	_afficher_image()
 
 
@@ -117,33 +106,6 @@ func _images_heros(nom_anim: String) -> Array:
 	if look_heros != null:
 		return [repos]                                                   # Attente (créateur) : debout, vers la droite.
 	return [["combat", 0, 3], ["combat", 1, 3]]                          # Attente : en garde, vers la droite.
-
-
-# Les images du gobelin (numéros de case dans la planche ; ligne 3 = tourné vers la gauche).
-func _images_gobelin(nom_anim: String) -> Array:
-	match nom_anim:
-		"marche": return [34, 35, 36, 37, 38, 39]
-		"attaque": return [40, 41, 42, 43, 43]
-		"touche": return [44, 33]
-		"mort": return [44, 45, 46, 47, 48]
-	return [33, 33, 33, 34]                                    # Attente.
-
-
-# Les images du loup (rectangles de 64 × 32, tourné vers la gauche).
-func _images_loup(nom_anim: String) -> Array:
-	var liste := []
-	match nom_anim:
-		"marche":
-			for i in 5: liste.append(Rect2(320 + i * 64, 288, 64, 32))
-		"attaque":
-			for i in 5: liste.append(Rect2(320 + i * 64, 352, 64, 32))
-		"touche":
-			liste = [Rect2(320 + 2 * 64, 192, 64, 32), Rect2(320, 192, 64, 32)]
-		"mort":
-			liste = [Rect2(320 + 2 * 64, 192, 64, 32), Rect2(320 + 3 * 64, 192, 64, 32)]
-		_:
-			for i in 2: liste.append(Rect2(320 + i * 64, 192, 64, 32))
-	return liste
 
 
 # Appelée à chaque image : l'animation avance, et le combattant « respire » quand il attend.
@@ -195,15 +157,13 @@ func _afficher_image() -> void:
 			e.visible = avec_epee
 			if avec_epee:
 				e.frame_coords = Vector2i(mini(i[1], e.hframes - 1), 3)
-	elif donnees.dessin == "loup":
-		image.region_rect = i
 	else:
-		image.frame = int(i)
+		image.montrer_image(index_image)                       # Le monstre : la même image dans sa planche.
 
 
 # L'image de l'animation « attaque » où le coup porte (le héros et les monstres n'ont pas la même).
 func image_du_coup() -> int:
-	return IMAGE_DU_COUP_HEROS if donnees.dessin == "heros" else IMAGE_DU_COUP
+	return IMAGE_DU_COUP_HEROS if donnees.dessin == "heros" else image.image_du_coup()
 
 
 # Montre tout de suite une image précise de l'animation en cours (ex : l'image du coup, au moment où il porte).
@@ -269,10 +229,8 @@ func attendre_fin() -> void:
 # La hauteur du dessin au-dessus des pieds, en pixels de l'écran (pour poser la fiche au-dessus de la tête).
 func hauteur() -> float:
 	var haut := 34.0                          # Le héros (calques LPC).
-	if donnees.dessin == "gobelin":
-		haut = 42.0
-	elif donnees.dessin == "loup":
-		haut = 26.0
+	if image:
+		haut = image.hauteur_visible()        # Un monstre : mesuré sur son image (tête → pieds).
 	return haut * absf(scale.y)
 
 
@@ -298,7 +256,7 @@ func reculer(force := 12.0) -> void:
 func _draw() -> void:
 	if donnees == null or donnees.dessin == "heros":
 		return
-	var largeur := 22.0 if donnees.dessin == "loup" else 15.0
+	var largeur: float = DonneesMonstres.APPARENCES.get(donnees.dessin, {}).get("ombre", 15.0)
 	var points := PackedVector2Array()
 	for k in 24:
 		var angle := TAU * k / 24.0

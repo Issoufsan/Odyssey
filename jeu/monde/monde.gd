@@ -85,7 +85,8 @@ func _ready() -> void:
 	bandeau_objectif = BandeauObjectif.new()               # Le bandeau « nouvel objectif » des quêtes, en haut de l'écran.
 	add_child(bandeau_objectif)
 	Horloge.nuit_changee.connect(_allumer_eclairages)      # À la tombée de la nuit : lanternes et fenêtres.
-	_appliquer_taille_texte()                              # Les polices du réglage « taille du texte »...
+	zone_changee.connect(Sauvegarde.sur_zone_changee)      # Chaque nouvelle zone : sauvegarde automatique (s'il y a une partie en cours).
+	_appliquer_taille_texte()                             # Les polices du réglage « taille du texte »...
 	Reglages.taille_texte_changee.connect(_appliquer_taille_texte)   # ... et à chaque changement.
 
 

@@ -14,9 +14,11 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 - **Aussi enregistré :** chapitre 1 détaillé (bible) ; sons dans le jeu + juke-box ; boutique + journal (J) ; météo + saison (F11) ; décors plus vivants (307 tests).
 - **À corriger après les agents :** textes du jeu encore en métaux (« Rang Fer » dans lisiere.gd et dialogues/valcreux.gd, livre et journal dans catalogue_objets.gd).
 - **⏸️ PAUSE (2e, demandée le 2026-12-07).** Bible (rangs E à S, Guilde des Arpenteurs) : ✅ enregistrée. 5 agents arrêtés en plein travail, **NON enregistré, peut-être incomplet** (le jeu peut afficher des erreurs ; ne pas tester avant la reprise) : 1. combat complet ; 2. sauvegarde + menu pause (Échap) + autels ; 3. dialogues à choix + liens + PNJ qui parlent de la météo ; 4. boutique retouchée + piles 99/20/1 + miroir dans l'Atelier + petits objets traversables ; 5. monde vivant (eau, herbes, flaques, vent, PNJ et météo) ;
-- **Fini (non enregistré, car mélangé au travail inachevé des autres) :** dialogues à choix + liens (onglet « Liens » du journal) + répliques météo.
-- **En cours (3 agents max, décision tokens) :** sauvegarde + **menu pause (Échap)** en premier ; combat complet ; boutique retouchée (piles, miroir, objets traversables). Le monde vivant attend.
-- **À la reprise (Claude) :** relancer les agents arrêtés (« reprends là où tu t'es arrêté »), puis tous les tests, captures, enregistrer, « quoi tester ».
+- **⏸️ PAUSE (3e, 2026-12-07).** Tout le travail en cours est enregistré sur la **branche `en-cours`** (pas sur `main`, car il est inachevé ; le jeu peut afficher des erreurs) :
+  - ✅ fini : dialogues à choix + liens (onglet « Liens » du journal) + répliques météo ; bible rangs E à S ;
+  - 🔨 inachevés (agents arrêtés) : sauvegarde + **menu pause (Échap)** (priorité) ; combat complet ; boutique retouchée (piles, miroir, objets traversables, rangs dans le livre de la Guilde) ; monde vivant (eau, herbes, flaques, vent).
+  - Tests connus en échec avant l'arrêt : test_combat (formules changées), test_sac / test_coffres / test_boutique (piles), test_interieurs (chapelle), test_toutes_les_sorties_valides (bac à sable sauvegarde).
+- **À la reprise (Claude) :** rester sur la branche `en-cours` ; relancer les agents arrêtés (3 max : sauvegarde/menu pause d'abord) ; quand tout passe (0 échec), fusionner `en-cours` dans `main` ; puis revoir la structure des dossiers (demande de l'utilisateur) (« reprends là où tu t'es arrêté »), puis tous les tests, captures, enregistrer, « quoi tester ».
 - **Ensuite :** menu du héros à onglets (sac, équipement, tenue, stats et pouvoirs, journal, liens), plus d'animaux en forêt, puis l'histoire (prologue).
 - **Questions en attente :** celles que l'agent du chapitre 1 proposera.
 - **Quoi tester :** voir la fin du dernier message de Claude, ou `RAPPORTS.md`.

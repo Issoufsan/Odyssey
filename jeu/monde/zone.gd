@@ -12,6 +12,7 @@ extends Node2D
 @export var lumiere_interieure := Color(1, 0.93, 0.82)   # La lumière d'un intérieur (bougies : un peu chaude).
 @export var ombres := false         # Vrai = ombres qui suivent l'heure (voir ombres.gd). Essai : le bac à sable seulement.
 @export var meteo := ""          # Le LIEU pour la météo (voir meteo.gd) : "village", "champs", "lisiere"... ("" = pas de météo).
+@export var donjon := false      # Vrai = un DONJON : on ne sauvegarde librement que près d'un AUTEL (voir sauvegarde.gd).
 
 var occupants := {}                # case -> qui l'occupe (personnage, objet...).
 var sol: TileMapLayer              # Le calque du sol (donne la taille de la carte).

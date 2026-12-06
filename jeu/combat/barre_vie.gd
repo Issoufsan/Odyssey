@@ -24,6 +24,8 @@ var etiquette_niveau: Label        # « Nv 5 ».
 var etiquette_valeur: Label        # « PV 45 / 80 ».
 var ligne_effets: HBoxContainer    # Les icônes des effets.
 var coeurs: RangeeCoeurs = null    # Les cœurs (alliés seulement).
+var etiquette_pm: Label = null     # « PM 6 / 10 » (le héros seulement : les sorts coûtent des PM).
+var pm_max := 0                    # Les PM maximum (0 = pas de PM : rien d'affiché).
 var armure := 0                    # Les points d'armure (cœurs gris à côté des rouges).
 var place_fixe := Vector2.ZERO     # La place de la fiche (elle y revient après avoir tremblé).
 var tremble := false               # Vrai pendant qu'elle tremble (après un gros coup).
@@ -63,6 +65,16 @@ func preparer(c: Combattant, avec_valeur: bool) -> void:
 		size = custom_minimum_size
 		etiquette_niveau.size.x = largeur_barre + 2
 		etiquette_valeur.size.x = largeur_barre + 2
+	if avec_valeur and c.pm_max > 0:                          # Les PM, sous les cœurs (encre dorée, pas de bleu).
+		pm_max = c.pm_max
+		etiquette_pm = _etiquette("", 9, Color(1.0, 0.85, 0.45))
+		etiquette_pm.name = "PM"
+		etiquette_pm.position = Vector2(5, 35)
+		etiquette_pm.size.x = largeur_barre + 2
+		etiquette_pm.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		custom_minimum_size.y += 11                           # (La fiche grandit d'une ligne.)
+		size = custom_minimum_size
+		definir_pm(c.pm)
 	ligne_effets = HBoxContainer.new()                        # Les icônes d'effets : à droite de la fiche.
 	ligne_effets.position = Vector2(largeur_barre + 15, 4)
 	ligne_effets.add_theme_constant_override("separation", 1)
@@ -86,6 +98,12 @@ func _etiquette(texte: String, taille_police: int, couleur: Color) -> Label:
 # Nouvelle valeur de vie : la barre va y glisser doucement.
 func definir_pv(nouveaux_pv: int) -> void:
 	pv_cible = clampf(nouveaux_pv, 0, pv_max)
+
+
+# Nouveaux PM : le texte « PM 6 / 10 » change tout de suite.
+func definir_pm(nouveaux_pm: int) -> void:
+	if etiquette_pm:
+		etiquette_pm.text = "PM %d / %d" % [nouveaux_pm, pm_max]
 
 
 # Vrai quand la barre est arrivée à sa valeur (plus d'animation en cours).

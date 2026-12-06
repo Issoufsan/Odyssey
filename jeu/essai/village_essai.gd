@@ -38,7 +38,19 @@ const SORTIES := [
 	["VersEmotes", Rect2i(0, 9, 1, 3), EMOTES, Vector2i(1, 11), NOM_EMOTES],           # À gauche (ouest).
 	["VersMeteo", Rect2i(26, 0, 3, 1), METEO, Vector2i(1, 11), NOM_METEO],             # En haut à droite (nord-est).
 	["VersBoutique", Rect2i(24, 19, 3, 1), BOUTIQUE, Vector2i(1, 11), NOM_BOUTIQUE],   # En bas à droite (sud-est).
+	["VersSauvegarde", Rect2i(19, 19, 3, 1), SAUVEGARDE, Vector2i(1, 11), NOM_SAUVEGARDE],   # En bas, entre le sud et le sud-est.
+	["VersDialogues", Rect2i(4, 0, 3, 1), DIALOGUES, Vector2i(1, 11), NOM_DIALOGUES],  # En haut à gauche (nord-ouest).
+	["VersCombat", Rect2i(7, 19, 3, 1), COMBAT, Vector2i(1, 11), NOM_COMBAT],          # En bas à gauche (sud-ouest).
 ]
+const COMBAT := "res://jeu/essai/bac_a_sable_combat.tscn"          # Le bac à sable du combat complet (monstres, herbes, niveaux).
+const NOM_COMBAT := "Combat et monstres"
+const RETOUR_COMBAT := Vector2i(8, 18)                             # Depuis le combat : en bas à gauche, juste au-dessus de la sortie.
+const DIALOGUES := "res://jeu/essai/bac_a_sable_dialogues.tscn"    # Le bac à sable des dialogues à choix et des affinités.
+const NOM_DIALOGUES := "Dialogues et affinités"
+const RETOUR_DIALOGUES := Vector2i(5, 1)                           # Depuis les dialogues : en haut à gauche.
+const SAUVEGARDE := "res://jeu/essai/bac_a_sable_sauvegarde.tscn"  # Le bac à sable de la sauvegarde (autel, coffre, crypte « donjon »).
+const NOM_SAUVEGARDE := "Sauvegarde et autels"
+const RETOUR_SAUVEGARDE := Vector2i(20, 18)                        # Depuis la sauvegarde : en bas, juste au-dessus de la sortie.
 const BOUTIQUE := "res://jeu/essai/bac_a_sable_boutique.tscn"      # Le bac à sable de la boutique et du journal de quêtes.
 const NOM_BOUTIQUE := "Boutique et journal"
 const RETOUR_BOUTIQUE := Vector2i(25, 18)                          # Depuis la boutique : en bas à droite.
@@ -88,6 +100,9 @@ func _ready() -> void:
 	Terrain.chemin(terre, [Vector2(5.5, 8), Vector2(5.5, 10.5)], 1.4)      # le petit chemin de la porte de l'atelier,
 	Terrain.chemin(terre, [Vector2(6.5, 10.5), Vector2(6.5, 12.5)], 1.4)   # et celui du panneau « Taille du texte ».
 	Terrain.chemin(terre, [Vector2(25.5, 10.5), Vector2(25.5, 21)], 2.0)   # le chemin du sud-est (boutique et journal).
+	Terrain.chemin(terre, [Vector2(20.5, 10.5), Vector2(20.5, 21)], 2.0)   # le chemin du sud (sauvegarde et autels).
+	Terrain.chemin(terre, [Vector2(8.5, 10.5), Vector2(8.5, 21)], 2.0)     # le chemin du sud-ouest (combat et monstres).
+	Terrain.chemin(terre, [Vector2(1.5, 10.5), Vector2(1.5, 2.5), Vector2(5.5, 2.5), Vector2(5.5, -1)], 1.4)   # le sentier du nord-ouest (dialogues).
 	Terrain.peindre(_couche("Terre"), terre, Terrain.TERRE)   # On peint toute la terre, avec de jolis bords.
 	super()                                            # La suite normale d'une zone (calques, tri...).
 	_sorties()                                         # D'abord les sorties (le panneau de direction les lit).
@@ -218,6 +233,9 @@ func texte_accueil() -> String:
 		NOM_EMOTES: "touches 1 à 9 et 0",
 		NOM_METEO: "touches 1 à 5 et 0, F12 = +2 h",
 		NOM_BOUTIQUE: "acheter, vendre ; J = journal",
+		NOM_SAUVEGARDE: "Échap = pause, autel, crypte",
+		NOM_DIALOGUES: "choix, affinités ; touches 1 à 5",
+		NOM_COMBAT: "monstres, herbes, niveaux ; C = stats",
 		NOM_ATELIER: "créer son personnage",
 		NOM_TAILLE: "E pour la changer",
 	}

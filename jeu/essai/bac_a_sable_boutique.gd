@@ -1,7 +1,8 @@
 # bac_a_sable_boutique.gd : le BAC À SABLE de la BOUTIQUE et du JOURNAL DE QUÊTES (on y va depuis le village d'essai, F2).
 #   - la Marchande d'essai, devant son étal : E, puis « Acheter / vendre » ouvre la boutique (fenêtre façon Minecraft) ;
-#   - Maëlle, la garde, a un « ! » doré : la quête d'essai en 3 étapes « Un gâteau pour Maëlle »
-#     (acheter un gâteau → le lui apporter → le dire à la marchande ; récompense : 10 pièces et +1 d'amitié) ;
+#   - Maëlle, la garde, a un « ! » doré : la quête d'essai en 2 étapes « Un gâteau pour Maëlle »
+#     (acheter un gâteau → le lui apporter : la quête est FINIE, 10 pièces). En plus, sans étape ni « ? » :
+#     dire ensuite à la marchande que le gâteau a plu (une réplique, +1 d'amitié, une seule fois) ;
 #   - J : le journal de quêtes ; en haut de l'écran, le nouvel objectif s'affiche quelques secondes.
 # On reçoit 60 pièces en arrivant la première fois.
 # TOUCHES (seulement ici) : 1 = +50 pièces ; 2 = amitié de la marchande +1 (de 0 à 10, puis on revient à 0) ;

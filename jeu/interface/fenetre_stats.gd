@@ -1,0 +1,322 @@
+# fenetre_stats.gd : la FENÊTRE DU SYSTÈME (touche C ; elle s'ouvre aussi toute seule après « Niveau supérieur ! »).
+# Un parchemin à l'encre dorée (le style du Système : parchemin, or et runes, JAMAIS de bleu).
+#
+#   ┌──────────── ᛟ  Niveau supérieur !  ᛟ ────────────┐   <- (ou « Fenêtre du Système » avec la touche C)
+#   │ Niveau 3        XP 12 / 90  [████░░░░░░]         │
+#   │ Points à répartir : 3                            │
+#   │ ┌──────────────────────────────────────────────┐ │
+#   │ │ Force       7  (+1)   [−] [+]  Dégâts ...    │ │   <- les 4 stats, la choisie au cadre doré
+#   │ │ Agilité     5         [−] [+]  Agir plus...  │ │
+#   │ │ Endurance   6         [−] [+]  Défense ...   │ │
+#   │ │ Esprit      5         [−] [+]  Dégâts ...    │ │
+#   │ └──────────────────────────────────────────────┘ │
+#   │ Vie 60 PV · PM 10 · Attaque 7 · Défense 6 ...    │   <- ce que donnent les stats (avec les points en attente)
+#   │        [ Valider ]   [ Fermer ]                  │
+#   │ ↑ ↓ : choisir · → : + · ← : − · E : valider ...  │
+#   └──────────────────────────────────────────────────┘
+# Les points ajoutés restent « en attente » (on peut les retirer) jusqu'à « Valider ». Fermer sans valider : rien ne change.
+# Le jeu est EN PAUSE pendant que la fenêtre est ouverte. Souris : boutons [−] [+], Valider, Fermer.
+
+class_name FenetreStats  # Utilisable partout sous le nom « FenetreStats ».
+extends CanvasLayer      # Une couche d'interface, au-dessus du jeu.
+
+signal ferme             # Envoyé quand la fenêtre se ferme.
+
+const PARCHEMIN := Color(0.93, 0.87, 0.72)        # Le fond : parchemin clair (comme le journal de quêtes).
+const PARCHEMIN_FONCE := Color(0.88, 0.8, 0.62)   # Le fond d'une ligne de stat.
+const ENCRE_OR := Color(0.6, 0.4, 0.04)           # L'encre dorée (titres, noms des stats).
+const OR_CLAIR := Color(0.85, 0.65, 0.2)          # Le bord doré (cadre, ligne choisie, barre d'XP).
+const ENCRE := Color(0.24, 0.15, 0.06)            # L'encre brune (le texte).
+const ENCRE_PALE := Color(0.45, 0.35, 0.22)       # L'encre pâle (aides).
+const ENCRE_GAIN := Color(0.25, 0.45, 0.1)        # Les points en attente (« (+1) ») : un vert d'encre, pas du bleu.
+
+var niveau_superieur := false      # Vrai : ouverte après une montée de niveau (titre « Niveau supérieur ! »).
+var en_attente := {"force": 0, "agilite": 0, "endurance": 0, "esprit": 0}   # Les points ajoutés, pas encore validés.
+var choix := 0                     # La stat choisie (0 à 3).
+var _pause_avant := false          # Le jeu était-il déjà en pause avant l'ouverture ?
+
+var cadre: PanelContainer          # Le parchemin.
+var titre: Label                   # Le titre.
+var ligne_niveau: Label            # « Niveau 3 ».
+var texte_xp: Label                # « XP 12 / 90 ».
+var barre_xp: ProgressBar          # La barre d'XP (dorée).
+var texte_points: Label            # « Points à répartir : 3 ».
+var lignes: Array = []             # Les 4 lignes de stats (PanelContainer).
+var valeurs: Array = []            # Les 4 valeurs (Label).
+var effets_texte: Label            # Ce que donnent les stats (vie, PM, attaque...).
+var bouton_valider: Button         # « Valider ».
+var bouton_fermer: Button          # « Fermer ».
+var pied: Label                    # L'aide en bas.
+
+
+# Ouvre la fenêtre (une seule à la fois). "monte" : après une montée de niveau.
+static func ouvrir(parent: Node, monte := false) -> FenetreStats:
+	for deja in parent.get_tree().get_nodes_in_group("fenetre_stats"):   # Déjà ouverte :
+		return deja                                              #   on garde celle-là.
+	var f := FenetreStats.new()                                  # Une nouvelle fenêtre...
+	f.niveau_superieur = monte
+	parent.add_child(f)                                          # ... affichée.
+	Sons.jouer_effet("niveau_superieur" if monte else "livre_ouvrir")   # La fanfare du niveau (ou le bruit d'un livre).
+	return f
+
+
+# ------------------------------------------------------------------ CONSTRUCTION
+
+func _ready() -> void:
+	add_to_group("fenetre_stats")
+	layer = 110                                                  # Au-dessus de tout (comme le sac et le journal).
+	process_mode = Node.PROCESS_MODE_ALWAYS                      # Elle marche pendant la pause.
+	_pause_avant = get_tree().paused                             # Le jeu se met en pause derrière.
+	get_tree().paused = true
+	var fond := ColorRect.new()                                  # Un voile sombre derrière.
+	fond.color = Color(0, 0, 0, 0.5)
+	fond.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(fond)
+	cadre = PanelContainer.new()                                 # Le parchemin, bord doré épais.
+	cadre.add_theme_stylebox_override("panel", _style(PARCHEMIN, OR_CLAIR.darkened(0.25), 3, 10))
+	add_child(cadre)
+	var colonne := VBoxContainer.new()                           # Tout, de haut en bas.
+	colonne.add_theme_constant_override("separation", 4)
+	cadre.add_child(colonne)
+	titre = _label(ENCRE_OR, 13)                                 # Le titre, à l'encre dorée, entre deux runes.
+	titre.text = "ᛟ  Niveau supérieur !  ᛟ" if niveau_superieur else "ᛟ  Fenêtre du Système  ᛟ"
+	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	colonne.add_child(titre)
+	var trait_dore := ColorRect.new()                                 # Un trait doré sous le titre.
+	trait_dore.color = OR_CLAIR
+	trait_dore.custom_minimum_size.y = 1
+	colonne.add_child(trait_dore)
+	var haut := HBoxContainer.new()                              # Le niveau, l'XP et sa barre.
+	haut.add_theme_constant_override("separation", 10)
+	colonne.add_child(haut)
+	ligne_niveau = _label(ENCRE_OR, 11)
+	haut.add_child(ligne_niveau)
+	texte_xp = _label(ENCRE, 9)
+	texte_xp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texte_xp.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	haut.add_child(texte_xp)
+	barre_xp = ProgressBar.new()                                 # La barre d'XP : fond de parchemin foncé, remplissage doré.
+	barre_xp.show_percentage = false
+	barre_xp.custom_minimum_size = Vector2(110, 7)
+	barre_xp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	barre_xp.add_theme_stylebox_override("background", _style(PARCHEMIN_FONCE.darkened(0.15), ENCRE_PALE, 1, 0))
+	barre_xp.add_theme_stylebox_override("fill", _style(OR_CLAIR, ENCRE_OR, 1, 0))
+	barre_xp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	haut.add_child(barre_xp)
+	texte_points = _label(ENCRE, 10)                             # « Points à répartir : 3 ».
+	colonne.add_child(texte_points)
+	for i in Progression.STATS.size():                           # Les 4 lignes de stats.
+		colonne.add_child(_ligne_stat(i))
+	effets_texte = _label(ENCRE, 8)                              # Ce que donnent les stats.
+	effets_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	effets_texte.custom_minimum_size.x = 380
+	colonne.add_child(effets_texte)
+	var boutons := HBoxContainer.new()                           # Valider et Fermer, au centre.
+	boutons.alignment = BoxContainer.ALIGNMENT_CENTER
+	boutons.add_theme_constant_override("separation", 16)
+	colonne.add_child(boutons)
+	bouton_valider = _bouton("Valider", valider)
+	boutons.add_child(bouton_valider)
+	bouton_fermer = _bouton("Fermer", fermer)
+	boutons.add_child(bouton_fermer)
+	pied = _label(ENCRE_PALE, 8)                                 # L'aide.
+	pied.text = "↑ ↓ : choisir  ·  → : +1  ·  ← : −1  ·  E : valider  ·  C ou Échap : fermer"
+	pied.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	colonne.add_child(pied)
+	remplir()
+
+
+# Une ligne de stat : nom, valeur (+ en attente), boutons − et +, effet.
+func _ligne_stat(i: int) -> PanelContainer:
+	var stat: String = Progression.STATS[i]
+	var p := PanelContainer.new()                                # Le cadre de la ligne (doré quand elle est choisie).
+	p.name = "Ligne_" + stat                                     # (Pour les tests.)
+	p.mouse_filter = Control.MOUSE_FILTER_STOP
+	p.mouse_entered.connect(func(): choix = i; remplir())        # Survol : la ligne devient le choix.
+	var rang := HBoxContainer.new()
+	rang.add_theme_constant_override("separation", 6)
+	p.add_child(rang)
+	var nom := _label(ENCRE_OR, 10)                              # Le nom de la stat.
+	nom.text = Progression.NOMS[stat]
+	nom.custom_minimum_size.x = 66
+	rang.add_child(nom)
+	var v := _label(ENCRE, 10)                                   # Sa valeur.
+	v.custom_minimum_size.x = 50
+	rang.add_child(v)
+	valeurs.append(v)
+	rang.add_child(_bouton("−", func(): choix = i; retirer_point()))   # Retirer un point en attente.
+	rang.add_child(_bouton("+", func(): choix = i; ajouter_point()))   # Ajouter un point.
+	var e := _label(ENCRE_PALE, 8)                               # Son effet, en une phrase.
+	e.text = Progression.EFFETS[stat]
+	e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	e.custom_minimum_size.x = 220
+	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rang.add_child(e)
+	lignes.append(p)
+	return p
+
+
+# Un style de cadre (fond, bord, coins, marges).
+func _style(fond_couleur: Color, bord: Color, epaisseur: int, marge: int) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = fond_couleur                                    # Le fond,
+	s.border_color = bord                                        # le bord,
+	s.set_border_width_all(epaisseur)
+	s.set_corner_radius_all(3)                                   # les coins un peu arrondis,
+	s.set_content_margin_all(marge)                              # les marges.
+	return s
+
+
+# Un texte de cette couleur et de cette taille (suit le réglage « taille du texte »).
+func _label(couleur: Color, taille: int) -> Label:
+	var l := Label.new()
+	l.add_theme_color_override("font_color", couleur)
+	l.add_theme_font_size_override("font_size", Reglages.police(taille))
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+# Un petit bouton de parchemin (bord doré au survol).
+func _bouton(texte: String, quoi: Callable) -> Button:
+	var b := Button.new()
+	b.text = texte
+	b.focus_mode = Control.FOCUS_NONE                            # (Le clavier est géré par la fenêtre elle-même.)
+	b.add_theme_font_size_override("font_size", Reglages.police(9))
+	for etat in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(etat, ENCRE)
+	b.add_theme_color_override("font_disabled_color", ENCRE_PALE.lightened(0.3))
+	b.add_theme_stylebox_override("normal", _style(PARCHEMIN_FONCE, ENCRE_PALE, 1, 3))
+	b.add_theme_stylebox_override("hover", _style(PARCHEMIN, OR_CLAIR, 2, 3))
+	b.add_theme_stylebox_override("pressed", _style(PARCHEMIN_FONCE.darkened(0.1), ENCRE_OR, 2, 3))
+	b.add_theme_stylebox_override("disabled", _style(PARCHEMIN_FONCE.lightened(0.2), PARCHEMIN_FONCE, 1, 3))
+	b.pressed.connect(quoi)
+	return b
+
+
+# ------------------------------------------------------------------ REMPLIR ET AGIR
+
+# Les points pas encore placés (les points du héros moins ceux en attente).
+func points_restants() -> int:
+	var total := 0
+	for s in en_attente:
+		total += int(en_attente[s])
+	return Progression.points - total
+
+
+# La valeur d'une stat avec ses points en attente.
+func valeur_prevue(stat: String) -> int:
+	return Progression.valeur(stat) + int(en_attente[stat])
+
+
+# Met à jour tous les textes (niveau, XP, points, stats, effets, boutons).
+func remplir() -> void:
+	ligne_niveau.text = "Niveau %d" % Progression.niveau
+	var marche := Progression.xp_pour_niveau(Progression.niveau)  # L'XP du niveau suivant.
+	texte_xp.text = "XP %d / %d" % [Progression.xp, marche]
+	barre_xp.max_value = marche
+	barre_xp.value = Progression.xp
+	texte_points.text = "Points à répartir : %d" % points_restants()
+	for i in Progression.STATS.size():                           # Chaque stat...
+		var stat: String = Progression.STATS[i]
+		var plus := int(en_attente[stat])
+		valeurs[i].text = "%d%s" % [valeur_prevue(stat), "  (+%d)" % plus if plus > 0 else ""]
+		valeurs[i].add_theme_color_override("font_color", ENCRE_GAIN if plus > 0 else ENCRE)
+		var choisie := i == choix                                # ... la choisie a un cadre doré.
+		lignes[i].add_theme_stylebox_override("panel", _style(PARCHEMIN_FONCE, OR_CLAIR if choisie else PARCHEMIN_FONCE.darkened(0.12), 2 if choisie else 1, 3))
+	effets_texte.text = texte_effets()
+	var attente := points_restants() < Progression.points        # Des points en attente ?
+	bouton_valider.disabled = not attente
+	texte_points.add_theme_color_override("font_color", ENCRE_GAIN if points_restants() > 0 else ENCRE)
+
+
+# Ce que donnent les stats (avec les points en attente) : vie, PM, attaque, défense, vitesse, critique.
+func texte_effets() -> String:
+	var f := valeur_prevue("force")
+	var a := valeur_prevue("agilite")
+	var e := valeur_prevue("endurance")
+	var s := valeur_prevue("esprit")
+	var pv := EtatHeros.coeurs_max * EtatHeros.PV_PAR_COEUR + Progression.bonus_pv_pour(e)   # Les cœurs + l'Endurance.
+	return "Vie %d PV (%s cœurs) · PM %d · Coups +%d · Sorts +%d · Défense %d / éléments %d · Vitesse %d · Critique +%d %%" % [
+		pv, _demi(pv), Progression.pm_max_pour(s), f, s, e, s, a, Progression.bonus_critique_pour(a)]
+
+
+# Un nombre de cœurs écrit avec la moitié (« 3 », « 3,5 »).
+func _demi(pv: int) -> String:
+	var demi := pv / (EtatHeros.PV_PAR_COEUR / 2)
+	return str(demi / 2) + (",5" if demi % 2 == 1 else "")
+
+
+# Ajoute un point (en attente) à la stat choisie, s'il en reste.
+func ajouter_point() -> void:
+	if points_restants() <= 0:
+		Sons.jouer_effet("menu_retour")                          # Plus de points : petit bruit « non ».
+		return
+	en_attente[Progression.STATS[choix]] += 1
+	Sons.jouer_effet("menu_deplacer")
+	remplir()
+
+
+# Retire un point en attente de la stat choisie (jamais en dessous de sa vraie valeur).
+func retirer_point() -> void:
+	var stat: String = Progression.STATS[choix]
+	if en_attente[stat] <= 0:
+		return
+	en_attente[stat] -= 1
+	Sons.jouer_effet("menu_deplacer")
+	remplir()
+
+
+# Valide les points en attente : ils deviennent vrais (Progression.repartir).
+func valider() -> void:
+	if points_restants() == Progression.points:                  # Rien en attente.
+		return
+	if Progression.repartir(en_attente.duplicate()):
+		for s in en_attente:
+			en_attente[s] = 0
+		Sons.jouer_effet("menu_valider")
+	remplir()
+
+
+# Ferme la fenêtre (les points en attente non validés sont oubliés) : le jeu reprend.
+func fermer() -> void:
+	if not is_inside_tree():
+		return
+	get_tree().paused = _pause_avant                             # Le jeu reprend.
+	Sons.jouer_effet("livre_fermer")
+	ferme.emit()
+	get_parent().remove_child(self)                              # Elle quitte l'écran tout de suite...
+	queue_free()                                                 # ... et sera détruite.
+
+
+func _process(_delta: float) -> void:
+	var ecran := get_viewport().get_visible_rect().size          # L'écran du jeu.
+	cadre.reset_size()                                           # (La taille suit le contenu.)
+	cadre.position = ((ecran - cadre.size) / 2.0).floor()        # Au centre.
+
+
+# Les touches : ↑ ↓ choisir, → +1, ← −1, E valider, C / Échap fermer.
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventKey or event is InputEventJoypadButton) or not event.is_pressed() or event.is_echo():
+		return
+	if event.is_action_pressed("haut"):
+		choix = (choix + 3) % 4
+		remplir()
+	elif event.is_action_pressed("bas"):
+		choix = (choix + 1) % 4
+		remplir()
+	elif event.is_action_pressed("droite"):
+		ajouter_point()
+	elif event.is_action_pressed("gauche"):
+		retirer_point()
+	elif event.is_action_pressed("interagir"):
+		valider()
+	elif event.is_action_pressed("stats") or event.is_action_pressed("menu") or event.is_action_pressed("annuler"):
+		fermer()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _exit_tree() -> void:
+	if get_tree() and get_tree().paused and not _pause_avant:   # (Sécurité : jamais de jeu bloqué en pause.)
+		get_tree().paused = false

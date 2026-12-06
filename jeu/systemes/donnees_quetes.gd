@@ -14,6 +14,8 @@
 #       "donner"        : (facultatif) l'objet qu'il faut lui donner (pris dans le sac ; sans lui, il dit "paroles_sans") ;
 #       "avoir_objet"   : (facultatif) l'étape est finie dès que cet objet est dans le sac (ex : acheté en boutique).
 #   "fin"        : les marqueurs posés quand la quête est TERMINÉE (souvent "" pour tout enlever).
+#   "apres"      : (facultatif) une petite discussion EN PLUS, une fois la quête finie : {"parler_a": "Nom",
+#                  "paroles": [...], "amitie": 1}. Une seule fois. Ce n'est PAS une étape : ni journal, ni marqueur.
 #
 # La quête « Le chapeau de Léna » garde ses répliques dans jeu/personnages/emotes.gd (elle existait avant) :
 # ici, seulement son titre, ses étapes et ses marqueurs.
@@ -37,12 +39,14 @@ const QUETES := {
 		],
 		"fin": {"Léna": "", "Maître Aldren": ""},                         # Fini : plus aucun marqueur.
 	},
-	# ------------------------------------------------------------ BAC À SABLE (boutique et journal) : quête d'essai en 3 étapes
+	# ------------------------------------------------------------ BAC À SABLE (boutique et journal) : quête d'essai en 2 étapes
+	# Elle se TERMINE quand on donne le gâteau (décision du 2026-12-07). Parler ensuite à la marchande est un petit
+	# bonus (« apres ») : une réplique et +1 d'amitié, mais ce n'est PAS une étape (ni journal, ni « ? »).
 	"essai_gateau": {
 		"titre": "Un gâteau pour Maëlle",
 		"donneur": "Maëlle",
-		"recompense": "10 pièces, et l'amitié de la marchande",
-		"gain": {"pieces": 10, "amitie": {"Marchande d'essai": 1}},
+		"recompense": "10 pièces",
+		"gain": {"pieces": 10, "amitie": {"Maëlle": 1}},
 		"avant": {"Maëlle": "mission"},
 		"accepter": {"parler_a": "Maëlle", "paroles": [
 			"Bonjour ! J'ai une faim de loup, mais je ne peux pas quitter mon poste.",
@@ -53,12 +57,11 @@ const QUETES := {
 				"marqueurs": {"Maëlle": ""}, "avoir_objet": "gateau"},
 			{"objectif": "Apporte le gâteau au miel à Maëlle.",
 				"marqueurs": {"Maëlle": "rendre"}, "parler_a": "Maëlle", "donner": "gateau",
-				"paroles": ["Un gâteau au miel ! Merci, merci !", "Va dire à la marchande que son gâteau est délicieux, ça lui fera plaisir."],
+				"paroles": ["Un gâteau au miel ! Merci, merci !", "Il est délicieux. Si tu repasses chez la marchande, dis-le-lui de ma part !"],
 				"paroles_sans": ["Tu n'as plus le gâteau ? Retourne en acheter un chez la marchande."]},
-			{"objectif": "Va dire à la Marchande d'essai que son gâteau a plu à Maëlle.",
-				"marqueurs": {"Marchande d'essai": "rendre"}, "parler_a": "Marchande d'essai",
-				"paroles": ["Elle a aimé mon gâteau ? Ça me fait chaud au cœur !", "Tiens, voilà pour ta peine. Et reviens me voir : je te ferai un prix."]},
 		],
-		"fin": {"Maëlle": "", "Marchande d'essai": ""},
+		"fin": {"Maëlle": ""},
+		"apres": {"parler_a": "Marchande d'essai", "amitie": 1,
+			"paroles": ["Maëlle a aimé mon gâteau ? Ça me fait chaud au cœur !", "Reviens me voir quand tu veux : pour toi, je ferai un prix."]},
 	},
 }

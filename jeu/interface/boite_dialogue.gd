@@ -7,6 +7,13 @@
 #   - le triangle clignote en devenant transparent (il garde sa place) ;
 #   - la place des réponses (« Oui », « Non ») est gardée dès le début ;
 #   - si une réplique est trop longue pour l'écran, sa police rapetisse un peu (la boîte ne sort jamais de l'écran).
+# LES CHOIX (réponses du héros, voir jeu/systemes/dialogues.gd) :
+#   - réponses courtes (« Oui », « Non ») : en ligne, côte à côte ;
+#   - vraies phrases (« Je vous tiens compagnie. ») : en LISTE, l'une sous l'autre, sous la réplique ;
+#   - flèches (clavier ou manette) pour choisir, Entrée / E / bouton A pour valider ; la souris : survol + clic ;
+#   - un choix DÉJÀ VU est écrit plus pâle (discret) ;
+#   - le choix fait est gardé dans « choix_fait » (lu par dialogues.gd quand la boîte se ferme).
+# LE PORTRAIT : sa place est prévue à gauche du texte (« portrait », caché tant qu'il n'y a pas d'image).
 
 class_name BoiteDialogue
 extends CanvasLayer
@@ -18,6 +25,14 @@ const LETTRES_PAR_SECONDE := 45.0   # Vitesse d'écriture.
 const HAUTEUR_MAX := 0.9            # La boîte ne dépasse jamais 90 % de la hauteur de l'écran.
 const POLICE_MINI := 8              # La plus petite police permise pour une réplique trop longue.
 const MARGE_COTES := 12             # L'espace entre le bord doré et le texte, à gauche et à droite.
+const LONGUEUR_COURTE := 16         # Une réponse de plus de 16 lettres = une phrase : les réponses vont en liste.
+const ECART_LISTE := 1              # Pixels entre deux lignes de la liste.
+const ECART_PORTRAIT := 8           # Pixels entre le portrait et le texte.
+const TAILLE_PORTRAIT := 48         # La taille prévue du portrait (en pixels du jeu, en taille « petit »).
+const COULEUR_CHOIX := Color(0.9, 0.87, 0.8)        # Une réponse (pas encore choisie).
+const COULEUR_CHOIX_VU := Color(0.58, 0.56, 0.52)   # Une réponse déjà vue : plus pâle.
+const COULEUR_OR := Color(0.95, 0.8, 0.45)          # La réponse sous le curseur : dorée.
+const COULEUR_OR_VU := Color(0.78, 0.68, 0.48)      # La réponse sous le curseur, déjà vue : un or plus pâle.
 
 var repliques: Array = []           # Les répliques à afficher, une par une.
 var index := 0                      # La réplique affichée.
@@ -28,13 +43,19 @@ var _lettres_dites := 0             # Les lettres déjà « dites » (un petit b
 const LETTRES_PAR_BLIP := 2         # Un blip toutes les 2 lettres (style Animal Crossing).
 
 var cadre: PanelContainer           # Le cadre de la boîte.
+var portrait: TextureRect           # La place du PORTRAIT de celui qui parle (plus tard ; caché pour l'instant).
 var nom: Label                      # Le nom de celui qui parle.
 var texte: RichTextLabel            # Le texte.
 var suite: Label                    # Le petit triangle « suite ».
 var bas: MarginContainer            # Le bas de la boîte : le triangle OU les réponses (au même endroit).
 var hauteur_bouton := 0.0           # La hauteur d'un bouton de réponse (pour lui garder sa place).
-var ligne_choix: HBoxContainer      # Les boutons de réponse (« Oui », « Non »), sous la dernière réplique.
+var hauteur_bouton_liste := 0.0     # La hauteur d'une ligne de la liste de réponses.
+var hauteur_ligne := 0.0            # La hauteur d'une ligne de texte (pour garder la place de 2 ou 3 lignes).
+var ligne_choix: HBoxContainer      # Les réponses COURTES (« Oui », « Non »), côte à côte.
+var liste_choix: VBoxContainer      # Les réponses en LISTE (des phrases), l'une sous l'autre.
 var choix: Array = []               # Les réponses proposées (vide = pas de question).
+var choix_vus: Array = []           # Pour chaque réponse : vrai si elle a déjà été choisie (écrite plus pâle).
+var choix_fait := -1                # La réponse choisie (-1 = aucune : la boîte s'est fermée sans question).
 
 
 func _ready() -> void:
@@ -56,8 +77,18 @@ func _ready() -> void:
 	style.content_margin_bottom = 6
 	cadre.add_theme_stylebox_override("panel", style)
 	add_child(cadre)
+	var rangee := HBoxContainer.new()                         # Une rangée : le portrait (plus tard), puis le texte.
+	rangee.add_theme_constant_override("separation", ECART_PORTRAIT)
+	cadre.add_child(rangee)
+	portrait = TextureRect.new()                              # LE PORTRAIT : sa place est prête, mais rien n'est dessiné.
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE     # (Plus tard : portrait.texture = son image ; portrait.visible = true.)
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN  # (En haut, à gauche du nom.)
+	portrait.visible = false                                  # Caché : pas encore d'images de portrait.
+	rangee.add_child(portrait)
 	var colonne := VBoxContainer.new()
-	cadre.add_child(colonne)
+	colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL  # Le texte prend toute la place qui reste.
+	rangee.add_child(colonne)
 	nom = Label.new()
 	nom.add_theme_color_override("font_color", Color(0.95, 0.8, 0.45))
 	colonne.add_child(nom)
@@ -69,11 +100,15 @@ func _ready() -> void:
 	colonne.add_child(texte)
 	bas = MarginContainer.new()                               # Le bas : ses enfants sont posés L'UN SUR L'AUTRE.
 	colonne.add_child(bas)
-	ligne_choix = HBoxContainer.new()                         # Les réponses : des boutons (clavier ET souris).
+	ligne_choix = HBoxContainer.new()                         # Les réponses courtes : des boutons (clavier ET souris).
 	ligne_choix.alignment = BoxContainer.ALIGNMENT_CENTER
 	ligne_choix.add_theme_constant_override("separation", 24)
 	ligne_choix.visible = false
 	bas.add_child(ligne_choix)
+	liste_choix = VBoxContainer.new()                         # Les réponses en liste (des phrases), au même endroit.
+	liste_choix.add_theme_constant_override("separation", ECART_LISTE)
+	liste_choix.visible = false
+	bas.add_child(liste_choix)
 	suite = Label.new()
 	suite.text = "▼"
 	suite.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -91,24 +126,43 @@ func appliquer_taille() -> void:
 	nom.add_theme_font_size_override("font_size", taille)
 	texte.add_theme_font_size_override("normal_font_size", taille)
 	suite.add_theme_font_size_override("font_size", Reglages.police(10))
-	for b in ligne_choix.get_children():
+	for b in ligne_choix.get_children() + liste_choix.get_children():
 		b.add_theme_font_size_override("font_size", taille)
-	var hauteur_ligne := texte.get_theme_font("normal_font").get_height(taille)   # La hauteur d'une ligne.
-	texte.custom_minimum_size.y = ceilf(hauteur_ligne * 3.0)  # Au moins 3 lignes.
-	var essai := Button.new()                                 # Un bouton d'essai, pour mesurer sa hauteur...
-	essai.text = "Oui"
-	essai.add_theme_font_size_override("font_size", taille)
+	hauteur_ligne = texte.get_theme_font("normal_font").get_height(taille)   # La hauteur d'une ligne.
+	portrait.custom_minimum_size = Vector2.ONE * Reglages.taille_interface(TAILLE_PORTRAIT)   # (La place du portrait.)
+	var essai := _bouton("Oui", false, false)                 # Un bouton d'essai, pour mesurer sa hauteur...
 	ligne_choix.add_child(essai)
 	hauteur_bouton = essai.get_combined_minimum_size().y      # ... (c'est la place gardée pour les réponses)...
 	essai.free()                                              # ... puis on l'enlève.
+	var essai_liste := _bouton("Oui", true, false)            # Pareil pour une ligne de la liste.
+	liste_choix.add_child(essai_liste)
+	hauteur_bouton_liste = essai_liste.get_combined_minimum_size().y
+	essai_liste.free()
 	_reserver_bas()
 	_ajuster_hauteur()
+
+
+# Vrai si les réponses proposées sont des PHRASES (elles vont en liste, l'une sous l'autre).
+func en_liste() -> bool:
+	return choix.any(func(c): return str(c).length() > LONGUEUR_COURTE)
+
+
+# Le conteneur des réponses en ce moment : la liste (phrases) ou la ligne (réponses courtes).
+func boutons_choix() -> BoxContainer:
+	return liste_choix if en_liste() else ligne_choix
 
 
 # Le bas de la boîte garde la place des réponses pendant TOUTE une conversation qui finit par une question
 # (sinon la boîte grandirait d'un coup quand les réponses apparaissent).
 func _reserver_bas() -> void:
-	bas.custom_minimum_size.y = 0.0 if choix.is_empty() else hauteur_bouton
+	var lignes_mini := 2.0 if en_liste() else 3.0             # Au moins 3 lignes de texte (2 si une liste de réponses suit :
+	texte.custom_minimum_size.y = ceilf(hauteur_ligne * lignes_mini)   # sinon un grand vide entre la réplique et les réponses).
+	if choix.is_empty():
+		bas.custom_minimum_size.y = 0.0                       # Pas de question : rien à garder.
+	elif en_liste():                                          # Une liste : la place de toutes ses lignes.
+		bas.custom_minimum_size.y = choix.size() * hauteur_bouton_liste + (choix.size() - 1) * ECART_LISTE
+	else:
+		bas.custom_minimum_size.y = hauteur_bouton            # Une ligne de boutons.
 
 
 # Change la police du texte de la réplique (seulement si elle change : sinon Godot refait la mise en page).
@@ -121,6 +175,8 @@ func _police_du_texte(taille: int) -> void:
 # Si c'est plus haut que HAUTEUR_MAX de l'écran, la police de la réplique rapetisse jusqu'à ce que ça tienne.
 func _ajuster_hauteur() -> void:
 	var largeur := cadre.size.x - MARGE_COTES * 2             # La largeur du texte (connue tout de suite)...
+	if portrait.visible:                                      # (moins la place du portrait, s'il est montré)
+		largeur -= portrait.custom_minimum_size.x + ECART_PORTRAIT
 	if largeur > 0.0 and texte.size.x != largeur:
 		texte.size.x = largeur                                # ... pour mesurer la hauteur du texte sans attendre.
 	var limite := get_viewport().get_visible_rect().size.y * HAUTEUR_MAX   # La hauteur à ne pas dépasser.
@@ -140,11 +196,14 @@ func _hauteur_du_contenu() -> float:
 
 # Ouvre la boîte avec une ou plusieurs répliques. "qui" = le nom affiché (vide = pas de nom, ex : un panneau).
 # "reponses" : des réponses à choisir après la dernière réplique (ex : ["Oui", "Non"]) → signal "choisi".
-func ouvrir(lignes: Array, qui := "", reponses: Array = []) -> void:
+# "vus" : (facultatif) pour chaque réponse, vrai si elle a déjà été choisie (elle s'écrit plus pâle).
+func ouvrir(lignes: Array, qui := "", reponses: Array = [], vus: Array = []) -> void:
 	if lignes.is_empty():
 		return
 	repliques = lignes
 	choix = reponses
+	choix_vus = vus
+	choix_fait = -1                                           # Aucune réponse choisie pour l'instant.
 	index = 0
 	nom.text = qui
 	nom.visible = qui != ""
@@ -160,41 +219,76 @@ func _afficher() -> void:
 	ecrites = 0.0
 	_lettres_dites = 0                                        # (Les blips repartent du début de la réplique.)
 	texte.visible_characters = 0
-	for b in ligne_choix.get_children():
-		ligne_choix.remove_child(b)                           # Retiré tout de suite (la mesure ci-dessous ne le compte plus)...
+	for b in ligne_choix.get_children() + liste_choix.get_children():
+		b.get_parent().remove_child(b)                        # Retiré tout de suite (la mesure ci-dessous ne le compte plus)...
 		b.queue_free()                                        # ... et détruit un peu plus tard (il envoie peut-être encore son clic).
 	ligne_choix.visible = false
+	liste_choix.visible = false
 	suite.visible = true                                      # Le triangle reprend sa place (transparent).
 	suite.modulate.a = 0.0
 	_ajuster_hauteur()                                        # La bonne hauteur DÈS la 1re image (pas celle d'avant).
 
 
+# Un bouton de réponse. "phrase" = une ligne de la liste (alignée à gauche, sans fond) ; "vu" = déjà choisie (plus pâle).
+func _bouton(texte_bouton: String, phrase: bool, vu: bool) -> Button:
+	var b := Button.new()
+	b.text = texte_bouton
+	b.add_theme_font_size_override("font_size", Reglages.police(12))
+	if phrase:                                                # Une ligne de la liste :
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT               #   alignée à gauche, comme le texte,
+		var vide := StyleBoxEmpty.new()                       #   sans fond (seulement le texte)...
+		vide.content_margin_left = 8
+		vide.content_margin_top = 1
+		vide.content_margin_bottom = 1
+		var dessus := StyleBoxFlat.new()                      #   ... et, sous le curseur : un léger fond et un trait doré à gauche.
+		dessus.bg_color = Color(1, 1, 1, 0.07)
+		dessus.border_color = COULEUR_OR
+		dessus.border_width_left = 2
+		dessus.content_margin_left = 8
+		dessus.content_margin_top = 1
+		dessus.content_margin_bottom = 1
+		b.add_theme_stylebox_override("normal", vide)
+		for etat in ["focus", "hover", "pressed", "hover_pressed"]:
+			b.add_theme_stylebox_override(etat, dessus)
+		b.add_theme_color_override("font_color", COULEUR_CHOIX_VU if vu else COULEUR_CHOIX)
+		for etat in ["font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+			b.add_theme_color_override(etat, COULEUR_OR_VU if vu else COULEUR_OR)
+	b.mouse_entered.connect(b.grab_focus)                     # La souris passe dessus : c'est lui qui est choisi.
+	return b
+
+
 # La dernière réplique est écrite : on montre les réponses (s'il y en a).
 func _montrer_choix() -> void:
-	if choix.is_empty() or ligne_choix.visible or index != repliques.size() - 1:
+	var conteneur := boutons_choix()
+	if choix.is_empty() or conteneur.visible or index != repliques.size() - 1:
 		return
-	ligne_choix.visible = true
+	conteneur.visible = true
 	suite.visible = false                                     # Les réponses prennent la place du triangle.
 	for i in choix.size():
-		var b := Button.new()
-		b.text = str(choix[i])
-		b.add_theme_font_size_override("font_size", Reglages.police(12))
+		var b := _bouton(str(choix[i]), conteneur == liste_choix, i < choix_vus.size() and choix_vus[i])
 		b.pressed.connect(_choisir.bind(i))                   # Clic de souris (ou Entrée) sur le bouton.
-		ligne_choix.add_child(b)
-	(ligne_choix.get_child(0) as Button).grab_focus()         # La 1re réponse est choisie au départ (flèches pour changer).
+		conteneur.add_child(b)
+	(conteneur.get_child(0) as Button).grab_focus()           # La 1re réponse est choisie au départ (flèches pour changer).
 
 
 func _choisir(i: int) -> void:
+	choix_fait = i                                            # (Retenu : dialogues.gd le lit quand la boîte se ferme.)
 	fermer()
 	choisi.emit(i)
 
 
 # La réponse qui a le focus (celle que E validera), ou -1.
 func choix_actuel() -> int:
-	for i in ligne_choix.get_child_count():
-		if (ligne_choix.get_child(i) as Button).has_focus():
+	var conteneur := boutons_choix()
+	for i in conteneur.get_child_count():
+		if (conteneur.get_child(i) as Button).has_focus():
 			return i
-	return 0 if ligne_choix.visible else -1
+	return 0 if conteneur.visible else -1
+
+
+# Vrai si les réponses sont affichées (en ligne ou en liste).
+func choix_affiches() -> bool:
+	return ligne_choix.visible or liste_choix.visible
 
 
 func _process(delta: float) -> void:
@@ -206,7 +300,7 @@ func _process(delta: float) -> void:
 	_dire_lettres()                                           # Petits blips de voix pendant l'écriture.
 	if ecrit_en_entier():
 		_montrer_choix()
-	var montre := ecrit_en_entier() and not ligne_choix.visible and Engine.get_process_frames() % 60 < 40
+	var montre := ecrit_en_entier() and not choix_affiches() and Engine.get_process_frames() % 60 < 40
 	suite.modulate.a = 1.0 if montre else 0.0                 # Le triangle clignote SANS changer la taille de la boîte.
 
 
@@ -233,7 +327,7 @@ func avancer() -> void:
 		texte.visible_characters = -1                         # Tout le texte d'un coup.
 		ecrites = 99999.0
 		return
-	if ligne_choix.visible:                                   # Une question : E valide la réponse choisie.
+	if choix_affiches():                                      # Une question : E valide la réponse choisie.
 		_choisir(choix_actuel())
 		return
 	if not choix.is_empty() and index == repliques.size() - 1:
@@ -256,14 +350,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not ouverte:
 		return
 	var clic: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
-	if ligne_choix.visible and ligne_choix.get_child_count() > 1:   # Flèches gauche/droite : changer de réponse.
+	var conteneur := boutons_choix()
+	if conteneur.visible and conteneur.get_child_count() > 1:   # Flèches (ou manette) : changer de réponse.
 		var i := choix_actuel()
 		if event.is_action_pressed("gauche") or event.is_action_pressed("haut"):
-			(ligne_choix.get_child(maxi(i - 1, 0)) as Button).grab_focus()
+			(conteneur.get_child(maxi(i - 1, 0)) as Button).grab_focus()
 			get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("droite") or event.is_action_pressed("bas"):
-			(ligne_choix.get_child(mini(i + 1, ligne_choix.get_child_count() - 1)) as Button).grab_focus()
+			(conteneur.get_child(mini(i + 1, conteneur.get_child_count() - 1)) as Button).grab_focus()
 			get_viewport().set_input_as_handled()
 			return
 	if event.is_action_pressed("interagir") or clic:
