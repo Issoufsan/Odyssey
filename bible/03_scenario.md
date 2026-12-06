@@ -4,7 +4,9 @@
 >
 > **Changement du 2026-12-06 :** plus de Faim ni d'absorption (décision de l'utilisateur) ; les Éclats servent à améliorer les objets.
 >
-> **Changement du 2026-12-06 (2) :** les fins sont **mises de côté**. On se concentre sur l'idée centrale et le **chapitre 1**, réécrit en détail ci-dessous, avec son mini-final. Les chapitres 2 à 7#*6max restent des **pistes**.
+> **Changement du 2026-12-06 (2) :** les fins sont **mises de côté**. On se concentre sur l'idée centrale et le **chapitre 1**, réécrit en détail ci-dessous, avec son mini-final. Les chapitres 2 à 6 restent des **pistes**.
+>
+> 💬 « Les chapitres 2 à 7 : 6 au maximum. » → Le jeu aura **6 chapitres au maximum**. Les anciens chapitres 5 et 6 sont **fusionnés** ; l'ancien chapitre 7 est fusionné avec la **finale** (voir « Structure »). Rien n'est détaillé : ce sont des pistes.
 
 ---
 
@@ -14,13 +16,13 @@
 |---|---|---|---|
 | Prologue | **Sans-Talent** | Val d'Aube | Calme → choc |
 | 1 | **Le Joueur** | Val d'Aube | Aventure, joie de progresser → deuil |
-| 2 | **Ce que rêvent les dieux** | Tourbières d'Ombrebrume | Étrange, mélancolique |
+| 2 | **Ce que rêvent les dieux** *(titre provisoire)* | Tourbières d'Ombrebrume | Étrange, mélancolique |
 | 3 | **La Forge Silencieuse** | Monts de Korrun | Politique, premier deuil |
 | 4 | **Sable et Trahison** | Sahr'Ka | Épique puis brisé |
-| 5 | **La Mer des Souvenirs** | Côte des Souvenirs | Révélation, sacrifice |
-| 6 | **Ce que le vent sait** | Archipel Céleste | Vertige, vérité sur le héros |
-| 7 | **Les Terres Brisées** | Terres Brisées + Aubenor | Guerre, sombre, épique |
-| Fin | **Le Métier à Dieux** | Cathédrale-Cœur | Choix final |
+| 5 | **La Mer des Souvenirs** *(+ l'ancien ch. 6, « Ce que le vent sait »)* | Côte des Souvenirs + Archipel Céleste | Révélations, sacrifice, vérité sur le héros |
+| 6 | **Les Terres Brisées** *(+ l'ancienne finale, « Le Métier à Dieux »)* | Terres Brisées + Aubenor + Cathédrale-Cœur | Guerre, sombre, épique, choix final |
+
+**6 chapitres au maximum** 💬 (décision du 2026-12-06). Les chapitres 2 à 6 sont des **pistes** : on les détaillera plus tard.
 
 À chaque nouveau chapitre, **son titre s'affiche en grand** à l'écran (style GTA 6 : fondu, grandes lettres, petite musique).
 
@@ -217,7 +219,7 @@ Entre chaque grand événement, il y a des **moments de calme** : camp, cuisine 
     - *Indice Lysa :* pendant le combat, elle **disparaît 5 minutes**. Elle revient sans une égratignure : *« J'ai fait sortir les gens du moulin. »*
     - **LE CHOIX.** Sur la place, le **Roi des Racines Pourries** (un treant infecté, cauchemar de Sylve) recule vers la Brèche. Ses racines traînent des villageois (Léna, Joren, Sana). Au même moment, l'auberge brûle avec des gens dedans.
       - **SAUVER les villageois :** on reste. Petites actions sous le feu : porter Roland, casser la porte de l'auberge, protéger les enfants (Sept fait pousser un mur de fleurs). Le boss s'enfuit dans la Brèche, qui se referme et laisse une **cicatrice** de cristaux rouges.
-      - **POURSUIVRE le monstre :** on le suit dans la Lisière, jusqu'à la Brèche. **Boss : le Roi des Racines Pourries** (Plante, faible au Feu ; niveau conseillé : 13 ; 2 phases). On le tue. Gros gain : **+2 niveaux**, un **Éclat rare**, une arme **Épique** (violette). On libère Léna et Joren. Mais Sana est tirée plus loin, et la Brèche se referme sur elle.
+      - **POURSUIVRE le monstre :** on le suit dans la Lisière, jusqu'à la Brèche. **Boss : le Roi des Racines Pourries** (Plante, faible au Feu ; niveau conseillé : 13 ; 2 phases). On le tue. Gros gain : **+2 niveaux**, un **Éclat rare**, une arme **Épique** (violette). Et un **objet Légendaire scellé** (orange, nom provisoire : *la Couronne de Ronces*) : il dort, entouré de racines rouges, et **se réveille au chapitre 2**. On libère Léna et Joren. Mais Sana est tirée plus loin, et la Brèche se referme sur elle.
     - *Durée :* 25 min.
 
 17. **Maître Aldren.**
@@ -317,9 +319,9 @@ Le héros ne parle que par ses choix. Le jeu retient l'**affinité** de chaque p
 - **Les Silencieux**, qui veulent ouvrir toutes les Brèches.
 - **La Ligue Marchande**, qui teste des Éclats volés sur des gobelins.
 
-**La trahison de Lysa (où elle pourrait arriver) :** au chapitre 1, seulement des indices. Proposition : **chapitre 4** (la fête des clans, comme prévu). Autre possibilité : **fin du chapitre 2**, plus tôt et plus dure. Ensuite, elle le regrette et aide le héros. Une vraie relation à développer. #*4, avant, elle va commencer à douter de si le faire ou pas, mais finalment, elle sera obligé, elle n'aura pas le choix, pas par quelqu'un mais pour les consequances, et pression
+**La trahison de Lysa (décidé) :** au chapitre 1, seulement la relation et des indices. Elle trahit au **chapitre 4** (la fête des clans). Avant, elle **doute** : le faire ou pas ? À la fin, elle y est **obligée** : pas par quelqu'un, mais par les **conséquences** et la **pression**. Ensuite, elle le regrette et aide le héros. Une vraie relation à développer.
 
-> 💬 **Message transmis le 2026-12-06 :** « Lysa trahit au **chapitre 2** ; au chapitre 1, seulement la relation et les indices. » ⚠ Ta note juste au-dessus dit **« 4 »** : les deux réponses sont différentes, **à confirmer**. Dans les deux cas, on garde ton idée : avant, elle doute ; à la fin, elle y est **obligée**, pas par quelqu'un, mais par les **conséquences** et la **pression**.
+> 💬 « Chapitre 4. Avant, elle va commencer à douter de le faire ou pas, mais finalement elle sera obligée, elle n'aura pas le choix : pas à cause de quelqu'un, mais des conséquences et de la pression. » → ✅ Décidé : **trahison au chapitre 4**, avec cette nuance. Le « chapitre 2 » du message précédent est abandonné.
 
 ### Durée estimée
 
@@ -335,7 +337,7 @@ Le héros ne parle que par ses choix. Le jeu retient l'**affinité** de chaque p
 ### Questions pour l'utilisateur
 
 1. **Le père :** quelle piste préfères-tu (A, B ou C, voir `02_personnages.md`) ? Ou on garde les 3 ouvertes ?
-2. **Lysa :** sa trahison au **chapitre 4** (comme prévu) ou plus tôt, à la **fin du chapitre 2** ? #*4
+2. **Lysa :** sa trahison au **chapitre 4** (comme prévu) ou plus tôt, à la **fin du chapitre 2** ? → 💬 « 4 » → ✅ Chapitre 4 (voir plus haut).
 3. **Sana disparue** dans les deux choix (une accroche pour plus tard) : d'accord ? Ou on la retrouve dans une quête du chapitre 1 ?
 plus tard
 4. **Les Faucons d'Aubenor** (Isaure, Fenn, Sorrel) : les noms et les styles te plaisent ? Non
@@ -344,8 +346,13 @@ plus tard
 7. **La prière de l'aube**, un Rituel donné par l'Église : on le garde (c'est un indice discret) ?
 8. **Le choix Poursuivre** donne +2 niveaux, un Éclat rare et une arme Épique : trop fort, ou juste ce qu'il faut pour rendre le choix difficile ? 
 Une bonne recompense pour la fin de chapitre, onn devrai donner quelque chose de legendaire.
+→ 💬 « Une bonne récompense pour la fin de chapitre ; on devrait donner quelque chose de Légendaire. » → ✅ La v1 n'a que les raretés 1 à 4. Donc : un **objet Légendaire scellé**, obtenu au chapitre 1 (choix Poursuivre), qui **se réveille au chapitre 2** (étape 16).
 
-## Chapitre 2 — Ce que rêvent les dieux #* le nom peut changer, car l'histoire va étre modifié.
+## Chapitre 2 — Ce que rêvent les dieux (titre provisoire)
+
+> 💬 « Le nom peut changer, car l'histoire va être modifiée. » → ✅ Titre noté **provisoire**.
+
+- Si le héros a choisi **Poursuivre** au chapitre 1 : l'**objet Légendaire scellé** se réveille ici.
 
 - La première lettre d'Amaëlle mène aux Tourbières. **Mirelle** y étudie le Monastère des Dormeurs.
 - Le donjon **Sommeil Profond** : on rêve de la vie du héros comme si c'était celle d'un autre, ou comme une mise en scène.
@@ -368,9 +375,9 @@ Une bonne recompense pour la fin de chapitre, onn devrai donner quelque chose de
 - Libération du marché aux esclaves (choix : tuer Ilian ou passer un marché).
 - Ishkhan, le Dernier Champion, et le Cœur-Brasier.
 - **Mirelle a compris** ce qu'est le Système. Choix de mise en scène : soit elle te le dit (si confiance haute), soit elle se tait par peur (indices encore plus clairs).
-- **Trahison :** la nuit de la fête des clans, Lysa endort le groupe et livre Sept à Mère Cendrine. Le chapitre se termine dans le noir.
+- **Trahison (décidé) :** la nuit de la fête des clans, Lysa endort le groupe et livre Sept à Mère Cendrine. Elle doutait depuis longtemps ; les conséquences et la pression ne lui laissent plus le choix. Le chapitre se termine dans le noir.
 
-## Chapitre 5 — La Mer des Souvenirs
+## Chapitre 5 — La Mer des Souvenirs (fusion des anciens chapitres 5 et 6, piste)
 
 - Traque de l'Église jusqu'à la côte. Les **Archives Englouties** révèlent tout sur le Métier à Dieux : **révélation n° 1**.
 - Le Système réagit : il **ment** dans ses fenêtres (*« Information erronée. Récolte = progression naturelle. »*). Nyxa, enfermée dans le Système, t'envoie un rêve de vérité. Si tu as laissé dormir le moine (quête *Le moine qui ne veut pas se réveiller*), le rêve est complet : tu vois la porte dérobée de Séraphin.
@@ -378,20 +385,20 @@ Une bonne recompense pour la fin de chapitre, onn devrai donner quelque chose de
 - **Sacrifice de Garrek** (évitable).
 - Sept retrouve une partie de sa mémoire : *« Sylve m'a faite pour te dire de ne jamais finir. »*
 
-## Chapitre 6 — Ce que le vent sait
+**2e partie — Ce que le vent sait** (ancien chapitre 6) :
 
 - Le Voyageur Gris guide jusqu'à l'Archipel : **il est Zéphyrine**.
 - **Révélation n° 2 :** le Projet Réceptacle. Le héros est un Vide fabriqué. Séraphin est Ordo Ascaris.
 - Les dernières lettres d'Amaëlle.
 - **Duel contre Kael**, Champion de l'Aube, au sommet de la Spirale des Vents. Selon les 3 rencontres précédentes, Kael peut **se rendre**. *(À revoir avec le chapitre des Transformés.)*
 
-## Chapitre 7 — Les Terres Brisées
+## Chapitre 6 — Les Terres Brisées (fusion de l'ancien chapitre 7 et de la finale, piste)
 
 - L'Église déclare le héros **hérétique**. Les villes réagissent selon ta réputation.
 - Traversée des Terres Brisées et rencontre de **Morvane**. **Choix majeur :** t'allier à elle (elle t'apprend « **Délier** » : couper le fil entre le Métier et les dieux qu'il garde prisonniers) ou la combattre (tu gagnes son Éclat d'Ascalon, un matériau d'amélioration très rare, mais plus personne ne peut t'apprendre à Délier). Le Système te pousse à la combattre.
 - Guerre à Aubenor. Mort du roi Aldemar. Héloïse prend la tête de la résistance (si elle est vivante).
 
-## Finale — Le Métier à Dieux
+**2e partie — Le Métier à Dieux** (ancienne finale) :
 
 - Sous la Cathédrale-Cœur : le cœur enchaîné d'Aurel.
 - **Séraphin**, phases 1 et 2.
@@ -421,13 +428,13 @@ Une bonne recompense pour la fin de chapitre, onn devrai donner quelque chose de
 | Qu'est-ce que le Système ? | Gardien qui pleure (prologue) ; bug au contact de Séraphin (ch. 1) ; « Récolte à 2,1 % » (ch. 3) ; Mirelle (ch. 4) | Ch. 5 |
 | Que sont les Brèches ? | Donjons qui « rêvent » ; Mirelle exclue pour l'avoir dit ; contes du Voyageur Gris | Ch. 2 (en partie) → ch. 5 |
 | Qui est Sept ? | Fleurs ; elle sent les Éclats ; elle entend pleurer | Ch. 5 (mémoire) → finale |
-| Qui est Lysa ? | Ch. 1 : le prénom du héros, la prière de l'Aube, la marque au poignet, le lit vide, la lettre d'Aldren (voir « Les indices plantés ») ; plus tard : guet le soir du meurtre | Ch. 4 (à confirmer) |
-| Qui est le héros ? | Lettres d'Amaëlle ; dernier mot d'Aldren ; cristal d'Éveil « éteint », pas « faible » | Ch. 6 |
+| Qui est Lysa ? | Ch. 1 : le prénom du héros, la prière de l'Aube, la marque au poignet, le lit vide, la lettre d'Aldren (voir « Les indices plantés ») ; plus tard : guet le soir du meurtre | Ch. 4 (trahison) |
+| Qui est le héros ? | Lettres d'Amaëlle ; dernier mot d'Aldren ; cristal d'Éveil « éteint », pas « faible » | Ch. 5 |
 | Qui est le père du héros ? | L'épée brisée chez Aldren ; le cadre vide entre les Astraux ; Sorrel ; les derniers mots d'Aldren ; la 1re lettre d'Amaëlle | Non décidé (mystère long) |
 | Qui a ouvert la Brèche Rouge de Valcreux ? | La carte de Gorn au cercle rouge ; le cristal rouge vide ; Sept : « Quelqu'un l'a ouverte » | Non décidé |
-| Qui est Séraphin ? | Il n'a jamais été vu vieillir ; tous les portraits des Hiérophantes ont **le même regard** ; il dit « mon enfant » comme Ordo dans le rêve du ch. 2 | Ch. 6 |
-| Qui est le Voyageur Gris ? | Le vent se lève toujours quand il part ; ses contes parlent de « mes sœurs » | Ch. 6 |
-| La Reine Pâle est-elle maléfique ? | Ses morts n'attaquent jamais les villages, seulement les expéditions vers Ascalon | Ch. 7 |
+| Qui est Séraphin ? | Il n'a jamais été vu vieillir ; tous les portraits des Hiérophantes ont **le même regard** ; il dit « mon enfant » comme Ordo dans le rêve du ch. 2 | Ch. 5 |
+| Qui est le Voyageur Gris ? | Le vent se lève toujours quand il part ; ses contes parlent de « mes sœurs » | Ch. 5 |
+| La Reine Pâle est-elle maléfique ? | Ses morts n'attaquent jamais les villages, seulement les expéditions vers Ascalon | Ch. 6 |
 
 ---
 
@@ -442,14 +449,14 @@ Une bonne recompense pour la fin de chapitre, onn devrai donner quelque chose de
 | Région | Quête | Ce qu'elle raconte |
 |---|---|---|
 | Val d'Aube | *La lettre jamais envoyée* | Un vieux soldat de Pierrelune, un fils parti à la Guilde : Tomas, le coéquipier de Kael. |
-| Val d'Aube | *Le loup blanc* | Épargner une louve : elle revient au chapitre 7 avec une meute pour t'aider dans les Terres Brisées. |
+| Val d'Aube | *Le loup blanc* | Épargner une louve : elle revient au chapitre 6 avec une meute pour t'aider dans les Terres Brisées. |
 | Ombrebrume | *Le moine qui ne veut pas se réveiller* | Son rêve est plus heureux que sa vie. Le réveiller ou le laisser. |
 | Korrun | *Le marteau du père* | Une forgeronne Korrish veut forger l'arme de son père mort. Elle forge ta première arme Exotique. |
 | Sahr'Ka | *Le frère de l'arène* | La quête personnelle de Garrek : retrouver la famille de l'ami qu'il a tué. |
 | Côte | *La bouteille de 1 000 ans* | Un message d'Ascalon dans une bouteille : la dernière lettre de Lira, la fille d'Ordo. Elle sert dans le dialogue final avec Séraphin (une option unique). |
 | Archipel | *La cartographe aveugle* | Dessiner la carte d'une île qui n'existe que la nuit. |
 | Val d'Aube | *L'épée d'Aldren* | Rebâtir la forge de Valcreux après la Brèche Rouge et reforger l'épée d'Aldren. |
-| Partout | *La Mèche* | Aider (ou dénoncer) le réseau clandestin des Ternes, les Sans-Talent. Ils peuvent se soulever au chapitre 7 à tes côtés… ou être écrasés. |
+| Partout | *La Mèche* | Aider (ou dénoncer) le réseau clandestin des Ternes, les Sans-Talent. Ils peuvent se soulever au chapitre 6 à tes côtés… ou être écrasés. |
 
 ---
 

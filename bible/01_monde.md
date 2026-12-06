@@ -100,22 +100,42 @@ Depuis, des **Brèches** (portails) s'ouvrent partout. Derrière chacune, il y a
 
 L'**Église de l'Aube** enseigne que les dieux sont partis à cause des péchés des mortels. Elle affirme qu'ils reviendront le jour où le monde sera « purifié ».
 
-La **Guilde des Arpenteurs/#* heros ou avantureux, ou autre chose**  explore et ferme les Brèches. Elle classe ses membres par rang :
+La **Guilde des Arpenteurs** explore et ferme les Brèches. Elle classe ses membres par rang.
 
-| Rang | Niveau | #*Rang inspirés de solo leveling, recherche.
-|---|---|
-| **Fer** | Débutant |
-| **Cuivre** | — |
-| **Argent** | — |
-| **Or** | — |
-| **Mithril** | — |
-| **Astral** | Légendes vivantes ; 3 en activité seulement. |
+> 💬 « Guilde des Arpenteurs : héros ou aventuriers, ou autre chose ? » → On garde **Arpenteurs** en attendant ta réponse. Propositions :
+> - **Guilde des Arpenteurs** : « arpenter », c'est parcourir et mesurer. Original et médiéval. Va bien avec le Rituel « Le pas de l'Arpenteur ». Moins clair au premier coup d'œil.
+> - **Guilde des Aventuriers** : tout le monde comprend tout de suite. Mais on le voit dans beaucoup de jeux.
+> - **Guilde des Chasseurs de Brèches** : dit exactement ce qu'ils font. Proche des « chasseurs » de Solo Leveling. Un peu long (on dirait vite « les Chasseurs »).
+> - **Guilde des Veilleurs** : plus sombre, des gardiens du monde. Moins « aventure », plus « protection ».
+>
+> Question posée dans `FEUILLE_DE_ROUTE.md` (partie 2).
+
+| Rang | Plaque | Qui | Brèches de ce rang |
+|---|---|---|---|
+| **Fer** | Plaque de fer | Débutants. Tout nouvel inscrit commence ici (le héros, au chapitre 1). | Petites Brèches : quelques monstres, un petit boss (la Crypte des Racines, le Puits aux Rats). |
+| **Cuivre** | Plaque de cuivre | Confirmés. Le premier vrai pas (le héros y est promu à la fin du chapitre 1). | Brèches d'une journée, danger réel. |
+| **Argent** | Plaque d'argent | Vétérans. Chefs d'équipe dans une ville. | Brèches qui peuvent menacer un village. |
+| **Or** | Plaque d'or | Élite. Les équipes célèbres (les **Faucons d'Aubenor**). | Brèches qui peuvent raser une ville. |
+| **Mithril** | Plaque de mithril | Champions d'un royaume. Quelques dizaines dans tout Eryndor. | Brèches qui menacent une région. |
+| **Astral** | Étoile de cristal | Légendes vivantes ; **3 en activité seulement** (dont le Grand-Maître Corwin). | Les pires Brèches. On mobilise tout un royaume. |
+| **Hors classe** | Aucune plaque | Pas un vrai rang : un titre, au-dessus des Astraux, pour quelqu'un que les rangs ne peuvent plus mesurer. Officiellement, **personne** aujourd'hui. Les vieux contes en parlent. | Toutes. |
+
+**Les règles des rangs** (inspirées de Solo Leveling, adaptées) :
+- Les **Brèches sont classées avec les mêmes rangs**. Les **Mesureurs** de la Guilde estiment leur force (au cristal, selon l'énergie qui en sort).
+- On entre dans une Brèche **de son rang**. Un rang au-dessus : **seulement en équipe**, avec un chef de ce rang.
+- Une Brèche peut être **mal classée**, ou **changer** d'un coup (comme la Brèche Rouge de Valcreux). C'est le plus grand danger du métier.
+- Le rang est donné à l'**inscription** (cristal + épreuve). Il **monte rarement** : il faut des exploits prouvés, validés par un Grand-Maître (le héros passe Cuivre devant Corwin).
+- Une **réévaluation** (repasser au grand cristal pour sauter des rangs) est **très rare**. La plupart des Arpenteurs finissent leur vie à leur rang de départ, ou un seul au-dessus. Le héros, lui, monte trop vite : ça fait parler, et ça inquiète l'Église.
+- Attention : « prodige Or » (Kael) parle de la **lueur du cristal à l'Éveil**, pas du rang de la Guilde.
+
+> 💬 « Des rangs inspirés de Solo Leveling : faire une recherche. » → Recherche faite (`recherche/rangs.md`). Adapté **sans copier** : des métaux au lieu des lettres E à S, des Brèches classées du même rang, une promotion rare, et un titre « hors classe » au-dessus des Astraux (comme les chasseurs « de niveau national »). Le chapitre 1 ne change pas (Fer, puis Cuivre ; les Faucons sont de rang Or).
 
 Chaque enfant passe à 16 ans la **Cérémonie d'Éveil** : un cristal de l'Église mesure son « affinité » à la magie, appelée la Trame.
 Le héros n'a rien fait briller. Il est classé **Sans-Talent**, comme environ **un enfant sur cinq**. Les Sans-Talent forment une vraie couche de la société :
 - on les appelle avec mépris les « **Ternes** » ;
 - ils sont porteurs, mineurs, serviteurs, et n'ont pas le droit d'entrer à la Guilde comme combattants ;
-- certains se révoltent : une organisation clandestine, **la Mèche**, lutte pour leurs droits (des quêtes et des PNJ marquants en sortiront #* et sertents, très 1 ou 3 sont puissants sans magie, inspiré de jujutsu kaisen.) ;
+- certains se révoltent : une organisation clandestine, **la Mèche**, lutte pour leurs droits (des quêtes et des PNJ marquants en sortiront) ;
+  - 💬 « Et certains, très peu (1 à 3), sont puissants sans magie, inspiré de Jujutsu Kaisen. » → Ajouté : **3 membres de la Mèche**, sans aucune magie, mais au corps entraîné à l'extrême (Oswin, Agathe, le vieux Tobias). Détails et où les croiser : `02_personnages.md`, partie « La Mèche » ;
 - l'Église les dit « oubliés des dieux ».
 
 Le héros n'est donc **pas** « l'unique faible » : il est un Terne parmi des milliers. Ce qui le rend unique, c'est le Système, et pourquoi lui (un Vide, ce qui est différent d'un simple Terne : voir le secret).
@@ -133,9 +153,10 @@ Je n'aime pas trop cette histoire de lisseurs, et tisser, je ne sais meme pas ce
    - Chaque Brèche fermée, chaque boss vaincu, nourrit le Métier d'essence divine. Le héros en reçoit une petite part : c'est l'**expérience**. L'âme du dieu, elle, reste **enfermée dans le Système**.
    - Le boss laisse un **Éclat** : un cristal froid, sans conscience. Il sert **seulement à améliorer les objets** (comme un enchantement).
    - **Monter de niveau, c'est achever un dieu, morceau par morceau.**
-6. #* cette idée me plait, le seul# Un Tisseur a survécu, **Ordo Ascaris**. Depuis mille ans, il se fait appeler **Séraphin**, Grand Hiérophante de l'Église de l'Aube.
+6. Un Tisseur a survécu, **un seul** : **Ordo Ascaris**. Depuis mille ans, il se fait appeler **Séraphin**, Grand Hiérophante de l'Église de l'Aube.
    Les « miracles » de l'Église sont de l'essence volée à Aurel, dont il garde le cœur enchaîné sous la cathédrale.
    Il veut terminer la récolte et devenir **le seul dieu**.
+   > 💬 « Cette idée me plaît : le seul. » → Confirmé : Ordo est le **seul** Tisseur encore vivant. (Morvane a traversé la Rupture, mais en devenant une liche, une morte : elle n'est plus vraiment une Tisseuse.)
 
 ---
 
@@ -278,7 +299,7 @@ Chaque région correspond à un **chapitre** de l'histoire et à un **Primordial
 - **Boss :** **La Marée qui se Souvient**, Vaëlis qui revit sans fin le raz-de-marée.
 - **Événement :** **grande révélation n° 1**. Le Système est le Métier à Dieux. Monter de niveau tue les dieux. Sauvetage de Sept. Garrek peut mourir ici.
 
-### 5.6 Archipel Céleste (chapitre 6) — Zéphyrine
+### 5.6 Archipel Céleste (chapitre 5, 2e partie) — Zéphyrine
 
 - **Paysage :**
   - îles flottantes, cascades qui tombent dans le vide ;
@@ -293,7 +314,7 @@ Chaque région correspond à un **chapitre** de l'histoire et à un **Primordial
 - **Boss :** **Le Roc Sans Ailes**, un oiseau-dieu enchaîné, et le **duel contre Kael**.
 - **Événement :** **grande révélation n° 2**. Le Voyageur Gris est Zéphyrine. Séraphin est Ordo Ascaris. Et le héros n'est pas un accident : c'est un **Réceptacle** fabriqué pour que Séraphin puisse un jour **prendre son corps**.
 
-### 5.7 Terres Brisées et Aubenor (chapitre 7 + finale) — Aurel
+### 5.7 Terres Brisées et Aubenor (chapitre 6, avec la finale) — Aurel
 
 - **Paysage :**
   - un continent fissuré ;

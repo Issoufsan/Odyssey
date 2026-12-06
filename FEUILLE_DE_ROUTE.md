@@ -50,6 +50,8 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
   - → Ta réponse :
 - ❓ **La « prière de l'aube »** (un Rituel donné par l'Église, qui nourrit en secret le Système de Séraphin) : on la garde ?
   - → Ta réponse :
+- ❓ **Le nom de la Guilde** : on garde « **Arpenteurs** » (original, médiéval, va avec le Rituel « Le pas de l'Arpenteur ») ? Ou « **Aventuriers** » (clair pour tous, mais très courant), « **Chasseurs de Brèches** » (dit ce qu'ils font, proche de Solo Leveling), « **Veilleurs** » (plus sombre, des gardiens) ? Ou un autre nom ? Détails dans `bible/01_monde.md`.
+  - → Ta réponse :
 
 - ✅ (répondu) **L'histoire sans absorption : fins mises de côté, on se concentre sur le chapitre 1.**
   - **L'idée centrale :** quand le héros bat un fragment de dieu, le Système récolte **tout seul** son âme et la garde prisonnière. Ce n'est plus un choix du joueur. Le Système ment pour pousser le héros à tuer et à choisir la force.

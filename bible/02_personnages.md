@@ -41,7 +41,7 @@
 | Chapitre 2 | Il commence à **flatter** : *« Excellent travail, Hôte. »* |
 | Chapitre 3 | Des messages bizarres, effacés aussitôt : *« Récolte à 2,1 %. »* |
 | Chapitre 5 | Il **ment** pour te pousser à tuer : il dit que les boss « ne souffrent pas », il double les récompenses quand tu achèves un fragment de dieu, et il te pousse vers la force dans les choix clés (poursuivre, tuer, combattre). |
-| Chapitre 6 | Une deuxième voix apparaît, plus douce : c'est **Nyxa**, enfermée dans le Système depuis le chapitre 2. Elle essaie de te prévenir. |
+| Chapitre 5 (2e partie) | Une deuxième voix apparaît, plus douce : c'est **Nyxa**, enfermée dans le Système depuis le chapitre 2. Elle essaie de te prévenir. |
 
 **Vérité :** le Système est le Métier à Dieux d'Ascalon. Séraphin y a laissé une **porte dérobée** pour prendre le contrôle du corps de l'Hôte quand la récolte atteindra 100 %. Chaque fragment de dieu vaincu y reste prisonnier.
 
@@ -58,7 +58,7 @@
 | **Caractère** 💬 | **Belle, vive, mystérieuse.** Douée en tout : l'arc, les serrures, la cuisine, le chant, les fléchettes. Elle rit beaucoup, mais elle parle très peu d'elle. Elle **s'ouvre lentement**, au fil du jeu. |
 | **Passé** | Orpheline de la guerre, recueillie par l'orphelinat de l'Église. Elle est un **Œil de l'Aube** : une espionne, envoyée pour surveiller le héros dès qu'il a reçu le Système. |
 | **Objectif** | Au début, sa mission. Puis, de plus en plus, le héros. |
-| **Évolution** 💬 | Elle **trahira** le héros. Au chapitre 1 : **seulement la relation et des indices**. Quand : **chapitre 2** (message du 2026-12-06) ou **chapitre 4** (note dans `03_scenario.md`) : à confirmer. Avant, elle **doute** ; à la fin, elle y est **obligée**, pas par quelqu'un, mais par les **conséquences** et la **pression**. Elle le **regrettera** et l'**aidera** ensuite : une vraie relation à développer (romance possible). |
+| **Évolution** 💬 | Elle **trahira** le héros. Au chapitre 1 : **seulement la relation et des indices**. Quand : **chapitre 4** (décidé, à la fête des clans). Avant, elle **doute** ; à la fin, elle y est **obligée**, pas par quelqu'un, mais par les **conséquences** et la **pression**. Elle le **regrettera** et l'**aidera** ensuite : une vraie relation à développer (romance possible). |
 | **Indices** | Elle connaît trop bien les prières de l'Église. Elle s'absente la nuit. Elle a une marque de soleil au poignet, qu'elle cache. Au chapitre 1 : elle connaît le prénom du héros et Sept avant qu'on les lui présente, et elle lit la lettre d'Aldren (liste dans `03_scenario.md`). |
 
 ### Mirelle Aubépine — l'érudite (rejoint au chapitre 2)
@@ -95,8 +95,8 @@
 ### Les départs et retrouvailles
 
 Les compagnons ne restent pas tous collés au héros. À certains moments, l'un d'eux **part vivre sa propre aventure** (et on le retrouve plus tard, changé, avec ce qu'il a vécu) :
-- **Mirelle** part seule fouiller l'Académie d'Aubenor (chapitres 5 à 6). On la retrouve emprisonnée, ou devenue chercheuse de l'Église, selon ce que tu lui as dit avant son départ.
-- **Garrek** (s'il survit) part libérer son clan (chapitre 6), et revient avec des guerriers Vargs pour la guerre du chapitre 7.
+- **Mirelle** part seule fouiller l'Académie d'Aubenor (chapitre 5). On la retrouve emprisonnée, ou devenue chercheuse de l'Église, selon ce que tu lui as dit avant son départ.
+- **Garrek** (s'il survit) part libérer son clan (fin du chapitre 5), et revient avec des guerriers Vargs pour la guerre du chapitre 6.
 - **Lysa**, après sa trahison, a son **arc de retrouvailles** : on la retrouve à Bastion-Gris, et on vit tout un épisode avec elle (fuite, confiance à reconstruire) avant de décider de son sort.
 
 ### Héloïse de Valtheris — la princesse (optionnelle, chapitre 3)
@@ -124,7 +124,7 @@ Les compagnons ne restent pas tous collés au héros. À certains moments, l'un 
 | **Coéquipiers** | **Brenna** (archère, elle a honte d'avoir fui) et **Tomas** (porteur de bouclier, fils du vieux Mathurin de Pierrelune). |
 | **Au chapitre 1** 💬 | Le héros revient vivant : le mensonge de Kael éclate devant la Guilde et devant son père. La nuit suivante, **il disparaît**. On l'a vu sur les marches de la cathédrale avec un prêtre en blanc. Mot laissé : *« Je reviendrai quand je vaudrai quelque chose. »* |
 | **⚠ À ne pas oublier** | Kael **reviendra dans un futur chapitre sur « les Transformés »**. Sa « greffe d'Éclat » est **en suspens** : on garde pour l'instant la **lame sertie d'un Éclat** (règle « Éclats = objets »), à revoir avec ce chapitre. |
-| **Évolution** (ancienne piste, à revoir) | Le héros le dépasse ; humilié, il accepte la **Bénédiction de l'Aube** (une lame bénie, sertie d'un Éclat d'Aurel). Il devient **Champion de l'Aube** : puissant, mais l'Éclat le ronge. Duel au chapitre 6. Ensuite : **rédemption** ou **boss** dans la finale. |
+| **Évolution** (ancienne piste, à revoir) | Le héros le dépasse ; humilié, il accepte la **Bénédiction de l'Aube** (une lame bénie, sertie d'un Éclat d'Aurel). Il devient **Champion de l'Aube** : puissant, mais l'Éclat le ronge. Duel au chapitre 5. Ensuite : **rédemption** ou **boss** dans la finale. |
 
 ---
 
@@ -170,6 +170,16 @@ Une équipe célèbre, envoyée d'Aubenor par Corwin pour enquêter sur la nuit 
 | **Maître Gaspard** | Chef des carriers de Pierrelune. |
 | **Le vieux Mathurin** | Ancien soldat de Pierrelune, père de Tomas. |
 | **Nell** | Lavandière du bas quartier de Hautegarde, membre de la Mèche. |
+
+### La Mèche (les Ternes révoltés)
+
+Le réseau clandestin des Ternes (les Sans-Talent). La plupart de ses membres sont des gens simples : lavandières, mineurs, porteurs. Mais **trois** d'entre eux sont devenus **très puissants sans aucune magie**. Ce sont des Ternes : le cristal de l'Éveil n'a fait qu'une petite lueur. Leur force vient d'un **corps entraîné à l'extrême**, pendant des années (idée inspirée du personnage sans énergie occulte de *Jujutsu Kaisen*, sans le copier). Pour l'Église, c'est une insulte vivante : on peut être fort sans la « bénédiction » de la Trame.
+
+| Nom | Rôle | Une phrase | Où le croiser |
+|---|---|---|---|
+| **Oswin Taillefer**, « le Mulet » | Garde du corps des chefs de la Mèche. Ancien porteur de la Guilde : 20 ans à porter des sacs dans les Brèches. Il soulève une charrette seul et arrête une lame à mains nues. Calme, lent, gentil. | *« La magie, ça s'épuise. Mes bras, non. »* | Chapitre 1 : seulement **aperçu** (une grande silhouette qui surveille Nell, dans la quête *La Mèche*). On lui parle au chapitre 2 ou 3. |
+| **Agathe Sans-Lueur** | La lame de la Mèche. Duelliste à la lance ferrée, très rapide. Elle a battu en duel un Arpenteur de rang Argent, en public : l'Église la recherche. Fière, dure, drôle quand elle a bu. | *« Ils disent que les dieux m'ont oubliée. Tant mieux : je ne leur dois rien. »* | Plus tard (chapitre 3, à Korrun, où elle se cache chez les mineurs). Elle peut combattre aux côtés du héros pendant le soulèvement des Ternes (chapitre 6). |
+| **Le vieux Tobias** | Maître d'armes. Il entraîne les Ternes en secret, dans une cave sous les lavoirs de Hautegarde (« la Cave »). Il attrape une flèche en vol. | *« Respire. Puis frappe. Le reste, c'est du bruit. »* | Après le chapitre 1, si on a **aidé** la Mèche : on peut s'entraîner avec lui (un Rituel possible, donné par un PNJ comme toujours). |
 
 ---
 
