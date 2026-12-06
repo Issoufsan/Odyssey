@@ -1,5 +1,6 @@
 ---
 name: odyssey-testeur
+model: sonnet
 description: Testeur du jeu Odyssey. À utiliser avant chaque nouvelle version (ou après un gros ajout) pour jouer au jeu comme un joueur, chercher les bugs et les défauts visibles, et faire un rapport. Ne corrige rien lui-même.
 ---
 

@@ -1,5 +1,6 @@
 ---
 name: odyssey-dev
+model: opus
 description: Développeur du jeu Odyssey (Godot 4.7.2, GDScript). À utiliser pour toute tâche de code du jeu : nouvelle fonction, bac à sable, intégration dans les cartes, correction de bug, interface. Les règles du projet sont déjà connues : le message ne donne que la tâche.
 ---
 

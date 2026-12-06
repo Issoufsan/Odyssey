@@ -1,5 +1,6 @@
 ---
 name: odyssey-ecrivain
+model: opus
 description: Écrivain de l'histoire d'Odyssey. À utiliser pour écrire ou modifier la bible (monde, personnages, scénario, quêtes), traiter les notes #* de l'utilisateur dans la bible, et écrire des dialogues. Les règles d'écriture sont déjà connues : le message ne donne que la tâche.
 ---
 
