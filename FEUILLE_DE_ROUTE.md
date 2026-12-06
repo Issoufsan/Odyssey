@@ -9,7 +9,7 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 ---
 
 ## 📍 REPRISE (mis à jour à chaque étape : si Claude s'arrête d'un coup, tout est ici)
-- **Dernière mise à jour :** 2026-12-06, nuit. **Mode : AUTO.**
+- **Dernière mise à jour :** 2026-12-06, nuit. **Mode : DUO.**
 - **Enregistré sur GitHub :** v0.1 ; sac, coffres, animaux, lampes, combat + cœurs, éléments ; village d'essai (F1/F2/F12) ; émotes et marqueurs de quête ; boîte de dialogue corrigée ; créateur fixe + Annuler ; **menu de départ (développeur)** + « Commencer l'histoire » ; look rechargé ; **1 703 sons et musiques** ; **110 packs graphiques LPC** (261 tests).
 - **Aussi enregistré :** chapitre 1 détaillé (bible) ; sons dans le jeu + juke-box ; boutique + journal (J) ; météo + saison (F11) ; décors plus vivants (307 tests).
 - **En cours (3 agents, NON enregistrés) :** 1. combat complet (niveaux, points de stats, monstres visibles, butin) ; 2. sauvegarde (3 parties, menu pause Échap, autels) ; 3. dialogues à choix + affinités.
@@ -71,7 +71,7 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 ## 🔀 MODES DE TRAVAIL 💬 (2026-12-06)
 - **MODE AUTO** : Claude travaille seul et avance en boucle, sans rien te demander (règles ci-dessous). Il te dit ce qu'il a fait et quoi tester.
 - **MODE DUO** : comme avant : questions, choix, explications, validation.
-- Tu changes de mode en écrivant simplement « MODE AUTO » ou « MODE DUO ». **Mode actuel : AUTO.**
+- Tu changes de mode en écrivant simplement « MODE AUTO » ou « MODE DUO ». **Mode actuel : DUO.**
 
 ## 🌙 TRAVAIL EN AUTONOMIE (= MODE AUTO)
 - Claude avance seul vers la **version 1 complète**, **sans l'archiver** : tu la testeras.
