@@ -128,7 +128,7 @@ La **Guilde des Arpenteurs** explore et ferme les Brèches. Elle classe ses memb
 - Une **réévaluation** (repasser au grand cristal pour sauter des rangs) est **très rare**. La plupart des Arpenteurs finissent leur vie à leur rang de départ, ou un seul au-dessus. Le héros, lui, monte trop vite : ça fait parler, et ça inquiète l'Église.
 - Attention : « prodige Or » (Kael) parle de la **lueur du cristal à l'Éveil**, pas du rang de la Guilde.
 
-> 💬 « Des rangs inspirés de Solo Leveling : faire une recherche. » → Recherche faite (`recherche/rangs.md`). Adapté **sans copier** : des métaux au lieu des lettres E à S, des Brèches classées du même rang, une promotion rare, et un titre « hors classe » au-dessus des Astraux (comme les chasseurs « de niveau national »). Le chapitre 1 ne change pas (Fer, puis Cuivre ; les Faucons sont de rang Or).
+> 💬 « Des rangs inspirés de Solo Leveling : faire une recherche. » → Recherche faite (`recherche/rangs.md`). Adapté **sans copier** : des métaux au lieu des lettres E à S #* justement, je voulais des lettre, plus simple à comprendre, ce systeme n'apartien pas à solo leveling, c'est ce que tu crois?, des Brèches classées du même rang, une promotion rare, et un titre « hors classe » au-dessus des Astraux (comme les chasseurs « de niveau national »). Le chapitre 1 ne change pas (Fer, puis Cuivre ; les Faucons sont de rang Or).
 
 Chaque enfant passe à 16 ans la **Cérémonie d'Éveil** : un cristal de l'Église mesure son « affinité » à la magie, appelée la Trame.
 Le héros n'a rien fait briller. Il est classé **Sans-Talent**, comme environ **un enfant sur cinq**. Les Sans-Talent forment une vraie couche de la société :

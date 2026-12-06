@@ -9,7 +9,44 @@
 
 ## ✏️ PROCHAIN RAPPORT (écris ici)
 
--
+- (vide : écris ton prochain rapport ici)
+
+---
+
+## Rapport du 2026-12-07 (ton texte corrigé, et mes réponses)
+
+💬 « La création du héros dans le mode test n'est pas très recherchée : l'interaction se fait sur une porte. Elle devrait au moins être à l'intérieur, sur autre chose. »
+→ 🔨 Décidé : un **miroir** dans l'Atelier (un vrai intérieur). Et dans le jeu, un **menu du héros à onglets** pour changer l'équipement, la tenue et voir ses pouvoirs.
+
+💬 « Pas de menu de pause, retour au menu jusqu'à aujourd'hui. »
+→ 🔨 En cours (agent sauvegarde) : **Échap** = menu pause (Reprendre, Sauvegarder, Journal, Réglages, Retour au menu principal).
+
+💬 « Les PNJ doivent réagir à la météo : rentrer, se cacher, en parler (pour la v1). » / « La météo marche, même si elle n'affecte ni les PNJ ni l'environnement. »
+→ 🔨 Pour l'instant, seuls les villageois qui se **promènent** rentrent (on le voit surtout au bac à sable météo, avec Pia) : à Valcreux il y en a peu, donc ça ne se voit presque pas. Décidé : **certains** rentrent (les rues se vident un peu), les autres **en parlent**, **changent d'allure** (ils courent, mettent un capuchon) et **le monde change** (flaques après la pluie, arbres et herbes qui bougent au vent, oiseaux qui se cachent).
+
+💬 « Je ne peux toujours pas tester le système de choix de réponses, c'est une base du jeu. »
+→ 🔨 En cours (agent dialogues) : choix de réponses + liens avec les personnages, au bac à sable puis à Valcreux.
+
+💬 « La musique n'est pas mal, ça marche. »
+→ ✅ Merci !
+
+💬 « Il n'y a pas d'animation pour l'eau possible ? » / « Pas d'animation de vent, d'herbes. »
+→ 🔨 Décidé : **eau animée** (courant, reflets) et **herbes qui s'écartent** au passage du héros. Le vent dans les arbres vient avec la météo.
+
+💬 « Très bien, les animaux qui s'envolent quand on s'approche ; il devrait y en avoir plus, surtout dans les forêts. Ça a du potentiel. »
+→ ⬜ Noté : plus d'oiseaux, papillons, lucioles, surtout en forêt (avec les zones du Bois des Murmures).
+
+💬 « On devrait pouvoir marcher sur des objets, sinon ce sont des obstacles. C'est pas mieux ? »
+→ 🔨 Décidé : **petits objets = on passe** (fleurs, pots, outils, petites caisses), **gros = obstacle** (charrettes, tonneaux, tas de bois, puits, étals).
+
+💬 « Dans la boutique : l'image de la pièce (coût), en rouge si on n'a pas assez. Le prix en premier (sous le nom), puis les avantages, puis la description. Savoir le nombre maximum par case (?/?). »
+→ 🔨 Décidé. Maximum **selon l'objet** (comme Minecraft) : 99 pour les petits objets, 20 pour les potions, 1 pour les armes et armures ; affiché « 12/99 ».
+
+💬 « La mission du test : après avoir donné le pain, elle nous demande de dire à la vendeuse qu'elle a aimé le pain. C'est inutile d'en faire une étape : on peut le faire, mais ça ne doit pas être marqué dans le jeu, ce sont des détails. Avoir ce genre de quête dans le journal, visible à tout moment, dans un menu, sinon on serait obligé de faire des allers-retours. »
+→ 🔨 D'accord : la quête se **termine en donnant le pain** ; parler ensuite à la vendeuse reste possible (petit bonus d'amitié) mais n'est **pas une étape**. Le journal (J) est visible à tout moment, et il sera aussi un onglet du menu du héros.
+
+💬 (bible) « Je voulais des lettres, plus simples à comprendre ; ce système n'appartient pas à Solo Leveling, c'est ce que tu crois ? »
+→ Tu as raison : les rangs en lettres viennent des notes d'école, beaucoup de jeux et de mangas les utilisent. Décidé : **E, D, C, B, A, S**, avec un « **+** » possible (ex. B+), et des rangs **au-dessus du S**.
 
 ---
 
