@@ -35,6 +35,18 @@ Un « token », c'est un petit morceau de texte (environ 3 à 4 lettres). Chaque
 - Pour mettre en pause : écrire « pause après les tâches en cours » quand c'est possible, plutôt qu'un arrêt immédiat.
 - Tes rapports peuvent rester comme ils sont : ils sont courts et très utiles.
 
+## 5. La mémoire de la conversation (ta question du 2026-12-07)
+💬 « Pour la mémoire de cette conversation, très longue : tu relis tout ? J'ai vu 30 % de tokens partis en 5 minutes. »
+- **Oui** : à chaque message, tout l'historique de la conversation est renvoyé au modèle. Une partie est « en cache » (moins chère), mais plus la conversation est longue, plus **chaque** message coûte. Quand elle devient trop longue, elle est résumée automatiquement (c'est déjà arrivé plusieurs fois ici).
+- Les 30 % en 5 minutes viennent surtout des **agents relancés** (chacun relit les fichiers et le code avant de reprendre), plus la longueur de la conversation.
+- **Ma vraie mémoire n'a pas besoin de la conversation** : elle est dans des fichiers que je relis au début de chaque séance :
+  1. ma mémoire personnelle (tes préférences, les modes, les règles) ;
+  2. `CLAUDE.md` du projet (règles et touches) ;
+  3. la section **📍 REPRISE** de la feuille de route (ce qui est fait, en cours, à faire) ;
+  4. les agents Odyssey (les règles sont dans leur system prompt).
+- **Donc la meilleure économie** : quand une étape est **enregistrée** et que REPRISE est à jour, **commencer une nouvelle conversation** (taper `/clear`), puis écrire « reprendre ». Je repars de REPRISE, sans relire des heures d'historique. Je te dirai à chaque fois : « ✅ bon moment pour /clear ».
+- Je garde aussi mes messages et mes commandes plus courts.
+
 ## Sources (conseils de la communauté, gains annoncés non vérifiés)
 - [7 Practical Ways to Reduce Claude Code Token Usage (KDnuggets)](https://kdnuggets.com/7-practical-ways-to-reduce-claude-code-token-usage)
 - [9 Ways to Cut Token Consumption in Claude Code (Composio)](https://composio.dev/content/ways-to-cut-token-consumption-in-claude-code)
