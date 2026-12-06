@@ -9,7 +9,7 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 ---
 
 ## 📍 REPRISE (mis à jour à chaque étape : si Claude s'arrête d'un coup, tout est ici)
-- **Dernière mise à jour :** 2026-12-06, nuit. **Mode : DUO.**
+- **Dernière mise à jour :** 2026-12-06, nuit. **Mode : AUTO.**
 - **Enregistré sur GitHub :** v0.1 ; sac, coffres, animaux, lampes, combat + cœurs, éléments ; village d'essai (F1/F2/F12) ; émotes et marqueurs de quête ; boîte de dialogue corrigée ; créateur fixe + Annuler ; **menu de départ (développeur)** + « Commencer l'histoire » ; look rechargé ; **1 703 sons et musiques** ; **110 packs graphiques LPC** (261 tests).
 - **En cours (5 agents, NON enregistrés) :**
   1. chapitre 1 détaillé dans la bible (étapes, quêtes, mini-final à Valcreux) ;
@@ -63,7 +63,7 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 ## 🔀 MODES DE TRAVAIL 💬 (2026-12-06)
 - **MODE AUTO** : Claude travaille seul et avance en boucle, sans rien te demander (règles ci-dessous). Il te dit ce qu'il a fait et quoi tester.
 - **MODE DUO** : comme avant : questions, choix, explications, validation.
-- Tu changes de mode en écrivant simplement « MODE AUTO » ou « MODE DUO ». **Mode actuel : DUO.**
+- Tu changes de mode en écrivant simplement « MODE AUTO » ou « MODE DUO ». **Mode actuel : AUTO.**
 
 ## 🌙 TRAVAIL EN AUTONOMIE (= MODE AUTO)
 - Claude avance seul vers la **version 1 complète**, **sans l'archiver** : tu la testeras.
@@ -201,6 +201,8 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 ## 💡 IDÉES (pas encore décidées)
 
 > Ajoute ici tes idées : on décidera ensemble quand les faire.
+- Une barre, pour recuperer de la force, pour courir. En gros, ne pas pouboir courir à l'infini, cela rendra le jeu plus réaliste?
+
 
 - 💬 **Émotes et marqueurs** (« les émotes ont du potentiel ») : « ! » doré = mission, « ? » = rendre compte, émotions dans la journée (peur, chant, colère, sommeil), réactions à tes actions. Inspiré de Stardew Valley et Pokémon. → ⬜ Prévu (v0.2).
 - 💬 **Monde vivant** : beaucoup d'objets et d'animaux, variés selon le lieu (village, ville, région, maison). → ⬜ Grand stock d'objets LPC à télécharger.
@@ -271,6 +273,9 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
   - Rituels du Système : débloqués seulement par des PNJ, quand on accepte ; certains avec la récompense annoncée.
   - Guidage : journal + marqueurs dorés + panneaux.
   - Après la catastrophe : maisons brûlées, cicatrice de la Brèche, reconstruction, musique triste, quêtes secondaires (l'histoire principale s'arrête là).
+- 💬 **Sept, quand elle ne suit pas** : ça dépend du moment ; fatiguée après un trajet ou un événement, elle se repose à la maison du héros ou à l'auberge. Idée : on revient, elle n'est pas là, on la cherche, stressé… elle était dans un restaurant qu'elle adore, ou avec un nouvel ami. Pendant la catastrophe de Valcreux, elle est avec le héros et sent la Brèche.
+- 💬 **Le héros parle seulement par des choix de réponses** : élément important pour les relations.
+- 💬 **Lysa trahit au chapitre 2** (au chapitre 1 : relation + indices).
 - 💬 **Décors** : Hautegarde = forteresse vivante ; météo + une saison par chapitre (fin de l'été / début de l'automne au chapitre 1) ; la Mine Chantante = cristaux qui chantent.
 - 💬 **Bases à polir d'abord** : boutique + journal de quêtes, sons dans le jeu (Claude choisit les musiques ; un juke-box au village d'essai pour tout écouter), météo + saison au bac à sable, Valcreux/champs/lisière plus vivants avec les nouveaux décors.
 - 💬 **Jeu** : monstres visibles sur la carte (+ hasard dans les herbes et les donjons) ; points de stats à répartir à chaque niveau ; sauvegarde comme décidé (auto + libre dehors + autels dans les donjons, plusieurs parties) ; boutiques en fenêtre façon Minecraft.
