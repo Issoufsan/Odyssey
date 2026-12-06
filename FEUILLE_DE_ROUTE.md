@@ -12,7 +12,7 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 - **Dernière mise à jour :** 2026-12-06, nuit. **Mode : AUTO.**
 - **Enregistré sur GitHub :** v0.1 ; sac, coffres, animaux, lampes, combat + cœurs, éléments ; village d'essai (F1/F2/F12) ; émotes et marqueurs de quête ; boîte de dialogue corrigée ; créateur fixe + Annuler ; **menu de départ (développeur)** + « Commencer l'histoire » ; look rechargé ; **1 703 sons et musiques** ; **110 packs graphiques LPC** (261 tests).
 - **Aussi enregistré :** chapitre 1 détaillé (bible) ; sons dans le jeu + juke-box ; boutique + journal (J) ; météo + saison (F11) ; décors plus vivants (307 tests).
-- **En cours :** rien.
+- **En cours (3 agents, NON enregistrés) :** 1. combat complet (niveaux, points de stats, monstres visibles, butin) ; 2. sauvegarde (3 parties, menu pause Échap, autels) ; 3. dialogues à choix + affinités.
 - **À la reprise (Claude) :** relancer les agents coupés, vérifier tests + captures, enregistrer, donner « quoi tester ».
 - **Ensuite :** combat complet (niveaux, points de stats, monstres visibles sur la carte), sauvegarde, dialogues à choix + affinités, puis l'histoire (prologue).
 - **Questions en attente :** celles que l'agent du chapitre 1 proposera.
@@ -24,7 +24,10 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 
 > Écris une ligne ci-dessous (ou n'importe où dans le fichier, en commençant par `#*`). Les longs rapports : dans `RAPPORTS.md`.
 
-- (vide : écris ta prochaine demande ici)
+
+- Ce que je comprends pas, c'est que, commence c'est possible que je ne peux toujours pas mettre de pause pour changer les parametres, donc à chaque fois je dois relancer le jeu? Comment ça t'a échapé.
+
+- Pourquoi le dossier "donnees" est vide, quelle est sa fonction, des dossier qui n'apportent rien? revois les dossier, il faut mieux les structurer, tous. Tu peux le faire plus tard, mais tu le fait sans que je te le demande encore.
 
 **Dernières demandes traitées** (les anciennes sont tout en bas) :
 - 💬 « Quand tu reprends, reprends d'abord les tâches que tu n'as pas pu finir, puis lis mes modifications. » → ✅ C'est ce que je fais à chaque reprise (agents relancés, puis lecture complète).
@@ -35,19 +38,19 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 - 💬 « Pourquoi les raretés sont-elles dans "Ensuite" ? Elles ne seront pas dans la v1 ? » → ✅ Bonne remarque : les raretés 1 à 4 (Commune → Épique) sont **dans la v1**, les autres plus tard. Déplacé dans la partie 4.
 - 💬 « La partie Idées est trop loin : supprime-la ou déplace-la, et récupère mes idées. » → ✅ Déplacée juste après « Où on en est ».
 - 💬 Ton rapport du soir → réponses dans `RAPPORTS.md`.
-
+#* Les demandes qui datent, ou qui font partie d'une ancienne vertion devrais aller toute en bas, car la liste est long là, ça prend de l'écran. 
 ---
 
 ## ❓ 2. MES QUESTIONS POUR TOI (réponds sous chaque question)
 
 - ❓ **L'équipe célèbre de rang Or (qui sauve la Carrière de Pierrelune)** : les premiers noms ne te plaisaient pas. Dis-moi ce que tu veux : un style (sérieux, flamboyant, mystérieux, inquiétant ?), des noms plutôt courts ou des titres (« la Lame Blanche »), des hommes, des femmes, des âges différents ? Ou des personnages qui t'inspirent (autres jeux, mangas) ?
-  - → Ta réponse :
+  - → Ta réponse : Inspire toi des noms des mangas, ils sont beacoup plus insteressant et stylés. Et fait moi des propositions, ici.
 - ❓ **Le père du héros** : 3 pistes dans `bible/03_scenario.md` (A : un Arpenteur dont le nom a été effacé ; B : un Champion de l'Aube déchu, peut-être devenu un Transformé ; C : le Prophète Sans-Voix). On décide plus tard, mais laquelle te plaît le plus ?
-  - → Ta réponse :
+  - → Ta réponse : Je n'ais pas d'idée en ce moment, sois pour plus tard (de toute façon, ce n'est pas important pour la v1), sois tu me fait des propositons. Peut étre inspirés des mangas.
 - ❓ **La « prière de l'aube »** (un Rituel donné par l'Église, qui nourrit en secret le Système de Séraphin) : on la garde ?
-  - → Ta réponse :
+  - → Ta réponse : Je ne comprend pas trop la sense, donc tu peux me guider? pour changer ou me proposer, en attandant, c'est gardé.
 - ❓ **Le nom de la Guilde** : on garde « **Arpenteurs** » (original, médiéval, va avec le Rituel « Le pas de l'Arpenteur ») ? Ou « **Aventuriers** » (clair pour tous, mais très courant), « **Chasseurs de Brèches** » (dit ce qu'ils font, proche de Solo Leveling), « **Veilleurs** » (plus sombre, des gardiens) ? Ou un autre nom ? Détails dans `bible/01_monde.md`.
-  - → Ta réponse :
+  - → Ta réponse : Oui, on peux garder
 
 - ✅ (répondu) **L'histoire sans absorption : fins mises de côté, on se concentre sur le chapitre 1.**
   - **L'idée centrale :** quand le héros bat un fragment de dieu, le Système récolte **tout seul** son âme et la garde prisonnière. Ce n'est plus un choix du joueur. Le Système ment pour pousser le héros à tuer et à choisir la force.
