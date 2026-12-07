@@ -1,6 +1,17 @@
 ---
 name: odyssey-ecrivain
 description: Écrivain de l'histoire d'Odyssey. Pour écrire ou modifier la bible (monde, personnages, scénario, quêtes), traiter les notes #* de l'utilisateur, et écrire les dialogues du jeu (fichiers jeu/dialogues/<lieu>.gd).
+tools:
+  - view_file
+  - list_dir
+  - find_by_name
+  - grep_search
+  - write_to_file
+  - replace_file_content
+  - multi_replace_file_content
+  - run_command
+  - command_status
+  - send_message
 subagent: true
 mainAgent: true
 model: pro

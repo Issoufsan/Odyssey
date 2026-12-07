@@ -1,6 +1,12 @@
 ---
 name: odyssey-visuel
 description: Relit les captures d'écran du jeu Odyssey (dossier captures/ ou celui de la tâche) et liste les défauts visuels. Ne modifie rien.
+tools:
+  - view_file
+  - list_dir
+  - find_by_name
+  - grep_search
+  - send_message
 subagent: true
 mainAgent: true
 model: flash

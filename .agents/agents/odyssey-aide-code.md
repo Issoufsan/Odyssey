@@ -1,6 +1,17 @@
 ---
 name: odyssey-aide-code
 description: Aide au code du jeu Odyssey (Godot 4.7.2, GDScript), SEULEMENT pour les tâches répétitives ou mécaniques que Claude confie et relit (mettre des tests à jour, renommer, appliquer un même changement à plusieurs fichiers). Le code important et la structure sont faits par Claude.
+tools:
+  - view_file
+  - list_dir
+  - find_by_name
+  - grep_search
+  - write_to_file
+  - replace_file_content
+  - multi_replace_file_content
+  - run_command
+  - command_status
+  - send_message
 subagent: true
 mainAgent: true
 model: inherit

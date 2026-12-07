@@ -13,3 +13,4 @@ tests/sortie_complete.txt
 
 # Journal de suivi de Gemini
 outils/gemini_journal.txt
+outils/gemini_flux_brut.jsonl

@@ -33,5 +33,20 @@ echo "==== $(date +%H:%M:%S) TÂCHE ($MODELE, $MODE) : $(echo "$TACHE" | head -c
 if ! tasklist //v 2>/dev/null | grep -q "Suivi Gemini"; then   # pas encore de fenêtre de suivi ?
 	cmd //c start "Suivi Gemini" powershell -NoExit -Command "\$Host.UI.RawUI.WindowTitle='Suivi Gemini'; [Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Content -Wait -Tail 40 -Encoding UTF8 '$JOURNAL'"
 fi
-# Lancement : 40 minutes maximum ; le flux détaillé passe par gemini_suivi.py (journal + réponse finale)
-agy -p "$TACHE" --model "$MODELE" --mode "$MODE" --settings "$REGLAGES" --print-timeout 2400s --sandbox --output-format stream-json 2>&1 | python outils/gemini_suivi.py "$JOURNAL"
+# QUOTA : Gemini n'est pas illimité. On regarde ce qui reste AVANT de lancer.
+QUOTA=$(agy usage 2>/dev/null | grep "Gemini Models" | awk -F'	' '{print $2": "$3}' | tr '
+' ' ')   # ex. « Weekly Limit Remaining: 82% Five Hour Limit Remaining: 32% »
+echo "$(date +%H:%M:%S)  📊 Quota Gemini restant : $QUOTA" >> "$JOURNAL"
+MINI=$(agy usage 2>/dev/null | grep "Gemini Models" | grep -o "[0-9]*%" | tr -d '%' | sort -n | head -1)   # le plus bas des deux
+if [ -n "$MINI" ] && [ "$MINI" -lt 5 ]; then             # presque plus rien : on ne lance pas
+	echo "$(date +%H:%M:%S)  🛑 QUOTA GEMINI PRESQUE ÉPUISÉ ($MINI %) : tâche NON lancée." >> "$JOURNAL"
+	echo "QUOTA_EPUISE : il reste $MINI % de quota Gemini ($QUOTA). Tâche non lancée."
+	exit 2
+fi
+# Lancement : 40 minutes maximum ; le flux détaillé passe par gemini_suivi.py (journal, chien de garde, réponse finale)
+# Codes de sortie : 0 fini ; 1 erreur ; 2 quota épuisé ; 3 Gemini bloqué (20 min sans signe de vie)
+agy -p "$TACHE" --model "$MODELE" --mode "$MODE" --settings "$REGLAGES" --print-timeout 2400s --sandbox --output-format stream-json 2>&1 | tee outils/gemini_flux_brut.jsonl | python outils/gemini_suivi.py "$JOURNAL" "$MODELE"
+CODE=$?                                                   # comment la tâche s'est terminée
+echo "$(date +%H:%M:%S)  📊 Quota Gemini après la tâche : $(agy usage 2>/dev/null | grep "Gemini Models" | awk -F'	' '{print $2": "$3}' | tr '
+' ' ')" >> "$JOURNAL"
+exit $CODE

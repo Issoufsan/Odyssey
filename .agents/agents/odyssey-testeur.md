@@ -1,6 +1,15 @@
 ---
 name: odyssey-testeur
 description: Testeur du jeu Odyssey. Lance les tests et des scripts de jeu automatiques, cherche les bugs, fait un rapport. Ne corrige rien.
+tools:
+  - view_file
+  - list_dir
+  - find_by_name
+  - grep_search
+  - run_command
+  - command_status
+  - write_to_file
+  - send_message
 subagent: true
 mainAgent: true
 model: flash
