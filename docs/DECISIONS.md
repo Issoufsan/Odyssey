@@ -5,6 +5,15 @@
 ## 📜 7. DÉCISIONS PRISES
 
 ### 2026-12-07 (soir, MODE DUO)
+- **Combat (rapport du soir, MODE DUO)** :
+  - **Début** (épée en bois, sans talent) : **2 attaques simples sans élément + Parade**. Plus d'« Éclair » ni de « Lame ardente » au départ.
+  - **Riposte** = compétence en plus : après une Parade, X % de chance de rendre le coup tout seul, puis le héros rejoue tout de suite. Elle s'obtient **apprise (d'un PNJ) ET par la maîtrise** (en utilisant l'arme). Ce système « apprise + maîtrise » servira à d'autres compétences (à voir).
+  - **Armes** : **chaque TYPE d'arme a ses attaques** (épée, lance, hache, arc…) ; on en débloque plus par la maîtrise. Changer d'arme = changer d'attaques.
+  - **Éléments = enchantements** (idée de l'utilisateur, à développer en propositions) : sans enchantement, pas d'élément ni d'effet ; certaines armes spéciales sont déjà enchantées ; on change l'enchantement d'une arme avec des ressources, chez le PNJ qui s'en charge.
+  - **Écran des attaques** façon Pokémon : **grille 2×2 + détails de l'attaque choisie dessous** (dégâts, précision, PM, élément collés à elle) ; tout tient à l'écran.
+  - **On voit l'arme (et l'armure) du héros pendant le combat.** Menu **Objet** accessible même sans potion (il montre qu'il ne reste rien).
+  - **Vie** : 3 cœurs au départ ; elle monte avec les **niveaux** et des **fragments de cœur cachés**, rares, pour que la vie ne grimpe pas trop vite.
+- **Drive** (document maître) : mis à jour **seulement quand l'utilisateur le dit**.
 - **H8 (personnages)** : Sana **survit à la Brèche Rouge, changée** ; **Brenna et Tomas gardés**, avec Kael dans la Crypte en plus de Garin et Elen ; quête **« La lettre jamais envoyée »** (vieux Mathurin, Pierrelune) gardée comme quête secondaire ; Mirelle, Garrek, Héloïse, Corwin retirés de la bible (réserve dans les archives ; décidé par Claude, l'utilisateur ne les reconnaissait pas).
 - **Questions d'histoire : seulement ce qui sert au chapitre 1** et au développement ; rien sur les chapitres futurs (ni posé, ni traité). Le nom « les 7 Anciens Héros » changera sûrement.
 - **RAPPORTS.md court** : seulement « À tester », « Ajouté/changé », « Questions sur le test » et ton prochain rapport ; anciens rapports dans `archives/rapports_anciens.md`. Questions d'histoire : feuille de route, partie 2 (dossier + origine indiqués).
