@@ -8,6 +8,9 @@
 >
 > 💬 « Les chapitres 2 à 7 : 6 au maximum. » → Le jeu aura **6 chapitres au maximum**. Les anciens chapitres 5 et 6 sont **fusionnés** ; l'ancien chapitre 7 est fusionné avec la **finale** (voir « Structure »). Rien n'est détaillé : ce sont des pistes.
 
+#* L'element qui bloque la progression, et empeche le hero de progresser dans l'histoire, ça sera les boss (nv à atteidre), le hero devra devenir plus fort, graçe au explorations, mission secondaires. Ou, attandre la lettre de quelqu'un qui nous donne des mission, et l'histoire. (Comme les appels dans GTA 6, c'est la base et limiteur de progression sur ce jeu)
+
+Cela pousse le hero à explorer, et étre content de trouver des armes plus forts, et de monter en nv, mais cela ne dois pas étre interminable, il y à les obstable du jeu pour avancer dans l'histoire, et les obstacle secondaire qui nous font progresser en puissance, qui peuvent étre encore plus dures, car meme si l'histoire fini, ces lieux serons tours explorables. ex: donjon avec boss trés fort, mais on peux souvegarder et revenir plus tard pour continuer plus loin.
 ---
 
 ## Structure
@@ -52,7 +55,7 @@ Entre chaque grand événement, il y a des **moments de calme** : camp, cuisine 
 > - **Le héros parle seulement par des choix** 💬 : 2 ou 3 réponses à chaque fois. Chaque réponse change les **affinités** (Lysa, Sept, Kael, les villageois…). Les choix importants sont notés *Choix* dans les étapes.
 > - **Sept ne suit pas toujours le héros** 💬 : quand elle est fatiguée (long trajet, mission, événement), elle se repose dans la **maison du héros** ou dans une **auberge** (le Relais du Vieux Pont, chez Bertille). L'histoire a besoin d'elle : certaines étapes demandent de **revenir la chercher**.
 > - **Guidage :** le **journal de quêtes** affiche l'objectif ; des marqueurs dorés **« ! »** (nouvelle mission) et **« ? »** (rendre compte) ; des **panneaux** à chaque carrefour.
-> - **Rituels du Système :** ils se débloquent **seulement par des PNJ**, quand le héros accepte leur conseil. Certains annoncent leur récompense d'avance, d'autres non (« ??? »).
+> - **~~Rituels du Système~~ :** #*je n'aime pas ce genre de qutes, je veux les faire par necessté (recolte pour le craft d'equipement, potions etc)* ils se débloquent **seulement par des PNJ**, quand le héros accepte leur conseil. Certains annoncent leur récompense d'avance, d'autres non (« ??? »).
 
 ### Acte I — Hautegarde
 
@@ -138,7 +141,7 @@ Entre chaque grand événement, il y a des **moments de calme** : camp, cuisine 
 
 9. **Retrouver Sept, puis la route de Pierrelune.**
    - *Lieu :* le Relais, puis Hautegarde, puis les 4 zones de route vers Pierrelune.
-   - *Ce qui se passe :* au Relais, Sept court vers le héros. Elle a fait pousser des fleurs dans tout le jardin de Bertille. Elle renifle son épaule, et fronce le nez : *« Quelqu'un t'a touché là. Il sentait comme la salle des racines. »* (indice Séraphin) Elle rencontre Lysa. Lysa dit : *« Ah ! C'est elle, ta petite sœur aux fleurs ? »* Personne ne lui en avait parlé (indice).
+   - *Ce qui se passe :* au Relais, Sept court vers le héros. Elle a fait pousser des fleurs dans tout le jardin de Bertille. Elle renifle son épaule, et fronce le nez : *« Quelqu'un t'a touché là. Il sentait comme la salle des racines. »* (indice Séraphin) ~~Elle rencontre Lysa. Lysa dit : *« Ah ! C'est elle, ta petite sœur aux fleurs ? »* Personne ne lui en avait parlé (indice).~~ #* Lysa on ne rencotre pas lysa si vit, elle sera rencontré dans la grand ville, après l'inscription. Il faut qu'il ai un moment d'histoire que entre le hero et Sept*
    - *Sur la route :* Gorn et ses gobelins attaquent la **charrette de Fenouil**. Les gobelins ont des **épées neuves**.
    - *Combat :* **Gorn (1re fois)**, avec 4 gobelins. Niveau conseillé : 6. Il s'enfuit sur un sanglier.
    - *Indice Gorn :* sur un gobelin, une bourse de **pièces d'argent toutes neuves**, frappées d'un **soleil** (la monnaie de l'Église).
@@ -166,8 +169,8 @@ Entre chaque grand événement, il y a des **moments de calme** : camp, cuisine 
 12. **La Brèche de la Carrière (petite catastrophe).**
     - *Lieu :* Pierrelune, au retour de la Mine. Le ciel se couvre : **premier orage de l'automne**.
     - *Ce qui se passe :* Sept s'arrête net. *« Ça va s'ouvrir ! »* Une Brèche se déchire au-dessus de la carrière. Des araignées de pierre et des petits golems descendent sur le village.
-    - *Combat :* 2 vagues, pour protéger les villageois (avec Lysa). Puis arrive **le Briseur**, un minotaure de pierre. **Ce combat ne peut pas être gagné** : le héros tombe à un demi-cœur.
-    - *Scène animée :* un cor sonne. **Les Faucons d'Aubenor** (rang A) arrivent, puis, en renfort, un **Arpenteur de rang S**, un des plus puissants d'aujourd'hui (qui il est, son style : à voir 💬). C'est un événement important : il faut des héros forts.
+    - *Combat :* 2 vagues, pour protéger les villageois (~~avec Lysa~~). Puis arrive **le Briseur**, un minotaure de pierre. **Ce combat ne peut pas être gagné** : le héros tombe à un demi-cœur.
+    - *Scène animée :* un cor sonne. **~~Les Faucons d'Aubenor~~** (rang A) arrivent, puis, en renfort, un **Arpenteur de rang S**, un des plus puissants d'aujourd'hui (qui il est, son style : à voir 💬). C'est un événement important : il faut des héros forts.
       - **Dame Isaure** plante son bouclier : le Briseur s'écrase dessus.
       - **Fenn** traverse la carrière en trois éclairs : dix araignées tombent.
       - **Maître Sorrel** lève la main : une pluie de feu, puis la Brèche se referme.
@@ -183,7 +186,7 @@ Entre chaque grand événement, il y a des **moments de calme** : camp, cuisine 
 
 13. **Le camp de Gorn.**
     - *Lieu :* Hautegarde (rapport), puis le sentier de Gorn (il part des Collines de la Vieille Route).
-    - *Avant :* sentir la Brèche a **épuisé** Sept. En chemin, on mange une tourte aux pommes aux Faubourgs, à la **Rôtisserie de Mamie Prune** (Sept adore). Puis elle dort au Relais, chez Bertille. Elle demande au héros de lui rapporter « une chose qu'elle n'a jamais vue ».
+    - *Avant :* sentir la Brèche a **épuisé** Sept. En chemin, on mange une tourte aux pommes aux Faubourgs, à la **Rôtisserie de Mamie Prune** (~~Sept adore~~). Puis elle dort au Relais, chez Bertille. Elle demande au héros de lui rapporter « une chose qu'elle n'a jamais vue ».
     - *Mission :* Gorn a encore attaqué. La Guilde affiche : **« Le roi du péage »**.
     - *Le camp :* palissades, tentes, gobelins qui dorment ou jouent aux osselets. On peut se faufiler (éviter les gardes) ou foncer.
     - *Boss :* **Gorn (2e fois)**, avec son garde du corps, un gros gobelin à massue. Niveau conseillé : 10. Gorn est de Plante : le Feu marche bien, mais il boit des potions.
@@ -194,13 +197,13 @@ Entre chaque grand événement, il y a des **moments de calme** : camp, cuisine 
     - *Choix :* « Tu m'as fait peur ! » / la serrer dans ses bras / rire avec elle (affinité de Sept).
     - *Journal :* « Rendre compte à la Guilde. »
     - *Durée :* 30 min (avec le rapport, la route et la recherche de Sept).
-
+#* Et hautgarde?
 14. **Le rang D et la lettre d'Aldren.**
     - *Lieu :* le hall de la Guilde.
     - *Ce qui se passe :* le **Grand-Maître Corwin Halde** est de passage. Devant tout le hall, il promeut le héros au **rang D**. La place de Kael reste vide ; son père la regarde.
     - *En privé :* Corwin pose des questions sur le cristal éteint et sur la nuit des sept lumières. Il regarde longtemps le cadre vide entre les portraits. *« Méfie-toi des gens qui te sourient trop. »*
     - *La lettre :* un coursier arrive. Une lettre d'**Aldren**, d'une écriture tremblante : *« Reviens. Je dois te parler de quelque chose d'important. »* Le héros a hâte : il veut raconter la Mine, les Faucons, le rang D.
-    - *Indice Lysa :* elle lit la lettre **par-dessus son épaule**. Elle insiste pour venir : *« Je veux voir où tu as grandi. »*
+    - *Indice Lysa :* elle lit la lettre **par-dessus son épaule**. #* Lysa est déjà rencontré avant la lettre, c'est vers la fin du chapitre cet evenement* Elle insiste pour venir : *« Je veux voir où tu as grandi. »*
     - *Choix :* « Viens. » (affinité +) / « C'est entre lui et moi. » (elle vient quand même, « pour la route »).
     - *Journal :* « Rentrer à Valcreux : Maître Aldren veut te parler. »
     - *Durée :* 8 min.

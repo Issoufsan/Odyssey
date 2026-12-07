@@ -107,12 +107,19 @@ La **Guilde des Arpenteurs** explore et ferme les Brèches. Elle classe ses memb
 Les rangs sont des **lettres**, de la plus faible à la plus forte : **E, D, C, B, A, S**. Un **« + »** veut dire « en haut du rang » (ex. **B+** : un rang B presque prêt pour le rang A). Au-dessus du S, il y a encore **SS** et un titre, **Hors classe**.
 
 | Rang | Plaque | Qui | Brèches de ce rang |
+#* Plus proche de ça : 
+• Rang E : le niveau de base, très faible, souvent cantonné aux portails les plus basiques et aux tâches peu lucratives.
+• Rang D et C : des chasseurs intermédiaires, capables de gérer des donjons courants avec une équipe structurée.
+• Rang B et A : des combattants expérimentés et recherchés par les guildes, avec un écart de puissance notable entre un rang A standard et les meilleurs éléments.
+• Rang S : le sommet officiel de la mesure standard ; leur mana est trop élevé pour être évalué avec précision par les appareils classiques, ils sont extrêmement rares et bénéficient d'une richesse et d'un statut hors normes.
+Rang Nation : une distinction spéciale au-delà du rang S, attribuée aux chasseurs dont la puissance rivalise avec l'armée d'un pays entier
+(solo leveling)*
 |---|---|---|---|
 | **E** | Plaque gravée « E » | Débutants. Tout nouvel inscrit commence ici (le héros, au chapitre 1). | Petites Brèches : quelques monstres, un petit boss (la Crypte des Racines, le Puits aux Rats). |
 | **D** | Plaque gravée « D » | Confirmés. Le premier vrai pas (le héros y est promu à la fin du chapitre 1). | Brèches d'une journée, danger réel. |
 | **C** | Plaque gravée « C » | Vétérans. Chefs d'équipe dans une ville. | Brèches qui peuvent menacer un village. |
 | **B** | Plaque gravée « B » | Les meilleurs d'une grande ville. | Brèches qui peuvent menacer une petite ville. |
-| **A** | Plaque gravée « A » | Élite. Les équipes célèbres (les **Faucons d'Aubenor**, à Pierrelune au chapitre 1). | Brèches qui peuvent raser une ville. |
+| **A** | Plaque gravée « A » | Élite. Les équipes célèbres (les **~~Faucons d'Aubenor~~**#*Je n'aime pas le nom# à Pierrelune au chapitre 1). | Brèches qui peuvent raser une ville. |
 | **S** | Plaque gravée « S » | Champions d'un royaume. Quelques-uns seulement dans tout Eryndor : les plus puissants d'aujourd'hui (l'un d'eux vient en renfort à Pierrelune). | Brèches qui menacent une région. |
 | **SS** | Étoile de cristal | Légendes vivantes, qu'on surnomme les **Astraux** ; **3 en activité seulement** (dont le Grand-Maître Corwin). | Les pires Brèches. On mobilise tout un royaume. |
 | **Hors classe** | Aucune plaque | Pas un vrai rang : un titre, au-dessus des SS, pour quelqu'un que les rangs ne peuvent plus mesurer. Officiellement, **personne** aujourd'hui. Les vieux contes en parlent. | Toutes. |
