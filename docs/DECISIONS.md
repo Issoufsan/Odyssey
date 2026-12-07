@@ -6,6 +6,7 @@
 
 ### 2026-12-08 (nuit, MODE DUO)
 - **Gemini au démarrage** : Claude lance `agy usage` dès le début de chaque séance et note dans la REPRISE son quota et, s'il est à 0 %, son heure de remise à zéro (« très important »).
+- **MODE AUTO : Gemini d'abord** : Claude ne connaît pas sa réserve, donc en MODE AUTO on épuise d'abord le quota de Gemini (il fait tout ce qu'il peut, code compris, relu par Claude), puis Claude travaille seul.
 - **Travail en parallèle** : Claude code pousser / porter ; Gemini fait les petites corrections du rapport (relues par Claude).
 - **Pousser** : **case par case** (façon Zelda/Pokémon : on marche contre l'objet un court instant, il glisse d'une case). **Caisses poussables par tous** ; gros rochers plus tard, avec une force ou un objet (à décider avec l'histoire).
 - **Porter** : le héros **marche plus lentement** (pas de course) ; **E pose l'objet** sur la case devant, si elle est libre ; **pas de porte ni de PNJ** en portant (il faut d'abord poser l'objet).
