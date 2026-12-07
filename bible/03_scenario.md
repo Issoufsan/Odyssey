@@ -156,16 +156,4 @@ Le jeu retient l'affinité avec chaque personnage important à travers les choix
 
 ## ❓ Questions ouvertes
 
-Tout ce qui suit reste volontairement ouvert ou à trancher dans `bible/00_document_maitre.md` :
-
-1. **Nom du Grand Héros ami d'Aldren :** décidé plus tard (chapitre 2) 💬.
-2. ✅ **Jin** remplace Maren (décidé le 2026-12-07) : rencontré au Relais pendant un combat, il s'inscrit à la Guilde avec le héros (rang E), on le recroise à Pierrelune. Son histoire : l'utilisateur la développera.
-3. **Véritable origine de Sept :** non encore définie (lien avec les 7 Anciens Héros, l'éther ou le sanctuaire de la Crypte).
-4. **Origine et arc profond de Lysa Corvain au Chapitre 4 :** à définir (sans lien d'agent secret de l'Église).
-5. **Les 7 Anciens Héros et Séraphin :** identité et pouvoirs des 7 Anciens Héros, lien éventuel avec les 7 éléments du combat, et quel fragment Séraphin a absorbé dans sa grotte.
-6. **Rareté exacte de l'Épée Scellée et nature de la Relique Légendaire :** nom de la rareté supérieure au Légendaire pour l'Épée Scellée ; nom et effet de l'objet Légendaire scellé obtenu avec l'option **Poursuivre**.
-7. **Mystères en suspens du Chapitre 1 :** identité des intermédiaires qui financent Gorn, de ceux qui ont provoqué la Brèche Rouge à Valcreux, et de la silhouette au reliquaire écarlate (scène post-générique).
-8. **Retour de Kael Dorran :** forme exacte de son retour dans les chapitres suivants (reprendre ou non l'ancienne idée des « Transformés »).
-9. **Personnages et quêtes de l'ancienne bible à réadapter ou supprimer :** sort des anciens compagnons/mentors (Mirelle, Garrek, Héloïse, Grand-Maître Corwin), des anciens coéquipiers de Kael (Brenna, Tomas) et de l'ancienne quête *La lettre jamais envoyée* ; sort de Sana après la Brèche Rouge.
-10. ✅ **Chapitres 2 à 6 : adapter plus tard** 💬 les anciennes régions et les anciens méchants (réserve d'idées dans `archives/bible_avant_document_maitre/`), au moment d'écrire le chapitre 2. Rien pour la v1.
-11. ✅ **Amélioration de l'équipement : seulement avec des minerais et matériaux récoltés** (décidé le 2026-12-07). Plus d'Éclats pour améliorer ; les fragments des 7 Anciens Héros restent un mystère de l'histoire.
+Les questions encore ouvertes sont dans `FEUILLE_DE_ROUTE.md`, partie 2 (H1 à H8). Déjà décidé : Jin remplace Maren ; chapitres 2 à 6 adaptés plus tard ; amélioration de l'équipement seulement avec minerais et matériaux (voir `docs/DECISIONS.md`).
