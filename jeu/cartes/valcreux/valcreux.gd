@@ -430,7 +430,7 @@ const HABITANTS := [
 		["Le chemin du nord mène au Bois des Murmures.", "Ma grand-mère dit qu'il ne faut jamais y entrer après la tombée de la nuit."],
 		["Il fait presque nuit... Ma grand-mère dit que c'est l'heure où le Bois se réveille."]],
 	["homme", "Joren l'apprenti", HorairesValcreux.JOREN,
-		["Maître Brunn est à l'intérieur. Moi, je surveille le feu.", "Un jour, c'est moi qui forgerai les épées des aventuriers de la Guilde !"],
+		["Maître Brunn est à l'intérieur. Moi, je surveille le feu.", "Un jour, c'est moi qui forgerai les épées des Arpenteurs de la Guilde !"],
 		["Ouf, la journée est finie. J'ai les bras en compote !"]],
 	["lena", "Mère Odile", HorairesValcreux.ODILE,
 		["Bonjour, mon petit ! J'installe les paniers : le pain sort tout juste du four.", "Entre donc dans la boutique, il y a des miches toutes chaudes."],

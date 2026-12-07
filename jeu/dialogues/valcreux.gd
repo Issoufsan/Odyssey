@@ -172,7 +172,7 @@ const PERSONNAGES := {
 				{"dire": "Je me promène, c'est tout.", "drapeau": "willem_poste",
 					"reponse": ["Alors promène-toi du côté du village. Ici, c'est la route de la Brèche."]},
 				{"dire": "Je veux voir la Crypte.", "drapeau": "willem_poste", "affinite": -1,
-					"reponse": ["Certainement pas ! Une Brèche, ce n'est pas un jeu.", "Rang Fer ou pas, des gens en sont revenus en morceaux. Ordre de la Guilde : personne n'y va seul."]},
+					"reponse": ["Certainement pas ! Une Brèche, ce n'est pas un jeu.", "Rang E ou pas, des gens en sont revenus en morceaux. Ordre de la Guilde : personne n'y va seul."]},
 				{"dire": "Je vous tiens compagnie.", "drapeau": "willem_poste", "affinite": 1,
 					"reponse": ["Ha ! Ça, ça ne se refuse pas. Les journées sont longues, à ce poste.", "Aldren aussi me tenait compagnie, dans le temps. Avant son genou."]},
 			]},

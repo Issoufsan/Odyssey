@@ -88,7 +88,7 @@ const OBJETS := {
 	"livre_guilde": {"nom": "La Guilde des Arpenteurs", "categorie": "livre", "max": UNIQUE,
 		"icone": RPG + "W_Book04.png", "region": CARRE_RPG,
 		"description": "Un petit guide pour les jeunes qui rêvent d'aventure.",
-		"texte": "La Guilde des Arpenteurs fut fondée il y a sept cents ans pour fermer les Brèches.\n\nSes membres portent un rang, une lettre comme à l'école : E, D, C, B, A, et enfin S. Un « + » veut dire « en haut du rang » (B+ : presque A). Au-dessus du S, il y a les SS, qu'on appelle « les Astraux » : trois seulement vivent aujourd'hui. Plus haut encore, il n'y a qu'un titre : « Hors classe ». Officiellement, personne ne le porte aujourd'hui.\n\nPour entrer à la Guilde comme combattant, il faut avoir montré une affinité à la Trame lors de la Cérémonie d'Éveil.\n\n(Quelqu'un a écrit au crayon, dans la marge : « Et les autres ? »)"},
+		"texte": "La Guilde des Arpenteurs fut fondée il y a sept cents ans pour fermer les Brèches.\n\nSes membres portent un rang, une lettre comme à l'école : E, D, C, B, A, et enfin S. Un « + » veut dire « en haut du rang » (B+ : presque A). Au-dessus du S, il n'y a qu'une distinction : le « Rang Nation », pour ceux dont la puissance rivalise avec l'armée d'un pays entier. Ce sont des légendes.\n\nLes Brèches portent les mêmes rangs, selon l'énergie mesurée. On entre dans une Brèche de son rang, ou d'un rang au-dessus en équipe.\n\n(Quelqu'un a écrit au crayon, dans la marge : « Et les autres ? »)"},
 	"livre_breches": {"nom": "Petit traité des Brèches", "categorie": "livre", "max": UNIQUE,
 		"icone": RPG + "W_Book06.png", "region": CARRE_RPG,
 		"description": "Un vieux traité couvert de notes. L'encre a pâli.",

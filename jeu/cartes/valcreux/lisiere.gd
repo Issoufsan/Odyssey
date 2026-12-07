@@ -498,7 +498,7 @@ func _habitants() -> void:
 	willem.regard = Vector2i.DOWN
 	willem.repliques.assign([
 		"Halte-là, petit. La route du Bois est fermée.",
-		"La Crypte des Racines, là-haut, c'est une Brèche. Rang Fer, qu'ils disent... Mais une Brèche reste une Brèche.",
+		"La Crypte des Racines, là-haut, c'est une Brèche. Rang E, qu'ils disent... Mais une Brèche reste une Brèche.",
 		"Ordre de la Guilde de Hautegarde : personne n'y va seul. On n'y entre qu'avec une expédition de la Guilde.",
 		"Pas sans la Guilde, petit. Allez, file aider Aldren.",
 	])
