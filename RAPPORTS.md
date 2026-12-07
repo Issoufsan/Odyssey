@@ -1,7 +1,7 @@
 # Rapports de test d'Odyssey
 
 Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questions sur le test**. Les anciens rapports : `archives/rapports_anciens.md`.
-**Version à jouer : `../Odyssey_Stable/Jouer.bat`** (à jour au 2026-12-07, 21 h 35). **Tes rapports : ici seulement** (dans `Odyssey_Stable`, `Mon_rapport.bat` ouvre ce fichier). Tes images et vidéos collées ici vont toutes seules dans `rapports_medias/` (sur ton PC seulement).
+**Version à jouer : `../Odyssey_Stable/Jouer.bat`** (raccourci sur ton Bureau : « Jouer à Odyssey »). **Tes rapports : ici seulement** (dans `Odyssey_Stable`, `Mon_rapport.bat` ouvre ce fichier). Tes images et vidéos collées ici vont toutes seules dans `rapports_medias/` (sur ton PC seulement).
 
 ---
 
@@ -28,9 +28,11 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
 ---
 
 ## ✏️ PROCHAIN RAPPORT (écris ici)
+- Quand je suis dans le menu Fenetre du systeme, et j'appuis ECHAP, le jeu se met en pause aussi.
 
-- (vide : écris ton prochain rapport ici)
-
+![alt text](rapports_medias/image.png) Le chat, ombre et positon pas realiste
+![alt text](rapports_medias/image-1.png) et plein d'elements sans ombre.
+<video controls src="rapports_medias/Enregistrement de l'écran 2026-12-07 235911.mp4" title="Title"></video> mouvement et position toujours pas naturelle, et animation lors q'uon rentre dans le catre absent.
 ---
 
 ## 📋 RAPPORT DU 2026-12-07 (soir) : tes remarques et mes réponses (→)
