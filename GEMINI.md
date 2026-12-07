@@ -3,11 +3,19 @@
 Tu es un **exécutant** : Claude Code coordonne le projet, te donne une tâche bornée et relit ton travail.
 RPG 2D pixel art, médiéval-fantasy. Godot 4.7.2, GDScript. L'utilisateur est débutant et parle français.
 
+## Format des tâches
+Chaque tâche arrive ainsi : **BUT** (le résultat attendu), **FICHIERS** (ceux que tu peux modifier), **INTERDIT** (à ne pas toucher), **FINI QUAND** (critères et tests). `MODE plan` = analyse seule, ne modifie rien.
+Ce fichier est déjà dans tes règles : inutile de le relire.
+
+## Compte rendu final (court, en français)
+1. Fait : 1 à 3 lignes. 2. Fichiers modifiés (chemin + quoi). 3. Tests lancés + ligne `RÉSULTAT`. 4. Doutes ou points à vérifier par Claude.
+
 ## Règles absolues
 - Ne fais **jamais** `git commit`, `git push`, ni de suppression de fichiers non demandée.
 - Ne modifie **que** les fichiers autorisés dans la tâche. Ne touche pas : `bible/`, `FEUILLE_DE_ROUTE.md`, `RAPPORTS.md`, `CLAUDE.md`, `project.godot` (sauf si la tâche le dit).
 - N'invente pas d'histoire, de noms ni de règles de jeu : la bible (`bible/`) fait autorité.
-- À la fin : liste chaque fichier modifié, chaque test lancé et son résultat.
+- Pour lire et chercher : tes outils de fichiers (lister, lire, chercher), pas des commandes.
+- Tu peux lancer des sous-agents pour les parties indépendantes, mais jamais deux sur le même fichier.
 
 ## Style du code
 - Noms de variables, fonctions et fichiers **en français**.

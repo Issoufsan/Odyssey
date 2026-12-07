@@ -14,7 +14,8 @@ RPG 2D pixel art (Godot 4.7.2, GDScript). L'utilisateur est débutant et parle f
 
 ## Collaboration avec Gemini (pour garder les tokens de Claude)
 Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `Workflow_Claude_Code_Gemini_Odyssey.md`.
-- Commande : `sh outils/gemini.sh "tâche" [modèle] [mode]` (modèle par défaut : `gemini-4-hydrogen-medium` ; mode `plan` = lecture seule, `accept-edits` = modifie). Gemini lit `GEMINI.md` (ses règles).
+- Commande : `sh outils/gemini.sh "tâche" [niveau] [mode]`. Niveaux : `rapide` (lire, petite correction), `precis` (bug, tests), `gros` (nouvelle fonction, remaniement), `orchestre` (longue tâche multi-fichiers). Mode `plan` = lecture seule, `accept-edits` = modifie.
+- `GEMINI.md` = son system prompt (chargé tout seul) : la tâche ne contient que **BUT / FICHIERS / INTERDIT / FINI QUAND**, en phrases courtes.
 - Sécurité du script : bac à sable d'Antigravity (écrit seulement dans le projet), Godot autorisé, `git commit/push/reset/checkout` interdits.
 - À déléguer : tâches de code isolées, corrections ciblées, tests, analyses, travail répétitif. À garder : architecture, histoire, décisions, revue.
 - Chaque demande précise : résultat attendu, fichiers autorisés / interdits, critères de fin, tests à lancer.

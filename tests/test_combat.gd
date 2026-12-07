@@ -17,6 +17,7 @@ func _ecran(equipe: Array[Combattant], adversaires: Array[Combattant], auto: Cal
 	var e: EcranCombat = load(EcranCombat.SCENE).instantiate()
 	e.rapide = true
 	e.choix_auto = auto
+	e.hasard_butin = opts.get("hasard", null)                 # Hasard fixé pour les pièces et le butin (si fourni).
 	e.preparer(equipe, adversaires, opts, HEROS)
 	lanceur.add_child(e)
 	return e
@@ -48,25 +49,25 @@ func test_multiplicateurs_des_elements() -> void:
 
 func test_degats_et_elements() -> void:
 	var heros := Combattant.heros_de_test()
-	var gobelin := Combattant.ennemi("gobelin")              # Plante, défense 4.
-	var loup := Combattant.ennemi("loup")                    # Ténèbres, défense 3.
-	var epee: Attaque = heros.attaques[0]                    # Neutre, puissance 10.
-	var flamme: Attaque = heros.attaques[1]                  # Feu, puissance 9.
-	var aube: Attaque = heros.attaques[2]                    # Lumière, puissance 9.
-	# Dégâts = (puissance + force - défense / 2) × élément.
-	egal(EcranCombat.calculer_degats(heros, gobelin, epee, TIRAGE_NORMAL)["degats"], 17, "Coup d'épée sur le gobelin : 10 + 9 - 2")
+	var gobelin := Combattant.ennemi("gobelin")              # Plante, défense 4, esprit 4, résistance 3.
+	var loup := Combattant.ennemi("loup")                    # Ténèbres, défense 3, résistance 3.
+	var epee: Attaque = heros.attaques[0]                    # Neutre, puissance 8.
+	var flamme: Attaque = heros.attaques[1]                  # Feu, puissance 8.
+	var aube: Attaque = heros.attaques[2]                    # Lumière, puissance 8.
+	# Dégâts = (puissance + force ou esprit - défense ou résistance / 2) × élément.
+	egal(EcranCombat.calculer_degats(heros, gobelin, epee, TIRAGE_NORMAL)["degats"], 14, "Coup d'épée sur le gobelin : 8 + 8 - 2")   # Coup physique : 8 + 8 - 4/2 = 14.
 	var r := EcranCombat.calculer_degats(heros, gobelin, flamme, TIRAGE_NORMAL)
 	egal(r["multiplicateur"], 2.0, "Lame ardente sur un gobelin (Plante) : multiplicateur")
-	egal(r["degats"], 32, "Lame ardente sur le gobelin : (9 + 9 - 2) × 2")
-	egal(EcranCombat.calculer_degats(heros, loup, aube, TIRAGE_NORMAL)["degats"], 33, "Éclat d'aube sur le loup (Ténèbres) : (9 + 9 - 1,5) × 2")
+	egal(r["degats"], 29, "Lame ardente sur le gobelin : (8 + 8 - 1,5) × 2")   # Feu ×2 sur Plante : (8 + 8 - 3/2) × 2 = 29.
+	egal(EcranCombat.calculer_degats(heros, loup, aube, TIRAGE_NORMAL)["degats"], 29, "Éclat d'aube sur le loup (Ténèbres) : (8 + 8 - 1,5) × 2")   # Lumière ×2 sur Ténèbres : (8 + 8 - 3/2) × 2 = 29.
 	var faible := EcranCombat.calculer_degats(gobelin, heros, Attaque.creer("Test", Elements.PLANTE, 10, 100), TIRAGE_NORMAL)
-	egal(faible["degats"], 11, "Une attaque ×1 sur le héros (Neutre) : 10 + 4 - 3")
+	egal(faible["degats"], 10, "Une attaque ×1 sur le héros (Neutre) : 10 + 4 - 4")   # Plante sur Neutre : 10 + 4 - 8/2 = 10.
 	var contre_flamme := Combattant.heros_de_test()
 	contre_flamme.element = Elements.FEU
-	egal(EcranCombat.calculer_degats(gobelin, contre_flamme, Attaque.creer("Ronces", Elements.PLANTE, 10, 100), TIRAGE_NORMAL)["degats"], 6, "Plante sur Feu : 11 × 0,5")
+	egal(EcranCombat.calculer_degats(gobelin, contre_flamme, Attaque.creer("Ronces", Elements.PLANTE, 10, 100), TIRAGE_NORMAL)["degats"], 5, "Plante sur Feu : 10 × 0,5")   # Plante ×0,5 sur Feu : 10 × 0,5 = 5.
 	var critique := EcranCombat.calculer_degats(heros, gobelin, epee, {"precision": 1, "critique": 1, "variation": 1.0})
 	verifier(critique["critique"], "Le tirage de critique n'a pas donné de critique")
-	egal(critique["degats"], 26, "Critique : 17 × 1,5 (arrondi)")
+	egal(critique["degats"], 21, "Critique : 14 × 1,5")        # Coup critique ×1,5 : 14 × 1,5 = 21.
 	var rate := EcranCombat.calculer_degats(heros, gobelin, epee, {"precision": 100})
 	verifier(rate["rate"] and rate["degats"] == 0, "Un tirage au-dessus de la précision doit rater")
 	var minimum := EcranCombat.calculer_degats(gobelin, heros, Attaque.creer("Chatouille", Elements.NEUTRE, 0, 100), {"precision": 1, "critique": 100, "variation": 0.9})
@@ -76,12 +77,12 @@ func test_degats_et_elements() -> void:
 func test_defendre_divise_les_degats() -> void:
 	var heros := Combattant.heros_de_test()
 	var gobelin := Combattant.ennemi("gobelin")
-	var lance: Attaque = gobelin.attaques[0]                  # Neutre, puissance 8.
+	var lance: Attaque = gobelin.attaques[0]                  # Neutre, puissance 7.
 	var normal: int = EcranCombat.calculer_degats(gobelin, heros, lance, TIRAGE_NORMAL)["degats"]
 	heros.en_defense = true
 	var garde: int = EcranCombat.calculer_degats(gobelin, heros, lance, TIRAGE_NORMAL)["degats"]
-	egal(normal, 9, "Coup de lance sur le héros : 8 + 4 - 3")
-	egal(garde, 5, "En défense : 9 ÷ 2 (arrondi)")
+	egal(normal, 10, "Coup de lance sur le héros : 7 + 7 - 4")   # Coup physique : 7 + 7 - 8/2 = 10.
+	egal(garde, 5, "En défense : 10 ÷ 2")                     # En garde, les dégâts sont divisés par 2 : 10 ÷ 2 = 5.
 	# Dans un vrai tour : la défense reste jusqu'au tour suivant du héros, puis s'en va.
 	var equipe: Array[Combattant] = [heros]
 	var adversaires: Array[Combattant] = [Combattant.ennemi("gobelin")]
@@ -102,7 +103,7 @@ func test_defendre_divise_les_degats() -> void:
 
 func test_ordre_des_tours_selon_la_vitesse() -> void:
 	var heros := Combattant.heros_de_test()                   # Vitesse 8.
-	var loup := Combattant.ennemi("loup")                     # Vitesse 11.
+	var loup := Combattant.ennemi("loup")                     # Vitesse 9.
 	var gobelin := Combattant.ennemi("gobelin")               # Vitesse 6.
 	var chef := Combattant.ennemi("chef_gobelin")             # Vitesse 5.
 	var ordre := EcranCombat.ordre_des_tours([heros, gobelin, chef, loup])
@@ -113,7 +114,7 @@ func test_ordre_des_tours_selon_la_vitesse() -> void:
 	loup.pv = 0
 	verifier(not loup in EcranCombat.ordre_des_tours([heros, loup, gobelin]), "Un combattant à terre ne doit pas jouer")
 	egal(EcranCombat.chance_de_fuite([heros], [gobelin]), 70, "Fuite : 60 % + 5 % par point de vitesse d'avance")
-	egal(EcranCombat.chance_de_fuite([heros], [Combattant.ennemi("loup")]), 45, "Fuite contre un plus rapide : moins de chances")
+	egal(EcranCombat.chance_de_fuite([heros], [Combattant.ennemi("loup")]), 55, "Fuite contre un plus rapide : moins de chances")   # 60 + (8 - 9) × 5 = 55 %.
 
 
 func test_victoire_xp_et_pieces() -> void:
@@ -121,15 +122,23 @@ func test_victoire_xp_et_pieces() -> void:
 	heros.force = 999                                         # Un coup = un ennemi à terre.
 	var equipe: Array[Combattant] = [heros]
 	var adversaires: Array[Combattant] = [Combattant.ennemi("loup"), Combattant.ennemi("gobelin"), Combattant.ennemi("loup")]
-	var ecran := _ecran(equipe, adversaires, _frapper)
+	var hasard := RandomNumberGenerator.new()                 # Générateur à graine fixe pour des pièces reproductibles.
+	hasard.seed = 42                                          # Graine fixe donnée au combat.
+	var temoin := RandomNumberGenerator.new()                 # Second générateur identique pour calculer l'attendu.
+	temoin.seed = 42                                          # Même graine que le combat.
+	var attendu_pieces := 0                                   # Somme attendue des pièces tirées dans l'ordre des chutes.
+	for id in ["loup", "gobelin", "loup"]:                    # Chaque ennemi tire ses pièces puis son butin.
+		attendu_pieces += DonneesMonstres.tirer_pieces(id, temoin)   # Pièces tirées avec la même graine.
+		DonneesMonstres.tirer_butin(id, temoin)               # Avance le générateur comme _mettre_a_terre.
+	var ecran := _ecran(equipe, adversaires, _frapper, {"hasard": hasard})   # Passe l'option hasard au combat.
 	var fin: String = await ecran.deroulement()
 	egal(fin, "victoire", "Tous les ennemis à terre : c'est une victoire")
-	egal(ecran.xp_gagnee, 10 + 12 + 10, "XP gagnée = somme des XP des ennemis")
-	egal(ecran.pieces_gagnees, 3 + 5 + 3, "Pièces gagnées = somme des pièces")
+	egal(ecran.xp_gagnee, 12 + 14 + 12, "XP gagnée = somme des XP des ennemis")   # Loup (12) + gobelin (14) + loup (12) = 38 XP.
+	egal(ecran.pieces_gagnees, attendu_pieces, "Pièces gagnées = somme des pièces")   # Compare au tirage exact avec la même graine.
 	var panneau := ecran.interface.get_node_or_null("Victoire")
 	verifier(panneau != null, "Le panneau de victoire ne s'affiche pas")
 	if panneau:
-		verifier("32 XP" in panneau.find_child("Gains", true, false).text, "Le panneau n'affiche pas l'XP gagnée")
+		verifier("38 XP" in panneau.find_child("Gains", true, false).text, "Le panneau n'affiche pas l'XP gagnée")   # Le panneau affiche bien 38 XP.
 	for e in adversaires:                                     # La barre de chaque ennemi finit à 0.
 		var f: BarreVie = ecran.fiches[e]
 		for i in 120:
@@ -476,12 +485,17 @@ func test_combattre_et_hud_sur_la_carte() -> void:
 		c.pv = 25                                             # (Le héros a perdu de la vie...)
 		c.force = 999                                         # (... puis gagne d'un coup.)
 		return _frapper(e, c)
-	var fin: String = await EcranCombat.lancer(monde, ["gobelin"], {"rapide": true, "choix_auto": gagner})
+	var hasard := RandomNumberGenerator.new()                 # Générateur à graine fixe pour les pièces du gobelin.
+	hasard.seed = 42                                          # Graine fixe donnée au combat.
+	var temoin := RandomNumberGenerator.new()                 # Second générateur identique pour calculer l'attendu.
+	temoin.seed = 42                                          # Même graine que le combat.
+	var pieces_gobelin := DonneesMonstres.tirer_pieces("gobelin", temoin)   # Pièces attendues pour un gobelin.
+	var fin: String = await EcranCombat.lancer(monde, ["gobelin"], {"rapide": true, "choix_auto": gagner, "hasard": hasard})   # Lance le combat avec le hasard fixé.
 	egal(fin, "victoire", "Le combat de test doit être gagné")
 	verifier(not vu_pendant[0], "Le petit affichage doit être caché pendant le combat")
 	hud._process(0.0)
 	verifier(hud.visible, "Le petit affichage doit revenir après le combat")
 	verifier(EtatHeros.pv <= 25, "Le héros garde la vie perdue en combat (%d)" % EtatHeros.pv)
 	egal(hud.coeurs.etats(), [2, 1, 0], "25 PV sur la carte : un cœur et demi")
-	egal(hud.texte_pieces.text, "5", "Les pièces gagnées (5 pour un gobelin) s'affichent")
+	egal(hud.texte_pieces.text, str(pieces_gobelin), "Les pièces gagnées (%d pour un gobelin) s'affichent" % pieces_gobelin)   # Vérifie le nombre exact tiré avec la graine.
 	EtatHeros.reinitialiser()
