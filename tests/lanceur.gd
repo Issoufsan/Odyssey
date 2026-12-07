@@ -14,6 +14,9 @@ func _ready() -> void:
 	var rates := 0
 	var fichiers := Array(DirAccess.get_files_at(DOSSIER)).filter(func(f): return f.begins_with("test_") and f.ends_with(".gd") and f != "test_base.gd")
 	fichiers.sort()
+	var seul := OS.get_cmdline_user_args()                  # (Facultatif) « -- test_herbes » : seulement ce fichier (plus rapide).
+	if not seul.is_empty():
+		fichiers = fichiers.filter(func(f): return f.get_basename() in seul)
 	for fichier in fichiers:
 		var script: GDScript = load(DOSSIER + fichier)
 		lignes.append("== " + fichier)

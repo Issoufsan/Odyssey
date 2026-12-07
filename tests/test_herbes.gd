@@ -96,3 +96,43 @@ func test_touffes_melangees() -> void:
 	carte.free()
 	var c := Vector2i(27, 13)                                           # Une case au hasard :
 	egal(Decor.variante_melangee(c, 3), Decor.variante_melangee(c, 3), "Une case garde toujours le même dessin")
+
+
+# DANS LA VRAIE CARTE (bug vu par l'utilisateur le 2026-12-07 : « l'herbe ne bouge pas ») :
+# un vrai héros entre dans le carré d'herbes du bac à sable ; la carte prévient la touffe et elle se penche.
+func test_touffe_penche_dans_la_vraie_carte() -> void:
+	var carte := (load("res://jeu/essai/bac_a_sable.tscn") as PackedScene).instantiate() as Zone
+	lanceur.add_child(carte)                                            # La carte se construit.
+	var case_herbe := Vector2i(27, 13)                                  # Une case du carré d'herbes.
+	var touffe: Decor = null
+	for enfant in carte.get_children():                                 # La touffe de cette case.
+		if enfant is Decor and enfant.type == "herbe_haute" and enfant.case_ancrage() == case_herbe:
+			touffe = enfant
+	verifier(touffe != null, "Il doit y avoir une touffe en %s" % case_herbe)
+	var heros := Heros.new()                                            # Un vrai héros...
+	carte.add_child(heros)
+	heros.case = case_herbe - Vector2i(1, 0)                            # ... à gauche de la touffe,
+	heros.position = Personnage.centre(heros.case)
+	carte._process(1.0 / 60.0)                                          # (une image : la carte note le héros)
+	heros.case = case_herbe                                             # ... puis il entre dedans.
+	heros.position = Personnage.centre(case_herbe) - Vector2(8, 0)      # (en chemin, un peu à gauche du milieu)
+	for i in 30:                                                        # Une demi-seconde de jeu :
+		carte._process(1.0 / 60.0)                                      #   la carte prévient les objets proches,
+		touffe._process(1.0 / 60.0)                                     #   la touffe s'anime.
+	print("    (essai) skew=%s dedans=%s pos=%s global=%s" % [touffe.skew, touffe.heros_dedans, heros.position, heros.global_position])
+	verifier(touffe.heros_dedans, "Le héros est dans la touffe")
+	verifier(touffe.skew > Decor.PENCHE_HERBE * 0.9, "La touffe penche loin du héros, vu %s" % touffe.skew)
+	carte.free()
+
+
+# DEVANT / DERRIÈRE (bug du 2026-12-07, vidéo de l'utilisateur) : le héros qui sort d'une touffe vers le BAS
+# passe devant elle (elle ne doit plus être dessinée sur son ventre) ; au milieu de la touffe, elle cache ses pieds.
+func test_touffe_derriere_le_heros_qui_descend() -> void:
+	var d := _poser("herbe_haute")
+	d.maj_transparence(_milieu())                                 # Héros au milieu de la touffe :
+	egal(d.z_index, 0, "Héros au milieu : la touffe est devant ses pieds (z normal)")
+	d.maj_transparence(_milieu() + Vector2(0, 10))                # Il descend (plus bas que la touffe) :
+	egal(d.z_index, Decor.Z_AU_SOL, "Héros plus bas : la touffe passe derrière lui")
+	d.maj_transparence(_milieu() + Vector2(0, -10))               # Il remonte (plus haut) :
+	egal(d.z_index, 0, "Héros plus haut : la touffe est devant lui")
+	d.free()

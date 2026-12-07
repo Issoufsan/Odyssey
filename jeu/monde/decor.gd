@@ -28,8 +28,8 @@ const PIED_PAR_DEFAUT := 32       # Hauteur (px) du bas d'un objet haut qui rest
 # HERBES QUI S'ÉCARTENT (fiche « ecarte » : les touffes de hautes herbes) : quand le héros entre dedans,
 # la touffe se penche loin de lui (on penche le dessin, le pied reste au sol), reste penchée tant qu'il est dedans,
 # puis se redresse en se balançant un peu quand il part (comme les herbes des RPG 2D).
-const PENCHE_HERBE := 0.30        # L'inclinaison quand le héros est dedans (en radians, environ 17°).
-const VITESSE_PENCHE := 14.0      # Vitesse pour se pencher (plus grand = plus vite).
+const PENCHE_HERBE := 0.45        # L'inclinaison quand le héros est dedans (en radians, environ 26° ; 17° se voyait mal, rapport du 2026-12-07).
+const AMORTI_ENTREE := 7.0        # Vitesse à laquelle le ressort de l'entrée se calme.
 const AMORTI_HERBE := 4.0         # Vitesse à laquelle le balancement se calme après le passage.
 const BALANCE_HERBE := 14.0       # Vitesse du balancement (aller-retour), en radians par seconde.
 const DUREE_BALANCE := 1.2        # Après ce temps (s), la touffe est droite et se rendort.
@@ -330,6 +330,9 @@ func maj_herbe(position_heros: Vector2) -> void:
 			sens_herbe = -signf(ecart.x)
 		else:                                                    #   venu d'en haut ou d'en bas : un côté fixe selon la case
 			sens_herbe = 1.0 if posmod(int(milieu.x / CASE) + int(milieu.y / CASE), 2) == 0 else -1.0   # (toutes ne penchent pas pareil).
+	# DEVANT ou DERRIÈRE le héros (bug du 2026-12-07 : en sortant vers le bas, la touffe restait dessinée sur son ventre) :
+	# héros au milieu de la case ou plus haut = la touffe cache ses pieds ; héros plus bas = il passe devant elle.
+	z_index = Z_AU_SOL if (ecart.y > 2.0 and absf(ecart.x) < CASE) else 0
 	if dedans != heros_dedans:                                   # Il entre ou il sort :
 		heros_dedans = dedans
 		temps_herbe = 0.0                                        #   le mouvement (re)commence,
@@ -338,8 +341,8 @@ func maj_herbe(position_heros: Vector2) -> void:
 
 # (herbes) L'inclinaison voulue maintenant : penchée si le héros est dedans, sinon un balancement qui se calme.
 func penche_herbe() -> float:
-	if heros_dedans:                                             # Héros dedans : bien penchée.
-		return sens_herbe * PENCHE_HERBE
+	if heros_dedans:                                             # Héros dedans : elle se penche d'un coup, dépasse un peu et revient (un ressort : ça se remarque).
+		return sens_herbe * PENCHE_HERBE * (1.0 - exp(-AMORTI_ENTREE * temps_herbe) * cos(BALANCE_HERBE * temps_herbe))
 	return sens_herbe * PENCHE_HERBE * exp(-AMORTI_HERBE * temps_herbe) * cos(BALANCE_HERBE * temps_herbe)   # Elle se redresse en oscillant.
 
 
@@ -360,8 +363,10 @@ func _process(delta: float) -> void:
 	if temps_herbe >= 0.0:                                       # Une touffe qui bouge :
 		temps_herbe += delta                                     #   le temps passe,
 		if heros_dedans:                                         #   héros dedans : elle se penche doucement,
-			skew = move_toward(skew, penche_herbe(), VITESSE_PENCHE * PENCHE_HERBE * delta)
-			occupe = not is_equal_approx(skew, penche_herbe())   #   (fini quand elle est bien penchée)
+			skew = penche_herbe()                                #   (le ressort de l'entrée)
+			occupe = temps_herbe < DUREE_BALANCE                 #   (fini quand le ressort s'est calmé)
+			if not occupe:
+				skew = sens_herbe * PENCHE_HERBE                 #   bien penchée, sans bouger.
 		elif temps_herbe < DUREE_BALANCE:                        #   héros parti : elle se balance...
 			skew = penche_herbe()
 			occupe = true

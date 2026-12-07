@@ -406,6 +406,16 @@ func _maj_selection() -> void:
 	var marge_x := Reglages.taille_interface(8) * ajustement   # L'espace intérieur des boutons (suit la taille du texte)...
 	var marge_y := Reglages.taille_interface(2) * ajustement   # ... en largeur et en hauteur.
 	var transparent := Color(0, 0, 0, 0)                # (pas de fond, pas de bordure)
+	# LARGEUR FIXE (bug signalé le 2026-12-07 : le cadre s'agrandissait sur « Aller à une étape de l'histoire ») :
+	# tous les boutons prennent la largeur du plus long texte AVEC ses flèches, donc rien ne bouge quand on change de choix.
+	var largeur := float(_taille(150))                  # (au moins la largeur commune)
+	for i in boutons.size():                            # Chaque choix...
+		var police := boutons[i].get_theme_font("font")                 # ... sa police,
+		var taille := boutons[i].get_theme_font_size("font_size")       # ... sa taille,
+		var avec_fleches := "►  %s  ◄" % _texte_entree(entrees[i])      # ... son texte le plus long (choisi),
+		largeur = maxf(largeur, police.get_string_size(avec_fleches, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x + 2.0 * marge_x + 4.0)   # la plus grande.
+	for b in boutons:                                   # La même largeur pour tous.
+		b.custom_minimum_size.x = largeur
 	for i in boutons.size():                            # Chaque bouton...
 		var b := boutons[i]
 		var choisi_ici := i == choix                    # ... est-il le choix en cours ?

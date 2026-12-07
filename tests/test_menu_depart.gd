@@ -308,3 +308,22 @@ func test_touches_depuis_le_menu_et_l_histoire() -> void:
 	egal(_carte(jeu), VALCREUX, "F1 pendant l'ouverture ne mène pas à Valcreux")
 	egal(Horloge.en_pause, _sauve_horloge[2], "Après F1 au milieu de l'ouverture, l'horloge reste arrêtée")
 	_remettre()
+
+
+# Bug signalé le 2026-12-07 : le cadre noir s'agrandissait sur « Aller à une étape de l'histoire » (les flèches ► ◄
+# allongent la ligne). Tous les boutons doivent garder la même largeur, assez grande pour le plus long avec ses flèches.
+func test_cadre_ne_change_pas_de_largeur() -> void:
+	var jeu := _jeu()
+	await arbre().process_frame
+	var menu: MenuDepart = jeu.menu
+	var largeurs := []                                                    # La largeur des boutons pour chaque choix.
+	for i in menu.boutons.size():                                         # On passe sur chaque choix...
+		menu.choix = i
+		menu._maj_selection()
+		largeurs.append(menu.boutons[0].custom_minimum_size.x)            # ... et on note la largeur.
+		for b in menu.boutons:                                            # (Le texte tient dans le bouton.)
+			var police: Font = b.get_theme_font("font")
+			var texte := police.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x
+			verifier(texte <= b.custom_minimum_size.x, "Le texte « %s » dépasse de son bouton" % b.text)
+	egal(largeurs.min(), largeurs.max(), "La largeur du cadre change selon le choix")
+	_remettre()

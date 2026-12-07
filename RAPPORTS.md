@@ -30,3 +30,18 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
 ## ✏️ PROCHAIN RAPPORT (écris ici)
 
 - (vide : écris ton prochain rapport ici)
+
+---
+
+## 📋 RAPPORT DU 2026-12-07 (soir) : tes remarques et mes réponses (→)
+
+1. **Menu : le carré noir s'agrandit sur « Aller à une étape de l'histoire ».** → ✅ Corrigé : les flèches ► ◄ allongeaient la ligne. Maintenant tous les choix ont la même largeur, prévue pour le plus long avec ses flèches. Nouveau test `test_cadre_ne_change_pas_de_largeur`.
+2. **Vidéo 1 (le héros dans une touffe) : « Problème visible ».** → Je pense que c'est le même bug que la vidéo 2 (la touffe dessinée sur le corps du héros), corrigé ci-dessous. Si c'était autre chose, dis-le-moi.
+3. **Image du loup.** → Je vois le loup un peu au-dessus de son ombre, avec une 2e grande ombre sous lui. À corriger avec l'écran de combat (point 9).
+4. **Les monstres qui te repèrent.** → Merci ! Aujourd'hui, un monstre voit à 5 cases devant lui (un cône d'environ 120°) et entend le héros qui COURT à 2 cases, même de dos. Ton idée : de dos, il repère moins bien, et ça change selon le monstre (le loup flaire, la chauve-souris entend…). → Je te pose la question dans le chat.
+5. **Points non répartis après un niveau.** → Tu peux les répartir quand tu veux avec la touche **C** (fenêtre du Système). Je l'ajouterai dans l'aide à l'écran pour qu'on le sache.
+6. **Fuir marche ou pas : les conditions.** → Chance de fuir = 60 %, + 5 % par point de vitesse d'avance sur l'ennemi le plus rapide (entre 25 et 95 %). **Contre un boss : jamais.** Je l'afficherai à côté de « Fuir » (ex. « Fuir (70 %) » ou « Impossible : boss »).
+7. **Texte « (aucune condition : ce qu'elle dit sinon) » / « (palier : Connaissance) ».** → C'est voulu, mais seulement dans le **bac à sable des dialogues** (F5) : ça montre quelle condition a choisi la réplique. Ça n'existe pas dans le vrai jeu.
+8. **L'herbe qui bouge : toujours pas vue + vidéo 2 « plusieurs problèmes » + pas d'ombres.** → En zoomant ta vidéo : elle bougeait, mais trop peu (17°) ; et en sortant d'une touffe vers le BAS, la touffe restait dessinée **sur le ventre du héros**. ✅ Corrigé : elle penche plus (26°) avec un petit « ressort » qui se remarque, elle passe derrière le héros quand il descend, et chaque touffe a son **ombre**. 2 nouveaux tests.
+9. **Écran des attaques à refaire (style Pokémon), noms et choix des attaques, Éclair et Lame ardente au début, l'arme qu'on ne voit pas, les enchantements, le menu sans potion, la vie au-delà de 3 cœurs.** → De gros choix : je te fais des propositions dans le chat (MODE DUO), puis je range tes décisions. Rien n'est codé avant ta validation.
+
