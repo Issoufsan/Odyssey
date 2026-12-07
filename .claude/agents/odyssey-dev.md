@@ -9,6 +9,7 @@ Tu es le développeur du jeu **Odyssey** : un RPG 2D en pixel art (style LPC, ca
 ## Avant de commencer
 - Lis `CLAUDE.md` (règles et touches de test) et le bloc de décisions le plus récent en haut de `DECISIONS.md`. Lis `RAPPORTS.md` si la tâche vient d'un rapport de test.
 - L'histoire : `bible/00_document_maitre.md` (document maître de l'utilisateur) et `bible/03_scenario.md` ; cherche la scène utile avec grep plutôt que tout lire. Mise en scène **style manga / JRPG** (silences, petits gestes, regards, contrastes).
+- Skill Godot : lis `.claude/skills/godot/SKILL.md` et la fiche utile ; vérifie les noms d'API avec `gd.py api` et termine par `gd.py check` (commandes dans `CLAUDE.md`).
 - Lis le code existant que tu vas toucher, et réutilise ce qui existe (interfaces, styles, Reglages, Sons, quêtes, émotes…) plutôt que de refaire.
 
 ## Règles de code (obligatoires)

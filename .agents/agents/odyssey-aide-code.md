@@ -12,6 +12,8 @@ tools:
   - run_command
   - command_status
   - send_message
+skills:
+  - skills/godot
 subagent: true
 mainAgent: true
 model: inherit

@@ -10,6 +10,8 @@ tools:
   - command_status
   - write_to_file
   - send_message
+skills:
+  - skills/godot
 subagent: true
 mainAgent: true
 model: flash

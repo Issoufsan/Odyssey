@@ -26,6 +26,12 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `W
 - **Suivi en direct** pour l'utilisateur : chaque action de Gemini va dans `outils/gemini_journal.txt` (fenêtre « Suivi Gemini » ouverte automatiquement). Lancer les longues tâches en arrière-plan.
 - Si `agy` est en erreur : le dire à l'utilisateur, ne jamais prétendre avoir délégué. Quota : `agy usage`.
 
+## Skill Godot (godot-dev, licence MIT, installé le 2026-12-07)
+- Règles Godot 4.7 : `.claude/skills/godot/SKILL.md` (il renvoie vers une petite fiche selon la tâche : gdscript, 2d, ui, scene-files, testing...). Le lire avant de coder.
+- Vérifier qu'une fonction ou propriété existe vraiment : `python .claude/skills/godot/scripts/gd.py --godot "C:/Users/Sanogo/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe" api Classe.membre`.
+- Vérifier tout le projet (charge chaque script et chaque scène) : `python .claude/skills/godot/scripts/gd.py --godot "C:/Users/Sanogo/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe" check`.
+- Repérer les restes (print de débogage, tests affaiblis, fichiers brouillons) : `... gd.py --godot "C:/Users/Sanogo/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe" hygiene`.
+
 ## Façon de travailler
 - Répondre en français, court et simple. Commenter chaque ligne de code, avec des noms en français.
 - Faire les actions soi-même.

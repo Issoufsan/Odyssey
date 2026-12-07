@@ -32,6 +32,12 @@ Ce fichier est déjà dans tes règles : inutile de le relire.
 - Commande : `"C:/Users/Sanogo/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe" --headless --path . res://tests/lanceur.tscn`
 - Résultats dans `tests/resultats.txt`. Il faut **0 échec** et **0 `SCRIPT ERROR`**.
 
+## Skill Godot (godot-dev, licence MIT, installé le 2026-12-07)
+- Règles Godot 4.7 : `.agents/skills/godot/SKILL.md` (il renvoie vers une petite fiche selon la tâche : gdscript, 2d, ui, scene-files, testing...). Le lire avant de coder.
+- Vérifier qu'une fonction ou propriété existe vraiment : `python .agents/skills/godot/scripts/gd.py --godot "C:/Users/Sanogo/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe" api Classe.membre`.
+- Vérifier tout le projet (charge chaque script et chaque scène) : `python .agents/skills/godot/scripts/gd.py --godot "C:/Users/Sanogo/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe" check`.
+- Repérer les restes (print de débogage, tests affaiblis, fichiers brouillons) : `... gd.py --godot "C:/Users/Sanogo/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe" hygiene`.
+
 ## Règles techniques (bugs déjà vus)
 - Planches LPC : calculer `hframes` d'après la largeur de chaque texture (héros 13 colonnes, PNJ 9).
 - `Decor.poser` refuse un objet posé sur un autre ; `sur_un_autre=true` seulement pour un objet posé exprès sur un meuble.
