@@ -7,3 +7,9 @@ captures/*.png
 tests/sortie_complete.txt
 
 /captures/
+
+# Reglages personnels d'Obsidian
+.obsidian/
+
+# Journal de suivi de Gemini
+outils/gemini_journal.txt

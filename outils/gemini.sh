@@ -18,8 +18,16 @@ REGLES="Tu travailles sur Odyssey, un RPG 2D Godot 4.7.2 en GDScript. Lis GEMINI
 #  - Godot peut tourner hors du bac à sable (il écrit ses réglages dans AppData) ;
 #  - interdit : git commit, git push, git reset, git checkout, suppressions récursives.
 REGLAGES="{\"enableTerminalSandbox\":true,\"toolPermission\":\"proceed-in-sandbox\",\"permissions\":{\"allow\":[\"read_file($PROJET)\",\"write_file($PROJET)\",\"command(regex:.*Godot_v4.*)\"],\"deny\":[\"command(regex:.*git +(commit|push|reset|checkout|rebase|clean|stash).*)\",\"command(regex:.*(rm +-rf|Remove-Item.*-Recurse).*)\"]}}"
-# Lancement : sortie en texte, 20 minutes maximum (AGY_EXTRA : options en plus, ex. --output-format json)
+# SUIVI EN DIRECT : chaque action de Gemini est écrite dans outils/gemini_journal.txt,
+# et une fenêtre s'ouvre pour que l'utilisateur la suive (une seule fenêtre, même pour plusieurs tâches).
+JOURNAL="outils/gemini_journal.txt"
+echo "" >> "$JOURNAL"                                     # ligne vide entre deux tâches
+echo "==== $(date +%H:%M:%S) TÂCHE ($MODELE, $MODE) : $(echo "$TACHE" | head -c 200)" >> "$JOURNAL"
+if ! tasklist //v 2>/dev/null | grep -q "Suivi Gemini"; then   # pas encore de fenêtre de suivi ?
+	cmd //c start "Suivi Gemini" powershell -NoExit -Command "\$Host.UI.RawUI.WindowTitle='Suivi Gemini'; [Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Content -Wait -Tail 40 -Encoding UTF8 '$JOURNAL'"
+fi
+# Lancement : 20 minutes maximum ; le flux détaillé passe par gemini_suivi.py (journal + réponse finale)
 agy -p "$REGLES
 
 TÂCHE :
-$TACHE" --model "$MODELE" --mode "$MODE" --settings "$REGLAGES" --print-timeout 1200s --sandbox $AGY_EXTRA
+$TACHE" --model "$MODELE" --mode "$MODE" --settings "$REGLAGES" --print-timeout 1200s --sandbox --output-format stream-json 2>&1 | python outils/gemini_suivi.py "$JOURNAL"
