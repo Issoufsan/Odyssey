@@ -46,6 +46,9 @@
 |---|---|---|
 | **Corin** | Sentiers de Valcreux | Garde-chasse de Valcreux. Il répare les panneaux en bois et rappelle l'importance de s'orienter sans magie en observant le relief et les repères. |
 | **Garin & Elen** | Valcreux / Expédition | Jeunes porteurs craintifs réquisitionnés par Kael pour l'expédition vers la Crypte des Racines. |
+| **Brenna & Tomas** | Valcreux / Expédition | Coéquipiers de Kael dans la Crypte, en plus de Garin et Elen (décidé le 2026-12-07). **Brenna** : archère, elle a honte d'avoir fui quand Kael a abandonné le héros. **Tomas** : porteur de bouclier, fils du vieux Mathurin de Pierrelune. |
+| **Sana** | Valcreux | Petite-fille de la mère Ysolde. **Elle survit à la Brèche Rouge, changée** (décidé le 2026-12-07) : ce qu'elle a vu la marque, ses répliques changent ensuite. |
+| **Le vieux Mathurin** | Pierrelune | Ancien soldat, père de Tomas. Quête secondaire **« La lettre jamais envoyée »** (Ch. 1, Acte II, gardée le 2026-12-07) : un vieux soldat et le fils qu'il n'a jamais revu. |
 | **Bertille** | Relais du Vieux Pont | Tenancière chaleureuse et robuste de l'auberge. Veuve, ancienne cuisinière de la Guilde, elle est attentive et très protectrice envers Sept. |
 | **Jin** | Relais du Vieux Pont → Hautegarde → Pierrelune | Jeune routard bourru au sac énorme, franc et têtu. Rencontré au Relais pendant un combat (malentendu, puis combat dos à dos contre les gobelins de Gorn). S'inscrit à la Guilde avec le héros (rang E) : ami et rival amical (« Je serai rang S avant toi ! »). On le recroise à Pierrelune. *(Son passé : l'utilisateur le développera.)* |
 
@@ -90,9 +93,9 @@ La plupart des membres de **la Mèche** sont des gens simples (lavandières, por
 - **Agathe Sans-Lueur** : duelliste à la lance ferrée, recherchée par l'Église après avoir battu un Arpenteur de rang C. À croiser dans les chapitres suivants.
 - **Le vieux Tobias** : maître d'armes qui entraîne les Ternes en secret sous les lavoirs de Hautegarde.
 
-### Anciennes pistes à réadapter au nouveau lore
+### Anciennes pistes (hors bible)
 
-Certains personnages imaginés dans les premières notes (**Mirelle** l'érudite, **Garrek** le guerrier Varg, **Héloïse** la princesse, **Grand-Maître Corwin** ou d'éventuels autres antagonistes) restent en attente : leur rôle exact devra être réécrit pour correspondre au lore des **7 Anciens Héros** et du **Document Maître**.
+**Mirelle**, **Garrek**, **Héloïse** et le **Grand-Maître Corwin** (idées des premières notes, chapitres 2 à 5) sont **retirés de la bible** (décidé par Claude le 2026-12-07, l'utilisateur ne les reconnaissait pas) : simple réserve d'idées dans `archives/bible_avant_document_maitre/`, à reprendre ou non en écrivant ces chapitres.
 
 ---
 

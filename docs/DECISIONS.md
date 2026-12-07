@@ -5,6 +5,7 @@
 ## 📜 7. DÉCISIONS PRISES
 
 ### 2026-12-07 (soir, MODE DUO)
+- **H8 (personnages)** : Sana **survit à la Brèche Rouge, changée** ; **Brenna et Tomas gardés**, avec Kael dans la Crypte en plus de Garin et Elen ; quête **« La lettre jamais envoyée »** (vieux Mathurin, Pierrelune) gardée comme quête secondaire ; Mirelle, Garrek, Héloïse, Corwin retirés de la bible (réserve dans les archives ; décidé par Claude, l'utilisateur ne les reconnaissait pas).
 - **Questions d'histoire : seulement ce qui sert au chapitre 1** et au développement ; rien sur les chapitres futurs (ni posé, ni traité). Le nom « les 7 Anciens Héros » changera sûrement.
 - **RAPPORTS.md court** : seulement « À tester », « Ajouté/changé », « Questions sur le test » et ton prochain rapport ; anciens rapports dans `archives/rapports_anciens.md`. Questions d'histoire : feuille de route, partie 2 (dossier + origine indiqués).
 - **Monde vivant en parallèle** : herbes qui s'écartent (Claude) et flaques après la pluie (Gemini), chacun dans son bac à sable.
