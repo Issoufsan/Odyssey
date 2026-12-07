@@ -104,7 +104,7 @@ const DECORS := {
 	"fleurs_roses": {"categorie": "vegetation", "image": FLEURS, "region": Rect2(0, 160, 32, 32),       # Fleurs roses.
 		"variantes": [Rect2(32, 160, 32, 32), Rect2(64, 160, 32, 32)], "bloque": RIEN, "au_sol": true}, # (pareil)
 	"herbe_haute": {"categorie": "vegetation", "image": HERBES, "region": Rect2(3, 164, 28, 24),        # Touffe de hautes herbes.
-		"bloque": RIEN},                                                                          # On marche dedans (elle cache les pieds).
+		"bloque": RIEN, "ecarte": true},                                                          # On marche dedans (elle cache les pieds) ; elle s'écarte au passage.
 	"souche": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(391, 395, 50, 41)},   # Grosse souche avec ses racines.
 	"souche_petite": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(740, 582, 25, 19)},  # Petite souche.
 	"rondins": {"categorie": "vegetation", "image": MENUISIER, "region": Rect2(1, 388, 30, 24)},  # Deux rondins couchés.

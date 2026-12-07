@@ -1,7 +1,7 @@
 # Rapports de test d'Odyssey
 
 Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questions sur le test**. Les anciens rapports : `archives/rapports_anciens.md`.
-**Version à jouer : `../Odyssey_Stable/Jouer.bat`** (à jour au 2026-12-07, 21 h 35).
+**Version à jouer : `../Odyssey_Stable/Jouer.bat`** (à jour au 2026-12-07, 21 h 35). **Tes rapports : ici seulement** (dans `Odyssey_Stable`, `Mon_rapport.bat` ouvre ce fichier).
 
 ---
 
@@ -15,7 +15,10 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
    - **Nella** : touche 3 deux ou trois fois (amitié +1), puis parle-lui → un nouveau choix « confidence » apparaît.
    - **J**, puis → deux fois : onglet « Liens » (ex. « Ami »), sans chiffre.
 
+4. **Herbes qui s'écartent** (bac à sable seulement, pas encore dans Valcreux) : F2, sortie **est**, passe le pont : carré de hautes herbes en bas à droite, sous le chemin. Marche dedans. → Chaque touffe se penche loin de toi, reste penchée tant que tu es dedans, puis se redresse en se balançant.
+
 ## ✨ AJOUTÉ / CHANGÉ (depuis ton dernier test)
+- Herbes qui s'écartent (au bac à sable).
 - Eau animée sur toutes les cartes.
 - Menu pause (Échap) et sauvegarde.
 - Dialogues à choix et amitié (bac à sable).
@@ -23,6 +26,7 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
 
 ## ❓ QUESTIONS SUR LE TEST
 - Le mouvement de l'eau : trop fort, trop faible, ou bien ?
+- Les herbes : le mouvement se voit assez ? Je les mets aussi à Valcreux, aux Champs et à la Lisière ?
 
 ---
 

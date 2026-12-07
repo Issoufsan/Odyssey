@@ -74,6 +74,7 @@ func _ready() -> void:
 	Decor.poser(self, "banc", Vector2i(11, 13), 0)
 	Decor.poser(self, "lampadaire", Vector2i(17, 13), 0)
 	Decor.poser(self, "caisse_legumes", Vector2i(20, 14), 0)   # L'étal de Tom : une caisse de légumes.
+	add_child(Flaques.new())                           # Les flaques d'eau sur la terre : naissent sous la pluie et sèchent après.
 	_pnj("Pia", "lena", PLACE, HORAIRE_PIA, ["Il fait bon, je me promène.", "S'il pleut, je rentre vite chez moi !"])
 	_pnj("Tom", "bram", ETAL_TOM, HORAIRE_TOM, ["Pluie ou pas, je tiens mon étal.", "Des légumes frais !"])
 	var lou := _pnj(NOM_LOU, "mira", PLACE + Vector2i(-4, 0), HORAIRE_LOU, ["J'ai quelque chose à te demander...", "Même sous la pluie, je t'attends ici."])

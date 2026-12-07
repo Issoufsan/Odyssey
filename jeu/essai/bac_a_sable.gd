@@ -80,6 +80,7 @@ func _ready() -> void:
 	ajouter_retour_village(self, VillageEssai.RETOUR_BAC, Vector2i.LEFT, Rect2i(0, 9, 1, 3))   # Sortie à gauche : retour au village d'essai.
 	_animaux_et_panneau()                                 # ESSAI ANIMAUX + PANNEAU CALCULÉ (2026-12-06).
 	_sac_et_coffres()                                     # ESSAI SAC (2026-12-06) : objets à ramasser, coffres, bibliothèque.
+	_herbes()                                             # ESSAI MONDE VIVANT (2026-12-07) : herbes qui s'écartent (en bas à droite).
 
 
 # ESSAI (2026-12-06) : des ANIMAUX vivants et un PANNEAU DE DIRECTION calculé.
@@ -96,6 +97,17 @@ func _animaux_et_panneau() -> void:
 	for c in [Vector2i(2, 15), Vector2i(4, 14), Vector2i(3, 16)]:          # Trois moineaux dans l'herbe.
 		Animal.placer(self, "oiseau", c, Rect2i(1, 13, 5, 4))
 	PanneauDirection.poser(self, Vector2i(2, 12), [["Intérieur de test", Vector2(6, 8)], ["Arène d'entraînement", Vector2(26, 8)]])   # Le panneau calculé.
+
+
+# ESSAI MONDE VIVANT (2026-12-07) : un carré de HAUTES HERBES, en bas à droite (de l'autre côté du pont).
+# Marche dedans : chaque touffe se penche loin du héros, puis se redresse en se balançant quand il part.
+const HERBES_ESSAI := Rect2i(26, 12, 4, 3)                                  # Les cases 26 à 29, rangées 12 à 14.
+
+
+func _herbes() -> void:
+	for x in range(HERBES_ESSAI.position.x, HERBES_ESSAI.end.x):             # Chaque colonne du carré...
+		for y in range(HERBES_ESSAI.position.y, HERBES_ESSAI.end.y):         # ... et chaque rangée :
+			Decor.poser(self, "herbe_haute", Vector2i(x, y), 0)              # une touffe (refusée si la case est prise).
 
 
 # ESSAI SAC (2026-12-06) : RAMASSER, COFFRES et BIBLIOTHÈQUE (comme Minecraft), en bas au milieu de la carte.

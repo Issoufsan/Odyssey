@@ -25,6 +25,16 @@ const VITESSE_FONDU := 3.0        # Vitesse du fondu (opacité gagnée/perdue pa
 const Z_AU_SOL := -5              # Les objets tout plats : sous les personnages, mais au-dessus du sol (-10).
 const PIED_PAR_DEFAUT := 32       # Hauteur (px) du bas d'un objet haut qui reste opaque, si la fiche ne le dit pas.
 
+# HERBES QUI S'ÉCARTENT (fiche « ecarte » : les touffes de hautes herbes) : quand le héros entre dedans,
+# la touffe se penche loin de lui (on penche le dessin, le pied reste au sol), reste penchée tant qu'il est dedans,
+# puis se redresse en se balançant un peu quand il part (comme les herbes des RPG 2D).
+const PENCHE_HERBE := 0.30        # L'inclinaison quand le héros est dedans (en radians, environ 17°).
+const VITESSE_PENCHE := 14.0      # Vitesse pour se pencher (plus grand = plus vite).
+const AMORTI_HERBE := 4.0         # Vitesse à laquelle le balancement se calme après le passage.
+const BALANCE_HERBE := 14.0       # Vitesse du balancement (aller-retour), en radians par seconde.
+const DUREE_BALANCE := 1.2        # Après ce temps (s), la touffe est droite et se rendort.
+const CONTACT_HERBE := Vector2(22, 18)   # Distance (px) héros/touffe sous laquelle on la touche (largeur, hauteur).
+
 @export var type := "tonneau"     # Le nom de l'objet dans le catalogue (ex : "chene", "puits", "cloture_h").
 @export var variante := 0         # Quel dessin, si l'objet en a plusieurs (0 = le premier).
 
@@ -38,6 +48,9 @@ var _images: Array = []           # Les rectangles de l'animation (vide = pas d'
 var _image := 0                   # L'image de l'animation affichée en ce moment.
 var _temps := 0.0                 # Le temps écoulé depuis le dernier changement d'image.
 var _cases_prises: Array[Vector2i] = []   # Les cases que l'objet a bloquées dans la zone.
+var heros_dedans := false         # (herbes) Vrai tant que le héros est dans la touffe.
+var sens_herbe := 1.0             # (herbes) +1 = penche vers la droite, -1 = vers la gauche (loin du héros).
+var temps_herbe := -1.0           # (herbes) Temps depuis la sortie du héros ; -1 = la touffe est au repos.
 static var _textures := {}        # Les images déjà chargées (chemin -> texture) : chargées une seule fois pour tous.
 
 
@@ -291,11 +304,36 @@ func heros_cache(position_heros: Vector2) -> bool:
 
 # À appeler (la zone le fait toute seule) avec la position du héros : la partie haute s'efface s'il est caché derrière.
 func maj_transparence(position_heros: Vector2) -> void:
+	if fiche.get("ecarte", false):                               # Une touffe d'herbe : elle s'écarte peut-être.
+		maj_herbe(position_heros)
 	if dessin_haut == null:                                      # Objet bas : rien à faire.
 		return
 	alpha_cible = ALPHA_TRANSPARENT if heros_cache(position_heros) else 1.0  # Transparent ou opaque.
 	if not is_equal_approx(dessin_haut.self_modulate.a, alpha_cible):  # Un fondu est nécessaire :
 		set_process(true)                                        #   on se réveille pour le faire.
+
+
+# (herbes) Le héros est-il dans la touffe ? S'il vient d'y entrer, elle se penche loin de lui.
+func maj_herbe(position_heros: Vector2) -> void:
+	var milieu := global_position + Vector2(CASE / 2.0, -CASE / 2.0)   # Le milieu de la case de la touffe.
+	var ecart := position_heros - milieu                         # Où est le héros par rapport à elle.
+	var dedans := absf(ecart.x) < CONTACT_HERBE.x and absf(ecart.y) < CONTACT_HERBE.y   # Assez près : il la touche.
+	if dedans and not heros_dedans:                              # Il vient d'entrer :
+		if absf(ecart.x) > 1.0:                                  #   venu de côté : elle penche de l'autre côté,
+			sens_herbe = -signf(ecart.x)
+		else:                                                    #   venu d'en haut ou d'en bas : un côté fixe selon la case
+			sens_herbe = 1.0 if posmod(int(milieu.x / CASE) + int(milieu.y / CASE), 2) == 0 else -1.0   # (toutes ne penchent pas pareil).
+	if dedans != heros_dedans:                                   # Il entre ou il sort :
+		heros_dedans = dedans
+		temps_herbe = 0.0                                        #   le mouvement (re)commence,
+		set_process(true)                                        #   on se réveille pour l'animer.
+
+
+# (herbes) L'inclinaison voulue maintenant : penchée si le héros est dedans, sinon un balancement qui se calme.
+func penche_herbe() -> float:
+	if heros_dedans:                                             # Héros dedans : bien penchée.
+		return sens_herbe * PENCHE_HERBE
+	return sens_herbe * PENCHE_HERBE * exp(-AMORTI_HERBE * temps_herbe) * cos(BALANCE_HERBE * temps_herbe)   # Elle se redresse en oscillant.
 
 
 # À chaque image (seulement quand il y a un fondu ou une animation) : fondu doux et flammes.
@@ -312,5 +350,16 @@ func _process(delta: float) -> void:
 			_image = (_image + 1) % _images.size()               #   image suivante (et on recommence à la fin).
 			dessin.region_rect = _images[_image]                 #   affichée.
 		occupe = true                                            #   (une animation ne finit jamais)
+	if temps_herbe >= 0.0:                                       # Une touffe qui bouge :
+		temps_herbe += delta                                     #   le temps passe,
+		if heros_dedans:                                         #   héros dedans : elle se penche doucement,
+			skew = move_toward(skew, penche_herbe(), VITESSE_PENCHE * PENCHE_HERBE * delta)
+			occupe = not is_equal_approx(skew, penche_herbe())   #   (fini quand elle est bien penchée)
+		elif temps_herbe < DUREE_BALANCE:                        #   héros parti : elle se balance...
+			skew = penche_herbe()
+			occupe = true
+		else:                                                    #   ... puis elle est de nouveau droite.
+			skew = 0.0
+			temps_herbe = -1.0
 	if not occupe:                                               # Plus rien à faire :
 		set_process(false)                                       #   on se met en veille (400 objets ne coûtent rien).
