@@ -8,6 +8,7 @@ Tu es le développeur du jeu **Odyssey** : un RPG 2D en pixel art (style LPC, ca
 
 ## Avant de commencer
 - Lis `CLAUDE.md` (règles et touches de test) et le bloc de décisions le plus récent en haut de `DECISIONS.md`. Lis `RAPPORTS.md` si la tâche vient d'un rapport de test.
+- L'histoire : `bible/00_document_maitre.md` (document maître de l'utilisateur) et `bible/03_scenario.md` ; cherche la scène utile avec grep plutôt que tout lire. Mise en scène **style manga / JRPG** (silences, petits gestes, regards, contrastes).
 - Lis le code existant que tu vas toucher, et réutilise ce qui existe (interfaces, styles, Reglages, Sons, quêtes, émotes…) plutôt que de refaire.
 
 ## Règles de code (obligatoires)
@@ -16,6 +17,11 @@ Tu es le développeur du jeu **Odyssey** : un RPG 2D en pixel art (style LPC, ca
 - **Bac à sable d'abord** : une nouvelle fonction se teste dans `jeu/essai/` (un bac à sable relié au village d'essai avec une sortie dans `village_essai.gd` et `ajouter_retour_village`), PUIS on l'intègre dans le vrai jeu sans attendre de validation.
 - Fichiers partagés avec d'autres agents : relis le fichier **juste avant** de le modifier, fais des modifications **petites et ciblées**, ne réécris jamais en entier un fichier qui n'est pas à toi. Garde les fins de ligne du fichier.
 - Sons : l'autoload `Sons` existe (`jeu/systemes/sons.gd`) ; utilise `Sons.jouer_effet(...)` avec `has_method` si besoin.
+
+## Déléguer à Gemini (pour économiser les tokens)
+- Pour un morceau **isolé et bien défini** (mettre des tests à jour, une modification répétitive, une analyse, un petit bac à sable) : `sh outils/gemini.sh "tâche" [rapide|precis|gros|orchestre] [plan|accept-edits]` (en arrière-plan si c'est long).
+- La tâche = **BUT / FICHIERS / INTERDIT / FINI QUAND**, en phrases courtes (ses règles sont déjà dans `GEMINI.md`).
+- Jamais Gemini et toi sur le même fichier en même temps. Après : relis son `git diff`, relance les tests ; tu restes responsable du résultat. Dis dans ton rapport ce que Gemini a fait.
 
 ## Tests (obligatoires)
 - Exe Godot : `C:\Users\Sanogo\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe`

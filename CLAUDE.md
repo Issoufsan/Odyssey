@@ -20,6 +20,9 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `W
 - À déléguer : tâches de code isolées, corrections ciblées, tests, analyses, travail répétitif. À garder : architecture, histoire, décisions, revue.
 - Chaque demande précise : résultat attendu, fichiers autorisés / interdits, critères de fin, tests à lancer.
 - Jamais Claude et Gemini sur les mêmes fichiers en même temps. Après : relire le `git diff` et lancer les tests avant de garder.
+- **Agents** (règles = system prompt dans leur fichier ; on ne leur envoie QUE la tâche) :
+  - Claude (`.claude/agents/`) : `odyssey-dev` (code, peut déléguer à Gemini), `odyssey-ecrivain` (histoire, document maître d'abord), `odyssey-testeur`.
+  - Gemini (`.agents/agents/`, lancés par Gemini lui-même comme sous-agents) : `odyssey-dev`, `odyssey-testeur`, `odyssey-ressources` (images, sons, dépôts LPC). Ex. : « utilise ton sous-agent odyssey-ressources pour… ».
 - **Suivi en direct** pour l'utilisateur : chaque action de Gemini va dans `outils/gemini_journal.txt` (fenêtre « Suivi Gemini » ouverte automatiquement). Lancer les longues tâches en arrière-plan.
 - Si `agy` est en erreur : le dire à l'utilisateur, ne jamais prétendre avoir délégué. Quota : `agy usage`.
 
