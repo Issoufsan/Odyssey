@@ -80,3 +80,19 @@ func test_touffes_du_bac_a_sable() -> void:
 			touffes += 1
 	verifier(touffes >= 8, "Le bac à sable doit avoir au moins 8 touffes d'herbe, vu %d" % touffes)
 	carte.free()
+
+
+# Les hautes herbes MÉLANGENT 3 dessins (choix du 2026-12-07) : plusieurs dessins dans le bac à sable,
+# et une case garde toujours le même dessin (sinon les captures changeraient à chaque fois).
+func test_touffes_melangees() -> void:
+	var scene := load("res://jeu/essai/bac_a_sable.tscn") as PackedScene
+	var carte := scene.instantiate()
+	lanceur.add_child(carte)                                            # La carte se construit.
+	var dessins := {}                                                   # Les dessins vus (rectangle -> vrai).
+	for enfant in carte.get_children():                                 # Chaque touffe :
+		if enfant is Decor and enfant.type == "herbe_haute":
+			dessins[enfant.dessin.region_rect] = true                   #   son dessin est noté.
+	egal(dessins.size(), 3, "Le carré d'herbes du bac à sable doit montrer les 3 dessins")
+	carte.free()
+	var c := Vector2i(27, 13)                                           # Une case au hasard :
+	egal(Decor.variante_melangee(c, 3), Decor.variante_melangee(c, 3), "Une case garde toujours le même dessin")

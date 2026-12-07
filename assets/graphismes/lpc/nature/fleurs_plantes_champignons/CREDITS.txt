@@ -3,3 +3,5 @@ Auteur(s) : bluecarrot16
 Licence(s) : CC-BY-SA 3.0
 Lien : https://opengameart.org/content/lpc-flowers-plants-fungi-wood
 Téléchargé le 2026-12-05 pour Odyssey (seulement les PNG et fichiers de licence).
+
+herbes_hautes_odyssey.png : 3 touffes de hautes herbes assemblées pour Odyssey (2026-12-07) à partir de plants.png (même auteur, même licence CC-BY-SA 3.0).

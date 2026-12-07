@@ -162,6 +162,8 @@ func construire() -> void:
 	if fiche.is_empty():                                         # Nom inconnu :
 		push_error("Décor inconnu : « %s »" % type)              #   on prévient,
 		return                                                   #   et on ne dessine rien.
+	if fiche.get("melange", false) and variante == 0:            # Fiche « melange » (hautes herbes) : le dessin dépend de la case,
+		variante = variante_melangee(case_ancrage(), fiche.get("variantes", []).size() + 1)   # (toujours le même pour une case donnée).
 	var image := _texture(fiche["image"])                        # La grande planche d'images.
 	var region := CatalogueDecors.region_de(type, variante)      # Le rectangle de cet objet dans la planche.
 	var coin := coin_dessin(region)                              # Où poser le coin haut-gauche du dessin.
@@ -191,6 +193,11 @@ func construire() -> void:
 		lumiere.position = reglages.get("position", Vector2(16, -16))  # sa place (depuis le pied de l'objet).
 		add_child(lumiere)                                       #   Ajoutée à l'objet.
 	set_process(not _images.is_empty())                          # Seuls les objets animés travaillent à chaque image.
+
+
+# (fiche « melange ») Le numéro du dessin pour cette case, parmi « nombre » : mélangé, mais toujours le même au même endroit.
+static func variante_melangee(c: Vector2i, nombre: int) -> int:
+	return posmod(c.x * 7 + c.y * 13 + (c.x * c.y) % 5, maxi(nombre, 1))   # Un calcul simple qui saute d'un dessin à l'autre.
 
 
 # Où poser le coin haut-gauche du dessin (depuis la position de l'objet).

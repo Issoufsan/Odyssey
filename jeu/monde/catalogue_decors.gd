@@ -41,7 +41,7 @@ const FERME := DOSSIER_FERME + "farming_fishing.png"                            
 const PLANTES := DOSSIER_FERME + "plants.png"                                               # Les légumes du potager.
 const CLOTURE := DOSSIER_FERME + "fence.png"                                                # Clôture en rondins.
 const PALISSADE := DOSSIER_FERME + "fence_alt.png"                                          # Clôture en planches pointues.
-const HERBES := DOSSIER_FERME + "tallgrass.png"                                             # Les hautes herbes.
+const HERBES := "res://assets/graphismes/lpc/nature/fleurs_plantes_champignons/herbes_hautes_odyssey.png"  # Les hautes herbes : 3 touffes (assemblées depuis plants.png de bluecarrot16).
 const FLEURS := "res://assets/graphismes/lpc/decors/fleurs/fleurs_couleurs.png"             # Massifs de fleurs (6 couleurs, 3 dessins chacune).
 const POMMIER := "res://assets/graphismes/lpc/decors/arbres/pommier.png"                    # Le petit arbre, avec des pommes.
 const FEU := "res://assets/graphismes/lpc/interieurs/cheminee/fireplace_0.png"              # Les flammes animées (4 images).
@@ -103,7 +103,9 @@ const DECORS := {
 		"variantes": [Rect2(32, 128, 32, 32), Rect2(64, 128, 32, 32)], "bloque": RIEN, "au_sol": true}, # (pareil)
 	"fleurs_roses": {"categorie": "vegetation", "image": FLEURS, "region": Rect2(0, 160, 32, 32),       # Fleurs roses.
 		"variantes": [Rect2(32, 160, 32, 32), Rect2(64, 160, 32, 32)], "bloque": RIEN, "au_sol": true}, # (pareil)
-	"herbe_haute": {"categorie": "vegetation", "image": HERBES, "region": Rect2(3, 164, 28, 24),        # Touffe de hautes herbes.
+	"herbe_haute": {"categorie": "vegetation", "image": HERBES, "region": Rect2(0, 0, 32, 24),          # Touffe de hautes herbes (1 touffe claire).
+		"variantes": [Rect2(32, 0, 32, 24), Rect2(64, 0, 32, 24)],                                # 2 touffes claires ; 1 foncée + 1 claire.
+		"melange": true,                                                                          # Le dessin change d'une case à l'autre (choix du 2026-12-07).
 		"bloque": RIEN, "ecarte": true},                                                          # On marche dedans (elle cache les pieds) ; elle s'écarte au passage.
 	"souche": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(391, 395, 50, 41)},   # Grosse souche avec ses racines.
 	"souche_petite": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(740, 582, 25, 19)},  # Petite souche.

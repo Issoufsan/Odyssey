@@ -16,7 +16,7 @@
 - **Reprise du développement du jeu** (MODE DUO) : d'abord finir l'inachevé (sauvegarde + menu pause, combat, boutique, monde vivant, textes « Rang Fer »), puis pousser/porter.
 - **Skill godot-dev** installé (règles + vérifications), sans son serveur godot-ai.
 - **Collaboration Claude + Gemini** (`Workflow_Claude_Code_Gemini_Odyssey.md`) : Claude dirige et relit, Gemini exécute ; suivi en direct ; modèle choisi selon la tâche ; Gemini peut lancer ses propres sous-agents.
-- **Document maître (Drive)** = source de l'histoire ; appliqué à la bible ; Claude met aussi le Drive à jour avec les décisions.
+- **Document maître (Drive)** = source de l'histoire ; appliqué à la bible ; Claude met le Drive à jour **seulement quand l'utilisateur le dit** (décision du 2026-12-07) ; en attendant, il garde la liste de ce qui manque au Drive dans la reprise de la feuille de route.
 - **Chapitres 2 à 6** : anciennes pistes (régions, Morvane, Collectionneur, Mère Cendrine, Prophète, Primordiaux) **à adapter plus tard** au lore des 7 Anciens Héros. Rien pour la v1.
 - **Ami d'Aldren** : nom décidé au chapitre 2.
 - **Jin** remplace Maren : rencontré au Relais pendant un combat (malentendu, puis dos à dos contre les gobelins de Gorn), s'inscrit à la Guilde avec le héros ; l'utilisateur développera son histoire.

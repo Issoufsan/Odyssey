@@ -179,7 +179,7 @@ func _poser(nom: String, c: Vector2i, variante := -1, force := false) -> Decor:
 		return null
 	var fiche: Dictionary = CatalogueDecors.DECORS[nom]
 	if variante < 0:                                          # Variante au hasard.
-		variante = hasard.randi_range(0, fiche.get("variantes", []).size())
+		variante = hasard.randi_range(0, 0 if fiche.get("melange", false) else fiche.get("variantes", []).size())   # (« melange » : 0, le décor choisit selon la case ; le tirage reste le même qu'avant)
 	var d := Decor.poser(self, nom, c, variante)
 	if d == null:                                             # Place déjà prise par un autre objet.
 		return null
