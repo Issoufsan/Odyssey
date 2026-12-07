@@ -9,7 +9,9 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 ---
 
 ## 📍 REPRISE (mis à jour à chaque étape : si Claude s'arrête d'un coup, tout est ici)
-- **Dernière mise à jour :** 2026-12-06, nuit. **Mode : DUO.**
+- **Dernière mise à jour :** 2026-12-07, soir. **Mode : DUO** (MODE AUTO suspendu, développement du jeu arrêté : ta demande ÉTAPE 1).
+- **🔨 EN COURS (ÉTAPE 2) : collaboration Claude + Gemini.** ✅ `agy` (Antigravity) marche, quota 100 % ; ✅ `outils/gemini.sh` (bac à sable, pas de commit/push) ; ✅ `GEMINI.md` (règles pour Gemini) ; ✅ règles dans `CLAUDE.md` ; ✅ essai lecture seule réussi ; ✅ commit bien bloqué ; ✅ Gemini lance Godot. ✅ **Collaboration prête et enregistrée.** ⚠️ Les tests complets ne finissent plus (ni par Gemini, ni par Claude) : `test_sauvegarde` (menu pause inachevé) plante puis bloque ; à réparer quand le développement reprend. ⬜ Plugin godot-dev (à regarder, pour Gemini).
+- **Ensuite :** ÉTAPE 3 (document Drive « Odyssey_User_Prompt_Chronologie_Et_Scenes », quand tu diras « reprends ») ; ÉTAPE 4 (structure des dossiers + dépôt LPC « depot util »).
 - **Enregistré sur GitHub :** v0.1 ; sac, coffres, animaux, lampes, combat + cœurs, éléments ; village d'essai (F1/F2/F12) ; émotes et marqueurs de quête ; boîte de dialogue corrigée ; créateur fixe + Annuler ; **menu de départ (développeur)** + « Commencer l'histoire » ; look rechargé ; **1 703 sons et musiques** ; **110 packs graphiques LPC** (261 tests).
 - **Aussi enregistré :** chapitre 1 détaillé (bible) ; sons dans le jeu + juke-box ; boutique + journal (J) ; météo + saison (F11) ; décors plus vivants (307 tests).
 - **À corriger après les agents :** textes du jeu encore en métaux (« Rang Fer » dans lisiere.gd et dialogues/valcreux.gd, livre et journal dans catalogue_objets.gd).
@@ -27,11 +29,33 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 
 ## 📬 1. TES DEMANDES POUR CLAUDE (écris ici)
 
+#* IMPORTANT, à tenir en compte en priorité sur tout le reste : 
+Note de l'utilisateur pour Claude :
+
+
 > Écris une ligne ci-dessous (ou n'importe où dans le fichier, en commençant par `#*`). Les longs rapports : dans `RAPPORTS.md`.
 
-- (vide : écris ta prochaine demande ici)
+ETAPE 1
+- Arreter les agents qui travaillais (ils sont déjà arretes, ne les relance pas, il y a des modifs et nouveautés, nouveau IA etc),  arreter tout developpement du jeu (et le MODE AUTO est temporairement suspendu, meme si je le mention, le developpement auto du jeu n'est pas possible sans les appliquer les nouvelles outils) MODE DUO est valable, car il veux simplement dire "Je suis là, je veux partissiper et étre en tète des processus en cours".
+- → 💬 ✅ Rien n'a été relancé ; le développement du jeu est arrêté.
+ETAPE 2
+- Puis consulter les nouveaux documents et instructions pour ameliorer le projet (je vais te le demander en colsole, et on traitera le sujet) :
+"C:\Users\Sanogo\Desktop\Workspace\projects\Odyssey\Workflow_Claude_Code_Gemini_Odyssey.md"
+- → 💬 🔨 En place (voir 📍 REPRISE). Remarque : l'outil installé est `agy` (Antigravity CLI), pas « gemini » ; il utilise les modèles Gemini 4.
+ETAPE 3
+- Après optimiser le projet, et quand je dirais de reprendre :
+- Pour le jeux, tu consultera ce fichier, dans mon drive ("issoufsanogo2006@gmail.com" c'est déjà connecté à claude, donc tu devrais avoir accées), et à chaque fois que je fait te le demander, et tu appliquera tout ce q'uil demande : Dans le dossier "Odyssey" tu trouveras : "Odyssey_User_Prompt_Chronologie_Et_Scenes" 
 
-**Dernières demandes traitées** (les anciennes sont tout en bas) :
+ETAPE 4
+- Après recuperer les nouvelles instructions et modifs, tu analisera la structure du projet, et le optimisera, je trouve il est un peu desordoné et peu intuitif, des dossier qui inutiles etc.
+
+A CONSULTER LORS DE l'organisation de la structure du jeu : 
+- J'ai créé un dossier de depôt de ressources lpc : "C:\Users\Sanogo\Desktop\Workspace\projects\Odyssey\assets\graphismes\lpc\depot util"
+les dossiers sont decompresé, pour alleger ton travail un peu.
+Tu les analises, si tu les trouve util, tu les ranges et les utilises dans le projet, et si tu ne les a pas déjà installé par avant. tu consultera ce dossier que quand j'aurais fait des depots, et je te le dit (comme maintenant)
+
+
+**~Dernières demandes traitées~** (les anciennes sont tout en bas) :
 - 💬 « Utilise des system prompts pour communiquer et expliquer aux agents : c'est plus performant et efficace pour vous, non ? J'ai vu que tu leur parlais en user prompt. » → ✅ Oui ! 3 agents Odyssey créés, avec toutes les règles dans leur system prompt (`.claude/agents/`) : **odyssey-dev** (code), **odyssey-ecrivain** (bible, histoire), **odyssey-testeur** (joue et cherche les bugs). Je n'ai plus qu'à leur donner la tâche.
 - 💬 « Les demandes qui datent ou d'une ancienne version devraient aller tout en bas : la liste est longue, ça prend de l'écran. » → ✅ Fait : les anciennes demandes, les vieilles décisions, la conception de départ et l'historique sont dans **`ARCHIVES.md`** (je ne le relis que si besoin : ça économise aussi des tokens).
 - 💬 « Comment est-ce possible que je ne puisse toujours pas mettre de pause pour changer les paramètres ? À chaque fois je dois relancer le jeu. Comment ça t'a échappé ? » → Tu as raison, c'est un oubli de ma part : le menu pause aurait dû venir avec les réglages. Il était en cours (agent sauvegarde : **Échap** = Reprendre, Sauvegarder, Journal, Réglages, Retour au menu) mais il a été arrêté par la pause. 🔨 Je le reprends en **premier**.

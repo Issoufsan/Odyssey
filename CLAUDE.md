@@ -12,6 +12,15 @@ RPG 2D pixel art (Godot 4.7.2, GDScript). L'utilisateur est débutant et parle f
    - poser mes questions longues DANS ce fichier (partie 2), pas seulement dans le chat.
 2. `git log --oneline | head` et `git status`, pour savoir où on en est.
 
+## Collaboration avec Gemini (pour garder les tokens de Claude)
+Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `Workflow_Claude_Code_Gemini_Odyssey.md`.
+- Commande : `sh outils/gemini.sh "tâche" [modèle] [mode]` (modèle par défaut : `gemini-4-hydrogen-medium` ; mode `plan` = lecture seule, `accept-edits` = modifie). Gemini lit `GEMINI.md` (ses règles).
+- Sécurité du script : bac à sable d'Antigravity (écrit seulement dans le projet), Godot autorisé, `git commit/push/reset/checkout` interdits.
+- À déléguer : tâches de code isolées, corrections ciblées, tests, analyses, travail répétitif. À garder : architecture, histoire, décisions, revue.
+- Chaque demande précise : résultat attendu, fichiers autorisés / interdits, critères de fin, tests à lancer.
+- Jamais Claude et Gemini sur les mêmes fichiers en même temps. Après : relire le `git diff` et lancer les tests avant de garder.
+- Si `agy` est en erreur : le dire à l'utilisateur, ne jamais prétendre avoir délégué. Quota : `agy usage`.
+
 ## Façon de travailler
 - Répondre en français, court et simple. Commenter chaque ligne de code, avec des noms en français.
 - Faire les actions soi-même.
