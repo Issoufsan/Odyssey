@@ -2,7 +2,7 @@
 # Pour chaque carte : l'arrivée par chaque sortie, devant chaque porte, l'intérieur de chaque bâtiment,
 # le héros au milieu de chaque pont, de jour ET de nuit. Les images vont dans le dossier "captures/".
 # But : vérifier le rendu (à l'œil ou par un agent IA) AVANT de donner le jeu à tester.
-# Lancement : lancer_captures.bat (ou godot --path . res://outils/captures/captures.tscn).
+# Lancement : outils/lancer_captures.bat (ou godot --path . res://outils/captures/captures.tscn).
 
 extends Node
 

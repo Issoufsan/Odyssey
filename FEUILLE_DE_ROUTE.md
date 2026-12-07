@@ -4,8 +4,8 @@
 Écris tes demandes en partie 1 (ou n'importe où avec `#*`). Tes rapports de test : `RAPPORTS.md`.
 
 **Les autres fichiers** (Claude ne les relit qu'au besoin, pour économiser les tokens) :
-- `OBJECTIF_V1.md` : contenu de la v1, les versions, où on en est, les idées, les règles de travail ;
-- `DECISIONS.md` : toutes les décisions prises ; `ARCHIVES.md` : les anciennes demandes et l'historique ;
+- `docs/OBJECTIF_V1.md` : contenu de la v1, les versions, où on en est, les idées, les règles de travail ;
+- `docs/DECISIONS.md` : toutes les décisions prises ; `archives/ARCHIVES.md` : les anciennes demandes et l'historique ;
 - `bible/00_document_maitre.md` : copie de ton document maître (Drive), la source de l'histoire.
 
 **Légende :** ✅ fait · 🔨 en cours · ⬜ à faire · ⏸️ mis de côté · 💬 ta demande, traitée
@@ -13,23 +13,23 @@
 ---
 
 ## 📍 REPRISE (mis à jour à chaque étape : si Claude s'arrête d'un coup, tout est ici)
-- **Mise à jour :** 2026-12-07, soir. **Mode : DUO.** MODE AUTO suspendu ; développement du jeu arrêté (ta demande).
+- **Mise à jour :** 2026-12-07, soir. **Mode : DUO.** Développement du jeu repris (après le rangement).
 - **Branche git : `en-cours`** (pas encore fusionnée dans `main`). Tests : **330/330 réussis**.
 - ✅ **ÉTAPE 1** : agents arrêtés, rien relancé.
 - ✅ **ÉTAPE 2 : Claude + Gemini.** `sh outils/gemini.sh "tâche" [rapide|precis|gros|orchestre] [plan|accept-edits]` ; règles de Gemini dans `GEMINI.md` ; suivi en direct (fenêtre « Suivi Gemini », `outils/gemini_journal.txt`) ; commit/push interdits à Gemini. ✅ Skill Godot (godot-dev, sans serveur) pour Claude et Gemini. ✅ Agents : Claude = code + structure (`odyssey-dev`) ; Gemini = écrivain, testeur, visuel, ressources, aide-code. ✅ Suivi détaillé + quota + chien de garde.
-- ✅ **ÉTAPE 3 : document maître** appliqué à la bible (`bible/01-03`), ancienne bible dans `archives/bible_avant_document_maitre/`. Décisions DUO du jour dans `DECISIONS.md`. Le Drive est mis à jour aussi.
-- 🔨 **ÉTAPE 4 : rangement des dossiers + dépôt LPC (`assets/graphismes/lpc/depot util`).** Feuille de route découpée (✅). Gemini prépare un plan (rien n'est déplacé) → Claude le relit → **tu valides** → on range.
+- ✅ **ÉTAPE 3 : document maître** appliqué à la bible (`bible/01-03`), ancienne bible dans `archives/bible_avant_document_maitre/`. Décisions DUO du jour dans `docs/DECISIONS.md`. Le Drive est mis à jour aussi.
+- 🔨 **ÉTAPE 4 : rangement.** ✅ Plan validé. ✅ Racine rangée par Claude (`docs/`, `archives/`, `.bat` dans `outils/`, chemins corrigés). 🔨 Gemini range `lpc/` (dépôt, coiffures, orangers, crédits). Ensuite : tests 330/330 + commit. **Ton dépôt LPC : `assets/graphismes/lpc/depot/`.**
 - **Travail du jeu inachevé** (agents arrêtés le 2026-12-07, à reprendre plus tard) : sauvegarde + menu pause (réparé, à finir), combat complet, boutique retouchée (piles, miroir, objets traversables), monde vivant (eau, herbes, flaques, vent). Textes encore en métaux (« Rang Fer » dans `lisiere.gd`, `dialogues/valcreux.gd`, `catalogue_objets.gd`).
-- **Ensuite (quand tu diras « reprends ») :** finir ce travail inachevé, fusionner dans `main`, puis menu du héros à onglets et l'histoire (prologue) d'après la nouvelle bible.
+- **Ensuite (décidé, MODE DUO) :** 1) finir l'inachevé ci-dessus et fusionner dans `main` ; 2) **pousser / porter** (bac à sable d'abord ; caisses, rochers, passages secrets, objets de quête, animaux, personnes ; pas de lancer) ; 3) menu du héros à onglets et le prologue d'après la nouvelle bible.
 
 ---
 
 ## 📬 1. TES DEMANDES POUR CLAUDE (écris ici)
 
-> Écris une ligne ci-dessous. Claude répond dessous (→), puis la range dans `DECISIONS.md` ou `ARCHIVES.md`.
+> Écris une ligne ci-dessous. Claude répond dessous (→), puis la range dans `docs/DECISIONS.md` ou `archives/ARCHIVES.md`.
 
 - 🔨 **ÉTAPE 4** : « Analyser la structure du projet et l'optimiser : elle est désordonnée et peu intuitive, avec des dossiers inutiles. » + « Dépôt LPC (`depot util`, décompressé) : l'analyser ; ce qui est utile et pas déjà installé, le ranger et l'utiliser. Ne le consulter que quand je dis avoir déposé quelque chose. »
-- 💬 « Optimiser les fichiers les plus consultés (ex. feuille de route), pour éviter de tout relire. » → ✅ Fait : ce fichier ne garde que la reprise, tes demandes et mes questions ; le reste est dans `OBJECTIF_V1.md` et `DECISIONS.md`.
+- 💬 « Optimiser les fichiers les plus consultés (ex. feuille de route), pour éviter de tout relire. » → ✅ Fait : ce fichier ne garde que la reprise, tes demandes et mes questions ; le reste est dans `docs/OBJECTIF_V1.md` et `docs/DECISIONS.md`.
 
 ---
 
@@ -37,3 +37,4 @@
 
 - (aucune pour l'instant : en MODE DUO, je te les pose directement dans le chat)
 - Questions ouvertes de l'histoire, moins urgentes : fin de `bible/03_scenario.md`.
+Merci de faire de poser les questions de l'histoire ici (Tu l'indique, et pour quelle dossier elle est). Ou si elle à été posé par gemini 

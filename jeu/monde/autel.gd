@@ -3,7 +3,7 @@
 #   et la partie est sauvegardée. L'autel devient aussi le POINT DE RETOUR après une défaite.
 #   Dans un DONJON (zone.donjon = vrai), c'est le seul endroit où l'on peut sauvegarder (menu pause compris :
 #   « Sauvegarder » n'y est possible que près d'un autel).
-# GRAPHISME : la statue d'ange de « statues_fontaines » (AntumDeluge, CC0), voir recherche/inventaire_graphismes.md.
+# GRAPHISME : la statue d'ange de « statues_fontaines » (AntumDeluge, CC0), voir docs/recherche/inventaire_graphismes.md.
 # Une lueur douce et bleutée l'entoure toujours (de jour comme de nuit) : on la repère de loin.
 # Pour en poser un : Autel.poser_autel(zone, case).
 

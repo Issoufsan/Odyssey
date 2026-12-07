@@ -1,0 +1,67 @@
+# Odyssey : décisions prises
+
+> Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
+
+## 📜 7. DÉCISIONS PRISES
+
+### 2026-12-07 (soir, MODE DUO)
+- **Rangement du projet** (plan de Gemini, validé) : docs de référence dans `docs/`, `ARCHIVES.md` et `site/` dans `archives/`, les `.bat` dans `outils/`, dépôt LPC = `assets/graphismes/lpc/depot/`. `Sog.png` utilisé même sans auteur connu (« auteur inconnu »).
+- **Gemini ne travaille jamais sans Claude** : pas de relais automatique. En MODE AUTO, si le quota de Gemini s'épuise, Claude continue seul sur d'autres fichiers et laisse ceux de Gemini intacts ; Gemini reprend sa conversation quand le quota revient.
+- **L'utilisateur peut répondre lui-même à Gemini** (histoire, noms, dialogues) : `outils/repondre_gemini.bat`.
+- **Pousser / porter** (animations LPC `pousser_porter`) : pousser des caisses et rochers (énigmes), des petits objets du décor, des passages secrets ; porter des objets de quête, des animaux, des personnes. **Pas de lancer** (combats au tour par tour, pas d'attaque hors combat). Fait APRÈS le travail inachevé.
+- **Reprise du développement du jeu** (MODE DUO) : d'abord finir l'inachevé (sauvegarde + menu pause, combat, boutique, monde vivant, textes « Rang Fer »), puis pousser/porter.
+- **Skill godot-dev** installé (règles + vérifications), sans son serveur godot-ai.
+- **Collaboration Claude + Gemini** (`Workflow_Claude_Code_Gemini_Odyssey.md`) : Claude dirige et relit, Gemini exécute ; suivi en direct ; modèle choisi selon la tâche ; Gemini peut lancer ses propres sous-agents.
+- **Document maître (Drive)** = source de l'histoire ; appliqué à la bible ; Claude met aussi le Drive à jour avec les décisions.
+- **Chapitres 2 à 6** : anciennes pistes (régions, Morvane, Collectionneur, Mère Cendrine, Prophète, Primordiaux) **à adapter plus tard** au lore des 7 Anciens Héros. Rien pour la v1.
+- **Ami d'Aldren** : nom décidé au chapitre 2.
+- **Jin** remplace Maren : rencontré au Relais pendant un combat (malentendu, puis dos à dos contre les gobelins de Gorn), s'inscrit à la Guilde avec le héros ; l'utilisateur développera son histoire.
+- **Amélioration de l'équipement : seulement des minerais et matériaux récoltés** (plus d'Éclats).
+- **Fichiers de suivi découpés** : `FEUILLE_DE_ROUTE.md` court (reprise, demandes, questions) ; `OBJECTIF_V1.md` et `DECISIONS.md` lus seulement au besoin.
+
+### 2026-12-06 (ton rapport, détails dans `RAPPORTS.md`)
+- **Rapports de test** : dans `RAPPORTS.md` (nouveau fichier). Ce fichier-ci reste court.
+- **Style** : on reste **médiéval-fantasy** (ressources LPC, histoire). Le confort « moderne » en version fantasy (temple de soin, garde-manger...).
+- **Système** : fenêtres en parchemin, encre d'or et runes (pas de bleu futuriste).
+- **Ressources** : pièces (dès le début), gemmes (chapitre 1-2), points de compétence ; ~~Éclats~~ → **minerais et matériaux** pour améliorer les objets 💬 (2026-12-07).
+- 💬 **Pas de Faim, plus d'absorption** dans l'histoire : les fins dépendent des autres choix clés et des relations (bible en cours de réécriture).
+- 💬 **Cœurs validés** : 1 cœur = 20 PV, 3 cœurs au début, armures = demi-cœurs gris, soin lent hors combat et complet en dormant.
+- 💬 **Éléments** : noms simples comme Pokémon (Feu, Eau, Plante, Terre, Foudre, Lumière, Ténèbres) ; 7 pour commencer, d'autres plus tard.
+- 💬 **Style** : on reste médiéval-fantasy, pas d'essai moderne.
+- 💬 **Modes de travail** : MODE AUTO / MODE DUO. En DUO : le plus de questions et de choix possible pendant que tu es là (pas pour ce que Claude gère seul).
+- 💬 **Priorités** : rassembler le maximum de ressources, s'organiser, polir les bases en **mode test**, PUIS l'histoire. Le jeu s'ouvre en mode test (pas l'intro à chaque lancement) ; l'histoire est accessible depuis le mode test.
+- 💬 **Histoire** : fins mises de côté ; Claude gère l'histoire jusqu'à la fin du chapitre 1, avec un mini-final.
+- 💬 **Lancement** : un **menu de développeur** (Village d'essai par défaut, Valcreux libre, Commencer l'histoire, Aller à une étape). Il deviendra le menu principal.
+- 💬 **Ressources à rassembler** : ville et quartiers, intérieurs, nature et donjons, monstres et sons (tout).
+- 💬 **Fin du chapitre 1 = grand événement à Valcreux** : le héros y retourne pour une raison précise, et une Brèche déborde sur le village. Choix « **sauver ou poursuivre** ». Séquelles : **lieux détruits**, **un personnage meurt**, **blessés et disparus**.
+- 💬 **Durée de la v1** : environ 4 à 6 h (sans l'exploration libre).
+- 💬 **Difficulté** : fixe et **exigeante** (préparer son équipement et ses éléments pour les boss).
+- 💬 **Histoire du chapitre 1** (détails dans `bible/03_scenario.md`, en cours d'écriture) :
+  - Aldren meurt à Valcreux ; il parle de la mère du héros (Amaëlle, ses lettres) et de son mystérieux père (un héros très puissant, mystère long).
+  - Le héros revient grâce à une lettre d'Aldren, impatient de lui raconter ses progrès.
+  - Pierrelune : petite catastrophe en milieu de chapitre, sauvée par une équipe célèbre de rang Or.
+  - Kael disparaît ; il reviendra dans un futur chapitre sur « les Transformés ».
+  - Lysa : belle, vive, mystérieuse, douée en tout ; elle trahira le héros, le regrettera et l'aidera.
+  - Sept : compagne, mais parfois à l'abri chez quelqu'un ; l'histoire a besoin d'elle.
+  - Gorn : comique puis inquiétant. On garde Séraphin (le bug du Système), la Mine Chantante (cristaux qui chantent), la promotion au rang D.
+  - Rituels du Système : débloqués seulement par des PNJ, quand on accepte ; certains avec la récompense annoncée.
+  - Guidage : journal + marqueurs dorés + panneaux.
+  - Après la catastrophe : maisons brûlées, cicatrice de la Brèche, reconstruction, musique triste, quêtes secondaires (l'histoire principale s'arrête là).
+- 💬 **Sept, quand elle ne suit pas** : ça dépend du moment ; fatiguée après un trajet ou un événement, elle se repose à la maison du héros ou à l'auberge. Idée : on revient, elle n'est pas là, on la cherche, stressé… elle était dans un restaurant qu'elle adore, ou avec un nouvel ami. Pendant la catastrophe de Valcreux, elle est avec le héros et sent la Brèche.
+- 💬 **Le héros parle seulement par des choix de réponses** : élément important pour les relations.
+- 💬 **Lysa trahit au chapitre 4** (ta note `#*4` dans la bible, plus récente que ta réponse « chapitre 2 ») : avant, elle doute ; à la fin, les conséquences et la pression l'y obligent. Au chapitre 1 : relation + indices.
+- ✅ **Chapitre 1 détaillé** : 18 étapes dans `bible/03_scenario.md` (environ 5 h, 6 h avec les quêtes secondaires), 8 quêtes secondaires, 5 Rituels donnés par des PNJ, tableau des affinités. La quête secrète pour sauver Aldren est supprimée (il meurt).
+- → **Récompense « Légendaire » du choix Poursuivre** (ta note) : la v1 n'a que les raretés 1 à 4. Ma solution : un objet **Légendaire scellé** ; on l'obtient au chapitre 1, mais il se réveille plus tard (chapitre 2). Tu as ta récompense légendaire sans casser la règle. Dis-moi si ça ne te va pas.
+- → **L'équipe de rang Or** : les noms proposés sont refusés. J'en propose d'autres dans la partie 2.
+- 💬 **Décors** : Hautegarde = forteresse vivante ; météo + une saison par chapitre (fin de l'été / début de l'automne au chapitre 1) ; la Mine Chantante = cristaux qui chantent.
+- 💬 **Bases à polir d'abord** : boutique + journal de quêtes, sons dans le jeu (Claude choisit les musiques ; un juke-box au village d'essai pour tout écouter), météo + saison au bac à sable, Valcreux/champs/lisière plus vivants avec les nouveaux décors.
+- 💬 **Tokens (2026-12-07)** : feuille de route coupée (`ARCHIVES.md`) ; 3 agents maximum en même temps ; agents spécialisés avec modèle adapté, **sans risque sur la qualité du code** (Opus pour le code et l'histoire, Sonnet pour le testeur, Haiku pour les téléchargements) ; pas de planches réduites (pour ne rater aucun défaut). Détails : `recherche/economiser_tokens.md`.
+- 💬 **Décisions du 2026-12-07** (détails dans `RAPPORTS.md`) : Guilde des **Arpenteurs** ; rangs **E à S** avec « + » et des rangs au-dessus du S ; petits objets traversables, gros = obstacles ; créateur = **miroir** dans l'Atelier ; **menu du héros à onglets** (sac, équipement, tenue, stats et pouvoirs, journal, liens) ; météo : certains PNJ rentrent, les autres en parlent et changent d'allure, le monde change (flaques, vent) ; eau animée, herbes qui s'écartent ; boutique : icône de pièce, prix en rouge, prix d'abord, piles selon l'objet (99/20/1) ; quête d'essai qui finit au don du pain ; prière de l'aube gardée ; père : on verra plus tard ; équipe de rang A + un rang S en renfort à Pierrelune (style à voir).
+- 💬 **Jeu** : monstres visibles sur la carte (+ hasard dans les herbes et les donjons) ; points de stats à répartir à chaque niveau ; sauvegarde comme décidé (auto + libre dehors + autels dans les donjons, plusieurs parties) ; boutiques en fenêtre façon Minecraft.
+- **Vie** : 3 cœurs au début ; armures de plusieurs classes avec bonus (comme Minecraft).
+- **Monde** : de vraies distances entre les lieux (`plans/DISTANCES.md`), sorties loin des entrées.
+- **Combat** : nom, niveau, barre de vie de chaque combattant ; éléments avec forces et faiblesses.
+- **Plus tard** : familiers qui suivent et combattent (après la v1).
+- **Bac à sable** = village d'entraînement rempli de fonctions à tester (arène de combat, coffres, Système simple...).
+
+(Les décisions plus anciennes, la conception de départ et l'historique sont dans `ARCHIVES.md`.)

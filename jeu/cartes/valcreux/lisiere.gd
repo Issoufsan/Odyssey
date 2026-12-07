@@ -1,4 +1,4 @@
-# lisiere.gd : La Lisière, au NORD de Valcreux (d'après le plan validé : plans/lisiere_plan.png + plans/PLANS.md).
+# lisiere.gd : La Lisière, au NORD de Valcreux (d'après le plan validé : docs/plans/lisiere_plan.png + docs/plans/PLANS.md).
 # C'est la frontière entre le village et le Bois des Murmures : plus on monte vers le nord,
 # plus les arbres sont serrés et sombres. La carte est construite par le code, comme Valcreux :
 #   1. le sol (herbe, herbe haute, chemins de terre, ruisseau qui continue celui de Valcreux, gué) ;

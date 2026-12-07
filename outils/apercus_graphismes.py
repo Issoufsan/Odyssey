@@ -1,6 +1,6 @@
 # apercus_graphismes.py : fabrique une planche-aperçu (image PNG réduite) pour chaque pack de graphismes.
 # Un « pack » = un dossier assets/graphismes/lpc/<catégorie>/<pack>/ (catégories : ville, interieurs,
-# nature, donjons, monstres, pnj, animaux). Les planches vont dans recherche/apercus/<catégorie>__<pack>.png
+# nature, donjons, monstres, packs_personnages, animaux). Les planches vont dans recherche/apercus/<catégorie>__<pack>.png
 # et servent à l'inventaire (recherche/inventaire_graphismes.md) : on voit d'un coup d'œil ce que contient un pack.
 # Lancer depuis la racine du projet :   python outils/apercus_graphismes.py            (tous les packs)
 #                                       python outils/apercus_graphismes.py taverne    (seulement les packs dont le nom contient « taverne »)
@@ -15,7 +15,7 @@ Image.MAX_IMAGE_PIXELS = None               # Certaines planches sont très gran
 RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")          # La racine du projet.
 LPC = os.path.join(RACINE, "assets", "graphismes", "lpc")                          # Où sont les graphismes.
 SORTIE = os.path.join(RACINE, "recherche", "apercus")                              # Où ranger les planches-aperçus.
-CATEGORIES = ["ville", "interieurs", "nature", "donjons", "monstres", "pnj", "animaux"]   # Les catégories à parcourir.
+CATEGORIES = ["ville", "interieurs", "nature", "donjons", "monstres", "packs_personnages", "animaux"]   # Les catégories à parcourir.
 LARGEUR_PLANCHE = 1600                      # Largeur maximale d'une planche-aperçu, en pixels.
 TAILLE_VIGNETTE = 384                       # Côté maximal d'une vignette (une image du pack, réduite si plus grande).
 MAX_IMAGES = 40                             # Nombre maximal d'images montrées par pack (les gros packs sont coupés).

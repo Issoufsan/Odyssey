@@ -1,8 +1,8 @@
-# fabriquer_site.py : prépare le site de suivi d'Odyssey (dossier site/).
+# fabriquer_site.py : prépare le site de suivi d'Odyssey (dossier archives/site/).
 # Il lit les fichiers du projet (feuille de route, suivi du temps, tests, captures, tableaux de la bible)
 # et écrit tout dans site/donnees.js, que la page site/index.html affiche.
 # Il fabrique aussi les petites images (miniatures des captures, visages des personnages).
-# Lancer : python outils/fabriquer_site.py   (ou double-clic sur fabriquer_site.bat à la racine)
+# Lancer : python outils/fabriquer_site.py   (ou double-clic sur outils/fabriquer_site.bat)
 # On peut le relancer autant de fois qu'on veut : il refait seulement ce qui a changé.
 
 import csv          # Pour lire les tableaux .csv de la bible.
@@ -19,7 +19,7 @@ from PIL import Image      # Pillow : pour réduire les images.
 #  Les chemins utiles
 # ---------------------------------------------------------------------------
 RACINE = Path(__file__).resolve().parent.parent          # Le dossier du projet Odyssey.
-SITE = RACINE / "site"                                   # Le dossier du site.
+SITE = RACINE / "archives" / "site"                                   # Le dossier du site.
 IMAGES = SITE / "images"                                 # Les images du site.
 MINIATURES = IMAGES / "captures"                         # Les miniatures des captures d'écran.
 PORTRAITS = IMAGES / "portraits"                         # Les visages des personnages.
@@ -131,7 +131,7 @@ def en_minutes(texte):
 
 def lire_temps():
     """Renvoie le temps total et le temps de chaque jour."""
-    texte = lire_texte(RACINE / "SUIVI_TEMPS.md")          # Le fichier du suivi.
+    texte = lire_texte(RACINE / "docs" / "SUIVI_TEMPS.md")          # Le fichier du suivi.
     total = re.search(r"Temps total\s*:\s*([^*\n(]+)", texte)   # « Temps total : 8 h 50 ».
     jours = []                                             # Un élément par jour.
     for ligne in texte.splitlines():                       # Chaque ligne...

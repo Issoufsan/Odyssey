@@ -1,4 +1,4 @@
-# suivi_temps.py : calcule le temps passé sur Odyssey et l'écrit dans SUIVI_TEMPS.md.
+# suivi_temps.py : calcule le temps passé sur Odyssey et l'écrit dans docs/SUIVI_TEMPS.md.
 # Il lit l'historique des conversations avec Claude (chaque message a une date et une heure)
 # et garde les conversations qui parlent du projet Odyssey.
 # Une « séance » = des messages qui se suivent ; une pause de plus de 30 minutes coupe la séance.
@@ -9,7 +9,7 @@ import json, glob, os, datetime, collections
 HISTORIQUE = os.path.expanduser(r"~\.claude\projects\C--Program-Files-Git")   # Où sont les conversations.
 MARQUE = "Odyssey"                     # Une conversation compte si elle parle souvent du projet.
 PAUSE_MAX = datetime.timedelta(minutes=30)
-SORTIE = os.path.join(os.path.dirname(__file__), "..", "SUIVI_TEMPS.md")
+SORTIE = os.path.join(os.path.dirname(__file__), "..", "docs", "SUIVI_TEMPS.md")
 
 instants = []                          # Les heures de tous les messages des conversations Odyssey.
 for fichier in glob.glob(os.path.join(HISTORIQUE, "*.jsonl")):

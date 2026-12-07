@@ -32,7 +32,7 @@ const OR_CLAIR := Color(0.95, 0.8, 0.45)       # Le doré des titres et du choix
 const FOND := Color(0.07, 0.06, 0.1, 0.92)     # Le fond sombre du cadre.
 const TEXTE := Color(0.98, 0.93, 0.8)          # Le texte normal (crème).
 const TEXTE_PALE := Color(0.7, 0.66, 0.6)      # Le texte secondaire (aide, « bientôt »).
-const IMAGE_FOND := preload("res://jeu/interface/fond_menu_valcreux.png")   # Valcreux vu de haut, en miniature (le plan des captures, réduit de moitié).
+const IMAGE_FOND := preload("res://assets/graphismes/menu/fond_menu_valcreux.png")   # Valcreux vu de haut, en miniature (le plan des captures, réduit de moitié).
 const VITESSE_FOND := 0.035                    # La vitesse du lent va-et-vient de l'image de fond.
 
 # Les choix de DÉVELOPPEUR de la page principale (seulement si MODE_DEVELOPPEUR) : [nom du choix, texte affiché].

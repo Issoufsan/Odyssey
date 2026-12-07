@@ -5,15 +5,15 @@ RPG 2D pixel art (Godot 4.7.2, GDScript). L'utilisateur est débutant et parle f
 ## À LIRE AU DÉBUT DE CHAQUE SÉANCE
 00. MODES : « MODE AUTO » = travailler seul en boucle sans questions ; « MODE DUO » = questions, choix, validation. Le dernier annoncé reste valable (voir la feuille de route).
 000. « 📍 REPRISE » en haut de la feuille de route : la mettre à jour À CHAQUE ÉTAPE (fait/enregistré, en cours, ensuite, quoi tester), car Claude peut s'arrêter d'un coup (limite de tokens) et ne connaît pas le pourcentage restant. Les QUESTIONS sur la route du jeu vont dans la partie 2 de la feuille de route (RAPPORTS.md = rapports et tests seulement). Corriger l'orthographe des notes de l'utilisateur en les rangeant. Avant chaque version : l'agent testeur de Gemini joue et cherche les bugs.
-0. `RAPPORTS.md` : les rapports de test de l'utilisateur. Lire la partie « PROCHAIN RAPPORT » et répondre sous chaque point (→), puis ranger les décisions dans `DECISIONS.md`. Aussi : `git status` / `git diff` au début, l'utilisateur modifie parfois des fichiers lui-même (ex. une remarque `#*` dans la bible).
+0. `RAPPORTS.md` : les rapports de test de l'utilisateur. Lire la partie « PROCHAIN RAPPORT » et répondre sous chaque point (→), puis ranger les décisions dans `docs/DECISIONS.md`. Aussi : `git status` / `git diff` au début, l'utilisateur modifie parfois des fichiers lui-même (ex. une remarque `#*` dans la bible).
 1. `FEUILLE_DE_ROUTE.md` : NOTRE CANAL, **gardé court** (reprise, demandes, questions). Le lire en entier à chaque étape (+ `#*` ailleurs, via `git diff`).
-   - répondre sous chaque demande (→), puis ranger : décisions → haut de `DECISIONS.md` ; demandes finies → `ARCHIVES.md`. Ne jamais laisser le fichier grossir.
+   - répondre sous chaque demande (→), puis ranger : décisions → haut de `docs/DECISIONS.md` ; demandes finies → `archives/ARCHIVES.md`. Ne jamais laisser le fichier grossir.
    - en MODE DUO, poser les questions dans le chat (AskUserQuestion) ; sinon dans la partie 2.
-   - **Ne lire qu'au besoin** : `OBJECTIF_V1.md` (v1, versions, avancement, idées), `DECISIONS.md`, `ARCHIVES.md`, la bible (chercher avec grep la partie utile plutôt que tout lire).
+   - **Ne lire qu'au besoin** : `docs/OBJECTIF_V1.md` (v1, versions, avancement, idées), `docs/DECISIONS.md`, `archives/ARCHIVES.md`, la bible (chercher avec grep la partie utile plutôt que tout lire).
 2. `git log --oneline | head` et `git status`, pour savoir où on en est.
 
 ## Collaboration avec Gemini (pour garder les tokens de Claude)
-Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `Workflow_Claude_Code_Gemini_Odyssey.md`.
+Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `docs/workflow_claude_gemini.md`.
 - Commande : `sh outils/gemini.sh "tâche" [niveau] [mode]`. Niveaux : `rapide` (lire, petite correction), `precis` (bug, tests), `gros` (nouvelle fonction, remaniement), `orchestre` (longue tâche multi-fichiers). Mode `plan` = lecture seule, `accept-edits` = modifie.
 - `GEMINI.md` = son system prompt (chargé tout seul) : la tâche ne contient que **BUT / FICHIERS / INTERDIT / FINI QUAND**, en phrases courtes.
 - Sécurité du script : bac à sable d'Antigravity (écrit seulement dans le projet), Godot autorisé, `git commit/push/reset/checkout` interdits.
@@ -24,8 +24,10 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `W
   - Claude (`.claude/agents/`) : `odyssey-dev` (code, architecture). Claude principal : coordonne et relit.
   - Gemini (`.agents/agents/`, lancés par Gemini comme sous-agents) : `odyssey-ecrivain`, `odyssey-testeur`, `odyssey-visuel`, `odyssey-ressources`, `odyssey-aide-code` (code répétitif relu par Claude). Ex. : « utilise ton sous-agent odyssey-ecrivain pour… ».
 - **Suivi en direct** pour l'utilisateur : chaque action de Gemini va dans `outils/gemini_journal.txt` (fenêtre « Suivi Gemini » ouverte automatiquement). Lancer les longues tâches en arrière-plan.
-- **L'utilisateur peut répondre lui-même à Gemini** (histoire, noms, dialogues ; jamais le code) : `outils/repondre_gemini.bat` rouvre la dernière conversation. Quand il dit « j'ai répondu à Gemini » : relire le `git diff`, ranger les décisions (`DECISIONS.md`, document maître).
+- **L'utilisateur peut répondre lui-même à Gemini** (histoire, noms, dialogues ; jamais le code) : `outils/repondre_gemini.bat` rouvre la dernière conversation. Quand il dit « j'ai répondu à Gemini » : relire le `git diff`, ranger les décisions (`docs/DECISIONS.md`, document maître).
 - **Quota Gemini limité** : le script refuse de lancer sous 5 % ; codes de sortie 2 = quota épuisé, 3 = Gemini bloqué (20 min sans signe). Dans ces cas : le dire à l'utilisateur, puis faire la tâche moi-même ou attendre.
+- **Répartir selon le quota de Gemini** : `agy usage` donne à tout moment ce qui lui reste (semaine + 5 h, avec l'heure de remise à zéro ; aussi écrit dans le journal avant/après chaque tâche). Quota haut = lui donner les tâches lourdes (tests complets, captures, gros textes) ; quota bas = petites tâches, ou Claude les fait.
+- **MODE AUTO et quota** : Gemini ne travaille JAMAIS sans Claude (pas de relais). Quota épuisé pendant le travail : continuer seul sur d'autres fichiers, ne pas toucher ceux de Gemini, relancer sa conversation (`agy --conversation <id>`, id dans `outils/gemini_derniere_conversation.txt`) quand le quota revient (`agy usage`).
 - Si `agy` est en erreur : le dire à l'utilisateur, ne jamais prétendre avoir délégué. Quota : `agy usage`.
 
 ## Skill Godot (godot-dev, licence MIT, installé le 2026-12-07)
@@ -81,7 +83,7 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `W
 ## Outils
 - Godot : `C:\Users\Sanogo\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe`
 - Tests : `godot --headless --path . res://tests/lanceur.tscn`. Les résultats vont dans `tests/resultats.txt`.
-- Captures : `godot --path . res://outils/captures/captures.tscn` (ou `lancer_captures.bat`).
+- Captures : `godot --path . res://outils/captures/captures.tscn` (ou `outils/lancer_captures.bat`).
 - `project.godot` : le modifier avec des remplacements Python. Ensuite, dire à l'utilisateur de faire « Projet > Recharger ».
 
 ## Règles techniques retenues (bugs déjà vus)

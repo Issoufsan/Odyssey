@@ -12,6 +12,7 @@ Autres crédits (décors, bâtiments, armes...) : voir `assets/CREDITS.txt` et l
 - **Auteurs** : Ahmad3366, Benjamin K. Smith (BenCreating), bluecarrot16, Bluecarrot16, Carlo Enrico Victoria (Nemisys), dalonedrau, drjamgo@hotmail.com, Durrani, Eliza Wyatt (ElizaWy), ElizaWy, Evert, JaidynReiman, Joe White, Johannes Sjölund (wulax), kcilds/Rocetti/Eredah, kheftel, laetissima, Mandi Paugh, Manuel Riecke (MrBeast), Marcel van de Steeg (MadMarcel), Matthew Krohn (Makrohn), Matthew Krohn (makrohn), Michael Whitlock (bigbeargames), MuffinElZangano, Napsio (Vitruvian Studio), Nila122, Nyom, Page, Pierre Vigier (pvigier), Radomir Dopieralski, Sander Frenken (castelonia), Stephen Challener (Redshrike), Thane Brimhall (pennomi), thecilekli, TheraHedwig, William.Thompsonj.
 - **Détail fichier par fichier** (auteurs, licences, liens d'origine) : `assets/graphismes/lpc/personnages/createur/CREDITS.md`.
 - **Couleurs** : palettes « Universal LPC » du même dépôt (recoloration faite par le jeu, `jeu/personnages/palette.gdshader`).
+- **6 coiffures supplémentaires recolorables** (`curls_large`, `curls_large_xlong`, `relm_ponytail`, `relm_xlong`, `sara`, `xlong_wavy`) — **LPC Expanded XLong Hair** — JaidynReiman, Nila122 et contributeurs Universal LPC — OGA-BY 3.0 / CC-BY-SA 3.0 / GPL 2.0 / GPL 3.0 — https://opengameart.org/content/lpc-expanded-xlong-hair (`personnages/createur/hair/`)
 
 ## Animaux vivants (poules, coq, moutons, chat, moineaux)
 
@@ -130,6 +131,7 @@ Kenney (Interface Sounds, UI sound effects, Music jingles, RPG Audio), rubberduc
 - **[LPC] Forest tiles** — Reemax — CC-BY-SA 3.0 / GPL 3.0 / GPL 2.0 — https://opengameart.org/content/lpc-forest-tiles (`nature/foret_reemax`)
 - **[LPC] Mountains** — bluecarrot16 — CC-BY-SA 4.0 / CC-BY-SA 3.0 — https://opengameart.org/content/lpc-mountains (`nature/montagnes`)
 - **[LPC] Overworld** — BenCreating — CC-BY-SA 3.0 / GPL 3.0 — https://opengameart.org/content/lpc-overworld-0 (`nature/overworld`)
+- **Orangers et oranges (`orangetrees.png`, `oranges.png`)** — pack « [LPC] Orange Trees » (OpenGameArt), attribué à Nemisys / C. Nilsson d'après l'analyse du dépôt, à confirmer (`nature/orangers`)
 - **[LPC] Plant Repack** — various (Submitted by William.Thompsonj) — CC-BY-SA 3.0 / GPL 3.0 — https://opengameart.org/content/lpc-plant-repack (`nature/plantes_repack`)
 - **[LPC] Fish** — FiveBrosStopMosYT — CC-BY-SA 4.0 / CC-BY-SA 3.0 — https://opengameart.org/content/lpc-fish (`nature/poissons`)
 - **[LPC] Rocks** — bluecarrot16 — CC-BY-SA 4.0 / CC-BY-SA 3.0 — https://opengameart.org/content/lpc-rocks (`nature/rochers`)
@@ -183,12 +185,17 @@ Kenney (Interface Sounds, UI sound effects, Music jingles, RPG Audio), rubberduc
 - **Treant Monster** — Reemax — CC-BY 3.0 — https://opengameart.org/content/treant-monster (`monstres/treant`)
 - **[LPC] Zombie** — BenCreating — CC-BY-SA 3.0 / GPL 3.0 — https://opengameart.org/content/lpc-zombie (`monstres/zombie`)
 
-### PNJ
+### Packs de personnages (ex-`pnj`)
 
-- **LPC Horses Rework** — AntumDeluge — CC-BY 3.0 / CC-BY-SA 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0 — https://opengameart.org/content/lpc-horses-rework (`pnj/chevaux`)
-- **LPC Dark Elves** — Nila122 — CC-BY-SA 3.0 / GPL 3.0 / GPL 2.0 — https://opengameart.org/content/lpc-dark-elves (`pnj/elfes_noirs`)
-- **[LPC] Medieval fantasy character sprites** — wulax — CC-BY-SA 3.0 / GPL 3.0 / OGA-BY 3.0 — https://opengameart.org/content/lpc-medieval-fantasy-character-sprites (`pnj/personnages_wulax`)
-- **Universal LPC Spritesheet Character Generator — calques complémentaires (armures, casques, robes, robes de nobles, tabards, couronnes, têtes âgées)** — Benjamin K. Smith (BenCreating), Charles Sanchez (CharlesGabriel), DarkwallLKE, Eliza Wyatt (ElizaWy), ElizaWy, JaidynReiman, Johannes Sjölund (wulax) — CC-BY 3.0 / CC-BY 4.0 / CC-BY-SA 3.0 / CC-BY-SA 4.0 / CC0 / GPL 2.0 / GPL 3.0 / OGA-BY 3.0 (selon chaque calque, voir CR — https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator (`pnj/ulpc_complements`)
+- **LPC Horses Rework** — AntumDeluge — CC-BY 3.0 / CC-BY-SA 3.0 / GPL 3.0 / GPL 2.0 / OGA-BY 3.0 — https://opengameart.org/content/lpc-horses-rework (`packs_personnages/chevaux`)
+- **LPC Dark Elves** — Nila122 — CC-BY-SA 3.0 / GPL 3.0 / GPL 2.0 — https://opengameart.org/content/lpc-dark-elves (`packs_personnages/elfes_noirs`)
+- **[LPC] Medieval fantasy character sprites** — wulax — CC-BY-SA 3.0 / GPL 3.0 / OGA-BY 3.0 — https://opengameart.org/content/lpc-medieval-fantasy-character-sprites (`packs_personnages/personnages_wulax`)
+- **Push and Carry animations (`push_and_carry`)** — Stephen Challener (Redshrike), Johannes Sjölund (wulax), Daniel Eddeland (daneeklu), Manuel Riecke (MrBeast), Joe White, Michael Whitlock (bigbeargames), Matthew Krohn (makrohn), bluecarrot16, David Conway Jr. (JaidynReiman), Durrani, Eliza Wyatt (ElizaWy) — CC-BY-SA 3.0 / GPL 3.0 — https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles (détails dans `README`) (`packs_personnages/pousser_porter`)
+- **Universal LPC Spritesheet Character Generator — calques complémentaires (armures, casques, robes, robes de nobles, tabards, couronnes, têtes âgées)** — Benjamin K. Smith (BenCreating), Charles Sanchez (CharlesGabriel), DarkwallLKE, Eliza Wyatt (ElizaWy), ElizaWy, JaidynReiman, Johannes Sjölund (wulax) — CC-BY 3.0 / CC-BY 4.0 / CC-BY-SA 3.0 / CC-BY-SA 4.0 / CC0 / GPL 2.0 / GPL 3.0 / OGA-BY 3.0 (selon chaque calque, voir CR — https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator (`packs_personnages/ulpc_complements`)
+
+### Effets
+
+- **Impacts élémentaires (`Sog.png`)** — auteur inconnu, utilisé avec l'accord de l'utilisateur, à retrouver (`effets/impacts_elementaires`)
 
 ### Animaux (ajouts)
 

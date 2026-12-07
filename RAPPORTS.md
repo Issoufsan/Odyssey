@@ -93,7 +93,7 @@ Je le prépare au bac à sable.
 ### Tes remarques dans le rapport précédent (réponses)
 - 💬 Les petits services : « pas trop souvent, sinon ça dérange ; mais s'il y a un vrai intérêt derrière (récompense, relation qui se développe, missions débloquées...) ». → ✅ Noté : peu de services, et chacun a un intérêt (récompense, amitié, mission).
 - 💬 « Le nombre de PNJ dehors doit changer selon l'heure, surtout dans les grandes villes, qui auront des choses à faire et à voir tous les quelques pas. » → ✅ Noté pour les villes (Hautegarde) : foule le jour, rues calmes la nuit, vie nocturne près des tavernes.
-- 💬 « Les zones d'exploration doivent être placées sur ces chemins. » → ✅ Noté dans `plans/DISTANCES.md` : les zones de route sont aussi des zones d'exploration (secrets, ruines, petites Brèches).
+- 💬 « Les zones d'exploration doivent être placées sur ces chemins. » → ✅ Noté dans `docs/plans/DISTANCES.md` : les zones de route sont aussi des zones d'exploration (secrets, ruines, petites Brèches).
 - 💬 Animaux : « OK. Variés selon le village, la ville, la région, la maison. Télécharge le maximum d'objets possible, même si on ne les utilise pas tous maintenant : il faut un vrai monde vivant. » → ✅ Animaux faits (poules, coq, moutons, chat, moineaux). ⬜ Je lance un agent qui télécharge un grand stock d'objets et de décors LPC libres, rangés par type (village, ville, ferme, forêt, intérieur...).
 - 💬 Ombres : « Sans ça, le jeu ressemble à un simple dessin : élément essentiel que tu n'as pas pris en compte dès le début, dommage. » → Tu as raison, c'était un oubli. ✅ Elles sont maintenant dans tout Valcreux.
 - 💬 Moderne : « La seule condition était que les packs gratuits suffisent ; tu m'as fait comprendre que non, donc on laisse. Je me trompe ? » → Tu ne te trompes pas. ✅ Décidé (dialogue du 2026-12-06) : **on reste médiéval-fantasy**, pas d'essai.
@@ -118,7 +118,7 @@ Je le prépare au bac à sable.
 
 **2. Les villages sont trop proches, les sorties trop proches. C'est fait exprès ?**
 → Non, c'est une vraie erreur de ma part. Chaque zone fait 40 × 30 cases, et en courant on la traverse en quelques secondes.
-- ⬜ Je vais écrire `plans/DISTANCES.md` : l'échelle du monde, avec le temps de marche entre chaque lieu.
+- ⬜ Je vais écrire `docs/plans/DISTANCES.md` : l'échelle du monde, avec le temps de marche entre chaque lieu.
   - Valcreux → Crypte : la lisière + 2 zones de forêt.
   - Valcreux → Hautegarde : la Vieille Route en 4 ou 5 zones, avec un relais, environ 4 à 5 minutes à pied.
   - Chaque ville plus loin. #* Justement, les zones de exploirations doivent étre places sur ces chemins, etc.

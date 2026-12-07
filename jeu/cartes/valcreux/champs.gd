@@ -1,4 +1,4 @@
-# champs.gd : la zone « Champs et moulin », au SUD de Valcreux (d'après le plan validé : plans/champs_moulin_plan.png).
+# champs.gd : la zone « Champs et moulin », au SUD de Valcreux (d'après le plan validé : docs/plans/champs_moulin_plan.png).
 # Le ruisseau du village continue ici : il se jette dans l'étang qui fait tourner la roue du moulin, puis repart vers le sud.
 # La carte est construite par le code, dans l'ordre (comme Valcreux) :
 #   1. le sol (herbe, herbe haute, terre labourée, chemins aux bords naturels, ruisseau et étang) ;

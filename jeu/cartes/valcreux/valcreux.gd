@@ -1,4 +1,4 @@
-# valcreux.gd : le village de départ, Valcreux (d'après le plan validé : plans/valcreux_plan_v2.png).
+# valcreux.gd : le village de départ, Valcreux (d'après le plan validé : docs/plans/valcreux_plan_v2.png).
 # La carte est construite par le code, dans l'ordre :
 #   1. le sol (herbe, herbe haute, chemins de terre aux bords naturels, ruisseau) avec le peintre de terrain ;
 #   2. les maisons (maison.gd) ;
