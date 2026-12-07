@@ -11,9 +11,17 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
 
 1. **Monstres qui « volaient »** (ta capture) : F3, va à l'arène (en haut à droite). → Les mannequins ont les pieds sur leur ombre. Pareil pour les monstres de F4.
 2. **Flaques après la pluie** (Gemini, relu) : F6, touche 3 (pluie) → des flaques bleu-gris apparaissent peu à peu sur la terre, avec des ronds de gouttes. Touche 1 (clair) puis F12 → elles sèchent et disparaissent en 1 à 2 h de jeu.
+![alt text](image.png) oui, mais que sur le sable, et mais il manque des flasques plus grandes que d'autres, et sur l'herbe, plus realite etc, à ameliorer, mais comme ça c'est déjà bien, tu peux le metre en attante et faire autre chose (ex: mecanique de porter pousser)
+→ ⏸️ Mis en attente (à faire plus tard : tailles variées, aussi sur l'herbe). Je passe à pousser / porter.
 3. **Herbes qui s'écartent** : F3, en bas à droite (sous le chemin, de l'autre côté du pont) : ce sont bien les « petites herbes au sol » que tu as vues. Marche dedans : elles se penchent loin de toi. → Je sais qu'elles se voient mal : je vais prendre un dessin d'herbe plus haut et plus visible.
+Oui, j'ai testé, les herbes bougent, il manque juste que, ils soivent plus serrés, donc plus réalite.
+→ ⏸️ Noté : touffes plus serrées, plus tard.
 4. **Menu pause** : en jeu, Échap → Reprendre, Sauvegarder, Journal, Réglages, Retour au menu principal.
+Oui, ça marche
+→ ✅ Merci.
 5. **Dialogues à choix** : F5. Pell (3 réponses, ♥ ou 💢), Dame Horace (touche 1 ou 2 puis reparle-lui), Nella (touche 3 deux fois, puis un choix « confidence »), J puis → deux fois : onglet « Liens ».
+Oui, selon si il pleut elle repond diferement. Menu liens, devrais étre classé, ou pouvoir choisir classé avec des filtres.
+→ ⏸️ Noté : onglet « Liens » trié, avec des filtres (par lieu, par palier…). Plus tard.
 
 ## ✨ AJOUTÉ / CHANGÉ (depuis ton dernier test)
 - Touches F3 à F10 (bacs à sable directs).
@@ -24,15 +32,25 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
 
 ## ❓ QUESTIONS SUR LE TEST
 - Les flaques : assez visibles, trop petites ?
+C'est quoi des flaques ?
+→ Les petites mares d'eau qui restent par terre après la pluie (les taches bleu-gris de ta capture).
 
 ---
 
 ## ✏️ PROCHAIN RAPPORT (écris ici)
 - Quand je suis dans le menu Fenetre du systeme, et j'appuis ECHAP, le jeu se met en pause aussi.
+  → 🐛 Bug confirmé : Échap ferme la fenêtre ET ouvre la pause. À corriger (Gemini, relu par moi).
+- dans le bac à sable, toujour savoir ou on est (ecrit), aficher ou ramene chaque touche aussi.
+  → 🔨 Prévu : le nom du lieu et l'aide des touches toujours affichés dans chaque bac à sable.
+- dans certains bac à sable, les meteo ne se declanchent pas, c'est fait exprès? 
+  → Non : seuls 3 lieux la gèrent. 🔨 Décidé : météo dans tous les lieux dehors ; le bac météo (F6) sert à voir ses effets sur la carte.
 
 ![alt text](rapports_medias/image.png) Le chat, ombre et positon pas realiste
+  → 🔨 Vu : son ombre est loin sous lui, on dirait qu'il flotte. À corriger.
 ![alt text](rapports_medias/image-1.png) et plein d'elements sans ombre.
+  → 🔨 Décidé : une ombre douce sous tout ce qui est posé (meubles, coffres, tonneaux, buissons, objets, animaux).
 <video controls src="rapports_medias/Enregistrement de l'écran 2026-12-07 235911.mp4" title="Title"></video> mouvement et position toujours pas naturelle, et animation lors q'uon rentre dans le catre absent.
+  → 🔨 Vu dans ta vidéo : le portillon ne s'ouvre pas et se dessine sur les jambes du héros ; les mannequins sont figés contre la clôture. Décidé : portillon qui s'ouvre et se referme, mannequins qui bougent un peu.
 ---
 
 ## 📋 RAPPORT DU 2026-12-07 (soir) : tes remarques et mes réponses (→)

@@ -4,6 +4,17 @@
 
 ## 📜 7. DÉCISIONS PRISES
 
+### 2026-12-08 (nuit, MODE DUO)
+- **Gemini au démarrage** : Claude lance `agy usage` dès le début de chaque séance et note dans la REPRISE son quota et, s'il est à 0 %, son heure de remise à zéro (« très important »).
+- **Travail en parallèle** : Claude code pousser / porter ; Gemini fait les petites corrections du rapport (relues par Claude).
+- **Pousser** : **case par case** (façon Zelda/Pokémon : on marche contre l'objet un court instant, il glisse d'une case). **Caisses poussables par tous** ; gros rochers plus tard, avec une force ou un objet (à décider avec l'histoire).
+- **Porter** : le héros **marche plus lentement** (pas de course) ; **E pose l'objet** sur la case devant, si elle est libre ; **pas de porte ni de PNJ** en portant (il faut d'abord poser l'objet).
+- **Météo** : dans **tous les lieux dehors** (bacs à sable compris), jamais à l'intérieur ; le bac météo (F6) sert à voir ses effets sur la carte.
+- **Ombres** : une ombre douce sous **tout ce qui est posé** (meubles, coffres, tonneaux, buissons, objets à ramasser, animaux).
+- **Enclos des monstres** : le portillon **s'ouvre et se referme** quand le héros passe ; les mannequins **bougent un peu** (respiration, balancement).
+- **Bacs à sable** : le nom du lieu et l'aide des touches toujours affichés.
+- **En attente** : flaques (tailles variées, aussi sur l'herbe), herbes plus serrées, onglet « Liens » trié avec des filtres.
+
 ### 2026-12-07 (soir, MODE DUO)
 - **Combat (rapport du soir, MODE DUO)** :
   - **Début** (épée en bois, sans talent) : **2 attaques simples sans élément + Parade**. Plus d'« Éclair » ni de « Lame ardente » au départ.
