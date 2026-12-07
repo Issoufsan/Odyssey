@@ -5,11 +5,11 @@ RPG 2D pixel art (Godot 4.7.2, GDScript). L'utilisateur est débutant et parle f
 ## À LIRE AU DÉBUT DE CHAQUE SÉANCE
 00. MODES : « MODE AUTO » = travailler seul en boucle sans questions ; « MODE DUO » = questions, choix, validation. Le dernier annoncé reste valable (voir la feuille de route).
 000. « 📍 REPRISE » en haut de la feuille de route : la mettre à jour À CHAQUE ÉTAPE (fait/enregistré, en cours, ensuite, quoi tester), car Claude peut s'arrêter d'un coup (limite de tokens) et ne connaît pas le pourcentage restant. Les QUESTIONS sur la route du jeu vont dans la partie 2 de la feuille de route (RAPPORTS.md = rapports et tests seulement). Corriger l'orthographe des notes de l'utilisateur en les rangeant. Avant chaque version : un agent testeur joue et cherche les bugs.
-0. `RAPPORTS.md` : les rapports de test de l'utilisateur. Lire la partie « PROCHAIN RAPPORT » et répondre sous chaque point (→), puis ranger les décisions dans la feuille de route. Aussi : `git status` / `git diff` au début, l'utilisateur modifie parfois des fichiers lui-même (ex. une remarque `#*` dans la bible).
-1. `FEUILLE_DE_ROUTE.md` : c'est NOTRE CANAL DE COMMUNICATION. Le lire EN ENTIER à chaque étape, pas seulement les `#*` :
-   - partie « 📬 1. TES DEMANDES » + toute consigne écrite ailleurs (ex. « à faire ! ») + lignes `#*` + réponses sous « ❓ 2. MES QUESTIONS » ;
-   - appliquer, ranger au bon endroit, marquer 💬 avec la réponse ; garder le fichier bien organisé ;
-   - poser mes questions longues DANS ce fichier (partie 2), pas seulement dans le chat.
+0. `RAPPORTS.md` : les rapports de test de l'utilisateur. Lire la partie « PROCHAIN RAPPORT » et répondre sous chaque point (→), puis ranger les décisions dans `DECISIONS.md`. Aussi : `git status` / `git diff` au début, l'utilisateur modifie parfois des fichiers lui-même (ex. une remarque `#*` dans la bible).
+1. `FEUILLE_DE_ROUTE.md` : NOTRE CANAL, **gardé court** (reprise, demandes, questions). Le lire en entier à chaque étape (+ `#*` ailleurs, via `git diff`).
+   - répondre sous chaque demande (→), puis ranger : décisions → haut de `DECISIONS.md` ; demandes finies → `ARCHIVES.md`. Ne jamais laisser le fichier grossir.
+   - en MODE DUO, poser les questions dans le chat (AskUserQuestion) ; sinon dans la partie 2.
+   - **Ne lire qu'au besoin** : `OBJECTIF_V1.md` (v1, versions, avancement, idées), `DECISIONS.md`, `ARCHIVES.md`, la bible (chercher avec grep la partie utile plutôt que tout lire).
 2. `git log --oneline | head` et `git status`, pour savoir où on en est.
 
 ## Collaboration avec Gemini (pour garder les tokens de Claude)

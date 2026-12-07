@@ -286,3 +286,97 @@ Je veux une histoire ambitieuse et originale, avec un univers assez riche pour p
 - ⬜ 7. **Version 1** : prologue jouable + début du chapitre 1. Le reste du Val d'Aube viendra après.
 
 ---
+
+---
+
+## Feuille de route : reprise, demandes et questions jusqu'au 2026-12-07 (archivées lors du découpage)
+
+## 📍 REPRISE (mis à jour à chaque étape : si Claude s'arrête d'un coup, tout est ici)
+- **Dernière mise à jour :** 2026-12-07, soir. **Mode : DUO** (MODE AUTO suspendu, développement du jeu arrêté : ta demande ÉTAPE 1).
+- **🔨 EN COURS (ÉTAPE 2) : collaboration Claude + Gemini.** ✅ `agy` (Antigravity) marche, quota 100 % ; ✅ `outils/gemini.sh` (bac à sable, pas de commit/push) ; ✅ `GEMINI.md` (règles pour Gemini) ; ✅ règles dans `CLAUDE.md` ; ✅ essai lecture seule réussi ; ✅ commit bien bloqué ; ✅ Gemini lance Godot. ✅ **Collaboration prête et enregistrée.** ✅ Suivi en direct (fenêtre « Suivi Gemini »). ✅ Niveaux de modèle (rapide / precis / gros / orchestre). ✅ Menu pause réparé (ligne déplacée par un agent arrêté) ; ✅ tests de combat remis à jour par Gemini : **330/330 tests réussis**. ⬜ Plugin godot-dev (à regarder, pour Gemini).
+- **🔨 ÉTAPE 3 en cours :** document maître du Drive copié dans `bible/00_document_maitre.md` ; ✅ réparti dans `bible/01-03` par Gemini (Orchestrator), relu par Claude ; ancienne bible dans `archives/bible_avant_document_maitre/` ; question en partie 2.
+- **🔨 ÉTAPE 4 commencée :** état des lieux des dossiers (vides : `donnees/`, `assets/musiques/`, `lpc/depot`, dossiers `custom` ; gros : `assets` 551 Mo, `captures` 50 Mo, `archives` 21 Mo).
+- **Ensuite :** ÉTAPE 3 (document Drive « Odyssey_User_Prompt_Chronologie_Et_Scenes », quand tu diras « reprends ») ; ÉTAPE 4 (structure des dossiers + dépôt LPC « depot util »).
+- **Enregistré sur GitHub :** v0.1 ; sac, coffres, animaux, lampes, combat + cœurs, éléments ; village d'essai (F1/F2/F12) ; émotes et marqueurs de quête ; boîte de dialogue corrigée ; créateur fixe + Annuler ; **menu de départ (développeur)** + « Commencer l'histoire » ; look rechargé ; **1 703 sons et musiques** ; **110 packs graphiques LPC** (261 tests).
+- **Aussi enregistré :** chapitre 1 détaillé (bible) ; sons dans le jeu + juke-box ; boutique + journal (J) ; météo + saison (F11) ; décors plus vivants (307 tests).
+- **À corriger après les agents :** textes du jeu encore en métaux (« Rang Fer » dans lisiere.gd et dialogues/valcreux.gd, livre et journal dans catalogue_objets.gd).
+- **⏸️ PAUSE (2e, demandée le 2026-12-07).** Bible (rangs E à S, Guilde des Arpenteurs) : ✅ enregistrée. 5 agents arrêtés en plein travail, **NON enregistré, peut-être incomplet** (le jeu peut afficher des erreurs ; ne pas tester avant la reprise) : 1. combat complet ; 2. sauvegarde + menu pause (Échap) + autels ; 3. dialogues à choix + liens + PNJ qui parlent de la météo ; 4. boutique retouchée + piles 99/20/1 + miroir dans l'Atelier + petits objets traversables ; 5. monde vivant (eau, herbes, flaques, vent, PNJ et météo) ;
+- **⏸️ PAUSE (3e, 2026-12-07).** Tout le travail en cours est enregistré sur la **branche `en-cours`** (pas sur `main`, car il est inachevé ; le jeu peut afficher des erreurs) :
+  - ✅ fini : dialogues à choix + liens (onglet « Liens » du journal) + répliques météo ; bible rangs E à S ;
+  - 🔨 inachevés (agents arrêtés) : sauvegarde + **menu pause (Échap)** (priorité) ; combat complet ; boutique retouchée (piles, miroir, objets traversables, rangs dans le livre de la Guilde) ; monde vivant (eau, herbes, flaques, vent).
+  - Tests connus en échec avant l'arrêt : test_combat (formules changées), test_sac / test_coffres / test_boutique (piles), test_interieurs (chapelle), test_toutes_les_sorties_valides (bac à sable sauvegarde).
+- **À la reprise (Claude) :** rester sur la branche `en-cours` ; relancer les agents arrêtés (3 max : sauvegarde/menu pause d'abord) ; quand tout passe (0 échec), fusionner `en-cours` dans `main` ; puis revoir la structure des dossiers (demande de l'utilisateur) (« reprends là où tu t'es arrêté »), puis tous les tests, captures, enregistrer, « quoi tester ».
+- **Ensuite :** menu du héros à onglets (sac, équipement, tenue, stats et pouvoirs, journal, liens), plus d'animaux en forêt, puis l'histoire (prologue).
+- **Questions en attente :** celles que l'agent du chapitre 1 proposera.
+- **Quoi tester :** voir la fin du dernier message de Claude, ou `RAPPORTS.md`.
+
+---
+
+## 📬 1. TES DEMANDES POUR CLAUDE (écris ici)
+
+#* IMPORTANT, à tenir en compte en priorité sur tout le reste : 
+Note de l'utilisateur pour Claude :
+
+
+> Écris une ligne ci-dessous (ou n'importe où dans le fichier, en commençant par `#*`). Les longs rapports : dans `RAPPORTS.md`.
+
+ETAPE 1
+- Arreter les agents qui travaillais (ils sont déjà arretes, ne les relance pas, il y a des modifs et nouveautés, nouveau IA etc),  arreter tout developpement du jeu (et le MODE AUTO est temporairement suspendu, meme si je le mention, le developpement auto du jeu n'est pas possible sans les appliquer les nouvelles outils) MODE DUO est valable, car il veux simplement dire "Je suis là, je veux partissiper et étre en tète des processus en cours".
+- → 💬 ✅ Rien n'a été relancé ; le développement du jeu est arrêté.
+ETAPE 2
+- Puis consulter les nouveaux documents et instructions pour ameliorer le projet (je vais te le demander en colsole, et on traitera le sujet) :
+"C:\Users\Sanogo\Desktop\Workspace\projects\Odyssey\Workflow_Claude_Code_Gemini_Odyssey.md"
+- → 💬 🔨 En place (voir 📍 REPRISE). Remarque : l'outil installé est `agy` (Antigravity CLI), pas « gemini » ; il utilise les modèles Gemini 4.
+ETAPE 3
+- Après optimiser le projet, et quand je dirais de reprendre :
+- Pour le jeux, tu consultera ce fichier, dans mon drive ("issoufsanogo2006@gmail.com" c'est déjà connecté à claude, donc tu devrais avoir accées), et à chaque fois que je fait te le demander, et tu appliquera tout ce q'uil demande : Dans le dossier "Odyssey" tu trouveras : "Odyssey_User_Prompt_Chronologie_Et_Scenes" 
+
+ETAPE 4
+- Après recuperer les nouvelles instructions et modifs, tu analisera la structure du projet, et le optimisera, je trouve il est un peu desordoné et peu intuitif, des dossier qui inutiles etc.
+
+A CONSULTER LORS DE l'organisation de la structure du jeu : 
+- J'ai créé un dossier de depôt de ressources lpc : "C:\Users\Sanogo\Desktop\Workspace\projects\Odyssey\assets\graphismes\lpc\depot util"
+les dossiers sont decompresé, pour alleger ton travail un peu.
+Tu les analises, si tu les trouve util, tu les ranges et les utilises dans le projet, et si tu ne les a pas déjà installé par avant. tu consultera ce dossier que quand j'aurais fait des depots, et je te le dit (comme maintenant)
+
+
+**~Dernières demandes traitées~** (les anciennes sont tout en bas) :
+- 💬 « Utilise des system prompts pour communiquer et expliquer aux agents : c'est plus performant et efficace pour vous, non ? J'ai vu que tu leur parlais en user prompt. » → ✅ Oui ! 3 agents Odyssey créés, avec toutes les règles dans leur system prompt (`.claude/agents/`) : **odyssey-dev** (code), **odyssey-ecrivain** (bible, histoire), **odyssey-testeur** (joue et cherche les bugs). Je n'ai plus qu'à leur donner la tâche.
+- 💬 « Les demandes qui datent ou d'une ancienne version devraient aller tout en bas : la liste est longue, ça prend de l'écran. » → ✅ Fait : les anciennes demandes, les vieilles décisions, la conception de départ et l'historique sont dans **`ARCHIVES.md`** (je ne le relis que si besoin : ça économise aussi des tokens).
+- 💬 « Comment est-ce possible que je ne puisse toujours pas mettre de pause pour changer les paramètres ? À chaque fois je dois relancer le jeu. Comment ça t'a échappé ? » → Tu as raison, c'est un oubli de ma part : le menu pause aurait dû venir avec les réglages. Il était en cours (agent sauvegarde : **Échap** = Reprendre, Sauvegarder, Journal, Réglages, Retour au menu) mais il a été arrêté par la pause. 🔨 Je le reprends en **premier**.
+- 💬 « Pourquoi le dossier "donnees" est vide ? Des dossiers qui n'apportent rien ? Revois tous les dossiers, il faut mieux les structurer. Tu peux le faire plus tard, mais fais-le sans que je te le redemande. » → `donnees/` contient seulement un dossier `tableaux/` vide (prévu au début, jamais utilisé : les tableaux sont dans `bible/tableaux/`). ⬜ Noté : je revois **toute** la structure des dossiers après les tâches en cours (sans te le redemander), avec un petit plan des dossiers dans `CLAUDE.md`.
+---
+
+## ❓ 2. MES QUESTIONS POUR TOI (réponds sous chaque question)
+
+- ✅ (répondu en DUO, 2026-12-07) **Document maître appliqué** dans la bible (ancienne version : `archives/bible_avant_document_maitre/`). Décisions :
+  - chapitres 2 à 6 : **adapter plus tard** les anciennes régions et les anciens méchants (rien pour la v1) ;
+  - l'ami d'Aldren : nom décidé **plus tard** (chapitre 2) ;
+  - **Jin** remplace Maren : rencontré au Relais pendant un combat (malentendu, puis dos à dos contre les gobelins), il s'inscrit à la Guilde avec le héros ; tu développeras son histoire ;
+  - amélioration de l'équipement : **seulement des minerais** (plus d'Éclats).
+  - Autres questions ouvertes (moins urgentes) : fin de `bible/03_scenario.md`.
+
+- ❓ **L'équipe célèbre de rang Or (qui sauve la Carrière de Pierrelune)** : les premiers noms ne te plaisaient pas. Dis-moi ce que tu veux : un style (sérieux, flamboyant, mystérieux, inquiétant ?), des noms plutôt courts ou des titres (« la Lame Blanche »), des hommes, des femmes, des âges différents ? Ou des personnages qui t'inspirent (autres jeux, mangas) ?
+  - → Ta réponse : Inspire toi des noms des mangas, ils sont beacoup plus insteressant et stylés. Et fait moi des propositions, ici.
+- ⏸ (reporté : « on verra plus tard ») **Le père du héros** : 3 pistes dans `bible/03_scenario.md` (A : un Arpenteur dont le nom a été effacé ; B : un Champion de l'Aube déchu, peut-être devenu un Transformé ; C : le Prophète Sans-Voix). On décide plus tard, mais laquelle te plaît le plus ?
+  - → Ta réponse : Je n'ais pas d'idée en ce moment, sois pour plus tard (de toute façon, ce n'est pas important pour la v1), sois tu me fait des propositons. Peut étre inspirés des mangas.
+- ✅ (répondu : gardée) **La « prière de l'aube »** (un Rituel donné par l'Église, qui nourrit en secret le Système de Séraphin) : on la garde ?
+  - → Ta réponse : Je ne comprend pas trop la sense, donc tu peux me guider? pour changer ou me proposer, en attandant, c'est gardé.
+- ✅ (répondu) **Le nom de la Guilde** : Guilde des Arpenteurs (2026-12-07). Détails dans `bible/01_monde.md`.
+  - → Ta réponse : Oui, on peux garder
+
+- ✅ (répondu) **L'histoire sans absorption : fins mises de côté, on se concentre sur le chapitre 1.**
+  - **L'idée centrale :** quand le héros bat un fragment de dieu, le Système récolte **tout seul** son âme et la garde prisonnière. Ce n'est plus un choix du joueur. Le Système ment pour pousser le héros à tuer et à choisir la force.
+  - **Le grand choix final :** **garder**, **détruire** ou **retourner** le Système (le « Métier »).
+  - **Les 5 fins :** #* Je ne veux pas m'ocuper de la fin en ce moment, je veux me concentrer sur l'idée central et la v1. Après on pourra introduire des choses qu'on n'as pas traité au prochains chapitres dans tous les cas, ou faire des changements, en mode, une histoire sans suite pour le moment. C'est le mieux, sinon on ce perd et on tourne en rond. Donc tu peux me poser les questions necessaires pour polir le chapititre 1.
+    1. Ascension (sombre) : tu gardes le Métier, tu deviens le dieu unique.
+    2. Possession : Liens faibles, tu perds le dernier combat, Séraphin prend ton corps.
+    3. Rupture (douce-amère) : tu détruis le Métier, la magie disparaît.
+    4. Réveil (lumineuse) : tu le retournes avec Morvane, Sept et tes compagnons, les dieux renaissent guéris.
+    5. Le Huitième (secrète) : tout réussi, tu confies le Métier à Sept.
+  - **Petit détail :** Kael avait une « greffe d'Éclat » dans le corps. Elle devient une lame sertie d'un Éclat, pour garder la règle « Éclats = objets ». On garde la greffe ou la lame ?
+  - Détails : `bible/03_scenario.md` (en haut, la note du changement) et `bible/graphe.html`.
+  - → 💬 Ta réponse : « Je ne veux pas m'occuper de la fin maintenant : idée centrale + v1. Une histoire sans suite pour le moment, on changera plus tard. Pose-moi les questions nécessaires pour polir le chapitre 1. » Et : « Toute l'histoire jusqu'à la fin du chapitre 1, tu gères ; fais un mini-final. »
+  - → ✅ Les 5 fins restent une **piste**, pas une décision. On se concentre sur le chapitre 1, qui aura son **mini-final**.
+
+---
