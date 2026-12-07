@@ -1,7 +1,7 @@
 # Rapports de test d'Odyssey
 
 Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questions sur le test**. Les anciens rapports : `archives/rapports_anciens.md`.
-**Version à jouer : `../Odyssey_Stable/Jouer.bat`** (raccourci sur ton Bureau : « Jouer à Odyssey »). **Tes rapports : ici seulement** (dans `Odyssey_Stable`, `Mon_rapport.bat` ouvre ce fichier). Tes images et vidéos collées ici vont toutes seules dans `rapports_medias/` (sur ton PC seulement).
+**Version à jouer : `../Odyssey_Stable/Jouer.bat`** (raccourci sur ton Bureau : « Jouer à Odyssey »). **Tes rapports : ici seulement** (dans `Odyssey_Stable`, `Mon_rapport.bat` ouvre ce fichier). Tes images et vidéos collées ici vont toutes seules dans `rapports_medias/` (sur ton PC seulement). Une fois un rapport traité, ses fichiers sont gardés dans `rapports_medias/historique/<date>/` (jamais supprimés).
 
 ---
 
@@ -36,6 +36,7 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
 ---
 
 ## 📋 RAPPORT DU 2026-12-07 (soir) : tes remarques et mes réponses (→)
+*(Images et vidéos de ce rapport : `rapports_medias/historique/2026-12-07_soir/`, numérotées comme les points ci-dessous.)*
 
 1. **Menu : le carré noir s'agrandit sur « Aller à une étape de l'histoire ».** → ✅ Corrigé : les flèches ► ◄ allongeaient la ligne. Maintenant tous les choix ont la même largeur, prévue pour le plus long avec ses flèches. Nouveau test `test_cadre_ne_change_pas_de_largeur`.
 2. **Vidéo 1 (le héros dans une touffe) : « Problème visible ».** → Je pense que c'est le même bug que la vidéo 2 (la touffe dessinée sur le corps du héros), corrigé ci-dessous. Si c'était autre chose, dis-le-moi.
