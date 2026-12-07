@@ -47,7 +47,7 @@
 | **Corin** | Sentiers de Valcreux | Garde-chasse de Valcreux. Il répare les panneaux en bois et rappelle l'importance de s'orienter sans magie en observant le relief et les repères. |
 | **Garin & Elen** | Valcreux / Expédition | Jeunes porteurs craintifs réquisitionnés par Kael pour l'expédition vers la Crypte des Racines. |
 | **Bertille** | Relais du Vieux Pont | Tenancière chaleureuse et robuste de l'auberge. Veuve, ancienne cuisinière de la Guilde, elle est attentive et très protectrice envers Sept. |
-| **Maren** *[Nom modifiable]* | Relais du Vieux Pont → Hautegarde | Marchand-éclaireur itinérant croisé au Relais, compagnon de route bienveillant jusqu'à Hautegarde. *(Seule figure marchande dotée d'un petit rôle narratif pour le moment ; les autres marchands restent de simples PNJ utilitaires.)* |
+| **Jin** | Relais du Vieux Pont → Hautegarde → Pierrelune | Jeune routard bourru au sac énorme, franc et têtu. Rencontré au Relais pendant un combat (malentendu, puis combat dos à dos contre les gobelins de Gorn). S'inscrit à la Guilde avec le héros (rang E) : ami et rival amical (« Je serai rang S avant toi ! »). On le recroise à Pierrelune. *(Son passé : l'utilisateur le développera.)* |
 
 ### Autres PNJ de décor et quêtes annexes (Val d'Aube)
 
@@ -77,7 +77,7 @@
 | **Équipe Rang A** *(Kaelen, Kyo, Shiori)* | Absente | Absente | **⚡ Combat à la Carrière de Pierrelune** | Absente | **🟣 Alliés de prestige récurrents** |
 | **Gojo (Rang S)** | Absent | Absent | **⚡ Intervention décisive à la Carrière** | Absente | **🟣 Retrouvailles futures** |
 | **Bertille** | Absente | Accueil chaleureux au Relais | Veille sur Sept au Relais | Présente au Relais | Point d'ancrage régional |
-| **Maren** *[Modifiable]* | Absente | Compagnon du Relais à Hautegarde | Absent | Absent | **🟣 Contact marchand récurrent** |
+| **Jin** | Absent | Rencontre au Relais, route et inscription à Hautegarde | Recroisé à Pierrelune | À définir | **🟣 Ami et rival récurrent** |
 
 ---
 
@@ -107,5 +107,5 @@ Héros ── unique survivant des Réceptacles de ── Séraphin
 Héros ── sauvé jadis par ── Maëlys & l'Ami d'Aldren
 Héros ── admiratif devant ── Équipe Rang A (Kaelen, Kyo, Shiori) & Gojo (Rang S)
 Sept ── veille sur elle au Relais ── Bertille
-Maren ── accompagne vers Hautegarde ── Héros
+Jin ── ami et rival (inscrits ensemble) ── Héros
 ```

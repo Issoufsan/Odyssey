@@ -66,8 +66,12 @@ Tu les analises, si tu les trouve util, tu les ranges et les utilises dans le pr
 
 ## ❓ 2. MES QUESTIONS POUR TOI (réponds sous chaque question)
 
-- ❓ **Document maître appliqué (2026-12-07)** : la bible (`bible/01` à `03`) suit maintenant ton document du Drive. L'ancienne version est gardée dans `archives/bible_avant_document_maitre/`. **11 questions ouvertes** sont à la fin de `bible/03_scenario.md`. La plus importante : les **pistes des chapitres 2 à 6** (régions marais / montagnes / désert / côte / archipel, Morvane, le Collectionneur, Mère Cendrine, le Prophète, les dieux « Primordiaux ») ont été retirées car elles reposaient sur l'ancienne histoire des dieux. Tu veux les **adapter** aux 7 Anciens Héros plus tard, ou les **abandonner** ?
-  - → Ta réponse :
+- ✅ (répondu en DUO, 2026-12-07) **Document maître appliqué** dans la bible (ancienne version : `archives/bible_avant_document_maitre/`). Décisions :
+  - chapitres 2 à 6 : **adapter plus tard** les anciennes régions et les anciens méchants (rien pour la v1) ;
+  - l'ami d'Aldren : nom décidé **plus tard** (chapitre 2) ;
+  - **Jin** remplace Maren : rencontré au Relais pendant un combat (malentendu, puis dos à dos contre les gobelins), il s'inscrit à la Guilde avec le héros ; tu développeras son histoire ;
+  - amélioration de l'équipement : **seulement des minerais** (plus d'Éclats).
+  - Autres questions ouvertes (moins urgentes) : fin de `bible/03_scenario.md`.
 
 - ❓ **L'équipe célèbre de rang Or (qui sauve la Carrière de Pierrelune)** : les premiers noms ne te plaisaient pas. Dis-moi ce que tu veux : un style (sérieux, flamboyant, mystérieux, inquiétant ?), des noms plutôt courts ou des titres (« la Lame Blanche »), des hommes, des femmes, des âges différents ? Ou des personnages qui t'inspirent (autres jeux, mangas) ?
   - → Ta réponse : Inspire toi des noms des mangas, ils sont beacoup plus insteressant et stylés. Et fait moi des propositions, ici.
@@ -143,7 +147,7 @@ Tu les analises, si tu les trouve util, tu les ranges et les utilises dans le pr
   - **3 cœurs** au début, qui augmentent ; **armures** de plusieurs classes avec bonus (comme Minecraft) ;
   - sac qui grandit (besace → sacs → stockage du Système) ; **ramasser des objets** ;
   - **coffres et bibliothèques** avec inventaire (prendre des livres, des objets), comme Minecraft 💬 (essentiel) ;
-  - **améliorer les objets** avec les Éclats (comme Minecraft) ;
+  - **améliorer les objets** avec des **minerais et matériaux récoltés** 💬 (plus d'Éclats, décidé le 2026-12-07) ;
   - la souris dans les menus, le sac (glisser-déposer), le combat et les dialogues ;
   - **journal de quêtes** avec la liste de toutes les missions, leurs détails et leur nombre (« 12 / 40 ») ;
   - **plusieurs sauvegardes** (parties) dans le menu principal ;
@@ -169,7 +173,7 @@ Tu les analises, si tu les trouve util, tu les ranges et les utilises dans le pr
 |---|---|
 | Début (Valcreux) | marcher, courir, parler, examiner, ramasser, menu (sac, réglages), pièces + **mini tutoriel** |
 | Entrée dans la Crypte | combat de base, SANS le Système (attaquer, se défendre, objet, fuir) + **mini tutoriel de combat** |
-| Le cœur de verre | **le Système** : fenêtre de statut, niveaux, points de stats, Éclats |
+| Le cœur de verre | **le Système** : fenêtre de statut, niveaux, points de stats |
 | Victoire sur le Gardien | 1re compétence ; **Sept** rejoint le héros |
 | Retour à Valcreux | sauvegarde libre, journal de quêtes, boutiques, coffres |
 | Inscription à la Guilde | rang E, tableau des missions, Brèches, carte du monde |
@@ -183,7 +187,7 @@ Tu les analises, si tu les trouve util, tu les ranges et les utilises dans le pr
 | 0.2 | Le réveil | Créateur de personnage, ouverture animée, journée au village (étapes 1 à 3), dialogues avec choix, ramasser, sac, coffres et bibliothèques, ombres, animaux, panneaux et lampes revus. |
 | 0.3 | La Crypte | Bois des Murmures (vraie distance, rebords à sauter), Crypte, combat (barres de vie, éléments), 3 cœurs, cœur de verre, le Système, Sept, le Gardien (étapes 4 à 9). |
 | 0.4 | Le retour | Fin du prologue (étape 10), plusieurs sauvegardes, journal de quêtes complet, boutiques, armures, sac qui grandit. |
-| 0.5 | La Guilde | Vieille Route (plusieurs zones + relais), quartier de la Guilde, rang E, carte du monde, Lysa, 1re Brèche en équipe, Éclats et amélioration. |
+| 0.5 | La Guilde | Vieille Route (plusieurs zones + relais), quartier de la Guilde, rang E, carte du monde, Lysa, 1re Brèche en équipe, Jin, amélioration avec les minerais. |
 | 0.6 | Chapitre 1 | Le reste du chapitre 1 : missions de la Guilde, Gorn et ses gobelins, fin du chapitre. |
 | 1.0 | Version 1 | Tout est peaufiné : sons, musiques, effets, détails vivants partout, aucun bug connu. |
 
@@ -283,7 +287,7 @@ Tu les analises, si tu les trouve util, tu les ranges et les utilises dans le pr
 - **Rapports de test** : dans `RAPPORTS.md` (nouveau fichier). Ce fichier-ci reste court.
 - **Style** : on reste **médiéval-fantasy** (ressources LPC, histoire). Le confort « moderne » en version fantasy (temple de soin, garde-manger...).
 - **Système** : fenêtres en parchemin, encre d'or et runes (pas de bleu futuriste).
-- **Ressources** : pièces (dès le début), gemmes (chapitre 1-2), points de compétence, **Éclats** (seulement pour améliorer les objets).
+- **Ressources** : pièces (dès le début), gemmes (chapitre 1-2), points de compétence ; ~~Éclats~~ → **minerais et matériaux** pour améliorer les objets 💬 (2026-12-07).
 - 💬 **Pas de Faim, plus d'absorption** dans l'histoire : les fins dépendent des autres choix clés et des relations (bible en cours de réécriture).
 - 💬 **Cœurs validés** : 1 cœur = 20 PV, 3 cœurs au début, armures = demi-cœurs gris, soin lent hors combat et complet en dormant.
 - 💬 **Éléments** : noms simples comme Pokémon (Feu, Eau, Plante, Terre, Foudre, Lumière, Ténèbres) ; 7 pour commencer, d'autres plus tard.
