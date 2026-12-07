@@ -103,7 +103,9 @@ func _sol() -> void:
 	for c in masques_terre:
 		cases_chemin[c] = masques_terre[c]                    # (le masque : 15 = case entièrement en terre)
 		pris[c] = true
-	var masques_eau := Terrain.peindre(_couche("Eau", -10), eau, Terrain.EAU)
+	var calque_eau: TileMapLayer = _couche("Eau", -10)        # Le calque de tuiles du ruisseau.
+	var masques_eau: Dictionary = Terrain.peindre(calque_eau, eau, Terrain.EAU)   # Le ruisseau et ses berges, peints.
+	Terrain.animer_eau(calque_eau)                            # On anime le courant et les reflets de l'eau.
 	cases_eau = Terrain.cases_couvertes(masques_eau, 2)
 	for c in masques_eau:
 		pris[c] = true

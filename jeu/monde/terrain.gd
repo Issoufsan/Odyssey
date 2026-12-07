@@ -19,6 +19,7 @@ const TERRE := Vector2i(15, 0)        # Chemin de terre claire (petits pavés).
 const TERRE_SOMBRE := Vector2i(18, 0) # Terre retournée (potagers, champs).
 const HERBE_HAUTE := Vector2i(21, 0)  # Herbe plus foncée et touffue.
 const EAU := Vector2i(6, 9)           # Eau entourée d'herbe (rivière, mare).
+const SHADER_EAU: Shader = preload("res://jeu/monde/eau.gdshader")   # Le shader qui anime le courant et les reflets de l'eau.
 
 # Coins d'une case (valeurs additionnées pour faire un « masque » de 0 à 15).
 const HG := 1   # coin haut-gauche
@@ -84,6 +85,15 @@ static func peindre(couche: TileMapLayer, coins: Dictionary, bloc: Vector2i, sou
 		couche.set_cell(c, source, bloc + t)
 		masques[c] = m
 	return masques
+
+
+# Anime l'eau d'un calque (léger courant et reflets en pixel art, sans animer les berges ni les pierres).
+static func animer_eau(couche: TileMapLayer) -> void:
+	if couche == null:                                # Pas de calque donné : on ne fait rien.
+		return                                        # On quitte tout de suite la fonction.
+	var materiau := ShaderMaterial.new()              # Un nouveau matériau à shader pour le calque d'eau.
+	materiau.shader = SHADER_EAU                      # On lui associe le shader de courant et de reflets.
+	couche.material = materiau                        # On pose ce matériau sur le calque de tuiles.
 
 
 # --- Outils pour DESSINER des formes en coins ---

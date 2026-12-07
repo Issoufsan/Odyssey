@@ -132,8 +132,9 @@ func _sol() -> void:  # L'herbe, l'herbe haute, les chemins, le ruisseau et le g
 	for c in masques_terre:                                   # Chaque case de terre...
 		cases_chemin[c] = masques_terre[c]                    # ... notée (15 = entièrement en terre),
 		pris[c] = true                                        # ... et rien n'y sera posé.
-	var calque_eau := _couche("Eau", -10)                     # Le calque de l'eau.
-	var masques_eau := Terrain.peindre(calque_eau, eau, Terrain.EAU)   # L'eau, peinte.
+	var calque_eau: TileMapLayer = _couche("Eau", -10)        # Le calque de l'eau.
+	var masques_eau: Dictionary = Terrain.peindre(calque_eau, eau, Terrain.EAU)   # L'eau, peinte.
+	Terrain.animer_eau(calque_eau)                            # Le courant et les reflets de l'eau (sans animer les pierres du gué).
 	cases_eau = Terrain.cases_couvertes(masques_eau, 2)       # Les cases d'eau (au moins 2 coins dans l'eau).
 	for c in masques_eau:                                     # Rien ne sera posé dans l'eau.
 		pris[c] = true

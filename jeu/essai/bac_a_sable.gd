@@ -34,7 +34,9 @@ func _ready() -> void:
 	for p in eau.keys():
 		terre.erase(p)
 	Terrain.peindre(_couche("Terre"), terre, Terrain.TERRE)
-	var masques := Terrain.peindre(_couche("Eau"), eau, Terrain.EAU)
+	var calque_eau: TileMapLayer = _couche("Eau")                         # Le calque de tuiles du ruisseau.
+	var masques: Dictionary = Terrain.peindre(calque_eau, eau, Terrain.EAU)   # On peint l'eau et ses berges arrondies.
+	Terrain.animer_eau(calque_eau)                                        # On anime le courant et les reflets du ruisseau.
 	super()
 	# ESSAI (2026-12-05) : pont LARGE, tablier de 2 rangées (9 et 10) pour un chemin de 2 cases (bords à 9,5 et 11,5).
 	# Les pieds du héros sont en BAS de sa case : marcher sur les rangées 9 et 10 = marcher au milieu du chemin.
