@@ -1,7 +1,7 @@
 # Rapports de test d'Odyssey
 
 Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questions sur le test**. Les anciens rapports : `archives/rapports_anciens.md`.
-**Version à jouer : `../Odyssey_Stable/Jouer.bat`** (à jour au 2026-12-07, 21 h 35). **Tes rapports : ici seulement** (dans `Odyssey_Stable`, `Mon_rapport.bat` ouvre ce fichier).
+**Version à jouer : `../Odyssey_Stable/Jouer.bat`** (à jour au 2026-12-07, 21 h 35). **Tes rapports : ici seulement** (dans `Odyssey_Stable`, `Mon_rapport.bat` ouvre ce fichier). Tes images et vidéos collées ici vont toutes seules dans `rapports_medias/` (sur ton PC seulement).
 
 ---
 

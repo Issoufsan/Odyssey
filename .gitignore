@@ -15,3 +15,7 @@ tests/sortie_complete.txt
 outils/gemini_journal.txt
 outils/gemini_flux_brut.jsonl
 outils/gemini_derniere_conversation.txt
+
+# Images et vidéos des rapports de test (collées dans RAPPORTS.md) : gardées sur le PC, pas sur GitHub.
+rapports_medias/*
+!rapports_medias/.gdignore
