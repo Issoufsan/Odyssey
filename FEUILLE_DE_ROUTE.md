@@ -13,7 +13,7 @@
 ---
 
 ## 📍 REPRISE (mis à jour à chaque étape : si Claude s'arrête d'un coup, tout est ici)
-- **Mise à jour :** 2026-12-07, soir. **Mode : DUO.** Questions d'histoire déplacées en partie 2 (H1-H8). **En cours :** choix de la prochaine fonction (herbes qui s'écartent).
+- **Mise à jour :** 2026-12-07, soir. **Mode : DUO.** Questions d'histoire déplacées en partie 2 (H1-H8). RAPPORTS.md raccourci (quoi tester en haut). Version à jouer à jour (eau). **En cours :** herbes qui s'écartent (Claude) + flaques (Gemini), en parallèle.
 - **Branche git : `en-cours`** (pas encore fusionnée dans `main`). Tests : **330/330 réussis**.
 - ✅ **ÉTAPE 1** : agents arrêtés, rien relancé.
 - ✅ **ÉTAPE 2 : Claude + Gemini.** `sh outils/gemini.sh "tâche" [rapide|precis|gros|orchestre] [plan|accept-edits]` ; règles de Gemini dans `GEMINI.md` ; suivi en direct (fenêtre « Suivi Gemini », `outils/gemini_journal.txt`) ; commit/push interdits à Gemini. ✅ Skill Godot (godot-dev, sans serveur) pour Claude et Gemini. ✅ Agents : Claude = code + structure (`odyssey-dev`) ; Gemini = écrivain, testeur, visuel, ressources, aide-code. ✅ Suivi détaillé + quota + chien de garde.
