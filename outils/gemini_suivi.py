@@ -98,6 +98,9 @@ for ligne in sys.stdin:  # chaque événement du flux
             if any(m in ligne.lower() for m in MOTS_QUOTA):  # message de quota
                 code_sortie = 2
         continue
+    if evt.get("event") == "init":  # début : on note le numéro de la conversation (pour y répondre plus tard)
+        with open("outils/gemini_derniere_conversation.txt", "w", encoding="utf-8") as f:
+            f.write(evt.get("conversation_id", ""))  # lu par outils/repondre_gemini.bat
     if evt.get("event") != "step_update":  # pas une étape : peut-être le résultat final
         if evt.get("event") == "result":  # la fin de la tâche
             res = evt["result"]
@@ -112,7 +115,10 @@ for ligne in sys.stdin:  # chaque événement du flux
             else:  # autre erreur
                 ecrire("❌ Erreur : " + erreur[:200])
             ecrire(f"■ Fini ({res.get('status', '?')}, {jetons} jetons Gemini)")
-            ecrire("Réponse :\n" + reponse + "\n" + "-" * 60)
+            ecrire("Réponse :\n" + reponse)  # la réponse complète de Gemini
+            if "?" in reponse:  # Gemini pose peut-être une question
+                ecrire("👉 Pour lui répondre toi-même (histoire, noms...) : double-clique outils\\repondre_gemini.bat")
+            ecrire("-" * 60)  # séparation avant la tâche suivante
         continue
     etape = evt["step_update"]
     type_etape = etape.get("step_type", "")  # tool, subagent, agent_response...

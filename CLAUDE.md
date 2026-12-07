@@ -24,6 +24,8 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `W
   - Claude (`.claude/agents/`) : `odyssey-dev` (code, architecture). Claude principal : coordonne et relit.
   - Gemini (`.agents/agents/`, lancés par Gemini comme sous-agents) : `odyssey-ecrivain`, `odyssey-testeur`, `odyssey-visuel`, `odyssey-ressources`, `odyssey-aide-code` (code répétitif relu par Claude). Ex. : « utilise ton sous-agent odyssey-ecrivain pour… ».
 - **Suivi en direct** pour l'utilisateur : chaque action de Gemini va dans `outils/gemini_journal.txt` (fenêtre « Suivi Gemini » ouverte automatiquement). Lancer les longues tâches en arrière-plan.
+- **L'utilisateur peut répondre lui-même à Gemini** (histoire, noms, dialogues ; jamais le code) : `outils/repondre_gemini.bat` rouvre la dernière conversation. Quand il dit « j'ai répondu à Gemini » : relire le `git diff`, ranger les décisions (`DECISIONS.md`, document maître).
+- **Quota Gemini limité** : le script refuse de lancer sous 5 % ; codes de sortie 2 = quota épuisé, 3 = Gemini bloqué (20 min sans signe). Dans ces cas : le dire à l'utilisateur, puis faire la tâche moi-même ou attendre.
 - Si `agy` est en erreur : le dire à l'utilisateur, ne jamais prétendre avoir délégué. Quota : `agy usage`.
 
 ## Skill Godot (godot-dev, licence MIT, installé le 2026-12-07)
