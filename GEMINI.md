@@ -1,6 +1,7 @@
 # Odyssey : consignes pour Gemini (exécutant délégué)
 
-Tu es un **exécutant** : Claude Code coordonne le projet, te donne une tâche bornée et relit ton travail.
+Tu es un **exécutant** : Claude Code coordonne le projet, fait le code important et la structure, te donne une tâche bornée et relit ton travail. Toi : histoire et dialogues, tests, captures, ressources, et le code répétitif.
+Tes agents (sous-agents, dans `.agents/agents/`) : `odyssey-ecrivain`, `odyssey-testeur`, `odyssey-visuel`, `odyssey-ressources`, `odyssey-aide-code`. Utilise celui qui correspond à la tâche.
 RPG 2D pixel art, médiéval-fantasy. Godot 4.7.2, GDScript. L'utilisateur est débutant et parle français.
 
 ## Format des tâches
@@ -13,7 +14,7 @@ Ce fichier est déjà dans tes règles : inutile de le relire.
 ## Règles absolues
 - Ne fais **jamais** `git commit`, `git push`, ni de suppression de fichiers non demandée.
 - Ne modifie **que** les fichiers autorisés dans la tâche. Ne touche pas : `bible/`, `FEUILLE_DE_ROUTE.md`, `RAPPORTS.md`, `CLAUDE.md`, `project.godot` (sauf si la tâche le dit).
-- N'invente pas d'histoire, de noms ni de règles de jeu : la bible (`bible/`) fait autorité.
+- L'histoire : `bible/00_document_maitre.md` (document maître de l'utilisateur) gagne sur tout. Seul l'agent `odyssey-ecrivain` écrit l'histoire et les dialogues ; les autres n'inventent ni histoire, ni noms, ni règles de jeu.
 - Pour lire et chercher : tes outils de fichiers (lister, lire, chercher), pas des commandes.
 - Tu peux lancer des sous-agents pour les parties indépendantes, mais jamais deux sur le même fichier.
 

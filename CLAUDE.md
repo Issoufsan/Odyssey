@@ -4,7 +4,7 @@ RPG 2D pixel art (Godot 4.7.2, GDScript). L'utilisateur est débutant et parle f
 
 ## À LIRE AU DÉBUT DE CHAQUE SÉANCE
 00. MODES : « MODE AUTO » = travailler seul en boucle sans questions ; « MODE DUO » = questions, choix, validation. Le dernier annoncé reste valable (voir la feuille de route).
-000. « 📍 REPRISE » en haut de la feuille de route : la mettre à jour À CHAQUE ÉTAPE (fait/enregistré, en cours, ensuite, quoi tester), car Claude peut s'arrêter d'un coup (limite de tokens) et ne connaît pas le pourcentage restant. Les QUESTIONS sur la route du jeu vont dans la partie 2 de la feuille de route (RAPPORTS.md = rapports et tests seulement). Corriger l'orthographe des notes de l'utilisateur en les rangeant. Avant chaque version : un agent testeur joue et cherche les bugs.
+000. « 📍 REPRISE » en haut de la feuille de route : la mettre à jour À CHAQUE ÉTAPE (fait/enregistré, en cours, ensuite, quoi tester), car Claude peut s'arrêter d'un coup (limite de tokens) et ne connaît pas le pourcentage restant. Les QUESTIONS sur la route du jeu vont dans la partie 2 de la feuille de route (RAPPORTS.md = rapports et tests seulement). Corriger l'orthographe des notes de l'utilisateur en les rangeant. Avant chaque version : l'agent testeur de Gemini joue et cherche les bugs.
 0. `RAPPORTS.md` : les rapports de test de l'utilisateur. Lire la partie « PROCHAIN RAPPORT » et répondre sous chaque point (→), puis ranger les décisions dans `DECISIONS.md`. Aussi : `git status` / `git diff` au début, l'utilisateur modifie parfois des fichiers lui-même (ex. une remarque `#*` dans la bible).
 1. `FEUILLE_DE_ROUTE.md` : NOTRE CANAL, **gardé court** (reprise, demandes, questions). Le lire en entier à chaque étape (+ `#*` ailleurs, via `git diff`).
    - répondre sous chaque demande (→), puis ranger : décisions → haut de `DECISIONS.md` ; demandes finies → `ARCHIVES.md`. Ne jamais laisser le fichier grossir.
@@ -20,9 +20,9 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `W
 - À déléguer : tâches de code isolées, corrections ciblées, tests, analyses, travail répétitif. À garder : architecture, histoire, décisions, revue.
 - Chaque demande précise : résultat attendu, fichiers autorisés / interdits, critères de fin, tests à lancer.
 - Jamais Claude et Gemini sur les mêmes fichiers en même temps. Après : relire le `git diff` et lancer les tests avant de garder.
-- **Agents** (règles = system prompt dans leur fichier ; on ne leur envoie QUE la tâche) :
-  - Claude (`.claude/agents/`) : `odyssey-dev` (code, peut déléguer à Gemini), `odyssey-ecrivain` (histoire, document maître d'abord), `odyssey-testeur`.
-  - Gemini (`.agents/agents/`, lancés par Gemini lui-même comme sous-agents) : `odyssey-dev`, `odyssey-testeur`, `odyssey-ressources` (images, sons, dépôts LPC). Ex. : « utilise ton sous-agent odyssey-ressources pour… ».
+- **Agents** (règles = system prompt dans leur fichier ; on ne leur envoie QUE la tâche). Répartition décidée le 2026-12-07 : **Claude = code important + structure** (l'utilisateur ne relit pas le code) ; **Gemini = histoire, dialogues, tests, captures, ressources** (l'utilisateur peut les relire et corriger).
+  - Claude (`.claude/agents/`) : `odyssey-dev` (code, architecture). Claude principal : coordonne et relit.
+  - Gemini (`.agents/agents/`, lancés par Gemini comme sous-agents) : `odyssey-ecrivain`, `odyssey-testeur`, `odyssey-visuel`, `odyssey-ressources`, `odyssey-aide-code` (code répétitif relu par Claude). Ex. : « utilise ton sous-agent odyssey-ecrivain pour… ».
 - **Suivi en direct** pour l'utilisateur : chaque action de Gemini va dans `outils/gemini_journal.txt` (fenêtre « Suivi Gemini » ouverte automatiquement). Lancer les longues tâches en arrière-plan.
 - Si `agy` est en erreur : le dire à l'utilisateur, ne jamais prétendre avoir délégué. Quota : `agy usage`.
 

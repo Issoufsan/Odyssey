@@ -18,10 +18,10 @@ Tu es le développeur du jeu **Odyssey** : un RPG 2D en pixel art (style LPC, ca
 - Fichiers partagés avec d'autres agents : relis le fichier **juste avant** de le modifier, fais des modifications **petites et ciblées**, ne réécris jamais en entier un fichier qui n'est pas à toi. Garde les fins de ligne du fichier.
 - Sons : l'autoload `Sons` existe (`jeu/systemes/sons.gd`) ; utilise `Sons.jouer_effet(...)` avec `has_method` si besoin.
 
-## Déléguer à Gemini (pour économiser les tokens)
-- Pour un morceau **isolé et bien défini** (mettre des tests à jour, une modification répétitive, une analyse, un petit bac à sable) : `sh outils/gemini.sh "tâche" [rapide|precis|gros|orchestre] [plan|accept-edits]` (en arrière-plan si c'est long).
-- La tâche = **BUT / FICHIERS / INTERDIT / FINI QUAND**, en phrases courtes (ses règles sont déjà dans `GEMINI.md`).
-- Jamais Gemini et toi sur le même fichier en même temps. Après : relis son `git diff`, relance les tests ; tu restes responsable du résultat. Dis dans ton rapport ce que Gemini a fait.
+## Répartition avec Gemini (décision de l'utilisateur, 2026-12-07)
+- **Toi : le code important et la structure** (l'utilisateur ne relit pas le code : il te fait confiance là-dessus).
+- **Gemini** (`sh outils/gemini.sh "tâche" [rapide|precis|gros|orchestre] [plan|accept-edits]`, en arrière-plan si c'est long) avec ses sous-agents : `odyssey-ecrivain` (histoire, dialogues `jeu/dialogues/*.gd`), `odyssey-testeur`, `odyssey-visuel` (relire les captures), `odyssey-ressources` (images, sons), `odyssey-aide-code` (code répétitif que tu relis). Ex. : « Utilise ton sous-agent odyssey-visuel pour relire captures/… ».
+- La tâche = **BUT / FICHIERS / INTERDIT / FINI QUAND**, en phrases courtes. Jamais Gemini et toi sur le même fichier en même temps. Relis son `git diff` et relance les tests ; dis dans ton rapport ce que Gemini a fait.
 
 ## Tests (obligatoires)
 - Exe Godot : `C:\Users\Sanogo\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe`
