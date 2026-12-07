@@ -13,7 +13,7 @@
 ---
 
 ## 📍 REPRISE (mis à jour à chaque étape : si Claude s'arrête d'un coup, tout est ici)
-- **Mise à jour :** 2026-12-07, soir. **Mode : DUO.** Questions d'histoire déplacées en partie 2 (H1-H8). RAPPORTS.md raccourci (quoi tester en haut). Version à jouer à jour (eau). ✅ Herbes qui s'écartent (bac à sable, test_herbes, 336/336). 🔨 Flaques : Gemini travaille (`jeu/monde/flaques.gd`, `bac_a_sable_meteo.gd`) ; Claude relira. Ensuite : herbes dans les vraies cartes si validé.
+- **Mise à jour :** 2026-12-07, soir. **Mode : DUO.** Questions d'histoire déplacées en partie 2 (H1-H8). RAPPORTS.md raccourci (quoi tester en haut). Version à jouer à jour (eau + herbes). ✅ Herbes qui s'écartent (bac à sable, test_herbes, 336/336). 🔨 Flaques : Gemini travaille (`jeu/monde/flaques.gd`, `bac_a_sable_meteo.gd`) ; Claude relira. 🔨 Histoire : Gorn et anciens personnages, décidés dans le chat.
 - **Branche git : `en-cours`** (pas encore fusionnée dans `main`). Tests : **330/330 réussis**.
 - ✅ **ÉTAPE 1** : agents arrêtés, rien relancé.
 - ✅ **ÉTAPE 2 : Claude + Gemini.** `sh outils/gemini.sh "tâche" [rapide|precis|gros|orchestre] [plan|accept-edits]` ; règles de Gemini dans `GEMINI.md` ; suivi en direct (fenêtre « Suivi Gemini », `outils/gemini_journal.txt`) ; commit/push interdits à Gemini. ✅ Skill Godot (godot-dev, sans serveur) pour Claude et Gemini. ✅ Agents : Claude = code + structure (`odyssey-dev`) ; Gemini = écrivain, testeur, visuel, ressources, aide-code. ✅ Suivi détaillé + quota + chien de garde.
@@ -37,13 +37,7 @@
 
 💬 « Merci de poser les questions de l'histoire ici, en indiquant pour quel dossier elle est, et si elle a été posée par Gemini. » → ✅ Fait : elles sont toutes ci-dessous (avant, elles étaient à la fin de `bible/03_scenario.md`). Réponds sous chacune (→), même en une ligne.
 
-### Histoire (dossier `bible/`, posées par Gemini en réécrivant la bible, relues par Claude). Aucune n'est urgente pour la v1.
-- **H1** (`bible/02_personnages.md`) : nom du Grand Héros ami d'Aldren ? (prévu au chapitre 2)
-- **H2** (`bible/02_personnages.md`) : véritable origine de Sept (lien avec les 7 Anciens Héros, l'éther, ou le sanctuaire de la Crypte) ?
-- **H3** (`bible/02_personnages.md`) : origine et arc de Lysa Corvain au chapitre 4 (sans agent secret de l'Église) ?
-- **H4** (`bible/01_monde.md`) : les 7 Anciens Héros : noms, pouvoirs, lien avec les 7 éléments du combat ? Quel fragment Séraphin a-t-il absorbé dans sa grotte ?
-- **H5** (`bible/01_monde.md`) : nom de la rareté au-dessus de Légendaire (Épée Scellée) ; nom et effet de l'objet Légendaire scellé de l'option « Poursuivre » ?
-- **H6** (`bible/03_scenario.md`) : chapitre 1 : qui finance Gorn ? qui a provoqué la Brèche Rouge à Valcreux ? qui est la silhouette au reliquaire écarlate (après le générique) ?
-- **H7** (`bible/03_scenario.md`) : retour de Kael Dorran : sous quelle forme ? (reprendre l'idée des « Transformés » ?)
-- **H8** (`bible/02_personnages.md`) : anciens personnages : on garde, adapte ou supprime Mirelle, Garrek, Héloïse, Grand-Maître Corwin, Brenna, Tomas, la quête « La lettre jamais envoyée » ? Que devient Sana après la Brèche Rouge ?
-
+### Histoire (dossier `bible/`)
+**Règle (ta réponse) : seulement des questions utiles au chapitre 1 et au développement, rien de prévu pour plus tard.** Les questions H1, H2, H3, H4, H5 et H7 (sur des chapitres futurs) sont retirées. Noté : le nom « les 7 Anciens Héros » va sûrement changer.
+- **H6** (`bible/03_scenario.md`, posée par Gemini) : **Gorn** : définir ce qu'il fait et pourquoi, puis qui le finance ; aussi, qui a provoqué la Brèche Rouge. → **À décider par toi**, dans le chat avec des propositions. (La silhouette après le générique : pas nécessaire.)
+- **H8** (`bible/02_personnages.md`, posée par Gemini) : anciens personnages (Mirelle, Garrek, Héloïse, Corwin, Brenna, Tomas, quête « La lettre jamais envoyée ») et ce que devient Sana après la Brèche Rouge. → Claude t'aide dans le chat.

@@ -5,6 +5,7 @@
 ## 📜 7. DÉCISIONS PRISES
 
 ### 2026-12-07 (soir, MODE DUO)
+- **Questions d'histoire : seulement ce qui sert au chapitre 1** et au développement ; rien sur les chapitres futurs (ni posé, ni traité). Le nom « les 7 Anciens Héros » changera sûrement.
 - **RAPPORTS.md court** : seulement « À tester », « Ajouté/changé », « Questions sur le test » et ton prochain rapport ; anciens rapports dans `archives/rapports_anciens.md`. Questions d'histoire : feuille de route, partie 2 (dossier + origine indiqués).
 - **Monde vivant en parallèle** : herbes qui s'écartent (Claude) et flaques après la pluie (Gemini), chacun dans son bac à sable.
 - **Rangement du projet** (plan de Gemini, validé) : docs de référence dans `docs/`, `ARCHIVES.md` et `site/` dans `archives/`, les `.bat` dans `outils/`, dépôt LPC = `assets/graphismes/lpc/depot/`. `Sog.png` utilisé même sans auteur connu (« auteur inconnu »).
