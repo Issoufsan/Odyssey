@@ -21,6 +21,7 @@ func _ready() -> void:
 	image = ApparenceMonstre.new()                     # Le monstre qu'il représente, DE FACE (vers le bas, vers le héros qui arrive).
 	image.preparer(dessin, "bas")                      # (Avant : l'image 22 du gobelin, qui le montrait DE DOS.)
 	image.scale = Vector2.ONE * taille
+	image.position = Vector2(0, Ombres.PIED_PERSO)     # Les pieds en bas de la case, sur son ombre (sinon il « vole »).
 	image.self_modulate = teinte
 	add_child(image)
 

@@ -73,6 +73,7 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `d
 |---|---|
 | **F1** | Le vrai jeu (Valcreux) |
 | **F2** | Le **village d'essai** : on marche vers chaque bac à sable (est : bac à sable principal ; nord : horaires ; sud : scènes animées, touches 1 et 2 ; ouest : émotes et marqueurs de quête), l'**Atelier du créateur** (personnage) et le panneau **Taille du texte** (E) |
+| **F3 à F10** | Un bac à sable directement : F3 principal, F4 combat, F5 dialogues, F6 météo, F7 boutique, F8 sauvegarde, F9 horaires, F10 scènes |
 | **F12** | Avance l'heure de 2 h |
 | **F11** | Force la météo suivante : hasard → clair → nuageux → pluie → brouillard → orage → hasard (le nom s'affiche au-dessus du héros). Au village d'essai, sortie **nord-est** : bac à sable « Météo et saisons » (touches 1 à 5 et 0) |
 

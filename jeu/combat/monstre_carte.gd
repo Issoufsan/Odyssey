@@ -55,6 +55,7 @@ func _ready() -> void:
 	image = ApparenceMonstre.new()                         # Son dessin...
 	image.preparer(f.get("dessin", "slime"), DonneesMonstres.DIRECTIONS.get(regard, "bas"))
 	image.scale = Vector2.ONE * float(f.get("taille", 1.0))   # ... à sa taille...
+	image.position = Vector2(0, Ombres.PIED_PERSO)         # ... les pieds en bas de la case (comme les villageois), pas au milieu.
 	image.self_modulate = f.get("teinte", Color.WHITE)     # ... avec sa teinte.
 	add_child(image)
 	cle = Sac.cle_carte(zone) + "/" + str(name)            # Son nom unique : « lisiere/Slime1 ».
@@ -357,7 +358,7 @@ func _draw() -> void:
 	var points := PackedVector2Array()
 	for k in 20:
 		var angle := TAU * k / 20.0
-		points.append(Vector2(cos(angle) * largeur * 0.6, sin(angle) * 3.5 - 1.0))
+		points.append(Vector2(cos(angle) * largeur * 0.6, sin(angle) * 3.5 - 1.0 + Ombres.PIED_PERSO))   # (sous ses pieds, en bas de la case)
 	draw_colored_polygon(points, Color(0, 0, 0, 0.28))
 
 

@@ -131,7 +131,7 @@ func recenser() -> void:
 	for enfant in zone.get_children():                           # Chaque objet de la carte...
 		if not enfant.is_inside_tree() or enfant.is_queued_for_deletion():  # (en train de partir : on l'ignore)
 			continue
-		if enfant is Personnage:                                 # Un personnage : ombre ronde.
+		if enfant is Personnage and not enfant is MonstreCarte:  # Un personnage : ombre ronde (un monstre dessine la sienne, à sa taille).
 			personnages.append(enfant)
 		elif not zone.exterieur:                                 # Dedans : pas d'ombre de soleil pour les objets.
 			continue

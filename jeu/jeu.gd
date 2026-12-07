@@ -12,6 +12,18 @@ const DEPART_VALCREUX := Vector2i(6, 16)                      # La case de dépa
 const DESSIN_HEROS := "res://assets/graphismes/lpc/personnages/hero1/standard"   # Le dessin du héros si aucun look n'est enregistré.
 const MENU := "res://jeu/interface/menu_depart.tscn"          # Le menu de départ.
 const CREATEUR := "res://jeu/interface/createur_personnage.tscn"   # Le créateur de personnage.
+# Touches F3 à F10 (demande du 2026-12-07) : on va TOUT DE SUITE dans un bac à sable, sans passer par le village d'essai.
+# On arrive à côté de sa sortie de gauche (celle qui ramène au village d'essai), en regardant vers la droite.
+const RACCOURCIS_BACS := {
+	KEY_F3: ["res://jeu/essai/bac_a_sable.tscn", Vector2i(1, 10)],             # F3 : bac à sable principal (arène, sac, animaux, herbes).
+	KEY_F4: ["res://jeu/essai/bac_a_sable_combat.tscn", Vector2i(1, 11)],      # F4 : combat (monstres, hautes herbes, niveaux).
+	KEY_F5: ["res://jeu/essai/bac_a_sable_dialogues.tscn", Vector2i(1, 11)],   # F5 : dialogues à choix et amitié.
+	KEY_F6: ["res://jeu/essai/bac_a_sable_meteo.tscn", Vector2i(1, 11)],       # F6 : météo, saisons et flaques.
+	KEY_F7: ["res://jeu/essai/bac_a_sable_boutique.tscn", Vector2i(1, 11)],    # F7 : boutique et journal de quêtes.
+	KEY_F8: ["res://jeu/essai/bac_a_sable_sauvegarde.tscn", Vector2i(1, 11)],  # F8 : sauvegarde (autel, coffre, crypte).
+	KEY_F9: ["res://jeu/essai/bac_a_sable_horaires.tscn", Vector2i(1, 11)],    # F9 : horaires des villageois.
+	KEY_F10: ["res://jeu/essai/bac_a_sable_scenes.tscn", Vector2i(1, 11)],     # F10 : scènes animées.
+}
 const ARGUMENT_SANS_MENU := "--sans-menu"                     # L'argument (après « -- ») qui saute le menu : on démarre à Valcreux.
 
 @export var menu_au_demarrage := true                         # Vrai : le menu s'ouvre au lancement. Faux : directement Valcreux.
@@ -195,6 +207,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_F2:                                               # F2 : le village d'essai.
 			_fermer_ecrans()                                  # (Tout se ferme.)
 			aller(VillageEssai.CHEMIN, VillageEssai.DEPART, VillageEssai.DEPART_REGARD)   # (Le village d'essai.)
+		KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10:   # F3 à F10 : un bac à sable directement.
+			_fermer_ecrans()                                  # (Tout se ferme.)
+			var bac: Array = RACCOURCIS_BACS[event.keycode]   # [la carte, la case d'arrivée]
+			aller(bac[0], bac[1], Vector2i.RIGHT)             # (On y va, en regardant vers la droite.)
 		KEY_F12:                                              # F12 : +2 heures.
 			Horloge.avancer(2.0)
 		KEY_F11:                                              # F11 : la météo suivante (forcée).

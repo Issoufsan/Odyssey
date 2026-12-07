@@ -13,13 +13,13 @@
 ---
 
 ## 📍 REPRISE (mis à jour à chaque étape : si Claude s'arrête d'un coup, tout est ici)
-- **Mise à jour :** 2026-12-07, soir. **Mode : DUO.** Questions d'histoire déplacées en partie 2 (H1-H8). RAPPORTS.md raccourci (quoi tester en haut). Version à jouer à jour (eau + herbes). ✅ Herbes qui s'écartent (bac à sable, test_herbes, 336/336). 🔨 Flaques : Gemini travaille (`jeu/monde/flaques.gd`, `bac_a_sable_meteo.gd`) ; Claude relira. ✅ H8 réglée. ⬜ H6 (Gorn, Brèche Rouge) : à décider avec toi.
-- **Branche git : `en-cours`** (pas encore fusionnée dans `main`). Tests : **330/330 réussis**.
+- **Mise à jour :** 2026-12-07, nuit. **Mode : DUO.** ✅ Herbes (bac à sable) ; ✅ flaques (Gemini, relues, F6) ; ✅ monstres qui « volaient » corrigés ; ✅ F3-F10 = bacs à sable ; ✅ H8 réglée. Tests **343/343**. **Gemini : 0 % sur 5 h** (retour vers 1 h du matin). **Ensuite :** herbes plus visibles (meilleur dessin), puis herbes dans Valcreux ; H6 (Gorn) avec toi.
+- **Branche git : `en-cours`** (pas encore fusionnée dans `main`). Tests : **343/343 réussis**.
 - ✅ **ÉTAPE 1** : agents arrêtés, rien relancé.
 - ✅ **ÉTAPE 2 : Claude + Gemini.** `sh outils/gemini.sh "tâche" [rapide|precis|gros|orchestre] [plan|accept-edits]` ; règles de Gemini dans `GEMINI.md` ; suivi en direct (fenêtre « Suivi Gemini », `outils/gemini_journal.txt`) ; commit/push interdits à Gemini. ✅ Skill Godot (godot-dev, sans serveur) pour Claude et Gemini. ✅ Agents : Claude = code + structure (`odyssey-dev`) ; Gemini = écrivain, testeur, visuel, ressources, aide-code. ✅ Suivi détaillé + quota + chien de garde.
 - ✅ **ÉTAPE 3 : document maître** appliqué à la bible (`bible/01-03`), ancienne bible dans `archives/bible_avant_document_maitre/`. Décisions DUO du jour dans `docs/DECISIONS.md`. Le Drive est mis à jour aussi.
 - ✅ **ÉTAPE 4 : rangement** fait et enregistré (tests 330/330). Racine : 5 fichiers ; doc dans `docs/` ; vieux dans `archives/` ; `.bat` dans `outils/`. **Ton dépôt LPC : `assets/graphismes/lpc/depot/`.** Animations pousser/porter rangées dans `lpc/packs_personnages/pousser_porter/`.
-- **Monde vivant (en cours, une fonction à la fois) :** ✅ eau animée ; ✅ herbes qui s'écartent (bac à sable) ; 🔨 flaques après la pluie (Gemini) ; ⬜ PNJ et météo. Puis ⬜ petits objets traversables ; ⬜ miroir de l'Atelier ; ⬜ pousser/porter. **Version à jouer : `../Odyssey_Stable/Jouer.bat`** (mise à jour à chaque étape vérifiée).
+- **Monde vivant (en cours, une fonction à la fois) :** ✅ eau animée ; ✅ herbes qui s'écartent (bac à sable) ; ✅ flaques après la pluie (bac à sable) ; ⬜ PNJ et météo. Puis ⬜ petits objets traversables ; ⬜ miroir de l'Atelier ; ⬜ pousser/porter. **Version à jouer : `../Odyssey_Stable/Jouer.bat`** (mise à jour à chaque étape vérifiée).
 - **Ensuite (décidé, MODE DUO) :** 1) finir l'inachevé ci-dessus et fusionner dans `main` ; 2) **pousser / porter** (bac à sable d'abord ; caisses, rochers, passages secrets, objets de quête, animaux, personnes ; pas de lancer) ; 3) menu du héros à onglets et le prologue d'après la nouvelle bible.
 
 ---

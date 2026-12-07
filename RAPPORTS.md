@@ -7,26 +7,23 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
 
 ## 🧪 À TESTER (mis à jour à chaque étape)
 
-1. **Eau animée** : F1, à Valcreux, va près de la rivière et de l'étang (aussi les champs et la lisière). → L'eau bouge doucement (courant) et brille par petits reflets. Les berges, le pont et l'herbe ne bougent pas.
-2. **Menu pause** : en jeu, appuie sur **Échap**. → Menu avec Reprendre, Sauvegarder, Journal, Réglages, Retour au menu principal. Essaie Sauvegarder, puis Retour au menu, puis recharge la partie.
-3. **Dialogues à choix** : F2, sortie **nord-ouest** du village d'essai.
-   - Parle à **Pell** : 3 réponses ; ♥ ou 💢 sur lui selon ton choix ; un 2e choix suit.
-   - **Dame Horace** : touche 1 (moment de la journée) ou 2 (pluie), puis reparle-lui → elle dit autre chose.
-   - **Nella** : touche 3 deux ou trois fois (amitié +1), puis parle-lui → un nouveau choix « confidence » apparaît.
-   - **J**, puis → deux fois : onglet « Liens » (ex. « Ami »), sans chiffre.
+**Nouveau : F3 à F10 vont directement dans un bac à sable** : F3 principal · F4 combat · F5 dialogues · F6 météo · F7 boutique · F8 sauvegarde · F9 horaires · F10 scènes animées.
 
-4. **Herbes qui s'écartent** (bac à sable seulement, pas encore dans Valcreux) : F2, sortie **est**, passe le pont : carré de hautes herbes en bas à droite, sous le chemin. Marche dedans. → Chaque touffe se penche loin de toi, reste penchée tant que tu es dedans, puis se redresse en se balançant.
+1. **Monstres qui « volaient »** (ta capture) : F3, va à l'arène (en haut à droite). → Les mannequins ont les pieds sur leur ombre. Pareil pour les monstres de F4.
+2. **Flaques après la pluie** (Gemini, relu) : F6, touche 3 (pluie) → des flaques bleu-gris apparaissent peu à peu sur la terre, avec des ronds de gouttes. Touche 1 (clair) puis F12 → elles sèchent et disparaissent en 1 à 2 h de jeu.
+3. **Herbes qui s'écartent** : F3, en bas à droite (sous le chemin, de l'autre côté du pont) : ce sont bien les « petites herbes au sol » que tu as vues. Marche dedans : elles se penchent loin de toi. → Je sais qu'elles se voient mal : je vais prendre un dessin d'herbe plus haut et plus visible.
+4. **Menu pause** : en jeu, Échap → Reprendre, Sauvegarder, Journal, Réglages, Retour au menu principal.
+5. **Dialogues à choix** : F5. Pell (3 réponses, ♥ ou 💢), Dame Horace (touche 1 ou 2 puis reparle-lui), Nella (touche 3 deux fois, puis un choix « confidence »), J puis → deux fois : onglet « Liens ».
 
 ## ✨ AJOUTÉ / CHANGÉ (depuis ton dernier test)
-- Herbes qui s'écartent (au bac à sable).
-- Eau animée sur toutes les cartes.
-- Menu pause (Échap) et sauvegarde.
-- Dialogues à choix et amitié (bac à sable).
-- Rangs E à S dans les textes ; projet rangé (rien à voir en jeu).
+- Touches F3 à F10 (bacs à sable directs).
+- Monstres et mannequins : pieds posés sur leur ombre.
+- Flaques après la pluie (bac à sable météo).
+- Herbes qui s'écartent (bac à sable principal).
+- Déjà là : eau animée (✅ validée par toi), menu pause, dialogues à choix.
 
 ## ❓ QUESTIONS SUR LE TEST
-- Le mouvement de l'eau : trop fort, trop faible, ou bien ?
-- Les herbes : le mouvement se voit assez ? Je les mets aussi à Valcreux, aux Champs et à la Lisière ?
+- Les flaques : assez visibles, trop petites ?
 
 ---
 
