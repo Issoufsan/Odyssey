@@ -82,8 +82,9 @@ var aide: Label                   # L'aide en bas de l'écran (les touches).
 
 # Ouvre le MENU PAUSE par-dessus le jeu (le jeu s'arrête derrière). page_depart : "principal" ou "sauvegarder" (autel).
 static func ouvrir_pause(parent: Node, page_depart := "principal") -> MenuDepart:
-	for deja in parent.get_tree().get_nodes_in_group("menu_pause"):   # Déjà ouvert : on garde celui-là.
-		return deja
+	for deja in parent.get_tree().get_nodes_in_group("menu_pause"):   # Déjà ouvert : on garde celui-là...
+		if not deja.is_queued_for_deletion():           # ... sauf s'il est en train de se fermer.
+			return deja
 	var m: MenuDepart = load(SCENE).instantiate()       # Le menu...
 	m.mode = "pause"                                    # ... en mode pause...
 	m.fermer_apres_sauvegarde = page_depart == "sauvegarder"   # (depuis un autel : il se ferme après la sauvegarde)
@@ -528,6 +529,8 @@ func fermer() -> void:
 	if mode == "pause" and is_inside_tree():            # Le jeu reprend comme avant le menu.
 		get_tree().paused = _pause_avant
 		_montrer_affichage_du_jeu(true)                 # (les cœurs et le nom du lieu reviennent)
+	remove_from_group("menu_pause")                     # Il ne compte plus comme « ouvert » (on peut en rouvrir un tout de suite).
+	queue_free()                                        # Le menu s'en va.
 
 
 # (pause) Montre ou cache l'affichage du jeu par-dessus la carte (cœurs, pièces, nom du lieu, bandeau).
@@ -535,7 +538,6 @@ func _montrer_affichage_du_jeu(oui: bool) -> void:
 	var monde := get_tree().get_first_node_in_group("monde") as Monde
 	if monde and monde.hud and monde.hud.get_parent() is CanvasLayer:
 		(monde.hud.get_parent() as CanvasLayer).visible = oui
-	queue_free()                                        # Le menu s'en va.
 
 
 # Revient à la page d'avant (la page principale en général), sur le choix qui avait ouvert cette page.
