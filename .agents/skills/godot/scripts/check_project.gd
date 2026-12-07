@@ -18,6 +18,8 @@ func _walk(dir_path: String) -> void:
 	for sub: String in DirAccess.get_directories_at(dir_path):
 		if sub.begins_with("."):
 			continue
+		if FileAccess.file_exists(dir_path.path_join(sub).path_join(".gdignore")):   # Odyssey : comme Godot, on saute les dossiers ignorés (archives/, docs/...)
+			continue
 		if dir_path == "res://" and sub == "addons" and not _include_addons:
 			continue
 		_walk(dir_path.path_join(sub))
