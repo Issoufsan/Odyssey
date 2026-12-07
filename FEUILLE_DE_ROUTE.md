@@ -10,7 +10,9 @@ Je le lis **très souvent** (au début de chaque étape). Tu peux tout modifier 
 
 ## 📍 REPRISE (mis à jour à chaque étape : si Claude s'arrête d'un coup, tout est ici)
 - **Dernière mise à jour :** 2026-12-07, soir. **Mode : DUO** (MODE AUTO suspendu, développement du jeu arrêté : ta demande ÉTAPE 1).
-- **🔨 EN COURS (ÉTAPE 2) : collaboration Claude + Gemini.** ✅ `agy` (Antigravity) marche, quota 100 % ; ✅ `outils/gemini.sh` (bac à sable, pas de commit/push) ; ✅ `GEMINI.md` (règles pour Gemini) ; ✅ règles dans `CLAUDE.md` ; ✅ essai lecture seule réussi ; ✅ commit bien bloqué ; ✅ Gemini lance Godot. ✅ **Collaboration prête et enregistrée.** ⚠️ Les tests complets ne finissent plus (ni par Gemini, ni par Claude) : `test_sauvegarde` (menu pause inachevé) plante puis bloque ; à réparer quand le développement reprend. ⬜ Plugin godot-dev (à regarder, pour Gemini).
+- **🔨 EN COURS (ÉTAPE 2) : collaboration Claude + Gemini.** ✅ `agy` (Antigravity) marche, quota 100 % ; ✅ `outils/gemini.sh` (bac à sable, pas de commit/push) ; ✅ `GEMINI.md` (règles pour Gemini) ; ✅ règles dans `CLAUDE.md` ; ✅ essai lecture seule réussi ; ✅ commit bien bloqué ; ✅ Gemini lance Godot. ✅ **Collaboration prête et enregistrée.** ✅ Suivi en direct (fenêtre « Suivi Gemini »). ✅ Niveaux de modèle (rapide / precis / gros / orchestre). ✅ Menu pause réparé (ligne déplacée par un agent arrêté) ; ✅ tests de combat remis à jour par Gemini : **330/330 tests réussis**. ⬜ Plugin godot-dev (à regarder, pour Gemini).
+- **🔨 ÉTAPE 3 en cours :** document maître du Drive copié dans `bible/00_document_maitre.md` ; ✅ réparti dans `bible/01-03` par Gemini (Orchestrator), relu par Claude ; ancienne bible dans `archives/bible_avant_document_maitre/` ; question en partie 2.
+- **🔨 ÉTAPE 4 commencée :** état des lieux des dossiers (vides : `donnees/`, `assets/musiques/`, `lpc/depot`, dossiers `custom` ; gros : `assets` 551 Mo, `captures` 50 Mo, `archives` 21 Mo).
 - **Ensuite :** ÉTAPE 3 (document Drive « Odyssey_User_Prompt_Chronologie_Et_Scenes », quand tu diras « reprends ») ; ÉTAPE 4 (structure des dossiers + dépôt LPC « depot util »).
 - **Enregistré sur GitHub :** v0.1 ; sac, coffres, animaux, lampes, combat + cœurs, éléments ; village d'essai (F1/F2/F12) ; émotes et marqueurs de quête ; boîte de dialogue corrigée ; créateur fixe + Annuler ; **menu de départ (développeur)** + « Commencer l'histoire » ; look rechargé ; **1 703 sons et musiques** ; **110 packs graphiques LPC** (261 tests).
 - **Aussi enregistré :** chapitre 1 détaillé (bible) ; sons dans le jeu + juke-box ; boutique + journal (J) ; météo + saison (F11) ; décors plus vivants (307 tests).
@@ -63,6 +65,9 @@ Tu les analises, si tu les trouve util, tu les ranges et les utilises dans le pr
 ---
 
 ## ❓ 2. MES QUESTIONS POUR TOI (réponds sous chaque question)
+
+- ❓ **Document maître appliqué (2026-12-07)** : la bible (`bible/01` à `03`) suit maintenant ton document du Drive. L'ancienne version est gardée dans `archives/bible_avant_document_maitre/`. **11 questions ouvertes** sont à la fin de `bible/03_scenario.md`. La plus importante : les **pistes des chapitres 2 à 6** (régions marais / montagnes / désert / côte / archipel, Morvane, le Collectionneur, Mère Cendrine, le Prophète, les dieux « Primordiaux ») ont été retirées car elles reposaient sur l'ancienne histoire des dieux. Tu veux les **adapter** aux 7 Anciens Héros plus tard, ou les **abandonner** ?
+  - → Ta réponse :
 
 - ❓ **L'équipe célèbre de rang Or (qui sauve la Carrière de Pierrelune)** : les premiers noms ne te plaisaient pas. Dis-moi ce que tu veux : un style (sérieux, flamboyant, mystérieux, inquiétant ?), des noms plutôt courts ou des titres (« la Lame Blanche »), des hommes, des femmes, des âges différents ? Ou des personnages qui t'inspirent (autres jeux, mangas) ?
   - → Ta réponse : Inspire toi des noms des mangas, ils sont beacoup plus insteressant et stylés. Et fait moi des propositions, ici.
