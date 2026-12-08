@@ -41,6 +41,7 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `d
 - Repérer les restes (print de débogage, tests affaiblis, fichiers brouillons) : `... gd.py --godot "C:/Users/Sanogo/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe" hygiene`.
 
 ## Façon de travailler
+- **Choisir sur maquettes AVANT de coder** (règle du 2026-12-08) : tout ce qui se voit (menus, écrans, villages, maisons, objets, PNJ) passe d'abord par la planche « Choix d'Odyssey » (https://claude.ai/artifact/6iCp2cmxZtAJdRqshKdJrP, slug `2e3e776f-cdbb-4591-9dae-a4aca7c990d4`) : une page par sujet, plusieurs propositions (A, B, C) qu'on peut mélanger, vraies images du jeu si possible (sprites LPC, captures) ; un choix fait reste sur la page « Choix passés », marqué « ✅ Choisi le … » avec la remarque de l'utilisateur. En MODE AUTO : n'y montrer que ce qui est déjà réalisé.
 - Répondre en français, court et simple. Commenter chaque ligne de code, avec des noms en français.
 - Faire les actions soi-même.
 - Poser le maximum de questions (AskUserQuestion) avant toute décision importante.

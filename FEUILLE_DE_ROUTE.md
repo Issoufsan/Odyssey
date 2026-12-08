@@ -27,6 +27,10 @@
 ## 📬 1. TES DEMANDES POUR CLAUDE (écris ici)
 
 - le fichier commence à etre long, à ranger.
+- 💬 **Planche « Choix d'Odyssey »** (2026-12-08) : avant de coder, des maquettes à choisir (menus, villages, maisons, objets, PNJ, écrans) ; une page par sujet ; choix passés gardés et marqués « ✅ Choisi le … » avec ta remarque ; plusieurs propositions (A, B, C) à mélanger ; vraies images du jeu quand c'est possible (en MODE AUTO, montrer seulement ce qui est déjà réalisé) ; tu peux commenter sur la planche. Plus tard : un **site de suivi** complet (comptes rendus en images du MODE AUTO, rapports et feuille de route en lecture seule, stats du jeu ; comme l'ancien site, sans les branches de personnages et d'histoire). Le but premier reste les choix.
+  → ✅ Règle écrite dans `CLAUDE.md` et dans ma mémoire. ✅ Planche renommée « Choix d'Odyssey », pages « Menus » et « Choix passés » (32 choix). ⬜ Site de suivi : après les menus.
+- 💬 Maquette B : « la description est mal placée : l'inventaire va pouvoir être plus grand, mais les descriptions sont juste en bas. »
+  → ✅ En ligne, à choisir : B1 (bulle à côté de l'objet, façon Minecraft) et B2 (description sous le héros) ; le sac prend toute la hauteur.
 - Pousser / porter : quelle touche leur assigner, car E ne peut pas tout faire. A, F sont libres.
   → ✅ Décidé : F = porter / poser ; pousser = marcher contre. ⬜ À coder.
 - Tab pour un accès rapide à l'inventaire, mais T pour accéder à l'équipement, etc.
