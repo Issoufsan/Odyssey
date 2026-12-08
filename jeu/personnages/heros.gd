@@ -83,19 +83,25 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interagir") and not en_mouvement and not bloque():
 		if interagir():
 			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("agripper") and not bloque():   # F : agrippe ou lâche la caisse devant soi.
+		if pousser_porter.sur_touche_agripper():
+			get_viewport().set_input_as_handled()
 	elif (event.is_action_pressed("sac") or event.is_action_pressed("grand_menu")) and not bloque():   # I, ou Tab (le grand menu) : le sac.
 		var monde := _monde()
 		if monde:
+			pousser_porter.lacher_prise()                         # Un menu s'ouvre : il lâche la caisse.
 			FenetreInventaire.ouvrir(monde)                       # La fenêtre du sac (le jeu se met en pause).
 			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("stats") and not bloque():     # C : la fenêtre du Système (niveau, stats, points à répartir).
 		var monde_stats := _monde()
 		if monde_stats:
+			pousser_porter.lacher_prise()                         # Un menu s'ouvre : il lâche la caisse.
 			FenetreStats.ouvrir(monde_stats)                      # (le jeu se met en pause)
 			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("journal") and not bloque():   # J (manette : Select) : le journal de quêtes.
 		var monde := _monde()
 		if monde:
+			pousser_porter.lacher_prise()                         # Un menu s'ouvre : il lâche la caisse.
 			JournalQuetes.ouvrir(monde)                           # Le parchemin du journal (le jeu se met en pause).
 			get_viewport().set_input_as_handled()
 
@@ -212,7 +218,7 @@ func _process(delta: float) -> void:
 	_maj_indice()
 	if not en_mouvement and not bloque():     # Entre deux pas (et pas pendant un passage) :
 		var direction := lire_direction()
-		if Input.is_action_pressed("agripper") and pousser_porter.tirer(direction, delta):   # F tenu face à une caisse : il l'agrippe (et la tire).
+		if pousser_porter.est_agrippe() and pousser_porter.tirer(direction, delta):   # F a agrippé une caisse : il la tient (et la tire).
 			pass
 		elif direction != Vector2i.ZERO:
 			_regler_vitesse()
@@ -221,7 +227,8 @@ func _process(delta: float) -> void:
 		else:
 			pousser_porter.relacher()                          # Touche lâchée : il arrête de pousser.
 	elif bloque():                                             # Un dialogue, un combat, une scène commence pendant l'effort :
-		pousser_porter.relacher()                              #   il arrête de pousser (pas figé bras tendus).
+		pousser_porter.lacher_prise()                          #   il lâche la caisse...
+		pousser_porter.relacher()                              #   ... et arrête de pousser (pas figé bras tendus).
 
 
 # À la fin d'un pas : si une direction est toujours appuyée, il repart AUSSITÔT.
@@ -229,12 +236,17 @@ func _continuer() -> bool:
 	if bloque():                              # Un passage commence : il s'arrête.
 		return false
 	var direction := lire_direction()
+	if pousser_porter.est_agrippe():          # Il tient une caisse (F) :
+		if direction != Vector2i.ZERO and direction != regard and direction != -regard:   # Flèche de côté : il lâche et marche.
+			pousser_porter.lacher_prise()
+			_regler_vitesse()
+			return tenter_pas(direction)
+		if apparence.pose == "pousser":       # Il vient de tirer/pousser en tenant une caisse : il s'arrête
+			return false                      #   (la case suivante demande un nouvel effort).
+	if pousser_porter.porte == null and apparence.pose == "pousser":   # Il vient de suivre une caisse (ou de lâcher F) :
+		pousser_porter.relacher()                              #   les bras reviennent (sinon il marcherait bras tendus).
 	if direction == Vector2i.ZERO:
 		return false
-	if Input.is_action_pressed("agripper") and apparence.pose == "pousser":   # Il vient de tirer une caisse : il s'arrête
-		return false                                           #   (la case suivante demande un nouvel effort).
-	if pousser_porter.porte == null and apparence.pose == "pousser":   # Il vient de suivre une caisse :
-		pousser_porter.relacher()                              #   les bras reviennent (sinon il marcherait bras tendus).
 	_regler_vitesse()
 	return tenter_pas(direction)
 

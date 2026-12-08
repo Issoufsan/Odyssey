@@ -27,7 +27,7 @@ const COLONNE_BARRIERE := 2                                         # La barriè
 const MESSAGE_BARRIERE_FERMEE := "Fermé. La même rune est gravée sur le bouton au sol."
 
 # Les touches de ce bac à sable : toujours affichées en haut à droite, avec le nom du lieu (cadre commun aide_essai.gd).
-const AIDE_ESSAI := "Marche contre une caisse · F tenu + recule : tirer · E : soulever / poser\nCaisse sur le bouton : l'enclos s'ouvre · pierre à rune ou R : remettre"
+const AIDE_ESSAI := "Marche contre une caisse · F : agripper / lâcher (+ recule : tirer) · E : soulever / poser\nCaisse sur le bouton : l'enclos s'ouvre · pierre à rune ou R : remettre"
 
 var caisses: Array[ObjetMobile] = []         # Les caisses (pour les tests).
 var portables: Array[ObjetMobile] = []       # Les objets portables.
@@ -94,7 +94,7 @@ func _lieux() -> void:
 	villageoise.position = Vector2(10, 9) * Personnage.TAILLE_CASE
 	add_child(villageoise)
 	var panneau := Decor.poser(self, "panneau", Vector2i(3, 13), 0)   # Le panneau d'aide.
-	panneau.texte_perso = "Pousse les caisses en marchant contre elles. E devant un seau ou un sac pour le soulever, E pour le poser. F (tenu) face à une caisse + flèche opposée : la tirer. Caisse coincée : la pierre à rune la remet au départ. En portant, on marche plus lentement et on ne peut ni entrer ni parler."
+	panneau.texte_perso = "Pousse les caisses en marchant contre elles. E devant un seau ou un sac pour le soulever, E pour le poser. F face à une caisse pour l'agripper (F encore pour la lâcher) + flèche opposée : la tirer. Caisse coincée : la pierre à rune la remet au départ. En portant, on marche plus lentement et on ne peut ni entrer ni parler."
 
 
 # Les caisses à pousser, les objets à porter et le gros rocher.

@@ -81,6 +81,7 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
   → ✅ Épuisé : « Trop fatigué… » + goutte de sueur, la caisse ne bouge plus ; il repousse quand la jauge remonte au tiers (comme la course). Test ajouté.
 
 - Pour pousser, devoir maintenir F n'est pas bien : il faudrait juste appuyer. Et l'animation quand on pousse vers l'arrière a un bug. À vérifier (ou à demander à Gemini).
+  → ✅ (Gemini, relu) **F = un appui** : il agrippe la caisse ; 2e appui sur F, flèche de côté, menu ouvert ou épuisement = il lâche. Agrippé : flèche opposée = il tire, flèche vers la caisse = il pousse. **Bug vu image par image** (`captures/tirer/`) : en tirant, le héros glissait À TRAVERS la caisse puis sautait en arrière à la fin du pas. Corrigé dans le déplacement commun (il suit la case visée, plus son regard). Tests ajoutés (4 sens, image par image) ; ils échouent bien si on remet le bug.
   → 🔨 Confié à Gemini : F appuyé une fois = on agrippe, encore F = on lâche ; et l'animation en tirant (vérifiée image par image).
 
 ![marche sur l eau](rapports_medias/historique/2026-12-08/marche_sur_l_eau.png) On passe sur l'eau (ameliorer les test pour eviter ce genre de choses)

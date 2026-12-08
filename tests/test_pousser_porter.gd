@@ -130,8 +130,17 @@ func test_fatigue_empeche_de_pousser() -> void:
 	_relacher_touches()
 
 
-# Décision du 08/12 : TIRER. F tenu face à la caisse + flèche opposée : le héros recule d'une case (toujours tourné
-# vers elle) et la caisse le suit. Mur derrière le héros, ou héros épuisé : rien ne bouge.
+# Simule un appui bref sur une touche d'action (ex : F pour agripper / lâcher), sans la maintenir.
+func _appuyer_action(h: Heros, nom_action: String) -> void:
+	var ev := InputEventAction.new()                               # Un appui simple, vite relâché.
+	ev.action = nom_action
+	ev.pressed = true
+	h._unhandled_input(ev)
+
+
+# Décision du 08/12 + correction : TIRER. Un appui sur F face à la caisse l'agrippe + flèche opposée :
+# le héros recule d'une case (toujours tourné vers elle, sans passer à travers) et la caisse le suit.
+# Mur derrière le héros, ou héros épuisé : rien ne bouge.
 func test_tirer_une_caisse() -> void:
 	for cas in ["libre", "mur", "epuise"]:
 		var zone := creer_zone(12, 8, [Vector2i(2, 3)] if cas == "mur" else [])
@@ -140,22 +149,177 @@ func test_tirer_une_caisse() -> void:
 		if cas == "epuise":
 			h.endurance.valeur = 0.0
 			h.endurance.epuise = true
-		Input.action_press("agripper")
+		_appuyer_action(h, "agripper")                            # Un seul appui sur F (sans le tenir).
 		Input.action_press("gauche")                              # On tire vers la gauche (la caisse est à droite).
 		_attendre(h, PousserPorter.DELAI_POUSSEE + 0.15, [caisse])
+		if cas == "libre":
+			verifier(h.en_mouvement, "Tirer : le héros doit être en train de reculer")
+			verifier(h.position.x < Personnage.centre(Vector2i(3, 3)).x, "Tirer : pendant le mouvement, le héros recule à gauche (pas dans la caisse)")
+			egal(h.regard, Vector2i.RIGHT, "Tirer : pendant le mouvement, le héros garde le regard vers la caisse")
 		Input.action_release("gauche")
 		_attendre(h, 1.0, [caisse])
-		Input.action_release("agripper")
 		if cas == "libre":
 			egal(h.case, Vector2i(2, 3), "Tirer : le héros recule d'une case")
 			egal(caisse.case_objet(), Vector2i(3, 3), "Tirer : la caisse prend la case du héros")
 			egal(h.regard, Vector2i.RIGHT, "Tirer : le héros reste tourné vers la caisse")
 			egal(zone.occupants.get(Vector2i(3, 3)), caisse, "Tirer : la case de la caisse est bien prise par elle")
+		elif cas == "mur":
+			egal(h.case, Vector2i(3, 3), "Tirer (mur) : le héros ne doit pas bouger")
+			egal(caisse.case_objet(), Vector2i(4, 3), "Tirer (mur) : la caisse ne doit pas bouger")
 		else:
-			egal(h.case, Vector2i(3, 3), "Tirer (%s) : le héros ne doit pas bouger" % cas)
-			egal(caisse.case_objet(), Vector2i(4, 3), "Tirer (%s) : la caisse ne doit pas bouger" % cas)
+			verifier(not h.pousser_porter.est_agrippe(), "Tirer (epuise) : épuisé, il n'agrippe pas la caisse")
+			egal(h.pousser_porter.dernier_message, PousserPorter.MESSAGE_FATIGUE, "Tirer (epuise) : message « Trop fatigué… »")
+			egal(caisse.case_objet(), Vector2i(4, 3), "Tirer (epuise) : la caisse ne doit pas bouger")
 		zone.free()
 	_relacher_touches()
+
+
+# Nouvel appui F : 1er appui agrippe (sans tenir F), 2e appui lâche ; lâche aussi si éloigné, changement de carte, menu ou fatigue.
+func test_agripper_bascule_et_lacher_auto() -> void:
+	var zone := creer_zone(12, 8)
+	var h := _heros(zone, Vector2i(3, 3), Vector2i.RIGHT)
+	var caisse := ObjetMobile.poser_mobile(zone, "caisse", Vector2i(4, 3), "caisse")
+	_appuyer_action(h, "agripper")                                # 1er appui sur F : agrippe (sans maintenir).
+	verifier(h.pousser_porter.est_agrippe(), "1er appui F : le héros agrippe la caisse")
+	egal(h.pousser_porter.agrippe, caisse, "La caisse agrippée est retenue")
+	egal(h.apparence.pose, "pousser", "Mains posées sur la caisse")
+	Input.action_press("gauche")                                  # Sans tenir F, la flèche opposée tire.
+	_attendre(h, PousserPorter.DELAI_POUSSEE + 0.6, [caisse])
+	Input.action_release("gauche")
+	egal(h.case, Vector2i(2, 3), "Sans tenir F : le héros a tiré la caisse d'une case")
+	egal(caisse.case_objet(), Vector2i(3, 3), "Sans tenir F : la caisse a suivi")
+	verifier(h.pousser_porter.est_agrippe(), "Après avoir tiré, il garde la prise tant qu'il n'a pas rappuyé sur F")
+	_appuyer_action(h, "agripper")                                # 2e appui sur F : lâche.
+	verifier(not h.pousser_porter.est_agrippe(), "2e appui F : le héros lâche la caisse")
+	egal(h.apparence.pose, "", "2e appui F : les bras reviennent le long du corps")
+	Input.action_press("gauche")                                  # Il peut maintenant repartir seul.
+	_attendre(h, 0.15, [caisse])
+	Input.action_release("gauche")
+	_attendre(h, 0.3, [caisse])
+	egal(h.case, Vector2i(1, 3), "Une fois lâchée, le héros marche normalement sans la caisse")
+	egal(caisse.case_objet(), Vector2i(3, 3), "La caisse reste à sa place")
+	# Lâche si le héros s'éloigne :
+	var h2 := _heros(zone, Vector2i(7, 3), Vector2i.RIGHT)
+	var caisse2 := ObjetMobile.poser_mobile(zone, "caisse", Vector2i(8, 3), "caisse")
+	_appuyer_action(h2, "agripper")
+	verifier(h2.pousser_porter.est_agrippe(), "Agrippe la 2e caisse")
+	h2.tenter_pas(Vector2i.UP)                                    # Le héros s'éloigne (un pas ailleurs).
+	_attendre(h2, 0.4, [caisse2])
+	verifier(not h2.pousser_porter.est_agrippe(), "Si le héros s'éloigne, il lâche la caisse")
+	egal(h2.apparence.pose, "", "Éloigné : les bras reviennent")
+	# Lâche si l'endurance est épuisée : il garde la prise sans pouvoir tirer (« Trop fatigué… »).
+	var h3 := _heros(zone, Vector2i(7, 5), Vector2i.RIGHT)
+	var caisse3 := ObjetMobile.poser_mobile(zone, "caisse", Vector2i(8, 5), "caisse")
+	_appuyer_action(h3, "agripper")
+	verifier(h3.pousser_porter.est_agrippe(), "Agrippe avant fatigue")
+	h3.endurance.valeur = 1.0                                     # Presque épuisé...
+	Input.action_press("gauche")                                  # ... il force pour tirer : la jauge se vide.
+	_attendre(h3, 0.2, [caisse3])
+	Input.action_release("gauche")
+	verifier(h3.endurance.epuise, "L'endurance vient de tomber à zéro")
+	egal(h3.case, Vector2i(7, 5), "Endurance épuisée : le héros ne recule pas")
+	egal(caisse3.case_objet(), Vector2i(8, 5), "Endurance épuisée : la caisse ne bouge pas")
+	egal(h3.pousser_porter.dernier_message, PousserPorter.MESSAGE_FATIGUE, "Endurance épuisée : message « Trop fatigué… »")
+	# Lâche avec une flèche de côté (et marche dans ce sens) :
+	var h5 := _heros(zone, Vector2i(3, 6), Vector2i.RIGHT)
+	var caisse5 := ObjetMobile.poser_mobile(zone, "caisse", Vector2i(4, 6), "caisse")
+	_appuyer_action(h5, "agripper")
+	verifier(h5.pousser_porter.est_agrippe(), "Agrippe avant flèche de côté")
+	Input.action_press("bas")                                     # Flèche de côté : il lâche et marche en bas.
+	_attendre(h5, 0.4, [caisse5])
+	Input.action_release("bas")
+	_attendre(h5, 0.3, [caisse5])
+	verifier(not h5.pousser_porter.est_agrippe(), "Flèche de côté : il lâche la caisse")
+	egal(h5.apparence.pose, "", "Flèche de côté : les bras reviennent")
+	egal(h5.case, Vector2i(3, 7), "Flèche de côté : le héros marche sur le côté")
+	# Lâche s'il n'y a plus de caisse devant :
+	var h6 := _heros(zone, Vector2i(1, 5), Vector2i.RIGHT)
+	var caisse6 := ObjetMobile.poser_mobile(zone, "caisse", Vector2i(2, 5), "caisse")
+	_appuyer_action(h6, "agripper")
+	verifier(h6.pousser_porter.est_agrippe(), "Agrippe avant disparition de la caisse")
+	caisse6.quitter_le_sol()                                      # Plus de caisse devant.
+	caisse6.free()
+	_attendre(h6, IMAGE * 2)
+	verifier(not h6.pousser_porter.est_agrippe(), "Plus de caisse devant : il lâche")
+	egal(h6.apparence.pose, "", "Plus de caisse devant : les bras reviennent")
+	# Agrippé + flèche vers la caisse = il la pousse (et reste agrippé) :
+	var h7 := _heros(zone, Vector2i(1, 1), Vector2i.RIGHT)
+	var caisse7 := ObjetMobile.poser_mobile(zone, "caisse", Vector2i(2, 1), "caisse")
+	_appuyer_action(h7, "agripper")
+	Input.action_press("droite")                                  # Flèche vers la caisse.
+	_attendre(h7, PousserPorter.DELAI_POUSSEE + 0.6, [caisse7])
+	Input.action_release("droite")
+	egal(caisse7.case_objet(), Vector2i(3, 1), "Agrippé + flèche vers la caisse : la caisse avance")
+	egal(h7.case, Vector2i(2, 1), "Agrippé + flèche vers la caisse : le héros suit")
+	verifier(h7.pousser_porter.est_agrippe(), "Après avoir poussé en tenant F : il reste agrippé")
+	# Lâche si changement de carte :
+	var h4 := _heros(zone, Vector2i(7, 7), Vector2i.RIGHT)
+	ObjetMobile.poser_mobile(zone, "caisse", Vector2i(8, 7), "caisse")
+	_appuyer_action(h4, "agripper")
+	verifier(h4.pousser_porter.est_agrippe(), "Agrippe avant changement de carte")
+	h4.quitter_zone()
+	verifier(not h4.pousser_porter.est_agrippe(), "Changement de carte : il lâche la caisse")
+	h4.free()
+	# Lâche si un menu s'ouvre :
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer("res://jeu/essai/bac_a_sable_pousser.tscn", Vector2i(11, 7), Vector2i.RIGHT, DOSSIER_HEROS)
+	await arbre().process_frame
+	_appuyer_action(monde.heros, "agripper")
+	verifier(monde.heros.pousser_porter.est_agrippe(), "Agrippe dans le monde avant d'ouvrir le sac")
+	_appuyer_action(monde.heros, "sac")                           # Ouvre le sac (menu).
+	verifier(not monde.heros.pousser_porter.est_agrippe(), "Ouverture du sac : il lâche la caisse")
+	var f := arbre().get_first_node_in_group("fenetre_inventaire") as FenetreInventaire
+	if f:
+		f.fermer()
+	_relacher_touches()
+
+
+# Tirer dans les 4 sens : à CHAQUE image, le héros regarde la caisse, garde la pose « pousser » et recule (jamais vers la caisse).
+func test_tirer_dans_les_4_sens_regard_et_image() -> void:
+	var essais := [
+		[Vector2i.LEFT, "gauche"],
+		[Vector2i.RIGHT, "droite"],
+		[Vector2i.UP, "haut"],
+		[Vector2i.DOWN, "bas"],
+	]
+	for essai in essais:
+		var sens: Vector2i = essai[0]
+		var action: String = essai[1]
+		var face := -sens                                         # Il regarde la caisse (à l'opposé du recul).
+		var depart := Vector2i(5, 5)
+		var zone := creer_zone(12, 12)
+		var h := _heros(zone, depart, face)
+		var caisse := ObjetMobile.poser_mobile(zone, "caisse", depart + face, "caisse")
+		_appuyer_action(h, "agripper")                            # Un appui sur F : agrippe sans tenir.
+		var ligne_attendue: int = Apparence.LIGNE_SELON_DIRECTION[face]
+		var pos_depart := Personnage.centre(depart)
+		var pos_arrivee := Personnage.centre(depart + sens)
+		var proj_precedente := 0.0                                # Avancement le long de « sens » (doit rester >= 0 et monter).
+		Input.action_press(action)
+		var nb_images := int(ceil((PousserPorter.DELAI_POUSSEE + 0.65) / IMAGE))
+		for i in nb_images:
+			h._process(IMAGE)
+			caisse.avancer_glisse(IMAGE)
+			h.apparence._process(IMAGE)
+			egal(h.regard, face, "Tirer %s (image %d) : le regard reste vers la caisse" % [action, i])
+			egal(h.apparence.ligne, ligne_attendue, "Tirer %s (image %d) : le dessin regarde la caisse" % [action, i])
+			egal(h.apparence.pose, "pousser", "Tirer %s (image %d) : la pose reste « pousser »" % [action, i])
+			var ecart := h.position - pos_depart                  # Déplacement depuis le départ :
+			var proj := ecart.dot(Vector2(sens))                  #   doit aller vers « sens » (jamais vers la caisse : < 0),
+			var cote := absf(ecart.dot(Vector2(-sens.y, sens.x))) #   sans dévier sur le côté.
+			verifier(proj >= -0.01 and proj <= 32.01, "Tirer %s (image %d) : le héros ne traverse pas la caisse (proj=%.2f)" % [action, i, proj])
+			verifier(proj >= proj_precedente - 0.01, "Tirer %s (image %d) : le recul avance sans à-coup (%.2f < %.2f)" % [action, i, proj, proj_precedente])
+			egal(cote, 0.0, "Tirer %s (image %d) : aligné sur la grille" % [action, i])
+			proj_precedente = proj
+			if h.case == depart + sens and not h.en_mouvement:
+				Input.action_release(action)
+		egal(h.case, depart + sens, "Tirer %s : le héros arrive une case en arrière" % action)
+		egal(h.position, pos_arrivee, "Tirer %s : position exacte à l'arrivée" % action)
+		egal(caisse.case_objet(), depart, "Tirer %s : la caisse arrive sur l'ancienne case du héros" % action)
+		verifier(h.pousser_porter.est_agrippe(), "Tirer %s : il reste agrippé après le pas" % action)
+		_relacher_touches()
+		zone.free()
 
 
 # Lâcher la touche avant la fin de l'effort remet l'effort à zéro (deux efforts courts ne font pas un long).
@@ -458,7 +622,7 @@ func test_bac_a_sable_relie_au_village() -> void:
 	verifier(carte.rocher != null and carte.rocher.lourd(), "Le gros rocher est posé, et lourd")
 	verifier(carte.remise != null and carte.villageoise != null, "La porte et la villageoise sont là (refus en portant)")
 	var aide := AideEssai.texte_pour(carte)                       # Le cadre d'aide commun des bacs à sable :
-	verifier(aide.contains("pousser et porter") and aide.contains("R : remettre") and aide.contains("F tenu") and aide.contains("soulever / poser"), "Le nom du lieu et l'aide des touches sont affichés (vu : %s)" % aide)
+	verifier(aide.contains("pousser et porter") and aide.contains("R : remettre") and aide.contains("agripper / lâcher") and aide.contains("soulever / poser"), "Le nom du lieu et l'aide des touches sont affichés (vu : %s)" % aide)
 
 
 # Décision du 08/12 : la pierre à rune « Remettre » ramène la caisse de l'énigme à son départ (si sa place est libre).

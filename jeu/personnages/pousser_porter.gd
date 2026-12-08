@@ -28,6 +28,7 @@ const MESSAGE_PAS_DE_PLACE := "Pas de place ici."           # La case devant n'e
 
 var heros: Heros                    # Le héros (le parent).
 var porte: ObjetMobile = null       # L'objet porté en ce moment (null = les mains libres).
+var agrippe: ObjetMobile = null     # La caisse agrippée en ce moment (null = aucune).
 var temps_poussee := 0.0            # Secondes d'effort contre l'objet de devant.
 var direction_poussee := Vector2i.ZERO   # Le sens de l'effort en cours (ZERO = il ne pousse pas).
 var lourd_signale := false          # Vrai quand « Trop lourd… » a déjà été montré pour cet effort.
@@ -50,10 +51,28 @@ func en_geste() -> bool:
 	return geste != ""
 
 
+# Vrai si le héros tient une caisse (agrippée avec F).
+func est_agrippe() -> bool:
+	return agrippe != null
+
+
+# Si le jeu se met en pause (ouverture d'un menu : sac, pause, stats, journal...), il lâche la caisse.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:                              # Le jeu passe en pause :
+		lacher_prise()                                           #   la prise est lâchée.
+
+
 # ------------------------------------------------------------------ À CHAQUE IMAGE
 
-# Le héros l'appelle à chaque image : fait avancer le geste en cours.
+# Le héros l'appelle à chaque image : vérifie la prise et fait avancer le geste en cours.
 func avancer(delta: float) -> void:
+	if agrippe != null:                                          # Il tient une caisse : on vérifie qu'il la garde.
+		if not _prise_valide():                                  #   Éloigné, carte changée, caisse déplacée, bloqué :
+			lacher_prise()                                       #     il la lâche.
+		elif _trop_fatigue():                                    #   Endurance épuisée :
+			montrer_message(MESSAGE_FATIGUE)                     #     « Trop fatigué… »
+			Emotes.bulle_sur(heros, "💧", 1.2)                   #     goutte de sueur,
+			lacher_prise()                                       #     et il la lâche.
 	if geste == "" or porte == null:                             # Pas de geste : rien à faire.
 		return
 	temps_geste += delta                                         # Le temps passe...
@@ -127,23 +146,72 @@ func _trop_fatigue() -> bool:
 
 # ------------------------------------------------------------------ TIRER (touche F)
 # Décision du 08/12 (une caisse poussée contre un mur restait coincée) : comme dans Zelda, on AGRIPPE la caisse
-# avec F (on la regarde, F tenu), puis on appuie dans le sens OPPOSÉ : après le même petit effort que pour pousser,
+# avec UN appui sur F (un 2e appui la lâche), puis on appuie dans le sens OPPOSÉ : après le même petit effort que pour pousser,
 # le héros recule d'une case (toujours tourné vers elle) et la caisse le suit. Même coût d'endurance que pousser ;
-# refusé si on est épuisé, si la case derrière le héros est prise (mur, eau, objet, sortie...).
+# lâchée si le héros s'éloigne, change de carte, ouvre un menu ou si l'endurance est épuisée.
 
-# F est tenu. direction = la flèche appuyée (ZERO = aucune). Renvoie VRAI si le héros agrippe une caisse
-# (il ne doit alors pas marcher) ; FAUX s'il n'y a rien à agripper (ou s'il appuie VERS la caisse : il pousse).
-func tirer(direction: Vector2i, delta: float) -> bool:
+# Appui sur F : agrippe la caisse devant le héros, ou la lâche s'il la tient déjà.
+func sur_touche_agripper() -> bool:
 	if porte != null or en_geste() or heros.zone == null:        # Les mains prises : on n'agrippe rien.
 		return false
-	var face := heros.regard                                     # Il agrippe ce qu'il regarde...
-	var objet = heros.zone.occupants.get(heros.case + face)
-	if not (objet is ObjetMobile and objet.poussable()) or objet.en_glisse:   # ... seulement une caisse au repos.
+	if agrippe != null:                                          # Il tient déjà la caisse :
+		if heros.en_mouvement:                                   #   (en plein pas : il finit ce pas, puis relâche)
+			agrippe = null
+		else:
+			lacher_prise()                                       #   un nouvel appui la lâche.
+		return true
+	if heros.en_mouvement:                                       # En train de marcher : on n'agrippe pas en route.
 		return false
+	var objet = heros.zone.occupants.get(heros.case + heros.regard)   # Ce qui est juste devant le héros.
+	if not (objet is ObjetMobile and objet.poussable()) or objet.en_glisse:   # Seulement une caisse au repos.
+		return false
+	if _trop_fatigue():                                          # Endurance épuisée : il ne peut pas agripper.
+		montrer_message(MESSAGE_FATIGUE)
+		Emotes.bulle_sur(heros, "💧", 1.2)
+		return true
+	agrippe = objet                                              # Il saisit cette caisse.
+	temps_poussee = 0.0                                          # L'effort part de zéro.
+	direction_poussee = Vector2i.ZERO
+	lourd_signale = false
+	heros.apparence.changer_pose("pousser")                      # Les mains posées sur la caisse.
+	heros.apparence.arreter(heros.regard)
+	return true
+
+
+# Vrai si la caisse agrippée est toujours juste devant le héros, dans la même carte.
+func _prise_valide() -> bool:
+	if agrippe == null or not is_instance_valid(agrippe) or not agrippe.is_inside_tree():
+		return false                                             # Caisse supprimée ou hors carte.
+	if heros == null or heros.zone == null or agrippe.zone != heros.zone:
+		return false                                             # Pas de carte ou pas la même carte.
+	if porte != null or en_geste() or heros.bloque():            # Mains prises ou héros bloqué (dialogue, scène...) :
+		return false                                             #   il lâche.
+	var case_heros: Vector2i = heros.case_visee if heros.en_mouvement else heros.case   # Case actuelle (ou visée pendant un pas).
+	return heros.zone.occupants.get(case_heros + heros.regard) == agrippe   # Toujours juste devant lui (sinon il s'est éloigné).
+
+
+# Le héros agrippe une caisse. direction = la flèche appuyée (ZERO = aucune). Renvoie VRAI s'il tient la caisse
+# (il ne doit alors pas marcher) ; FAUX s'il n'agrippe rien, s'il va de côté (il lâche) ou vers la caisse (il pousse).
+func tirer(direction: Vector2i, delta: float) -> bool:
+	if not _prise_valide():                                      # Plus devant la caisse (ou bloqué, ou parti) :
+		lacher_prise()                                           #   il lâche.
+		return false
+	if _trop_fatigue():                                          # Épuisé : il lâche la caisse.
+		montrer_message(MESSAGE_FATIGUE)
+		Emotes.bulle_sur(heros, "💧", 1.2)
+		lacher_prise()
+		return true
+	var face := heros.regard                                     # Il regarde toujours vers la caisse.
+	var objet := agrippe                                         # La caisse tenue.
+	if direction != Vector2i.ZERO and direction != face and direction != -face:   # Flèche de côté : il lâche la caisse
+		lacher_prise()                                           #   (et peut marcher dans cette direction).
+		return false
+	if objet.en_glisse:                                          # Elle finit encore de glisser : il attend.
+		return true
 	if direction == face:                                        # Vers la caisse : c'est pousser (géré à part).
 		return false
 	heros.apparence.changer_pose("pousser")                      # Les mains sur la caisse.
-	if direction != -face:                                       # Pas de flèche (ou de côté) : il tient, sans tirer.
+	if direction != -face:                                       # Aucune flèche : il tient la caisse, sans tirer.
 		temps_poussee = 0.0
 		direction_poussee = Vector2i.ZERO
 		heros.apparence.arreter(face)
@@ -155,13 +223,13 @@ func tirer(direction: Vector2i, delta: float) -> bool:
 		heros.apparence.images_par_seconde = IMAGES_EFFORT       #   ses jambes forcent sur place, lentement.
 		heros.apparence.marcher(face)
 	temps_poussee += delta                                       # L'effort dure...
-	if temps_poussee < DELAI_POUSSEE:
-		return true
-	if _trop_fatigue():                                          # Épuisé : rien ne bouge.
+	if _trop_fatigue():                                          # Épuisé : il tient la caisse mais rien ne bouge.
 		if not lourd_signale:
 			lourd_signale = true
 			montrer_message(MESSAGE_FATIGUE)
 			Emotes.bulle_sur(heros, "💧", 1.2)
+		return true
+	if temps_poussee < DELAI_POUSSEE:
 		return true
 	var derriere: Vector2i = heros.case + direction              # La case où le héros recule :
 	if not heros.zone.est_libre(derriere, heros) or heros.zone.sortie_a(derriere) != null:   # prise (ou une sortie) :
@@ -178,12 +246,24 @@ func tirer(direction: Vector2i, delta: float) -> bool:
 	return true
 
 
+# Lâche la caisse agrippée et remet les bras le long du corps.
+func lacher_prise() -> void:
+	if agrippe == null:                                          # Rien d'agrippé : rien à faire.
+		return
+	agrippe = null                                               # On oublie la caisse.
+	relacher()                                                   # Les bras reviennent le long du corps.
+
+
 # Le joueur ne pousse plus (touche lâchée, autre direction libre...) : fin de l'effort.
 func relacher() -> void:
 	if direction_poussee == Vector2i.ZERO and (heros == null or heros.apparence == null or heros.apparence.pose != "pousser"):
 		return                                                   # Il ne poussait pas : rien à faire (le cas courant, très rapide).
 	direction_poussee = Vector2i.ZERO                            # Plus d'effort...
 	temps_poussee = 0.0
+	if agrippe != null:                                          # S'il agrippe encore la caisse : il garde les mains dessus.
+		if not heros.en_mouvement:
+			heros.apparence.arreter(heros.regard)
+		return
 	if porte == null:                                            # ... les bras reviennent le long du corps
 		heros.apparence.changer_pose("")
 	if not heros.en_mouvement:                                   # ... et il se tient debout.
@@ -195,6 +275,8 @@ func relacher() -> void:
 # Appui sur E. Renvoie VRAI si cette touche a servi ici (soulever, poser, ou refus) ; FAUX sinon (le héros agit normalement).
 func sur_touche_action() -> bool:
 	if en_geste():                                               # Pendant un geste : E ne fait rien d'autre.
+		return true
+	if agrippe != null:                                          # En tenant une caisse : E ne fait rien d'autre.
 		return true
 	if porte != null:                                            # LES MAINS PRISES :
 		if refus_devant():                                       #   porte, sortie, villageois : on refuse,
@@ -283,6 +365,7 @@ func _finir_pose() -> void:
 # Le héros quitte la carte (voyage, touche de test...) en portant quelque chose : l'objet est rendu à sa carte,
 # à sa place d'origine si elle est libre (sinon il disparaît : on ne le perd pas dans une autre carte).
 func lacher_avant_depart() -> void:
+	lacher_prise()                                               # S'il tenait une caisse : il la lâche avant de changer de carte.
 	if porte == null:                                            # Les mains libres : rien à faire.
 		return
 	var objet := porte

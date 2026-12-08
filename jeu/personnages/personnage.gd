@@ -119,7 +119,7 @@ func _process(delta: float) -> void:
 			apparence.arreter(regard)                      #   sinon il s'arrête, debout.
 	if en_mouvement:
 		var e := Reglages.echelle()                                   # Combien de pixels d'écran par pixel du jeu.
-		position = centre(case) + Vector2(regard) * (roundf(progres * e) / e)   # Arrondi au pixel d'écran.
+		position = centre(case) + Vector2(case_visee - case) * (roundf(progres * e) / e)   # Vers la case visée (pas le regard : il peut reculer en tirant), arrondi au pixel d'écran.
 
 
 # Fin d'un pas : il est arrivé sur la case visée.
