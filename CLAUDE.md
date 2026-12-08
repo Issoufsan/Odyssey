@@ -37,6 +37,10 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `d
 - **MODE AUTO et quota** : Gemini ne travaille JAMAIS sans Claude (pas de relais). Quota épuisé pendant le travail : continuer seul sur d'autres fichiers, ne pas toucher ceux de Gemini, relancer sa conversation (`agy --conversation <id>`, id dans `outils/gemini_derniere_conversation.txt`) quand le quota revient (`agy usage`).
 - Si `agy` est en erreur : le dire à l'utilisateur, ne jamais prétendre avoir délégué. Quota : `agy usage`.
 
+## Skill Ponytail (« développeur senior paresseux », licence MIT, installé le 2026-12-08)
+- `.claude/skills/ponytail/` (faire le plus petit changement complet : réutiliser avant d'écrire) et `.claude/skills/ponytail-review/` (relecture). Sans ses hooks ni son tableau de suivi.
+- **Les règles du projet passent avant** : on garde un commentaire en français sur chaque ligne (Ponytail dit le contraire), les tests et les captures.
+
 ## Skill Godot (godot-dev, licence MIT, installé le 2026-12-07)
 - Règles Godot 4.7 : `.claude/skills/godot/SKILL.md` (il renvoie vers une petite fiche selon la tâche : gdscript, 2d, ui, scene-files, testing...). Le lire avant de coder.
 - Vérifier qu'une fonction ou propriété existe vraiment : `python .claude/skills/godot/scripts/gd.py --godot "C:/Users/Sanogo/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe" api Classe.membre`.
