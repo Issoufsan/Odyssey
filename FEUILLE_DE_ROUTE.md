@@ -13,7 +13,7 @@
 ---
 
 ## 📍 REPRISE (mis à jour à chaque étape : si Claude s'arrête d'un coup, tout est ici)
-- **Mise à jour :** 2026-12-08, 10:15. **⏸️ PAUSE demandée par l'utilisateur.** **Mode : DUO.** ENREGISTRÉ jusqu'à `94d748ef`, Odyssey_Stable à jour. Gemini 5 h 83 %, semaine 43 %. ✅ ENREGISTRÉ jusqu'à `3efbef53` (faim de Gemini). ✅ **Odyssey_Stable à jour** (`sh outils/mettre_a_jour_stable.sh` après CHAQUE commit vérifié). ✅ **Site des choix refait** (vrai site, grands textes) : https://claude.ai/artifact/4feq7MSCFqXJjTCBcxVCqP (`python outils/fabriquer_choix.py` → `outils/choix_site/`, slug `1db0fe13-4c75-48b6-91e9-091def8c3f32`). ❓ En attente : l'écran de combat (A, B, C). ⏸️ Ensuite : grand menu (la bulle) + barre T au bac à sable. RESTE : ombre de `tas_de_rondins`, lueur de l'ange, fusion dans `main`. Suivi : https://claude.ai/artifact/G1weQPMvvGGK3a1zAsMKgb. **QUOI TESTER** (`Jouer.bat`) : F2 sortie nord « Faim » ; ² (terminal : aide, meteo pluie, heure 22, pieces 100, soin).
+- **Mise à jour :** 2026-12-08, 11:05. **Reprise après la pause.** **Mode : DUO.** ENREGISTRÉ jusqu'à `94d748ef`, Odyssey_Stable à jour. Gemini (11:00) : 5 h 83 % (remise à zéro 14:17), semaine 43 %. ✅ ENREGISTRÉ jusqu'à `3efbef53` (faim de Gemini). ✅ **Odyssey_Stable à jour** (`sh outils/mettre_a_jour_stable.sh` après CHAQUE commit vérifié). ✅ **Site des choix refait** (vrai site, grands textes) : https://claude.ai/artifact/4feq7MSCFqXJjTCBcxVCqP (`python outils/fabriquer_choix.py` → `outils/choix_site/`, slug `1db0fe13-4c75-48b6-91e9-091def8c3f32`). ✅ Combat : placement « mélange » + décor selon le lieu (décidé 11:05). ✅ Cœurs pour tous, tout le temps. ❌ Roue et liste refusées. ❓ En attente : MENU d'attaque B (flèches) / D (cartes) / E (barre d'actions) sur le site des choix. ✅ 3 versions : `sh outils/sortir_version.sh v0.1` à la première grande étape. ⏸️ Ensuite : grand menu (la bulle) + barre T au bac à sable. RESTE : ombre de `tas_de_rondins`, lueur de l'ange, fusion dans `main`. Suivi : https://claude.ai/artifact/G1weQPMvvGGK3a1zAsMKgb. **QUOI TESTER** (`Jouer.bat`) : F2 sortie nord « Faim » ; ² (terminal : aide, meteo pluie, heure 22, pieces 100, soin).
 - **Branche git : `en-cours`** (pas encore fusionnée dans `main`). Tests : **397/397 réussis**.
 - **Monde vivant (en cours, une fonction à la fois) :** ✅ eau animée ; ✅ herbes qui s'écartent (plus visibles, dans le jeu) ; ✅ flaques après la pluie (bac à sable) ; ⬜ PNJ et météo. Puis ⬜ petits objets traversables ; ⬜ miroir de l'Atelier ; ⬜ pousser/porter. **Version à jouer : `../Odyssey_Stable/Jouer.bat`** (mise à jour à chaque étape vérifiée).
 - **Ensuite (décidé, MODE DUO) :** 1) finir l'inachevé ci-dessus et fusionner dans `main` ; 2) **pousser / porter** (bac à sable d'abord ; caisses, rochers, passages secrets, objets de quête, animaux, personnes ; pas de lancer) ; 3) menu du héros à onglets et le prologue d'après la nouvelle bible.
@@ -24,12 +24,23 @@
 
 > Écris une ligne ici (ou `#*` n'importe où). Claude répond dessous (→), puis la range : décisions → `docs/DECISIONS.md`, demandes finies → `archives/ARCHIVES.md`.
 
+- ❯ Il manque des choses pour le site de choix que j'ai demandé, mais tu n'as
+  pas faite. Et tu as oublié gemini, encore une fois.
+
 - « On avait dit que Odyssey_Stable est pour que je teste le jeu pendant que vous travaillez, mais tu n'appliques pas l'idée. Comment font les vrais devs ? »
   → Tu as raison : elle était bloquée à hier soir. Les studios font pareil que notre idée : les testeurs ne reçoivent qu'une version qui a passé **tous** les tests (« build stable »), mise à jour toute seule à chaque étape. ✅ Fait : `outils/mettre_a_jour_stable.sh` met `Odyssey_Stable` à jour seulement si les tests sont tous réussis ; c'est maintenant dans ma liste de vérification (point 7) et dans ma mémoire. ✅ Mise à jour ce matin (`3efbef53`). Le rendre 100 % automatique (après chaque enregistrement) a été refusé par la sécurité de Claude Code : tu peux l'autoriser si tu veux.
+plusierus choix:
+On cree 3 versions du jeu + les archives ( ou comment font les dev, pour étre mieux organise, moi je propose, tu peux me corriger) La version sur la quelle vous travaillez, la version sur la quelle moi je test les bugs, après que vous ellez fait vos testes sur votre version, puis la version du jeu, qui est validé et mise à jour utiniquement lors qu'on à realisé une grande étape (ex les versions du jeu 0.1 etc)
+  → ✅ Ton idée est celle des studios (« dev / test / sortie »). Fait : `Odyssey` = travail, `Odyssey_Stable` = ton test, `../Odyssey_Versions/v0.1…` = versions validées (`outils/sortir_version.sh`, étiquette git), seulement quand tu décides d'une grande étape.
+
+
 - « Le fichier commence à être long, à ranger. Tu as ignoré plusieurs fois cette ligne, pourquoi ? »
   → Pardon : je répondais aux nouvelles lignes et je sautais celle-là, car elle n'avait pas de réponse « → » à compléter. ✅ Rangé : les demandes finies sont dans `archives/ARCHIVES.md`, les étapes finies de la reprise aussi.
 - ⬜ À coder (décidé) : **F = porter / poser** ; **Tab = grand menu** (la bulle) et **T = barre rapide** ; jauge d'**endurance** au choix (rond ou barre) ; combat : PM + attaque spéciale + plusieurs cibles + effets (avec le nouvel écran, à choisir sur le site des choix).
 
+
+IDEE et ameliorations pour plus tard ou lorsque vous étes en mode auto.
+effects lummineux (ex: lampes qui s'allument et s'eteignent sur certains lieux, routes). Ameliorer les effects en general, en bac à sable d'abord bien sur.
 ---
 
 ## ❓ 2. MES QUESTIONS POUR TOI (réponds sous chaque question)
@@ -38,5 +49,5 @@
 
 ### Histoire (dossier `bible/`)
 **Règle (ta réponse) : seulement des questions utiles au chapitre 1 et au développement, rien de prévu pour plus tard.** Les questions H1, H2, H3, H4, H5 et H7 (sur des chapitres futurs) sont retirées. Noté : le nom « les 7 Anciens Héros » va sûrement changer.
-- **H6** (`bible/03_scenario.md`, posée par Gemini) : **Gorn** : définir ce qu'il fait et pourquoi, puis qui le finance ; aussi, qui a provoqué la Brèche Rouge. → **À décider par toi**, dans le chat avec des propositions. (La silhouette après le générique : pas nécessaire.)
+- **H6** (`bible/03_scenario.md`, posée par Gemini) : **Gorn** : définir ce qu'il fait et pourquoi, puis qui le finance ; aussi, qui a provoqué la Brèche Rouge. → **À décider par toi**#* j'avais à me faire des propositions, mais ça sera plus tard, quand on reprendra le developpement de l'histoire, demande lui de me faire des propositions ici. → ✅ Noté : quand on reprendra l'histoire, Gemini écrira ici 2-3 propositions pour Gorn et la Brèche Rouge., dans le chat avec des propositions. (La silhouette après le générique : pas nécessaire.)
 - ✅ **H8** réglée le 2026-12-07 (Sana survit changée ; Brenna et Tomas gardés en plus de Garin et Elen ; « La lettre jamais envoyée » gardée ; Mirelle, Garrek, Héloïse, Corwin en réserve dans les archives) : voir `docs/DECISIONS.md`.

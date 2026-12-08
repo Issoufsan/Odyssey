@@ -52,6 +52,10 @@ ICONES = {
     "bouclier": [(1,0,6,5,"#7a4a24"),(2,5,4,2,"#7a4a24"),(3,7,2,1,"#7a4a24"),(3,1,2,5,"#d9a83a"),(2,2,4,1,"#d9a83a")],
     "herbe": [(3,4,1,4,"#3f7a2e"),(1,2,2,2,"#6cc04a"),(4,1,2,3,"#6cc04a"),(2,5,1,1,"#4e9a38"),(5,2,1,1,"#a6e07a")],
     "cle": [(0,2,3,3,"#d9a83a"),(1,3,1,1,"#1a1422"),(3,3,5,1,"#d9a83a"),(6,4,1,2,"#d9a83a"),(4,4,1,1,"#d9a83a")],
+    "coeur": [(1,1,2,1,"#e0414f"),(5,1,2,1,"#e0414f"),(0,2,8,2,"#e0414f"),(1,4,6,1,"#e0414f"),(2,5,4,1,"#e0414f"),(3,6,2,1,"#e0414f"),(1,2,1,1,"#ff9aa4")],
+    "coeur_vide": [(1,1,2,1,"#3a2a36"),(5,1,2,1,"#3a2a36"),(0,2,8,2,"#3a2a36"),(1,4,6,1,"#3a2a36"),(2,5,4,1,"#3a2a36"),(3,6,2,1,"#3a2a36")],
+    "etoile": [(3,0,2,2,"#f2cc73"),(0,2,8,2,"#f2cc73"),(1,4,6,1,"#f2cc73"),(1,5,2,2,"#f2cc73"),(5,5,2,2,"#f2cc73"),(3,2,2,2,"#fff2c0")],
+    "botte": [(2,0,3,5,"#8a5a2b"),(2,5,5,2,"#8a5a2b"),(2,7,6,1,"#4a2f18"),(2,1,3,1,"#b07a44")],
     "pomme": [(4,0,1,2,"#6b4a2b"),(5,1,2,1,"#6cc04a"),(1,2,6,5,"#d23a3a"),(2,7,4,1,"#9a1f20"),(2,3,1,1,"#ff9a8a")],
 }
 
@@ -238,6 +242,177 @@ def maquette_combat_c() -> str:
                  + panneau_combat("Cible : Gobelin 1 (◀ ▶ pour changer)"), voile=False)
 
 
+# ------------------------------------------------------------------ 3 bis. NOUVEAUX MENUS DE COMBAT (08/12, sans panneau en bas)
+
+# Les cœurs du héros : 1 cœur = 20 PV, rempli au quart près (46 PV sur 60 = 2 cœurs et quart).
+def coeurs(pv: int, pvmax: int, t: int = 26) -> str:
+    h = ""
+    for i in range(pvmax // 20):                                         # Un cœur par tranche de 20 PV.
+        part = max(0, min(20, pv - 20 * i)) / 20                         # Ce qui remplit ce cœur (0 à 1).
+        part = round(part * 4) / 4                                       # Au quart près.
+        h += (f'<div style="position:relative;width:{t}px;height:{t}px">{icone("coeur_vide", t)}'
+              f'<div style="position:absolute;left:0;top:0;width:{t * part:.0f}px;height:{t}px;overflow:hidden">{icone("coeur", t)}</div></div>')
+    return f'<div style="display:flex;gap:3px">{h}</div>'
+
+
+# La fiche du héros : cœurs, PM, charge de la spéciale.
+def fiche_heros(large: int = 210) -> str:
+    return (f'<div style="width:{large}px;padding:8px 10px;background:rgba(18,15,26,.92);border:2px solid {OR};border-radius:6px">'
+            f'<div style="display:flex;justify-content:space-between;font-size:15px;margin-bottom:5px"><strong style="color:#fff">Héros</strong><span style="color:{OR2}">Niv. 3</span></div>'
+            + coeurs(46, 60) +
+            '<div style="margin-top:6px;display:flex;align-items:center;gap:6px;font-size:12px;color:#d8d2c4">PM<div style="flex:1;height:6px;background:#2a2236;border-radius:3px"><div style="width:66%;height:6px;background:#5a8fd8;border-radius:3px"></div></div>8/12</div>'
+            f'<div style="margin-top:4px;font-size:12px;color:#d8d2c4">Spéciale <span style="color:{OR2}">●●</span><span style="color:#4a4058">●●</span></div></div>')
+
+
+# La fiche d'un ennemi : nom, niveau et ses cœurs (même système de vie pour tous).
+def fiche_ennemi(nom: str, niv: int, pv: int, pvmax: int = 40, large: int = 170) -> str:
+    return (f'<div style="width:{large}px;padding:6px 9px;background:rgba(18,15,26,.92);border:2px solid #8a4a4a;border-radius:6px">'
+            f'<div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px"><strong style="color:#fff">{nom}</strong><span style="color:#e8a0a0">Niv. {niv}</span></div>'
+            f'{coeurs(pv, pvmax, 20)}</div>')
+
+
+# L'ordre des tours, en haut au centre (décidé : présent dans tous les combats).
+def ordre_tours(noms: tuple) -> str:
+    t = "".join(f'<span style="padding:3px 8px;border-radius:10px;{"background:" + OR + ";color:#120f1a" if i == 0 else "background:#2a2236"}">{n}</span>' for i, n in enumerate(noms))
+    return (f'<div style="position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;padding:5px 10px;'
+            f'background:rgba(18,15,26,.9);border:2px solid #6b5a33;border-radius:20px;font-size:13px;white-space:nowrap"><span style="color:#a89c80">Tours :</span>{t}</div>')
+
+
+# Le texte du combat : une petite ligne sous l'ordre des tours (plus de grand cadre en bas).
+def message(texte: str) -> str:
+    return f'<div style="position:absolute;left:50%;top:48px;transform:translateX(-50%);font-size:15px;color:#fff;text-shadow:0 2px 0 #000;white-space:nowrap">{texte}</div>'
+
+
+# Le décor du combat, différent selon le lieu (décidé).
+def fond_lieu(lieu: str) -> str:
+    if lieu == "foret":
+        arbres = "".join(f'<div style="position:absolute;left:{x}px;top:{y}px;width:{t}px;height:{t}px;background:{c};border-radius:50%"></div>'
+                         for x, y, t, c in ((-40, 60, 220, "#1f3a26"), (140, 20, 200, "#24442b"), (330, 70, 180, "#1f3a26"), (520, 10, 230, "#24442b"), (740, 50, 240, "#1f3a26")))
+        return ('<div style="position:absolute;inset:0;background:#36553f"></div>' + arbres
+                + '<div style="position:absolute;left:0;right:0;top:250px;bottom:0;background:#4d6e36"></div>'
+                + '<div style="position:absolute;left:0;right:0;top:330px;height:60px;background:#7d6a45;opacity:.6"></div>')
+    if lieu == "grotte":
+        pics = "".join(f'<div style="position:absolute;left:{x}px;top:0;width:0;height:0;border-left:{t}px solid transparent;border-right:{t}px solid transparent;border-top:{t * 3}px solid #2b2430"></div>'
+                       for x, t in ((40, 22), (210, 16), (400, 26), (610, 18), (800, 24)))
+        return ('<div style="position:absolute;inset:0;background:#3d3542"></div>' + pics
+                + '<div style="position:absolute;left:0;right:0;top:230px;bottom:0;background:#5b4e45"></div>'
+                + '<div style="position:absolute;left:600px;top:60px;width:90px;height:90px;background:radial-gradient(#7ad0ff55,transparent 70%)"></div>')
+    return FOND_COMBAT                                                        # La plaine.
+
+
+# Un bouton rond de la roue (icône + nom dessous).
+def bouton_rond(ic: str, nom: str, x: int, y: int, choisi: bool = False) -> str:
+    t = 62 if choisi else 50
+    bord = OR2 if choisi else BORD
+    return (f'<div style="position:absolute;left:{x - t // 2}px;top:{y - t // 2}px;width:{t}px;height:{t}px;border-radius:50%;background:{CASE};border:3px solid {bord};'
+            f'display:flex;align-items:center;justify-content:center;{"box-shadow:0 0 14px " + OR2 if choisi else ""}">{icone(ic, int(t * .55))}</div>'
+            f'<div style="position:absolute;left:{x - 60}px;top:{y + t // 2 + 2}px;width:120px;text-align:center;font-size:12px;color:{OR2 if choisi else "#ece6d8"};text-shadow:0 1px 0 #000">{nom}</div>')
+
+
+# Les détails de l'attaque choisie (petite bulle).
+def details_attaque(nom: str, x: int, y: int, largeur: int = 230) -> str:
+    return (f'<div style="position:absolute;left:{x}px;top:{y}px;width:{largeur}px;padding:8px 10px;background:rgba(18,15,26,.94);border:2px solid #ece0b8;border-radius:6px">'
+            f'<strong style="color:#fff;font-size:15px">{nom}</strong>'
+            '<div style="margin-top:4px;display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:12px;color:#d8d2c4">'
+            '<span>Dégâts <b style="color:#fff">8</b></span><span>Précision <b style="color:#fff">95 %</b></span><span>PM <b style="color:#fff">0</b></span><span>Élément <b style="color:#fff">aucun</b></span></div></div>')
+
+
+# Menu A : la ROUE autour du héros (comme Secret of Mana). Ici : face à face, en forêt.
+def maquette_menu_roue() -> str:
+    cx, cy, r = 250, 285, 135                                                 # Le centre du héros et le rayon de la roue.
+    import math
+    items = (("epee", "Coup d'épée", True), ("epee", "Coup de taille", False), ("etoile", "Spéciale", False),
+             ("botte", "Fuir", False), ("potion", "Objet", False), ("bouclier", "Parade", False))
+    roue = "".join(bouton_rond(ic, n, int(cx + r * math.sin(2 * math.pi * k / 6)), int(cy - r * math.cos(2 * math.pi * k / 6)), c) for k, (ic, n, c) in enumerate(items))
+    return ecran(fond_lieu("foret") + sprite("heros_droite.png", 155, 190, 190) + sprite("gobelin.png", 610, 180, 200)
+                 + ordre_tours(("Héros", "Gobelin")) + message("Le gobelin grogne et lève sa lame.")
+                 + f'<div style="position:absolute;left:20px;top:20px">{fiche_heros()}</div>'
+                 + f'<div style="position:absolute;right:30px;top:120px">{fiche_ennemi("Gobelin", 2, 25)}</div>'
+                 + roue + details_attaque("Coup d'épée", 400, 110)
+                 + '<div style="position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:13px;color:#d8d2c4;text-shadow:0 1px 0 #000">◀ ▶ tourner la roue · E : valider</div>', voile=False)
+
+
+# Menu B : les FLÈCHES directes (comme Sea of Stars) : une attaque par flèche, un seul appui. Ici : façon Pokémon, dans une grotte.
+def maquette_menu_fleches() -> str:
+    def touche(fleche: str, nom: str, ic: str, x: int, y: int, choisi: bool = False) -> str:
+        bord = OR2 if choisi else BORD
+        return (f'<div style="position:absolute;left:{x}px;top:{y}px;width:150px;display:flex;align-items:center;gap:6px;padding:5px 8px;background:rgba(18,15,26,.92);border:2px solid {bord};border-radius:8px;{"box-shadow:0 0 12px " + OR2 if choisi else ""}">'
+                f'<span style="width:24px;height:24px;border-radius:4px;background:#ece6d8;color:#120f1a;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px">{fleche}</span>'
+                f'{icone(ic, 22)}<span style="font-size:13px;color:{OR2 if choisi else "#ece6d8"}">{nom}</span></div>')
+    croix = (touche("↑", "Coup de taille", "epee", 300, 205) + touche("→", "Coup d'épée", "epee", 395, 262, True)
+             + touche("↓", "Parade", "bouclier", 300, 319) + touche("←", "Spéciale", "etoile", 205, 262))
+    return ecran(fond_lieu("grotte")
+                 + '<div style="position:absolute;left:560px;top:215px;width:260px;height:40px;background:#4a3f38;border-radius:50%"></div>'
+                 + '<div style="position:absolute;left:30px;top:410px;width:280px;height:44px;background:#4a3f38;border-radius:50%"></div>'
+                 + sprite("gobelin.png", 600, 70, 190, False) + sprite("heros_droite.png", 40, 230, 230, False)
+                 + ordre_tours(("Héros", "Gobelin")) + message("Un gobelin surgit de l'ombre !")
+                 + f'<div style="position:absolute;left:380px;top:90px">{fiche_ennemi("Gobelin", 2, 40, large=190)}</div>'
+                 + f'<div style="position:absolute;right:20px;bottom:20px">{fiche_heros()}</div>'
+                 + croix + details_attaque("Coup d'épée", 560, 290, 210)
+                 + '<div style="position:absolute;left:210px;top:390px;font-size:12px;color:#d8d2c4;text-shadow:0 1px 0 #000">Q : Objet · Échap : Fuir</div>', voile=False)
+
+
+# Menu C : la LISTE à côté du héros (comme Octopath Traveler), avec la sous-liste qui s'ouvre. Ici : en groupe, dans la plaine.
+def maquette_menu_liste() -> str:
+    def ligne(nom: str, choisi: bool = False, fleche: bool = False) -> str:
+        return (f'<div style="padding:5px 10px;border-radius:4px;font-size:14px;{"background:#2a2036;color:" + OR2 if choisi else "color:#ece6d8"}">'
+                f'{"▶ " if choisi else ""}{nom}{" ›" if fleche else ""}</div>')
+    liste = (f'<div style="position:absolute;left:250px;top:170px;width:130px;padding:6px;background:rgba(18,15,26,.94);border:2px solid {OR};border-radius:6px">'
+             + ligne("Attaque", True, True) + ligne("Spéciale", fleche=True) + ligne("Objet", fleche=True) + ligne("Parade") + ligne("Fuir") + "</div>")
+    sous = (f'<div style="position:absolute;left:388px;top:170px;width:190px;padding:6px;background:rgba(18,15,26,.94);border:2px solid {OR};border-radius:6px">'
+            + ligne("Coup d'épée", True) + ligne("Coup de taille") + "</div>")
+    return ecran(fond_lieu("plaine")
+                 + sprite("heros_droite.png", 70, 170, 190)
+                 + sprite("gobelin.png", 560, 110, 150) + sprite("gobelin.png", 660, 175, 150) + sprite("gobelin.png", 570, 250, 150)
+                 + f'<div style="position:absolute;left:628px;top:92px;color:{OR2};font-size:22px">▼</div>'
+                 + ordre_tours(("Héros", "Gobelin 1", "Gobelin 2", "Gobelin 3")) + message("Cible : Gobelin 1 (◀ ▶ pour changer)")
+                 + f'<div style="position:absolute;left:20px;top:20px">{fiche_heros()}</div>'
+                 + '<div style="position:absolute;right:14px;top:90px;display:flex;flex-direction:column;gap:5px">'
+                 + fiche_ennemi("Gobelin 1", 2, 25, large=140) + fiche_ennemi("Gobelin 2", 2, 40, large=140) + fiche_ennemi("Gobelin 3", 1, 20, 20, 140) + "</div>"
+                 + liste + sous + details_attaque("Coup d'épée", 388, 262, 190), voile=False)
+
+
+# Menu D : les CARTES d'attaque (comme Slay the Spire) : posées en éventail sur la scène, la carte choisie se lève et montre ses détails.
+def maquette_menu_cartes() -> str:
+    def carte(ic: str, nom: str, x: int, angle: int, choisie: bool = False, cout: str = "") -> str:
+        h, l = (190, 130) if choisie else (150, 104)
+        y = 300 if choisie else 380
+        bord = OR2 if choisie else "#8a7a55"
+        details = ('<div style="margin-top:6px;font-size:11px;line-height:1.35;color:#d8d2c4">Dégâts <b style="color:#fff">8</b><br>Précision <b style="color:#fff">95 %</b><br>Élément <b style="color:#fff">aucun</b></div>' if choisie else "")
+        return (f'<div style="position:absolute;left:{x}px;top:{y}px;width:{l}px;height:{h}px;transform:rotate({angle}deg);background:linear-gradient(#2a2036,#1a1424);border:3px solid {bord};border-radius:10px;'
+                f'padding:8px;text-align:center;{"box-shadow:0 0 18px " + OR2 + ";z-index:2" if choisie else "box-shadow:0 4px 0 rgba(0,0,0,.5)"}">'
+                f'<div style="font-size:{14 if choisie else 12}px;color:{OR2 if choisie else "#ece6d8"};font-weight:700">{nom}</div>'
+                f'<div style="margin:6px auto 0;width:{56 if choisie else 44}px;height:{56 if choisie else 44}px;background:#120f1a;border-radius:8px;display:flex;align-items:center;justify-content:center">{icone(ic, 38 if choisie else 30)}</div>'
+                f'{details}{f"<div style=\'position:absolute;right:6px;top:-12px;padding:1px 6px;background:#5a8fd8;border-radius:8px;font-size:11px;color:#fff\'>{cout}</div>" if cout else ""}</div>')
+    main = (carte("bouclier", "Parade", 250, -12) + carte("epee", "Coup de taille", 345, -5) + carte("etoile", "Spéciale", 535, 5, cout="2/4")
+            + carte("potion", "Objet", 630, 12) + carte("epee", "Coup d'épée", 418, 0, True))
+    return ecran(fond_lieu("foret") + sprite("heros_droite.png", 90, 120, 200) + sprite("gobelin.png", 650, 110, 200)
+                 + ordre_tours(("Héros", "Gobelin")) + message("Le gobelin grogne et lève sa lame.")
+                 + f'<div style="position:absolute;left:20px;top:20px">{fiche_heros()}</div>'
+                 + f'<div style="position:absolute;right:30px;top:80px">{fiche_ennemi("Gobelin", 2, 25)}</div>'
+                 + main
+                 + '<div style="position:absolute;right:16px;bottom:10px;font-size:12px;color:#d8d2c4;text-shadow:0 1px 0 #000">◀ ▶ choisir · E : jouer · Échap : Fuir</div>', voile=False)
+
+
+# Menu E : la BARRE D'ACTIONS (comme la barre rapide T, façon jeux d'action) : grosses icônes numérotées 1 à 6 en bas à droite, bulle de détails au-dessus de la choisie.
+def maquette_menu_icones() -> str:
+    actions = (("1", "epee", "Coup d'épée", True), ("2", "epee", "Coup de taille", False), ("3", "etoile", "Spéciale", False),
+               ("4", "bouclier", "Parade", False), ("5", "potion", "Objet", False), ("6", "botte", "Fuir", False))
+    cases = "".join(
+        f'<div style="width:{68 if c else 58}px;height:{68 if c else 58}px;position:relative;background:{CASE};border:3px solid {OR2 if c else BORD};border-radius:8px;'
+        f'display:flex;align-items:center;justify-content:center;{"box-shadow:0 0 14px " + OR2 + ";transform:translateY(-8px)" if c else ""}">{icone(ic, 38 if c else 32)}'
+        f'<span style="position:absolute;left:4px;top:1px;font-size:13px;color:{OR2}">{t}</span></div>' for t, ic, n, c in actions)
+    barre = f'<div style="position:absolute;right:24px;bottom:18px;display:flex;align-items:flex-end;gap:8px">{cases}</div>'
+    return ecran(fond_lieu("grotte")
+                 + '<div style="position:absolute;left:560px;top:215px;width:260px;height:40px;background:#4a3f38;border-radius:50%"></div>'
+                 + sprite("gobelin.png", 600, 70, 190, False) + sprite("heros_droite.png", 40, 210, 230, False)
+                 + ordre_tours(("Héros", "Gobelin")) + message("Un gobelin surgit de l'ombre !")
+                 + f'<div style="position:absolute;left:380px;top:90px">{fiche_ennemi("Gobelin", 2, 40, large=190)}</div>'
+                 + f'<div style="position:absolute;left:20px;bottom:20px">{fiche_heros()}</div>'
+                 + details_attaque("Coup d'épée", 470, 330) + barre
+                 + '<div style="position:absolute;right:24px;bottom:2px;font-size:11px;color:#d8d2c4">1 à 6 ou ◀ ▶ · E : valider</div>', voile=False)
+
+
 # ------------------------------------------------------------------ 4. LE CONTENU DES PAGES
 
 # Une proposition : lettre, titre, explication, maquette, et son état (« choisi », « non retenu » ou à choisir).
@@ -271,11 +446,14 @@ CHOIX_PASSES = [
         ("Ombres", "08/12", "Une ombre douce sous tout ce qui est posé.", ""),
     ]),
     ("Combat", [
+        ("Placement", "08/12", "Mélange : face à face ou façon Pokémon selon la situation et les ennemis ; l'ordre des tours toujours en haut.", "MIX : face à face et façon Pokémon, dépend des situations, ennemis. Ordre des tours"),
+        ("Décor du combat", "08/12", "Il change selon le lieu (forêt, grotte, plaine...).", "Le fond des combats sera différent selon les lieux"),
+        ("Vie pour tous", "08/12", "Le même système de cœurs pour tout le monde (héros, ennemis, boss), en combat comme dehors.", "C'est mieux le même système de vie pour tout le monde et tout le temps"),
         ("Début du jeu", "07/12", "Épée en bois : 2 attaques simples sans élément, et Parade.", ""),
         ("Limites", "08/12", "PM pour les sorts et une attaque spéciale qui se recharge ; attaques à plusieurs cibles ; venin, brûlure, gel.", ""),
         ("Armes", "07/12", "Chaque type d'arme a ses attaques ; on en débloque par la maîtrise.", ""),
         ("Éléments", "07/12", "Ce sont des enchantements, changés chez un PNJ. 7 éléments au départ.", ""),
-        ("Écran des attaques", "07/12", "Grille 2 × 2 façon Pokémon, détails de l'attaque choisie dessous.", ""),
+        ("Écran des attaques", "07/12", "Grille 2 × 2 façon Pokémon (remis en question le 08/12 : nouveau menu à choisir).", "Le menu d'attaque en bas, j'aime toujours pas"),
         ("Vie", "06/12", "3 cœurs au départ, 1 cœur = 20 PV ; fragments de cœur cachés.", ""),
     ]),
     ("Histoire (chapitre 1)", [
@@ -294,12 +472,18 @@ CHOIX_PASSES = [
 # Les onglets du site. « choisir » = propositions en attente ; « faits » = déjà décidé ; « bientot » = prochains choix.
 def pages() -> list:
     return [
-        {"id": "combat", "nom": "Combat", "titre": "L'écran de combat",
-         "intro": "Déjà décidé, présent dans les 3 : nom, niveau et barre de vie de chacun ; attaques en grille 2 × 2 avec leurs détails dessous ; l'arme du héros se voit ; Objet toujours accessible. Ce qui change : la place des combattants et des fiches.",
+        {"id": "combat", "nom": "Combat", "titre": "L'écran de combat : le menu d'attaque",
+         "intro": "Décidé le 08/12 (ton choix « mélange ») : le placement change selon le combat (face à face, façon Pokémon, ou en groupe), l'ordre des tours est toujours en haut, et le décor change selon le lieu. Ici on choisit seulement le MENU D'ATTAQUE : les 3 n'ont plus de grand panneau en bas. Chaque maquette montre aussi un lieu et un placement différents. Tout le monde a des cœurs (au quart près), en combat comme dehors.",
          "choisir": [
-             proposition("A", "Face à face", "Les deux camps de profil, à la même hauteur. Simple, clair, on voit bien l'arme du héros.", maquette_combat_a()),
-             proposition("B", "Façon Pokémon", "L'ennemi au loin en haut, le héros devant en bas. On sent la profondeur ; moins de place pour plusieurs ennemis.", maquette_combat_b()),
-             proposition("C", "En groupe, ordre des tours", "Prévu pour Sept et plusieurs ennemis. En haut, l'ordre des tours : l'Agilité fait jouer plus tôt. La flèche montre la cible.", maquette_combat_c()),
+             proposition("B", "Une flèche = une attaque", "Comme Sea of Stars. Les 4 attaques sur les 4 flèches : un seul appui, combats rapides. Objet et Fuir sur des touches à part (Q, Échap).", maquette_menu_fleches()),
+             proposition("D", "Les cartes d'attaque", "Comme Slay the Spire. Tes attaques sont des cartes posées en éventail sur la scène ; ◀ ▶ fait lever une carte, qui montre ses détails ; E la joue. Chaque arme apporte ses cartes.", maquette_menu_cartes()),
+             proposition("E", "La barre d'actions", "Comme la barre rapide (T) : grosses icônes numérotées en bas à droite, touches 1 à 6. Les détails s'ouvrent dans une bulle au-dessus. Même habitude dehors et en combat.", maquette_menu_icones()),
+         ],
+         "faits": [
+             proposition("✓", "Placement : le mélange", "Choisi le 08/12 : face à face ou façon Pokémon selon la situation et les ennemis ; en groupe avec l'ordre des tours.", maquette_combat_c(), "choisi"),
+             proposition("✗", "La roue autour du héros", "Non retenu le 08/12 : pas autour du héros.", maquette_menu_roue(), "non"),
+             proposition("✗", "La liste à côté du héros", "Non retenu le 08/12 : menu déroulant, pas intéressant.", maquette_menu_liste(), "non"),
+             proposition("✗", "Ancien menu en bas", "Non retenu : le grand panneau en bas de l'écran.", maquette_combat_a(), "non"),
          ]},
         {"id": "menus", "nom": "Menus", "titre": "Les menus du héros",
          "intro": "Tab ouvre le grand menu, T montre la barre rapide. Tout sera d'abord essayé au bac à sable.",

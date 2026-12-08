@@ -4,6 +4,13 @@
 
 ## 📜 7. DÉCISIONS PRISES
 
+### 2026-12-08 (11:05, MODE DUO) : écran de combat
+- **Placement : mélange** : face à face ou façon Pokémon **selon la situation et les ennemis** ; en groupe, **ordre des tours** en haut (toujours).
+- **Décor du combat différent selon le lieu** (forêt, grotte, plaine...).
+- **Menu d'attaque en bas : refusé** (la grille 2 × 2 en panneau bas). Refusés aussi : **la roue autour du héros** et **le menu déroulant / la liste** (« pas intéressant »). ❓ En attente sur le site des choix : B (une flèche = une attaque), D (cartes d'attaque), E (barre d'actions 1 à 6).
+- **Vie : le même système de cœurs pour tout le monde (héros, ennemis, boss), tout le temps** (en combat comme dehors).
+- **3 versions du jeu** (idée de l'utilisateur = « dev / test / sortie » des studios) : `Odyssey` = travail ; `Odyssey_Stable` = test de l'utilisateur (tests tous réussis) ; `../Odyssey_Versions/v0.1…` = versions validées, seulement aux grandes étapes, avec une étiquette git (`sh outils/sortir_version.sh v0.1`).
+
 ### 2026-12-08 (09:30, MODE DUO) : menus
 - **Tab = grand menu** (onglets **Sac / Héros / Journal**, Tab = onglet suivant) ; **T = barre rapide** ; la **carte** aura sa propre touche.
 - Grand menu : **modèle B** (fenêtre sombre au cadre doré, onglets en haut), **mais façon Minecraft** : le **héros visible au milieu**, avec ses emplacements d'équipement et de vêtements autour (tête, corps, jambes, pieds / arme, bouclier, bague, collier) ; ce qu'il porte se voit sur lui.
