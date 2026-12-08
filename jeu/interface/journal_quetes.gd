@@ -1,5 +1,5 @@
-# journal_quetes.gd : le JOURNAL DE QUÊTES (touche J ; manette : bouton Select), un parchemin à l'encre dorée
-# (le style du Système : parchemin, encre d'or et runes, jamais de bleu futuriste).
+# journal_quetes.gd : le JOURNAL DE QUÊTES (touche J ; manette : bouton Select), style sombre à l'encre dorée
+# (assorti au sac : fond sombre, bord doré, texte clair).
 #
 #   ┌──────────── ✦ Journal de quêtes ✦ ────────────┐
 #   │  [En cours (2)]   Terminées (1)    1 / 3       │   <- les deux onglets, et combien sont terminées
@@ -21,12 +21,12 @@ extends CanvasLayer       # Une couche d'interface, au-dessus du jeu.
 
 signal ferme  # Envoyé quand le journal se ferme.
 
-const PARCHEMIN := Color(0.93, 0.87, 0.72)        # Le fond : parchemin clair.
-const PARCHEMIN_FONCE := Color(0.88, 0.8, 0.62)   # Le fond d'une quête (un peu plus foncé).
-const ENCRE_OR := Color(0.6, 0.4, 0.04)           # L'encre dorée (titres) : un or sombre, lisible sur le parchemin.
-const OR_CLAIR := Color(0.85, 0.65, 0.2)          # Le bord doré (cadre, quête choisie).
-const ENCRE := Color(0.24, 0.15, 0.06)            # L'encre brune (le texte).
-const ENCRE_PALE := Color(0.45, 0.35, 0.22)       # L'encre pâle (aide, onglet pas choisi).
+const FOND := Color(0.07, 0.06, 0.1, 0.95)        # Le fond sombre (comme le sac).
+const FOND_FICHE := Color(0.12, 0.1, 0.15, 0.95)  # Le fond d'une fiche de quête (un peu plus clair).
+const OR := Color(0.95, 0.8, 0.45)                # L'or des titres, onglet choisi et cadre choisi (comme le sac).
+const BORD_DISCRET := Color(0.36, 0.3, 0.24)      # Le bord discret d'une fiche non choisie.
+const TEXTE := Color(0.92, 0.9, 0.85)             # Le texte clair principal.
+const TEXTE_PALE := Color(0.75, 0.72, 0.66)       # Le texte clair atténué (aide, onglet pas choisi).
 const EN_COURS := "en_cours"                      # Les trois onglets.
 const TERMINEES := "terminees"
 const LIENS := "liens"                            # (les personnages rencontrés et vos liens)
@@ -36,7 +36,7 @@ var onglet := EN_COURS             # L'onglet montré.
 var choix := 0                     # La quête choisie dans la liste (cadre doré).
 var _pause_avant := false          # Le jeu était-il déjà en pause avant l'ouverture ?
 
-var cadre: PanelContainer          # Le parchemin.
+var cadre: PanelContainer          # La fenêtre sombre.
 var titre: Label                   # « ✦ Journal de quêtes ✦ ».
 var onglet_cours: Label            # « En cours (2) ».
 var onglet_fini: Label             # « Terminées (1) ».
@@ -71,39 +71,39 @@ func _ready() -> void:
 	get_tree().paused = true
 	GrandMenu.ajouter_bande.call_deferred(self, GrandMenu.JOURNAL)   # L'onglet « Journal » du grand menu (Tab) : la bande en haut.
 	var fond := ColorRect.new()                                  # Un voile sombre derrière.
-	fond.color = Color(0, 0, 0, 0.5)
+	fond.color = Color(0, 0, 0, 0.45)                            # Même opacité que le sac.
 	fond.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(fond)
-	cadre = PanelContainer.new()                                 # Le parchemin, bord doré épais.
-	cadre.add_theme_stylebox_override("panel", _style(PARCHEMIN, OR_CLAIR.darkened(0.25), 3, 12))
+	cadre = PanelContainer.new()                                 # La fenêtre : fond sombre, bord doré (comme le sac).
+	cadre.add_theme_stylebox_override("panel", _style(FOND, OR.darkened(0.15), 2, 12))
 	add_child(cadre)
 	var colonne := VBoxContainer.new()                           # Tout, de haut en bas.
 	colonne.add_theme_constant_override("separation", 6)
 	cadre.add_child(colonne)
-	titre = _label(ENCRE_OR)                                     # Le titre, à l'encre dorée, entre deux runes.
+	titre = _label(OR)                                           # Le titre doré, entre deux runes.
 	titre.text = "ᛟ  Journal de quêtes  ᛟ"
 	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	colonne.add_child(titre)
 	var ligne_doree := ColorRect.new()                                 # Un trait doré sous le titre.
-	ligne_doree.color = OR_CLAIR
+	ligne_doree.color = OR.darkened(0.25)                        # Doré adouci, assorti au cadre.
 	ligne_doree.custom_minimum_size.y = 1
 	colonne.add_child(ligne_doree)
 	var ligne := HBoxContainer.new()                             # Les onglets, et le compteur à droite.
 	ligne.add_theme_constant_override("separation", 14)
 	colonne.add_child(ligne)
-	onglet_cours = _label(ENCRE_OR)
+	onglet_cours = _label(OR)                                    # Onglet actif : doré.
 	onglet_cours.mouse_filter = Control.MOUSE_FILTER_STOP        # (on peut cliquer dessus)
 	onglet_cours.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: changer_onglet(EN_COURS))
 	ligne.add_child(onglet_cours)
-	onglet_fini = _label(ENCRE_PALE)
+	onglet_fini = _label(TEXTE_PALE)                             # Onglet inactif : texte clair atténué.
 	onglet_fini.mouse_filter = Control.MOUSE_FILTER_STOP
 	onglet_fini.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: changer_onglet(TERMINEES))
 	ligne.add_child(onglet_fini)
-	onglet_liens = _label(ENCRE_PALE)                            # 3e onglet : les liens avec les personnages.
+	onglet_liens = _label(TEXTE_PALE)                            # 3e onglet : les liens avec les personnages.
 	onglet_liens.mouse_filter = Control.MOUSE_FILTER_STOP
 	onglet_liens.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: changer_onglet(LIENS))
 	ligne.add_child(onglet_liens)
-	compteur = _label(ENCRE_PALE)                                # « Terminées : 1 / 3 ».
+	compteur = _label(TEXTE_PALE)                                # « Terminées : 1 / 3 ».
 	compteur.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	compteur.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	ligne.add_child(compteur)
@@ -115,11 +115,11 @@ func _ready() -> void:
 	liste.add_theme_constant_override("separation", 6)
 	liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	defile.add_child(liste)
-	vide = _label(ENCRE_PALE)                                    # Le texte quand la liste est vide.
+	vide = _label(TEXTE_PALE)                                    # Le texte quand la liste est vide.
 	vide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vide.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	liste.add_child(vide)
-	pied = _label(ENCRE_PALE)                                    # L'aide.
+	pied = _label(TEXTE_PALE)                                    # L'aide.
 	pied.text = "← → : onglet  ·  ↑ ↓ : choisir  ·  J ou Échap : fermer"
 	pied.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pied.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -136,7 +136,7 @@ func _style(fond_couleur: Color, bord: Color, epaisseur: int, marge: int) -> Sty
 	s.bg_color = fond_couleur                                    # Le fond,
 	s.border_color = bord                                        # le bord,
 	s.set_border_width_all(epaisseur)
-	s.set_corner_radius_all(3)                                   # les coins un peu arrondis,
+	s.set_corner_radius_all(4)                                   # les coins un peu arrondis (comme le sac),
 	s.set_content_margin_all(marge)                              # les marges.
 	return s
 
@@ -180,12 +180,12 @@ func remplir() -> void:
 	var nb_fini := Quetes.terminees().size()
 	onglet_cours.text = "En cours (%d)" % nb_cours               # Les onglets...
 	onglet_fini.text = "Terminées (%d)" % nb_fini
-	onglet_cours.add_theme_color_override("font_color", ENCRE_OR if onglet == EN_COURS else ENCRE_PALE)
-	onglet_fini.add_theme_color_override("font_color", ENCRE_OR if onglet == TERMINEES else ENCRE_PALE)
+	onglet_cours.add_theme_color_override("font_color", OR if onglet == EN_COURS else TEXTE_PALE)   # Doré si choisi, atténué sinon.
+	onglet_fini.add_theme_color_override("font_color", OR if onglet == TERMINEES else TEXTE_PALE)
 	onglet_cours.text = ("▸ " if onglet == EN_COURS else "") + onglet_cours.text   # (l'onglet choisi a une petite flèche)
 	onglet_fini.text = ("▸ " if onglet == TERMINEES else "") + onglet_fini.text
 	onglet_liens.text = ("▸ " if onglet == LIENS else "") + "Liens (%d)" % Amitie.connus().size()   # 3e onglet.
-	onglet_liens.add_theme_color_override("font_color", ENCRE_OR if onglet == LIENS else ENCRE_PALE)
+	onglet_liens.add_theme_color_override("font_color", OR if onglet == LIENS else TEXTE_PALE)
 	compteur.text = "Terminées : %d / %d" % [nb_fini, nb_cours + nb_fini]   # ... et le compteur (« 12 / 40 » plus tard).
 	vide.visible = ids.is_empty()                                # Rien à montrer :
 	vide.text = "Aucune quête en cours. Parle aux villageois qui ont un « ! » doré au-dessus de la tête." if onglet == EN_COURS else "Aucune quête terminée pour l'instant."
@@ -205,12 +205,12 @@ func remplir() -> void:
 # La fiche d'une quête : titre (encre dorée), donneur, objectif, récompense annoncée.
 func _fiche(id: String, choisie: bool) -> PanelContainer:
 	var donnees := Quetes.fiche(id)
-	var f := PanelContainer.new()                                # Un cadre de parchemin plus foncé (bord doré si choisie).
-	f.add_theme_stylebox_override("panel", _style(PARCHEMIN_FONCE, OR_CLAIR if choisie else PARCHEMIN_FONCE.darkened(0.12), 2 if choisie else 1, 7))
+	var f := PanelContainer.new()                                # Un cadre sombre pour la fiche (bord doré si choisie).
+	f.add_theme_stylebox_override("panel", _style(FOND_FICHE, OR if choisie else BORD_DISCRET, 2 if choisie else 1, 7))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 2)
 	f.add_child(col)
-	var t := _label(ENCRE_OR)                                    # Le titre.
+	var t := _label(OR)                                          # Le titre doré.
 	t.text = ("✦ " if Quetes.est_en_cours(id) else "✧ ") + str(donnees.get("titre", id))
 	t.add_theme_font_size_override("font_size", Reglages.police(11))
 	col.add_child(t)
@@ -223,12 +223,12 @@ func _fiche(id: String, choisie: bool) -> PanelContainer:
 
 # La fiche d'un LIEN : le nom (encre dorée), le palier (« Lien : Ami ») et sa petite phrase. Aucun chiffre.
 func _fiche_lien(nom: String, choisie: bool) -> PanelContainer:
-	var f := PanelContainer.new()                                # Le même cadre que pour une quête.
-	f.add_theme_stylebox_override("panel", _style(PARCHEMIN_FONCE, OR_CLAIR if choisie else PARCHEMIN_FONCE.darkened(0.12), 2 if choisie else 1, 7))
+	var f := PanelContainer.new()                                # Le même cadre sombre que pour une quête.
+	f.add_theme_stylebox_override("panel", _style(FOND_FICHE, OR if choisie else BORD_DISCRET, 2 if choisie else 1, 7))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 2)
 	f.add_child(col)
-	var t := _label(ENCRE_OR)                                    # Le nom.
+	var t := _label(OR)                                          # Le nom doré.
 	t.text = "♥ " + nom
 	t.add_theme_font_size_override("font_size", Reglages.police(11))
 	col.add_child(t)
@@ -237,7 +237,7 @@ func _fiche_lien(nom: String, choisie: bool) -> PanelContainer:
 	return f
 
 
-# Une ligne « Nom : texte » (le nom à l'encre dorée, le texte à l'encre brune, qui revient à la ligne).
+# Une ligne « Nom : texte » (le nom doré, le texte clair, qui revient à la ligne).
 func _ligne(nom: String, texte: String) -> RichTextLabel:
 	var r := RichTextLabel.new()
 	r.bbcode_enabled = true
@@ -246,9 +246,9 @@ func _ligne(nom: String, texte: String) -> RichTextLabel:
 	r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	r.add_theme_color_override("default_color", ENCRE)
+	r.add_theme_color_override("default_color", TEXTE)           # Texte clair sur fond sombre.
 	r.add_theme_font_size_override("normal_font_size", Reglages.police(9))
-	r.text = "[color=#%s]%s[/color]%s" % [ENCRE_OR.to_html(false), nom, texte.replace("[", "[lb]")]
+	r.text = "[color=#%s]%s[/color]%s" % [OR.to_html(false), nom, texte.replace("[", "[lb]")]   # Préfixe doré.
 	return r
 
 

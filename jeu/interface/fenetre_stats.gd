@@ -1,5 +1,5 @@
 # fenetre_stats.gd : la FENÊTRE DU SYSTÈME (touche C ; elle s'ouvre aussi toute seule après « Niveau supérieur ! »).
-# Un parchemin à l'encre dorée (le style du Système : parchemin, or et runes, JAMAIS de bleu).
+# Style sombre à l'encre dorée, comme le sac (fond sombre, bord doré, texte clair).
 #
 #   ┌──────────── ᛟ  Niveau supérieur !  ᛟ ────────────┐   <- (ou « Fenêtre du Système » avec la touche C)
 #   │ Niveau 3        XP 12 / 90  [████░░░░░░]         │
@@ -22,20 +22,20 @@ extends CanvasLayer      # Une couche d'interface, au-dessus du jeu.
 
 signal ferme             # Envoyé quand la fenêtre se ferme.
 
-const PARCHEMIN := Color(0.93, 0.87, 0.72)        # Le fond : parchemin clair (comme le journal de quêtes).
-const PARCHEMIN_FONCE := Color(0.88, 0.8, 0.62)   # Le fond d'une ligne de stat.
-const ENCRE_OR := Color(0.6, 0.4, 0.04)           # L'encre dorée (titres, noms des stats).
-const OR_CLAIR := Color(0.85, 0.65, 0.2)          # Le bord doré (cadre, ligne choisie, barre d'XP).
-const ENCRE := Color(0.24, 0.15, 0.06)            # L'encre brune (le texte).
-const ENCRE_PALE := Color(0.45, 0.35, 0.22)       # L'encre pâle (aides).
-const ENCRE_GAIN := Color(0.25, 0.45, 0.1)        # Les points en attente (« (+1) ») : un vert d'encre, pas du bleu.
+const FOND := Color(0.07, 0.06, 0.1, 0.95)        # Le fond sombre (comme le sac).
+const FOND_LIGNE := Color(0.12, 0.1, 0.15, 0.95)  # Le fond d'une ligne de stat.
+const OR := Color(0.95, 0.8, 0.45)                # L'or des titres, noms de stats et onglet choisi (comme le sac).
+const BORD_DISCRET := Color(0.36, 0.3, 0.24)      # Le bord discret (lignes non choisies, boutons, barre d'XP).
+const TEXTE := Color(0.92, 0.9, 0.85)             # Le texte clair principal.
+const TEXTE_PALE := Color(0.75, 0.72, 0.66)       # Le texte clair atténué (effets, aides).
+const VERT_GAIN := Color(0.62, 0.92, 0.55)        # Les points en attente (« (+1) ») : vert lisible sur fond sombre.
 
 var niveau_superieur := false      # Vrai : ouverte après une montée de niveau (titre « Niveau supérieur ! »).
 var en_attente := {"force": 0, "agilite": 0, "endurance": 0, "esprit": 0}   # Les points ajoutés, pas encore validés.
 var choix := 0                     # La stat choisie (0 à 3).
 var _pause_avant := false          # Le jeu était-il déjà en pause avant l'ouverture ?
 
-var cadre: PanelContainer          # Le parchemin.
+var cadre: PanelContainer          # La fenêtre sombre.
 var titre: Label                   # Le titre.
 var ligne_niveau: Label            # « Niveau 3 ».
 var texte_xp: Label                # « XP 12 / 90 ».
@@ -71,45 +71,45 @@ func _ready() -> void:
 	get_tree().paused = true
 	GrandMenu.ajouter_bande.call_deferred(self, GrandMenu.HEROS)   # L'onglet « Héros » du grand menu (Tab) : la bande en haut.
 	var fond := ColorRect.new()                                  # Un voile sombre derrière.
-	fond.color = Color(0, 0, 0, 0.5)
+	fond.color = Color(0, 0, 0, 0.45)                            # Même opacité que le sac.
 	fond.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(fond)
-	cadre = PanelContainer.new()                                 # Le parchemin, bord doré épais.
-	cadre.add_theme_stylebox_override("panel", _style(PARCHEMIN, OR_CLAIR.darkened(0.25), 3, 10))
+	cadre = PanelContainer.new()                                 # La fenêtre : fond sombre, bord doré (comme le sac).
+	cadre.add_theme_stylebox_override("panel", _style(FOND, OR.darkened(0.15), 2, 10))
 	add_child(cadre)
 	var colonne := VBoxContainer.new()                           # Tout, de haut en bas.
 	colonne.add_theme_constant_override("separation", 4)
 	cadre.add_child(colonne)
-	titre = _label(ENCRE_OR, 13)                                 # Le titre, à l'encre dorée, entre deux runes.
+	titre = _label(OR, 13)                                       # Le titre doré, entre deux runes.
 	titre.text = "ᛟ  Niveau supérieur !  ᛟ" if niveau_superieur else "ᛟ  Fenêtre du Système  ᛟ"
 	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	colonne.add_child(titre)
 	var trait_dore := ColorRect.new()                                 # Un trait doré sous le titre.
-	trait_dore.color = OR_CLAIR
+	trait_dore.color = OR.darkened(0.25)                         # Doré adouci, assorti au cadre.
 	trait_dore.custom_minimum_size.y = 1
 	colonne.add_child(trait_dore)
 	var haut := HBoxContainer.new()                              # Le niveau, l'XP et sa barre.
 	haut.add_theme_constant_override("separation", 10)
 	colonne.add_child(haut)
-	ligne_niveau = _label(ENCRE_OR, 11)
+	ligne_niveau = _label(OR, 11)                                # Niveau en doré.
 	haut.add_child(ligne_niveau)
-	texte_xp = _label(ENCRE, 9)
+	texte_xp = _label(TEXTE, 9)                                  # XP en texte clair.
 	texte_xp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	texte_xp.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	haut.add_child(texte_xp)
-	barre_xp = ProgressBar.new()                                 # La barre d'XP : fond de parchemin foncé, remplissage doré.
+	barre_xp = ProgressBar.new()                                 # La barre d'XP : fond sombre, remplissage doré.
 	barre_xp.show_percentage = false
 	barre_xp.custom_minimum_size = Vector2(110, 7)
 	barre_xp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	barre_xp.add_theme_stylebox_override("background", _style(PARCHEMIN_FONCE.darkened(0.15), ENCRE_PALE, 1, 0))
-	barre_xp.add_theme_stylebox_override("fill", _style(OR_CLAIR, ENCRE_OR, 1, 0))
+	barre_xp.add_theme_stylebox_override("background", _style(Color(0.16, 0.13, 0.11), BORD_DISCRET, 1, 0))   # Fond sombre de la jauge.
+	barre_xp.add_theme_stylebox_override("fill", _style(OR, OR.darkened(0.2), 1, 0))   # Remplissage doré.
 	barre_xp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	haut.add_child(barre_xp)
-	texte_points = _label(ENCRE, 10)                             # « Points à répartir : 3 ».
+	texte_points = _label(TEXTE, 10)                             # « Points à répartir : 3 ».
 	colonne.add_child(texte_points)
 	for i in Progression.STATS.size():                           # Les 4 lignes de stats.
 		colonne.add_child(_ligne_stat(i))
-	effets_texte = _label(ENCRE, 8)                              # Ce que donnent les stats.
+	effets_texte = _label(TEXTE, 8)                              # Ce que donnent les stats.
 	effets_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	effets_texte.custom_minimum_size.x = 520
 	colonne.add_child(effets_texte)
@@ -121,7 +121,7 @@ func _ready() -> void:
 	boutons.add_child(bouton_valider)
 	bouton_fermer = _bouton("Fermer", fermer)
 	boutons.add_child(bouton_fermer)
-	pied = _label(ENCRE_PALE, 8)                                 # L'aide.
+	pied = _label(TEXTE_PALE, 8)                                 # L'aide en texte atténué.
 	pied.text = "↑ ↓ : choisir  ·  → : +1  ·  ← : −1  ·  E : valider  ·  C ou Échap : fermer"
 	pied.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	colonne.add_child(pied)
@@ -138,17 +138,17 @@ func _ligne_stat(i: int) -> PanelContainer:
 	var rang := HBoxContainer.new()
 	rang.add_theme_constant_override("separation", 6)
 	p.add_child(rang)
-	var nom := _label(ENCRE_OR, 10)                              # Le nom de la stat.
+	var nom := _label(OR, 10)                                    # Le nom de la stat en doré.
 	nom.text = Progression.NOMS[stat]
 	nom.custom_minimum_size.x = 66
 	rang.add_child(nom)
-	var v := _label(ENCRE, 10)                                   # Sa valeur.
+	var v := _label(TEXTE, 10)                                   # Sa valeur en clair.
 	v.custom_minimum_size.x = 50
 	rang.add_child(v)
 	valeurs.append(v)
 	rang.add_child(_bouton("−", func(): choix = i; retirer_point()))   # Retirer un point en attente.
 	rang.add_child(_bouton("+", func(): choix = i; ajouter_point()))   # Ajouter un point.
-	var e := _label(ENCRE_PALE, 8)                               # Son effet, en une phrase.
+	var e := _label(TEXTE_PALE, 8)                               # Son effet, en texte clair atténué.
 	e.text = Progression.EFFETS[stat]
 	e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	e.custom_minimum_size.x = 330                                # (large : chaque effet tient sur une ou deux lignes, la fenêtre tient dans l'écran)
@@ -164,7 +164,7 @@ func _style(fond_couleur: Color, bord: Color, epaisseur: int, marge: int) -> Sty
 	s.bg_color = fond_couleur                                    # Le fond,
 	s.border_color = bord                                        # le bord,
 	s.set_border_width_all(epaisseur)
-	s.set_corner_radius_all(3)                                   # les coins un peu arrondis,
+	s.set_corner_radius_all(4)                                   # les coins un peu arrondis (comme le sac),
 	s.set_content_margin_all(marge)                              # les marges.
 	return s
 
@@ -178,19 +178,19 @@ func _label(couleur: Color, taille: int) -> Label:
 	return l
 
 
-# Un petit bouton de parchemin (bord doré au survol).
+# Un petit bouton sombre (bord doré au survol).
 func _bouton(texte: String, quoi: Callable) -> Button:
 	var b := Button.new()
 	b.text = texte
 	b.focus_mode = Control.FOCUS_NONE                            # (Le clavier est géré par la fenêtre elle-même.)
 	b.add_theme_font_size_override("font_size", Reglages.police(9))
-	for etat in ["font_color", "font_hover_color", "font_pressed_color"]:
-		b.add_theme_color_override(etat, ENCRE)
-	b.add_theme_color_override("font_disabled_color", ENCRE_PALE.lightened(0.3))
-	b.add_theme_stylebox_override("normal", _style(PARCHEMIN_FONCE, ENCRE_PALE, 1, 3))
-	b.add_theme_stylebox_override("hover", _style(PARCHEMIN, OR_CLAIR, 2, 3))
-	b.add_theme_stylebox_override("pressed", _style(PARCHEMIN_FONCE.darkened(0.1), ENCRE_OR, 2, 3))
-	b.add_theme_stylebox_override("disabled", _style(PARCHEMIN_FONCE.lightened(0.2), PARCHEMIN_FONCE, 1, 3))
+	for etat in ["font_color", "font_hover_color", "font_pressed_color"]:   # Texte clair dans les états actifs.
+		b.add_theme_color_override(etat, TEXTE)
+	b.add_theme_color_override("font_disabled_color", Color(0.45, 0.42, 0.38))   # Texte gris quand le bouton est inactif.
+	b.add_theme_stylebox_override("normal", _style(Color(0.16, 0.13, 0.11), BORD_DISCRET, 1, 3))   # Bouton sombre au repos.
+	b.add_theme_stylebox_override("hover", _style(Color(0.22, 0.18, 0.16), OR, 2, 3))              # Survol : fond éclairci, bord doré.
+	b.add_theme_stylebox_override("pressed", _style(Color(0.1, 0.08, 0.12), OR.darkened(0.15), 2, 3))   # Appui : fond creusé, bord doré.
+	b.add_theme_stylebox_override("disabled", _style(Color(0.1, 0.09, 0.12, 0.7), Color(0.24, 0.2, 0.18), 1, 3))   # Inactif : plus discret.
 	b.pressed.connect(quoi)
 	return b
 
@@ -222,13 +222,13 @@ func remplir() -> void:
 		var stat: String = Progression.STATS[i]
 		var plus := int(en_attente[stat])
 		valeurs[i].text = "%d%s" % [valeur_prevue(stat), "  (+%d)" % plus if plus > 0 else ""]
-		valeurs[i].add_theme_color_override("font_color", ENCRE_GAIN if plus > 0 else ENCRE)
+		valeurs[i].add_theme_color_override("font_color", VERT_GAIN if plus > 0 else TEXTE)   # Vert lisible si des points sont en attente.
 		var choisie := i == choix                                # ... la choisie a un cadre doré.
-		lignes[i].add_theme_stylebox_override("panel", _style(PARCHEMIN_FONCE, OR_CLAIR if choisie else PARCHEMIN_FONCE.darkened(0.12), 2 if choisie else 1, 3))
+		lignes[i].add_theme_stylebox_override("panel", _style(FOND_LIGNE, OR if choisie else BORD_DISCRET, 2 if choisie else 1, 3))   # Fond sombre, bord doré si choisie.
 	effets_texte.text = texte_effets()
 	var attente := points_restants() < Progression.points        # Des points en attente ?
 	bouton_valider.disabled = not attente
-	texte_points.add_theme_color_override("font_color", ENCRE_GAIN if points_restants() > 0 else ENCRE)
+	texte_points.add_theme_color_override("font_color", VERT_GAIN if points_restants() > 0 else TEXTE)   # Vert lisible s'il reste des points.
 
 
 # Ce que donnent les stats (avec les points en attente) : vie, PM, attaque, défense, vitesse, critique.

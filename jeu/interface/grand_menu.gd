@@ -55,21 +55,21 @@ static func ajouter_bande(fenetre: CanvasLayer, actuel: int) -> HBoxContainer:
 		b.text = ONGLETS[i]
 		b.focus_mode = Control.FOCUS_NONE                        # (le clavier reste à la fenêtre)
 		b.add_theme_font_size_override("font_size", Reglages.police(10))
-		var choisi := i == actuel                                # L'onglet affiché : doré et plein.
-		var fond := FenetreStats.PARCHEMIN if choisi else FenetreStats.PARCHEMIN_FONCE.darkened(0.35)
-		var bord := FenetreStats.OR_CLAIR if choisi else FenetreStats.ENCRE_PALE
+		var choisi := i == actuel                                # L'onglet affiché : fond sombre du cadre, bord doré.
+		var fond := FenetreStats.FOND if choisi else FenetreStats.FOND_LIGNE   # Actif : même fond que la fenêtre ; inactif : légèrement différent.
+		var bord := FenetreStats.OR if choisi else FenetreStats.BORD_DISCRET   # Actif : bord doré ; inactif : bord discret.
 		for etat in ["normal", "hover", "pressed", "focus"]:     # Même dessin dans tous les états (survol : bord doré).
 			var s := StyleBoxFlat.new()
 			s.bg_color = fond
-			s.border_color = FenetreStats.OR_CLAIR if etat == "hover" else bord
+			s.border_color = FenetreStats.OR if etat == "hover" else bord   # Bord doré au survol.
 			s.set_border_width_all(2 if choisi else 1)
-			s.set_corner_radius_all(3)
+			s.set_corner_radius_all(4)                           # Coins arrondis comme les fenêtres.
 			s.content_margin_left = 8                            # Un peu d'air autour du mot.
 			s.content_margin_right = 8
 			s.content_margin_top = 1
 			s.content_margin_bottom = 1
 			b.add_theme_stylebox_override(etat, s)
-		var encre := FenetreStats.ENCRE_OR if choisi else FenetreStats.ENCRE
+		var encre := FenetreStats.OR if choisi else FenetreStats.TEXTE   # Texte doré sur l'onglet actif, clair sur les autres.
 		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 			b.add_theme_color_override(c, encre)
 		if not choisi:                                           # Clic sur un autre onglet : on y va.
@@ -78,8 +78,8 @@ static func ajouter_bande(fenetre: CanvasLayer, actuel: int) -> HBoxContainer:
 	var aide := Label.new()                                      # Le rappel de la touche, à droite.
 	aide.text = "Tab ›"
 	aide.add_theme_font_size_override("font_size", Reglages.police(8))
-	aide.add_theme_color_override("font_color", FenetreStats.PARCHEMIN)
-	aide.add_theme_color_override("font_outline_color", Color(0.1, 0.06, 0.02))   # Un contour sombre : lisible sur tous les fonds.
+	aide.add_theme_color_override("font_color", FenetreStats.TEXTE)   # Rappel en texte clair.
+	aide.add_theme_color_override("font_outline_color", Color(0.07, 0.06, 0.1))   # Contour sombre : lisible sur tous les fonds.
 	aide.add_theme_constant_override("outline_size", 4)
 	aide.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bande.add_child(aide)
