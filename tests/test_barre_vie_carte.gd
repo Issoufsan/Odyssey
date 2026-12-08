@@ -8,7 +8,7 @@ const BAC_COMBAT := "res://jeu/essai/bac_a_sable_combat.tscn"           # Bac à
 const HEROS := "res://assets/graphismes/lpc/personnages/hero1/standard"  # Apparence du héros de test.
 
 
-# 1. Règles de base de BarreVieCarte : cachée à PV max, bonne largeur, bonnes couleurs (rouge <= 25 %), sans chiffres.
+# 1. Règles de base de BarreVieCarte : cachée à PV max, bonne largeur, rouge partout (plus sombre <= 25 %), sans chiffres.
 func test_barre_cachee_et_largeur_selon_pv() -> void:
 	var barre := BarreVieCarte.new()                                    # Crée la petite barre de vie sur la carte.
 	lanceur.add_child(barre)                                            # Ajoute à l'arbre pour exécuter _ready().
@@ -17,20 +17,20 @@ func test_barre_cachee_et_largeur_selon_pv() -> void:
 	egal(barre.get_child_count(), 0, "La barre ne doit contenir aucun texte ni chiffre")
 	barre.definir(20, 20)                                               # Pleine forme : 20 / 20 PV.
 	verifier(not barre.visible, "À PV max, la barre doit être cachée")
-	barre.definir(15, 20)                                               # 75 % PV : blessé, au-dessus de la moitié.
+	barre.definir(15, 20)                                               # 75 % PV : blessé, rouge normal.
 	verifier(barre.visible, "Blessé (15 / 20), la barre doit être visible")
 	egal(barre.largeur_remplie(), 15.0, "À 75 %, la largeur remplie doit être 15 px sur 20")
-	egal(barre.couleur_actuelle(), Color(0.3, 0.85, 0.35), "Au-dessus de 50 %, la barre est verte")
-	barre.definir(10, 20)                                               # 50 % PV : jaune.
+	egal(barre.couleur_actuelle(), BarreVie.ROUGE_NORMAL, "Au-dessus de 25 %, la barre est rouge normal")
+	barre.definir(10, 20)                                               # 50 % PV : toujours rouge normal.
 	verifier(barre.visible, "Blessé (10 / 20), la barre doit être visible")
 	egal(barre.largeur_remplie(), 10.0, "À 50 %, la largeur remplie doit être 10 px sur 20")
-	egal(barre.couleur_actuelle(), Color(0.95, 0.8, 0.2), "À 50 %, la barre est jaune")
-	barre.definir(4, 20)                                                # 20 % PV (sous 25 %) : rouge.
+	egal(barre.couleur_actuelle(), BarreVie.ROUGE_NORMAL, "À 50 %, la barre reste rouge normal")
+	barre.definir(4, 20)                                                # 20 % PV (sous 25 %) : rouge sombre de danger.
 	verifier(barre.visible, "Blessé gravement (4 / 20), la barre doit être visible")
 	egal(barre.largeur_remplie(), 4.0, "À 20 %, la largeur remplie doit être 4 px sur 20")
-	egal(barre.couleur_actuelle(), Color(0.9, 0.25, 0.2), "Sous 25 %, la barre est rouge")
-	barre.definir(5, 20)                                                # Pile 25 % PV : rouge aussi (règle de BarreVie).
-	egal(barre.couleur_actuelle(), Color(0.9, 0.25, 0.2), "À 25 % ou moins, la barre est rouge")
+	egal(barre.couleur_actuelle(), BarreVie.ROUGE_DANGER, "Sous 25 %, la barre est rouge sombre")
+	barre.definir(5, 20)                                                # Pile 25 % PV : rouge sombre aussi (règle de BarreVie).
+	egal(barre.couleur_actuelle(), BarreVie.ROUGE_DANGER, "À 25 % ou moins, la barre est rouge sombre")
 	barre.definir(20, 20)                                               # Soigné au maximum :
 	verifier(not barre.visible, "Une fois soignée à PV max, la barre doit se cacher")
 	barre.free()                                                        # Nettoie le nœud de test.
@@ -58,7 +58,7 @@ func test_barre_sur_lysa_bac_compagnons() -> void:
 	lysa.definir_pv(maxi(1, roundi(lysa.pv_max * 0.2)))                 # Blesse Lysa sous 25 % (20 %).
 	verifier(lysa.barre_vie.visible, "Sous 25 %, la barre de Lysa reste visible")
 	egal(lysa.barre_vie.largeur_remplie(), 4.0, "À 20 % PV, la barre de Lysa fait 4 px")
-	egal(lysa.barre_vie.couleur_actuelle(), Color(0.9, 0.25, 0.2), "Sous 25 %, la barre de Lysa est rouge")
+	egal(lysa.barre_vie.couleur_actuelle(), BarreVie.ROUGE_DANGER, "Sous 25 %, la barre de Lysa est rouge sombre")
 	lysa.soigner(lysa.pv_max)                                           # Soigne Lysa complètement.
 	verifier(not lysa.barre_vie.visible, "Soignée à PV max, la barre de Lysa se cache de nouveau")
 	var rep: String = monde.zone.essai(3)                               # Appelle la commande essai 3 du bac à sable.
@@ -110,7 +110,7 @@ func test_barre_sur_monstre_et_conservation_apres_combat() -> void:
 	# Vérifie le passage sous 25 % (rouge) et la réapparition à PV max.
 	slime.definir_pv(4)                                                 # 4 / 20 = 20 % (< 25 %).
 	egal(slime.barre_vie.largeur_remplie(), 4.0, "À 4 / 20 PV, la barre du Slime fait 4 px")
-	egal(slime.barre_vie.couleur_actuelle(), Color(0.9, 0.25, 0.2), "Sous 25 %, la barre du Slime est rouge")
+	egal(slime.barre_vie.couleur_actuelle(), BarreVie.ROUGE_DANGER, "Sous 25 %, la barre du Slime est rouge sombre")
 	slime.apres_combat("victoire")                                      # Vaincu : caché.
 	Progression.monstres_vaincus.erase(slime.cle)                       # Simule les 6 h passées...
 	slime._revenir()                                                    # ... pour le faire réapparaître.

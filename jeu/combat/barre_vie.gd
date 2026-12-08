@@ -1,6 +1,6 @@
 # barre_vie.gd : la petite fiche d'un combattant, comme dans Pokémon :
 #   NOM          Nv 5
-#   [██████████░░░░]        (verte, puis jaune sous la moitié, rouge sous 25 %)
+#   [██████████░░░░]        (rouge vif, puis rouge sombre à 25 % ou moins pour le danger)
 #   PV 45 / 60              (seulement pour les alliés ; plus de cœurs depuis le 08/12 : la barre suffit)
 #   ☠ (icônes des effets : poison...)
 # La barre DESCEND EN DOUCEUR : elle glisse vers la nouvelle valeur au lieu de sauter.
@@ -13,6 +13,8 @@ const HAUTEUR_BARRE := 5.0         # Sa hauteur.
 const DUREE_DESCENTE := 0.7        # Secondes pour que la barre parcoure TOUTE sa longueur (moins pour un petit coup).
 const ICONES := "res://assets/graphismes/lpc/objets/icones/rpg/"
 const ICONE_EFFET := {"poison": ICONES + "S_Poison01.png", "defense": ICONES + "S_Buff01.png"}   # Icône de chaque effet.
+const ROUGE_NORMAL := Color(0.9, 0.22, 0.2)     # Rouge vif de la vie (partout : carte, combat, monstres).
+const ROUGE_DANGER := Color(0.55, 0.08, 0.08)   # Rouge plus sombre à 25 % ou moins (signale le danger).
 
 var pv_max := 10                   # Points de vie maximum.
 var pv_cible := 10.0               # La valeur où la barre doit arriver.
@@ -107,13 +109,11 @@ func arrivee() -> bool:
 	return is_equal_approx(pv_affiche, pv_cible)
 
 
-# La couleur de la barre selon la part de vie restante (comme Pokémon) : vert, jaune, rouge.
+# La couleur de la barre : rouge partout, plus sombre à 25 % ou moins pour montrer le danger.
 static func couleur(part: float) -> Color:
-	if part > 0.5:
-		return Color(0.3, 0.85, 0.35)     # Plus de la moitié : vert.
-	if part > 0.25:
-		return Color(0.95, 0.8, 0.2)      # Entre 25 % et 50 % : jaune.
-	return Color(0.9, 0.25, 0.2)          # 25 % ou moins : rouge (décision du 08/12).
+	if part > 0.25:                                           # Au-dessus du quart de vie :
+		return ROUGE_NORMAL                                   #   rouge vif normal.
+	return ROUGE_DANGER                                       # 25 % ou moins : rouge sombre de danger.
 
 
 # Met à jour les icônes d'effets (poison...). "effets" : nom → tours restants. "defense" : il se défend.
@@ -176,5 +176,5 @@ func _draw() -> void:
 	var part := pv_affiche / maxf(1.0, pv_max)                                        # La part de vie (0 à 1).
 	if part > 0.0:
 		var plein := Rect2(fond_barre.position, Vector2(maxf(1.0, largeur_barre * part), HAUTEUR_BARRE))
-		draw_rect(plein, couleur(part))                                               # La vie, de la bonne couleur.
+		draw_rect(plein, couleur(part))                                               # La vie en rouge (plus sombre sous 25 %).
 		draw_rect(Rect2(plein.position, Vector2(plein.size.x, 1)), Color(1, 1, 1, 0.35))   # Un reflet clair en haut.

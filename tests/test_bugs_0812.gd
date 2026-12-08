@@ -6,6 +6,8 @@
 
 extends TestBase
 
+const CadreListe := preload("res://jeu/interface/cadre_liste.gd")   # Outil commun pour la largeur fixe des fenêtres de liste.
+
 
 # Vérifie que « Se rendre » utilise l'icône de carte, aucun « Voyager » / avion, et garde une largeur fixe.
 func test_fenetre_se_rendre_taille_fixe() -> void:
@@ -186,3 +188,101 @@ func _rect_animal(a: Animal) -> Rect2:
 	var img := a.dessin.texture.get_image().get_region(Rect2i(a.dessin.region_rect))
 	var utile := img.get_used_rect()
 	return a.dessin.get_global_transform() * Rect2(utile.position, utile.size)
+
+
+# Point 1 : dans les champs, aucun arbre ni grand buisson ne doit cacher une clôture d'enclos (et le bas du poulailler/porcherie reste dégagé).
+func test_champs_aucun_arbre_devant_cloture() -> void:
+	var z: Zone = load("res://jeu/cartes/valcreux/champs.tscn").instantiate()   # Charge la carte des champs.
+	lanceur.add_child(z)                                                      # L'ajoute à l'arbre pour la construire.
+	await arbre().process_frame                                               # Laisse _ready() finir.
+	var clotures: Array[Decor] = []                                           # Toutes les clôtures et portails d'enclos (hors barrière est x = 39).
+	var hauts: Array[Decor] = []                                              # Tous les arbres et grands buissons.
+	var types_hauts := ["chene", "sapin", "arbre_rond", "jeune_arbre", "pommier", "buisson", "buisson_feuillu"]   # Types pouvant masquer une clôture.
+	for n in z.get_children():                                                # Parcourt tous les décors de la carte.
+		if not (n is Decor and not n is Animal):                              # Ignore ce qui n'est pas un décor fixe.
+			continue
+		var d := n as Decor                                                   # Décor typé.
+		if d.type in ["cloture_h", "cloture_v", "cloture_coin", "portail"] and d.case_ancrage().x < 39:
+			clotures.append(d)                                                # Clôture d'enclos retenue.
+		elif d.type in types_hauts:                                           # Arbre ou grand buisson :
+			hauts.append(d)                                                   #   ajouté à vérifier.
+	verifier(clotures.size() >= 100, "Il manque les clôtures des champs (%d)" % clotures.size())
+	for d: Decor in hauts:                                                    # Aucun arbre ni grand buisson ne doit couvrir une clôture devant lui.
+		var rd: Rect2 = d.rect_dessin()                                       # Rectangle visible de l'arbre ou buisson.
+		for cl: Decor in clotures:                                            # Compare à chaque clôture d'enclos.
+			if d.global_position.y >= cl.global_position.y:                   # Placé devant ou à même hauteur :
+				verifier(not rd.intersects(cl.rect_dessin()), "%s(%s) cache la clôture %s(%s)" % [d.type, d.case_ancrage(), cl.type, cl.case_ancrage()])
+	for x in range(z.POULAILLER.position.x, z.POULAILLER.end.x):              # Rangée juste sous le poulailler (y = 27) :
+		var bas_poulailler := Vector2i(x, z.POULAILLER.end.y)                 # Case directement sous la clôture du bas.
+		var occ = z.occupants.get(bas_poulailler)                             # Ce qui occupe cette case.
+		verifier(not (occ is Decor), "Un décor (%s) gêne la clôture du bas du poulailler en %s" % [occ.type if occ is Decor else "", bas_poulailler])
+	verifier(z.est_libre(Vector2i(24, 27)), "Le devant du portail du poulailler (24, 27) doit être libre")
+	verifier(z.est_libre(Vector2i(16, 28)), "Le devant du portail de la porcherie (16, 28) doit être libre")
+	z.free()                                                                  # Nettoie la carte de test.
+
+
+# Point 2 : _largeur_fixe est factorisée dans CadreListe (aucun doublon dans FenetreVoyage ni JukeBox).
+func test_largeur_fixe_partagee_voyage_et_jukebox() -> void:
+	var t1 := Label.new()                                                     # Titre de test pour CadreListe.
+	t1.text = "TEST"                                                          # Texte court.
+	var t2 := Label.new()                                                     # Aide de test.
+	t2.text = "Aide"                                                          # Texte court.
+	lanceur.add_child(t1)                                                     # Dans l'arbre pour lire la police par défaut.
+	lanceur.add_child(t2)                                                     # Idem pour l'aide.
+	var courts := [["A", "a"], ["B", "b"]]                                    # Liste courte.
+	var longs := [["A", "a"], ["Destination très longue pour tester la largeur", "b"]]   # Liste avec un nom long.
+	var l_courte := CadreListe.largeur_fixe(t1, t2, courts)                   # Largeur calculée pour la liste courte.
+	var l_longue := CadreListe.largeur_fixe(t1, t2, longs)                    # Largeur calculée pour la liste longue.
+	verifier(l_longue > l_courte, "CadreListe.largeur_fixe doit s'adapter au plus long élément (%.1f <= %.1f)" % [l_longue, l_courte])
+	var f := FenetreVoyage.ouvrir(lanceur)                                    # Ouvre « Se rendre ».
+	var jb := JukeBox.ouvrir(lanceur)                                         # Ouvre le Juke-box.
+	await arbre().process_frame                                               # Laisse les deux fenêtres se construire.
+	verifier(not f.has_method("_largeur_fixe"), "FenetreVoyage ne doit plus définir son propre _largeur_fixe")
+	verifier(not jb.has_method("_largeur_fixe"), "JukeBox ne doit plus définir son propre _largeur_fixe")
+	verifier(f.cadre.size.x >= 100.0 and jb.cadre.size.x >= 100.0, "Les deux fenêtres doivent garder une largeur valide")
+	jb.fermer()                                                               # Ferme le juke-box.
+	f.fermer()                                                                # Ferme « Se rendre ».
+	t1.free()                                                                 # Nettoie le label titre.
+	t2.free()                                                                 # Nettoie le label aide.
+
+
+# Point 3 : toutes les barres de vie sont en rouge (et rouge plus sombre sous 25 % pour signaler le danger) via BarreVie.couleur.
+func test_barre_vie_rouge_partout_et_danger() -> void:
+	var c_plein := BarreVie.couleur(1.0)                                      # À 100 % : rouge vif.
+	var c_moitie := BarreVie.couleur(0.5)                                     # À 50 % : toujours rouge vif.
+	var c_quart := BarreVie.couleur(0.25)                                     # À 25 % : rouge sombre de danger.
+	var c_critique := BarreVie.couleur(0.1)                                   # À 10 % : rouge sombre de danger.
+	verifier(c_plein.r > 0.7 and c_plein.g < 0.35 and c_plein.b < 0.35, "À 100 %%, la barre doit être rouge : %s" % c_plein)
+	egal(c_moitie, c_plein, "À 50 %, la barre doit garder le même rouge qu'à 100 % (pas vert/jaune)")
+	verifier(c_quart.r < c_plein.r and c_quart.r > 0.35 and c_quart.g < 0.2 and c_quart.b < 0.2, "À 25 %%, la barre doit être d'un rouge plus sombre : %s" % c_quart)
+	egal(c_critique, c_quart, "Sous 25 %, la barre garde ce rouge sombre de danger")
+	var bh := BarreHeros.new()                                                # 1) Barre dehors (HUD du héros).
+	lanceur.add_child(bh)                                                     # Dans l'arbre.
+	bh.definir(60, 60)                                                        # 100 % : rouge normal.
+	egal(BarreVie.couleur(bh.part()), c_plein, "BarreHeros pleine doit être rouge normal")
+	bh.definir(12, 60)                                                        # 20 % : rouge sombre après glissade.
+	for i in 60:                                                              # Avance le glissement jusqu'à 12 PV.
+		bh._process(1.0 / 60.0)
+	egal(BarreVie.couleur(bh.part()), c_quart, "BarreHeros sous 25 % doit être rouge sombre")
+	bh.free()                                                                 # Nettoie BarreHeros.
+	var bc := BarreVieCarte.new()                                             # 2) Barre sur la carte (monstres / compagnons).
+	lanceur.add_child(bc)                                                     # Dans l'arbre.
+	bc.definir(15, 20)                                                        # 75 % : rouge normal.
+	egal(bc.couleur_actuelle(), c_plein, "BarreVieCarte à 75 % doit être rouge normal")
+	bc.definir(5, 20)                                                         # 25 % : rouge sombre.
+	egal(bc.couleur_actuelle(), c_quart, "BarreVieCarte à 25 % doit être rouge sombre")
+	bc.free()                                                                 # Nettoie BarreVieCarte.
+	var equipe: Array[Combattant] = [Combattant.heros_de_test()]              # 3) Fiche en combat (héros et monstre).
+	var advs: Array[Combattant] = [Combattant.ennemi("gobelin")]              # Un ennemi de combat.
+	var e: EcranCombat = load(EcranCombat.SCENE).instantiate()                # Ouvre l'écran de combat.
+	e.rapide = true                                                           # Mode rapide.
+	e.preparer(equipe, advs, {"decor": "prairie"}, "res://assets/graphismes/lpc/personnages/hero1/standard")
+	lanceur.add_child(e)                                                      # Ajoute à l'arbre.
+	var f_heros: BarreVie = e.fiches[equipe[0]]                               # Fiche du héros.
+	var f_gob: BarreVie = e.fiches[advs[0]]                                   # Fiche du gobelin.
+	egal(BarreVie.couleur(f_heros.pv_affiche / maxf(1.0, f_heros.pv_max)), c_plein, "Fiche combat héros pleine = rouge")
+	egal(BarreVie.couleur(f_gob.pv_affiche / maxf(1.0, f_gob.pv_max)), c_plein, "Fiche combat ennemi pleine = rouge")
+	var script_heros := FileAccess.get_file_as_string("res://jeu/interface/barre_heros.gd")     # Vérifie que les deux blocs externes...
+	var script_carte := FileAccess.get_file_as_string("res://jeu/personnages/barre_vie_carte.gd")   # ... utilisent bien BarreVie.couleur.
+	verifier("BarreVie.couleur" in script_heros and "BarreVie.couleur" in script_carte, "Les barres hors combat doivent passer par BarreVie.couleur")
+	e.free()                                                                  # Nettoie l'écran de combat.

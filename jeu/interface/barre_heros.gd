@@ -1,6 +1,6 @@
 # barre_heros.gd : la BARRE DE VIE du héros sur la carte (en haut à gauche), à la place des cœurs.
 # Décision du 08/12 : une barre façon Pokémon pour tout le monde, tout le temps (en combat ET dehors) ;
-# verte, jaune sous 50 %, rouge sous 25 % (mêmes couleurs que les fiches du combat : BarreVie.couleur) ;
+# rouge partout, plus sombre à 25 % ou moins (mêmes couleurs que les fiches du combat : BarreVie.couleur) ;
 # les chiffres seulement pour le héros (« 45 / 60 »). L'armure : une petite icône et son nombre, s'il y en a.
 # La barre GLISSE vers la nouvelle valeur (comme en combat) au lieu de sauter.
 
@@ -99,5 +99,5 @@ func _dessiner() -> void:
 	var p := part()
 	if p > 0.0:
 		var plein := Rect2(zone.position, Vector2(maxf(1.0, zone.size.x * p), zone.size.y))
-		barre.draw_rect(plein, BarreVie.couleur(p))                         # Vert, jaune ou rouge.
+		barre.draw_rect(plein, BarreVie.couleur(p))                         # Rouge normal, ou rouge sombre sous 25 %.
 		barre.draw_rect(Rect2(plein.position, Vector2(plein.size.x, 1)), Color(1, 1, 1, 0.35))   # Le reflet.

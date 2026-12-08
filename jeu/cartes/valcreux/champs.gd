@@ -312,28 +312,42 @@ func _vie_de_ferme() -> void:  # La porcherie et la charrette de foin.
 		foin.texte_perso = "La charrette de la moisson. Margot Gaudin dit qu'il faut tout rentrer avant les pluies d'automne."
 
 
-# Derrière la porcherie et le poulailler, les grands arbres de la forêt cachaient les enclos : on les remplace par des buissons.
+# Devant la porcherie, le poulailler et les clôtures d'enclos : aucun arbre ni grand buisson ne doit cacher une clôture.
 # (Fait APRÈS la forêt, pour ne pas changer le hasard : le reste de la carte reste exactement le même.)
 func _degager_porcherie() -> void:
 	var zones_enclos := [
-		Rect2i(PORCHERIE.position.x - 1, PORCHERIE.end.y, PORCHERIE.size.x + 2, 4),
-		Rect2i(POULAILLER.position.x - 1, POULAILLER.end.y, POULAILLER.size.x + 2, 4),
+		Rect2i(PORCHERIE.position.x - 1, PORCHERIE.end.y, PORCHERIE.size.x + 2, 4),   # Sous la porcherie.
+		Rect2i(POULAILLER.position.x - 1, POULAILLER.end.y, POULAILLER.size.x + 2, 4), # Sous le poulailler.
 	]
+	var hauts := ["chene", "sapin", "arbre_rond", "jeune_arbre", "pommier", "buisson", "buisson_feuillu"]   # Arbres et grands buissons.
+	var clotures: Array[Decor] = []                           # Toutes les clôtures et portails d'enclos (hors barrière est en x = 39).
+	for n in get_children():                                  # On repère d'abord les clôtures d'enclos.
+		if n is Decor and not n is Animal and (n as Decor).type in ["cloture_h", "cloture_v", "cloture_coin", "portail"]:
+			if (n as Decor).case_ancrage().x < 39:            # Exclut la barrière fermée au bord est de la carte.
+				clotures.append(n as Decor)                   # Clôture d'enclos ajoutée.
 	for n in get_children():                                  # Chaque objet de la carte...
-		if not (n is Decor and not n is Animal and n.type in ["chene", "sapin", "arbre_rond", "jeune_arbre", "pommier"]):
+		if not (n is Decor and not n is Animal and (n as Decor).type in hauts):
 			continue
-		var c: Vector2i = n.case_ancrage()                    # ... un grand arbre derrière un enclos :
-		if zones_enclos.any(func(z): return z.has_point(c)):
-			n.free()                                          #   enlevé (il rend sa case),
-			occuper(c, self)                                  #   la case reste bloquée (c'est toujours la forêt),
-			Decor.poser(self, "buisson_rond", c, 0)           #   et un buisson pousse à sa place.
-	for c in [Vector2i(12, 27), Vector2i(12, 28), Vector2i(13, 28), Vector2i(14, 28), Vector2i(15, 28), Vector2i(16, 28), Vector2i(16, 27), Vector2i(17, 28), Vector2i(18, 28), Vector2i(19, 27), Vector2i(19, 28)]:
-		var occ = occupants.get(c)                            # Passage du portail de la porcherie dégagé APRÈS la forêt (sans changer hasard).
-		if occ == self:
-			liberer(c, self)
+		var d := n as Decor                                   # L'arbre ou grand buisson examiné.
+		var c: Vector2i = d.case_ancrage()                    # Sa case d'ancrage.
+		var rd: Rect2 = d.rect_dessin()                       # Son rectangle visible en pixels.
+		var devant_cloture := clotures.any(func(cl: Decor): return d.global_position.y >= cl.global_position.y and rd.intersects(cl.rect_dessin()))   # Cache une clôture devant ou à hauteur.
+		if devant_cloture or zones_enclos.any(func(z): return z.has_point(c)):
+			d.free()                                          # Enlevé (il rend sa case).
+			occuper(c, self)                                  # La case reste bloquée (c'est toujours la forêt).
+			Decor.poser(self, "buisson_rond", c, 0)           # Un petit buisson rond (1 case) pousse à sa place.
+	var a_degager: Array[Vector2i] = [                        # Passage devant la porcherie et rangée juste sous le poulailler (pour voir les clôtures et portails).
+		Vector2i(12, 27), Vector2i(12, 28), Vector2i(13, 28), Vector2i(14, 28), Vector2i(15, 28), Vector2i(16, 28), Vector2i(16, 27), Vector2i(17, 28), Vector2i(18, 28), Vector2i(19, 27), Vector2i(19, 28),
+	]
+	for x in range(POULAILLER.position.x - 1, POULAILLER.end.x + 1):   # Toute la rangée juste sous la clôture du poulailler (y = 27)...
+		a_degager.append(Vector2i(x, POULAILLER.end.y))       # ... reste dégagée (pas de buisson collé devant la clôture).
+	for c in a_degager:                                       # Libère les buissons ou souches de ces cases (sans changer hasard).
+		var occ = occupants.get(c)                            # Occupant actuel de la case.
+		if occ == self:                                       # Case bloquée par la forêt seule :
+			liberer(c, self)                                  #   on la rend libre.
 		elif occ is Decor and not (occ as Decor).type.begins_with("cloture") and not (occ as Decor).type.begins_with("portail"):
-			occ.free()
-			liberer(c, self)
+			occ.free()                                        # Enlève le buisson ou décor gênant.
+			liberer(c, self)                                  # Et libère la case.
 
 func _rive_ouest() -> void:  # De l'autre côté du ruisseau : le coin calme (verger, ruches, ponton, secret).
 	# 5. Le pont de bois LARGE (la route fait 2 cases) : rangées 15 et 16, centré sur le ruisseau.
@@ -429,7 +443,6 @@ func _foret() -> void:
 	var groupes := [
 		[Vector2i(13, 2), Vector2i(12, 4), Vector2i(14, 1)],    # Entre le ruisseau et la route.
 		[Vector2i(4, 4), Vector2i(1, 4), Vector2i(5, 2), Vector2i(6, 5)],        # Le coin nord-ouest, au-dessus de l'étang.
-		[Vector2i(16, 25), Vector2i(18, 24), Vector2i(19, 26), Vector2i(14, 25)],  # Le fond, sous les champs.
 		[Vector2i(37, 8), Vector2i(38, 10), Vector2i(37, 15)],                    # Au bout du chemin des champs.
 	]
 	for g in groupes:

@@ -1,6 +1,6 @@
 # barre_vie_carte.gd : petite barre de vie affichée sur la CARTE au-dessus des monstres et des compagnons blessés.
 # Cachée quand ils sont en pleine forme (PV >= PV max) ; visible dès qu'ils perdent des PV, sans chiffres.
-# Reprend exactement les couleurs de jeu/combat/barre_vie.gd : vert (> 50 %), jaune (25-50 %), rouge (<= 25 %).
+# Reprend exactement les couleurs de jeu/combat/barre_vie.gd : rouge (> 25 %), rouge sombre de danger (<= 25 %).
 
 class_name BarreVieCarte                                            # Utilisable partout sous le nom « BarreVieCarte ».
 extends Node2D                                                      # Un dessin 2D accroché au personnage ou au monstre.
@@ -46,9 +46,9 @@ func largeur_remplie() -> float:
 	return maxf(1.0, LARGEUR * p)                                   # Au moins 1 pixel visible tant qu'il reste de la vie.
 
 
-# Couleur de la barre selon la vie restante (réutilise BarreVie.couleur : rouge à 25 % ou moins).
+# Couleur de la barre selon la vie restante (réutilise BarreVie.couleur : rouge normal, ou sombre à 25 % ou moins).
 func couleur_actuelle() -> Color:
-	return BarreVie.couleur(part())                                 # Vert (> 50 %), jaune (25-50 %), rouge (<= 25 %).
+	return BarreVie.couleur(part())                                 # Rouge vif (> 25 %) ou rouge sombre (<= 25 %).
 
 
 # Rectangle intérieur de la barre (centré en largeur, posé juste au-dessus du point (0, 0)).
@@ -69,5 +69,5 @@ func _draw() -> void:
 	var largeur := largeur_remplie()                                # Largeur colorée selon les PV restants.
 	if largeur > 0.0:                                               # S'il reste au moins un peu de vie :
 		var plein := Rect2(fond.position, Vector2(largeur, HAUTEUR))  # Rectangle de la vie restante.
-		draw_rect(plein, couleur_actuelle())                        # Remplissage vert, jaune ou rouge.
+		draw_rect(plein, couleur_actuelle())                        # Remplissage rouge (ou rouge sombre sous 25 %).
 		draw_rect(Rect2(plein.position, Vector2(plein.size.x, 1.0)), Color(1.0, 1.0, 1.0, 0.35))   # Petit reflet clair en haut.

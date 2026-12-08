@@ -7,6 +7,8 @@
 class_name JukeBox    # Utilisable partout sous le nom « JukeBox ».
 extends CanvasLayer   # Une couche d'affichage, au-dessus du jeu.
 
+const CadreListe := preload("res://jeu/interface/cadre_liste.gd")   # Largeur fixe commune avec « Se rendre ».
+
 const OR := Color(0.78, 0.64, 0.38)            # Le doré des bordures (comme les autres fenêtres).
 const OR_CLAIR := Color(0.95, 0.8, 0.45)       # Le doré du titre et du morceau choisi.
 const TEXTE := Color(0.98, 0.93, 0.8)          # Le texte normal (crème).
@@ -78,7 +80,7 @@ func _construire() -> void:
 	colonne.add_child(liste)
 	aide = _texte("◄ ► changer      Entrée jouer / arrêter      Échap fermer", TEXTE_PALE, 9)   # Les touches.
 	colonne.add_child(aide)
-	var largeur_colonne := _largeur_fixe()              # Largeur constante d'après le titre le plus long.
+	var largeur_colonne := CadreListe.largeur_fixe(titre, aide, morceaux)   # Largeur constante d'après le titre le plus long.
 	var largeur_cadre := minf(largeur_colonne + marge * 2.0 + 4.0, LARGEUR_MAX)   # Plafond dans l'écran.
 	cadre.custom_minimum_size.x = largeur_cadre         # Le cadre ne rétrécit ni ne grandit quand on change de morceau.
 	colonne.custom_minimum_size.x = largeur_cadre - marge * 2.0 - 4.0
@@ -88,17 +90,6 @@ func _construire() -> void:
 		lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	aide.custom_minimum_size.x = colonne.custom_minimum_size.x
 	aide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-
-
-# Calcule la largeur fixe nécessaire pour contenir tous les noms de morceaux sans déformer le cadre.
-func _largeur_fixe() -> float:
-	var police := titre.get_theme_font("font")          # La police du menu.
-	var max_l := police.get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Reglages.police(14)).x   # Le titre.
-	max_l = maxf(max_l, police.get_string_size(aide.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Reglages.police(9)).x)   # L'aide.
-	for m in morceaux:                                  # Chaque morceau...
-		max_l = maxf(max_l, police.get_string_size("◄   %s   ►" % m[0], HORIZONTAL_ALIGNMENT_LEFT, -1, Reglages.police(12)).x)
-		max_l = maxf(max_l, police.get_string_size("» %s «" % m[0], HORIZONTAL_ALIGNMENT_LEFT, -1, Reglages.police(9)).x)
-	return ceilf(max_l) + Reglages.taille_interface(12)   # Arrondi avec marge de confort.
 
 
 # Un texte centré, d'une couleur et d'une taille (prévue en « petit », agrandie selon le réglage).

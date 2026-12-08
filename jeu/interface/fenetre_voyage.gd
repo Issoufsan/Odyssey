@@ -6,6 +6,8 @@
 class_name FenetreVoyage   # Utilisable partout sous le nom « FenetreVoyage ».
 extends CanvasLayer        # Une couche d'affichage, au-dessus du jeu.
 
+const CadreListe := preload("res://jeu/interface/cadre_liste.gd")   # Largeur fixe commune avec le juke-box.
+
 const OR := Color(0.78, 0.64, 0.38)                                                # Le doré des bordures (comme le juke-box).
 const OR_CLAIR := Color(0.95, 0.8, 0.45)                                           # Le doré du titre et du choix.
 const TEXTE_PALE := Color(0.7, 0.66, 0.6)                                          # Le texte secondaire.
@@ -94,7 +96,7 @@ func _construire() -> void:
 	colonne.add_child(liste)                                        # (ajouté)
 	var bas := _texte("↑ ↓ choisir      Entrée partir      Échap fermer", TEXTE_PALE, 9)   # Les touches.
 	colonne.add_child(bas)                                          # (ajouté)
-	var largeur_colonne := _largeur_fixe(titre, bas)                # Largeur constante calculée sur le texte le plus long.
+	var largeur_colonne := CadreListe.largeur_fixe(titre, bas, lieux, Reglages.taille_interface(48))   # Largeur constante calculée sur le texte le plus long.
 	var largeur_cadre := minf(largeur_colonne + marge * 2.0 + 4.0, LARGEUR_MAX)            # Largeur totale du cadre.
 	cadre.custom_minimum_size.x = largeur_cadre                     # Empêche le cadre de grandir ou rétrécir.
 	colonne.custom_minimum_size.x = largeur_cadre - marge * 2.0 - 4.0                      # Largeur interne disponible.
@@ -116,18 +118,6 @@ func _icone_carte() -> TextureRect:
 	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED     # ... centrée sans déformation...
 	tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST          # ... en pixels nets.
 	return tex                                                      # Renvoyée.
-
-
-# Calcule la plus grande largeur parmi tous les choix possibles, pour garder une fenêtre de taille fixe.
-func _largeur_fixe(titre: Label, bas: Label) -> float:
-	var police := titre.get_theme_font("font")                      # La police utilisée par les étiquettes.
-	var max_l := police.get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Reglages.police(14)).x + Reglages.taille_interface(48)   # Titre + 2 icônes.
-	max_l = maxf(max_l, police.get_string_size(bas.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Reglages.police(9)).x)   # Ligne d'aide.
-	for lieu in lieux:                                              # Pour chaque destination possible :
-		var l_choix := police.get_string_size("◄   %s   ►" % lieu[0], HORIZONTAL_ALIGNMENT_LEFT, -1, Reglages.police(12)).x   # Largeur sélectionnée...
-		var l_liste := police.get_string_size("» %s «" % lieu[0], HORIZONTAL_ALIGNMENT_LEFT, -1, Reglages.police(9)).x       # ... et dans la liste.
-		max_l = maxf(max_l, maxf(l_choix, l_liste))                 # Garde le maximum.
-	return ceilf(max_l) + Reglages.taille_interface(12)             # Arrondi avec petite marge de confort.
 
 
 # Un texte centré, d'une couleur et d'une taille (prévue en « petit », agrandie selon le réglage).

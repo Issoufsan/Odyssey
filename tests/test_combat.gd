@@ -219,9 +219,9 @@ func test_barre_de_vie_glisse_jusqu_a_la_valeur() -> void:
 		f._process(1.0 / 60.0)
 	egal(f.pv_affiche, 30.0, "La barre doit finir exactement à la nouvelle valeur")
 	egal(f.etiquette_valeur.text, "PV 30 / 60", "Le texte des PV doit finir à la bonne valeur")
-	egal(BarreVie.couleur(0.9), Color(0.3, 0.85, 0.35), "Plus de la moitié : vert")
-	egal(BarreVie.couleur(0.35), Color(0.95, 0.8, 0.2), "Entre 20 et 50 % : jaune")
-	egal(BarreVie.couleur(0.1), Color(0.9, 0.25, 0.2), "Moins de 20 % : rouge")
+	egal(BarreVie.couleur(0.9), BarreVie.ROUGE_NORMAL, "Plus de la moitié : rouge normal")
+	egal(BarreVie.couleur(0.35), BarreVie.ROUGE_NORMAL, "Entre 25 et 50 % : rouge normal")
+	egal(BarreVie.couleur(0.1), BarreVie.ROUGE_DANGER, "Moins de 25 % : rouge sombre de danger")
 	f.definir_pv(-50)
 	for i in 120:
 		f._process(1.0 / 60.0)
@@ -414,7 +414,7 @@ func test_regle_des_coeurs() -> void:
 	EtatHeros.reinitialiser()
 
 
-# Décision du 08/12 : plus de cœurs, la BARRE seule (verte, jaune sous 50 %, rouge sous 25 %) ; la fiche tremble après un gros coup.
+# Rouge partout (plus sombre sous 25 % pour le danger) ; la fiche tremble après un gros coup.
 func test_fiche_avec_coeurs_et_tremblement() -> void:
 	var heros := Combattant.heros_de_test()
 	var equipe: Array[Combattant] = [heros]
@@ -424,9 +424,9 @@ func test_fiche_avec_coeurs_et_tremblement() -> void:
 	verifier(f.get("coeurs") == null, "Plus de cœurs sur la fiche du héros (la barre suffit)")
 	egal(f.etiquette_valeur.text, "PV 60 / 60", "Le héros garde ses chiffres")
 	verifier(not e.fiches[adversaires[0]].etiquette_valeur.visible, "Un ennemi n'a pas de chiffres (seulement sa barre)")
-	egal(BarreVie.couleur(0.6), Color(0.3, 0.85, 0.35), "Plus de la moitié : vert")
-	egal(BarreVie.couleur(0.4), Color(0.95, 0.8, 0.2), "Sous 50 % : jaune")
-	egal(BarreVie.couleur(0.22), Color(0.9, 0.25, 0.2), "Sous 25 % : rouge (décision du 08/12)")
+	egal(BarreVie.couleur(0.6), BarreVie.ROUGE_NORMAL, "Plus de la moitié : rouge normal")
+	egal(BarreVie.couleur(0.4), BarreVie.ROUGE_NORMAL, "Entre 25 et 50 % : rouge normal")
+	egal(BarreVie.couleur(0.22), BarreVie.ROUGE_DANGER, "Sous 25 % : rouge sombre de danger")
 	var place := f.position
 	e._encaisser(heros, {"rate": false, "degats": 25, "multiplicateur": 1.0, "critique": false}, Attaque.creer("Test", Elements.NEUTRE, 1, 100))
 	verifier(f.tremble, "Un gros coup (25 PV sur 60) doit faire trembler la fiche")
