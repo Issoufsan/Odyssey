@@ -2,6 +2,8 @@
 rem Jouer.bat (collaborateur) : met le jeu a jour avec la derniere version STABLE, puis le lance.
 cd /d "%~dp0"
 rem 1) Range d'abord tes rapports (sinon la mise a jour pourrait les bloquer).
+git config user.name >nul 2>nul || git config user.name "Yanis"
+git config user.email >nul 2>nul || git config user.email "yanis@testeur.odyssey"
 git add RAPPORTS.md rapports_medias >nul 2>nul
 git commit -q -m "Rapport du collaborateur (brouillon)" >nul 2>nul
 rem 2) Prend la derniere version stable ; RAPPORTS.md se fusionne tout seul (les lignes des deux sont gardees).
