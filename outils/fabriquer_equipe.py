@@ -1,0 +1,72 @@
+# fabriquer_equipe.py : fabrique le site « Équipe d'Odyssey » (lecture seule, pour les testeurs) à partir de RAPPORTS.md.
+# Il lit les tableaux de RAPPORTS.md (testeurs, qui teste quoi, rotation, à tester, journal des rapports)
+# et écrit outils/equipe_site/index.html (la mise en page est dans outils/equipe_modele.html).
+# Claude publie ensuite ce fichier comme page claude.ai, à chaque fusion de rapports ou mise à jour du tableau.
+# Lancer : python outils/fabriquer_equipe.py
+import datetime                     # La date de fabrication.
+import json                         # Pour mettre les données dans la page.
+import re                           # Pour lire les tableaux du fichier.
+from pathlib import Path            # Les chemins de fichiers.
+
+RACINE = Path(__file__).resolve().parent.parent      # Le dossier du projet.
+SOURCE = RACINE / "RAPPORTS.md"                      # Le tableau commun : la seule source du site.
+MODELE = RACINE / "outils" / "equipe_modele.html"    # La mise en page (HTML + CSS + script).
+SORTIE = RACINE / "outils" / "equipe_site" / "index.html"   # Le site fabriqué (ignoré par git).
+
+
+# Coupe une ligne de tableau Markdown « | a | b | » en cellules ["a", "b"].
+def cellules(ligne: str) -> list:
+    return [c.strip() for c in ligne.strip().strip("|").split("|")]
+
+
+# Enlève la mise en forme Markdown simple (**gras**, `code`, [texte](lien)) : la page n'affiche que du texte.
+def texte(md: str) -> str:
+    md = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", md)   # [texte](lien) -> texte
+    return md.replace("**", "").replace("`", "").strip()
+
+
+# Les lignes d'un tableau qui suit un titre de partie (« ## ... ») : liste de listes de cellules, sans l'en-tête.
+def tableau(md: str, titre: str) -> list:
+    partie = md.split(titre, 1)[1].split("\n## ", 1)[0]          # Le texte de la partie seulement.
+    lignes = [l for l in partie.splitlines() if l.startswith("|")]
+    return [cellules(l) for l in lignes[2:]]                      # Saute l'en-tête et la ligne « |---| ».
+
+
+# Lit tout ce que le site affiche.
+def lire() -> dict:
+    md = SOURCE.read_text(encoding="utf-8").replace("\r\n", "\n")
+    # 1) Qui teste quoi : la 1re colonne est vide quand la ligne continue le testeur du dessus.
+    zones, qui = {}, ""
+    for c in tableau(md, "## 🗺️ QUI TESTE QUOI"):
+        if c[0]:
+            qui = texte(c[0])
+        zones.setdefault(qui, []).append({"quoi": texte(c[1]), "aller": texte(c[2]) if len(c) > 2 else ""})
+    # 2) La rotation en cours.
+    m = re.search(r"\*\*Rotation n° (\d+)\*\* : ([^\n]+)", md)
+    rotation = {"num": m.group(1), "jusqua": texte(m.group(2)).rstrip(".")} if m else {"num": "1", "jusqua": ""}
+    # 3) À tester : « - **Prénom** : ce qu'il faut faire » (un même point peut viser deux prénoms : « Denis et Nassim »).
+    partie = md.split("## 🧪 À TESTER", 1)[1].split("\n## ", 1)[0]
+    version = re.search(r"\(([^)]+)\)", partie.splitlines()[0])
+    a_tester = []
+    for qui_md, quoi in re.findall(r"^- \*\*([^*]+)\*\* : (.+)$", partie, re.M):
+        a_tester.append({"qui": [p.strip() for p in re.split(r" et |, ", qui_md)], "quoi": texte(quoi)})
+    # 4) Le journal des rapports.
+    noms = ["num", "date", "par", "gravite", "quoi", "pris_par", "le", "etat"]
+    journal = [dict(zip(noms, [texte(x) for x in c])) for c in tableau(md, "## 📜 JOURNAL DES RAPPORTS") if len(c) == 8]
+    return {
+        "zones": zones, "rotation": rotation, "a_tester": a_tester,
+        "version": version.group(1) if version else "", "journal": journal,
+        "fabrique": datetime.datetime.now().strftime("%d/%m à %H:%M"),
+    }
+
+
+# Met les données dans le modèle et écrit le site.
+def main() -> None:
+    donnees = json.dumps(lire(), ensure_ascii=False).replace("</", "<\\/")   # « </ » couperait la balise <script>.
+    SORTIE.parent.mkdir(parents=True, exist_ok=True)
+    SORTIE.write_text(MODELE.read_text(encoding="utf-8").replace("/*DONNEES*/null", donnees), encoding="utf-8")
+    print("Site de l'équipe fabriqué :", SORTIE)
+
+
+if __name__ == "__main__":
+    main()

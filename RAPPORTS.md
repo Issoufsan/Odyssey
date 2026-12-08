@@ -1,6 +1,7 @@
 # 📋 Tableau de l'équipe Odyssey
 
 > **À LIRE SEULEMENT.** Ce tableau est tenu par Issouf et Claude. Si un testeur le modifie, ses changements sont **effacés** à son prochain `Jouer.bat` et ne sont jamais envoyés.
+> 🌐 **Plus lisible (téléphone aussi) : le site de l'équipe** : https://claude.ai/artifact/RqiP1Bt1yNYY7cu9dceNEy
 > **Pour écrire un rapport** : ton fichier à toi, `rapports/<ton prénom>.md`, puis `Envoyer_rapport.bat`.
 
 | Testeur | Son fichier de rapport | Ses images |
@@ -15,6 +16,10 @@
 ---
 
 ## 🗺️ QUI TESTE QUOI : un bac à sable n'a qu'un seul testeur
+
+**Rotation n° 1** : valable jusqu'à la prochaine version (0.2).
+
+**Comment marche la rotation :** à chaque nouvelle version, les zones tournent d'un cran : celles de Yanis passent à Denis, celles de Denis à Nassim, celles de Nassim à Yanis. Quand on teste toujours le même endroit, on s'habitue et on ne voit plus ses défauts : des yeux neufs trouvent d'autres bugs. **Exception :** un bug encore ouvert reste à celui qui l'a signalé, pour qu'il vérifie lui-même la correction.
 
 Pour y aller : la touche indiquée, ou le terminal (`²`) puis `aller bac <nom>`. Un bug vu ailleurs que chez toi : note-le quand même, en une ligne.
 
@@ -52,15 +57,16 @@ Pour y aller : la touche indiquée, ou le terminal (`²`) puis `aller bac <nom>`
 ## 📜 JOURNAL DES RAPPORTS : ce que chacun a signalé, et ce qu'on en a fait
 
 Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de la personne.
+**Gravité :** 🔴 bloquant (on ne peut plus jouer) · 🟠 gênant · 🟢 détail. Les testeurs peuvent la proposer ; Claude donne le numéro et fixe la gravité.
 **État :** ✅ corrigé · 🔨 en cours · ⬜ noté, à faire · ⏸️ mis de côté · 🚫 pas un bug (expliqué)
 
-| Signalé le | Par | Ce qui a été signalé | Pris en compte par | Le | État |
-|---|---|---|---|---|---|
-| 09/12 | Issouf | Le défilement ne correspond pas à ce qu'on voit (vidéo) | Claude | 09/12 | ⬜ reçu, à regarder à la reprise |
-| 08/12 | Issouf | Lysa nous suit, mais ce n'est ni naturel ni réaliste | Claude | 08/12 | ⬜ dans les prochaines étapes (`docs/OBJECTIF_V1.md`) |
-| 08/12 | Issouf | L'ombre de l'objet poussé ne le suit pas | Claude | 08/12 | ✅ corrigé, test ajouté |
-| 08/12 | Yanis | La barre rapide cache le texte des dialogues | Gemini, relu par Claude | 08/12 soir | ✅ cachée pendant les dialogues |
-| 08/12 | Yanis | « 4 mains » quand on porte un objet | Gemini, relu par Claude | 08/12 soir | ✅ seulement les bras levés |
-| 08/12 | Yanis | En combat, le héros ne regarde pas l'ennemi | Claude | 08/12 soir | 🚫 il le regarde ; seule l'animation « touché » est de face (limite des images LPC) |
+| N° | Signalé le | Par | Gravité | Ce qui a été signalé | Pris en compte par | Le | État |
+|---|---|---|---|---|---|---|---|
+| #6 | 09/12 | Issouf | 🟠 | Le défilement ne correspond pas à ce qu'on voit (vidéo) | Claude | 09/12 | ⬜ reçu, à regarder à la reprise |
+| #5 | 08/12 | Issouf | 🟠 | Lysa nous suit, mais ce n'est ni naturel ni réaliste | Claude | 08/12 | ⬜ dans les prochaines étapes (`docs/OBJECTIF_V1.md`) |
+| #4 | 08/12 | Issouf | 🟢 | L'ombre de l'objet poussé ne le suit pas | Claude | 08/12 | ✅ corrigé, test ajouté |
+| #3 | 08/12 | Yanis | 🟠 | La barre rapide cache le texte des dialogues | Gemini, relu par Claude | 08/12 soir | ✅ cachée pendant les dialogues |
+| #2 | 08/12 | Yanis | 🟢 | « 4 mains » quand on porte un objet | Gemini, relu par Claude | 08/12 soir | ✅ seulement les bras levés |
+| #1 | 08/12 | Yanis | 🟢 | En combat, le héros ne regarde pas l'ennemi | Claude | 08/12 soir | 🚫 il le regarde ; seule l'animation « touché » est de face (limite des images LPC) |
 
 Rapports plus anciens : `archives/rapports_anciens.md` (Issouf), `archives/rapports_yanis.md` (Yanis).

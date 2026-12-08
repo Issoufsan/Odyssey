@@ -40,6 +40,8 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
 
 ## 3. Lire les réponses de l'équipe
 
+- **Le site de l'équipe** (qui teste quoi, à tester, tous les rapports et ce qu'ils sont devenus) : https://claude.ai/artifact/RqiP1Bt1yNYY7cu9dceNEy
+
 - Les réponses sont ajoutées **juste sous tes points**, sur des lignes qui commencent par **`→`**.
 - Tu les verras automatiquement la prochaine fois que tu lanceras **`Jouer.bat`**.
 
