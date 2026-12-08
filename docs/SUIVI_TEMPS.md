@@ -3,7 +3,14 @@
 Calculé automatiquement depuis l'historique des conversations (`outils/suivi_temps.py`).
 Une pause de plus de 30 minutes coupe une séance. Le temps où tu testes le jeu seul n'est pas compté.
 
-**Temps total : 28 h 36** (sur 6 jours)
+**Temps total : 29 h 10** (sur 6 jours)
+
+## Estimation : jusqu'au prologue jouable (version 0.4)
+
+- Estimé le 08/12/2026 : **≈ 50 à 80 h de travail**, soit **2 à 4 semaines** au rythme actuel (≈ 5 h par jour de séance).
+- Reste surtout le CONTENU : ouverture animée, étapes 1 à 10 de l'histoire, Bois des Murmures, Crypte, Gardien, Système, Sept, grand menu (Tab), polissage.
+- Règle (08/12) : la liste de la version en cours est FIXÉE ; tes nouvelles idées attendent la validation de la version (`docs/OBJECTIF_V1.md`).
+- Prochaine estimation, plus sûre : à la sortie de la 0.2.
 
 | Jour | Séances | Temps |
 |---|---|---|
@@ -12,4 +19,4 @@ Une pause de plus de 30 minutes coupe une séance. Le temps où tu testes le jeu
 | 05/12/2026 | 07:38–08:30, 09:40–09:40, 12:31–13:22, 17:31–18:18, 22:31–23:38 | 3 h 36 |
 | 06/12/2026 | 03:31–04:18, 08:31–09:05, 16:07–16:19, 21:58–22:16 | 1 h 51 |
 | 07/12/2026 | 18:18–22:44, 23:18–00:06 | 5 h 14 |
-| 08/12/2026 | 00:40–03:44, 04:39–04:39, 09:14–10:10, 10:59–14:30 | 7 h 31 |
+| 08/12/2026 | 00:40–03:44, 04:39–04:39, 09:14–10:10, 10:59–15:04 | 8 h 05 |

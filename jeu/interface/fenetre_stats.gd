@@ -236,14 +236,8 @@ func texte_effets() -> String:
 	var e := valeur_prevue("endurance")
 	var s := valeur_prevue("esprit")
 	var pv := EtatHeros.coeurs_max * EtatHeros.PV_PAR_COEUR + Progression.bonus_pv_pour(e)   # Les cœurs + l'Endurance.
-	return "Vie %d PV (%s cœurs) · PM %d · Coups +%d · Sorts +%d · Défense %d / éléments %d · Vitesse %d · Critique +%d %%" % [
-		pv, _demi(pv), Progression.pm_max_pour(s), f, s, e, s, a, Progression.bonus_critique_pour(a)]
-
-
-# Un nombre de cœurs écrit avec la moitié (« 3 », « 3,5 »).
-func _demi(pv: int) -> String:
-	var demi := pv / (EtatHeros.PV_PAR_COEUR / 2)
-	return str(demi / 2) + (",5" if demi % 2 == 1 else "")
+	return "Vie %d PV · PM %d · Coups +%d · Sorts +%d · Défense %d / éléments %d · Vitesse %d · Critique +%d %%" % [
+		pv, Progression.pm_max_pour(s), f, s, e, s, a, Progression.bonus_critique_pour(a)]
 
 
 # Ajoute un point (en attente) à la stat choisie, s'il en reste.

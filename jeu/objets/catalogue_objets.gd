@@ -48,7 +48,7 @@ const OBJETS := {
 	# ============================================================ POTIONS ET HERBES
 	"potion_soin": {"nom": "Potion de soin", "pluriel": "Potions de soin", "categorie": "potion", "max": POTION, "soin": 20,
 		"icone": RPG + "P_Red01.png", "region": CARRE_RPG,
-		"description": "Une fiole rouge préparée par Ysolde. Rend un cœur entier."},
+		"description": "Une fiole rouge préparée par Ysolde. Rend 20 PV."},
 	"sauge": {"nom": "Feuille de sauge", "pluriel": "Feuilles de sauge", "categorie": "materiau", "max": PETIT,
 		"icone": RPG + "I_Leaf.png", "region": CARRE_RPG,
 		"description": "Une feuille de sauge du jardin d'Ysolde. Elle entre dans les remèdes."},

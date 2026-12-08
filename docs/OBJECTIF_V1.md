@@ -94,6 +94,10 @@
 | 0.5 | La Guilde | Vieille Route (plusieurs zones + relais), quartier de la Guilde, rang E, carte du monde, Lysa, 1re Brèche en équipe, Jin, amélioration avec les minerais. |
 | 0.6 | Chapitre 1 | Le reste du chapitre 1 : missions de la Guilde, Gorn et ses gobelins, fin du chapitre. |
 | 1.0 | Version 1 | Tout est peaufiné : sons, musiques, effets, détails vivants partout, aucun bug connu. |
+**Numéros de version (ta règle du 08/12)** :
+- **v1** = le chapitre 1 complet, tout ce qui était prévu, sans bug visible ; **v1.x** = de vrais changements (on reste au chapitre 1) ; **v1.x.y** = petits correctifs rapides (développement, corrections).
+- **v2** = le chapitre 2 complet, et ainsi de suite jusqu'à **v6**. Après la v6, les numéros ne suivent plus les chapitres (extensions de la carte, mode en ligne...).
+- Avant la v1 : les versions 0.1 à 0.6 du tableau ci-dessus.
 
 **Pour passer à la version suivante, il faut :**
 1. tout ce qui est écrit dans la ligne de la version est **jouable du début à la fin** ;
@@ -113,8 +117,9 @@
 ---
 
 ## ⏭️ PROCHAINES ÉTAPES (dans l'ordre, mises à jour à chaque étape)
-1. ⬜ **Écran de combat** au bac à sable (F4) : menu en croix à 2 niveaux (ZQSD, E, A retour, Tab objets, Échap fuir), barre de vie façon Pokémon, ordre des tours.
-2. ⬜ **Barre de vie partout** à la place des cœurs (aussi en haut à gauche, dehors).
+> 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).
+1. ✅ **Écran de combat** (F4) : menu en croix à 2 niveaux (ZQSD choisit, E ouvre / attaque, A retour, Tab objets, Échap ×2 fuir), bulle de détails, ordre des tours en haut, plus de grand panneau en bas. ⬜ Reste : placement selon la situation (face à face / Pokémon / groupe) et décor selon le lieu.
+2. ✅ **Barre de vie** à la place des cœurs : en haut à gauche dehors (chiffres + armure) et sur les fiches du combat ; rouge sous 25 %. ⬜ Reste : une petite barre au-dessus des monstres et de Lysa sur la carte (quand ils sont blessés ?).
 3. ⬜ **Compagnons** : ✅ bac à sable (Lysa suit, parle, cadeau, attendre) → ⬜ combat à plusieurs, **chef d'équipe**, onglet **« Équipe »** dans le grand menu (à confirmer).
 4. ⬜ **Personnages choisis** (Jin A, Lysa C, Sept AB1) posés au village d'essai ; puis d'autres propositions plus « manga » (Gemini).
 5. ✅ **Gemini** : Tab qui complète les commandes du terminal ; barrière de l'énigme plus claire (rune + message).
@@ -154,6 +159,14 @@
 ## 💡 IDÉES (pas encore décidées)
 
 > Ajoute ici tes idées : on décidera ensemble quand les faire.
+- (08/12) **Réalisme, pour PLUS TARD** (ta réponse à la question 2 ; on peut déjà préparer de petits choix sur le site quand tu as le temps, sans faire le gros) :
+  - **vent** (arbres, herbes, linge, fumée, plus fort à l'orage) : un effet de rendu (shader), **≈ 4 à 6 h** ;
+  - **sol mouillé et traces** (pas dans la boue et la neige, reflets dans les flaques) ;
+  - **lumière par les fenêtres** des maisons, qui tourne avec l'heure ;
+  - **animations des personnages** (s'asseoir, manger, travailler, dormir) : d'abord un essai au bac à sable, pour voir si c'est faisable ;
+  - **saisons** : à essayer seulement s'il y a assez d'images LPC ;
+  - **expressions des personnages** (sur le personnage lui-même ou en portrait) : à essayer au bac à sable ;
+  - **villageois qui se souviennent** (de tes actes, rumeurs) : surtout de l'écriture.
 - (08/12) Effets lumineux : lampes qui s'allument et s'éteignent dans certains lieux et sur les routes ; améliorer les effets en général (au bac à sable d'abord ; pour plus tard ou le MODE AUTO).
 - (08/12) Histoire : propositions de Gemini pour Gorn et la Brèche Rouge, quand on reprendra l'histoire.
 - Une barre, pour recuperer de la force, pour courir. En gros, ne pas pouboir courir à l'infini, cela rendra le jeu plus réaliste?

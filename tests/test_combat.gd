@@ -120,6 +120,8 @@ func test_ordre_des_tours_selon_la_vitesse() -> void:
 func test_victoire_xp_et_pieces() -> void:
 	var heros := Combattant.heros_de_test()
 	heros.force = 999                                         # Un coup = un ennemi à terre.
+	heros.pv_max = 9999                                       # (Il peut rater un coup au hasard : il doit tenir jusqu'à la victoire.)
+	heros.pv = 9999
 	var equipe: Array[Combattant] = [heros]
 	var adversaires: Array[Combattant] = [Combattant.ennemi("loup"), Combattant.ennemi("gobelin"), Combattant.ennemi("loup")]
 	var hasard := RandomNumberGenerator.new()                 # Générateur à graine fixe pour des pièces reproductibles.
@@ -390,16 +392,13 @@ func test_regle_des_coeurs() -> void:
 	egal(EtatHeros.demi_coeurs(50), 5, "50 PV = 2 cœurs et demi")
 	egal(EtatHeros.demi_coeurs(1), 1, "1 PV : on voit encore un demi-cœur")
 	egal(EtatHeros.demi_coeurs(0), 0, "0 PV : aucun cœur")
-	var r := RangeeCoeurs.new()
-	lanceur.add_child(r)
-	r.definir(50, 60)
-	egal(r.etats(), [2, 2, 1], "50 / 60 PV : plein, plein, demi")
-	r.definir(15, 60)
-	egal(r.etats(), [2, 0, 0], "15 / 60 PV : un cœur plein (arrondi au demi-cœur au-dessus), deux vides")
-	r.definir(60, 80, 5)
-	egal(r.nombre_coeurs(), 4, "80 PV max = 4 cœurs")
-	egal(r.nombre_coeurs_armure(), 3, "5 points d'armure = 3 cœurs gris (le dernier à moitié)")
-	verifier(r.size.x > 4 * 10 + 3 * 10, "La rangée doit s'élargir avec l'armure")
+	var b := BarreHeros.new()                                 # La barre de la carte (plus de rangée de cœurs, 08/12).
+	lanceur.add_child(b)
+	b.definir(60, 80, 5)
+	verifier(b.icone_armure.visible and b.texte_armure.text == "5", "L'armure se voit à côté de la barre")
+	b.definir(60, 80, 0)
+	verifier(not b.icone_armure.visible, "Sans armure : pas d'icône")
+	b.free()
 	# L'armure retire 4 % des dégâts par point (comme Minecraft).
 	var gobelin := Combattant.ennemi("gobelin")
 	var heros := Combattant.heros_de_test()
@@ -415,27 +414,25 @@ func test_regle_des_coeurs() -> void:
 	EtatHeros.reinitialiser()
 
 
-# La fiche du héros montre des CŒURS (qui se vident avec la barre) ; elle tremble après un gros coup.
+# Décision du 08/12 : plus de cœurs, la BARRE seule (verte, jaune sous 50 %, rouge sous 25 %) ; la fiche tremble après un gros coup.
 func test_fiche_avec_coeurs_et_tremblement() -> void:
 	var heros := Combattant.heros_de_test()
 	var equipe: Array[Combattant] = [heros]
 	var adversaires: Array[Combattant] = [Combattant.ennemi("chef_gobelin")]
 	var e := _ecran(equipe, adversaires, _frapper)
 	var f: BarreVie = e.fiches[heros]
-	verifier(f.coeurs != null, "La fiche du héros doit avoir des cœurs")
-	verifier(e.fiches[adversaires[0]].coeurs == null, "La fiche d'un ennemi n'a pas de cœurs (seulement sa barre)")
-	if f.coeurs:
-		egal(f.coeurs.etats(), [2, 2, 2], "Au départ : 3 cœurs pleins")
-		verifier(Rect2(Vector2.ZERO, f.size).encloses(Rect2(f.coeurs.position, f.coeurs.size)), "Les cœurs doivent tenir dans la fiche")
-		var texte := Rect2(f.etiquette_valeur.position + Vector2(f.etiquette_valeur.size.x - 50, 0), Vector2(50, 12))
-		verifier(not texte.intersects(Rect2(f.coeurs.position, f.coeurs.size)), "Les cœurs ne doivent pas cacher « PV 60 / 60 »")
+	verifier(f.get("coeurs") == null, "Plus de cœurs sur la fiche du héros (la barre suffit)")
+	egal(f.etiquette_valeur.text, "PV 60 / 60", "Le héros garde ses chiffres")
+	verifier(not e.fiches[adversaires[0]].etiquette_valeur.visible, "Un ennemi n'a pas de chiffres (seulement sa barre)")
+	egal(BarreVie.couleur(0.6), Color(0.3, 0.85, 0.35), "Plus de la moitié : vert")
+	egal(BarreVie.couleur(0.4), Color(0.95, 0.8, 0.2), "Sous 50 % : jaune")
+	egal(BarreVie.couleur(0.22), Color(0.9, 0.25, 0.2), "Sous 25 % : rouge (décision du 08/12)")
 	var place := f.position
 	e._encaisser(heros, {"rate": false, "degats": 25, "multiplicateur": 1.0, "critique": false}, Attaque.creer("Test", Elements.NEUTRE, 1, 100))
 	verifier(f.tremble, "Un gros coup (25 PV sur 60) doit faire trembler la fiche")
 	for i in 120:
 		f._process(1.0 / 60.0)
-	if f.coeurs:
-		egal(f.coeurs.etats(), [2, 2, 0], "35 PV = 1,75 cœur, arrondi au demi-cœur au-dessus : deux cœurs pleins, un vide")
+	egal(f.etiquette_valeur.text, "PV 35 / 60", "Les chiffres suivent la barre")
 	await arbre().create_timer(0.5).timeout
 	egal(f.position, place, "Après avoir tremblé, la fiche revient à sa place")
 	var f2: BarreVie = e.fiches[adversaires[0]]
@@ -476,7 +473,8 @@ func test_combattre_et_hud_sur_la_carte() -> void:
 	if hud == null:
 		return
 	verifier(hud.get_global_rect().position.x < 20 and hud.get_global_rect().position.y < 20, "Le petit affichage doit être en haut à gauche")
-	egal(hud.coeurs.etats(), [2, 2, 2], "Sur la carte : 3 cœurs pleins au départ")
+	egal(hud.vie.chiffres.text, "60 / 60", "Sur la carte : la barre de vie pleine au départ (décision du 08/12 : plus de cœurs)")
+	egal(hud.vie.part(), 1.0, "La barre est pleine")
 	egal(hud.texte_pieces.text, "0", "Sur la carte : 0 pièce au départ")
 	verifier(monde.get_tree().get_nodes_in_group("monde").size() == 1 and monde.find_children("Hud", "", true, false).size() == 1, "Un seul petit affichage")
 	var vu_pendant := [true]
@@ -499,6 +497,64 @@ func test_combattre_et_hud_sur_la_carte() -> void:
 	verifier(EtatHeros.pv <= 25, "Le héros garde la vie perdue en combat (%d)" % EtatHeros.pv)
 	EtatHeros.pv = 25                                         # (Le gobelin a pu frapper avant de tomber : hasard. On fixe 25 PV...)
 	hud._process(0.0)
-	egal(hud.coeurs.etats(), [2, 1, 0], "25 PV sur la carte : un cœur et demi")   # (... pour vérifier l'affichage.)
+	egal(hud.vie.chiffres.text, "25 / 60", "25 PV sur la carte : les chiffres suivent")   # (... pour vérifier l'affichage.)
+	for i in 120:
+		hud.vie._process(1.0 / 60.0)                          # (la barre glisse jusqu'à sa valeur)
+	verifier(absf(hud.vie.part() - 25.0 / 60.0) < 0.01, "La barre a glissé jusqu'à 25 / 60")
 	egal(hud.texte_pieces.text, str(pieces_gobelin), "Les pièces gagnées (%d pour un gobelin) s'affichent" % pieces_gobelin)   # Vérifie le nombre exact tiré avec la graine.
 	EtatHeros.reinitialiser()
+
+
+# Une touche appuyée (par sa touche physique) envoyée à l'écran de combat.
+func _touche(ecran: EcranCombat, physique: Key) -> void:
+	var ev := InputEventKey.new()
+	ev.physical_keycode = physique
+	ev.pressed = true
+	ecran._input(ev)
+
+
+# Choix du 08/12 : le menu en CROIX (comme Sea of Stars). D'abord les TYPES (Z Sorts, D Arme, S Défense, Q Spéciale),
+# E ouvre le type (ses attaques dans la même croix), A revient, Tab = potion, Échap ×2 = fuir.
+func test_menu_en_croix() -> void:
+	var heros := Combattant.heros_de_test()
+	var e := _ecran([heros] as Array[Combattant], [Combattant.ennemi("loup")] as Array[Combattant], Callable())
+	var recu := []                                                       # Les actions envoyées par le menu.
+	e.action_choisie.connect(func(a): recu.append(a))
+	e._menu_principal(heros)
+	egal(e.boutons.size(), 4, "La croix a 4 cases")
+	egal(e.boutons[e.choix].text, "Arme", "La croix commence sur « Arme »")
+	egal(e.boutons.map(func(b): return b.text), ["Sorts", "Arme", "Défense", "Spéciale"], "Les types : haut Sorts, droite Arme, bas Défense, gauche Spéciale")
+	verifier(e.bulle.visible and e.bulle_titre.text == "Arme", "La bulle de détails montre le type choisi")
+	verifier(e.boutons[3].disabled, "Spéciale est grisée (aucune attaque spéciale pour l'instant)")
+	verifier(e.boutons[1].position.x > e.boutons[3].position.x and e.boutons[0].position.y < e.boutons[2].position.y, "Les cases sont bien en croix")
+	_touche(e, KEY_W)                                                    # Z (AZERTY) = haut : Sorts.
+	egal(e.boutons[e.choix].text, "Sorts", "Z choisit la case du haut")
+	verifier(recu.is_empty(), "Choisir une case ne lance rien (on ne lance pas en un appui)")
+	_touche(e, KEY_E)                                                    # E : ouvre les Sorts.
+	egal(e.type_ouvert, "Sorts", "E ouvre le type choisi")
+	egal(e.boutons[0].text, "Lame ardente", "Les sorts prennent la place des types")
+	_touche(e, KEY_Q)                                                    # A (AZERTY) : retour aux types.
+	egal(e.type_ouvert, "", "A revient aux types")
+	_touche(e, KEY_D)                                                    # D = droite : Arme...
+	_touche(e, KEY_E)                                                    # ... E : ses attaques...
+	egal(e.boutons[0].text, "Coup d'épée", "Arme contient le coup d'épée")
+	verifier(e.boutons[1].disabled and e.boutons[1].text == "(vide)", "Les cases sans attaque sont vides et grisées")
+	_touche(e, KEY_E)                                                    # ... E : attaque (un seul ennemi : pas de visée).
+	egal(recu.size(), 1, "E sur une attaque la lance")
+	if recu.size() == 1:
+		egal(recu[0]["attaque"].nom, "Coup d'épée", "C'est bien le coup d'épée qui part")
+	e._menu_principal(heros)
+	_touche(e, KEY_ESCAPE)                                               # Échap une fois : on demande.
+	egal(recu.size(), 1, "Un seul Échap ne fuit pas (confirmation)")
+	verifier(e.bulle_titre.text == "Fuir ?", "La bulle demande « Fuir ? »")
+	_touche(e, KEY_ESCAPE)                                               # Échap encore : on fuit.
+	verifier(recu.size() == 2 and recu[1]["type"] == "fuir", "Deux Échap : fuir")
+	e.actif = heros                                                      # Le bandeau des tours, en haut (choix du 08/12) :
+	e.maj_ordre_des_tours()
+	var noms: Array = e.bandeau_tours.get_children().map(func(n): return n.text)
+	egal(noms, ["Tours :", heros.nom, "Loup"], "Le bandeau montre l'ordre des tours, à partir de celui qui joue")
+	e.potions = 1
+	e._menu_principal(heros)
+	_touche(e, KEY_TAB)                                                  # Tab : la potion.
+	verifier(recu.size() == 3 and recu[2]["type"] == "objet", "Tab : les objets (potion)")
+	e.free()

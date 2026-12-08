@@ -16,6 +16,13 @@
 - **Compagnons** : **chef d'équipe** choisi hors combat (il marche devant et attaque en premier ; ensuite l'Agilité décide). Bac à sable « Compagnons » : il **suit** le héros, on lui **parle** (choix), on lui **donne un objet**, on lui dit d'**attendre**. Puis le combat à plusieurs.
 - Gérer l'équipement des compagnons : ❓ proposé par Claude = un onglet **« Équipe »** dans le grand menu (Tab), même vue que le héros ; choix du chef au même endroit.
 
+### 2026-12-08 (15:00, MODE DUO) : versions, liste fixée, combat
+- **Numéros de version** : v1 = chapitre 1 complet sans bug visible ; v1.x = vrais changements ; v1.x.y = petits correctifs ; v2 à v6 = un chapitre chacune ; après : extensions (carte, en ligne...).
+- **Liste fixée** : ce qui est prévu pour la version en cours est fixé ; les nouvelles idées attendent la validation de la version. Estimation du temps en haut de `docs/SUIVI_TEMPS.md`.
+- **Réalisme (vent, sol mouillé, fenêtres, animations, saisons, expressions, mémoire des villageois)** : pour plus tard ; de petits choix sur le site quand l'utilisateur a le temps.
+- **Combat, fait** : croix à côté du héros (Z Sorts, D Arme, S Défense, Q Spéciale) ; Arme = attaques sans PM, Sorts = attaques à PM ; Défense = « Se protéger » ; Spéciale vide pour l'instant ; **A** (touche ajoutée) = retour ; **Échap deux fois** pour fuir (évite de fuir par erreur) ; ordre des tours en haut, message dessous, aide des touches en bas.
+- **Cœurs retirés partout** : la barre de vie les remplace (dehors : chiffres + armure) ; les textes disent « 20 PV » au lieu de « un cœur ».
+
 ### 2026-12-08 (11:05, MODE DUO) : écran de combat
 - **Placement : mélange** : face à face ou façon Pokémon **selon la situation et les ennemis** ; en groupe, **ordre des tours** en haut (toujours).
 - **Décor du combat différent selon le lieu** (forêt, grotte, plaine...).

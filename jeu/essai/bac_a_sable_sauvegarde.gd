@@ -9,7 +9,7 @@
 #                           (Sauvegarde.auto("boss")) ; 3 = afficher la partie en cours et le point de retour.
 
 extends Zone
-const AIDE_ESSAI := "1 : perdre un cœur · 2 : sauvegarde « avant un boss » · 3 : infos de la partie"   # Les touches de ce bac à sable, toujours affichées en haut à droite (aide_essai.gd).
+const AIDE_ESSAI := "1 : perdre 20 PV · 2 : sauvegarde « avant un boss » · 3 : infos de la partie"   # Les touches de ce bac à sable, toujours affichées en haut à droite (aide_essai.gd).
 
 const TUILES := preload("res://jeu/monde/tuiles_exterieur.tres")   # Les tuiles LPC.
 const BAC_A_SABLE := preload("res://jeu/essai/bac_a_sable.gd")      # (pour sa fonction « sortie vers le village d'essai »)
@@ -67,7 +67,7 @@ func _ready() -> void:
 		Decor.poser(self, "chene", c, 0)
 	var aide := Decor.poser(self, "panneau", Vector2i(5, 9), 0)   # Le panneau d'aide.
 	aide.name = "PanneauAide"
-	aide.texte_perso = "SAUVEGARDE : Échap = menu pause (Sauvegarder, 3 emplacements). L'AUTEL (statue) : « Prier » soigne et sauvegarde. Le coffre et les objets au sol restent comme tu les as laissés. À droite : la CRYPTE (donjon) : là, on ne sauvegarde qu'à son autel. Touches : 1 = perdre un cœur ; 2 = sauvegarde « avant un boss » ; 3 = partie en cours et point de retour."
+	aide.texte_perso = "SAUVEGARDE : Échap = menu pause (Sauvegarder, 3 emplacements). L'AUTEL (statue) : « Prier » soigne et sauvegarde. Le coffre et les objets au sol restent comme tu les as laissés. À droite : la CRYPTE (donjon) : là, on ne sauvegarde qu'à son autel. Touches : 1 = perdre 20 PV ; 2 = sauvegarde « avant un boss » ; 3 = partie en cours et point de retour."
 	BAC_A_SABLE.ajouter_retour_village(self, RETOUR_VILLAGE, Vector2i.UP, Rect2i(0, 10, 1, 3))   # Sortie à gauche : retour au village d'essai.
 	var vers_donjon := Sortie.new()                    # La sortie vers la crypte (bord droit).
 	vers_donjon.name = "VersCrypte"

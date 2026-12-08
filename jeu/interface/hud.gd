@@ -1,5 +1,5 @@
 # hud.gd : le PETIT AFFICHAGE de la carte, en haut à gauche, discret :
-#   ♥♥♥  (les cœurs du héros, voir jeu/systemes/etat_heros.gd)
+#   [██████░░] 45 / 60  (la barre de vie du héros, décision du 08/12 : elle remplace les cœurs)
 #   🪙 12 (ses pièces)
 # Il se cache pendant les combats et les scènes animées (le monde est alors « en scène »).
 # Il fait aussi remonter doucement la vie du héros hors combat (EtatHeros.regenerer).
@@ -12,9 +12,9 @@ const MARGE := Vector2(6, 5)       # La distance au coin haut gauche de l'écran
 # Tailles : règle commune de l'interface (Reglages.taille_interface) → cœurs et pièce ont la hauteur du texte
 # de l'étiquette « [E] Parler », et grandissent avec le réglage « taille du texte » (demande du 2026-12-05).
 
-var colonne: VBoxContainer         # Les cœurs, puis la ligne des pièces, l'un sous l'autre.
-var coeurs: RangeeCoeurs           # La rangée de cœurs.
-var barre_endurance: Control       # La barre d'endurance sous les cœurs (seulement si le réglage dit « barre »).
+var colonne: VBoxContainer         # La vie, puis la ligne des pièces, l'une sous l'autre.
+var vie: BarreHeros                # La barre de vie (et l'armure).
+var barre_endurance: Control       # La barre d'endurance sous la vie (seulement si le réglage dit « barre »).
 var ligne_pieces: HBoxContainer    # La pièce et son nombre, côte à côte.
 var icone_piece: TextureRect       # La petite pièce.
 var texte_pieces: Label            # Le nombre de pièces.
@@ -27,8 +27,8 @@ func _ready() -> void:
 	colonne = VBoxContainer.new()                             # Une colonne : cœurs en haut, pièces dessous.
 	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(colonne)
-	coeurs = RangeeCoeurs.new()                               # Les cœurs, tout en haut.
-	colonne.add_child(coeurs)
+	vie = BarreHeros.new()                                    # La barre de vie, tout en haut.
+	colonne.add_child(vie)
 	barre_endurance = JaugeEndurance.Barre.new()              # L'endurance, juste sous les cœurs (si le joueur l'a choisie).
 	colonne.add_child(barre_endurance)
 	ligne_pieces = HBoxContainer.new()                        # La ligne des pièces.
@@ -56,9 +56,8 @@ func _ready() -> void:
 # Règle la taille des cœurs, de la pièce et du nombre (règle commune de l'interface, voir Reglages).
 func appliquer_taille() -> void:
 	var hauteur := Reglages.taille_interface(Reglages.HAUTEUR_ICONES)   # 11 en « petit », ~14 en « normal »...
-	coeurs.changer_taille_pixel(Reglages.pixel_net(hauteur / RangeeCoeurs.HAUTEUR_COEUR, true))   # Des pixels bien carrés.
-	var cote := coeurs.hauteur()                              # La pièce : la même hauteur qu'un cœur.
-	icone_piece.custom_minimum_size = Vector2(cote, cote)
+	vie.changer_taille(hauteur)                               # La barre de vie suit la taille du texte.
+	icone_piece.custom_minimum_size = Vector2(hauteur, hauteur)
 	texte_pieces.add_theme_font_size_override("font_size", Reglages.police(11))   # Comme le texte de l'interface.
 	texte_pieces.add_theme_constant_override("outline_size", maxi(3, Reglages.police(3)))   # Le contour sombre suit.
 	ligne_pieces.add_theme_constant_override("separation", roundi(Reglages.taille_interface(3)))   # Écart pièce / nombre.
@@ -86,7 +85,7 @@ func _sous_le_dialogue(monde: Monde) -> bool:
 	return monde.dialogue.cadre.get_global_rect().intersects(Rect2(global_position, size))
 
 
-# Recopie les valeurs du héros (cœurs, armure, pièces).
+# Recopie les valeurs du héros (vie, armure, pièces).
 func _maj() -> void:
-	coeurs.definir(EtatHeros.pv, EtatHeros.pv_max(), EtatHeros.armure)
+	vie.definir(EtatHeros.pv, EtatHeros.pv_max(), EtatHeros.armure)
 	texte_pieces.text = str(EtatHeros.pieces)

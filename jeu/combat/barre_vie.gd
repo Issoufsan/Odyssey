@@ -1,7 +1,7 @@
 # barre_vie.gd : la petite fiche d'un combattant, comme dans Pokémon :
 #   NOM          Nv 5
-#   [██████████░░░░]        (verte, puis jaune sous la moitié, rouge sous 20 %)
-#   ♥♥♡  PV 45 / 60         (seulement pour les alliés : les CŒURS, 1 cœur = 20 PV, et le nombre de PV)
+#   [██████████░░░░]        (verte, puis jaune sous la moitié, rouge sous 25 %)
+#   PV 45 / 60              (seulement pour les alliés ; plus de cœurs depuis le 08/12 : la barre suffit)
 #   ☠ (icônes des effets : poison...)
 # La barre DESCEND EN DOUCEUR : elle glisse vers la nouvelle valeur au lieu de sauter.
 
@@ -23,10 +23,9 @@ var etiquette_nom: Label           # Le nom.
 var etiquette_niveau: Label        # « Nv 5 ».
 var etiquette_valeur: Label        # « PV 45 / 80 ».
 var ligne_effets: HBoxContainer    # Les icônes des effets.
-var coeurs: RangeeCoeurs = null    # Les cœurs (alliés seulement).
 var etiquette_pm: Label = null     # « PM 6 / 10 » (le héros seulement : les sorts coûtent des PM).
 var pm_max := 0                    # Les PM maximum (0 = pas de PM : rien d'affiché).
-var armure := 0                    # Les points d'armure (cœurs gris à côté des rouges).
+var armure := 0                    # Les points d'armure (écrits à gauche de la ligne « PV », s'il y en a).
 var place_fixe := Vector2.ZERO     # La place de la fiche (elle y revient après avoir tremblé).
 var tremble := false               # Vrai pendant qu'elle tremble (après un gros coup).
 
@@ -56,16 +55,13 @@ func preparer(c: Combattant, avec_valeur: bool) -> void:
 	etiquette_valeur.size.x = largeur_barre + 2
 	etiquette_valeur.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	etiquette_valeur.visible = avec_valeur
-	if avec_valeur:                                           # Les cœurs, à gauche de la ligne « PV ».
-		coeurs = RangeeCoeurs.new()
-		coeurs.position = Vector2(6, 27)
-		add_child(coeurs)
-		largeur_barre = maxf(largeur_barre, coeurs.largeur() + 58)   # (Assez de place pour les cœurs ET « PV 60 / 60 ».)
+	if avec_valeur:                                           # Assez de place pour « Armure 5 » ET « PV 60 / 60 ».
+		largeur_barre = maxf(largeur_barre, 96.0 if armure > 0 else 58.0)
 		custom_minimum_size.x = largeur_barre + 12
 		size = custom_minimum_size
 		etiquette_niveau.size.x = largeur_barre + 2
 		etiquette_valeur.size.x = largeur_barre + 2
-	if avec_valeur and c.pm_max > 0:                          # Les PM, sous les cœurs (encre dorée, pas de bleu).
+	if avec_valeur and c.pm_max > 0:                          # Les PM, sous les PV (encre dorée, pas de bleu).
 		pm_max = c.pm_max
 		etiquette_pm = _etiquette("", 9, Color(1.0, 0.85, 0.45))
 		etiquette_pm.name = "PM"
@@ -115,9 +111,9 @@ func arrivee() -> bool:
 static func couleur(part: float) -> Color:
 	if part > 0.5:
 		return Color(0.3, 0.85, 0.35)     # Plus de la moitié : vert.
-	if part > 0.2:
-		return Color(0.95, 0.8, 0.2)      # Entre 20 % et 50 % : jaune.
-	return Color(0.9, 0.25, 0.2)          # Moins de 20 % : rouge.
+	if part > 0.25:
+		return Color(0.95, 0.8, 0.2)      # Entre 25 % et 50 % : jaune.
+	return Color(0.9, 0.25, 0.2)          # 25 % ou moins : rouge (décision du 08/12).
 
 
 # Met à jour les icônes d'effets (poison...). "effets" : nom → tours restants. "defense" : il se défend.
@@ -153,8 +149,8 @@ func _process(delta: float) -> void:
 
 func _maj_texte() -> void:
 	etiquette_valeur.text = "PV %d / %d" % [roundi(pv_affiche), pv_max]
-	if coeurs:                                                # Les cœurs suivent la barre (ils se vident en même temps).
-		coeurs.definir(roundi(pv_affiche), pv_max, armure)
+	if montrer_valeur and armure > 0:                         # L'armure, à gauche de la ligne (gris acier).
+		etiquette_valeur.text = "Armure %d    PV %d / %d" % [armure, roundi(pv_affiche), pv_max]
 
 
 # Un gros coup : la fiche tremble un instant (puis revient à sa place).

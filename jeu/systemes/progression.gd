@@ -44,7 +44,7 @@ const NOMS := {"force": "Force", "agilite": "Agilité", "endurance": "Endurance"
 const EFFETS := {                          # L'effet de chaque stat, en une phrase (fenêtre du Système).
 	"force": "Dégâts des coups physiques : +1 par point.",
 	"agilite": "Agir plus tôt, esquiver (+2 % par point d'avance), critiques (+1 % / 2 points).",
-	"endurance": "Défense physique ; +1 demi-cœur de vie tous les 3 points.",
+	"endurance": "Défense physique ; +10 PV de vie tous les 3 points.",
 	"esprit": "Dégâts et défense des éléments ; PM max = 2 × Esprit.",
 }
 const POINTS_PAR_DEMI_COEUR := 3           # Endurance : +1 demi-cœur (10 PV) tous les 3 points au-dessus de 5.

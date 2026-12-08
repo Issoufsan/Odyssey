@@ -135,18 +135,18 @@ func test_coeurs_et_pieces_lisibles() -> void:
 		await arbre().process_frame
 		var police: int = etiquette.verbe.get_theme_font_size("font_size")
 		var ligne := etiquette.verbe.get_theme_font("font").get_height(police)   # La hauteur du texte « Parler ».
-		var coeur := hud.coeurs.hauteur()
+		var coeur: float = ligne * hud.vie.chiffres.get_theme_font_size("font_size") / police   # (la hauteur des chiffres de la vie, à la même échelle)
 		var piece := hud.icone_piece.size.y
 		var rapport_coeur := coeur / ligne
 		var rapport_piece := piece / ligne
-		verifier(rapport_coeur >= 0.7 and rapport_coeur <= 1.3, "%s : cœurs de %.1f px pour un texte de %.1f px (rapport %.2f)" % [t, coeur, ligne, rapport_coeur])
+		verifier(rapport_coeur >= 0.7 and rapport_coeur <= 1.3, "%s : chiffres de la vie de %.1f px pour un texte de %.1f px (rapport %.2f)" % [t, coeur, ligne, rapport_coeur])
 		verifier(rapport_piece >= 0.7 and rapport_piece <= 1.3, "%s : pièce de %.1f px pour un texte de %.1f px (rapport %.2f)" % [t, piece, ligne, rapport_piece])
-		verifier(coeur > precedente, "%s : les cœurs devraient grandir avec la taille du texte (%.1f px)" % [t, coeur])
+		verifier(coeur > precedente, "%s : la barre de vie devrait grandir avec la taille du texte (%.1f px)" % [t, coeur])
 		precedente = coeur
 		verifier(hud.texte_pieces.get_theme_font_size("font_size") >= police, t + " : le nombre de pièces devrait être au moins aussi grand que l'étiquette")
 		var ecran := hud.get_viewport().get_visible_rect()
-		verifier(ecran.encloses(hud.coeurs.get_global_rect()) and ecran.encloses(hud.texte_pieces.get_global_rect()), t + " : le petit affichage sort de l'écran")
-		verifier(hud.icone_piece.get_global_rect().position.y >= hud.coeurs.get_global_rect().end.y, t + " : la pièce chevauche les cœurs")
+		verifier(ecran.encloses(hud.vie.get_global_rect()) and ecran.encloses(hud.texte_pieces.get_global_rect()), t + " : le petit affichage sort de l'écran")
+		verifier(hud.icone_piece.get_global_rect().position.y >= hud.vie.get_global_rect().end.y, t + " : la pièce chevauche la barre de vie")
 	Reglages.echelle_forcee = 0.0
 	# Une très longue réplique en très gros texte, zoom « proche » : la boîte monte haut. Le petit affichage
 	# ne doit pas s'écrire PAR-DESSUS la boîte (avant : le nombre de pièces chevauchait le bord doré).

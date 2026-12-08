@@ -47,8 +47,19 @@ lignes = ["# Suivi du temps passé sur Odyssey", "",
           "Une pause de plus de 30 minutes coupe une séance. Le temps où tu testes le jeu seul n'est pas compté.", "",
           "**Temps total : %s** (sur %d jours)" % (hm(total), len(par_jour)), "",
           "| Jour | Séances | Temps |", "|---|---|---|"]
+# L'estimation du temps restant (demande du 08/12) : à revoir à chaque version (Claude la met à jour ici).
+ESTIMATION = [
+    "## Estimation : jusqu'au prologue jouable (version 0.4)", "",
+    "- Estimé le 08/12/2026 : **≈ 50 à 80 h de travail**, soit **2 à 4 semaines** au rythme actuel (≈ 5 h par jour de séance).",
+    "- Reste surtout le CONTENU : ouverture animée, étapes 1 à 10 de l'histoire, Bois des Murmures, Crypte, Gardien, Système, Sept, grand menu (Tab), polissage.",
+    "- Règle (08/12) : la liste de la version en cours est FIXÉE ; tes nouvelles idées attendent la validation de la version (`docs/OBJECTIF_V1.md`).",
+    "- Prochaine estimation, plus sûre : à la sortie de la 0.2.", "",
+]
+lignes[7:7] = ESTIMATION
 for jour, liste in par_jour.items():
     s = ", ".join("%s–%s" % (d.strftime("%H:%M"), f.strftime("%H:%M")) for d, f in liste)
     lignes.append("| %s | %s | %s |" % (jour.strftime("%d/%m/%Y"), s, hm(sum((f - d for d, f in liste), datetime.timedelta()))))
 open(SORTIE, "w", encoding="utf-8").write("\n".join(lignes) + "\n")
+import sys
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # (la console Windows ne connaît pas tous les signes)
 print("\n".join(lignes))
