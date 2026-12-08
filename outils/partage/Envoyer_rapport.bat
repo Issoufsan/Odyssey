@@ -4,6 +4,7 @@ rem Ecris dans ton fichier rapports\<ton prenom>.md, ENREGISTRE-le (Ctrl+S), pui
 cd /d "%~dp0"
 rem 1) Qui es-tu ? (demande une seule fois, puis retenu)
 call outils\partage\Mon_nom.bat
+if not defined NOM (pause & exit /b 1)
 rem 2) Enregistre ton rapport et tes images (et rien d'autre).
 git add "rapports/%NOM%.md" "rapports_medias/%NOM%" 2>nul
 git diff --cached --quiet || goto enregistrer

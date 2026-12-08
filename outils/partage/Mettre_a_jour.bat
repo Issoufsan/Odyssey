@@ -12,6 +12,7 @@ git diff --cached --quiet || git commit -q -m "Rapport d'un testeur (brouillon)"
 git pull -q --no-rebase --no-edit origin stable || (echo Mise a jour impossible : Internet ? & pause & exit /b 1)
 rem 2) Qui es-tu ? (demande une seule fois, puis retenu)
 call outils\partage\Mon_nom.bat
+if not defined NOM (pause & exit /b 1)
 rem 3) Remet a jour les boutons et le guide (copies du dossier outils\partage).
 copy /y "outils\partage\Jouer.bat" "Jouer.bat" >nul
 copy /y "outils\partage\Envoyer_rapport.bat" "Envoyer_rapport.bat" >nul

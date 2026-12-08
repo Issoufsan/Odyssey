@@ -3,6 +3,7 @@ rem Jouer.bat (testeur) : met le jeu a jour avec la derniere version STABLE, pui
 cd /d "%~dp0"
 rem 1) Qui es-tu ? (demande une seule fois, puis retenu)
 call outils\partage\Mon_nom.bat
+if not defined NOM (pause & exit /b 1)
 rem 2) Range d'abord ton rapport (sinon la mise a jour pourrait le bloquer).
 git add "rapports/%NOM%.md" "rapports_medias/%NOM%" >nul 2>nul
 git commit -q -m "Rapport de %NOM% (brouillon)" >nul 2>nul
