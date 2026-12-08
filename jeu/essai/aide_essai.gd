@@ -35,7 +35,7 @@ static func montrer(monde: Node, zone: Node) -> AideEssai:
 		monde.add_child(cadre)
 	cadre.visible = true                                      # Il se montre...
 	cadre.texte_complet = texte_pour(zone)                    # ... avec le nom du lieu et ses touches...
-	cadre.texte_plie = "📍 " + nom_du_lieu(zone) + " · H : aide"   # ... (ou plié : le nom seul).
+	cadre.texte_plie = "✦ " + nom_du_lieu(zone) + " · H : aide"   # ... (ou plié : le nom seul, sans émoji moderne).
 	cadre.hud = monde.get("hud") as Control                   # Les cœurs du monde (s'il en a) : le cadre va dessous.
 	cadre._maj_texte()
 	return cadre
@@ -58,7 +58,7 @@ static func est_bac_a_sable(zone: Node) -> bool:
 # Le texte du cadre : le nom du lieu, les touches du bac à sable (s'il en a), les touches de partout.
 static func texte_pour(zone: Node) -> String:
 	var lignes: Array[String] = []
-	lignes.append("📍 " + nom_du_lieu(zone) + " · H : plier")    # Le nom du lieu (et comment plier le cadre).
+	lignes.append("✦ " + nom_du_lieu(zone) + " · H : plier")    # Le nom du lieu (et comment plier le cadre).
 	var script := zone.get_script() as Script
 	if script:
 		var aide: String = script.get_script_constant_map().get("AIDE_ESSAI", "")   # Les touches propres à ce bac à sable.

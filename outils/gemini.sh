@@ -6,19 +6,25 @@
 #            gros      = Carbon high     (nouvelle fonction, gros remaniement, sécurité)
 #            orchestre = Orchestrator Neon (longue tâche multi-fichiers : Neon planifie, Hydrogen exécute)
 #            (ou un nom exact de « agy models »)
+#   durée  : 4e argument facultatif, en minutes (par défaut : rapide 10, precis 25, gros 40, orchestre 60)
 #   mode   : plan = lecture seule (analyse) ; accept-edits = peut modifier les fichiers (par défaut)
 # Les règles permanentes de Gemini (son « system prompt ») sont dans GEMINI.md, chargé automatiquement :
 # la tâche ne contient donc que BUT / FICHIERS / INTERDIT / FINI QUAND.
 cd "$(dirname "$0")/.."                                  # on se place à la racine du projet
 PROJET="C:/Users/Sanogo/Desktop/Workspace/projects/Odyssey"   # dossier autorisé
 TACHE="$1"                                               # la tâche donnée par Claude
-case "${2:-rapide}" in                                   # niveau -> vrai nom du modèle
-	rapide)    MODELE="gemini-4-hydrogen-medium" ;;
-	precis)    MODELE="gemini-4-hydrogen-high" ;;
-	gros)      MODELE="gemini-4-carbon-high" ;;
-	orchestre) MODELE="gemini-pro-orchestrator-neon" ;;
-	*)         MODELE="$2" ;;                            # un nom exact donné tel quel
+# DÉLAIS (décidés le 08/12 : ne pas attendre Gemini pour rien) : durée maximum selon le niveau.
+case "${2:-rapide}" in                                   # niveau -> vrai nom du modèle et durée maximum (minutes)
+	rapide)    MODELE="gemini-4-hydrogen-medium"; DUREE=10 ;;
+	precis)    MODELE="gemini-4-hydrogen-high"; DUREE=25 ;;
+	gros)      MODELE="gemini-4-carbon-high"; DUREE=40 ;;
+	orchestre) MODELE="gemini-pro-orchestrator-neon"; DUREE=60 ;;
+	*)         MODELE="$2"; DUREE=25 ;;                  # un nom exact donné tel quel
 esac
+DUREE="${4:-$DUREE}"                                     # 4e argument (facultatif) : une autre durée en minutes
+TACHE="$TACHE
+
+DÉLAI : tu as $DUREE minutes au total. Garde les 3 dernières pour ton compte rendu. Lance les tests et Godot au premier plan (jamais en arrière-plan à attendre). Délai presque fini : arrête-toi et dis ce qui est fait et ce qui reste."
 MODE="${3:-accept-edits}"                                # mode choisi (ou modifier les fichiers)
 # Les permissions de cette séance seulement (jamais enregistrées) :
 #  - bac à sable d'Antigravity : ses commandes ne peuvent écrire que dans le projet, sans réseau ;
@@ -43,9 +49,9 @@ if [ -n "$MINI" ] && [ "$MINI" -lt 5 ]; then             # presque plus rien : o
 	echo "QUOTA_EPUISE : il reste $MINI % de quota Gemini ($QUOTA). Tâche non lancée."
 	exit 2
 fi
-# Lancement : 40 minutes maximum ; le flux détaillé passe par gemini_suivi.py (journal, chien de garde, réponse finale)
-# Codes de sortie : 0 fini ; 1 erreur ; 2 quota épuisé ; 3 Gemini bloqué (20 min sans signe de vie)
-agy -p "$TACHE" --model "$MODELE" --mode "$MODE" --settings "$REGLAGES" --print-timeout 2400s --sandbox --output-format stream-json 2>&1 | tee outils/gemini_flux_brut.jsonl | python outils/gemini_suivi.py "$JOURNAL" "$MODELE"
+# Lancement : $DUREE minutes maximum (selon le niveau) ; le flux détaillé passe par gemini_suivi.py (journal, chien de garde, réponse finale)
+# Codes de sortie : 0 fini ; 1 erreur (ou délai dépassé) ; 2 quota épuisé ; 3 Gemini bloqué (10 min sans signe de vie)
+agy -p "$TACHE" --model "$MODELE" --mode "$MODE" --settings "$REGLAGES" --print-timeout "$((DUREE * 60))s" --sandbox --output-format stream-json 2>&1 | tee outils/gemini_flux_brut.jsonl | python outils/gemini_suivi.py "$JOURNAL" "$MODELE"
 CODE=$?                                                   # comment la tâche s'est terminée
 echo "$(date +%H:%M:%S)  📊 Quota Gemini après la tâche : $(agy usage 2>/dev/null | grep "Gemini Models" | awk -F'	' '{print $2": "$3}' | tr '
 ' ' ')" >> "$JOURNAL"

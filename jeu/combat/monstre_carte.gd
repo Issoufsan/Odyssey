@@ -230,7 +230,7 @@ func _regarder_le_heros(h: Personnage) -> void:
 		"poursuivre":
 			if distance > PORTEE_ABANDON or Vector2(case - maison).length() > LAISSE:   # Trop loin :
 				etat = "retour"                            #   il abandonne et rentre.
-				Emotes.bulle_sur(self, "?", 1.2)
+				_bulle("?", 1.2)
 
 
 # Il a vu le héros : « ! » et poursuite.
@@ -238,8 +238,16 @@ func alerter() -> void:
 	if etat == "poursuivre":
 		return
 	etat = "poursuivre"
-	Emotes.bulle_sur(self, "!", 1.0)                       # Le « ! » au-dessus de sa tête.
+	_bulle("!", 1.0)                                       # Le « ! » juste au-dessus de sa tête.
 	Sons.jouer_effet("emote_exclamation", 0.8)             # (Le petit « bong » de la surprise.)
+
+
+# Montre une bulle (« ! », « ? ») placée juste au-dessus de la vraie hauteur de ce monstre.
+func _bulle(symbole: String, duree: float) -> void:
+	var b := Emotes.bulle_sur(self, symbole, duree)        # Crée la bulle...
+	if b != null:                                          # ... et règle sa hauteur (Gorn ou Slime n'ont pas la même taille).
+		b.hauteur = _hauteur_barre() + 1.0
+		b.position.y = b.hauteur
 
 
 # La direction (une des 4) vers une case.

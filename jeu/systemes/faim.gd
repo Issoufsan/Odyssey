@@ -109,7 +109,7 @@ static func appliquer_faim_nulle(delta_secondes: float, heros: Node) -> void:
 		e.epuise = true                                    #   marche forcée activée,
 		e.epuisee.emit()                                   #   signal envoyé,
 		if e.heros and e.heros.is_inside_tree():           #   et petite goutte de sueur si visible.
-			Emotes.bulle_sur(e.heros, "💦", Endurance.DUREE_BULLE)
+			Emotes.bulle_sur(e.heros, "💧", Endurance.DUREE_BULLE)
 	if e.valeur != avant:                                  # La valeur a bougé :
 		e.changee.emit(e.valeur)                           #   les jauges d'endurance se mettent à jour.
 

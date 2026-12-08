@@ -221,7 +221,7 @@ func _panneaux() -> void:
 	panneau_accueil = Decor.poser(self, "panneau", CASE_ACCUEIL, 1)   # Le grand panneau, au bord de la place...
 	panneau_accueil.name = "PanneauAccueil"            # (son nom)
 	panneau_accueil.texte_perso = texte_accueil()      # ... avec la liste des zones (gardée pour les tests et le terminal)...
-	panneau_accueil.verbe_perso = "Voyager"            # ... mais E ouvre la fenêtre « Voyager » (demande du 08/12) :
+	panneau_accueil.verbe_perso = "Se rendre"          # ... mais E ouvre la fenêtre « Se rendre » :
 	panneau_accueil.sur_action = func():               #   on choisit n'importe quel bac à sable, et on y est.
 		var monde := get_tree().get_first_node_in_group("monde")
 		FenetreVoyage.ouvrir(monde if monde else self)

@@ -68,7 +68,7 @@ func avancer(delta: float, activite: String) -> void:
 			epuise = true                                     #     marche forcée,
 			epuisee.emit()
 			if heros and heros.is_inside_tree():
-				Emotes.bulle_sur(heros, "💦", DUREE_BULLE)    #     et il souffle (une goutte de sueur).
+				Emotes.bulle_sur(heros, "💧", DUREE_BULLE)    #     et il souffle (une goutte de sueur).
 	else:                                                     # LE REPOS (ou la marche) :
 		_souffle += delta                                     #   il reprend son souffle...
 		if _souffle >= DELAI_RECUPERATION:                    #   ... puis la jauge remonte.

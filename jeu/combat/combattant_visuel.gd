@@ -14,6 +14,7 @@ signal anim_finie            # Envoyé quand une animation qui ne se répète pa
 
 const ECHELLE_HEROS := 2.0       # Le héros est dessiné deux fois plus grand que sur la carte.
 const ECHELLE_MONSTRE := 1.6     # Les monstres un peu moins (ils peuvent être plusieurs).
+const DECALAGE_OMBRE_Y := -1.0   # L'ombre au sol reste sous les pieds (en y = 0), comme sur la carte.
 const DOSSIER_EPEE := "res://assets/graphismes/lpc/armes/epee/grand_slash/"                # L'épée du héros (images de 192 × 192).
 # Nombre d'images des animations du héros (ligne « vers la droite » des planches LPC).
 const IMAGES_HEROS := {"combat": 2, "slash": 6, "hurt": 6, "walk": 8}
@@ -260,5 +261,5 @@ func _draw() -> void:
 	var points := PackedVector2Array()
 	for k in 24:
 		var angle := TAU * k / 24.0
-		points.append(Vector2(cos(angle) * largeur, sin(angle) * 4.0 + 10.0))
+		points.append(Vector2(cos(angle) * largeur, sin(angle) * 4.0 + DECALAGE_OMBRE_Y))   # Sous les pieds posés en y = 0.
 	draw_colored_polygon(points, Color(0, 0, 0, 0.3))

@@ -73,13 +73,13 @@ func test_touches_f1_f2_f12() -> void:
 
 # ------------------------------------------------------------------ SORTIES : ALLER ET RETOUR
 
-# Demande du 08/12 : le panneau d'accueil ouvre « Voyager » (tous les bacs à sable) ; choisir un lieu y emmène.
+# Demande du 08/12 : le panneau d'accueil ouvre « Se rendre » (tous les bacs à sable) ; choisir un lieu y emmène.
 func test_voyager_vers_un_bac_a_sable() -> void:
 	var monde := _monde()                                     # Le héros arrive comme avec F2, devant le panneau.
-	egal(monde.heros.verbe_action(monde.heros.cible_devant()), "Voyager", "Le panneau d'accueil ne propose pas « [E] Voyager »")
+	egal(monde.heros.verbe_action(monde.heros.cible_devant()), "Se rendre", "Le panneau d'accueil ne propose pas « [E] Se rendre »")
 	verifier(monde.heros.interagir(), "E ne fait rien devant le panneau d'accueil")
 	var f := arbre().get_first_node_in_group("fenetre_voyage") as FenetreVoyage
-	verifier(f != null, "La fenêtre « Voyager » ne s'ouvre pas")
+	verifier(f != null, "La fenêtre « Se rendre » ne s'ouvre pas")
 	if f == null:
 		monde.free()
 		return
@@ -89,7 +89,7 @@ func test_voyager_vers_un_bac_a_sable() -> void:
 			f.choix = i
 	f.partir()                                                # ... et on part.
 	var ok: bool = await _attendre(func(): return _carte(monde) == TerminalDev.BACS["pousser"][0] and not monde.en_voyage)
-	verifier(ok, "« Voyager » n'emmène pas au bac à sable choisi (carte : %s)" % _carte(monde))
+	verifier(ok, "« Se rendre » n'emmène pas au bac à sable choisi (carte : %s)" % _carte(monde))
 	verifier(not arbre().paused, "Le jeu reste en pause après le voyage")
 	monde.free()
 

@@ -342,10 +342,10 @@ func _vie_de_lisiere() -> void:  # La coupe d'Osric, les pots d'Ysolde, la caiss
 
 
 # Les lapins de garenne, dans les prés du sud : ils détalent quand on approche (voir monde/animal.gd).
-func _animaux() -> void:  # Trois lapins.
-	Animal.placer(self, "lapin", Vector2i(15, 25), Rect2i(14, 23, 8, 3))   # Deux lapins près des buissons à baies (hors des arbres du sud)...
-	Animal.placer(self, "lapin", Vector2i(20, 24), Rect2i(14, 23, 8, 3))   # (le 2e)
-	Animal.placer(self, "lapin", Vector2i(33, 25), Rect2i(32, 25, 2, 2))   # ... et un près de la coupe d'Osric, bien visible.
+func _animaux() -> void:  # Trois lapins (sur des cases sèches et dégagées des buissons, des arbres du sud, de l'eau et de la brouette).
+	Animal.placer(self, "lapin", Vector2i(17, 21), Rect2i(16, 20, 3, 2))   # Un lapin dans le pré au nord des buissons à baies (hors eau et rochers).
+	Animal.placer(self, "lapin", Vector2i(22, 21), Rect2i(21, 20, 3, 3))   # Le 2e, dans l'herbe dégagée au nord-est des buissons.
+	Animal.placer(self, "lapin", Vector2i(32, 20), Rect2i(31, 20, 3, 1))   # Et un près de la coupe d'Osric (dégagé du bois et de la brouette).
 
 
 # La clairière cachée (14) : le vieil oratoire de Sylve, un cercle de champignons, des lucioles la nuit.

@@ -90,11 +90,11 @@ func _ready() -> void:
 # - Le panneau (2, 12) montre la vraie direction de la sortie, de l'intérieur de test et de l'arène.
 func _animaux_et_panneau() -> void:
 	Decor.poser_enclos(self, Rect2i(15, 1, 5, 4), 1)                       # L'enclos (portail : cases 16 à 18, on passe en 17).
-	var dedans := Rect2i(16, 2, 3, 2)                                      # L'intérieur de l'enclos (x 16 à 18, y 2 et 3).
-	Animal.placer(self, "poule", Vector2i(16, 2), dedans)                  # Deux poules...
+	var dedans := Rect2i(16, 3, 3, 1)                                      # La rangée dégagée du bas de l'enclos (évite la clôture du haut).
+	Animal.placer(self, "poule", Vector2i(16, 3), dedans)                  # Deux poules...
 	Animal.placer(self, "poule", Vector2i(18, 3), dedans)
-	Animal.placer(self, "coq", Vector2i(17, 2), dedans)                    # ... et le coq (espacé des poules).
-	Animal.placer(self, "chat", Vector2i(18, 15), Rect2i(16, 14, 4, 3))    # Le chat, dans son coin de soleil.
+	Animal.placer(self, "coq", Vector2i(17, 3), dedans)                    # ... et le coq (sans chevaucher la clôture haute).
+	Animal.placer(self, "chat", Vector2i(17, 15), Rect2i(16, 14, 3, 3))    # Le chat, dans son coin de soleil (hors du ruisseau en x = 19).
 	for c in [Vector2i(1, 14), Vector2i(2, 14), Vector2i(1, 15)]:          # Trois moineaux dans l'herbe (à gauche du puits).
 		Animal.placer(self, "oiseau", c, Rect2i(1, 13, 2, 3))              # Enclos à gauche du puits pour ne pas le chevaucher.
 	PanneauDirection.poser(self, Vector2i(2, 12), [["Intérieur de test", Vector2(6, 8)], ["Arène d'entraînement", Vector2(26, 8)]])   # Le panneau calculé.

@@ -1,4 +1,4 @@
-# fenetre_voyage.gd : la fenêtre « VOYAGER » du village d'essai (F2) : aller tout de suite dans N'IMPORTE QUEL bac à sable.
+# fenetre_voyage.gd : la fenêtre « SE RENDRE » du village d'essai (F2) : aller tout de suite dans N'IMPORTE QUEL bac à sable.
 # Demande du 08/12 : trop de bacs à sable pour marcher à chaque fois, et les touches F ne suffisent plus.
 # La liste vient de TerminalDev.BACS (la même que la commande « aller bac » du terminal) : un seul endroit à tenir à jour.
 # Commandes : ↑ ↓ (ou ◄ ►) pour choisir, Entrée / E pour partir, Échap pour fermer. Le jeu est en pause derrière.
@@ -6,10 +6,12 @@
 class_name FenetreVoyage   # Utilisable partout sous le nom « FenetreVoyage ».
 extends CanvasLayer        # Une couche d'affichage, au-dessus du jeu.
 
-const OR := Color(0.78, 0.64, 0.38)            # Le doré des bordures (comme le juke-box).
-const OR_CLAIR := Color(0.95, 0.8, 0.45)       # Le doré du titre et du choix.
-const TEXTE_PALE := Color(0.7, 0.66, 0.6)      # Le texte secondaire.
-const VOISINS := 4                             # Combien de lieux on montre au-dessus et au-dessous du choix.
+const OR := Color(0.78, 0.64, 0.38)                                                # Le doré des bordures (comme le juke-box).
+const OR_CLAIR := Color(0.95, 0.8, 0.45)                                           # Le doré du titre et du choix.
+const TEXTE_PALE := Color(0.7, 0.66, 0.6)                                          # Le texte secondaire.
+const VOISINS := 4                                                                 # Combien de lieux on montre au-dessus et au-dessous du choix.
+const ICONE_CARTE := "res://assets/graphismes/lpc/objets/icones/rpg/I_Map.png"     # L'icône de carte médiévale du jeu.
+const LARGEUR_MAX := 600.0                                                         # Largeur maximum de la fenêtre (ne déborde jamais de l'écran).
 
 # Les noms lisibles des bacs à sable (clé = le nom court du terminal).
 const NOMS := {
@@ -33,6 +35,7 @@ var lieux: Array = []          # Les lieux : [[nom lisible, clé du terminal], .
 var choix := 0                 # Le numéro du lieu choisi.
 var _ouvert_a := 0             # L'image où elle s'est ouverte (le même appui de E ne doit pas faire partir).
 var _pause_avant := false      # Le jeu était-il déjà en pause avant ? (on remet pareil en fermant)
+var cadre: PanelContainer        # Le cadre doré (largeur fixe quelle que soit la destination).
 var ligne_choix: Label         # « ◄  Combat et monstres  ► ».
 var liste: Label               # Les lieux autour du choix.
 
@@ -59,29 +62,72 @@ func _ready() -> void:
 	Sons.jouer_effet("menu_valider")                    # (petit son d'ouverture)
 
 
-# Fabrique la fenêtre : un cadre doré au centre, avec les textes les uns sous les autres (comme le juke-box).
+# Fabrique la fenêtre : un cadre doré au centre, à largeur fixe, avec l'icône de carte et le titre « SE RENDRE ».
 func _construire() -> void:
-	var centre := CenterContainer.new()                 # Une boîte qui centre son contenu...
-	centre.set_anchors_preset(Control.PRESET_FULL_RECT) # ... sur tout l'écran.
-	add_child(centre)
-	var cadre := PanelContainer.new()                   # Le cadre.
-	var style := StyleBoxFlat.new()                     # Fond sombre, bord doré.
-	style.bg_color = Color(0.07, 0.06, 0.1, 0.94)       # (fond)
-	style.border_color = OR                             # (bord)
-	style.set_border_width_all(2)                       # (épaisseur du bord)
-	style.set_corner_radius_all(4)                      # (coins arrondis)
-	style.set_content_margin_all(Reglages.taille_interface(10))   # (marge intérieure, à la taille du texte)
-	cadre.add_theme_stylebox_override("panel", style)
-	centre.add_child(cadre)
-	var colonne := VBoxContainer.new()                  # Les textes, de haut en bas.
-	colonne.add_theme_constant_override("separation", int(Reglages.taille_interface(4)))
-	cadre.add_child(colonne)
-	colonne.add_child(_texte("✈ VOYAGER ✈", OR_CLAIR, 14))   # Le titre.
-	ligne_choix = _texte("", OR_CLAIR, 12)              # Le lieu choisi.
-	colonne.add_child(ligne_choix)
-	liste = _texte("", TEXTE_PALE, 9)                   # Les lieux autour.
-	colonne.add_child(liste)
-	colonne.add_child(_texte("↑ ↓ choisir      Entrée partir      Échap fermer", TEXTE_PALE, 9))   # Les touches.
+	var centre := CenterContainer.new()                             # Une boîte qui centre son contenu...
+	centre.set_anchors_preset(Control.PRESET_FULL_RECT)             # ... sur tout l'écran.
+	add_child(centre)                                               # (ajoutée à la couche)
+	cadre = PanelContainer.new()                                    # Le cadre.
+	var marge := Reglages.taille_interface(10)                      # La marge intérieure, selon la taille d'interface.
+	var style := StyleBoxFlat.new()                                 # Fond sombre, bord doré.
+	style.bg_color = Color(0.07, 0.06, 0.1, 0.94)                   # (fond)
+	style.border_color = OR                                         # (bord)
+	style.set_border_width_all(2)                                   # (épaisseur du bord)
+	style.set_corner_radius_all(4)                                  # (coins arrondis)
+	style.set_content_margin_all(marge)                             # (marge intérieure)
+	cadre.add_theme_stylebox_override("panel", style)               # (style appliqué)
+	centre.add_child(cadre)                                         # (dans la boîte qui centre)
+	var colonne := VBoxContainer.new()                              # Les textes, de haut en bas.
+	colonne.add_theme_constant_override("separation", int(Reglages.taille_interface(4)))   # (espace vertical)
+	cadre.add_child(colonne)                                        # (dans le cadre)
+	var entete := HBoxContainer.new()                               # Ligne du titre : icône + texte + icône.
+	entete.alignment = BoxContainer.ALIGNMENT_CENTER                # (centré)
+	entete.add_theme_constant_override("separation", int(Reglages.taille_interface(6)))    # (écart entre icône et titre)
+	colonne.add_child(entete)                                       # (en haut de la colonne)
+	entete.add_child(_icone_carte())                                # Icône carte à gauche.
+	var titre := _texte("SE RENDRE", OR_CLAIR, 14)                  # Le titre sans émoji moderne.
+	entete.add_child(titre)                                         # (au milieu)
+	entete.add_child(_icone_carte())                                # Icône carte à droite.
+	ligne_choix = _texte("", OR_CLAIR, 12)                          # Le lieu choisi.
+	colonne.add_child(ligne_choix)                                  # (ajouté)
+	liste = _texte("", TEXTE_PALE, 9)                               # Les lieux autour.
+	colonne.add_child(liste)                                        # (ajouté)
+	var bas := _texte("↑ ↓ choisir      Entrée partir      Échap fermer", TEXTE_PALE, 9)   # Les touches.
+	colonne.add_child(bas)                                          # (ajouté)
+	var largeur_colonne := _largeur_fixe(titre, bas)                # Largeur constante calculée sur le texte le plus long.
+	var largeur_cadre := minf(largeur_colonne + marge * 2.0 + 4.0, LARGEUR_MAX)            # Largeur totale du cadre.
+	cadre.custom_minimum_size.x = largeur_cadre                     # Empêche le cadre de grandir ou rétrécir.
+	colonne.custom_minimum_size.x = largeur_cadre - marge * 2.0 - 4.0                      # Largeur interne disponible.
+	for lbl in [ligne_choix, liste]:                                # Les libellés qui changent gardent cette largeur...
+		lbl.custom_minimum_size.x = colonne.custom_minimum_size.x   # ... fixée...
+		lbl.clip_text = true                                        # ... sans jamais élargir le cadre...
+		lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS   # ... et coupent proprement si besoin.
+	bas.custom_minimum_size.x = colonne.custom_minimum_size.x       # Le bandeau des touches reste dans la largeur fixe...
+	bas.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART              # ... en revenant à la ligne si la police est grande.
+
+
+# Petite icône de carte (pixel art du jeu) pour l'en-tête.
+func _icone_carte() -> TextureRect:
+	var tex := TextureRect.new()                                    # Une image d'interface...
+	tex.texture = load(ICONE_CARTE)                                 # ... la carte du jeu...
+	var cote := Reglages.taille_interface(16)                       # ... adaptée à l'échelle du texte...
+	tex.custom_minimum_size = Vector2(cote, cote)                   # ... carrée...
+	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE                # ... redimensionnée proprement...
+	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED     # ... centrée sans déformation...
+	tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST          # ... en pixels nets.
+	return tex                                                      # Renvoyée.
+
+
+# Calcule la plus grande largeur parmi tous les choix possibles, pour garder une fenêtre de taille fixe.
+func _largeur_fixe(titre: Label, bas: Label) -> float:
+	var police := titre.get_theme_font("font")                      # La police utilisée par les étiquettes.
+	var max_l := police.get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Reglages.police(14)).x + Reglages.taille_interface(48)   # Titre + 2 icônes.
+	max_l = maxf(max_l, police.get_string_size(bas.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Reglages.police(9)).x)   # Ligne d'aide.
+	for lieu in lieux:                                              # Pour chaque destination possible :
+		var l_choix := police.get_string_size("◄   %s   ►" % lieu[0], HORIZONTAL_ALIGNMENT_LEFT, -1, Reglages.police(12)).x   # Largeur sélectionnée...
+		var l_liste := police.get_string_size("» %s «" % lieu[0], HORIZONTAL_ALIGNMENT_LEFT, -1, Reglages.police(9)).x       # ... et dans la liste.
+		max_l = maxf(max_l, maxf(l_choix, l_liste))                 # Garde le maximum.
+	return ceilf(max_l) + Reglages.taille_interface(12)             # Arrondi avec petite marge de confort.
 
 
 # Un texte centré, d'une couleur et d'une taille (prévue en « petit », agrandie selon le réglage).

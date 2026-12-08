@@ -40,7 +40,7 @@ const PLACEMENTS := {
 		"ennemis": {1: [Vector2(500, 172)], 2: [Vector2(450, 178), Vector2(560, 166)], 3: [Vector2(420, 188), Vector2(505, 152), Vector2(580, 188)]},
 		"estrades": [[Vector2(150, 270), Vector2(92, 22)], [Vector2(505, 182), Vector2(135, 28)]]},
 	"face_a_face": {"allies": [Vector2(180, 236), Vector2(100, 220), Vector2(100, 262)],
-		"ennemis": {1: [Vector2(470, 236)], 2: [Vector2(450, 222), Vector2(545, 252)], 3: [Vector2(430, 214), Vector2(520, 250), Vector2(580, 208)]},
+		"ennemis": {1: [Vector2(470, 236)], 2: [Vector2(450, 222), Vector2(545, 252)], 3: [Vector2(425, 212), Vector2(505, 254), Vector2(585, 212)]},
 		"estrades": [[Vector2(150, 244), Vector2(110, 26)], [Vector2(500, 240), Vector2(130, 28)]]},
 	"groupe": {"allies": [Vector2(190, 240), Vector2(120, 202), Vector2(120, 284)],
 		"ennemis": {1: [Vector2(470, 240)], 2: [Vector2(460, 205), Vector2(520, 272)], 3: [Vector2(440, 195), Vector2(560, 245), Vector2(440, 295)]},
@@ -460,6 +460,7 @@ func _construire_panneau() -> void:
 	st.content_margin_right = 6
 	cadre_tours.add_theme_stylebox_override("panel", st)
 	cadre_tours.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cadre_tours.visible = false                            # Caché tant que l'ordre des tours n'est pas rempli (pas de coin vide en haut à gauche).
 	interface.add_child(cadre_tours)
 	bandeau_tours = HBoxContainer.new()
 	bandeau_tours.add_theme_constant_override("separation", 4)
@@ -534,17 +535,53 @@ func _style(fond: Color, bord: Color) -> StyleBoxFlat:
 	return s
 
 
-# Place chaque fiche : celle du héros à sa droite, celles des ennemis au-dessus de leur tête.
+# Place chaque fiche : celle du héros à sa gauche, celles des ennemis au-dessus de leur tête (ou dessous s'il y a foule).
 func _placer_fiches() -> void:
-	for c in fiches:
+	for c in fiches:                                       # D'abord les alliés (place fixe à gauche).
+		if not c.est_allie:
+			continue
 		var f: BarreVie = fiches[c]
 		var v: CombattantVisuel = visuels[c]
-		if c.est_allie:
-			# À GAUCHE du héros, à hauteur de sa poitrine (à droite, elle cachait l'ennemi qui vient le frapper).
-			f.position = Vector2(maxf(4.0, v.place.x - 44.0 - f.size.x), v.place.y - 60.0)
-		else:
-			var x := clampf(v.place.x - f.size.x / 2, 4, LARGEUR - f.size.x - 18)   # (jamais hors de l'écran)
-			f.position = Vector2(x, v.place.y - v.hauteur() - f.size.y - 8)
+		# À GAUCHE du héros, à hauteur de sa poitrine (à droite, elle cachait l'ennemi qui vient le frapper).
+		f.position = Vector2(maxf(4.0, v.place.x - 44.0 - f.size.x), v.place.y - 60.0)
+	var occupees: Array[Rect2] = [Rect2(120, 0, 400, 26)]  # Zones à éviter : bandeau des tours en haut...
+	var boites_ennemis := {}                               # ... et le corps de chaque ennemi.
+	for c in ennemis:
+		var v: CombattantVisuel = visuels[c]
+		var boite := Rect2(v.place.x - 24.0, v.place.y - v.hauteur(), 48.0, v.hauteur())
+		boites_ennemis[c] = boite
+		occupees.append(boite)
+	var tries := ennemis.duplicate()                       # On place du fond vers le devant (celui de devant passe dessous si besoin).
+	tries.sort_custom(func(a, b): return visuels[a].place.y < visuels[b].place.y)
+	for c in tries:
+		var f: BarreVie = fiches[c]
+		var v: CombattantVisuel = visuels[c]
+		var x := clampf(v.place.x - f.size.x / 2.0, 4.0, LARGEUR - f.size.x - 18.0)   # Centré sur le monstre (jamais hors écran).
+		var y_haut := maxf(28.0, v.place.y - v.hauteur() - f.size.y - 6.0)            # Place normale : au-dessus de la tête.
+		var y_bas := minf(HAUTEUR - f.size.y - 22.0, v.place.y + 6.0)                 # Place de secours : juste sous les pieds.
+		var rect_choisi := Rect2(Vector2(x, y_haut), f.size)
+		if _touche_une_zone(rect_choisi, occupees, boites_ennemis[c]):                # Chevauche un voisin ou une autre fiche ?
+			var rect_bas := Rect2(Vector2(x, y_bas), f.size)
+			if not _touche_une_zone(rect_bas, occupees, boites_ennemis[c]):
+				rect_choisi = rect_bas                                                # Sous les pieds, c'est tout dégagé.
+			else:
+				for dy in [-(f.size.y + 4), f.size.y + 4, -(f.size.y * 2 + 8)]:      # Sinon décale verticalement...
+					var test := Rect2(Vector2(x, clampf(y_haut + dy, 28.0, HAUTEUR - f.size.y - 22.0)), f.size)
+					if not _touche_une_zone(test, occupees, boites_ennemis[c]):
+						rect_choisi = test
+						break
+		f.position = rect_choisi.position
+		occupees.append(rect_choisi)                       # Réserve cette place pour les fiches suivantes.
+
+
+# Vrai si "rect" touche l'une des zones occupées (en ignorant le corps de son propre monstre).
+func _touche_une_zone(rect: Rect2, zones: Array[Rect2], propre_corps: Rect2) -> bool:
+	for z in zones:
+		if z == propre_corps:
+			continue
+		if rect.grow(2.0).intersects(z):                   # Petite marge de 2 px entre cadres et sprites.
+			return true
+	return false
 
 
 # Cache tout sauf le voile (pour le fondu de sortie).
@@ -723,6 +760,7 @@ func maj_ordre_des_tours(tour := 2) -> void:
 			nom.add_theme_constant_override("outline_size", 0)
 		bandeau_tours.add_child(nom)
 	var cadre := bandeau_tours.get_parent() as Control     # Le cadre reste centré en haut.
+	cadre.visible = true                                   # Maintenant rempli : on l'affiche.
 	cadre.reset_size()
 	cadre.position = Vector2((LARGEUR - cadre.get_combined_minimum_size().x) / 2, 3)
 

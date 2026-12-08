@@ -13,8 +13,8 @@ modele = sys.argv[2] if len(sys.argv) > 2 else "?"  # le modèle utilisé (affic
 sys.stdout.reconfigure(encoding="utf-8")  # accents corrects dans la console Windows
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")  # le flux de Gemini est en UTF-8
 
-ALERTE_APRES = 600  # 10 min sans aucun signe : on prévient
-ARRET_APRES = 1200  # 20 min sans aucun signe : on considère Gemini bloqué et on arrête
+ALERTE_APRES = 300  # 5 min sans aucun signe : on prévient
+ARRET_APRES = 600  # 10 min sans aucun signe : on considère Gemini bloqué et on arrête (les tests durent moins)
 
 # Noms d'outils de Gemini, traduits pour l'utilisateur
 NOMS = {

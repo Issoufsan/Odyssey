@@ -547,9 +547,9 @@ func _pont(y: int, nb_rangees := 1) -> void:
 # Les moutons de Bram (il les garde l'après-midi, voir horaires_valcreux.gd), un chat roux qui dort au soleil
 # sur la pelouse près du ruisseau, et des moineaux dans le pré du nord (ils s'envolent quand on approche).
 func _animaux() -> void:
-	var pre := Rect2i(39, 35, 7, 4)                           # L'intérieur de l'enclos à moutons (x 39 à 45, y 35 à 38).
-	for c in [Vector2i(39, 37), Vector2i(43, 36), Vector2i(45, 35)]:   # Trois moutons (le passage du portail, en 42, reste libre).
+	var pre := Rect2i(39, 36, 7, 3)                           # L'intérieur de l'enclos à moutons (x 39 à 45, y 36 à 38 : évite la clôture du haut).
+	for c in [Vector2i(39, 37), Vector2i(43, 36), Vector2i(43, 38)]:   # Trois moutons (le passage du portail, en 42, et l'abreuvoir en 44-45, 37 restent libres).
 		Animal.placer(self, "mouton", c, pre)
-	Animal.placer(self, "chat", Vector2i(17, 21), Rect2i(16, 20, 4, 4))   # Le chat, sur la pelouse au soleil.
-	for c in [Vector2i(36, 8), Vector2i(37, 9), Vector2i(35, 9)]:          # Trois moineaux dans le pré du nord.
-		Animal.placer(self, "oiseau", c, Rect2i(34, 7, 5, 4))
+	Animal.placer(self, "chat", Vector2i(16, 19), Rect2i(15, 19, 3, 2))   # Le chat, sur l'herbe dégagée au soleil (hors cailloux et pommier).
+	for c in [Vector2i(34, 7), Vector2i(35, 8), Vector2i(36, 7)]:          # Trois moineaux dans le pré du nord (hors botte de foin et pommier).
+		Animal.placer(self, "oiseau", c, Rect2i(34, 7, 3, 2))

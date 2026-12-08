@@ -12,11 +12,13 @@ const OR_CLAIR := Color(0.95, 0.8, 0.45)       # Le doré du titre et du morceau
 const TEXTE := Color(0.98, 0.93, 0.8)          # Le texte normal (crème).
 const TEXTE_PALE := Color(0.7, 0.66, 0.6)      # Le texte secondaire.
 const VOISINS := 4                             # Combien de morceaux on montre au-dessus et au-dessous du choix.
+const LARGEUR_MAX := 600.0                     # Largeur maximum de la fenêtre (reste toujours dans l'écran).
 
 var morceaux: Array = []       # Toutes les musiques : [[nom, fichier], ...] (voir Sons.toutes_les_musiques).
 var choix := 0                 # Le numéro du morceau choisi.
 var _ouvert_a := 0             # L'image où il s'est ouvert (le même appui de E ne doit pas lancer un morceau).
 var _pause_avant := false      # Le jeu était-il déjà en pause avant ? (on remet pareil en fermant)
+var cadre: PanelContainer      # Le cadre doré (largeur fixe quel que soit le morceau).
 var titre: Label               # « JUKE-BOX ».
 var ligne_choix: Label         # « ◄  Cattus — Town theme  ► ».
 var etat: Label                # « ▶ En lecture » / « ■ Arrêté » et le numéro du morceau.
@@ -53,13 +55,14 @@ func _construire() -> void:
 	var centre := CenterContainer.new()                 # Une boîte qui centre son contenu...
 	centre.set_anchors_preset(Control.PRESET_FULL_RECT) # ... sur tout l'écran.
 	add_child(centre)                                   # (ajoutée)
-	var cadre := PanelContainer.new()                   # Le cadre.
+	cadre = PanelContainer.new()                        # Le cadre.
+	var marge := Reglages.taille_interface(10)          # La marge intérieure, à la taille du texte.
 	var style := StyleBoxFlat.new()                     # Fond sombre, bord doré.
 	style.bg_color = Color(0.07, 0.06, 0.1, 0.94)       # (fond)
 	style.border_color = OR                             # (bord)
 	style.set_border_width_all(2)                       # (épaisseur du bord)
 	style.set_corner_radius_all(4)                      # (coins arrondis)
-	style.set_content_margin_all(Reglages.taille_interface(10))   # (marge intérieure, à la taille du texte)
+	style.set_content_margin_all(marge)                 # (marge intérieure)
 	cadre.add_theme_stylebox_override("panel", style)   # (le style posé)
 	centre.add_child(cadre)                             # (dans la boîte qui centre)
 	var colonne := VBoxContainer.new()                  # Les textes, de haut en bas.
@@ -75,6 +78,27 @@ func _construire() -> void:
 	colonne.add_child(liste)
 	aide = _texte("◄ ► changer      Entrée jouer / arrêter      Échap fermer", TEXTE_PALE, 9)   # Les touches.
 	colonne.add_child(aide)
+	var largeur_colonne := _largeur_fixe()              # Largeur constante d'après le titre le plus long.
+	var largeur_cadre := minf(largeur_colonne + marge * 2.0 + 4.0, LARGEUR_MAX)   # Plafond dans l'écran.
+	cadre.custom_minimum_size.x = largeur_cadre         # Le cadre ne rétrécit ni ne grandit quand on change de morceau.
+	colonne.custom_minimum_size.x = largeur_cadre - marge * 2.0 - 4.0
+	for lbl in [ligne_choix, etat, liste]:              # Les libellés gardent la largeur fixe...
+		lbl.custom_minimum_size.x = colonne.custom_minimum_size.x
+		lbl.clip_text = true                            # ... sans jamais pousser les bords...
+		lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	aide.custom_minimum_size.x = colonne.custom_minimum_size.x
+	aide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+# Calcule la largeur fixe nécessaire pour contenir tous les noms de morceaux sans déformer le cadre.
+func _largeur_fixe() -> float:
+	var police := titre.get_theme_font("font")          # La police du menu.
+	var max_l := police.get_string_size(titre.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Reglages.police(14)).x   # Le titre.
+	max_l = maxf(max_l, police.get_string_size(aide.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Reglages.police(9)).x)   # L'aide.
+	for m in morceaux:                                  # Chaque morceau...
+		max_l = maxf(max_l, police.get_string_size("◄   %s   ►" % m[0], HORIZONTAL_ALIGNMENT_LEFT, -1, Reglages.police(12)).x)
+		max_l = maxf(max_l, police.get_string_size("» %s «" % m[0], HORIZONTAL_ALIGNMENT_LEFT, -1, Reglages.police(9)).x)
+	return ceilf(max_l) + Reglages.taille_interface(12)   # Arrondi avec marge de confort.
 
 
 # Un texte centré, d'une couleur et d'une taille (prévue en « petit », agrandie selon le réglage).

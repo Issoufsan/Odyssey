@@ -31,6 +31,12 @@ Ce fichier est déjà dans tes règles : inutile de le relire.
 - Raccourci connu : un commentaire `raccourci : <la limite>, <quand l'améliorer>`.
 - Fin du compte rendu : une ligne « pas fait / pas vérifié » et le risque éventuel.
 
+## Blocs communs : une correction ne casse rien ailleurs (demande du 08/12)
+- Le jeu est fait de **blocs réutilisés partout** (comme les composants de React) : `personnage.gd` (héros, PNJ), `Decor.poser`, `Animal.placer`, `BarreVie`, `Emotes`, `Reglages`, les fenêtres d'interface... Un problème vu à plusieurs endroits se corrige **dans le bloc**, une seule fois, jamais par une rustine dans chaque carte.
+- Avant de toucher un bloc : chercher (grep) tous ceux qui l'utilisent, et lancer **tous** les tests après (pas seulement le nouveau).
+- Chaque bug corrigé garde son test (il doit échouer si on remet le bug) : c'est le filet qui prévient si une correction casse autre chose.
+- Deux morceaux de code qui font la même chose : les réunir en un bloc commun plutôt que de corriger les deux.
+
 ## Organisation
 - `jeu/` : le jeu. `jeu/systemes/` : les systèmes (dialogues, amitié...). `jeu/dialogues/<lieu>.gd` : les textes.
 - `jeu/essai/` : les **bacs à sable**. Toute nouvelle fonction est d'abord essayée dans un petit bac à sable séparé, relié au village d'essai (`village_essai.gd` : une sortie vers lui, une sortie de retour à gauche).

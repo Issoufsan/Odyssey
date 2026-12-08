@@ -19,7 +19,7 @@ const FERME := "res://jeu/cartes/valcreux/interieurs/ferme.tscn"   # L'intérieu
 const RANGEE_PONT := 15                                            # Le tablier du pont : rangées 15 et 16 (la route passe en 16,5).
 const RANGEE_PONTON := 9                                           # Le plancher du ponton de pêche (rangée 9, plan n° 6).
 const ARRIVEE := Vector2i(19, 2)                                   # Où l'on arrive depuis Valcreux (en haut du chemin).
-const POULAILLER := Rect2i(20, 22, 7, 4)                           # L'enclos des poules : clôture de x 20 à 26, y 22 à 25.
+const POULAILLER := Rect2i(20, 22, 7, 5)                           # L'enclos des poules : clôture de x 20 à 26, y 22 à 26.
 const PANNEAU := Vector2i(22, 11)                                  # Le panneau, à la fourche des chemins (moulin, champs, ferme).
 
 var hasard := RandomNumberGenerator.new()   # Le hasard (graine fixe).
@@ -276,7 +276,7 @@ func _ferme() -> void:  # La cour des Gaudin : le poulailler et ses poules, le p
 # ------------------------------------------------------------------ 3 bis. LA FERME PLUS VIVANTE (ajouté le 2026-12-06)
 # Fin d'été, début d'automne : les cochons des Gaudin et la charrette de la moisson.
 # RÈGLE : jamais en plein sur un chemin, ni devant une porte (tests/test_trajets_pnj.gd suit chaque emploi du temps).
-const PORCHERIE := Rect2i(13, 23, 6, 4)        # L'enclos des cochons : clôture de x 13 à 18, y 23 à 26 (le couloir y = 22 reste libre pour Pia).
+const PORCHERIE := Rect2i(13, 23, 6, 5)        # L'enclos des cochons : clôture de x 13 à 18, y 23 à 27 (le couloir y = 22 reste libre pour Pia).
 
 # Pose un objet sur la PREMIÈRE case possible de la liste (même près d'une maison, où les cases sont « prises »).
 # Refusé : une case de chemin (entièrement en terre), d'eau, de forêt, une porte ou la case juste devant une porte.
@@ -312,16 +312,28 @@ func _vie_de_ferme() -> void:  # La porcherie et la charrette de foin.
 		foin.texte_perso = "La charrette de la moisson. Margot Gaudin dit qu'il faut tout rentrer avant les pluies d'automne."
 
 
-# Derrière la porcherie, les grands arbres de la forêt cachaient l'enclos : on les remplace par des buissons.
+# Derrière la porcherie et le poulailler, les grands arbres de la forêt cachaient les enclos : on les remplace par des buissons.
 # (Fait APRÈS la forêt, pour ne pas changer le hasard : le reste de la carte reste exactement le même.)
 func _degager_porcherie() -> void:
-	var derriere := Rect2i(PORCHERIE.position.x - 1, PORCHERIE.end.y, PORCHERIE.size.x + 2, 4)   # Les 4 rangées sous l'enclos.
+	var zones_enclos := [
+		Rect2i(PORCHERIE.position.x - 1, PORCHERIE.end.y, PORCHERIE.size.x + 2, 4),
+		Rect2i(POULAILLER.position.x - 1, POULAILLER.end.y, POULAILLER.size.x + 2, 4),
+	]
 	for n in get_children():                                  # Chaque objet de la carte...
-		if n is Decor and not n is Animal and n.type in ["chene", "sapin", "arbre_rond", "jeune_arbre", "pommier"] and derriere.has_point(n.case_ancrage()):
-			var c: Vector2i = n.case_ancrage()                #   ... un grand arbre derrière l'enclos :
+		if not (n is Decor and not n is Animal and n.type in ["chene", "sapin", "arbre_rond", "jeune_arbre", "pommier"]):
+			continue
+		var c: Vector2i = n.case_ancrage()                    # ... un grand arbre derrière un enclos :
+		if zones_enclos.any(func(z): return z.has_point(c)):
 			n.free()                                          #   enlevé (il rend sa case),
 			occuper(c, self)                                  #   la case reste bloquée (c'est toujours la forêt),
 			Decor.poser(self, "buisson_rond", c, 0)           #   et un buisson pousse à sa place.
+	for c in [Vector2i(12, 27), Vector2i(12, 28), Vector2i(13, 28), Vector2i(14, 28), Vector2i(15, 28), Vector2i(16, 28), Vector2i(16, 27), Vector2i(17, 28), Vector2i(18, 28), Vector2i(19, 27), Vector2i(19, 28)]:
+		var occ = occupants.get(c)                            # Passage du portail de la porcherie dégagé APRÈS la forêt (sans changer hasard).
+		if occ == self:
+			liberer(c, self)
+		elif occ is Decor and not (occ as Decor).type.begins_with("cloture") and not (occ as Decor).type.begins_with("portail"):
+			occ.free()
+			liberer(c, self)
 
 func _rive_ouest() -> void:  # De l'autre côté du ruisseau : le coin calme (verger, ruches, ponton, secret).
 	# 5. Le pont de bois LARGE (la route fait 2 cases) : rangées 15 et 16, centré sur le ruisseau.
@@ -596,15 +608,15 @@ func _panneau() -> void:
 # Les animaux (voir monde/animal.gd) : 2 poules et le coq dans l'enclos, une poule échappée, des moineaux au verger,
 # et les cochons des Gaudin dans leur porcherie.
 func _animaux() -> void:
-	var dedans := Rect2i(21, 23, 5, 2)                        # L'intérieur de l'enclos (x 21 à 25, y 23 et 24).
-	Animal.placer(self, "poule", Vector2i(22, 23), dedans)    # (La case 24, 24, devant le portail, reste libre au départ.)
-	Animal.placer(self, "poule", Vector2i(25, 23), dedans)
-	Animal.placer(self, "coq", Vector2i(21, 24), dedans)      # Le coq, en diagonale de la poule (ni empilé ni bloquant).
-	Animal.placer(self, "poule", Vector2i(19, 22), Rect2i(18, 21, 3, 3))   # La poule échappée, près du champ de citrouilles.
-	for c in [Vector2i(3, 22), Vector2i(3, 24), Vector2i(4, 24)]:          # Trois moineaux sur l'herbe sèche du verger (hors de l'eau).
-		Animal.placer(self, "oiseau", c, Rect2i(3, 22, 2, 3))
-	# Les cochons des Gaudin dans leur porcherie (l'intérieur : x 14 à 17, y 24 et 25 ; la mangeoire prend 16-17, 24).
-	var dedans_porcherie := Rect2i(PORCHERIE.position + Vector2i.ONE, PORCHERIE.size - Vector2i(2, 2))   # L'intérieur de la clôture.
-	Animal.placer(self, "cochon", Vector2i(14, 24), dedans_porcherie)    # Un gros cochon...
-	Animal.placer(self, "cochon", Vector2i(17, 25), dedans_porcherie)    # ... un autre...
+	var dedans := Rect2i(22, 24, 4, 2)                        # L'intérieur de l'enclos (x 22 à 25, y 24 et 25 : hors clôture haute, poulailler et sapin).
+	Animal.placer(self, "poule", Vector2i(22, 24), dedans)    # (La case 24, 25 reste libre devant le portail.)
+	Animal.placer(self, "poule", Vector2i(25, 24), dedans)
+	Animal.placer(self, "coq", Vector2i(22, 25), dedans)      # Le coq, au sud-ouest de l'enclos (dégagé du poulailler et du portail).
+	Animal.placer(self, "poule", Vector2i(18, 21), Rect2i(18, 20, 2, 2))   # La poule échappée, près du champ de citrouilles (hors clôtures).
+	for c in [Vector2i(25, 17), Vector2i(26, 16), Vector2i(27, 17)]:       # Trois moineaux sur le pré sec entre épouvantail et choux (hors arbres et eau).
+		Animal.placer(self, "oiseau", c, Rect2i(25, 16, 3, 3))
+	# Les cochons des Gaudin dans leur porcherie (zone de promenade x 14 à 17, y 25 et 26 : hors clôture du haut et mangeoire).
+	var dedans_porcherie := Rect2i(14, 25, 4, 2)
+	Animal.placer(self, "cochon", Vector2i(14, 26), dedans_porcherie)    # Un gros cochon...
+	Animal.placer(self, "cochon", Vector2i(17, 26), dedans_porcherie)    # ... un autre...
 	Animal.placer(self, "porcelet", Vector2i(15, 25), dedans_porcherie)  # ... et un porcelet.

@@ -37,6 +37,12 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `d
 - **MODE AUTO et quota** : Gemini ne travaille JAMAIS sans Claude (pas de relais). Quota épuisé pendant le travail : continuer seul sur d'autres fichiers, ne pas toucher ceux de Gemini, relancer sa conversation (`agy --conversation <id>`, id dans `outils/gemini_derniere_conversation.txt`) quand le quota revient (`agy usage`).
 - Si `agy` est en erreur : le dire à l'utilisateur, ne jamais prétendre avoir délégué. Quota : `agy usage`.
 
+## Blocs communs : une correction ne casse rien ailleurs (demande du 08/12)
+- Le jeu est fait de **blocs réutilisés partout** (comme les composants de React) : `personnage.gd` (héros, PNJ), `Decor.poser`, `Animal.placer`, `BarreVie`, `Emotes`, `Reglages`, les fenêtres d'interface... Un problème vu à plusieurs endroits se corrige **dans le bloc**, une seule fois, jamais par une rustine dans chaque carte.
+- Avant de toucher un bloc : chercher (grep) tous ceux qui l'utilisent, et lancer **tous** les tests après (pas seulement le nouveau).
+- Chaque bug corrigé garde son test (il doit échouer si on remet le bug) : c'est le filet qui prévient si une correction casse autre chose.
+- Deux morceaux de code qui font la même chose : les réunir en un bloc commun plutôt que de corriger les deux.
+
 ## Skill Ponytail (« développeur senior paresseux », licence MIT, installé le 2026-12-08)
 - `.claude/skills/ponytail/` (faire le plus petit changement complet : réutiliser avant d'écrire) et `.claude/skills/ponytail-review/` (relecture). Sans ses hooks ni son tableau de suivi.
 - **Les règles du projet passent avant** : on garde un commentaire en français sur chaque ligne (Ponytail dit le contraire), les tests et les captures.
