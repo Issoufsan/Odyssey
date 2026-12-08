@@ -567,8 +567,8 @@ func test_placement_et_decor_selon_la_situation() -> void:
 	EcranCombat.essai_placement = ""
 	egal(EcranCombat.placement_auto(1, 1, false), "pokemon", "1 contre 1 n'est pas façon Pokémon")
 	egal(EcranCombat.placement_auto(1, 1, true), "face_a_face", "Contre un chef, pas face à face")
-	egal(EcranCombat.placement_auto(1, 3, false), "groupe", "À 3 ennemis, pas en groupe")
-	egal(EcranCombat.placement_auto(2, 1, false), "groupe", "Avec un compagnon, pas en groupe")
+	egal(EcranCombat.placement_auto(1, 3, false), "face_a_face", "À 3 ennemis, pas face à face")
+	egal(EcranCombat.placement_auto(2, 1, false), "face_a_face", "Avec un compagnon, pas face à face")
 	var zone := Zone.new()
 	zone.meteo = "lisiere"
 	egal(EcranCombat.decor_du_lieu(zone), "foret", "À la lisière, le combat n'est pas en forêt")

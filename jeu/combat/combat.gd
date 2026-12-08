@@ -220,15 +220,14 @@ static func decor_du_lieu(zone: Node) -> String:
 	return "prairie"
 
 
-# Le placement selon la situation : un chef = face à face ; du monde (3 ennemis ou des compagnons) = en groupe ; sinon façon Pokémon.
+# Le placement selon la situation (ton choix du site, 08/12) : un chef ou du monde (3 ennemis ou des compagnons) = face à face ;
+# sinon façon Pokémon. Le placement « groupe » reste pour les essais (bac à sable).
 static func placement_auto(nb_allies: int, nb_ennemis: int, boss: bool) -> String:
 	if essai_placement != "":                              # (bac à sable : imposé)
 		return essai_placement
-	if boss:
+	if boss or nb_allies > 1 or nb_ennemis >= 3:          # Un chef ou un combat en groupe : face à face.
 		return "face_a_face"
-	if nb_allies > 1 or nb_ennemis >= 3:
-		return "groupe"
-	return "pokemon"
+	return "pokemon"                                       # Sinon : façon Pokémon.
 
 
 # Les pieds des alliés pour le placement choisi.
