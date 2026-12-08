@@ -543,7 +543,7 @@ CHOIX_PASSES = [
     ("Personnages", [
         ("Jin", "08/12", "Allure A : cheveux roux hérissés, foulard rouge, gros sac carré.", ""),
         ("Lysa", "08/12", "Allure C : capuche bleue, cape usée ; elle garde la capuche au chapitre 1.", "Lysa C car j'aime pas les autres, elle sera avec la capuche dans le CH1"),
-        ("Sept", "08/12", "Un mélange de A et B (à choisir entre 2 mélanges).", "Sept : AB"),
+        ("Sept", "08/12", "AB1 : tête de A (cheveux blancs, yeux dorés) + tenue de B (robe blanche et verte).", "Sept : AB, puis AB1 sur le site"),
         ("Chef d'équipe", "08/12", "Choisi hors combat : il marche devant et attaque en premier ; ensuite l'Agilité décide l'ordre.", ""),
     ]),
     ("Histoire (chapitre 1)", [
@@ -586,12 +586,12 @@ def pages() -> list:
         {"id": "villages", "nom": "Villages", "titre": "Les villages", "bientot": "L'allure de Pierrelune et du relais de la Vieille Route ; les maisons détruites après la Brèche (chapitre 1)."},
         {"id": "objets", "nom": "Objets", "titre": "Les objets", "bientot": "Les icônes des vêtements et armures (tête, corps, jambes, pieds, bague, collier) pour le grand menu ; les couleurs des raretés."},
         {"id": "personnages", "nom": "Personnages", "titre": "Les personnages",
-         "intro": "Préparé par Gemini avec les vrais calques LPC du jeu, d'après la bible. Jin et Lysa sont choisis ; il reste le mélange de Sept.",
+         "intro": "Préparé par Gemini avec les vrais calques LPC du jeu, d'après la bible. Jin, Lysa et Sept sont choisis. D'autres personnages viendront ici.",
          "choisir": [
-             proposition("S", "Sept : le mélange A + B", "Tu as choisi « AB ». Deux mélanges faits par Gemini : lequel ?", options=["AB1", "AB2"], maquette=maquette_perso("sept", {"AB1": "Tête de A (longs cheveux blancs, yeux dorés) + tenue de B (robe blanche et verte).", "AB2": "Tête de B (cheveux platine, yeux verts) + tenue de A (robe blanche et ciel)."})),
          ],
          "faits": [
              proposition("✓", "Jin : A", "Choisi le 08/12.", maquette_perso("jin", {"A": "Cheveux roux hérissés, foulard rouge, gros sac carré : le rival vif et franc."}), "choisi"),
+             proposition("✓", "Sept : AB1", "Choisi le 08/12 sur le site : tête de A, tenue de B.", maquette_perso("sept", {"AB1": "Longs cheveux blancs, yeux dorés, robe blanche et verte."}), "choisi"),
              proposition("✓", "Lysa : C", "Choisi le 08/12 : elle garde sa capuche au chapitre 1.", maquette_perso("lysa", {"C": "Cheveux blonds, yeux violets, bustier lavande : douce et curieuse."}), "choisi"),
          ]},
     ]
