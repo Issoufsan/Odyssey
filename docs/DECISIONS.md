@@ -7,8 +7,8 @@
 ### 2026-12-08 (11:05, MODE DUO) : écran de combat
 - **Placement : mélange** : face à face ou façon Pokémon **selon la situation et les ennemis** ; en groupe, **ordre des tours** en haut (toujours).
 - **Décor du combat différent selon le lieu** (forêt, grotte, plaine...).
-- **Menu d'attaque en bas : refusé** (la grille 2 × 2 en panneau bas). Refusés aussi : **la roue autour du héros** et **le menu déroulant / la liste** (« pas intéressant »). ❓ En attente sur le site des choix : B (une flèche = une attaque), D (cartes d'attaque), E (barre d'actions 1 à 6).
-- **Vie : le même système de cœurs pour tout le monde (héros, ennemis, boss), tout le temps** (en combat comme dehors).
+- **Menu d'attaque en bas : refusé** (la grille 2 × 2 en panneau bas). Refusés aussi : **la roue autour du héros** et **le menu déroulant / la liste** (« pas intéressant »). Refusés ensuite : B, D, E. **Voulu : un peu style Pokémon, les attaques en plus grand, avec leurs stats.** ❓ En attente : F (Pokémon classique, 2 × 2 en grand) ou G (Pokémon récent, bandes à droite).
+- **Vie : une BARRE de vie façon Pokémon pour tout le monde (héros, ennemis, alliés), tout le temps** (en combat ET dehors) : elle **remplace les cœurs** (décision du 06/12 annulée ; rapport point 17). Verte, jaune sous 50 %, rouge sous 25 % ; chiffres pour le héros seulement. À recoder au bac à sable (`rangee_coeurs.gd` → barre).
 - **3 versions du jeu** (idée de l'utilisateur = « dev / test / sortie » des studios) : `Odyssey` = travail ; `Odyssey_Stable` = test de l'utilisateur (tests tous réussis) ; `../Odyssey_Versions/v0.1…` = versions validées, seulement aux grandes étapes, avec une étiquette git (`sh outils/sortir_version.sh v0.1`).
 
 ### 2026-12-08 (09:30, MODE DUO) : menus

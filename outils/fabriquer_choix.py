@@ -255,20 +255,29 @@ def coeurs(pv: int, pvmax: int, t: int = 26) -> str:
     return f'<div style="display:flex;gap:3px">{h}</div>'
 
 
-# La fiche du héros : cœurs, PM, charge de la spéciale.
-def fiche_heros(large: int = 210) -> str:
+# Une barre de vie façon Pokémon : verte, jaune sous la moitié, rouge sous le quart.
+def barre_vie(pv: int, pvmax: int, h: int = 9) -> str:
+    part = pv / pvmax
+    couleur = "#58c25a" if part > .5 else "#e8c547" if part > .25 else "#e0414f"
+    return (f'<div style="display:flex;align-items:center;gap:6px"><span style="font-size:11px;font-weight:700;color:{OR2}">PV</span>'
+            f'<div style="flex:1;height:{h}px;background:#2a2236;border:1px solid #000;border-radius:{h}px"><div style="width:{part * 100:.0f}%;height:100%;background:{couleur};border-radius:{h}px"></div></div></div>')
+
+
+# La fiche du héros : nom, niveau, barre de vie avec chiffres, PM, charge de la spéciale.
+def fiche_heros(large: int = 230) -> str:
     return (f'<div style="width:{large}px;padding:8px 10px;background:rgba(18,15,26,.92);border:2px solid {OR};border-radius:6px">'
             f'<div style="display:flex;justify-content:space-between;font-size:15px;margin-bottom:5px"><strong style="color:#fff">Héros</strong><span style="color:{OR2}">Niv. 3</span></div>'
-            + coeurs(46, 60) +
-            '<div style="margin-top:6px;display:flex;align-items:center;gap:6px;font-size:12px;color:#d8d2c4">PM<div style="flex:1;height:6px;background:#2a2236;border-radius:3px"><div style="width:66%;height:6px;background:#5a8fd8;border-radius:3px"></div></div>8/12</div>'
+            + barre_vie(46, 60) +
+            '<div style="text-align:right;font-size:12px;color:#d8d2c4">46 / 60</div>'
+            '<div style="margin-top:2px;display:flex;align-items:center;gap:6px;font-size:11px;color:#d8d2c4"><b style="color:#8fb8f0">PM</b><div style="flex:1;height:6px;background:#2a2236;border-radius:3px"><div style="width:66%;height:6px;background:#5a8fd8;border-radius:3px"></div></div>8/12</div>'
             f'<div style="margin-top:4px;font-size:12px;color:#d8d2c4">Spéciale <span style="color:{OR2}">●●</span><span style="color:#4a4058">●●</span></div></div>')
 
 
-# La fiche d'un ennemi : nom, niveau et ses cœurs (même système de vie pour tous).
-def fiche_ennemi(nom: str, niv: int, pv: int, pvmax: int = 40, large: int = 170) -> str:
+# La fiche d'un ennemi : nom, niveau, barre de vie (sans chiffres, comme Pokémon).
+def fiche_ennemi(nom: str, niv: int, pv: int, pvmax: int = 40, large: int = 190) -> str:
     return (f'<div style="width:{large}px;padding:6px 9px;background:rgba(18,15,26,.92);border:2px solid #8a4a4a;border-radius:6px">'
             f'<div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px"><strong style="color:#fff">{nom}</strong><span style="color:#e8a0a0">Niv. {niv}</span></div>'
-            f'{coeurs(pv, pvmax, 20)}</div>')
+            f'{barre_vie(pv, pvmax, 8)}</div>')
 
 
 # L'ordre des tours, en haut au centre (décidé : présent dans tous les combats).
@@ -413,6 +422,52 @@ def maquette_menu_icones() -> str:
                  + '<div style="position:absolute;right:24px;bottom:2px;font-size:11px;color:#d8d2c4">1 à 6 ou ◀ ▶ · E : valider</div>', voile=False)
 
 
+ATTAQUES = (("Coup d'épée", "epee", "8", "95 %", "0", "Aucun", "#8d8a99"), ("Coup de taille", "epee", "12", "80 %", "0", "Aucun", "#8d8a99"),
+            ("Lame ardente", "etoile", "18", "90 %", "4", "Feu", "#e0703a"), ("Parade", "bouclier", "—", "100 %", "0", "Aucun", "#8d8a99"))
+
+
+# Une grande case d'attaque façon Pokémon : nom en grand, couleur de l'élément, et TOUTES ses stats dedans.
+def grande_attaque(a: tuple, choisie: bool, l: int, h: int) -> str:
+    nom, ic, deg, prec, pm, elem, coul = a
+    bord = OR2 if choisie else "#000"
+    return (f'<div style="width:{l}px;height:{h}px;position:relative;border-radius:10px;border:3px solid {bord};background:linear-gradient({coul},{coul}cc 60%,#1c1726);'
+            f'padding:8px 12px;{"box-shadow:0 0 16px " + OR2 if choisie else ""}">'
+            f'<div style="display:flex;align-items:center;gap:8px">{icone(ic, 28)}<strong style="font-size:21px;color:#fff;text-shadow:0 2px 0 #000">{nom}</strong>'
+            f'<span style="margin-left:auto;padding:2px 8px;border-radius:8px;background:#120f1acc;font-size:12px;color:#fff">{elem}</span></div>'
+            f'<div style="margin-top:8px;display:flex;gap:14px;font-size:13px;color:#fff;text-shadow:0 1px 0 #000">'
+            f'<span>Dégâts <b style="font-size:16px">{deg}</b></span><span>Précision <b style="font-size:16px">{prec}</b></span><span>PM <b style="font-size:16px">{pm}</b></span></div></div>')
+
+
+# Menu F : façon Pokémon classique, mais les 4 attaques en GRAND (2 x 2) avec leurs stats dedans ; Objet et Fuir à droite.
+def maquette_pokemon_grand() -> str:
+    grille = "".join(grande_attaque(a, i == 0, 330, 82) for i, a in enumerate(ATTAQUES))
+    cote = "".join(f'<div style="height:{82 if i == 0 else 82}px;width:150px;border-radius:10px;border:3px solid #000;background:{c};display:flex;align-items:center;justify-content:center;gap:8px;font-size:19px;color:#fff;text-shadow:0 2px 0 #000">{icone(ic, 26)}{n}</div>'
+                   for i, (n, ic, c) in enumerate((("Objet", "potion", "#3f7a52"), ("Fuir", "botte", "#4a5a8a"))))
+    return ecran(fond_lieu("plaine")
+                 + '<div style="position:absolute;left:560px;top:175px;width:260px;height:40px;background:#4e7a34;border-radius:50%"></div>'
+                 + '<div style="position:absolute;left:60px;top:265px;width:280px;height:40px;background:#4e7a34;border-radius:50%"></div>'
+                 + sprite("gobelin.png", 600, 30, 170, False) + sprite("heros_droite.png", 100, 100, 190, False)
+                 + ordre_tours(("Héros", "Gobelin"))
+                 + f'<div style="position:absolute;left:60px;top:50px">{fiche_ennemi("Gobelin", 2, 25)}</div>'
+                 + f'<div style="position:absolute;right:40px;top:200px">{fiche_heros()}</div>'
+                 + f'<div style="position:absolute;left:0;right:0;bottom:0;height:208px;background:rgba(18,15,26,.96);border-top:3px solid {OR};padding:14px 20px;display:flex;gap:12px">'
+                 + f'<div style="display:grid;grid-template-columns:330px 330px;gap:10px">{grille}</div>'
+                 + f'<div style="display:flex;flex-direction:column;gap:10px">{cote}</div></div>', voile=False)
+
+
+# Menu G : façon Pokémon récent (Écarlate et Violet) : les 4 attaques en grandes bandes à droite, la scène reste visible.
+def maquette_pokemon_droite() -> str:
+    bandes = "".join(f'<div style="transform:translateX({-24 if i == 0 else 0}px)">{grande_attaque(a, i == 0, 400, 76)}</div>' for i, a in enumerate(ATTAQUES))
+    return ecran(fond_lieu("foret") + sprite("heros_droite.png", 40, 170, 230) + sprite("gobelin.png", 330, 60, 180)
+                 + ordre_tours(("Héros", "Gobelin")) + message("Que doit faire le héros ?")
+                 + f'<div style="position:absolute;left:20px;top:20px">{fiche_ennemi("Gobelin", 2, 25)}</div>'
+                 + f'<div style="position:absolute;left:20px;bottom:16px">{fiche_heros()}</div>'
+                 + f'<div style="position:absolute;right:20px;top:96px;display:flex;flex-direction:column;align-items:flex-end;gap:10px">{bandes}</div>'
+                 + '<div style="position:absolute;right:20px;bottom:12px;display:flex;gap:10px;font-size:14px;color:#fff">'
+                 + f'<span style="padding:6px 12px;background:#3f7a52;border:2px solid #000;border-radius:8px">{icone("potion", 16)} Q : Objet</span>'
+                 + f'<span style="padding:6px 12px;background:#4a5a8a;border:2px solid #000;border-radius:8px">{icone("botte", 16)} Échap : Fuir</span></div>', voile=False)
+
+
 # ------------------------------------------------------------------ 4. LE CONTENU DES PAGES
 
 # Une proposition : lettre, titre, explication, maquette, et son état (« choisi », « non retenu » ou à choisir).
@@ -448,13 +503,13 @@ CHOIX_PASSES = [
     ("Combat", [
         ("Placement", "08/12", "Mélange : face à face ou façon Pokémon selon la situation et les ennemis ; l'ordre des tours toujours en haut.", "MIX : face à face et façon Pokémon, dépend des situations, ennemis. Ordre des tours"),
         ("Décor du combat", "08/12", "Il change selon le lieu (forêt, grotte, plaine...).", "Le fond des combats sera différent selon les lieux"),
-        ("Vie pour tous", "08/12", "Le même système de cœurs pour tout le monde (héros, ennemis, boss), en combat comme dehors.", "C'est mieux le même système de vie pour tout le monde et tout le temps"),
+        ("Vie pour tous", "08/12", "Une barre de vie façon Pokémon pour tout le monde (héros, ennemis, alliés), en combat comme dehors : elle remplace les cœurs.", "C'est mieux le même système de vie pour tout le monde et tout le temps ; barre de vie comme Pokémon (rapport, point 17)"),
         ("Début du jeu", "07/12", "Épée en bois : 2 attaques simples sans élément, et Parade.", ""),
         ("Limites", "08/12", "PM pour les sorts et une attaque spéciale qui se recharge ; attaques à plusieurs cibles ; venin, brûlure, gel.", ""),
         ("Armes", "07/12", "Chaque type d'arme a ses attaques ; on en débloque par la maîtrise.", ""),
         ("Éléments", "07/12", "Ce sont des enchantements, changés chez un PNJ. 7 éléments au départ.", ""),
         ("Écran des attaques", "07/12", "Grille 2 × 2 façon Pokémon (remis en question le 08/12 : nouveau menu à choisir).", "Le menu d'attaque en bas, j'aime toujours pas"),
-        ("Vie", "06/12", "3 cœurs au départ, 1 cœur = 20 PV ; fragments de cœur cachés.", ""),
+        ("Vie (ancien)", "06/12", "3 cœurs au départ : remplacé le 08/12 par la barre de vie.", ""),
     ]),
     ("Histoire (chapitre 1)", [
         ("Personnages", "07/12", "Sana survit, changée. Brenna et Tomas gardés. Jin remplace Maren.", ""),
@@ -473,14 +528,16 @@ CHOIX_PASSES = [
 def pages() -> list:
     return [
         {"id": "combat", "nom": "Combat", "titre": "L'écran de combat : le menu d'attaque",
-         "intro": "Décidé le 08/12 (ton choix « mélange ») : le placement change selon le combat (face à face, façon Pokémon, ou en groupe), l'ordre des tours est toujours en haut, et le décor change selon le lieu. Ici on choisit seulement le MENU D'ATTAQUE : les 3 n'ont plus de grand panneau en bas. Chaque maquette montre aussi un lieu et un placement différents. Tout le monde a des cœurs (au quart près), en combat comme dehors.",
+         "intro": "Décidé le 08/12 (ton choix « mélange ») : le placement change selon le combat (face à face, façon Pokémon, ou en groupe), l'ordre des tours est toujours en haut, et le décor change selon le lieu. Ici on choisit seulement le MENU D'ATTAQUE, façon Pokémon (ta demande) : les attaques en grand, avec leurs stats. Tout le monde a une barre de vie façon Pokémon, en combat comme dehors.",
          "choisir": [
-             proposition("B", "Une flèche = une attaque", "Comme Sea of Stars. Les 4 attaques sur les 4 flèches : un seul appui, combats rapides. Objet et Fuir sur des touches à part (Q, Échap).", maquette_menu_fleches()),
-             proposition("D", "Les cartes d'attaque", "Comme Slay the Spire. Tes attaques sont des cartes posées en éventail sur la scène ; ◀ ▶ fait lever une carte, qui montre ses détails ; E la joue. Chaque arme apporte ses cartes.", maquette_menu_cartes()),
-             proposition("E", "La barre d'actions", "Comme la barre rapide (T) : grosses icônes numérotées en bas à droite, touches 1 à 6. Les détails s'ouvrent dans une bulle au-dessus. Même habitude dehors et en combat.", maquette_menu_icones()),
+             proposition("F", "Pokémon classique, attaques en grand", "Comme Pokémon Noir et Blanc. Les 4 attaques en grandes cases 2 × 2, couleur de leur élément, avec TOUTES leurs stats dedans (dégâts, précision, PM, élément). Objet et Fuir en grand à droite.", maquette_pokemon_grand()),
+             proposition("G", "Pokémon récent, attaques à droite", "Comme Pokémon Écarlate et Violet. Les 4 attaques en grandes bandes à droite, avec leurs stats ; la scène reste visible à gauche. Objet et Fuir sur des touches (Q, Échap).", maquette_pokemon_droite()),
          ],
          "faits": [
              proposition("✓", "Placement : le mélange", "Choisi le 08/12 : face à face ou façon Pokémon selon la situation et les ennemis ; en groupe avec l'ordre des tours.", maquette_combat_c(), "choisi"),
+             proposition("✗", "Une flèche = une attaque", "Non retenu le 08/12 : tu préfères le style Pokémon.", maquette_menu_fleches(), "non"),
+             proposition("✗", "Les cartes d'attaque", "Non retenu le 08/12 : tu préfères le style Pokémon.", maquette_menu_cartes(), "non"),
+             proposition("✗", "La barre d'actions", "Non retenu le 08/12 : tu préfères le style Pokémon.", maquette_menu_icones(), "non"),
              proposition("✗", "La roue autour du héros", "Non retenu le 08/12 : pas autour du héros.", maquette_menu_roue(), "non"),
              proposition("✗", "La liste à côté du héros", "Non retenu le 08/12 : menu déroulant, pas intéressant.", maquette_menu_liste(), "non"),
              proposition("✗", "Ancien menu en bas", "Non retenu : le grand panneau en bas de l'écran.", maquette_combat_a(), "non"),
