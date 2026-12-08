@@ -16,7 +16,7 @@ from PIL import Image               # Pour fabriquer les miniatures des captures
 RACINE = Path(__file__).resolve().parent.parent      # Le dossier du projet.
 SORTIE = RACINE / "outils" / "suivi_site"            # Où on écrit le site (ignoré par git).
 IMAGES = SORTIE / "images"                           # Les miniatures.
-LIEN_CHOIX = "https://claude.ai/artifact/6iCp2cmxZtAJdRqshKdJrP"   # La planche des choix.
+LIEN_CHOIX = "https://claude.ai/artifact/4feq7MSCFqXJjTCBcxVCqP"   # La planche des choix.
 
 
 # Lit un fichier texte du projet (vide s'il n'existe pas).

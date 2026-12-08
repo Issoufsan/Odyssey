@@ -41,7 +41,7 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `d
 - Repérer les restes (print de débogage, tests affaiblis, fichiers brouillons) : `... gd.py --godot "C:/Users/Sanogo/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe" hygiene`.
 
 ## Façon de travailler
-- **Choisir sur maquettes AVANT de coder** (règle du 2026-12-08) : tout ce qui se voit (menus, écrans, villages, maisons, objets, PNJ) passe d'abord par la planche « Choix d'Odyssey » (https://claude.ai/artifact/6iCp2cmxZtAJdRqshKdJrP, slug `2e3e776f-cdbb-4591-9dae-a4aca7c990d4`) : une page par sujet, plusieurs propositions (A, B, C) qu'on peut mélanger, vraies images du jeu si possible (sprites LPC, captures) ; un choix fait reste sur la page « Choix passés », marqué « ✅ Choisi le … » avec la remarque de l'utilisateur. En MODE AUTO : n'y montrer que ce qui est déjà réalisé.
+- **Choisir sur maquettes AVANT de coder** (règle du 2026-12-08) : tout ce qui se voit (menus, écrans, villages, maisons, objets, PNJ) passe d'abord par le site « Choix d'Odyssey » (https://claude.ai/artifact/4feq7MSCFqXJjTCBcxVCqP, slug `1db0fe13-4c75-48b6-91e9-091def8c3f32`, fabriqué par `python outils/fabriquer_choix.py` puis republié depuis `outils/choix_site/`) : une page par sujet, plusieurs propositions (A, B, C) qu'on peut mélanger, vraies images du jeu si possible (sprites LPC, captures) ; un choix fait reste sur la page « Choix passés », marqué « ✅ Choisi le … » avec la remarque de l'utilisateur. En MODE AUTO : n'y montrer que ce qui est déjà réalisé.
 - **Site de suivi** (lecture seule : versions, tests, derniers changements, captures, rapports, feuille de route) : https://claude.ai/artifact/G1weQPMvvGGK3a1zAsMKgb (slug `799ac189-9139-4dc7-903a-2b4129eb99a0`). Le refaire à chaque étape enregistrée : `python outils/fabriquer_suivi.py`, puis republier `outils/suivi_site/` (index.html + images/). Les pages de la planche des choix : Accueil, Combat, Menus, Villages, Objets, Personnages, Choix passés.
 - Répondre en français, court et simple. Commenter chaque ligne de code, avec des noms en français.
 - Faire les actions soi-même.
@@ -70,6 +70,7 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `d
 5. **Aucun objet dans un autre.** C'est vérifié par `test_valcreux` : objets superposés, ou caché derrière un toit.
 6. Mettre à jour `FEUILLE_DE_ROUTE.md` et lancer `python outils/suivi_temps.py`.
 7. `git commit` + `git push`. Dépôt privé : `Issoufsan/Odyssey`. Message terminé par la ligne Co-Authored-By.
+   **Puis TOUJOURS `sh outils/mettre_a_jour_stable.sh`** : copie la version dans `../Odyssey_Stable` (celle que l'utilisateur joue avec `Jouer.bat`), seulement si les tests sont tous réussis. Résultat dans `outils/stable_journal.txt`. Oublié le 08/12 : la version stable avait une journée de retard.
 8. **Dire à l'utilisateur QUOI tester**, sous forme d'une liste courte et précise : où aller, quoi faire, ce qu'on doit voir.
 
 ## Touches de test (seulement pendant le développement, dans `jeu/jeu.gd`)

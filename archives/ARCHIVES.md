@@ -5,6 +5,39 @@ Ce fichier garde ce qui est **ancien** (demandes traitées, vieilles décisions,
 ---
 
 ## 💬 Anciennes demandes traitées
+
+### Rangé le 2026-12-08 (feuille de route)
+ON AVAIT dit que le Odyssey_Stable, est pour que je test le jeu, pendent que vous travaillez sur le jeu, mais tu n'applique pas l'idée, tu fini des test, mais ils ne sont pas appliqués. Comment font les vrai dev de jeu? Car je ne sais pas si c'est la meilleur methode, surtout que tu l'oublie.
+- le fichier commence à etre long, à ranger. #* tu as ignoré plusieurs fois cette ligne, pourquoi ?*
+- 💬 **Planche « Choix d'Odyssey »** (2026-12-08) : avant de coder, des maquettes à choisir (menus, villages, maisons, objets, PNJ, écrans) ; une page par sujet ; choix passés gardés et marqués « ✅ Choisi le … » avec ta remarque ; plusieurs propositions (A, B, C) à mélanger ; vraies images du jeu quand c'est possible (en MODE AUTO, montrer seulement ce qui est déjà réalisé) ; tu peux commenter sur la planche. Plus tard : un **site de suivi** complet (comptes rendus en images du MODE AUTO, rapports et feuille de route en lecture seule, stats du jeu ; comme l'ancien site, sans les branches de personnages et d'histoire). Le but premier reste les choix.
+  → ✅ Règle écrite dans `CLAUDE.md` et dans ma mémoire. ✅ Planche renommée « Choix d'Odyssey », pages « Menus » et « Choix passés » (32 choix). ✅ Site de suivi : https://claude.ai/artifact/G1weQPMvvGGK3a1zAsMKgb (refait avec `python outils/fabriquer_suivi.py`). ✅ Planche : pages Accueil, Combat (3 écrans à choisir), Menus, Villages, Objets, Personnages, Choix passés.
+- 💬 Maquette B : « la description est mal placée : l'inventaire va pouvoir être plus grand, mais les descriptions sont juste en bas. »
+  → ✅ **Choisi : B1** (bulle). Versions : B1 (bulle à côté de l'objet, façon Minecraft) et B2 (description sous le héros) ; le sac prend toute la hauteur.
+- Pousser / porter : quelle touche leur assigner, car E ne peut pas tout faire. A, F sont libres.
+  → ✅ Décidé : F = porter / poser ; pousser = marcher contre. ⬜ À coder.
+- Tab pour un accès rapide à l'inventaire, mais T pour accéder à l'équipement, etc.
+  → ✅ Décidé (08/12, inversé) : **Tab = grand menu**, **T = barre rapide 4 cases (1-4)**, carte sur une autre touche ; bac à sable d'abord. 🔨 Maquettes à choisir.
+- Avoir un terminal (comme dans Minecraft) pour le développeur, et les tests ? Commandes à définir, changement de météo plus précis, etc.
+  → ✅ Décidé : touche ², développement seulement. ⬜ À coder (je proposerai la liste des commandes).
+- Rajouter la faim ? Nourrir Sept et les animaux de compagnie ; idée à tester, pas forcément dans la v1.
+  → ✅ Décidé : essai au bac à sable seulement. ⬜ Plus tard.
+- Quand on court, on se fatigue ?
+  → Ce n'était pas enregistré. ✅ Décidé : jauge d'endurance (les ennemis qui poursuivent). ⬜ Bac à sable d'abord.
+- En combat, quel facteur limite le nombre de fois qu'on peut répéter la même attaque ? Ici, seulement 3 fois.
+  → Ce sont les PM : 12 PM au début, 4 par sort (le Coup d'épée est illimité). ✅ Décidé : PM + attaque spéciale rechargée après plusieurs coups + attaques à plusieurs cibles + effets (venin, feu, gel). ⬜ Avec le nouvel écran de combat.
+
+> Écris une ligne ci-dessous. Claude répond dessous (→), puis la range dans `docs/DECISIONS.md` ou `archives/ARCHIVES.md`.
+
+- 🔨 **ÉTAPE 4** : « Analyser la structure du projet et l'optimiser : elle est désordonnée et peu intuitive, avec des dossiers inutiles. » + « Dépôt LPC (`depot util`, décompressé) : l'analyser ; ce qui est utile et pas déjà installé, le ranger et l'utiliser. Ne le consulter que quand je dis avoir déposé quelque chose. »
+- 💬 « Optimiser les fichiers les plus consultés (ex. feuille de route), pour éviter de tout relire. » → ✅ Fait : ce fichier ne garde que la reprise, tes demandes et mes questions ; le reste est dans `docs/OBJECTIF_V1.md` et `docs/DECISIONS.md`.
+
+
+**Étapes finies (reprise) :**
+- ✅ **ÉTAPE 1** : agents arrêtés, rien relancé.
+- ✅ **ÉTAPE 2 : Claude + Gemini.** `sh outils/gemini.sh "tâche" [rapide|precis|gros|orchestre] [plan|accept-edits]` ; règles de Gemini dans `GEMINI.md` ; suivi en direct (fenêtre « Suivi Gemini », `outils/gemini_journal.txt`) ; commit/push interdits à Gemini. ✅ Skill Godot (godot-dev, sans serveur) pour Claude et Gemini. ✅ Agents : Claude = code + structure (`odyssey-dev`) ; Gemini = écrivain, testeur, visuel, ressources, aide-code. ✅ Suivi détaillé + quota + chien de garde.
+- ✅ **ÉTAPE 3 : document maître** appliqué à la bible (`bible/01-03`), ancienne bible dans `archives/bible_avant_document_maitre/`. Décisions DUO du jour dans `docs/DECISIONS.md`. Le Drive est mis à jour aussi.
+- ✅ **ÉTAPE 4 : rangement** fait et enregistré (tests 330/330). Racine : 5 fichiers ; doc dans `docs/` ; vieux dans `archives/` ; `.bat` dans `outils/`. **Ton dépôt LPC : `assets/graphismes/lpc/depot/`.** Animations pousser/porter rangées dans `lpc/packs_personnages/pousser_porter/`.
+
 - 💬 « Quand tu reprends, reprends d'abord les tâches que tu n'as pas pu finir, puis lis mes modifications. » → ✅ C'est ce que je fais à chaque reprise (agents relancés, puis lecture complète).
 - 💬 « Un arbre de l'histoire en page web, pour que je puisse modifier l'histoire ; il pourrait aller sur le site abandonné. Après la v1 : rappelle-moi le site, je te dirai comment il doit être, ou tu me proposeras des illustrations. » → ✅ Noté dans « Ensuite (après la v1) ». Je te le rappellerai. (Il existe déjà un graphe des personnages : `bible/graphe.html`, qu'on pourra étendre.)
 - 💬 « Les questions sur la route du jeu se posent ICI ; RAPPORTS.md, c'est pour les rapports et les tests. » → ✅ Compris : mes questions iront dans la partie 2 ci-dessous.

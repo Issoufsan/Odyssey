@@ -9,7 +9,7 @@
 - Grand menu : **modèle B** (fenêtre sombre au cadre doré, onglets en haut), **mais façon Minecraft** : le **héros visible au milieu**, avec ses emplacements d'équipement et de vêtements autour (tête, corps, jambes, pieds / arme, bouclier, bague, collier) ; ce qu'il porte se voit sur lui.
 - **Description des objets : B1** = une **bulle à côté de la case choisie** (façon Minecraft) ; le sac prend toute la hauteur (30 cases par page). Raison : le sac va grandir.
 - Barre rapide : **4 cases fixes** choisies par le joueur (touches **1 à 4**), **en bas au centre**.
-- Tout ça **au bac à sable seulement** jusqu'à validation. Maquettes : https://claude.ai/artifact/6iCp2cmxZtAJdRqshKdJrP
+- Tout ça **au bac à sable seulement** jusqu'à validation. Maquettes : https://claude.ai/artifact/4feq7MSCFqXJjTCBcxVCqP
 
 ### 2026-12-08 (02:30, MODE DUO, avant MODE AUTO)
 - **Cadre d'aide des bacs à sable** : petit, style parchemin comme le reste de l'interface, **en haut à gauche, sous les cœurs et les pièces** ; suit la taille du texte ; plié/déplié avec **H**.

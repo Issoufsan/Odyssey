@@ -20,3 +20,5 @@ outils/gemini_derniere_conversation.txt
 rapports_medias/*
 !rapports_medias/.gdignore
 outils/suivi_site/
+outils/choix_site/
+outils/stable_journal.txt

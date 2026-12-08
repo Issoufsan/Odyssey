@@ -1,0 +1,368 @@
+# fabriquer_choix.py : fabrique le SITE DES CHOIX d'Odyssey (une page web, un onglet par sujet).
+# Avant de coder ce qui se voit, Claude y montre plusieurs maquettes (A, B, C) ; l'utilisateur choisit.
+# Les choix faits restent visibles (onglet « Choix passés »), avec la remarque de l'utilisateur.
+# Les maquettes sont dessinées ici en HTML (taille d'écran du jeu : 960 x 540), avec les VRAIS sprites du jeu.
+# Lancer : python outils/fabriquer_choix.py   → écrit outils/choix_site/ (index.html + images/), que Claude publie.
+# Pour ajouter un choix : écrire ses maquettes (fonctions « maquette_... »), puis l'ajouter dans PAGES plus bas.
+import glob                         # Pour trouver les calques du héros.
+import html                         # Pour protéger les textes (< > &).
+from pathlib import Path            # Les chemins de fichiers.
+
+from PIL import Image               # Pour découper les sprites du jeu.
+
+RACINE = Path(__file__).resolve().parent.parent      # Le dossier du projet.
+SORTIE = RACINE / "outils" / "choix_site"            # Le site fabriqué (ignoré par git).
+IMAGES = SORTIE / "images"                           # Les sprites découpés.
+LIEN_SUIVI = "https://claude.ai/artifact/G1weQPMvvGGK3a1zAsMKgb"   # Le site de suivi.
+LPC = RACINE / "assets" / "graphismes" / "lpc"       # Les graphismes du jeu.
+
+
+# ------------------------------------------------------------------ 1. LES SPRITES DU JEU
+
+# Colle les calques du héros (corps, habits, cheveux...) et garde une image de la pose immobile.
+# rangee : 2 = de face, 3 = vers la droite (planches LPC : haut, gauche, bas, droite).
+def sprite_heros(rangee: int, nom: str) -> None:
+    calques = sorted(glob.glob(str(LPC / "personnages" / "hero1" / "standard" / "idle" / "*.png")))
+    image = Image.open(calques[0]).convert("RGBA")
+    for c in calques[1:]:
+        image.alpha_composite(Image.open(c).convert("RGBA"))                 # Un calque par-dessus l'autre.
+    image.crop((0, rangee * 64, 64, rangee * 64 + 64)).resize((256, 256), Image.NEAREST).save(IMAGES / nom)
+
+
+# Le gobelin à l'épée, tourné vers la gauche (on retourne l'image), sans les pixels roses parasites.
+def sprite_gobelin() -> None:
+    planche = Image.open(LPC / "monstres" / "gobelin_complet" / "gobelin_casque_epee.png").convert("RGBA")
+    image = planche.crop((0, 65, 65, 130)).resize((260, 260), Image.NEAREST)
+    pixels = image.load()
+    for x in range(image.width):
+        for y in range(image.height):
+            r, g, b, a = pixels[x, y]
+            if a and r > 200 and b > 200 and g < 80:                         # Rose vif = reste de la planche.
+                pixels[x, y] = (0, 0, 0, 0)
+    image.transpose(Image.FLIP_LEFT_RIGHT).save(IMAGES / "gobelin.png")
+
+
+# ------------------------------------------------------------------ 2. LES PETITES ICÔNES (pixel art en SVG)
+
+# Chaque icône = des rectangles sur une grille de 8 x 8 : (x, y, largeur, hauteur, couleur).
+ICONES = {
+    "potion": [(3,0,2,1,"#8a5a2b"),(3,1,2,2,"#cfe3ea"),(2,3,4,1,"#cfe3ea"),(1,4,6,3,"#d23a4a"),(2,7,4,1,"#9a1f30"),(2,4,1,1,"#ff8a95")],
+    "pain": [(1,3,6,3,"#c98a3c"),(2,2,4,1,"#e0a85a"),(1,6,6,1,"#8a5a2b"),(2,3,1,1,"#f3d08a"),(4,3,1,1,"#f3d08a")],
+    "epee": [(6,0,2,1,"#e8eef2"),(5,1,2,1,"#e8eef2"),(4,2,2,1,"#c3ccd4"),(3,3,2,1,"#c3ccd4"),(1,4,3,1,"#d9a83a"),(2,5,1,1,"#8a5a2b"),(1,6,1,1,"#8a5a2b"),(0,7,1,1,"#d9a83a")],
+    "bouclier": [(1,0,6,5,"#7a4a24"),(2,5,4,2,"#7a4a24"),(3,7,2,1,"#7a4a24"),(3,1,2,5,"#d9a83a"),(2,2,4,1,"#d9a83a")],
+    "herbe": [(3,4,1,4,"#3f7a2e"),(1,2,2,2,"#6cc04a"),(4,1,2,3,"#6cc04a"),(2,5,1,1,"#4e9a38"),(5,2,1,1,"#a6e07a")],
+    "cle": [(0,2,3,3,"#d9a83a"),(1,3,1,1,"#1a1422"),(3,3,5,1,"#d9a83a"),(6,4,1,2,"#d9a83a"),(4,4,1,1,"#d9a83a")],
+    "pomme": [(4,0,1,2,"#6b4a2b"),(5,1,2,1,"#6cc04a"),(1,2,6,5,"#d23a3a"),(2,7,4,1,"#9a1f20"),(2,3,1,1,"#ff9a8a")],
+}
+
+
+# Une icône en SVG (vide si le nom est inconnu ou « vide »).
+def icone(nom: str, taille: int) -> str:
+    rects = "".join(f'<rect x="{x}" y="{y}" width="{l}" height="{h}" fill="{c}"/>' for x, y, l, h, c in ICONES.get(nom, []))
+    return f'<svg viewBox="0 0 8 8" width="{taille}" height="{taille}" shape-rendering="crispEdges" aria-hidden="true">{rects}</svg>'
+
+
+# ------------------------------------------------------------------ 3. LES MAQUETTES (écran du jeu 960 x 540)
+
+OR, OR2, CASE, BORD, ENCRE = "#d9b45c", "#f2cc73", "#1c1726", "#3d3350", "#ece6d8"   # Les couleurs du jeu.
+
+
+# Une case d'objet (icône + nombre), avec un cadre doré si elle est choisie.
+def case_objet(nom: str, n: str = "", choisie: bool = False, taille: int = 54) -> str:
+    bord = OR2 if choisie else BORD
+    nombre = f'<span style="position:absolute;right:4px;bottom:1px;font-size:12px">{n}</span>' if n else ""
+    return (f'<div style="height:{taille}px;position:relative;background:{CASE};border:2px solid {bord};border-radius:4px;'
+            f'display:flex;align-items:center;justify-content:center">{icone(nom, int(taille * 0.64))}{nombre}</div>')
+
+
+# Le fond de toutes les maquettes : un bout de carte assombri (le jeu est en pause derrière le menu).
+def ecran(contenu: str, fond: str = "#1f3322", voile: bool = True) -> str:
+    v = '<div style="position:absolute;inset:0;background:rgba(8,6,12,.55)"></div>' if voile else ""
+    return f'<div class="jeu" style="background:{fond}">{v}{contenu}</div>'
+
+
+# Les onglets en haut du grand menu (le premier est l'onglet ouvert).
+def onglets(actif: str = "Sac") -> str:
+    h = ""
+    for nom in ("Sac", "Héros", "Journal"):
+        if nom == actif:
+            h += f'<div style="padding:10px 26px;background:#120f1a;border:2px solid {OR};border-bottom:0;border-radius:8px 8px 0 0;font-size:18px;font-weight:700;color:{OR2}">{nom}</div>'
+        else:
+            h += f'<div style="padding:8px 22px;background:#0c0a12;border:2px solid #6b5a33;border-bottom:0;border-radius:8px 8px 0 0;font-size:16px;color:#a89c80">{nom}</div>'
+    return (f'<div style="position:absolute;left:60px;top:30px;width:840px;display:flex;gap:6px;align-items:flex-end">{h}'
+            f'<span style="margin-left:auto;padding-bottom:8px;font-size:15px;color:{OR2}">● 48 pièces</span></div>')
+
+
+# Le héros au milieu, avec ses 8 emplacements d'équipement autour (comme Minecraft).
+def heros_equipe() -> str:
+    def colonne(places: list) -> str:
+        return '<div style="display:flex;flex-direction:column;gap:8px">' + "".join(
+            f'<div style="width:58px;height:58px;position:relative;background:{CASE};border:2px solid {OR2 if p == "Bouclier" else BORD};border-radius:6px;display:flex;align-items:center;justify-content:center">'
+            f'{icone(i, 36)}<span style="position:absolute;left:0;right:0;bottom:1px;text-align:center;font-size:11px;color:#a89c80">{p}</span></div>'
+            for p, i in places) + "</div>"
+    milieu = (f'<div style="flex:1;position:relative;background:{CASE};border:2px solid {BORD};border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden">'
+              '<div style="position:absolute;left:0;right:0;bottom:0;height:60px;background:#2a2236"></div>'
+              '<img src="images/heros.png" alt="" style="position:relative;width:200px;height:200px;image-rendering:pixelated">'
+              '<span style="position:absolute;left:8px;top:6px;font-size:13px;color:#a89c80">← → tourner</span></div>')
+    return ('<div style="display:flex;gap:10px;height:256px">' + colonne([("Tête", ""), ("Corps", ""), ("Jambes", ""), ("Pieds", "")])
+            + milieu + colonne([("Arme", "epee"), ("Bouclier", ""), ("Bague", ""), ("Collier", "")]) + "</div>")
+
+
+# Les petites stats sous le héros.
+def stats_courtes() -> str:
+    return ('<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:13px;text-align:center">' + "".join(
+        f'<div style="padding:6px 2px;background:{CASE};border-radius:6px">{n}<br><strong style="font-size:17px;color:{OR2}">{v}</strong></div>'
+        for n, v in (("Attaque", 7), ("Défense", 6), ("Vitesse", 5), ("Vie", 60))) + "</div>")
+
+
+# La fiche d'un objet (nom, prix, effet, texte).
+def fiche_objet(largeur: str = "auto") -> str:
+    return (f'<div style="width:{largeur};padding:10px 12px;background:{CASE};border:2px solid #ece0b8;border-radius:6px;box-shadow:0 4px 0 rgba(0,0,0,.5)">'
+            f'<div style="display:flex;gap:8px;align-items:baseline"><strong style="font-size:16px;color:#fff">Bouclier de bois</strong><span style="margin-left:auto;font-size:13px;color:{OR2}">12 pièces</span></div>'
+            '<p style="margin:3px 0 0;font-size:14px;color:#9de88c">Bouclier · Défense +2</p>'
+            '<p style="margin:3px 0 0;font-size:13px;color:#d8d2c4">E : le héros le porte tout de suite.</p></div>')
+
+
+# Le sac : 30 cases (6 x 5), une page sur deux.
+def sac_30() -> str:
+    objets = [("potion", "3"), ("pain", "2"), ("pomme", "5"), ("herbe", "7"), ("cle", ""), ("", ""), ("", ""), ("", ""), ("bouclier", "")] + [("", "")] * 21
+    return '<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px">' + "".join(case_objet(i, n, k == 8) for k, (i, n) in enumerate(objets)) + "</div>"
+
+
+AIDE_MENU = '<div style="position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:14px;color:#d8d2c4">Tab : onglet suivant · Échap : fermer · le jeu est en pause</div>'
+PIED_SAC = '<p style="margin:auto 0 0;display:flex;justify-content:space-between;font-size:13px;color:#a89c80"><span>Flèches : choisir · E : équiper ou utiliser · F : barre T</span><span>Page 1 / 2</span></p>'
+
+
+# Le cadre du grand menu, avec la partie gauche et la partie droite données.
+def grand_menu(gauche: str, droite: str) -> str:
+    return ecran(onglets() + f'<div style="position:absolute;left:60px;top:74px;width:840px;height:420px;background:#120f1a;border:2px solid {OR};border-radius:0 10px 10px 10px;padding:20px;display:flex;gap:22px">'
+                 f'<div style="width:350px;display:flex;flex-direction:column;gap:10px">{gauche}</div>'
+                 f'<div style="flex:1;display:flex;flex-direction:column;gap:12px">{droite}</div></div>' + AIDE_MENU)
+
+
+# Grand menu, description en BULLE près de l'objet (choisi le 08/12).
+def maquette_menu_bulle() -> str:
+    droite = (f'<div style="position:relative">{sac_30()}<div style="position:absolute;left:180px;top:96px;width:250px">{fiche_objet()}</div></div>' + PIED_SAC)
+    return grand_menu(heros_equipe() + stats_courtes(), droite)
+
+
+# Grand menu, description SOUS le héros (non retenu).
+def maquette_menu_sous_heros() -> str:
+    return grand_menu(heros_equipe() + fiche_objet(), sac_30() + PIED_SAC)
+
+
+# La barre rapide (T) : 4 cases, touches 1 à 4, en bas au centre (choisi le 08/12).
+def maquette_barre() -> str:
+    cases = "".join(
+        f'<div style="width:56px;height:56px;position:relative;background:{CASE};border:2px solid {OR2 if t == "1" else BORD};border-radius:6px;display:flex;align-items:center;justify-content:center">'
+        f'{icone(i, 36)}<span style="position:absolute;left:4px;top:1px;font-size:13px;color:{OR2}">{t}</span><span style="position:absolute;right:4px;bottom:0;font-size:12px">{n}</span></div>'
+        for t, i, n in (("1", "potion", "3"), ("2", "pain", "2"), ("3", "pomme", "5"), ("4", "", "")))
+    decor = ('<div style="position:absolute;left:0;right:0;top:300px;height:70px;background:#b89a62"></div>'
+             '<div style="position:absolute;left:600px;top:160px;width:140px;height:110px;background:#7a4a2e;border-radius:4px"></div>'
+             '<div style="position:absolute;left:585px;top:130px;width:170px;height:50px;background:#a8452c;border-radius:6px 6px 0 0"></div>'
+             '<img src="images/heros.png" alt="" style="position:absolute;left:400px;top:250px;width:120px;height:120px;image-rendering:pixelated">'
+             '<div style="position:absolute;left:20px;top:16px;font-size:24px;color:#e0414f;letter-spacing:3px">♥♥♥♥♡</div>')
+    barre = f'<div style="position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;background:rgba(18,15,26,.85);border:2px solid {OR};border-radius:8px">{cases}</div>'
+    return ecran(decor + barre, "#3d6b34", voile=False)
+
+
+# La fiche d'un combattant : nom, niveau, barre de vie (et de PM).
+def fiche_combat(nom: str, niv: int, pv: int, pvmax: int, pm: tuple = None, large: int = 200) -> str:
+    s = (f'<div style="width:{large}px;padding:8px 10px;background:rgba(18,15,26,.92);border:2px solid {OR};border-radius:6px">'
+         f'<div style="display:flex;justify-content:space-between;font-size:15px"><strong style="color:#fff">{nom}</strong><span style="color:{OR2}">Niv. {niv}</span></div>'
+         f'<div style="margin-top:5px;height:8px;background:#2a2236;border-radius:4px"><div style="width:{100 * pv // pvmax}%;height:8px;background:#e0414f;border-radius:4px"></div></div>'
+         f'<div style="margin-top:3px;font-size:12px;color:#d8d2c4">{pv} / {pvmax} PV</div>')
+    if pm:
+        s += (f'<div style="margin-top:4px;height:6px;background:#2a2236;border-radius:3px"><div style="width:{100 * pm[0] // pm[1]}%;height:6px;background:#5a8fd8;border-radius:3px"></div></div>'
+              f'<div style="margin-top:2px;font-size:12px;color:#d8d2c4">{pm[0]} / {pm[1]} PM</div>')
+    return s + "</div>"
+
+
+# Le bas de l'écran de combat : menu (Attaque, Objet, Fuir), attaques en 2 x 2 + leurs détails, et un texte.
+def panneau_combat(texte: str) -> str:
+    menu = "".join(
+        f'<div style="padding:9px 12px;border-radius:6px;font-size:16px;{"background:#2a2036;border:2px solid " + OR + ";color:" + OR2 if i == 0 else "border:2px solid transparent;color:#d8d2c4"}">{n}</div>'
+        for i, n in enumerate(("Attaque", "Objet", "Fuir")))
+    attaques = "".join(
+        f'<div style="padding:10px;background:{CASE};border:2px solid {OR2 if i == 0 else BORD};border-radius:6px;font-size:16px">{n}</div>'
+        for i, n in enumerate(("Coup d'épée", "Coup de taille", "Parade", "Spéciale (2/4)")))
+    details = '<div style="padding:8px 10px;background:#1c1726;border-radius:6px;font-size:13px;color:#d8d2c4;display:flex;gap:14px">Dégâts <b style="color:#fff">8</b> Précision <b style="color:#fff">95 %</b> PM <b style="color:#fff">0</b> Élément <b style="color:#fff">aucun</b></div>'
+    return (f'<div style="position:absolute;left:0;right:0;bottom:0;height:170px;background:rgba(18,15,26,.94);border-top:3px solid {OR};padding:16px 24px;display:flex;gap:24px">'
+            f'<div style="display:flex;flex-direction:column;gap:6px;width:130px">{menu}</div>'
+            f'<div style="width:500px;display:flex;flex-direction:column;gap:8px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">{attaques}</div>{details}</div>'
+            f'<p style="margin:0;flex:1;font-size:15px;line-height:1.4;color:#d8d2c4">{texte}</p></div>')
+
+
+FOND_COMBAT = ('<div style="position:absolute;left:0;right:0;top:0;height:250px;background:#6fa3c7"></div>'
+               '<div style="position:absolute;left:0;right:0;top:210px;height:70px;background:#3f6e3a"></div>'
+               '<div style="position:absolute;left:0;right:0;top:260px;bottom:0;background:#5d8a3e"></div>')
+
+
+# Un sprite posé, avec son ombre au sol.
+def sprite(src: str, x: int, y: int, t: int, ombre: bool = True) -> str:
+    o = f'<div style="position:absolute;left:{x + t * .25:.0f}px;top:{y + t * .86:.0f}px;width:{t * .5:.0f}px;height:{t * .1:.0f}px;background:rgba(0,0,0,.28);border-radius:50%"></div>' if ombre else ""
+    return o + f'<img src="images/{src}" alt="" style="position:absolute;left:{x}px;top:{y}px;width:{t}px;height:{t}px;image-rendering:pixelated">'
+
+
+# Combat A : face à face, de profil.
+def maquette_combat_a() -> str:
+    return ecran(FOND_COMBAT + sprite("heros_droite.png", 170, 150, 200) + sprite("gobelin.png", 600, 140, 210)
+                 + f'<div style="position:absolute;left:150px;top:60px">{fiche_combat("Héros", 3, 46, 60, (8, 12))}</div>'
+                 + f'<div style="position:absolute;left:600px;top:60px">{fiche_combat("Gobelin", 2, 18, 30)}</div>'
+                 + panneau_combat("Le gobelin grogne et lève sa lame."), voile=False)
+
+
+# Combat B : façon Pokémon (l'ennemi au loin en haut à droite, le héros devant en bas à gauche).
+def maquette_combat_b() -> str:
+    return ecran(FOND_COMBAT
+                 + '<div style="position:absolute;left:560px;top:235px;width:260px;height:40px;background:#4e7a34;border-radius:50%"></div>'
+                 + '<div style="position:absolute;left:90px;top:320px;width:300px;height:44px;background:#4e7a34;border-radius:50%"></div>'
+                 + sprite("gobelin.png", 600, 90, 190, False) + sprite("heros_droite.png", 120, 140, 230, False)
+                 + f'<div style="position:absolute;left:60px;top:40px">{fiche_combat("Gobelin", 2, 18, 30, large=240)}</div>'
+                 + f'<div style="position:absolute;left:640px;top:262px">{fiche_combat("Héros", 3, 46, 60, (8, 12), 240)}</div>'
+                 + panneau_combat("Un gobelin sauvage surgit !"), voile=False)
+
+
+# Combat C : en groupe (Sept et plusieurs ennemis), avec l'ordre des tours en haut.
+def maquette_combat_c() -> str:
+    tours = "".join(f'<span style="padding:3px 8px;border-radius:10px;{"background:" + OR + ";color:#120f1a" if i == 0 else "background:#2a2236"}">{n}</span>'
+                    for i, n in enumerate(("Héros", "Gobelin 1", "Sept", "Gobelin 2", "Gobelin 3")))
+    return ecran(FOND_COMBAT
+                 + f'<div style="position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;padding:6px 10px;background:rgba(18,15,26,.9);border:2px solid #6b5a33;border-radius:20px;font-size:13px"><span style="color:#a89c80">Tours :</span>{tours}</div>'
+                 + sprite("heros_droite.png", 150, 150, 190)
+                 + sprite("gobelin.png", 520, 90, 150) + sprite("gobelin.png", 640, 150, 150) + sprite("gobelin.png", 540, 215, 150)
+                 + f'<div style="position:absolute;left:598px;top:66px;color:{OR2};font-size:22px">▼</div>'
+                 + f'<div style="position:absolute;left:20px;top:70px">{fiche_combat("Héros", 3, 46, 60, (8, 12), 180)}</div>'
+                 + '<div style="position:absolute;right:20px;top:60px;display:flex;flex-direction:column;gap:6px">'
+                 + fiche_combat("Gobelin 1", 2, 18, 30, large=150) + fiche_combat("Gobelin 2", 2, 30, 30, large=150) + fiche_combat("Gobelin 3", 1, 22, 22, large=150) + "</div>"
+                 + panneau_combat("Cible : Gobelin 1 (◀ ▶ pour changer)"), voile=False)
+
+
+# ------------------------------------------------------------------ 4. LE CONTENU DES PAGES
+
+# Une proposition : lettre, titre, explication, maquette, et son état (« choisi », « non retenu » ou à choisir).
+def proposition(lettre: str, titre: str, texte: str, maquette: str, etat: str = "") -> dict:
+    return {"lettre": lettre, "titre": titre, "texte": texte, "maquette": maquette, "etat": etat}
+
+
+# Les choix passés, par sujet : (nom, date, ce qui est décidé, ta remarque).
+CHOIX_PASSES = [
+    ("Menus et interface", [
+        ("Grand menu (Tab)", "08/12", "Onglets en haut (Sac, Héros, Journal). Le héros est visible au milieu, avec ses 8 emplacements d'équipement autour.", "B, mais façon Minecraft : voir le héros et équiper ce qu'il porte"),
+        ("Description des objets", "08/12", "Une bulle s'ouvre à côté de l'objet choisi ; le sac prend toute la hauteur (30 cases par page).", "La description est mal placée : l'inventaire va pouvoir être plus grand"),
+        ("Barre rapide (T)", "08/12", "4 cases fixes choisies par le joueur, touches 1 à 4, en bas au centre.", ""),
+        ("Carte", "08/12", "Elle aura sa propre touche, hors du grand menu.", ""),
+        ("Terminal du développeur", "08/12", "Touche ², seulement pendant le développement.", ""),
+        ("Aide des bacs à sable", "08/12", "Petit cadre parchemin en haut à gauche, sous les cœurs ; H pour le plier.", ""),
+        ("Onglet Liens", "08/12", "Trié par palier, filtre par lieu ; un personnage jamais rencontré est caché.", ""),
+        ("Fenêtres du Système", "06/12", "Parchemin, encre d'or et runes. Jamais de bleu futuriste.", ""),
+        ("Boutique", "07/12", "Fenêtre façon Minecraft, icône de pièce, prix en rouge si trop cher.", ""),
+    ]),
+    ("Déplacements", [
+        ("Porter", "08/12", "Touche F pour porter et poser. Le héros marche plus lentement. Pas de lancer.", ""),
+        ("Pousser", "08/12", "Marcher contre l'objet : il glisse d'une case, comme dans Zelda.", ""),
+        ("Endurance", "08/12", "Courir vide une jauge ; vide = marche forcée. Jauge au choix : rond près du héros ou barre sous la vie.", ""),
+        ("Faim", "08/12", "Essai au bac à sable seulement (fait par Gemini) ; à 0, le héros ne peut plus courir.", ""),
+    ]),
+    ("Monde vivant", [
+        ("Flaques", "08/12", "3 tailles, surtout sur les chemins ; elles sèchent plus vite au soleil.", ""),
+        ("Herbes hautes", "08/12", "Deux fois plus serrées, en touffes ; elles s'écartent au passage.", ""),
+        ("Météo", "08/12", "Dans tous les lieux dehors, jamais à l'intérieur.", ""),
+        ("Ombres", "08/12", "Une ombre douce sous tout ce qui est posé.", ""),
+    ]),
+    ("Combat", [
+        ("Début du jeu", "07/12", "Épée en bois : 2 attaques simples sans élément, et Parade.", ""),
+        ("Limites", "08/12", "PM pour les sorts et une attaque spéciale qui se recharge ; attaques à plusieurs cibles ; venin, brûlure, gel.", ""),
+        ("Armes", "07/12", "Chaque type d'arme a ses attaques ; on en débloque par la maîtrise.", ""),
+        ("Éléments", "07/12", "Ce sont des enchantements, changés chez un PNJ. 7 éléments au départ.", ""),
+        ("Écran des attaques", "07/12", "Grille 2 × 2 façon Pokémon, détails de l'attaque choisie dessous.", ""),
+        ("Vie", "06/12", "3 cœurs au départ, 1 cœur = 20 PV ; fragments de cœur cachés.", ""),
+    ]),
+    ("Histoire (chapitre 1)", [
+        ("Personnages", "07/12", "Sana survit, changée. Brenna et Tomas gardés. Jin remplace Maren.", ""),
+        ("Fin du chapitre", "06/12", "Une Brèche déborde sur Valcreux : sauver ou poursuivre.", ""),
+        ("Guilde", "07/12", "Les Arpenteurs ; rangs E à S, avec des « + ».", ""),
+        ("Le héros parle", "06/12", "Seulement par des choix de réponses (2 ou 3).", ""),
+    ]),
+    ("Façon de travailler", [
+        ("Maquettes avant de coder", "08/12", "Tout ce qui se voit passe par ce site : plusieurs propositions, vraies images du jeu.", "J'ai aimé ce site pour me faire choisir, et montrer"),
+        ("Bac à sable d'abord", "05/12", "Chaque nouveauté est testée au village d'essai (F2) avant le vrai jeu.", ""),
+    ]),
+]
+
+
+# Les onglets du site. « choisir » = propositions en attente ; « faits » = déjà décidé ; « bientot » = prochains choix.
+def pages() -> list:
+    return [
+        {"id": "combat", "nom": "Combat", "titre": "L'écran de combat",
+         "intro": "Déjà décidé, présent dans les 3 : nom, niveau et barre de vie de chacun ; attaques en grille 2 × 2 avec leurs détails dessous ; l'arme du héros se voit ; Objet toujours accessible. Ce qui change : la place des combattants et des fiches.",
+         "choisir": [
+             proposition("A", "Face à face", "Les deux camps de profil, à la même hauteur. Simple, clair, on voit bien l'arme du héros.", maquette_combat_a()),
+             proposition("B", "Façon Pokémon", "L'ennemi au loin en haut, le héros devant en bas. On sent la profondeur ; moins de place pour plusieurs ennemis.", maquette_combat_b()),
+             proposition("C", "En groupe, ordre des tours", "Prévu pour Sept et plusieurs ennemis. En haut, l'ordre des tours : l'Agilité fait jouer plus tôt. La flèche montre la cible.", maquette_combat_c()),
+         ]},
+        {"id": "menus", "nom": "Menus", "titre": "Les menus du héros",
+         "intro": "Tab ouvre le grand menu, T montre la barre rapide. Tout sera d'abord essayé au bac à sable.",
+         "faits": [
+             proposition("✓", "Grand menu (Tab) : la bulle", "Choisi le 08/12. Le héros au milieu avec son équipement ; la description de l'objet choisi s'ouvre dans une bulle à côté de lui, comme dans Minecraft. Le sac a toute la hauteur pour grandir.", maquette_menu_bulle(), "choisi"),
+             proposition("✓", "Barre rapide (T)", "Choisi le 08/12. 4 cases que tu remplis toi-même, touches 1 à 4, en bas au centre.", maquette_barre(), "choisi"),
+             proposition("✗", "Description sous le héros", "Non retenu : la description restait fixe sous le héros.", maquette_menu_sous_heros(), "non"),
+         ]},
+        {"id": "villages", "nom": "Villages", "titre": "Les villages", "bientot": "L'allure de Pierrelune et du relais de la Vieille Route ; les maisons détruites après la Brèche (chapitre 1)."},
+        {"id": "objets", "nom": "Objets", "titre": "Les objets", "bientot": "Les icônes des vêtements et armures (tête, corps, jambes, pieds, bague, collier) pour le grand menu ; les couleurs des raretés."},
+        {"id": "personnages", "nom": "Personnages", "titre": "Les personnages", "bientot": "L'allure de Jin, de Lysa, de Sept et de l'équipe de rang A, avec les sprites LPC."},
+    ]
+
+
+# ------------------------------------------------------------------ 5. LA PAGE
+
+def e(t: str) -> str:
+    return html.escape(t)
+
+
+# Une proposition en grand : en-tête (lettre, titre, texte) puis la maquette sur toute la largeur.
+def bloc_proposition(p: dict) -> str:
+    classe = {"choisi": " choisi", "non": " non"}.get(p["etat"], "")
+    pastille = {"choisi": "Choisi", "non": "Non retenu"}.get(p["etat"], "")
+    pastille = f'<span class="pastille">{pastille}</span>' if pastille else ""
+    return (f'<article class="prop{classe}"><header><span class="lettre">{e(p["lettre"])}</span><div><h3>{e(p["titre"])} {pastille}</h3>'
+            f'<p>{e(p["texte"])}</p></div></header><div class="cadre"><div class="echelle">{p["maquette"]}</div></div></article>')
+
+
+def fabriquer() -> None:
+    IMAGES.mkdir(parents=True, exist_ok=True)
+    sprite_heros(2, "heros.png")
+    sprite_heros(3, "heros_droite.png")
+    sprite_gobelin()
+    liste = pages()
+    nav = '<a href="#accueil">Accueil</a>' + "".join(f'<a href="#{p["id"]}">{e(p["nom"])}{" ●" if p.get("choisir") else ""}</a>' for p in liste) + '<a href="#passes">Choix passés</a>'
+    # L'accueil : ce qui attend ton choix, puis les derniers choix.
+    attente = "".join(f'<a class="carte" href="#{p["id"]}"><strong>{e(p["titre"])}</strong><span>{len(p["choisir"])} propositions : '
+                      + ", ".join(e(x["lettre"] + " " + x["titre"].lower()) for x in p["choisir"]) + '</span><em>Voir et choisir →</em></a>' for p in liste if p.get("choisir"))
+    recents = "".join(f'<li><b>{e(n)}</b> <span class="date">✓ {d}</span><br>{e(q)}</li>' for n, d, q, _ in CHOIX_PASSES[0][1][:3])
+    corps = (f'<section class="vue" id="v-accueil"><h2>À choisir maintenant</h2><div class="cartes">{attente}</div>'
+             f'<h2>Choisi récemment</h2><ul class="liste">{recents}</ul>'
+             '<h2>Comment répondre</h2><p class="grand">Dis la lettre à Claude dans le chat (« B », ou « A mais avec la flèche de C »). Tu peux aussi laisser un commentaire directement sur la page.</p></section>')
+    for p in liste:
+        contenu = f'<p class="grand">{e(p.get("intro", ""))}</p>' if p.get("intro") else ""
+        if p.get("choisir"):
+            contenu += '<h2>À choisir</h2>' + "".join(bloc_proposition(x) for x in p["choisir"])
+        if p.get("faits"):
+            contenu += '<h2>Déjà choisi</h2>' + "".join(bloc_proposition(x) for x in p["faits"])
+        if p.get("bientot"):
+            contenu += f'<div class="vide"><strong>Rien à choisir pour l\'instant.</strong><p>Prochains choix ici : {e(p["bientot"])}</p></div>'
+        corps += f'<section class="vue" id="v-{p["id"]}"><h2 class="titre">{e(p["titre"])}</h2>{contenu}</section>'
+    passes = ""
+    for sujet, liste_choix in CHOIX_PASSES:
+        passes += f'<h2>{e(sujet)}</h2><ul class="liste">' + "".join(
+            f'<li><b>{e(n)}</b> <span class="date">✓ {d}</span><br>{e(q)}' + (f'<br><span class="remarque">Ta remarque : « {e(r)} »</span>' if r else "") + "</li>"
+            for n, d, q, r in liste_choix) + "</ul>"
+    corps += f'<section class="vue" id="v-passes"><h2 class="titre">Choix passés</h2><p class="grand">Le détail complet est dans docs/DECISIONS.md.</p>{passes}</section>'
+    modele = (Path(__file__).resolve().parent / "choix_modele.html").read_text(encoding="utf-8")
+    page = modele.replace("<!--NAV-->", nav).replace("<!--CORPS-->", corps).replace("<!--SUIVI-->", LIEN_SUIVI)
+    (SORTIE / "index.html").write_text(page, encoding="utf-8")
+    print("Site des choix fabriqué :", SORTIE)
+
+
+if __name__ == "__main__":
+    fabriquer()
