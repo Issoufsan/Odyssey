@@ -116,6 +116,9 @@ func _sol() -> void:  # L'herbe, l'herbe haute, la terre labourée, les chemins,
 	Terrain.chemin(eau, Terrain.courbe(Vector2(9.5, -1), Vector2(9.5, 2), Vector2(9.5, 4), Vector2(9, 6.5)), 3.2)   # L'arrivée du ruisseau.
 	Terrain.tache(eau, Vector2(7.5, 9), Vector2(4.3, 3.0), 3)                  # L'étang (plan n° 4).
 	Terrain.tache(eau, Vector2(11, 9.5), Vector2(1.8, 1.6), 1)                 # Le bief : l'eau qui pousse la roue du moulin.
+	for bx in [10, 11, 12]:                                   # On prolonge le bief sous la roue (cases 11 et 12) sans toucher le mur (13).
+		for by in [8, 9, 10, 11]:                             # (les 4 rangées de coins qui bordent la roue)
+			eau[Vector2i(bx, by)] = true                      # Coin mouillé : la roue trempe bien dans l'eau.
 	Terrain.chemin(eau, [Vector2(8.5, 11.5), Vector2(8.5, 19.5)], 3.0)          # Le ruisseau repart, tout droit sous le pont...
 	Terrain.chemin(eau, Terrain.courbe(Vector2(8.5, 19.5), Vector2(8.5, 23), Vector2(6, 26), Vector2(5.5, 31)), 3.0)  # ... puis vers le sud-ouest.
 	for p in eau.keys():                                      # Le chemin s'arrête au bord de l'eau (le pont couvre la jonction).
@@ -334,27 +337,27 @@ func _rive_ouest() -> void:  # De l'autre côté du ruisseau : le coin calme (ve
 		for dx in 3:
 			cases_pont[Vector2i(bord + dx, RANGEE_PONTON)] = true
 		bout_du_ponton = Vector2i(bord + 2, RANGEE_PONTON)    # Le bout du ponton (Tobias y pêche).
-		var etang := Decor.poser(self, "nenuphars", Vector2i(bord + 1, RANGEE_PONTON - 1), 0, true)   # Des nénuphars juste au nord du ponton :
+		var etang := Decor.poser(self, "nenuphars", Vector2i(bord + 2, RANGEE_PONTON - 1), 0, true)   # Des nénuphars dans l'étang, au nord du ponton :
 		etang.texte_perso = "L'étang du moulin. Des nénuphars, des libellules... et parfois l'éclair argenté d'un poisson."   # on regarde l'étang.
 		# (Plus de torche au ponton : les torches sont réservées aux bâtiments de travail. Règle du 2026-12-06.)
-	# Des nénuphars sur l'étang.
-	for c in [Vector2i(9, 7), Vector2i(6, 11), Vector2i(10, 11)]:
+	# Des nénuphars sur l'étang (toutes leurs 3 cases restent dans l'eau).
+	for c in [Vector2i(9, 7), Vector2i(7, 11)]:
 		Decor.poser(self, "nenuphars", c, 0, true)
-	# Des roseaux au bord de l'eau.
-	for c in [Vector2i(3, 7), Vector2i(12, 7), Vector2i(4, 12), Vector2i(11, 13), Vector2i(5, 19), Vector2i(11, 18), Vector2i(4, 22)]:
+	# Des roseaux au bord de l'eau (hors des pommiers et des pommes au sol).
+	for c in [Vector2i(3, 7), Vector2i(12, 7), Vector2i(4, 12), Vector2i(11, 13), Vector2i(6, 19), Vector2i(11, 18), Vector2i(11, 20)]:
 		_poser("quenouilles", c, 0)
 	# 7. LE SECRET : une vieille pierre gravée de 7 glyphes, cachée derrière des buissons (on s'en approche par le nord).
 	var pierre := _poser("menhir", Vector2i(1, 11), 0, true)
 	pierre.texte_perso = "Une vieille pierre couverte de mousse. Sept signes y sont gravés, usés par le temps.\nQuand le vent passe dessus, on dirait qu'elle chante tout bas..."
 	for c in [Vector2i(2, 11), Vector2i(2, 12), Vector2i(1, 12), Vector2i(2, 10)]:   # Les buissons qui la cachent.
 		_poser("buisson_feuillu", c, 0, true)
-	# 8. Les ruches (elles bourdonnent).
+	# 8. Les ruches (elles bourdonnent), bien dégagées des arbres de la forêt (laisse x = 4 libre pour monter au nord).
 	for i in 3:
-		_poser("ruche", Vector2i(2 + i, 14) if i < 2 else Vector2i(1, 13), i, true)
+		_poser("ruche", [Vector2i(2, 13), Vector2i(3, 13), Vector2i(3, 14)][i], i, true)
 	# 9. Le verger : des pommiers alignés (on les pose seulement sur l'herbe libre).
 	for c in [Vector2i(2, 19), Vector2i(4, 20), Vector2i(2, 22), Vector2i(4, 23), Vector2i(2, 25), Vector2i(4, 26), Vector2i(6, 18)]:
 		_poser("pommier", c, 0)
-	_poser("caisse_legumes", Vector2i(3, 21), 6)              # Une caisse au pied des pommiers.
+	_poser("caisse_legumes", Vector2i(5, 21), 6)              # Une caisse bien visible au-dessus du sac, hors des feuillages.
 	_poser("sac", Vector2i(5, 22), 1)                         # Un sac de pommes cueillies.
 	# 14. Le lavoir, au bord de l'eau (Pia y joue).
 	var lavoir := _poser("lavoir", Vector2i(11, 22), 0, true)
@@ -375,10 +378,10 @@ func _reperes() -> void:  # Ce qui aide à se repérer : panneau, grand chêne, 
 	# Les torches : seulement devant les bâtiments de travail (moulin, ferme, grange), allumées la nuit.
 	for c in [Vector2i(13, 11), Vector2i(17, 11), Vector2i(30, 21), Vector2i(34, 21), Vector2i(36, 21)]:
 		_poser("torche", c, 0, true)
-	_poser("lampadaire", Vector2i(22, 6), 0, true)            # Un lampadaire devant la maison du meunier.
+	_poser("lampadaire", Vector2i(22, 6), 0, true)            # Un lampadaire devant la maison du meunier (la case 21, 7 est au banc).
 	# Petits détails près des bâtiments.
 	_poser("sacs", Vector2i(19, 11), 0, true)                 # Des sacs de farine qui attendent la charrette...
-	_poser("sac", Vector2i(12, 12), 1)                        # ... un sac de grain ouvert,
+	_poser("sac", Vector2i(12, 13), 1)                        # ... un sac de grain ouvert (laisse 12, 11-12 libres vers la roue),
 	_poser("tonneau", Vector2i(18, 12), 0)                    # ... un tonneau.
 	_poser("banc", Vector2i(21, 7), 0)                        # Un banc devant la maison du meunier.
 	_poser("bac_a_fleurs", Vector2i(27, 6), 1)                # Des fleurs près de sa porte.
@@ -504,7 +507,7 @@ func _sorties() -> void:  # Le chemin du nord ramène à Valcreux (mêmes colonn
 # Bertrand est dans son moulin et Margot Gaudin dans sa ferme (voir les intérieurs).
 # Chacun suit son EMPLOI DU TEMPS (voir horaire.gd) : [heure, lieu (case ou nom de maison), action].
 const LAVOIR := Vector2i(12, 23)              # À côté du lavoir : Pia y joue avec sa barque en papier.
-const SOUS_LE_CHENE := Vector2i(21, 15)       # Sous le grand chêne : la sieste de Gilles.
+const SOUS_LE_CHENE := Vector2i(21, 16)       # Sous le grand chêne (devant le feuillage pour rester visible) : la sieste de Gilles.
 const BORD_DU_CHAMP := Vector2i(26, 12)       # Au bord du champ des Gaudin : Gilles y arrache les mauvaises herbes (le matin).
 const HORAIRE_PIA := [
 	[0.0, "MaisonMeunier", "dormir"],         # La nuit : elle dort chez son père.
@@ -593,12 +596,12 @@ func _panneau() -> void:
 # et les cochons des Gaudin dans leur porcherie.
 func _animaux() -> void:
 	var dedans := Rect2i(21, 23, 5, 2)                        # L'intérieur de l'enclos (x 21 à 25, y 23 et 24).
-	Animal.placer(self, "poule", Vector2i(21, 23), dedans)    # (La case 24, 24, devant le portail, reste libre au départ.)
+	Animal.placer(self, "poule", Vector2i(22, 23), dedans)    # (La case 24, 24, devant le portail, reste libre au départ.)
 	Animal.placer(self, "poule", Vector2i(25, 23), dedans)
-	Animal.placer(self, "coq", Vector2i(21, 24), dedans)      # Le coq.
+	Animal.placer(self, "coq", Vector2i(21, 24), dedans)      # Le coq, en diagonale de la poule (ni empilé ni bloquant).
 	Animal.placer(self, "poule", Vector2i(19, 22), Rect2i(18, 21, 3, 3))   # La poule échappée, près du champ de citrouilles.
-	for c in [Vector2i(6, 24), Vector2i(7, 25), Vector2i(5, 25)]:          # Trois moineaux sous les pommiers du verger.
-		Animal.placer(self, "oiseau", c, Rect2i(4, 23, 5, 4))
+	for c in [Vector2i(3, 22), Vector2i(3, 24), Vector2i(4, 24)]:          # Trois moineaux sur l'herbe sèche du verger (hors de l'eau).
+		Animal.placer(self, "oiseau", c, Rect2i(3, 22, 2, 3))
 	# Les cochons des Gaudin dans leur porcherie (l'intérieur : x 14 à 17, y 24 et 25 ; la mangeoire prend 16-17, 24).
 	var dedans_porcherie := Rect2i(PORCHERIE.position + Vector2i.ONE, PORCHERIE.size - Vector2i(2, 2))   # L'intérieur de la clôture.
 	Animal.placer(self, "cochon", Vector2i(14, 24), dedans_porcherie)    # Un gros cochon...

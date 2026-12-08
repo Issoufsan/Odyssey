@@ -59,7 +59,7 @@ func _ready() -> void:
 	# Un panneau à lire, un lampadaire, un arbre.
 	# (le panneau de direction est posé à la fin, quand la sortie existe : son texte est calculé d'après elle)
 	Decor.poser(self, "lampadaire", Vector2i(16, 9), 0)
-	Decor.poser(self, "chene", Vector2i(26, 4), 0)
+	Decor.poser(self, "chene", Vector2i(26, 3), 0)        # Chêne décalé d'une case au nord pour dégager l'arène.
 	# ESSAI OMBRES : un coin avec des objets de toutes les tailles, pour voir leurs ombres changer avec l'heure.
 	Decor.poser(self, "puits", Vector2i(3, 17), 0)        # Un objet carré et haut (2 x 2 cases).
 	Decor.poser(self, "sapin", Vector2i(7, 17), 0)        # Un très grand arbre fin.
@@ -93,10 +93,10 @@ func _animaux_et_panneau() -> void:
 	var dedans := Rect2i(16, 2, 3, 2)                                      # L'intérieur de l'enclos (x 16 à 18, y 2 et 3).
 	Animal.placer(self, "poule", Vector2i(16, 2), dedans)                  # Deux poules...
 	Animal.placer(self, "poule", Vector2i(18, 3), dedans)
-	Animal.placer(self, "coq", Vector2i(18, 2), dedans)                    # ... et le coq.
+	Animal.placer(self, "coq", Vector2i(17, 2), dedans)                    # ... et le coq (espacé des poules).
 	Animal.placer(self, "chat", Vector2i(18, 15), Rect2i(16, 14, 4, 3))    # Le chat, dans son coin de soleil.
-	for c in [Vector2i(2, 15), Vector2i(4, 14), Vector2i(3, 16)]:          # Trois moineaux dans l'herbe.
-		Animal.placer(self, "oiseau", c, Rect2i(1, 13, 5, 4))
+	for c in [Vector2i(1, 14), Vector2i(2, 14), Vector2i(1, 15)]:          # Trois moineaux dans l'herbe (à gauche du puits).
+		Animal.placer(self, "oiseau", c, Rect2i(1, 13, 2, 3))              # Enclos à gauche du puits pour ne pas le chevaucher.
 	PanneauDirection.poser(self, Vector2i(2, 12), [["Intérieur de test", Vector2(6, 8)], ["Arène d'entraînement", Vector2(26, 8)]])   # Le panneau calculé.
 
 
@@ -140,7 +140,7 @@ func _sac_et_coffres() -> void:
 # ESSAI COMBAT : l'ARÈNE D'ENTRAÎNEMENT. Un enclos (cases 24 à 29, rangées 5 à 8), portail en bas (on entre par la case 26),
 # et 3 mannequins : on leur parle (E) pour lancer un combat (voir jeu/combat/).
 func _arene() -> void:
-	Decor.poser_enclos(self, Rect2i(24, 5, 6, 4), 1)                       # La clôture et son portail (cases 25 à 27). (En 23, le pont gênait le coin.)
+	Decor.poser_enclos(self, Rect2i(24, 4, 6, 5), 1)                       # Clôture nord en y = 4 pour laisser la tête des mannequins libre.
 	var panneau := Decor.poser(self, "panneau", Vector2i(28, 9), 1)       # Le panneau devant l'entrée.
 	if panneau:
 		panneau.texte_perso = "ARÈNE D'ENTRAÎNEMENT\nParle à un mannequin pour lancer un combat.\nGauche : facile · Milieu : boss (faible au Feu) · Droite : groupe de 3."

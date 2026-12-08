@@ -178,7 +178,7 @@ static func placer(z: Zone, nom_espece: String, c: Vector2i, zone_permise := Rec
 	if not ESPECES.has(nom_espece):                                    # Espèce inconnue :
 		push_error("Animal inconnu : « %s »" % nom_espece)             #   on prévient,
 		return null                                                    #   rien.
-	if ESPECES[nom_espece]["bloque"] and not z.est_libre(c):           # Sa case est prise (mur, objet, quelqu'un) :
+	if not z.est_libre(c):                                             # Sa case est prise (eau, mur, objet, quelqu'un) :
 		return null                                                    #   on ne le pose pas.
 	var a := Animal.new()                                              # Un nouvel animal...
 	a.espece = nom_espece                                              # ... de cette espèce,

@@ -194,7 +194,7 @@ func _place_et_rues() -> void:
 	_poser("tableau_quetes", p + Vector2i(3, -3), 0, true)
 	_poser("etal_marchand", p + Vector2i(-5, 1), 0, true)
 	_poser("etal_marchand", p + Vector2i(1, 3), 1, true)
-	for c in [p + Vector2i(-2, 3), p + Vector2i(-1, 3), p + Vector2i(5, 2)]:
+	for c in [p + Vector2i(-2, 3), p + Vector2i(-1, 3), p + Vector2i(0, 3)]:   # Caisses devant le marché (hors du toit de la forge).
 		_poser("caisse_legumes", c, -1, true)
 	_poser("banc", p + Vector2i(-3, -3), 0, true)
 	_poser("banc", p + Vector2i(4, 1), 0, true)
@@ -242,7 +242,7 @@ func _coins_de_vie() -> void:
 	# Forge : enclume, forge allumée, bois, abreuvoir, tonneau d'eau.
 	_poser("forge", Vector2i(29, 30), 0, true)
 	_poser("enclume_forge", Vector2i(34, 30), 0, true)
-	_poser("tas_de_rondins", Vector2i(36, 31), 0)
+	_poser("tas_de_bois", Vector2i(36, 31), 0)                # Tas de bois derrière la forge (ombre posée au sol).
 	_poser("abreuvoir", Vector2i(30, 32), 0)
 	_poser("seau", Vector2i(32, 31), 0)
 	# Arrière des maisons du rang sud : petits jardins, linge, poules (plus tard).
@@ -266,9 +266,9 @@ func _coins_de_vie() -> void:
 	for x in range(48, 54):
 		for y in range(33, 37):
 			_poser("mais" if (x + y) % 3 else "culture", Vector2i(x, y), y % 6)
-	# Bords du ruisseau : roseaux et nénuphars.
+	# Bords du ruisseau : nénuphars (toutes leurs 3 cases restent dans l'eau, loin du pont).
 	for c in cases_eau:
-		if hasard.randf() < 0.05:
+		if hasard.randf() < 0.05 and cases_eau.has(c + Vector2i(-1, 0)) and cases_eau.has(c + Vector2i(1, 0)) and absi(c.y - 14) > 2:
 			_poser("nenuphars", c, -1, true)
 	_pont(14, 2)                                              # Le pont de bois vers chez Aldren : LARGE (2 rangées, 14 et 15), car la route fait 2 cases.
 
@@ -302,7 +302,7 @@ func _poser_si_possible(nom: String, candidates: Array, variante := 0) -> Decor:
 func _village_vivant() -> void:  # Les petits objets de la vie de tous les jours.
 	# Chez Aldren : le bois de l'hiver contre le mur, le billot, des outils, la brouette du potager, le linge au soleil.
 	_poser_si_possible("bois_empile", [Vector2i(9, 12), Vector2i(9, 11)])   # Le bois, contre le mur est.
-	_poser_si_possible("billot", [Vector2i(9, 10), Vector2i(10, 11)])        # Le billot, juste derrière.
+	_poser_si_possible("billot", [Vector2i(10, 11), Vector2i(2, 15)])        # Le billot, dégagé à droite du toit d'Aldren.
 	var outils := _poser_si_possible("outils_mur", [Vector2i(3, 15), Vector2i(4, 15)], 0)
 	if outils:                                                # (posés : leur phrase à eux)
 		outils.texte_perso = "La pelle et le râteau d'Aldren. « Un explorateur doit savoir creuser », dit-il toujours."

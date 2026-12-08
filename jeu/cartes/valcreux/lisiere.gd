@@ -75,6 +75,7 @@ func _ready() -> void:  # La carte se construit, dans l'ordre.
 	_lieux()                                                  # 3. Les lieux importants.
 	_clairiere()                                              #    La clairière cachée (secret).
 	_foret()                                                  # 4. La forêt.
+	_degager_gue_et_clairiere()                               # 4 bis. Dégage la sortie du gué et le sud immédiat de la clairière (sans toucher au hasard).
 	_vie_de_lisiere()                                         #    Plus de vie : billot, bois, pots d'herbes...
 	_herbe_et_fleurs()                                        #    Les petits détails partout.
 	_ombre_du_bois()                                          #    L'ombre du Bois, au nord.
@@ -255,7 +256,7 @@ func _lieux() -> void:  # Les points d'intérêt du plan (numéros entre parenth
 	_poser_texte("menhir", Vector2i(27, 7), "Une vieille borne de pierre, mangée par la mousse. Sept signes y sont gravés, en cercle. Personne au village ne sait les lire.")
 	_poser("champignons", Vector2i(26, 7), 1, true)           # Une amanite au pied de la borne.
 	# (6) Les grosses racines sur la route, derrière la barrière (le Bois commence) : souches et racines tordues.
-	for r in [[Vector2i(29, 1), "souche"], [Vector2i(31, 2), "souche"], [Vector2i(30, 3), "souche_petite"], [Vector2i(32, 0), "souche_petite"], [Vector2i(28, 2), "rocher"]]:
+	for r in [[Vector2i(29, 1), "souche"], [Vector2i(31, 2), "souche"], [Vector2i(30, 3), "souche_petite"], [Vector2i(32, 0), "souche_petite"], [Vector2i(28, 3), "rocher"]]:
 		_poser(r[1], r[0], 0, true)                           # Posées même sur le chemin (elles le soulèvent).
 	# (8) Le jardin de simples d'Ysolde, clôturé, et son « chaudron » (une marmite sur un petit feu).
 	Decor.poser_enclos(self, Rect2i(2, 22, 6, 4), 2)          # La clôture, avec un portail en bas.
@@ -275,9 +276,9 @@ func _lieux() -> void:  # Les points d'intérêt du plan (numéros entre parenth
 	_poser("torche", Vector2i(8, 18), 0, true)                # Une torche devant la cabane, près de la porte (allumée la nuit).
 	_poser("tonneau", Vector2i(3, 19), 0, true)               # Un tonneau d'eau de pluie, contre la cabane.
 	# (11) La coupe de bois d'Osric : souches, rondins, billot, bois coupé.
-	for c in [Vector2i(31, 23), Vector2i(35, 22), Vector2i(37, 21), Vector2i(33, 25), Vector2i(36, 25), Vector2i(38, 23)]:
-		_poser("souche", c, 0)                                # Les souches des arbres coupés.
-	_poser("tas_de_rondins", Vector2i(35, 20), 0)             # Les rondins...
+	for c in [Vector2i(31, 23), Vector2i(35, 22), Vector2i(37, 21), Vector2i(36, 25), Vector2i(38, 23)]:
+		_poser("souche", c, 0)                                # Les souches des arbres coupés (33, 25 retirée : gênait la brouette).
+	_poser("tas_de_bois", Vector2i(35, 20), 0)                # Le bois coupé (ombre posée au sol)...
 	_poser("rondins", Vector2i(32, 21), 0)
 	_poser("chevalet", Vector2i(34, 23), 0)                   # ... le chevalet pour scier,
 	_poser("tas_de_bois", Vector2i(37, 17), 0, true)          # ... le bois fendu, rangé contre la cabane,
@@ -335,15 +336,15 @@ func _vie_de_lisiere() -> void:  # La coupe d'Osric, les pots d'Ysolde, la caiss
 		var pot := _poser_si_possible("jardiniere", [c], 2 if c.x == 5 else 1)
 		if pot:                                               # (posé : sa phrase à lui)
 			pot.texte_perso = "Un pot d'herbes de la mère Ysolde : menthe, sauge, thym... Ça sent bon quand on frôle les feuilles."
-	# Chez Willem : une caisse de provisions à côté de la guérite.
-	_poser_si_possible("caisse", [Vector2i(35, 6), Vector2i(36, 7)])          # La caisse.
+	# Chez Willem : une caisse de provisions à côté de la guérite (hors du cadre de la porte).
+	_poser_si_possible("caisse", [Vector2i(35, 7), Vector2i(36, 7)])          # La caisse, dégagée du cadre de porte et des sapins.
 
 
 # Les lapins de garenne, dans les prés du sud : ils détalent quand on approche (voir monde/animal.gd).
 func _animaux() -> void:  # Trois lapins.
-	Animal.placer(self, "lapin", Vector2i(15, 25), Rect2i(14, 23, 9, 4))   # Deux lapins près des buissons à baies...
-	Animal.placer(self, "lapin", Vector2i(21, 26), Rect2i(14, 23, 9, 4))   # (le 2e)
-	Animal.placer(self, "lapin", Vector2i(34, 27), Rect2i(31, 26, 7, 3))   # ... et un près de la coupe d'Osric.
+	Animal.placer(self, "lapin", Vector2i(15, 25), Rect2i(14, 23, 8, 3))   # Deux lapins près des buissons à baies (hors des arbres du sud)...
+	Animal.placer(self, "lapin", Vector2i(20, 24), Rect2i(14, 23, 8, 3))   # (le 2e)
+	Animal.placer(self, "lapin", Vector2i(33, 25), Rect2i(32, 25, 2, 2))   # ... et un près de la coupe d'Osric, bien visible.
 
 
 # La clairière cachée (14) : le vieil oratoire de Sylve, un cercle de champignons, des lucioles la nuit.
@@ -417,6 +418,25 @@ func _foret() -> void:
 		_poser(["chene", "pommier", "jeune_arbre", "arbre_rond"][hasard.randi_range(0, 3)], c, 0)
 
 
+# Dégage le sapin sur la sortie ouest du gué et remplace les grands arbres juste sous la clairière par des buissons.
+# (Fait APRÈS la forêt pour ne pas décaler les tirages du hasard sur le reste de la carte.)
+func _degager_gue_et_clairiere() -> void:
+	var sortie_gue := Rect2i(6, 4, 2, 3)                      # La rive ouest du gué (reste marchable).
+	var bord_clairiere := Rect2i(0, 7, 10, 2)                 # Rangées 7-8 sous la clairière (restent bloquées par des buissons).
+	for n in get_children():                                  # Chaque décor déjà posé...
+		if n is Decor and not n is Animal and n.type in ["chene", "sapin", "arbre_rond", "jeune_arbre", "pommier"]:
+			var c: Vector2i = n.case_ancrage()                #   ... sa case sur la carte :
+			var sur_le_gue := sortie_gue.has_point(c)         #   sur la sortie du gué ?
+			var sous_clairiere := bord_clairiere.has_point(c) and not cases_eau.has(c)   #   juste sous la clairière ?
+			if not (sur_le_gue or sous_clairiere):            #   Ailleurs : on le garde.
+				continue
+			for cc in n.cases_bloquees():                     #   On retire l'arbre : chacune de ses cases redevient libre...
+				liberer(cc, n)
+			n.free()                                          #   ... et il disparaît.
+			if sous_clairiere:                                #   Sous la clairière : un buisson à la place (la clairière reste fermée).
+				Decor.poser(self, "buisson_feuillu", c, 0)
+
+
 # Pose deux touffes serrées d'herbes hautes sur une case libre (en gardant le refus d'objet sur un autre).
 func _poser_paire_herbe_haute(c: Vector2i) -> bool:   # Pose un duo serré de touffes sur une case d'herbe libre.
 	if pris.has(c) or not bords_en_cases().has_point(c) or not est_libre(c):   # Case déjà prise, hors carte ou bloquée :
@@ -476,8 +496,8 @@ func _herbe_et_fleurs() -> void:
 				_poser("cailloux", c)
 			elif r < (0.12 if nord else 0.105):
 				_poser(["champignons", "souche_petite", "rocher"][hasard.randi_range(0, 2)], c)
-	for c in cases_eau:                                       # Quelques nénuphars sur le ruisseau (jamais sous la passerelle ni sur le gué).
-		if hasard.randf() < 0.025 and not cases_gue.has(c) and absi(c.y - RANGEE_PONT) > 3 and absi(c.y - RANGEE_GUE) > 1:
+	for c in cases_eau:                                       # Quelques nénuphars sur le ruisseau (toutes leurs 3 cases restent dans l'eau, hors passerelle et gué).
+		if hasard.randf() < 0.025 and cases_eau.has(c + Vector2i(-1, 0)) and cases_eau.has(c + Vector2i(1, 0)) and not cases_gue.has(c) and absi(c.y - RANGEE_PONT) > 3 and absi(c.y - RANGEE_GUE) > 1:
 			_poser("nenuphars", c, -1, true)
 	# Les cases d'eau bloquent (sauf le tablier de la passerelle et les pierres du gué).
 	for c in cases_eau:
