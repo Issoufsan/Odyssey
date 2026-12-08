@@ -15,4 +15,19 @@ esac
 VERSION=$(git rev-parse --short HEAD)                         # L'enregistrement à copier.
 git -C "$STABLE" fetch -q "$(pwd)" HEAD || exit 1             # Prend la version directement dans ce dossier (pas besoin d'Internet).
 git -C "$STABLE" reset -q --hard FETCH_HEAD                   # La copie stable devient exactement cette version (Jouer.bat et Mon_rapport.bat restent).
+# Godot garde dans .godot/ la liste des scripts nommés (class_name) : git ne la met pas à jour.
+# Sans ce passage, les nouveaux scripts sont « introuvables » et le jeu ne démarre pas (bug du 08/12).
+GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe"
+"$GODOT" --headless --path "$STABLE" --editor --quit > /dev/null 2>&1      # Refait la liste et importe les nouvelles images.
+ERREURS=$("$GODOT" --headless --path "$STABLE" --quit-after 300 2>&1 | grep -c "SCRIPT ERROR")   # Le jeu démarre-t-il proprement ?
+if [ "$ERREURS" != "0" ]; then
+  echo "$(date '+%d/%m %H:%M') ⚠️ $VERSION copiée mais le jeu a $ERREURS erreurs au démarrage" >> "$JOURNAL"; exit 1
+fi
+# Les tests sont relancés DANS la copie stable (le fichier de résultats du dossier de travail peut venir d'un essai partiel de Gemini).
+"$GODOT" --headless --path "$STABLE" res://tests/lanceur.tscn > /dev/null 2>&1
+LIGNE=$(grep "RÉSULTAT" "$STABLE/tests/resultats.txt" 2>/dev/null | tail -1)
+case "$LIGNE" in
+  *", 0 échoués"*) ;;
+  *) echo "$(date '+%d/%m %H:%M') ⚠️ $VERSION copiée mais tests de la copie : ${LIGNE:-aucun résultat}" >> "$JOURNAL"; exit 1 ;;
+esac
 echo "$(date '+%d/%m %H:%M') mise à jour → $VERSION ($LIGNE)" >> "$JOURNAL"
