@@ -2,6 +2,8 @@
 rem Mettre_a_jour.bat (testeur) : prend la derniere version STABLE et remet a jour tes boutons
 rem (Jouer.bat, Envoyer_rapport.bat, le guide). Tes rapports ne sont jamais effaces.
 cd /d "%~dp0"
+rem (Lance depuis outils\partage ? On remonte au dossier du jeu.)
+if exist "..\..\project.godot" cd /d "%~dp0..\.."
 rem 1) Un Git tout neuf n'a pas de nom : on le regle (sinon rien ne peut etre enregistre).
 git config user.name >nul 2>nul || git config user.name "Yanis"
 git config user.email >nul 2>nul || git config user.email "yanis@testeur.odyssey"
