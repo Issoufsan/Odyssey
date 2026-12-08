@@ -18,7 +18,7 @@ const DEPART := Vector2i(1, 11)                                     # Où l'on a
 const LARGEUR := 40                                                 # Taille de la carte, en cases.
 const HAUTEUR := 24
 const HERBES := Rect2i(2, 2, 9, 6)                                  # Les hautes herbes : x 2 à 10, y 2 à 7.
-const AIDE_ESSAI := "1 : blesser/soigner les monstres · 2 : décor du combat · 3 : placement · Fuite : les PV restent"   # Aide affichée sous les cœurs.
+const AIDE_ESSAI := "² puis essai 1 : blesser/soigner les monstres · essai 2 : décor · essai 3 : placement · Fuite : les PV restent"   # Aide affichée sous les cœurs.
 # Les monstres visibles : [nom du nœud, groupe, case, zone de promenade, regard].
 const MONSTRES := [
 	["Slime", ["slime"], Vector2i(16, 4), Rect2i(14, 2, 6, 6), Vector2i.DOWN],
@@ -93,7 +93,7 @@ func _couche(nom: String) -> TileMapLayer:
 	return c
 
 
-# Touches 2 et 3 : fait tourner le décor (selon le lieu → prairie → forêt → marais → crypte) ou le placement
+# Commandes « essai 2 » et « essai 3 » : fait tourner le décor (selon le lieu → prairie → forêt → marais → crypte) ou le placement
 # (selon la situation → Pokémon → face à face → groupe) imposés au prochain combat. Renvoie le message à montrer.
 static func _changer_essai_combat(decor: bool) -> String:
 	if decor:
@@ -109,21 +109,12 @@ static func _suivant(liste: Array, actuel: String) -> String:
 	return tour[(tour.find(actuel) + 1) % tour.size()]
 
 
-# Touche 1 : blesse ou soigne les monstres de la carte pour essayer leur barre de vie.
-func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.echo):   # Seulement un appui simple.
-		return
-	var monde := get_tree().get_first_node_in_group("monde") as Monde       # Le monde en cours.
-	if monde == null or monde.heros_bloque() or get_tree().paused:          # Rien pendant un combat ou un menu.
-		return
-	if event.keycode == KEY_2 or event.keycode == KEY_3:                     # 2 et 3 : décor / placement du prochain combat.
-		var texte := _changer_essai_combat(event.keycode == KEY_2)
-		if monde.heros:
-			MessageFlottant.montrer(self, monde.heros.position + Vector2(0, -40), texte)
-		get_viewport().set_input_as_handled()
-		return
-	if event.keycode != KEY_1:                                              # Sinon, seule la touche 1 est gérée ici.
-		return
+# Actions du bac à sable via « essai <n> » : 1 (blesser/soigner les monstres), 2 (décor), 3 (placement).
+func essai(n: int) -> String:
+	if n == 2 or n == 3:                                                    # 2 et 3 : décor ou placement du prochain combat.
+		return _changer_essai_combat(n == 2)                                # Change le réglage et renvoie le libellé.
+	if n != 1:                                                              # Autre numéro : non géré ici.
+		return "Essai %d inconnu ici (1 à 3)." % n                          # Indique les numéros reconnus.
 	var palier := 1.0                                                       # Palier appliqué aux monstres visibles.
 	for enfant in get_children():                                           # Cherche le premier monstre visible...
 		if enfant is MonstreCarte and enfant.visible:                       # ... pour décider l'étape du cycle.
@@ -136,11 +127,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				palier = 0.2                                                #   passe à 20 % (rouge).
 			else:                                                           # Sous 25 % :
 				palier = 1.0                                                #   revient à 100 % (barre cachée).
-			break
+			break                                                           # Un seul monstre suffit pour fixer le palier.
 	for enfant in get_children():                                           # Applique ce palier à tous les monstres visibles.
-		if enfant is MonstreCarte and enfant.visible:
+		if enfant is MonstreCarte and enfant.visible:                       # Ignore les monstres déjà battus ou cachés.
 			enfant.definir_pv(maxi(1, roundi(enfant.pv_max * palier)))      # Règle les PV et met la barre à jour.
-	if monde.heros:                                                         # Affiche l'état choisi au-dessus du héros.
-		var libelle := "Monstres en pleine forme (barres cachées)" if palier >= 1.0 else "Monstres à %d %% PV" % roundi(palier * 100.0)
-		MessageFlottant.montrer(self, monde.heros.position + Vector2(0, -40), libelle)
-	get_viewport().set_input_as_handled()                                   # Consomme la touche.
+	return "Monstres en pleine forme (barres cachées)." if palier >= 1.0 else "Monstres à %d %% PV." % roundi(palier * 100.0)   # Message pour le terminal.

@@ -37,6 +37,7 @@ func _ready() -> void:
 	add_child(couche)
 	hud = Hud.new()                                        # Les cœurs et les pièces, en haut à gauche...
 	couche.add_child(hud)                                  # ... sous le voile (le fondu au noir les cache aussi).
+	couche.add_child(BarreRapideHud.new())                 # La barre rapide, en bas au centre (touches 1 à 4).
 	voile = ColorRect.new()                                # Le voile noir, transparent au départ.
 	voile.color = Color(0, 0, 0, 0)
 	voile.set_anchors_preset(Control.PRESET_FULL_RECT)     # Il couvre tout l'écran.

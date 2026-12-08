@@ -24,6 +24,7 @@ static func reinitialiser() -> void:
 	ramasses.clear()                                             # Les objets sont de retour au sol.
 	rangements.clear()                                           # Les coffres retrouvent leur contenu de départ.
 	Equipement.reinitialiser()                                   # Le héros ne porte rien.
+	BarreRapide.reinitialiser()                                  # La barre rapide est vide.
 
 
 # Ajoute des objets au sac (les pièces vont dans le compteur). Renvoie ce qui n'a pas trouvé de place.
@@ -54,6 +55,28 @@ static func compter(id: String) -> int:
 # Le nombre de pièces.
 static func pieces() -> int:
 	return EtatHeros.pieces                                      # Le compteur.
+
+
+# UTILISE un objet du sac (Espace dans le sac, ou sa touche de la barre rapide) : équipement = le porter,
+# meilleur sac = le sac grandit, nourriture / potion = des PV. Renvoie le message à montrer.
+static func utiliser(id: String) -> String:
+	if compter(id) < 1:                                          # Plus rien dans le sac.
+		return "Plus de %s dans le sac." % CatalogueObjets.nom(id)
+	if Equipement.emplacement_de(id) != "":                      # Un équipement : le héros le porte.
+		if not Equipement.equiper(id):
+			return "Plus de place dans le sac pour ce que tu portais !"
+		Sons.jouer_effet("sac_fermer")                           #   (un bruit de cuir)
+		return "%s : équipé." % CatalogueObjets.nom(id)
+	if int(CatalogueObjets.fiche(id).get("taille_sac", 0)) > 0:  # Un meilleur sac : le sac grandit.
+		return utiliser_sac(id)
+	var soin := CatalogueObjets.soin(id)
+	if soin > 0:                                                 # Une potion, de la nourriture :
+		if EtatHeros.pv >= EtatHeros.pv_max():                   #   déjà en pleine forme : on la garde.
+			return "Tu es déjà en pleine forme. Garde-la pour plus tard."
+		EtatHeros.pv = mini(EtatHeros.pv_max(), EtatHeros.pv + soin)   #   des PV en plus,
+		retirer(id, 1)                                           #   un objet en moins.
+		return "%s : +%d PV." % [CatalogueObjets.nom(id), soin]
+	return "Tu ne peux rien faire de cet objet pour l'instant."
 
 
 # Utilise un meilleur sac (objet avec « taille_sac ») : le sac grandit et l'objet est consommé. Renvoie un message.
@@ -111,13 +134,14 @@ static func vers_donnees() -> Dictionary:
 	for cle in rangements:
 		coffres[cle] = (rangements[cle] as Inventaire).vers_donnees()
 	return {"sac": contenu.vers_donnees(), "pieces": EtatHeros.pieces, "ramasses": ramasses.duplicate(), "rangements": coffres,
-		"equipement": Equipement.vers_donnees()}                 # Ce que le héros porte.
+		"equipement": Equipement.vers_donnees(), "barre": BarreRapide.vers_donnees()}   # Ce que le héros porte, sa barre rapide.
 
 
 # Recharge tout depuis des données simples.
 static func depuis_donnees(d: Dictionary) -> void:
 	contenu.depuis_donnees(d.get("sac", []))                     # Le sac.
 	Equipement.depuis_donnees(d.get("equipement", []))          # Ce que le héros porte (rien dans une vieille partie).
+	BarreRapide.depuis_donnees(d.get("barre", []))               # La barre rapide (vide dans une vieille partie).
 	EtatHeros.pieces = int(d.get("pieces", 0))                   # Les pièces.
 	ramasses = (d.get("ramasses", {}) as Dictionary).duplicate()  # Ce qui a été ramassé.
 	rangements.clear()                                           # Les coffres :

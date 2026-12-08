@@ -62,6 +62,9 @@ func _ready() -> void:
 			Sac.ajouter(id, 3 if id == "pomme" else 1)
 		for id in ["epee_bois", "armure_cuir", "bottes"]:    # Il en porte une partie.
 			Equipement.equiper(id)
+		BarreRapide.assigner(0, "pomme")                     # Une pomme sur la touche 1 de la barre rapide.
+		await _images(2)
+		await _photo("barre_rapide")                         # La barre en bas de l'écran, avant d'ouvrir le menu.
 		for i in GrandMenu.ONGLETS.size():
 			var f: Node = GrandMenu.ouvrir_onglet(monde, i)  # L'onglet numéro i...
 			await _images(4)

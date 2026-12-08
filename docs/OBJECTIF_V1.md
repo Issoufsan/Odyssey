@@ -124,7 +124,7 @@
 4. ⬜ **Personnages choisis** (Jin A, Lysa C, Sept AB1) posés au village d'essai ; puis d'autres propositions plus « manga » (Gemini).
 5. ✅ **Gemini** : Tab qui complète les commandes du terminal ; barrière de l'énigme plus claire (rune + message).
 6. ⬜ **Sons à choisir sur le site** (approche d'un PNJ, fatigue) ; ✅ sons de ramassage selon l'objet (Gemini) ; endurance : ✅ décidé (objets et repas) ⬜ à faire.
-7. 🔨 **Grand menu (Tab)** : ✅ 1re étape (Tab fait le tour Sac → Héros → Journal, bande d'onglets, captures sur le site : style à choisir) ; ⬜ le héros et ses 8 emplacements, la bulle ; ⬜ **barre rapide (T)** ; **F = porter / poser**.
+7. 🔨 **Grand menu (Tab)** : ✅ 1re étape (Tab fait le tour Sac → Héros → Journal, bande d'onglets, captures sur le site : style à choisir) ; ⬜ le héros et ses 8 emplacements, la bulle ; ✅ **barre rapide** (toujours visible, 1 à 4) ; **F = porter / poser**.
 10. ⬜ **Forêts denses du CH1** : maquettes sur le site des choix (zones et objets, légendes CH1 / H1).
 11. ✅ **Partage avec un collaborateur** (`outils/partage/PARTAGE.md`).
 8. ✅ Petits restes : ombre du tas de rondins, lueur de l'ange ; ⬜ fusion dans `main`.

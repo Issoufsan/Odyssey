@@ -1,6 +1,6 @@
 # test_terminal_dev.gd : tests du TERMINAL DE DÉVELOPPEUR (jeu/interface/terminal_dev.gd) et de la touche ² (jeu/jeu.gd).
 # Vérifie l'ouverture/fermeture (² et Échap), la mise en pause, les 8 lignes max, l'historique (Flèche haut)
-# et chaque commande : aide, meteo, heure, aller, soin, pieces, objet, drapeau, affinite, endurance, xp, sprint, force, invincible, dieu, efface.
+# et chaque commande : aide, meteo, heure, aller, soin, pieces, objet, drapeau, affinite, endurance, xp, essai, sprint, force, invincible, dieu, efface.
 
 extends TestBase
 
@@ -153,7 +153,7 @@ func test_cmd_aide() -> void:
 	_sauver_etat()
 	var t := _creer_terminal()
 	var rep := t.executer("aide")                               # Exécute aide.
-	for mot: String in ["meteo", "heure", "aller", "soin", "pieces", "objet", "drapeau", "affinite", "endurance", "xp", "sprint", "force", "invincible", "dieu", "efface"]:
+	for mot: String in ["meteo", "heure", "aller", "soin", "pieces", "objet", "drapeau", "affinite", "endurance", "xp", "essai", "sprint", "force", "invincible", "dieu", "efface"]:
 		verifier(rep.contains(mot), "aide doit mentionner la commande « %s »" % mot)
 	verifier(t.lignes.size() <= 8, "La sortie d'aide doit tenir dans les 8 lignes (%d)" % t.lignes.size())
 	var err := t.executer("aide trop")                          # Argument en trop : message clair.
@@ -528,6 +528,55 @@ func test_cmd_dieu() -> void:
 	t.fermer()
 	await arbre().process_frame
 	_restaurer_etat()
+
+
+# Commande « essai <n> » : appelle essai(n) sur la zone active, sinon renvoie « Pas d'essai ici. ».
+func test_cmd_essai() -> void:
+	_sauver_etat()                                              # Sauvegarde l'état global avant le test.
+	var t := _creer_terminal()                                  # Ouvre un terminal sans monde actif.
+	egal(t.executer("essai 1"), "Pas d'essai ici.", "essai sans carte doit dire Pas d'essai ici.")
+	var err_arg := t.executer("essai")                          # Vérifie le message d'usage sans argument.
+	verifier(err_arg.contains("Usage"), "essai sans numéro doit afficher son usage")
+	var err_texte := t.executer("essai un")                     # Vérifie le refus d'un argument non entier.
+	verifier(err_texte.contains("invalide"), "essai avec texte doit prévenir clairement")
+	t.fermer()                                                  # Ferme le terminal isolé.
+	await arbre().process_frame
+	var j := _creer_jeu(false)                                  # Jeu lancé à Valcreux (pas de fonction essai).
+	t = TDev.ouvrir(j) as TDev                                  # Ouvre le terminal dans Valcreux.
+	egal(t.executer("essai 1"), "Pas d'essai ici.", "essai à Valcreux doit dire Pas d'essai ici.")
+	t.executer("aller bac meteo")                               # Voyage vers le bac à sable météo.
+	t.fermer()                                                  # Ferme le terminal pour laisser le fondu avancer.
+	for _i: int in 45:                                          # Attend l'arrivée dans le bac à sable météo.
+		await arbre().process_frame
+		if j.monde.zone != null and j.monde.zone.scene_file_path == TDev.BACS["meteo"][0]:
+			break
+	t = TDev.ouvrir(j) as TDev                                  # Réouvre le terminal dans le bac à sable.
+	var rep_pluie := t.executer("essai 3")                      # essai 3 dans le bac météo force la pluie.
+	egal(Meteo.forcee, "pluie", "essai 3 dans le bac météo doit forcer la pluie")
+	verifier(rep_pluie.contains("pluie"), "Le terminal doit afficher le texte renvoyé par essai(3)")
+	var rep_hasard := t.executer("essai 0")                     # essai 0 remet la météo au hasard.
+	egal(Meteo.forcee, "", "essai 0 dans le bac météo doit remettre au hasard")
+	verifier(rep_hasard.contains("hasard"), "Le terminal doit afficher le texte renvoyé par essai(0)")
+	t.saisie.text = "es"                                        # Vérifie la complétion Tab sur « essai ».
+	t._input(_touche(KEY_TAB))
+	egal(t.saisie.text, "essai ", "Tab doit compléter « es » en « essai  » avec un espace")
+	t.fermer()                                                  # Ferme le terminal...
+	await arbre().process_frame
+	j.free()                                                    # ... et nettoie le jeu de test.
+	_restaurer_etat()                                           # Restaure l'état global.
+
+
+# Chaque bac à sable converti expose essai(n: int) -> String et n'utilise plus de touches chiffres.
+func test_bacs_essai() -> void:
+	_sauver_etat()                                              # Sauvegarde l'état global avant de charger les bacs.
+	for nom: String in ["boutique", "combat", "compagnons", "dialogues", "emotes", "faim", "meteo", "sauvegarde", "scenes"]:
+		var bac := (load(TDev.BACS[nom][0]) as PackedScene).instantiate() as Zone   # Instancie le bac à sable.
+		lanceur.add_child(bac)                                  # L'ajoute à l'arbre pour exécuter _ready().
+		verifier(bac.has_method(&"essai"), "Le bac « %s » doit définir essai(n)" % nom)
+		var inconnu := str(bac.call(&"essai", 99))              # Un numéro hors plage renvoie un message clair.
+		verifier(not inconnu.is_empty(), "essai(99) sur « %s » doit renvoyer un texte" % nom)
+		bac.free()                                              # Nettoie le bac à sable.
+	_restaurer_etat()                                           # Restaure l'état global.
 
 
 # Commande « efface » : vide les lignes affichées dans le terminal.

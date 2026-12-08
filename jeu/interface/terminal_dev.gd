@@ -1,6 +1,6 @@
 # terminal_dev.gd : le TERMINAL DE DÉVELOPPEUR, ouvert ou fermé par la touche ² (uniquement en version de développement).
 # Il apparaît en bas de l'écran, met le jeu en pause, affiche les 8 dernières lignes de réponse et un champ de saisie.
-# Commandes : aide, meteo, heure, aller, soin, pieces, objet, drapeau, affinite, endurance, xp, sprint, force, invincible, dieu, efface.
+# Commandes : aide, meteo, heure, aller, soin, pieces, objet, drapeau, affinite, endurance, xp, essai, sprint, force, invincible, dieu, efface.
 
 class_name TerminalDev   # Utilisable partout sous le nom « TerminalDev ».
 extends CanvasLayer      # Une couche d'interface, au-dessus de toutes les autres fenêtres.
@@ -27,6 +27,7 @@ const COMMANDES: Array[String] = [
 	"drapeau",
 	"efface",
 	"endurance",
+	"essai",                                                    # Commande « essai <n> » pour les bacs à sable.
 	"force",
 	"heure",
 	"invincible",
@@ -38,7 +39,7 @@ const COMMANDES: Array[String] = [
 	"xp",
 ]
 # Les commandes qui attendent un mot après elles (Tab ajoute un espace après une complétion unique).
-const COMMANDES_AVEC_SUITE := ["affinite", "aller", "drapeau", "heure", "meteo", "objet", "pieces", "xp"]
+const COMMANDES_AVEC_SUITE := ["affinite", "aller", "drapeau", "essai", "heure", "meteo", "objet", "pieces", "xp"]   # Commandes suivies d'un argument.
 # Les PNJ connus qui n'ont pas encore d'entrée dans jeu/dialogues/ (pour compléter « affinite » partout).
 const PNJ_COMPLEMENTAIRES := [
 	"Bertrand",
@@ -416,6 +417,8 @@ func _traiter_commande(cmd: String, args: Array[String]) -> String:
 			return _cmd_endurance(args)
 		"xp":
 			return _cmd_xp(args)
+		"essai":                                                # Lance l'action d'essai n du bac à sable en cours.
+			return _cmd_essai(args)
 		"sprint":
 			return _cmd_sprint(args)
 		"force":
@@ -436,10 +439,10 @@ func _cmd_aide(args: Array[String]) -> String:
 		return "La commande « aide » ne prend pas d'argument."
 	return "\n".join([
 		"Commandes disponibles :",
-		"  aide | efface | soin | endurance | xp <n|zero>",
+		"  aide | efface | soin | endurance | essai <n>",       # Liste les commandes courtes (avec essai <n>).
 		"  meteo <clair|nuageux|pluie|brouillard|orage|hasard>",
 		"  heure <0-23> | aller <village|valcreux|bac nom>",
-		"  pieces <n> | objet <id> [n]",
+		"  pieces <n> | objet <id> [n] | xp <n|zero>",          # Garde l'aide complète en 7 lignes lisibles.
 		"  drapeau <nom> [oui|non] | affinite <pnj> <0-10>",
 		"  sprint | force | invincible | dieu  [oui|non]",
 	])
@@ -621,6 +624,32 @@ func _cmd_xp(args: Array[String]) -> String:
 		_ouvrir_fenetre_stats_niveau()                          #   ouvre la fenêtre du Système.
 		return "+%d XP — Niveau %d → %d ! (+%d points à répartir)." % [n, avant, Progression.niveau, gagnes * Progression.POINTS_PAR_NIVEAU]
 	return "+%d XP (Niveau %d · %d/%d XP)." % [n, Progression.niveau, Progression.xp, Progression.xp_pour_niveau(Progression.niveau)]
+
+
+# Commande « essai <n> » : appelle essai(n) sur la carte active (monde.zone) si elle existe.
+func _cmd_essai(args: Array[String]) -> String:
+	if args.size() != 1:                                        # Un seul numéro d'essai attendu.
+		return "Usage : essai <n>."                             # Explique la syntaxe attendue.
+	if not args[0].is_valid_int():                              # Refus si l'argument n'est pas un entier.
+		return "Numéro d'essai invalide « %s » : donne un entier." % args[0]
+	var n := int(args[0])                                       # Convertit le numéro en entier.
+	var zone := _zone_active()                                  # Cherche la carte actuellement chargée.
+	if zone == null or not zone.has_method(&"essai"):           # Pas de carte ou pas d'essai défini ici :
+		return "Pas d'essai ici."                               #   message standard demandé.
+	return str(zone.call(&"essai", n))                          # Exécute essai(n) et renvoie son texte.
+
+
+# Renvoie la carte actuellement affichée dans le monde (ou null s'il n'y en a pas).
+func _zone_active() -> Zone:
+	if not is_inside_tree():                                    # Sécurité si le terminal n'est pas dans l'arbre.
+		return null                                             # Aucune carte accessible hors de l'arbre.
+	var monde := get_tree().get_first_node_in_group(&"monde") as Monde   # Cherche le monde actif dans l'arbre.
+	if monde != null and monde.zone != null:                    # Monde trouvé avec une zone chargée :
+		return monde.zone                                       #   renvoie cette zone.
+	var jeu := _noeud_jeu()                                     # Repli via le nœud principal du jeu.
+	if jeu != null and jeu.get("monde") != null:                # Si le jeu porte déjà un monde :
+		return (jeu.monde as Monde).zone                        #   renvoie sa zone courante.
+	return null                                                 # Sinon aucune carte active.
 
 
 # Commande « sprint [oui|non] » : active ou coupe la course infinie (l'endurance ne baisse plus).

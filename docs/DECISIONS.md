@@ -4,6 +4,8 @@
 
 ## 📜 7. DÉCISIONS PRISES
 
+- 💬 **Décisions du 2026-12-08 (18:30, MODE DUO) : barre rapide** : **toujours visible** en bas au centre (T ne sert plus à ça) ; touches **1 à 4** = utiliser l'objet ; on la remplit dans le sac **par la touche 1-4 sur l'objet OU en le glissant** sur la barre (sous le sac) ; ce sont des **raccourcis** (l'objet reste dans le sac, le nombre affiché est celui du sac). Les essais des bacs à sable quittent les touches chiffres : commande **`essai N`** du terminal (²).
+
 - 💬 **Décisions du 2026-12-08 (17:30, site des choix)** : **style des onglets du grand menu = A, tout en sombre** (fond sombre, bord doré, comme le sac). **Lieux du CH1 : le Bois des Murmures (B) est le modèle** : « c'est ce genre de lieux qu'il faut réaliser, pas des zones désertes » (A et C jugés trop vides). Combat : placement auto (chef = face à face ; 3 ennemis ou des compagnons = en groupe ; sinon façon Pokémon) et 4 décors (prairie, forêt, marais, crypte) selon le lieu : captures sur le site, page Combat.
 
 - 💬 **Décisions du 2026-12-08 (17:00, MODE DUO) : équipement** (grand menu, onglet Sac, maquette « bulle ») : le dessin du héros change avec l'équipement **si le calque LPC existe** (bague et collier : stats seulement) ; **sac qui grandit** (12 cases au départ, de meilleurs sacs donnent 18, 24, 30) ; l'emplacement « Bouclier » devient **« Main gauche »** : un bouclier y rend la **Parade plus forte** (et Défense +), d'autres objets possibles (torche...) ; objets du bac à sable : **épée en bois, habits de départ, casque et armure de cuir**. Pousser/tirer : F appuyé une fois = agripper, encore F = lâcher (rapport).

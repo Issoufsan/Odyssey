@@ -29,6 +29,7 @@ const HAUT := "haut"                   # La grille du haut (coffre, bibliothèqu
 const BAS := "sac"                     # La grille du bas (le sac).
 const EQUIP := "equip"                 # Les 8 emplacements du héros (grand menu, onglet Sac) : 0-3 à gauche, 4-7 à droite.
 const ECHELLE_HEROS := 2               # Le héros dessiné entre ses emplacements : 2 fois sa taille.
+const BARRE := "barre"                 # Les 4 cases de la barre rapide, sous le sac (grand menu) : des raccourcis.
 
 var rangement: Rangement               # Le coffre / la bibliothèque ouvert (null = seulement le sac).
 var main = null                        # La pile « tenue » (qui suit la souris), ou null.
@@ -69,6 +70,8 @@ var page_pied: Label
 var cases_haut: Array = []             # Les cases dessinées du haut.
 var cases_sac: Array = []              # Les cases dessinées du sac.
 var cases_equip: Array = []            # Les 8 cases des emplacements du héros (vide si pas de panneau du héros).
+var cases_barre: Array = []            # Les 4 cases de la barre rapide (vide si pas de panneau du héros).
+var ligne_barre: HBoxContainer         # La barre rapide sous le sac : son titre et ses 4 cases.
 var panneau_heros: VBoxContainer       # Le héros et ses emplacements (seulement dans le grand menu).
 var colonne_gauche: VBoxContainer      # Tête, Corps, Jambes, Pieds.
 var colonne_droite: VBoxContainer      # Arme, Main gauche, Bague, Collier.
@@ -161,6 +164,17 @@ func _ready() -> void:
 	ligne.add_child(texte_pieces)
 	grille_sac = _grille()                                       # Les cases du sac.
 	colonne.add_child(grille_sac)
+	if avec_equipement():                                        # Le grand menu : la barre rapide sous le sac.
+		ligne_barre = HBoxContainer.new()
+		ligne_barre.add_theme_constant_override("separation", ECART)
+		ligne_barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var titre_barre := _label(OR)                            # « Barre rapide (1 à 4) ».
+		titre_barre.text = "Barre\nrapide"
+		titre_barre.add_theme_font_size_override("font_size", Reglages.police(8))   # (petit : la rangée garde la hauteur d'une case)
+		titre_barre.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		titre_barre.custom_minimum_size.x = 2 * (TAILLE_CASE + ECART) - ECART
+		ligne_barre.add_child(titre_barre)
+		colonne.add_child(ligne_barre)
 	message = _label(Color(0.85, 0.82, 0.75))                    # L'aide (en bas).
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message.custom_minimum_size.x = COLONNES * (TAILLE_CASE + ECART)
@@ -270,11 +284,19 @@ func _grille() -> GridContainer:
 
 # Crée les cases dessinées (autant que de cases dans chaque inventaire).
 func _creer_cases() -> void:
-	for c in cases_haut + cases_sac + cases_equip:               # Les anciennes cases (le sac a pu grandir) :
+	for c in cases_haut + cases_sac + cases_equip + cases_barre: # Les anciennes cases (le sac a pu grandir) :
 		c.queue_free()                                           #   on les enlève.
 	cases_haut.clear()
 	cases_sac.clear()
 	cases_equip.clear()
+	cases_barre.clear()
+	if ligne_barre:                                              # Les 4 cases de la barre rapide.
+		for i in BarreRapide.TAILLE:
+			var c := CaseDessinee.new()
+			c.nom_vide = str(i + 1)
+			c.size_flags_vertical = Control.SIZE_SHRINK_CENTER   # (jamais étirée par le titre)
+			ligne_barre.add_child(c)
+			cases_barre.append(c)
 	if panneau_heros:                                            # Les 8 emplacements du héros, avec leur nom quand ils sont vides.
 		for i in Equipement.EMPLACEMENTS.size():
 			var c := CaseDessinee.new()
@@ -402,6 +424,8 @@ func inv(grille: String) -> Inventaire:
 		return rangement.inventaire() if rangement else null
 	if grille == EQUIP:                                          # Les emplacements du héros (seulement s'ils sont affichés).
 		return Equipement.cases if not cases_equip.is_empty() else null
+	if grille == BARRE:                                          # La barre rapide (seulement si elle est affichée).
+		return BarreRapide.cases if not cases_barre.is_empty() else null
 	return Sac.contenu
 
 
@@ -409,6 +433,8 @@ func inv(grille: String) -> Inventaire:
 func _cases(grille: String) -> Array:
 	if grille == EQUIP:
 		return cases_equip
+	if grille == BARRE:
+		return cases_barre
 	return cases_haut if grille == HAUT else cases_sac
 
 
@@ -419,13 +445,16 @@ func _maj() -> void:
 	if cases_sac.size() != Sac.contenu.taille():                 # Le sac a grandi : de nouvelles cases.
 		_creer_cases()
 		appliquer_taille()
-	for g in [HAUT, BAS, EQUIP]:                                 # Chaque grille...
+	for g in [HAUT, BAS, EQUIP, BARRE]:                          # Chaque grille...
 		var inventaire := inv(g)
 		if inventaire == null:
 			continue
 		var liste := _cases(g)
 		for i in liste.size():                                   # ... chaque case :
-			liste[i].montrer(inventaire.pile_a(i), [g, i] == curseur)   # son objet, et le cadre doré si choisie.
+			var p = inventaire.pile_a(i)
+			if g == BARRE and p != null:                         #   (un raccourci : le nombre est celui du sac)
+				p = Inventaire.pile(str(p["id"]), maxi(1, Sac.compter(str(p["id"]))))
+			liste[i].montrer(p, [g, i] == curseur)               # son objet, et le cadre doré si choisie.
 	titre_haut.text = rangement.titre if rangement else ""      # Les titres.
 	titre_sac.text = "Sac (besace)" if Sac.contenu.taille() <= Sac.TAILLE_BESACE else "Sac (%d cases)" % Sac.contenu.taille()
 	if mode_cadeau():                                            # Mode « donner » : le titre dit à qui.
@@ -454,7 +483,7 @@ func _dire(texte: String) -> void:
 		elif rangement:
 			message.text = "E / clic : prendre, poser · Maj+clic : tout ranger · Espace / clic droit : lire, utiliser · Échap : fermer"
 		else:
-			message.text = "E / clic : prendre, poser · Espace / clic droit : utiliser, équiper · ← : le héros · Tab : onglet suivant · Échap : fermer" if avec_equipement() 				else "E / clic : prendre, poser · Espace / clic droit : lire, utiliser · I / Échap : fermer"
+			message.text = "E / clic : prendre, poser · Espace / clic droit : utiliser, équiper · 1 à 4 : barre rapide · ← : le héros · Tab : onglet suivant · Échap : fermer" if avec_equipement() else "E / clic : prendre, poser · Espace / clic droit : lire, utiliser · I / Échap : fermer"
 		message.add_theme_color_override("font_color", Color(0.78, 0.75, 0.68))
 		_message_restant = 0.0
 	else:                                                        # Un message, pour 3 secondes.
@@ -502,7 +531,7 @@ func _rect_case(c: Array) -> Rect2:
 
 # La case sous ce point de l'écran : [grille, numéro], ou ["", -1] s'il n'y en a pas.
 func case_sous(point: Vector2) -> Array:
-	for g in [HAUT, BAS, EQUIP]:
+	for g in [HAUT, BAS, EQUIP, BARRE]:
 		if inv(g) == null:
 			continue
 		for i in _cases(g).size():
@@ -588,6 +617,15 @@ func cliquer(g: String, i: int) -> void:
 		fermer()                                                 # ... la fenêtre se ferme...
 		rappel.call(str(la["id"]))                               # ... et l'objet est donné.
 		return
+	if g == BARRE:                                               # LA BARRE RAPIDE : des raccourcis, l'objet reste dans le sac.
+		if main != null:                                         #   On y pose ce qu'on tient : il devient le raccourci...
+			BarreRapide.assigner(i, str(main["id"]))
+			_dire("%s : touche %d." % [CatalogueObjets.nom(str(main["id"])), i + 1])
+			_rendre_main()                                       #   ... et la pile retourne à sa place.
+		else:                                                    #   Main vide : le raccourci est retiré.
+			BarreRapide.vider(i)
+		_maj()
+		return
 	if g == EQUIP and main != null and not Equipement.accepte(i, str(main["id"])):   # Un emplacement n'accepte que son genre d'objet.
 		var place := Equipement.emplacement_de(str(main["id"]))
 		_dire("%s ne se porte pas ici." % CatalogueObjets.nom(str(main["id"])) + (" Place : %s." % Equipement.NOMS[place] if place != "" else ""))
@@ -665,18 +703,15 @@ func utiliser(g: String, i: int) -> void:
 		if not Equipement.retirer(Equipement.EMPLACEMENTS[i]):
 			_dire("Plus de place dans le sac !")
 		return
-	if g == BAS and avec_equipement() and Equipement.emplacement_de(id) != "":   # Un équipement du sac : le héros le porte.
-		if Equipement.equiper(id):
-			Sons.jouer_effet("sac_fermer")                       #   (un bruit de cuir)
-			_dire("%s : équipé." % CatalogueObjets.nom(id))
-		else:
-			_dire("Plus de place dans le sac pour ce que tu portais !")
-		return
-	if int(CatalogueObjets.fiche(id).get("taille_sac", 0)) > 0:  # Un meilleur sac : le sac grandit.
-		_dire(Sac.utiliser_sac(id))
+	if g == BARRE:                                               # Un raccourci : on le retire.
+		BarreRapide.vider(i)
+		_maj()
 		return
 	if CatalogueObjets.est_livre(id):                            # Un livre : on l'ouvre.
 		ouvrir_lecture(id)
+		return
+	if g == BAS:                                                 # Un objet du sac : équiper, agrandir le sac, manger... (sac.gd)
+		_dire(Sac.utiliser(id))
 		return
 	var soin := CatalogueObjets.soin(id)
 	if soin > 0:                                                 # Une potion, de la nourriture :
@@ -856,6 +891,13 @@ func _input(event: InputEvent) -> void:
 			cliquer(curseur[0], curseur[1])
 	elif event.is_action_pressed("utiliser"):                    # Espace : lire / utiliser.
 		utiliser(curseur[0], curseur[1])
+	elif _touche_barre(event) >= 0 and not cases_barre.is_empty():   # 1 à 4 sur un objet du sac : son raccourci.
+		var p = Sac.contenu.pile_a(curseur[1]) if curseur[0] == BAS else null
+		if p != null:
+			var k := _touche_barre(event)
+			BarreRapide.assigner(k, str(p["id"]))
+			_dire("%s : touche %d." % [CatalogueObjets.nom(str(p["id"])), k + 1])
+			_maj()
 	elif event.is_action_pressed("haut", true):                  # Les flèches : le curseur.
 		_souris = false
 		deplacer_curseur(Vector2i.UP)
@@ -872,6 +914,14 @@ func _input(event: InputEvent) -> void:
 		return
 	if is_inside_tree():
 		get_viewport().set_input_as_handled()
+
+
+# La case de la barre rapide dont la touche (1 à 4) est appuyée, ou -1.
+func _touche_barre(event: InputEvent) -> int:
+	for k in BarreRapide.TAILLE:
+		if event.is_action_pressed(BarreRapide.ACTIONS[k]):
+			return k
+	return -1
 
 
 # Si la fenêtre disparaît autrement (fin d'un test...), le jeu ne reste pas en pause.

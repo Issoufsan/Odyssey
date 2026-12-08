@@ -5,11 +5,11 @@
 #     dire ensuite à la marchande que le gâteau a plu (une réplique, +1 d'amitié, une seule fois) ;
 #   - J : le journal de quêtes ; en haut de l'écran, le nouvel objectif s'affiche quelques secondes.
 # On reçoit 60 pièces en arrivant la première fois.
-# TOUCHES (seulement ici) : 1 = +50 pièces ; 2 = amitié de la marchande +1 (de 0 à 10, puis on revient à 0) ;
-#                           3 = tout recommencer (quête, stock, amitié).
+# COMMANDES (² puis essai N) : 1 = +50 pièces ; 2 = amitié de la marchande +1 (de 0 à 10, puis on revient à 0) ;
+#                               3 = tout recommencer (quête, stock, amitié).
 
 extends Zone
-const AIDE_ESSAI := "1 : +50 pièces · 2 : amitié +1 · 3 : tout recommencer"   # Les touches de ce bac à sable, toujours affichées en haut à droite (aide_essai.gd).
+const AIDE_ESSAI := "² puis essai 1 : +50 pièces · essai 2 : amitié +1 · essai 3 : tout recommencer"   # Commandes de ce bac à sable, affichées en haut à gauche (aide_essai.gd).
 
 const TUILES := preload("res://jeu/monde/tuiles_exterieur.tres")   # Les tuiles LPC.
 const BAC_A_SABLE := preload("res://jeu/essai/bac_a_sable.gd")      # (pour sa fonction « sortie vers le village d'essai »)
@@ -60,7 +60,7 @@ func _ready() -> void:
 		Decor.poser(self, "chene", c, 0)
 	var aide := Decor.poser(self, "panneau", Vector2i(6, 13), 0)   # Le panneau d'aide.
 	aide.name = "PanneauAide"
-	aide.texte_perso = "BOUTIQUE : parle à la marchande (E), puis « Acheter / vendre ». Clic ou E : acheter (en haut) ou vendre (en bas) ; Maj : toute une pile. JOURNAL : touche J. Touches : 1 = +50 pièces ; 2 = amitié de la marchande +1 (prix -1 % par point au-delà de 5) ; 3 = tout recommencer."
+	aide.texte_perso = "BOUTIQUE : parle à la marchande (E), puis « Acheter / vendre ». Clic ou E : acheter (en haut) ou vendre (en bas) ; Maj : toute une pile. JOURNAL : touche J. Terminal (²) puis essai : 1 = +50 pièces ; 2 = amitié de la marchande +1 (prix -1 % par point au-delà de 5) ; 3 = tout recommencer."   # Texte mis à jour sans touches chiffres.
 	marchande = _pnj(MARCHANDE, "lena", CASE_MARCHANDE, ["Bonjour ! Du bon pain, des gâteaux, des potions... Regarde donc !"])
 	marchande.marchand = "essai"                       # Elle tient la boutique « essai » (donnees_boutiques.gd).
 	garde = _pnj(GARDE, "mira", CASE_GARDE, ["Je monte la garde. Rien à signaler !"])
@@ -70,25 +70,21 @@ func _ready() -> void:
 		Sac.ajouter(Sac.PIECES, PIECES_DEPART)
 
 
-# Les touches de ce bac à sable : 1 (+50 pièces), 2 (amitié +1), 3 (tout recommencer).
-func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.echo):
-		return
-	var monde := get_tree().get_first_node_in_group("monde") as Monde
-	match event.keycode:
-		KEY_1:                                         # +50 pièces.
-			Sac.ajouter(Sac.PIECES, 50)
-			_dire(monde, "+50 pièces (tu en as %d)." % Sac.pieces())
-		KEY_2:                                         # Amitié +1 (après 10 : retour à 0).
-			var a := Amitie.de(MARCHANDE) + 1
-			Amitie.regler(MARCHANDE, 0 if a > Amitie.MAXI else a)
-			_dire(monde, "Amitié avec la marchande : %d / 10. Un gâteau (15 pièces) coûte %d pièces." % [Amitie.de(MARCHANDE), Boutique.prix_achat("gateau", "essai")])
-		KEY_3:                                         # Tout recommencer.
-			recommencer()
-			_dire(monde, "Tout recommence : quête, stock de la marchande, amitié.")
-		_:
-			return
-	get_viewport().set_input_as_handled()
+# Actions du bac à sable via « essai <n> » dans le terminal dev : 1 (+50 pièces), 2 (amitié +1), 3 (tout recommencer).
+func essai(n: int) -> String:
+	match n:                                           # Choisit l'action selon le numéro demandé.
+		1:                                             # 1 : ajoute 50 pièces au sac.
+			Sac.ajouter(Sac.PIECES, 50)                # Ajoute les 50 pièces.
+			return "+50 pièces (tu en as %d)." % Sac.pieces()   # Renvoie le nouveau total.
+		2:                                             # 2 : augmente l'amitié de la marchande (retour à 0 après 10).
+			var a := Amitie.de(MARCHANDE) + 1          # Calcule le palier suivant.
+			Amitie.regler(MARCHANDE, 0 if a > Amitie.MAXI else a)   # Applique la nouvelle affinité.
+			return "Amitié avec la marchande : %d / 10. Un gâteau (15 pièces) coûte %d pièces." % [Amitie.de(MARCHANDE), Boutique.prix_achat("gateau", "essai")]
+		3:                                             # 3 : remet quête, stock et amitié à zéro.
+			recommencer()                              # Réinitialise le bac à sable.
+			return "Tout recommence : quête, stock de la marchande, amitié."   # Confirme la remise à zéro.
+		_:                                             # Tout autre numéro :
+			return "Essai %d inconnu ici (1 à 3)." % n   # Indique les numéros reconnus.
 
 
 # Remet la quête d'essai, le stock et l'amitié comme au début (les autres quêtes ne bougent pas).
@@ -99,12 +95,6 @@ func recommencer() -> void:
 	Quetes.annonces.quetes_changees.emit()
 	Boutique.stocks.erase("essai")                     # ... la marchande retrouve son stock...
 	Amitie.regler(MARCHANDE, Amitie.DEPART)            # ... et l'amitié revient à 5.
-
-
-# Un petit message dans la boîte de dialogue.
-func _dire(monde: Monde, texte: String) -> void:
-	if monde and not monde.dialogue.ouverte:
-		monde.dialogue.ouvrir([texte], "Bac à sable")
 
 
 # Une couche de terrain (terre...), sous les personnages.

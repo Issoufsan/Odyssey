@@ -4,7 +4,7 @@
 #   - Pia FLÂNE sur la place (dehors sans raison) : sous la pluie, elle rentre chez elle ;
 #   - Tom TRAVAILLE devant son étal : il reste dehors, même sous la pluie ;
 #   - Lou FLÂNE aussi, mais il a une QUÊTE en cours (marqueur) : il reste là, pour ne pas casser la quête.
-# TOUCHES : 1 = clair, 2 = nuageux, 3 = pluie, 4 = brouillard, 5 = orage, 0 = le hasard du jour ; F12 = +2 h (nuit).
+# COMMANDES (² puis essai N) : 1 = clair, 2 = nuageux, 3 = pluie, 4 = brouillard, 5 = orage, 0 = le hasard du jour ; F12 = +2 h (nuit).
 # En quittant le bac à sable, la météo forcée est oubliée (le jeu reprend le hasard du jour).
 
 extends Zone
@@ -15,7 +15,7 @@ const LARGEUR := 30                                                # Taille de l
 const HAUTEUR := 20                                                # (20 cases de haut.)
 const PLACE := Vector2i(13, 15)                                    # Le milieu de la place (Pia et Lou y flânent).
 const ETAL_TOM := Vector2i(19, 14)                                 # Là où Tom travaille (devant son étal).
-const TOUCHES := {KEY_1: "clair", KEY_2: "nuageux", KEY_3: "pluie", KEY_4: "brouillard", KEY_5: "orage", KEY_0: ""}   # Touche -> temps forcé.
+const METEOS_ESSAI := {1: "clair", 2: "nuageux", 3: "pluie", 4: "brouillard", 5: "orage", 0: ""}   # Numéro d'essai -> temps forcé.
 const NOM_LOU := "Lou (quête)"                                     # Le nom de Lou (son marqueur de quête est rangé à ce nom).
 
 # LES EMPLOIS DU TEMPS : [heure, lieu (case ou nom de maison), action].
@@ -88,11 +88,14 @@ func _exit_tree() -> void:
 	Emotes.changer_marqueur(NOM_LOU, "")               # (et le marqueur d'essai de Lou aussi)
 
 
-# Les touches 1 à 5 et 0 : forcer un temps (ou revenir au hasard du jour).
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and TOUCHES.has(event.keycode):
-		Meteo.forcee = TOUCHES[event.keycode]          # Le temps choisi (fondu de quelques secondes).
-		get_viewport().set_input_as_handled()          # (la touche est utilisée ici)
+# Commandes « essai 1 » à « essai 5 » et « essai 0 » : forcer un temps (ou revenir au hasard du jour).
+func essai(n: int) -> String:
+	if not METEOS_ESSAI.has(n):                        # Numéro inconnu :
+		return "Essai %d inconnu ici (0 à 5)." % n     #   indique la plage attendue.
+	Meteo.forcee = METEOS_ESSAI[n]                     # Le temps choisi (fondu de quelques secondes).
+	if Meteo.forcee == "":                             # 0 : retour au hasard du jour.
+		return "Météo remise au hasard du jour (%s)." % Meteo.temps_actuel()
+	return "Météo forcée : %s." % Meteo.forcee         # Confirme la météo forcée.
 
 
 func _process(delta: float) -> void:
@@ -100,7 +103,7 @@ func _process(delta: float) -> void:
 	if indice:                                         # Le texte d'aide : le temps et l'heure de maintenant.
 		var m := get_node_or_null("Meteo") as Meteo
 		var etat := m.temps_visible() if m else "?"
-		indice.text = "Météo : %s   (%s)   %s\n1 clair · 2 nuageux · 3 pluie · 4 brouillard · 5 orage · 0 hasard · F12 +2 h" % [Meteo.texte(meteo), etat, Horloge.texte()]
+		indice.text = "Météo : %s   (%s)   %s\n² puis essai : 1 clair · 2 nuageux · 3 pluie · 4 brouillard · 5 orage · 0 hasard · F12 +2 h" % [Meteo.texte(meteo), etat, Horloge.texte()]   # Aide mise à jour avec essai.
 
 
 # Le texte d'aide, en haut de l'écran (une couche au-dessus du jeu : pas assombri la nuit).

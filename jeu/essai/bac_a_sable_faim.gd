@@ -18,8 +18,8 @@ const DEPART := Vector2i(1, 11)                                        # Case d'
 const CASE_SEPT := Vector2i(15, 9)                                     # Place de Sept près du feu de camp.
 const APPARENCE_SEPT := "res://assets/graphismes/lpc/personnages/pnj/sept/standard"   # Apparence choisie pour Sept (AB1).
 
-# Les touches de ce bac à sable (affichées par aide_essai.gd sous les cœurs).
-const AIDE_ESSAI := "M : manger du sac · E sur Sept : nourrir · 1 : faim −25 · 2 : faim à 0 · R : réinitialiser"
+# Commandes et touches de ce bac à sable (affichées par aide_essai.gd sous les cœurs).
+const AIDE_ESSAI := "M : manger · E sur Sept : nourrir · ² puis essai 1 : faim −25 · essai 2 : faim à 0 · R : réinitialiser"
 
 var sept: Pnj                                                          # La compagne Sept (classe interne CompagneSept).
 var cadre_faim: CadreFaim                                              # Le petit cadre parchemin des deux jauges.
@@ -113,7 +113,21 @@ func _process(delta: float) -> void:
 		Faim.avancer(delta_heures, heros)                              #   la faim baisse (et épuise à 0).
 
 
-# Touches propres au bac à sable : M = manger depuis le sac ; 1 = −25 faim ; 2 = faim à 0 ; R = réinitialiser.
+# Actions du bac à sable via « essai <n> » : 1 = −25 faim ; 2 = faim à 0.
+func essai(n: int) -> String:
+	match n:                                                           # Choisit l'action selon le numéro demandé.
+		1:                                                             # 1 : baisser les deux jauges de 25 (pour tester vite).
+			Faim.faim_heros = maxf(Faim.MINI, Faim.faim_heros - 25.0)  # Baisse la faim du héros sans passer sous 0.
+			Faim.faim_sept = maxf(Faim.MINI, Faim.faim_sept - 25.0)    # Baisse aussi la faim de Sept.
+			return "Faim −25 (Héros : %d, Sept : %d)." % [Faim.afficher_valeur(Faim.faim_heros), Faim.afficher_valeur(Faim.faim_sept)]
+		2:                                                             # 2 : mettre la faim du héros à 0 (pour tester l'épuisement).
+			Faim.faim_heros = 0.0                                      # Vide complètement la jauge du héros.
+			return "Faim du héros à 0 : épuisement !"                  # Confirme la mise à zéro.
+		_:                                                             # Tout autre numéro :
+			return "Essai %d inconnu ici (1 ou 2)." % n                # Indique les essais disponibles.
+
+
+# Touches propres au bac à sable : M = manger depuis le sac ; R = réinitialiser.
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
@@ -123,13 +137,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	match event.keycode:
 		KEY_M:                                                         # M : choisir un aliment du sac à manger.
 			ouvrir_repas_heros(monde)
-		KEY_1:                                                         # 1 : baisser les deux jauges de 25 (pour tester vite).
-			Faim.faim_heros = maxf(Faim.MINI, Faim.faim_heros - 25.0)
-			Faim.faim_sept = maxf(Faim.MINI, Faim.faim_sept - 25.0)
-			_message_heros(monde, "Faim −25 (Héros : %d, Sept : %d)" % [Faim.afficher_valeur(Faim.faim_heros), Faim.afficher_valeur(Faim.faim_sept)])
-		KEY_2:                                                         # 2 : mettre la faim du héros à 0 (pour tester l'épuisement).
-			Faim.faim_heros = 0.0
-			_message_heros(monde, "Faim à 0 : épuisement !")
 		KEY_R:                                                         # R : tout remettre plein (faim + endurance).
 			Faim.reinitialiser()
 			if monde.heros and monde.heros.endurance:
@@ -143,7 +150,7 @@ func _unhandled_input(event: InputEvent) -> void:
 # Ouvre un menu de choix avec les aliments du sac pour nourrir le héros.
 func ouvrir_repas_heros(monde: Monde) -> void:
 	if Faim.faim_heros >= Faim.MAXI:                                   # Déjà rassasié : inutile de gaspiller.
-		monde.dialogue.ouvrir(["Tu es déjà rassasié (100/100). Attends un peu ou appuie sur 1 ou F12."], "Faim")
+		monde.dialogue.ouvrir(["Tu es déjà rassasié (100/100). Attends un peu, utilise « essai 1 » (²) ou F12."], "Faim")   # Texte mis à jour sans touche 1.
 		return
 	var aliments := Faim.aliments_dans_sac()                           # Ce qu'il y a de mangeable dans le sac.
 	if aliments.is_empty():                                            # Sac vide de nourriture :

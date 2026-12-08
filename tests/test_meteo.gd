@@ -357,7 +357,7 @@ func _villageois(zone: Zone, nom: String, c: Vector2i, action: String) -> Pnj:
 # ------------------------------------------------------------------ LE BAC À SABLE ET LES CARTES
 
 # Le bac à sable « Météo et saisons » (F6 ; plus de sortie au village d'essai depuis le 08/12) ramène au village, a des arbres et des villageois ;
-# ses touches forcent la météo ; et Valcreux, les champs, la lisière et les intérieurs ont la météo.
+# ses commandes essai forcent la météo ; et Valcreux, les champs, la lisière et les intérieurs ont la météo.
 func test_bac_a_sable_et_cartes() -> void:
 	_garder()
 	var village: VillageEssai = load(VillageEssai.CHEMIN).instantiate()
@@ -375,11 +375,9 @@ func test_bac_a_sable_et_cartes() -> void:
 	verifier(retour != null and retour.case_arrivee == VillageEssai.RETOUR_METEO, "Le bac à sable ne ramène pas au village d'essai")
 	egal(bac.get_children().filter(func(n): return n is Pnj).size(), 3, "Le bac à sable doit avoir 3 villageois")
 	verifier(bac.get_children().filter(func(n): return n is Decor and n.type in Meteo.ARBRES_A_FEUILLES).size() >= 4, "Le bac à sable doit avoir des arbres")
-	var touche := InputEventKey.new()                            # La touche 3 force la pluie.
-	touche.keycode = KEY_3
-	touche.pressed = true
-	bac._unhandled_input(touche)
-	egal(Meteo.forcee, "pluie", "La touche 3 du bac à sable ne force pas la pluie")
+	var rep: String = bac.essai(3)                               # La commande essai 3 force la pluie.
+	egal(Meteo.forcee, "pluie", "essai 3 du bac à sable doit forcer la pluie")
+	verifier(rep.contains("pluie"), "essai 3 doit confirmer la météo forcée")
 	bac.free()
 	egal(Meteo.forcee, "", "En quittant le bac à sable, la météo forcée doit être oubliée")
 	for chemin in ["res://jeu/cartes/valcreux/valcreux.gd", "res://jeu/cartes/valcreux/champs.gd", "res://jeu/cartes/valcreux/lisiere.gd", "res://jeu/cartes/valcreux/interieurs/interieur.gd"]:

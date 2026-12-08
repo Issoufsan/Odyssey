@@ -1,13 +1,13 @@
 # bac_a_sable_scenes.gd : le BAC À SABLE des SCÈNES ANIMÉES (cinématiques) : F2 = village d'essai, puis le chemin du sud.
 # Une petite place de village avec 2 maisons, un puits, et 2 villageois : Mira (qui attend devant chez elle)
 # et Bram (qui se promène). Deux scènes d'essai, écrites avec Cinematique (jeu/scenes/cinematique.gd) :
-#   touche 1 : « Ouverture » : la nuit, le ciel se fend, sept lumières éclatent, une voix : « Pardonnez-nous. »,
+#   essai 1 : « Ouverture » : la nuit, le ciel se fend, sept lumières éclatent, une voix : « Pardonnez-nous. »,
 #              noir, puis Valcreux au matin (prologue, étape 1 de bible/03_scenario.md) ;
-#   touche 2 : « Rencontre » : Mira voit le héros (« ! »), marche jusqu'à lui (la caméra la suit), lui parle, et repart.
+#   essai 2 : « Rencontre » : Mira voit le héros (« ! »), marche jusqu'à lui (la caméra la suit), lui parle, et repart.
 # (Essai seulement : les scènes iront dans le vrai jeu après validation.)
 
 extends Zone                                                # Une carte (zone.gd), construite par le code.
-const AIDE_ESSAI := "1 : scène d'ouverture · 2 : scène de rencontre"   # Les touches de ce bac à sable, toujours affichées en haut à droite (aide_essai.gd).
+const AIDE_ESSAI := "² puis essai 1 : scène d'ouverture · essai 2 : scène de rencontre"   # Commandes de ce bac à sable, affichées en haut à gauche (aide_essai.gd).
 
 const TUILES := preload("res://jeu/monde/tuiles_exterieur.tres")   # Les tuiles LPC.
 const BAC_A_SABLE := preload("res://jeu/essai/bac_a_sable.gd")      # (pour sa fonction « sortie vers le village d'essai »)
@@ -21,7 +21,7 @@ var scene_en_cours: Cinematique = null                             # La scène q
 
 
 func _init() -> void:
-	nom_de_la_zone = "Bac à sable : scènes animées (touches 1 et 2)"   # Le nom affiché en arrivant.
+	nom_de_la_zone = "Bac à sable : scènes animées (test)"   # Le nom affiché en arrivant.
 	meteo = "village"                                  # Dehors : la météo marche ici aussi (décision du 08/12 ; F11 la force).
 	for nom in ["Sol", "Obstacles"]:                    # Les deux calques que zone.gd cherche par leur nom.
 		var couche := TileMapLayer.new()                # Un calque de tuiles...
@@ -48,25 +48,38 @@ func _ready() -> void:
 	Decor.poser(self, "banc", Vector2i(11, 16), 0)          # (le banc)
 	Decor.poser(self, "lampadaire", Vector2i(18, 13), 0)    # (le lampadaire, à l'écart de la case d'arrivée du héros)
 	Decor.poser(self, "tonneau", Vector2i(22, 9), 0)   # Un tonneau à côté de chez Mira.
-	mira = _pnj("Mira", "mira", PLACE_MIRA, false, ["Touche 2 : je viens te parler (scène « Rencontre »)."])   # Mira reste à sa place.
-	bram = _pnj("Bram", "bram", Vector2i(10, 15), true, ["Touche 1 : la scène d'ouverture du jeu."])          # Bram se promène.
+	mira = _pnj("Mira", "mira", PLACE_MIRA, false, ["² puis essai 2 : je viens te parler (scène « Rencontre »)."])   # Mira reste à sa place.
+	bram = _pnj("Bram", "bram", Vector2i(10, 15), true, ["² puis essai 1 : la scène d'ouverture du jeu."])          # Bram se promène.
 	BAC_A_SABLE.ajouter_retour_village(self, VillageEssai.RETOUR_SCENES, Vector2i.UP, Rect2i(0, 10, 1, 3))   # Sortie à gauche : retour au village d'essai.
 
 
-# Les touches 1 et 2 lancent les scènes (sauf si une scène, un dialogue ou un passage est déjà en cours).
-func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.echo):   # Seulement un appui de touche.
-		return
-	if event.keycode != KEY_1 and event.keycode != KEY_2 and event.keycode != KEY_KP_1 and event.keycode != KEY_KP_2: # (1 et 2 en haut du clavier, ou sur le pavé numérique)
-		return                                         # Une autre touche : pas pour nous.
-	var monde := get_tree().get_first_node_in_group("monde") as Monde # Le monde (pour savoir si le héros est occupé).
-	if scene_en_cours != null or (monde and monde.heros_bloque()):   # Déjà occupé : on ignore.
-		return
-	get_viewport().set_input_as_handled()              # (La touche est utilisée ici.)
-	if event.keycode == KEY_1 or event.keycode == KEY_KP_1: # Touche 1 ?
-		jouer(scene_ouverture())                       # Touche 1 : l'ouverture.
-	else:                                                   # Sinon : touche 2.
-		jouer(scene_rencontre())                       # Touche 2 : la rencontre.
+# Commandes « essai 1 » et « essai 2 » : lancent les scènes (sauf si une scène ou un blocage est déjà en cours).
+func essai(n: int) -> String:
+	if n != 1 and n != 2:                              # Seuls les essais 1 et 2 existent ici.
+		return "Essai %d inconnu ici (1 ou 2)." % n     # Indique les deux scènes disponibles.
+	var monde := get_tree().get_first_node_in_group("monde") as Monde   # Cherche le monde actif.
+	if scene_en_cours != null or (monde and monde.heros_bloque()):   # Déjà occupé : on refuse proprement.
+		return "Une scène ou un dialogue est déjà en cours."
+	if n == 1:                                         # 1 : scène d'ouverture.
+		jouer(scene_ouverture())                       # Lance la cinématique d'ouverture.
+		return "Scène « Ouverture » lancée (ferme le terminal pour la voir)."
+	var heros := get_tree().get_first_node_in_group("heros") as Heros   # Vérifie la présence du héros pour Rencontre.
+	if heros == null:                                  # Sécurité sans héros :
+		return "Aucun héros en jeu."                   #   évite une erreur dans scene_rencontre().
+	jouer(scene_rencontre())                           # 2 : lance la scène de rencontre avec Mira.
+	return "Scène « Rencontre » lancée (ferme le terminal pour la voir)."
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 # Joue une scène (liste d'étapes) et attend qu'elle soit finie. Renvoie quand le héros a repris la main.

@@ -5,11 +5,11 @@
 #   - le Dormeur, dans sa maison : des « Z » sortent de sa porte ;
 #   - trois villageois à marqueur : « ! » doré (mission, caché DERRIÈRE une maison : le signe passe au-dessus du toit),
 #     « ? » doré (rendre compte), « ! » gris (pas encore).
-# TOUCHES (seulement ici) : 1 à 9 = le héros montre chaque émote ; 0 = les marqueurs changent ; F12 = +2 heures.
+# COMMANDES (² puis essai N) : 1 à 9 = le héros montre chaque émote ; 0 = les marqueurs changent ; F12 = +2 heures.
 # (Essai seulement : ce qui marche ici va ensuite dans Valcreux, les champs et la lisière.)
 
 extends Zone
-const AIDE_ESSAI := "1 à 9 : émotes du héros · 0 : marqueurs suivants"   # Les touches de ce bac à sable, toujours affichées en haut à droite (aide_essai.gd).
+const AIDE_ESSAI := "² puis essai 1 à 9 : émotes du héros · essai 0 : marqueurs suivants"   # Commandes de ce bac à sable, affichées en haut à gauche (aide_essai.gd).
 
 const TUILES := preload("res://jeu/monde/tuiles_exterieur.tres")   # Les tuiles LPC.
 const BAC_A_SABLE := preload("res://jeu/essai/bac_a_sable.gd")      # (pour sa fonction « sortie vers le village d'essai »)
@@ -18,10 +18,10 @@ const DEPART := Vector2i(1, 11)                                     # Où l'on a
 const LARGEUR := 30                                                 # Taille de la carte, en cases.
 const HAUTEUR := 20                                                 # (20 cases de haut.)
 const RETOUR_VILLAGE := VillageEssai.RETOUR_EMOTES                  # Où l'on arrive dans le village d'essai en repartant (à côté de sa sortie ouest).
-const TOUCHES := ["!", "?", "...", "♥", "♪", "💢", "💧", "💤", "✦"]  # Les émotes des touches 1 à 9 (dans l'ordre).
-const CYCLE_MARQUEURS := ["mission", "rendre", "plus_tard", ""]     # La touche 0 fait passer chaque marqueur au suivant.
+const EMOTES_ESSAI := ["!", "?", "...", "♥", "♪", "💢", "💧", "💤", "✦"]   # Les émotes des essais 1 à 9 (dans l'ordre).
+const CYCLE_MARQUEURS := ["mission", "rendre", "plus_tard", ""]     # L'essai 0 fait passer chaque marqueur au suivant.
 
-var marques: Array[Pnj] = []                                        # Les villageois à marqueur (pour la touche 0 et les tests).
+var marques: Array[Pnj] = []                                        # Les villageois à marqueur (pour l'essai 0 et les tests).
 
 
 func _init() -> void:
@@ -49,7 +49,7 @@ func _ready() -> void:
 	_maison("MaisonDormeur", 3, 8, 5, 2)               # La maison du Dormeur (porte en (5, 7)).
 	_maison("Atelier", 12, 8, 6, 2)                    # L'atelier : le Messager est caché DERRIÈRE.
 	var aide := Decor.poser(self, "panneau", Vector2i(8, 13), 0)   # Le panneau d'aide.
-	aide.texte_perso = "Touches 1 à 9 : ton héros montre chaque émote. Touche 0 : les marqueurs changent. Cours (Maj) tout près d'un villageois : « ! ». F12 : +2 heures (la nuit : des « Z » sortent de la maison du Dormeur)."
+	aide.texte_perso = "Terminal (²) puis essai 1 à 9 : ton héros montre chaque émote. essai 0 : les marqueurs changent. Cours (Maj) tout près d'un villageois : « ! ». F12 : +2 heures (la nuit : des « Z » sortent de la maison du Dormeur)."   # Texte mis à jour sans touches chiffres.
 	Decor.poser(self, "enclume", Vector2i(10, 15), 0)              # L'enclume de la Chanteuse (elle travaille).
 	Decor.poser(self, "tonneau", Vector2i(19, 15), 0)              # Un tonneau.
 	# Les villageois À CARACTÈRE (émotes de vie, plus souvent qu'au village pour bien les voir).
@@ -74,17 +74,28 @@ func _ready() -> void:
 	BAC_A_SABLE.ajouter_retour_village(self, RETOUR_VILLAGE, Vector2i.RIGHT, Rect2i(0, 10, 1, 3))   # Sortie à gauche : retour au village d'essai.
 
 
-# Les touches de ce bac à sable : 1 à 9 (émotes du héros), 0 (les marqueurs changent).
-func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.echo):
-		return
-	var heros := get_tree().get_first_node_in_group("heros") as Node2D   # Le héros.
-	if event.keycode >= KEY_1 and event.keycode <= KEY_9 and heros:      # 1 à 9 : une émote au-dessus du héros.
-		Emotes.bulle_sur(heros, TOUCHES[event.keycode - KEY_1], 1.6)
-		get_viewport().set_input_as_handled()
-	elif event.keycode == KEY_0:                                         # 0 : chaque marqueur passe au suivant.
-		changer_marqueurs()
-		get_viewport().set_input_as_handled()
+# Actions du bac à sable via « essai <n> » : 1 à 9 (émotes du héros), 0 (les marqueurs changent).
+func essai(n: int) -> String:
+	if n == 0:                                         # 0 : chaque marqueur passe au suivant.
+		changer_marqueurs()                            # Fait tourner les marqueurs des 3 PNJ.
+		return "Marqueurs de quête changés."           # Confirme la mise à jour au terminal.
+	if n >= 1 and n <= EMOTES_ESSAI.size():            # 1 à 9 : une émote au-dessus du héros.
+		var heros := get_tree().get_first_node_in_group("heros") as Node2D   # Cherche le héros actif.
+		if heros == null:                              # Sécurité si aucun héros n'est présent :
+			return "Aucun héros en jeu."               #   renvoie un message clair.
+		var symbole: String = EMOTES_ESSAI[n - 1]      # Récupère l'émote demandée.
+		Emotes.bulle_sur(heros, symbole, 1.6)          # Affiche la bulle au-dessus du héros.
+		return "Émote du héros : %s." % symbole        # Indique l'émote déclenchée.
+	return "Essai %d inconnu ici (0 à 9)." % n         # Numéro hors plage 0..9.
+
+
+
+
+
+
+
+
+
 
 
 # Chaque villageois à marqueur passe au marqueur suivant (mission → rendre → plus tard → rien → mission...).

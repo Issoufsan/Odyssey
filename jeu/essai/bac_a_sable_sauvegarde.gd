@@ -5,11 +5,11 @@
 #   - à droite, l'entrée de la CRYPTE D'ESSAI : une zone « donjon » (bac_a_sable_sauvegarde_donjon.gd) où
 #     « Sauvegarder » du menu pause est grisé, sauf près de son autel ;
 #   - Échap : le menu pause (Reprendre / Sauvegarder / Journal / Réglages / Retour au menu principal).
-# TOUCHES (seulement ici) : 1 = perdre un cœur (pour voir l'autel soigner) ; 2 = sauvegarde « avant un boss »
-#                           (Sauvegarde.auto("boss")) ; 3 = afficher la partie en cours et le point de retour.
+# COMMANDES (² puis essai N) : 1 = perdre un cœur (pour voir l'autel soigner) ; 2 = sauvegarde « avant un boss »
+#                               (Sauvegarde.auto("boss")) ; 3 = afficher la partie en cours et le point de retour.
 
 extends Zone
-const AIDE_ESSAI := "1 : perdre 20 PV · 2 : sauvegarde « avant un boss » · 3 : infos de la partie"   # Les touches de ce bac à sable, toujours affichées en haut à droite (aide_essai.gd).
+const AIDE_ESSAI := "² puis essai 1 : perdre 20 PV · essai 2 : sauvegarde « avant un boss » · essai 3 : infos de la partie"   # Commandes de ce bac à sable, affichées en haut à gauche (aide_essai.gd).
 
 const TUILES := preload("res://jeu/monde/tuiles_exterieur.tres")   # Les tuiles LPC.
 const BAC_A_SABLE := preload("res://jeu/essai/bac_a_sable.gd")      # (pour sa fonction « sortie vers le village d'essai »)
@@ -67,7 +67,7 @@ func _ready() -> void:
 		Decor.poser(self, "chene", c, 0)
 	var aide := Decor.poser(self, "panneau", Vector2i(5, 9), 0)   # Le panneau d'aide.
 	aide.name = "PanneauAide"
-	aide.texte_perso = "SAUVEGARDE : Échap = menu pause (Sauvegarder, 3 emplacements). L'AUTEL (statue) : « Prier » soigne et sauvegarde. Le coffre et les objets au sol restent comme tu les as laissés. À droite : la CRYPTE (donjon) : là, on ne sauvegarde qu'à son autel. Touches : 1 = perdre 20 PV ; 2 = sauvegarde « avant un boss » ; 3 = partie en cours et point de retour."
+	aide.texte_perso = "SAUVEGARDE : Échap = menu pause (Sauvegarder, 3 emplacements). L'AUTEL (statue) : « Prier » soigne et sauvegarde. Le coffre et les objets au sol restent comme tu les as laissés. À droite : la CRYPTE (donjon) : là, on ne sauvegarde qu'à son autel. Terminal (²) puis essai : 1 = perdre 20 PV ; 2 = sauvegarde « avant un boss » ; 3 = partie en cours et point de retour."   # Texte mis à jour sans touches chiffres.
 	BAC_A_SABLE.ajouter_retour_village(self, RETOUR_VILLAGE, Vector2i.UP, Rect2i(0, 10, 1, 3))   # Sortie à gauche : retour au village d'essai.
 	var vers_donjon := Sortie.new()                    # La sortie vers la crypte (bord droit).
 	vers_donjon.name = "VersCrypte"
@@ -79,30 +79,20 @@ func _ready() -> void:
 	add_child(vers_donjon)
 
 
-# Les touches de ce bac à sable : 1 (perdre un cœur), 2 (sauvegarde « avant un boss »), 3 (infos).
-func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.echo):   # Seulement un appui.
-		return
-	var monde := get_tree().get_first_node_in_group("monde") as Monde
-	match event.keycode:
-		KEY_1:                                         # Perdre un cœur (pas en dessous d'un demi-cœur).
-			EtatHeros.pv = maxi(10, EtatHeros.pv - EtatHeros.PV_PAR_COEUR)
-			_dire(monde, "Aïe ! Il te reste %d PV sur %d. Prie à l'autel pour tout récupérer." % [EtatHeros.pv, EtatHeros.pv_max()])
-		KEY_2:                                         # Sauvegarde automatique « avant un boss ».
-			var ok := Sauvegarde.auto("boss")
-			_dire(monde, "Sauvegarde automatique « avant un boss » : faite." if ok else "Pas de sauvegarde automatique : aucune partie en cours (sauvegarde d'abord avec Échap ou à l'autel).")
-		KEY_3:                                         # Infos : partie en cours, point de retour.
-			var p := Sauvegarde.point_de_retour()
-			_dire(monde, "Partie en cours : %s. Point de retour après une défaite : %s, case %s." % [str(Sauvegarde.emplacement_actif) if Sauvegarde.emplacement_actif > 0 else "aucune", str(p["zone"]).get_file().get_basename(), p["case"]])
-		_:
-			return
-	get_viewport().set_input_as_handled()
-
-
-# Un petit message dans la boîte de dialogue.
-func _dire(monde: Monde, texte: String) -> void:
-	if monde and not monde.dialogue.ouverte:
-		monde.dialogue.ouvrir([texte], "Bac à sable")
+# Actions du bac à sable via « essai <n> » : 1 (perdre un cœur), 2 (sauvegarde « avant un boss »), 3 (infos).
+func essai(n: int) -> String:
+	match n:                                           # Choisit l'action selon le numéro saisi.
+		1:                                             # Perdre un cœur (pas en dessous d'un demi-cœur).
+			EtatHeros.pv = maxi(10, EtatHeros.pv - EtatHeros.PV_PAR_COEUR)   # Retire un cœur en gardant au moins 10 PV.
+			return "Aïe ! Il te reste %d PV sur %d. Prie à l'autel pour tout récupérer." % [EtatHeros.pv, EtatHeros.pv_max()]
+		2:                                             # Sauvegarde automatique « avant un boss ».
+			var ok := Sauvegarde.auto("boss")          # Tente une sauvegarde automatique.
+			return "Sauvegarde automatique « avant un boss » : faite." if ok else "Pas de sauvegarde automatique : aucune partie en cours (sauvegarde d'abord avec Échap ou à l'autel)."
+		3:                                             # Infos : partie en cours, point de retour.
+			var p := Sauvegarde.point_de_retour()      # Lit la zone et la case de retour enregistrées.
+			return "Partie en cours : %s. Point de retour après une défaite : %s, case %s." % [str(Sauvegarde.emplacement_actif) if Sauvegarde.emplacement_actif > 0 else "aucune", str(p["zone"]).get_file().get_basename(), p["case"]]
+		_:                                             # Tout autre numéro :
+			return "Essai %d inconnu ici (1 à 3)." % n   # Indique les essais reconnus.
 
 
 # Une couche de terrain (terre...), sous les personnages.

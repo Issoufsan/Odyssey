@@ -36,7 +36,7 @@ func test_barre_cachee_et_largeur_selon_pv() -> void:
 	barre.free()                                                        # Nettoie le nœud de test.
 
 
-# 2. Lysa dans le bac à sable compagnons : cachée au départ, visible au-dessus de sa tête quand blessée, touche 3 et R.
+# 2. Lysa dans le bac à sable compagnons : cachée au départ, visible au-dessus de sa tête quand blessée, essai 3 et R.
 func test_barre_sur_lysa_bac_compagnons() -> void:
 	Amitie.reinitialiser()                                              # Remet l'amitié à neuf.
 	Emotes.reinitialiser()                                              # Remet les quêtes et marqueurs à neuf.
@@ -61,11 +61,8 @@ func test_barre_sur_lysa_bac_compagnons() -> void:
 	egal(lysa.barre_vie.couleur_actuelle(), Color(0.9, 0.25, 0.2), "Sous 25 %, la barre de Lysa est rouge")
 	lysa.soigner(lysa.pv_max)                                           # Soigne Lysa complètement.
 	verifier(not lysa.barre_vie.visible, "Soignée à PV max, la barre de Lysa se cache de nouveau")
-	var touche_3 := InputEventKey.new()                                 # Simule la touche 3 du bac à sable.
-	touche_3.keycode = KEY_3
-	touche_3.pressed = true
-	monde.zone._unhandled_input(touche_3)                               # Passe de pleine forme à 70 % PV.
-	verifier(lysa.pv < lysa.pv_max and lysa.barre_vie.visible, "La touche 3 blesse Lysa et montre sa barre")
+	var rep: String = monde.zone.essai(3)                               # Appelle la commande essai 3 du bac à sable.
+	verifier(rep.contains("PV") and lysa.pv < lysa.pv_max and lysa.barre_vie.visible, "essai 3 blesse Lysa et montre sa barre")
 	var touche_r := InputEventKey.new()                                 # Simule la touche R (réinitialiser).
 	touche_r.keycode = KEY_R
 	touche_r.pressed = true

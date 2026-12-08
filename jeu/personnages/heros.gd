@@ -92,6 +92,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			pousser_porter.lacher_prise()                         # Un menu s'ouvre : il lâche la caisse.
 			FenetreInventaire.ouvrir(monde)                       # La fenêtre du sac (le jeu se met en pause).
 			get_viewport().set_input_as_handled()
+	elif _touche_barre(event) >= 0 and not bloque():            # 1 à 4 : l'objet de la barre rapide.
+		var texte := BarreRapide.utiliser(_touche_barre(event))
+		MessageFlottant.montrer(get_parent(), position + Vector2(0, -40), texte)
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("stats") and not bloque():     # C : la fenêtre du Système (niveau, stats, points à répartir).
 		var monde_stats := _monde()
 		if monde_stats:
@@ -360,3 +364,11 @@ func _haut_de(cible: Node2D) -> Vector2:
 			haut = minf(haut, (sp.get_global_transform() * sp.get_rect()).position.y)
 	var c := Personnage.centre(case + regard)
 	return Vector2(c.x, haut if haut < INF else c.y - 24)
+
+
+# La case de la barre rapide dont la touche (1 à 4) est appuyée, ou -1.
+func _touche_barre(event: InputEvent) -> int:
+	for k in BarreRapide.TAILLE:
+		if event.is_action_pressed(BarreRapide.ACTIONS[k]):
+			return k
+	return -1

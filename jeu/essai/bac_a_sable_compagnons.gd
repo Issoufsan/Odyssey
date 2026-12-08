@@ -16,8 +16,8 @@ const DEPART := Vector2i(1, 11)                                        # Case d'
 const CASE_LYSA := Vector2i(2, 10)                                     # Place de départ de Lysa (près de l'entrée).
 const APPARENCE_LYSA := "res://assets/graphismes/lpc/personnages/pnj/lysa/standard"   # Planches de Lysa C.
 
-# Les touches de ce bac à sable (affichées par aide_essai.gd sous les cœurs).
-const AIDE_ESSAI := "E sur Lysa : Parler / Donner / Attends ici · 1 : rappel · 2 : cadeaux · 3 : blesser/soigner · R : réinitialiser"
+# Commandes et touches de ce bac à sable (affichées par aide_essai.gd sous les cœurs).
+const AIDE_ESSAI := "E sur Lysa : Parler / Donner / Attends ici · ² puis essai 1 : rappel · essai 2 : cadeaux · essai 3 : blesser/soigner · R : réinitialiser"
 
 var lysa: Compagnon                                                    # La compagne Lysa.
 var cadre_compagnon: CadreCompagnon                                    # Le petit cadre parchemin d'état.
@@ -75,7 +75,7 @@ func _poser_decors_et_cadeaux() -> void:
 	ObjetAuSol.poser_objet(self, "potion_soin", Vector2i(17, 13), "comp_potion")   # Aimé (♥).
 	var panneau := Decor.poser(self, "panneau", Vector2i(5, 13), 1)    # Panneau explicatif.
 	panneau.name = "PanneauCompagnons"
-	panneau.texte_perso = "COMPAGNONS (essai) : Lysa te suit à 1-2 cases et contourne les obstacles.\nAppuie sur E devant elle : Parler, Donner un objet (♥ ou 💢), Attends ici / Suis-moi.\nTouche 1 : éloigne Lysa (teste le retour auto) · Touche 2 : cadeaux dans le sac · R : réinitialiser."
+	panneau.texte_perso = "COMPAGNONS (essai) : Lysa te suit à 1-2 cases et contourne les obstacles.\nAppuie sur E devant elle : Parler, Donner un objet (♥ ou 💢), Attends ici / Suis-moi.\n² puis essai 1 : éloigne Lysa · essai 2 : cadeaux dans le sac · essai 3 : blesser/soigner · R : réinitialiser."   # Texte mis à jour avec la commande essai.
 
 
 # Pose Lysa dans la carte.
@@ -98,34 +98,40 @@ func _process(delta: float) -> void:
 		cadre_compagnon.visible = monde == null or not monde.en_scene
 
 
-# Touches propres au bac à sable : 1 = tester le rappel ; 2 = cadeaux dans le sac ; R = réinitialiser.
+# Actions du bac à sable via « essai <n> » : 1 = rappel ; 2 = cadeaux dans le sac ; 3 = blesser/soigner Lysa.
+func essai(n: int) -> String:
+	var monde := _monde()                                              # Cherche le monde actif (peut être null en test isolé).
+	match n:                                                           # Choisit l'action selon le numéro.
+		1:                                                             # 1 : éloigne Lysa à l'autre bout pour tester le rappel.
+			return _eloigner_lysa(monde)                               # Déplace Lysa et renvoie le compte-rendu.
+		2:                                                             # 2 : ajoute des cadeaux d'essai dans le sac.
+			for id in ["pomme", "couteau", "fromage", "trefle"]:       # Ajoute un exemplaire de chaque cadeau de test.
+				Sac.ajouter(id, 1)
+			return "Cadeaux ajoutés au sac (pomme, couteau, fromage, trèfle)."
+		3:                                                             # 3 : fait varier les PV de Lysa pour tester sa barre de vie.
+			return _basculer_pv_lysa()                                 # Vert -> jaune -> rouge -> pleine forme (cachée).
+		_:                                                             # Tout autre numéro :
+			return "Essai %d inconnu ici (1 à 3)." % n                 # Indique les essais disponibles.
+
+
+# Touche propre au bac à sable : R = réinitialiser (les chiffres passent par « essai <n> » dans le terminal).
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	var monde := _monde()
 	if monde == null or monde.heros_bloque() or get_tree().paused:     # Rien pendant un dialogue ou un menu.
 		return
-	match event.keycode:
-		KEY_1:                                                         # 1 : éloigne Lysa à l'autre bout pour tester le rappel.
-			_eloigner_lysa(monde)
-		KEY_2:                                                         # 2 : ajoute des cadeaux d'essai dans le sac.
-			for id in ["pomme", "couteau", "fromage", "trefle"]:
-				Sac.ajouter(id, 1)
-			_message_heros(monde, "Cadeaux ajoutés au sac (pomme, couteau, fromage, trèfle)")
-		KEY_3:                                                         # 3 : fait varier les PV de Lysa pour tester sa barre de vie.
-			_basculer_pv_lysa(monde)                                   #   Vert -> jaune -> rouge -> pleine forme (cachée).
-		KEY_R:                                                         # R : remet Lysa en suivi près du héros et oublie ses choix.
-			_reinitialiser_essai(monde)
-		_:
-			return
-	get_viewport().set_input_as_handled()
+	if event.keycode == KEY_R:                                         # R : remet Lysa en suivi près du héros et oublie ses choix.
+		_reinitialiser_essai(monde)
+		get_viewport().set_input_as_handled()                          # Consomme uniquement la touche R.
 
 
 # Place Lysa loin du héros et active le suivi pour observer son retour automatique.
-func _eloigner_lysa(monde: Monde) -> void:
-	if lysa == null or monde.heros == null:
-		return
-	var coin := Vector2i(28, 17) if monde.heros.case.x < 15 else Vector2i(2, 17)
+func _eloigner_lysa(monde: Monde) -> String:
+	var heros := monde.heros if monde else get_tree().get_first_node_in_group("heros") as Heros   # Retrouve le héros.
+	if lysa == null or heros == null:                                  # Sécurité si Lysa ou le héros manque :
+		return "Impossible d'éloigner Lysa sans héros."
+	var coin := Vector2i(28, 17) if heros.case.x < 15 else Vector2i(2, 17)   # Coin opposé au héros.
 	var libre := Horaire.case_libre_pres_de(self, coin, lysa)
 	liberer(lysa.case, lysa)
 	liberer(lysa.case_visee, lysa)
@@ -137,7 +143,7 @@ func _eloigner_lysa(monde: Monde) -> void:
 	lysa.position = Personnage.centre(libre)
 	occuper(libre, lysa)
 	lysa.suivre()                                                      # Reprend le suivi : comme dist > 10, elle rejoint aussitôt.
-	_message_heros(monde, "Lysa était trop loin : elle te rejoint !")
+	return "Lysa était trop loin : elle te rejoint !"                 # Message affiché dans le terminal.
 
 
 # Remet Lysa en mode suivi près du héros et réinitialise son lien / ses drapeaux de test.
@@ -157,10 +163,10 @@ func _reinitialiser_essai(monde: Monde) -> void:
 	_message_heros(monde, "Compagne réinitialisée")
 
 
-# Fait tourner les PV de Lysa (70 % vert -> 45 % jaune -> 20 % rouge -> 100 % cachée) pour essayer la barre.
-func _basculer_pv_lysa(monde: Monde) -> void:
+# Fait tourner les PV de Lysa (70 % vert -> 40 % jaune -> 20 % rouge -> 100 % cachée) pour essayer la barre.
+func _basculer_pv_lysa() -> String:
 	if lysa == null:                                                   # Sécurité si Lysa est absente :
-		return                                                         #   rien à faire.
+		return "Lysa est absente."                                     #   renvoie un message clair.
 	var part := float(lysa.pv) / float(maxi(1, lysa.pv_max))           # Proportion actuelle de vie.
 	if lysa.pv >= lysa.pv_max:                                         # Pleine forme :
 		lysa.definir_pv(maxi(1, roundi(lysa.pv_max * 0.7)))            #   passe à 70 % (barre verte).
@@ -170,7 +176,7 @@ func _basculer_pv_lysa(monde: Monde) -> void:
 		lysa.definir_pv(maxi(1, roundi(lysa.pv_max * 0.2)))            #   passe à 20 % (barre rouge).
 	else:                                                              # Sous 25 % :
 		lysa.soigner(lysa.pv_max)                                      #   revient à 100 % (barre cachée).
-	_message_heros(monde, "Lysa : %d / %d PV" % [lysa.pv, lysa.pv_max])   # Affiche les PV actuels au-dessus du héros.
+	return "Lysa : %d / %d PV." % [lysa.pv, lysa.pv_max]               # Renvoie les PV actuels pour le terminal.
 
 
 # Petit message flottant au-dessus du héros.
