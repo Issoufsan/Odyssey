@@ -63,7 +63,7 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
 
 **Aussi, réparé pendant ce test :** la version stable ne démarrait plus (liste des scripts de Godot pas refaite après la copie). Elle a maintenant **ses propres sauvegardes** (ta partie a été recopiée), on n'y lance **jamais** de test, et elle n'est **jamais mise à jour pendant que tu joues**.
 
-## ✏️ PROCHAIN RAPPORT (écris ici)
+## ✏️ RAPPORT D'ISSOUF (écris ici)
 
 - Le son lorsqu'on ramasse des objets est le même pour tous les objets, à améliorer.
   → ✅ (Gemini, relu) Un son par genre d'objet : nourriture (plop), plante (feuilles), bois, métal, papier, pierre, verre (fiole), tissu ; les pièces gardent leur tintement. À écouter : ramasse une pomme, un cèpe, une potion.
@@ -112,5 +112,10 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
 
 - On ne peux pas se téléporter sur les diferets bac à sables, surtout que maintenant il en à pleins, ça prend du temps de devoir marcher à chaque fois, et que les touches Fnumero ne sufficent plus
   → ✅ Le panneau d'accueil du village d'essai (devant toi en arrivant avec F2) : « [E] Voyager », liste de TOUS les bacs à sable. `aller bac faim` / `compagnons` ajoutés au terminal.
+
+## ✏️ RAPPORT DE YANIS (écris ici)
+
+- *(Exemple)* **Où :** Valcreux, place du village — **Ce que j'ai fait :** j'ai parlé à Elen avec E — **Ce que je vois :** la boîte de dialogue s'ouvre sans nom — **Ce que j'attendais :** voir « Elen » en haut de la boîte.
+
 
 

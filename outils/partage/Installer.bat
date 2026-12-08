@@ -7,5 +7,6 @@ git clone --branch stable https://github.com/Issoufsan/Odyssey.git "%~dp0Odyssey
 rem Place les deux boutons du collaborateur a la racine de sa copie.
 copy /y "%~dp0Odyssey_Collab\outils\partage\Jouer.bat" "%~dp0Odyssey_Collab\Jouer.bat" >nul
 copy /y "%~dp0Odyssey_Collab\outils\partage\Envoyer_rapport.bat" "%~dp0Odyssey_Collab\Envoyer_rapport.bat" >nul
+copy /y "%~dp0Odyssey_Collab\outils\partage\LISEZ-MOI_TESTEUR.md" "%~dp0Odyssey_Collab\LISEZ-MOI_TESTEUR.md" >nul
 echo Installe ! Ouvre le dossier Odyssey_Collab et lance Jouer.bat.
 pause
