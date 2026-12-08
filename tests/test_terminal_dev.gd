@@ -1,0 +1,359 @@
+# test_terminal_dev.gd : tests du TERMINAL DE DÉVELOPPEUR (jeu/interface/terminal_dev.gd) et de la touche ² (jeu/jeu.gd).
+# Vérifie l'ouverture/fermeture (² et Échap), la mise en pause, les 8 lignes max, l'historique (Flèche haut)
+# et chaque commande : aide, meteo, heure, aller, soin, pieces, objet, drapeau, affinite, endurance, efface.
+
+extends TestBase
+
+const JEU := preload("res://jeu/jeu.tscn")                     # La scène principale du jeu.
+const TDev := preload("res://jeu/interface/terminal_dev.gd")    # Le script du terminal de développeur.
+const FICHIER_APPARENCE_TEST := "user://test_terminal_aucun_look.tres"   # Évite de toucher au vrai look.
+
+var _etat_sauve := {}                                           # État global sauvegardé avant chaque test.
+
+
+# Sauvegarde l'état global du jeu avant un test qui le modifie.
+func _sauver_etat() -> void:
+	_etat_sauve = {
+		"heure": Horloge.heure,
+		"jour": Horloge.jour,
+		"horloge_pause": Horloge.en_pause,
+		"meteo": Meteo.forcee,
+		"pause": arbre().paused,
+		"pieces": EtatHeros.pieces,
+		"pv": EtatHeros.pv,
+		"coeurs_max": EtatHeros.coeurs_max,
+		"pm": Progression.pm,
+		"sac": Sac.vers_donnees(),
+		"amitie": Amitie.vers_donnees(),
+		"emplacement": Sauvegarde.emplacement_actif,
+	}
+	Horloge.en_pause = true                                     # L'horloge ne dérive pas pendant le test.
+
+
+# Restaure exactement l'état global après le test.
+func _restaurer_etat() -> void:
+	if _etat_sauve.is_empty():                                  # Rien à restaurer si _sauver_etat n'a pas été appelé.
+		return
+	Horloge.heure = _etat_sauve["heure"]
+	Horloge.jour = _etat_sauve["jour"]
+	Horloge.en_pause = _etat_sauve["horloge_pause"]
+	Meteo.forcee = _etat_sauve["meteo"]
+	arbre().paused = _etat_sauve["pause"]
+	EtatHeros.coeurs_max = _etat_sauve["coeurs_max"]
+	EtatHeros.pv = _etat_sauve["pv"]
+	Progression.pm = _etat_sauve["pm"]
+	Sac.depuis_donnees(_etat_sauve["sac"])
+	EtatHeros.pieces = _etat_sauve["pieces"]
+	Amitie.depuis_donnees(_etat_sauve["amitie"])
+	Sauvegarde.emplacement_actif = _etat_sauve["emplacement"]
+	_etat_sauve = {}
+
+
+# Crée un terminal posé sur le lanceur (et attend une image si demandé).
+func _creer_terminal() -> TDev:
+	var t := TDev.ouvrir(lanceur) as TDev                       # Ouvre le terminal sur le nœud de test.
+	return t
+
+
+# Crée un événement clavier simulé (physique et logique).
+func _touche(physique: int, code: int = 0) -> InputEventKey:
+	var ev := InputEventKey.new()                               # Nouvel événement clavier.
+	ev.physical_keycode = physique as Key                       # Code physique (ex : KEY_QUOTELEFT pour ²).
+	ev.keycode = (code if code != 0 else physique) as Key       # Code logique de la touche.
+	ev.pressed = true                                           # Appui simple (pas de répétition).
+	ev.echo = false
+	return ev
+
+
+# Crée une instance de jeu.tscn pour tester la touche ² et la commande « aller ».
+func _creer_jeu(avec_menu := false) -> Node:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(FICHIER_APPARENCE_TEST))
+	var j: Node = JEU.instantiate()                             # Instancie la scène principale.
+	j.menu_au_demarrage = avec_menu                             # Avec ou sans menu de départ.
+	j.fichier_apparence = FICHIER_APPARENCE_TEST                # Look isolé pour les tests.
+	j.quitter_le_jeu = func(): pass                             # Empêche Quitter de fermer les tests.
+	lanceur.add_child(j)                                        # Ajoute le jeu à l'arbre.
+	return j
+
+
+# ------------------------------------------------------------------ TESTS D'INTERFACE ET TOUCHES
+
+# La touche ² (KEY_QUOTELEFT) ouvre et ferme le terminal, met le jeu en pause, et Échap le ferme aussi.
+func test_ouverture_fermeture_et_pause() -> void:
+	_sauver_etat()
+	arbre().paused = false                                      # Démarre sans pause.
+	var j := _creer_jeu(false)                                  # Jeu lancé à Valcreux.
+	j._unhandled_input(_touche(KEY_QUOTELEFT))                  # 1er appui sur ² : ouvre le terminal.
+	var t := TDev.ouvert(arbre()) as TDev                       # Le terminal doit exister.
+	verifier(t != null, "La touche ² doit ouvrir le terminal en debug")
+	verifier(arbre().paused, "L'ouverture du terminal doit mettre le jeu en pause")
+	if t != null:
+		verifier(t.cadre.anchor_top == 1.0 and t.cadre.anchor_bottom == 1.0, "Le terminal doit être ancré en bas de l'écran")
+		t._input(_touche(KEY_ESCAPE))                           # Échap ferme le terminal.
+		await arbre().process_frame                             # Laisse queue_free s'appliquer.
+		verifier(not arbre().paused, "Échap doit retirer la pause à la fermeture")
+		verifier(TDev.ouvert(arbre()) == null, "Échap doit fermer le terminal")
+	j._unhandled_input(_touche(KEY_QUOTELEFT))                  # Réouvre avec ².
+	t = TDev.ouvert(arbre()) as TDev
+	verifier(t != null, "² doit rouvrir le terminal")
+	verifier(arbre().paused, "Le jeu doit être de nouveau en pause")
+	t._input(_touche(KEY_QUOTELEFT))                            # ² directement dans _input du terminal (quand LineEdit a le focus).
+	await arbre().process_frame
+	verifier(not arbre().paused, "Un second appui sur ² doit retirer la pause")
+	verifier(TDev.ouvert(arbre()) == null, "Un second appui sur ² doit fermer le terminal")
+	j._unhandled_input(_touche(KEY_QUOTELEFT))                  # Vérifie aussi la bascule via jeu._unhandled_input.
+	j._unhandled_input(_touche(KEY_QUOTELEFT))
+	await arbre().process_frame
+	verifier(TDev.ouvert(arbre()) == null, "La bascule via jeu.gd doit aussi refermer le terminal")
+	j.free()
+	_restaurer_etat()
+
+
+# Le terminal garde au plus 8 lignes de réponse et Flèche haut rappelle les commandes précédentes.
+func test_historique_et_huit_lignes() -> void:
+	_sauver_etat()
+	var t := _creer_terminal()                                  # Ouvre un terminal.
+	for i: int in 12:                                           # Exécute 12 commandes simples.
+		t.executer("pieces %d" % i)
+	egal(t.lignes.size(), 8, "Le terminal ne doit garder que les 8 dernières lignes")
+	verifier(t.lignes[0].contains("4") and t.lignes[7].contains("11"), "Les 8 dernières lignes doivent être les plus récentes (4 à 11)")
+	t._input(_touche(KEY_UP))                                   # Flèche haut : dernière commande.
+	egal(t.saisie.text, "pieces 11", "Flèche haut doit rappeler la dernière commande")
+	t._input(_touche(KEY_UP))                                   # Flèche haut : avant-dernière commande.
+	egal(t.saisie.text, "pieces 10", "Deuxième Flèche haut doit remonter d'un cran")
+	t._input(_touche(KEY_DOWN))                                 # Flèche bas : redescend.
+	egal(t.saisie.text, "pieces 11", "Flèche bas doit redescendre dans l'historique")
+	t.fermer()
+	await arbre().process_frame
+	_restaurer_etat()
+
+
+# ------------------------------------------------------------------ UN TEST PAR COMMANDE
+
+# Commande « aide » : affiche la liste des commandes, en moins de 8 lignes, et refuse un argument en trop.
+func test_cmd_aide() -> void:
+	_sauver_etat()
+	var t := _creer_terminal()
+	var rep := t.executer("aide")                               # Exécute aide.
+	for mot: String in ["meteo", "heure", "aller", "soin", "pieces", "objet", "drapeau", "affinite", "endurance", "efface"]:
+		verifier(rep.contains(mot), "aide doit mentionner la commande « %s »" % mot)
+	verifier(t.lignes.size() <= 8, "La sortie d'aide doit tenir dans les 8 lignes (%d)" % t.lignes.size())
+	var err := t.executer("aide trop")                          # Argument en trop : message clair.
+	verifier(err.contains("ne prend pas d'argument"), "aide avec argument doit prévenir clairement")
+	t.fermer()
+	await arbre().process_frame
+	_restaurer_etat()
+
+
+# Commande « meteo » : force chaque temps, remet au hasard, et rejette un temps inconnu.
+func test_cmd_meteo() -> void:
+	_sauver_etat()
+	var t := _creer_terminal()
+	for temps: String in ["clair", "nuageux", "pluie", "brouillard", "orage"]:
+		var rep := t.executer("meteo " + temps)                 # Force chaque météo valide.
+		egal(Meteo.forcee, temps, "meteo %s doit forcer Meteo.forcee" % temps)
+		verifier(rep.contains(temps), "La réponse doit confirmer « %s »" % temps)
+	var rep_hasard := t.executer("meteo hasard")                # Retour au hasard.
+	egal(Meteo.forcee, "", "meteo hasard doit vider Meteo.forcee")
+	verifier(rep_hasard.contains("hasard"), "meteo hasard doit confirmer le retour au hasard")
+	var err := t.executer("meteo neige")                        # Météo invalide.
+	verifier(err.contains("inconnue"), "Une météo inconnue doit renvoyer un message clair")
+	t.fermer()
+	await arbre().process_frame
+	_restaurer_etat()
+
+
+# Commande « heure » : règle l'horloge entre 0 et 23 et rejette les valeurs invalides.
+func test_cmd_heure() -> void:
+	_sauver_etat()
+	var t := _creer_terminal()
+	var rep := t.executer("heure 14")                           # Heure valide en journée.
+	egal(int(Horloge.heure), 14, "heure 14 doit régler Horloge.heure à 14")
+	verifier(rep.contains("14:00"), "La réponse doit afficher 14:00")
+	t.executer("heure 0")                                       # Borne basse : minuit.
+	egal(int(Horloge.heure), 0, "heure 0 doit régler Horloge.heure à 0")
+	t.executer("heure 23")                                      # Borne haute : 23 h.
+	egal(int(Horloge.heure), 23, "heure 23 doit régler Horloge.heure à 23")
+	var err_haut := t.executer("heure 24")                      # Hors bornes.
+	egal(int(Horloge.heure), 23, "Une heure invalide ne doit pas changer l'horloge")
+	verifier(err_haut.contains("0 et 23"), "heure 24 doit expliquer les bornes 0 et 23")
+	var err_texte := t.executer("heure midi")                   # Non numérique.
+	verifier(err_texte.contains("invalide"), "heure midi doit renvoyer un message clair")
+	t.fermer()
+	await arbre().process_frame
+	_restaurer_etat()
+
+
+# Commande « aller » : téléporte vers village, valcreux, ou un bac à sable nommé, et refuse une destination inconnue.
+func test_cmd_aller() -> void:
+	_sauver_etat()
+	var j := _creer_jeu(true)                                   # Démarre avec le menu (monde == null).
+	var t := TDev.ouvrir(j) as TDev                             # Ouvre le terminal depuis le menu.
+	var rep_village := t.executer("aller village")              # Va au village d'essai.
+	verifier(rep_village.contains("village"), "aller village doit confirmer le voyage")
+	verifier(j.monde != null and j.monde.zone is VillageEssai, "aller village doit charger VillageEssai")
+	var rep_bac := t.executer("aller bac meteo")                # Demande un voyage vers le bac météo.
+	verifier(rep_bac.contains("meteo"), "aller bac meteo doit confirmer le voyage")
+	t.fermer()                                                  # Ferme le terminal (retire la pause pour laisser le fondu agir).
+	for _i: int in 45:                                          # Laisse le fondu de voyage se terminer.
+		await arbre().process_frame
+		if j.monde != null and j.monde.zone != null and j.monde.zone.scene_file_path == "res://jeu/essai/bac_a_sable_meteo.tscn":
+			break
+	egal(j.monde.zone.scene_file_path, "res://jeu/essai/bac_a_sable_meteo.tscn", "aller bac meteo doit mener au bac à sable météo")
+	t = TDev.ouvrir(j) as TDev                                  # Réouvre pour tester valcreux et les erreurs.
+	var rep_valcreux := t.executer("aller valcreux")
+	verifier(rep_valcreux.contains("Valcreux"), "aller valcreux doit confirmer le voyage")
+	for nom_bac: String in TDev.BACS:                           # Chaque bac du dictionnaire doit pointer vers une vraie scène.
+		verifier(ResourceLoader.exists(TDev.BACS[nom_bac][0]), "La scène du bac « %s » doit exister" % nom_bac)
+	var err_bac := t.executer("aller bac inconnu")              # Bac inconnu.
+	verifier(err_bac.contains("inconnu"), "Un bac inconnu doit afficher un message clair")
+	var err_dest := t.executer("aller lune")                    # Destination inconnue.
+	verifier(err_dest.contains("inconnue"), "Une destination inconnue doit afficher un message clair")
+	t.fermer()
+	await arbre().process_frame
+	j.free()
+	_restaurer_etat()
+
+
+# Commande « soin » : restaure PV et PM au maximum.
+func test_cmd_soin() -> void:
+	_sauver_etat()
+	EtatHeros.pv = 5                                            # Baisse PV et PM.
+	Progression.pm = 1
+	var t := _creer_terminal()
+	var rep := t.executer("soin")                               # Lance soin.
+	egal(EtatHeros.pv, EtatHeros.pv_max(), "soin doit remettre les PV au maximum")
+	egal(Progression.pm, Progression.pm_max(), "soin doit remettre les PM au maximum")
+	verifier(rep.contains("Soin complet"), "soin doit confirmer la restauration")
+	t.saisie.text = "soin"                                      # Vérifie aussi la soumission via LineEdit.
+	t.saisie.text_submitted.emit("soin")
+	egal(t.saisie.text, "", "La soumission doit vider le champ de saisie")
+	t.fermer()
+	await arbre().process_frame
+	_restaurer_etat()
+
+
+# Commande « pieces » : règle le nombre de pièces et refuse les valeurs négatives ou invalides.
+func test_cmd_pieces() -> void:
+	_sauver_etat()
+	var t := _creer_terminal()
+	var rep := t.executer("pieces 250")                         # Règle à 250 pièces.
+	egal(EtatHeros.pieces, 250, "pieces 250 doit régler EtatHeros.pieces à 250")
+	verifier(rep.contains("250"), "La réponse doit confirmer 250 pièces")
+	var err_neg := t.executer("pieces -10")                     # Négatif refusé.
+	egal(EtatHeros.pieces, 250, "Un montant négatif ne doit pas modifier les pièces")
+	verifier(err_neg.contains("négatif"), "pieces -10 doit refuser clairement")
+	var err_mot := t.executer("pieces beaucoup")                # Texte non entier refusé.
+	verifier(err_mot.contains("invalide"), "pieces beaucoup doit refuser clairement")
+	t.fermer()
+	await arbre().process_frame
+	_restaurer_etat()
+
+
+# Commande « objet » : ajoute 1 ou n objets au sac, et rejette id inconnu ou quantité invalide.
+func test_cmd_objet() -> void:
+	_sauver_etat()
+	Sac.reinitialiser()                                         # Sac vide pour compter précisément.
+	var t := _creer_terminal()
+	var rep_un := t.executer("objet pomme")                     # Sans [n] : ajoute 1 pomme.
+	egal(Sac.compter("pomme"), 1, "objet pomme doit ajouter 1 pomme")
+	verifier(rep_un.contains("Pomme"), "La réponse doit nommer l'objet ajouté")
+	var rep_plus := t.executer("objet potion_soin 3")           # Avec [n] : ajoute 3 potions.
+	egal(Sac.compter("potion_soin"), 3, "objet potion_soin 3 doit ajouter 3 potions")
+	verifier(rep_plus.contains("3"), "La réponse doit indiquer la quantité ajoutée")
+	var err_id := t.executer("objet objet_inexistant")          # Id inconnu.
+	verifier(err_id.contains("inconnu"), "Un id inconnu doit renvoyer un message clair")
+	var err_qte := t.executer("objet pomme 0")                  # Quantité nulle refusée.
+	egal(Sac.compter("pomme"), 1, "Une quantité invalide ne doit rien ajouter")
+	verifier(err_qte.contains("invalide"), "objet pomme 0 doit renvoyer un message clair")
+	var plein := t.executer("objet trefle 20")                  # Dépasse la capacité du sac (max 1 par case, 12 cases).
+	verifier(plein.contains("sac plein"), "Un sac plein doit prévenir clairement")
+	t.fermer()
+	await arbre().process_frame
+	_restaurer_etat()
+
+
+# Commande « drapeau » : lève (par défaut ou oui) ou baisse (non) un drapeau d'histoire.
+func test_cmd_drapeau() -> void:
+	_sauver_etat()
+	Dialogues.reinitialiser()                                   # Part sans drapeau.
+	var t := _creer_terminal()
+	var rep_def := t.executer("drapeau test_quete")             # Sans [oui|non] : active le drapeau.
+	verifier(Dialogues.drapeaux.get("test_quete", false), "drapeau <nom> doit activer le drapeau")
+	verifier(rep_def.contains("activé"), "La réponse doit confirmer l'activation")
+	var rep_non := t.executer("drapeau test_quete non")         # « non » baisse le drapeau.
+	verifier(not Dialogues.drapeaux.has("test_quete"), "drapeau <nom> non doit retirer le drapeau")
+	verifier(rep_non.contains("désactivé"), "La réponse doit confirmer la désactivation")
+	t.executer("drapeau test_quete oui")                        # « oui » le relève.
+	verifier(Dialogues.drapeaux.get("test_quete", false), "drapeau <nom> oui doit activer le drapeau")
+	var err := t.executer("drapeau test_quete peut_etre")       # Valeur invalide.
+	verifier(err.contains("oui ou non"), "Une valeur invalide doit indiquer oui ou non")
+	t.fermer()
+	await arbre().process_frame
+	_restaurer_etat()
+
+
+# Commande « affinite » : règle l'affinité 0-10 (y compris noms avec espaces) et rejette hors bornes.
+func test_cmd_affinite() -> void:
+	_sauver_etat()
+	Amitie.reinitialiser()
+	var t := _creer_terminal()
+	var rep := t.executer("affinite Léna 8")                    # Nom simple.
+	egal(Amitie.de("Léna"), 8, "affinite Léna 8 doit régler l'affinité à 8")
+	verifier(rep.contains("Proche"), "La réponse doit indiquer le palier correspondant")
+	t.executer("affinite Maître Aldren 10")                     # Nom avec espace sans guillemets.
+	egal(Amitie.de("Maître Aldren"), 10, "affinite doit accepter un nom composé sans guillemets")
+	t.executer("affinite \"Mère Odile\" 2")                     # Nom avec guillemets.
+	egal(Amitie.de("Mère Odile"), 2, "affinite doit accepter un nom entre guillemets")
+	var err_bornes := t.executer("affinite Léna 12")            # > 10 refusé.
+	egal(Amitie.de("Léna"), 8, "Une affinité > 10 ne doit pas modifier la valeur")
+	verifier(err_bornes.contains("0 et 10"), "affinite 12 doit préciser les bornes 0 et 10")
+	t.fermer()
+	await arbre().process_frame
+	_restaurer_etat()
+
+
+# Commande « endurance » : remet la jauge du héros au maximum, et prévient s'il n'y a pas de héros.
+func test_cmd_endurance() -> void:
+	_sauver_etat()
+	var t := _creer_terminal()
+	var sans_heros := t.executer("endurance")                   # Sans héros en jeu : message clair, aucune erreur.
+	verifier(sans_heros.contains("Aucun héros"), "endurance sans héros doit afficher un message clair")
+	var j := _creer_jeu(false)                                  # Lance une carte avec un héros.
+	j.monde.heros.endurance.valeur = 10.0                       # Vide partiellement l'endurance...
+	j.monde.heros.endurance.epuise = true                       # ... et passe en état épuisé.
+	var rep := t.executer("endurance")                          # Lance endurance.
+	egal(j.monde.heros.endurance.valeur, Endurance.MAXI, "endurance doit remplir la jauge au maximum")
+	verifier(not j.monde.heros.endurance.epuise, "endurance doit lever l'état épuisé")
+	verifier(rep.contains("Endurance"), "La réponse doit confirmer le remplissage")
+	t.fermer()
+	await arbre().process_frame
+	j.free()
+	_restaurer_etat()
+
+
+# Commande « efface » : vide les lignes affichées dans le terminal.
+func test_cmd_efface() -> void:
+	_sauver_etat()
+	var t := _creer_terminal()
+	t.executer("aide")                                          # Remplit d'abord l'affichage.
+	verifier(not t.lignes.is_empty(), "Le terminal doit contenir des lignes avant efface")
+	var rep := t.executer("efface")                             # Efface tout.
+	egal(rep, "", "efface ne doit pas ajouter de ligne après nettoyage")
+	egal(t.lignes.size(), 0, "efface doit vider toutes les lignes affichées")
+	verifier(not t.sortie.visible, "La zone de sortie doit être cachée après efface")
+	t.fermer()
+	await arbre().process_frame
+	_restaurer_etat()
+
+
+# Commande inconnue : renvoie toujours un message clair en français sans erreur.
+func test_commande_inconnue() -> void:
+	_sauver_etat()
+	var t := _creer_terminal()
+	var rep := t.executer("abracadabra")                        # Commande inexistante.
+	verifier(rep.contains("Commande inconnue"), "Une commande inconnue doit renvoyer un message clair")
+	verifier(rep.contains("aide"), "Le message doit inviter à taper « aide »")
+	t.fermer()
+	await arbre().process_frame
+	_restaurer_etat()

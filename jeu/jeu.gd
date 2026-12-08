@@ -191,7 +191,8 @@ func choisir_look() -> void:
 #   F2  : va dans le VILLAGE D'ESSAI : de là, on marche vers chaque bac à sable
 #         (bac à sable principal, horaires, scènes animées), l'Atelier du créateur et le panneau « Taille du texte » ;
 #   F12 : avance l'horloge de 2 heures ;
-#   F11 : force la météo suivante (hasard → clair → nuageux → pluie → brouillard → orage → hasard), voir meteo.gd.
+#   F11 : force la météo suivante (hasard → clair → nuageux → pluie → brouillard → orage → hasard), voir meteo.gd ;
+#   ²   : ouvre ou ferme le terminal de développeur (commandes rapides).
 # Échap (en jeu seulement) : le MENU PAUSE.
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("menu") and peut_ouvrir_pause():   # Échap en jeu : le menu pause.
@@ -199,6 +200,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if not (OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo):   # Seulement un appui (pas la répétition).
+		return
+	if event.physical_keycode == KEY_QUOTELEFT:               # ² : ouvre ou ferme le terminal de développeur.
+		preload("res://jeu/interface/terminal_dev.gd").basculer(self)
+		get_viewport().set_input_as_handled()
 		return
 	match event.keycode:
 		KEY_F1:                                               # F1 : le vrai jeu.
