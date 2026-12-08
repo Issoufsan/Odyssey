@@ -1,6 +1,6 @@
 # barre_rapide_hud.gd : la BARRE RAPIDE dessinée en bas au centre de l'écran (4 cases, le numéro de la touche
 # en haut à gauche, le nombre qu'il reste dans le sac en bas à droite ; pâle quand il n'en reste plus).
-# Cachée pendant les combats et les scènes, comme le petit affichage (hud.gd). Les données : barre_rapide.gd.
+# Cachée pendant les combats, les scènes et les dialogues, comme le petit affichage (hud.gd). Les données : barre_rapide.gd.
 class_name BarreRapideHud  # Utilisable partout sous le nom « BarreRapideHud ».
 extends HBoxContainer      # Les 4 cases côte à côte.
 
@@ -33,10 +33,11 @@ func _ready() -> void:
 		numeros.append(n)
 
 
-# À chaque image : la place (en bas au centre), caché en combat, et le contenu s'il a changé.
+# À chaque image : la place (en bas au centre), cachée en combat, scène ou dialogue, et le contenu s'il a changé.
 func _process(_delta: float) -> void:
 	var monde := get_tree().get_first_node_in_group("monde") as Monde
-	visible = not (monde != null and monde.en_scene)           # Caché pendant un combat ou une scène.
+	var en_dialogue := monde != null and monde.dialogue != null and monde.dialogue.ouverte   # Vrai si une boîte de dialogue est ouverte.
+	visible = not (monde != null and monde.en_scene) and not en_dialogue                   # Cachée pendant un combat, une scène ou un dialogue.
 	var ecran := get_viewport_rect().size
 	var taille := get_combined_minimum_size() * ECHELLE
 	position = Vector2(roundf((ecran.x - taille.x) / 2.0), ecran.y - taille.y - MARGE_BAS)

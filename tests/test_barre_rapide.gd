@@ -88,3 +88,23 @@ func test_remplir_depuis_le_sac() -> void:
 		t.physical_keycode = KEY_1 + k
 		verifier(InputMap.action_has_event(BarreRapide.ACTIONS[k], t), "La touche %d n'est pas celle de la barre" % (k + 1))
 	_remettre()
+
+
+# Rapport de Yanis (point 13) : la barre rapide doit être cachée pendant un dialogue, et revenir après.
+func test_cachee_pendant_dialogue_et_revient_apres() -> void:
+	var monde := Monde.new()                                      # Crée un monde complet avec barre rapide et dialogue.
+	lanceur.add_child(monde)
+	monde.demarrer("res://jeu/essai/bac_a_sable.tscn", Vector2i(2, 10), Vector2i.RIGHT, "res://assets/graphismes/lpc/personnages/hero1/standard")
+	await _images(2)
+	var barre := monde.find_child("BarreRapide", true, false) as BarreRapideHud   # Récupère la barre rapide du HUD.
+	verifier(barre != null, "La barre rapide doit exister dans le monde")
+	if barre == null:
+		return
+	barre._process(0.0)                                           # Met à jour la visibilité hors dialogue.
+	verifier(barre.visible, "La barre rapide doit être visible hors dialogue")
+	monde.dialogue.ouvrir(["Bonjour !"], "Aldren")                # Ouvre un dialogue.
+	barre._process(0.0)                                           # Met à jour la visibilité pendant le dialogue.
+	verifier(not barre.visible, "La barre rapide doit être cachée pendant un dialogue")
+	monde.dialogue.fermer()                                       # Ferme le dialogue.
+	barre._process(0.0)                                           # Met à jour la visibilité après le dialogue.
+	verifier(barre.visible, "La barre rapide doit revenir après le dialogue")

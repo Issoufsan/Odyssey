@@ -651,3 +651,74 @@ func test_rune_remet_la_caisse() -> void:
 	egal(carte.occupants.get(depart), caisse, "Sa case de départ est de nouveau prise par elle")
 	verifier(not carte.occupants.has(depart + Vector2i.RIGHT), "L'ancienne case de la caisse est libre")
 	carte.free()
+
+
+# Rapport de Yanis (point 13) : en portant un objet, aucun look (hero1 de base, corps féminin, manches longues)
+# ne doit montrer 4 mains (bras normaux + bras levés) : seuls les bras levés sont visibles.
+func test_porter_sans_quatre_mains_tous_looks() -> void:
+	var zone := creer_zone(12, 8)                                 # Carte simple de test.
+	var sans_bras := (load(Apparence.DOSSIER_POSES + "walk without arms.png") as Texture2D).get_image()
+	# 1) Dessin de base (dossier hero1/standard, sans look du créateur) :
+	var h_base := _heros(zone, Vector2i(3, 3), Vector2i.DOWN)
+	h_base.set_process(false)
+	var a_base := h_base.apparence
+	verifier(a_base.calque_corps != null, "Le dessin de base doit repérer son calque du corps")
+	var tex_base := a_base.calque_corps.texture                   # Texture d'origine (avec bras).
+	a_base.changer_pose("porter")                                 # Passe en pose « porter ».
+	verifier(a_base.calque_corps.texture != tex_base, "En portant, le corps de base doit passer sans bras")
+	egal(a_base.calques_pose.size(), 2, "En portant, le corps de base ajoute les 2 calques de bras levés")
+	verifier(a_base.calque_corps.material != null and a_base.calques_pose[0].material == a_base.calque_corps.material, "Les bras levés du héros de base gardent sa couleur de peau")
+	a_base.changer_pose("")                                       # Retour à la normale :
+	egal(a_base.calque_corps.texture, tex_base, "Après avoir posé, le corps de base retrouve sa texture")
+	egal(a_base.calque_corps.material, null, "Après avoir posé, le corps de base retrouve son matériau d'origine")
+	# 2) Look du créateur avec corps féminin :
+	var look_femme := ApparenceHeros.par_defaut()                 # Crée un look féminin...
+	look_femme.changer("corps", 1)
+	var h_femme := Heros.new()
+	h_femme.look = look_femme
+	h_femme.position = Vector2(5, 3) * 32
+	zone.add_child(h_femme)
+	h_femme.set_process(false)
+	var a_femme := h_femme.apparence
+	var tex_femme := a_femme.calque_corps.texture
+	a_femme.changer_pose("porter")                                # Passe en pose « porter ».
+	verifier(a_femme.calque_corps.texture != tex_femme, "En portant, le corps féminin doit masquer ses bras pendants")
+	egal(a_femme.calques_pose.size(), 2, "En portant, le corps féminin ajoute aussi les 2 calques de bras levés")
+	var img_femme := a_femme.calque_corps.texture.get_image()     # Vérifie qu'il ne reste aucune main pendante de face (col 0, ligne 2).
+	var mains_restantes := 0
+	for y in range(2 * 64 + 34, 2 * 64 + 49):
+		for x in range(0, 64):
+			if sans_bras.get_pixel(x, y).a < 0.1 and img_femme.get_pixel(x, y).a > 0.1:
+				mains_restantes += 1
+	egal(mains_restantes, 0, "Aucune main pendante ne doit rester sur le corps féminin (%d px)" % mains_restantes)
+	a_femme.changer_pose("")                                      # Retour à la normale.
+	egal(a_femme.calque_corps.texture, tex_femme, "Après avoir posé, le corps féminin retrouve sa texture")
+	# 3) Look du créateur avec manches longues (« Chemise ») :
+	var look_chemise := ApparenceHeros.par_defaut()               # Crée un look avec chemise à manches longues...
+	look_chemise.choix["haut"] = 5
+	look_chemise.construire()
+	var h_chemise := Heros.new()
+	h_chemise.look = look_chemise
+	h_chemise.position = Vector2(7, 3) * 32
+	zone.add_child(h_chemise)
+	h_chemise.set_process(false)
+	var a_chemise := h_chemise.apparence
+	var calque_chemise: Sprite2D = null
+	for c in a_chemise.calques:
+		if c.texture and "longsleeve" in c.texture.resource_path:
+			calque_chemise = c
+			break
+	verifier(calque_chemise != null, "La chemise à manches longues doit être chargée")
+	if calque_chemise:
+		var tex_chemise := calque_chemise.texture
+		a_chemise.changer_pose("porter")                          # En portant : les manches pendantes disparaissent.
+		verifier(calque_chemise.texture != tex_chemise, "En portant, les manches longues pendantes doivent être masquées")
+		var img_chemise := calque_chemise.texture.get_image()
+		var manches_restantes := 0
+		for y in range(2 * 64 + 34, 2 * 64 + 49):
+			for x in range(0, 64):
+				if sans_bras.get_pixel(x, y).a < 0.1 and img_chemise.get_pixel(x, y).a > 0.1:
+					manches_restantes += 1
+		egal(manches_restantes, 0, "Aucune manche pendante ne doit rester en portant (%d px)" % manches_restantes)
+		a_chemise.changer_pose("")                                # Retour à la normale.
+		egal(calque_chemise.texture, tex_chemise, "Après avoir posé, la chemise retrouve ses manches")

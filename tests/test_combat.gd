@@ -596,3 +596,25 @@ func test_placement_et_decor_selon_la_situation() -> void:
 		egal(e.decor, d, "Le décor « %s » n'est pas pris" % d)
 		egal(e.placement, "groupe", "Le placement imposé n'est pas pris")
 		e.queue_free()
+
+
+# Rapport de Yanis (point 13, 3e point à confirmer) : preuve qu'en combat le héros regarde déjà à droite
+# vers l'ennemi (ligne 3 de la planche LPC), jamais vers le joueur (ligne 2), avec ou sans look du créateur.
+func test_heros_regarde_l_ennemi_en_combat() -> void:
+	for avec_look in [false, true]:                               # Teste le héros de base ET le look du créateur.
+		var look: ApparenceHeros = ApparenceHeros.par_defaut() if avec_look else null
+		var heros := Combattant.heros_de_test()
+		var gobelin := Combattant.ennemi("gobelin")
+		var e: EcranCombat = load(EcranCombat.SCENE).instantiate()
+		e.rapide = true
+		e.preparer([heros] as Array[Combattant], [gobelin] as Array[Combattant], {"decor": "prairie"}, "" if avec_look else HEROS, look)
+		lanceur.add_child(e)
+		var vh: CombattantVisuel = e.visuels[heros]
+		var ve: CombattantVisuel = e.visuels[gobelin]
+		verifier(vh.place.x < ve.place.x, "Le héros doit être à gauche et l'ennemi à droite")
+		for anim in ["attente", "marche", "attaque"]:             # Sur toutes ces animations, ligne 3 = droite (vers l'ennemi).
+			vh.jouer(anim, anim != "attaque")
+			verifier(not vh.corps.calques.is_empty(), "Le héros doit avoir ses calques en « %s »" % anim)
+			for calque in vh.corps.calques:
+				egal(calque.frame_coords.y, 3, "En combat (%s, look=%s), le héros doit regarder à droite (ligne 3), pas vers le joueur (ligne 2)" % [anim, avec_look])
+		e.free()
