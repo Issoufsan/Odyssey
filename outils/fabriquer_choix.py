@@ -499,8 +499,8 @@ def maquette_perso(cle: str, textes: dict) -> str:
 # ------------------------------------------------------------------ 4. LE CONTENU DES PAGES
 
 # Une proposition : lettre, titre, explication, maquette, et son état (« choisi », « non retenu » ou à choisir).
-def proposition(lettre: str, titre: str, texte: str, maquette: str, etat: str = "") -> dict:
-    return {"lettre": lettre, "titre": titre, "texte": texte, "maquette": maquette, "etat": etat}
+def proposition(lettre: str, titre: str, texte: str, maquette: str, etat: str = "", options: list = None) -> dict:
+    return {"lettre": lettre, "titre": titre, "texte": texte, "maquette": maquette, "etat": etat, "options": options or [lettre]}
 
 
 # Les choix passés, par sujet : (nom, date, ce qui est décidé, ta remarque).
@@ -588,7 +588,7 @@ def pages() -> list:
         {"id": "personnages", "nom": "Personnages", "titre": "Les personnages",
          "intro": "Préparé par Gemini avec les vrais calques LPC du jeu, d'après la bible. Jin et Lysa sont choisis ; il reste le mélange de Sept.",
          "choisir": [
-             proposition("S", "Sept : le mélange A + B", "Tu as choisi « AB ». Deux mélanges faits par Gemini : lequel ?", maquette_perso("sept", {"AB1": "Tête de A (longs cheveux blancs, yeux dorés) + tenue de B (robe blanche et verte).", "AB2": "Tête de B (cheveux platine, yeux verts) + tenue de A (robe blanche et ciel)."})),
+             proposition("S", "Sept : le mélange A + B", "Tu as choisi « AB ». Deux mélanges faits par Gemini : lequel ?", options=["AB1", "AB2"], maquette=maquette_perso("sept", {"AB1": "Tête de A (longs cheveux blancs, yeux dorés) + tenue de B (robe blanche et verte).", "AB2": "Tête de B (cheveux platine, yeux verts) + tenue de A (robe blanche et ciel)."})),
          ],
          "faits": [
              proposition("✓", "Jin : A", "Choisi le 08/12.", maquette_perso("jin", {"A": "Cheveux roux hérissés, foulard rouge, gros sac carré : le rival vif et franc."}), "choisi"),
@@ -612,6 +612,16 @@ def bloc_proposition(p: dict) -> str:
             f'<p>{e(p["texte"])}</p></div></header><div class="cadre"><div class="echelle">{p["maquette"]}</div></div></article>')
 
 
+# Le cadre où l'utilisateur répond sur le site : un bouton par option, une remarque, « Envoyer » (Claude lit la réponse ensuite).
+def cadre_reponse(p: dict) -> str:
+    options = [o for x in p["choisir"] for o in x["options"]] + ["Mélange / autre"]
+    boutons = "".join(f'<button type="button" class="opt" data-v="{e(o)}">{e(o)}</button>' for o in options)
+    return (f'<form class="reponse" data-sujet="{e(p["id"])}"><h2>Ta réponse</h2>'
+            f'<div class="opts" role="group" aria-label="Ton choix">{boutons}</div>'
+            '<label>Ta remarque, ton mélange, ce qu\'il faut changer<textarea rows="3" placeholder="Ex. : B, mais avec la flèche de C"></textarea></label>'
+            '<div class="bas"><button type="submit" class="envoyer">Envoyer à Claude</button><span class="etat" aria-live="polite"></span></div></form>')
+
+
 def fabriquer() -> None:
     IMAGES.mkdir(parents=True, exist_ok=True)
     sprite_heros(2, "heros.png")
@@ -628,11 +638,11 @@ def fabriquer() -> None:
     recents = "".join(f'<li><b>{e(n)}</b> <span class="date">✓ {d}</span><br>{e(q)}</li>' for n, d, q, _ in CHOIX_PASSES[0][1][:3])
     corps = (f'<section class="vue" id="v-accueil"><h2>À choisir maintenant</h2><div class="cartes">{attente}</div>'
              f'<h2>Choisi récemment</h2><ul class="liste">{recents}</ul>'
-             '<h2>Comment répondre</h2><p class="grand">Dis la lettre à Claude dans le chat (« B », ou « A mais avec la flèche de C »). Tu peux aussi laisser un commentaire directement sur la page.</p></section>')
+             '<h2>Comment répondre</h2><p class="grand">Sur chaque page, en bas : « Ta réponse ». Choisis une lettre (ou « Mélange / autre »), écris ta remarque si tu veux, puis « Envoyer à Claude ». Claude lit tes réponses au début de chaque étape ; pas besoin de les redire dans le chat.</p></section>')
     for p in liste:
         contenu = f'<p class="grand">{e(p.get("intro", ""))}</p>' if p.get("intro") else ""
         if p.get("choisir"):
-            contenu += '<h2>À choisir</h2>' + "".join(bloc_proposition(x) for x in p["choisir"])
+            contenu += '<h2>À choisir</h2>' + "".join(bloc_proposition(x) for x in p["choisir"]) + cadre_reponse(p)
         if p.get("faits"):
             contenu += '<h2>Déjà choisi</h2>' + "".join(bloc_proposition(x) for x in p["faits"])
         if p.get("bientot"):

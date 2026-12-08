@@ -57,6 +57,18 @@ h2.titre{font-size:clamp(36px,5vw,52px);color:var(--or2);margin-top:8px}
 .vide{padding:28px;background:var(--case);border:2px dashed var(--bord);border-radius:12px;font-size:21px}
 .vide strong{font-family:'Pixelify Sans',monospace;font-size:30px;color:var(--or2)}
 .pied{margin-top:48px;color:var(--doux);font-size:17px}
+.reponse{margin:8px 0 40px;padding:22px;background:var(--case);border:2px solid var(--or);border-radius:12px}
+.reponse h2{margin-top:0}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.opt{min-height:48px;min-width:64px;padding:8px 18px;font:700 22px 'Pixelify Sans',monospace;color:var(--ink);background:var(--case2);border:2px solid var(--bord);border-radius:10px;cursor:pointer}
+.opt[aria-pressed=true]{background:var(--or);color:#120f1a;border-color:var(--or2)}
+.reponse label{display:block;font-size:18px;color:var(--doux)}
+.reponse textarea{display:block;width:100%;margin-top:6px;padding:10px;font:17px Inter,sans-serif;color:var(--ink);background:#0c0a12;border:2px solid var(--bord);border-radius:8px}
+.reponse .bas{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:14px}
+.envoyer{min-height:48px;padding:8px 22px;font:700 20px Inter,sans-serif;color:#120f1a;background:var(--vert);border:0;border-radius:10px;cursor:pointer}
+.envoyer:disabled{opacity:.5;cursor:default}
+.etat{font-size:18px;color:var(--vert)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
 @media(max-width:600px){body{font-size:17px}.lettre{width:52px;height:52px;font-size:32px}.prop h3{font-size:24px}.prop p,.grand{font-size:18px}.prop{padding:12px}}
 </style>
 </head>
@@ -85,6 +97,48 @@ const montrer = () => {
 };
 window.addEventListener('hashchange', montrer);
 montrer();
+
+// Les réponses de l'utilisateur, gardées dans la base du site (Claude les lit ensuite).
+const formulaires = [...document.querySelectorAll('.reponse')];
+formulaires.forEach(f => {
+  const etat = f.querySelector('.etat');
+  f.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+    f.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    etat.textContent = '';
+  }));
+  f.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', 'false'));
+  f.querySelector('.envoyer').disabled = true;
+  etat.textContent = 'Connexion…';
+});
+const minuteur = setTimeout(() => formulaires.forEach(f => { f.querySelector('.etat').textContent = 'Enregistrement indisponible ici : réponds dans le chat.'; }), 10000);
+claude.use('db').then(db => {
+  clearTimeout(minuteur);
+  if (!db) { formulaires.forEach(f => { f.querySelector('.etat').textContent = 'Enregistrement indisponible ici : réponds dans le chat.'; }); return; }
+  formulaires.forEach(f => {
+    const sujet = f.dataset.sujet, etat = f.querySelector('.etat'), bouton = f.querySelector('.envoyer'), zone = f.querySelector('textarea');
+    const doc = db.doc('reponses/' + sujet);
+    doc.get().then(snap => {
+      if (snap.exists) {
+        const d = snap.data();
+        f.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === d.choix ? 'true' : 'false'));
+        zone.value = d.remarque || '';
+        etat.textContent = (d.lu ? '✓ Lu par Claude' : '✓ Envoyé') + ' le ' + (d.date || '');
+      } else { etat.textContent = ''; }
+      bouton.disabled = false;
+    }).catch(() => { etat.textContent = 'Lecture impossible : réessaie plus tard.'; bouton.disabled = false; });
+    f.addEventListener('submit', ev => {
+      ev.preventDefault();
+      const choisi = f.querySelector('.opt[aria-pressed=true]');
+      if (!choisi && !zone.value.trim()) { etat.textContent = 'Choisis une lettre ou écris une remarque.'; return; }
+      bouton.disabled = true; etat.textContent = 'Envoi…';
+      const date = new Date().toLocaleString('fr-FR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
+      doc.set({choix: choisi ? choisi.dataset.v : '', remarque: zone.value.trim(), date: date, lu: false})
+        .then(() => { etat.textContent = '✓ Envoyé le ' + date + ' : Claude le lira.'; })
+        .catch(() => { etat.textContent = 'Envoi impossible : réessaie, ou réponds dans le chat.'; })
+        .finally(() => { bouton.disabled = false; });
+    });
+  });
+});
 }
 </script>
 </body>

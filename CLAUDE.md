@@ -11,6 +11,7 @@ RPG 2D pixel art (Godot 4.7.2, GDScript). L'utilisateur est débutant et parle f
    - en MODE DUO, poser les questions dans le chat (AskUserQuestion) ; sinon dans la partie 2.
    - **Ne lire qu'au besoin** : `docs/OBJECTIF_V1.md` (v1, versions, avancement, idées), `docs/DECISIONS.md`, `archives/ARCHIVES.md`, la bible (chercher avec grep la partie utile plutôt que tout lire).
 2. `git log --oneline | head` et `git status`, pour savoir où on en est.
+4. **Réponses du site des choix** : l'utilisateur choisit DIRECTEMENT sur le site (cadre « Ta réponse » de chaque page). À chaque étape : lire la collection `reponses` (outil `db_list`, slug `1db0fe13-4c75-48b6-91e9-091def8c3f32`) ; un document par page (`choix`, `remarque`, `date`, `lu`). Traiter celles où `lu` est faux : ranger la décision (DECISIONS.md + « Choix passés »), puis mettre `lu: true` (`db_write`). Ne plus demander ces choix dans le chat.
 3. **`agy usage` TOUT DE SUITE** (Gemini fait partie du projet) : écrire dans la REPRISE son quota et, s'il est à 0 %, son **heure de remise à zéro** (heure locale = UTC+1).
 
 ## Collaboration avec Gemini (pour garder les tokens de Claude)

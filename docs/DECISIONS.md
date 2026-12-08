@@ -4,6 +4,9 @@
 
 ## 📜 7. DÉCISIONS PRISES
 
+### 2026-12-08 (11:50, MODE DUO) : répondre sur le site des choix
+- L'utilisateur **choisit directement sur le site** (boutons A, B, C, « Mélange / autre » + remarque, « Envoyer à Claude ») ; Claude lit les réponses à chaque étape et les range. Le chat sert à autre chose.
+
 ### 2026-12-08 (11:35, MODE DUO) : allure des personnages (sprites LPC de Gemini, `outils/choix_personnages/`)
 - **Jin : A** (cheveux roux hérissés, foulard rouge, gros sac carré).
 - **Lysa : C** (capuche bleue, cape usée, cuir, carquois). **Au chapitre 1, elle garde sa capuche.** Les autres allures ne plaisent pas.
