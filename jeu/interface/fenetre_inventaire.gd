@@ -427,7 +427,7 @@ func _maj() -> void:
 		for i in liste.size():                                   # ... chaque case :
 			liste[i].montrer(inventaire.pile_a(i), [g, i] == curseur)   # son objet, et le cadre doré si choisie.
 	titre_haut.text = rangement.titre if rangement else ""      # Les titres.
-	titre_sac.text = "Sac (besace)" if Sac.contenu.taille() <= Sac.TAILLE_BESACE else "Sac"
+	titre_sac.text = "Sac (besace)" if Sac.contenu.taille() <= Sac.TAILLE_BESACE else "Sac (%d cases)" % Sac.contenu.taille()
 	if mode_cadeau():                                            # Mode « donner » : le titre dit à qui.
 		titre_sac.text = "Donner à %s : choisis un objet" % pour_qui
 	texte_pieces.text = str(Sac.pieces())                       # Les pièces.
@@ -538,6 +538,9 @@ func remplir_bulle(g: String, p: Dictionary) -> void:
 			texte += "\n(Clic droit ou Espace : retirer)"
 		elif avec_equipement() and Equipement.emplacement_de(id) != "":   #   Un équipement dans le sac : on peut le porter.
 			texte += "\n(Clic droit ou Espace : équiper)"
+		elif int(CatalogueObjets.fiche(id).get("taille_sac", 0)) > 0:   #   Un sac : on peut l'utiliser.
+			texte += "
+(Clic droit ou Espace : prendre ce sac)"
 		elif CatalogueObjets.soin(id) > 0:                       #   Nourriture, potion : on peut l'utiliser.
 			texte += "
 (Clic droit ou Espace : utiliser)"
@@ -668,6 +671,9 @@ func utiliser(g: String, i: int) -> void:
 			_dire("%s : équipé." % CatalogueObjets.nom(id))
 		else:
 			_dire("Plus de place dans le sac pour ce que tu portais !")
+		return
+	if int(CatalogueObjets.fiche(id).get("taille_sac", 0)) > 0:  # Un meilleur sac : le sac grandit.
+		_dire(Sac.utiliser_sac(id))
 		return
 	if CatalogueObjets.est_livre(id):                            # Un livre : on l'ouvre.
 		ouvrir_lecture(id)

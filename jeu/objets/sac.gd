@@ -56,6 +56,16 @@ static func pieces() -> int:
 	return EtatHeros.pieces                                      # Le compteur.
 
 
+# Utilise un meilleur sac (objet avec « taille_sac ») : le sac grandit et l'objet est consommé. Renvoie un message.
+static func utiliser_sac(id: String) -> String:
+	var nouvelle := int(CatalogueObjets.fiche(id).get("taille_sac", 0))   # Les cases de ce sac.
+	if nouvelle <= contenu.taille():                             # Pas plus grand que le sien :
+		return "Ton sac est déjà aussi grand."
+	retirer(id, 1)                                               # Le vieux sac est vidé dans le nouveau...
+	agrandir(nouvelle)                                           # ... qui a plus de cases.
+	return "%s : ton sac a maintenant %d cases !" % [CatalogueObjets.nom(id), nouvelle]
+
+
 # Le sac grandit (nouvelle taille en cases).
 static func agrandir(nouvelle_taille: int) -> void:
 	contenu.agrandir(nouvelle_taille)                            # Les nouvelles cases sont vides.

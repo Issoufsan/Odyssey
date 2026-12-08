@@ -86,6 +86,16 @@ const OBJETS := {
 	"armure_cuir": {"nom": "Armure de cuir", "categorie": "armure", "genre": "tissu", "max": UNIQUE, "emplacement": "corps",
 		"bonus": {"defense": 2, "armure": 2}, "icone": RPG + "A_Armour01.png", "region": CARRE_RPG,
 		"description": "Une veste de cuir épais, cousue de rivets. Lourde, mais rassurante."},
+	# ============================================================ SACS (décision du 08/12 : le sac grandit ; on utilise un meilleur sac)
+	"sacoche": {"nom": "Sacoche", "categorie": "outil", "genre": "tissu", "max": UNIQUE, "taille_sac": 18,
+		"icone": CatalogueDecors.FERME, "region": Rect2(0, 81, 32, 31),
+		"description": "Une sacoche de toile, plus grande que ta besace."},
+	"sac_voyage": {"nom": "Sac de voyage", "categorie": "outil", "genre": "tissu", "max": UNIQUE, "taille_sac": 24,
+		"icone": CatalogueDecors.FERME, "region": Rect2(0, 81, 32, 31),
+		"description": "Un vrai sac de voyageur, avec des sangles de cuir."},
+	"grand_sac": {"nom": "Grand sac d'aventurier", "categorie": "outil", "genre": "tissu", "max": UNIQUE, "taille_sac": 30,
+		"icone": CatalogueDecors.FERME, "region": Rect2(0, 81, 32, 31),
+		"description": "Le sac des Arpenteurs : on y range une maison entière."},
 	"torche": {"nom": "Torche", "pluriel": "Torches", "categorie": "outil", "genre": "bois", "max": POTION,               # Les outils de la forge de Brunn.
 		"icone": RPG + "I_Torch01.png", "region": CARRE_RPG,
 		"description": "Une torche de résine. Elle éclaire les caves et les cryptes."},
@@ -198,6 +208,8 @@ static func effets(id: String) -> String:
 	var lignes: Array = []                                       # Les effets, un par ligne.
 	if soin(id) > 0:                                             # Il soigne :
 		lignes.append("Rend %d PV" % soin(id))                   #   « Rend 10 PV ».
+	if int(fiche(id).get("taille_sac", 0)) > 0:                  # Un sac : combien de cases il donne.
+		lignes.append("Sac de %d cases" % int(fiche(id)["taille_sac"]))
 	var place := Equipement.emplacement_de(id)                   # Un équipement :
 	if place != "":
 		var b := Equipement.texte_bonus(id)                      #   ses bonus (« Défense +2 »)...

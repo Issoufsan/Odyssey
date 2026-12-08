@@ -96,3 +96,22 @@ func test_sauvegarde() -> void:
 	Sac.depuis_donnees(d)
 	egal(Equipement.cases.taille(), Equipement.EMPLACEMENTS.size(), "Une vieille partie casse les emplacements")
 	_remettre()
+
+
+# Le sac grandit (décision du 08/12) : une sacoche donne 18 cases, un grand sac 30 ; jamais plus petit ; gardé à la sauvegarde.
+func test_sac_qui_grandit() -> void:
+	_preparer()
+	egal(Sac.contenu.taille(), Sac.TAILLE_BESACE, "La besace du début n'a pas 12 cases")
+	Sac.ajouter("grand_sac")
+	Sac.ajouter("sacoche")
+	Sac.utiliser_sac("grand_sac")
+	egal(Sac.contenu.taille(), 30, "Le grand sac ne donne pas 30 cases")
+	egal(Sac.compter("grand_sac"), 0, "Le grand sac utilisé est encore dans le sac")
+	Sac.utiliser_sac("sacoche")
+	egal(Sac.contenu.taille(), 30, "Une sacoche (18) a rapetissé le sac")
+	egal(Sac.compter("sacoche"), 1, "La sacoche inutile a disparu")
+	var d := Sac.vers_donnees()
+	Sac.reinitialiser()
+	Sac.depuis_donnees(d)
+	egal(Sac.contenu.taille(), 30, "La taille du sac est perdue à la sauvegarde")
+	_remettre()
