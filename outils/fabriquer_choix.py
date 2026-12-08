@@ -342,14 +342,14 @@ def maquette_menu_roue() -> str:
 
 
 # Menu B : les FLÈCHES directes (comme Sea of Stars) : une attaque par flèche, un seul appui. Ici : façon Pokémon, dans une grotte.
-def maquette_menu_fleches() -> str:
+def maquette_menu_fleches(touches: tuple = ("↑", "→", "↓", "←"), aide: str = "Q : Objet · Échap : Fuir") -> str:
     def touche(fleche: str, nom: str, ic: str, x: int, y: int, choisi: bool = False) -> str:
         bord = OR2 if choisi else BORD
         return (f'<div style="position:absolute;left:{x}px;top:{y}px;width:150px;display:flex;align-items:center;gap:6px;padding:5px 8px;background:rgba(18,15,26,.92);border:2px solid {bord};border-radius:8px;{"box-shadow:0 0 12px " + OR2 if choisi else ""}">'
                 f'<span style="width:24px;height:24px;border-radius:4px;background:#ece6d8;color:#120f1a;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px">{fleche}</span>'
                 f'{icone(ic, 22)}<span style="font-size:13px;color:{OR2 if choisi else "#ece6d8"}">{nom}</span></div>')
-    croix = (touche("↑", "Coup de taille", "epee", 300, 205) + touche("→", "Coup d'épée", "epee", 395, 262, True)
-             + touche("↓", "Parade", "bouclier", 300, 319) + touche("←", "Spéciale", "etoile", 205, 262))
+    croix = (touche(touches[0], "Coup de taille", "epee", 300, 205) + touche(touches[1], "Coup d'épée", "epee", 395, 262, True)
+             + touche(touches[2], "Parade", "bouclier", 300, 319) + touche(touches[3], "Spéciale", "etoile", 205, 262))
     return ecran(fond_lieu("grotte")
                  + '<div style="position:absolute;left:560px;top:215px;width:260px;height:40px;background:#4a3f38;border-radius:50%"></div>'
                  + '<div style="position:absolute;left:30px;top:410px;width:280px;height:44px;background:#4a3f38;border-radius:50%"></div>'
@@ -358,7 +358,7 @@ def maquette_menu_fleches() -> str:
                  + f'<div style="position:absolute;left:380px;top:90px">{fiche_ennemi("Gobelin", 2, 40, large=190)}</div>'
                  + f'<div style="position:absolute;right:20px;bottom:20px">{fiche_heros()}</div>'
                  + croix + details_attaque("Coup d'épée", 560, 290, 210)
-                 + '<div style="position:absolute;left:210px;top:390px;font-size:12px;color:#d8d2c4;text-shadow:0 1px 0 #000">Q : Objet · Échap : Fuir</div>', voile=False)
+                 + f'<div style="position:absolute;left:210px;top:390px;font-size:12px;color:#d8d2c4;text-shadow:0 1px 0 #000">{aide}</div>', voile=False)
 
 
 # Menu C : la LISTE à côté du héros (comme Octopath Traveler), avec la sous-liste qui s'ouvre. Ici : en groupe, dans la plaine.
@@ -432,10 +432,10 @@ def grande_attaque(a: tuple, choisie: bool, l: int, h: int) -> str:
     bord = OR2 if choisie else "#000"
     return (f'<div style="width:{l}px;height:{h}px;position:relative;border-radius:10px;border:3px solid {bord};background:linear-gradient({coul},{coul}cc 60%,#1c1726);'
             f'padding:8px 12px;{"box-shadow:0 0 16px " + OR2 if choisie else ""}">'
-            f'<div style="display:flex;align-items:center;gap:8px">{icone(ic, 28)}<strong style="font-size:21px;color:#fff;text-shadow:0 2px 0 #000">{nom}</strong>'
+            f'<div style="display:flex;align-items:center;gap:8px">{icone(ic, 28)}<strong style="font-size:18px;color:#fff;text-shadow:0 2px 0 #000;white-space:nowrap">{nom}</strong>'
             f'<span style="margin-left:auto;padding:2px 8px;border-radius:8px;background:#120f1acc;font-size:12px;color:#fff">{elem}</span></div>'
-            f'<div style="margin-top:8px;display:flex;gap:14px;font-size:13px;color:#fff;text-shadow:0 1px 0 #000">'
-            f'<span>Dégâts <b style="font-size:16px">{deg}</b></span><span>Précision <b style="font-size:16px">{prec}</b></span><span>PM <b style="font-size:16px">{pm}</b></span></div></div>')
+            f'<div style="margin-top:8px;display:flex;gap:12px;white-space:nowrap;font-size:12px;color:#fff;text-shadow:0 1px 0 #000">'
+            f'<span>Dégâts <b style="font-size:15px">{deg}</b></span><span>Précision <b style="font-size:15px">{prec}</b></span><span>PM <b style="font-size:15px">{pm}</b></span></div></div>')
 
 
 # Menu F : façon Pokémon classique, mais les 4 attaques en GRAND (2 x 2) avec leurs stats dedans ; Objet et Fuir à droite.
@@ -508,7 +508,8 @@ CHOIX_PASSES = [
         ("Limites", "08/12", "PM pour les sorts et une attaque spéciale qui se recharge ; attaques à plusieurs cibles ; venin, brûlure, gel.", ""),
         ("Armes", "07/12", "Chaque type d'arme a ses attaques ; on en débloque par la maîtrise.", ""),
         ("Éléments", "07/12", "Ce sont des enchantements, changés chez un PNJ. 7 éléments au départ.", ""),
-        ("Écran des attaques", "07/12", "Grille 2 × 2 façon Pokémon (remis en question le 08/12 : nouveau menu à choisir).", "Le menu d'attaque en bas, j'aime toujours pas"),
+        ("Menu d'attaque", "08/12", "Le dessin B (comme Sea of Stars), gardé tel quel ; ZQSD pour choisir, E pour valider.", "Retour en arrière sur B, design compris, mais les attaques ne se choisissent pas juste en appuyant une flèche : ZQSD ; A et E peuvent servir pour autre chose"),
+        ("Écran des attaques (ancien)", "07/12", "Grille 2 × 2 façon Pokémon (remis en question le 08/12 : nouveau menu à choisir).", "Le menu d'attaque en bas, j'aime toujours pas"),
         ("Vie (ancien)", "06/12", "3 cœurs au départ : remplacé le 08/12 par la barre de vie.", ""),
     ]),
     ("Histoire (chapitre 1)", [
@@ -528,14 +529,12 @@ CHOIX_PASSES = [
 def pages() -> list:
     return [
         {"id": "combat", "nom": "Combat", "titre": "L'écran de combat : le menu d'attaque",
-         "intro": "Décidé le 08/12 (ton choix « mélange ») : le placement change selon le combat (face à face, façon Pokémon, ou en groupe), l'ordre des tours est toujours en haut, et le décor change selon le lieu. Ici on choisit seulement le MENU D'ATTAQUE, façon Pokémon (ta demande) : les attaques en grand, avec leurs stats. Tout le monde a une barre de vie façon Pokémon, en combat comme dehors.",
-         "choisir": [
-             proposition("F", "Pokémon classique, attaques en grand", "Comme Pokémon Noir et Blanc. Les 4 attaques en grandes cases 2 × 2, couleur de leur élément, avec TOUTES leurs stats dedans (dégâts, précision, PM, élément). Objet et Fuir en grand à droite.", maquette_pokemon_grand()),
-             proposition("G", "Pokémon récent, attaques à droite", "Comme Pokémon Écarlate et Violet. Les 4 attaques en grandes bandes à droite, avec leurs stats ; la scène reste visible à gauche. Objet et Fuir sur des touches (Q, Échap).", maquette_pokemon_droite()),
-         ],
+         "intro": "Décidé le 08/12 (ton choix « mélange ») : le placement change selon le combat (face à face, façon Pokémon, ou en groupe), l'ordre des tours est toujours en haut, et le décor change selon le lieu. Menu d'attaque choisi : la croix, avec ZQSD. Tout le monde a une barre de vie façon Pokémon, en combat comme dehors.",
          "faits": [
+             proposition("✓", "Menu : la croix (B), choisie avec ZQSD", "Choisi le 08/12 : le dessin B (comme Sea of Stars), mais on ne lance pas en un appui : ZQSD déplace le choix, E valide. A = Objet, Échap = Fuir (touches à confirmer).", maquette_menu_fleches(("Z", "D", "S", "Q"), "ZQSD : choisir · E : valider · A : Objet · Échap : Fuir"), "choisi"),
              proposition("✓", "Placement : le mélange", "Choisi le 08/12 : face à face ou façon Pokémon selon la situation et les ennemis ; en groupe avec l'ordre des tours.", maquette_combat_c(), "choisi"),
-             proposition("✗", "Une flèche = une attaque", "Non retenu le 08/12 : tu préfères le style Pokémon.", maquette_menu_fleches(), "non"),
+             proposition("✗", "Pokémon classique, attaques en grand", "Non retenu le 08/12 : la croix (B) a été préférée.", maquette_pokemon_grand(), "non"),
+             proposition("✗", "Pokémon récent, attaques à droite", "Non retenu le 08/12 : la croix (B) a été préférée.", maquette_pokemon_droite(), "non"),
              proposition("✗", "Les cartes d'attaque", "Non retenu le 08/12 : tu préfères le style Pokémon.", maquette_menu_cartes(), "non"),
              proposition("✗", "La barre d'actions", "Non retenu le 08/12 : tu préfères le style Pokémon.", maquette_menu_icones(), "non"),
              proposition("✗", "La roue autour du héros", "Non retenu le 08/12 : pas autour du héros.", maquette_menu_roue(), "non"),
