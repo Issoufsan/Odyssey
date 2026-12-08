@@ -500,8 +500,8 @@ def maquette_perso(cle: str, textes: dict) -> str:
 
 # Une proposition : lettre, titre, explication, maquette, et son état (« choisi », « non retenu » ou à choisir).
 # Une ou plusieurs VRAIES captures du jeu côte à côte (dans images/menus/).
-def captures(*noms: str) -> str:
-    imgs = "".join(f'<img src="images/menus/{n}" alt="" style="width:{100 // len(noms) - 1}%;image-rendering:pixelated;border:1px solid #3d3350">' for n in noms)
+def captures(*noms: str, dossier: str = "menus") -> str:
+    imgs = "".join(f'<img src="images/{dossier}/{n}" alt="" style="width:{100 // len(noms) - 1}%;image-rendering:pixelated;border:1px solid #3d3350">' for n in noms)
     return f'<div style="display:flex;gap:1%;justify-content:center">{imgs}</div>'
 
 
@@ -594,7 +594,13 @@ def pages() -> list:
              proposition("✓", "Barre rapide (T)", "Choisi le 08/12. 4 cases que tu remplis toi-même, touches 1 à 4, en bas au centre.", maquette_barre(), "choisi"),
              proposition("✗", "Description sous le héros", "Non retenu : la description restait fixe sous le héros.", maquette_menu_sous_heros(), "non"),
          ]},
-        {"id": "villages", "nom": "Villages", "titre": "Les villages", "bientot": "L'allure de Pierrelune et du relais de la Vieille Route ; les maisons détruites après la Brèche (chapitre 1)."},
+        {"id": "villages", "nom": "Villages", "titre": "Les lieux du chapitre 1 : les forêts",
+         "intro": "Ta demande du rapport : « tester les forêts denses, les zones et objets du CH1 ». Voici 3 vraies captures du jeu (décors LPC déjà dans le jeu), une par lieu du prologue. Dis pour chacune si l'allure te va, et ce qu'il faut changer (plus serré, plus sombre, d'autres arbres, des objets...). Plus tard ici : Pierrelune, le relais de la Vieille Route, les maisons détruites après la Brèche.",
+         "choisir": [
+             proposition("A", "La Forêt calme de Valcreux (H1, étape 1)", "L'aube, une clairière, des arbres espacés, beaucoup de fleurs ; les feuilles vertes sont les herbes à cueillir pour Aldren.", captures("foret_calme.png", dossier="forets"), options=["A me va"]),
+             proposition("B", "Le Bois des Murmures (vers la Crypte)", "Sapins et chênes très serrés, un sentier étroit qui serpente, champignons et souches, une pénombre verte ; un pilier couvert de lierre annonce la Crypte. Derrière un arbre, il devient transparent (comme partout dans le jeu).", captures("foret_murmures.png", dossier="forets"), options=["B me va"]),
+             proposition("C", "Les Terres basses (H1, étape 5)", "Des mares, des roseaux, peu d'arbres, une digue de terre, une ruine dans la vase, une brume pâle : le lieu du premier combat contre les charognards.", captures("foret_basses.png", dossier="forets"), options=["C me va"]),
+         ]},
         {"id": "objets", "nom": "Objets", "titre": "Les objets", "bientot": "Les icônes des vêtements et armures (tête, corps, jambes, pieds, bague, collier) pour le grand menu ; les couleurs des raretés."},
         {"id": "personnages", "nom": "Personnages", "titre": "Les personnages",
          "intro": "Préparé par Gemini avec les vrais calques LPC du jeu, d'après la bible. Jin, Lysa et Sept sont choisis. D'autres personnages viendront ici.",
@@ -641,6 +647,9 @@ def fabriquer() -> None:
     (IMAGES / "personnages").mkdir(exist_ok=True)
     for f in (RACINE / "outils" / "choix_personnages").glob("*.png"):
         (IMAGES / "personnages" / f.name).write_bytes(f.read_bytes())   # Les allures faites par Gemini.
+    (IMAGES / "forets").mkdir(exist_ok=True)
+    for f in (RACINE / "captures" / "forets").glob("*.png"):    # Les vraies captures des forêts (outils/captures/forets.tscn).
+        (IMAGES / "forets" / f.name).write_bytes(f.read_bytes())
     (IMAGES / "menus").mkdir(exist_ok=True)
     for f in (RACINE / "captures" / "menus").glob("*.png"):     # Les vraies captures du grand menu (noms sans accent).
         (IMAGES / "menus" / f.name.replace("é", "e")).write_bytes(f.read_bytes())
