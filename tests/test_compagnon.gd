@@ -113,6 +113,8 @@ func test_attends_ici_et_suis_moi() -> void:
 		monde.free()
 		_raz()
 		return
+	egal(lysa.dossier_apparence, LYSA, "Lysa du bac à sable compagnons utilise l'apparence C")
+	verifier(lysa.apparence != null and lysa.apparence.calques.size() >= 13, "Les calques de Lysa C sont bien chargés")
 	var cible := monde.heros.cible_devant()
 	egal(cible, lysa, "Le héros est bien face à Lysa")
 	egal(monde.heros.verbe_action(cible), "Parler", "Le verbe d'action sur Lysa est Parler")

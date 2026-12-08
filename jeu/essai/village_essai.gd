@@ -77,10 +77,31 @@ const ATELIER_BAS := 8                                             # ... sa rang
 const NOM_ATELIER := "Atelier du créateur"                         # Le nom sur la porte.
 const CASE_ACCUEIL := Vector2i(13, 8)                              # Le panneau d'accueil (au bord de la place).
 const CASE_DIRECTION := Vector2i(18, 13)                           # Le panneau de direction (calculé).
+const APPARENCE_JIN := "res://assets/graphismes/lpc/personnages/pnj/jin/standard"     # Apparence choisie pour Jin (A).
+const APPARENCE_LYSA := "res://assets/graphismes/lpc/personnages/pnj/lysa/standard"   # Apparence choisie pour Lysa (C).
+const APPARENCE_SEPT := "res://assets/graphismes/lpc/personnages/pnj/sept/standard"   # Apparence choisie pour Sept (AB1).
+const CASE_JIN := Vector2i(17, 9)                                  # Place de Jin sur la place (à l'est).
+const CASE_LYSA := Vector2i(14, 13)                                # Place de Lysa sur la place (au sud).
+const CASE_SEPT := Vector2i(15, 8)                                 # Place de Sept près du panneau d'accueil.
+const REPLIQUES_JIN: Array[String] = [                             # Courte présentation de Jin (E).
+	"Hé, inutile de fixer mon sac : moi, c'est Jin !",
+	"Ne traîne pas en chemin : je serai rang S avant toi !",
+]
+const REPLIQUES_LYSA: Array[String] = [                            # Courte présentation de Lysa (E).
+	"... Appelle-moi Lysa, et ne cherche pas à voir sous cette capuche.",
+	"Mes flèches parlent pour moi ; mon passé ne regarde personne.",
+]
+const REPLIQUES_SEPT: Array[String] = [                            # Courte présentation de Sept (E).
+	"... Je m'appelle Sept — tout s'est effacé avant mon réveil, sauf ce chiffre.",
+	"L'air frémit doucement autour de nous... Tu le sens aussi ?",
+]
 
 var atelier: Maison                                                # L'Atelier du créateur.
 var panneau_accueil: Decor                                         # Le panneau d'accueil.
 var panneau_direction: Decor                                       # Le panneau de direction.
+var jin: Pnj                                                       # Le compagnon Jin (choix A).
+var lysa: Pnj                                                      # La compagne Lysa (choix C).
+var sept: Pnj                                                      # La compagne Sept (AB1).
 
 
 func _init() -> void:
@@ -113,6 +134,7 @@ func _ready() -> void:
 	_decors()                                          # Un peu de vie : puits, banc, lampadaires, arbres.
 	_panneaux()                                        # Le panneau d'accueil et le panneau de direction.
 	_juke_box()                                        # Le juke-box (un orgue) : écouter toutes les musiques.
+	_personnages()                                     # Les 3 compagnons choisis : Jin, Lysa et Sept.
 
 
 # Les 3 sorties vers les bacs à sable (on part avec E, comme entre deux villages).
@@ -246,3 +268,50 @@ func _couche(nom: String) -> TileMapLayer:
 	c.z_index = -10                                    # ... toujours sous les personnages.
 	add_child(c)                                       # (ajouté à la carte)
 	return c                                           # (renvoyé)
+
+
+# Pose les 3 personnages choisis (Jin A, Lysa C, Sept AB1) sur la place, sans bloquer les chemins ni les sorties.
+func _personnages() -> void:
+	jin = _poser_pnj("Jin", CASE_JIN, APPARENCE_JIN, REPLIQUES_JIN)                   # Pose Jin à l'est de la place.
+	lysa = _poser_pnj("Lysa", CASE_LYSA, APPARENCE_LYSA, REPLIQUES_LYSA)              # Pose Lysa au sud de la place.
+	sept = _poser_pnj("Sept", CASE_SEPT, APPARENCE_SEPT, REPLIQUES_SEPT)              # Pose Sept près du panneau d'accueil.
+
+
+# Crée et pose un PNJ immobile avec son nom, son apparence LPC et ses répliques de présentation.
+func _poser_pnj(nom: String, ou: Vector2i, apparence_pnj: String, lignes: Array[String]) -> Pnj:
+	var pnj := PnjPresentation.new()                                                  # Crée le PNJ de présentation.
+	pnj.name = nom                                                                    # Nom du nœud dans la scène.
+	pnj.nom_affiche = nom                                                             # Nom affiché dans la boîte de dialogue.
+	pnj.dossier_apparence = apparence_pnj                                             # Dossier des planches de marche LPC.
+	pnj.repliques.assign(lignes)                                                      # Copie les répliques de présentation.
+	pnj.se_promene = false                                                            # Reste à sa place sur la place.
+	pnj.regard = Vector2i.DOWN                                                        # Regarde vers le bas (de face).
+	pnj.position = Vector2(ou) * Personnage.TAILLE_CASE                               # Position en pixels de la case.
+	add_child(pnj)                                                                    # Ajoute le PNJ à la carte.
+	return pnj                                                                        # Renvoie le PNJ créé.
+
+
+# PNJ de présentation : ouvre ses propres répliques avec son nom (évite les dialogues d'essai de Lysa).
+class PnjPresentation:
+	extends Pnj
+
+	var _nom_presentation := ""                                                       # Nom affiché en haut de la boîte.
+
+	# Mémorise le nom d'affichage avant toute interaction.
+	func _ready() -> void:
+		_nom_presentation = nom_affiche                                               # Garde le nom choisi (Jin, Lysa, Sept).
+		super()                                                                       # Initialise le PNJ et son apparence.
+
+	# Ouvre directement les répliques de présentation avec le bon nom quand le héros appuie sur E.
+	func parler(heros: Personnage) -> void:
+		super.parler(heros)                                                           # S'arrête et se tourne vers le héros.
+		var monde := get_tree().get_first_node_in_group("monde") as Monde           # Cherche le monde pour la boîte de dialogue.
+		if monde:                                                                     # Si le jeu complet est actif :
+			monde.dialogue.ouvrir(repliques, _nom_presentation)                       # affiche le nom et la présentation.
+		nom_affiche = ""                                                              # Empêche Dialogues.lancer() de remplacer le texte.
+		set_deferred("nom_affiche", _nom_presentation)                                # Restaure le nom pour la suite.
+
+	# Restaure le nom et renvoie [] pour laisser parler() gérer la boîte de dialogue.
+	func repliques_pour(_heros: Personnage) -> Array:
+		nom_affiche = _nom_presentation                                               # Restaure immédiatement le nom complet.
+		return []                                                                     # Vide : heros.gd n'écrase pas la boîte.

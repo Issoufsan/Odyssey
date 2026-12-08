@@ -243,3 +243,44 @@ func test_panneau_direction_juste() -> void:
 	for nom in endroits:                                      # Tout est sur le panneau.
 		verifier(vus.has(nom), "Le panneau de direction n'indique pas « %s »" % nom)
 	z.free()
+
+
+# ------------------------------------------------------------------ PERSONNAGES CHOISIS (Jin A, Lysa C, Sept AB1)
+
+# Les 3 personnages choisis sont posés avec leur bon dossier d'apparence, sans bloquer de sortie,
+# et disent leur réplique de présentation avec leur nom quand on leur parle (E).
+func test_personnages_choisis_presents_et_parlants() -> void:
+	var monde := _monde()                                     # Le village d'essai avec le héros.
+	var village := monde.zone as VillageEssai
+	var attendus := [                                         # [nœud, nom affiché, dossier, répliques].
+		[village.jin, "Jin", VillageEssai.APPARENCE_JIN, VillageEssai.REPLIQUES_JIN],
+		[village.lysa, "Lysa", VillageEssai.APPARENCE_LYSA, VillageEssai.REPLIQUES_LYSA],
+		[village.sept, "Sept", VillageEssai.APPARENCE_SEPT, VillageEssai.REPLIQUES_SEPT],
+	]
+	var sorties := village.get_children().filter(func(n): return n is Sortie)
+	for info in attendus:
+		var pnj := info[0] as Pnj
+		var nom_attendu: String = info[1]
+		var dossier_attendu: String = info[2]
+		var repliques_attendues: Array[String] = info[3]
+		verifier(pnj != null, "%s est absent du village d'essai" % nom_attendu)
+		if pnj == null:
+			continue
+		egal(pnj.dossier_apparence, dossier_attendu, "%s n'a pas le bon dossier d'apparence" % nom_attendu)
+		verifier(pnj.apparence != null and pnj.apparence.calques.size() >= 10, "%s n'a pas chargé ses calques LPC" % nom_attendu)
+		egal(village.occupants.get(pnj.case), pnj, "%s chevauche un autre élément en %s" % [nom_attendu, pnj.case])
+		for s: Sortie in sorties:
+			verifier(not s.contient(pnj.case), "%s est posé sur la sortie %s" % [nom_attendu, s.name])
+		var devant := pnj.case + Vector2i.DOWN                # Case juste devant lui pour lui parler.
+		verifier(village.est_libre(devant), "Impossible de se placer devant %s en %s" % [nom_attendu, devant])
+		monde.heros.quitter_zone()
+		monde.heros.entrer_dans(village, devant, Vector2i.UP)
+		egal(monde.heros.verbe_action(monde.heros.cible_devant()), "Parler", "Le verbe sur %s n'est pas Parler" % nom_attendu)
+		verifier(monde.heros.interagir(), "E ne fait rien devant %s" % nom_attendu)
+		verifier(monde.dialogue.ouverte, "La boîte de dialogue ne s'ouvre pas pour %s" % nom_attendu)
+		egal(monde.dialogue.nom.text, nom_attendu, "Le nom affiché pour %s est faux" % nom_attendu)
+		verifier(monde.dialogue.nom.visible, "Le nom de %s n'est pas visible" % nom_attendu)
+		egal(monde.dialogue.repliques, repliques_attendues, "Les répliques de %s ne sont pas celles attendues" % nom_attendu)
+		monde.dialogue.fermer()
+		verifier(not pnj.en_discussion, "%s reste bloqué en discussion après fermeture" % nom_attendu)
+	monde.free()
