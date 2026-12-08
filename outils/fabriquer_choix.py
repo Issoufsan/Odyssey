@@ -342,22 +342,25 @@ def maquette_menu_roue() -> str:
 
 
 # Menu B : les FLÈCHES directes (comme Sea of Stars) : une attaque par flèche, un seul appui. Ici : façon Pokémon, dans une grotte.
-def maquette_menu_fleches(touches: tuple = ("↑", "→", "↓", "←"), aide: str = "Q : Objet · Échap : Fuir") -> str:
+def maquette_menu_fleches(touches: tuple = ("↑", "→", "↓", "←"), aide: str = "Q : Objet · Échap : Fuir",
+                          cases: tuple = (("Coup de taille", "epee"), ("Coup d'épée", "epee"), ("Parade", "bouclier"), ("Spéciale", "etoile")),
+                          bulle: str = "", texte: str = "Un gobelin surgit de l'ombre !") -> str:
     def touche(fleche: str, nom: str, ic: str, x: int, y: int, choisi: bool = False) -> str:
         bord = OR2 if choisi else BORD
         return (f'<div style="position:absolute;left:{x}px;top:{y}px;width:150px;display:flex;align-items:center;gap:6px;padding:5px 8px;background:rgba(18,15,26,.92);border:2px solid {bord};border-radius:8px;{"box-shadow:0 0 12px " + OR2 if choisi else ""}">'
                 f'<span style="width:24px;height:24px;border-radius:4px;background:#ece6d8;color:#120f1a;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px">{fleche}</span>'
                 f'{icone(ic, 22)}<span style="font-size:13px;color:{OR2 if choisi else "#ece6d8"}">{nom}</span></div>')
-    croix = (touche(touches[0], "Coup de taille", "epee", 300, 205) + touche(touches[1], "Coup d'épée", "epee", 395, 262, True)
-             + touche(touches[2], "Parade", "bouclier", 300, 319) + touche(touches[3], "Spéciale", "etoile", 205, 262))
+    (n0, i0), (n1, i1), (n2, i2), (n3, i3) = cases                       # Haut, droite (choisie), bas, gauche.
+    croix = (touche(touches[0], n0, i0, 300, 205) + touche(touches[1], n1, i1, 395, 262, True)
+             + touche(touches[2], n2, i2, 300, 319) + touche(touches[3], n3, i3, 205, 262))
     return ecran(fond_lieu("grotte")
                  + '<div style="position:absolute;left:560px;top:215px;width:260px;height:40px;background:#4a3f38;border-radius:50%"></div>'
                  + '<div style="position:absolute;left:30px;top:410px;width:280px;height:44px;background:#4a3f38;border-radius:50%"></div>'
                  + sprite("gobelin.png", 600, 70, 190, False) + sprite("heros_droite.png", 40, 230, 230, False)
-                 + ordre_tours(("Héros", "Gobelin")) + message("Un gobelin surgit de l'ombre !")
+                 + ordre_tours(("Héros", "Gobelin")) + message(texte)
                  + f'<div style="position:absolute;left:380px;top:90px">{fiche_ennemi("Gobelin", 2, 40, large=190)}</div>'
                  + f'<div style="position:absolute;right:20px;bottom:20px">{fiche_heros()}</div>'
-                 + croix + details_attaque("Coup d'épée", 560, 290, 210)
+                 + croix + (bulle or details_attaque("Coup d'épée", 560, 290, 210))
                  + f'<div style="position:absolute;left:210px;top:390px;font-size:12px;color:#d8d2c4;text-shadow:0 1px 0 #000">{aide}</div>', voile=False)
 
 
@@ -468,6 +471,31 @@ def maquette_pokemon_droite() -> str:
                  + f'<span style="padding:6px 12px;background:#4a5a8a;border:2px solid #000;border-radius:8px">{icone("botte", 16)} Échap : Fuir</span></div>', voile=False)
 
 
+# Le menu choisi, niveau 1 : les TYPES d'attaques en croix (la liste grandira avec le jeu).
+def maquette_combat_types() -> str:
+    bulle = (f'<div style="position:absolute;left:560px;top:290px;width:210px;padding:8px 10px;background:rgba(18,15,26,.94);border:2px solid #ece0b8;border-radius:6px">'
+             '<strong style="color:#fff;font-size:15px">Arme</strong><p style="margin:4px 0 0;font-size:12px;color:#d8d2c4">Les attaques de l\'épée de bois : 2 attaques. E pour les voir.</p></div>')
+    return maquette_menu_fleches(("Z", "D", "S", "Q"), "ZQSD : choisir · E : ouvrir · Tab : Objets · Échap : Fuir",
+                                 (("Sorts", "etoile"), ("Arme", "epee"), ("Défense", "bouclier"), ("Spéciale", "etoile")), bulle)
+
+
+# Le menu choisi, niveau 2 : après E sur « Arme », ses attaques dans la même croix ; A revient aux types.
+def maquette_combat_attaques() -> str:
+    return maquette_menu_fleches(("Z", "D", "S", "Q"), "ZQSD : choisir · E : attaquer · A : retour",
+                                 (("Coup de taille", "epee"), ("Coup d'épée", "epee"), ("(vide)", ""), ("(vide)", "")), "", "Arme : quelle attaque ?")
+
+
+# Les 3 allures d'un personnage côte à côte (A, B, C), faites par Gemini (images dans outils/choix_personnages/).
+def maquette_perso(cle: str, textes: dict) -> str:
+    h = ""
+    for k, (l, t) in enumerate(textes.items()):
+        x = 20 + k * 315                                                  # Une colonne par allure.
+        h += (f'<div style="position:absolute;left:{x + 125}px;top:16px;width:44px;height:44px;border-radius:8px;background:{OR};color:#120f1a;font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center">{l}</div>'
+              f'<img src="images/personnages/{cle}_{l}.png" alt="" style="position:absolute;left:{x + 17}px;top:70px;width:260px;height:260px;image-rendering:pixelated">'
+              f'<p style="position:absolute;left:{x}px;top:395px;width:295px;margin:0;padding:10px;background:rgba(18,15,26,.9);border-radius:6px;font-size:15px;line-height:1.35;color:#ece6d8">{t}</p>')
+    return ecran('<div style="position:absolute;left:0;right:0;top:300px;bottom:0;background:#3d6b34"></div>' + h, "#6fa3c7", voile=False)
+
+
 # ------------------------------------------------------------------ 4. LE CONTENU DES PAGES
 
 # Une proposition : lettre, titre, explication, maquette, et son état (« choisi », « non retenu » ou à choisir).
@@ -531,7 +559,8 @@ def pages() -> list:
         {"id": "combat", "nom": "Combat", "titre": "L'écran de combat : le menu d'attaque",
          "intro": "Décidé le 08/12 (ton choix « mélange ») : le placement change selon le combat (face à face, façon Pokémon, ou en groupe), l'ordre des tours est toujours en haut, et le décor change selon le lieu. Menu d'attaque choisi : la croix, avec ZQSD. Tout le monde a une barre de vie façon Pokémon, en combat comme dehors.",
          "faits": [
-             proposition("✓", "Menu : la croix (B), choisie avec ZQSD", "Choisi le 08/12 : le dessin B (comme Sea of Stars), mais on ne lance pas en un appui : ZQSD déplace le choix, E valide. A = Objet, Échap = Fuir (touches à confirmer).", maquette_menu_fleches(("Z", "D", "S", "Q"), "ZQSD : choisir · E : valider · A : Objet · Échap : Fuir"), "choisi"),
+             proposition("✓", "Menu : la croix (B), 1. les types d'attaques", "Choisi le 08/12 : le dessin B (comme Sea of Stars). ZQSD choisit un TYPE d'attaque (Arme, Sorts, Spéciale, Défense ; il y en aura d'autres), E l'ouvre. Tab = Objets, Échap = Fuir.", maquette_combat_types(), "choisi"),
+             proposition("✓", "Menu : la croix (B), 2. les attaques du type", "Après E sur « Arme » : ses attaques dans la même croix, avec la bulle de détails. E attaque, A revient aux types.", maquette_combat_attaques(), "choisi"),
              proposition("✓", "Placement : le mélange", "Choisi le 08/12 : face à face ou façon Pokémon selon la situation et les ennemis ; en groupe avec l'ordre des tours.", maquette_combat_c(), "choisi"),
              proposition("✗", "Pokémon classique, attaques en grand", "Non retenu le 08/12 : la croix (B) a été préférée.", maquette_pokemon_grand(), "non"),
              proposition("✗", "Pokémon récent, attaques à droite", "Non retenu le 08/12 : la croix (B) a été préférée.", maquette_pokemon_droite(), "non"),
@@ -550,7 +579,13 @@ def pages() -> list:
          ]},
         {"id": "villages", "nom": "Villages", "titre": "Les villages", "bientot": "L'allure de Pierrelune et du relais de la Vieille Route ; les maisons détruites après la Brèche (chapitre 1)."},
         {"id": "objets", "nom": "Objets", "titre": "Les objets", "bientot": "Les icônes des vêtements et armures (tête, corps, jambes, pieds, bague, collier) pour le grand menu ; les couleurs des raretés."},
-        {"id": "personnages", "nom": "Personnages", "titre": "Les personnages", "bientot": "L'allure de Jin, de Lysa, de Sept et de l'équipe de rang A, avec les sprites LPC."},
+        {"id": "personnages", "nom": "Personnages", "titre": "Les personnages",
+         "intro": "Préparé par Gemini avec les vrais calques LPC du jeu, d'après la bible : 3 allures pour Jin, Lysa et Sept. Choisis une lettre par personnage (tu peux mélanger : « Jin A avec les cheveux de C »).",
+         "choisir": [
+             proposition("J", "Jin", "Trois allures : dis la lettre (ou un mélange).", maquette_perso("jin", {'A': 'Cheveux roux hérissés, foulard rouge, gros sac carré : le rival vif et franc.', 'B': 'Bandeau, cuir et sac de voyage : le jeune routard bourru et têtu.', 'C': 'Cheveux noirs, veste forestière, bottes : le routard pratique.'})),
+             proposition("L", "Lysa", "Trois allures : dis la lettre (ou un mélange).", maquette_perso("lysa", {'A': "Chignon, cape verte, cuir et carquois : l'éclaireuse agile.", 'B': "Carré noir, tabard sombre, gants : l'aventurière réservée.", 'C': "Capuche bleue, cape usée : la discrète qui ne parle jamais d'elle."})),
+             proposition("S", "Sept", "Trois allures : dis la lettre (ou un mélange).", maquette_perso("sept", {'A': 'Longs cheveux blancs, yeux dorés, robe blanche et ciel : fragile et éthérée.', 'B': 'Cheveux platine, robe blanche et verte : elle rappelle son cocon de feuilles.', 'C': 'Cheveux blonds, yeux violets, bustier lavande : douce et curieuse.'})),
+         ]},
     ]
 
 
@@ -574,6 +609,9 @@ def fabriquer() -> None:
     sprite_heros(2, "heros.png")
     sprite_heros(3, "heros_droite.png")
     sprite_gobelin()
+    (IMAGES / "personnages").mkdir(exist_ok=True)
+    for f in (RACINE / "outils" / "choix_personnages").glob("*.png"):
+        (IMAGES / "personnages" / f.name).write_bytes(f.read_bytes())   # Les allures faites par Gemini.
     liste = pages()
     nav = '<a href="#accueil">Accueil</a>' + "".join(f'<a href="#{p["id"]}">{e(p["nom"])}{" ●" if p.get("choisir") else ""}</a>' for p in liste) + '<a href="#passes">Choix passés</a>'
     # L'accueil : ce qui attend ton choix, puis les derniers choix.
