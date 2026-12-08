@@ -8,7 +8,8 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
 ## 🧪 À TESTER (mis à jour à chaque étape)
 
 1. **Pousser / porter (nouveau)** : F2, puis la sortie **en bas à gauche** (petit sentier sous la grande rue), E.
-   - Marche contre une caisse en gardant la flèche : petit effort, puis elle glisse d'une case et le héros suit, bras tendus (4 directions).
+   - Marche contre une caisse en gardant la flèche : petit effort, puis elle glisse d'une case et le héros suit, bras tendus (4 directions). 
+   #* ça marche, avec bug des ombre du objet en question 
    - Caisse contre la remise ou vers l'eau : elle ne bouge pas. Le rocher gris : « Trop lourd… » et une goutte de sueur.
    - E devant le seau : il passe au-dessus de la tête. Marche (plus lent, pas de course). E devant la porte ou devant Aude : « Pose d'abord ce que tu portes. » E face à une case libre : posé.
    - Énigme : la caisse de droite (sous la rue) 2 fois à droite puis 2 fois en haut, sur la dalle à rune → rune dorée, la barrière s'efface, la pomme est accessible. **R** remet tout en place.
@@ -30,5 +31,30 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
 
 ---
 
-## ✏️ PROCHAIN RAPPORT (écris ici)
+## 📋 RAPPORT DU 2026-12-08 (midi) : tes remarques et mes réponses (→)
+*(Ta vidéo : `rapports_medias/historique/2026-12-08_midi/`.)*
 
+1. **« La musique du jeu est trop forte, même à 10 %, par rapport aux autres sons. »**
+   → ✅ Corrigé : la musique était jouée à plein volume, alors que tous les bruitages sont baissés à la base. Elle a maintenant une base plus basse (−12 dB) : à réglage égal, elle reste sous les bruitages. Nouveau test.
+2. **« Une aide pour compléter les commandes du terminal du développeur avec Tab. »**
+   → ⬜ Oui : Tab complétera la commande (et les noms : lieux, objets, PNJ, drapeaux). Confié à Gemini.
+3. **« Qu'est-ce que c'est, la commande drapeau oui/non ? »**
+   → Un **drapeau** = un « interrupteur » de l'histoire (vrai ou faux), par exemple « a parlé à Elen » ou « a trouvé la lettre ». Les dialogues et les quêtes les regardent pour savoir quoi dire. `drapeau lettre_trouvee oui` le lève, `drapeau lettre_trouvee non` le baisse, `drapeau lettre_trouvee` dit s'il est levé. Ça sert à essayer une scène sans rejouer tout ce qui y mène.
+4. **« Le son quand le perso est fatigué de courir : à changer ou enlever ? »**
+   → ❓ Je te mets quelques sons à écouter et à choisir sur le site des choix (page « Sons »), avec « aucun son » parmi les choix.
+5. **« La barre verte est trop collée au héros. »**
+   → ✅ Le rond d'endurance est un peu plus loin de sa tête (6 pixels plus haut et plus à droite).
+6. **Vidéo : « plusieurs problèmes d'ombre, porte qui ne s'ouvre pas ».** (regardée image par image, avec une grille)
+   - **Une 2ᵉ ombre entre le héros et la caisse** : c'était l'ombre de la caisse, qui ne bougeait qu'à la FIN de sa glissade et restait donc en arrière. ✅ Corrigé : elle suit la caisse à chaque image. Nouveau test (et il échoue bien si on remet le bug).
+   - **Vu de dos, le héros porte un grand tissu blanc** : c'est la **cape** que tu as choisie dans l'Atelier, restée dans sa couleur de base (blanc crème). Une cape ne se voit que de dos. Ce n'est pas un bug : tu peux changer sa couleur (ou l'enlever) dans l'Atelier (F2). Dis-moi si tu préfères une autre couleur par défaut.
+   - **Le portail qui ne s'ouvre pas** (dans le bac à sable « pousser ») : c'est la **barrière de l'énigme**. Elle ne s'ouvre que quand la caisse de droite est sur la dalle à rune. Mais tu as raison : elle ressemble à un portail normal, c'est trompeur. ⬜ Je la rends plus claire : une rune éteinte dessus, et un message « Fermé par une rune » quand on appuie sur E devant.
+7. **« Donner de meilleures consignes de vérification aux testeurs et aux tests. »**
+   → ✅ Fait (voir plus bas) : le testeur de Gemini a maintenant une liste précise : chaque porte et barrière avec E, l'ombre de chaque objet qui bouge (image par image), le héros vu des 4 côtés, les sons à chaque action, et un essai avec le jeu à 10 % de volume.
+8. **« Pouvoir améliorer l'endurance du sprint dans le jeu. »**
+   → ❓ Bonne idée, comme dans Zelda ou Stardew Valley. Question dans le chat : comment la faire monter (niveaux, objets, nourriture, entraînement…).
+9. **« Le bruit quand on s'approche des PNJ, à changer. »**
+   → C'est le « bong » de la bulle « ! » quand un villageois te remarque. ❓ Il sera aussi sur la page « Sons » du site, à choisir.
+
+**Aussi, réparé pendant ce test :** la version stable ne démarrait plus (liste des scripts de Godot pas refaite après la copie). Elle a maintenant **ses propres sauvegardes** (ta partie a été recopiée), on n'y lance **jamais** de test, et elle n'est **jamais mise à jour pendant que tu joues**.
+
+## ✏️ PROCHAIN RAPPORT (écris ici)

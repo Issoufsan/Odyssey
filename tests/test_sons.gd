@@ -129,18 +129,18 @@ func test_fondu_enchaine() -> void:
 	var b := Sons.musique_de("valcreux", "nuit")
 	Sons.jouer_musique(a, 0.0)                                     # Le 1er, tout de suite.
 	var ancien := Sons.lecteur_musique()
-	verifier(ancien.volume_db > -1.0, "Sans fondu, la musique doit être tout de suite à plein volume")
+	verifier(ancien.volume_db - Sons.VOLUME_MUSIQUE_DB > -1.0, "Sans fondu, la musique doit être tout de suite à plein volume")
 	Sons.jouer_musique(b, 2.0)                                     # Le 2e, avec un fondu de 2 s.
 	var nouveau := Sons.lecteur_musique()
 	verifier(nouveau != ancien, "Le fondu doit utiliser l'autre lecteur")
 	egal(nouveau.stream.resource_path if nouveau.stream else "", b, "Le nouveau lecteur ne joue pas la nouvelle musique")
-	verifier(nouveau.volume_db < -30.0, "Au début du fondu, la nouvelle musique doit être presque muette (%.1f dB)" % nouveau.volume_db)
-	verifier(ancien.volume_db > -1.0, "Au début du fondu, l'ancienne doit être encore forte (%.1f dB)" % ancien.volume_db)
+	verifier(nouveau.volume_db - Sons.VOLUME_MUSIQUE_DB < -30.0, "Au début du fondu, la nouvelle musique doit être presque muette (%.1f dB)" % nouveau.volume_db)
+	verifier(ancien.volume_db - Sons.VOLUME_MUSIQUE_DB > -1.0, "Au début du fondu, l'ancienne doit être encore forte (%.1f dB)" % ancien.volume_db)
 	Sons.maj_fondu(1.0)                                            # À mi-chemin (1 s sur 2)...
-	verifier(absf(db_to_linear(nouveau.volume_db) - 0.5) < 0.05, "À mi-fondu, la nouvelle doit être à moitié (%.2f)" % db_to_linear(nouveau.volume_db))
-	verifier(absf(db_to_linear(ancien.volume_db) - 0.5) < 0.05, "À mi-fondu, l'ancienne doit être à moitié (%.2f)" % db_to_linear(ancien.volume_db))
+	verifier(absf(db_to_linear(nouveau.volume_db - Sons.VOLUME_MUSIQUE_DB) - 0.5) < 0.05, "À mi-fondu, la nouvelle doit être à moitié (%.2f)" % db_to_linear(nouveau.volume_db - Sons.VOLUME_MUSIQUE_DB))
+	verifier(absf(db_to_linear(ancien.volume_db - Sons.VOLUME_MUSIQUE_DB) - 0.5) < 0.05, "À mi-fondu, l'ancienne doit être à moitié (%.2f)" % db_to_linear(ancien.volume_db - Sons.VOLUME_MUSIQUE_DB))
 	Sons.maj_fondu(1.5)                                            # Fini.
-	verifier(nouveau.volume_db > -1.0, "Après le fondu, la nouvelle doit être à plein volume")
+	verifier(nouveau.volume_db - Sons.VOLUME_MUSIQUE_DB > -1.0, "Après le fondu, la nouvelle doit être à plein volume")
 	verifier(ancien.volume_db < -60.0 and not ancien.playing, "Après le fondu, l'ancienne doit être muette et arrêtée")
 	_fin(avant)
 
@@ -312,3 +312,8 @@ func test_juke_box() -> void:
 	verifier(not arbre().paused, "Le jeu ne reprend pas en fermant le juke-box")
 	village.free()
 	_fin(avant)
+
+
+# Rapport du 08/12 : la musique était trop forte (même à 10 %) par rapport aux bruitages : elle a une base plus basse.
+func test_musique_plus_basse_que_les_bruitages() -> void:
+	verifier(Sons.VOLUME_MUSIQUE_DB <= -10.0, "La musique n'a pas de volume de base plus bas que les bruitages")

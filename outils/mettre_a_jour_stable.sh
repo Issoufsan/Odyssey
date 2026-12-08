@@ -4,13 +4,13 @@
 # Claude le lance après chaque « git commit » d'une étape vérifiée (CLAUDE.md, liste de vérification, point 7).
 #
 # Les 3 dossiers (règle du 08/12, pour ne JAMAIS toucher la partie de l'utilisateur) :
-#   ../Odyssey_Verif  = copie de VÉRIFICATION : on y lance le jeu et les tests (sauvegardes à part : %APPDATA%/Odyssey_Verif) ;
+#   %LOCALAPPDATA%/Odyssey_verification = copie de VÉRIFICATION, cachée (pas une version du jeu) : on y lance le jeu et les tests (sauvegardes à part : %APPDATA%/Odyssey_Verif) ;
 #   ../Odyssey_Stable = la copie de l'utilisateur : on n'y lance JAMAIS de test (sauvegardes à part : %APPDATA%/Odyssey_Stable) ;
 #   Odyssey           = notre dossier de travail (sauvegardes : %APPDATA%/Godot/app_userdata/Odyssey).
 # La copie stable n'est mise à jour que si la vérification est parfaite ET si l'utilisateur ne joue pas à ce moment-là.
 cd "$(dirname "$0")/.." || exit 1                              # Le dossier du projet.
 STABLE="../Odyssey_Stable"                                    # La copie que l'utilisateur joue.
-VERIF="../Odyssey_Verif"                                      # La copie où l'on vérifie.
+VERIF="$LOCALAPPDATA/Odyssey_verification"                    # La copie où l'on vérifie (cachée, hors du dossier des projets).
 JOURNAL="outils/stable_journal.txt"                           # Ce qui s'est passé (date, version, raison).
 GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe"
 VERSION=$(git rev-parse --short HEAD)                         # L'enregistrement à copier.
@@ -26,7 +26,7 @@ preparer() {   # $1 = dossier de la copie, $2 = nom de son dossier de sauvegarde
   "$GODOT" --headless --path "$1" --editor --quit > /dev/null 2>&1
 }
 
-# 1) VÉRIFICATION dans ../Odyssey_Verif (jamais dans la copie de l'utilisateur).
+# 1) VÉRIFICATION dans la copie cachée (jamais dans la copie de l'utilisateur).
 [ -e "$VERIF/.git" ] || git clone -q "$(pwd)" "$VERIF" || { noter "⚠️ impossible de créer Odyssey_Verif"; exit 1; }
 preparer "$VERIF" "Odyssey_Verif" || { noter "⚠️ $VERSION : copie de vérification impossible"; exit 1; }
 ERREURS=$("$GODOT" --headless --path "$VERIF" --quit-after 300 2>&1 | grep -c "SCRIPT ERROR")   # Le jeu démarre-t-il proprement ?

@@ -13,7 +13,7 @@ const ROUGE := Color(0.90, 0.30, 0.25)         # Épuisé : marche forcée.
 const FOND := Color(0.10, 0.08, 0.06, 0.55)    # Le fond sombre (la partie vide).
 const RAYON := 5.0                             # Le rayon du cercle, en pixels du jeu.
 const EPAISSEUR := 2.0                         # L'épaisseur du trait.
-const PLACE_ROND := Vector2(14, -40)           # Où est le cercle : à droite de la tête du héros.
+const PLACE_ROND := Vector2(20, -46)           # Où est le cercle : à droite de la tête du héros, un peu écarté (rapport du 08/12 : « trop collé »).
 const VITESSE_FONDU := 3.0                     # Le cercle apparaît / disparaît en 1/3 de seconde.
 
 var endurance: Endurance = null                # L'endurance qu'on montre.

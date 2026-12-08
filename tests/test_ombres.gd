@@ -157,3 +157,25 @@ func test_rapide_avec_400_decors() -> void:
 	Horloge.heure = sauve
 	verifier(par_image < 0.5, "Les ombres coûtent trop cher à chaque image (%.3f ms)" % par_image)
 	print("    (ombres : liste de 400 en %.1f ms, %.4f ms par image)" % [recensement, par_image])
+
+
+# Rapport du 08/12 : pendant qu'une caisse glisse, son ombre restait en arrière (une 2e ombre entre le héros et la caisse).
+func test_ombre_suit_la_caisse_qui_glisse() -> void:
+	var zone := _zone_avec_ombres()
+	var ombres: Ombres = zone.get_node_or_null("Ombres")
+	if ombres == null:
+		verifier(false, "Pas de nœud d'ombres")
+		return
+	var caisse := ObjetMobile.poser_mobile(zone, "caisse", Vector2i(5, 8), "caisse", "Caisse")   # Une caisse...
+	ombres.recenser()
+	var siennes := ombres.porteurs.filter(func(p): return p["noeud"] == caisse) + ombres.contacts.filter(func(c): return c.get("noeud") == caisse)
+	verifier(siennes.size() == 1, "La caisse n'a pas d'ombre")
+	if siennes.size() != 1:
+		return
+	verifier(caisse.glisser(Vector2i.RIGHT), "La caisse ne glisse pas")   # ... poussée vers la droite...
+	caisse.avancer_glisse(0.25)                                  # ... à mi-chemin :
+	var bouge := caisse.position.x - (5 * 32)                    #   elle a bougé de tant de pixels...
+	verifier(bouge > 4, "La caisse n'a pas avancé")
+	egal(Ombres.deplacement(siennes[0]), Vector2(bouge, 0), "L'ombre de la caisse ne la suit pas pendant la glissade")
+	ombres._maj_mobiles()
+	verifier(ombres._glissait, "Les ombres ne sont pas redessinées pendant la glissade")

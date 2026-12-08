@@ -18,8 +18,9 @@ extends RefCounted    # De simples données (rien à dessiner).
 
 # Les fichiers de dialogues (chacun a un « const PERSONNAGES := {...} »). Ajouter ici un nouveau lieu.
 const FICHIERS := [
-	preload("res://jeu/dialogues/valcreux.gd"),   # Valcreux, les champs, la Lisière.
-	preload("res://jeu/dialogues/essai.gd"),      # Le bac à sable des dialogues.
+	preload("res://jeu/dialogues/valcreux.gd"),           # Valcreux, les champs, la Lisière.
+	preload("res://jeu/dialogues/essai.gd"),              # Le bac à sable des dialogues.
+	preload("res://jeu/dialogues/essai_compagnons.gd"),   # Le bac à sable des compagnons (Lysa).
 ]
 
 # Les moments de la journée (condition « moment ») : [heure de début, nom]. Avant 5 h 30 : « nuit ».

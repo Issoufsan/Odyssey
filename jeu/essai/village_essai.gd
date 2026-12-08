@@ -43,7 +43,11 @@ const SORTIES := [
 	["VersCombat", Rect2i(7, 19, 3, 1), COMBAT, Vector2i(1, 11), NOM_COMBAT],          # En bas à gauche (sud-ouest).
 	["VersPousser", Rect2i(0, 14, 1, 3), POUSSER, Vector2i(1, 11), NOM_POUSSER],       # À gauche, plus bas (ouest-sud-ouest).
 	["VersFaim", Rect2i(19, 0, 3, 1), FAIM, Vector2i(1, 11), NOM_FAIM],                # En haut, entre horaires et météo.
+	["VersCompagnons", Rect2i(29, 3, 1, 3), COMPAGNONS, Vector2i(1, 11), NOM_COMPAGNONS],   # À droite, au nord-est.
 ]
+const COMPAGNONS := "res://jeu/essai/bac_a_sable_compagnons.tscn"    # Le bac à sable des compagnons (Lysa).
+const NOM_COMPAGNONS := "Compagnons (Lysa)"
+const RETOUR_COMPAGNONS := Vector2i(28, 4)                           # Depuis les compagnons : à droite, juste à côté de la sortie.
 const FAIM := "res://jeu/essai/bac_a_sable_faim.tscn"              # Le bac à sable de la faim (héros et Sept).
 const NOM_FAIM := "Faim (héros et Sept)"
 const RETOUR_FAIM := Vector2i(20, 1)                               # Depuis la faim : en haut, juste sous la sortie.
@@ -113,6 +117,7 @@ func _ready() -> void:
 	Terrain.chemin(terre, [Vector2(1.5, 10.5), Vector2(1.5, 2.5), Vector2(5.5, 2.5), Vector2(5.5, -1)], 1.4)   # le sentier du nord-ouest (dialogues).
 	Terrain.chemin(terre, [Vector2(1.5, 10.5), Vector2(1.5, 15.5), Vector2(-1, 15.5)], 1.4)   # le sentier de l'ouest-sud-ouest (pousser et porter).
 	Terrain.chemin(terre, [Vector2(15.5, 2.5), Vector2(20.5, 2.5), Vector2(20.5, -1)], 1.4)   # le sentier du nord-nord-est (faim).
+	Terrain.chemin(terre, [Vector2(28.5, 10.5), Vector2(28.5, 4.5), Vector2(31, 4.5)], 1.4)   # le sentier de l'est-nord-est (compagnons).
 	Terrain.peindre(_couche("Terre"), terre, Terrain.TERRE)   # On peint toute la terre, avec de jolis bords.
 	super()                                            # La suite normale d'une zone (calques, tri...).
 	_sorties()                                         # D'abord les sorties (le panneau de direction les lit).
@@ -248,6 +253,7 @@ func texte_accueil() -> String:
 		NOM_COMBAT: "monstres, herbes, niveaux ; C = stats",
 		NOM_POUSSER: "caisses, objets à porter, énigme ; R",
 		NOM_FAIM: "jauges de faim, manger du sac, nourrir Sept ; M",
+		NOM_COMPAGNONS: "Lysa suit, parle, reçoit des cadeaux ; E",
 		NOM_ATELIER: "créer son personnage",
 		NOM_TAILLE: "E pour la changer",
 	}

@@ -66,6 +66,8 @@ var _calque_decors: Node2D            # Le calque où sont dessinées les ombres
 var _calque_persos: Node2D            # Le calque où sont dessinées les ombres des personnages.
 var _a_recenser := true               # Vrai = la liste des objets a changé : il faut la refaire.
 var _places_persos: Array[Vector2] = []  # Où étaient les personnages au dernier dessin (pour savoir s'ils ont bougé).
+var _mobiles: Array[ObjetMobile] = []   # Les objets qu'on peut pousser : leur ombre les suit pendant qu'ils glissent (rapport du 08/12).
+var _glissait := false                  # Vrai si un objet glissait à l'image d'avant (pour un dernier dessin à l'arrivée).
 
 
 # ------------------------------------------------------------------ LE SOLEIL (calcul pur, testé à part)
@@ -127,6 +129,7 @@ func _process(_delta: float) -> void:
 		recenser()                                               #   on la refait (une fois).
 	_maj_soleil(false)                                           # Le soleil a-t-il assez bougé ?
 	_maj_personnages()                                           # Un personnage a-t-il bougé ?
+	_maj_mobiles()                                               # Une caisse glisse-t-elle ?
 
 
 # Refait la liste des objets qui ont une ombre, et celle des personnages.
@@ -134,6 +137,7 @@ func recenser() -> void:
 	_a_recenser = false                                          # (C'est fait.)
 	porteurs.clear()                                             # On repart de zéro.
 	contacts.clear()
+	_mobiles.clear()
 	personnages.clear()
 	if zone == null:                                             # Pas de carte : rien à faire.
 		return
@@ -141,6 +145,8 @@ func recenser() -> void:
 	for enfant in zone.get_children():                           # Chaque objet de la carte...
 		if not enfant.is_inside_tree() or enfant.is_queued_for_deletion():  # (en train de partir : on l'ignore)
 			continue
+		if enfant is ObjetMobile:                                # Un objet qu'on pousse : on le suit à part (son ombre bouge avec lui).
+			_mobiles.append(enfant)
 		if enfant is Personnage and not enfant is MonstreCarte:  # Un personnage : ombre ronde (un monstre dessine la sienne, à sa taille).
 			personnages.append(enfant)
 		elif enfant is ObjetAuSol:                               # Un objet à ramasser (pomme, pain...) : une petite ombre à son pied.
@@ -162,6 +168,25 @@ func recenser() -> void:
 	_calque_decors.queue_redraw()                                # On redessine tout.
 	_places_persos.clear()                                       # (les personnages seront redessinés aussi)
 	_maj_personnages()
+
+
+# Pendant qu'une caisse glisse, ses ombres (soleil et contact) sont redessinées à chaque image, pour la suivre.
+func _maj_mobiles() -> void:
+	var glisse := false
+	for m in _mobiles:                                           # Chaque objet qu'on peut pousser :
+		if is_instance_valid(m) and m.en_glisse:                 #   s'il glisse en ce moment...
+			glisse = true
+	if glisse or _glissait:                                      # ... (ou glissait juste avant : dernier dessin, pile à l'arrivée)
+		_calque_decors.queue_redraw()                            # ... on redessine les ombres des décors.
+	_glissait = glisse
+
+
+# De combien un objet a bougé depuis le dernier recensement (zéro pour ce qui ne bouge pas).
+static func deplacement(entree: Dictionary) -> Vector2:
+	var n = entree.get("noeud")
+	if n == null or not is_instance_valid(n) or not entree.has("base"):
+		return Vector2.ZERO
+	return n.position - entree["base"]
 
 
 # Calcule le soleil de maintenant et redessine si l'ombre a assez bougé (force = toujours).
@@ -202,13 +227,13 @@ func _dessiner_decors() -> void:
 	for p in porteurs:                                           # Chaque objet qui a une ombre :
 		# La transformation : le pied reste en place ; plus on monte dans le dessin, plus on part de côté,
 		# et toute la hauteur est écrasée. (x reste x ; y devient « y x écrase » et décale x de « -y x penche ».)
-		_calque_decors.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-penche, ecrase), p["pied"]))
+		_calque_decors.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-penche, ecrase), p["pied"] + deplacement(p)))
 		_calque_decors.draw_texture_rect(p["texture"], p["rect"], false, NOIR)   # Sa silhouette floue, en noir.
 	_calque_decors.draw_set_transform_matrix(Transform2D.IDENTITY)              # (on remet la transformation normale)
 	for c in contacts:                                           # Les petits objets : une tache douce et aplatie à leur pied.
 		var largeur: float = c["largeur"]
 		var hauteur := minf(largeur * CONTACT_HAUTEUR, CONTACT_HAUTEUR_MAX)     # (aplatie, jamais trop haute)
-		var rect := Rect2(c["centre"] - Vector2(largeur, hauteur) / 2.0, Vector2(largeur, hauteur))   # Centrée sur le pied.
+		var rect := Rect2(c["centre"] + deplacement(c) - Vector2(largeur, hauteur) / 2.0, Vector2(largeur, hauteur))   # Centrée sur le pied (qui suit l'objet s'il glisse).
 		_calque_decors.draw_texture_rect(tache(), rect, false, NOIR)   # En noir (le groupe la rend transparente, comme les autres).
 
 
@@ -256,7 +281,7 @@ func _porteur_decor(d: Decor, planches: Dictionary) -> Dictionary:
 	if texture == null:                                          # Image illisible (ex : tests sans écran) :
 		texture = tache()                                        #   une tache ronde au pied, à la place.
 		rect = Rect2(coin.x, -region.size.y * 0.5, region.size.x, region.size.y * 0.5)
-	return {"noeud": d, "texture": texture, "rect": rect, "pied": pied}
+	return {"noeud": d, "texture": texture, "rect": rect, "pied": pied, "base": d.position}
 
 
 # Vrai si ce décor, trop petit pour une ombre de soleil, doit avoir une OMBRE DE CONTACT (une tache douce à son pied).
@@ -279,7 +304,7 @@ func _contact_decor(d: Decor) -> Dictionary:
 	var region := CatalogueDecors.region_de(d.type, d.variante)  # Le rectangle de son dessin.
 	var coin := d.coin_dessin(region)                            # Son coin haut-gauche (depuis la position).
 	var centre := d.position + Vector2(coin.x + region.size.x / 2.0, coin.y + region.size.y + CONTACT_DESCENTE - 1.0)   # Le milieu du bas de son dessin (un peu plus bas).
-	return {"centre": centre, "largeur": region.size.x * CONTACT_LARGEUR}
+	return {"centre": centre, "largeur": region.size.x * CONTACT_LARGEUR, "noeud": d, "base": d.position}
 
 
 # L'ombre d'une maison : un bloc flou de la taille du mur et du toit, posé au pied du mur.

@@ -125,6 +125,7 @@ const VOIX_PNJ := {
 	"Aldren": ["principal", 0.85],             # Le vieil Aldren : grave.
 }
 const VOLUME_BLIP_DB := -10.0                  # Le volume des blips (discrets).
+const VOLUME_MUSIQUE_DB := -12.0               # La musique, plus bas que les bruitages (rapport du 08/12 : « trop forte même à 10 % »).
 
 var lecteurs_musique: Array[AudioStreamPlayer] = []   # Les 2 lecteurs de musique (pour le fondu enchaîné).
 var lecteur_actif := 0                         # Le lecteur de la musique qui monte (ou qui joue).
@@ -302,7 +303,7 @@ func jouer_musique(fichier: String, duree := DUREE_FONDU_ZONE) -> void:
 		return
 	fichier_musique = fichier                                # La nouvelle musique voulue.
 	var ancien := lecteurs_musique[lecteur_actif]            # Le lecteur qui jouait jusque-là...
-	_volume_depart_ancien = db_to_linear(ancien.volume_db) if ancien.playing else 0.0   # (son volume à cet instant)
+	_volume_depart_ancien = db_to_linear(ancien.volume_db - VOLUME_MUSIQUE_DB) if ancien.playing else 0.0   # (son volume à cet instant, sans la base)
 	lecteur_actif = 1 - lecteur_actif                        # ... on passe à l'autre lecteur.
 	var nouveau := lecteurs_musique[lecteur_actif]           # Le lecteur de la nouvelle musique.
 	nouveau.stop()                                           # (Il jouait peut-être encore la fin d'un vieux fondu.)
@@ -327,8 +328,8 @@ func maj_fondu(delta: float) -> void:
 func _appliquer_fondu() -> void:
 	var nouveau := lecteurs_musique[lecteur_actif]           # La musique qui monte...
 	var ancien := lecteurs_musique[1 - lecteur_actif]        # ... et celle qui baisse.
-	nouveau.volume_db = linear_to_db(maxf(fondu, 0.0001))    # Volume « linéaire » de 0 à 1, en décibels.
-	ancien.volume_db = linear_to_db(maxf(_volume_depart_ancien * (1.0 - fondu), 0.0001))   # L'ancienne part de là où elle était.
+	nouveau.volume_db = linear_to_db(maxf(fondu, 0.0001)) + VOLUME_MUSIQUE_DB   # Volume « linéaire » de 0 à 1, en décibels (+ la base, plus basse).
+	ancien.volume_db = linear_to_db(maxf(_volume_depart_ancien * (1.0 - fondu), 0.0001)) + VOLUME_MUSIQUE_DB   # L'ancienne part de là où elle était.
 	if fondu >= 1.0:                                         # Fondu fini :
 		ancien.stop()                                        # l'ancienne s'arrête pour de bon.
 
