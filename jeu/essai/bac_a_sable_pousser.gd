@@ -24,6 +24,7 @@ const CASE_CAISSE_ENIGME := Vector2i(19, 14)                        # La caisse 
 const CASE_BOUTON := Vector2i(21, 12)                               # ... pour arriver sur le bouton.
 const ENCLOS := Rect2i(22, 2, 7, 6)                                 # L'enclos (cases 22 à 28, rangées 2 à 7) ; barrière en bas.
 const COLONNE_BARRIERE := 2                                         # La barrière (le portail) : 3 cases, depuis la 3e colonne de l'enclos.
+const MESSAGE_BARRIERE_FERMEE := "Fermé. La même rune est gravée sur le bouton au sol."
 
 # Les touches de ce bac à sable : toujours affichées en haut à droite, avec le nom du lieu (cadre commun aide_essai.gd).
 const AIDE_ESSAI := "Marche contre une caisse · E : soulever / poser\nCaisse sur le bouton : l'enclos s'ouvre · R : tout remettre"
@@ -33,6 +34,7 @@ var portables: Array[ObjetMobile] = []       # Les objets portables.
 var rocher: ObjetMobile                      # Le gros rocher.
 var bouton: BoutonSol                        # Le bouton au sol de l'énigme.
 var barriere: Decor                          # La barrière (le portail de l'enclos), qui s'ouvre avec le bouton.
+var rune_barriere: RuneBarriere              # La petite rune dessinée sur le battant de la barrière.
 var remise: Maison                           # La remise (sa porte sert à tester le refus en portant).
 var villageoise: Pnj                         # La villageoise (pareil).
 
@@ -111,6 +113,10 @@ func _enigme() -> void:
 		if morceau and morceau.type == "portail":
 			barriere = morceau
 			barriere.verrouiller(true)                              # Fermée à clé : le passage est bloqué, le battant ne s'ouvre pas.
+			barriere.texte_perso = MESSAGE_BARRIERE_FERMEE          # E devant la barrière fermée : explique le lien avec le bouton.
+			rune_barriere = RuneBarriere.new()                      # Petite rune éteinte sur le poteau de la barrière (même motif que le bouton).
+			rune_barriere.name = "RuneBarriere"
+			barriere.add_child(rune_barriere)
 	ObjetAuSol.poser_objet(self, "pomme", Vector2i(25, 4), "enigme_pomme")   # La récompense, dans l'enclos.
 
 
@@ -119,6 +125,9 @@ func ouvrir_barriere() -> void:
 	if barriere == null or not is_instance_valid(barriere) or not barriere.verrouille:   # Déjà ouverte : rien à faire.
 		return
 	barriere.verrouiller(false)                            # Plus fermée à clé : on passe par le milieu, comme un vrai portail.
+	barriere.texte_perso = ""                              # Plus de message « Fermé » une fois la barrière déverrouillée.
+	if rune_barriere != null and is_instance_valid(rune_barriere):
+		rune_barriere.allumer(true)                        # La rune de la barrière s'allume en or comme celle du bouton.
 	if Sons.has_method("jouer_effet"):
 		Sons.jouer_effet("porte_ouvrir", 1.0, 0.8)         # Un grincement de bois.
 	MessageFlottant.montrer(self, barriere.position + Vector2(48, -40), "La barrière s'ouvre !")
@@ -141,3 +150,34 @@ func _couche(nom: String) -> TileMapLayer:
 	c.z_index = -10                                    # Toujours sous les personnages.
 	add_child(c)
 	return c
+
+
+# La petite rune gravée sur la barrière (éteinte tant qu'elle est fermée, dorée dès qu'elle s'ouvre).
+class RuneBarriere extends Node2D:
+	var allumee := false                               # État de la rune : faux = éteinte, vrai = allumée en or.
+
+	func _ready() -> void:
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST   # Pixel net, comme BoutonSol.
+
+	# Allume ou éteint la rune et demande de la redessiner.
+	func allumer(oui: bool) -> void:
+		allumee = oui
+		if allumee:                                    # Allumée : la lueur dorée reste bien visible la nuit.
+			var brillant := CanvasItemMaterial.new()
+			brillant.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+			material = brillant
+		else:
+			material = null
+		queue_redraw()
+
+	# Dessine un petit sceau de pierre gravé sur le poteau droit de la barrière (toujours visible, même ouverte).
+	func _draw() -> void:
+		draw_rect(Rect2(62, -25, 11, 11), BoutonSol.PIERRE_SOMBRE)  # Le contour sombre du sceau sur le poteau droit.
+		draw_rect(Rect2(63, -24, 9, 9), BoutonSol.PIERRE)           # Le fond de pierre grise, comme la dalle au sol.
+		var encre := BoutonSol.RUNE_ALLUMEE if allumee else BoutonSol.RUNE_ETEINTE
+		draw_rect(Rect2(67, -23, 1, 7), encre)                      # Trait vertical de la rune.
+		draw_rect(Rect2(64, -20, 7, 1), encre)                      # Trait horizontal de la rune.
+		draw_rect(Rect2(65, -22, 1, 1), encre)                      # Quatre points aux coins, en écho à BoutonSol.
+		draw_rect(Rect2(69, -22, 1, 1), encre)
+		draw_rect(Rect2(65, -18, 1, 1), encre)
+		draw_rect(Rect2(69, -18, 1, 1), encre)

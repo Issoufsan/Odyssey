@@ -48,7 +48,7 @@
   - dialogues avec choix simples + petites voix ;
   - combat tour par tour 💬 (on repart de l'ancienne version, amélioré au bac à sable) : nom, niveau, barre de vie, éléments ;
   - le Système 💬 (j'ai la liberté ; version simple d'abord au bac à sable pour ton rapport) ;
-  - **3 cœurs** au début, qui augmentent ; **armures** de plusieurs classes avec bonus (comme Minecraft) ;
+  - **barre de vie façon Pokémon** pour tous, partout (remplace les cœurs, décidé le 08/12) ; **armures** de plusieurs classes avec bonus (comme Minecraft) ;
   - sac qui grandit (besace → sacs → stockage du Système) ; **ramasser des objets** ;
   - **coffres et bibliothèques** avec inventaire (prendre des livres, des objets), comme Minecraft 💬 (essentiel) ;
   - **améliorer les objets** avec des **minerais et matériaux récoltés** 💬 (plus d'Éclats, décidé le 2026-12-07) ;
@@ -112,6 +112,16 @@
 
 ---
 
+## ⏭️ PROCHAINES ÉTAPES (dans l'ordre, mises à jour à chaque étape)
+1. ⬜ **Écran de combat** au bac à sable (F4) : menu en croix à 2 niveaux (ZQSD, E, A retour, Tab objets, Échap fuir), barre de vie façon Pokémon, ordre des tours.
+2. ⬜ **Barre de vie partout** à la place des cœurs (aussi en haut à gauche, dehors).
+3. ⬜ **Compagnons** : ✅ bac à sable (Lysa suit, parle, cadeau, attendre) → ⬜ combat à plusieurs, **chef d'équipe**, onglet **« Équipe »** dans le grand menu (à confirmer).
+4. ⬜ **Personnages choisis** (Jin A, Lysa C, Sept AB1) posés au village d'essai ; puis d'autres propositions plus « manga » (Gemini).
+5. ✅ **Gemini** : Tab qui complète les commandes du terminal ; barrière de l'énigme plus claire (rune + message).
+6. ⬜ **Sons à choisir sur le site** (approche d'un PNJ, fatigue) ; ❓ comment l'**endurance** s'améliore.
+7. ⬜ **Grand menu (Tab)** façon bulle + **barre rapide (T)** ; **F = porter / poser**.
+8. ⬜ Petits restes : ombre du tas de rondins, lueur de l'ange, fusion dans `main`.
+
 ## 🔨 5. OÙ ON EN EST (version 0.1 « Valcreux vivant »)
 
 ### En ce moment
@@ -143,6 +153,8 @@
 ## 💡 IDÉES (pas encore décidées)
 
 > Ajoute ici tes idées : on décidera ensemble quand les faire.
+- (08/12) Effets lumineux : lampes qui s'allument et s'éteignent dans certains lieux et sur les routes ; améliorer les effets en général (au bac à sable d'abord ; pour plus tard ou le MODE AUTO).
+- (08/12) Histoire : propositions de Gemini pour Gorn et la Brèche Rouge, quand on reprendra l'histoire.
 - Une barre, pour recuperer de la force, pour courir. En gros, ne pas pouboir courir à l'infini, cela rendra le jeu plus réaliste?
 
 

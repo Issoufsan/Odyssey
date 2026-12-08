@@ -14,6 +14,35 @@ const FOND := Color(0.05, 0.05, 0.08, 0.92)                     # Le fond sombre
 const BORD := Color(0.78, 0.64, 0.38, 0.9)                      # Le contour doré, discret, comme les cadres du jeu.
 const OR := Color(0.95, 0.8, 0.45)                              # La couleur dorée de l'invite « > ».
 const TEXTE := Color(0.96, 0.93, 0.86)                          # La couleur du texte des réponses.
+const TEXTE_SUGGESTIONS := Color(0.84, 0.80, 0.68)              # La couleur plus douce de la liste sous la ligne.
+const ACCENTS_SOURCES := "àâäéèêëîïôöùûüç"                      # Lettres accentuées reconnues pour la recherche Tab.
+const ACCENTS_CIBLES := "aaaeeeeiioouuuc"                       # Équivalents sans accent pour comparer les préfixes.
+
+# Toutes les commandes reconnues, dans l'ordre alphabétique pour la complétion Tab.
+const COMMANDES: Array[String] = [
+	"affinite",
+	"aide",
+	"aller",
+	"drapeau",
+	"efface",
+	"endurance",
+	"heure",
+	"meteo",
+	"objet",
+	"pieces",
+	"soin",
+]
+# Les commandes qui attendent un mot après elles (Tab ajoute un espace après une complétion unique).
+const COMMANDES_AVEC_SUITE := ["affinite", "aller", "drapeau", "heure", "meteo", "objet", "pieces"]
+# Les PNJ connus qui n'ont pas encore d'entrée dans jeu/dialogues/ (pour compléter « affinite » partout).
+const PNJ_COMPLEMENTAIRES := [
+	"Bertrand",
+	"Brunn le forgeron",
+	"Le vieux Tobias",
+	"Margot Gaudin",
+	"Osric",
+	"Tessa",
+]
 
 # Tous les bacs à sable accessibles par « aller bac <nom> » : nom -> [scène, case d'arrivée, regard].
 const BACS := {
@@ -35,11 +64,16 @@ var lignes: Array[String] = []                                  # Les dernières
 var historique: Array[String] = []                              # Les commandes déjà tapées (Flèche haut).
 var index_historique := 0                                       # La place courante dans l'historique.
 var _pause_avant := false                                       # Le jeu était-il déjà en pause avant l'ouverture ?
+var _completions: Array[String] = []                            # Les propositions en cours lors d'appuis répétés sur Tab.
+var _completion_base := ""                                      # Le début de la ligne conservé avant le mot complété.
+var _completion_index := 0                                      # L'élément actuellement choisi dans _completions.
+var _completion_attendu := ""                                   # Le texte posé par Tab (pour détecter une retouche).
 
 var cadre: PanelContainer                                       # Le panneau ancré en bas de l'écran.
 var sortie: Label                                               # L'affichage des 8 dernières lignes de réponse.
 var invite: Label                                               # Le signe « > » devant la zone de saisie.
 var saisie: LineEdit                                            # Le champ où le développeur tape sa commande.
+var suggestions: Label                                          # La liste des possibilités affichée sous la ligne.
 
 
 # Renvoie le terminal déjà ouvert dans l'arbre (ou null s'il n'y en a pas).
@@ -100,6 +134,11 @@ func _input(event: InputEvent) -> void:
 		if get_viewport():                                      # Empêche le caractère « ² » de s'écrire ou le menu pause d'ouvrir.
 			get_viewport().set_input_as_handled()
 		return
+	if touche.keycode == KEY_TAB:                               # Tab : complétion sans jamais quitter le champ de texte.
+		completer_tab(-1 if touche.shift_pressed else 1)
+		if get_viewport():
+			get_viewport().set_input_as_handled()
+		return
 	if touche.keycode == KEY_UP:                                # Flèche haut : commande précédente.
 		historique_precedent()
 		if get_viewport():
@@ -109,6 +148,33 @@ func _input(event: InputEvent) -> void:
 		historique_suivant()
 		if get_viewport():
 			get_viewport().set_input_as_handled()
+
+
+# Complète la commande ou l'argument en cours avec Tab (pas = +1 pour Tab, -1 pour Maj+Tab).
+func completer_tab(pas := 1) -> void:
+	if saisie == null:                                          # Sécurité si l'interface n'est pas construite.
+		return
+	if saisie.is_inside_tree():                                 # Garde le focus dans le champ de texte.
+		saisie.grab_focus()
+	if _completions.size() > 1 and saisie.text == _completion_attendu:
+		_completion_index = posmod(_completion_index + pas, _completions.size())
+		_appliquer_suggestion(_completions[_completion_index], false)
+		_afficher_suggestions()
+		return
+	var analyse := _analyser_completion(saisie.text)            # Cherche ce qu'on peut compléter à cette position.
+	var candidats: Array[String] = analyse["candidats"]
+	if candidats.is_empty():                                    # Aucune proposition : on efface l'ancienne liste.
+		_reinitialiser_completion()
+		return
+	_completion_base = analyse["base"]
+	_completions = candidats
+	_completion_index = 0
+	if candidats.size() == 1:                                   # Une seule possibilité : on complète directement.
+		_appliquer_suggestion(candidats[0], bool(analyse["espace_si_unique"]))
+		_reinitialiser_completion()
+		return
+	_appliquer_suggestion(candidats[0], false)                  # Plusieurs possibilités : on pose la 1re...
+	_afficher_suggestions()                                     # ... et on montre la liste sous la ligne.
 
 
 # Ferme le terminal et rend l'état de pause d'avant son ouverture.
@@ -123,6 +189,7 @@ func fermer() -> void:
 
 # Remplit le champ avec la commande précédente de l'historique.
 func historique_precedent() -> void:
+	_reinitialiser_completion()                                 # Cache la liste Tab si on remonte dans l'historique.
 	if historique.is_empty():                                   # Rien dans l'historique : on ne fait rien.
 		return
 	if index_historique > 0:                                    # On recule d'un cran si possible.
@@ -133,6 +200,7 @@ func historique_precedent() -> void:
 
 # Avance vers la commande suivante de l'historique (ou vide le champ à la fin).
 func historique_suivant() -> void:
+	_reinitialiser_completion()                                 # Cache la liste Tab si on descend dans l'historique.
 	if historique.is_empty():                                   # Rien dans l'historique : rien à faire.
 		return
 	if index_historique < historique.size() - 1:                # Il reste une commande plus récente :
@@ -200,12 +268,20 @@ func _construire_interface() -> void:
 	saisie = LineEdit.new()                                     # Le champ de saisie de la commande.
 	saisie.size_flags_horizontal = Control.SIZE_EXPAND_FILL     # Prend toute la largeur restante.
 	saisie.placeholder_text = "Tape une commande (aide) · Échap ou ² pour fermer"
+	saisie.focus_next = ^"."                                    # Empêche Tab de déplacer le focus hors du champ.
+	saisie.focus_previous = ^"."                                # Empêche Maj+Tab de quitter aussi le champ.
 	saisie.add_theme_color_override(&"font_color", TEXTE)
 	saisie.add_theme_color_override(&"font_placeholder_color", Color(0.65, 0.62, 0.56, 0.7))
 	saisie.add_theme_stylebox_override(&"normal", _style_saisie())
 	saisie.add_theme_stylebox_override(&"focus", _style_saisie())
 	saisie.text_submitted.connect(_sur_validation)              # Appui sur Entrée : exécute la commande.
+	saisie.text_changed.connect(_sur_texte_modifie)             # Retouche manuelle : réinitialise la liste Tab.
 	ligne_saisie.add_child(saisie)
+	suggestions = Label.new()                                   # La liste des possibilités Tab, juste sous la ligne.
+	suggestions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Coupe proprement les longues listes sur 640 px.
+	suggestions.add_theme_color_override(&"font_color", TEXTE_SUGGESTIONS)
+	suggestions.visible = false                                 # Cachée tant qu'il n'y a pas plusieurs choix Tab.
+	colonne.add_child(suggestions)
 
 
 # Style sombre à bord doré du cadre du terminal.
@@ -242,14 +318,22 @@ func _appliquer_taille() -> void:
 	sortie.add_theme_font_size_override(&"font_size", taille)
 	invite.add_theme_font_size_override(&"font_size", taille)
 	saisie.add_theme_font_size_override(&"font_size", taille)
+	suggestions.add_theme_font_size_override(&"font_size", Reglages.police(8))
 
 
 # Appelé quand le développeur appuie sur Entrée dans le champ de saisie.
 func _sur_validation(texte: String) -> void:
+	_reinitialiser_completion()                                 # Cache les suggestions avant d'exécuter.
 	saisie.clear()                                              # Vide le champ immédiatement.
 	executer(texte)                                             # Exécute la commande tapée.
 	if not is_queued_for_deletion():                            # Garde le focus prêt pour la commande suivante.
 		saisie.grab_focus.call_deferred()
+
+
+# Appelé quand le développeur modifie le texte à la main.
+func _sur_texte_modifie(nouveau_texte: String) -> void:
+	if nouveau_texte != _completion_attendu:                    # Si la retouche ne vient pas de Tab...
+		_reinitialiser_completion()                             # ... on ferme la liste de suggestions.
 
 
 # Ajoute un texte à l'affichage en ne gardant que les 8 dernières lignes.
@@ -513,5 +597,151 @@ func _noms_bacs() -> Array[String]:
 	var noms: Array[String] = []                                # Tableau typé pour le tri.
 	for k: String in BACS.keys():
 		noms.append(k)
+	noms.sort()
+	return noms
+
+
+# ------------------------------------------------------------------ COMPLÉTION TAB
+
+# Applique la proposition choisie dans le champ et place le curseur à la fin.
+func _appliquer_suggestion(mot: String, avec_espace: bool) -> void:
+	var texte_final := _completion_base + mot + (" " if avec_espace else "")
+	_completion_attendu = texte_final                           # Mémorise pour distinguer Tab d'une frappe clavier.
+	saisie.text = texte_final
+	saisie.caret_column = texte_final.length()
+
+
+# Affiche la liste des choix sous la ligne en mettant l'élément actif entre crochets.
+func _afficher_suggestions() -> void:
+	var morceaux: Array[String] = []                            # Chaque choix mis en forme.
+	for i: int in _completions.size():
+		if i == _completion_index:
+			morceaux.append("[%s]" % _completions[i])           # Le choix actif est encadré de crochets.
+		else:
+			morceaux.append(_completions[i])
+	suggestions.text = "  ·  ".join(morceaux)
+	suggestions.visible = true
+
+
+# Vide l'état de complétion Tab et cache la liste sous la ligne.
+func _reinitialiser_completion() -> void:
+	_completions.clear()
+	_completion_base = ""
+	_completion_index = 0
+	_completion_attendu = ""
+	if suggestions != null:
+		suggestions.text = ""
+		suggestions.visible = false
+
+
+# Détermine la base, les candidats possibles et s'il faut ajouter un espace après complétion unique.
+func _analyser_completion(texte: String) -> Dictionary:
+	var sans_debut := texte.strip_edges(true, false)            # Enlève seulement les espaces au tout début.
+	var debut_marge := texte.substr(0, texte.length() - sans_debut.length())
+	var premier_espace := sans_debut.find(" ")
+	if premier_espace == -1:                                    # Pas encore d'espace : on complète la commande.
+		var cmds := _filtrer_prefixe(COMMANDES, sans_debut)
+		var espace := cmds.size() == 1 and cmds[0] in COMMANDES_AVEC_SUITE
+		return {"base": debut_marge, "candidats": cmds, "espace_si_unique": espace}
+	var cmd := sans_debut.substr(0, premier_espace).to_lower()  # Le nom de commande déjà tapé.
+	var base_cmd := debut_marge + sans_debut.substr(0, premier_espace + 1)
+	var apres_cmd := sans_debut.substr(premier_espace + 1)      # Tout ce qui suit le premier espace.
+	match cmd:
+		"meteo":
+			if not apres_cmd.contains(" "):
+				return {"base": base_cmd, "candidats": _filtrer_prefixe(_liste_meteo(), apres_cmd), "espace_si_unique": false}
+		"aller":
+			var espace2 := apres_cmd.find(" ")
+			if espace2 == -1:                                   # 1er mot après aller : village, valcreux ou bac.
+				var dests := _filtrer_prefixe(["village", "valcreux", "bac"], apres_cmd)
+				var espace_bac := dests.size() == 1 and dests[0] == "bac"
+				return {"base": base_cmd, "candidats": dests, "espace_si_unique": espace_bac}
+			var dest := apres_cmd.substr(0, espace2).to_lower()
+			var reste := apres_cmd.substr(espace2 + 1)
+			if dest == "bac" and not reste.contains(" "):       # 2e mot après aller bac : nom du bac.
+				var base_bac := base_cmd + apres_cmd.substr(0, espace2 + 1)
+				return {"base": base_bac, "candidats": _filtrer_prefixe(_noms_bacs(), reste), "espace_si_unique": false}
+		"objet":
+			if not apres_cmd.contains(" "):
+				return {"base": base_cmd, "candidats": _filtrer_prefixe(_noms_objets(), apres_cmd), "espace_si_unique": false}
+		"affinite":                                             # Accepte les noms de PNJ contenant des espaces.
+			return {"base": base_cmd, "candidats": _filtrer_prefixe(_noms_pnj(), apres_cmd), "espace_si_unique": true}
+		"drapeau":
+			var espace_drap := apres_cmd.find(" ")
+			if espace_drap == -1:                               # 1er mot : propose les drapeaux déjà posés si connus.
+				return {"base": base_cmd, "candidats": _filtrer_prefixe(_noms_drapeaux(), apres_cmd), "espace_si_unique": true}
+			var reste_drap := apres_cmd.substr(espace_drap + 1)
+			if not reste_drap.contains(" "):                    # 2e mot : oui ou non.
+				var base_drap := base_cmd + apres_cmd.substr(0, espace_drap + 1)
+				return {"base": base_drap, "candidats": _filtrer_prefixe(["oui", "non"], reste_drap), "espace_si_unique": false}
+	return {"base": "", "candidats": [] as Array[String], "espace_si_unique": false}
+
+
+# Filtre une liste selon un préfixe (sans tenir compte de la casse ni des accents).
+func _filtrer_prefixe(liste: Array[String], prefixe: String) -> Array[String]:
+	var ref := _normaliser(prefixe)
+	var resultat: Array[String] = []
+	for element: String in liste:
+		if _normaliser(element).begins_with(ref):
+			resultat.append(element)
+	return resultat
+
+
+# Met en minuscules et remplace les accents simples pour faciliter la complétion.
+func _normaliser(texte: String) -> String:
+	var bas := texte.to_lower()
+	for i: int in ACCENTS_SOURCES.length():
+		bas = bas.replace(ACCENTS_SOURCES[i], ACCENTS_CIBLES[i])
+	return bas
+
+
+# Renvoie la liste des temps reconnus par « meteo ».
+func _liste_meteo() -> Array[String]:
+	var liste: Array[String] = []
+	for t: String in Meteo.TEMPS:
+		liste.append(t)
+	liste.append("hasard")
+	return liste
+
+
+# Renvoie la liste triée des identifiants d'objets du catalogue.
+func _noms_objets() -> Array[String]:
+	var noms: Array[String] = []
+	for id: String in CatalogueObjets.OBJETS.keys():
+		noms.append(id)
+	noms.sort()
+	return noms
+
+
+# Renvoie la liste triée des noms de drapeaux actuellement enregistrés.
+func _noms_drapeaux() -> Array[String]:
+	var noms: Array[String] = []
+	for d: String in Dialogues.drapeaux.keys():
+		noms.append(d)
+	noms.sort()
+	return noms
+
+
+# Renvoie la liste triée de tous les PNJ connus (dialogues, quêtes, amitié et carte active).
+func _noms_pnj() -> Array[String]:
+	var vus := {}                                               # Dictionnaire pour éviter tout doublon.
+	for nom: String in PNJ_COMPLEMENTAIRES:
+		vus[nom] = true
+	for fichier in Dialogues.FICHIERS:                          # Tous les personnages ayant des dialogues.
+		var persos: Dictionary = fichier.PERSONNAGES
+		for nom: String in persos.keys():
+			vus[nom] = true
+	for nom: String in Amitie.valeurs.keys():                   # Ceux déjà modifiés par l'amitié.
+		vus[nom] = true
+	for nom: String in Amitie.rencontres.keys():                # Ceux déjà rencontrés en jeu.
+		vus[nom] = true
+	var jeu := _noeud_jeu()                                     # Ceux présents sur la carte active (ex : Aude, Sept).
+	if jeu != null and jeu.get("monde") != null and jeu.monde.zone != null:
+		for enfant: Node in jeu.monde.zone.get_children():
+			if enfant is Pnj and enfant.nom_affiche != "" and enfant.nom_affiche != "Villageois":
+				vus[enfant.nom_affiche] = true
+	var noms: Array[String] = []
+	for nom: String in vus.keys():
+		noms.append(nom)
 	noms.sort()
 	return noms

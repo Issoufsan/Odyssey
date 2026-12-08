@@ -341,8 +341,33 @@ func test_enigme_du_bac_a_sable() -> void:
 	egal(caisse.case_objet(), carte.CASE_BOUTON, "La caisse est sur le bouton")
 	verifier(carte.bouton.enfonce, "La caisse enfonce le bouton")
 	verifier(not carte.barriere.verrouille, "Le bouton déverrouille la barrière")
+	verifier(carte.rune_barriere != null and carte.rune_barriere.allumee, "La rune de la barrière s'allume quand elle s'ouvre")
+	verifier(not carte.barriere.est_interactif(), "Une fois ouverte, la barrière n'affiche plus le message « Fermé »")
 	verifier(carte.est_libre(passage), "Après le bouton, le passage est libre (et la clôture n'a pas de trou)")
 	verifier(not carte.est_libre(passage + Vector2i.LEFT) and not carte.est_libre(passage + Vector2i.RIGHT), "Les poteaux du portail bloquent toujours")
+
+
+# E devant la barrière fermée affiche le message explicatif, et la rune s'allume quand le bouton l'ouvre.
+func test_barriere_fermee_message_et_rune() -> void:
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer("res://jeu/essai/bac_a_sable_pousser.tscn", Vector2i(25, 8), Vector2i.UP, DOSSIER_HEROS)
+	await arbre().process_frame
+	var carte = monde.zone
+	var h := monde.heros
+	verifier(carte.rune_barriere != null and not carte.rune_barriere.allumee, "Au départ, la rune sur la barrière est éteinte")
+	egal(h.cible_devant(), carte.barriere, "Devant la barrière fermée, le héros la cible")
+	verifier(h.interagir(), "E devant la barrière fermée doit déclencher une interaction")
+	verifier(monde.dialogue.ouverte, "E devant la barrière fermée doit ouvrir le message")
+	egal(monde.dialogue.texte.text, carte.MESSAGE_BARRIERE_FERMEE, "Le message doit expliquer la rune et le bouton au sol")
+	monde.dialogue.avancer()                                     # Ferme le message.
+	await arbre().process_frame
+	var caisse: ObjetMobile = carte.caisses[carte.caisses.size() - 1]
+	for sens in [Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.UP, Vector2i.UP]:
+		caisse.glisser(sens)
+		caisse.avancer_glisse(1.0)
+	verifier(carte.rune_barriere.allumee, "La rune sur la barrière s'allume dès que la barrière s'ouvre")
+	egal(h.cible_devant(), null, "Une fois ouverte, E devant la barrière n'affiche plus de message")
 
 
 # Le bac à sable est relié au village d'essai (aller ET retour), et tout y est bien posé.

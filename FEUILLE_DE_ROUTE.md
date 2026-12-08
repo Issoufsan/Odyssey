@@ -13,25 +13,14 @@
 ---
 
 ## 📍 REPRISE (mis à jour à chaque étape : si Claude s'arrête d'un coup, tout est ici)
-- **Mise à jour :** 2026-12-08, 12:55. **Mode : DUO.** Gemini : 5 h ≈ 70 % (remise à zéro 14:17), semaine ≈ 43 %. ✅ Enregistré et **Odyssey_Stable à jour** (406/406 tests). Ce qui est prévu : **« 🗂️ LA LISTE »** plus bas. **QUOI TESTER** (`Jouer.bat`) : voir `RAPPORTS.md` (F2 : pousser/porter, Compagnons à l'est-nord-est).
-- **Branche git : `en-cours`** (pas encore fusionnée dans `main`). Tests : **406/406 réussis**.
+- **Mise à jour :** 2026-12-08, 12:55. **Mode : DUO.** Claude (12:55) : séance 52 % utilisée (remise à zéro 14:30), semaine 27 %. Gemini : 5 h ≈ 70 % (remise à zéro 14:17), semaine ≈ 43 %. ✅ Enregistré et **Odyssey_Stable à jour** (410/410 tests ; terminal Tab et barrière de l'énigme par Gemini, relus). Ce qui est prévu : `docs/OBJECTIF_V1.md`, « ⏭️ PROCHAINES ÉTAPES ». **QUOI TESTER** (`Jouer.bat`) : voir `RAPPORTS.md` (F2 : pousser/porter, Compagnons à l'est-nord-est).
+- **Branche git : `en-cours`** (pas encore fusionnée dans `main`). Tests : **410/410 réussis**.
 - **Monde vivant (en cours, une fonction à la fois) :** ✅ eau animée ; ✅ herbes qui s'écartent (plus visibles, dans le jeu) ; ✅ flaques après la pluie (bac à sable) ; ⬜ PNJ et météo. Puis ⬜ petits objets traversables ; ⬜ miroir de l'Atelier ; ⬜ pousser/porter. **Version à jouer : `../Odyssey_Stable/Jouer.bat`** (mise à jour à chaque étape vérifiée).
 - **Ensuite (décidé, MODE DUO) :** 1) finir l'inachevé ci-dessus et fusionner dans `main` ; 2) **pousser / porter** (bac à sable d'abord ; caisses, rochers, passages secrets, objets de quête, animaux, personnes ; pas de lancer) ; 3) menu du héros à onglets et le prologue d'après la nouvelle bible.
 
 ---
 
-## 🗂️ LA LISTE : ce qui est prévu, dans l'ordre (mise à jour à chaque étape)
-Quand tu demandes plusieurs choses à la fois, elles arrivent ici. Le détail complet : `docs/OBJECTIF_V1.md`.
-1. ⬜ **Écran de combat** au bac à sable (F4) : menu en croix à 2 niveaux (ZQSD, E, A retour, Tab objets, Échap fuir), barre de vie façon Pokémon, ordre des tours.
-2. ⬜ **Barre de vie partout** à la place des cœurs (aussi en haut à gauche, dehors).
-3. ⬜ **Compagnons** : ✅ bac à sable (Lysa suit, parle, cadeau, attendre) → ⬜ combat à plusieurs, **chef d'équipe**, onglet **« Équipe »** dans le grand menu (à confirmer).
-4. ⬜ **Personnages choisis** (Jin A, Lysa C, Sept AB1) posés au village d'essai ; puis d'autres propositions plus « manga » (Gemini).
-5. 🔨 **Gemini** : Tab qui complète les commandes du terminal ; barrière de l'énigme plus claire (rune + message).
-6. ⬜ **Sons à choisir sur le site** (approche d'un PNJ, fatigue) ; ❓ comment l'**endurance** s'améliore.
-7. ⬜ **Grand menu (Tab)** façon bulle + **barre rapide (T)** ; **F = porter / poser**.
-8. ⬜ Petits restes : ombre du tas de rondins, lueur de l'ange, fusion dans `main`.
-
-**💡 Idées pour plus tard (ou le MODE AUTO)** : effets lumineux (lampes qui s'allument et s'éteignent dans certains lieux et sur les routes), effets en général (au bac à sable d'abord) ; histoire : propositions de Gemini pour Gorn et la Brèche Rouge (quand on reprendra l'histoire).
+## 🗂️ CE QUI EST PRÉVU ET TES IDÉES → `docs/OBJECTIF_V1.md` (parties « ⏭️ PROCHAINES ÉTAPES » et « 💡 IDÉES »). Claude te le rappelle quand tu demandes plusieurs choses à la fois.
 
 ---
 
@@ -42,7 +31,7 @@ Quand tu demandes plusieurs choses à la fois, elles arrivent ici. Le détail co
 - « Odyssey_Verif : aucun intérêt de la cacher, je ne vois pas l'utilité, tes tests se font normalement sur Odyssey de base. »
   → ✅ Tu as raison, supprimée. Les tests se font dans `Odyssey`. Il n'y a plus que 2 dossiers (+ `Odyssey_Versions` à la v0.1). Ce qui reste de la correction : ta version stable a **ses propres sauvegardes** et on n'y lance jamais de test.
 - « Je te demande plusieurs choses en même temps : où as-tu gardé la liste des choses prévues et des idées ? Je ne les vois pas ici. »
-  → Elles étaient dans `docs/OBJECTIF_V1.md`, que tu n'ouvres pas : ma faute. ✅ Maintenant : **« 🗂️ LA LISTE »** juste au-dessus, toujours à jour, avec les idées. Tes demandes finies sont rangées dans les archives.
+  → Elles étaient dans `docs/OBJECTIF_V1.md`, que tu n'ouvres pas : ma faute. ✅ Maintenant (ta réponse) : tout reste dans `docs/OBJECTIF_V1.md` (« ⏭️ PROCHAINES ÉTAPES » et « 💡 IDÉES »), et je te le rappelle. Tes demandes finies sont rangées dans les archives.
 
 ---
 

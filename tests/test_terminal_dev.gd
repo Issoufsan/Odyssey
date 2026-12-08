@@ -357,3 +357,98 @@ func test_commande_inconnue() -> void:
 	t.fermer()
 	await arbre().process_frame
 	_restaurer_etat()
+
+
+# ------------------------------------------------------------------ COMPLÉTION TAB
+
+# Tab complète une commande unique (« met » -> « meteo ») et ne quitte jamais le champ de saisie.
+func test_tab_complete_commande_unique_et_garde_focus() -> void:
+	_sauver_etat()
+	var t := _creer_terminal()
+	await arbre().process_frame                                 # Laisse grab_focus.call_deferred s'appliquer.
+	verifier(t.saisie.has_focus(), "Le champ de saisie doit avoir le focus à l'ouverture")
+	t.saisie.text = "met"                                       # Préfixe unique de « meteo ».
+	t.get_viewport().push_input(_touche(KEY_TAB))               # Envoie vraiment Tab via le Viewport (focus_next testé).
+	await arbre().process_frame
+	egal(t.saisie.text.strip_edges(), "meteo", "Tab doit compléter « met » en « meteo »")
+	egal(t.saisie.text, "meteo ", "Tab doit ajouter un espace après « meteo » pour l'argument suivant")
+	verifier(not t.suggestions.visible, "Une complétion unique ne doit pas ouvrir la liste")
+	verifier(t.saisie.has_focus(), "Tab ne doit jamais sortir du champ de saisie")
+	t.saisie.text = "so"                                        # Commande sans argument : « soin ».
+	t._input(_touche(KEY_TAB))
+	egal(t.saisie.text, "soin", "Tab doit compléter « so » en « soin » sans espace inutile")
+	t.fermer()
+	await arbre().process_frame
+	_restaurer_etat()
+
+
+# Plusieurs possibilités : Tab montre la liste sous la ligne, et un 2e Tab passe à la suivante.
+func test_tab_liste_et_cycle() -> void:
+	_sauver_etat()
+	var t := _creer_terminal()
+	t.saisie.text = "a"                                         # 3 commandes commencent par « a » : affinite, aide, aller.
+	t._input(_touche(KEY_TAB))
+	verifier(t.suggestions.visible, "Plusieurs choix doivent afficher la liste sous la ligne")
+	verifier(t.suggestions.get_index() > t.saisie.get_parent().get_index(), "La liste doit se trouver sous la ligne de saisie")
+	for mot: String in ["affinite", "aide", "aller"]:
+		verifier(t.suggestions.text.contains(mot), "La liste doit contenir « %s »" % mot)
+	egal(t.saisie.text, "affinite", "Le 1er Tab doit poser la 1re possibilité")
+	t._input(_touche(KEY_TAB))                                  # 2e Tab : suivante.
+	egal(t.saisie.text, "aide", "Le 2e Tab doit passer à la possibilité suivante (« aide »)")
+	verifier(t.suggestions.text.contains("[aide]"), "La liste doit marquer la possibilité active")
+	t._input(_touche(KEY_TAB))                                  # 3e Tab : « aller ».
+	egal(t.saisie.text, "aller", "Le 3e Tab doit passer à « aller »")
+	t._input(_touche(KEY_TAB))                                  # 4e Tab : boucle au début.
+	egal(t.saisie.text, "affinite", "Tab doit revenir au début après la dernière possibilité")
+	t.fermer()
+	await arbre().process_frame
+	_restaurer_etat()
+
+
+# Tab complète les arguments : temps (meteo), lieux (aller / aller bac), objets (objet), PNJ (affinite), oui/non (drapeau).
+func test_tab_arguments_des_commandes() -> void:
+	_sauver_etat()
+	var t := _creer_terminal()
+	# meteo : temps
+	t.saisie.text = "meteo "
+	t._input(_touche(KEY_TAB))
+	verifier(t.suggestions.visible and t.suggestions.text.contains("pluie") and t.suggestions.text.contains("hasard"), "meteo + Tab doit lister les temps")
+	egal(t.saisie.text, "meteo clair", "1er Tab sur meteo doit proposer clair")
+	t._input(_touche(KEY_TAB))
+	egal(t.saisie.text, "meteo nuageux", "2e Tab sur meteo doit passer à nuageux")
+	t.saisie.text = "meteo o"
+	t._input(_touche(KEY_TAB))
+	egal(t.saisie.text, "meteo orage", "meteo o + Tab doit compléter en « meteo orage »")
+	# aller : lieux puis noms de bac
+	t.saisie.text = "aller "
+	t._input(_touche(KEY_TAB))
+	verifier(t.suggestions.visible and t.suggestions.text.contains("valcreux") and t.suggestions.text.contains("bac"), "aller + Tab doit lister les lieux")
+	t.saisie.text = "aller b"
+	t._input(_touche(KEY_TAB))
+	egal(t.saisie.text, "aller bac ", "aller b + Tab doit compléter en « aller bac  »")
+	t._input(_touche(KEY_TAB))
+	verifier(t.suggestions.visible and t.suggestions.text.contains("pousser"), "aller bac + Tab doit lister les bacs à sable")
+	t.saisie.text = "aller bac pou"
+	t._input(_touche(KEY_TAB))
+	egal(t.saisie.text, "aller bac pousser", "aller bac pou + Tab doit compléter en « aller bac pousser »")
+	# objet : identifiants du catalogue
+	t.saisie.text = "objet pot"
+	t._input(_touche(KEY_TAB))
+	egal(t.saisie.text, "objet potion_soin", "objet pot + Tab doit compléter en « objet potion_soin »")
+	# affinite : PNJ (y compris noms composés et sans accent)
+	t.saisie.text = "affinite Maître Al"
+	t._input(_touche(KEY_TAB))
+	egal(t.saisie.text, "affinite Maître Aldren ", "affinite doit compléter un nom composé de PNJ")
+	t.saisie.text = "affinite lena"
+	t._input(_touche(KEY_TAB))
+	egal(t.saisie.text, "affinite Léna ", "affinite doit retrouver un PNJ même sans accent")
+	# drapeau : oui / non en 2e argument
+	t.saisie.text = "drapeau porte_test "
+	t._input(_touche(KEY_TAB))
+	verifier(t.suggestions.visible and t.suggestions.text.contains("oui") and t.suggestions.text.contains("non"), "drapeau <nom> + Tab doit proposer oui et non")
+	egal(t.saisie.text, "drapeau porte_test oui", "1er Tab sur drapeau doit proposer oui")
+	t._input(_touche(KEY_TAB))
+	egal(t.saisie.text, "drapeau porte_test non", "2e Tab sur drapeau doit passer à non")
+	t.fermer()
+	await arbre().process_frame
+	_restaurer_etat()
