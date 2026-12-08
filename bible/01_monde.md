@@ -21,9 +21,9 @@ Elle glisse peu à peu vers une histoire plus sombre :
 
 | Élément | Choix |
 |---|---|
-| **Héros** | Apparence choisie par le joueur ; **muet**, il parle uniquement par des choix (2 ou 3 réponses). Son **prénom est demandé par Sept** après son réveil dans la crypte. |
-| **Combat** | Tour par tour tactique : attaques physiques, aptitudes du Système, affinités élémentaires, compagnons, boss à phases. |
-| **Progression** | Niveaux, points de statistiques, aptitudes martiales, amélioration et artisanat d'équipement. |
+| **Héros** | Apparence choisie par le joueur (arme et armure portées visibles sur lui) ; **muet**, il parle uniquement par des choix (2 ou 3 réponses). Son **prénom est demandé par Sept** après son réveil dans la crypte. |
+| **Combat** | Tour par tour tactique : attaques liées au type d'arme, sorts à PM, attaque spéciale, enchantements élémentaires, compagnons (avec **chef d'équipe**), boss à phases. |
+| **Progression** | Niveaux, points de statistiques, compétences apprises et maîtrise des armes, amélioration et enchantement avec des **minerais et matériaux récoltés** (plus d'Éclats). |
 | **Créatures** | Des monstres (ennemis, matériaux d'artisanat), pas de capture. Les compagnons sont des personnages humains ou mystérieux. |
 | **Ton & mise en scène** | Style **japonais / manga / JRPG** (*Jujutsu Kaisen*, *Frieren*, *Vinland Saga*, *Attack on Titan*, *Final Fantasy*). Silences parlants, petits gestes, contrastes entre moments légers et drames intenses. Aucune dérive science-fiction ou cyberpunk. |
 | **Choix & destin** | Les décisions clés (comme sauver le village ou poursuivre le boss à Valcreux) et les affinités changent le monde et le destin des personnages. |
@@ -82,7 +82,7 @@ Au Prologue et au Chapitre 1, le joueur ne connaît pas encore cette vérité. I
 
 ### Pas de quêtes « Rituels du Système »
 
-Le Système ne donne pas de quêtes quotidiennes imposées. Les récoltes et chasses se font **par besoin réel d'artisanat** : forger ou améliorer une arme, préparer des potions, stabiliser des défenses ou aider des habitants.
+Le Système ne donne pas de quêtes quotidiennes imposées. Les récoltes et chasses se font **par besoin réel d'artisanat** : forger, améliorer ou enchanter une arme (uniquement avec des **minerais et matériaux récoltés**, plus d'Éclats), préparer des potions, stabiliser des défenses ou aider des habitants.
 
 ---
 
@@ -148,18 +148,33 @@ Une attaque **forte** contre l'élément de la cible fait **×2** (« Super effi
 
 - Exemples du Val d'Aube : les **gobelins** sont de type **Plante** (faibles au Feu) ; les **loups** et la **Reine des Rats** sont de **Ténèbres** (faibles à la Lumière) ; le **Gardien des Chants** est de **Terre** (faible à Plante et Eau).
 - Plus tard, d'autres éléments pourront s'ajouter (Glace, Poison, Vent, Métal, Esprit...).
+- **Éléments = enchantements :** sans enchantement, une arme ordinaire n'a **ni élément ni effet** (Neutre). Certaines armes spéciales sont déjà enchantées ; pour les autres, on ajoute ou change l'enchantement d'une arme avec des ressources récoltées, chez le PNJ spécialisé.
 - Tableau dans le code : `jeu/combat/elements.gd`.
 
-### Vie et armures (inspiré de Minecraft)
+### Combat, armes, attaques et compagnons
 
-- **1 cœur = 20 PV** (un demi-cœur = 10 PV). Le héros commence avec **3 cœurs = 60 PV**.
-- Des objets rares et la progression ajoutent des cœurs (+20 PV chacun).
-- Les cœurs affichés sont arrondis au demi-cœur supérieur : tant qu'il reste 1 PV, on voit au moins un demi-cœur.
-- **Armures :** chaque point d'armure ajoute un **demi-cœur gris** et réduit les dégâts de **4 %** (20 points maximum = 10 cœurs gris = 80 % de dégâts en moins).
-- La vie reste perdue après un combat ; elle remonte doucement hors combat (1 PV toutes les 3 secondes), en dormant ou avec une potion. Après une défaite, le héros se réveille avec tous ses cœurs.
-- Dans le code : `jeu/systemes/etat_heros.gd` et `jeu/interface/rangee_coeurs.gd`.
+- **Début sans talent (Prologue / épée en bois) :** le héros ne possède que **2 attaques simples sans élément + Parade** (aucun sort élémentaire au départ).
+- **Déroulement :** combats au tour par tour sur écran séparé au décor du lieu (forêt, grotte, plaine…), placement face à face ou façon Pokémon selon la situation et les ennemis, avec **ordre des tours** toujours affiché en haut.
+- **Types d'actions (croix à 2 niveaux) :** **Arme** (attaques sans PM), **Sorts** (coûtent des **PM** : 12 PM au début, 4 PM par sort), **Défense** (« Se protéger ») et **Spéciale** (attaque spéciale qui se recharge après plusieurs coups). Menu **Objet** toujours accessible même sans potion ; **fuite** impossible contre un boss.
+- **Types d'armes et maîtrise :** chaque type d'arme (épée, lance, hache, arc…) a ses propres attaques ; changer d'arme change donc d'attaques, et la **maîtrise** permet d'en débloquer davantage.
+- **Compétences « apprise + maîtrise » :** certaines compétences, comme **Riposte** (après une Parade, chance de rendre le coup automatiquement puis de rejouer tout de suite), s'obtiennent en les apprenant auprès d'un PNJ et en utilisant l'arme (maîtrise).
+- **Effets et cibles :** attaques à plusieurs cibles et effets d'état (venin, brûlure, gel…).
+- **Compagnons et chef d'équipe :** le **chef d'équipe** est choisi hors combat ; **il marche devant et attaque en premier** au début du combat (ensuite l'Agilité décide de l'ordre des tours). Chaque compagnon suit le héros, a ses propres attaques, parle par choix, peut attendre, recevoir des soins et garder ou recevoir des objets.
+- **Équipement visible :** l'arme et l'armure portées par le héros se voient sur lui en exploration, dans le grand menu et pendant le combat.
 
-### Raretés d'équipement & L'Épée Scellée
+### Vie, armures et endurance
+
+- **Barre de vie (cœurs retirés partout) :** une **barre de vie façon Pokémon** (verte, jaune sous 50 %, rouge sous 25 %) remplace les cœurs pour **tout le monde** (héros, alliés, ennemis), **tout le temps** (en combat et dehors). Dehors, le héros voit aussi ses PV en chiffres et son armure. Les textes du jeu parlent en **PV** (« 20 PV » au lieu de « un cœur »).
+- **PV de départ et montée :** le héros commence avec **60 PV**. La vie maximale monte avec les **niveaux** et de **rares objets cachés** (+20 PV chacun), pour que la vie ne grimpe pas trop vite.
+- **Armures :** plusieurs classes d'armures existent avec des bonus. Chaque point d'armure réduit les dégâts de **4 %** (20 points maximum = 80 % de dégâts en moins).
+- **Récupération :** la vie reste perdue après un combat ; elle remonte doucement hors combat (1 PV toutes les 3 secondes), en dormant ou avec une potion. Après une défaite, le héros se réveille avec toute sa vie.
+- **Endurance :** courir (des ennemis peuvent poursuivre le héros), pousser ou porter des objets lourds (et plus tard nager ou grimper) consomment une **jauge d'endurance**, qui remonte en marchant ou à l'arrêt. Vide, elle impose une **marche forcée** (plus de course ni de poussée jusqu'à un tiers de jauge). Elle s'améliore temporairement par les **repas et objets**, et définitivement grâce à de **rares objets** (comme les réceptacles de Zelda).
+- Dans le code : `jeu/systemes/etat_heros.gd`.
+
+### Ressources, Raretés d'équipement & L'Épée Scellée
+
+- **Ressources et amélioration :** **pièces** (dès le début), **gemmes** (chapitres 1-2), **points de statistique/compétence** (via le Système), et **minerais et matériaux récoltés** pour forger, améliorer et enchanter l'équipement (**plus d'Éclats**).
+- **Raretés accessibles au Chapitre 1 :** rangs **1 à 4** (Commune à Épique) ; le rang 5 (Légendaire) reste scellé jusqu'au Chapitre 2+.
 
 | # | Couleur | Rareté | Remarque |
 |---|---|---|---|
@@ -179,6 +194,9 @@ Une attaque **forte** contre l'élément de la cible fait **×2** (« Super effi
 - **Feuille d'Enquête / Traces de Maëlys :** menu débloqué à la fin du Chapitre 1 pour suivre les indices sur cette femme mystérieuse.
 - **Limiteurs de progression :** la progression dans l'histoire est bloquée naturellement par le **niveau des boss** (qui encourage à explorer, récolter pour l'artisanat et trouver de meilleures armes) et par les **lettres de mission** reçues au bon moment (comme les appels dans GTA 6).
 - **Exploration libre maintenue :** les régions et leurs donjons ou boss optionnels (parfois bien plus difficiles que l'histoire principale) restent toujours explorables même après la fin du chapitre.
+- **Pousser, tirer et porter :** le héros peut pousser et tirer des caisses case par case pour résoudre des énigmes à runes (les gros rochers plus tard, avec une force ou un objet adapté à l'histoire), et porter des objets de quête, des animaux ou des personnes (marche plus lente, pas de course, pas d'entrée de porte ni de dialogue tant qu'on porte, **pas de lancer**).
+- **Monde vivant et météo :** la météo s'applique à tous les extérieurs (jamais à l'intérieur) ; sous la pluie, certains PNJ rentrent et d'autres changent d'allure et en parlent ; des flaques (3 tailles, surtout sur les chemins, quelques-unes sur l'herbe) apparaissent et sèchent selon le soleil et l'heure ; les hautes herbes s'écartent au passage ; tout objet posé a une ombre douce ; les monstres sont visibles sur la carte (+ rencontres dans les herbes hautes et donjons).
+- **Onglet « Liens » :** trié par palier et filtrable par lieu ; un personnage jamais rencontré reste caché.
 
 ---
 
