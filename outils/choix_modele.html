@@ -132,7 +132,9 @@ claude.use('db').then(db => {
     const sujet = f.dataset.sujet, etat = f.querySelector('.etat'), bouton = f.querySelector('.envoyer'), zone = f.querySelector('textarea');
     const doc = db.doc('reponses/' + sujet);
     doc.get().then(snap => {
-      if (snap.exists) {
+      if (snap.exists && snap.data().lu) {   // Réponse déjà lue et rangée par Claude : cadre vide pour les nouvelles propositions.
+        etat.textContent = 'Ta réponse du ' + (snap.data().date || '') + ' est rangée (page « Choix passés »).';
+      } else if (snap.exists) {             // Réponse pas encore lue : on la remontre.
         const d = snap.data();
         f.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === d.choix ? 'true' : 'false'));
         zone.value = d.remarque || '';

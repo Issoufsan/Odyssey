@@ -997,12 +997,12 @@ def maquette_perso(cle: str, textes: dict) -> str:
 
 
 # Trio Jin, Lysa, Sept côte à côte pour comparer une variante « manga » (assemblages LPC).
-def maquette_perso_trio(lettre: str, fiches: list) -> str:
+def maquette_perso_trio(lettre: str, fiches: list, motif: str = "manga") -> str:   # motif : « manga » ou « contraste ».
     h = ""
     for k, (cle, nom, desc) in enumerate(fiches):
         x = 20 + k * 315
         h += (f'<div style="position:absolute;left:{x + 70}px;top:14px;width:155px;height:40px;border-radius:8px;background:{OR};color:#120f1a;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center">{e(nom)}</div>'
-              f'<img src="images/personnages/{cle}_manga_{lettre}.png" alt="" style="position:absolute;left:{x + 17}px;top:66px;width:260px;height:260px;image-rendering:pixelated">'
+              f'<img src="images/personnages/{cle}_{motif}_{lettre}.png" alt="" style="position:absolute;left:{x + 17}px;top:66px;width:260px;height:260px;image-rendering:pixelated">'
               f'<p style="position:absolute;left:{x}px;top:368px;width:295px;margin:0;padding:10px;background:rgba(18,15,26,.92);border:2px solid {BORD};border-radius:6px;font-size:14px;line-height:1.35;color:#ece6d8">{e(desc)}</p>')
     return ecran('<div style="position:absolute;left:0;right:0;top:300px;bottom:0;background:#3d6b34"></div>' + h, "#6fa3c7", voile=False)
 
@@ -1121,6 +1121,38 @@ def proposition(lettre: str, titre: str, texte: str, maquette: str, etat: str = 
     return {"lettre": lettre, "titre": titre, "texte": texte, "maquette": maquette, "etat": etat, "options": options or [lettre]}
 
 
+# Les 3 personnages (tenues déjà choisies) pour la page du contraste.
+FICHES_CONTRASTE = [("jin", "Jin", "Allure A (choisie)."), ("lysa", "Lysa", "Allure C (choisie)."), ("sept", "Sept", "Allure AB1 (choisie).")]
+
+
+# Fabrique les 3 niveaux de contraste (A = tel quel, B = un peu plus, C = beaucoup + contours sombres) des allures choisies.
+def fabriquer_contraste() -> None:
+    from PIL import ImageEnhance                                         # Pour régler contraste et couleurs.
+    dossier = IMAGES / "personnages"                                     # Les images du site.
+    dossier.mkdir(exist_ok=True)
+    for cle, fichier in (("jin", "jin_A.png"), ("lysa", "lysa_C.png"), ("sept", "sept_AB1.png")):
+        base = Image.open(RACINE / "outils" / "choix_personnages" / fichier).convert("RGBA")   # L'allure choisie.
+        for lettre, force, couleur, contour in (("A", 1.0, 1.0, False), ("B", 1.25, 1.15, False), ("C", 1.5, 1.3, True)):
+            rvb = base.convert("RGB")                                    # Les couleurs sans la transparence.
+            rvb = ImageEnhance.Contrast(rvb).enhance(force)              # Plus de contraste...
+            rvb = ImageEnhance.Color(rvb).enhance(couleur)               # ... et des couleurs plus vives.
+            img = rvb.convert("RGBA")
+            img.putalpha(base.getchannel("A"))                           # On remet la transparence d'origine.
+            if contour:                                                  # Niveau C : on assombrit le bord du dessin.
+                px, alpha = img.load(), base.load()
+                l, h = img.size
+                for y in range(h):
+                    for x in range(l):
+                        if alpha[x, y][3] == 0:
+                            continue                                     # Pixel vide : rien à faire.
+                        bord = any(not (0 <= x + dx < l and 0 <= y + dy < h) or alpha[x + dx, y + dy][3] == 0
+                                   for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))   # Touche le vide = bord.
+                        if bord:
+                            r, g, b, a = px[x, y]
+                            px[x, y] = (r // 3, g // 3, b // 3, a)        # Contour très sombre.
+            img.save(dossier / f"{cle}_contraste_{lettre}.png")          # Ex. : jin_contraste_B.png.
+
+
 # Les choix passés, par sujet : (nom, date, ce qui est décidé, ta remarque).
 CHOIX_PASSES = [
     ("Menus et interface", [
@@ -1159,7 +1191,12 @@ CHOIX_PASSES = [
         ("Vie (ancien)", "06/12", "3 cœurs au départ : remplacé le 08/12 par la barre de vie.", ""),
     ]),
     ("Lieux", [
+        ("Les 3 forêts du CH1", "08/12", "Forêt de Valcreux, Vieille Route, Pierrelune et camp de Gorn : validées, utilisables dans différents lieux.", ""),
         ("Allure des lieux", "08/12", "Le Bois des Murmures (B) est le modèle : des lieux pleins et serrés, jamais des zones désertes.", "C'est ce genre de scénario qui sont réalisés, pas les zones déserts"),
+    ]),
+    ("Sons", [
+        ("Bulle « ! » des PNJ", "08/12", "B, note claire ; C (petit tic) ou d'autres sons pour les autres réactions.", "Si les PNJ ont plusieurs réactions, différents sons peuvent être utilisés"),
+        ("Endurance vide", "08/12", "C : aucun son, seulement la goutte.", "En attendant, on garde C"),
     ]),
     ("Menus", [
         ("Style des onglets", "08/12", "A : tout en sombre (fond sombre, bord doré), comme le sac.", ""),
@@ -1216,36 +1253,23 @@ def pages() -> list:
              proposition("✗", "Description sous le héros", "Non retenu : la description restait fixe sous le héros.", maquette_menu_sous_heros(), "non"),
          ]},
         {"id": "villages", "nom": "Villages", "titre": "Les lieux du chapitre 1 : forêts denses",
-         "intro": "D'après la bible (scènes vivantes, jamais désertes) : voici 3 zones boisées du CH1 avec leurs vrais objets LPC. Légende : CH1 = Chapitre 1, H1 = référence de l'histoire dans la bible.",
-         "choisir": [
-             proposition("A", "Forêt calme de Valcreux (CH1 · Prologue)", "H1 §5.1 : clairière boisée à l'aube, chênes serrés, plantes médicinales à cueillir, panneaux « Valcreux », Corin.", maquette_foret_ch1("foret_ch1_valcreux.png", "CH1 · Prologue | H1 §5.1 : Forêt calme de Valcreux", "Objets : chênes serrés, simples (herbes), buissons de baies, fleurs, souche, champignons, panneau."), options=["A me va"]),
-             proposition("B", "Vieille Route & Bois des Murmures (CH1 · Acte I)", "H1 §5.1–5.2 : sapins et vieux chênes, pilier couvert de lierre près de la Crypte, barrage de Gorn et ses gobelins.", maquette_foret_ch1("foret_ch1_route.png", "CH1 · Acte I | H1 §5.1–5.2 : Vieille Route & Bois des Murmures", "Objets : sapins serrés, pilier lierre/brisé, rochers, poteau, tonneaux, caisse, feu."), options=["B me va"]),
-             proposition("C", "Sous-bois de Pierrelune & Camp de Gorn (CH1 · Actes II–III)", "H1 §5.3–5.4 : arbres d'automne (fin d'été → automne), palissades pointues, caisses cerclées et matériel suspect.", maquette_foret_ch1("foret_ch1_pierrelune.png", "CH1 · Actes II–III | H1 §5.3–5.4 : Pierrelune & Camp de Gorn", "Objets : arbres dorés/roux, palissades, caisses cerclées, coffre, tas de bois, brasero, torche."), options=["C me va"]),
-         ],
+         "intro": "Validé le 08/12 : les 3 forêts ci-dessous pourront servir dans différents lieux du CH1. D'après la bible (scènes vivantes, jamais désertes) : voici 3 zones boisées du CH1 avec leurs vrais objets LPC. Légende : CH1 = Chapitre 1, H1 = référence de l'histoire dans la bible.",
          "faits": [
+             proposition("✓", "Validé le 08/12 · Forêt calme de Valcreux (CH1 · Prologue)", "H1 §5.1 : clairière boisée à l'aube, chênes serrés, plantes médicinales à cueillir, panneaux « Valcreux », Corin.", maquette_foret_ch1("foret_ch1_valcreux.png", "CH1 · Prologue | H1 §5.1 : Forêt calme de Valcreux", "Objets : chênes serrés, simples (herbes), buissons de baies, fleurs, souche, champignons, panneau."), "choisi"),
+             proposition("✓", "Validé le 08/12 · Vieille Route & Bois des Murmures (CH1 · Acte I)", "H1 §5.1–5.2 : sapins et vieux chênes, pilier couvert de lierre près de la Crypte, barrage de Gorn et ses gobelins.", maquette_foret_ch1("foret_ch1_route.png", "CH1 · Acte I | H1 §5.1–5.2 : Vieille Route & Bois des Murmures", "Objets : sapins serrés, pilier lierre/brisé, rochers, poteau, tonneaux, caisse, feu."), "choisi"),
+             proposition("✓", "Validé le 08/12 · Sous-bois de Pierrelune & Camp de Gorn (CH1 · Actes II–III)", "H1 §5.3–5.4 : arbres d'automne (fin d'été → automne), palissades pointues, caisses cerclées et matériel suspect.", maquette_foret_ch1("foret_ch1_pierrelune.png", "CH1 · Actes II–III | H1 §5.3–5.4 : Pierrelune & Camp de Gorn", "Objets : arbres dorés/roux, palissades, caisses cerclées, coffre, tas de bois, brasero, torche."), "choisi"),
+         
              proposition("✓", "B : le Bois des Murmures, le modèle", "Choisi le 08/12 : « c'est ce genre de lieux qu'il faut réaliser, pas des zones désertes ». Les lieux du CH1 seront aussi pleins et serrés que celui-ci.", captures("foret_murmures.png", dossier="forets"), "choisi"),
              proposition("✗", "A : la Forêt calme, trop vide", "Pas retenue telle quelle : trop clairsemée.", captures("foret_calme.png", dossier="forets"), "non"),
              proposition("✗", "C : les Terres basses, trop vides", "Pas retenues telles quelles : trop désertes.", captures("foret_basses.png", dossier="forets"), "non"),
          ]},
         {"id": "objets", "nom": "Objets", "titre": "Les objets", "bientot": "Les icônes des vêtements et armures (tête, corps, jambes, pieds, bague, collier) pour le grand menu ; les couleurs des raretés."},
-        {"id": "personnages", "nom": "Personnages", "titre": "Les personnages : versions plus « manga »",
-         "intro": "Nouvelles propositions plus « manga / anime » (coupes LPC plus marquées, contrastes, silhouettes nettes), en gardant les règles de la bible (gros sac et foulard rouge pour Jin, capuche marine de Lysa au CH1, cheveux blancs et yeux dorés de Sept). Tu peux choisir A, B, C ou « Mélange / autre » (ex. : Jin A, Lysa B, Sept A).",
+        {"id": "personnages", "nom": "Personnages", "titre": "Les personnages : quel CONTRASTE ?",
+         "intro": "Ici, on ne choisit PAS les habits : ce sont tes tenues déjà choisies (Jin A, Lysa C, Sept AB1), les mêmes sur A, B et C. On choisit seulement le CONTRASTE (couleurs plus vives, contours plus sombres). Le contraste choisi s'appliquera à TOUS les personnages du jeu, PNJ compris.",
          "choisir": [
-             proposition("A", "Shōnen contrasté", "Jin à cheveux roux hérissés + bandeau noir et veste rouge ; Lysa écharpe sombre + cape usée ; Sept longs cheveux JRPG + collier.", maquette_perso_trio("A", [
-                 ("jin", "Jin A", "Cheveux hérissés roux vif, bandeau noir, veste rouge, foulard rouge, gros sac carré."),
-                 ("lysa", "Lysa A", "Capuche marine (CH1), mèche swoop, écharpe sombre, cape usée, armure cuir, brassards."),
-                 ("sept", "Sept A", "Très longs cheveux blancs (relm_xlong), yeux dorés, surjupe verte et collier."),
-             ])),
-             proposition("B", "Anime net et vif", "Jin coupe swoop carotte + veste à col ; Lysa tabard fendu marine ; Sept queue de cheval haute + mantelet vert.", maquette_perso_trio("B", [
-                 ("jin", "Jin B", "Coupe swoop carotte, veste col relevé charbon, foulard rouge, gros sac carré."),
-                 ("lysa", "Lysa B", "Capuche marine (CH1), tabard long marine, gants cuir, double ceinture, carquois."),
-                 ("sept", "Sept B", "Queue haute JRPG blanche (relm_ponytail), mantelet vert, robe blanche fendue."),
-             ])),
-             proposition("C", "Fantasy expressif", "Jin coupe mi-longue + petite cape bordeaux ; Lysa cape à bord doré ; Sept coupe héroïne + tabard forêt.", maquette_perso_trio("C", [
-                 ("jin", "Jin C", "Coupe ébouriffée, bandeau + petite cape bordeaux, tunique lacée, foulard rouge."),
-                 ("lysa", "Lysa C", "Capuche marine (CH1), cape à bord or, tunique fendue charbon, yeux dorés."),
-                 ("sept", "Sept C", "Coupe sara blanche, tabard vert forêt, ceinture or, petite cape assortie."),
-             ])),
+             proposition("A", "Comme maintenant", "Les couleurs LPC d'origine, sans changement.", maquette_perso_trio("A", FICHES_CONTRASTE, motif="contraste")),
+             proposition("B", "Un peu plus contrasté", "Couleurs un peu plus vives et ombres plus marquées : plus « anime » sans changer le style.", maquette_perso_trio("B", FICHES_CONTRASTE, motif="contraste")),
+             proposition("C", "Très contrasté", "Couleurs vives et contours sombres bien nets, façon manga.", maquette_perso_trio("C", FICHES_CONTRASTE, motif="contraste")),
          ],
          "faits": [
              proposition("✓", "Jin : A", "Choisi le 08/12.", maquette_perso("jin", {"A": "Cheveux roux hérissés, foulard rouge, gros sac carré : le rival vif et franc."}), "choisi"),
@@ -1253,18 +1277,18 @@ def pages() -> list:
              proposition("✓", "Lysa : C", "Choisi le 08/12 : elle garde sa capuche au chapitre 1.", maquette_perso("lysa", {"C": "Cheveux blonds, yeux violets, bustier lavande : douce et curieuse."}), "choisi"),
          ]},
         {"id": "sons_pnj", "nom": "Sons : PNJ", "titre": "Son à l'approche d'un PNJ (bulle « ! »)",
-         "intro": "Rapport du 08/12 : le « bong » actuel quand un villageois te remarque est à changer. Écoute chaque proposition (et compare avec le son actuel) puis choisis A, B, C ou « aucun son » en remarque.",
-         "choisir": [
-             proposition("A", "« Plic » léger", "Court et doux, discret même quand on passe près de plusieurs villageois.", maquette_son_pnj("pnj_A_pluck.ogg", "A — Plic léger (pluck_001)", "Doux, court, sans résonance forte.")),
-             proposition("B", "Note claire de bulle", "Son vif et propre façon jeu de rôle quand la bulle « ! » apparaît.", maquette_son_pnj("pnj_B_select.ogg", "B — Note claire (select_004)", "Net et lisible, proche d'une bulle classique.")),
-             proposition("C", "Petit « tic » feutré", "Très court, presque comme un bruissement léger.", maquette_son_pnj("pnj_C_switch.ogg", "C — Petit tic feutré (switch_002)", "Très discret, ne coupe pas la musique.")),
+         "intro": "Choisi le 08/12 : B pour la bulle « ! », C (ou d'autres sons) pour les autres réactions des PNJ. Rapport du 08/12 : le « bong » actuel quand un villageois te remarque est à changer. Écoute chaque proposition (et compare avec le son actuel) puis choisis A, B, C ou « aucun son » en remarque.",
+         "faits": [
+             proposition("A", "« Plic » léger", "Court et doux, discret même quand on passe près de plusieurs villageois.", maquette_son_pnj("pnj_A_pluck.ogg", "A — Plic léger (pluck_001)", "Doux, court, sans résonance forte."), "non"),
+             proposition("B", "Note claire de bulle", "Son vif et propre façon jeu de rôle quand la bulle « ! » apparaît.", maquette_son_pnj("pnj_B_select.ogg", "B — Note claire (select_004)", "Net et lisible, proche d'une bulle classique."), "choisi"),
+             proposition("C", "Petit « tic » feutré", "Très court, presque comme un bruissement léger.", maquette_son_pnj("pnj_C_switch.ogg", "C — Petit tic feutré (switch_002)", "Très discret, ne coupe pas la musique."), "choisi"),
          ]},
         {"id": "sons_fatigue", "nom": "Sons : fatigue", "titre": "Son quand l'endurance est vide (goutte 💧)",
-         "intro": "Rapport du 08/12 : « Le son quand le perso est fatigué de courir : à changer ou enlever ? ». Écoute A et B, ou choisis C pour garder uniquement la goutte 💧 sans bruit.",
-         "choisir": [
-             proposition("A", "Souffle court", "Un léger souffle d'air quand la jauge tombe à zéro.", maquette_son_fatigue("fatigue_A_souffle.wav", "A — Souffle léger (35_Miss_Evade_02)", "Imite une petite expiration d'effort.")),
-             proposition("B", "Baisse douce", "Une note descendante très courte pour signaler la marche forcée.", maquette_son_fatigue("fatigue_B_baisse.ogg", "B — Baisse douce (drop_002)", "Signal discret de jauge vide.")),
-             proposition("C", "Aucun son (visuel seul)", "Pas de bruit : on voit seulement la goutte 💧, « Trop fatigué… » et le rond rouge.", maquette_son_fatigue("", "C — Aucun son", "Silencieux : laisse la musique et les bruits de pas tranquilles.", silencieux=True), options=["C (Aucun son)"]),
+         "intro": "Choisi le 08/12 : C, aucun son (comme piste pour plus tard : dans Zelda Breath of the Wild, le héros halète et la jauge clignote en rouge). Rapport du 08/12 : « Le son quand le perso est fatigué de courir : à changer ou enlever ? ». Écoute A et B, ou choisis C pour garder uniquement la goutte 💧 sans bruit.",
+         "faits": [
+             proposition("A", "Souffle court", "Un léger souffle d'air quand la jauge tombe à zéro.", maquette_son_fatigue("fatigue_A_souffle.wav", "A — Souffle léger (35_Miss_Evade_02)", "Imite une petite expiration d'effort."), "non"),
+             proposition("B", "Baisse douce", "Une note descendante très courte pour signaler la marche forcée.", maquette_son_fatigue("fatigue_B_baisse.ogg", "B — Baisse douce (drop_002)", "Signal discret de jauge vide."), "non"),
+             proposition("C", "Aucun son (visuel seul)", "Pas de bruit : on voit seulement la goutte 💧, « Trop fatigué… » et le rond rouge.", maquette_son_fatigue("", "C — Aucun son", "Silencieux : laisse la musique et les bruits de pas tranquilles.", silencieux=True), "choisi"),
          ]},
         {"id": "plus_tard", "nom": "Plus tard", "titre": "Plus tard : pistes de réalisme (à préparer sans urgence)",
          "intro": "Pour préparer la suite sans ralentir le chapitre 1 : vent, sol mouillé et traces, lumière des fenêtres, expressions des personnages, saisons, animations (s'asseoir, manger). Choisis par quoi préparer un petit essai en bac à sable plus tard.",
@@ -1313,6 +1337,7 @@ def fabriquer() -> None:
     (IMAGES / "personnages").mkdir(exist_ok=True)
     for f in (RACINE / "outils" / "choix_personnages").glob("*.png"):
         (IMAGES / "personnages" / f.name).write_bytes(f.read_bytes())   # Les allures faites par Gemini.
+    fabriquer_contraste()                                                # Les 3 niveaux de contraste (page Personnages).
     (IMAGES / "combats").mkdir(exist_ok=True)
     for f in (RACINE / "captures" / "combats").glob("*.png"):   # Les vraies captures des combats (outils/captures/combats.tscn).
         (IMAGES / "combats" / f.name).write_bytes(f.read_bytes())
