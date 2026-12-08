@@ -254,6 +254,8 @@ static func type_de_contact(qui_engage: String, case_monstre: Vector2i, regard_m
 func _verifier_contact(h: Personnage) -> bool:
 	if en_mouvement or h.en_mouvement:                     # (Seulement entre deux pas : les cases sont sûres.)
 		return false
+	if h is Heros and h.bloque():                          # Le héros soulève ou pose un objet : on attend la fin de son geste.
+		return false
 	var e := h.case - case
 	if absi(e.x) + absi(e.y) != 1:                         # Pas collés : pas de contact.
 		return false

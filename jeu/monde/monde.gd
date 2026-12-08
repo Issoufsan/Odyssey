@@ -145,6 +145,7 @@ func _installer(cible: Variant, case: Vector2i, regard: Vector2i) -> void:
 	_maj_lumiere()
 	_allumer_eclairages(Horloge.est_nuit())
 	_annoncer_lieu(zone.nom_de_la_zone)
+	AideEssai.montrer(self, zone)                          # Dans un bac à sable : le nom du lieu et ses touches, toujours affichés.
 	zone_changee.emit(zone)
 
 

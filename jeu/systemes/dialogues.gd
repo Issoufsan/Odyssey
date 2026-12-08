@@ -177,7 +177,7 @@ static func lancer(boite: BoiteDialogue, pnj: Pnj) -> bool:
 	var e: Dictionary = t["donnees"]
 	if pnj.marchand != "" and not e.has("choix"):                # Un marchand sans question : répliques + boutique.
 		return false
-	Amitie.rencontrer(nom)                                       # Le héros lui a parlé : plus « Inconnu ».
+	Amitie.rencontrer(nom, lieu)                                 # Le héros lui a parlé : plus « Inconnu » (et on retient où).
 	if e.get("une_fois", false):
 		vus[t["cle"]] = true                                     # (Une conversation « une seule fois » : notée.)
 	_ouvrir(boite, pnj, e, t["cle"], lieu)

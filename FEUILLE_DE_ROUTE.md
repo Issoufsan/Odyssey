@@ -13,7 +13,7 @@
 ---
 
 ## 📍 REPRISE (mis à jour à chaque étape : si Claude s'arrête d'un coup, tout est ici)
-- **Mise à jour :** 2026-12-08, 00:55. **Mode : DUO.** 🔨 **EN COURS : agent odyssey-dev code pousser/porter** (bac à sable `jeu/essai/bac_a_sable_pousser`, pas encore relu ni enregistré). Ensuite : relire son travail, puis lancer Gemini sur les corrections du rapport. **Gemini : 5 h = 0 %, remise à zéro à 01:59 (heure locale)** ; semaine 55 % (remise le 14/12 à 15:59). Rapport du 08/12 lu (réponses dans `RAPPORTS.md`). **Décidé : en parallèle** : Claude code **pousser / porter** (bac à sable d'abord) ; Gemini (après 01:59) fait les petites corrections du rapport, relues par Claude : Échap (fenêtre Système + pause), nom du bac à sable + aide des touches toujours affichés, météo dans tous les lieux dehors (le bac météo reste pour voir ses effets sur la carte), ombres sous tout ce qui est posé, chat (ombre/position), enclos (portillon qui s'ouvre, mannequins qui bougent). En attente : flaques (plus grandes/variées, sur l'herbe), herbes plus serrées, onglet Liens trié/filtres. **Drive pas à jour** (manque H8 + décisions combat) : seulement quand tu le dis.
+- **Mise à jour :** 2026-12-08, 03:40. **Mode : AUTO (depuis 02:35).** Gemini 5 h ≈ 85 % (remise 06:59), semaine ≈ 50 %. Claude (/usage à 02:15) : séance 55 % (remise 04:10). ✅ FAIT (pas encore enregistré) : corrections pousser/porter du rapport Gemini (`rapports_gemini/relecture_2026-12-08.md`) ; cadre d'aide en haut à gauche sous les cœurs + H ; onglet Liens (tri par amitié + filtre par lieu de 1re rencontre, E change le lieu ; sauvegardé) ; Gemini : flaques réalistes (3 tailles, un peu sur l'herbe, séchage selon soleil/nuit) + herbes hautes en touffes serrées (relu) ; **ENDURANCE** (`jeu/personnages/endurance.gd`, `jeu/interface/jauge_endurance.gd`) : courir/pousser/porter fatiguent, vide = marche forcée jusqu'au tiers + 💦, rond près du héros OU barre sous la vie (Échap > Réglages > Endurance). Tests ciblés OK. 🔨 Vérification complète lancée 03:40. ENSUITE : regarder captures (cadre d'aide, herbes, flaques), commit/push, liste « quoi tester ». À trier plus tard dans le rapport images : planches « flottantes », lampadaires « éteints » la nuit, roue du moulin sur l'herbe, nénuphars sur la berge.
 - **Branche git : `en-cours`** (pas encore fusionnée dans `main`). Tests : **347/347 réussis**.
 - ✅ **ÉTAPE 1** : agents arrêtés, rien relancé.
 - ✅ **ÉTAPE 2 : Claude + Gemini.** `sh outils/gemini.sh "tâche" [rapide|precis|gros|orchestre] [plan|accept-edits]` ; règles de Gemini dans `GEMINI.md` ; suivi en direct (fenêtre « Suivi Gemini », `outils/gemini_journal.txt`) ; commit/push interdits à Gemini. ✅ Skill Godot (godot-dev, sans serveur) pour Claude et Gemini. ✅ Agents : Claude = code + structure (`odyssey-dev`) ; Gemini = écrivain, testeur, visuel, ressources, aide-code. ✅ Suivi détaillé + quota + chien de garde.
@@ -25,6 +25,20 @@
 ---
 
 ## 📬 1. TES DEMANDES POUR CLAUDE (écris ici)
+
+- le fichier commence à etre long, à ranger.
+- Pousser / porter : quelle touche leur assigner, car E ne peut pas tout faire. A, F sont libres.
+  → ✅ Décidé : F = porter / poser ; pousser = marcher contre. ⬜ À coder.
+- Tab pour un accès rapide à l'inventaire, mais T pour accéder à l'équipement, etc.
+  → ✅ Décidé : Tab = barre rapide, T = grand menu. ⬜ À coder.
+- Avoir un terminal (comme dans Minecraft) pour le développeur, et les tests ? Commandes à définir, changement de météo plus précis, etc.
+  → ✅ Décidé : touche ², développement seulement. ⬜ À coder (je proposerai la liste des commandes).
+- Rajouter la faim ? Nourrir Sept et les animaux de compagnie ; idée à tester, pas forcément dans la v1.
+  → ✅ Décidé : essai au bac à sable seulement. ⬜ Plus tard.
+- Quand on court, on se fatigue ?
+  → Ce n'était pas enregistré. ✅ Décidé : jauge d'endurance (les ennemis qui poursuivent). ⬜ Bac à sable d'abord.
+- En combat, quel facteur limite le nombre de fois qu'on peut répéter la même attaque ? Ici, seulement 3 fois.
+  → Ce sont les PM : 12 PM au début, 4 par sort (le Coup d'épée est illimité). ✅ Décidé : PM + attaque spéciale rechargée après plusieurs coups + attaques à plusieurs cibles + effets (venin, feu, gel). ⬜ Avec le nouvel écran de combat.
 
 > Écris une ligne ci-dessous. Claude répond dessous (→), puis la range dans `docs/DECISIONS.md` ou `archives/ARCHIVES.md`.
 

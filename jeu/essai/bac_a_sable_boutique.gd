@@ -9,6 +9,7 @@
 #                           3 = tout recommencer (quête, stock, amitié).
 
 extends Zone
+const AIDE_ESSAI := "1 : +50 pièces · 2 : amitié +1 · 3 : tout recommencer"   # Les touches de ce bac à sable, toujours affichées en haut à droite (aide_essai.gd).
 
 const TUILES := preload("res://jeu/monde/tuiles_exterieur.tres")   # Les tuiles LPC.
 const BAC_A_SABLE := preload("res://jeu/essai/bac_a_sable.gd")      # (pour sa fonction « sortie vers le village d'essai »)
@@ -32,6 +33,7 @@ var garde: Pnj                                                      # Maëlle.
 
 func _init() -> void:
 	nom_de_la_zone = "Bac à sable : boutique et journal (test)"   # Le nom affiché en arrivant.
+	meteo = "village"                                  # Dehors : la météo marche ici aussi (décision du 08/12 ; F11 la force).
 	for nom in ["Sol", "Obstacles"]:                    # Les deux calques que zone.gd cherche par leur nom.
 		var couche := TileMapLayer.new()
 		couche.name = nom

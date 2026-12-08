@@ -176,8 +176,11 @@ func test_pnj_sans_horaire_inchange() -> void:
 	egal(promeneur.case, Vector2i(6, 17), "Sans horaire, le PNJ doit rester là où on l'a posé au chargement")
 	verifier(promeneur.visible and promeneur.dedans == null, "Sans horaire, le PNJ est dehors même la nuit")
 	var depart := promeneur.case
-	_simuler(zone, 15.0)
-	verifier(promeneur.case != depart, "Sans horaire, le PNJ ne se promène plus")
+	var a_bouge := false                                   # (Il se promène au hasard : il peut revenir sur sa case de départ,
+	for seconde in 15:                                     #  donc on regarde s'il a bougé AU MOINS UNE FOIS en 15 s ; avant : test parfois raté.)
+		_simuler(zone, 1.0)
+		a_bouge = a_bouge or promeneur.case != depart
+	verifier(a_bouge, "Sans horaire, le PNJ ne se promène plus")
 	egal(promeneur.etape, -1, "Sans horaire, aucune étape ne doit être suivie")
 	verifier(promeneur.visible and promeneur.dedans == null, "Sans horaire, le PNJ ne doit jamais rentrer")
 	# Un PNJ immobile (se_promene = faux) sans horaire : il ne bouge pas, quelle que soit l'heure.

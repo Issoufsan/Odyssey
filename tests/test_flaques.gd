@@ -1,8 +1,8 @@
 # test_flaques.gd : LES FLAQUES D'EAU APRÈS LA PLUIE (jeu/monde/flaques.gd et bac_a_sable_meteo.gd).
-# On vérifie : l'apparition progressive pendant la pluie (dehors seulement) ; le placement uniquement sur la terre
-# libre (jamais sur l'herbe, l'herbe haute, l'eau, les ponts, les maisons ni les objets) ; les ronds de gouttes
-# pendant la pluie ; le dessin pixel art bleu-gris semi-transparent avec reflet qui rétrécit ; et le séchage
-# complet en 1 à 2 heures de jeu (Horloge) après la pluie.
+# On vérifie : l'apparition progressive pendant la pluie (dehors seulement) ; les 3 tailles (petite, moyenne, grande) ;
+# le placement surtout sur la terre libre et environ 1 sur 6 sur l'herbe rase (jamais sur l'herbe haute, l'eau,
+# les ponts, les maisons ni les objets) ; les ronds de gouttes ; le dessin pixel art bleu-gris avec reflet ;
+# et la vitesse de séchage selon la météo et Horloge (soleil de jour, nuageux, brouillard, nuit, arrêt s'il repleut).
 
 extends TestBase   # Hérite des outils de vérification communs à tous les tests.
 
@@ -136,15 +136,18 @@ func test_exclusions_terrain_ponts_maisons_objets() -> void:   # Vérifie toutes
 	maison.position = Vector2(12, 9) * Personnage.TAILLE_CASE   # Son mur couvre x = 12..14, y = 6..8 (en pleine terre).
 	zone.add_child(maison)                                   # Posée dans la carte.
 	var tonneau: Decor = Decor.poser(zone, "tonneau", Vector2i(16, 7), 0)   # Un décor bloquant sur la terre.
+	var touffe_haute: Decor = Decor.poser(zone, "herbe_haute", Vector2i(14, 7), 0)   # Une touffe de haute herbe sur la terre.
 	var pomme: ObjetAuSol = ObjetAuSol.poser_objet(zone, "pomme", Vector2i(15, 7), "essai_flaque")   # Un petit objet posé au sol.
 	zone.obstacles.set_cell(Vector2i(17, 7), 0, Vector2i(16, 2))   # Un obstacle brut sur le calque Obstacles.
 	var passant := Pnj.new()                                 # Un villageois debout sur le chemin de terre :
 	ajouter(zone, passant, Vector2i(5, 7))                   # un personnage, lui, n'est pas un obstacle définitif au sol.
 	var f: Flaques = _flaques_de(zone)                       # Le système de flaques.
 	f.recenser_cases()                                       # On force le recensement complet de la carte.
-	verifier(not f.case_autorisee(Vector2i(2, 1)), "L'herbe rase hors chemin ne doit pas recevoir de flaque")   # Herbe.
+	verifier(not f.est_sur_terre(Vector2i(2, 1)), "L'herbe rase hors chemin ne doit pas être comptée comme terre")   # Pas terre.
+	verifier(f.est_sur_herbe_rase(Vector2i(2, 1)), "L'herbe rase libre doit être reconnue comme herbe rase")   # Herbe rase.
 	for c_h: Vector2i in herbe_haute.get_used_cells():       # Chaque case peinte en herbe haute :
 		verifier(not f.case_autorisee(c_h), "L'herbe haute (%s) ne doit pas recevoir de flaque" % [c_h])   # Refusée.
+	verifier(touffe_haute != null and not f.case_autorisee(Vector2i(14, 7)), "Une touffe d'herbe haute ne doit pas avoir de flaque")   # Touffe exclue.
 	for c_e: Vector2i in calque_eau.get_used_cells():        # Chaque case peinte en eau :
 		verifier(not f.case_autorisee(c_e), "L'eau (%s) ne doit pas recevoir de flaque" % [c_e])   # Refusée.
 	for c_p: Vector2i in pont.cases_tablier():               # Chaque case du tablier du pont :
@@ -209,10 +212,15 @@ func test_sechage_en_une_a_deux_heures_de_jeu() -> void:   # Ce test DOIT échou
 	Meteo.forcee = "pluie"                                   # une averse de nuit...
 	_avancer_secondes(f, 10.0)                               # fait naître des flaques,
 	verifier(not f.flaques.is_empty(), "Des flaques doivent naître aussi sous une pluie de nuit")   # nées,
+	for flaque: Dictionary in f.flaques:                     # On part de flaques bien remplies :
+		flaque["taille"] = 1.0                               # toutes pleines à la fin de l'averse.
 	Meteo.forcee = "clair"                                   # puis le ciel se dégage à 23 h 12,
-	Horloge.avancer(2.0)                                     # 2 heures passent (il est 01 h 12 le lendemain) :
+	Horloge.avancer(2.0)                                     # 2 heures passent (il est 01 h 12 le lendemain, encore la nuit) :
 	f._process(0.05)                                         # mise à jour après minuit.
-	egal(f.flaques.size(), 0, "Le séchage en 2 h doit fonctionner même quand minuit passe")   # Sec après minuit.
+	verifier(not f.flaques.is_empty() and float(f.flaques[0]["taille"]) < 1.0, "La nuit, les flaques sèchent plus lentement qu'en plein jour")   # Rétrécissent sans finir en 2 h.
+	Horloge.avancer(3.0)                                     # 3 heures de nuit en plus (5 h au total, il est 04 h 12) :
+	f._process(0.05)                                         # mise à jour finale avant l'aube.
+	egal(f.flaques.size(), 0, "Le séchage de nuit doit finir sans erreur même quand minuit passe")   # Sec après minuit.
 	zone.free()                                              # Nettoyage de la carte.
 	_rendre()                                                # Restauration de l'état global.
 
@@ -303,3 +311,106 @@ func test_bac_a_sable_meteo_integre_les_flaques() -> void:   # Vérifie l'intég
 		egal(f.flaques.size(), 0, "Au bac à sable météo, +2 h par temps clair doit sécher toutes les flaques")   # Tout a séché.
 	bac.free()                                               # On referme le bac à sable météo.
 	_rendre()                                                # On restaure l'état global.
+
+
+# ------------------------------------------------------------------ 3 TAILLES, HERBE RASE (~1/6) ET SÉCHAGE SELON LA MÉTÉO
+
+# Vérifie les 3 tailles (petite, moyenne, grande), la part (~1/6) sur herbe rase, et la vitesse de séchage selon météo/heure.
+func test_tailles_herbe_rase_et_sechage_selon_meteo() -> void:   # Contrôle les 3 gabarits, l'herbe rase et le séchage météo.
+	_garder()                                                # On fige l'Horloge (10 h, jour) et la Météo.
+	for forme: int in Flaques.CUVETTES.size():               # Pour chacune des 6 formes de cuvette :
+		var img_p: Image = Flaques.texture_flaque(forme, 4, 0).get_image()   # petite flaque pleine,
+		var img_m: Image = Flaques.texture_flaque(forme, 4, 1).get_image()   # moyenne flaque pleine,
+		var img_g: Image = Flaques.texture_flaque(forme, 4, 2).get_image()   # grande flaque pleine.
+		var px_p: int = _compter_pixels_visibles(img_p)      # Nombre de pixels visibles (petite).
+		var px_m: int = _compter_pixels_visibles(img_m)      # Nombre de pixels visibles (moyenne).
+		var px_g: int = _compter_pixels_visibles(img_g)      # Nombre de pixels visibles (grande).
+		verifier(px_p < px_m and px_m < px_g, "Forme %d : les 3 tailles doivent être distinctes (%d < %d < %d)" % [forme, px_p, px_m, px_g])   # Ordre strict.
+		verifier(_verifier_couleurs_flaque(img_p), "Forme %d (petite) : palette bleu-gris + reflet attendue" % forme)   # Couleurs OK.
+		verifier(_verifier_couleurs_flaque(img_g), "Forme %d (grande) : palette bleu-gris + reflet attendue" % forme)   # Couleurs OK.
+	var zone := Zone.new()                                   # Grande carte d'essai avec chemin large et herbe rase :
+	zone.meteo = "village"                                   # météo activée,
+	zone.exterieur = true                                    # en extérieur.
+	var sol := TileMapLayer.new()                            # Calque d'herbe rase de fond.
+	sol.name = "Sol"                                         # Nom attendu par Zone.
+	sol.tile_set = TUILES                                    # Les tuiles LPC.
+	for x: int in 30:                                        # Sur 30 colonnes :
+		for y: int in 20:                                    # et 20 rangées :
+			sol.set_cell(Vector2i(x, y), 0, Vector2i(22, 3)) # herbe rase partout au sol.
+	zone.add_child(sol)                                      # Ajouté à la Zone.
+	var obs := TileMapLayer.new()                            # Calque Obstacles vide.
+	obs.name = "Obstacles"                                   # Nom attendu par Zone.
+	obs.tile_set = TUILES                                    # Les tuiles LPC.
+	zone.add_child(obs)                                      # Ajouté à la Zone.
+	var couche_terre := _ajouter_calque(zone, "Terre")       # Chemin de terre bien large pour générer ~25 flaques :
+	var coins_terre: Dictionary = {}                         # coins du chemin,
+	Terrain.chemin(coins_terre, [Vector2(2, 10.0), Vector2(27, 10.0)], 4.5)   # large allée de terre au centre,
+	Terrain.peindre(couche_terre, coins_terre, Terrain.TERRE)   # peinte avec bords naturels.
+	var calque_herbe_haute := _ajouter_calque(zone, "HerbeHaute")   # Zone d'herbe haute interdite aux flaques :
+	var coins_hh: Dictionary = {}                            # coins d'herbe haute,
+	Terrain.tache(coins_hh, Vector2(6, 4), Vector2(2.5, 2.0), 1)   # tache d'herbe haute,
+	Terrain.peindre(calque_herbe_haute, coins_hh, Terrain.HERBE_HAUTE)   # peinte.
+	var f := Flaques.new()                                   # Le nœud Flaques à tester.
+	zone.add_child(f)                                        # Ajouté à la Zone.
+	lanceur.add_child(zone)                                  # Carte montée dans l'arbre de test.
+	var meteo := zone.get_node_or_null("Meteo") as Meteo     # Nœud Meteo de la Zone :
+	if meteo != null:                                        # s'il existe :
+		meteo.set_process(false)                             # on pilote Meteo.forcee manuellement.
+	f.set_process(false)                                     # Le test pilote Flaques._process directement.
+	Meteo.forcee = "pluie"                                   # Il pleut longtemps pour remplir la carte :
+	_avancer_secondes(f, 45.0)                               # ~25 flaques apparaissent.
+	var gabarits_vus: Dictionary = {}                        # Pour vérifier que les 3 tailles sont bien tirées au sort.
+	var nb_terre: int = 0                                    # Nombre de flaques posées sur les chemins de terre.
+	var nb_herbe: int = 0                                    # Nombre de flaques posées sur l'herbe rase.
+	for flaque: Dictionary in f.flaques:                     # Pour chaque flaque créée :
+		var c: Vector2i = flaque["case"]                     # sa case,
+		gabarits_vus[int(flaque["gabarit"])] = true          # on note sa catégorie de taille (0, 1 ou 2),
+		if f.est_sur_terre(c):                               # si elle est sur la terre :
+			nb_terre += 1                                    # comptée en terre,
+		elif f.est_sur_herbe_rase(c):                        # si elle est sur l'herbe rase :
+			nb_herbe += 1                                    # comptée en herbe rase,
+		verifier(not calque_herbe_haute.get_used_cells().has(c), "Aucune flaque ne doit aller sur l'herbe haute")   # Interdit.
+	egal(gabarits_vus.size(), 3, "Les 3 tailles de flaques (petite, moyenne, grande) doivent apparaître")   # 3 gabarits présents.
+	verifier(nb_terre > nb_herbe and nb_herbe >= 1, "Surtout sur la terre (%d) et quelques-unes sur l'herbe rase (%d)" % [nb_terre, nb_herbe])   # Répartition.
+	var part_herbe: float = float(nb_herbe) / float(maxi(1, nb_terre + nb_herbe))   # Part réelle sur l'herbe rase.
+	verifier(part_herbe >= 0.04 and part_herbe <= 0.40, "La part sur herbe rase doit rester proche de 1/6 (%.2f)" % part_herbe)   # Environ 1/6.
+	var cible: Dictionary = f.flaques[0]                     # On mesure la vitesse de séchage sur une flaque pleine :
+	var duree_ref: float = float(cible["duree_sechage"])     # sa durée de référence au soleil de jour.
+	Horloge.heure = 10.0                                     # Plein jour :
+	f._derniere_heure_totale = float(Horloge.jour) * 24.0 + Horloge.heure   # on cale le repère de l'horloge sur 10 h 00.
+	Meteo.forcee = "clair"                                   # grand soleil :
+	cible["taille"] = 1.0                                    # 1) Soleil de jour (clair, 10 h) :
+	Horloge.avancer(0.4)                                     # +0,4 h :
+	f._process(0.05)                                         # mise à jour :
+	var perte_clair_jour: float = 1.0 - float(cible["taille"])   # quantité évaporée au soleil.
+	cible["taille"] = 1.0                                    # 2) Temps nuageux de jour (nuageux, 10 h 24) :
+	Meteo.forcee = "nuageux"                                 # ciel couvert :
+	Horloge.avancer(0.4)                                     # +0,4 h :
+	f._process(0.05)                                         # mise à jour :
+	var perte_nuageux: float = 1.0 - float(cible["taille"])  # quantité évaporée sous les nuages.
+	cible["taille"] = 1.0                                    # 3) Brouillard de jour (brouillard, 10 h 48) :
+	Meteo.forcee = "brouillard"                              # brouillard humide :
+	Horloge.avancer(0.4)                                     # +0,4 h :
+	f._process(0.05)                                         # mise à jour :
+	var perte_brouillard: float = 1.0 - float(cible["taille"])   # quantité évaporée dans le brouillard.
+	Horloge.heure = 23.0                                     # 4) Nuit claire (23 h) :
+	f._derniere_heure_totale = float(Horloge.jour) * 24.0 + Horloge.heure   # on cale le repère sur 23 h 00 sans saut.
+	Meteo.forcee = "clair"                                   # ciel dégagé la nuit :
+	cible["taille"] = 1.0                                    # flaque remise pleine,
+	Horloge.avancer(0.4)                                     # +0,4 h de nuit :
+	f._process(0.05)                                         # mise à jour :
+	var perte_nuit: float = 1.0 - float(cible["taille"])     # quantité évaporée la nuit.
+	verifier(perte_clair_jour > perte_nuageux, "Le soleil de jour (%.3f) doit sécher plus vite que les nuages (%.3f)" % [perte_clair_jour, perte_nuageux])   # Soleil > nuageux.
+	verifier(perte_nuageux > perte_brouillard, "Un temps nuageux (%.3f) doit sécher plus vite que le brouillard (%.3f)" % [perte_nuageux, perte_brouillard])   # Nuageux > brouillard.
+	verifier(perte_clair_jour > perte_nuit and perte_nuit > 0.0, "La nuit (%.3f) doit sécher plus lentement que le jour (%.3f)" % [perte_nuit, perte_clair_jour])   # Jour > nuit.
+	verifier(is_equal_approx(perte_clair_jour, 0.4 / duree_ref), "Au soleil de jour, la vitesse de séchage doit être de 1,0")   # Référence exacte.
+	cible["taille"] = 0.45                                   # 5) Arrêt du séchage s'il repleut :
+	Horloge.heure = 11.0                                     # en plein jour,
+	f._derniere_heure_totale = float(Horloge.jour) * 24.0 + Horloge.heure   # on cale le repère sur 11 h 00.
+	Meteo.forcee = "pluie"                                   # il se remet à pleuvoir !
+	egal(f.vitesse_sechage(), 0.0, "S'il repleut, la vitesse de séchage doit tomber à 0")   # Vitesse nulle.
+	Horloge.avancer(1.0)                                     # 1 heure passe sous la pluie :
+	f._process(0.05)                                         # mise à jour sous la pluie :
+	verifier(float(cible["taille"]) > 0.45, "S'il repleut, la flaque ne doit plus sécher mais regrossir (%.2f)" % float(cible["taille"]))   # Regrossit au lieu de sécher.
+	zone.free()                                              # Nettoyage de la carte de test.
+	_rendre()                                                # Restauration de l'Horloge et de la Météo.

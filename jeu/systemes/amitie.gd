@@ -43,12 +43,14 @@ const PHRASES := {
 
 static var valeurs := {}      # Nom affiché du personnage -> son amitié (absent = DEPART).
 static var rencontres := {}   # Nom affiché -> vrai : le héros lui a déjà parlé (sinon : « Inconnu »).
+static var lieux := {}        # Nom affiché -> le lieu de la 1re rencontre (« Valcreux », « La Lisière »...) : filtre du journal.
 
 
 # Remet tout le monde à 5 et oublie les rencontres (nouvelle partie, tests). Les dialogues aussi.
 static func reinitialiser() -> void:
 	valeurs.clear()                                              # Plus personne n'est noté : tous à 5.
 	rencontres.clear()                                           # Personne n'a encore parlé au héros.
+	lieux.clear()                                                # (ni nulle part)
 	Dialogues.reinitialiser()                                    # Ni drapeaux, ni choix déjà vus.
 
 
@@ -71,8 +73,37 @@ static func ajouter(nom: String, points: int) -> int:
 
 
 # Le héros a parlé à ce personnage : il n'est plus « Inconnu ».
-static func rencontrer(nom: String) -> void:
+# lieu : où ils se parlent (gardé seulement la 1re fois : c'est là qu'on l'a rencontré).
+static func rencontrer(nom: String, lieu := "") -> void:
 	rencontres[nom] = true
+	if lieu != "" and not lieux.has(nom):                        # La 1re rencontre avec un lieu connu :
+		lieux[nom] = lieu                                        #   on retient où.
+
+
+# Le lieu de la 1re rencontre (« Ailleurs » s'il n'est pas connu).
+static func lieu_de_rencontre(nom: String) -> String:
+	return str(lieux.get(nom, "Ailleurs"))
+
+
+# Les lieux où le héros a rencontré quelqu'un (sans doublon, par ordre alphabétique) : les filtres du journal.
+static func lieux_connus() -> Array:
+	var liste := {}                                              # (un dictionnaire : pas de doublon)
+	for n in connus():
+		liste[lieu_de_rencontre(n)] = true
+	var resultat := liste.keys()
+	resultat.sort()
+	return resultat
+
+
+# Les personnages rencontrés, POUR LE JOURNAL : les plus proches en haut (Lié, Proche, Ami...), puis par nom ;
+# filtre_lieu : seulement ceux rencontrés là ("" = tout le monde). Décision du 08/12.
+static func connus_tries(filtre_lieu := "") -> Array:
+	var liste := connus().filter(func(n): return filtre_lieu == "" or lieu_de_rencontre(n) == filtre_lieu)
+	liste.sort_custom(func(a, b):                                # Le tri :
+		if de(a) != de(b):
+			return de(a) > de(b)                                 #   la plus grande amitié d'abord,
+		return a < b)                                            #   à égalité : ordre alphabétique.
+	return liste
 
 
 # Vrai si le héros lui a déjà parlé.
@@ -118,7 +149,7 @@ static func connus() -> Array:
 
 # Pour la sauvegarde : les valeurs, les rencontres et l'état des dialogues (copies).
 static func vers_donnees() -> Dictionary:
-	return {"valeurs": valeurs.duplicate(), "rencontres": rencontres.duplicate(), "dialogues": Dialogues.vers_donnees()}
+	return {"valeurs": valeurs.duplicate(), "rencontres": rencontres.duplicate(), "lieux": lieux.duplicate(), "dialogues": Dialogues.vers_donnees()}
 
 
 # Recharge depuis la sauvegarde. (Accepte aussi l'ancien format : un simple dictionnaire nom -> valeur.)
@@ -126,7 +157,9 @@ static func depuis_donnees(d: Dictionary) -> void:
 	if not d.has("valeurs"):                                     # Ancien format (avant les paliers) :
 		valeurs = d.duplicate()                                  #   seulement les valeurs.
 		rencontres = {}
+		lieux = {}
 		return
 	valeurs = (d.get("valeurs", {}) as Dictionary).duplicate()   # Les valeurs,
 	rencontres = (d.get("rencontres", {}) as Dictionary).duplicate()   # les rencontres,
+	lieux = (d.get("lieux", {}) as Dictionary).duplicate()       # les lieux des rencontres (vide dans une vieille sauvegarde),
 	Dialogues.depuis_donnees(d.get("dialogues", {}))             # et les dialogues.

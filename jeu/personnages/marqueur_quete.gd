@@ -49,7 +49,7 @@ const DESSINS := {
 # Les couleurs : [couleur, ombre, reflet, bord].
 const OR := [Color(1.0, 0.8, 0.18), Color(0.8, 0.5, 0.06), Color(1.0, 0.97, 0.7), Color(0.22, 0.12, 0.04)]     # Doré.
 const GRIS := [Color(0.7, 0.7, 0.74), Color(0.48, 0.48, 0.54), Color(0.9, 0.9, 0.93), Color(0.16, 0.16, 0.2)]  # Gris.
-const Z_MARQUEUR := 150                    # Ordre de dessin : au-dessus des toits et des arbres (eux sont à 0).
+const Z_MARQUEUR := 160                    # Ordre de dessin : au-dessus des toits, des arbres (0) et de la météo (pluie : 150), sous l'étiquette « E » (200).
 const AU_DESSUS_TETE := -38.0              # Où est le BAS du signe, par rapport aux pieds du villageois (au-dessus de sa tête).
 const AU_DESSUS_PORTE := -26.0             # Où est le bas du signe, par rapport à la case de la porte (villageois dans sa maison).
 const FLOTTEMENT := 2.0                    # Pixels : il monte et descend de 2 pixels...

@@ -35,6 +35,12 @@ const BALANCE_HERBE := 14.0       # Vitesse du balancement (aller-retour), en ra
 const DUREE_BALANCE := 1.2        # Après ce temps (s), la touffe est droite et se rendort.
 const CONTACT_HERBE := Vector2(22, 18)   # Distance (px) héros/touffe sous laquelle on la touche (largeur, hauteur).
 
+# PORTAIL QUI S'OUVRE (fiche « battant », rapport du 08/12) : quand le héros arrive à moins d'une case du passage,
+# le battant pivote sur sa charnière (à gauche). Vu de dessus, il se replie contre son poteau ; il se referme après.
+const BATTANT_OUVERT := 0.15      # Ouvert : le battant ne fait plus que 15 % de sa largeur (replié contre le poteau).
+const VITESSE_BATTANT := 4.0      # Il s'ouvre ou se ferme en 1/4 de seconde.
+const PORTEE_BATTANT := Vector2(30, 46)  # Distance (px) héros/passage sous laquelle il s'ouvre (largeur, hauteur : devant ou derrière).
+
 @export var type := "tonneau"     # Le nom de l'objet dans le catalogue (ex : "chene", "puits", "cloture_h").
 @export var variante := 0         # Quel dessin, si l'objet en a plusieurs (0 = le premier).
 
@@ -51,6 +57,9 @@ var _cases_prises: Array[Vector2i] = []   # Les cases que l'objet a bloquées da
 var heros_dedans := false         # (herbes) Vrai tant que le héros est dans la touffe.
 var sens_herbe := 1.0             # (herbes) +1 = penche vers la droite, -1 = vers la gauche (loin du héros).
 var temps_herbe := -1.0           # (herbes) Temps depuis la sortie du héros ; -1 = la touffe est au repos.
+var battant: Sprite2D             # (portail) Le battant qui s'ouvre, ou null.
+var battant_ouvert := false       # (portail) Vrai quand le héros est tout près : le battant s'ouvre.
+var verrouille := false           # (portail) Vrai = fermé à clé : le battant reste fermé et le passage bloqué (énigme).
 static var _textures := {}        # Les images déjà chargées (chemin -> texture) : chargées une seule fois pour tous.
 
 
@@ -177,6 +186,12 @@ func construire() -> void:
 		var bas := Rect2(region.position + Vector2(0, haut.size.y), Vector2(region.size.x, pied))  # le bas.
 		dessin_haut = _ajouter_morceau("Haut", image, haut, coin)   # La partie haute (qui s'efface).
 		dessin = _ajouter_morceau("Pied", image, bas, coin + Vector2(0, haut.size.y))  # Le pied (toujours opaque).
+	elif fiche.has("battant"):                                   # PORTAIL : le dessin SANS le battant, puis le battant à part (il s'ouvre).
+		var b: Rect2 = fiche["battant"]                          #   Le battant, dans le dessin (ex : les 32 px du milieu).
+		dessin = _ajouter_morceau("Dessin", image, Rect2(region.position, Vector2(b.position.x, region.size.y)), coin)   # À gauche du battant.
+		var droite := b.end.x                                    #   Ce qui reste à droite du battant :
+		_ajouter_morceau("Droite", image, Rect2(region.position + Vector2(droite, 0), Vector2(region.size.x - droite, region.size.y)), coin + Vector2(droite, 0))
+		battant = _ajouter_morceau("Battant", image, Rect2(region.position + b.position, b.size), coin + b.position)   # Placé par son bord gauche = la charnière.
 	else:                                                        # OBJET NORMAL : un seul morceau.
 		dessin = _ajouter_morceau("Dessin", image, region, coin)
 	for calque in fiche.get("calques", []):                      # Les morceaux en plus (le linge...).
@@ -313,6 +328,8 @@ func heros_cache(position_heros: Vector2) -> bool:
 func maj_transparence(position_heros: Vector2) -> void:
 	if fiche.get("ecarte", false):                               # Une touffe d'herbe : elle s'écarte peut-être.
 		maj_herbe(position_heros)
+	if battant:                                                  # Un portail : il s'ouvre peut-être.
+		maj_battant(position_heros)
 	if dessin_haut == null:                                      # Objet bas : rien à faire.
 		return
 	alpha_cible = ALPHA_TRANSPARENT if heros_cache(position_heros) else 1.0  # Transparent ou opaque.
@@ -337,6 +354,36 @@ func maj_herbe(position_heros: Vector2) -> void:
 		heros_dedans = dedans
 		temps_herbe = 0.0                                        #   le mouvement (re)commence,
 		set_process(true)                                        #   on se réveille pour l'animer.
+
+
+# (portail) Le héros est-il tout près du passage ? Alors le battant s'ouvre ; sinon il se referme.
+func maj_battant(position_heros: Vector2) -> void:
+	var passage := battant.global_position + Vector2(battant.region_rect.size.x / 2.0, battant.region_rect.size.y - 6.0)   # Le milieu du passage, au sol.
+	var ecart := position_heros - passage                        # Où est le héros par rapport au passage.
+	var pres := absf(ecart.x) < PORTEE_BATTANT.x and absf(ecart.y) < PORTEE_BATTANT.y and not verrouille   # Assez près (et pas fermé à clé).
+	if pres != battant_ouvert:                                   # Ça change :
+		battant_ouvert = pres
+		set_process(true)                                        #   on se réveille pour l'animer.
+
+
+# (portail) Ferme à clé (vrai) ou ouvre (faux) : fermé, le passage du milieu est bloqué et le battant ne s'ouvre plus.
+func verrouiller(oui: bool) -> void:
+	verrouille = oui                                             # On retient l'état.
+	var milieu := case_ancrage() + Vector2i(1, 0)                # La case du passage (le milieu des 3 cases du portail).
+	var z := get_parent() as Zone                                # La carte.
+	if z:
+		if oui:
+			z.occuper(milieu, self)                              # Fermé : personne ne passe.
+		else:
+			z.liberer(milieu, self)                              # Ouvert : le passage est libre.
+	if oui and battant_ouvert:                                   # Il était ouvert : il se referme.
+		battant_ouvert = false
+		set_process(true)                                        # (on se réveille pour l'animer)
+
+
+# (portail) La largeur voulue du battant : repliée (ouvert) ou entière (fermé).
+func largeur_battant_voulue() -> float:
+	return BATTANT_OUVERT if battant_ouvert else 1.0
 
 
 # (herbes) L'inclinaison voulue maintenant : penchée si le héros est dedans, sinon un balancement qui se calme.
@@ -373,5 +420,8 @@ func _process(delta: float) -> void:
 		else:                                                    #   ... puis elle est de nouveau droite.
 			skew = 0.0
 			temps_herbe = -1.0
+	if battant and not is_equal_approx(battant.scale.x, largeur_battant_voulue()):   # Un portail qui s'ouvre ou se ferme :
+		battant.scale.x = move_toward(battant.scale.x, largeur_battant_voulue(), VITESSE_BATTANT * delta)   # il pivote un peu.
+		occupe = true                                            #   (pas encore fini)
 	if not occupe:                                               # Plus rien à faire :
 		set_process(false)                                       #   on se met en veille (400 objets ne coûtent rien).

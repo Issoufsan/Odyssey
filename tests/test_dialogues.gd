@@ -111,6 +111,34 @@ func test_paliers_et_bornes() -> void:
 	_finir()
 
 
+# Onglet « Liens » : les plus proches en haut, puis par nom ; filtre par lieu de 1re rencontre ; sauvegardé (décision du 08/12).
+func test_liens_tries_et_filtres() -> void:
+	_remettre()
+	Amitie.rencontrer("Bram", "Champs et moulin")
+	Amitie.rencontrer("Aldren", "Valcreux")
+	Amitie.rencontrer("Elen", "Valcreux")
+	Amitie.rencontrer("Elen", "La Lisière")                       # (revue ailleurs : le lieu de la 1re rencontre reste)
+	Amitie.regler("Elen", 9)                                      # Proche
+	Amitie.regler("Bram", 6)                                      # Ami
+	egal(Amitie.connus_tries(), ["Elen", "Bram", "Aldren"], "Les plus proches en haut")
+	egal(Amitie.connus_tries("Valcreux"), ["Elen", "Aldren"], "Filtre « Valcreux » : seulement ceux rencontrés là")
+	egal(Amitie.lieux_connus(), ["Champs et moulin", "Valcreux"], "Les lieux du filtre")
+	var donnees := Amitie.vers_donnees()                          # Sauvegarde puis rechargement :
+	Amitie.reinitialiser()
+	Amitie.depuis_donnees(donnees)
+	egal(Amitie.lieu_de_rencontre("Bram"), "Champs et moulin", "Le lieu de rencontre est sauvegardé")
+	var journal := JournalQuetes.new()                            # Le journal : E change le filtre, chacun son tour.
+	journal.onglet = journal.LIENS
+	journal.changer_filtre()
+	egal(journal.filtre_lieu, "Champs et moulin", "E : 1er lieu")
+	journal.changer_filtre()
+	egal(journal.filtre_lieu, "Valcreux", "E : 2e lieu")
+	journal.changer_filtre()
+	egal(journal.filtre_lieu, "", "E : retour à « partout »")
+	journal.free()
+	_finir()
+
+
 # ------------------------------------------------------------------ LES CONDITIONS
 
 func test_conditions_moment_et_meteo() -> void:

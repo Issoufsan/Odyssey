@@ -421,6 +421,47 @@ func _foret() -> void:
 			_poser(["chene", "jeune_arbre", "arbre_rond", "pommier"][hasard.randi_range(0, 3)], c, 0)
 
 
+# Pose deux touffes serrées d'herbes hautes sur une case libre (en gardant le refus d'objet sur un autre).
+func _poser_paire_herbe_haute(c: Vector2i) -> bool:   # Pose un duo serré de touffes sur une case d'herbe libre.
+	if pris.has(c) or not bords_en_cases().has_point(c) or not est_libre(c):   # Case déjà prise, hors carte ou bloquée :
+		return false                                          # on ne pose rien ici.
+	var d1: Decor = Decor.poser(self, "herbe_haute", c, 0)    # Pose la 1re touffe (Decor.poser refuse si un objet occupe).
+	if d1 == null:                                            # Si la pose a été refusée :
+		return false                                          # on abandonne cette case.
+	pris[c] = true                                            # La case est désormais occupée par ces herbes hautes.
+	var sens: float = 1.0 if (c.x + c.y) % 2 == 0 else -1.0   # Alterne légèrement le décalage horizontal selon la case.
+	if d1.dessin != null:                                     # Si le dessin de la 1re touffe est prêt :
+		d1.dessin.position += Vector2(-5.0 * sens, -5.0)      # on le décale un peu pour laisser place à la 2e touffe.
+	var v1: int = Decor.variante_melangee(c, 3)               # Numéro de dessin choisi par le mélange pour la 1re touffe.
+	var v2: int = 1 if v1 == 0 else (3 - v1)                  # Variante différente (1 ou 2) pour la 2e touffe.
+	var d2: Decor = Decor.poser(self, "herbe_haute", c, v2)   # Pose la 2e touffe sur la même case (2 fois plus serrée).
+	if d2 != null and d2.dessin != null:                      # Si la 2e touffe a bien été posée :
+		d2.dessin.position += Vector2(5.0 * sens, 0.0)        # on la décale de l'autre côté pour former une touffe dense.
+	return true                                               # Paire posée avec succès.
+
+
+# Pose un petit groupe de cases voisines d'herbes hautes serrées autour de la case d'origine.
+func _poser_touffe_herbe_haute(origine: Vector2i) -> void:   # Regroupe les hautes herbes en touffes de cases voisines.
+	if not _poser_paire_herbe_haute(origine):                 # On pose d'abord la case d'origine de la touffe :
+		return                                                # si elle n'est pas libre, on s'arrête.
+	var voisins: Array[Vector2i] = [                          # Les décalages vers les cases voisines à grouper :
+		Vector2i.RIGHT,                                       # voisine de droite,
+		Vector2i.DOWN,                                        # voisine du bas,
+		Vector2i.LEFT,                                        # voisine de gauche,
+		Vector2i.UP,                                          # voisine du haut,
+		Vector2i(1, 1),                                       # voisine diagonale bas-droite.
+	]                                                         # Fin de la liste des voisines candidates.
+	var depart: int = hasard.randi_range(0, voisins.size() - 1)   # Point de départ aléatoire pour varier la forme de la touffe.
+	var objectif: int = hasard.randi_range(2, 4)              # Nombre de cases voisines à ajouter (groupe de 3 à 5 cases).
+	var ajoutes: int = 0                                      # Compteur de cases voisines ajoutées à cette touffe.
+	for i: int in voisins.size():                             # On parcourt les voisines dans l'ordre tournant :
+		if ajoutes >= objectif:                               # si le groupe est complet :
+			break                                             # on arrête d'agrandir la touffe.
+		var dec: Vector2i = voisins[(depart + i) % voisins.size()]   # Décalage de la voisine essayée.
+		if _poser_paire_herbe_haute(origine + dec):           # Si cette voisine est libre et autorisée :
+			ajoutes += 1                                      # une case voisine de plus dans la touffe.
+
+
 # Fleurs, herbes, cailloux, champignons sur l'herbe libre : des petits détails partout.
 func _herbe_et_fleurs() -> void:
 	var fleurs := ["fleurs_rouges", "fleurs_jaunes", "fleurs_bleues", "fleurs_blanches", "fleurs_violettes", "fleurs_roses"]
@@ -432,8 +473,8 @@ func _herbe_et_fleurs() -> void:
 			var r := hasard.randf()                           # Un tirage au sort...
 			if r < 0.06:                                      # ... des fleurs,
 				_poser(fleurs[hasard.randi_range(0, fleurs.size() - 1)], c)
-			elif r < 0.09:                                    # ... de hautes herbes,
-				_poser("herbe_haute", c)
+			elif r < 0.09:                                    # ... de hautes herbes en touffes denses,
+				_poser_touffe_herbe_haute(c)                  # on groupe plusieurs cases voisines serrées.
 			elif r < 0.10:                                    # ... des cailloux,
 				_poser("cailloux", c)
 			elif r < 0.105:                                   # ... un rocher, des champignons, une souche.

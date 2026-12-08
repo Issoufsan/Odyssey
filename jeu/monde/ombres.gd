@@ -16,7 +16,7 @@
 # On ne refait le dessin des ombres des décors que quand le soleil a assez bougé (environ 2 fois par seconde),
 # et celui des personnages seulement quand l'un d'eux a bougé.
 #
-# Pour l'activer dans une carte : « ombres = true » dans la carte (voir zone.gd). Pour l'instant : le bac à sable.
+# Active dans toutes les cartes (zone.gd : « ombres = true » par défaut, depuis le 08/12) ; « ombres = false » pour l'enlever.
 
 class_name Ombres
 extends CanvasGroup
@@ -44,6 +44,14 @@ const LARGEUR_PERSO := 20.0           # L'ombre ronde d'un personnage : 20 px de
 const HAUTEUR_PERSO := 8.0            # ... et 8 px de haut.
 const PAS_DE_REDESSIN := 0.003        # On redessine quand l'ombre a bougé d'au moins ça (0,003 x 150 px = moins d'un demi-pixel).
 const NOIR := Color(0, 0, 0, 1)       # Les ombres sont dessinées en noir plein ; le groupe les rend transparentes.
+# OMBRES DE CONTACT (rapport du 08/12 : « plein d'éléments sans ombre ») : les objets trop petits pour une ombre de soleil
+# (coffre, tonneau, buisson, pain...) ont une tache douce et aplatie à leur pied, qui ne bouge pas avec l'heure.
+const CONTACT_LARGEUR := 0.95         # La tache fait 95 % de la largeur du dessin...
+const CONTACT_HAUTEUR := 0.35         # ... et 35 % de cette largeur en hauteur (aplatie, comme posée au sol)...
+const CONTACT_HAUTEUR_MAX := 10.0     # ... sans dépasser 10 px de haut (un grand meuble ne fait pas une flaque noire).
+const PIED_OBJET_AU_SOL := Vector2(16, -3)   # Un objet à ramasser : son dessin est centré à (16, -13), 16 px de haut → le bas à -5 (+2 : l'ombre dépasse dessous).
+const CONTACT_DESCENTE := 2.0         # L'ombre descend de 2 px sous le bas du dessin : elle dépasse dessous et se voit (comme celle des personnages).
+const LARGEUR_OBJET_AU_SOL := 16.0    # Sa petite ombre : 16 px de large.
 
 static var actives := true            # Interrupteur général : faux = aucune ombre nulle part (pour comparer).
 static var _silhouettes := {}         # Les silhouettes floues déjà fabriquées (clé -> texture), partagées par toutes les cartes.
@@ -52,6 +60,7 @@ static var _tache: Texture2D          # La tache ronde et floue (personnages, et
 var zone: Zone                        # La carte dont on dessine les ombres.
 var soleil_actuel := {}               # Le soleil utilisé pour le dernier dessin : {"penche", "ecrase", "opacite"}.
 var porteurs: Array[Dictionary] = []  # Les objets qui ont une ombre : {"noeud", "texture", "rect", "pied"}.
+var contacts: Array[Dictionary] = []  # Les petits objets : une ombre douce et fixe à leur pied {"centre", "largeur"} (rapport du 08/12).
 var personnages: Array[Personnage] = []  # Les personnages de la carte (ombre ronde sous les pieds).
 var _calque_decors: Node2D            # Le calque où sont dessinées les ombres des maisons et des décors.
 var _calque_persos: Node2D            # Le calque où sont dessinées les ombres des personnages.
@@ -124,6 +133,7 @@ func _process(_delta: float) -> void:
 func recenser() -> void:
 	_a_recenser = false                                          # (C'est fait.)
 	porteurs.clear()                                             # On repart de zéro.
+	contacts.clear()
 	personnages.clear()
 	if zone == null:                                             # Pas de carte : rien à faire.
 		return
@@ -133,14 +143,22 @@ func recenser() -> void:
 			continue
 		if enfant is Personnage and not enfant is MonstreCarte:  # Un personnage : ombre ronde (un monstre dessine la sienne, à sa taille).
 			personnages.append(enfant)
-		elif not zone.exterieur:                                 # Dedans : pas d'ombre de soleil pour les objets.
-			continue
+		elif enfant is ObjetAuSol:                               # Un objet à ramasser (pomme, pain...) : une petite ombre à son pied.
+			contacts.append({"centre": enfant.position + PIED_OBJET_AU_SOL, "largeur": LARGEUR_OBJET_AU_SOL})
+		elif enfant is Decor and not zone.exterieur:             # Dedans : pas d'ombre de soleil, mais une ombre douce au pied des meubles.
+			var c := _contact_decor(enfant)
+			if not c.is_empty():
+				contacts.append(c)
 		elif enfant is Maison:                                   # Une maison : ombre en forme de maison.
 			porteurs.append(_porteur_maison(enfant))
-		elif enfant is Decor:                                    # Un décor : ombre de sa silhouette (s'il est assez haut).
+		elif enfant is Decor:                                    # Un décor : ombre de sa silhouette (s'il est assez haut)...
 			var p := _porteur_decor(enfant, planches)
 			if not p.is_empty():
 				porteurs.append(p)
+			else:                                                # ... sinon (petit : coffre, tonneau, buisson) une ombre douce à son pied.
+				var c := _contact_decor(enfant)
+				if not c.is_empty():
+					contacts.append(c)
 	_calque_decors.queue_redraw()                                # On redessine tout.
 	_places_persos.clear()                                       # (les personnages seront redessinés aussi)
 	_maj_personnages()
@@ -187,6 +205,11 @@ func _dessiner_decors() -> void:
 		_calque_decors.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-penche, ecrase), p["pied"]))
 		_calque_decors.draw_texture_rect(p["texture"], p["rect"], false, NOIR)   # Sa silhouette floue, en noir.
 	_calque_decors.draw_set_transform_matrix(Transform2D.IDENTITY)              # (on remet la transformation normale)
+	for c in contacts:                                           # Les petits objets : une tache douce et aplatie à leur pied.
+		var largeur: float = c["largeur"]
+		var hauteur := minf(largeur * CONTACT_HAUTEUR, CONTACT_HAUTEUR_MAX)     # (aplatie, jamais trop haute)
+		var rect := Rect2(c["centre"] - Vector2(largeur, hauteur) / 2.0, Vector2(largeur, hauteur))   # Centrée sur le pied.
+		_calque_decors.draw_texture_rect(tache(), rect, false, NOIR)   # En noir (le groupe la rend transparente, comme les autres).
 
 
 # Dessine la petite ombre ronde sous chaque personnage (un peu allongée du côté opposé au soleil).
@@ -234,6 +257,29 @@ func _porteur_decor(d: Decor, planches: Dictionary) -> Dictionary:
 		texture = tache()                                        #   une tache ronde au pied, à la place.
 		rect = Rect2(coin.x, -region.size.y * 0.5, region.size.x, region.size.y * 0.5)
 	return {"noeud": d, "texture": texture, "rect": rect, "pied": pied}
+
+
+# Vrai si ce décor, trop petit pour une ombre de soleil, doit avoir une OMBRE DE CONTACT (une tache douce à son pied).
+# Non pour : un objet tout plat (tapis, dalle), animé (flammes), une touffe d'herbe (son ombre est déjà dans son dessin), une clôture,
+# ou si sa fiche dit « ombre »: false.
+static func a_une_ombre_de_contact(fiche: Dictionary) -> bool:
+	if fiche.is_empty() or fiche.get("ombre", true) == false:    # Pas de fiche (animal : il a la sienne), ou « pas d'ombre » demandé.
+		return false
+	if fiche.get("au_sol", false) or fiche.has("images") or fiche.get("ecarte", false):   # Plat, animé ou touffe d'herbe.
+		return false
+	if fiche.get("aligne_tuile", false):                         # Clôtures et portails : des lignes fines (des taches sous chaque morceau faisaient sale).
+		return false
+	return true                                                  # Tout le reste de ce qui est posé : oui.
+
+
+# L'ombre de contact d'un décor : {"centre", "largeur"} ({} s'il n'en a pas).
+func _contact_decor(d: Decor) -> Dictionary:
+	if not a_une_ombre_de_contact(d.fiche):                      # Pas pour lui.
+		return {}
+	var region := CatalogueDecors.region_de(d.type, d.variante)  # Le rectangle de son dessin.
+	var coin := d.coin_dessin(region)                            # Son coin haut-gauche (depuis la position).
+	var centre := d.position + Vector2(coin.x + region.size.x / 2.0, coin.y + region.size.y + CONTACT_DESCENTE - 1.0)   # Le milieu du bas de son dessin (un peu plus bas).
+	return {"centre": centre, "largeur": region.size.x * CONTACT_LARGEUR}
 
 
 # L'ombre d'une maison : un bloc flou de la taille du mur et du toit, posé au pied du mur.

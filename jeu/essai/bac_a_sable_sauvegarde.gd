@@ -9,6 +9,7 @@
 #                           (Sauvegarde.auto("boss")) ; 3 = afficher la partie en cours et le point de retour.
 
 extends Zone
+const AIDE_ESSAI := "1 : perdre un cœur · 2 : sauvegarde « avant un boss » · 3 : infos de la partie"   # Les touches de ce bac à sable, toujours affichées en haut à droite (aide_essai.gd).
 
 const TUILES := preload("res://jeu/monde/tuiles_exterieur.tres")   # Les tuiles LPC.
 const BAC_A_SABLE := preload("res://jeu/essai/bac_a_sable.gd")      # (pour sa fonction « sortie vers le village d'essai »)
@@ -36,6 +37,7 @@ var coffre: Rangement                                               # Le coffre 
 
 func _init() -> void:
 	nom_de_la_zone = "Bac à sable : sauvegarde (test)"  # Le nom affiché en arrivant.
+	meteo = "village"                                  # Dehors : la météo marche ici aussi (décision du 08/12 ; F11 la force).
 	for nom in ["Sol", "Obstacles"]:                    # Les deux calques que zone.gd cherche par leur nom.
 		var couche := TileMapLayer.new()                # Un calque de tuiles...
 		couche.name = nom                               # ... avec son nom...

@@ -4,7 +4,19 @@
 
 ## 📜 7. DÉCISIONS PRISES
 
+### 2026-12-08 (02:30, MODE DUO, avant MODE AUTO)
+- **Cadre d'aide des bacs à sable** : petit, style parchemin comme le reste de l'interface, **en haut à gauche, sous les cœurs et les pièces** ; suit la taille du texte ; plié/déplié avec **H**.
+- **Onglet « Liens »** : tri par palier (les plus proches en haut) + **filtre par lieu** ; un personnage jamais rencontré est caché.
+- **Flaques** (réalistes) : 3 tailles, surtout sur les chemins, quelques-unes sur l'herbe ; **sèchent peu à peu, plus vite au soleil** (clair), lentement par temps couvert ou de nuit. Herbes hautes **2× plus serrées**, en touffes.
+- **Endurance** (après les retouches, bac à sable d'abord) : vide = **marche forcée** (plus de course jusqu'à un tiers de jauge, le héros souffle) ; jauge **au choix dans les paramètres** : rond près du héros (visible seulement quand elle bouge) OU barre sous la vie ; usée par **courir, pousser/porter, nager/grimper** (nager/grimper : quand le jeu les aura).
+
 ### 2026-12-08 (nuit, MODE DUO)
+- **Touches** : **F = porter / poser** ; pousser = marcher contre l'objet (comme Zelda) ; E garde parler/ouvrir ; A reste libre.
+- **Tab = accès rapide** (une petite barre d'objets à utiliser vite) ; **T = le grand menu** (équipement, sac, stats). I reste le sac.
+- **Terminal du développeur** (comme Minecraft) : touche **²**, seulement pendant le développement ; commandes à définir (météo précise et durée, heure, téléportation, donner objets/pièces, quêtes…).
+- **Endurance** : courir vide une **jauge d'endurance** qui remonte en marchant ou à l'arrêt ; vide = plus de course un moment. Raison : des ennemis peuvent nous poursuivre, ça ajoute de la difficulté. Bac à sable d'abord.
+- **Faim** (héros, nourrir Sept et les futurs animaux de compagnie) : **essai au bac à sable seulement** ; on décide après s'il va dans le jeu (plutôt après la v1). (« Pas de Faim » du 06/12 = un concept de l'histoire, pas cette mécanique.)
+- **Combat, limites** : **les deux** : PM pour les sorts (12 PM au début, 4 par sort : d'où « 3 fois ») ET une **attaque spéciale qui se recharge après plusieurs coups** ; ajouter des **attaques à plusieurs cibles** et des **effets** (venin, brûlure, gel…).
 - **Gemini au démarrage** : Claude lance `agy usage` dès le début de chaque séance et note dans la REPRISE son quota et, s'il est à 0 %, son heure de remise à zéro (« très important »).
 - **MODE AUTO : Gemini d'abord** : Claude ne connaît pas sa réserve, donc en MODE AUTO on épuise d'abord le quota de Gemini (il fait tout ce qu'il peut, code compris, relu par Claude), puis Claude travaille seul.
 - **Travail en parallèle** : Claude code pousser / porter ; Gemini fait les petites corrections du rapport (relues par Claude).

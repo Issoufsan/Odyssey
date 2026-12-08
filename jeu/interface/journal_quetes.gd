@@ -41,6 +41,7 @@ var titre: Label                   # « ✦ Journal de quêtes ✦ ».
 var onglet_cours: Label            # « En cours (2) ».
 var onglet_fini: Label             # « Terminées (1) ».
 var onglet_liens: Label            # « Liens (5) ».
+var filtre_lieu := ""              # Onglet « Liens » : seulement les personnages rencontrés dans ce lieu ("" = tous). E le change.
 var compteur: Label                # « 1 / 3 » (terminées / connues).
 var defile: ScrollContainer        # La liste défile si elle est longue.
 var liste: VBoxContainer           # Les quêtes.
@@ -161,7 +162,7 @@ func appliquer_taille() -> void:
 # Ce que montre l'onglet : les quêtes (en cours / terminées), ou les noms des personnages rencontrés (« Liens »).
 func quetes_montrees() -> Array:
 	if onglet == LIENS:
-		return Amitie.connus()                                   # Les personnages rencontrés (ordre alphabétique).
+		return Amitie.connus_tries(filtre_lieu)                  # Les personnages rencontrés : les plus proches en haut, filtrés par lieu.
 	return Quetes.en_cours() if onglet == EN_COURS else Quetes.terminees()
 
 
@@ -188,7 +189,10 @@ func remplir() -> void:
 	vide.text = "Aucune quête en cours. Parle aux villageois qui ont un « ! » doré au-dessus de la tête." if onglet == EN_COURS else "Aucune quête terminée pour l'instant."
 	if onglet == LIENS:
 		vide.text = "Tu n'as encore parlé à personne."
-	compteur.visible = onglet != LIENS                            # (Le compteur des quêtes : pas dans « Liens ».)
+	if onglet == LIENS:                                          # Dans « Liens », le compteur dit le filtre :
+		compteur.text = "Lieu : %s   (E : changer)" % (filtre_lieu if filtre_lieu != "" else "partout")
+		if filtre_lieu != "" and ids.is_empty():
+			vide.text = "Personne rencontré ici."
 	choix = clampi(choix, 0, maxi(0, ids.size() - 1))
 	for i in ids.size():                                         # Une fiche par quête (ou par personnage).
 		var f := _fiche_lien(ids[i], i == choix) if onglet == LIENS else _fiche(ids[i], i == choix)
@@ -262,6 +266,14 @@ func changer_onglet(nouvel: String) -> void:
 	defile.scroll_vertical = 0
 
 
+# Onglet « Liens » : passe au filtre suivant (partout → 1er lieu → 2e lieu... → partout).
+func changer_filtre() -> void:
+	var filtres: Array = [""] + Amitie.lieux_connus()            # "" = partout, puis chaque lieu de rencontre.
+	filtre_lieu = filtres[(filtres.find(filtre_lieu) + 1) % filtres.size()]   # Le suivant (après le dernier : partout).
+	choix = 0
+	remplir()
+
+
 # Choisit la quête suivante / précédente, et fait défiler pour la montrer.
 func choisir(sens: int) -> void:
 	var n := quetes_montrees().size()
@@ -302,8 +314,9 @@ func _input(event: InputEvent) -> void:
 		choisir(-1)
 	elif event.is_action_pressed("bas", true):
 		choisir(1)
-	elif event.is_action_pressed("interagir"):                   # E : rien de spécial (on ne fait pas bouger le héros).
-		pass
+	elif event.is_action_pressed("interagir"):                   # E : dans « Liens », le lieu suivant (sinon rien : le héros ne bouge pas).
+		if onglet == LIENS:
+			changer_filtre()
 	else:
 		return
 	get_viewport().set_input_as_handled()

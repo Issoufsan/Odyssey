@@ -171,7 +171,7 @@ func repliques_pour(_heros: Personnage) -> Array:
 	if not speciales.is_empty():                                                #   il parle de la quête.
 		_a_parle_de_la_quete = true                                             #   (à la fin, la quête avancera)
 		return speciales
-	Amitie.rencontrer(nom_affiche)                                              # (Le héros lui parle : plus « Inconnu ».)
+	Amitie.rencontrer(nom_affiche, Dialogues.lieu_de(self))                     # (Le héros lui parle : plus « Inconnu » ; on retient où.)
 	var variees := Dialogues.repliques_de(nom_affiche, Dialogues.lieu_de(self)) # Ses répliques de jeu/dialogues/, s'il en a ici.
 	if not variees.is_empty():
 		return variees

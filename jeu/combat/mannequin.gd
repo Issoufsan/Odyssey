@@ -51,3 +51,32 @@ func _intro() -> String:
 	if ennemis.size() == 1:
 		return "%s veut s'entraîner avec vous !" % Combattant.ennemi(ennemis[0]).nom
 	return "%d adversaires s'avancent !" % ennemis.size()
+
+
+# ------------------------------------------------------------------ VIVANT (rapport du 08/12 : « figés, pas naturels »)
+
+const RESPIRATION := 0.045                # Il « respire » : son dessin grandit de 4,5 % en hauteur puis revient (les pieds restent au sol).
+const DUREE_SOUFFLE := 1.1                # Une inspiration (ou une expiration) dure environ 1,1 seconde.
+const PORTEE_REGARD := 4 * 32             # Il se tourne vers le héros quand celui-ci est à moins de 4 cases.
+
+var _temps_vivant := 0.0                  # Le temps qui passe (pour la respiration).
+var _decalage_souffle := 0.0              # Chaque mannequin respire à son rythme (pas tous en même temps).
+
+
+func _process(delta: float) -> void:
+	super(delta)                                       # Tout ce que fait un villageois.
+	if image == null:                                  # (pas encore de dessin)
+		return
+	if _decalage_souffle == 0.0:                       # La 1re fois : un décalage selon sa place (toujours le même).
+		_decalage_souffle = 0.3 + fposmod(position.x * 0.013 + position.y * 0.007, 1.7)
+	_temps_vivant += delta
+	var souffle := (1.0 - cos((_temps_vivant + _decalage_souffle) * PI / DUREE_SOUFFLE)) / 2.0   # De 0 à 1 et retour, en douceur.
+	image.scale = Vector2(taille, taille * (1.0 + RESPIRATION * souffle))   # Plus haut à l'inspiration (le bas ne bouge pas : pieds au sol).
+	var heros := get_tree().get_first_node_in_group("heros") as Node2D   # Le héros...
+	if heros and heros.global_position.distance_to(global_position) < PORTEE_REGARD:   # ... tout près :
+		var ecart := heros.global_position - global_position   # il le regarde (gauche, droite, haut ou bas).
+		var dir := Vector2i(signi(int(ecart.x)), 0) if absf(ecart.x) > absf(ecart.y) else Vector2i(0, signi(int(ecart.y)))
+		if dir != Vector2i.ZERO:
+			image.tourner(dir)
+	else:                                              # Loin : il reprend sa pose, de face.
+		image.tourner(Vector2i.DOWN)

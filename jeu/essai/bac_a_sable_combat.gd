@@ -39,6 +39,7 @@ var herbes: HautesHerbes                                            # La zone de
 
 func _init() -> void:
 	nom_de_la_zone = "Bac à sable : combat (test)"    # Le nom affiché en arrivant.
+	meteo = "village"                                  # Dehors : la météo marche ici aussi (décision du 08/12 ; F11 la force).
 	for nom in ["Sol", "Obstacles"]:                    # Les deux calques que zone.gd cherche par leur nom.
 		var couche := TileMapLayer.new()
 		couche.name = nom

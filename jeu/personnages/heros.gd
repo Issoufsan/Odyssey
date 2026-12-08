@@ -21,13 +21,27 @@ func _ready() -> void:
 	add_child(halo)
 	etiquette = EtiquetteAction.new()         # L'étiquette « [E] Parler » au-dessus de ce qu'on peut utiliser.
 	add_child(etiquette)
+	pousser_porter = PousserPorter.new(self)  # Pousser les caisses, porter les objets (pousser_porter.gd).
+	add_child(pousser_porter)
+	endurance = Endurance.new(self)           # L'endurance : courir, pousser, porter fatiguent (endurance.gd).
+	add_child(endurance)
+	add_child(JaugeEndurance.rond(endurance)) # Le petit rond près du héros (si le réglage le demande).
 
 
 var halo: Lumiere
+var endurance: Endurance                      # L'endurance du héros (endurance.gd).
 var etiquette: EtiquetteAction                # « [E] Parler », « [E] Regarder »... au-dessus de la cible.
 
 
 var camera: CameraJeu
+var pousser_porter: PousserPorter             # Pousser les caisses, porter les objets (voir pousser_porter.gd).
+
+
+# Quitte la carte : s'il porte un objet, il le rend d'abord à la carte (on ne l'emporte jamais ailleurs).
+func quitter_zone() -> void:
+	if pousser_porter:
+		pousser_porter.lacher_avant_depart()
+	super()
 
 
 # Entre dans une zone : la caméra se cale sur les bords de la nouvelle carte.
@@ -42,7 +56,9 @@ func _finir_pas() -> void:
 	super()
 	Sons.jouer_pas(zone, case, vitesse > VITESSE_MARCHE)      # Un bruit de pas selon le sol (herbe, terre, bois...).
 	var sortie := zone.sortie_a(case)
-	if sortie and not sortie.demande_action:                  # (Rare : sortie où l'on part en marchant dessus.)
+	if sortie and not sortie.demande_action and pousser_porter.porte != null:   # En portant : on ne part pas.
+		pousser_porter.montrer_message(PousserPorter.MESSAGE_REFUS)
+	elif sortie and not sortie.demande_action:                # (Rare : sortie où l'on part en marchant dessus.)
 		var monde := get_tree().get_first_node_in_group("monde") as Monde
 		if monde:
 			monde.voyager(sortie.cible(), sortie.case_arrivee, sortie.regard_arrivee, sortie.trajet_long, sortie.nom_destination)
@@ -50,6 +66,8 @@ func _finir_pas() -> void:
 
 # Vrai si le héros ne doit pas bouger (passage entre zones, dialogue ouvert...).
 func bloque() -> bool:
+	if pousser_porter and pousser_porter.en_geste():          # Il soulève ou pose un objet : il attend la fin du geste.
+		return true
 	var monde := _monde()
 	return monde != null and monde.heros_bloque()
 
@@ -112,6 +130,9 @@ func cible_devant() -> Node:
 
 # Agit avec ce qui est devant. Renvoie vrai s'il s'est passé quelque chose.
 func interagir() -> bool:
+	if pousser_porter.sur_touche_action():                    # Soulever, poser (ou refus en portant) : c'est réglé là.
+		_dernier_etat = []                                    # (l'étiquette change tout de suite)
+		return true
 	var cible := cible_devant()
 	var monde := _monde()
 	if cible == null or monde == null:
@@ -185,12 +206,20 @@ func texte_bandeau(cible: Node) -> String:
 
 func _process(delta: float) -> void:
 	super(delta)                              # D'abord le déplacement commun.
+	pousser_porter.avancer(delta)             # Le geste en cours (soulever, poser), s'il y en a un.
+	if endurance:
+		endurance.avancer(delta, activite())  # L'endurance baisse (effort) ou remonte (repos).
 	_maj_indice()
 	if not en_mouvement and not bloque():     # Entre deux pas (et pas pendant un passage) :
 		var direction := lire_direction()
 		if direction != Vector2i.ZERO:
 			_regler_vitesse()
-			tenter_pas(direction)
+			if not pousser_porter.pousser(direction, delta):   # Une caisse devant ? Il la pousse (effort, puis elle glisse).
+				tenter_pas(direction)                          # Sinon : un pas normal.
+		else:
+			pousser_porter.relacher()                          # Touche lâchée : il arrête de pousser.
+	elif bloque():                                             # Un dialogue, un combat, une scène commence pendant l'effort :
+		pousser_porter.relacher()                              #   il arrête de pousser (pas figé bras tendus).
 
 
 # À la fin d'un pas : si une direction est toujours appuyée, il repart AUSSITÔT.
@@ -200,13 +229,32 @@ func _continuer() -> bool:
 	var direction := lire_direction()
 	if direction == Vector2i.ZERO:
 		return false
+	if pousser_porter.porte == null and apparence.pose == "pousser":   # Il vient de suivre une caisse :
+		pousser_porter.relacher()                              #   les bras reviennent (sinon il marcherait bras tendus).
 	_regler_vitesse()
 	return tenter_pas(direction)
 
 
 # Marche ou course, selon la touche "courir".
 func _regler_vitesse() -> void:
-	vitesse = VITESSE_COURSE if Input.is_action_pressed("courir") else VITESSE_MARCHE
+	if pousser_porter.porte != null:          # Il porte un objet : plus lent, et pas de course.
+		vitesse = PousserPorter.VITESSE_PORTE
+		return
+	var veut_courir := Input.is_action_pressed("courir")
+	vitesse = VITESSE_COURSE if veut_courir and (endurance == null or endurance.peut_courir()) else VITESSE_MARCHE   # Épuisé : marche forcée.
+
+
+# Ce que fait le héros en ce moment, pour l'endurance : "pousser", "porter", "course", "marche" ou "repos".
+func activite() -> String:
+	if bloque():                              # Dialogue, scène, geste : il se repose.
+		return "repos"
+	if pousser_porter.direction_poussee != Vector2i.ZERO:   # Il force contre une caisse.
+		return "pousser"
+	if not en_mouvement:
+		return "repos"
+	if pousser_porter.porte != null:          # Il marche en portant.
+		return "porter"
+	return "course" if vitesse >= VITESSE_COURSE else "marche"
 
 
 # La direction appuyée (une seule à la fois : pas de diagonale), ou ZERO.
@@ -228,10 +276,21 @@ var _dernier_etat := []
 
 
 func _maj_indice() -> void:
-	var etat := [case, regard, en_mouvement, bloque(), zone]
+	var devant_moi = zone.occupants.get(case + regard) if zone else null   # Qui est sur la case devant (un PNJ ou une caisse peut arriver ou partir).
+	var etat := [case, regard, en_mouvement, bloque(), zone, pousser_porter.porte, devant_moi]
 	if etat == _dernier_etat:
 		return
 	_dernier_etat = etat
+	if pousser_porter.porte != null:                          # Il porte un objet : la seule action est « Poser » (si on peut).
+		if not en_mouvement and not bloque() and pousser_porter.peut_poser():
+			var haut_objet := pousser_porter.porte.rect_dessin().position.y - global_position.y   # Le haut de l'objet porté...
+			etiquette.montrer("Poser", Vector2(0, haut_objet - 2))                                  # ... l'étiquette juste au-dessus (jamais sur le héros).
+		else:
+			etiquette.cacher()
+		var monde_porte := _monde()
+		if monde_porte:
+			monde_porte.montrer_bandeau("")                   # (pas de bandeau « porte », « sortie » : on ne peut pas y aller)
+		return
 	var cible := cible_devant() if not en_mouvement and not bloque() else null
 	var action := verbe_action(cible) if cible else ""
 	if action != "" and texte_bandeau(cible) == "":           # (porte, sortie : c'est le bandeau en bas qui le dit)
@@ -255,6 +314,8 @@ func verbe_action(cible: Node) -> String:
 		return "Parler"
 	if cible is ObjetAuSol:                                      # Un objet par terre.
 		return "Ramasser"
+	if cible is ObjetMobile and cible.portable():                # Un pot, un seau, un sac : on peut le soulever.
+		return "Soulever"
 	if cible is Rangement:                                       # « Ouvrir » un coffre, « Fouiller » une bibliothèque.
 		return cible.verbe()
 	if cible is Decor:

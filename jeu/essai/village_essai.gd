@@ -41,7 +41,11 @@ const SORTIES := [
 	["VersSauvegarde", Rect2i(19, 19, 3, 1), SAUVEGARDE, Vector2i(1, 11), NOM_SAUVEGARDE],   # En bas, entre le sud et le sud-est.
 	["VersDialogues", Rect2i(4, 0, 3, 1), DIALOGUES, Vector2i(1, 11), NOM_DIALOGUES],  # En haut à gauche (nord-ouest).
 	["VersCombat", Rect2i(7, 19, 3, 1), COMBAT, Vector2i(1, 11), NOM_COMBAT],          # En bas à gauche (sud-ouest).
+	["VersPousser", Rect2i(0, 14, 1, 3), POUSSER, Vector2i(1, 11), NOM_POUSSER],       # À gauche, plus bas (ouest-sud-ouest).
 ]
+const POUSSER := "res://jeu/essai/bac_a_sable_pousser.tscn"        # Le bac à sable « pousser et porter » (caisses, objets, énigme).
+const NOM_POUSSER := "Pousser et porter"
+const RETOUR_POUSSER := Vector2i(1, 15)                            # Depuis « pousser et porter » : bord gauche, juste à côté de la sortie.
 const COMBAT := "res://jeu/essai/bac_a_sable_combat.tscn"          # Le bac à sable du combat complet (monstres, herbes, niveaux).
 const NOM_COMBAT := "Combat et monstres"
 const RETOUR_COMBAT := Vector2i(8, 18)                             # Depuis le combat : en bas à gauche, juste au-dessus de la sortie.
@@ -103,6 +107,7 @@ func _ready() -> void:
 	Terrain.chemin(terre, [Vector2(20.5, 10.5), Vector2(20.5, 21)], 2.0)   # le chemin du sud (sauvegarde et autels).
 	Terrain.chemin(terre, [Vector2(8.5, 10.5), Vector2(8.5, 21)], 2.0)     # le chemin du sud-ouest (combat et monstres).
 	Terrain.chemin(terre, [Vector2(1.5, 10.5), Vector2(1.5, 2.5), Vector2(5.5, 2.5), Vector2(5.5, -1)], 1.4)   # le sentier du nord-ouest (dialogues).
+	Terrain.chemin(terre, [Vector2(1.5, 10.5), Vector2(1.5, 15.5), Vector2(-1, 15.5)], 1.4)   # le sentier de l'ouest-sud-ouest (pousser et porter).
 	Terrain.peindre(_couche("Terre"), terre, Terrain.TERRE)   # On peint toute la terre, avec de jolis bords.
 	super()                                            # La suite normale d'une zone (calques, tri...).
 	_sorties()                                         # D'abord les sorties (le panneau de direction les lit).
@@ -236,6 +241,7 @@ func texte_accueil() -> String:
 		NOM_SAUVEGARDE: "Échap = pause, autel, crypte",
 		NOM_DIALOGUES: "choix, affinités ; touches 1 à 5",
 		NOM_COMBAT: "monstres, herbes, niveaux ; C = stats",
+		NOM_POUSSER: "caisses, objets à porter, énigme ; R",
 		NOM_ATELIER: "créer son personnage",
 		NOM_TAILLE: "E pour la changer",
 	}

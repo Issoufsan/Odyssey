@@ -120,7 +120,7 @@ const CONTOUR := Color(0.13, 0.1, 0.16)    # Le bord de la bulle (presque noir).
 const FOND := Color(1.0, 0.99, 0.95)       # L'intérieur de la bulle (blanc cassé).
 const OMBRE_FOND := Color(0.84, 0.82, 0.86)   # La rangée du bas de l'intérieur, un peu grise (la bulle a du relief).
 const HAUTEUR_TETE := -33                  # Où se pose la pointe de la bulle (juste au-dessus de la tête, en pixels ; vu sur les captures).
-const Z_BULLE := 150                       # Ordre de dessin : au-dessus des toits et des arbres (eux sont à 0), sous l'étiquette « E » (200).
+const Z_BULLE := 160                       # Ordre de dessin : au-dessus des toits, des arbres (0) et de la météo (pluie : 150), sous l'étiquette « E » (200).
 const LARGEUR_INTERIEUR := 13              # L'intérieur de la bulle (le même pour toutes : les bulles ont toutes la même taille)...
 const HAUTEUR_INTERIEUR := 13              # ... = la plus grande icône (9 x 9) + 2 pixels de marge de chaque côté.
 const DUREE_POP := 0.22                    # Secondes de l'apparition (gonfle + rebond).

@@ -19,6 +19,8 @@ extends Decor
 
 const DOSSIER := "res://assets/graphismes/lpc/animaux/"   # Le dossier des dessins d'animaux.
 const PIED := 13                   # Les pattes : 13 px sous le centre de la case (comme les personnages).
+const CHAT_COUCHE_REMONTE := 4     # Chat couché : le bas de son dessin est 3 px au-dessus de ses pattes debout (mesuré dans chats.png), + 1 px.
+const CHAT_COUCHE_LARGEUR := 24.0  # Chat couché : son corps fait 23-24 px de long (mesuré) ; l'ombre aussi.
 const PORTEE_ENVOL := 3.2 * 32     # Un oiseau s'envole si le héros s'approche à moins de 3 cases.
 const LOIN_POUR_REVENIR := 6 * 32  # Il revient quand le héros est à plus de 6 cases.
 
@@ -216,10 +218,8 @@ func construire() -> void:
 	ombre_sol.name = "OmbreSol"
 	ombre_sol.texture = Ombres.tache()                                 # ... une tache ronde et floue,
 	ombre_sol.modulate = Color(0, 0, 0, 0.28)                          # ... noire et légère,
-	var largeur := 34.0 if espece in ["mouton", "cochon"] else 18.0    # ... plus large sous un mouton ou un cochon,
-	ombre_sol.scale = Vector2(largeur / 32.0, largeur * 0.4 / 32.0) * esp.get("echelle", 1.0)   # ... aplatie,
-	ombre_sol.position = Vector2(0, PIED)                              # ... sous ses pattes.
 	add_child(ombre_sol)                                               # (ajoutée en premier : dessinée dessous)
+	_placer_ombre(false)                                               # ... aplatie, sous ses pattes.
 	corps = Node2D.new()                                               # Le corps : son point de départ = ses pattes.
 	corps.name = "Corps"
 	corps.position = Vector2(0, PIED)
@@ -494,6 +494,19 @@ func _afficher() -> void:
 	var haut_cellule: int = esp.get("cellule_h", cellule)              # (le porcelet a des images plus hautes que larges)
 	dessin.texture = Decor._texture(planche)                           # La bonne planche...
 	dessin.region_rect = Rect2(x0 + colonne * cellule, ligne * haut_cellule, cellule, haut_cellule)   # ... et la bonne image.
+	_placer_ombre(espece == "chat" and etat == "dort")                 # L'ombre suit la pose (chat couché : plus haute et plus large).
+
+
+# Place l'ombre sous l'animal. Couché (le chat qui dort, rapport du 08/12) : son corps touche le sol 3 px plus haut
+# que ses pattes debout, et il est plus long ; l'ombre remonte et s'élargit pour rester SOUS lui (avant : il flottait).
+func _placer_ombre(couche: bool) -> void:
+	var largeur := 34.0 if espece in ["mouton", "cochon"] else 18.0    # La largeur normale (plus large sous un mouton ou un cochon).
+	var y := float(PIED)                                               # Normalement : sous les pattes.
+	if couche:                                                         # Couché :
+		largeur = CHAT_COUCHE_LARGEUR                                  #   aussi large que son corps allongé,
+		y = PIED - CHAT_COUCHE_REMONTE                                 #   et collée sous son ventre.
+	ombre_sol.scale = Vector2(largeur / 32.0, largeur * 0.4 / 32.0) * esp.get("echelle", 1.0)   # (aplatie : 40 % de haut)
+	ombre_sol.position = Vector2(0, y)                                 # (sa place)
 
 
 # ------------------------------------------------------------------ LES OISEAUX

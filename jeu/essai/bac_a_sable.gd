@@ -14,6 +14,7 @@ const HAUTEUR := 20
 
 func _init() -> void:
 	nom_de_la_zone = "Bac à sable (test)"
+	meteo = "village"                                  # Dehors : la météo marche ici aussi (décision du 08/12 ; F11 la force).
 	ombres = true                  # ESSAI (2026-12-05) : les ombres qui suivent l'heure (voir jeu/monde/ombres.gd).
 	for nom in ["Sol", "Obstacles"]:
 		var couche := TileMapLayer.new()
@@ -104,10 +105,21 @@ func _animaux_et_panneau() -> void:
 const HERBES_ESSAI := Rect2i(26, 12, 4, 3)                                  # Les cases 26 à 29, rangées 12 à 14.
 
 
-func _herbes() -> void:
-	for x in range(HERBES_ESSAI.position.x, HERBES_ESSAI.end.x):             # Chaque colonne du carré...
-		for y in range(HERBES_ESSAI.position.y, HERBES_ESSAI.end.y):         # ... et chaque rangée :
-			Decor.poser(self, "herbe_haute", Vector2i(x, y), 0)              # une touffe (refusée si la case est prise).
+func _herbes() -> void:   # Pose deux touffes serrées de hautes herbes sur chaque case libre du carré d'essai.
+	for x: int in range(HERBES_ESSAI.position.x, HERBES_ESSAI.end.x):   # Pour chaque colonne du carré d'essai :
+		for y: int in range(HERBES_ESSAI.position.y, HERBES_ESSAI.end.y):   # pour chaque rangée :
+			var c: Vector2i = Vector2i(x, y)                            # la case où poser le duo de touffes,
+			if not bords_en_cases().has_point(c) or not est_libre(c):   # on ne pose jamais sur un objet déjà présent ni hors carte :
+				continue                                                # on passe à la case suivante.
+			var v1: int = Decor.variante_melangee(c, 3)                 # dessin mélangé de la première touffe (0, 1 ou 2),
+			var v2: int = 1 if v1 == 0 else (3 - v1)                    # dessin différent pour la deuxième touffe (1 ou 2).
+			var sens: float = 1.0 if (x + y) % 2 == 0 else -1.0         # Alterne légèrement le décalage d'une case à l'autre.
+			var d1: Decor = Decor.poser(self, "herbe_haute", c, 0)      # Pose la 1re touffe (Decor.poser garde son refus sur objet).
+			if d1 != null and d1.dessin != null:                        # Si elle a bien été posée :
+				d1.dessin.position += Vector2(-5.0 * sens, -5.0)        # on la décale d'un côté pour serrer les brins.
+			var d2: Decor = Decor.poser(self, "herbe_haute", c, v2)     # Pose la 2e touffe sur la même case (2 fois plus serrée).
+			if d2 != null and d2.dessin != null:                        # Si elle a bien été posée :
+				d2.dessin.position += Vector2(5.0 * sens, 0.0)          # on la décale de l'autre côté pour densifier la touffe.
 
 
 # ESSAI SAC (2026-12-06) : RAMASSER, COFFRES et BIBLIOTHÈQUE (comme Minecraft), en bas au milieu de la carte.

@@ -311,7 +311,9 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("interagir"):
 		valider()
 	elif event.is_action_pressed("stats") or event.is_action_pressed("menu") or event.is_action_pressed("annuler"):
-		fermer()
+		get_viewport().set_input_as_handled()                    # D'ABORD dire « touche utilisée » (sinon Échap ouvrait AUSSI la pause)...
+		fermer()                                                 # ... PUIS fermer (après, la fenêtre n'est plus à l'écran).
+		return
 	else:
 		return
 	get_viewport().set_input_as_handled()

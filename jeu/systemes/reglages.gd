@@ -6,6 +6,7 @@ extends Node  # Un simple nœud, sans image.
 signal zoom_change  # Envoyé quand le zoom change (la caméra et l'interface s'adaptent).
 signal taille_texte_changee  # Envoyé quand la taille du texte change (dialogues, bandeau, étiquettes s'adaptent).
 signal volume_change  # Envoyé quand un volume change (le gestionnaire audio Sons règle ses bus).
+signal jauge_endurance_changee  # Envoyé quand on choisit une autre façon de voir l'endurance (rond / barre).
 
 const FICHIER := "user://reglages.cfg"  # Où on enregistre les réglages (dossier du joueur, géré par Godot).
 
@@ -27,6 +28,8 @@ var zoom := "normal"          # Le zoom choisi.
 var taille_texte := "normal"  # La taille du texte choisie.
 var echelle_forcee := 0.0     # Utilisé SEULEMENT par les tests (qui tournent sans fenêtre) : simule un écran.
 var plein_ecran := false      # Vrai = le jeu prend tout l'écran.
+const JAUGES_ENDURANCE := ["rond", "barre"]   # Où voir l'endurance : un rond près du héros, ou une barre sous les cœurs (décision du 08/12).
+var jauge_endurance := "rond" # Le choix du joueur (réglage).
 const BUS_SON := ["Musique", "Ambiance", "Effets", "Voix"]   # Les 4 volumes du son (un bus audio chacun, voir sons.gd).
 var volumes := {"Musique": 0.8, "Ambiance": 0.8, "Effets": 0.8, "Voix": 0.8}   # Leur volume, de 0 (muet) à 1 (plein).
 
@@ -40,6 +43,9 @@ func _ready() -> void:
 		taille_texte = fichier.get_value("interface", "taille_texte", taille_texte)   # et la taille du texte.
 		for nom_bus in BUS_SON:                              # Les volumes du son, un par un.
 			volumes[nom_bus] = clampf(float(fichier.get_value("son", nom_bus, volumes[nom_bus])), 0.0, 1.0)
+		jauge_endurance = fichier.get_value("interface", "jauge_endurance", jauge_endurance)   # Et la jauge d'endurance.
+		if not jauge_endurance in JAUGES_ENDURANCE:          # (Valeur inconnue : le rond.)
+			jauge_endurance = "rond"
 		if not taille_texte in TAILLES_TEXTE:                # (Valeur inconnue : taille normale.)
 			taille_texte = "normal"
 	appliquer()
@@ -67,12 +73,22 @@ func changer_zoom(nouveau: String) -> void:
 	enregistrer()
 
 
+# Change la façon de voir l'endurance ("rond" ou "barre"), prévient le jeu et l'enregistre.
+func changer_jauge_endurance(nouvelle: String) -> void:
+	if not nouvelle in JAUGES_ENDURANCE:                     # (Valeur inconnue : on ne change rien.)
+		return
+	jauge_endurance = nouvelle
+	jauge_endurance_changee.emit()                           # La jauge se montre au nouvel endroit.
+	enregistrer()
+
+
 # Écrit les réglages dans le fichier.
 func enregistrer() -> void:
 	var fichier := ConfigFile.new()
 	fichier.set_value("ecran", "zoom", zoom)
 	fichier.set_value("ecran", "plein_ecran", plein_ecran)
 	fichier.set_value("interface", "taille_texte", taille_texte)
+	fichier.set_value("interface", "jauge_endurance", jauge_endurance)
 	for nom_bus in BUS_SON:                                  # Les volumes du son.
 		fichier.set_value("son", nom_bus, volumes[nom_bus])
 	fichier.save(FICHIER)

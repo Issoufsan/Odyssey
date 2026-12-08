@@ -110,9 +110,10 @@ func test_pas_d_ombre_de_soleil_dans_une_maison() -> void:
 		verifier(is_equal_approx(ombres.self_modulate.a, Ombres.OPACITE_INTERIEUR), "Dans la maison, l'ombre change avec l'heure (%.0f h)" % h)
 
 
-func test_eteintes_par_defaut_sauf_bac_a_sable() -> void:
+# Depuis le 08/12 (« tout ce qui est posé a une ombre ») : les ombres sont là PARTOUT par défaut.
+func test_allumees_partout_par_defaut() -> void:
 	var zone := creer_zone()                                     # Une carte normale...
-	verifier(zone.get_node_or_null("Ombres") == null, "Des ombres dans une carte qui ne les demande pas")
+	verifier(zone.get_node_or_null("Ombres") != null, "Une carte normale n'a pas d'ombres (elles doivent être là par défaut)")
 	var bac: Zone = load("res://jeu/essai/bac_a_sable.tscn").instantiate()   # Le bac à sable...
 	verifier(bac.ombres, "Le bac à sable n'a pas les ombres")    # ... les a.
 	bac.free()

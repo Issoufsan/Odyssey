@@ -9,6 +9,7 @@
 # (Essai seulement : ce qui marche ici va ensuite dans Valcreux, les champs et la lisière.)
 
 extends Zone
+const AIDE_ESSAI := "1 à 9 : émotes du héros · 0 : marqueurs suivants"   # Les touches de ce bac à sable, toujours affichées en haut à droite (aide_essai.gd).
 
 const TUILES := preload("res://jeu/monde/tuiles_exterieur.tres")   # Les tuiles LPC.
 const BAC_A_SABLE := preload("res://jeu/essai/bac_a_sable.gd")      # (pour sa fonction « sortie vers le village d'essai »)
@@ -25,6 +26,7 @@ var marques: Array[Pnj] = []                                        # Les villag
 
 func _init() -> void:
 	nom_de_la_zone = "Bac à sable : émotes (test)"      # Le nom affiché en arrivant.
+	meteo = "village"                                  # Dehors : la météo marche ici aussi (décision du 08/12 ; F11 la force).
 	for nom in ["Sol", "Obstacles"]:                    # Les deux calques que zone.gd cherche par leur nom.
 		var couche := TileMapLayer.new()                # Un calque de tuiles...
 		couche.name = nom                               # ... avec son nom...

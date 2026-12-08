@@ -265,7 +265,8 @@ const DECORS := {
 		"aligne_tuile": true, "descente": 6, "sol_libre": true},                                  # (les coins du haut ont une barre qui descend)
 	"portail": {"categorie": "village", "image": CLOTURE, "region": Rect2(0, 160, 96, 32),        # Portail de clôture (3 cases).
 		"cases": LIGNE_TROIS, "bloque": [Vector2i(0, 0), Vector2i(2, 0)],                         # On passe par le milieu.
-		"aligne_tuile": true, "descente": 6},                                                     # Se raccorde aux clôtures horizontales.
+		"aligne_tuile": true, "descente": 6,                                                      # Se raccorde aux clôtures horizontales.
+		"battant": Rect2(32, 0, 32, 32)},                                                        # Le battant (dans le dessin) : il s'ouvre quand le héros arrive (rapport du 08/12).
 	"palissade_h": {"categorie": "village", "image": PALISSADE, "region": Rect2(0, 0, 32, 32),    # Palissade de planches : 0 = gauche,
 		"variantes": [Rect2(32, 0, 32, 32), Rect2(64, 0, 32, 32)],                                # 1 = milieu, 2 = droite.
 		"aligne_tuile": true, "descente": 6},                                                     # Comme la clôture.

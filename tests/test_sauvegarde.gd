@@ -369,6 +369,26 @@ func test_menu_depart_continuer() -> void:
 	_remettre()
 
 
+# Rapport du 08/12 : Échap dans la fenêtre du Système (C) la ferme SEULEMENT, sans ouvrir aussi le menu pause.
+func test_echap_fenetre_stats_sans_pause() -> void:
+	_preparer()
+	var jeu: Node = await _jeu()                                        # Le jeu, une carte chargée.
+	await arbre().process_frame
+	FenetreStats.ouvrir(jeu.monde)                                      # La fenêtre du Système est ouverte...
+	await arbre().process_frame
+	_touche(KEY_ESCAPE)                                                 # ... Échap :
+	for i in 5:                                                         # (quelques images, le temps que tout réagisse)
+		await arbre().process_frame
+	verifier(arbre().get_nodes_in_group("fenetre_stats").is_empty(), "Échap ne ferme pas la fenêtre du Système")
+	verifier(arbre().get_nodes_in_group("menu_pause").is_empty(), "Échap dans la fenêtre du Système ouvre AUSSI le menu pause")
+	verifier(not arbre().paused, "Le jeu reste en pause après avoir fermé la fenêtre du Système")
+	for pause in arbre().get_nodes_in_group("menu_pause"):              # (ménage si le bug est là)
+		pause.free()
+	arbre().paused = false
+	jeu.free()
+	_remettre()
+
+
 # MENU PAUSE : Échap l'ouvre (jeu en pause), « Sauvegarder » → emplacement, Échap le ferme, retour au menu principal.
 func test_menu_pause() -> void:
 	_preparer()

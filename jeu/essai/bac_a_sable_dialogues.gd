@@ -8,6 +8,7 @@
 #                           3 = affinité de Nella +1 ; 5 = affinité de Nella -1 ; 4 = tout recommencer.
 
 extends Zone
+const AIDE_ESSAI := "1 : moment suivant · 2 : pluie / beau temps · 3 : Nella +1 · 5 : Nella −1 · 4 : tout recommencer"   # Les touches de ce bac à sable, toujours affichées en haut à droite (aide_essai.gd).
 
 const TUILES := preload("res://jeu/monde/tuiles_exterieur.tres")   # Les tuiles LPC.
 const BAC_A_SABLE := preload("res://jeu/essai/bac_a_sable.gd")      # (pour sa fonction « sortie vers le village d'essai »)

@@ -496,6 +496,8 @@ func test_combattre_et_hud_sur_la_carte() -> void:
 	hud._process(0.0)
 	verifier(hud.visible, "Le petit affichage doit revenir après le combat")
 	verifier(EtatHeros.pv <= 25, "Le héros garde la vie perdue en combat (%d)" % EtatHeros.pv)
-	egal(hud.coeurs.etats(), [2, 1, 0], "25 PV sur la carte : un cœur et demi")
+	EtatHeros.pv = 25                                         # (Le gobelin a pu frapper avant de tomber : hasard. On fixe 25 PV...)
+	hud._process(0.0)
+	egal(hud.coeurs.etats(), [2, 1, 0], "25 PV sur la carte : un cœur et demi")   # (... pour vérifier l'affichage.)
 	egal(hud.texte_pieces.text, str(pieces_gobelin), "Les pièces gagnées (%d pour un gobelin) s'affichent" % pieces_gobelin)   # Vérifie le nombre exact tiré avec la graine.
 	EtatHeros.reinitialiser()

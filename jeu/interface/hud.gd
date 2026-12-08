@@ -14,6 +14,7 @@ const MARGE := Vector2(6, 5)       # La distance au coin haut gauche de l'écran
 
 var colonne: VBoxContainer         # Les cœurs, puis la ligne des pièces, l'un sous l'autre.
 var coeurs: RangeeCoeurs           # La rangée de cœurs.
+var barre_endurance: Control       # La barre d'endurance sous les cœurs (seulement si le réglage dit « barre »).
 var ligne_pieces: HBoxContainer    # La pièce et son nombre, côte à côte.
 var icone_piece: TextureRect       # La petite pièce.
 var texte_pieces: Label            # Le nombre de pièces.
@@ -28,6 +29,8 @@ func _ready() -> void:
 	add_child(colonne)
 	coeurs = RangeeCoeurs.new()                               # Les cœurs, tout en haut.
 	colonne.add_child(coeurs)
+	barre_endurance = JaugeEndurance.Barre.new()              # L'endurance, juste sous les cœurs (si le joueur l'a choisie).
+	colonne.add_child(barre_endurance)
 	ligne_pieces = HBoxContainer.new()                        # La ligne des pièces.
 	ligne_pieces.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	colonne.add_child(ligne_pieces)
@@ -66,6 +69,7 @@ func appliquer_taille() -> void:
 
 # À chaque image : la vie remonte doucement (hors combat), puis l'affichage suit les valeurs du héros.
 func _process(delta: float) -> void:
+	size = colonne.get_combined_minimum_size()                # (la barre d'endurance peut apparaître ou partir : la taille suit)
 	var monde := get_tree().get_first_node_in_group("monde") as Monde
 	var en_scene := monde != null and monde.en_scene          # Combat ou scène animée en cours ?
 	visible = not en_scene and not _sous_le_dialogue(monde)   # Caché pendant le combat, les scènes, et sous une grande boîte de dialogue.
