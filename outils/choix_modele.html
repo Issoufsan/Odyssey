@@ -69,7 +69,8 @@ h2.titre{font-size:clamp(36px,5vw,52px);color:var(--or2);margin-top:8px}
 .envoyer:disabled{opacity:.5;cursor:default}
 .etat{font-size:18px;color:var(--vert)}
 button:focus-visible,textarea:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
-@media(max-width:600px){body{font-size:17px}.lettre{width:52px;height:52px;font-size:32px}.prop h3{font-size:24px}.prop p,.grand{font-size:18px}.prop{padding:12px}}
+/* Téléphone : le haut ne reste plus collé (il cachait la moitié de l'écran), les onglets tiennent sur UNE ligne qui défile de côté, la lettre et le titre côte à côte, le texte prend toute la largeur. */
+@media(max-width:600px){body{font-size:17px}html{scroll-padding-top:12px}.haut{position:static;padding:10px 12px;gap:8px}.haut h1{font-size:26px}nav{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px;scrollbar-width:thin}nav a{flex:none;min-height:44px;padding:8px 12px;font-size:16px}main{padding:16px 10px 60px}h2{font-size:26px;margin:24px 0 12px}h2.titre{font-size:30px}.prop header{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center}.prop header>:not(.lettre){display:contents}.prop header p{grid-column:1/-1}.lettre{width:44px;height:44px;font-size:28px;border-radius:9px}.prop h3{font-size:22px;margin:0}.prop p,.grand{font-size:17px}.prop{padding:10px;margin-bottom:28px}.cadre{border-radius:6px}}
 </style>
 </head>
 <body>
