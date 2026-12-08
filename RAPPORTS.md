@@ -117,5 +117,7 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
 
 - *(Exemple)* **Où :** Valcreux, place du village — **Ce que j'ai fait :** j'ai parlé à Elen avec E — **Ce que je vois :** la boîte de dialogue s'ouvre sans nom — **Ce que j'attendais :** voir « Elen » en haut de la boîte.
 
+quand il y a le dialogue avec le personnage on voit l inventaire en bas et sa peut gacher le texte !  Quand je prend un objet il y a 4 mains mdrr           [alt text](image.png)
 
+bug d image ![](image-1.png)
 
