@@ -546,6 +546,12 @@ CHOIX_PASSES = [
         ("Écran des attaques (ancien)", "07/12", "Grille 2 × 2 façon Pokémon (remis en question le 08/12 : nouveau menu à choisir).", "Le menu d'attaque en bas, j'aime toujours pas"),
         ("Vie (ancien)", "06/12", "3 cœurs au départ : remplacé le 08/12 par la barre de vie.", ""),
     ]),
+    ("Lieux", [
+        ("Allure des lieux", "08/12", "Le Bois des Murmures (B) est le modèle : des lieux pleins et serrés, jamais des zones désertes.", "C'est ce genre de scénario qui sont réalisés, pas les zones déserts"),
+    ]),
+    ("Menus", [
+        ("Style des onglets", "08/12", "A : tout en sombre (fond sombre, bord doré), comme le sac.", ""),
+    ]),
     ("Personnages", [
         ("Jin", "08/12", "Allure A : cheveux roux hérissés, foulard rouge, gros sac carré.", ""),
         ("Lysa", "08/12", "Allure C : capuche bleue, cape usée ; elle garde la capuche au chapitre 1.", "Lysa C car j'aime pas les autres, elle sera avec la capuche dans le CH1"),
@@ -568,8 +574,14 @@ CHOIX_PASSES = [
 # Les onglets du site. « choisir » = propositions en attente ; « faits » = déjà décidé ; « bientot » = prochains choix.
 def pages() -> list:
     return [
-        {"id": "combat", "nom": "Combat", "titre": "L'écran de combat : le menu d'attaque",
+        {"id": "combat", "nom": "Combat", "titre": "L'écran de combat : décors et placements",
          "intro": "Décidé le 08/12 (ton choix « mélange ») : le placement change selon le combat (face à face, façon Pokémon, ou en groupe), l'ordre des tours est toujours en haut, et le décor change selon le lieu. Menu d'attaque choisi : la croix, avec ZQSD. Tout le monde a une barre de vie façon Pokémon, en combat comme dehors.",
+         "choisir": [
+             proposition("A", "Prairie, façon Pokémon (1 loup)", "FAIT (vraie capture) : le décor des champs et des villages ; l'ennemi au loin en haut, le héros devant.", captures("prairie_pokemon.png", dossier="combats"), options=["A me va"]),
+             proposition("B", "Forêt, en groupe (3 loups)", "FAIT : troncs serrés, feuillage, rayons de lumière ; à 3 ennemis (ou avec des compagnons), deux colonnes face à face.", captures("foret_groupe.png", dossier="combats"), options=["B me va"]),
+             proposition("C", "Marais, façon Pokémon (2 loups)", "FAIT : herbe jaunie, flaques, roseaux, brume pâle (Terres basses).", captures("marais_pokemon.png", dossier="combats"), options=["C me va"]),
+             proposition("D", "Crypte, face à face (chef)", "FAIT : mur de pierres, piliers, torches, dalles ; contre un chef, les deux camps à la même hauteur.", captures("crypte_face.png", dossier="combats"), options=["D me va"]),
+         ],
          "faits": [
              proposition("✓", "Menu : la croix (B), 1. les types d'attaques", "Choisi le 08/12 : le dessin B (comme Sea of Stars). ZQSD choisit un TYPE d'attaque (Arme, Sorts, Spéciale, Défense ; il y en aura d'autres), E l'ouvre. Tab = Objets, Échap = Fuir.", maquette_combat_types(), "choisi"),
              proposition("✓", "Menu : la croix (B), 2. les attaques du type", "Après E sur « Arme » : ses attaques dans la même croix, avec la bulle de détails. E attaque, A revient aux types.", maquette_combat_attaques(), "choisi"),
@@ -583,23 +595,20 @@ def pages() -> list:
              proposition("✗", "Ancien menu en bas", "Non retenu : le grand panneau en bas de l'écran.", maquette_combat_a(), "non"),
          ]},
         {"id": "menus", "nom": "Menus", "titre": "Les menus du héros",
-         "intro": "Tab ouvre le grand menu, T montre la barre rapide. 1re étape FAITE (vraies captures ci-dessous) : Tab ouvre le Sac, puis Tab passe à Héros, Journal, et revient au Sac ; I, C, J ouvrent directement leur onglet ; on peut cliquer sur les onglets. Ensuite : le héros et ses 8 emplacements dans l'onglet Héros, et la bulle.",
-         "choisir": [
-             proposition("A", "Tout en sombre", "Les trois onglets prennent le style du sac (fond sombre, bord doré), comme la maquette choisie.", maquette_menu_bulle()),
-             proposition("B", "Tout en parchemin", "Les trois onglets prennent le style de la fenêtre Héros et du Journal (parchemin clair, encre brune). Le sac deviendrait clair lui aussi.", captures("grand_menu_1_heros.png")),
-             proposition("C", "Comme maintenant", "Chaque fenêtre garde son style : le Sac sombre, Héros et Journal en parchemin. Ce sont les vraies captures du jeu.", captures("grand_menu_0_sac.png", "grand_menu_2_journal.png")),
-         ],
+         "intro": "NOUVEAU (vraie capture, Sac de la proposition C) : le héros et ses 8 emplacements (Tête, Corps, Jambes, Pieds, Arme, Main gauche, Bague, Collier), les bonus en vert ; Espace ou clic droit = équiper / retirer. Tab ouvre le grand menu, T montre la barre rapide. 1re étape FAITE (vraies captures ci-dessous) : Tab ouvre le Sac, puis Tab passe à Héros, Journal, et revient au Sac ; I, C, J ouvrent directement leur onglet ; on peut cliquer sur les onglets. Ensuite : le héros et ses 8 emplacements dans l'onglet Héros, et la bulle.",
          "faits": [
+             proposition("✓", "Style des onglets : A, tout en sombre", "Choisi le 08/12 sur le site : les trois onglets prendront le style du sac (fond sombre, bord doré). Ci-dessous le Sac tel qu'il est (avec le héros et ses 8 emplacements).", captures("grand_menu_0_sac.png"), "choisi"),
+             proposition("✗", "Tout en parchemin", "Non retenu le 08/12.", captures("grand_menu_1_heros.png"), "non"),
              proposition("✓", "Grand menu (Tab) : la bulle", "Choisi le 08/12. Le héros au milieu avec son équipement ; la description de l'objet choisi s'ouvre dans une bulle à côté de lui, comme dans Minecraft. Le sac a toute la hauteur pour grandir.", maquette_menu_bulle(), "choisi"),
              proposition("✓", "Barre rapide (T)", "Choisi le 08/12. 4 cases que tu remplis toi-même, touches 1 à 4, en bas au centre.", maquette_barre(), "choisi"),
              proposition("✗", "Description sous le héros", "Non retenu : la description restait fixe sous le héros.", maquette_menu_sous_heros(), "non"),
          ]},
         {"id": "villages", "nom": "Villages", "titre": "Les lieux du chapitre 1 : les forêts",
          "intro": "Ta demande du rapport : « tester les forêts denses, les zones et objets du CH1 ». Voici 3 vraies captures du jeu (décors LPC déjà dans le jeu), une par lieu du prologue. Dis pour chacune si l'allure te va, et ce qu'il faut changer (plus serré, plus sombre, d'autres arbres, des objets...). Plus tard ici : Pierrelune, le relais de la Vieille Route, les maisons détruites après la Brèche.",
-         "choisir": [
-             proposition("A", "La Forêt calme de Valcreux (H1, étape 1)", "L'aube, une clairière, des arbres espacés, beaucoup de fleurs ; les feuilles vertes sont les herbes à cueillir pour Aldren.", captures("foret_calme.png", dossier="forets"), options=["A me va"]),
-             proposition("B", "Le Bois des Murmures (vers la Crypte)", "Sapins et chênes très serrés, un sentier étroit qui serpente, champignons et souches, une pénombre verte ; un pilier couvert de lierre annonce la Crypte. Derrière un arbre, il devient transparent (comme partout dans le jeu).", captures("foret_murmures.png", dossier="forets"), options=["B me va"]),
-             proposition("C", "Les Terres basses (H1, étape 5)", "Des mares, des roseaux, peu d'arbres, une digue de terre, une ruine dans la vase, une brume pâle : le lieu du premier combat contre les charognards.", captures("foret_basses.png", dossier="forets"), options=["C me va"]),
+         "faits": [
+             proposition("✓", "B : le Bois des Murmures, le modèle", "Choisi le 08/12 : « c'est ce genre de lieux qu'il faut réaliser, pas des zones désertes ». Les lieux du CH1 seront aussi pleins et serrés que celui-ci.", captures("foret_murmures.png", dossier="forets"), "choisi"),
+             proposition("✗", "A : la Forêt calme, trop vide", "Pas retenue telle quelle : trop clairsemée.", captures("foret_calme.png", dossier="forets"), "non"),
+             proposition("✗", "C : les Terres basses, trop vides", "Pas retenues telles quelles : trop désertes.", captures("foret_basses.png", dossier="forets"), "non"),
          ]},
         {"id": "objets", "nom": "Objets", "titre": "Les objets", "bientot": "Les icônes des vêtements et armures (tête, corps, jambes, pieds, bague, collier) pour le grand menu ; les couleurs des raretés."},
         {"id": "personnages", "nom": "Personnages", "titre": "Les personnages",
@@ -647,6 +656,9 @@ def fabriquer() -> None:
     (IMAGES / "personnages").mkdir(exist_ok=True)
     for f in (RACINE / "outils" / "choix_personnages").glob("*.png"):
         (IMAGES / "personnages" / f.name).write_bytes(f.read_bytes())   # Les allures faites par Gemini.
+    (IMAGES / "combats").mkdir(exist_ok=True)
+    for f in (RACINE / "captures" / "combats").glob("*.png"):   # Les vraies captures des combats (outils/captures/combats.tscn).
+        (IMAGES / "combats" / f.name).write_bytes(f.read_bytes())
     (IMAGES / "forets").mkdir(exist_ok=True)
     for f in (RACINE / "captures" / "forets").glob("*.png"):    # Les vraies captures des forêts (outils/captures/forets.tscn).
         (IMAGES / "forets" / f.name).write_bytes(f.read_bytes())

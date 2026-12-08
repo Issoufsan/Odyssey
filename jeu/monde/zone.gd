@@ -11,6 +11,7 @@ extends Node2D
 @export var exterieur := true      # Dehors = lumière selon l'heure ; dedans = lumière fixe.
 @export var lumiere_interieure := Color(1, 0.93, 0.82)   # La lumière d'un intérieur (bougies : un peu chaude).
 @export var ombres := true          # Vrai = ombres (soleil dehors, ombres douces dedans ; voir ombres.gd). Partout depuis le 08/12 (« tout ce qui est posé a une ombre »).
+@export var decor_combat := ""   # Le fond des combats ici : "prairie", "foret", "marais", "crypte" ("" = d'après « meteo » ; voir combat.gd).
 @export var meteo := ""          # Le LIEU pour la météo (voir meteo.gd) : "village", "champs", "lisiere"... ("" = pas de météo).
 @export var donjon := false      # Vrai = un DONJON : on ne sauvegarde librement que près d'un AUTEL (voir sauvegarde.gd).
 

@@ -558,3 +558,41 @@ func test_menu_en_croix() -> void:
 	_touche(e, KEY_TAB)                                                  # Tab : la potion.
 	verifier(recu.size() == 3 and recu[2]["type"] == "objet", "Tab : les objets (potion)")
 	e.free()
+
+
+# Placement et décor (08/12) : un chef = face à face, du monde = en groupe, sinon façon Pokémon ;
+# le décor suit le lieu (forêt, marais, souterrain) ; chaque combattant reste dans l'écran.
+func test_placement_et_decor_selon_la_situation() -> void:
+	EcranCombat.essai_decor = ""
+	EcranCombat.essai_placement = ""
+	egal(EcranCombat.placement_auto(1, 1, false), "pokemon", "1 contre 1 n'est pas façon Pokémon")
+	egal(EcranCombat.placement_auto(1, 1, true), "face_a_face", "Contre un chef, pas face à face")
+	egal(EcranCombat.placement_auto(1, 3, false), "groupe", "À 3 ennemis, pas en groupe")
+	egal(EcranCombat.placement_auto(2, 1, false), "groupe", "Avec un compagnon, pas en groupe")
+	var zone := Zone.new()
+	zone.meteo = "lisiere"
+	egal(EcranCombat.decor_du_lieu(zone), "foret", "À la lisière, le combat n'est pas en forêt")
+	zone.decor_combat = "crypte"                                 # La carte le dit elle-même : il passe avant la météo.
+	egal(EcranCombat.decor_du_lieu(zone), "crypte", "Le décor donné par la carte n'est pas pris")
+	zone.decor_combat = ""
+	zone.meteo = "village"
+	egal(EcranCombat.decor_du_lieu(zone), "prairie", "Au village, le combat n'est pas dans la prairie")
+	zone.free()
+	for p in EcranCombat.PLACEMENTS:                             # Tout le monde dans l'écran, jamais deux au même endroit.
+		var pieds: Array = EcranCombat.PLACEMENTS[p]["allies"].duplicate()
+		for n in [1, 2, 3]:
+			pieds.append_array(EcranCombat.PLACEMENTS[p]["ennemis"][n])
+			egal(EcranCombat.PLACEMENTS[p]["ennemis"][n].size(), n, "%s : pas %d places pour %d ennemis" % [p, n, n])
+		for v in pieds:
+			verifier(v.x > 40 and v.x < EcranCombat.LARGEUR - 40 and v.y > 120 and v.y < EcranCombat.HAUTEUR - 40, "%s : une place hors de l'écran %s" % [p, v])
+	var chef: Array[Combattant] = [Combattant.ennemi("loup")]   # Un écran « boss » (lancer() le dit) : face à face.
+	var e_chef := _ecran([Progression.combattant()] as Array[Combattant], chef, Callable(), {"boss": true})
+	egal(e_chef.placement, "face_a_face", "Contre un chef, l'écran n'est pas face à face")
+	e_chef.queue_free()
+	var equipe: Array[Combattant] = [Progression.combattant()]   # Un vrai écran dans chaque décor : rien ne casse.
+	for d in EcranCombat.DECORS:
+		var adv: Array[Combattant] = [Combattant.ennemi("loup")]
+		var e := _ecran(equipe, adv, Callable(), {"decor": d, "placement": "groupe"})
+		egal(e.decor, d, "Le décor « %s » n'est pas pris" % d)
+		egal(e.placement, "groupe", "Le placement imposé n'est pas pris")
+		e.queue_free()

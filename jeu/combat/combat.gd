@@ -33,12 +33,22 @@ const TUILES := preload("res://jeu/monde/tuiles_exterieur.tres")   # Les tuiles 
 const ICONE_POTION := "res://assets/graphismes/lpc/objets/icones/rpg/P_Red01.png"
 const LARGEUR := 640.0                                        # Taille de l'écran du jeu.
 const HAUTEUR := 360.0
-const PLACES_ALLIES := [Vector2(150, 262), Vector2(78, 246)]  # Les pieds du héros (et d'un compagnon, plus tard).
-const PLACES_ENNEMIS := {                                     # Les pieds des ennemis, selon leur nombre.
-	1: [Vector2(500, 172)],
-	2: [Vector2(450, 178), Vector2(560, 166)],
-	3: [Vector2(420, 188), Vector2(505, 152), Vector2(580, 188)],   # (Le 2e au fond : les autres devant lui.)
+# PLACEMENT selon la situation (décision du 08/12, « le mélange ») : façon Pokémon (en diagonale), face à face (même hauteur,
+# pour un duel ou un chef), en groupe (deux colonnes, comme Final Fantasy, quand il y a du monde). Pieds de chacun :
+const PLACEMENTS := {
+	"pokemon": {"allies": [Vector2(150, 262), Vector2(78, 246), Vector2(70, 300)],
+		"ennemis": {1: [Vector2(500, 172)], 2: [Vector2(450, 178), Vector2(560, 166)], 3: [Vector2(420, 188), Vector2(505, 152), Vector2(580, 188)]},
+		"estrades": [[Vector2(150, 270), Vector2(92, 22)], [Vector2(505, 182), Vector2(135, 28)]]},
+	"face_a_face": {"allies": [Vector2(180, 236), Vector2(100, 220), Vector2(100, 262)],
+		"ennemis": {1: [Vector2(470, 236)], 2: [Vector2(450, 222), Vector2(545, 252)], 3: [Vector2(430, 214), Vector2(520, 250), Vector2(580, 208)]},
+		"estrades": [[Vector2(150, 244), Vector2(110, 26)], [Vector2(500, 240), Vector2(130, 28)]]},
+	"groupe": {"allies": [Vector2(190, 240), Vector2(120, 202), Vector2(120, 284)],
+		"ennemis": {1: [Vector2(470, 240)], 2: [Vector2(460, 205), Vector2(520, 272)], 3: [Vector2(440, 195), Vector2(560, 245), Vector2(440, 295)]},
+		"estrades": [[Vector2(150, 248), Vector2(100, 56)], [Vector2(490, 245), Vector2(110, 60)]]},
 }
+const DECORS := ["prairie", "foret", "marais", "crypte"]     # Le fond change selon le lieu (décision du 08/12).
+static var essai_decor := ""                                  # (bac à sable combat) un décor imposé ("" = selon le lieu).
+static var essai_placement := ""                              # (bac à sable combat) un placement imposé ("" = selon la situation).
 const CENTRE_CROIX := Vector2(166, -62)                       # Le centre de la croix, par rapport aux pieds du héros.
 const ECART_CASES := 3.0                                      # L'espace entre deux cases de la croix.
 # Les 4 cases de la croix : [place (en largeurs / hauteurs de case), touche montrée (AZERTY), action]. Ordre : haut, droite, bas, gauche.
@@ -109,6 +119,8 @@ var cible := 0                         # La cible choisie.
 var action_en_attente := {}            # L'attaque choisie, en attente de sa cible.
 var attend_continuer := false          # Vrai sur l'écran de victoire (on attend un appui).
 var actif: Combattant = null           # Le combattant dont c'est le tour.
+var placement := "pokemon"             # « pokemon », « face_a_face » ou « groupe » (voir PLACEMENTS).
+var decor := "prairie"                 # Le fond : « prairie », « foret », « marais » ou « crypte ».
 
 
 # ===========================================================================
@@ -146,9 +158,12 @@ static func lancer(monde: Monde, ids_ennemis: Array, opts := {}) -> String:
 	if adversaires.is_empty() and not liste_ids.is_empty():   # Sécurité si tous les PV fournis étaient à 0 :
 		adversaires.append(Combattant.ennemi(liste_ids[0]))   #   remet au moins le premier ennemi.
 		indices_vivants.append(0)                          #   Index du premier ennemi.
+	if not opts.has("decor"):                              # Le fond : celui du lieu où l'on se bat.
+		opts["decor"] = decor_du_lieu(monde.zone)
+	if not opts.has("boss"):                               # Boss ? (sinon d'après les identifiants des ennemis : voir sons.gd.)
+		opts["boss"] = Sons.est_boss(ids_ennemis)
 	ecran.preparer(equipe, adversaires, opts, heros.dossier_apparence, heros.look)
 	ecran.potions = Sac.compter(POTION)                    # Les potions : celles du sac.
-	ecran.boss = opts.get("boss", Sons.est_boss(ids_ennemis))   # Boss ? (option "boss", sinon d'après les ennemis : voir sons.gd.)
 	monde.add_child(ecran)
 	Sons.jouer_effet("rencontre")                          # Le son de rencontre (la musique de combat arrive en fondu).
 	await ecran.entree(heros.camera)                       # Zoom + flash.
@@ -189,6 +204,38 @@ static func lancer(monde: Monde, ids_ennemis: Array, opts := {}) -> String:
 	return fin
 
 
+# Le décor du combat d'après la carte : elle le dit (« decor_combat », zone.gd), sinon d'après son lieu de météo.
+static func decor_du_lieu(zone: Node) -> String:
+	if essai_decor != "":                                  # (bac à sable : imposé)
+		return essai_decor
+	if zone == null:
+		return "prairie"
+	var dit := str(zone.get("decor_combat"))               # La carte le dit elle-même ?
+	if dit in DECORS:
+		return dit
+	if zone.get("donjon") == true:                         # Un donjon : la crypte.
+		return "crypte"
+	if str(zone.get("meteo")) == "lisiere":                # La lisière : la forêt (les lieux de meteo.gd).
+		return "foret"
+	return "prairie"
+
+
+# Le placement selon la situation : un chef = face à face ; du monde (3 ennemis ou des compagnons) = en groupe ; sinon façon Pokémon.
+static func placement_auto(nb_allies: int, nb_ennemis: int, boss: bool) -> String:
+	if essai_placement != "":                              # (bac à sable : imposé)
+		return essai_placement
+	if boss:
+		return "face_a_face"
+	if nb_allies > 1 or nb_ennemis >= 3:
+		return "groupe"
+	return "pokemon"
+
+
+# Les pieds des alliés pour le placement choisi.
+func places_allies() -> Array:
+	return PLACEMENTS[placement]["allies"]
+
+
 # Le message du réveil après une défaite (entraînement ou vrai combat, avec les pièces perdues).
 static func texte_reveil(entrainement: bool, perte: int) -> String:
 	var texte := "Vous vous réveillez, un peu sonné... L'entraînement, ça forge !" if entrainement else "Vous vous réveillez, le corps endolori. Quelqu'un vous a ramené à l'abri..."
@@ -210,10 +257,16 @@ func preparer(equipe: Array[Combattant], adversaires: Array[Combattant], opts :=
 	layer = 50                                             # Au-dessus de la carte et de son interface.
 	plateau = Node2D.new()
 	add_child(plateau)
+	boss = opts.get("boss", false)                         # Boss ? (lancer() le calcule d'après les ennemis.)
+	var d := str(opts.get("decor", ""))                    # Le fond demandé...
+	decor = d if d in DECORS else "prairie"                # ... ou la prairie.
+	var p := str(opts.get("placement", ""))                # La place de chacun : demandée, ou selon la situation.
+	placement = p if p in PLACEMENTS else placement_auto(allies.size(), ennemis.size(), boss)
 	_dessiner_fond()
-	for i in allies.size():                                # Le héros (et ses compagnons), à gauche en bas.
-		_ajouter_visuel(allies[i], PLACES_ALLIES[mini(i, PLACES_ALLIES.size() - 1)], dossier, look)
-	var places: Array = PLACES_ENNEMIS[clampi(ennemis.size(), 1, 3)]
+	var pa := places_allies()
+	for i in allies.size():                                # Le héros (et ses compagnons), à gauche.
+		_ajouter_visuel(allies[i], pa[mini(i, pa.size() - 1)], dossier, look)
+	var places: Array = PLACEMENTS[placement]["ennemis"][clampi(ennemis.size(), 1, 3)]
 	for i in ennemis.size():                               # Les ennemis, à droite en haut.
 		_ajouter_visuel(ennemis[i], places[i])
 	interface = Control.new()                              # Tout ce qui est « interface », par-dessus.
@@ -245,37 +298,137 @@ func preparer(equipe: Array[Combattant], adversaires: Array[Combattant], opts :=
 	_placer_fiches()
 
 
-# Le fond : un ciel, des collines, une lisière d'arbres et une prairie (les tuiles d'herbe de la carte).
+# Le fond selon le DÉCOR (prairie, forêt, marais, crypte), puis les estrades ovales sous chaque camp (comme les vieux Pokémon).
 func _dessiner_fond() -> void:
+	var c: Dictionary = COULEURS_DECOR[decor]              # Les couleurs de ce décor.
 	var ciel := Node2D.new()
-	ciel.draw.connect(func():                              # Dessiné une seule fois :
-		for y in 14:                                       # le ciel, en bandes du bleu au jaune pâle (dégradé),
-			var t := y / 13.0
-			ciel.draw_rect(Rect2(-20, y * 8 - 20 * int(y == 0), LARGEUR + 40, 8 + 20 * int(y == 0)), Color(0.45, 0.68, 0.92).lerp(Color(0.93, 0.92, 0.78), t))   # (Plus large que l'écran : rien ne se voit derrière quand il tremble.)
-		var collines := PackedVector2Array([Vector2(-20, 112)])   # des collines bleutées au loin,
-		for x in range(-20, 681, 20):
-			collines.append(Vector2(x, 96 + sin(x * 0.013) * 10 + sin(x * 0.041) * 4))
-		collines.append(Vector2(LARGEUR + 20, 140))
-		collines.append(Vector2(-20, 140))
-		ciel.draw_colored_polygon(collines, Color(0.48, 0.62, 0.62))
-		for k in 36:                                       # et une lisière d'arbres sombres (des ronds serrés).
-			var x := k * 20.0 - 20.0 + fmod(k * 7.0, 11.0)
-			var r := 13.0 + fmod(k * 5.0, 7.0)
-			ciel.draw_circle(Vector2(x, 122 - fmod(k * 3.0, 6.0)), r, Color(0.2, 0.38, 0.24))
-		ciel.draw_rect(Rect2(-20, 122, LARGEUR + 40, 20), Color(0.2, 0.38, 0.24)))
+	ciel.draw.connect(_peindre_ciel.bind(ciel, c))         # Dessiné une seule fois.
 	plateau.add_child(ciel)
-	var herbe := TileMapLayer.new()                        # La prairie : les tuiles d'herbe de la carte.
-	herbe.tile_set = TUILES
-	for x in range(-1, 22):                                # (Une colonne de plus de chaque côté et une rangée en bas : pour les tremblements.)
-		for y in range(4, 13):
-			herbe.set_cell(Vector2i(x, y), 0, Vector2i(21 + (x + y) % 3, 11))
-	herbe.position = Vector2(0, 8)                         # (L'herbe commence juste sous les arbres.)
-	plateau.add_child(herbe)
-	var sol := Node2D.new()                                # Les deux estrades ovales (comme les vieux Pokémon).
+	if decor == "crypte":                                  # Le sol de la crypte : des dalles (dessinées).
+		var dalles := Node2D.new()
+		dalles.draw.connect(func(): _dalles(dalles))
+		plateau.add_child(dalles)
+	else:                                                  # Dehors : les tuiles d'herbe de la carte, teintées selon le lieu.
+		var herbe := TileMapLayer.new()
+		herbe.tile_set = TUILES
+		for x in range(-1, 22):                            # (Une colonne de plus de chaque côté et une rangée en bas : pour les tremblements.)
+			for y in range(4, 13):
+				herbe.set_cell(Vector2i(x, y), 0, Vector2i(21 + (x + y) % 3, 11))
+		herbe.position = Vector2(0, 8)                     # (L'herbe commence juste sous les arbres.)
+		herbe.modulate = c["herbe"]
+		plateau.add_child(herbe)
+		if decor == "marais":                              # Le marais : des flaques d'eau et des roseaux sur l'herbe.
+			var eau := Node2D.new()
+			eau.draw.connect(func(): _flaques_marais(eau))
+			plateau.add_child(eau)
+	var sol := Node2D.new()                                # Les deux estrades ovales.
 	sol.draw.connect(func():
-		_ovale(sol, Vector2(150, 270), Vector2(92, 22), Color(0.12, 0.2, 0.08, 0.35))   # Sous le héros.
-		_ovale(sol, Vector2(505, 182), Vector2(135, 28), Color(0.12, 0.2, 0.08, 0.35)))  # Sous les ennemis.
+		for e in PLACEMENTS[placement]["estrades"]:
+			_ovale(sol, e[0], e[1], c["estrade"]))
 	plateau.add_child(sol)
+	if (c.get("voile", Color.TRANSPARENT) as Color).a > 0.0:   # Brume (marais) ou pénombre (crypte) par-dessus tout le plateau.
+		var voile_decor := ColorRect.new()
+		voile_decor.color = c["voile"]
+		voile_decor.position = Vector2(-20, -20)
+		voile_decor.size = Vector2(LARGEUR + 40, HAUTEUR + 40)
+		voile_decor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		voile_decor.z_index = 1000                         # (par-dessus les combattants, sous l'interface)
+		plateau.add_child(voile_decor)
+
+
+# Le ciel (ou la voûte) en bandes dégradées, puis le fond propre au décor.
+func _peindre_ciel(ciel: Node2D, c: Dictionary) -> void:
+	for y in 14:
+		var t := y / 13.0
+		ciel.draw_rect(Rect2(-20, y * 8 - 20 * int(y == 0), LARGEUR + 40, 8 + 20 * int(y == 0)), (c["ciel_haut"] as Color).lerp(c["ciel_bas"], t))   # (Plus large que l'écran : rien ne se voit derrière quand il tremble.)
+	if decor == "crypte":
+		_fond_crypte(ciel)
+	elif decor == "foret":
+		_fond_foret(ciel, c)
+	else:
+		_fond_ouvert(ciel, c)
+
+
+# Les couleurs de chaque décor (« voile » : brume ou pénombre par-dessus tout, seulement s'il est donné).
+const COULEURS_DECOR := {
+	"prairie": {"ciel_haut": Color(0.45, 0.68, 0.92), "ciel_bas": Color(0.93, 0.92, 0.78), "collines": Color(0.48, 0.62, 0.62),
+		"arbres": Color(0.2, 0.38, 0.24), "herbe": Color.WHITE, "estrade": Color(0.12, 0.2, 0.08, 0.35)},
+	"foret": {"ciel_haut": Color(0.16, 0.3, 0.2), "ciel_bas": Color(0.42, 0.55, 0.38),
+		"arbres": Color(0.08, 0.17, 0.1), "herbe": Color(0.5, 0.62, 0.5), "estrade": Color(0.06, 0.12, 0.05, 0.45)},
+	"marais": {"ciel_haut": Color(0.55, 0.6, 0.62), "ciel_bas": Color(0.8, 0.82, 0.78), "collines": Color(0.5, 0.55, 0.52),
+		"arbres": Color(0.3, 0.36, 0.3), "herbe": Color(0.78, 0.76, 0.52), "estrade": Color(0.15, 0.18, 0.1, 0.4), "voile": Color(0.85, 0.88, 0.9, 0.22)},
+	"crypte": {"ciel_haut": Color(0.06, 0.05, 0.08), "ciel_bas": Color(0.2, 0.18, 0.22),
+		"estrade": Color(0.4, 0.35, 0.5, 0.35), "voile": Color(0.05, 0.02, 0.1, 0.25)},
+}
+
+
+# Dehors, à découvert (prairie, marais) : des collines au loin et une lisière d'arbres.
+func _fond_ouvert(sur: Node2D, c: Dictionary) -> void:
+	var collines := PackedVector2Array([Vector2(-20, 112)])
+	for x in range(-20, 681, 20):
+		collines.append(Vector2(x, 96 + sin(x * 0.013) * 10 + sin(x * 0.041) * 4))
+	collines.append(Vector2(LARGEUR + 20, 140))
+	collines.append(Vector2(-20, 140))
+	sur.draw_colored_polygon(collines, c["collines"])
+	var marais := decor == "marais"                        # (marais : des arbres plus bas, clairsemés)
+	for k in 36:                                           # Une lisière d'arbres (des ronds serrés).
+		if marais and k % 3 == 0:
+			continue
+		var x := k * 20.0 - 20.0 + fmod(k * 7.0, 11.0)
+		var r := (13.0 + fmod(k * 5.0, 7.0)) * (0.6 if marais else 1.0)
+		sur.draw_circle(Vector2(x, 122 - fmod(k * 3.0, 6.0)), r, c["arbres"])
+	sur.draw_rect(Rect2(-20, 122, LARGEUR + 40, 20), c["arbres"])
+
+
+# La forêt : des troncs serrés derrière, un feuillage épais en haut, des rayons de lumière.
+func _fond_foret(sur: Node2D, c: Dictionary) -> void:
+	for k in 28:                                           # Les troncs, de plus en plus sombres vers le fond.
+		var x := k * 25.0 - 10.0 + fmod(k * 13.0, 17.0)
+		var l := 10.0 + fmod(k * 7.0, 9.0)
+		sur.draw_rect(Rect2(x, 20, l, 125), Color(0.2, 0.14, 0.1).darkened(fmod(k * 0.37, 0.5)))
+	for k in 40:                                           # Le feuillage, en haut (des ronds serrés).
+		var x := k * 17.0 - 20.0 + fmod(k * 11.0, 13.0)
+		sur.draw_circle(Vector2(x, 12 + fmod(k * 5.0, 22.0)), 22.0 + fmod(k * 3.0, 10.0), c["arbres"].lightened(fmod(k * 0.11, 0.12)))
+	for k in 4:                                            # Quelques rayons de lumière obliques.
+		var x := 90.0 + k * 150.0
+		sur.draw_colored_polygon(PackedVector2Array([Vector2(x, 0), Vector2(x + 18, 0), Vector2(x - 40, 150), Vector2(x - 70, 150)]), Color(1, 0.95, 0.7, 0.07))
+	sur.draw_rect(Rect2(-20, 128, LARGEUR + 40, 14), c["arbres"])   # Le pied des arbres.
+
+
+# La crypte : un mur de pierres taillées, des piliers, des torches.
+func _fond_crypte(sur: Node2D) -> void:
+	sur.draw_rect(Rect2(-20, 0, LARGEUR + 40, 142), Color(0.17, 0.15, 0.2))   # Le mur.
+	for rang in 9:                                         # Les pierres, en quinconce.
+		for k in 24:
+			var x := k * 30.0 - 20.0 + (15.0 if rang % 2 else 0.0)
+			sur.draw_rect(Rect2(x, rang * 16.0, 29, 15), Color(0.22, 0.2, 0.26).darkened(fmod((k * 7 + rang * 3) * 0.05, 0.25)))
+	for x in [70.0, 320.0, 570.0]:                         # Trois piliers...
+		sur.draw_rect(Rect2(x - 16, 0, 32, 142), Color(0.28, 0.26, 0.32))
+		sur.draw_rect(Rect2(x - 20, 128, 40, 14), Color(0.32, 0.3, 0.36))
+	for x in [195.0, 445.0]:                               # ... et deux torches entre eux, avec leur halo.
+		for r in [40.0, 26.0, 14.0]:
+			sur.draw_circle(Vector2(x, 70), r, Color(1.0, 0.6, 0.2, 0.08))
+		sur.draw_rect(Rect2(x - 2, 70, 4, 14), Color(0.35, 0.22, 0.12))
+		sur.draw_circle(Vector2(x, 66), 5, Color(1.0, 0.75, 0.3))
+
+
+# Le sol de la crypte : des dalles grises, plus sombres au fond.
+func _dalles(sur: Node2D) -> void:
+	for rang in 14:
+		var y := 142.0 + rang * 16.0
+		for k in 24:
+			var x := k * 32.0 - 20.0 + (16.0 if rang % 2 else 0.0)
+			sur.draw_rect(Rect2(x, y, 31, 15), Color(0.3, 0.28, 0.33).darkened(0.25 - rang * 0.015 + fmod((k * 5 + rang) * 0.04, 0.12)))
+
+
+# Le marais : des flaques d'eau sombre et des roseaux.
+func _flaques_marais(sur: Node2D) -> void:
+	for f in [[Vector2(320, 160), Vector2(70, 10)], [Vector2(80, 190), Vector2(50, 9)], [Vector2(600, 300), Vector2(60, 12)], [Vector2(330, 330), Vector2(90, 14)]]:
+		_ovale(sur, f[0], f[1], Color(0.25, 0.38, 0.42, 0.85))
+		_ovale(sur, f[0] + Vector2(-f[1].x * 0.3, -2), f[1] * 0.4, Color(0.6, 0.72, 0.75, 0.35))   # (un reflet)
+	for r in [Vector2(250, 160), Vector2(262, 158), Vector2(395, 163), Vector2(40, 188), Vector2(640, 298), Vector2(560, 302)]:   # Les roseaux.
+		sur.draw_line(r, r + Vector2(2, -22), Color(0.3, 0.4, 0.2), 2.0)
+		sur.draw_rect(Rect2(r + Vector2(0, -24), Vector2(4, 8)), Color(0.45, 0.25, 0.15))
 
 
 # Dessine un ovale plein.
@@ -325,7 +478,7 @@ func _construire_panneau() -> void:
 	taille_case = Vector2(Reglages.police(9) * 8.0 + 26, Reglages.police(9) + 9)   # Assez large pour « Lame ardente » (suit la taille du texte).
 	croix = Control.new()                                  # La croix, à côté du héros.
 	croix.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	croix.position = PLACES_ALLIES[0] + CENTRE_CROIX
+	croix.position = places_allies()[0] + CENTRE_CROIX
 	croix.visible = false
 	interface.add_child(croix)
 	bulle = PanelContainer.new()                           # La bulle de détails, sous la croix.
