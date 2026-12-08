@@ -33,6 +33,10 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
 
 ---
 
+**Si Issouf te dit « mets à jour »** : double-clique sur **`Mettre_a_jour.bat`** (il remet à jour le jeu et tes boutons ; tes rapports sont gardés).
+
+---
+
 ## 3. Lire les réponses de l'équipe
 
 - Les réponses sont ajoutées **juste sous tes points**, sur des lignes qui commencent par **`→`**.

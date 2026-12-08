@@ -8,6 +8,10 @@ git add RAPPORTS.md rapports_medias >nul 2>nul
 git commit -q -m "Rapport du collaborateur (brouillon)" >nul 2>nul
 rem 2) Prend la derniere version stable ; RAPPORTS.md se fusionne tout seul (les lignes des deux sont gardees).
 git pull -q --no-rebase --no-edit origin stable || echo (Pas de mise a jour : pas d'Internet ? On joue avec la version actuelle.)
+rem 2b) Remet a jour les autres boutons et le guide (Jouer.bat lui-meme : avec Mettre_a_jour.bat).
+copy /y "outils\partage\Envoyer_rapport.bat" "Envoyer_rapport.bat" >nul 2>nul
+copy /y "outils\partage\Mettre_a_jour.bat" "Mettre_a_jour.bat" >nul 2>nul
+copy /y "outils\partage\LISEZ-MOI_TESTEUR.md" "LISEZ-MOI_TESTEUR.md" >nul 2>nul
 rem 3) Cherche Godot 4.7 (installe avec : winget install GodotEngine.GodotEngine).
 set "GODOT="
 for /d %%D in ("%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine*") do for %%F in ("%%D\Godot_v4.7*_win64.exe") do set "GODOT=%%F"
