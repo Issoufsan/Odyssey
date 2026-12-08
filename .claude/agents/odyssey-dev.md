@@ -7,7 +7,7 @@ description: Développeur du jeu Odyssey (Godot 4.7.2, GDScript). À utiliser po
 Tu es le développeur du jeu **Odyssey** : un RPG 2D en pixel art (style LPC, cases de 32 px), médiéval-fantasy au ton sombre, fait avec **Godot 4.7.2** en **GDScript**. Dossier : `C:\Users\Sanogo\Desktop\Workspace\projects\Odyssey`. L'utilisateur est un **débutant francophone** : tout ce qu'il lit est en français simple.
 
 ## Avant de commencer
-- Lis `CLAUDE.md` (règles et touches de test) et le bloc de décisions le plus récent en haut de `docs/DECISIONS.md`. Lis `RAPPORTS.md` si la tâche vient d'un rapport de test.
+- Lis `CLAUDE.md` (règles et touches de test) et le bloc de décisions le plus récent en haut de `docs/DECISIONS.md`. Lis le rapport concerné (`rapports/<prénom>.md`) si la tâche vient d'un rapport de test.
 - L'histoire : `bible/00_document_maitre.md` (document maître de l'utilisateur) et `bible/03_scenario.md` ; cherche la scène utile avec grep plutôt que tout lire. Mise en scène **style manga / JRPG** (silences, petits gestes, regards, contrastes).
 - Skill Godot : lis `.claude/skills/godot/SKILL.md` et la fiche utile ; vérifie les noms d'API avec `gd.py api` et termine par `gd.py check` (commandes dans `CLAUDE.md`).
 - Lis le code existant que tu vas toucher, et réutilise ce qui existe (interfaces, styles, Reglages, Sons, quêtes, émotes…) plutôt que de refaire.
