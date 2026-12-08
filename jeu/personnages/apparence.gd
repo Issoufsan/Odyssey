@@ -6,6 +6,7 @@ class_name Apparence  # Utilisable partout sous le nom "Apparence".
 extends Node2D        # Un élément placé dans le monde 2D.
 
 const TAILLE_IMAGE := 64          # Chaque image d'une planche LPC fait 64 x 64 pixels.
+const TAILLE_GRANDE := 192        # Les attaques d'armes (grand_slash) font 192 x 192 pixels.
 const IMAGES_MARCHE := 8          # La marche utilise les images 1 à 8 (l'image 0 = debout).
 # ATTENTION : toutes les planches n'ont pas la même largeur (13 images pour le héros, 9 pour les PNJ).
 # On compte donc les colonnes de CHAQUE image (largeur ÷ 64). L'ancienne version supposait 13 partout :
@@ -21,10 +22,22 @@ const LIGNE_SELON_DIRECTION := {
 }
 
 var calques: Array[Sprite2D] = []  # Les images superposées (une par calque).
+var calques_equipement: Array[Sprite2D] = []   # Les calques ajoutés par l'équipement porté.
+var avec_equipement := false       # Vrai pour afficher l'équipement du héros (aperçu, tests...).
 var ligne := 2                     # La ligne affichée (2 = de face, au départ).
 var en_marche := false             # Vrai pendant que le personnage marche.
 var temps := 0.0                   # Compteur qui fait avancer les images de marche.
 var images_par_seconde := 15.0     # Vitesse des jambes (réglée par le personnage selon sa vitesse).
+var _animation := "walk"           # L'animation chargée ("walk", "slash", "hurt"...).
+
+
+func _ready() -> void:
+	_suivre_equipement()                                     # Suit les changements d'équipement si c'est le héros.
+
+
+func _exit_tree() -> void:
+	if Equipement.cases.change.is_connected(mettre_a_jour_equipement):
+		Equipement.cases.change.disconnect(mettre_a_jour_equipement)   # Libère la connexion à la destruction.
 
 
 # Charge les calques d'une animation (ex : "walk") depuis le dossier d'un personnage.
@@ -33,7 +46,8 @@ func charger(dossier_personnage: String, animation := "walk") -> void:
 	for calque in calques:                                   # On enlève les anciens calques.
 		calque.queue_free()
 	calques.clear()
-	_oublier_pose()                                          # (Les calques de pose partent avec les autres.)
+	_oublier_pose()                                          # (Les calques de pose et d'équipement partent avec les autres.)
+	_animation = animation                                   # Retient l'animation en cours pour l'équipement.
 	var dossier := dossier_personnage + "/" + animation      # Ex : ".../hero1/standard/walk".
 	var fichiers := Array(ResourceLoader.list_directory(dossier)).filter(func(f): return f.ends_with(".png"))
 	fichiers.sort()                                          # L'ordre du nom = l'ordre d'empilement.
@@ -45,13 +59,16 @@ func charger(dossier_personnage: String, animation := "walk") -> void:
 		calque.hframes = calque.texture.get_width() / TAILLE_IMAGE    # Nombre de colonnes de CETTE planche...
 		calque.vframes = calque.texture.get_height() / TAILLE_IMAGE   # ... et de lignes.
 		calque.offset = DECALAGE
+		var prof := 0 if "shadow" in fichier else (int(fichier.left(3)) if fichier.left(3).is_valid_int() else 50)
+		calque.set_meta("profondeur", prof)                  # Profondeur d'empilement (010, 035, 100...).
 		if "body" in fichier and not "shadow" in fichier:    # Le calque du corps (pour retirer ses bras quand il porte).
 			calque_corps = calque                            # Mémorise le calque du corps.
 			corps_masculin = not ("female" in dossier_personnage)   # Masculin par défaut sauf dossier féminin.
 		add_child(calque)
 		calques.append(calque)
 	look = null                                              # (Ce dessin ne vient pas du créateur.)
-	_afficher(0)                                             # Debout.
+	colonne_affichee = 0                                     # Debout.
+	mettre_a_jour_equipement()                               # Pose l'équipement porté (si héros) et affiche l'image.
 
 
 # Charge le look choisi dans le CRÉATEUR DE PERSONNAGE (une ApparenceHeros) : une image par calque,
@@ -65,7 +82,8 @@ func charger_heros(nouveau_look: ApparenceHeros, animation := "walk") -> void:
 	for calque in calques:                                   # On enlève les anciens calques.
 		calque.queue_free()
 	calques.clear()
-	_oublier_pose()                                          # (Les calques de pose partent avec les autres.)
+	_oublier_pose()                                          # (Les calques de pose et d'équipement partent avec les autres.)
+	_animation = animation                                   # Retient l'animation en cours pour l'équipement.
 	look = nouveau_look
 	for infos in nouveau_look.calques:                       # Du dessous (ombre) au dessus (chapeau).
 		var fichier: String = infos["dossier"] + "/" + animation + ".png"   # Ex : ".../hair/afro/adult/walk.png".
@@ -76,6 +94,7 @@ func charger_heros(nouveau_look: ApparenceHeros, animation := "walk") -> void:
 		calque.hframes = calque.texture.get_width() / TAILLE_IMAGE    # Colonnes de CETTE planche (9 ici)...
 		calque.vframes = calque.texture.get_height() / TAILLE_IMAGE   # ... et lignes (4 directions).
 		calque.offset = DECALAGE
+		calque.set_meta("profondeur", int(infos["profondeur"]))   # Profondeur d'empilement.
 		if "/body/bodies/" in infos["dossier"]:              # Le calque du CORPS (il change pour porter : voir changer_pose).
 			calque_corps = calque
 			corps_masculin = String(infos["dossier"]).ends_with("/male")   # (le pack pousser/porter n'a qu'un corps masculin)
@@ -89,7 +108,8 @@ func charger_heros(nouveau_look: ApparenceHeros, animation := "walk") -> void:
 			calque.material = matiere
 		add_child(calque)
 		calques.append(calque)
-	_afficher(0)                                             # Debout.
+	colonne_affichee = 0                                     # Debout.
+	mettre_a_jour_equipement()                               # Pose l'équipement porté (si héros) et affiche l'image.
 
 
 # Des couleurs → des vecteurs (rouge, vert, bleu), le format attendu par le shader.
@@ -125,7 +145,117 @@ func _process(delta: float) -> void:
 func _afficher(colonne: int) -> void:
 	colonne_affichee = colonne                           # (retenue : une pose qui change garde la même image)
 	for calque in calques:
-		calque.frame_coords = Vector2i(colonne, ligne)   # (colonne, ligne) : marche quelle que soit la largeur.
+		calque.frame_coords = Vector2i(mini(colonne, calque.hframes - 1), mini(ligne, calque.vframes - 1))   # (colonne, ligne) : marche quelle que soit la largeur.
+
+
+# ------------------------------------------------------------------ ÉQUIPEMENT PORTÉ (2026-12-08)
+static var _materiaux_tissu := {}                        # Mémoire : nom de couleur de tissu → ShaderMaterial.
+
+
+# Vrai si cette apparence représente le héros (sur la carte, dans l'aperçu du sac, ou en combat).
+func _est_heros() -> bool:
+	if avec_equipement:                                      # Demandé explicitement (aperçu du grand menu, tests).
+		return true
+	var parent := get_parent()
+	if parent == null:
+		return false
+	if parent is Heros or parent.is_in_group("heros"):       # Le héros sur la carte.
+		return true
+	return parent is CombattantVisuel and (parent as CombattantVisuel).donnees != null and (parent as CombattantVisuel).donnees.dessin == "heros"
+
+
+# Connecte l'apparence au signal de changement d'équipement (une seule fois, seulement pour le héros).
+func _suivre_equipement() -> void:
+	if _est_heros() and not Equipement.cases.change.is_connected(mettre_a_jour_equipement):
+		Equipement.cases.change.connect(mettre_a_jour_equipement)
+
+
+# Met à jour les calques LPC de l'équipement porté sur le héros (et garde la pose et l'animation alignées).
+func mettre_a_jour_equipement() -> void:
+	_suivre_equipement()                                     # S'assure que les prochains Equipement.equiper/retirer préviendront ce nœud.
+	var pose_avant := pose                                   # Retient la pose (porter / pousser) pour la réappliquer proprement.
+	if pose_avant != "":
+		_enlever_pose()
+	for calque in calques_equipement:                        # Enlève les anciens calques d'équipement tout de suite.
+		calques.erase(calque)
+		if calque.get_parent() == self:
+			remove_child(calque)
+		calque.queue_free()
+	calques_equipement.clear()
+	if _est_heros():                                         # Ajoute chaque pièce d'équipement équipée qui a une image LPC.
+		for infos in Equipement.calques_portes(corps_masculin):
+			_ajouter_calques_equipement(infos)
+	if pose_avant != "":                                     # Réapplique la pose (ex : masque les manches longues en portant).
+		changer_pose(pose_avant)
+	else:
+		_afficher(colonne_affichee)                          # Réaligne tous les calques sur l'image actuelle.
+
+
+# Ajoute le ou les Sprite2D LPC d'un équipement pour l'animation en cours.
+func _ajouter_calques_equipement(infos: Dictionary) -> void:
+	var dossier: String = infos["dossier"]
+	var couleur: String = infos["couleur"]
+	var prof: int = int(infos["profondeur"])
+	if bool(infos.get("arme", false)):                       # Une arme peut avoir un calque derrière (bg) et un devant (fg).
+		if _animation == "slash" and get_parent() is CombattantVisuel:
+			return                                           # En combat, CombattantVisuel dessine déjà l'arme en 192x192.
+		var sous := "grand_slash" if _animation == "slash" and ResourceLoader.exists(dossier + "/grand_slash/fg.png") else _animation
+		for paire in [["bg.png", Equipement.PROFONDEUR_ARME_DERRIERE], ["fg.png", prof]]:
+			var chemin_arme := dossier + "/" + sous + "/" + str(paire[0])
+			if ResourceLoader.exists(chemin_arme):
+				var c := _creer_calque_equipement(chemin_arme, int(paire[1]), couleur)
+				c.set_meta("arme", true)                     # (caché pendant « porter » ou « pousser »)
+		return
+	var fichier := dossier + "/" + _animation + ".png"       # Vêtement / armure / casque : un fichier par animation.
+	if ResourceLoader.exists(fichier):
+		_creer_calque_equipement(fichier, prof, couleur)
+
+
+# Crée un Sprite2D d'équipement, le découpe d'après sa taille et l'insère à sa profondeur.
+func _creer_calque_equipement(chemin: String, prof: int, couleur: String) -> Sprite2D:
+	var calque := Sprite2D.new()
+	var tex := load(chemin) as Texture2D                     # La planche LPC de l'équipement.
+	var taille_vignette := TAILLE_GRANDE if tex.get_height() >= TAILLE_GRANDE * 4 else TAILLE_IMAGE
+	calque.texture = tex
+	calque.hframes = tex.get_width() / taille_vignette       # Colonnes d'après sa largeur...
+	calque.vframes = tex.get_height() / taille_vignette      # ... et lignes.
+	calque.offset = DECALAGE                                 # Aligné sur les pieds.
+	calque.material = _materiau_tissu(couleur)               # Teinte du tissu si demandée par le catalogue.
+	_inserer_calque(calque, prof)                            # Placé dans l'ordre d'empilement.
+	calques_equipement.append(calque)
+	return calque
+
+
+# Insère un calque dans la liste et dans l'arbre selon sa profondeur (petite = dessous).
+func _inserer_calque(calque: Sprite2D, prof: int) -> void:
+	calque.set_meta("profondeur", prof)
+	var index := calques.size()
+	for i in calques.size():
+		if int(calques[i].get_meta("profondeur", 50)) > prof:
+			index = i
+			break
+	add_child(calque)
+	if index < calques.size():
+		move_child(calque, calques[index].get_index())
+	calques.insert(index, calque)
+
+
+# Renvoie le matériau de recoloration d'une couleur de tissu de CatalogueApparence.TISSUS (ou null).
+static func _materiau_tissu(nom_couleur: String) -> Material:
+	if nom_couleur == "":
+		return null
+	if _materiaux_tissu.has(nom_couleur):                    # Déjà créé : on réutilise.
+		return _materiaux_tissu[nom_couleur]
+	for option: Dictionary in CatalogueApparence.TISSUS:     # Cherche la palette par son nom.
+		if str(option["nom"]) == nom_couleur:
+			var mat := ShaderMaterial.new()
+			mat.shader = SHADER_PALETTE
+			mat.set_shader_parameter("nombre", CatalogueApparence.BASE_TISSU.size())
+			mat.set_shader_parameter("sources", _en_vecteurs(CatalogueApparence.BASE_TISSU))
+			mat.set_shader_parameter("cibles", _en_vecteurs(option["couleurs"]))
+			_materiaux_tissu[nom_couleur] = mat
+			return mat
+	return null
 
 
 # ------------------------------------------------------------------ POSES : POUSSER et PORTER (2026-12-08)
@@ -180,6 +310,10 @@ func changer_pose(nouvelle: String) -> void:
 	elif nouvelle == "pousser":
 		var mat_pousser := _materiau_peau(calque_corps, calque_corps.texture if calque_corps else null)
 		_ajouter_calque_pose("push arms.png", false, mat_pousser)             # Les avant-bras tendus, par-dessus tout.
+	if nouvelle != "":                                       # En portant / poussant, les mains sont prises : l'arme est cachée.
+		for calque in calques_equipement:
+			if calque.get_meta("arme", false):
+				calque.visible = false
 	_afficher(colonne_affichee)                              # Même image qu'avant, avec les nouveaux bras.
 
 
@@ -303,6 +437,9 @@ func _enlever_pose() -> void:
 	for entree in _textures_caches:                          # Chaque vêtement à manches retrouve son image d'origine.
 		if is_instance_valid(entree[0]):
 			entree[0].texture = entree[1]
+	for calque in calques_equipement:                        # L'arme redevient visible quand la pose redevient normale.
+		if is_instance_valid(calque):
+			calque.visible = true
 	_textures_caches.clear()
 	_texture_corps = null
 	_hframes_corps = 0
@@ -313,6 +450,7 @@ func _enlever_pose() -> void:
 # Après un changement de dessin (tous les calques refaits) : on oublie la pose et l'ancien corps.
 func _oublier_pose() -> void:
 	calques_pose.clear()                                     # (ces calques viennent d'être enlevés avec les autres)
+	calques_equipement.clear()                               # (les anciens calques d'équipement viennent d'être enlevés aussi)
 	_textures_caches.clear()                                 # (les anciens calques de manches viennent d'être détruits)
 	calque_corps = null
 	corps_masculin = false

@@ -14,6 +14,8 @@
 #   "soin"        : (facultatif) les PV rendus quand on l'utilise (une potion, une pomme...). La bulle l'écrit
 #                   dans les EFFETS (« Rend 10 PV »), pas besoin de le répéter dans la description.
 #   "texte"       : (livres seulement) ce qu'on lit en ouvrant le livre.
+#   "lpc"         : (équipement) chemin de la planche LPC à poser sur le héros ("" si aucune image).
+#   "lpc_couleur" : (facultatif) nom de couleur de tissu (CatalogueApparence.TISSUS) pour recolorer le calque.
 #
 # Les icônes : « 496 pixel art icons for medieval/fantasy RPG » (CC0) et « [LPC] Foods » (voir assets/CREDITS.txt).
 
@@ -68,22 +70,29 @@ const OBJETS := {
 		"icone": RPG + "I_Water.png", "region": CARRE_RPG,
 		"description": "Ta vieille gourde de cuir. Aldren te l'a donnée pour ton premier voyage."},
 	"tunique": {"nom": "Tunique de rechange", "categorie": "habit", "genre": "tissu", "max": UNIQUE, "emplacement": "corps",
+		"lpc": "res://assets/graphismes/lpc/personnages/createur/torso/clothes/longsleeve/longsleeve2_vneck/<c>", "lpc_couleur": "Bleu-gris",
 		"icone": RPG + "A_Clothing01.png", "region": CARRE_RPG,
 		"description": "Une tunique propre, raccommodée aux coudes par Aldren."},
 	# ============================================================ ÉQUIPEMENT (grand menu : le héros et ses 8 emplacements)
+	# Note : « epee_bois » utilise la planche LPC d'épée en acier (aucune épée en bois LPC dans le projet).
 	"epee_bois": {"nom": "Épée en bois", "categorie": "arme", "genre": "bois", "max": UNIQUE, "emplacement": "arme",
+		"lpc": "res://assets/graphismes/lpc/armes/epee",
 		"bonus": {"force": 2}, "icone": RPG + "W_Sword001.png", "region": CARRE_RPG,
 		"description": "L'épée d'entraînement qu'Aldren a taillée pour toi. Elle ne coupe pas, mais elle cogne."},
 	"pantalon": {"nom": "Pantalon de toile", "categorie": "habit", "genre": "tissu", "max": UNIQUE, "emplacement": "jambes",
+		"lpc": "res://assets/graphismes/lpc/personnages/createur/legs/pants/<j>", "lpc_couleur": "Beige",
 		"icone": RPG + "A_Clothing02.png", "region": CARRE_RPG,
 		"description": "Un pantalon de toile solide, fait pour les chemins."},
 	"bottes": {"nom": "Bottes de marche", "categorie": "habit", "genre": "tissu", "max": UNIQUE, "emplacement": "pieds",
+		"lpc": "res://assets/graphismes/lpc/personnages/createur/feet/boots/basic/<j>", "lpc_couleur": "Cuir",
 		"icone": RPG + "A_Shoes01.png", "region": CARRE_RPG,
 		"description": "De vieilles bottes de cuir, faites à ton pied."},
 	"casque_cuir": {"nom": "Casque de cuir", "categorie": "armure", "genre": "tissu", "max": UNIQUE, "emplacement": "tete",
+		"lpc": "res://assets/graphismes/lpc/personnages/createur/hat/cloth/leather_cap/adult/white", "lpc_couleur": "Cuir",
 		"bonus": {"defense": 1, "armure": 1}, "icone": RPG + "C_Elm01.png", "region": CARRE_RPG,
 		"description": "Un casque de cuir bouilli. Il a déjà pris quelques coups."},
 	"armure_cuir": {"nom": "Armure de cuir", "categorie": "armure", "genre": "tissu", "max": UNIQUE, "emplacement": "corps",
+		"lpc": "res://assets/graphismes/lpc/personnages/createur/torso/armour/leather/<c>",
 		"bonus": {"defense": 2, "armure": 2}, "icone": RPG + "A_Armour01.png", "region": CARRE_RPG,
 		"description": "Une veste de cuir épais, cousue de rivets. Lourde, mais rassurante."},
 	# ============================================================ SACS (décision du 08/12 : le sac grandit ; on utilise un meilleur sac)
@@ -255,6 +264,11 @@ static func texte_livre(id: String) -> String:
 # Les PV rendus quand on l'utilise (0 = ne soigne pas).
 static func soin(id: String) -> int:
 	return int(fiche(id).get("soin", 0))                         # Le soin.
+
+
+# Le chemin LPC de l'objet à poser sur le héros ("" s'il n'en a pas).
+static func lpc(id: String) -> String:
+	return str(fiche(id).get("lpc", ""))                         # Le chemin LPC (ou vide).
 
 
 static var _icones := {}   # Les icônes déjà fabriquées (identifiant -> texture), pour ne pas les refaire.

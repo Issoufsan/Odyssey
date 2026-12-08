@@ -124,7 +124,7 @@
 4. ⬜ **Personnages choisis** (Jin A, Lysa C, Sept AB1) posés au village d'essai ; puis d'autres propositions plus « manga » (Gemini).
 5. ✅ **Gemini** : Tab qui complète les commandes du terminal ; barrière de l'énigme plus claire (rune + message).
 6. ⬜ **Sons à choisir sur le site** (approche d'un PNJ, fatigue) ; ✅ sons de ramassage selon l'objet (Gemini) ; endurance : ✅ décidé (objets et repas) ⬜ à faire.
-7. 🔨 **Grand menu (Tab)** : ✅ 1re étape (Tab fait le tour Sac → Héros → Journal, bande d'onglets, captures sur le site : style à choisir) ; ⬜ le héros et ses 8 emplacements, la bulle ; ✅ **barre rapide** (toujours visible, 1 à 4) ; **F = porter / poser**.
+7. 🔨 **Grand menu (Tab)** : ✅ 1re étape (Tab fait le tour Sac → Héros → Journal, bande d'onglets, captures sur le site : style à choisir) ; ⬜ le héros et ses 8 emplacements, la bulle ; ✅ **l'équipement porté se voit sur le héros** (carte + menu, 08/12) ; ✅ **barre rapide** (toujours visible, 1 à 4) ; **F = porter / poser**.
 13. ✅ **Rapport de Yanis (08/12)** : barre rapide cachée en dialogue, plus de 4 mains en portant (Gemini, relu, 08/12 soir) ; le héros regardait déjà l'ennemi.
 14. ⬜ **Lysa qui suit le héros : pas naturel** (note d'Issouf, 08/12) : chercher comment font les jeux du genre (distance, petits arrêts, regards) avant de changer.
 12. ✅ **Barre de vie en ROUGE** (ta demande du 08/12 : c'est mieux que le vert) : dehors, en combat et au-dessus des monstres (un seul bloc `BarreVie` à changer). Petite tâche pour Gemini.

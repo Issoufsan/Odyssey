@@ -18,6 +18,7 @@ Un bug vu hors de sa zone : le noter quand même, en une ligne.
 
 ## 🧪 À TESTER (version du 08/12, soir)
 - **Yanis** : parle à un PNJ → la barre rapide (cases 1 à 4) disparaît pendant le dialogue, puis revient. En combat, le héros regarde l'ennemi.
+- **Issouf** : F2, Tab, équipe le casque, l'armure, l'épée → ils se voient sur le héros dans le menu ET sur la carte ; retire-les → ils disparaissent ; porte un objet → l'épée se cache. (La plume du chapeau dépasse sous le casque : dis-moi si ça te gêne.)
 - **Issouf** : F2, porte un objet (seau, sac) → seulement les deux bras levés, plus de « 4 mains ».
 
 ---

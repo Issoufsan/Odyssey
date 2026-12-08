@@ -222,6 +222,7 @@ func _construire_panneau_heros() -> void:
 	place.clip_contents = true                                   # (le dessin ne déborde pas)
 	ligne.add_child(place)
 	apercu = Apparence.new()                                     # Le héros, pieds en bas de la place.
+	apercu.avec_equipement = true                                # L'aperçu affiche aussi les calques de l'équipement porté.
 	apercu.scale = Vector2(ECHELLE_HEROS, ECHELLE_HEROS)
 	apercu.position = Vector2(35, place.custom_minimum_size.y - 12 - 16 * ECHELLE_HEROS)
 	place.add_child(apercu)
@@ -230,6 +231,8 @@ func _construire_panneau_heros() -> void:
 		apercu.charger_heros(heros.look)
 	elif heros and heros.dossier_apparence != "":                # ... ou ses calques.
 		apercu.charger(heros.dossier_apparence)
+	else:                                                        # Repli (tests sans carte) : look par défaut.
+		apercu.charger_heros(ApparenceHeros.par_defaut())
 	apercu.arreter(Vector2i.DOWN)                                # Immobile, de face.
 	colonne_droite = _colonne_emplacements()
 	ligne.add_child(colonne_droite)
