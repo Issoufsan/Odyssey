@@ -38,15 +38,15 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	poser("chaise", 4, 2, 1)                      # La chaise d'Aldren, tournée vers le feu.
 	poser("bois_de_chauffage", 7, 0)              # Les bûches prêtes.
 	# --- LES LIVRES ET LES CARTES (à droite) ---
-	accrocher("carte_murale", 8, 36)              # Ses vieilles cartes épinglées au mur.
+	accrocher("carte_murale", 9, 42)              # Ses vieilles cartes épinglées au mur (sur le plâtre, au-dessus de la bibliothèque).
 	Rangement.poser_bibliotheque(self, ici(9, 0), "bibliotheque", [["livre_val_aube", 1], ["carnet_arpenteur", 1], ["livre_breches", 1], ["contes_lisiere", 1]], "Les livres de Maître Aldren")   # Deux bibliothèques : celle-ci se fouille...
 	poser("placard", 10, 0, 1)  # Encore un meuble.
 	poser("placard", 11, 0, 3)                    # ... et un meuble à tiroirs.
-	accrocher("cordes", 8, 6)                     # Des cordes d'explorateur, sous les cartes.
+	accrocher("cordes", 11, 42)                   # Des cordes d'explorateur, dégagées de la poutre et des cartes.
 	# --- LA TABLE (à droite, au milieu) ---
 	poser("table_ronde", 8, 4)                    # La table ronde (2 x 2)...
-	poser_sur("bougie_animee", 8, 4, Vector2(16, -30))   # ... une bougie au milieu,
-	poser_sur("pain", 9, 4, Vector2(-8, -28), 1)  # ... une miche de pain,
+	poser_sur("bougie_animee", 8, 4, Vector2(4, -32))    # ... une bougie à gauche,
+	poser_sur("pain", 9, 4, Vector2(0, -26), 1)          # ... une miche de pain à droite (loin de la bougie),
 	poser("chaise", 7, 4, 2)                      # ... une chaise de chaque côté.
 	poser("chaise", 10, 4, 3)  # Encore une chaise.
 	# --- LE BAS DE LA PIÈCE ---

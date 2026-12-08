@@ -24,13 +24,13 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	# --- LE FEU (à gauche) ---
 	poser("forge", 0, 1)                      # La forge et sa cheminée (2 x 2)...
 	poser("foyer_forge", 3, 1)                # ... le foyer aux braises (2 x 2),
-	poser("charbon", 5, 1)                    # ... le tas de charbon,
+	poser("charbon", 6, 1)                    # ... le tas de charbon (3 cases : une case d'écart avec le foyer),
 	poser("bac_trempe", 0, 3)                 # ... le bac d'eau pour tremper le fer.
 	poser("enclume_forge", 3, 3)              # L'enclume, devant le foyer.
 	# --- LES ARMES ET LES OUTILS (à droite) ---
 	accrocher("planche_outils", 7, 34)        # Les outils accrochés au mur...
-	accrocher("outils_muraux", 5, 50, 1)      # ... des marteaux au-dessus du charbon.
-	poser("ratelier_armes", 7, 1)             # Le chevalet d'épées et de haches...
+	accrocher("outils_muraux", 6, 50, 1)      # ... des marteaux au-dessus du charbon.
+	poser("ratelier_armes", 10, 3)            # Le chevalet d'épées et de haches, sous la caisse (dégagé du charbon)...
 	poser("ratelier_lances", 9, 0)            # ... les lances,
 	poser("grande_caisse", 10, 0)  # Encore une caisse de fer.
 	poser("tonneaux", 0, 5)                   # Des tonneaux de charbon de bois.             # ... une caisse de fer.

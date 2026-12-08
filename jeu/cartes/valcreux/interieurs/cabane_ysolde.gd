@@ -46,7 +46,8 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	poser_sur("mortier", 5, 3, Vector2(-6, -30))  # ... le mortier et son pilon,
 	poser_sur("fioles", 5, 3, Vector2(-2, -40), 1)   # ... un sac d'herbes et des bocaux.
 	poser("chaise", 6, 3, 3)                      # Sa chaise.
-	poser("table_bougie", 1, 3)                   # Une petite table avec une coupelle allumée.
+	poser("petite_table", 1, 3)                   # Une petite table ronde (complète)...
+	poser_sur("bougie_animee", 1, 3, Vector2(0, -18))   # ... avec une bougie allumée.
 	# --- LE BAS DE LA PIÈCE ---
 	poser("tonneau_debout", 0, 5)                 # Un tonneau d'eau de pluie...
 	poser("sacs", 1, 5, 1)                        # ... des sacs de racines,
@@ -62,7 +63,8 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 		"herbes_sechees": "Des bouquets d'herbes qui sèchent, la tête en bas : sauge, thym, et d'autres que tu ne connais pas.",
 		"carte_murale": "Des recettes d'une écriture penchée. L'une dit : « Racine de lune : JAMAIS après le coucher du soleil ».",
 		"sacs_suspendus": "Des gourdes et des sacs de graines, pendus loin des souris. « L'eau qui vient du Bois soigne mieux », dit Ysolde.",
-		"table_bougie": "Une coupelle où brûlent des herbes. La fumée sent la forêt après la pluie.",
+		"petite_table": "Une bougie où brûlent des herbes. La fumée sent la forêt après la pluie.",
+		"bougie_animee": "Une bougie où brûlent des herbes. La fumée sent la forêt après la pluie.",
 		"panier_laine": "Un panier de champignons de la Lisière. Certains brillent un peu dans l'ombre.",
 		"lit": "Le lit d'Ysolde, sous un édredon rapiécé.",
 	}
