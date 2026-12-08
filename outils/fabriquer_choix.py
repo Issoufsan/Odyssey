@@ -540,6 +540,11 @@ CHOIX_PASSES = [
         ("Écran des attaques (ancien)", "07/12", "Grille 2 × 2 façon Pokémon (remis en question le 08/12 : nouveau menu à choisir).", "Le menu d'attaque en bas, j'aime toujours pas"),
         ("Vie (ancien)", "06/12", "3 cœurs au départ : remplacé le 08/12 par la barre de vie.", ""),
     ]),
+    ("Personnages", [
+        ("Jin", "08/12", "Allure A : cheveux roux hérissés, foulard rouge, gros sac carré.", ""),
+        ("Lysa", "08/12", "Allure C : capuche bleue, cape usée ; elle garde la capuche au chapitre 1.", "Lysa C car j'aime pas les autres, elle sera avec la capuche dans le CH1"),
+        ("Sept", "08/12", "Un mélange de A et B (à choisir entre 2 mélanges).", "Sept : AB"),
+    ]),
     ("Histoire (chapitre 1)", [
         ("Personnages", "07/12", "Sana survit, changée. Brenna et Tomas gardés. Jin remplace Maren.", ""),
         ("Fin du chapitre", "06/12", "Une Brèche déborde sur Valcreux : sauver ou poursuivre.", ""),

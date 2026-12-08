@@ -4,6 +4,11 @@
 
 ## 📜 7. DÉCISIONS PRISES
 
+### 2026-12-08 (11:35, MODE DUO) : allure des personnages (sprites LPC de Gemini, `outils/choix_personnages/`)
+- **Jin : A** (cheveux roux hérissés, foulard rouge, gros sac carré).
+- **Lysa : C** (capuche bleue, cape usée, cuir, carquois). **Au chapitre 1, elle garde sa capuche.** Les autres allures ne plaisent pas.
+- **Sept : mélange de A et B** : 2 mélanges en préparation par Gemini (AB1 = tête de A + tenue de B ; AB2 = tête de B + tenue de A). ❓ À choisir.
+
 ### 2026-12-08 (11:05, MODE DUO) : écran de combat
 - **Placement : mélange** : face à face ou façon Pokémon **selon la situation et les ennemis** ; en groupe, **ordre des tours** en haut (toujours).
 - **Décor du combat différent selon le lieu** (forêt, grotte, plaine...).
