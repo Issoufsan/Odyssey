@@ -125,6 +125,7 @@
 5. ✅ **Gemini** : Tab qui complète les commandes du terminal ; barrière de l'énigme plus claire (rune + message).
 6. ⬜ **Sons à choisir sur le site** (approche d'un PNJ, fatigue) ; ✅ sons de ramassage selon l'objet (Gemini) ; endurance : ✅ décidé (objets et repas) ⬜ à faire.
 7. 🔨 **Grand menu (Tab)** : ✅ 1re étape (Tab fait le tour Sac → Héros → Journal, bande d'onglets, captures sur le site : style à choisir) ; ⬜ le héros et ses 8 emplacements, la bulle ; ✅ **barre rapide** (toujours visible, 1 à 4) ; **F = porter / poser**.
+12. ⬜ **Barre de vie en ROUGE** (ta demande du 08/12 : c'est mieux que le vert) : dehors, en combat et au-dessus des monstres (un seul bloc `BarreVie` à changer). Petite tâche pour Gemini.
 10. ⬜ **Forêts denses du CH1** : maquettes sur le site des choix (zones et objets, légendes CH1 / H1).
 11. ✅ **Partage avec un collaborateur** (`outils/partage/PARTAGE.md`).
 8. ✅ Petits restes : ombre du tas de rondins, lueur de l'ange ; ⬜ fusion dans `main`.

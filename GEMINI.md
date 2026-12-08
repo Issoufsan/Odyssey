@@ -37,6 +37,9 @@ Ce fichier est déjà dans tes règles : inutile de le relire.
 - Chaque bug corrigé garde son test (il doit échouer si on remet le bug) : c'est le filet qui prévient si une correction casse autre chose.
 - Deux morceaux de code qui font la même chose : les réunir en un bloc commun plutôt que de corriger les deux.
 
+## Python
+- **Python est bloqué dans ton bac à sable** : ne le cherche pas et ne le lance pas. Modifie les scripts Python, Claude les lance et te dit le résultat.
+
 ## Organisation
 - `jeu/` : le jeu. `jeu/systemes/` : les systèmes (dialogues, amitié...). `jeu/dialogues/<lieu>.gd` : les textes.
 - `jeu/essai/` : les **bacs à sable**. Toute nouvelle fonction est d'abord essayée dans un petit bac à sable séparé, relié au village d'essai (`village_essai.gd` : une sortie vers lui, une sortie de retour à gauche).

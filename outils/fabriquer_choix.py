@@ -6,6 +6,8 @@
 # Pour ajouter un choix : écrire ses maquettes (fonctions « maquette_... »), puis l'ajouter dans PAGES plus bas.
 import glob                         # Pour trouver les calques du héros.
 import html                         # Pour protéger les textes (< > &).
+import math                         # Pour placer les boutons de la roue.
+import random                       # Pour semer des forêts denses toujours identiques.
 from pathlib import Path            # Les chemins de fichiers.
 
 from PIL import Image               # Pour découper les sprites du jeu.
@@ -13,8 +15,11 @@ from PIL import Image               # Pour découper les sprites du jeu.
 RACINE = Path(__file__).resolve().parent.parent      # Le dossier du projet.
 SORTIE = RACINE / "outils" / "choix_site"            # Le site fabriqué (ignoré par git).
 IMAGES = SORTIE / "images"                           # Les sprites découpés.
+SONS = SORTIE / "sons"                               # Les extraits audio à écouter.
 LIEN_SUIVI = "https://claude.ai/artifact/G1weQPMvvGGK3a1zAsMKgb"   # Le site de suivi.
 LPC = RACINE / "assets" / "graphismes" / "lpc"       # Les graphismes du jeu.
+CREATEUR = LPC / "personnages" / "createur"          # Les calques du créateur de personnage.
+COMPLEMENTS = LPC / "packs_personnages" / "ulpc_complements"   # Les calques complémentaires.
 
 
 # ------------------------------------------------------------------ 1. LES SPRITES DU JEU
@@ -30,7 +35,7 @@ def sprite_heros(rangee: int, nom: str) -> None:
 
 
 # Le gobelin à l'épée, tourné vers la gauche (on retourne l'image), sans les pixels roses parasites.
-def sprite_gobelin() -> None:
+def sprite_gobelin() -> Image.Image:
     planche = Image.open(LPC / "monstres" / "gobelin_complet" / "gobelin_casque_epee.png").convert("RGBA")
     image = planche.crop((0, 65, 65, 130)).resize((260, 260), Image.NEAREST)
     pixels = image.load()
@@ -39,7 +44,502 @@ def sprite_gobelin() -> None:
             r, g, b, a = pixels[x, y]
             if a and r > 200 and b > 200 and g < 80:                         # Rose vif = reste de la planche.
                 pixels[x, y] = (0, 0, 0, 0)
-    image.transpose(Image.FLIP_LEFT_RIGHT).save(IMAGES / "gobelin.png")
+    res = image.transpose(Image.FLIP_LEFT_RIGHT)
+    res.save(IMAGES / "gobelin.png")
+    return res
+
+
+# Assemble un dossier de calques LPC (ombre d'abord, puis ordre alphabétique) et garde la pose immobile.
+def sprite_dossier(dossier: Path, nom_sortie: Path = None, rangee: int = 2, taille: int = 256) -> Image.Image:
+    fichiers = sorted(dossier.glob("*.png"), key=lambda p: (0 if "shadow" in p.name else 1, p.name))
+    image = Image.open(fichiers[0]).convert("RGBA")
+    for f in fichiers[1:]:
+        image.alpha_composite(Image.open(f).convert("RGBA"))
+    vignette = image.crop((0, rangee * 64, 64, rangee * 64 + 64))
+    if taille != 64:
+        vignette = vignette.resize((taille, taille), Image.NEAREST)
+    if nom_sortie:
+        nom_sortie.parent.mkdir(parents=True, exist_ok=True)
+        vignette.save(nom_sortie)
+    return vignette
+
+
+# ------------------------------------------------------------------ 1 bis. ASSEMBLAGES LPC « MANGA » (Jin, Lysa, Sept)
+
+def _hex_rgb(code: str) -> tuple:
+    c = code.lstrip("#")
+    return (int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16))
+
+
+def _pal(liste: list) -> list:
+    return [_hex_rgb(c) for c in liste]
+
+
+# Couleurs de base et palettes issues de jeu/personnages/catalogue_apparence.gd.
+BASE_PEAU = _pal(["#271920", "#99423c", "#cc8665", "#e4a47c", "#f9d5ba", "#faece7"])
+BASE_CHEVEUX = _pal(["#260d14", "#6a1108", "#a42600", "#bf4000", "#e55600", "#ff8a00"])
+BASE_TISSU = _pal(["#281820", "#4d4a5d", "#958080", "#c4b59f", "#e5e6c7", "#ffffff"])
+BASE_YEUX = _pal(["#2a3c49", "#5686ae", "#57cee4"])
+
+PALETTES = {
+    "peau": {
+        "Claire": _pal(["#271920", "#99423c", "#cc8665", "#e4a47c", "#f9d5ba", "#faece7"]),
+        "Ambrée": _pal(["#281716", "#9e3e37", "#d28144", "#ea9f54", "#fdd082", "#fbe7a4"]),
+    },
+    "yeux": {
+        "Ambre": _pal(["#a45227", "#be734b", "#ea9b71"]),
+        "Dorés": _pal(["#b69953", "#d9bf46", "#fedf47"]),
+        "Rouges": _pal(["#532421", "#cb4a39", "#ff3d62"]),
+    },
+    "cheveux": {
+        "Noirs": _pal(["#000000", "#080a0a", "#101414", "#1c2222", "#31313e", "#4a5057"]),
+        "Roux": _pal(["#300500", "#6a1a00", "#9c3b01", "#cc6901", "#faa301", "#ffe01e"]),
+        "Carotte": _pal(["#5a1500", "#8a2000", "#ac2800", "#ec673e", "#f68764", "#ffb39c"]),
+        "Blancs": _pal(["#1d1d21", "#484e57", "#8b9498", "#b8bbbc", "#d8dcdc", "#ffffff"]),
+        "Gris": _pal(["#0e0e0e", "#292929", "#4b4b4b", "#777777", "#aaaaaa", "#d9d9d9"]),
+    },
+    "tissu": {
+        "Blanc": _pal(["#281820", "#4d4a5d", "#958080", "#c4b59f", "#e5e6c7", "#ffffff"]),
+        "Beige": _pal(["#3e2613", "#684415", "#986a20", "#b78c41", "#b7996a", "#cfc587"]),
+        "Brun": _pal(["#1d131e", "#411e05", "#4b2b13", "#62351c", "#744b30", "#996b4a"]),
+        "Cuir": _pal(["#2b1c1d", "#311210", "#4b2b13", "#704325", "#75502d", "#9a6f37"]),
+        "Charbon": _pal(["#000000", "#130d14", "#1c2222", "#2a3034", "#4a5057", "#6e7675"]),
+        "Bordeaux": _pal(["#1d131e", "#400b1f", "#551c22", "#682121", "#832121", "#ae424a"]),
+        "Forêt": _pal(["#09131d", "#07391d", "#0b1f25", "#0b2b28", "#134507", "#1b5502"]),
+        "Marine": _pal(["#180716", "#20102b", "#281e41", "#322d6a", "#3c49ad", "#466ac9"]),
+        "Noir": _pal(["#000000", "#101414", "#1c2222", "#22282a", "#2a3034", "#4a5057"]),
+        "Rouge": _pal(["#1d131e", "#400b1f", "#651117", "#82171c", "#ab1e1e", "#cd2429"]),
+        "Vert": _pal(["#101820", "#192832", "#0b5c2f", "#214437", "#2f8136", "#64a42c"]),
+        "Jaune": _pal(["#301723", "#5f2f25", "#ba5b23", "#d99431", "#f3c03f", "#ffe360"]),
+    },
+}
+
+
+# Recolore une vignette 64x64 selon le dictionnaire de matières (même tolérance que le shader du jeu).
+def _recolorer_vignette(image: Image.Image, reglage: dict) -> Image.Image:
+    if not reglage:
+        return image
+    sources, cibles = [], []
+    for matiere, base, cle_pal in (
+        ("peau", BASE_PEAU, "peau"),
+        ("yeux", BASE_YEUX, "yeux"),
+        ("cheveux", BASE_CHEVEUX, "cheveux"),
+        ("tissu", BASE_TISSU, "tissu"),
+    ):
+        if matiere in reglage:
+            sources.extend(base)
+            cibles.extend(PALETTES[cle_pal][reglage[matiere]])
+    seuil_carre = (0.035 * 255.0) ** 2
+    pixels = image.load()
+    for y in range(image.height):
+        for x in range(image.width):
+            r, g, b, a = pixels[x, y]
+            if a == 0:
+                continue
+            meilleur, trouve = seuil_carre, -1
+            for i, (sr, sg, sb) in enumerate(sources):
+                d = (r - sr) ** 2 + (g - sg) ** 2 + (b - sb) ** 2
+                if d < meilleur:
+                    meilleur, trouve = d, i
+            if trouve >= 0:
+                tr, tg, tb = cibles[trouve]
+                pixels[x, y] = (tr, tg, tb, a)
+    return image
+
+
+def _c(sous_chemin: str, profondeur: int, couleurs: dict = None) -> tuple:
+    return (profondeur, CREATEUR / sous_chemin / "walk.png", couleurs or {})
+
+
+def _u(sous_chemin: str, profondeur: int, couleurs: dict = None) -> tuple:
+    return (profondeur, COMPLEMENTS / sous_chemin / "walk.png", couleurs or {})
+
+
+# Génère les 9 propositions plus « manga / anime » (Jin, Lysa, Sept) depuis les vrais calques LPC.
+def fabriquer_persos_manga() -> None:
+    dossier = IMAGES / "personnages"
+    dossier.mkdir(parents=True, exist_ok=True)
+    recettes = {
+        # --- JIN (cheveux flamboyants, foulard rouge, gros sac carré) ---
+        "jin_manga_A.png": [
+            _c("shadow/adult", 0), _u("backpack/basket/bg/square", 4),
+            _c("body/bodies/male", 10, {"peau": "Ambrée"}),
+            _c("legs/pants2/male", 20, {"tissu": "Charbon"}),
+            _c("feet/boots/fold/male", 25, {"tissu": "Cuir"}),
+            _c("torso/clothes/longsleeve/longsleeve2/male", 35, {"tissu": "Beige"}),
+            _u("torso/jacket/frock/male/red", 45),
+            _c("torso/waist/belt_leather/male", 70),
+            _c("neck/scarf", 90, {"tissu": "Rouge"}),
+            _c("head/heads/human/male", 100, {"peau": "Ambrée", "yeux": "Rouges"}),
+            _c("head/faces/male/neutral", 101, {"peau": "Ambrée", "yeux": "Rouges"}),
+            _c("head/nose/straight/adult", 105, {"peau": "Ambrée"}),
+            _c("eyes/eyebrows/thick/adult", 106, {"cheveux": "Roux"}),
+            _c("hair/spiked/adult", 120, {"cheveux": "Roux"}),
+            _c("hat/headband/tied/adult", 125, {"tissu": "Noir"}),
+        ],
+        "jin_manga_B.png": [
+            _c("shadow/adult", 0), _u("backpack/basket/bg/square", 4),
+            _c("body/bodies/male", 10, {"peau": "Ambrée"}),
+            _c("legs/pants2/male", 20, {"tissu": "Noir"}),
+            _c("feet/boots/fold/male", 25, {"tissu": "Charbon"}),
+            _c("torso/clothes/longsleeve/longsleeve2/male", 35, {"tissu": "Blanc"}),
+            _u("torso/jacket/collared/male/charcoal", 45),
+            _c("torso/waist/belt_leather/male", 70),
+            _c("neck/scarf", 90, {"tissu": "Rouge"}),
+            _c("head/heads/human/male", 100, {"peau": "Ambrée", "yeux": "Ambre"}),
+            _c("head/faces/male/neutral", 101, {"peau": "Ambrée", "yeux": "Ambre"}),
+            _c("eyes/eyebrows/thick/adult", 106, {"cheveux": "Carotte"}),
+            _c("hair/swoop/adult", 120, {"cheveux": "Carotte"}),
+        ],
+        "jin_manga_C.png": [
+            _c("shadow/adult", 0), _u("backpack/basket/bg/square", 4),
+            _c("cape/tattered/bg", 5, {"tissu": "Bordeaux"}),
+            _c("body/bodies/male", 10, {"peau": "Ambrée"}),
+            _c("legs/pants2/male", 20, {"tissu": "Brun"}),
+            _c("feet/boots/fold/male", 25, {"tissu": "Noir"}),
+            _u("torso/clothes/longsleeve/laced/male/charcoal", 35),
+            _c("torso/waist/belt_leather/male", 70),
+            _c("cape/tattered/fg", 85, {"tissu": "Bordeaux"}),
+            _c("neck/scarf", 90, {"tissu": "Rouge"}),
+            _c("head/heads/human/male", 100, {"peau": "Ambrée", "yeux": "Ambre"}),
+            _c("head/faces/male/neutral", 101, {"peau": "Ambrée", "yeux": "Ambre"}),
+            _c("eyes/eyebrows/thick/adult", 106, {"cheveux": "Roux"}),
+            _c("hair/halfmessy/adult", 120, {"cheveux": "Roux"}),
+            _c("hat/headband/tied/adult", 125, {"tissu": "Bordeaux"}),
+        ],
+        # --- LYSA CORVAIN (capuche bleu marine gardée au CH1, carquois, cape) ---
+        "lysa_manga_A.png": [
+            _c("shadow/adult", 0), _u("quiver/quiver", 4),
+            _c("cape/tattered/bg", 5, {"tissu": "Marine"}),
+            _c("body/bodies/female", 10, {"peau": "Claire"}),
+            _c("legs/leggings/thin", 20, {"tissu": "Noir"}),
+            _c("feet/boots/fold/thin", 25, {"tissu": "Charbon"}),
+            _c("torso/clothes/longsleeve/longsleeve2/female", 35, {"tissu": "Charbon"}),
+            _c("torso/armour/leather/female", 60),
+            _u("arms/bracers/thin", 62),
+            _c("cape/tattered/fg", 85, {"tissu": "Marine"}),
+            _c("neck/scarf", 90, {"tissu": "Charbon"}),
+            _c("head/heads/human/female", 100, {"peau": "Claire", "yeux": "Ambre"}),
+            _c("head/faces/female/neutral", 101, {"peau": "Claire", "yeux": "Ambre"}),
+            _c("eyes/eyebrows/thin/adult", 106, {"cheveux": "Noirs"}),
+            _c("hair/swoop/adult", 120, {"cheveux": "Noirs"}),
+            _c("hat/cloth/hood/adult", 130, {"tissu": "Marine"}),
+        ],
+        "lysa_manga_B.png": [
+            _c("shadow/adult", 0), _u("quiver/quiver", 4),
+            _c("cape/solid/bg", 5, {"tissu": "Marine"}),
+            _c("body/bodies/female", 10, {"peau": "Claire"}),
+            _c("legs/leggings/thin", 20, {"tissu": "Noir"}),
+            _c("feet/boots/rimmed/thin", 25, {"tissu": "Noir"}),
+            _c("torso/clothes/longsleeve/longsleeve2/female", 35, {"tissu": "Noir"}),
+            _u("torso/jacket/tabard/female/navy", 45),
+            _u("arms/hands/gloves/thin", 62, {"tissu": "Cuir"}),
+            _c("torso/waist/belt_double/female", 70),
+            _c("cape/solid/fg", 85, {"tissu": "Marine"}),
+            _c("head/heads/human/female", 100, {"peau": "Claire", "yeux": "Ambre"}),
+            _c("head/faces/female/neutral", 101, {"peau": "Claire", "yeux": "Ambre"}),
+            _c("eyes/eyebrows/thin/adult", 106, {"cheveux": "Noirs"}),
+            _c("hair/bangs/adult", 120, {"cheveux": "Noirs"}),
+            _c("hat/cloth/hood/adult", 130, {"tissu": "Marine"}),
+        ],
+        "lysa_manga_C.png": [
+            _c("shadow/adult", 0), _u("quiver/quiver", 4),
+            _c("cape/solid/bg", 5, {"tissu": "Marine"}),
+            _c("body/bodies/female", 10, {"peau": "Claire"}),
+            _c("legs/leggings/thin", 20, {"tissu": "Charbon"}),
+            _c("feet/boots/fold/thin", 25, {"tissu": "Cuir"}),
+            _c("torso/clothes/longsleeve/longsleeve2/female", 35, {"tissu": "Charbon"}),
+            _u("dress/slit/female/charcoal", 45),
+            _c("torso/armour/leather/female", 60),
+            _c("cape/solid/fg", 85, {"tissu": "Marine"}),
+            _u("cape/trim", 86, {"tissu": "Jaune"}),
+            _c("head/heads/human/female", 100, {"peau": "Claire", "yeux": "Dorés"}),
+            _c("head/faces/female/neutral", 101, {"peau": "Claire", "yeux": "Dorés"}),
+            _c("eyes/eyebrows/thin/adult", 106, {"cheveux": "Noirs"}),
+            _c("hair/bangs/adult", 120, {"cheveux": "Noirs"}),
+            _c("hat/cloth/hood/adult", 130, {"tissu": "Marine"}),
+        ],
+        # --- SEPT (longs cheveux blancs, yeux dorés, robe blanche et verte) ---
+        "sept_manga_A.png": [
+            _c("shadow/adult", 0),
+            _c("hair/relm_xlong/adult/bg", 9, {"cheveux": "Blancs"}),
+            _c("body/bodies/female", 10, {"peau": "Claire"}),
+            _c("feet/shoes/ghillies/thin", 15, {"tissu": "Brun"}),
+            _c("legs/skirts/plain/thin", 20, {"tissu": "Forêt"}),
+            _u("legs/skirts/overskirt/thin", 22, {"tissu": "Vert"}),
+            _c("torso/clothes/sleeveless/sleeveless2/female", 35, {"tissu": "Blanc"}),
+            _u("dress/bodice/female/white", 45),
+            _u("dress/sash/female/green", 48),
+            _c("neck/necklace/simple/female", 80),
+            _c("head/heads/human/female", 100, {"peau": "Claire", "yeux": "Dorés"}),
+            _c("head/faces/female/neutral", 101, {"peau": "Claire", "yeux": "Dorés"}),
+            _c("head/nose/button/adult", 105, {"peau": "Claire"}),
+            _c("eyes/eyebrows/thin/adult", 106, {"cheveux": "Gris"}),
+            _c("hair/relm_xlong/adult/fg", 120, {"cheveux": "Blancs"}),
+        ],
+        "sept_manga_B.png": [
+            _c("shadow/adult", 0),
+            _c("hair/relm_ponytail/adult/bg", 9, {"cheveux": "Blancs"}),
+            _c("body/bodies/female", 10, {"peau": "Claire"}),
+            _c("feet/shoes/ghillies/thin", 15, {"tissu": "Brun"}),
+            _c("legs/skirts/plain/thin", 20, {"tissu": "Forêt"}),
+            _c("torso/clothes/longsleeve/longsleeve2/female", 35, {"tissu": "Blanc"}),
+            _u("dress/slit/female/white", 45),
+            _u("dress/sash/female/green", 48),
+            _u("shoulders/mantal/thin", 84, {"tissu": "Vert"}),
+            _c("head/heads/human/female", 100, {"peau": "Claire", "yeux": "Dorés"}),
+            _c("head/faces/female/neutral", 101, {"peau": "Claire", "yeux": "Dorés"}),
+            _c("eyes/eyebrows/thin/adult", 106, {"cheveux": "Gris"}),
+            _c("hair/relm_ponytail/adult/mg", 119, {"cheveux": "Blancs"}),
+            _c("hair/relm_ponytail/adult/fg", 120, {"cheveux": "Blancs"}),
+        ],
+        "sept_manga_C.png": [
+            _c("shadow/adult", 0),
+            _c("cape/solid/bg", 5, {"tissu": "Forêt"}),
+            _c("hair/sara/adult/bg", 9, {"cheveux": "Blancs"}),
+            _c("body/bodies/female", 10, {"peau": "Claire"}),
+            _c("feet/shoes/ghillies/thin", 15, {"tissu": "Brun"}),
+            _c("legs/skirts/plain/thin", 20, {"tissu": "Blanc"}),
+            _c("torso/clothes/sleeveless/sleeveless2/female", 35, {"tissu": "Blanc"}),
+            _u("torso/jacket/tabard/female/forest", 45),
+            _c("torso/waist/sash/female", 65, {"tissu": "Jaune"}),
+            _c("cape/solid/fg", 85, {"tissu": "Forêt"}),
+            _c("head/heads/human/female", 100, {"peau": "Claire", "yeux": "Dorés"}),
+            _c("head/faces/female/neutral", 101, {"peau": "Claire", "yeux": "Dorés"}),
+            _c("eyes/eyebrows/thin/adult", 106, {"cheveux": "Gris"}),
+            _c("hair/sara/adult/fg", 120, {"cheveux": "Blancs"}),
+        ],
+    }
+    for nom, calques in recettes.items():
+        toile = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        for _, chemin, couleurs in sorted(calques, key=lambda e: e[0]):
+            vignette = Image.open(chemin).convert("RGBA").crop((0, 128, 64, 192))
+            toile.alpha_composite(_recolorer_vignette(vignette, couleurs))
+        toile.resize((256, 256), Image.NEAREST).save(dossier / nom)
+
+
+# ------------------------------------------------------------------ 1 ter. FORÊTS DENSES CH1 & VISUELS « PLUS TARD »
+
+def _decouper(planche: Image.Image, x: int, y: int, l: int, h: int) -> Image.Image:
+    return planche.crop((x, y, x + l, y + h))
+
+
+# Décale les tons verts d'un feuillage vers l'automne (roux/doré) ou l'hiver (givré).
+def _teinter_saison(image: Image.Image, saison: str) -> Image.Image:
+    res = image.copy()
+    pixels = res.load()
+    for y in range(res.height):
+        for x in range(res.width):
+            r, g, b, a = pixels[x, y]
+            if a == 0 or g <= r + 8 or g <= b + 8:
+                continue
+            if saison == "automne":
+                pixels[x, y] = (min(255, int(g * 1.15)), min(255, int(g * 0.65)), int(b * 0.45), a)
+            elif saison == "hiver":
+                m = int((r + g * 1.3 + b) / 2.6)
+                pixels[x, y] = (min(255, m + 35), min(255, m + 42), min(255, m + 55), a)
+    return res
+
+
+# Fabrique 3 scènes denses de forêts du CH1 (480 x 270 x 2 = 960 x 540) à partir des vraies planches LPC.
+def fabriquer_forets_ch1() -> None:
+    dossier = IMAGES / "forets"
+    dossier.mkdir(parents=True, exist_ok=True)
+    terrain = Image.open(LPC / "decors" / "Atlas" / "terrain_atlas.png").convert("RGBA")
+    base = Image.open(LPC / "decors" / "Atlas" / "base_out_atlas.png").convert("RGBA")
+    ak = Image.open(LPC / "batiments" / "atlas_divers" / "ak's_assets_0.png").convert("RGBA")
+    panneaux = Image.open(LPC / "batiments" / "panneaux_tombes_epouvantail" / "signpost-outsidestuff_0.png").convert("RGBA")
+    fleurs = Image.open(LPC / "decors" / "fleurs" / "fleurs_couleurs.png").convert("RGBA")
+    herbes = Image.open(LPC / "nature" / "fleurs_plantes_champignons" / "herbes_hautes_odyssey.png").convert("RGBA")
+    ferme = Image.open(LPC / "divers" / "ferme_magie_interface" / "submission_daneeklu" / "submission_daneeklu" / "tilesets" / "farming_fishing.png").convert("RGBA")
+    palissade = Image.open(LPC / "divers" / "ferme_magie_interface" / "submission_daneeklu" / "submission_daneeklu" / "tilesets" / "fence_alt.png").convert("RGBA")
+    feu = Image.open(LPC / "interieurs" / "cheminee" / "fireplace_0.png").convert("RGBA")
+
+    decors = {
+        "chene": _decouper(terrain, 929, 902, 95, 117),
+        "chene_automne": _teinter_saison(_decouper(terrain, 929, 902, 95, 117), "automne"),
+        "jeune": _decouper(terrain, 867, 931, 60, 90),
+        "sapin": _decouper(terrain, 961, 5, 63, 147),
+        "arbre_rond": _decouper(ak, 257, 496, 94, 153),
+        "buisson": _decouper(terrain, 769, 384, 94, 80),
+        "buisson_feuillu": _decouper(terrain, 355, 449, 47, 58),
+        "buisson_baies": _decouper(terrain, 417, 864, 31, 30),
+        "souche": _decouper(terrain, 391, 395, 50, 41),
+        "souche_petite": _decouper(terrain, 740, 582, 25, 19),
+        "rocher": _decouper(terrain, 834, 803, 28, 27),
+        "rocher_gros": _decouper(terrain, 866, 753, 61, 43),
+        "champ_brun": _decouper(terrain, 866, 898, 28, 28),
+        "champ_rouge": _decouper(terrain, 834, 994, 28, 28),
+        "simples": _decouper(terrain, 295, 839, 19, 21),
+        "pilier_lierre": _decouper(terrain, 640, 387, 32, 93),
+        "pilier_brise": _decouper(terrain, 608, 485, 32, 91),
+        "panneau": _decouper(panneaux, 33, 0, 30, 32),
+        "poteau": _decouper(panneaux, 1, 0, 30, 32),
+        "fleur_j": _decouper(fleurs, 0, 32, 32, 32),
+        "fleur_b": _decouper(fleurs, 0, 64, 32, 32),
+        "fleur_r": _decouper(fleurs, 0, 0, 32, 32),
+        "herbe_0": _decouper(herbes, 0, 0, 32, 24),
+        "herbe_1": _decouper(herbes, 32, 0, 32, 24),
+        "tonneau": _decouper(base, 578, 458, 28, 38),
+        "tonneaux": _decouper(base, 608, 514, 48, 61),
+        "caisses": _decouper(base, 672, 544, 64, 64),
+        "coffre": _decouper(base, 608, 584, 32, 24),
+        "torche": _decouper(base, 988, 719, 8, 74),
+        "tas_bois": _decouper(ferme, 103, 5, 52, 55),
+        "caisse": _decouper(ferme, 160, 262, 32, 36),
+        "pal_g": _decouper(palissade, 0, 0, 32, 32),
+        "pal_m": _decouper(palissade, 32, 0, 32, 32),
+        "pal_d": _decouper(palissade, 64, 0, 32, 32),
+        "brasero": _decouper(feu, 32, 0, 32, 32),
+    }
+    heros_spr = sprite_dossier(LPC / "personnages" / "hero1" / "standard" / "idle", rangee=2, taille=64)
+    roland_spr = sprite_dossier(LPC / "personnages" / "pnj" / "roland" / "standard" / "walk", rangee=2, taille=64)
+    gob_planche = Image.open(LPC / "monstres" / "gobelin_complet" / "gobelin_casque_epee.png").convert("RGBA")
+    gob_spr = gob_planche.crop((0, 65, 65, 130))
+    px = gob_spr.load()
+    for gx in range(gob_spr.width):
+        for gy in range(gob_spr.height):
+            r, g, b, a = px[gx, gy]
+            if a and r > 200 and b > 200 and g < 80:
+                px[gx, gy] = (0, 0, 0, 0)
+    gob_spr = gob_spr.transpose(Image.FLIP_LEFT_RIGHT)
+
+    tuiles_herbe = [_decouper(terrain, 22 * 32, 3 * 32, 32, 32)] * 4 + [
+        _decouper(terrain, 21 * 32, 5 * 32, 32, 32),
+        _decouper(terrain, 22 * 32, 5 * 32, 32, 32),
+        _decouper(terrain, 23 * 32, 5 * 32, 32, 32),
+    ]
+    masques_terre = {
+        8: (0, 2), 12: (1, 2), 4: (2, 2),
+        10: (0, 3), 15: (1, 3), 5: (2, 3),
+        2: (0, 4), 3: (1, 4), 1: (2, 4),
+        7: (1, 0), 11: (2, 0), 13: (1, 1), 14: (2, 1),
+    }
+
+    def composer(nom_fichier: str, chemin_cases: list, poses: list, herbes_auto: list, teinte: tuple = None) -> None:
+        rng = random.Random(7)
+        sol = Image.new("RGBA", (480, 288), (0, 0, 0, 255))
+        for tx in range(15):
+            for ty in range(9):
+                sol.paste(rng.choice(tuiles_herbe), (tx * 32, ty * 32))
+        coins = set()
+        for cx, cy in chemin_cases:
+            for dx in (0, 1):
+                for dy in (0, 1):
+                    coins.add((cx + dx, cy + dy))
+        for tx in range(15):
+            for ty in range(9):
+                m = ((1 if (tx, ty) in coins else 0) | (2 if (tx + 1, ty) in coins else 0)
+                     | (4 if (tx, ty + 1) in coins else 0) | (8 if (tx + 1, ty + 1) in coins else 0))
+                if m:
+                    col, row = masques_terre.get(m, (1, 3))
+                    tuile = _decouper(terrain, (15 + col) * 32, row * 32, 32, 32)
+                    sol.paste(tuile, (tx * 32, ty * 32), tuile)
+        for cle, x, y in herbes_auto:
+            img = decors[cle]
+            sol.paste(img, (x - img.width // 2, y - img.height), img)
+        objets = []
+        for item in poses:
+            if isinstance(item[0], str):
+                img, x, y = decors[item[0]], item[1], item[2]
+            else:
+                img, x, y = item
+            objets.append((y, x, img))
+        for y, x, img in sorted(objets, key=lambda o: o[0]):
+            sol.paste(img, (x - img.width // 2, y - img.height), img)
+        scene = sol.crop((0, 0, 480, 270))
+        if teinte:
+            voile = Image.new("RGBA", (480, 270), teinte)
+            scene.alpha_composite(voile)
+        scene.resize((960, 540), Image.NEAREST).save(dossier / nom_fichier)
+
+    # A. Forêt calme de Valcreux (CH1 · Prologue, H1 §5.1 : clairière boisée, herbes médicinales, panneaux, Corin)
+    chemin_a = [(x, 5) for x in range(0, 6)] + [(5, 4), (6, 4), (7, 4), (8, 4), (8, 5), (9, 5), (10, 5)] + [(x, 6) for x in range(10, 15)]
+    herbes_a = [("fleur_j", 160, 155), ("fleur_b", 265, 195), ("fleur_r", 315, 130), ("fleur_j", 215, 225),
+                ("herbe_0", 130, 125), ("herbe_1", 190, 240), ("herbe_0", 295, 215), ("herbe_1", 345, 165), ("herbe_0", 110, 235)]
+    poses_a = [
+        ("chene", 45, 95), ("chene", 120, 82), ("jeune", 205, 80), ("chene", 295, 78), ("chene", 390, 92), ("jeune", 455, 86),
+        ("buisson", 55, 135), ("buisson_baies", 145, 118), ("souche", 185, 138), ("simples", 215, 155), ("simples", 245, 175), ("simples", 170, 185),
+        ("panneau", 312, 175), ("champ_brun", 285, 115), ("champ_rouge", 360, 145), ("buisson_feuillu", 425, 145),
+        ("chene", 48, 255), ("jeune", 105, 260), ("buisson_feuillu", 165, 255), ("buisson_baies", 335, 245),
+        ("chene", 425, 255), ("jeune", 375, 262), ("souche_petite", 275, 245),
+        (heros_spr, 225, 175), (roland_spr, 338, 178),
+    ]
+    composer("foret_ch1_valcreux.png", chemin_a, poses_a, herbes_a)
+
+    # B. Vieille Route & Bois des Murmures (CH1 · Acte I, H1 §5.1-5.2 : sapins serrés, lierre, barrage de Gorn)
+    chemin_b = [(x, 5) for x in range(0, 15)] + [(x, 6) for x in range(3, 12)]
+    herbes_b = [("herbe_0", 90, 130), ("herbe_1", 155, 235), ("herbe_0", 245, 240), ("herbe_1", 340, 125), ("herbe_0", 405, 240)]
+    poses_b = [
+        ("sapin", 32, 115), ("sapin", 82, 95), ("chene", 145, 102), ("sapin", 215, 90), ("sapin", 275, 98), ("chene", 348, 95), ("sapin", 418, 100), ("sapin", 465, 112),
+        ("pilier_lierre", 185, 142), ("pilier_brise", 240, 138), ("buisson_feuillu", 118, 145), ("rocher_gros", 308, 142),
+        ("poteau", 132, 172), ("tonneau", 352, 185), ("tonneaux", 386, 200), ("caisse", 338, 212), ("brasero", 368, 222),
+        ("champ_rouge", 205, 242), ("champ_brun", 268, 248), ("rocher", 78, 242),
+        ("sapin", 38, 265), ("sapin", 102, 268), ("buisson", 172, 265), ("sapin", 295, 268), ("chene", 372, 268), ("sapin", 448, 265),
+        (heros_spr, 195, 202), (gob_spr, 318, 198),
+    ]
+    composer("foret_ch1_route.png", chemin_b, poses_b, herbes_b, teinte=(6, 26, 12, 48))
+
+    # C. Sous-bois de Pierrelune & Camp de Gorn (CH1 · Actes II-III, H1 §5.3-5.4 : automne, palissades, matériel suspect)
+    chemin_c = [(x, 6) for x in range(0, 8)] + [(7, 5), (8, 5), (9, 5), (10, 5), (11, 5), (12, 5)]
+    herbes_c = [("herbe_1", 85, 145), ("herbe_0", 140, 238), ("fleur_r", 205, 242), ("herbe_1", 390, 238)]
+    poses_c = [
+        ("arbre_rond", 45, 108), ("chene_automne", 128, 98), ("sapin", 198, 96), ("arbre_rond", 278, 95), ("chene_automne", 365, 98), ("arbre_rond", 445, 105),
+        ("pal_g", 256, 145), ("pal_m", 288, 145), ("pal_m", 320, 145), ("pal_d", 352, 145),
+        ("caisses", 288, 185), ("tonneaux", 342, 188), ("coffre", 242, 180), ("tas_bois", 405, 165),
+        ("brasero", 315, 210), ("torche", 226, 200), ("rocher_gros", 95, 165), ("souche", 155, 155),
+        ("arbre_rond", 48, 262), ("chene_automne", 125, 268), ("rocher", 215, 258), ("buisson_feuillu", 280, 265), ("sapin", 365, 268), ("arbre_rond", 442, 265),
+        (heros_spr, 175, 212), (gob_spr, 355, 218),
+    ]
+    composer("foret_ch1_pierrelune.png", chemin_c, poses_c, herbes_c, teinte=(28, 14, 4, 24))
+
+
+# Copie les vraies captures et découpe les sprites LPC pour la page « Plus tard » et les pages « Sons ».
+def fabriquer_plus_tard() -> None:
+    dossier = IMAGES / "divers"
+    dossier.mkdir(parents=True, exist_ok=True)
+    for src, nom in (
+        (RACINE / "captures" / "eau" / "eau_00s.png", "flaque_jeu.png"),
+        (RACINE / "captures" / "interieur_auberge.png", "auberge_jeu.png"),
+        (RACINE / "captures" / "valcreux" / "jour_valcreux_pont.png", "valcreux_pont.png"),
+    ):
+        (dossier / nom).write_bytes(src.read_bytes())
+
+    sprite_dossier(LPC / "personnages" / "hero1" / "standard" / "sit", dossier / "heros_assis.png", rangee=2, taille=192)
+    sprite_dossier(LPC / "personnages" / "hero1" / "standard" / "emote", dossier / "heros_emote.png", rangee=2, taille=192)
+    sprite_dossier(LPC / "personnages" / "pnj" / "roland" / "standard" / "walk", dossier / "roland.png", rangee=2, taille=192)
+
+    terrain = Image.open(LPC / "decors" / "Atlas" / "terrain_atlas.png").convert("RGBA")
+    ak = Image.open(LPC / "batiments" / "atlas_divers" / "ak's_assets_0.png").convert("RGBA")
+    herbes = Image.open(LPC / "nature" / "fleurs_plantes_champignons" / "herbes_hautes_odyssey.png").convert("RGBA")
+    panneaux = Image.open(LPC / "batiments" / "panneaux_tombes_epouvantail" / "signpost-outsidestuff_0.png").convert("RGBA")
+    pains = Image.open(LPC / "objets" / "nourriture" / "lpc-food-v2" / "lpc-food-v2" / "bread-pastry.png").convert("RGBA")
+
+    _decouper(terrain, 929, 902, 95, 117).resize((190, 234), Image.NEAREST).save(dossier / "arbre_ete.png")
+    _decouper(ak, 257, 496, 94, 153).resize((160, 260), Image.NEAREST).save(dossier / "arbre_automne.png")
+    _teinter_saison(_decouper(terrain, 961, 5, 63, 147), "hiver").resize((126, 294), Image.NEAREST).save(dossier / "arbre_hiver.png")
+    _decouper(herbes, 0, 0, 96, 24).resize((288, 72), Image.NEAREST).save(dossier / "herbe_vent.png")
+    corde = _decouper(panneaux, 12, 64, 77, 32)
+    linge = _decouper(panneaux, 28, 102, 50, 20)
+    corde.paste(linge, (16, 6), linge)
+    corde.resize((231, 96), Image.NEAREST).save(dossier / "linge_vent.png")
+    _decouper(pains, 71, 7, 21, 20).resize((84, 80), Image.NEAREST).save(dossier / "pain_lpc.png")
+
+
+# Copie les extraits audio réels depuis assets/sons/ vers outils/choix_site/sons/.
+def copier_sons() -> None:
+    SONS.mkdir(parents=True, exist_ok=True)
+    racine_sons = RACINE / "assets" / "sons"
+    fichiers = {
+        "pnj_actuel_bong.ogg": racine_sons / "interface" / "kenney_interface" / "bong_001.ogg",
+        "pnj_A_pluck.ogg": racine_sons / "interface" / "kenney_interface" / "pluck_001.ogg",
+        "pnj_B_select.ogg": racine_sons / "interface" / "kenney_interface" / "select_004.ogg",
+        "pnj_C_switch.ogg": racine_sons / "interface" / "kenney_interface" / "switch_002.ogg",
+        "fatigue_A_souffle.wav": racine_sons / "combat" / "leohpaz_essentials" / "10_Battle_SFX" / "35_Miss_Evade_02.wav",
+        "fatigue_B_baisse.ogg": racine_sons / "interface" / "kenney_interface" / "drop_002.ogg",
+    }
+    for nom, src in fichiers.items():
+        (SONS / nom).write_bytes(src.read_bytes())
 
 
 # ------------------------------------------------------------------ 2. LES PETITES ICÔNES (pixel art en SVG)
@@ -496,6 +996,118 @@ def maquette_perso(cle: str, textes: dict) -> str:
     return ecran('<div style="position:absolute;left:0;right:0;top:300px;bottom:0;background:#3d6b34"></div>' + h, "#6fa3c7", voile=False)
 
 
+# Trio Jin, Lysa, Sept côte à côte pour comparer une variante « manga » (assemblages LPC).
+def maquette_perso_trio(lettre: str, fiches: list) -> str:
+    h = ""
+    for k, (cle, nom, desc) in enumerate(fiches):
+        x = 20 + k * 315
+        h += (f'<div style="position:absolute;left:{x + 70}px;top:14px;width:155px;height:40px;border-radius:8px;background:{OR};color:#120f1a;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center">{e(nom)}</div>'
+              f'<img src="images/personnages/{cle}_manga_{lettre}.png" alt="" style="position:absolute;left:{x + 17}px;top:66px;width:260px;height:260px;image-rendering:pixelated">'
+              f'<p style="position:absolute;left:{x}px;top:368px;width:295px;margin:0;padding:10px;background:rgba(18,15,26,.92);border:2px solid {BORD};border-radius:6px;font-size:14px;line-height:1.35;color:#ece6d8">{e(desc)}</p>')
+    return ecran('<div style="position:absolute;left:0;right:0;top:300px;bottom:0;background:#3d6b34"></div>' + h, "#6fa3c7", voile=False)
+
+
+# Scène dense de forêt du CH1 avec légende CH1 / H1 et liste des objets posés.
+def maquette_foret_ch1(image: str, legende: str, objets: str) -> str:
+    return ecran(
+        f'<img src="images/forets/{image}" alt="" style="position:absolute;inset:0;width:960px;height:540px;image-rendering:pixelated">'
+        f'<div style="position:absolute;left:16px;top:14px;padding:7px 14px;background:rgba(18,15,26,.92);border:2px solid {OR};border-radius:8px;font-size:15px;color:{OR2}">{e(legende)}</div>'
+        f'<div style="position:absolute;left:16px;right:16px;bottom:14px;padding:8px 14px;background:rgba(18,15,26,.9);border:2px solid {BORD};border-radius:8px;font-size:14px;color:#ece6d8">{e(objets)}</div>',
+        voile=False,
+    )
+
+
+# Maquette audio : approche d'un PNJ (bulle « ! »).
+def maquette_son_pnj(fichier: str, titre: str, desc: str) -> str:
+    scene = (
+        '<img src="images/divers/valcreux_pont.png" alt="" style="position:absolute;inset:0;width:960px;height:540px;object-fit:cover;image-rendering:pixelated">'
+        '<div style="position:absolute;inset:0;background:rgba(12,10,18,.52)"></div>'
+        '<img src="images/heros_droite.png" alt="" style="position:absolute;left:240px;top:195px;width:192px;height:192px;image-rendering:pixelated">'
+        '<img src="images/divers/roland.png" alt="" style="position:absolute;left:510px;top:195px;width:192px;height:192px;image-rendering:pixelated">'
+        f'<div style="position:absolute;left:584px;top:138px;width:44px;height:44px;background:#fffdf2;border:3px solid #120f1a;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#d23a4a">!</div>'
+        f'<div style="position:absolute;left:60px;right:60px;bottom:24px;padding:14px 18px;background:rgba(18,15,26,.95);border:2px solid {OR};border-radius:10px;display:flex;align-items:center;gap:18px">'
+        f'<div style="flex:1"><strong style="font-size:19px;color:{OR2}">{e(titre)}</strong><p style="margin:4px 0 0;font-size:14px;color:#d8d2c4">{e(desc)}</p></div>'
+        f'<div style="width:310px"><audio controls preload="metadata" src="sons/{e(fichier)}" style="width:100%;height:38px"></audio>'
+        f'<div style="margin-top:4px;font-size:12px;color:#a89c80;display:flex;align-items:center;gap:8px"><span>Actuel (bong) :</span><audio controls preload="metadata" src="sons/pnj_actuel_bong.ogg" style="width:190px;height:26px"></audio></div></div></div>'
+    )
+    return ecran(scene, voile=False)
+
+
+# Maquette audio : fatigue (endurance vide, goutte de sueur).
+def maquette_son_fatigue(fichier: str, titre: str, desc: str, silencieux: bool = False) -> str:
+    lecteur = (f'<div style="padding:10px 14px;background:{CASE};border:2px solid {BORD};border-radius:8px;font-size:15px;color:#9de88c">Aucun son : retour visuel seul (goutte 💧)</div>'
+               if silencieux else f'<audio controls preload="metadata" src="sons/{e(fichier)}" style="width:320px;height:40px"></audio>')
+    scene = (
+        '<img src="images/divers/valcreux_pont.png" alt="" style="position:absolute;inset:0;width:960px;height:540px;object-fit:cover;image-rendering:pixelated">'
+        '<div style="position:absolute;inset:0;background:rgba(12,10,18,.52)"></div>'
+        '<img src="images/heros_droite.png" alt="" style="position:absolute;left:384px;top:175px;width:192px;height:192px;image-rendering:pixelated">'
+        '<div style="position:absolute;left:456px;top:125px;width:44px;height:44px;background:#fffdf2;border:3px solid #120f1a;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px">💧</div>'
+        '<div style="position:absolute;left:532px;top:148px;width:28px;height:28px;border-radius:50%;border:5px solid #e0414f;background:rgba(18,15,26,.85)"></div>'
+        f'<div style="position:absolute;left:402px;top:100px;padding:3px 10px;background:rgba(18,15,26,.9);border:1px solid {BORD};border-radius:6px;font-size:13px;color:#f2cc73">Trop fatigué…</div>'
+        f'<div style="position:absolute;left:60px;right:60px;bottom:24px;padding:16px 18px;background:rgba(18,15,26,.95);border:2px solid {OR};border-radius:10px;display:flex;align-items:center;gap:18px">'
+        f'<div style="flex:1"><strong style="font-size:19px;color:{OR2}">{e(titre)}</strong><p style="margin:4px 0 0;font-size:14px;color:#d8d2c4">{e(desc)}</p></div>'
+        f'<div>{lecteur}</div></div>'
+    )
+    return ecran(scene, voile=False)
+
+
+# Maquettes « Plus tard » : préparent les 6 pistes de réalisme avec de vraies images du jeu et sprites LPC.
+def _carte_plus_tard(x: int, y: int, l: int, h: int, titre: str, corps: str, note: str) -> str:
+    return (f'<div style="position:absolute;left:{x}px;top:{y}px;width:{l}px;height:{h}px;background:rgba(18,15,26,.94);border:2px solid {OR};border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;overflow:hidden">'
+            f'<strong style="font-size:18px;color:{OR2}">{e(titre)}</strong>'
+            f'<div style="flex:1;position:relative;background:{CASE};border:1px solid {BORD};border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center">{corps}</div>'
+            f'<p style="margin:0;font-size:13px;line-height:1.3;color:#d8d2c4">{e(note)}</p></div>')
+
+
+def maquette_plus_tard_dehors() -> str:
+    vent = ('<img src="images/divers/linge_vent.png" alt="" style="position:absolute;left:30px;top:16px;width:210px;image-rendering:pixelated">'
+            '<img src="images/divers/herbe_vent.png" alt="" style="position:absolute;left:8px;bottom:10px;width:255px;image-rendering:pixelated">'
+            f'<div style="position:absolute;right:14px;top:14px;font-size:20px;color:{OR2}">〰 〰</div>')
+    sol = ('<img src="images/divers/flaque_jeu.png" alt="" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated">'
+           '<div style="position:absolute;left:95px;bottom:28px;width:14px;height:8px;background:rgba(30,20,12,.65);border-radius:50%"></div>'
+           '<div style="position:absolute;left:125px;bottom:48px;width:14px;height:8px;background:rgba(30,20,12,.65);border-radius:50%"></div>'
+           '<div style="position:absolute;left:155px;bottom:68px;width:14px;height:8px;background:rgba(30,20,12,.65);border-radius:50%"></div>')
+    saisons = ('<img src="images/divers/arbre_automne.png" alt="" style="position:absolute;left:10px;bottom:6px;height:185px;image-rendering:pixelated">'
+               '<img src="images/divers/arbre_hiver.png" alt="" style="position:absolute;right:14px;bottom:6px;height:195px;image-rendering:pixelated">')
+    return ecran(
+        _carte_plus_tard(22, 24, 292, 492, "1. Le vent", vent, "Herbes, arbres et linge qui penchent ensemble (plus fort sous l'orage).")
+        + _carte_plus_tard(334, 24, 292, 492, "2. Sol mouillé & traces", sol, "Pas dans la boue ou la neige qui s'effacent, sol sombre sous la pluie.")
+        + _carte_plus_tard(646, 24, 292, 492, "3. Saisons", saisons, "Feuilles rousses à l'automne, neige en hiver (d'après les arbres LPC)."),
+        "#1b2620", voile=False,
+    )
+
+
+def maquette_plus_tard_perso() -> str:
+    fenetres = ('<img src="images/divers/auberge_jeu.png" alt="" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated">'
+                '<div style="position:absolute;left:45px;top:35px;width:110px;height:210px;background:linear-gradient(155deg,rgba(255,228,140,.48),rgba(255,228,140,0));clip-path:polygon(15% 0,65% 0,100% 100%,0 100%)"></div>')
+    expressions = ('<img src="images/divers/heros_emote.png" alt="" style="width:185px;height:185px;image-rendering:pixelated">'
+                   f'<div style="position:absolute;left:22px;top:18px;padding:4px 8px;background:#120f1a;border:2px solid {OR};border-radius:8px;font-size:18px">! ? ♪ 💧 ♥</div>')
+    anims = ('<img src="images/divers/heros_assis.png" alt="" style="position:absolute;left:18px;bottom:24px;width:160px;height:160px;image-rendering:pixelated">'
+             '<img src="images/divers/pain_lpc.png" alt="" style="position:absolute;right:24px;bottom:48px;width:72px;height:72px;image-rendering:pixelated">')
+    return ecran(
+        _carte_plus_tard(22, 24, 292, 492, "4. Lumière des fenêtres", fenetres, "Rayon de soleil ou de lune dans les maisons, qui tourne avec l'heure.")
+        + _carte_plus_tard(334, 24, 292, 492, "5. Expressions", expressions, "Visages expressifs ou bulles d'émotion pendant les dialogues.")
+        + _carte_plus_tard(646, 24, 292, 492, "6. Animations", anims, "S'asseoir sur un banc ou une souche, manger un pain (pose LPC existante)."),
+        "#221c2a", voile=False,
+    )
+
+
+def maquette_plus_tard_six() -> str:
+    vignettes = (
+        ("Vent", '<img src="images/divers/herbe_vent.png" alt="" style="width:210px;image-rendering:pixelated">', "Souffle léger sur herbes"),
+        ("Sol & traces", '<img src="images/divers/flaque_jeu.png" alt="" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated">', "3 pas qui s'effacent"),
+        ("Fenêtres", '<img src="images/divers/auberge_jeu.png" alt="" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated">', "1 rayon doré fixe"),
+        ("Expressions", '<img src="images/divers/heros_emote.png" alt="" style="height:110px;image-rendering:pixelated">', "Joie / surprise"),
+        ("Saisons", '<img src="images/divers/arbre_automne.png" alt="" style="height:112px;image-rendering:pixelated">', "1 arbre roux d'essai"),
+        ("S'asseoir / manger", '<img src="images/divers/heros_assis.png" alt="" style="height:110px;image-rendering:pixelated"><img src="images/divers/pain_lpc.png" alt="" style="height:48px;image-rendering:pixelated">', "Pose assise LPC"),
+    )
+    blocs = ""
+    for i, (t, img, n) in enumerate(vignettes):
+        col, lig = i % 3, i // 3
+        blocs += _carte_plus_tard(20 + col * 312, 20 + lig * 255, 296, 238, t, img, n)
+    return ecran(blocs, "#161320", voile=False)
+
+
 # ------------------------------------------------------------------ 4. LE CONTENU DES PAGES
 
 # Une proposition : lettre, titre, explication, maquette, et son état (« choisi », « non retenu » ou à choisir).
@@ -603,22 +1215,63 @@ def pages() -> list:
              proposition("✓", "Barre rapide (T)", "Choisi le 08/12. 4 cases que tu remplis toi-même, touches 1 à 4, en bas au centre.", maquette_barre(), "choisi"),
              proposition("✗", "Description sous le héros", "Non retenu : la description restait fixe sous le héros.", maquette_menu_sous_heros(), "non"),
          ]},
-        {"id": "villages", "nom": "Villages", "titre": "Les lieux du chapitre 1 : les forêts",
-         "intro": "Ta demande du rapport : « tester les forêts denses, les zones et objets du CH1 ». Voici 3 vraies captures du jeu (décors LPC déjà dans le jeu), une par lieu du prologue. Dis pour chacune si l'allure te va, et ce qu'il faut changer (plus serré, plus sombre, d'autres arbres, des objets...). Plus tard ici : Pierrelune, le relais de la Vieille Route, les maisons détruites après la Brèche.",
+        {"id": "villages", "nom": "Villages", "titre": "Les lieux du chapitre 1 : forêts denses",
+         "intro": "D'après la bible (scènes vivantes, jamais désertes) : voici 3 zones boisées du CH1 avec leurs vrais objets LPC. Légende : CH1 = Chapitre 1, H1 = référence de l'histoire dans la bible.",
+         "choisir": [
+             proposition("A", "Forêt calme de Valcreux (CH1 · Prologue)", "H1 §5.1 : clairière boisée à l'aube, chênes serrés, plantes médicinales à cueillir, panneaux « Valcreux », Corin.", maquette_foret_ch1("foret_ch1_valcreux.png", "CH1 · Prologue | H1 §5.1 : Forêt calme de Valcreux", "Objets : chênes serrés, simples (herbes), buissons de baies, fleurs, souche, champignons, panneau."), options=["A me va"]),
+             proposition("B", "Vieille Route & Bois des Murmures (CH1 · Acte I)", "H1 §5.1–5.2 : sapins et vieux chênes, pilier couvert de lierre près de la Crypte, barrage de Gorn et ses gobelins.", maquette_foret_ch1("foret_ch1_route.png", "CH1 · Acte I | H1 §5.1–5.2 : Vieille Route & Bois des Murmures", "Objets : sapins serrés, pilier lierre/brisé, rochers, poteau, tonneaux, caisse, feu."), options=["B me va"]),
+             proposition("C", "Sous-bois de Pierrelune & Camp de Gorn (CH1 · Actes II–III)", "H1 §5.3–5.4 : arbres d'automne (fin d'été → automne), palissades pointues, caisses cerclées et matériel suspect.", maquette_foret_ch1("foret_ch1_pierrelune.png", "CH1 · Actes II–III | H1 §5.3–5.4 : Pierrelune & Camp de Gorn", "Objets : arbres dorés/roux, palissades, caisses cerclées, coffre, tas de bois, brasero, torche."), options=["C me va"]),
+         ],
          "faits": [
              proposition("✓", "B : le Bois des Murmures, le modèle", "Choisi le 08/12 : « c'est ce genre de lieux qu'il faut réaliser, pas des zones désertes ». Les lieux du CH1 seront aussi pleins et serrés que celui-ci.", captures("foret_murmures.png", dossier="forets"), "choisi"),
              proposition("✗", "A : la Forêt calme, trop vide", "Pas retenue telle quelle : trop clairsemée.", captures("foret_calme.png", dossier="forets"), "non"),
              proposition("✗", "C : les Terres basses, trop vides", "Pas retenues telles quelles : trop désertes.", captures("foret_basses.png", dossier="forets"), "non"),
          ]},
         {"id": "objets", "nom": "Objets", "titre": "Les objets", "bientot": "Les icônes des vêtements et armures (tête, corps, jambes, pieds, bague, collier) pour le grand menu ; les couleurs des raretés."},
-        {"id": "personnages", "nom": "Personnages", "titre": "Les personnages",
-         "intro": "Préparé par Gemini avec les vrais calques LPC du jeu, d'après la bible. Jin, Lysa et Sept sont choisis. D'autres personnages viendront ici.",
+        {"id": "personnages", "nom": "Personnages", "titre": "Les personnages : versions plus « manga »",
+         "intro": "Nouvelles propositions plus « manga / anime » (coupes LPC plus marquées, contrastes, silhouettes nettes), en gardant les règles de la bible (gros sac et foulard rouge pour Jin, capuche marine de Lysa au CH1, cheveux blancs et yeux dorés de Sept). Tu peux choisir A, B, C ou « Mélange / autre » (ex. : Jin A, Lysa B, Sept A).",
          "choisir": [
+             proposition("A", "Shōnen contrasté", "Jin à cheveux roux hérissés + bandeau noir et veste rouge ; Lysa écharpe sombre + cape usée ; Sept longs cheveux JRPG + collier.", maquette_perso_trio("A", [
+                 ("jin", "Jin A", "Cheveux hérissés roux vif, bandeau noir, veste rouge, foulard rouge, gros sac carré."),
+                 ("lysa", "Lysa A", "Capuche marine (CH1), mèche swoop, écharpe sombre, cape usée, armure cuir, brassards."),
+                 ("sept", "Sept A", "Très longs cheveux blancs (relm_xlong), yeux dorés, surjupe verte et collier."),
+             ])),
+             proposition("B", "Anime net et vif", "Jin coupe swoop carotte + veste à col ; Lysa tabard fendu marine ; Sept queue de cheval haute + mantelet vert.", maquette_perso_trio("B", [
+                 ("jin", "Jin B", "Coupe swoop carotte, veste col relevé charbon, foulard rouge, gros sac carré."),
+                 ("lysa", "Lysa B", "Capuche marine (CH1), tabard long marine, gants cuir, double ceinture, carquois."),
+                 ("sept", "Sept B", "Queue haute JRPG blanche (relm_ponytail), mantelet vert, robe blanche fendue."),
+             ])),
+             proposition("C", "Fantasy expressif", "Jin coupe mi-longue + petite cape bordeaux ; Lysa cape à bord doré ; Sept coupe héroïne + tabard forêt.", maquette_perso_trio("C", [
+                 ("jin", "Jin C", "Coupe ébouriffée, bandeau + petite cape bordeaux, tunique lacée, foulard rouge."),
+                 ("lysa", "Lysa C", "Capuche marine (CH1), cape à bord or, tunique fendue charbon, yeux dorés."),
+                 ("sept", "Sept C", "Coupe sara blanche, tabard vert forêt, ceinture or, petite cape assortie."),
+             ])),
          ],
          "faits": [
              proposition("✓", "Jin : A", "Choisi le 08/12.", maquette_perso("jin", {"A": "Cheveux roux hérissés, foulard rouge, gros sac carré : le rival vif et franc."}), "choisi"),
              proposition("✓", "Sept : AB1", "Choisi le 08/12 sur le site : tête de A, tenue de B.", maquette_perso("sept", {"AB1": "Longs cheveux blancs, yeux dorés, robe blanche et verte."}), "choisi"),
              proposition("✓", "Lysa : C", "Choisi le 08/12 : elle garde sa capuche au chapitre 1.", maquette_perso("lysa", {"C": "Cheveux blonds, yeux violets, bustier lavande : douce et curieuse."}), "choisi"),
+         ]},
+        {"id": "sons_pnj", "nom": "Sons : PNJ", "titre": "Son à l'approche d'un PNJ (bulle « ! »)",
+         "intro": "Rapport du 08/12 : le « bong » actuel quand un villageois te remarque est à changer. Écoute chaque proposition (et compare avec le son actuel) puis choisis A, B, C ou « aucun son » en remarque.",
+         "choisir": [
+             proposition("A", "« Plic » léger", "Court et doux, discret même quand on passe près de plusieurs villageois.", maquette_son_pnj("pnj_A_pluck.ogg", "A — Plic léger (pluck_001)", "Doux, court, sans résonance forte.")),
+             proposition("B", "Note claire de bulle", "Son vif et propre façon jeu de rôle quand la bulle « ! » apparaît.", maquette_son_pnj("pnj_B_select.ogg", "B — Note claire (select_004)", "Net et lisible, proche d'une bulle classique.")),
+             proposition("C", "Petit « tic » feutré", "Très court, presque comme un bruissement léger.", maquette_son_pnj("pnj_C_switch.ogg", "C — Petit tic feutré (switch_002)", "Très discret, ne coupe pas la musique.")),
+         ]},
+        {"id": "sons_fatigue", "nom": "Sons : fatigue", "titre": "Son quand l'endurance est vide (goutte 💧)",
+         "intro": "Rapport du 08/12 : « Le son quand le perso est fatigué de courir : à changer ou enlever ? ». Écoute A et B, ou choisis C pour garder uniquement la goutte 💧 sans bruit.",
+         "choisir": [
+             proposition("A", "Souffle court", "Un léger souffle d'air quand la jauge tombe à zéro.", maquette_son_fatigue("fatigue_A_souffle.wav", "A — Souffle léger (35_Miss_Evade_02)", "Imite une petite expiration d'effort.")),
+             proposition("B", "Baisse douce", "Une note descendante très courte pour signaler la marche forcée.", maquette_son_fatigue("fatigue_B_baisse.ogg", "B — Baisse douce (drop_002)", "Signal discret de jauge vide.")),
+             proposition("C", "Aucun son (visuel seul)", "Pas de bruit : on voit seulement la goutte 💧, « Trop fatigué… » et le rond rouge.", maquette_son_fatigue("", "C — Aucun son", "Silencieux : laisse la musique et les bruits de pas tranquilles.", silencieux=True), options=["C (Aucun son)"]),
+         ]},
+        {"id": "plus_tard", "nom": "Plus tard", "titre": "Plus tard : pistes de réalisme (à préparer sans urgence)",
+         "intro": "Pour préparer la suite sans ralentir le chapitre 1 : vent, sol mouillé et traces, lumière des fenêtres, expressions des personnages, saisons, animations (s'asseoir, manger). Choisis par quoi préparer un petit essai en bac à sable plus tard.",
+         "choisir": [
+             proposition("A", "Ambiance dehors d'abord", "Préparer les essais de vent, sol mouillé + traces de pas et saisons (arbres LPC).", maquette_plus_tard_dehors()),
+             proposition("B", "Personnages & intérieurs d'abord", "Préparer lumière des fenêtres, expressions en dialogue et animations s'asseoir / manger.", maquette_plus_tard_perso()),
+             proposition("C", "Un mini-essai léger pour les 6", "Préparer un tout petit test simple de chaque idée dans le village d'essai, un à un après la v0.2.", maquette_plus_tard_six()),
          ]},
     ]
 
@@ -653,6 +1306,10 @@ def fabriquer() -> None:
     sprite_heros(2, "heros.png")
     sprite_heros(3, "heros_droite.png")
     sprite_gobelin()
+    fabriquer_persos_manga()
+    fabriquer_forets_ch1()
+    fabriquer_plus_tard()
+    copier_sons()
     (IMAGES / "personnages").mkdir(exist_ok=True)
     for f in (RACINE / "outils" / "choix_personnages").glob("*.png"):
         (IMAGES / "personnages" / f.name).write_bytes(f.read_bytes())   # Les allures faites par Gemini.
