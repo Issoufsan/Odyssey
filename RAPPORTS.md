@@ -7,6 +7,8 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
 
 ## 🧪 À TESTER (mis à jour à chaque étape)
 
+0. **Nouveau (08/12 après-midi)** : F2, sortie **est-nord-est** « Compagnons (Lysa) » : elle te suit, contourne la clôture, s'arrête avec toi ; E sur elle : Parler, Donner un objet (pomme, couteau = ♥ ; fromage, trèfle = 💢), Attends ici / Suis-moi ; touche 1 = elle est loin et revient ; 2 = cadeaux dans le sac. Aussi : **musique plus basse**, **rond d'endurance** plus écarté de la tête, **l'ombre de la caisse** suit la caisse quand tu la pousses. Ta partie est recopiée dans les sauvegardes de la version stable : vérifie qu'elle est bien là.
+
 1. **Pousser / porter (nouveau)** : F2, puis la sortie **en bas à gauche** (petit sentier sous la grande rue), E.
    - Marche contre une caisse en gardant la flèche : petit effort, puis elle glisse d'une case et le héros suit, bras tendus (4 directions). 
    #* ça marche, avec bug des ombre du objet en question 

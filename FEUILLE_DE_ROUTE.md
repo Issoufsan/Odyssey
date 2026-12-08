@@ -13,41 +13,37 @@
 ---
 
 ## 📍 REPRISE (mis à jour à chaque étape : si Claude s'arrête d'un coup, tout est ici)
-- **Mise à jour :** 2026-12-08, 11:05. **Reprise après la pause.** **Mode : DUO.** ENREGISTRÉ jusqu'à `94d748ef`, Odyssey_Stable à jour. Gemini (11:00) : 5 h 83 % (remise à zéro 14:17), semaine 43 %. ✅ ENREGISTRÉ jusqu'à `3efbef53` (faim de Gemini). ✅ **Odyssey_Stable à jour** (`sh outils/mettre_a_jour_stable.sh` après CHAQUE commit vérifié). ✅ **Site des choix refait** (vrai site, grands textes) : https://claude.ai/artifact/4feq7MSCFqXJjTCBcxVCqP (`python outils/fabriquer_choix.py` → `outils/choix_site/`, slug `1db0fe13-4c75-48b6-91e9-091def8c3f32`). ✅ Combat : placement « mélange » + décor selon le lieu (décidé 11:05). ✅ Barre de vie Pokémon pour tous, partout (remplace les cœurs). ✅ Menu d'attaque : B (croix, dessin d'origine) à 2 niveaux : types puis attaques ; ZQSD choisir, E ouvrir/attaquer, A retour, Tab objets, Échap fuir. ⬜ Ensuite : coder l'écran de combat au bac à sable F4. ✅ Gemini : 3 allures pour Jin, Lysa, Sept (`outils/choix_personnages/`), sur la page Personnages. ✅ Jin A, Lysa C ; ✅ Sept AB1 (choisi sur le site). ✅ Bac à sable « Compagnons » (Gemini, relu : F2, sortie est-nord-est). ✅ Rapport du midi traité (ombre de la caisse, musique, rond d'endurance, version stable réparée). ⬜ Gemini : Tab au terminal + barrière de l'énigme plus claire. ❓ Sons à choisir sur le site ; endurance qui s'améliore. ✅ Odyssey_Stable à jour pour tes tests (pousser/porter…). ✅ 3 versions : `sh outils/sortir_version.sh v0.1` à la première grande étape. ⏸️ Ensuite : grand menu (la bulle) + barre T au bac à sable. RESTE : ombre de `tas_de_rondins`, lueur de l'ange, fusion dans `main`. Suivi : https://claude.ai/artifact/G1weQPMvvGGK3a1zAsMKgb. **QUOI TESTER** (`Jouer.bat`) : F2 sortie nord « Faim » ; ² (terminal : aide, meteo pluie, heure 22, pieces 100, soin).
-- **Branche git : `en-cours`** (pas encore fusionnée dans `main`). Tests : **397/397 réussis**.
+- **Mise à jour :** 2026-12-08, 12:55. **Mode : DUO.** Gemini : 5 h ≈ 70 % (remise à zéro 14:17), semaine ≈ 43 %. ✅ Enregistré et **Odyssey_Stable à jour** (406/406 tests). Ce qui est prévu : **« 🗂️ LA LISTE »** plus bas. **QUOI TESTER** (`Jouer.bat`) : voir `RAPPORTS.md` (F2 : pousser/porter, Compagnons à l'est-nord-est).
+- **Branche git : `en-cours`** (pas encore fusionnée dans `main`). Tests : **406/406 réussis**.
 - **Monde vivant (en cours, une fonction à la fois) :** ✅ eau animée ; ✅ herbes qui s'écartent (plus visibles, dans le jeu) ; ✅ flaques après la pluie (bac à sable) ; ⬜ PNJ et météo. Puis ⬜ petits objets traversables ; ⬜ miroir de l'Atelier ; ⬜ pousser/porter. **Version à jouer : `../Odyssey_Stable/Jouer.bat`** (mise à jour à chaque étape vérifiée).
 - **Ensuite (décidé, MODE DUO) :** 1) finir l'inachevé ci-dessus et fusionner dans `main` ; 2) **pousser / porter** (bac à sable d'abord ; caisses, rochers, passages secrets, objets de quête, animaux, personnes ; pas de lancer) ; 3) menu du héros à onglets et le prologue d'après la nouvelle bible.
+
+---
+
+## 🗂️ LA LISTE : ce qui est prévu, dans l'ordre (mise à jour à chaque étape)
+Quand tu demandes plusieurs choses à la fois, elles arrivent ici. Le détail complet : `docs/OBJECTIF_V1.md`.
+1. ⬜ **Écran de combat** au bac à sable (F4) : menu en croix à 2 niveaux (ZQSD, E, A retour, Tab objets, Échap fuir), barre de vie façon Pokémon, ordre des tours.
+2. ⬜ **Barre de vie partout** à la place des cœurs (aussi en haut à gauche, dehors).
+3. ⬜ **Compagnons** : ✅ bac à sable (Lysa suit, parle, cadeau, attendre) → ⬜ combat à plusieurs, **chef d'équipe**, onglet **« Équipe »** dans le grand menu (à confirmer).
+4. ⬜ **Personnages choisis** (Jin A, Lysa C, Sept AB1) posés au village d'essai ; puis d'autres propositions plus « manga » (Gemini).
+5. 🔨 **Gemini** : Tab qui complète les commandes du terminal ; barrière de l'énigme plus claire (rune + message).
+6. ⬜ **Sons à choisir sur le site** (approche d'un PNJ, fatigue) ; ❓ comment l'**endurance** s'améliore.
+7. ⬜ **Grand menu (Tab)** façon bulle + **barre rapide (T)** ; **F = porter / poser**.
+8. ⬜ Petits restes : ombre du tas de rondins, lueur de l'ange, fusion dans `main`.
+
+**💡 Idées pour plus tard (ou le MODE AUTO)** : effets lumineux (lampes qui s'allument et s'éteignent dans certains lieux et sur les routes), effets en général (au bac à sable d'abord) ; histoire : propositions de Gemini pour Gorn et la Brèche Rouge (quand on reprendra l'histoire).
 
 ---
 
 ## 📬 1. TES DEMANDES POUR CLAUDE (écris ici)
 
 > Écris une ligne ici (ou `#*` n'importe où). Claude répond dessous (→), puis la range : décisions → `docs/DECISIONS.md`, demandes finies → `archives/ARCHIVES.md`.
-- "Je viens de créer Odyssey_Verif pour tester à côté de ta version plutôt que dedans, et je la range maintenant dans un dossier caché de Windows, hors de tes dossiers de projets." Aucun interet de la cacher, je ne vois juste pas l'utilité, tes tests ce font normalement sur odyssey de base.
-- « Demander à Gemini de proposer des designs des persos (inspirés des mangas), les voir dans le bac à sable. »
-  → ✅ En cours : Gemini a fait 3 allures pour Jin, Lysa et Sept (page Personnages du site des choix). Tes choix : **Jin A, Lysa C (capuche au ch. 1), Sept = mélange A + B** (Gemini prépare 2 mélanges). ⬜ Ensuite : Gemini propose d'autres persos, plus marqués manga, et les personnages choisis sont posés au **village d'essai (F2)** pour les voir bouger dans le jeu.
-- « Tester le/les persos qui nous suivent (accompagnants). On aura un plus large choix d'interactions avec eux. »
-- « Travailler sur le combat avec des accompagnants dès maintenant. »
-- « Quand on démarre un combat accompagné, on peut choisir avec qui attaquer en premier. »
-  → ✅ Noté, on les fait ensemble : un **bac à sable « Compagnons »** (un compagnon qui suit le héros, lui parler, lui donner un objet) puis le **combat à plusieurs** dans le nouvel écran (croix ZQSD, ordre des tours). ✅ Tes réponses : le **chef d'équipe** (choisi hors combat) attaque en premier ; au bac à sable : il suit, on lui parle, on lui donne un objet, on lui dit d'attendre. Son équipement : je propose un onglet **« Équipe »** dans le grand menu (Tab) (question dans le chat).
-- ❯ Il manque des choses pour le site de choix que j'ai demandé, mais tu n'as
-  pas faite. Et tu as oublié gemini, encore une fois, pourtant c'est très important.
-  → Pardon pour Gemini : j'ai fait les maquettes seul. ✅ Il travaille maintenant sur les allures des personnages (page Personnages). Commenter sur le site : c'est possible sans rien construire (les commentaires de claude.ai, voir ma réponse dans le chat).
 
-- « On avait dit que Odyssey_Stable est pour que je teste le jeu pendant que vous travaillez, mais tu n'appliques pas l'idée. Comment font les vrais devs ? »
-  → Tu as raison : elle était bloquée à hier soir. Les studios font pareil que notre idée : les testeurs ne reçoivent qu'une version qui a passé **tous** les tests (« build stable »), mise à jour toute seule à chaque étape. ✅ Fait : `outils/mettre_a_jour_stable.sh` met `Odyssey_Stable` à jour seulement si les tests sont tous réussis ; c'est maintenant dans ma liste de vérification (point 7) et dans ma mémoire. ✅ Mise à jour ce matin (`3efbef53`). Le rendre 100 % automatique (après chaque enregistrement) a été refusé par la sécurité de Claude Code : tu peux l'autoriser si tu veux.
-plusierus choix:
-On cree 3 versions du jeu + les archives ( ou comment font les dev, pour étre mieux organise, moi je propose, tu peux me corriger) La version sur la quelle vous travaillez, la version sur la quelle moi je test les bugs, après que vous ellez fait vos testes sur votre version, puis la version du jeu, qui est validé et mise à jour utiniquement lors qu'on à realisé une grande étape (ex les versions du jeu 0.1 etc)
-  → ✅ Ton idée est celle des studios (« dev / test / sortie »). Fait : `Odyssey` = travail, `Odyssey_Stable` = ton test, `../Odyssey_Versions/v0.1…` = versions validées (`outils/sortir_version.sh`, étiquette git), seulement quand tu décides d'une grande étape.
+- « Odyssey_Verif : aucun intérêt de la cacher, je ne vois pas l'utilité, tes tests se font normalement sur Odyssey de base. »
+  → ✅ Tu as raison, supprimée. Les tests se font dans `Odyssey`. Il n'y a plus que 2 dossiers (+ `Odyssey_Versions` à la v0.1). Ce qui reste de la correction : ta version stable a **ses propres sauvegardes** et on n'y lance jamais de test.
+- « Je te demande plusieurs choses en même temps : où as-tu gardé la liste des choses prévues et des idées ? Je ne les vois pas ici. »
+  → Elles étaient dans `docs/OBJECTIF_V1.md`, que tu n'ouvres pas : ma faute. ✅ Maintenant : **« 🗂️ LA LISTE »** juste au-dessus, toujours à jour, avec les idées. Tes demandes finies sont rangées dans les archives.
 
-
-- « Le fichier commence à être long, à ranger. Tu as ignoré plusieurs fois cette ligne, pourquoi ? »
-  → Pardon : je répondais aux nouvelles lignes et je sautais celle-là, car elle n'avait pas de réponse « → » à compléter. ✅ Rangé : les demandes finies sont dans `archives/ARCHIVES.md`, les étapes finies de la reprise aussi.
-- ⬜ À coder (décidé) : **F = porter / poser** ; **Tab = grand menu** (la bulle) et **T = barre rapide** ; jauge d'**endurance** au choix (rond ou barre) ; combat : PM + attaque spéciale + plusieurs cibles + effets (avec le nouvel écran, à choisir sur le site des choix).
-
-- Je te demande plsusieurs choses en meme temps, tu ne peux pas tous les faire, alors ou as tu gardé la liste des choses prevu et idées? je les vois pas ici? 
-- IDEE et ameliorations pour plus tard ou lorsque vous étes en mode auto.
-effects lummineux (ex: lampes qui s'allument et s'eteignent sur certains lieux, routes). Ameliorer les effects en general, en bac à sable d'abord bien sur.
 ---
 
 ## ❓ 2. MES QUESTIONS POUR TOI (réponds sous chaque question)
