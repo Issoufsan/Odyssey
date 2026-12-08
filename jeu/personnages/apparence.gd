@@ -185,6 +185,13 @@ func mettre_a_jour_equipement() -> void:
 	if _est_heros():                                         # Ajoute chaque pièce d'équipement équipée qui a une image LPC.
 		for infos in Equipement.calques_portes(corps_masculin):
 			_ajouter_calques_equipement(infos)
+	var casque_porte := _est_heros() and Equipement.porte("tete") != ""   # Vrai si le héros a quelque chose sur la tête.
+	if look != null:                                         # Pour un look du créateur, cache ses propres chapeaux sous un casque.
+		for calque in calques:                               # Parcourt tous les calques affichés...
+			if calque in calques_equipement:                 # ... sans jamais cacher les calques de l'équipement porté.
+				continue                                     # Passe aux calques suivants.
+			if calque.texture and "/hat/" in calque.texture.resource_path:   # Calque de chapeau issu d'ApparenceHeros.
+				calque.visible = not casque_porte            # Cache le chapeau du look avec casque, le réaffiche sans casque.
 	if pose_avant != "":                                     # Réapplique la pose (ex : masque les manches longues en portant).
 		changer_pose(pose_avant)
 	else:

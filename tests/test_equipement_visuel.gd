@@ -144,3 +144,35 @@ func test_animations_alignees_marche_attaque_porter() -> void:
 		for c in calques_armes:
 			verifier(c.visible, "En reposant, l'arme redevient visible")
 	_remettre()
+
+
+# Porter un casque sur « tete » cache le chapeau du look (/hat/) sans cacher le casque ; le retirer le réaffiche.
+func test_casque_cache_chapeau_du_look() -> void:
+	_preparer()                                                  # Sauvegarde le sac et part sans équipement.
+	var look := ApparenceHeros.par_defaut()                      # Look de départ du héros.
+	for _i in CatalogueApparence.TETES.size():                   # Cherche une option de tête contenant un chapeau (/hat/).
+		look.changer("tete", 1)                                  # Passe à l'option de tête suivante.
+		if look.calques.any(func(c): return "/hat/" in String(c["dossier"])):   # Trouvé un calque dans /hat/.
+			break                                                # Sort dès qu'un chapeau est sélectionné.
+	var zone := creer_zone(12, 8)                                # Crée une carte de test.
+	var h := Heros.new()                                         # Crée le héros...
+	h.look = look                                                # ... avec le look portant un chapeau...
+	h.position = Vector2(3, 3) * Personnage.TAILLE_CASE          # ... placé sur la carte.
+	zone.add_child(h)                                            # Ajoute le héros à la scène (charge son apparence).
+	h.set_process(false)                                         # Désactive le mouvement automatique.
+	var app := h.apparence                                       # Raccourci vers son apparence.
+	var chapeaux := app.calques.filter(func(c): return not (c in app.calques_equipement) and c.texture != null and "/hat/" in c.texture.resource_path)   # Calques /hat/ du look.
+	verifier(not chapeaux.is_empty(), "Le look doit contenir au moins un calque /hat/")   # Vérifie la présence du chapeau.
+	for c in chapeaux:                                           # Sans casque, le chapeau du look est visible.
+		verifier(c.visible, "Sans casque, le chapeau du look doit être visible")
+	Sac.ajouter("casque_cuir")                                   # Ajoute un casque au sac...
+	verifier(Equipement.equiper("casque_cuir"), "Impossible d'équiper casque_cuir")   # ... et l'équipe sur la tête.
+	egal(app.calques_equipement.size(), 1, "Le casque équipé doit ajouter son calque d'équipement")   # 1 calque ajouté.
+	for c in app.calques_equipement:                             # Le casque lui-même reste visible.
+		verifier(c.visible, "Le calque du casque équipé doit rester visible")
+	for c in chapeaux:                                           # Avec casque, le chapeau du look est caché.
+		verifier(not c.visible, "Avec casque, le chapeau du look doit être invisible")
+	verifier(Equipement.retirer("tete"), "Impossible de retirer le casque")   # Retire le casque de la tête.
+	for c in chapeaux:                                           # Sans casque à nouveau, le chapeau réapparaît.
+		verifier(c.visible, "Casque retiré : le chapeau du look doit redevenir visible")
+	_remettre()                                                  # Restaure le sac et l'équipement d'origine.
