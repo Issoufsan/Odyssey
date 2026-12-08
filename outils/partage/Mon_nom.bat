@@ -3,12 +3,15 @@ rem Mon_nom.bat : trouve le prenom du testeur et le met dans NOM (en minuscules 
 rem Appele par les autres boutons (call outils\partage\Mon_nom.bat), depuis le dossier du jeu.
 rem Le prenom est demande UNE fois, puis retenu par Git (git config odyssey.nom).
 set "NOM="
+set "ESSAIS=0"
 rem 1) Deja retenu ?
 for /f "delims=" %%N in ('git config odyssey.nom 2^>nul') do set "NOM=%%N"
 rem 2) Sinon, les anciens testeurs : Git connait deja leur prenom (ex. Yanis).
 if not defined NOM for /f "delims=" %%N in ('git config user.name 2^>nul') do if exist "rapports\%%N.md" set "NOM=%%N"
 :demander
-rem 3) Sinon, on le demande.
+rem 3) Sinon, on le demande (5 essais maximum, pour ne jamais tourner en rond).
+set /a ESSAIS+=1
+if %ESSAIS% gtr 5 (echo Prenom non reconnu : demande a Issouf. & set "NOM=" & exit /b 1)
 if not defined NOM set /p "NOM=Ton prenom (yanis, denis ou nassim) : "
 if not defined NOM goto demander
 rem Met le prenom en minuscules (Denis -> denis), pour le nom du fichier et de la branche.
