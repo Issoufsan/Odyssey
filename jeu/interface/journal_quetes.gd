@@ -56,7 +56,8 @@ static func ouvrir(parent: Node) -> JournalQuetes:
 		return deja                                              #   on garde celui-là.
 	var j := JournalQuetes.new()                                 # Un nouveau journal...
 	parent.add_child(j)                                          # ... affiché.
-	Boutique.jouer_son(j, "livre_ouvrir")                        # (le bruit d'un livre qu'on ouvre, si les sons existent)
+	if not GrandMenu.changement:                                 # (pas de bruit de livre en changeant d'onglet)
+		Boutique.jouer_son(j, "livre_ouvrir")                        # (le bruit d'un livre qu'on ouvre, si les sons existent)
 	return j
 
 
@@ -68,6 +69,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS                      # Il marche pendant la pause.
 	_pause_avant = get_tree().paused                             # Le jeu se met en pause derrière.
 	get_tree().paused = true
+	GrandMenu.ajouter_bande.call_deferred(self, GrandMenu.JOURNAL)   # L'onglet « Journal » du grand menu (Tab) : la bande en haut.
 	var fond := ColorRect.new()                                  # Un voile sombre derrière.
 	fond.color = Color(0, 0, 0, 0.5)
 	fond.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -254,8 +256,10 @@ func _ligne(nom: String, texte: String) -> RichTextLabel:
 
 func _process(_delta: float) -> void:
 	var ecran := get_viewport().get_visible_rect().size          # L'écran du jeu.
-	cadre.size = Vector2(minf(ecran.x - 16, 470 + 6 * (Reglages.police(10) - 10)), ecran.y - 24)   # Large, presque toute la hauteur.
-	cadre.position = ((ecran - cadre.size) / 2.0).floor()        # Au centre.
+	var zone := GrandMenu.zone_libre(self)                       # L'écran, moins la bande d'onglets du grand menu.
+	cadre.size = Vector2(minf(ecran.x - 16, 470 + 6 * (Reglages.police(10) - 10)), zone.size.y - 16)   # Large, presque toute la hauteur.
+	cadre.position = (zone.position + (zone.size - cadre.size) / 2.0).floor()   # Au centre de la place libre...
+	GrandMenu.coller_bande(self, cadre)                          # ... les onglets collés sur son bord haut.
 
 
 # Change d'onglet (en cours / terminées).
@@ -291,7 +295,8 @@ func fermer() -> void:
 	if not is_inside_tree():
 		return
 	get_tree().paused = _pause_avant                             # Le jeu reprend.
-	Boutique.jouer_son(self, "livre_fermer")
+	if not GrandMenu.changement:                                 # (pas de bruit en changeant d'onglet)
+		Boutique.jouer_son(self, "livre_fermer")
 	ferme.emit()
 	get_parent().remove_child(self)                              # Il quitte l'écran tout de suite...
 	queue_free()                                                 # ... et disparaît.
@@ -302,6 +307,10 @@ func _input(event: InputEvent) -> void:
 		return
 	if not (event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion or event is InputEventAction):
 		return                                                   # (la souris : les onglets et la molette se débrouillent)
+	if event.is_action_pressed("grand_menu"):                    # Tab : l'onglet suivant (retour au Sac).
+		get_viewport().set_input_as_handled()
+		GrandMenu.suivant(self, GrandMenu.JOURNAL)
+		return
 	if event.is_action_pressed("journal") or event.is_action_pressed("annuler") or event.is_action_pressed("menu"):
 		get_viewport().set_input_as_handled()
 		fermer()                                                 # Fermer.

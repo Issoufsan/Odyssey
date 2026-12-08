@@ -79,7 +79,15 @@ const EFFETS := {
 	"livre_fermer": [-6.0, ["effets/kenney_rpg/bookClose.ogg"]],
 	"sac_ouvrir": [-8.0, ["interface/lrsf_jingles_objets/Inventory_Open_00.wav", "interface/lrsf_jingles_objets/Inventory_Open_01.wav"]],
 	"sac_fermer": [-8.0, ["effets/kenney_rpg/handleSmallLeather.ogg", "effets/kenney_rpg/handleSmallLeather2.ogg"]],
-	"ramasser": [-6.0, ["interface/artisticdude_inventaire/bubble.wav", "interface/artisticdude_inventaire/bubble2.wav", "interface/artisticdude_inventaire/bubble3.wav"]],
+	"ramasser": [-6.0, ["interface/artisticdude_inventaire/bubble.wav", "interface/artisticdude_inventaire/bubble2.wav", "interface/artisticdude_inventaire/bubble3.wav"]],   # Son par défaut en ramassant un objet.
+	"ramasser_nourriture": [-7.0, ["effets/rubberduck_100/plop_01.ogg", "effets/rubberduck_100/plop_02.ogg"]],                                                # Nourriture (pomme, pain, champignon...).
+	"ramasser_plante": [-7.0, ["pas/tinyworlds/leaves01.ogg", "pas/tinyworlds/leaves02.ogg"]],                                                                # Plante (sauge, trèfle...).
+	"ramasser_bois": [-8.0, ["effets/rubberduck_80_rpg/item_wood_01.ogg", "effets/rubberduck_80_rpg/item_wood_02.ogg", "effets/rubberduck_80_rpg/item_wood_03.ogg"]],   # Bois (torche...).
+	"ramasser_metal": [-8.0, ["interface/artisticdude_inventaire/metal-small1.wav", "interface/artisticdude_inventaire/metal-small2.wav", "interface/artisticdude_inventaire/metal-small3.wav"]],   # Métal, arme ou outil.
+	"ramasser_papier": [-7.0, ["effets/kenney_rpg/bookPlace1.ogg", "effets/kenney_rpg/bookPlace2.ogg", "effets/kenney_rpg/bookPlace3.ogg"]],                  # Papier, livre ou carnet.
+	"ramasser_pierre": [-8.0, ["effets/rubberduck_80_rpg/item_stone_02.ogg", "effets/rubberduck_80_rpg/item_stone_03.ogg", "effets/rubberduck_80_rpg/item_stone_04.ogg"]],   # Pierre, minéral ou os.
+	"ramasser_verre": [-8.0, ["interface/artisticdude_inventaire/bottle.wav", "interface/kenney_interface/glass_001.ogg", "interface/kenney_interface/glass_002.ogg"]],   # Verre ou potion.
+	"ramasser_tissu": [-7.0, ["interface/artisticdude_inventaire/cloth.wav", "interface/artisticdude_inventaire/cloth-heavy.wav", "effets/kenney_rpg/cloth2.ogg", "effets/kenney_rpg/cloth3.ogg", "effets/kenney_rpg/cloth4.ogg"]],   # Tissu, cuir ou plume.
 	"pieces": [-8.0, ["interface/lrsf_jingles_objets/Pickup_Gold_00.wav", "interface/lrsf_jingles_objets/Pickup_Gold_01.wav", "interface/lrsf_jingles_objets/Pickup_Gold_02.wav"]],
 	# Menus.
 	"menu_deplacer": [-10.0, [UI + "tick_001.ogg", UI + "tick_002.ogg", UI + "tick_004.ogg"]],

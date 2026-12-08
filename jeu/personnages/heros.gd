@@ -83,7 +83,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interagir") and not en_mouvement and not bloque():
 		if interagir():
 			get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("sac") and not bloque():       # I / Tab : ouvrir le sac.
+	elif (event.is_action_pressed("sac") or event.is_action_pressed("grand_menu")) and not bloque():   # I, ou Tab (le grand menu) : le sac.
 		var monde := _monde()
 		if monde:
 			FenetreInventaire.ouvrir(monde)                       # La fenêtre du sac (le jeu se met en pause).

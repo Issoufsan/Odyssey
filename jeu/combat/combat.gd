@@ -1158,7 +1158,7 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("interagir"):               # E : valider.
 		get_viewport().set_input_as_handled()
 		_valider_case()
-	elif event.is_action_pressed("sac"):                   # Tab : les objets.
+	elif event.is_action_pressed("grand_menu") or event.is_action_pressed("sac"):   # Tab (ou I) : les objets.
 		get_viewport().set_input_as_handled()
 		_objets()
 	elif _retour_appuye(event):                            # A : retour aux types.

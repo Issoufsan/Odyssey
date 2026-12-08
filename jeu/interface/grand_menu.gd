@@ -1,0 +1,121 @@
+# grand_menu.gd : le GRAND MENU (touche Tab), étape 7.
+# Il relie les trois fenêtres qui existent déjà : Sac (I), Héros (C, le Système) et Journal (J).
+# - Tab ouvre le Sac ; dans le menu, Tab passe à l'onglet suivant : Sac → Héros → Journal → Sac (choix du 08/12).
+# - I, C et J ouvrent toujours directement leur onglet (gardés, choix du 08/12).
+# - Une bande d'onglets en haut de l'écran montre où l'on est ; on peut aussi cliquer dessus.
+# - Changer d'onglet fait un petit « tic » ; les sons d'ouverture / fermeture seulement à l'entrée et à la sortie.
+class_name GrandMenu
+extends RefCounted   # (aucun nœud à garder : seulement des fonctions)
+
+const ONGLETS := ["Sac", "Héros", "Journal"]   # Les noms affichés, dans l'ordre de Tab.
+const SAC := 0                                 # Le numéro de chaque onglet.
+const HEROS := 1
+const JOURNAL := 2
+
+static var changement := false   # Vrai pendant un changement d'onglet : les fenêtres ne jouent pas leurs sons.
+
+
+# Ouvre l'onglet numéro i (dans le monde « parent »).
+static func ouvrir_onglet(parent: Node, i: int) -> Node:
+	match i:
+		SAC:
+			return FenetreInventaire.ouvrir(parent)              # Le sac seul (pas un coffre).
+		HEROS:
+			return FenetreStats.ouvrir(parent)                   # La fenêtre du Système (niveau, stats).
+		_:
+			return JournalQuetes.ouvrir(parent)                  # Le journal de quêtes.
+
+
+# Ferme la fenêtre « fenetre » (onglet numéro actuel) et ouvre l'onglet « vers » à sa place.
+static func aller(fenetre: Node, vers: int) -> void:
+	var parent := fenetre.get_parent()                           # Le monde (où vivent les fenêtres).
+	if parent == null:
+		return
+	changement = true                                            # Pas de bruit de sac ni de livre...
+	fenetre.fermer()                                             # ... la fenêtre actuelle se ferme (le jeu sort de pause)...
+	ouvrir_onglet(parent, vers)                                  # ... et la suivante s'ouvre (le jeu y retourne en pause).
+	changement = false
+	Sons.jouer_effet("menu_deplacer")                            # Un petit « tic ».
+
+
+# Tab : l'onglet suivant (en boucle).
+static func suivant(fenetre: Node, actuel: int) -> void:
+	aller(fenetre, (actuel + 1) % ONGLETS.size())
+
+
+# Pose la bande d'onglets en haut de la fenêtre (une CanvasLayer). actuel = l'onglet affiché.
+static func ajouter_bande(fenetre: CanvasLayer, actuel: int) -> HBoxContainer:
+	var bande := HBoxContainer.new()                             # Les onglets côte à côte.
+	bande.name = "BandeOnglets"
+	bande.add_theme_constant_override("separation", 3)
+	bande.alignment = BoxContainer.ALIGNMENT_END                 # (les onglets se posent sur le bas : contre le cadre)
+	for i in ONGLETS.size():
+		var b := Button.new()                                    # Un onglet = un petit bouton.
+		b.name = "Onglet" + str(i)
+		b.text = ONGLETS[i]
+		b.focus_mode = Control.FOCUS_NONE                        # (le clavier reste à la fenêtre)
+		b.add_theme_font_size_override("font_size", Reglages.police(10))
+		var choisi := i == actuel                                # L'onglet affiché : doré et plein.
+		var fond := FenetreStats.PARCHEMIN if choisi else FenetreStats.PARCHEMIN_FONCE.darkened(0.35)
+		var bord := FenetreStats.OR_CLAIR if choisi else FenetreStats.ENCRE_PALE
+		for etat in ["normal", "hover", "pressed", "focus"]:     # Même dessin dans tous les états (survol : bord doré).
+			var s := StyleBoxFlat.new()
+			s.bg_color = fond
+			s.border_color = FenetreStats.OR_CLAIR if etat == "hover" else bord
+			s.set_border_width_all(2 if choisi else 1)
+			s.set_corner_radius_all(3)
+			s.content_margin_left = 8                            # Un peu d'air autour du mot.
+			s.content_margin_right = 8
+			s.content_margin_top = 1
+			s.content_margin_bottom = 1
+			b.add_theme_stylebox_override(etat, s)
+		var encre := FenetreStats.ENCRE_OR if choisi else FenetreStats.ENCRE
+		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			b.add_theme_color_override(c, encre)
+		if not choisi:                                           # Clic sur un autre onglet : on y va.
+			b.pressed.connect(func(): GrandMenu.aller(fenetre, i))
+		bande.add_child(b)
+	var aide := Label.new()                                      # Le rappel de la touche, à droite.
+	aide.text = "Tab ›"
+	aide.add_theme_font_size_override("font_size", Reglages.police(8))
+	aide.add_theme_color_override("font_color", FenetreStats.PARCHEMIN)
+	aide.add_theme_color_override("font_outline_color", Color(0.1, 0.06, 0.02))   # Un contour sombre : lisible sur tous les fonds.
+	aide.add_theme_constant_override("outline_size", 4)
+	aide.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bande.add_child(aide)
+	fenetre.add_child(bande)                                     # Par-dessus le voile sombre de la fenêtre.
+	return bande
+
+
+# La place laissée aux fenêtres : tout l'écran, moins la bande d'onglets en haut (s'il y en a une).
+static func zone_libre(fenetre: CanvasLayer) -> Rect2:
+	var ecran := fenetre.get_viewport().get_visible_rect().size  # L'écran du jeu (640 × 360).
+	var bande: Control = fenetre.get_node_or_null("BandeOnglets")
+	var haut := 0.0
+	if bande != null:                                            # Une bande : les onglets prennent le haut de l'écran.
+		haut = bande.get_combined_minimum_size().y - 2           # (les onglets mordent de 2 pixels sur le bord du cadre)
+	return Rect2(0, haut, ecran.x, ecran.y - haut)
+
+
+# Place un cadre au centre de la place libre, réduit seulement s'il ne tient pas ; puis colle la bande sur son bord haut.
+static func placer(fenetre: CanvasLayer, cadre: Control, marge := 4.0) -> void:
+	var zone := zone_libre(fenetre)
+	var taille := cadre.size                                     # (taille déjà calculée par la fenêtre)
+	var echelle := minf(1.0, minf((zone.size.x - 2 * marge) / taille.x, (zone.size.y - 2 * marge) / taille.y))
+	cadre.scale = Vector2(echelle, echelle)                      # Réduit seulement si besoin.
+	var vue := taille * echelle                                  # La taille vraiment affichée.
+	cadre.position = (zone.position + (zone.size - vue) / 2.0).floor()   # Au centre de la place libre.
+	if zone.position.y > 0.0:                                    # Une bande : le cadre touche les onglets (pas de trou au-dessus).
+		cadre.position.y = minf(cadre.position.y, zone.position.y + marge)
+	coller_bande(fenetre, cadre)
+
+
+# Colle la bande d'onglets au-dessus du cadre (comme les onglets d'un classeur), centrée sur lui.
+static func coller_bande(fenetre: CanvasLayer, cadre: Control) -> void:
+	var bande: Control = fenetre.get_node_or_null("BandeOnglets")
+	if bande == null:
+		return
+	bande.set_anchors_preset(Control.PRESET_TOP_LEFT)            # (placée à la main, plus par les ancres)
+	bande.reset_size()
+	var vue := cadre.size * cadre.scale                          # Le cadre tel qu'il est affiché.
+	bande.position = Vector2(floorf(cadre.position.x + (vue.x - bande.size.x) / 2.0), maxf(0.0, cadre.position.y - bande.size.y + 2))

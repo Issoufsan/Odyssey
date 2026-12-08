@@ -95,6 +95,18 @@ func _process(delta: float) -> void:
 	etincelle.scale = Vector2.ONE * (0.6 + 0.6 * force)
 
 
+# Choisit l'effet sonore à jouer en ramassant cet objet (« pieces », « ramasser_<genre> », ou « ramasser » par défaut).
+static func effet_ramasser(id_objet: String) -> String:
+	if id_objet == Sac.PIECES:                                   # Les pièces gardent leur tintement propre.
+		return "pieces"
+	var genre_objet: String = CatalogueObjets.genre(id_objet)    # Le genre de l'objet (nourriture, plante, bois...).
+	if genre_objet != "":                                        # Si un genre est défini...
+		var effet: String = "ramasser_" + genre_objet            # ... on cherche l'effet correspondant.
+		if Sons.EFFETS.has(effet):                               # S'il existe dans la table des effets...
+			return effet                                         # ... on joue ce son spécialisé.
+	return "ramasser"                                            # Sinon : le son par défaut.
+
+
 # Le héros ramasse l'objet : il va dans le sac, un message « +1 Pomme » monte, et l'objet disparaît.
 # Renvoie le nombre d'objets pris (0 = sac plein).
 func ramasser(monde: Monde = null) -> int:
@@ -105,7 +117,7 @@ func ramasser(monde: Monde = null) -> int:
 			monde.dialogue.ouvrir(["Ton sac est plein. Fais de la place (touche I) pour ramasser : %s." % nom_affiche()])
 		return 0
 	Sac.noter_pris(cle, pris)                                    # On retient ce qui a été pris (ne reviendra pas).
-	Sons.jouer_effet("pieces" if objet == Sac.PIECES else "ramasser")   # Un tintement (pièces) ou un petit « pop » (objet).
+	Sons.jouer_effet(effet_ramasser(objet))                      # Un son adapté au genre de l'objet (ou pièces / défaut).
 	var parent := get_parent()                                   # La carte.
 	MessageFlottant.montrer(parent, position + Vector2(16, -26), "+%d %s" % [pris, CatalogueObjets.nom(objet, pris)])   # « +1 Pomme ».
 	if reste > 0:                                                # Il en reste par terre :

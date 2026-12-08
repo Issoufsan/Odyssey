@@ -56,7 +56,8 @@ static func ouvrir(parent: Node, monte := false) -> FenetreStats:
 	var f := FenetreStats.new()                                  # Une nouvelle fenêtre...
 	f.niveau_superieur = monte
 	parent.add_child(f)                                          # ... affichée.
-	Sons.jouer_effet("niveau_superieur" if monte else "livre_ouvrir")   # La fanfare du niveau (ou le bruit d'un livre).
+	if monte or not GrandMenu.changement:                        # (pas de bruit de livre en changeant d'onglet)
+		Sons.jouer_effet("niveau_superieur" if monte else "livre_ouvrir")   # La fanfare du niveau (ou le bruit d'un livre).
 	return f
 
 
@@ -68,6 +69,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS                      # Elle marche pendant la pause.
 	_pause_avant = get_tree().paused                             # Le jeu se met en pause derrière.
 	get_tree().paused = true
+	GrandMenu.ajouter_bande.call_deferred(self, GrandMenu.HEROS)   # L'onglet « Héros » du grand menu (Tab) : la bande en haut.
 	var fond := ColorRect.new()                                  # Un voile sombre derrière.
 	fond.color = Color(0, 0, 0, 0.5)
 	fond.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -109,7 +111,7 @@ func _ready() -> void:
 		colonne.add_child(_ligne_stat(i))
 	effets_texte = _label(ENCRE, 8)                              # Ce que donnent les stats.
 	effets_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	effets_texte.custom_minimum_size.x = 380
+	effets_texte.custom_minimum_size.x = 520
 	colonne.add_child(effets_texte)
 	var boutons := HBoxContainer.new()                           # Valider et Fermer, au centre.
 	boutons.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -149,7 +151,7 @@ func _ligne_stat(i: int) -> PanelContainer:
 	var e := _label(ENCRE_PALE, 8)                               # Son effet, en une phrase.
 	e.text = Progression.EFFETS[stat]
 	e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	e.custom_minimum_size.x = 220
+	e.custom_minimum_size.x = 330                                # (large : chaque effet tient sur une ou deux lignes, la fenêtre tient dans l'écran)
 	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rang.add_child(e)
 	lignes.append(p)
@@ -276,7 +278,8 @@ func fermer() -> void:
 	if not is_inside_tree():
 		return
 	get_tree().paused = _pause_avant                             # Le jeu reprend.
-	Sons.jouer_effet("livre_fermer")
+	if not GrandMenu.changement:                                 # (pas de bruit en changeant d'onglet)
+		Sons.jouer_effet("livre_fermer")
 	ferme.emit()
 	get_parent().remove_child(self)                              # Elle quitte l'écran tout de suite...
 	queue_free()                                                 # ... et sera détruite.
@@ -285,7 +288,8 @@ func fermer() -> void:
 func _process(_delta: float) -> void:
 	var ecran := get_viewport().get_visible_rect().size          # L'écran du jeu.
 	cadre.reset_size()                                           # (La taille suit le contenu.)
-	cadre.position = ((ecran - cadre.size) / 2.0).floor()        # Au centre.
+	cadre.position = ((ecran - cadre.size) / 2.0).floor()        # Au centre...
+	GrandMenu.placer(self, cadre)                                # ... sous la bande d'onglets, réduite seulement si elle ne tient pas.
 
 
 # Les touches : ↑ ↓ choisir, → +1, ← −1, E valider, C / Échap fermer.
@@ -304,6 +308,10 @@ func _input(event: InputEvent) -> void:
 		retirer_point()
 	elif event.is_action_pressed("interagir"):
 		valider()
+	elif event.is_action_pressed("grand_menu"):                  # Tab : l'onglet suivant (Journal).
+		get_viewport().set_input_as_handled()
+		GrandMenu.suivant(self, GrandMenu.HEROS)
+		return
 	elif event.is_action_pressed("stats") or event.is_action_pressed("menu") or event.is_action_pressed("annuler"):
 		get_viewport().set_input_as_handled()                    # D'ABORD dire « touche utilisée » (sinon Échap ouvrait AUSSI la pause)...
 		fermer()                                                 # ... PUIS fermer (après, la fenêtre n'est plus à l'écran).

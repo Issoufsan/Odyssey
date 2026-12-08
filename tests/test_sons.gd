@@ -317,3 +317,47 @@ func test_juke_box() -> void:
 # Rapport du 08/12 : la musique était trop forte (même à 10 %) par rapport aux bruitages : elle a une base plus basse.
 func test_musique_plus_basse_que_les_bruitages() -> void:
 	verifier(Sons.VOLUME_MUSIQUE_DB <= -10.0, "La musique n'a pas de volume de base plus bas que les bruitages")
+
+
+# Chaque objet ramassable a un genre, chaque genre a son effet sonore avec des fichiers existants, et ramasser joue le bon son.
+func test_son_ramasser_par_genre() -> void:
+	for genre_nom: String in CatalogueObjets.GENRES:                # Chaque genre proposé...
+		var effet: String = "ramasser_" + genre_nom                # ... son effet dans Sons.EFFETS.
+		verifier(Sons.EFFETS.has(effet), "Effet manquant pour le genre « %s » : %s" % [genre_nom, effet])
+		if Sons.EFFETS.has(effet):                                 # Il existe :
+			var fichiers: Array = Sons.EFFETS[effet][1]            #   sa liste de fichiers sons.
+			verifier(not fichiers.is_empty(), "Aucun fichier son pour %s" % effet)
+			for f: String in fichiers:                             #   Chaque fichier...
+				verifier(ResourceLoader.exists(Sons.DOSSIER + f), "Fichier introuvable pour %s : %s" % [effet, f])
+				verifier(Sons.charger(f) != null, "Impossible de charger %s : %s" % [effet, f])
+	for id_objet: String in CatalogueObjets.OBJETS:                # Chaque objet du catalogue...
+		var g: String = CatalogueObjets.genre(id_objet)            # ... doit avoir un genre connu.
+		verifier(g != "" and g in CatalogueObjets.GENRES, "Objet sans genre valide : « %s » (genre : « %s »)" % [id_objet, g])
+		if id_objet == Sac.PIECES:                                 # Les pièces gardent leur effet « pieces ».
+			egal(ObjetAuSol.effet_ramasser(id_objet), "pieces", "Les pièces doivent jouer l'effet « pieces »")
+		else:                                                      # Les autres objets jouent « ramasser_<genre> ».
+			egal(ObjetAuSol.effet_ramasser(id_objet), "ramasser_" + g, "Mauvais effet pour « %s »" % id_objet)
+	egal(ObjetAuSol.effet_ramasser("objet_inconnu_test"), "ramasser", "Un objet inconnu doit garder le son « ramasser » par défaut")
+	Sac.reinitialiser()                                            # On part d'un sac vide pour tester de vrais ramassages.
+	var z: Zone = creer_zone()                                     # Une carte de test.
+	var echantillons := {                                          # Un exemple concret par genre (plus les pièces).
+		"pomme": "ramasser_nourriture",
+		"trefle": "ramasser_plante",
+		"torche": "ramasser_bois",
+		"couteau": "ramasser_metal",
+		"livre_primordiaux": "ramasser_papier",
+		"os": "ramasser_pierre",
+		"potion_soin": "ramasser_verre",
+		"tunique": "ramasser_tissu",
+		Sac.PIECES: "pieces",
+	}
+	var colonne := 1                                               # Colonne de pose pour espacer les objets.
+	for id_objet: String in echantillons:                          # Pour chaque objet testé...
+		var attendu: String = echantillons[id_objet]               #   l'effet attendu.
+		var o := ObjetAuSol.poser_objet(z, id_objet, Vector2i(colonne, 3), "test_" + id_objet)
+		verifier(o != null, "Impossible de poser l'objet de test « %s »" % id_objet)
+		if o != null:                                              #   On le ramasse...
+			o.ramasser()
+			egal(Sons.derniers_effets.back(), attendu, "Ramasser « %s » n'a pas joué « %s »" % [id_objet, attendu])
+		colonne += 2                                               #   Case suivante pour le prochain objet.
+	Sac.reinitialiser()                                            # On rend le sac propre après le test.

@@ -78,7 +78,7 @@ static func ouvrir(parent: Node, r: Rangement = null) -> FenetreInventaire:
 		return deja                                              #   on garde celle-là.
 	var f := FenetreInventaire.new()                             # Une nouvelle fenêtre...
 	f.rangement = r                                              # ... pour ce coffre (ou le sac seul),
-	if r == null:                                                # (Le sac seul : on entend le sac s'ouvrir ; un coffre a son propre son.)
+	if r == null and not GrandMenu.changement:                   # (Le sac seul : on entend le sac s'ouvrir ; un coffre a son propre son.)
 		Sons.jouer_effet("sac_ouvrir")
 	parent.add_child(f)                                          # ... affichée.
 	return f                                                     # Renvoyée.
@@ -111,6 +111,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS                      # Elle marche pendant la pause du jeu.
 	_pause_avant = get_tree().paused                             # Le jeu se met en pause derrière.
 	get_tree().paused = true
+	if rangement == null and not mode_cadeau():                  # Le sac seul : c'est l'onglet « Sac » du grand menu (Tab).
+		GrandMenu.ajouter_bande.call_deferred(self, GrandMenu.SAC)   # (après la construction : par-dessus le voile)
 	fond = ColorRect.new()                                       # Le voile sombre (il arrête aussi les clics).
 	fond.color = Color(0, 0, 0, 0.45)
 	fond.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -386,6 +388,8 @@ func _placer() -> void:
 	var echelle := minf(1.0, minf((ecran.x - 8) / taille.x, (ecran.y - 8) / taille.y))   # Réduite seulement si besoin.
 	cadre.scale = Vector2(echelle, echelle)
 	cadre.position = ((ecran - taille * echelle) / 2.0).floor()  # Au centre.
+	if get_node_or_null("BandeOnglets") != null:                 # Le grand menu (Tab) : sous sa bande d'onglets.
+		GrandMenu.placer(self, cadre)
 	if page.visible:                                             # Le livre : 70 % de la largeur, 85 % de la hauteur.
 		page.size = Vector2(minf(ecran.x * 0.7, 460), ecran.y * 0.85)
 		page.position = ((ecran - page.size) / 2.0).floor()
@@ -592,7 +596,7 @@ func fermer() -> void:
 	_rendre_main()
 	if rangement and is_instance_valid(rangement):
 		rangement.animer_ouverture(false)
-	elif rangement == null:                                      # Le sac seul : on l'entend se refermer.
+	elif rangement == null and not GrandMenu.changement:         # Le sac seul : on l'entend se refermer (pas en changeant d'onglet).
 		Sons.jouer_effet("sac_fermer")
 	get_tree().paused = _pause_avant                             # Le jeu reprend.
 	ferme.emit()
@@ -694,7 +698,11 @@ func _input(event: InputEvent) -> void:
 		return
 	if not (event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion or event is InputEventAction):
 		return
-	if event.is_action_pressed("annuler") or event.is_action_pressed("menu") or event.is_action_pressed("sac"):
+	if event.is_action_pressed("grand_menu") and rangement == null and not mode_cadeau():   # Tab : l'onglet suivant (Héros).
+		get_viewport().set_input_as_handled()
+		GrandMenu.suivant(self, GrandMenu.SAC)
+		return
+	if event.is_action_pressed("annuler") or event.is_action_pressed("menu") or event.is_action_pressed("sac") or event.is_action_pressed("grand_menu"):
 		get_viewport().set_input_as_handled()                    # (la touche ne sert qu'à fermer : le héros ne la reçoit pas)
 		fermer()                                                 # Fermer.
 		return

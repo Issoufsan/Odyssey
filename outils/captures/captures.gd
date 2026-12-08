@@ -57,6 +57,15 @@ func _ready() -> void:
 	add_child(monde)
 	monde.demarrer(CARTES[0], Vector2i(6, 16), Vector2i.DOWN, HEROS)
 	await _images(10)
+	if filtre == "menus":                                    # « -- menus » : seulement le grand menu (Tab), onglet par onglet.
+		for i in GrandMenu.ONGLETS.size():
+			var f: Node = GrandMenu.ouvrir_onglet(monde, i)  # L'onglet numéro i...
+			await _images(4)
+			await _photo("grand_menu_%d_%s" % [i, GrandMenu.ONGLETS[i].to_lower()])   # ... photographié...
+			f.fermer()                                       # ... puis refermé.
+			await _images(2)
+		get_tree().quit()
+		return
 	for heure in [12.0, 23.0]:                               # De jour, puis de nuit.
 		Horloge.regler(heure)
 		monde._maj_lumiere()

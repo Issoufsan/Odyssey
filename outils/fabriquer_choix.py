@@ -499,6 +499,12 @@ def maquette_perso(cle: str, textes: dict) -> str:
 # ------------------------------------------------------------------ 4. LE CONTENU DES PAGES
 
 # Une proposition : lettre, titre, explication, maquette, et son état (« choisi », « non retenu » ou à choisir).
+# Une ou plusieurs VRAIES captures du jeu côte à côte (dans images/menus/).
+def captures(*noms: str) -> str:
+    imgs = "".join(f'<img src="images/menus/{n}" alt="" style="width:{100 // len(noms) - 1}%;image-rendering:pixelated;border:1px solid #3d3350">' for n in noms)
+    return f'<div style="display:flex;gap:1%;justify-content:center">{imgs}</div>'
+
+
 def proposition(lettre: str, titre: str, texte: str, maquette: str, etat: str = "", options: list = None) -> dict:
     return {"lettre": lettre, "titre": titre, "texte": texte, "maquette": maquette, "etat": etat, "options": options or [lettre]}
 
@@ -577,7 +583,12 @@ def pages() -> list:
              proposition("✗", "Ancien menu en bas", "Non retenu : le grand panneau en bas de l'écran.", maquette_combat_a(), "non"),
          ]},
         {"id": "menus", "nom": "Menus", "titre": "Les menus du héros",
-         "intro": "Tab ouvre le grand menu, T montre la barre rapide. Tout sera d'abord essayé au bac à sable.",
+         "intro": "Tab ouvre le grand menu, T montre la barre rapide. 1re étape FAITE (vraies captures ci-dessous) : Tab ouvre le Sac, puis Tab passe à Héros, Journal, et revient au Sac ; I, C, J ouvrent directement leur onglet ; on peut cliquer sur les onglets. Ensuite : le héros et ses 8 emplacements dans l'onglet Héros, et la bulle.",
+         "choisir": [
+             proposition("A", "Tout en sombre", "Les trois onglets prennent le style du sac (fond sombre, bord doré), comme la maquette choisie.", maquette_menu_bulle()),
+             proposition("B", "Tout en parchemin", "Les trois onglets prennent le style de la fenêtre Héros et du Journal (parchemin clair, encre brune). Le sac deviendrait clair lui aussi.", captures("grand_menu_1_heros.png")),
+             proposition("C", "Comme maintenant", "Chaque fenêtre garde son style : le Sac sombre, Héros et Journal en parchemin. Ce sont les vraies captures du jeu.", captures("grand_menu_0_sac.png", "grand_menu_2_journal.png")),
+         ],
          "faits": [
              proposition("✓", "Grand menu (Tab) : la bulle", "Choisi le 08/12. Le héros au milieu avec son équipement ; la description de l'objet choisi s'ouvre dans une bulle à côté de lui, comme dans Minecraft. Le sac a toute la hauteur pour grandir.", maquette_menu_bulle(), "choisi"),
              proposition("✓", "Barre rapide (T)", "Choisi le 08/12. 4 cases que tu remplis toi-même, touches 1 à 4, en bas au centre.", maquette_barre(), "choisi"),
@@ -630,6 +641,9 @@ def fabriquer() -> None:
     (IMAGES / "personnages").mkdir(exist_ok=True)
     for f in (RACINE / "outils" / "choix_personnages").glob("*.png"):
         (IMAGES / "personnages" / f.name).write_bytes(f.read_bytes())   # Les allures faites par Gemini.
+    (IMAGES / "menus").mkdir(exist_ok=True)
+    for f in (RACINE / "captures" / "menus").glob("*.png"):     # Les vraies captures du grand menu (noms sans accent).
+        (IMAGES / "menus" / f.name.replace("é", "e")).write_bytes(f.read_bytes())
     liste = pages()
     nav = '<a href="#accueil">Accueil</a>' + "".join(f'<a href="#{p["id"]}">{e(p["nom"])}{" ●" if p.get("choisir") else ""}</a>' for p in liste) + '<a href="#passes">Choix passés</a>'
     # L'accueil : ce qui attend ton choix, puis les derniers choix.

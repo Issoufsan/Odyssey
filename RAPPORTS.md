@@ -65,10 +65,11 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
 
 ## ✏️ PROCHAIN RAPPORT (écris ici)
 
-- Le son lorsqu'on ramasse des objet est la meme pour tous les objets, à ameliorer
+- Le son lorsqu'on ramasse des objets est le même pour tous les objets, à améliorer.
+  → ✅ (Gemini, relu) Un son par genre d'objet : nourriture (plop), plante (feuilles), bois, métal, papier, pierre, verre (fiole), tissu ; les pièces gardent leur tintement. À écouter : ramasse une pomme, un cèpe, une potion.
 
-Tester les denses forets. Diferets zones et objets qu'on verra au long du ch1. (legendes : Chpitre numero = ex: CH1, Hisoire reverance H1, etc.
-)
+- Tester les forêts denses : différentes zones et objets qu'on verra au long du CH1 (légendes : chapitre = CH1, référence de l'histoire = H1, etc.).
+  → Ton choix : d'abord des **maquettes sur le site des choix** (page « Villages ») : c'est dans la liste des prochaines étapes.
 
 - Le changement de la taille du texe n'est plus necesaire dans le bac à sable, revois les choses que on peux enlever dans la bac au sable, il commence à étre surchargé.
   → ✅ Panneau retiré (réglage : Échap > Réglages). Ton choix : 6 sorties retirées (horaires, scènes, émotes, météo, sauvegarde, dialogues : finis et dans le jeu ; F5-F10 ou terminal `aller bac`). Gardés : bac à sable principal, combat, boutique, pousser, faim, compagnons.

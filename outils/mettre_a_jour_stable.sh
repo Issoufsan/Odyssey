@@ -52,3 +52,5 @@ if [ ! -d "$NOUVEAU" ] && [ -d "$ANCIEN" ]; then              # Une seule fois :
 fi
 preparer "$STABLE" "Odyssey_Stable" || { noter "⚠️ $VERSION : copie stable impossible"; exit 1; }
 noter "mise à jour → $VERSION ($LIGNE)"
+# 4) PARTAGE : la même version va sur la branche « stable » de GitHub (celle des collaborateurs, voir outils/partage/PARTAGE.md).
+git push -q origin HEAD:stable 2>/dev/null && noter "branche stable (GitHub) → $VERSION" || noter "⚠️ branche stable (GitHub) pas envoyée (Internet ?)"
