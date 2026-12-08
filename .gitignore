@@ -19,8 +19,10 @@ outils/gemini_derniere_conversation.txt
 # Images et vidéos des rapports de test (collées dans RAPPORTS.md) : gardées sur le PC, pas sur GitHub.
 rapports_medias/*
 !rapports_medias/.gdignore
-# ... sauf celles de Yanis (le testeur), qui arrivent par GitHub :
+# ... sauf celles des testeurs, qui arrivent par GitHub :
 !rapports_medias/yanis/
+!rapports_medias/denis/
+!rapports_medias/nassim/
 outils/suivi_site/
 outils/choix_site/
 outils/stable_journal.txt
