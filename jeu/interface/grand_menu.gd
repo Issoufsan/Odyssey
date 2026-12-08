@@ -97,13 +97,21 @@ static func zone_libre(fenetre: CanvasLayer) -> Rect2:
 	return Rect2(0, haut, ecran.x, ecran.y - haut)
 
 
-# Place un cadre au centre de la place libre, réduit seulement s'il ne tient pas ; puis colle la bande sur son bord haut.
+# Place un cadre dans la place libre ; puis colle la bande sur son bord haut.
+# Demande du 08/12 : dans le grand menu (Tab), chaque fenêtre prend TOUT l'écran (son contenu reste centré dedans) ;
+# si son contenu est plus grand que l'écran, elle est réduite pour tenir (comme avant).
 static func placer(fenetre: CanvasLayer, cadre: Control, marge := 4.0) -> void:
 	var zone := zone_libre(fenetre)
-	var taille := cadre.size                                     # (taille déjà calculée par la fenêtre)
-	var echelle := minf(1.0, minf((zone.size.x - 2 * marge) / taille.x, (zone.size.y - 2 * marge) / taille.y))
-	cadre.scale = Vector2(echelle, echelle)                      # Réduit seulement si besoin.
-	var vue := taille * echelle                                  # La taille vraiment affichée.
+	var place := (zone.size - Vector2(2 * marge, 2 * marge)).floor()   # La place disponible (moins une petite marge).
+	var taille := cadre.size                                     # (taille déjà calculée par la fenêtre : celle de son contenu)
+	var echelle := minf(1.0, minf(place.x / taille.x, place.y / taille.y))
+	cadre.scale = Vector2(echelle, echelle)                      # Réduit seulement si le contenu ne tient pas.
+	for enfant in cadre.get_children():                          # Le contenu reste centré au milieu du cadre...
+		if enfant is Control:
+			enfant.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			enfant.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cadre.size = (place / echelle).floor()                       # ... et le cadre, une fois réduit, remplit tout l'écran.
+	var vue := cadre.size * echelle                              # La taille vraiment affichée.
 	cadre.position = (zone.position + (zone.size - vue) / 2.0).floor()   # Au centre de la place libre.
 	if zone.position.y > 0.0:                                    # Une bande : le cadre touche les onglets (pas de trou au-dessus).
 		cadre.position.y = minf(cadre.position.y, zone.position.y + marge)

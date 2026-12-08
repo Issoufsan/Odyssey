@@ -134,3 +134,22 @@ func test_emplacements_du_heros() -> void:
 		g.fermer()
 	arbre().paused = false
 	Sac.depuis_donnees(avant)
+
+
+# Demande du 08/12 : dans le grand menu, chaque fenêtre (Sac, Héros, Journal) prend tout l'écran, et le jeu est en pause.
+func test_onglets_en_grand_ecran() -> void:
+	var monde := Node.new()                                      # (un parent tout simple à la place du monde)
+	lanceur.add_child(monde)
+	var ecran := lanceur.get_viewport().get_visible_rect().size  # L'écran du jeu.
+	for i in GrandMenu.ONGLETS.size():
+		var f: Node = GrandMenu.ouvrir_onglet(monde, i)          # L'onglet numéro i.
+		await _images()
+		var cadre: Control = f.cadre
+		var vue := cadre.size * cadre.scale                      # Le cadre tel qu'il est affiché.
+		verifier(vue.x >= ecran.x - 12, "« %s » ne prend pas toute la largeur (%d sur %d)" % [GrandMenu.ONGLETS[i], vue.x, ecran.x])
+		verifier(vue.y >= ecran.y * 0.85, "« %s » ne prend pas toute la hauteur (%d sur %d)" % [GrandMenu.ONGLETS[i], vue.y, ecran.y])
+		verifier(cadre.position.x >= 0 and cadre.position.x + vue.x <= ecran.x + 1, "« %s » dépasse de l'écran" % GrandMenu.ONGLETS[i])
+		verifier(arbre().paused, "Le jeu n'est pas en pause sous « %s »" % GrandMenu.ONGLETS[i])
+		f.fermer()
+		await _images()
+	arbre().paused = false

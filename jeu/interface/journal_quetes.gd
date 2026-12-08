@@ -255,9 +255,8 @@ func _ligne(nom: String, texte: String) -> RichTextLabel:
 # ------------------------------------------------------------------ PLACE ET ACTIONS
 
 func _process(_delta: float) -> void:
-	var ecran := get_viewport().get_visible_rect().size          # L'écran du jeu.
 	var zone := GrandMenu.zone_libre(self)                       # L'écran, moins la bande d'onglets du grand menu.
-	cadre.size = Vector2(minf(ecran.x - 16, 470 + 6 * (Reglages.police(10) - 10)), zone.size.y - 16)   # Large, presque toute la hauteur.
+	cadre.size = (zone.size - Vector2(8, 8)).floor()             # Tout l'écran (demande du 08/12), comme le Sac et le Héros.
 	cadre.position = (zone.position + (zone.size - cadre.size) / 2.0).floor()   # Au centre de la place libre...
 	GrandMenu.coller_bande(self, cadre)                          # ... les onglets collés sur son bord haut.
 

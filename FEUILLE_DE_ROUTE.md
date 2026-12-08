@@ -29,7 +29,7 @@
 > Écris une ligne ici (ou `#*` n'importe où). Claude répond dessous (→), puis la range : décisions → `docs/DECISIONS.md`, demandes finies → `archives/ARCHIVES.md`.
 
 - Le menu Tab : toutes les fenêtres en grand écran, et le jeu en pause.
-  → ⏳ Prévu pour Gemini **dès qu'il a fini l'équipement**, qui modifie en ce moment la même fenêtre (Sac) : pas deux travaux sur le même fichier. Les fenêtres mettent déjà le jeu en pause : il vérifiera ce qui continue quand même (passage d'un onglet à l'autre, heure, météo...).
+  → ✅ (Claude, Gemini épuisé) Sac, Héros et Journal prennent tout l'écran (le contenu reste centré) ; le jeu est en pause sous chaque onglet (l'heure et la météo s'arrêtent). Test ajouté (il échoue si on enlève la correction).
 
 - Preparer la possibilité de partager la vstable du jeu (via git), et un collaborateur puis le jouer, et écrire les rapports ici. quand il fini, le seul fichier modifié sera rapports, donc à fusioner, dans le cas ou moi aussi je l'aurais modifié de mon coté, ça dois étre simple, il va juste modifier le fichier rapports.
   → ✅ Prêt. Mode d'emploi : `outils/partage/PARTAGE.md`. Toi : invite son compte GitHub (Settings > Collaborators) et envoie-lui `outils/partage/Installer.bat`. Lui : `Jouer.bat` (met à jour avec la dernière version **stable**, celle qui a passé les tests, puis lance) et `Envoyer_rapport.bat` (n'envoie que `RAPPORTS.md` et ses images). Si vous écrivez tous les deux dans `RAPPORTS.md`, **les deux textes sont gardés** tout seuls ; je fusionne ses rapports au début de chaque séance.
