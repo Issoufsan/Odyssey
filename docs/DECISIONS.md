@@ -7,7 +7,9 @@
 ### 2026-12-08 (11:35, MODE DUO) : allure des personnages (sprites LPC de Gemini, `outils/choix_personnages/`)
 - **Jin : A** (cheveux roux hérissés, foulard rouge, gros sac carré).
 - **Lysa : C** (capuche bleue, cape usée, cuir, carquois). **Au chapitre 1, elle garde sa capuche.** Les autres allures ne plaisent pas.
-- **Sept : mélange de A et B** : 2 mélanges en préparation par Gemini (AB1 = tête de A + tenue de B ; AB2 = tête de B + tenue de A). ❓ À choisir.
+- **Sept : mélange de A et B** : 2 mélanges faits par Gemini (AB1 = tête de A + tenue de B ; AB2 = tête de B + tenue de A). ❓ À choisir.
+- **Compagnons** : **chef d'équipe** choisi hors combat (il marche devant et attaque en premier ; ensuite l'Agilité décide). Bac à sable « Compagnons » : il **suit** le héros, on lui **parle** (choix), on lui **donne un objet**, on lui dit d'**attendre**. Puis le combat à plusieurs.
+- Gérer l'équipement des compagnons : ❓ proposé par Claude = un onglet **« Équipe »** dans le grand menu (Tab), même vue que le héros ; choix du chef au même endroit.
 
 ### 2026-12-08 (11:05, MODE DUO) : écran de combat
 - **Placement : mélange** : face à face ou façon Pokémon **selon la situation et les ennemis** ; en groupe, **ordre des tours** en haut (toujours).
