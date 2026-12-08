@@ -100,3 +100,37 @@ func test_touches() -> void:
 		var t := InputEventKey.new()
 		t.physical_keycode = paire[1]
 		verifier(InputMap.action_has_event(paire[0], t), "La touche directe de « %s » a disparu" % paire[0])
+
+
+# Onglet Sac : le héros et ses 8 emplacements ; Espace sur un équipement du sac le porte ; un emplacement refuse un mauvais objet ;
+# ← depuis la 1re colonne du sac va aux emplacements. Pas de panneau du héros dans un coffre ni en mode « donner ».
+func test_emplacements_du_heros() -> void:
+	var avant := Sac.vers_donnees()                             # (le vrai sac, remis à la fin)
+	Sac.reinitialiser()
+	Sac.ajouter("casque_cuir")
+	Sac.ajouter("pomme", 2)
+	var monde := Node.new()
+	lanceur.add_child(monde)
+	var f: FenetreInventaire = GrandMenu.ouvrir_onglet(monde, GrandMenu.SAC)
+	await _images()
+	egal(f.cases_equip.size(), 8, "Le grand menu ne montre pas les 8 emplacements du héros")
+	var i_casque := Sac.contenu.cases.find(Sac.contenu.cases.filter(func(p): return p != null and p["id"] == "casque_cuir")[0])
+	f.utiliser(FenetreInventaire.BAS, i_casque)                 # Espace sur le casque :
+	egal(Equipement.porte("tete"), "casque_cuir", "Espace sur le casque ne l'équipe pas")
+	f.main = Inventaire.pile("pomme", 1)                         # Une pomme tenue, posée sur la Tête :
+	f.cliquer(FenetreInventaire.EQUIP, Equipement.case_de("bague"))
+	egal(Equipement.porte("bague"), "", "Une pomme se pose dans l'emplacement Bague")
+	f.main = null
+	f.curseur = [FenetreInventaire.BAS, 0]                       # ← depuis la 1re case du sac :
+	f.deplacer_curseur(Vector2i.LEFT)
+	egal(f.curseur[0], FenetreInventaire.EQUIP, "← depuis le sac ne va pas aux emplacements du héros")
+	f.utiliser(FenetreInventaire.EQUIP, Equipement.case_de("tete"))   # Espace sur le casque porté : retiré.
+	egal(Equipement.porte("tete"), "", "Espace sur un objet porté ne le retire pas")
+	f.fermer()
+	FenetreInventaire.choisir_cadeau(monde, "Lysa", func(_id): pass)   # Mode « donner » : pas de héros.
+	await _images()
+	for g in arbre().get_nodes_in_group("fenetre_inventaire"):
+		egal(g.cases_equip.size(), 0, "Le sac « donner à » montre les emplacements du héros")
+		g.fermer()
+	arbre().paused = false
+	Sac.depuis_donnees(avant)

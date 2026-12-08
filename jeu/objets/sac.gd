@@ -23,6 +23,7 @@ static func reinitialiser() -> void:
 	EtatHeros.pieces = 0                                         # Plus de pièces.
 	ramasses.clear()                                             # Les objets sont de retour au sol.
 	rangements.clear()                                           # Les coffres retrouvent leur contenu de départ.
+	Equipement.reinitialiser()                                   # Le héros ne porte rien.
 
 
 # Ajoute des objets au sac (les pièces vont dans le compteur). Renvoie ce qui n'a pas trouvé de place.
@@ -99,12 +100,14 @@ static func vers_donnees() -> Dictionary:
 	var coffres := {}                                            # Le contenu des rangements déjà ouverts.
 	for cle in rangements:
 		coffres[cle] = (rangements[cle] as Inventaire).vers_donnees()
-	return {"sac": contenu.vers_donnees(), "pieces": EtatHeros.pieces, "ramasses": ramasses.duplicate(), "rangements": coffres}
+	return {"sac": contenu.vers_donnees(), "pieces": EtatHeros.pieces, "ramasses": ramasses.duplicate(), "rangements": coffres,
+		"equipement": Equipement.vers_donnees()}                 # Ce que le héros porte.
 
 
 # Recharge tout depuis des données simples.
 static func depuis_donnees(d: Dictionary) -> void:
 	contenu.depuis_donnees(d.get("sac", []))                     # Le sac.
+	Equipement.depuis_donnees(d.get("equipement", []))          # Ce que le héros porte (rien dans une vieille partie).
 	EtatHeros.pieces = int(d.get("pieces", 0))                   # Les pièces.
 	ramasses = (d.get("ramasses", {}) as Dictionary).duplicate()  # Ce qui a été ramassé.
 	rangements.clear()                                           # Les coffres :

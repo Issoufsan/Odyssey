@@ -67,9 +67,25 @@ const OBJETS := {
 	"gourde": {"nom": "Gourde", "categorie": "outil", "genre": "tissu", "max": UNIQUE,
 		"icone": RPG + "I_Water.png", "region": CARRE_RPG,
 		"description": "Ta vieille gourde de cuir. Aldren te l'a donnée pour ton premier voyage."},
-	"tunique": {"nom": "Tunique de rechange", "categorie": "habit", "genre": "tissu", "max": UNIQUE,
+	"tunique": {"nom": "Tunique de rechange", "categorie": "habit", "genre": "tissu", "max": UNIQUE, "emplacement": "corps",
 		"icone": RPG + "A_Clothing01.png", "region": CARRE_RPG,
 		"description": "Une tunique propre, raccommodée aux coudes par Aldren."},
+	# ============================================================ ÉQUIPEMENT (grand menu : le héros et ses 8 emplacements)
+	"epee_bois": {"nom": "Épée en bois", "categorie": "arme", "genre": "bois", "max": UNIQUE, "emplacement": "arme",
+		"bonus": {"force": 2}, "icone": RPG + "W_Sword001.png", "region": CARRE_RPG,
+		"description": "L'épée d'entraînement qu'Aldren a taillée pour toi. Elle ne coupe pas, mais elle cogne."},
+	"pantalon": {"nom": "Pantalon de toile", "categorie": "habit", "genre": "tissu", "max": UNIQUE, "emplacement": "jambes",
+		"icone": RPG + "A_Clothing02.png", "region": CARRE_RPG,
+		"description": "Un pantalon de toile solide, fait pour les chemins."},
+	"bottes": {"nom": "Bottes de marche", "categorie": "habit", "genre": "tissu", "max": UNIQUE, "emplacement": "pieds",
+		"icone": RPG + "A_Shoes01.png", "region": CARRE_RPG,
+		"description": "De vieilles bottes de cuir, faites à ton pied."},
+	"casque_cuir": {"nom": "Casque de cuir", "categorie": "armure", "genre": "tissu", "max": UNIQUE, "emplacement": "tete",
+		"bonus": {"defense": 1, "armure": 1}, "icone": RPG + "C_Elm01.png", "region": CARRE_RPG,
+		"description": "Un casque de cuir bouilli. Il a déjà pris quelques coups."},
+	"armure_cuir": {"nom": "Armure de cuir", "categorie": "armure", "genre": "tissu", "max": UNIQUE, "emplacement": "corps",
+		"bonus": {"defense": 2, "armure": 2}, "icone": RPG + "A_Armour01.png", "region": CARRE_RPG,
+		"description": "Une veste de cuir épais, cousue de rivets. Lourde, mais rassurante."},
 	"torche": {"nom": "Torche", "pluriel": "Torches", "categorie": "outil", "genre": "bois", "max": POTION,               # Les outils de la forge de Brunn.
 		"icone": RPG + "I_Torch01.png", "region": CARRE_RPG,
 		"description": "Une torche de résine. Elle éclaire les caves et les cryptes."},
@@ -182,6 +198,10 @@ static func effets(id: String) -> String:
 	var lignes: Array = []                                       # Les effets, un par ligne.
 	if soin(id) > 0:                                             # Il soigne :
 		lignes.append("Rend %d PV" % soin(id))                   #   « Rend 10 PV ».
+	var place := Equipement.emplacement_de(id)                   # Un équipement :
+	if place != "":
+		var b := Equipement.texte_bonus(id)                      #   ses bonus (« Défense +2 »)...
+		lignes.append(("Se porte : %s" % Equipement.NOMS[place]) + ("  ·  " + b if b != "" else ""))   #   ... et où il se porte.
 	return "
 ".join(lignes)                                     # (rien = pas d'effet)
 

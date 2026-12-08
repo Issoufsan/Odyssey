@@ -186,7 +186,12 @@ static func combattant() -> Combattant:
 	c.pv_max = EtatHeros.pv_max()                       # Les cœurs + le bonus d'Endurance.
 	c.pv = clampi(EtatHeros.pv, 1, c.pv_max)            # La vie qui lui reste.
 	c.pm = clampi(pm, 0, c.pm_max)                      # Les PM qui lui restent.
-	c.armure = EtatHeros.armure
+	c.armure = EtatHeros.armure + Equipement.bonus("armure")   # L'armure, plus celle de l'équipement porté...
+	c.force += Equipement.bonus("force")                # ... et les bonus de l'équipement (épée, casque...).
+	c.defense += Equipement.bonus("defense")
+	c.esprit += Equipement.bonus("esprit")
+	c.vitesse += Equipement.bonus("vitesse")
+	c.parade = Equipement.bonus("parade")               # Un bouclier en main gauche : la Parade bloque plus.
 	ajouter_attaques(c)
 	return c
 

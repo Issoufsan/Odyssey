@@ -130,6 +130,8 @@ func _sac_et_coffres() -> void:
 	Rangement.poser_coffre(self, Vector2i(14, 13), "coffre_vivres", [["pomme", 10], ["pain", 3], ["potion_soin", 2], ["pieces", 12], ["cle_rouillee", 1]], "Coffre d'essai (vivres)")
 	Rangement.poser_bibliotheque(self, Vector2i(15, 13), "bibliotheque", [["livre_primordiaux", 1], ["livre_guilde", 1], ["livre_breches", 1]], "Bibliothèque d'essai")
 	Rangement.poser_coffre(self, Vector2i(16, 13), "coffre_bazar", [["pomme", 16], ["plume", 5], ["trefle", 1], ["sauge", 4], ["fromage", 2]], "Coffre d'essai (bric-à-brac)")
+	# ESSAI ÉQUIPEMENT (08/12) : de quoi habiller le héros (grand menu, Tab : le héros et ses 8 emplacements).
+	Rangement.poser_coffre(self, Vector2i(17, 13), "coffre_equipement", [["epee_bois", 1], ["tunique", 1], ["pantalon", 1], ["bottes", 1], ["casque_cuir", 1], ["armure_cuir", 1]], "Coffre d'essai (équipement)")
 	ObjetAuSol.poser_objet(self, "pomme", Vector2i(10, 12), "pomme")            # Une pomme...
 	ObjetAuSol.poser_objet(self, "champignon", Vector2i(12, 13), "champignon")  # ... un cèpe,
 	ObjetAuSol.poser_objet(self, "pain", Vector2i(10, 15), "pain")              # ... une miche de pain,

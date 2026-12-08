@@ -25,6 +25,7 @@ var element := Elements.NEUTRE     # Son élément (ses faiblesses en dépendent
 var attaques: Array[Attaque] = []  # Ses attaques (le héros choisit, les ennemis tirent au hasard).
 var effets := {}                   # Effets en cours : nom → tours restants (ex : {"poison": 3}).
 var en_defense := false            # Vrai s'il se défend : dégâts reçus divisés par 2 jusqu'à son prochain tour.
+var parade := 0                    # Bonus de Parade en % (un bouclier en main gauche) : la défense bloque plus (50 % + parade, 90 % au plus).
 var est_allie := false             # Vrai pour le héros et ses compagnons (à gauche de l'écran).
 var dessin := "heros"              # Son dessin : "heros", ou un dessin de monstre (voir DonneesMonstres.APPARENCES).
 var taille := 1.0                  # Taille du dessin (les chefs sont plus grands).

@@ -476,7 +476,7 @@ static func calculer_degats(attaquant: Combattant, defenseur: Combattant, attaqu
 	if critique:
 		degats *= MULTIPLICATEUR_CRITIQUE                  # Critique : × 1,5.
 	if defenseur.en_defense:
-		degats *= 0.5                                      # Il se défend : ÷ 2.
+		degats *= 1.0 - minf(0.9, 0.5 + defenseur.parade / 100.0)   # Il se défend : ÷ 2 (plus avec un bouclier : voir « parade »).
 	degats *= EtatHeros.part_apres_armure(defenseur.armure)   # L'armure : -4 % par point (comme Minecraft).
 	return {"rate": false, "degats": maxi(1, roundi(degats)), "multiplicateur": mult, "critique": critique}
 

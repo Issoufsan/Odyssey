@@ -58,6 +58,10 @@ func _ready() -> void:
 	monde.demarrer(CARTES[0], Vector2i(6, 16), Vector2i.DOWN, HEROS)
 	await _images(10)
 	if filtre == "menus":                                    # « -- menus » : seulement le grand menu (Tab), onglet par onglet.
+		for id in ["epee_bois", "casque_cuir", "armure_cuir", "tunique", "pantalon", "bottes", "pomme"]:   # De quoi remplir le héros et le sac.
+			Sac.ajouter(id, 3 if id == "pomme" else 1)
+		for id in ["epee_bois", "armure_cuir", "bottes"]:    # Il en porte une partie.
+			Equipement.equiper(id)
 		for i in GrandMenu.ONGLETS.size():
 			var f: Node = GrandMenu.ouvrir_onglet(monde, i)  # L'onglet numéro i...
 			await _images(4)
