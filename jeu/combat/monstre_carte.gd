@@ -42,6 +42,11 @@ var auto := true                     # Faux (tests) : il ne lance pas le combat 
 var dernier_contact := ""            # Tests : le dernier contact vu ("avantage", "desavantage", "normal").
 var _attente := 1.0                  # Secondes avant son prochain pas (en se promenant).
 var _etourdi := 0.0                  # Secondes d'étourdissement restantes.
+var pv_max := 20                     # Points de vie maximum du monstre (ou du groupe) sur la carte.
+var pv := 20                         # Points de vie actuels sur la carte.
+var pv_groupe: Array[int] = []       # PV restants de chaque monstre du groupe (gardés après une fuite).
+var barre_vie: BarreVieCarte = null  # Petite barre au-dessus de la tête (visible seulement si blessé).
+var _direction_barre := ""           # Dernière direction utilisée pour placer la barre au-dessus de la tête.
 
 
 # Au démarrage : son dessin, sa place, et s'il a été battu il y a peu, il reste caché.
@@ -58,6 +63,13 @@ func _ready() -> void:
 	image.position = Vector2(0, Ombres.PIED_PERSO)         # ... les pieds en bas de la case (comme les villageois), pas au milieu.
 	image.self_modulate = f.get("teinte", Color.WHITE)     # ... avec sa teinte.
 	add_child(image)
+	_reinitialiser_pv()                                    # Initialise les PV du groupe depuis leurs fiches.
+	barre_vie = BarreVieCarte.new()                        # Crée la petite barre de vie sur la carte.
+	barre_vie.name = "BarreVieCarte"                       # Nom du nœud pour le retrouver facilement.
+	barre_vie.position = Vector2(0.0, _hauteur_barre())    # Place la barre juste au-dessus de la tête.
+	_direction_barre = image.direction                     # Retient la direction mesurée pour éviter les recalculs inutiles.
+	add_child(barre_vie)                                   # Accroche la barre au monstre.
+	barre_vie.definir(pv, pv_max)                          # Cachée tant que le monstre est en pleine forme.
 	cle = Sac.cle_carte(zone) + "/" + str(name)            # Son nom unique : « lisiere/Slime1 ».
 	hasard.randomize()                                     # Un hasard différent pour chacun.
 	_attente = hasard.randf_range(0.5, 2.0)                # (Ils ne partent pas tous en même temps.)
@@ -85,6 +97,7 @@ func est_encore_vaincu() -> bool:
 func _process(delta: float) -> void:
 	super(delta)                                           # D'abord le pas en cours (personnage.gd).
 	_maj_dessin()                                          # Son dessin suit sa direction et sa marche.
+	_maj_barre_vie()                                       # Met à jour la barre de vie si les PV ou la direction ont changé.
 	if etat == "vaincu":                                   # Caché : il attend son retour.
 		if not est_encore_vaincu():
 			_revenir()
@@ -293,6 +306,8 @@ func engager(qui: String, h: Personnage) -> void:
 # Le combat lui-même (fonction « static » : elle continue même si le monstre disparaît pendant le combat).
 static func _combat(monde: Monde, monstre: MonstreCarte, ids: Array, contact: String) -> void:
 	var opts := {"avantage": contact}                      # Avantage, désavantage ou normal.
+	if monstre.pv < monstre.pv_max and not monstre.pv_groupe.is_empty():   # Monstre déjà blessé sur la carte :
+		opts["pv_ennemis"] = monstre.pv_groupe.duplicate() #   reprend le combat avec ses PV restants.
 	if contact == "avantage":
 		opts["intro"] = "Attaque surprise ! Vous frappez le premier."
 	elif contact == "desavantage":
@@ -302,20 +317,22 @@ static func _combat(monde: Monde, monstre: MonstreCarte, ids: Array, contact: St
 	var fin: String = await EcranCombat.lancer(monde, ids, opts)
 	if not is_instance_valid(monstre):                     # (Défaite : la carte a changé, le monstre n'existe plus.)
 		return
-	monstre.apres_combat(fin)
+	monstre.apres_combat(fin, opts.get("pv_fin_ennemis", []))   # Transmet les PV restants de la fin du combat.
 
 
 # Après le combat : victoire → il disparaît ; fuite → étourdi ; défaite → il rentre chez lui.
-func apres_combat(fin: String) -> void:
+func apres_combat(fin: String, pv_fin: Array = []) -> void:
 	match fin:
 		"victoire":
 			Progression.monstres_vaincus[cle] = heure_absolue()                 # On retient l'heure de sa défaite...
 			_cacher()                                      # ... et il disparaît.
 		"fuite":
+			_appliquer_pv_fin(pv_fin)                      # Garde les PV de la fin du dernier combat.
 			etat = "etourdi"
 			_etourdi = SECONDES_ETOURDI
 			Emotes.bulle_sur(self, "...", 1.5)             # Il cherche le héros, un peu perdu.
 		_:
+			_appliquer_pv_fin(pv_fin)                      # Garde les PV de la fin du dernier combat si encore sur la carte.
 			etat = "retour"
 
 
@@ -337,6 +354,80 @@ func _revenir() -> void:
 	zone.occuper(case, self)
 	visible = true
 	etat = "errer"
+	_reinitialiser_pv()                                    # Un monstre qui réapparaît revient en pleine forme.
+	_maj_barre_vie()                                       # Cache sa barre de vie.
+
+
+# ------------------------------------------------------------------ POINTS DE VIE SUR LA CARTE
+
+# Remet les PV du monstre (ou de son groupe) au maximum d'après DonneesMonstres.
+func _reinitialiser_pv() -> void:
+	pv_groupe.clear()                                      # Vide l'ancien tableau de PV.
+	pv_max = 0                                             # Recalcule le total maximum.
+	for id in groupe.slice(0, 3):                          # Jusqu'à 3 ennemis dans le groupe :
+		var pv_ennemi: int = maxi(1, int(DonneesMonstres.fiche(str(id)).get("pv", 20)))   # PV de sa fiche.
+		pv_groupe.append(pv_ennemi)                        # Chaque ennemi commence plein.
+		pv_max += pv_ennemi                                # Additionne au total du groupe.
+	pv_max = maxi(1, pv_max)                               # Sécurité si le groupe était vide.
+	pv = pv_max                                            # En pleine forme au départ.
+
+
+# Règle directement les PV totaux du monstre sur la carte et répartit dans pv_groupe.
+func definir_pv(nouveaux_pv: int) -> void:
+	pv = clampi(nouveaux_pv, 0, pv_max)                    # Borne les PV entre 0 et le maximum.
+	var reste := pv                                        # PV à répartir sur les ennemis du groupe.
+	for i in pv_groupe.size():                             # Remplit chaque ennemi à tour de rôle.
+		var cap: int = maxi(1, int(DonneesMonstres.fiche(str(groupe[i])).get("pv", 20)))   # Max de cet ennemi.
+		var part_ennemi := mini(reste, cap)                # Ce qui lui revient.
+		pv_groupe[i] = part_ennemi                         # Met à jour cet ennemi.
+		reste -= part_ennemi                               # Retire ce qui a été attribué.
+	_maj_barre_vie()                                       # Actualise la barre au-dessus de la tête.
+
+
+# Retire des PV au monstre sur la carte et renvoie les PV perdus.
+func blesser(degats: int) -> int:
+	var avant := pv                                        # Mémorise les PV avant le coup.
+	definir_pv(pv - maxi(0, degats))                       # Retire les dégâts et actualise la barre.
+	return avant - pv                                      # Renvoie la perte réelle.
+
+
+# Rend des PV au monstre sur la carte et renvoie les PV regagnés.
+func soigner(soin: int) -> int:
+	var avant := pv                                        # Mémorise les PV avant le soin.
+	definir_pv(pv + maxi(0, soin))                         # Ajoute le soin et actualise la barre.
+	return pv - avant                                      # Renvoie le gain réel.
+
+
+# Applique les PV relevés à la fin du dernier combat.
+func _appliquer_pv_fin(pv_fin: Array) -> void:
+	if pv_fin.is_empty():                                  # Rien à appliquer si le combat n'a pas renvoyé de PV.
+		return                                             # Garde les PV précédents.
+	var total := 0                                         # Somme des PV restants.
+	for i in mini(pv_groupe.size(), pv_fin.size()):        # Pour chaque ennemi du groupe :
+		var cap: int = maxi(1, int(DonneesMonstres.fiche(str(groupe[i])).get("pv", 20)))   # Son maximum.
+		var restant := clampi(int(pv_fin[i]), 0, cap)      # Borne les PV reçus.
+		pv_groupe[i] = restant                             # Sauvegarde pour le prochain combat.
+		total += restant                                   # Ajoute au total du groupe.
+	pv = clampi(total, 0, pv_max)                          # Met à jour le total sur la carte.
+	_maj_barre_vie()                                       # Affiche la barre si blessé.
+
+
+# Calcule la position verticale (Y) juste au-dessus de la tête du monstre.
+func _hauteur_barre() -> float:
+	if image == null:                                      # Si le dessin n'est pas encore prêt :
+		return BarreVieCarte.HAUTEUR_PERSO                 #   hauteur standard par défaut.
+	return image.position.y - image.hauteur_visible() * image.scale.y - BarreVieCarte.ECART_TETE   # Juste au-dessus de la tête.
+
+
+# Synchronise la barre de vie (valeur et hauteur si le monstre change de direction).
+func _maj_barre_vie() -> void:
+	if barre_vie == null:                                  # Barre pas encore prête :
+		return                                             #   rien à faire.
+	if image and image.direction != _direction_barre:      # La direction a changé (ex. loup de côté vs face) :
+		_direction_barre = image.direction                 #   mémorise la nouvelle direction...
+		barre_vie.position.y = _hauteur_barre()            #   ... et ajuste la hauteur au-dessus de la tête.
+	if barre_vie.pv != pv or barre_vie.pv_max != pv_max:   # Si les PV ont changé :
+		barre_vie.definir(pv, pv_max)                      #   actualise la largeur, la couleur et la visibilité.
 
 
 # ------------------------------------------------------------------ PETITS OUTILS

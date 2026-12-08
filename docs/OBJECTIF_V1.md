@@ -119,7 +119,7 @@
 ## ⏭️ PROCHAINES ÉTAPES (dans l'ordre, mises à jour à chaque étape)
 > 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).
 1. ✅ **Écran de combat** (F4) : menu en croix à 2 niveaux (ZQSD choisit, E ouvre / attaque, A retour, Tab objets, Échap ×2 fuir), bulle de détails, ordre des tours en haut, plus de grand panneau en bas. ⬜ Reste : placement selon la situation (face à face / Pokémon / groupe) et décor selon le lieu.
-2. ✅ **Barre de vie** à la place des cœurs : en haut à gauche dehors (chiffres + armure) et sur les fiches du combat ; rouge sous 25 %. ⬜ Reste : une petite barre au-dessus des monstres et de Lysa sur la carte (quand ils sont blessés ?).
+2. ✅ **Barre de vie** à la place des cœurs : en haut à gauche dehors (chiffres + armure) et sur les fiches du combat ; rouge sous 25 %. ✅ Petite barre au-dessus des monstres et de Lysa sur la carte, quand ils sont blessés (Gemini, relu ; bacs à sable compagnons touche 3, combat touche 1).
 3. ⬜ **Compagnons** : ✅ bac à sable (Lysa suit, parle, cadeau, attendre) → ⬜ combat à plusieurs, **chef d'équipe**, onglet **« Équipe »** dans le grand menu (à confirmer).
 4. ⬜ **Personnages choisis** (Jin A, Lysa C, Sept AB1) posés au village d'essai ; puis d'autres propositions plus « manga » (Gemini).
 5. ✅ **Gemini** : Tab qui complète les commandes du terminal ; barrière de l'énigme plus claire (rune + message).

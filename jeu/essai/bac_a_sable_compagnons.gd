@@ -17,7 +17,7 @@ const CASE_LYSA := Vector2i(2, 10)                                     # Place d
 const APPARENCE_LYSA := "res://assets/graphismes/lpc/personnages/pnj/lysa/standard"   # Planches de Lysa C.
 
 # Les touches de ce bac à sable (affichées par aide_essai.gd sous les cœurs).
-const AIDE_ESSAI := "E sur Lysa : Parler / Donner / Attends ici · 1 : tester rappel (loin) · 2 : cadeaux · R : réinitialiser"
+const AIDE_ESSAI := "E sur Lysa : Parler / Donner / Attends ici · 1 : rappel · 2 : cadeaux · 3 : blesser/soigner · R : réinitialiser"
 
 var lysa: Compagnon                                                    # La compagne Lysa.
 var cadre_compagnon: CadreCompagnon                                    # Le petit cadre parchemin d'état.
@@ -112,6 +112,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			for id in ["pomme", "couteau", "fromage", "trefle"]:
 				Sac.ajouter(id, 1)
 			_message_heros(monde, "Cadeaux ajoutés au sac (pomme, couteau, fromage, trèfle)")
+		KEY_3:                                                         # 3 : fait varier les PV de Lysa pour tester sa barre de vie.
+			_basculer_pv_lysa(monde)                                   #   Vert -> jaune -> rouge -> pleine forme (cachée).
 		KEY_R:                                                         # R : remet Lysa en suivi près du héros et oublie ses choix.
 			_reinitialiser_essai(monde)
 		_:
@@ -148,10 +150,27 @@ func _reinitialiser_essai(monde: Monde) -> void:
 	for d in ["lysa_route", "lysa_garde", "lysa_arc"]:
 		Dialogues.drapeaux.erase(d)
 	if lysa:
+		lysa.soigner(lysa.pv_max)                                      # Remet Lysa en pleine forme (cache la barre de vie).
 		lysa.suivre()
 		if monde.heros:
 			lysa._rejoindre_heros(monde.heros)
 	_message_heros(monde, "Compagne réinitialisée")
+
+
+# Fait tourner les PV de Lysa (70 % vert -> 45 % jaune -> 20 % rouge -> 100 % cachée) pour essayer la barre.
+func _basculer_pv_lysa(monde: Monde) -> void:
+	if lysa == null:                                                   # Sécurité si Lysa est absente :
+		return                                                         #   rien à faire.
+	var part := float(lysa.pv) / float(maxi(1, lysa.pv_max))           # Proportion actuelle de vie.
+	if lysa.pv >= lysa.pv_max:                                         # Pleine forme :
+		lysa.definir_pv(maxi(1, roundi(lysa.pv_max * 0.7)))            #   passe à 70 % (barre verte).
+	elif part > 0.5:                                                   # Au-dessus de la moitié :
+		lysa.definir_pv(maxi(1, roundi(lysa.pv_max * 0.4)))            #   passe à 40 % (barre jaune).
+	elif part > 0.25:                                                  # Entre 25 % et 50 % :
+		lysa.definir_pv(maxi(1, roundi(lysa.pv_max * 0.2)))            #   passe à 20 % (barre rouge).
+	else:                                                              # Sous 25 % :
+		lysa.soigner(lysa.pv_max)                                      #   revient à 100 % (barre cachée).
+	_message_heros(monde, "Lysa : %d / %d PV" % [lysa.pv, lysa.pv_max])   # Affiche les PV actuels au-dessus du héros.
 
 
 # Petit message flottant au-dessus du héros.

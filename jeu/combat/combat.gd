@@ -130,9 +130,22 @@ static func lancer(monde: Monde, ids_ennemis: Array, opts := {}) -> String:
 	ecran.donner_gains = true                              # L'XP, les pièces et le butin iront au héros.
 	var heros_combat := Progression.combattant()           # Le VRAI héros : niveau, stats, cœurs, PM, armure.
 	var equipe: Array[Combattant] = [heros_combat]
-	var adversaires: Array[Combattant] = []
-	for id in ids_ennemis.slice(0, 3):                     # 3 ennemis au plus.
-		adversaires.append(Combattant.ennemi(id))
+	var liste_ids := ids_ennemis.slice(0, 3)               # 3 ennemis au plus.
+	var pv_depart: Array = opts.get("pv_ennemis", [])      # PV conservés d'un combat précédent (si déjà blessés).
+	var adversaires: Array[Combattant] = []                # Ennemis réellement présents au début du combat.
+	var indices_vivants: Array[int] = []                   # Position d'origine de chaque ennemi dans le groupe.
+	for i in liste_ids.size():                             # Pour chaque ennemi prévu dans le groupe :
+		var adv := Combattant.ennemi(liste_ids[i])         # Crée le combattant d'après sa fiche.
+		if i < pv_depart.size():                           # Si des PV restants ont été fournis :
+			var pv_restant := clampi(int(pv_depart[i]), 0, adv.pv_max)   # Borne entre 0 et PV max.
+			if pv_restant <= 0:                            # Déjà vaincu dans un combat précédent :
+				continue                                   #   on ne le remet pas debout.
+			adv.pv = pv_restant                            # Repart avec ses PV restants.
+		adversaires.append(adv)                            # Ajoute l'ennemi vivant à l'écran de combat.
+		indices_vivants.append(i)                          # Retient son index d'origine.
+	if adversaires.is_empty() and not liste_ids.is_empty():   # Sécurité si tous les PV fournis étaient à 0 :
+		adversaires.append(Combattant.ennemi(liste_ids[0]))   #   remet au moins le premier ennemi.
+		indices_vivants.append(0)                          #   Index du premier ennemi.
 	ecran.preparer(equipe, adversaires, opts, heros.dossier_apparence, heros.look)
 	ecran.potions = Sac.compter(POTION)                    # Les potions : celles du sac.
 	ecran.boss = opts.get("boss", Sons.est_boss(ids_ennemis))   # Boss ? (option "boss", sinon d'après les ennemis : voir sons.gd.)
@@ -140,6 +153,12 @@ static func lancer(monde: Monde, ids_ennemis: Array, opts := {}) -> String:
 	Sons.jouer_effet("rencontre")                          # Le son de rencontre (la musique de combat arrive en fondu).
 	await ecran.entree(heros.camera)                       # Zoom + flash.
 	var fin: String = await ecran.deroulement()            # Le combat lui-même.
+	var pv_fin: Array[int] = []                            # PV restants de chaque ennemi à la fin du combat.
+	for _i in liste_ids.size():                            # Prépare une case par ennemi du groupe.
+		pv_fin.append(0)                                   # Par défaut 0 pour ceux déjà vaincus.
+	for k in adversaires.size():                           # Recopie les PV finaux de chaque ennemi engagé.
+		pv_fin[indices_vivants[k]] = adversaires[k].pv     # Range à son index d'origine.
+	opts["pv_fin_ennemis"] = pv_fin                        # Transmet les PV de fin à l'appelant (ex. MonstreCarte).
 	EtatHeros.pv = heros_combat.pv                         # Le héros garde la vie qui lui reste (ses cœurs sur la carte)...
 	Progression.pm = heros_combat.pm                       # ... ses PM...
 	if ecran.potions_bues > 0:                             # ... et les potions bues sont retirées du sac.

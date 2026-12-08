@@ -80,6 +80,9 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
 - Quand on pousse un objet, quand le hero est fatigué, il continue quand meme à pousser, à changer
   → ✅ Épuisé : « Trop fatigué… » + goutte de sueur, la caisse ne bouge plus ; il repousse quand la jauge remonte au tiers (comme la course). Test ajouté.
 
+- Pour pousser, devoir maintenir F n'est pas bien : il faudrait juste appuyer. Et l'animation quand on pousse vers l'arrière a un bug. À vérifier (ou à demander à Gemini).
+  → 🔨 Confié à Gemini : F appuyé une fois = on agrippe, encore F = on lâche ; et l'animation en tirant (vérifiée image par image).
+
 ![marche sur l eau](rapports_medias/historique/2026-12-08/marche_sur_l_eau.png) On passe sur l'eau (ameliorer les test pour eviter ce genre de choses)
   → ✅ Vu sur la grille : la caisse de démonstration était posée SUR un bord de mare (case avec un coin d'eau). Maintenant aucun objet ne peut arriver sur une case qui montre de l'eau, et la caisse est sur l'herbe. Nouveau test : chaque case d'eau de la mare refuse un objet (vérifié : il échoue si on remet le bug).
 

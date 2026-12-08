@@ -13,6 +13,7 @@ const DISTANCE_TROP_LOIN := 10                 # Au-delà de cette distance (cas
 const DELAI_BLOQUE := 1.0                      # Secondes bloqué sans passage avant de rejoindre le héros.
 const VITESSE_SUIVI := Heros.VITESSE_MARCHE    # Vitesse normale (égale à la marche du héros).
 const VITESSE_RATTRAPAGE := Heros.VITESSE_COURSE   # Vitesse de rattrapage quand il est loin ou que le héros court.
+const PV_DEPART := 60                          # Points de vie de départ du compagnon (3 cœurs = 60 PV).
 
 # Objets du catalogue que Lysa apprécie (♥, +1 affinité) et sa réplique de remerciement.
 const CADEAUX_AIMES := {
@@ -49,7 +50,10 @@ const CADEAUX_REFUSES := {
 const OBJETS_EXCLUS := ["pieces", "gourde", "tunique", "carnet_arpenteur", "insigne_gorn"]
 
 @export var nom_compagnon := "Lysa"            # Nom utilisé pour les dialogues, l'affinité et le menu.
+@export var pv_max := PV_DEPART                # Points de vie maximum du compagnon hors combat.
 
+var pv := PV_DEPART                            # Points de vie actuels du compagnon sur la carte.
+var barre_vie: BarreVieCarte = null            # Petite barre de vie au-dessus de la tête (visible seulement si blessé).
 var en_attente := false                        # Vrai quand le compagnon garde sa position (« Attends ici »).
 var _veut_suivre := false                      # Vrai quand il doit se rapprocher ou se replacer derrière le héros.
 var _derniere_case_heros := Vector2i(-999, -999)   # Dernière case connue du héros (pour repérer ses déplacements).
@@ -65,11 +69,19 @@ func _ready() -> void:
 	nom_affiche = nom_compagnon                # Le nom affiché dans les dialogues et le journal.
 	super()                                    # Initialisation commune du PNJ et de son apparence.
 	vitesse = VITESSE_SUIVI                    # Vitesse de marche alignée sur celle du héros.
+	pv_max = maxi(1, pv_max)                   # Garantit un maximum d'au moins 1 PV.
+	pv = clampi(pv, 0, pv_max)                 # Garde les PV dans les bornes valides.
+	barre_vie = BarreVieCarte.new()            # Crée la petite barre de vie sur la carte.
+	barre_vie.name = "BarreVieCarte"           # Nom du nœud pour le retrouver facilement.
+	barre_vie.position = Vector2(0.0, BarreVieCarte.HAUTEUR_PERSO)   # Place la barre juste au-dessus de la tête.
+	add_child(barre_vie)                       # Accroche la barre au compagnon pour qu'elle le suive.
+	barre_vie.definir(pv, pv_max)              # Règle l'état initial (cachée si en pleine forme).
 
 
 # Met à jour le mouvement commun puis la logique de suivi du héros.
 func _process(delta: float) -> void:
 	super(delta)                               # Déplacement case par case et émotes du PNJ.
+	_maj_barre_vie()                           # Synchronise la barre si les PV ont changé.
 	if en_attente or en_discussion or not pas_imposes.is_empty() or _monde_en_scene() or zone == null:
 		_temps_bloque = 0.0                    # Pas de suivi en attente, en dialogue ou en scène.
 		return
@@ -112,6 +124,36 @@ func suivre() -> void:
 	en_attente = false                         # Quitte le mode attente.
 	_veut_suivre = true                        # Reprend la marche vers le héros.
 	_temps_bloque = 0.0                        # Réinitialise le compteur de blocage.
+
+
+# Règle directement les PV du compagnon (et son maximum si donné) puis met sa barre à jour.
+func definir_pv(nouveaux_pv: int, nouveau_max := -1) -> void:
+	if nouveau_max > 0:                        # Si un nouveau maximum est fourni :
+		pv_max = nouveau_max                   #   met à jour le maximum.
+	pv = clampi(nouveaux_pv, 0, pv_max)        # Borne les PV entre 0 et le maximum.
+	_maj_barre_vie()                           # Actualise la barre de vie sur la carte.
+
+
+# Retire des PV au compagnon (jamais sous 0) et renvoie les PV perdus.
+func blesser(degats: int) -> int:
+	var avant := pv                            # Mémorise les PV avant le coup.
+	definir_pv(pv - maxi(0, degats))           # Retire les dégâts et actualise la barre.
+	return avant - pv                          # Renvoie la perte réelle.
+
+
+# Rend des PV au compagnon (jamais au-dessus du max) et renvoie les PV regagnés.
+func soigner(soin: int) -> int:
+	var avant := pv                            # Mémorise les PV avant le soin.
+	definir_pv(pv + maxi(0, soin))             # Ajoute le soin et actualise la barre.
+	return pv - avant                          # Renvoie le gain réel.
+
+
+# Met la barre de vie en accord avec les PV actuels du compagnon.
+func _maj_barre_vie() -> void:
+	if barre_vie == null:                      # Si la barre n'est pas encore créée :
+		return                                 #   rien à faire.
+	if barre_vie.pv != pv or barre_vie.pv_max != pv_max:   # Si les PV ont changé :
+		barre_vie.definir(pv, pv_max)          #   met à jour l'affichage et la visibilité.
 
 
 # Ouvre le menu du compagnon quand le héros appuie sur E devant lui.

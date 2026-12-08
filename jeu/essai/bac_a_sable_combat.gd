@@ -18,6 +18,7 @@ const DEPART := Vector2i(1, 11)                                     # Où l'on a
 const LARGEUR := 40                                                 # Taille de la carte, en cases.
 const HAUTEUR := 24
 const HERBES := Rect2i(2, 2, 9, 6)                                  # Les hautes herbes : x 2 à 10, y 2 à 7.
+const AIDE_ESSAI := "1 : blesser/soigner les monstres (barre de vie) · Fuite en combat : les PV restent"   # Aide affichée sous les cœurs.
 # Les monstres visibles : [nom du nœud, groupe, case, zone de promenade, regard].
 const MONSTRES := [
 	["Slime", ["slime"], Vector2i(16, 4), Rect2i(14, 2, 6, 6), Vector2i.DOWN],
@@ -90,3 +91,34 @@ func _couche(nom: String) -> TileMapLayer:
 	c.z_index = -10                                    # Toujours sous les personnages.
 	add_child(c)
 	return c
+
+
+# Touche 1 : blesse ou soigne les monstres de la carte pour essayer leur barre de vie.
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed and not event.echo):   # Seulement un appui simple.
+		return
+	var monde := get_tree().get_first_node_in_group("monde") as Monde       # Le monde en cours.
+	if monde == null or monde.heros_bloque() or get_tree().paused:          # Rien pendant un combat ou un menu.
+		return
+	if event.keycode != KEY_1:                                              # Seule la touche 1 est gérée ici.
+		return
+	var palier := 1.0                                                       # Palier appliqué aux monstres visibles.
+	for enfant in get_children():                                           # Cherche le premier monstre visible...
+		if enfant is MonstreCarte and enfant.visible:                       # ... pour décider l'étape du cycle.
+			var p := float(enfant.pv) / float(maxi(1, enfant.pv_max))       # Proportion actuelle de vie.
+			if enfant.pv >= enfant.pv_max:                                  # Pleine forme :
+				palier = 0.7                                                #   passe à 70 % (vert).
+			elif p > 0.5:                                                   # Plus de la moitié :
+				palier = 0.4                                                #   passe à 40 % (jaune).
+			elif p > 0.25:                                                  # Entre 25 % et 50 % :
+				palier = 0.2                                                #   passe à 20 % (rouge).
+			else:                                                           # Sous 25 % :
+				palier = 1.0                                                #   revient à 100 % (barre cachée).
+			break
+	for enfant in get_children():                                           # Applique ce palier à tous les monstres visibles.
+		if enfant is MonstreCarte and enfant.visible:
+			enfant.definir_pv(maxi(1, roundi(enfant.pv_max * palier)))      # Règle les PV et met la barre à jour.
+	if monde.heros:                                                         # Affiche l'état choisi au-dessus du héros.
+		var libelle := "Monstres en pleine forme (barres cachées)" if palier >= 1.0 else "Monstres à %d %% PV" % roundi(palier * 100.0)
+		MessageFlottant.montrer(self, monde.heros.position + Vector2(0, -40), libelle)
+	get_viewport().set_input_as_handled()                                   # Consomme la touche.
