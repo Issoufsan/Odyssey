@@ -117,7 +117,12 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
 
 - *(Exemple)* **Où :** Valcreux, place du village — **Ce que j'ai fait :** j'ai parlé à Elen avec E — **Ce que je vois :** la boîte de dialogue s'ouvre sans nom — **Ce que j'attendais :** voir « Elen » en haut de la boîte.
 
-quand il y a le dialogue avec le personnage on voit l inventaire en bas et sa peut gacher le texte !  Quand je prend un objet il y a 4 mains mdrr           [alt text](image.png)
+- Quand il y a un dialogue avec un personnage, on voit l'inventaire en bas et ça peut gâcher le texte !
+  → Bien vu : c'est la barre rapide (cases 1 à 4). Elle sera cachée pendant les dialogues. ⏭️ À faire.
+- Quand je prends un objet, il y a 4 mains, mdrr ![4 mains](rapports_medias/yanis/Capture d'écran 2026-12-08 195739.png)
+  → Vu sur ta capture : en portant le sac, le héros garde ses bras normaux EN PLUS des bras levés. ⏭️ À corriger.
 
-bug d image ![](image-1.png)
+- Bug d'image ![combat](rapports_medias/yanis/Capture d'écran 2026-12-08 200659.png)
+  → Merci ! Sur la capture, je vois surtout que le héros regarde vers nous au lieu de regarder le chef gobelin. C'est bien ça ? Sinon, dis précisément ce qui ne va pas (où sur l'image). ⏭️ À corriger.
+  → Astuce : pour une image, mets la capture dans `rapports_medias/yanis/` et écris son nom dans le lien (sinon elle ne s'affiche pas).
 
