@@ -70,7 +70,7 @@ h2.titre{font-size:clamp(36px,5vw,52px);color:var(--or2);margin-top:8px}
 .etat{font-size:18px;color:var(--vert)}
 button:focus-visible,textarea:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
 /* Téléphone : le haut ne reste plus collé (il cachait la moitié de l'écran), les onglets tiennent sur UNE ligne qui défile de côté, la lettre et le titre côte à côte, le texte prend toute la largeur. */
-@media(max-width:600px){body{font-size:17px}html{scroll-padding-top:12px}.haut{position:static;padding:10px 12px;gap:8px}.haut h1{font-size:26px}nav{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px;scrollbar-width:thin}nav a{flex:none;min-height:44px;padding:8px 12px;font-size:16px}main{padding:16px 10px 60px}h2{font-size:26px;margin:24px 0 12px}h2.titre{font-size:30px}.prop header{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center}.prop header>:not(.lettre){display:contents}.prop header p{grid-column:1/-1}.lettre{width:44px;height:44px;font-size:28px;border-radius:9px}.prop h3{font-size:22px;margin:0}.prop p,.grand{font-size:17px}.prop{padding:10px;margin-bottom:28px}.cadre{border-radius:6px}}
+@media(max-width:600px){body{font-size:17px}html{scroll-padding-top:12px}.haut{position:static;padding:10px 12px;gap:8px}.haut h1{font-size:26px}nav{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px;scrollbar-width:thin}nav a{flex:none;min-height:44px;padding:8px 12px;font-size:16px}main{padding:16px 10px 60px}h2{font-size:26px;margin:24px 0 12px}h2.titre{font-size:30px}.prop header{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center}.prop header>:not(.lettre){display:contents}.prop header p{grid-column:1/-1}.lettre{width:44px;height:44px;font-size:28px;border-radius:9px}.prop h3{font-size:22px;margin:0}.prop p,.grand{font-size:17px}.prop{padding:10px;margin-bottom:28px}.cadre{border-radius:6px;cursor:zoom-in}.cadre::after{content:'Toucher pour agrandir';position:absolute;right:4px;bottom:4px;padding:2px 7px;font:12px Inter,sans-serif;color:#fff;background:rgba(0,0,0,.65);border-radius:5px}.cadre.zoom{position:fixed;z-index:50;top:0;left:100vw;width:100vh;height:100vw;aspect-ratio:auto;transform:rotate(90deg);transform-origin:0 0;border:0;border-radius:0;background:#000}.cadre.zoom::after{content:'Toucher pour fermer'}body.fige{overflow:hidden}}
 </style>
 </head>
 <body>
@@ -85,7 +85,20 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--or2);outline
 <script>
 {
 const cadres = document.querySelectorAll('.cadre');
-const ajuster = () => cadres.forEach(c => { const e = c.firstElementChild; e.style.transform = 'scale(' + (c.clientWidth / 960) + ')'; });
+// Chaque maquette (960 x 540) est agrandie ou réduite pour tenir dans son cadre, et centrée.
+const ajuster = () => cadres.forEach(c => {
+  const e = c.firstElementChild;
+  const s = Math.min(c.clientWidth / 960, c.clientHeight / 540);   // la plus grande taille qui tient
+  e.style.transform = 'scale(' + s + ')';
+  e.style.left = (c.clientWidth - 960 * s) / 2 + 'px';               // centrée en largeur
+  e.style.top = (c.clientHeight - 540 * s) / 2 + 'px';               // et en hauteur
+});
+// Téléphone : toucher une maquette l'ouvre en grand, couchée (comme un écran de jeu) ; toucher encore la referme.
+cadres.forEach(c => c.addEventListener('click', () => {
+  if (window.innerWidth > 600 && !c.classList.contains('zoom')) return;   // (sur ordinateur, elles sont déjà assez grandes)
+  c.classList.toggle('zoom');
+  document.body.classList.toggle('fige', c.classList.contains('zoom'));  // la page ne défile pas derrière
+}));
 const surveillant = new ResizeObserver(ajuster);
 cadres.forEach(c => surveillant.observe(c));
 const vues = [...document.querySelectorAll('.vue')].map(v => v.id.slice(2));
