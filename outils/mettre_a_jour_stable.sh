@@ -2,32 +2,56 @@
 # mettre_a_jour_stable.sh : met à jour la VERSION STABLE (dossier ../Odyssey_Stable, celle que l'utilisateur joue).
 # Comme les vrais studios : on ne donne aux testeurs que des versions qui ont passé TOUS les tests.
 # Claude le lance après chaque « git commit » d'une étape vérifiée (CLAUDE.md, liste de vérification, point 7).
-# Règle : si le dernier passage des tests (tests/resultats.txt) a un seul échec, la version stable NE BOUGE PAS.
+#
+# Les 3 dossiers (règle du 08/12, pour ne JAMAIS toucher la partie de l'utilisateur) :
+#   ../Odyssey_Verif  = copie de VÉRIFICATION : on y lance le jeu et les tests (sauvegardes à part : %APPDATA%/Odyssey_Verif) ;
+#   ../Odyssey_Stable = la copie de l'utilisateur : on n'y lance JAMAIS de test (sauvegardes à part : %APPDATA%/Odyssey_Stable) ;
+#   Odyssey           = notre dossier de travail (sauvegardes : %APPDATA%/Godot/app_userdata/Odyssey).
+# La copie stable n'est mise à jour que si la vérification est parfaite ET si l'utilisateur ne joue pas à ce moment-là.
 cd "$(dirname "$0")/.." || exit 1                              # Le dossier du projet.
 STABLE="../Odyssey_Stable"                                    # La copie que l'utilisateur joue.
+VERIF="../Odyssey_Verif"                                      # La copie où l'on vérifie.
 JOURNAL="outils/stable_journal.txt"                           # Ce qui s'est passé (date, version, raison).
-[ -e "$STABLE/.git" ] || { echo "$(date '+%d/%m %H:%M') pas de dossier Odyssey_Stable" >> "$JOURNAL"; exit 0; }
-LIGNE=$(grep "RÉSULTAT" tests/resultats.txt 2>/dev/null | tail -1)                     # « RÉSULTAT : 397 tests, 397 réussis, 0 échoués. »
-case "$LIGNE" in
-  *", 0 échoués"*) ;;                                         # Tous les tests réussis : on continue.
-  *) echo "$(date '+%d/%m %H:%M') PAS mise à jour (tests : ${LIGNE:-aucun résultat})" >> "$JOURNAL"; exit 0 ;;
-esac
-VERSION=$(git rev-parse --short HEAD)                         # L'enregistrement à copier.
-git -C "$STABLE" fetch -q "$(pwd)" HEAD || exit 1             # Prend la version directement dans ce dossier (pas besoin d'Internet).
-git -C "$STABLE" reset -q --hard FETCH_HEAD                   # La copie stable devient exactement cette version (Jouer.bat et Mon_rapport.bat restent).
-# Godot garde dans .godot/ la liste des scripts nommés (class_name) : git ne la met pas à jour.
-# Sans ce passage, les nouveaux scripts sont « introuvables » et le jeu ne démarre pas (bug du 08/12).
 GODOT="$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe"
-"$GODOT" --headless --path "$STABLE" --editor --quit > /dev/null 2>&1      # Refait la liste et importe les nouvelles images.
-ERREURS=$("$GODOT" --headless --path "$STABLE" --quit-after 300 2>&1 | grep -c "SCRIPT ERROR")   # Le jeu démarre-t-il proprement ?
-if [ "$ERREURS" != "0" ]; then
-  echo "$(date '+%d/%m %H:%M') ⚠️ $VERSION copiée mais le jeu a $ERREURS erreurs au démarrage" >> "$JOURNAL"; exit 1
-fi
-# Les tests sont relancés DANS la copie stable (le fichier de résultats du dossier de travail peut venir d'un essai partiel de Gemini).
-"$GODOT" --headless --path "$STABLE" res://tests/lanceur.tscn > /dev/null 2>&1
-LIGNE=$(grep "RÉSULTAT" "$STABLE/tests/resultats.txt" 2>/dev/null | tail -1)
+VERSION=$(git rev-parse --short HEAD)                         # L'enregistrement à copier.
+noter() { echo "$(date '+%d/%m %H:%M') $1" >> "$JOURNAL"; }   # Écrit une ligne dans le journal.
+
+# Met une copie sur la version VERSION, avec son propre dossier de sauvegardes, puis refait la liste des scripts de Godot.
+preparer() {   # $1 = dossier de la copie, $2 = nom de son dossier de sauvegardes
+  git -C "$1" fetch -q "$(pwd)" HEAD || return 1              # Prend la version directement dans ce dossier (sans Internet).
+  git -C "$1" reset -q --hard FETCH_HEAD || return 1          # La copie devient exactement cette version (Jouer.bat et Mon_rapport.bat restent).
+  sed -i "s|^config/name=\"Odyssey\"$|config/name=\"Odyssey\"\nconfig/use_custom_user_dir=true\nconfig/custom_user_dir_name=\"$2\"|" "$1/project.godot"   # Ses sauvegardes à part.
+  # Godot garde dans .godot/ la liste des scripts nommés (class_name) : git ne la met pas à jour.
+  # Sans ce passage, les nouveaux scripts sont « introuvables » et le jeu ne démarre pas (bug du 08/12).
+  "$GODOT" --headless --path "$1" --editor --quit > /dev/null 2>&1
+}
+
+# 1) VÉRIFICATION dans ../Odyssey_Verif (jamais dans la copie de l'utilisateur).
+[ -e "$VERIF/.git" ] || git clone -q "$(pwd)" "$VERIF" || { noter "⚠️ impossible de créer Odyssey_Verif"; exit 1; }
+preparer "$VERIF" "Odyssey_Verif" || { noter "⚠️ $VERSION : copie de vérification impossible"; exit 1; }
+ERREURS=$("$GODOT" --headless --path "$VERIF" --quit-after 300 2>&1 | grep -c "SCRIPT ERROR")   # Le jeu démarre-t-il proprement ?
+[ "$ERREURS" = "0" ] || { noter "⚠️ $VERSION PAS copiée : $ERREURS erreurs au démarrage"; exit 1; }
+"$GODOT" --headless --path "$VERIF" res://tests/lanceur.tscn > /dev/null 2>&1                     # Tous les tests.
+LIGNE=$(grep "RÉSULTAT" "$VERIF/tests/resultats.txt" 2>/dev/null | tail -1)
 case "$LIGNE" in
   *", 0 échoués"*) ;;
-  *) echo "$(date '+%d/%m %H:%M') ⚠️ $VERSION copiée mais tests de la copie : ${LIGNE:-aucun résultat}" >> "$JOURNAL"; exit 1 ;;
+  *) noter "⚠️ $VERSION PAS copiée (tests : ${LIGNE:-aucun résultat})"; exit 1 ;;
 esac
-echo "$(date '+%d/%m %H:%M') mise à jour → $VERSION ($LIGNE)" >> "$JOURNAL"
+
+# 2) L'utilisateur joue-t-il en ce moment ? Alors on attend la prochaine fois.
+if powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name like 'Godot%'\" | Where-Object { \$_.CommandLine -like '*Odyssey_Stable*' }" 2>/dev/null | grep -q .; then
+  noter "⏸️ $VERSION vérifiée ($LIGNE) mais PAS copiée : le jeu stable est ouvert (partie en cours)"; exit 0
+fi
+
+# 3) COPIE dans la version stable (aucun test lancé ici).
+[ -e "$STABLE/.git" ] || { noter "pas de dossier Odyssey_Stable"; exit 0; }
+ANCIEN="$APPDATA/Godot/app_userdata/Odyssey"                  # Le dossier de sauvegardes d'avant (partagé avec le travail).
+NOUVEAU="$APPDATA/Odyssey_Stable"                             # Le dossier de sauvegardes de la version stable.
+if [ ! -d "$NOUVEAU" ] && [ -d "$ANCIEN" ]; then              # Une seule fois : on recopie la partie de l'utilisateur.
+  mkdir -p "$NOUVEAU"
+  cp -r "$ANCIEN/sauvegardes" "$NOUVEAU/" 2>/dev/null
+  for f in reglages.cfg parametres.cfg apparence_heros.tres; do cp "$ANCIEN/$f" "$NOUVEAU/" 2>/dev/null; done
+  noter "parties et réglages recopiés dans $NOUVEAU"
+fi
+preparer "$STABLE" "Odyssey_Stable" || { noter "⚠️ $VERSION : copie stable impossible"; exit 1; }
+noter "mise à jour → $VERSION ($LIGNE)"
