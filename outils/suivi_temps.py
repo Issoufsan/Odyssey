@@ -6,13 +6,13 @@
 
 import json, glob, os, datetime, collections
 
-HISTORIQUE = os.path.expanduser(r"~\.claude\projects\C--Program-Files-Git")   # Où sont les conversations.
+HISTORIQUE = os.path.expanduser(r"~\.claude\projects")   # Où sont les conversations (un dossier par projet ouvert).
 MARQUE = "Odyssey"                     # Une conversation compte si elle parle souvent du projet.
 PAUSE_MAX = datetime.timedelta(minutes=30)
 SORTIE = os.path.join(os.path.dirname(__file__), "..", "docs", "SUIVI_TEMPS.md")
 
 instants = []                          # Les heures de tous les messages des conversations Odyssey.
-for fichier in glob.glob(os.path.join(HISTORIQUE, "*.jsonl")):
+for fichier in glob.glob(os.path.join(HISTORIQUE, "*", "*.jsonl")):   # Toutes les conversations, de tous les dossiers.
     texte = open(fichier, encoding="utf-8", errors="ignore").read()
     if texte.count(MARQUE) < 300:       # Conversation qui ne porte pas sur Odyssey.
         continue

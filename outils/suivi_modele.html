@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi d'Odyssey</title>
+<meta name="claude:search" content="Tableau de suivi d'un jeu de rôle en pixel art en cours de création : versions prévues, tests réussis, derniers changements, galerie des captures d'écran du jeu, rapports de test et feuille de route en lecture seule. Style sombre violet et or, titres en police pixel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  le carnet de bord d'un petit jeu, chaleureux mais précis
+   IDEA   l'écran de menu du jeu lui-même : parchemin sombre, cadre doré, runes
+   PICTURE l'échelle des versions dessinée en marches, la version en cours allumée
+   COLOUR nuit violette #120f1a, or #d9b45c / #f2cc73, vert de réussite #9de88c
+   TYPE   Pixelify Sans pour les titres et chiffres, Inter pour le texte
+   LAYOUT onglets en haut ; chiffres en rangée ; échelle pleine largeur ; puis deux colonnes */
+:root{color-scheme:dark;--bg:#120f1a;--case:#1c1726;--case2:#2a2036;--bord:#3d3350;--or:#d9b45c;--or2:#f2cc73;--ink:#ece6d8;--doux:#b9b0a0;--vert:#9de88c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--or2)}
+h1,h2,h3,.chiffre{font-family:'Pixelify Sans',monospace;line-height:1.05;letter-spacing:-.01em}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.haut{border-bottom:2px solid var(--or);display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+.haut h1{margin:0;font-size:clamp(32px,5vw,48px);color:var(--or2)}
+.haut p{margin:4px 0 0;color:var(--doux);font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav a{padding:10px 16px;min-height:44px;border:2px solid var(--bord);border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600}
+nav a[aria-current]{border-color:var(--or);background:var(--case2);color:var(--or2)}
+nav a.choix{background:var(--or);color:#120f1a;border-color:var(--or)}
+.vue{display:none}.vue.ici{display:block}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:14px}
+.chiffres div{padding:16px 18px;background:var(--case);border:1px solid var(--bord);border-radius:10px}
+.chiffre{display:block;font-size:clamp(30px,4vw,42px);color:#fff}
+.chiffres span{color:var(--doux);font-size:14px}
+.echelle{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;margin-top:28px}
+.marche{border-radius:8px 8px 0 0;padding:12px;background:var(--case);border:1px solid var(--bord);border-bottom:0;display:flex;flex-direction:column;gap:4px}
+.marche b{font-family:'Pixelify Sans',monospace;font-size:24px;color:var(--doux)}
+.marche strong{font-size:14px}
+.marche p{margin:0;font-size:13px;color:var(--doux);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.marche.faite{background:#1f2a1e;border-color:#3f6e3a}.marche.faite b{color:var(--vert)}
+.marche.ici{background:var(--case2);border:2px solid var(--or);border-bottom:0}.marche.ici b{color:var(--or2)}
+.deux{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px;margin-top:32px}
+h2{margin:0 0 14px;font-size:28px;color:var(--or2)}
+.journal{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.journal li{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:14px;padding:8px 0;border-bottom:1px solid var(--bord);font-size:15px}
+.journal time{color:var(--doux);font-variant-numeric:tabular-nums;white-space:nowrap}
+.texte{background:var(--case);border:1px solid var(--bord);border-radius:10px;padding:8px 24px 20px;max-width:980px}
+.texte h1{font-size:30px;color:var(--or2)}.texte h2{font-size:24px;margin-top:28px}.texte h3{font-size:19px;color:#fff}
+.texte table{border-collapse:collapse;font-size:14px;display:block;overflow-x:auto}
+.texte td,.texte th{border:1px solid var(--bord);padding:6px 8px;vertical-align:top}
+.texte code{overflow-wrap:anywhere;background:#0c0a12;padding:1px 5px;border-radius:4px}
+.lecture{color:var(--doux);font-size:14px;margin:0 0 12px}
+.filtres{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.filtres button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;background:var(--case);color:var(--ink);border:2px solid var(--bord);border-radius:8px;cursor:pointer}
+.filtres button[aria-pressed=true]{border-color:var(--or);color:var(--or2);background:var(--case2)}
+.filtres button:focus-visible,nav a:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
+.galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.galerie figure{margin:0;background:var(--case);border:1px solid var(--bord);border-radius:8px;overflow:hidden}
+.galerie img{display:block;width:100%;height:auto;image-rendering:pixelated;max-width:100%}
+.galerie figcaption{padding:6px 10px;font-size:13px;color:var(--doux)}
+@media(max-width:800px){.deux{grid-template-columns:minmax(0,1fr)}.echelle{grid-template-columns:repeat(2,minmax(0,1fr))}.marche{border-radius:8px;border-bottom:1px solid var(--bord)}}
+</style>
+</head>
+<body>
+<header class="band haut">
+<div><h1>Suivi d'Odyssey</h1><p id="fabrique">Lecture seule. Pour demander quelque chose : la feuille de route, sur ton PC.</p></div>
+<nav aria-label="Rubriques">
+<a href="#accueil">Accueil</a><a href="#images">Images</a><a href="#rapports">Rapports</a><a href="#feuille">Feuille de route</a><a class="choix" id="lien-choix" href="#">Choix à faire →</a>
+</nav>
+</header>
+<main>
+<section class="vue band" id="v-accueil">
+<div class="chiffres" id="chiffres"></div>
+<div class="echelle" id="echelle" aria-label="Les versions jusqu'à la version 1"></div>
+<div class="deux">
+<div><h2>Derniers changements</h2><ul class="journal" id="journal"></ul></div>
+<div><h2>Où on en est</h2><div class="texte" id="reprise"></div></div>
+</div>
+</section>
+<section class="vue band" id="v-images">
+<h2>Le jeu en images</h2>
+<p class="lecture">Les captures prises automatiquement à chaque étape vérifiée : cartes de jour et de nuit, intérieurs, bacs à sable.</p>
+<div class="filtres" id="filtres"></div>
+<div class="galerie" id="galerie"></div>
+</section>
+<section class="vue band" id="v-rapports">
+<p class="lecture">Copie en lecture seule de RAPPORTS.md. Pour écrire ton rapport : le fichier sur ton PC.</p>
+<div class="texte" id="rapports"></div>
+</section>
+<section class="vue band" id="v-feuille">
+<p class="lecture">Copie en lecture seule de FEUILLE_DE_ROUTE.md.</p>
+<div class="texte" id="feuille"></div>
+</section>
+</main>
+<script>
+{
+const D = /*DONNEES*/null;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('fabrique').textContent = 'Mis à jour le ' + D.fabrique + '. Lecture seule : pour demander quelque chose, la feuille de route sur ton PC.';
+document.getElementById('lien-choix').href = D.choix;
+const nbImages = Object.values(D.images).reduce((t, l) => t + l.length, 0);
+document.getElementById('chiffres').innerHTML = [
+  [D.version, 'version en cours'],
+  [D.tests[0] + ' / ' + D.tests[1], 'tests réussis'],
+  [D.commits, 'enregistrements depuis le ' + D.premier],
+  [nbImages, 'captures du jeu'],
+  [D.temps, 'de travail compté']
+].map(([c, t]) => `<div><span class="chiffre">${esc(c)}</span><span>${esc(t)}</span></div>`).join('');
+const rang = D.versions.findIndex(v => v.num === D.version);
+document.getElementById('echelle').innerHTML = D.versions.map((v, i) =>
+  `<div class="marche ${i < rang ? 'faite' : i === rang ? 'ici' : ''}" style="min-height:${110 + i * 26}px"><b>${esc(v.num)}</b><strong>${esc(v.nom)}${i === rang ? ' · en cours' : ''}</strong><p>${esc(v.quoi)}</p></div>`).join('');
+document.getElementById('journal').innerHTML = D.git.map(g => `<li><time>${esc(g.date)}</time><span>${esc(g.texte)}</span></li>`).join('');
+const tmp = document.createElement('div'); tmp.innerHTML = D.feuille;
+const titreReprise = [...tmp.querySelectorAll('h2')].find(h => h.textContent.includes('REPRISE'));
+const reprise = document.getElementById('reprise');
+if (titreReprise && titreReprise.nextElementSibling) reprise.append(titreReprise.nextElementSibling.cloneNode(true));
+else reprise.textContent = 'Voir la feuille de route.';
+document.getElementById('rapports').innerHTML = D.rapports;
+document.getElementById('feuille').innerHTML = D.feuille;
+const familles = Object.keys(D.images);
+let choix = 'Toutes';
+const filtres = document.getElementById('filtres'), galerie = document.getElementById('galerie');
+const dessiner = () => {
+  filtres.innerHTML = ['Toutes', ...familles].map(f => `<button type="button" aria-pressed="${f === choix}" data-f="${esc(f)}">${esc(f)} (${f === 'Toutes' ? nbImages : D.images[f].length})</button>`).join('');
+  const liste = choix === 'Toutes' ? familles.flatMap(f => D.images[f]) : D.images[choix];
+  galerie.innerHTML = liste.map(im => `<figure><img loading="lazy" src="${esc(im.src)}" alt="${esc(im.nom)}"><figcaption>${esc(im.nom)}</figcaption></figure>`).join('');
+};
+filtres.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { choix = b.dataset.f; dessiner(); } });
+dessiner();
+const vues = ['accueil', 'images', 'rapports', 'feuille'];
+const montrer = () => {
+  const v = vues.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'accueil';
+  vues.forEach(n => document.getElementById('v-' + n).classList.toggle('ici', n === v));
+  document.querySelectorAll('nav a[href^="#"]').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + v));
+};
+window.addEventListener('hashchange', montrer);
+montrer();
+}
+</script>
+</body>
+</html>
