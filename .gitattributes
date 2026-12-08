@@ -1,4 +1,5 @@
 # Rapports : un fichier par testeur (rapports/<prénom>.md). Si le testeur écrit pendant que Claude répond,
 # git garde les lignes des deux (pas de conflit à régler à la main).
-RAPPORTS.md merge=union
 rapports/*.md merge=union
+# Tableau commun : jamais de conflit ; les changements des testeurs sont ensuite retirés (outils/fusionner_rapports.sh).
+RAPPORTS.md merge=union

@@ -7,7 +7,9 @@ if exist "..\..\project.godot" cd /d "%~dp0..\.."
 rem 1) Range d'abord ton rapport (ancienne version : RAPPORTS.md), puis prend la derniere version stable.
 git config user.name >nul 2>nul || git config user.name "testeur"
 git config user.email >nul 2>nul || git config user.email "testeur@testeur.odyssey"
-git add RAPPORTS.md rapports rapports_medias >nul 2>nul
+rem Le tableau commun (RAPPORTS.md) est en lecture seule : on efface tes changements dedans.
+git checkout -- RAPPORTS.md >nul 2>nul
+git add rapports rapports_medias >nul 2>nul
 git diff --cached --quiet || git commit -q -m "Rapport d'un testeur (brouillon)"
 git pull -q --no-rebase --no-edit origin stable || (echo Mise a jour impossible : Internet ? & pause & exit /b 1)
 rem 2) Qui es-tu ? (demande une seule fois, puis retenu)
