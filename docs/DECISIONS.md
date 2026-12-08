@@ -4,6 +4,8 @@
 
 ## 📜 7. DÉCISIONS PRISES
 
+- 💬 **Décisions du 2026-12-08 (après-midi, MODE DUO)** : petits objets traversables = seulement cailloux et herbes denses (comme Pokémon) ; miroir de l'Atelier repoussé au grand menu (Tab) ; village d'essai allégé (6 sorties d'essais finis retirées, accès par F5-F10 / `aller bac`), Claude choisit pour le reste ; panneau « Taille du texte » retiré ; caisse coincée : **tirer** (F) + **rune « remettre »** dans les énigmes, PAS de remise en place générale (se verrait dans un village) ; épuisé = on ne pousse plus (« Trop fatigué… ») ; aucun objet sur une case qui montre de l'eau ; terminal : `xp`, `sprint`, `force`, `invincible`, `dieu` ; objet au sol : « [E] Ramasser : nom ».
+
 ### 2026-12-08 (11:50, MODE DUO) : répondre sur le site des choix
 - L'utilisateur **choisit directement sur le site** (boutons A, B, C, « Mélange / autre » + remarque, « Envoyer à Claude ») ; Claude lit les réponses à chaque étape et les range. Le chat sert à autre chose.
 

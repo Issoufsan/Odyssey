@@ -10,6 +10,11 @@ extends PointLight2D
 @export var puissance := 1.0                    # Intensité.
 @export var scintille := false                  # Vrai = flamme qui vacille (torche, feu, forge).
 @export var nuit_seulement := true              # Vrai = éteinte le jour.
+@export var eclaire := MASQUE_TOUT             # Les objets qu'elle éclaire (masque de lumière) : tout, par défaut.
+
+const MASQUE_NORMAL := 1                        # Le masque de lumière de presque tous les objets (celui de Godot par défaut).
+const MASQUE_PROTEGE := 2                       # Un objet éclairé par les lumières des autres, pas par la sienne (la statue de l'autel).
+const MASQUE_TOUT := MASQUE_NORMAL | MASQUE_PROTEGE   # Les deux.
 
 const DUREE_ALLUMAGE := 1.5                     # Secondes pour s'allumer / s'éteindre en douceur.
 
@@ -26,6 +31,7 @@ func _ready() -> void:
 	texture_scale = rayon / 128.0               # Le dessin fait 256 px : on l'agrandit ou le réduit au rayon voulu.
 	color = couleur_lumiere
 	shadow_enabled = false                      # Pas d'ombres projetées (plus simple, plus rapide).
+	range_item_cull_mask = eclaire              # Les objets qu'elle éclaire.
 	_allumee = Horloge.est_nuit() or not nuit_seulement
 	_niveau = 1.0 if _allumee else 0.0
 	_appliquer()

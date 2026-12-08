@@ -107,6 +107,29 @@ func test_rocher_trop_lourd() -> void:
 	_relacher_touches()
 
 
+# Rapport du 08/12 : épuisé, le héros poussait quand même. Maintenant : « Trop fatigué… », la caisse ne bouge pas ;
+# une fois la jauge remontée au tiers, il pousse de nouveau.
+func test_fatigue_empeche_de_pousser() -> void:
+	var zone := creer_zone(12, 8)
+	var h := _heros(zone, Vector2i(3, 3))
+	var caisse := ObjetMobile.poser_mobile(zone, "caisse", Vector2i(4, 3), "caisse")
+	h.endurance.valeur = 0.0                                      # Jauge vide :
+	h.endurance.epuise = true
+	Input.action_press("droite")
+	_attendre(h, 1.0, [caisse])
+	Input.action_release("droite")
+	egal(caisse.case_objet(), Vector2i(4, 3), "Épuisé : la caisse ne doit pas bouger")
+	egal(h.case, Vector2i(3, 3), "Épuisé : le héros reste devant la caisse")
+	egal(h.pousser_porter.dernier_message, PousserPorter.MESSAGE_FATIGUE, "Le message « Trop fatigué… » doit apparaître")
+	h.endurance.remplir()                                         # Reposé :
+	Input.action_press("droite")
+	_attendre(h, 1.0, [caisse])
+	Input.action_release("droite")
+	_attendre(h, 0.6, [caisse])
+	verifier(caisse.case_objet().x > 4, "Reposé : la caisse glisse de nouveau")
+	_relacher_touches()
+
+
 # Lâcher la touche avant la fin de l'effort remet l'effort à zéro (deux efforts courts ne font pas un long).
 func test_effort_remis_a_zero() -> void:
 	var zone := creer_zone(12, 8)
@@ -288,6 +311,21 @@ func test_poser_mobile_refuse_les_mauvaises_cases() -> void:
 	verifier(ObjetMobile.poser_mobile(zone, "caisse", Vector2i(5, 5), "caisse") == null, "Sur une sortie : refusé")
 	verifier(ObjetMobile.poser_mobile(zone, "caisse", Vector2i(2, 2), "caisse") != null, "Case libre : accepté")
 	verifier(ObjetMobile.poser_mobile(zone, "caisse", Vector2i(2, 2), "caisse") == null, "Case déjà prise : refusé")
+
+
+# Rapport du 08/12 (image « marche_sur_l_eau ») : une caisse poussée au BORD de la mare paraissait flotter.
+# Toute case qui montre de l'eau (même un seul coin, où le héros peut encore marcher) refuse un objet.
+func test_jamais_un_objet_sur_l_eau() -> void:
+	var carte = load("res://jeu/essai/bac_a_sable_pousser.tscn").instantiate()
+	lanceur.add_child(carte)
+	var eau: TileMapLayer = carte.get_node("Eau")
+	var bords := 0                                                # Les cases de bord (de l'eau, mais où l'on marche).
+	for c in eau.get_used_cells():                                # Chaque case qui montre de l'eau :
+		if carte.est_libre(c):
+			bords += 1
+		verifier(not ObjetMobile.case_libre_pour_objet(carte, c), "Case %s (de l'eau) : un objet peut y arriver" % c)
+	verifier(bords > 0, "La mare n'a pas de bord où l'on marche (le test ne vérifie plus rien)")
+	carte.free()
 
 
 # Le look du créateur : en portant, le corps masculin devient « sans bras » et 2 calques de bras s'ajoutent ;

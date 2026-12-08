@@ -356,18 +356,14 @@ func _villageois(zone: Zone, nom: String, c: Vector2i, action: String) -> Pnj:
 
 # ------------------------------------------------------------------ LE BAC À SABLE ET LES CARTES
 
-# Le village d'essai mène au bac à sable « Météo et saisons » (aller et retour), qui a des arbres et des villageois ;
+# Le bac à sable « Météo et saisons » (F6 ; plus de sortie au village d'essai depuis le 08/12) ramène au village, a des arbres et des villageois ;
 # ses touches forcent la météo ; et Valcreux, les champs, la lisière et les intérieurs ont la météo.
 func test_bac_a_sable_et_cartes() -> void:
 	_garder()
 	var village: VillageEssai = load(VillageEssai.CHEMIN).instantiate()
 	lanceur.add_child(village)
-	var sortie := village.get_node_or_null("VersMeteo") as Sortie
-	verifier(sortie != null and sortie.zone_cible == VillageEssai.METEO, "Le village d'essai n'a pas de sortie vers la météo")
+	verifier(village.get_node_or_null("VersMeteo") == null, "La sortie vers la météo est revenue au village d'essai (retirée le 08/12 : F6)")
 	verifier(village.est_libre(VillageEssai.RETOUR_METEO), "La case de retour depuis la météo est prise")
-	if sortie:
-		verifier(sortie.cases.grow(1).has_point(VillageEssai.RETOUR_METEO) and not sortie.contient(VillageEssai.RETOUR_METEO), "Le retour n'est pas juste à côté de la sortie")
-	verifier(VillageEssai.NOM_METEO in village.texte_accueil(), "Le panneau d'accueil ne cite pas « Météo et saisons »")
 	village.free()
 	var bac: Zone = load(VillageEssai.METEO).instantiate()
 	lanceur.add_child(bac)

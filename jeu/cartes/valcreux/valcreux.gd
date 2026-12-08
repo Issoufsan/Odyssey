@@ -55,6 +55,7 @@ func _ready() -> void:
 	_panneaux()                                               # Les panneaux (leur texte est calculé d'après les sorties).
 	_villageois()
 	_animaux()                                                # Les animaux (posés en dernier : sur des cases libres).
+	add_child(Flaques.new())                                  # Les flaques d'eau sur les chemins et l'herbe rase (pluie puis séchage).
 
 
 # ------------------------------------------------------------------ 1. LE SOL

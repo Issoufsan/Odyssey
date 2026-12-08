@@ -51,6 +51,9 @@ static func case_libre_pour_objet(z: Zone, c: Vector2i) -> bool:
 		return false
 	if not z.est_libre(c):                                       # Hors carte, mur, objet, villageois, eau (l'eau est « occupée ») :
 		return false                                             #   non.
+	var eau := z.get_node_or_null("Eau") as TileMapLayer         # Le calque de l'eau de la carte (s'il y en a un) :
+	if eau and eau.get_cell_source_id(c) != -1:                  #   même un bord de mare (un seul coin d'eau) : non,
+		return false                                             #   sinon l'objet paraît flotter sur l'eau.
 	return z.sortie_a(c) == null                                 # Une sortie : non (sinon on ne pourrait plus partir).
 
 

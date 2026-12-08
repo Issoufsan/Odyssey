@@ -13,9 +13,9 @@
 ---
 
 ## 📍 REPRISE (mis à jour à chaque étape : si Claude s'arrête d'un coup, tout est ici)
-- **Mise à jour :** 2026-12-08, 12:55. **Mode : DUO.** Claude (12:55) : séance 52 % utilisée (remise à zéro 14:30), semaine 27 %. Gemini : 5 h ≈ 70 % (remise à zéro 14:17), semaine ≈ 43 %. ✅ Enregistré et **Odyssey_Stable à jour** (410/410 tests ; terminal Tab et barrière de l'énigme par Gemini, relus). Ce qui est prévu : `docs/OBJECTIF_V1.md`, « ⏭️ PROCHAINES ÉTAPES ». **QUOI TESTER** (`Jouer.bat`) : voir `RAPPORTS.md` (F2 : pousser/porter, Compagnons à l'est-nord-est).
+- **Mise à jour :** 2026-12-08, 14:05. **Mode : DUO.** Gemini : 5 h = 51 % (remise à zéro 14:17), semaine = 36 %. ✅ Étape « finir l'inachevé » : flaques dans le jeu (Gemini), ombre des rondins, ange plus délavé, caisse jamais sur l'eau, fatigue en poussant, terminal xp/sprint/force/invincible/dieu (Gemini), village d'essai allégé. Tests 419/419. 🔨 Gemini : nom des objets au sol, nom du PNJ dans la boîte, apparence de Sept. ⬜ Ensuite : panneau « Voyager » ; tailles de texte des menus ; fenêtre « donner » ; message caché par la fiche ; tirer + rune ; réponses aux 2 questions. Miroir : avec le grand menu (Tab).
 - **Branche git : `en-cours`** (pas encore fusionnée dans `main`). Tests : **410/410 réussis**.
-- **Monde vivant (en cours, une fonction à la fois) :** ✅ eau animée ; ✅ herbes qui s'écartent (plus visibles, dans le jeu) ; ✅ flaques après la pluie (bac à sable) ; ⬜ PNJ et météo. Puis ⬜ petits objets traversables ; ⬜ miroir de l'Atelier ; ⬜ pousser/porter. **Version à jouer : `../Odyssey_Stable/Jouer.bat`** (mise à jour à chaque étape vérifiée).
+- **Monde vivant (en cours, une fonction à la fois) :** ✅ eau animée ; ✅ herbes qui s'écartent (plus visibles, dans le jeu) ; ✅ flaques après la pluie (bac à sable) ; ✅ flaques dans le jeu ; ✅ PNJ et météo (rentrent sous la pluie) ; ✅ petits objets traversables (cailloux, herbes ; ton choix) ; ⏸️ miroir de l'Atelier (avec le grand menu Tab) ; ⬜ pousser/porter. **Version à jouer : `../Odyssey_Stable/Jouer.bat`** (mise à jour à chaque étape vérifiée).
 - **Ensuite (décidé, MODE DUO) :** 1) finir l'inachevé ci-dessus et fusionner dans `main` ; 2) **pousser / porter** (bac à sable d'abord ; caisses, rochers, passages secrets, objets de quête, animaux, personnes ; pas de lancer) ; 3) menu du héros à onglets et le prologue d'après la nouvelle bible.
 
 ---
@@ -27,6 +27,10 @@
 ## 📬 1. TES DEMANDES POUR CLAUDE (écris ici)
 
 > Écris une ligne ici (ou `#*` n'importe où). Claude répond dessous (→), puis la range : décisions → `docs/DECISIONS.md`, demandes finies → `archives/ARCHIVES.md`.
+
+- Question : à ce rithme (calcul à l'aide du fichier de suivi etc) à ce rythme, dans combien de temps, on pourra jouer (que le prologue) avec tous ces fonctionalités necessaires et fonctionelles sans bug + jeu en bonne état, detaillé et réalite.
+- Question 2 : Quelle serait la/les fonctionalités/detailles qui renderait le jeu encore plus réalite et detaillé, mais qui serait gourmant à faire, et graphiquement.
+
 
 - « Odyssey_Verif : aucun intérêt de la cacher, je ne vois pas l'utilité, tes tests se font normalement sur Odyssey de base. »
   → ✅ Tu as raison, supprimée. Les tests se font dans `Odyssey`. Il n'y a plus que 2 dossiers (+ `Odyssey_Versions` à la v0.1). Ce qui reste de la correction : ta version stable a **ses propres sauvegardes** et on n'y lance jamais de test.

@@ -299,6 +299,8 @@ func test_donjon_et_autel() -> void:
 	pause.fermer()
 	await arbre().process_frame
 	var autel: Autel = monde.zone.autel                                 # Près de l'autel :
+	verifier(autel.dessin.light_mask & autel.lumiere.range_item_cull_mask == 0, "La lumière de l'autel éclaire sa propre statue (elle paraît délavée)")
+	verifier(autel.lumiere.range_item_cull_mask & 1 != 0, "La lumière de l'autel n'éclaire plus le sol autour")
 	_placer(monde, autel.case_ancrage() + Vector2i.DOWN, Vector2i.UP)
 	verifier(Sauvegarde.peut_sauver_ici(), "Près de l'autel d'un donjon, on ne peut pas sauvegarder")
 	pause = MenuDepart.ouvrir_pause(monde)

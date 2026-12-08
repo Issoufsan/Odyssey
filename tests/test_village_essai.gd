@@ -1,7 +1,7 @@
 # test_village_essai.gd : les TOUCHES DE TEST (F1, F2, F12) et le VILLAGE D'ESSAI (jeu/essai/village_essai.gd).
 # Décision du 2026-12-06 : F1 = le vrai jeu (Valcreux), F2 = le village d'essai, F12 = +2 heures.
 # Du village, on marche vers chaque bac à sable (et chaque bac à sable ramène au village) ;
-# l'Atelier du créateur ouvre le créateur, le panneau « Taille du texte » change la taille ;
+# l'Atelier du créateur ouvre le créateur (le panneau « Taille du texte » a été retiré le 08/12) ;
 # le panneau d'accueil liste toutes les zones, le panneau de direction montre la bonne direction.
 
 extends TestBase                                                        # La base des tests (verifier, egal...).
@@ -73,16 +73,21 @@ func test_touches_f1_f2_f12() -> void:
 
 # ------------------------------------------------------------------ SORTIES : ALLER ET RETOUR
 
+# Rapport du 08/12 (village trop chargé) : les essais finis n'ont plus de sortie au village (touches F5-F10 à la place).
+func test_essais_finis_retires_du_village() -> void:
+	var z: VillageEssai = load(VILLAGE).instantiate()
+	lanceur.add_child(z)
+	for nom in ["VersHoraires", "VersScenes", "VersEmotes", "VersMeteo", "VersSauvegarde", "VersDialogues"]:
+		verifier(z.get_node_or_null(nom) == null, "La sortie « %s » est revenue au village d'essai" % nom)
+	verifier(z.get_children().filter(func(n): return n is Sortie).size() <= 6, "Le village d'essai a de nouveau trop de sorties")
+	z.free()
+
 # Chaque sortie du village mène au BON bac à sable, et ce bac à sable a une sortie qui ramène au village,
 # juste à côté de la sortie d'où l'on vient (jamais dessus).
 func test_chaque_sortie_aller_et_retour() -> void:
 	var attendus := {                                         # nom de la sortie -> [bac à sable, case de retour au village].
 		"VersBacASable": [VillageEssai.BAC, VillageEssai.RETOUR_BAC],
-		"VersHoraires": [VillageEssai.HORAIRES, VillageEssai.RETOUR_HORAIRES],
-		"VersScenes": [VillageEssai.SCENES, VillageEssai.RETOUR_SCENES],
-		"VersEmotes": [VillageEssai.EMOTES, VillageEssai.RETOUR_EMOTES],
 		"VersBoutique": [VillageEssai.BOUTIQUE, VillageEssai.RETOUR_BOUTIQUE],
-		"VersDialogues": [VillageEssai.DIALOGUES, VillageEssai.RETOUR_DIALOGUES],
 	}
 	for nom in attendus:                                      # Chaque sortie...
 		var monde := _monde()                                 # Un monde neuf, dans le village.
@@ -162,25 +167,17 @@ func test_atelier_ouvre_le_createur() -> void:
 	egal(_carte(monde), VILLAGE, "On a quitté le village")
 
 
-# Devant le panneau « Taille du texte » : E passe à la taille suivante et montre une réplique.
-func test_panneau_taille_du_texte() -> void:
-	var avant: String = Reglages.taille_texte                 # La taille d'avant (rendue à la fin).
-	var monde := _monde(VillageEssai.CASE_TAILLE + Vector2i.UP, Vector2i.DOWN)   # Le héros au-dessus du panneau, face à lui.
-	var cible := monde.heros.cible_devant()                   # Ce qu'il a devant lui.
-	verifier(cible != null and cible.name == "PanneauTailleTexte", "Le panneau « Taille du texte » n'est pas devant le héros")
-	egal(monde.heros.verbe_action(cible), "Changer", "Le verbe du panneau")
-	var i := Reglages.TAILLES_TEXTE.find(avant)               # La taille suivante attendue.
-	var suivante: String = Reglages.TAILLES_TEXTE[(i + 1) % Reglages.TAILLES_TEXTE.size()]
-	verifier(monde.heros.interagir(), "E ne fait rien devant le panneau")
-	egal(Reglages.taille_texte, suivante, "E sur le panneau ne passe pas à la taille suivante")
-	verifier(monde.dialogue.ouverte, "Pas de réplique d'exemple")
-	monde.dialogue.fermer()
-	Reglages.changer_taille_texte(avant)                      # On rend la taille d'avant.
+# Le panneau « Taille du texte » a été retiré (rapport du 08/12 : village trop chargé ; le réglage est dans Échap > Réglages).
+func test_plus_de_panneau_taille_du_texte() -> void:
+	var z: VillageEssai = load(VILLAGE).instantiate()
+	lanceur.add_child(z)
+	verifier(z.get_node_or_null("PanneauTailleTexte") == null, "Le panneau « Taille du texte » est revenu au village d'essai")
+	z.free()
 
 
 # ------------------------------------------------------------------ PANNEAUX
 
-# Le panneau d'accueil cite chaque zone (les 4 bacs à sable, l'atelier, la taille du texte) ; le héros arrive devant.
+# Le panneau d'accueil cite chaque zone (les bacs à sable et l'atelier) ; le héros arrive devant.
 func test_panneau_accueil() -> void:
 	var monde := _monde()                                     # Le héros arrive comme avec F2.
 	var cible := monde.heros.cible_devant()                   # Ce qu'il a devant lui.
@@ -189,7 +186,7 @@ func test_panneau_accueil() -> void:
 	var texte := village.panneau_accueil.texte()              # Le texte du panneau.
 	for s in village.get_children().filter(func(n): return n is Sortie):   # Chaque sortie...
 		verifier(s.nom_destination in texte, "Le panneau d'accueil ne cite pas « %s »" % s.nom_destination)
-	for nom in [VillageEssai.NOM_ATELIER, VillageEssai.NOM_TAILLE]:        # ... et chaque lieu.
+	for nom in [VillageEssai.NOM_ATELIER]:                                 # ... et le lieu (l'atelier).
 		verifier(nom in texte, "Le panneau d'accueil ne cite pas « %s »" % nom)
 
 
@@ -205,7 +202,6 @@ func test_panneau_direction_juste() -> void:
 	for s in z.get_children().filter(func(n): return n is Sortie):
 		endroits[s.nom_destination] = Vector2(s.cases.position) + Vector2(s.cases.size - Vector2i.ONE) / 2.0
 	endroits[VillageEssai.NOM_ATELIER] = Vector2(z.atelier.case_de_la_porte())
-	endroits[VillageEssai.NOM_TAILLE] = Vector2(z.panneau_taille.case_ancrage())
 	var ici := Vector2(p.case_ancrage())                      # La case du panneau.
 	var vus := {}                                             # Les noms vus sur le panneau.
 	for ligne in p.texte().split("\n"):                       # Chaque ligne...

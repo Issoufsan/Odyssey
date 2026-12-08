@@ -4,11 +4,13 @@
 # et ce village les relie : on MARCHE vers chacun, comme d'un village à l'autre (distances courtes).
 #
 # PLAN (30 x 20 cases) :
-#                         ↑ Nord : Horaires des villageois
-#      Atelier du créateur        |    (accueil) (puits)
-#  ← Ouest : Émotes ==============+=========== → Est : Bac à sable (arène · sac · animaux)
-#      Taille du texte            |    (panneau de direction)
-#                         ↓ Sud : Scènes animées
+#                                   ↑ Nord : Faim         → Est-nord-est : Compagnons
+#      Atelier du créateur        (accueil) (puits)
+#  ================================+=========== → Est : Bac à sable (arène · sac · animaux)
+#  ← Ouest-sud-ouest : Pousser       (panneau de direction, juke-box)
+#            ↓ Sud-ouest : Combat              ↓ Sud-est : Boutique
+# Retirés du village le 08/12 (rapport : trop chargé ; finis et dans le vrai jeu) : horaires, scènes, émotes,
+# météo, sauvegarde, dialogues. Leur bac à sable existe toujours : touches F5, F6, F8, F9, F10 ou terminal « aller ».
 # Chaque bac à sable a une sortie à GAUCHE (bord ouest) qui ramène ici.
 
 class_name VillageEssai
@@ -33,16 +35,10 @@ const EMOTES := "res://jeu/essai/bac_a_sable_emotes.tscn"          # Le bac à s
 const NOM_EMOTES := "Émotes et marqueurs"
 const SORTIES := [
 	["VersBacASable", Rect2i(29, 9, 1, 3), BAC, Vector2i(1, 10), NOM_BAC],              # À droite (est).
-	["VersHoraires", Rect2i(14, 0, 3, 1), HORAIRES, Vector2i(1, 11), NOM_HORAIRES],    # En haut (nord).
-	["VersScenes", Rect2i(14, 19, 3, 1), SCENES, Vector2i(1, 11), NOM_SCENES],         # En bas (sud).
-	["VersEmotes", Rect2i(0, 9, 1, 3), EMOTES, Vector2i(1, 11), NOM_EMOTES],           # À gauche (ouest).
-	["VersMeteo", Rect2i(26, 0, 3, 1), METEO, Vector2i(1, 11), NOM_METEO],             # En haut à droite (nord-est).
 	["VersBoutique", Rect2i(24, 19, 3, 1), BOUTIQUE, Vector2i(1, 11), NOM_BOUTIQUE],   # En bas à droite (sud-est).
-	["VersSauvegarde", Rect2i(19, 19, 3, 1), SAUVEGARDE, Vector2i(1, 11), NOM_SAUVEGARDE],   # En bas, entre le sud et le sud-est.
-	["VersDialogues", Rect2i(4, 0, 3, 1), DIALOGUES, Vector2i(1, 11), NOM_DIALOGUES],  # En haut à gauche (nord-ouest).
 	["VersCombat", Rect2i(7, 19, 3, 1), COMBAT, Vector2i(1, 11), NOM_COMBAT],          # En bas à gauche (sud-ouest).
 	["VersPousser", Rect2i(0, 14, 1, 3), POUSSER, Vector2i(1, 11), NOM_POUSSER],       # À gauche, plus bas (ouest-sud-ouest).
-	["VersFaim", Rect2i(19, 0, 3, 1), FAIM, Vector2i(1, 11), NOM_FAIM],                # En haut, entre horaires et météo.
+	["VersFaim", Rect2i(19, 0, 3, 1), FAIM, Vector2i(1, 11), NOM_FAIM],                # En haut (nord).
 	["VersCompagnons", Rect2i(29, 3, 1, 3), COMPAGNONS, Vector2i(1, 11), NOM_COMPAGNONS],   # À droite, au nord-est.
 ]
 const COMPAGNONS := "res://jeu/essai/bac_a_sable_compagnons.tscn"    # Le bac à sable des compagnons (Lysa).
@@ -75,17 +71,14 @@ const RETOUR_HORAIRES := Vector2i(15, 1)                           # Depuis les 
 const RETOUR_SCENES := Vector2i(15, 18)                            # Depuis les scènes : en bas.
 const RETOUR_EMOTES := Vector2i(1, 10)                             # Depuis les émotes : bord gauche.
 
-# Les deux « lieux » de l'ouest (ce ne sont pas des sorties : ils agissent sur place).
+# Le « lieu » de l'ouest (ce n'est pas une sortie : il agit sur place). La taille du texte : Échap > Réglages (panneau retiré le 08/12).
 const ATELIER_X := 3                                               # La maison de l'atelier : sa colonne de gauche...
 const ATELIER_BAS := 8                                             # ... sa rangée du sol (la porte est en (5, 7), on se tient en (5, 8)).
 const NOM_ATELIER := "Atelier du créateur"                         # Le nom sur la porte.
-const CASE_TAILLE := Vector2i(6, 13)                               # Le panneau « Taille du texte ».
-const NOM_TAILLE := "Taille du texte"                              # (son nom)
 const CASE_ACCUEIL := Vector2i(13, 8)                              # Le panneau d'accueil (au bord de la place).
 const CASE_DIRECTION := Vector2i(18, 13)                           # Le panneau de direction (calculé).
 
 var atelier: Maison                                                # L'Atelier du créateur.
-var panneau_taille: Decor                                          # Le panneau « Taille du texte ».
 var panneau_accueil: Decor                                         # Le panneau d'accueil.
 var panneau_direction: Decor                                       # Le panneau de direction.
 
@@ -105,24 +98,18 @@ func _ready() -> void:
 		for y in HAUTEUR:
 			sol.set_cell(Vector2i(x, y), 0, Vector2i(22, 3))   # La tuile d'herbe.
 	var terre := {}                                    # Les chemins de terre :
-	Terrain.chemin(terre, [Vector2(-1, 10.5), Vector2(31, 10.5)], 2.0)     # la grande rue (d'un bord à l'autre),
-	Terrain.chemin(terre, [Vector2(15.5, 10.5), Vector2(15.5, -1)], 2.0)   # le chemin du nord (horaires),
-	Terrain.chemin(terre, [Vector2(15.5, 10.5), Vector2(15.5, 21)], 2.0)   # le chemin du sud (scènes),
+	Terrain.chemin(terre, [Vector2(1, 10.5), Vector2(31, 10.5)], 2.0)      # la grande rue (de l'ouest jusqu'au bord est),
 	Terrain.chemin(terre, [Vector2(12, 10.5), Vector2(19, 10.5)], 4.0)     # la place, au carrefour,
-	Terrain.chemin(terre, [Vector2(5.5, 8), Vector2(5.5, 10.5)], 1.4)      # le petit chemin de la porte de l'atelier,
-	Terrain.chemin(terre, [Vector2(6.5, 10.5), Vector2(6.5, 12.5)], 1.4)   # et celui du panneau « Taille du texte ».
+	Terrain.chemin(terre, [Vector2(5.5, 8), Vector2(5.5, 10.5)], 1.4)      # le petit chemin de la porte de l'atelier.
 	Terrain.chemin(terre, [Vector2(25.5, 10.5), Vector2(25.5, 21)], 2.0)   # le chemin du sud-est (boutique et journal).
-	Terrain.chemin(terre, [Vector2(20.5, 10.5), Vector2(20.5, 21)], 2.0)   # le chemin du sud (sauvegarde et autels).
 	Terrain.chemin(terre, [Vector2(8.5, 10.5), Vector2(8.5, 21)], 2.0)     # le chemin du sud-ouest (combat et monstres).
-	Terrain.chemin(terre, [Vector2(1.5, 10.5), Vector2(1.5, 2.5), Vector2(5.5, 2.5), Vector2(5.5, -1)], 1.4)   # le sentier du nord-ouest (dialogues).
 	Terrain.chemin(terre, [Vector2(1.5, 10.5), Vector2(1.5, 15.5), Vector2(-1, 15.5)], 1.4)   # le sentier de l'ouest-sud-ouest (pousser et porter).
-	Terrain.chemin(terre, [Vector2(15.5, 2.5), Vector2(20.5, 2.5), Vector2(20.5, -1)], 1.4)   # le sentier du nord-nord-est (faim).
+	Terrain.chemin(terre, [Vector2(20.5, 10.5), Vector2(20.5, -1)], 1.4)   # le sentier du nord (faim).
 	Terrain.chemin(terre, [Vector2(28.5, 10.5), Vector2(28.5, 4.5), Vector2(31, 4.5)], 1.4)   # le sentier de l'est-nord-est (compagnons).
 	Terrain.peindre(_couche("Terre"), terre, Terrain.TERRE)   # On peint toute la terre, avec de jolis bords.
 	super()                                            # La suite normale d'une zone (calques, tri...).
 	_sorties()                                         # D'abord les sorties (le panneau de direction les lit).
 	_atelier()                                         # L'Atelier du créateur (à gauche, en haut).
-	_panneau_taille()                                  # Le panneau « Taille du texte » (à gauche, en bas).
 	_decors()                                          # Un peu de vie : puits, banc, lampadaires, arbres.
 	_panneaux()                                        # Le panneau d'accueil et le panneau de direction.
 	_juke_box()                                        # Le juke-box (un orgue) : écouter toutes les musiques.
@@ -178,23 +165,6 @@ func ouvrir_createur() -> CreateurPersonnage:
 	return createur                                    # (renvoyé pour les tests)
 
 
-# Le panneau « TAILLE DU TEXTE » : E passe à la taille suivante (petit, normal, grand, très grand)
-# et montre une réplique d'exemple dans cette taille.
-func _panneau_taille() -> void:
-	panneau_taille = Decor.poser(self, "panneau_affichage", CASE_TAILLE, 0)   # Un panneau d'affichage...
-	panneau_taille.name = "PanneauTailleTexte"         # (son nom)
-	panneau_taille.sur_action = changer_taille_texte   # ... E = changer la taille...
-	panneau_taille.verbe_perso = "Changer"             # ... et le mot au-dessus : « Changer ».
-
-
-# Passe à la taille de texte suivante et montre une réplique d'exemple.
-func changer_taille_texte() -> void:
-	Reglages.taille_texte_suivante()                   # Taille suivante (enregistrée)...
-	var monde := get_tree().get_first_node_in_group("monde") as Monde   # Le monde (il a la boîte de dialogue).
-	if monde:                                          # ... et un exemple :
-		monde.dialogue.ouvrir(["Taille du texte : %s. Voici une réplique un peu longue, pour voir la boîte de dialogue s'adapter à la taille choisie. (E sur le panneau : taille suivante)" % Reglages.NOMS_TAILLES_TEXTE[Reglages.taille_texte]], NOM_TAILLE, ["Oui", "Non"])
-
-
 # Un peu de vie sur la place : un puits, un banc, deux lampadaires, des arbres au bord.
 func _decors() -> void:
 	Decor.poser(self, "puits", Vector2i(19, 7), 0)          # Le puits, au nord-est de la place.
@@ -235,7 +205,7 @@ func _panneaux() -> void:
 
 # Les lieux de l'ouest, montrés sur le panneau de direction : [[nom, case], ...].
 func lieux() -> Array:
-	return [[NOM_ATELIER, Vector2(atelier.case_de_la_porte())], [NOM_TAILLE, Vector2(CASE_TAILLE)]]
+	return [[NOM_ATELIER, Vector2(atelier.case_de_la_porte())]]
 
 
 # Le texte du panneau d'accueil : une ligne par zone (les noms viennent des vraies sorties et des vrais lieux).
@@ -255,7 +225,6 @@ func texte_accueil() -> String:
 		NOM_FAIM: "jauges de faim, manger du sac, nourrir Sept ; M",
 		NOM_COMPAGNONS: "Lysa suit, parle, reçoit des cadeaux ; E",
 		NOM_ATELIER: "créer son personnage",
-		NOM_TAILLE: "E pour la changer",
 	}
 	for info in SORTIES:                                # Les bacs à sable...
 		lignes.append("· %s : %s." % [info[4], details[info[4]]])

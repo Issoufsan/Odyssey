@@ -414,3 +414,74 @@ func test_tailles_herbe_rase_et_sechage_selon_meteo() -> void:   # Contrôle les
 	verifier(float(cible["taille"]) > 0.45, "S'il repleut, la flaque ne doit plus sécher mais regrossir (%.2f)" % float(cible["taille"]))   # Regrossit au lieu de sécher.
 	zone.free()                                              # Nettoyage de la carte de test.
 	_rendre()                                                # Restauration de l'Horloge et de la Météo.
+
+
+# ------------------------------------------------------------------ INTÉGRATION DANS VALCREUX, CHAMPS ET LISIÈRE
+
+# Chaque carte dehors a un nœud Flaques, aucune case autorisée n'est sous un objet/bâtiment/eau/pont, et rien dedans.
+func test_cartes_du_jeu_integrent_les_flaques() -> void:   # Vérifie les flaques sur Valcreux, les champs, la lisière et les intérieurs.
+	_garder()                                                # On fige l'Horloge et la Météo avant de tester les cartes.
+	var cartes_dehors: Array[String] = [                     # Les 3 cartes extérieures du vrai jeu :
+		"res://jeu/cartes/valcreux/valcreux.tscn",           # Valcreux,
+		"res://jeu/cartes/valcreux/champs.tscn",             # Champs et moulin,
+		"res://jeu/cartes/valcreux/lisiere.tscn",            # La Lisière.
+	]                                                        # Fin de la liste des cartes extérieures.
+	for chemin: String in cartes_dehors:                     # Pour chacune des 3 cartes extérieures :
+		Meteo.forcee = "clair"                               # Temps clair au chargement de la carte.
+		var scene := load(chemin) as PackedScene             # On charge la scène de la carte.
+		var carte: Zone = scene.instantiate() as Zone        # On instancie la Zone.
+		lanceur.add_child(carte)                             # On l'ajoute à l'arbre pour lancer son _ready().
+		verifier(carte.exterieur, "%s doit être une carte extérieure" % chemin)   # Bien dehors.
+		var f: Flaques = carte.get_node_or_null("Flaques") as Flaques   # On cherche le nœud Flaques dans la carte.
+		verifier(f != null, "%s doit contenir un nœud Flaques" % chemin)   # Doit exister (échoue si retiré).
+		if f != null:                                        # Si le nœud Flaques est bien présent :
+			var m: Meteo = carte.get_node_or_null("Meteo") as Meteo   # Le nœud Meteo de la carte,
+			if m != null:                                    # s'il existe :
+				m.set_process(false)                         # on le fige pour piloter Meteo.forcee dans le test.
+			f.set_process(false)                             # Le test pilote Flaques._process lui-même.
+			f.recenser_cases()                               # On recense toutes les cases autorisées de la carte.
+			verifier(f.cases_terre().size() >= 20, "%s doit avoir des chemins de terre pour les flaques" % chemin)   # Chemins vus.
+			for enfant: Node in carte.get_children():        # On vérifie tous les éléments de la carte :
+				if enfant is Maison:                         # Bâtiment :
+					var maison: Maison = enfant as Maison    # aucune case du mur ne doit recevoir de flaque.
+					for c: Vector2i in maison.cases_bloquees():   # Pour chaque case bloquée par la maison :
+						verifier(not f.case_autorisee(c), "%s : flaque autorisée sous une maison en %s" % [chemin, c])   # Interdit.
+				elif enfant is Pont:                         # Pont :
+					var pont: Pont = enfant as Pont          # ni le tablier ni les rambardes ne doivent être autorisés.
+					for c: Vector2i in pont.cases_tablier(): # Pour chaque case du tablier du pont :
+						verifier(not f.case_autorisee(c), "%s : flaque autorisée sur un pont en %s" % [chemin, c])   # Interdit.
+					for c: Vector2i in pont.cases_rambardes():   # Pour chaque case de rambarde :
+						verifier(not f.case_autorisee(c), "%s : flaque autorisée sous une rambarde en %s" % [chemin, c])   # Interdit.
+				elif enfant is Decor and not (enfant is Animal):   # Décor ou objet au sol (hors animaux mobiles) :
+					var decor: Decor = enfant as Decor       # aucune case couverte ou bloquée par l'objet.
+					for c: Vector2i in decor.cases_couvertes():   # Pour chaque case couverte par le décor :
+						verifier(not f.case_autorisee(c), "%s : flaque autorisée sous un objet (%s) en %s" % [chemin, decor.type, c])   # Interdit.
+					for c: Vector2i in decor.cases_bloquees():    # Pour chaque case bloquée par le décor :
+						verifier(not f.case_autorisee(c), "%s : flaque autorisée sur un objet bloquant (%s) en %s" % [chemin, decor.type, c])   # Interdit.
+				elif enfant is TileMapLayer:                 # Calque de tuiles interdit :
+					var couche: TileMapLayer = enfant as TileMapLayer   # calque à inspecter.
+					if couche.name in ["Eau", "HerbeHaute", "Obstacles"]:   # Eau, herbe haute ou obstacles :
+						for c: Vector2i in couche.get_used_cells():   # pour chaque case peinte dessus :
+							verifier(not f.case_autorisee(c), "%s : flaque autorisée sur %s en %s" % [chemin, couche.name, c])   # Interdit.
+			Meteo.forcee = "pluie"                           # Il pleut sur la carte :
+			_avancer_secondes(f, 20.0)                       # après 20 secondes de pluie :
+			verifier(f.flaques.size() >= 3, "%s : des flaques doivent apparaître sous la pluie" % chemin)   # Flaques nées.
+			for flaque: Dictionary in f.flaques:             # Chaque flaque réellement apparue :
+				var c_flaque: Vector2i = flaque["case"] as Vector2i   # sa case sur la carte,
+				verifier(f.case_autorisee(c_flaque), "%s : flaque apparue sur une case interdite %s" % [chemin, c_flaque])   # Valide.
+			Meteo.forcee = "clair"                           # Le beau temps revient :
+			Horloge.avancer(2.0)                             # +2 heures de jeu :
+			f._process(0.05)                                 # mise à jour du séchage :
+			egal(f.flaques.size(), 0, "%s : après +2 h de soleil, les flaques doivent avoir séché" % chemin)   # Tout est sec.
+		carte.free()                                         # On libère la carte extérieure.
+	var dossier_interieurs: String = "res://jeu/cartes/valcreux/interieurs/"   # Dossier de tous les intérieurs du jeu.
+	for fichier: String in DirAccess.get_files_at(dossier_interieurs):   # Pour chaque fichier du dossier :
+		if not fichier.ends_with(".tscn"):                   # On ne garde que les scènes d'intérieurs :
+			continue                                         # on ignore les scripts et fichiers .uid.
+		var scene_int := load(dossier_interieurs + fichier) as PackedScene   # Scène de l'intérieur.
+		var interieur: Zone = scene_int.instantiate() as Zone   # Instanciée.
+		lanceur.add_child(interieur)                         # Ajoutée à l'arbre pour lancer son _ready().
+		verifier(not interieur.exterieur, "%s doit rester un intérieur (exterieur = false)" % fichier)   # Bien dedans.
+		egal(interieur.get_node_or_null("Flaques"), null, "%s : un intérieur ne doit pas avoir de nœud Flaques" % fichier)   # Pas de flaques dedans.
+		interieur.free()                                     # On libère l'intérieur.
+	_rendre()                                                # On restaure l'Horloge et la Météo.

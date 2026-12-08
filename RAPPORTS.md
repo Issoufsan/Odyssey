@@ -11,6 +11,8 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
    - **Terminal (²)** : tape `met` puis Tab → `meteo` ; Tab encore → la liste des temps sous la ligne, chaque Tab passe au suivant (aussi `aller b` + Tab, `objet pot` + Tab).
    - **Barrière de l'énigme** (F2, pousser) : une petite rune éteinte sur le poteau ; E devant → « Fermé. La même rune est gravée sur le bouton au sol. » ; caisse sur le bouton → la rune s'allume en or.
 
+#* Lysa nous suive, mais revois ça, ce n'est pas naturelle et réaliste, 
+
 1. **Pousser / porter (nouveau)** : F2, puis la sortie **en bas à gauche** (petit sentier sous la grande rue), E.
    - Marche contre une caisse en gardant la flèche : petit effort, puis elle glisse d'une case et le héros suit, bras tendus (4 directions). 
    #* ça marche, avec bug des ombre du objet en question 
@@ -62,3 +64,43 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
 **Aussi, réparé pendant ce test :** la version stable ne démarrait plus (liste des scripts de Godot pas refaite après la copie). Elle a maintenant **ses propres sauvegardes** (ta partie a été recopiée), on n'y lance **jamais** de test, et elle n'est **jamais mise à jour pendant que tu joues**.
 
 ## ✏️ PROCHAIN RAPPORT (écris ici)
+
+- Le changement de la taille du texe n'est plus necesaire dans le bac à sable, revois les choses que on peux enlever dans la bac au sable, il commence à étre surchargé.
+  → ✅ Panneau retiré (réglage : Échap > Réglages). Ton choix : 6 sorties retirées (horaires, scènes, émotes, météo, sauvegarde, dialogues : finis et dans le jeu ; F5-F10 ou terminal `aller bac`). Gardés : bac à sable principal, combat, boutique, pousser, faim, compagnons.
+
+- Dans les menus du jeu, principal, les talles du texte ne sont pas coherentes selon le menu
+  → ⬜ Prochaine étape (je compare chaque menu sur captures).
+
+- Quand on pousse un objet, quand le hero est fatigué, il continue quand meme à pousser, à changer
+  → ✅ Épuisé : « Trop fatigué… » + goutte de sueur, la caisse ne bouge plus ; il repousse quand la jauge remonte au tiers (comme la course). Test ajouté.
+
+![marche sur l eau](rapports_medias/historique/2026-12-08/marche_sur_l_eau.png) On passe sur l'eau (ameliorer les test pour eviter ce genre de choses)
+  → ✅ Vu sur la grille : la caisse de démonstration était posée SUR un bord de mare (case avec un coin d'eau). Maintenant aucun objet ne peut arriver sur une case qui montre de l'eau, et la caisse est sur l'herbe. Nouveau test : chaque case d'eau de la mare refuse un objet (vérifié : il échoue si on remet le bug).
+
+- Quand on pousse un objet jusqu'à un mur, on ne peux pas le reculer, comment cela marche sur les otres jeu, propose des solutions.
+  → ✅ Ton choix : **tirer** (F devant la caisse, reculer) + **rune « remettre »** dans les énigmes. Pas de remise en place partout (tu as raison : dans un village, ça se verrait). ⬜ À coder au bac à sable pousser.
+
+- Les objets qu'on ramasse au sol, on devrais voir le nom, et pas "ramasser" ou les deux?
+  → 🔨 Les deux : « [E] Ramasser : Pomme » (Gemini, en cours).
+
+- Lorsqu'on veux parler à un pnj, c'est normal on ne vois pas son nom? 
+  → 🔨 Non : son nom s'affichera en haut de la boîte (Gemini, en cours).
+
+- Sept n'as pas la mème aparance choisi.
+  → 🔨 Gemini met l'apparence AB1 partout.
+
+- Quand on veux donner un objet à un perso, il faut l'aspect de l'opject, et ses stats, donc à revoir.
+  → ⬜ Prochaine étape (fenêtre « donner » avec l'image et les stats).
+
+- Lorsque je veux utiliser un objet (manger), message qui dit que je suis en plein forme, s'afiche, sauf que les details de l'objet le cache une grand partie.
+  → ⬜ Prochaine étape.
+
+#TERMINAL DEV
+- Dans le terminal de dev, on ne peux pas avoir de l'xp, supprimer le perso qui sert à ça dans le bac à sable, et mettres ça dans le terminal.
+- Pouvoir rendre le sprint invini, degats infini etc (un espece de mode dieux qui regroupe ça, en une commande, et separés.)
+  → ✅ (Gemini, relu) Terminal : `xp 150`, `xp zero`, `sprint`, `force`, `invincible`, `dieu` (les trois). Maître d'armes retiré du bac à sable combat.
+
+- On ne peux pas se téléporter sur les diferets bac à sables, surtout que maintenant il en à pleins, ça prend du temps de devoir marcher à chaque fois, et que les touches Fnumero ne sufficent plus
+  → ⬜ Juste après : un panneau « Voyager » au village d'essai (liste de TOUS les bacs à sable, on choisit, on y est) + `aller bac` complété.
+
+

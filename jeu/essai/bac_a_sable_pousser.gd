@@ -97,8 +97,8 @@ func _lieux() -> void:
 
 # Les caisses à pousser, les objets à porter et le gros rocher.
 func _objets() -> void:
-	for c in [Vector2i(8, 6), Vector2i(12, 7), Vector2i(14, 5), Vector2i(12, 16), CASE_CAISSE_ENIGME]:
-		caisses.append(ObjetMobile.poser_mobile(self, "caisse", c, "caisse", "Caisse"))   # (8,6) touche la remise ; (12,16) la mare.
+	for c in [Vector2i(8, 6), Vector2i(12, 7), Vector2i(14, 5), Vector2i(11, 16), CASE_CAISSE_ENIGME]:
+		caisses.append(ObjetMobile.poser_mobile(self, "caisse", c, "caisse", "Caisse"))   # (8,6) touche la remise ; (11,16) sur l'herbe, juste à gauche de la mare (poussée à droite : refusée).
 	portables.append(ObjetMobile.poser_mobile(self, "seau", Vector2i(5, 14), "portable", "Seau"))
 	portables.append(ObjetMobile.poser_mobile(self, "sac", Vector2i(7, 15), "portable", "Sac"))
 	portables.append(ObjetMobile.poser_mobile(self, "sac", Vector2i(9, 14), "portable", "Sac de grain (quête)", 1))

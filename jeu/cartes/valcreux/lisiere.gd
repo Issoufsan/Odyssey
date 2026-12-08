@@ -85,6 +85,7 @@ func _ready() -> void:  # La carte se construit, dans l'ordre.
 	ObjetAuSol.poser_objet(self, "champignon", Vector2i(24, 8), "cepes", 2)   # À ramasser : deux cèpes près de la vieille borne...
 	ObjetAuSol.poser_objet(self, "trefle", Vector2i(18, 19), "trefle")       # ... et un trèfle à quatre feuilles dans l'herbe.
 	_animaux()                                                # Les lapins (en dernier : sur des cases libres).
+	add_child(Flaques.new())                                  # Les flaques d'eau sur les chemins et l'herbe rase (pluie puis séchage).
 
 
 # ------------------------------------------------------------------ 1. LE SOL

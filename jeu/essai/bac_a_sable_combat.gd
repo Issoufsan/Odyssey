@@ -2,14 +2,11 @@
 # Tout ce qu'il faut pour essayer le combat avant de le mettre dans le jeu :
 #   - des MONSTRES VISIBLES qui errent, voient le héros (cône), le poursuivent, abandonnent (un de chaque sorte) ;
 #   - des HAUTES HERBES (en haut à gauche) où l'on tombe sur des monstres au hasard ;
-#   - le MAÎTRE D'ARMES, qui donne de l'XP (pour essayer les niveaux et la fenêtre du Système, touche C),
-#     soigne, ou remet le héros au niveau 1 ;
 #   - GORN, le mini-boss, tout au bout du chemin (à droite) : il faut s'y préparer !
 #
 # PLAN (40 x 24 cases) :
 #     [hautes herbes]   slime     chauve-souris     araignée
 #   ← retour ═══════════════════ chemin ═════════════════════ Gorn
-#     maître d'armes
 #     loup        sanglier        2 gobelins      squelette
 
 extends Zone  # Une carte du monde (zone.gd).
@@ -33,7 +30,6 @@ const MONSTRES := [
 	["Gorn", ["gorn"], Vector2i(37, 10), Rect2i(36, 9, 3, 3), Vector2i.LEFT],
 ]
 
-var maitre: Pnj                                                     # Le maître d'armes (pour les tests).
 var herbes: HautesHerbes                                            # La zone de rencontres au hasard.
 
 
@@ -68,7 +64,6 @@ func _ready() -> void:
 			Decor.poser(self, "herbe_haute", c, 0)
 	for m in MONSTRES:                                 # Les monstres visibles.
 		_monstre(m[0], m[1], m[2], m[3], m[4])
-	_maitre_d_armes()
 	var aide := Decor.poser(self, "panneau", Vector2i(3, 9), 0)   # Le panneau d'aide, au bord du chemin.
 	if aide:
 		aide.texte_perso = "COMBAT : les monstres voient devant eux (cône). Touche-les PAR DERRIÈRE ou frappe (E) avant d'être vu : tu joues le premier. Pris dans le dos : eux d'abord. Cours (Maj) pour leur échapper. Hautes herbes : rencontres au hasard. C : fenêtre du Système. F12 : +2 h (les monstres battus reviennent après 6 h)."
@@ -87,18 +82,6 @@ func _monstre(nom: String, groupe: Array, c: Vector2i, zone_promenade: Rect2i, r
 	return m
 
 
-# Le MAÎTRE D'ARMES : il donne de l'XP, soigne, ou remet au niveau 1 (pour essayer les niveaux).
-func _maitre_d_armes() -> void:
-	maitre = MaitreArmes.new()
-	maitre.name = "MaitreArmes"
-	maitre.nom_affiche = "Maître d'armes"
-	maitre.dossier_apparence = "res://assets/graphismes/lpc/personnages/pnj/willem/standard"
-	maitre.se_promene = false
-	maitre.repliques.assign(["Je t'entraîne. Que veux-tu ?"])
-	maitre.position = Vector2(4, 13) * Personnage.TAILLE_CASE
-	add_child(maitre)
-
-
 # Une couche de terrain (terre, herbe haute), sous les personnages.
 func _couche(nom: String) -> TileMapLayer:
 	var c := TileMapLayer.new()
@@ -107,31 +90,3 @@ func _couche(nom: String) -> TileMapLayer:
 	c.z_index = -10                                    # Toujours sous les personnages.
 	add_child(c)
 	return c
-
-
-# Le maître d'armes : après sa réplique, un choix (XP, soin, remise à zéro).
-class MaitreArmes extends Pnj:
-	const CHOIX := ["+20 XP", "+150 XP", "Soigne-moi", "Niveau 1"]   # Les réponses possibles.
-
-	func fin_de_discussion() -> void:
-		super()
-		var monde := get_tree().get_first_node_in_group("monde") as Monde
-		if monde == null:
-			return
-		monde.dialogue.ouvrir(["Choisis ton entraînement."], nom_affiche, CHOIX)
-		monde.dialogue.choisi.connect(func(i: int): choisir(monde, i), CONNECT_ONE_SHOT)
-
-	# Applique le choix ; une montée de niveau ouvre la fenêtre du Système.
-	func choisir(monde: Monde, i: int) -> void:
-		match i:
-			0, 1:
-				var gagnes := Progression.gagner_xp(20 if i == 0 else 150)   # De l'XP...
-				if gagnes > 0:                                               # ... un niveau : la fenêtre du Système.
-					FenetreStats.ouvrir(monde, true)
-			2:
-				EtatHeros.soigner_tout()                                     # Vie et PM pleins.
-			3:
-				var pieces := EtatHeros.pieces                               # (On garde les pièces.)
-				Progression.reinitialiser()                                  # Niveau 1, stats à 5.
-				EtatHeros.pv = EtatHeros.pv_max()
-				EtatHeros.pieces = pieces

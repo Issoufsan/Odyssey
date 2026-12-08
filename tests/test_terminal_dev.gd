@@ -1,6 +1,6 @@
 # test_terminal_dev.gd : tests du TERMINAL DE DÉVELOPPEUR (jeu/interface/terminal_dev.gd) et de la touche ² (jeu/jeu.gd).
 # Vérifie l'ouverture/fermeture (² et Échap), la mise en pause, les 8 lignes max, l'historique (Flèche haut)
-# et chaque commande : aide, meteo, heure, aller, soin, pieces, objet, drapeau, affinite, endurance, efface.
+# et chaque commande : aide, meteo, heure, aller, soin, pieces, objet, drapeau, affinite, endurance, xp, sprint, force, invincible, dieu, efface.
 
 extends TestBase
 
@@ -26,6 +26,15 @@ func _sauver_etat() -> void:
 		"sac": Sac.vers_donnees(),
 		"amitie": Amitie.vers_donnees(),
 		"emplacement": Sauvegarde.emplacement_actif,
+		"niveau": Progression.niveau,
+		"xp": Progression.xp,
+		"stats": Progression.stats.duplicate(),
+		"points": Progression.points,
+		"point_retour": Progression.point_de_retour.duplicate(),
+		"monstres_vaincus": Progression.monstres_vaincus.duplicate(),
+		"sprint_infini": TDev.sprint_infini,
+		"force_infinie": TDev.force_infinie,
+		"invincible": TDev.invincible,
 	}
 	Horloge.en_pause = true                                     # L'horloge ne dérive pas pendant le test.
 
@@ -41,7 +50,16 @@ func _restaurer_etat() -> void:
 	arbre().paused = _etat_sauve["pause"]
 	EtatHeros.coeurs_max = _etat_sauve["coeurs_max"]
 	EtatHeros.pv = _etat_sauve["pv"]
+	Progression.niveau = _etat_sauve["niveau"]
+	Progression.xp = _etat_sauve["xp"]
+	Progression.stats = (_etat_sauve["stats"] as Dictionary).duplicate()
+	Progression.points = _etat_sauve["points"]
 	Progression.pm = _etat_sauve["pm"]
+	Progression.point_de_retour = (_etat_sauve["point_retour"] as Array).duplicate()
+	Progression.monstres_vaincus = (_etat_sauve["monstres_vaincus"] as Dictionary).duplicate()
+	TDev.sprint_infini = _etat_sauve["sprint_infini"]
+	TDev.force_infinie = _etat_sauve["force_infinie"]
+	TDev.invincible = _etat_sauve["invincible"]
 	Sac.depuis_donnees(_etat_sauve["sac"])
 	EtatHeros.pieces = _etat_sauve["pieces"]
 	Amitie.depuis_donnees(_etat_sauve["amitie"])
@@ -135,7 +153,7 @@ func test_cmd_aide() -> void:
 	_sauver_etat()
 	var t := _creer_terminal()
 	var rep := t.executer("aide")                               # Exécute aide.
-	for mot: String in ["meteo", "heure", "aller", "soin", "pieces", "objet", "drapeau", "affinite", "endurance", "efface"]:
+	for mot: String in ["meteo", "heure", "aller", "soin", "pieces", "objet", "drapeau", "affinite", "endurance", "xp", "sprint", "force", "invincible", "dieu", "efface"]:
 		verifier(rep.contains(mot), "aide doit mentionner la commande « %s »" % mot)
 	verifier(t.lignes.size() <= 8, "La sortie d'aide doit tenir dans les 8 lignes (%d)" % t.lignes.size())
 	var err := t.executer("aide trop")                          # Argument en trop : message clair.
@@ -332,6 +350,186 @@ func test_cmd_endurance() -> void:
 	_restaurer_etat()
 
 
+# Commande « xp » : donne des points d'XP, ouvre la fenêtre du Système au passage de niveau, et « xp zero » remet au niveau 1.
+func test_cmd_xp() -> void:
+	_sauver_etat()
+	Progression.reinitialiser()                                 # Part proprement au niveau 1.
+	var j := _creer_jeu(false)                                  # Monde actif pour vérifier l'ouverture de FenetreStats.
+	var t := TDev.ouvrir(j) as TDev
+	var rep_petit := t.executer("xp 15")                        # 15 XP (< 20) : pas encore de niveau gagné.
+	egal(Progression.niveau, 1, "xp 15 ne doit pas encore faire passer au niveau 2")
+	egal(Progression.xp, 15, "xp 15 doit ajouter 15 XP")
+	verifier(rep_petit.contains("+15 XP"), "xp 15 doit confirmer le gain d'XP")
+	verifier(arbre().get_nodes_in_group("fenetre_stats").is_empty(), "Sans niveau gagné, la fenêtre du Système ne doit pas s'ouvrir")
+	var rep_niveau := t.executer("xp 10")                       # 15 + 10 = 25 XP : passe niveau 2 (reste 5 XP, +3 points).
+	egal(Progression.niveau, 2, "xp 10 doit faire monter au niveau 2")
+	egal(Progression.xp, 5, "Le surplus d'XP (5) doit passer au niveau 2")
+	egal(Progression.points, 3, "Le niveau gagné doit donner 3 points à répartir")
+	verifier(rep_niveau.contains("Niveau 1 → 2"), "La réponse doit annoncer le passage de niveau")
+	var fenetres := arbre().get_nodes_in_group("fenetre_stats")
+	egal(fenetres.size(), 1, "Un niveau gagné via xp doit ouvrir la fenêtre du Système")
+	t.fermer()                                                  # Ferme le terminal avant la fenêtre : le jeu reste en pause.
+	await arbre().process_frame
+	verifier(arbre().paused, "La pause doit rester active tant que la fenêtre du Système est ouverte")
+	if not fenetres.is_empty():
+		(fenetres[0] as FenetreStats).fermer()                  # Ferme la fenêtre du Système : le jeu reprend.
+		await arbre().process_frame
+	verifier(not arbre().paused, "La fermeture de la fenêtre du Système doit lever la pause")
+	t = TDev.ouvrir(j) as TDev
+	var rep_zero := t.executer("xp zero")                       # Remise au niveau 1.
+	egal(Progression.niveau, 1, "xp zero doit remettre au niveau 1")
+	egal(Progression.xp, 0, "xp zero doit remettre l'XP à 0")
+	egal(Progression.points, 0, "xp zero doit remettre les points à répartir à 0")
+	verifier(rep_zero.contains("niveau 1"), "xp zero doit confirmer la remise au niveau 1")
+	var err_nul := t.executer("xp 0")                           # 0 ou négatif refusé.
+	verifier(err_nul.contains("invalide"), "xp 0 doit renvoyer un message clair")
+	var err_texte := t.executer("xp beaucoup")                  # Texte inconnu refusé.
+	verifier(err_texte.contains("invalide"), "xp beaucoup doit renvoyer un message clair")
+	t.fermer()
+	await arbre().process_frame
+	j.free()
+	_restaurer_etat()
+
+
+# Commande « sprint » : active/coupe la course infinie et empêche l'endurance de baisser.
+func test_cmd_sprint() -> void:
+	_sauver_etat()
+	TDev.sprint_infini = false
+	var t := _creer_terminal()
+	var rep_on := t.executer("sprint")                          # Sans argument : allume.
+	verifier(TDev.sprint_infini, "sprint doit activer TerminalDev.sprint_infini")
+	verifier(rep_on.contains("allumée"), "sprint doit confirmer clairement ce qui est allumé")
+	var e := Endurance.new()
+	e.epuise = true                                             # Même épuisé à 0, sprint infini permet de courir.
+	e.valeur = 0.0
+	verifier(e.peut_courir(), "Avec sprint infini, peut_courir() doit rester vrai")
+	e.remplir()
+	for _i: int in 30:                                          # 0,5 s de course : la jauge ne doit pas baisser.
+		e.avancer(1.0 / 60.0, "course")
+	egal(e.valeur, Endurance.MAXI, "Avec sprint infini, courir ne doit pas faire baisser l'endurance")
+	var rep_off := t.executer("sprint")                         # Deuxième appel : éteint.
+	verifier(not TDev.sprint_infini, "Un second sprint doit couper TerminalDev.sprint_infini")
+	verifier(rep_off.contains("éteinte"), "sprint doit confirmer la coupure")
+	e.avancer(0.5, "course")                                    # Sans sprint infini, la jauge baisse de nouveau.
+	verifier(e.valeur < Endurance.MAXI, "Sans sprint infini, l'endurance doit baisser à la course")
+	t.executer("sprint oui")                                    # Argument explicite oui / non.
+	verifier(TDev.sprint_infini, "sprint oui doit activer le sprint infini")
+	t.executer("sprint non")
+	verifier(not TDev.sprint_infini, "sprint non doit désactiver le sprint infini")
+	var err := t.executer("sprint peut_etre")
+	verifier(err.contains("oui ou non"), "Un argument invalide sur sprint doit prévenir clairement")
+	e.free()
+	t.fermer()
+	await arbre().process_frame
+	_restaurer_etat()
+
+
+# Commande « force » : active/coupe les dégâts infinis (chaque coup du héros met l'ennemi à 0 PV).
+func test_cmd_force() -> void:
+	_sauver_etat()
+	TDev.force_infinie = false
+	var t := _creer_terminal()
+	var rep_on := t.executer("force")                           # Allume force infinie.
+	verifier(TDev.force_infinie, "force doit activer TerminalDev.force_infinie")
+	verifier(rep_on.contains("allumée") and rep_on.contains("0 PV"), "force doit confirmer clairement son effet")
+	var heros := Combattant.heros_de_test()                     # Force normale (8), sans triche de stat.
+	var boss := Combattant.ennemi("gorn")                       # Gorn a beaucoup de PV.
+	var ecran: EcranCombat = load(EcranCombat.SCENE).instantiate()
+	ecran.rapide = true
+	ecran.choix_auto = func(e: EcranCombat, c: Combattant) -> Dictionary:
+		var cible: Combattant = e.ennemis.filter(func(x: Combattant) -> bool: return x.est_vivant())[0]
+		return {"type": "attaque", "attaque": c.attaques[0], "cible": cible}
+	var equipe: Array[Combattant] = [heros]
+	var adversaires: Array[Combattant] = [boss]
+	ecran.preparer(equipe, adversaires, {}, "res://assets/graphismes/lpc/personnages/hero1/standard")
+	lanceur.add_child(ecran)
+	var fin: String = await ecran.deroulement()
+	egal(fin, "victoire", "Avec force infinie, le héros doit vaincre l'ennemi")
+	egal(boss.pv, 0, "Un seul coup du héros doit mettre l'ennemi à 0 PV")
+	ecran.free()
+	var rep_off := t.executer("force")                          # Coupe force infinie.
+	verifier(not TDev.force_infinie, "Un second force doit couper TerminalDev.force_infinie")
+	verifier(rep_off.contains("éteinte"), "force doit confirmer la coupure")
+	var d_normal: int = EcranCombat.calculer_degats(Combattant.heros_de_test(), Combattant.ennemi("gorn"), Combattant.heros_de_test().attaques[0], {"precision": 1, "critique": 100, "variation": 1.0})["degats"]
+	verifier(d_normal < Combattant.ennemi("gorn").pv, "Sans force infinie, un coup normal ne tue pas Gorn d'un coup")
+	t.executer("force oui")
+	verifier(TDev.force_infinie, "force oui doit activer la force infinie")
+	t.executer("force non")
+	verifier(not TDev.force_infinie, "force non doit couper la force infinie")
+	t.fermer()
+	await arbre().process_frame
+	_restaurer_etat()
+
+
+# Commande « invincible » : active/coupe l'invincibilité (le héros ne perd plus de PV en combat).
+func test_cmd_invincible() -> void:
+	_sauver_etat()
+	TDev.invincible = false
+	var t := _creer_terminal()
+	var rep_on := t.executer("invincible")                      # Allume l'invincibilité.
+	verifier(TDev.invincible, "invincible doit activer TerminalDev.invincible")
+	verifier(rep_on.contains("allumée") and rep_on.contains("ne perd plus de PV"), "invincible doit confirmer clairement son effet")
+	var heros := Combattant.heros_de_test()
+	var pv_depart := heros.pv
+	var chef := Combattant.ennemi("chef_gobelin")
+	var degats: int = EcranCombat.calculer_degats(chef, heros, chef.attaques[0], {"precision": 1, "critique": 1, "variation": 1.0})["degats"]
+	egal(degats, 0, "Avec invincible, les dégâts subis par le héros doivent être 0")
+	var ecran: EcranCombat = load(EcranCombat.SCENE).instantiate()
+	ecran.rapide = true
+	var tours := [0]
+	ecran.choix_auto = func(_e: EcranCombat, _c: Combattant) -> Dictionary:
+		tours[0] += 1
+		if tours[0] >= 3:                                       # Défend 2 tours sous les coups + poison, puis fuit pour finir.
+			return {"type": "fuir", "reussite": true}
+		return {"type": "defendre"}
+	heros.effets["poison"] = 2                                  # Vérifie aussi que le poison n'ôte aucun PV.
+	var equipe: Array[Combattant] = [heros]
+	var adversaires: Array[Combattant] = [chef]
+	ecran.preparer(equipe, adversaires, {}, "res://assets/graphismes/lpc/personnages/hero1/standard")
+	lanceur.add_child(ecran)
+	await ecran.deroulement()
+	egal(heros.pv, pv_depart, "Avec invincible, le héros ne doit perdre aucun PV (coups ni poison)")
+	ecran.free()
+	var rep_off := t.executer("invincible")                     # Coupe l'invincibilité.
+	verifier(not TDev.invincible, "Un second invincible doit couper TerminalDev.invincible")
+	verifier(rep_off.contains("éteinte"), "invincible doit confirmer la coupure")
+	verifier(EcranCombat.calculer_degats(chef, heros, chef.attaques[0], {"precision": 1, "critique": 100, "variation": 1.0})["degats"] > 0, "Sans invincible, le héros reprend des dégâts")
+	t.executer("invincible oui")
+	verifier(TDev.invincible, "invincible oui doit activer l'invincibilité")
+	t.executer("invincible non")
+	verifier(not TDev.invincible, "invincible non doit couper l'invincibilité")
+	t.fermer()
+	await arbre().process_frame
+	_restaurer_etat()
+
+
+# Commande « dieu » : allume ou éteint sprint, force et invincible d'un coup.
+func test_cmd_dieu() -> void:
+	_sauver_etat()
+	TDev.sprint_infini = false
+	TDev.force_infinie = false
+	TDev.invincible = false
+	var t := _creer_terminal()
+	var rep_on := t.executer("dieu")                            # Allume les trois d'un coup.
+	verifier(TDev.sprint_infini and TDev.force_infinie and TDev.invincible, "dieu doit allumer sprint, force et invincible")
+	verifier(rep_on.contains("sprint") and rep_on.contains("force") and rep_on.contains("invincib"), "dieu doit lister clairement les trois effets allumés")
+	var rep_off := t.executer("dieu")                           # Deuxième appel : éteint les trois d'un coup.
+	verifier(not TDev.sprint_infini and not TDev.force_infinie and not TDev.invincible, "Un second dieu doit tout éteindre")
+	verifier(rep_off.contains("éteint"), "dieu doit confirmer clairement l'extinction")
+	TDev.sprint_infini = true                                   # Un seul allumé : dieu complète et allume les trois.
+	t.executer("dieu")
+	verifier(TDev.sprint_infini and TDev.force_infinie and TDev.invincible, "dieu doit tout allumer si les trois n'étaient pas tous actifs")
+	t.executer("dieu non")                                      # Argument explicite non / oui.
+	verifier(not TDev.sprint_infini and not TDev.force_infinie and not TDev.invincible, "dieu non doit tout couper")
+	t.executer("dieu oui")
+	verifier(TDev.sprint_infini and TDev.force_infinie and TDev.invincible, "dieu oui doit tout allumer")
+	var err := t.executer("dieu peut_etre")
+	verifier(err.contains("oui ou non"), "Un argument invalide sur dieu doit prévenir clairement")
+	t.fermer()
+	await arbre().process_frame
+	_restaurer_etat()
+
+
 # Commande « efface » : vide les lignes affichées dans le terminal.
 func test_cmd_efface() -> void:
 	_sauver_etat()
@@ -449,6 +647,23 @@ func test_tab_arguments_des_commandes() -> void:
 	egal(t.saisie.text, "drapeau porte_test oui", "1er Tab sur drapeau doit proposer oui")
 	t._input(_touche(KEY_TAB))
 	egal(t.saisie.text, "drapeau porte_test non", "2e Tab sur drapeau doit passer à non")
+	# xp : commande avec espace puis « zero »
+	t.saisie.text = "x"
+	t._input(_touche(KEY_TAB))
+	egal(t.saisie.text, "xp ", "x + Tab doit compléter en « xp  »")
+	t.saisie.text = "xp z"
+	t._input(_touche(KEY_TAB))
+	egal(t.saisie.text, "xp zero", "xp z + Tab doit compléter en « xp zero »")
+	# sprint, force, invincible, dieu : commande sans espace inutile, puis oui/non après espace
+	for cmd: String in ["sprint", "force", "invincible", "dieu"]:
+		t.saisie.text = cmd.substr(0, 2)
+		t._input(_touche(KEY_TAB))
+		egal(t.saisie.text, cmd, "Tab doit compléter « %s » sans espace inutile" % cmd)
+		t.saisie.text = cmd + " "
+		t._input(_touche(KEY_TAB))
+		egal(t.saisie.text, cmd + " oui", "1er Tab après « %s  » doit proposer oui" % cmd)
+		t._input(_touche(KEY_TAB))
+		egal(t.saisie.text, cmd + " non", "2e Tab après « %s  » doit passer à non" % cmd)
 	t.fermer()
 	await arbre().process_frame
 	_restaurer_etat()

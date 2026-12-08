@@ -22,6 +22,7 @@ const IMAGES_EFFORT := 5.0          # Vitesse des jambes quand il pousse sur pla
 const HAUT_PORTE := -30.0           # Où est le BAS de l'objet porté, en pixels depuis le centre de la case du héros
                                     #   (juste au-dessus de sa tête, entre ses mains levées).
 const MESSAGE_LOURD := "Trop lourd…"                       # Le rocher ne bouge pas.
+const MESSAGE_FATIGUE := "Trop fatigué…"                   # Endurance épuisée : la caisse ne bouge plus (comme la course).
 const MESSAGE_REFUS := "Pose d'abord ce que tu portes."     # Porte, sortie ou villageois en portant.
 const MESSAGE_PAS_DE_PLACE := "Pas de place ici."           # La case devant n'est pas libre pour poser.
 
@@ -101,6 +102,13 @@ func pousser(direction: Vector2i, delta: float) -> bool:
 			montrer_message(MESSAGE_LOURD)                       #   « Trop lourd… »,
 			Emotes.bulle_sur(heros, "💧", 1.2)                   #   et une goutte de sueur (petit geste manga).
 		return true
+	if _trop_fatigue():                                          # Endurance épuisée : il force sur place, rien ne bouge
+		if not lourd_signale:                                    #   (il repoussera quand la jauge remonte au tiers, comme la course).
+			lourd_signale = true
+			montrer_message(MESSAGE_FATIGUE)                     #   « Trop fatigué… »,
+			Emotes.bulle_sur(heros, "💧", 1.2)                   #   et une goutte de sueur.
+		return true
+	lourd_signale = false                                        # (reposé : le message pourra revenir la prochaine fois)
 	if objet.glisser(direction):                                 # La caisse part (case libre) :
 		heros.vitesse = ObjetMobile.VITESSE_GLISSE               #   le héros la suit, au même pas qu'elle...
 		heros.tenter_pas(direction)                              #   ... dans la case qu'elle vient de libérer.
@@ -111,6 +119,13 @@ func pousser(direction: Vector2i, delta: float) -> bool:
 
 
 # Le joueur ne pousse plus (touche lâchée, autre direction libre...) : fin de l'effort.
+# Vrai si le héros est trop fatigué pour pousser (jauge vidée, pas encore remontée au tiers ; jamais en course infinie).
+func _trop_fatigue() -> bool:
+	if heros.endurance == null or TerminalDev.sprint_infini:
+		return false
+	return heros.endurance.epuise
+
+
 func relacher() -> void:
 	if direction_poussee == Vector2i.ZERO and (heros == null or heros.apparence == null or heros.apparence.pose != "pousser"):
 		return                                                   # Il ne poussait pas : rien à faire (le cas courant, très rapide).

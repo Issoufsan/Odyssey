@@ -1,6 +1,6 @@
 # terminal_dev.gd : le TERMINAL DE DÉVELOPPEUR, ouvert ou fermé par la touche ² (uniquement en version de développement).
 # Il apparaît en bas de l'écran, met le jeu en pause, affiche les 8 dernières lignes de réponse et un champ de saisie.
-# Commandes : aide, meteo, heure, aller, soin, pieces, objet, drapeau, affinite, endurance, efface.
+# Commandes : aide, meteo, heure, aller, soin, pieces, objet, drapeau, affinite, endurance, xp, sprint, force, invincible, dieu, efface.
 
 class_name TerminalDev   # Utilisable partout sous le nom « TerminalDev ».
 extends CanvasLayer      # Une couche d'interface, au-dessus de toutes les autres fenêtres.
@@ -23,17 +23,22 @@ const COMMANDES: Array[String] = [
 	"affinite",
 	"aide",
 	"aller",
+	"dieu",
 	"drapeau",
 	"efface",
 	"endurance",
+	"force",
 	"heure",
+	"invincible",
 	"meteo",
 	"objet",
 	"pieces",
 	"soin",
+	"sprint",
+	"xp",
 ]
 # Les commandes qui attendent un mot après elles (Tab ajoute un espace après une complétion unique).
-const COMMANDES_AVEC_SUITE := ["affinite", "aller", "drapeau", "heure", "meteo", "objet", "pieces"]
+const COMMANDES_AVEC_SUITE := ["affinite", "aller", "drapeau", "heure", "meteo", "objet", "pieces", "xp"]
 # Les PNJ connus qui n'ont pas encore d'entrée dans jeu/dialogues/ (pour compléter « affinite » partout).
 const PNJ_COMPLEMENTAIRES := [
 	"Bertrand",
@@ -59,6 +64,11 @@ const BACS := {
 	"interieur": ["res://jeu/essai/bac_a_sable_interieur.tscn", Vector2i(-1, -1), Vector2i.UP],
 	"donjon": ["res://jeu/essai/bac_a_sable_sauvegarde_donjon.tscn", Vector2i(-1, -1), Vector2i.UP],
 }
+
+# Réglages de confort et de triche en développement (jamais sauvegardés).
+static var sprint_infini := false                               # Vrai : course infinie (l'endurance ne baisse plus).
+static var force_infinie := false                               # Vrai : dégâts infinis (chaque coup met l'ennemi à 0 PV).
+static var invincible := false                                  # Vrai : le héros ne perd plus de PV en combat.
 
 var lignes: Array[String] = []                                  # Les dernières lignes affichées (au plus MAX_LIGNES).
 var historique: Array[String] = []                              # Les commandes déjà tapées (Flèche haut).
@@ -181,8 +191,10 @@ func completer_tab(pas := 1) -> void:
 func fermer() -> void:
 	if is_queued_for_deletion():                                # Évite une double fermeture.
 		return
-	if is_inside_tree():                                        # Rend la pause d'avant.
-		get_tree().paused = _pause_avant
+	if is_inside_tree():                                        # Rend la pause d'avant (sauf si la fenêtre du Système reste ouverte).
+		var stats_ouvertes := not get_tree().get_nodes_in_group(&"fenetre_stats").is_empty()
+		if not stats_ouvertes:
+			get_tree().paused = _pause_avant
 	ferme.emit()                                                # Prévient ceux qui écoutent la fermeture.
 	queue_free()                                                # Supprime la fenêtre proprement.
 
@@ -400,6 +412,16 @@ func _traiter_commande(cmd: String, args: Array[String]) -> String:
 			return _cmd_affinite(args)
 		"endurance":
 			return _cmd_endurance(args)
+		"xp":
+			return _cmd_xp(args)
+		"sprint":
+			return _cmd_sprint(args)
+		"force":
+			return _cmd_force(args)
+		"invincible":
+			return _cmd_invincible(args)
+		"dieu":
+			return _cmd_dieu(args)
 		"efface":
 			return _cmd_efface(args)
 		_:
@@ -412,11 +434,12 @@ func _cmd_aide(args: Array[String]) -> String:
 		return "La commande « aide » ne prend pas d'argument."
 	return "\n".join([
 		"Commandes disponibles :",
-		"  aide | efface | soin | endurance",
+		"  aide | efface | soin | endurance | xp <n|zero>",
 		"  meteo <clair|nuageux|pluie|brouillard|orage|hasard>",
 		"  heure <0-23> | aller <village|valcreux|bac nom>",
 		"  pieces <n> | objet <id> [n]",
 		"  drapeau <nom> [oui|non] | affinite <pnj> <0-10>",
+		"  sprint | force | invincible | dieu  [oui|non]",
 	])
 
 
@@ -576,6 +599,108 @@ func _cmd_endurance(args: Array[String]) -> String:
 	return "Endurance remise au maximum."
 
 
+# Commande « xp <n|zero> » : donne n points d'XP (ouvre la fenêtre du Système si niveau gagné) ou remet au niveau 1.
+func _cmd_xp(args: Array[String]) -> String:
+	if args.size() != 1:                                        # Un seul argument attendu.
+		return "Usage : xp <n|zero>."
+	var arg := args[0]                                          # L'argument reçu (nombre ou « zero »).
+	if _normaliser(arg) == "zero":                              # Remet la progression au niveau 1.
+		Progression.reinitialiser()
+		EtatHeros.pv = mini(EtatHeros.pv, EtatHeros.pv_max())   # Garde les PV dans le maximum du niveau 1.
+		return "Progression remise au niveau 1 (0 XP)."
+	if not arg.is_valid_int():                                  # Vérifie que l'argument est bien un entier.
+		return "Quantité d'XP invalide « %s » : donne un entier positif ou « zero »." % arg
+	var n := int(arg)                                           # Convertit en entier.
+	if n <= 0:                                                  # Refuse zéro et les nombres négatifs.
+		return "Quantité d'XP invalide (%d) : donne un entier positif (au moins 1) ou « zero »." % n
+	var avant := Progression.niveau                             # Retient le niveau avant le gain.
+	var gagnes := Progression.gagner_xp(n)                      # Ajoute l'XP via Progression.
+	if gagnes > 0:                                              # Si au moins un niveau est gagné :
+		_ouvrir_fenetre_stats_niveau()                          #   ouvre la fenêtre du Système.
+		return "+%d XP — Niveau %d → %d ! (+%d points à répartir)." % [n, avant, Progression.niveau, gagnes * Progression.POINTS_PAR_NIVEAU]
+	return "+%d XP (Niveau %d · %d/%d XP)." % [n, Progression.niveau, Progression.xp, Progression.xp_pour_niveau(Progression.niveau)]
+
+
+# Commande « sprint [oui|non] » : active ou coupe la course infinie (l'endurance ne baisse plus).
+func _cmd_sprint(args: Array[String]) -> String:
+	var r := _calculer_bascule(args, sprint_infini, "sprint")   # Lit oui/non ou inverse l'état.
+	if not bool(r["ok"]):                                       # Argument invalide : message d'erreur.
+		return str(r["erreur"])
+	sprint_infini = bool(r["actif"])                            # Met à jour le réglage static.
+	return "Course infinie (sprint) : allumée (l'endurance ne baisse plus)." if sprint_infini else "Course infinie (sprint) : éteinte."
+
+
+# Commande « force [oui|non] » : active ou coupe les dégâts infinis en combat.
+func _cmd_force(args: Array[String]) -> String:
+	var r := _calculer_bascule(args, force_infinie, "force")    # Lit oui/non ou inverse l'état.
+	if not bool(r["ok"]):                                       # Argument invalide : message d'erreur.
+		return str(r["erreur"])
+	force_infinie = bool(r["actif"])                            # Met à jour le réglage static.
+	return "Force infinie : allumée (chaque coup du héros met l'ennemi à 0 PV)." if force_infinie else "Force infinie : éteinte."
+
+
+# Commande « invincible [oui|non] » : active ou coupe l'invincibilité du héros en combat.
+func _cmd_invincible(args: Array[String]) -> String:
+	var r := _calculer_bascule(args, invincible, "invincible")  # Lit oui/non ou inverse l'état.
+	if not bool(r["ok"]):                                       # Argument invalide : message d'erreur.
+		return str(r["erreur"])
+	invincible = bool(r["actif"])                               # Met à jour le réglage static.
+	return "Invincibilité : allumée (le héros ne perd plus de PV)." if invincible else "Invincibilité : éteinte."
+
+
+# Commande « dieu [oui|non] » : allume ou éteint sprint, force et invincible d'un coup.
+func _cmd_dieu(args: Array[String]) -> String:
+	var tout_allume := sprint_infini and force_infinie and invincible   # Vrai seulement si les trois sont allumés.
+	var r := _calculer_bascule(args, tout_allume, "dieu")       # Lit oui/non ou inverse l'ensemble.
+	if not bool(r["ok"]):                                       # Argument invalide : message d'erreur.
+		return str(r["erreur"])
+	var actif := bool(r["actif"])                               # Nouvel état appliqué aux trois réglages.
+	sprint_infini = actif
+	force_infinie = actif
+	invincible = actif
+	return "Mode dieu allumé : sprint infini, force infinie et invincibilité activés." if actif else "Mode dieu éteint : sprint infini, force infinie et invincibilité désactivés."
+
+
+# Calcule le nouvel état d'une commande à bascule [oui|non] sans dupliquer la logique.
+func _calculer_bascule(args: Array[String], actuel: bool, nom_cmd: String) -> Dictionary:
+	if args.size() > 1:                                         # Au plus un argument accepté.
+		return {"ok": false, "actif": actuel, "erreur": "Usage : %s [oui|non]." % nom_cmd}
+	if args.is_empty():                                         # Sans argument : on inverse l'état actuel.
+		return {"ok": true, "actif": not actuel, "erreur": ""}
+	var choix := args[0].to_lower()                             # Compare sans tenir compte des majuscules.
+	if choix == "oui":
+		return {"ok": true, "actif": true, "erreur": ""}
+	if choix == "non":
+		return {"ok": true, "actif": false, "erreur": ""}
+	return {"ok": false, "actif": actuel, "erreur": "Valeur invalide « %s » : écris oui ou non." % args[0]}
+
+
+# Ouvre la fenêtre du Système après une montée de niveau (si un monde est actif) en préservant la pause.
+func _ouvrir_fenetre_stats_niveau() -> void:
+	var arbre := get_tree()                                     # L'arbre de scène courant.
+	if arbre == null:                                           # Sécurité hors de l'arbre.
+		return
+	var monde := arbre.get_first_node_in_group(&"monde")        # Le monde où afficher la fenêtre.
+	if monde == null:                                           # Pas de monde (ex : menu de départ ou test isolé).
+		return
+	var deja_ouverte := not arbre.get_nodes_in_group(&"fenetre_stats").is_empty()
+	var f := FenetreStats.ouvrir(monde, true)                   # Ouvre la fenêtre en mode « Niveau supérieur ».
+	if f == null:                                               # Sécurité si l'ouverture échoue.
+		return
+	if deja_ouverte:                                            # Déjà ouverte : rafraîchit simplement les valeurs.
+		f.remplir()
+	else:                                                       # Nouvelle fenêtre : elle rendra la vraie pause d'avant.
+		f._pause_avant = _pause_avant
+		if not f.ferme.is_connected(_sur_fenetre_stats_fermee):
+			f.ferme.connect(_sur_fenetre_stats_fermee)
+
+
+# Garde le jeu en pause si la fenêtre du Système se ferme alors que le terminal est encore ouvert.
+func _sur_fenetre_stats_fermee() -> void:
+	if is_inside_tree() and not is_queued_for_deletion():       # Tant que le terminal reste affiché :
+		get_tree().paused = true                                #   le jeu reste en pause.
+
+
 # Commande « efface » : vide les lignes affichées dans le terminal.
 func _cmd_efface(args: Array[String]) -> String:
 	if not args.is_empty():                                     # Aucun argument attendu.
@@ -674,6 +799,12 @@ func _analyser_completion(texte: String) -> Dictionary:
 			if not reste_drap.contains(" "):                    # 2e mot : oui ou non.
 				var base_drap := base_cmd + apres_cmd.substr(0, espace_drap + 1)
 				return {"base": base_drap, "candidats": _filtrer_prefixe(["oui", "non"], reste_drap), "espace_si_unique": false}
+		"xp":
+			if not apres_cmd.contains(" "):                       # 1er mot après xp : propose « zero ».
+				return {"base": base_cmd, "candidats": _filtrer_prefixe(["zero"], apres_cmd), "espace_si_unique": false}
+		"sprint", "force", "invincible", "dieu":
+			if not apres_cmd.contains(" "):                       # 1er mot optionnel : oui ou non.
+				return {"base": base_cmd, "candidats": _filtrer_prefixe(["oui", "non"], apres_cmd), "espace_si_unique": false}
 	return {"base": "", "candidats": [] as Array[String], "espace_si_unique": false}
 
 

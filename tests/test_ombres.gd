@@ -124,7 +124,7 @@ func test_allumees_partout_par_defaut() -> void:
 
 
 func test_regle_du_catalogue() -> void:
-	var oui := ["chene", "sapin", "puits", "lampadaire", "statue", "tonneaux"]   # Objets hauts : une ombre.
+	var oui := ["chene", "sapin", "puits", "lampadaire", "statue", "tonneaux", "rondins", "tas_de_rondins"]   # Objets hauts (et rondins en biais) : une ombre de leur forme.
 	var non := ["fleurs_rouges", "tonneau", "tombe", "lit", "roue_a_aubes", "ponton", "cloture_h"]  # Plats, petits, dedans, animés...
 	for nom in oui:
 		verifier(Ombres.a_une_ombre(CatalogueDecors.fiche(nom), CatalogueDecors.region_de(nom, 0)), "« %s » n'a pas d'ombre" % nom)

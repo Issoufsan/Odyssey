@@ -383,6 +383,10 @@ func fondu(opacite: float) -> void:
 #   "critique" (1 à 100 ; inférieur ou égal à la chance de critique = critique), "variation" (0,9 à 1).
 # Renvoie {"rate": bool, "degats": int, "multiplicateur": float, "critique": bool}.
 static func calculer_degats(attaquant: Combattant, defenseur: Combattant, attaque: Attaque, tirage := {}) -> Dictionary:
+	if TerminalDev.invincible and defenseur.est_allie:                               # Invincibilité (terminal dev) : le héros ne perd pas de PV.
+		return {"rate": false, "degats": 0, "multiplicateur": 1.0, "critique": false}
+	if TerminalDev.force_infinie and attaquant.est_allie and not defenseur.est_allie:   # Force infinie (terminal dev) : chaque coup met l'ennemi à 0 PV.
+		return {"rate": false, "degats": maxi(1, defenseur.pv), "multiplicateur": Elements.multiplicateur(attaque.element, defenseur.element), "critique": false}
 	var esquive := Progression.esquive(defenseur.vitesse, attaquant.vitesse)       # Plus rapide que l'attaquant : il esquive parfois (2 % par point, 20 % au plus).
 	if int(tirage.get("precision", randi_range(1, 100))) > attaque.precision - esquive:   # Raté (ou esquivé) !
 		return {"rate": true, "degats": 0, "multiplicateur": 1.0, "critique": false}
@@ -664,7 +668,7 @@ func _mettre_a_terre(c: Combattant) -> void:
 func _effets_fin_de_tour(c: Combattant) -> void:
 	if not c.est_vivant() or not c.effets.has("poison"):
 		return
-	var perte := maxi(1, c.pv_max / 10)
+	var perte := 0 if (TerminalDev.invincible and c.est_allie) else maxi(1, c.pv_max / 10)   # Invincibilité : le poison ne retire pas de PV au héros.
 	c.perdre_pv(perte)
 	fiches[c].definir_pv(c.pv)
 	visuels[c].clignoter(Color(1.2, 0.6, 1.6), 0.4)       # Lueur violette.

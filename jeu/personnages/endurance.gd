@@ -42,7 +42,7 @@ func _init(son_heros: Node2D = null) -> void:
 
 # Vrai si le héros a le droit de courir maintenant.
 func peut_courir() -> bool:
-	return not epuise and valeur > 0.0
+	return TerminalDev.sprint_infini or (not epuise and valeur > 0.0)   # Course infinie : toujours autorisé.
 
 
 # La part de la jauge (0 = vide, 1 = pleine) : pour les affichages.
@@ -60,6 +60,8 @@ func avancer(delta: float, activite: String) -> void:
 	var cout: float = COUTS.get(activite, COUTS["repos"])   # Le coût de ce qu'il fait (inconnu = repos).
 	var avant := valeur                                       # (pour savoir si elle a bougé)
 	if cout > 0.0:                                            # UN EFFORT :
+		if TerminalDev.sprint_infini:                         #   course infinie (terminal dev) : l'endurance ne baisse plus.
+			return
 		_souffle = 0.0                                        #   le souffle repart de zéro,
 		valeur = maxf(valeur - cout * delta, 0.0)             #   la jauge baisse (jamais sous zéro).
 		if valeur <= 0.0 and not epuise:                      #   Elle vient d'être vidée :

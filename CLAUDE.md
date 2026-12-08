@@ -79,11 +79,11 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `d
 | Touche | Effet |
 |---|---|
 | **F1** | Le vrai jeu (Valcreux) |
-| **F2** | Le **village d'essai** : on marche vers chaque bac à sable (est : bac à sable principal ; nord : horaires ; sud : scènes animées, touches 1 et 2 ; ouest : émotes et marqueurs de quête), l'**Atelier du créateur** (personnage) et le panneau **Taille du texte** (E) |
+| **F2** | Le **village d'essai** (allégé le 08/12) : sorties vers le bac à sable principal (est), combat (sud-ouest), boutique (sud-est), pousser/porter (ouest), faim (nord), compagnons (est-nord-est) ; **Atelier du créateur** et juke-box. Les essais finis (horaires, scènes, émotes, météo, sauvegarde, dialogues) : touches F5-F10 ou `aller bac`. Taille du texte : Échap > Réglages |
 | **F3 à F10** | Un bac à sable directement : F3 principal, F4 combat, F5 dialogues, F6 météo, F7 boutique, F8 sauvegarde, F9 horaires, F10 scènes |
 | **F12** | Avance l'heure de 2 h |
-| **F11** | Force la météo suivante : hasard → clair → nuageux → pluie → brouillard → orage → hasard (le nom s'affiche au-dessus du héros). Au village d'essai, sortie **nord-est** : bac à sable « Météo et saisons » (touches 1 à 5 et 0) |
-| **²** | Ouvre ou ferme le **terminal de développeur** (en bas de l'écran, met le jeu en pause ; `aide`, `meteo`, `heure`, `aller`, `soin`, `pieces`, `objet`, `drapeau`, `affinite`, `endurance`, `efface`) |
+| **F11** | Force la météo suivante : hasard → clair → nuageux → pluie → brouillard → orage → hasard (le nom s'affiche au-dessus du héros). Bac à sable « Météo et saisons » : F6 (touches 1 à 5 et 0) |
+| **²** | Ouvre ou ferme le **terminal de développeur** (en bas de l'écran, met le jeu en pause ; `aide`, `meteo`, `heure`, `aller`, `soin`, `pieces`, `objet`, `drapeau`, `affinite`, `endurance`, `xp`, `sprint`, `force`, `invincible`, `dieu` (les trois d'un coup), `efface`) |
 
 ## Dialogues à choix et affinités
 - Les textes : `jeu/dialogues/<lieu>.gd` (format expliqué en tête de `jeu/dialogues/valcreux.gd`). Le moteur : `jeu/systemes/dialogues.gd`. Nouveau fichier de lieu : l'ajouter à `Dialogues.FICHIERS`.

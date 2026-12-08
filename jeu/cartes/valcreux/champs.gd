@@ -62,6 +62,7 @@ func _ready() -> void:  # Construction de la carte, étape par étape.
 	ObjetAuSol.poser_objet(self, "pomme", Vector2i(3, 19), "verger_2")      #     ... une autre, plus bas.
 	_panneau()                                                # 5d. Le panneau (texte calculé d'après la sortie et les lieux).
 	_animaux()                                                # 5e. Les poules, le coq et les moineaux (en dernier : cases libres).
+	add_child(Flaques.new())                                  # Les flaques d'eau sur les chemins et l'herbe rase (pluie puis séchage).
 
 
 # ------------------------------------------------------------------ 1. LE SOL

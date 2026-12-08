@@ -52,6 +52,7 @@ func construire() -> void:
 	lueur.modulate = Color(COULEUR_LUEUR, 0.5)
 	add_child(lueur)
 	dessin = _ajouter_morceau("Dessin", _texture(IMAGE), REGION, Vector2(0, -REGION.size.y))   # La statue, posée sur sa case.
+	dessin.light_mask = Lumiere.MASQUE_PROTEGE                   # Sa propre lumière ne l'éclaire pas (sinon la pierre blanche paraît délavée, comme transparente).
 	colonne = Sprite2D.new()                                     # La colonne de lumière (prière)...
 	colonne.name = "Colonne"
 	colonne.texture = _colonne()
@@ -66,6 +67,7 @@ func construire() -> void:
 	lumiere.couleur_lumiere = COULEUR_LUEUR
 	lumiere.puissance = 0.55
 	lumiere.nuit_seulement = false                               # ... de jour comme de nuit (et dans les intérieurs sombres).
+	lumiere.eclaire = Lumiere.MASQUE_NORMAL                      # ... le sol et ce qui l'entoure, mais pas la statue elle-même.
 	lumiere.position = Vector2(16, -24)
 	add_child(lumiere)
 	sur_action = prier                                           # E = prier...

@@ -168,6 +168,8 @@ func test_chaque_sortie_a_un_retour() -> void:
 			var cible: Zone = load(s.zone_cible).instantiate()
 			lanceur.add_child(cible)
 			var retour := cible.get_children().any(func(n): return (n is Sortie and n.zone_cible == chemin) or (n is Maison and n.interieur == chemin))
+			if s.zone_cible == VillageEssai.CHEMIN and chemin.begins_with("res://jeu/essai/"):   # Un bac à sable retiré du village d'essai (08/12) :
+				retour = true                                    #   on y va par sa touche F ou le terminal ; sa sortie ramène quand même au village.
 			verifier(retour, "%s > %s : aucun chemin de retour depuis %s" % [chemin.get_file(), s.name, s.zone_cible.get_file()])
 			cible.free()
 		zone.free()

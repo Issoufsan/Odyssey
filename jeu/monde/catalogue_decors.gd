@@ -109,8 +109,8 @@ const DECORS := {
 		"bloque": RIEN, "ecarte": true},                                                          # On marche dedans (elle cache les pieds) ; elle s'écarte au passage.
 	"souche": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(391, 395, 50, 41)},   # Grosse souche avec ses racines.
 	"souche_petite": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(740, 582, 25, 19)},  # Petite souche.
-	"rondins": {"categorie": "vegetation", "image": MENUISIER, "region": Rect2(1, 388, 30, 24)},  # Deux rondins couchés.
-	"tas_de_rondins": {"categorie": "vegetation", "image": MENUISIER, "region": Rect2(70, 385, 53, 28), "cases": DEUX},  # Tas de rondins (2 cases).
+	"rondins": {"categorie": "vegetation", "image": MENUISIER, "region": Rect2(1, 388, 30, 24), "ombre": true},  # Deux rondins couchés (en biais : ombre de leur forme, pas une tache plate qui les ferait flotter).
+	"tas_de_rondins": {"categorie": "vegetation", "image": MENUISIER, "region": Rect2(70, 385, 53, 28), "cases": DEUX, "ombre": true},  # Tas de rondins (2 cases ; en biais : ombre de sa forme).
 	"rocher": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(834, 803, 28, 27),    # Rocher gris moyen.
 		"variantes": [Rect2(930, 846, 29, 44)]},                                                  # Variante 1 : rocher dressé.
 	"rocher_gros": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(866, 753, 61, 43),  # Gros rocher gris (2 cases).

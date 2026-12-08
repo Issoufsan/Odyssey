@@ -120,7 +120,8 @@
 5. ✅ **Gemini** : Tab qui complète les commandes du terminal ; barrière de l'énigme plus claire (rune + message).
 6. ⬜ **Sons à choisir sur le site** (approche d'un PNJ, fatigue) ; ❓ comment l'**endurance** s'améliore.
 7. ⬜ **Grand menu (Tab)** façon bulle + **barre rapide (T)** ; **F = porter / poser**.
-8. ⬜ Petits restes : ombre du tas de rondins, lueur de l'ange, fusion dans `main`.
+8. ✅ Petits restes : ombre du tas de rondins, lueur de l'ange ; ⬜ fusion dans `main`.
+9. ⬜ **Rapport du 08/12 (après-midi)** : panneau « Voyager » (tous les bacs à sable) ; tailles de texte des menus ; fenêtre « donner » (image + stats) ; message « pleine forme » caché par la fiche ; **tirer** une caisse (F) + **rune « remettre »** ; 🔨 Gemini : nom des objets au sol, nom du PNJ, Sept AB1.
 
 ## 🔨 5. OÙ ON EN EST (version 0.1 « Valcreux vivant »)
 
