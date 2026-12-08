@@ -12,6 +12,8 @@ for /d %%D in ("%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine
 if exist "%~dp0godot.exe" set "GODOT=%~dp0godot.exe"
 if not defined GODOT (echo Godot 4.7 introuvable. Installe-le : winget install GodotEngine.GodotEngine, ou mets godot.exe dans ce dossier. & pause & exit /b 1)
 rem 4) Refait la liste des scripts de Godot (sinon une nouvelle version peut refuser de demarrer).
+if not exist "%~dp0.godot\imported" echo PREMIERE FOIS : preparation des images et des sons (5 a 10 minutes). NE FERME PAS cette fenetre.
+if exist "%~dp0.godot\imported" echo Preparation du jeu (quelques secondes)...
 "%GODOT%" --headless --path "%~dp0." --editor --quit >nul 2>nul
 rem 5) Lance le jeu.
 start "" "%GODOT%" --path "%~dp0."
