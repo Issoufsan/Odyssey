@@ -118,7 +118,6 @@ func pousser(direction: Vector2i, delta: float) -> bool:
 	return true                                                  # Bloquée (mur, eau...) : il continue de forcer, sans rien dire.
 
 
-# Le joueur ne pousse plus (touche lâchée, autre direction libre...) : fin de l'effort.
 # Vrai si le héros est trop fatigué pour pousser (jauge vidée, pas encore remontée au tiers ; jamais en course infinie).
 func _trop_fatigue() -> bool:
 	if heros.endurance == null or TerminalDev.sprint_infini:
@@ -126,6 +125,60 @@ func _trop_fatigue() -> bool:
 	return heros.endurance.epuise
 
 
+# ------------------------------------------------------------------ TIRER (touche F)
+# Décision du 08/12 (une caisse poussée contre un mur restait coincée) : comme dans Zelda, on AGRIPPE la caisse
+# avec F (on la regarde, F tenu), puis on appuie dans le sens OPPOSÉ : après le même petit effort que pour pousser,
+# le héros recule d'une case (toujours tourné vers elle) et la caisse le suit. Même coût d'endurance que pousser ;
+# refusé si on est épuisé, si la case derrière le héros est prise (mur, eau, objet, sortie...).
+
+# F est tenu. direction = la flèche appuyée (ZERO = aucune). Renvoie VRAI si le héros agrippe une caisse
+# (il ne doit alors pas marcher) ; FAUX s'il n'y a rien à agripper (ou s'il appuie VERS la caisse : il pousse).
+func tirer(direction: Vector2i, delta: float) -> bool:
+	if porte != null or en_geste() or heros.zone == null:        # Les mains prises : on n'agrippe rien.
+		return false
+	var face := heros.regard                                     # Il agrippe ce qu'il regarde...
+	var objet = heros.zone.occupants.get(heros.case + face)
+	if not (objet is ObjetMobile and objet.poussable()) or objet.en_glisse:   # ... seulement une caisse au repos.
+		return false
+	if direction == face:                                        # Vers la caisse : c'est pousser (géré à part).
+		return false
+	heros.apparence.changer_pose("pousser")                      # Les mains sur la caisse.
+	if direction != -face:                                       # Pas de flèche (ou de côté) : il tient, sans tirer.
+		temps_poussee = 0.0
+		direction_poussee = Vector2i.ZERO
+		heros.apparence.arreter(face)
+		return true
+	if direction_poussee != direction:                           # Un nouvel effort de tirage :
+		direction_poussee = direction                            #   (l'endurance le compte comme « pousser »)
+		temps_poussee = 0.0
+		lourd_signale = false
+		heros.apparence.images_par_seconde = IMAGES_EFFORT       #   ses jambes forcent sur place, lentement.
+		heros.apparence.marcher(face)
+	temps_poussee += delta                                       # L'effort dure...
+	if temps_poussee < DELAI_POUSSEE:
+		return true
+	if _trop_fatigue():                                          # Épuisé : rien ne bouge.
+		if not lourd_signale:
+			lourd_signale = true
+			montrer_message(MESSAGE_FATIGUE)
+			Emotes.bulle_sur(heros, "💧", 1.2)
+		return true
+	var derriere: Vector2i = heros.case + direction              # La case où le héros recule :
+	if not heros.zone.est_libre(derriere, heros) or heros.zone.sortie_a(derriere) != null:   # prise (ou une sortie) :
+		return true                                              #   il tient la caisse, sans bouger.
+	heros.vitesse = ObjetMobile.VITESSE_GLISSE                   # Il recule au pas de la caisse...
+	if not heros.tenter_pas(direction):
+		return true
+	heros.regard = face                                          # ... toujours tourné vers elle (il recule),
+	heros.apparence.changer_pose("pousser")
+	heros.apparence.marcher(face)
+	objet.glisser(direction, heros)                              # ... et elle prend la case qu'il quitte.
+	temps_poussee = 0.0                                          # (pour la case suivante : un nouvel effort)
+	direction_poussee = Vector2i.ZERO
+	return true
+
+
+# Le joueur ne pousse plus (touche lâchée, autre direction libre...) : fin de l'effort.
 func relacher() -> void:
 	if direction_poussee == Vector2i.ZERO and (heros == null or heros.apparence == null or heros.apparence.pose != "pousser"):
 		return                                                   # Il ne poussait pas : rien à faire (le cas courant, très rapide).

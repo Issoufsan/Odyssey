@@ -366,7 +366,9 @@ func _appliquer_tailles() -> void:
 	if not is_inside_tree():                            # (Pas encore affiché : rien à mesurer.)
 		return
 	var ecran := get_viewport().get_visible_rect().size # La taille de l'écran du jeu.
-	ajustement = 1.0                                    # D'abord : la taille demandée.
+	var cle := "%s|%s" % [Reglages.taille_texte, ecran] # (une mesure par taille de texte et par taille d'écran)
+	ajustement = _ajustements_communs.get(cle, 1.0)     # D'abord : la taille déjà utilisée par les autres pages (rapport du 08/12 :
+	                                                    #   chaque page avait SA taille, le texte changeait d'une page à l'autre).
 	for _essai in 4:                                    # Au plus 4 essais pour trouver une taille qui tient.
 		_poser_tailles(ecran)                           # On pose les tailles...
 		_maj_selection()                                # (et les textes, pour bien mesurer)
@@ -376,6 +378,12 @@ func _appliquer_tailles() -> void:
 		if rapport >= 1.0:                              # Ça tient : c'est bon.
 			break
 		ajustement *= rapport * 0.97                    # Sinon : un peu plus petit, et on recommence.
+	_ajustements_communs[cle] = ajustement              # Retenue : toutes les pages gardent cette taille (jamais plus grande).
+
+
+# La taille commune des pages du menu, par taille de texte et d'écran (la plus petite qu'une page a demandée).
+# Le menu mesure sa page principale (la plus longue) dès l'ouverture : les autres pages prennent la même taille.
+static var _ajustements_communs := {}
 
 
 # Une taille d'interface prévue en « petit », pour le réglage actuel, réduite si le menu ne tient pas (jamais sous 6).

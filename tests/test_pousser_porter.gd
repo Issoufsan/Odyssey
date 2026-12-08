@@ -29,7 +29,7 @@ func _attendre(h: Heros, secondes: float, objets: Array = []) -> void:
 
 # Relâche toutes les touches utilisées (pour ne pas gêner les autres tests).
 func _relacher_touches() -> void:
-	for action in ["haut", "bas", "gauche", "droite", "courir"]:
+	for action in ["haut", "bas", "gauche", "droite", "courir", "agripper"]:
 		Input.action_release(action)
 
 
@@ -127,6 +127,34 @@ func test_fatigue_empeche_de_pousser() -> void:
 	Input.action_release("droite")
 	_attendre(h, 0.6, [caisse])
 	verifier(caisse.case_objet().x > 4, "Reposé : la caisse glisse de nouveau")
+	_relacher_touches()
+
+
+# Décision du 08/12 : TIRER. F tenu face à la caisse + flèche opposée : le héros recule d'une case (toujours tourné
+# vers elle) et la caisse le suit. Mur derrière le héros, ou héros épuisé : rien ne bouge.
+func test_tirer_une_caisse() -> void:
+	for cas in ["libre", "mur", "epuise"]:
+		var zone := creer_zone(12, 8, [Vector2i(2, 3)] if cas == "mur" else [])
+		var h := _heros(zone, Vector2i(3, 3), Vector2i.RIGHT)
+		var caisse := ObjetMobile.poser_mobile(zone, "caisse", Vector2i(4, 3), "caisse")
+		if cas == "epuise":
+			h.endurance.valeur = 0.0
+			h.endurance.epuise = true
+		Input.action_press("agripper")
+		Input.action_press("gauche")                              # On tire vers la gauche (la caisse est à droite).
+		_attendre(h, PousserPorter.DELAI_POUSSEE + 0.15, [caisse])
+		Input.action_release("gauche")
+		_attendre(h, 1.0, [caisse])
+		Input.action_release("agripper")
+		if cas == "libre":
+			egal(h.case, Vector2i(2, 3), "Tirer : le héros recule d'une case")
+			egal(caisse.case_objet(), Vector2i(3, 3), "Tirer : la caisse prend la case du héros")
+			egal(h.regard, Vector2i.RIGHT, "Tirer : le héros reste tourné vers la caisse")
+			egal(zone.occupants.get(Vector2i(3, 3)), caisse, "Tirer : la case de la caisse est bien prise par elle")
+		else:
+			egal(h.case, Vector2i(3, 3), "Tirer (%s) : le héros ne doit pas bouger" % cas)
+			egal(caisse.case_objet(), Vector2i(4, 3), "Tirer (%s) : la caisse ne doit pas bouger" % cas)
+		zone.free()
 	_relacher_touches()
 
 
@@ -430,4 +458,32 @@ func test_bac_a_sable_relie_au_village() -> void:
 	verifier(carte.rocher != null and carte.rocher.lourd(), "Le gros rocher est posé, et lourd")
 	verifier(carte.remise != null and carte.villageoise != null, "La porte et la villageoise sont là (refus en portant)")
 	var aide := AideEssai.texte_pour(carte)                       # Le cadre d'aide commun des bacs à sable :
-	verifier(aide.contains("pousser et porter") and aide.contains("R : tout remettre") and aide.contains("soulever / poser"), "Le nom du lieu et l'aide des touches sont affichés (vu : %s)" % aide)
+	verifier(aide.contains("pousser et porter") and aide.contains("R : remettre") and aide.contains("F tenu") and aide.contains("soulever / poser"), "Le nom du lieu et l'aide des touches sont affichés (vu : %s)" % aide)
+
+
+# Décision du 08/12 : la pierre à rune « Remettre » ramène la caisse de l'énigme à son départ (si sa place est libre).
+func test_rune_remet_la_caisse() -> void:
+	var carte = load("res://jeu/essai/bac_a_sable_pousser.tscn").instantiate()
+	lanceur.add_child(carte)
+	var rune: RuneRemise = carte.rune_remise
+	verifier(rune != null, "La pierre à rune n'est pas posée (place prise ?)")
+	if rune == null:
+		carte.free()
+		return
+	egal(rune.pierre.verbe_perso, "Remettre", "La pierre ne propose pas « [E] Remettre »")
+	var caisse: ObjetMobile = rune.caisses[0][0]
+	var depart: Vector2i = rune.caisses[0][1]
+	egal(rune.remettre(), RuneRemise.MESSAGE_RIEN, "Rien n'a bougé : la rune doit le dire")
+	verifier(caisse.glisser(Vector2i.RIGHT), "La caisse de l'énigme doit pouvoir glisser")
+	for i in 60:
+		caisse.avancer_glisse(1.0 / 60.0)
+	egal(caisse.case_objet(), depart + Vector2i.RIGHT, "La caisse a glissé d'une case")
+	carte.occuper(depart, carte)                                  # Quelque chose sur sa place de départ :
+	egal(rune.remettre(), RuneRemise.MESSAGE_GENE, "Place prise : la rune doit dire que quelque chose gêne")
+	egal(caisse.case_objet(), depart + Vector2i.RIGHT, "Place prise : la caisse ne bouge pas")
+	carte.liberer(depart, carte)                                  # Place libre :
+	egal(rune.remettre(), RuneRemise.MESSAGE_FAIT, "La rune doit remettre la caisse")
+	egal(caisse.case_objet(), depart, "La caisse est revenue à son départ")
+	egal(carte.occupants.get(depart), caisse, "Sa case de départ est de nouveau prise par elle")
+	verifier(not carte.occupants.has(depart + Vector2i.RIGHT), "L'ancienne case de la caisse est libre")
+	carte.free()

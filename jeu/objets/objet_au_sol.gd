@@ -77,9 +77,11 @@ func est_interactif() -> bool:
 	return true
 
 
-# Le nom affiché (« Pomme », « 3 Pommes »).
+# Le nom affiché (« Pomme », « 3 Pommes »), tiré du catalogue des objets.
 func nom_affiche() -> String:
-	return CatalogueObjets.nom(objet, nombre)
+	if nombre > 1:                                               # Plusieurs exemplaires : on montre le nombre devant le pluriel.
+		return "%d %s" % [nombre, CatalogueObjets.nom(objet, nombre)]
+	return CatalogueObjets.nom(objet, 1)                         # Un seul objet : son nom du catalogue.
 
 
 # L'animation : la lueur respire, l'objet flotte d'un pixel, l'étincelle scintille toutes les 3 secondes.

@@ -110,11 +110,18 @@ func test_nourrir_sept_avec_e() -> void:
 	monde.dialogue.texte.visible_characters = -1
 	monde.dialogue._montrer_choix()
 	monde.dialogue._choisir(0)                                         # Choix 0 : « Donner à manger ».
-	verifier(monde.dialogue.ouverte, "Le menu des aliments du sac s'ouvre")
-	verifier(monde.dialogue.choix.size() >= 2 and "Pomme" in str(monde.dialogue.choix[0]), "La pomme du sac est proposée")
-	monde.dialogue.texte.visible_characters = -1
-	monde.dialogue._montrer_choix()
-	monde.dialogue._choisir(0)                                         # Donne la pomme.
+	var sac := arbre().get_first_node_in_group("fenetre_inventaire") as FenetreInventaire
+	verifier(sac != null and sac.mode_cadeau(), "Rapport du 08/12 : le SAC (images + fiches) s'ouvre pour nourrir Sept")
+	if sac == null:
+		monde.free()
+		_raz()
+		return
+	var case_pomme := -1
+	for k in Sac.contenu.taille():                                     # (la case de la pomme)
+		var p = Sac.contenu.pile_a(k)
+		if p != null and p["id"] == "pomme":
+			case_pomme = k
+	sac.cliquer(FenetreInventaire.BAS, case_pomme)                     # Donne la pomme.
 	egal(Faim.faim_sept, 50.0 + Faim.apport("pomme"), "La faim de Sept remonte après le repas")
 	egal(Sac.compter("pomme"), 0, "La pomme donnée est retirée du sac")
 	verifier(monde.dialogue.ouverte, "Sept remercie le héros")

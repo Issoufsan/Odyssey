@@ -27,7 +27,7 @@ const COLONNE_BARRIERE := 2                                         # La barriè
 const MESSAGE_BARRIERE_FERMEE := "Fermé. La même rune est gravée sur le bouton au sol."
 
 # Les touches de ce bac à sable : toujours affichées en haut à droite, avec le nom du lieu (cadre commun aide_essai.gd).
-const AIDE_ESSAI := "Marche contre une caisse · E : soulever / poser\nCaisse sur le bouton : l'enclos s'ouvre · R : tout remettre"
+const AIDE_ESSAI := "Marche contre une caisse · F tenu + recule : tirer · E : soulever / poser\nCaisse sur le bouton : l'enclos s'ouvre · pierre à rune ou R : remettre"
 
 var caisses: Array[ObjetMobile] = []         # Les caisses (pour les tests).
 var portables: Array[ObjetMobile] = []       # Les objets portables.
@@ -35,6 +35,8 @@ var rocher: ObjetMobile                      # Le gros rocher.
 var bouton: BoutonSol                        # Le bouton au sol de l'énigme.
 var barriere: Decor                          # La barrière (le portail de l'enclos), qui s'ouvre avec le bouton.
 var rune_barriere: RuneBarriere              # La petite rune dessinée sur le battant de la barrière.
+var rune_remise: RuneRemise                  # La pierre à rune « Remettre » : la caisse de l'énigme revient au départ.
+const CASE_RUNE_REMISE := Vector2i(18, 13)  # Sa place : sur l'herbe, au-dessus du départ de la caisse de l'énigme (loin de la mare).
 var remise: Maison                           # La remise (sa porte sert à tester le refus en portant).
 var villageoise: Pnj                         # La villageoise (pareil).
 
@@ -92,7 +94,7 @@ func _lieux() -> void:
 	villageoise.position = Vector2(10, 9) * Personnage.TAILLE_CASE
 	add_child(villageoise)
 	var panneau := Decor.poser(self, "panneau", Vector2i(3, 13), 0)   # Le panneau d'aide.
-	panneau.texte_perso = "Pousse les caisses en marchant contre elles. E devant un seau ou un sac pour le soulever, E pour le poser. En portant, on marche plus lentement et on ne peut ni entrer ni parler."
+	panneau.texte_perso = "Pousse les caisses en marchant contre elles. E devant un seau ou un sac pour le soulever, E pour le poser. F (tenu) face à une caisse + flèche opposée : la tirer. Caisse coincée : la pierre à rune la remet au départ. En portant, on marche plus lentement et on ne peut ni entrer ni parler."
 
 
 # Les caisses à pousser, les objets à porter et le gros rocher.
@@ -118,6 +120,8 @@ func _enigme() -> void:
 			rune_barriere.name = "RuneBarriere"
 			barriere.add_child(rune_barriere)
 	ObjetAuSol.poser_objet(self, "pomme", Vector2i(25, 4), "enigme_pomme")   # La récompense, dans l'enclos.
+	var caisse_enigme = occupants.get(CASE_CAISSE_ENIGME)          # La caisse de l'énigme (posée avant, dans _objets)...
+	rune_remise = RuneRemise.poser(self, CASE_RUNE_REMISE, [caisse_enigme])   # ... et la pierre qui la remet au départ.
 
 
 # Le bouton est enfoncé : la barrière se déverrouille (le passage du milieu est libre, le battant s'ouvre quand on arrive).

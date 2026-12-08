@@ -16,7 +16,7 @@ const LARGEUR := 30                                                    # Largeur
 const HAUTEUR := 20                                                    # Hauteur en cases.
 const DEPART := Vector2i(1, 11)                                        # Case d'arrivée depuis le village d'essai.
 const CASE_SEPT := Vector2i(15, 9)                                     # Place de Sept près du feu de camp.
-const APPARENCE_SEPT := "res://assets/graphismes/lpc/personnages/pnj/sana/standard"   # Dessin provisoire pour Sept.
+const APPARENCE_SEPT := "res://assets/graphismes/lpc/personnages/pnj/sept/standard"   # Apparence choisie pour Sept (AB1).
 
 # Les touches de ce bac à sable (affichées par aide_essai.gd sous les cœurs).
 const AIDE_ESSAI := "M : manger du sac · E sur Sept : nourrir · 1 : faim −25 · 2 : faim à 0 · R : réinitialiser"
@@ -264,20 +264,21 @@ class CompagneSept:
 		if aliments.is_empty():                                        # Rien dans le sac :
 			monde.dialogue.ouvrir(["Tu n'as rien à manger dans ton sac... Il y a des pommes au sol et un coffre juste à droite !"], nom_affiche)
 			return
-		var choix: Array = []
-		for a in aliments:
-			choix.append("%s (×%d) : +%d faim" % [a["nom"], a["n"], int(a["faim"])])
-		choix.append("Annuler")
-		monde.dialogue.ouvrir(["Que veux-tu me donner ? (Ma faim : %d/100)" % Faim.afficher_valeur(Faim.faim_sept)], nom_affiche, choix)
-		monde.dialogue.choisi.connect(_sur_aliment_choisi.bind(aliments, monde), CONNECT_ONE_SHOT)
+		var pas_nourriture: Array = []                                 # Le sac s'ouvre (images + fiches, rapport du 08/12) ;
+		for k in Sac.contenu.taille():                                 #   seuls les aliments peuvent être donnés.
+			var p = Sac.contenu.pile_a(k)
+			if p != null and not Faim.est_nourriture(str(p["id"])):
+				pas_nourriture.append(str(p["id"]))
+		monde.dialogue.fini.disconnect(fin_de_discussion)              # (la discussion continue avec le sac)
+		FenetreInventaire.choisir_cadeau(monde, nom_affiche, _sur_aliment_choisi.bind(monde), pas_nourriture)
 
 	# Donne l'aliment choisi à Sept et montre sa réaction.
-	func _sur_aliment_choisi(index: int, aliments: Array[Dictionary], monde: Monde) -> void:
-		if index < 0 or index >= aliments.size():                      # « Annuler » : fini.
+	func _sur_aliment_choisi(id_aliment: String, monde: Monde) -> void:
+		if id_aliment == "":                                           # Annulé (Échap) : fini.
+			fin_de_discussion()
 			return
-		var a: Dictionary = aliments[index]
 		var avant := Faim.faim_sept
-		if Faim.nourrir_sept(a["id"]):
+		if Faim.nourrir_sept(id_aliment):
 			en_discussion = true
 			monde.dialogue.fini.connect(fin_de_discussion, CONNECT_ONE_SHOT)
 			emote("♥", 1.8)                                            # Cœur de gratitude au-dessus de Sept.

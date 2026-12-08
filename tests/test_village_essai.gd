@@ -73,6 +73,27 @@ func test_touches_f1_f2_f12() -> void:
 
 # ------------------------------------------------------------------ SORTIES : ALLER ET RETOUR
 
+# Demande du 08/12 : le panneau d'accueil ouvre « Voyager » (tous les bacs à sable) ; choisir un lieu y emmène.
+func test_voyager_vers_un_bac_a_sable() -> void:
+	var monde := _monde()                                     # Le héros arrive comme avec F2, devant le panneau.
+	egal(monde.heros.verbe_action(monde.heros.cible_devant()), "Voyager", "Le panneau d'accueil ne propose pas « [E] Voyager »")
+	verifier(monde.heros.interagir(), "E ne fait rien devant le panneau d'accueil")
+	var f := arbre().get_first_node_in_group("fenetre_voyage") as FenetreVoyage
+	verifier(f != null, "La fenêtre « Voyager » ne s'ouvre pas")
+	if f == null:
+		monde.free()
+		return
+	egal(f.lieux.size(), TerminalDev.BACS.size(), "La fenêtre ne montre pas tous les bacs à sable")
+	for i in f.lieux.size():                                  # On choisit « Pousser et porter »...
+		if f.lieux[i][1] == "pousser":
+			f.choix = i
+	f.partir()                                                # ... et on part.
+	var ok: bool = await _attendre(func(): return _carte(monde) == TerminalDev.BACS["pousser"][0] and not monde.en_voyage)
+	verifier(ok, "« Voyager » n'emmène pas au bac à sable choisi (carte : %s)" % _carte(monde))
+	verifier(not arbre().paused, "Le jeu reste en pause après le voyage")
+	monde.free()
+
+
 # Rapport du 08/12 (village trop chargé) : les essais finis n'ont plus de sortie au village (touches F5-F10 à la place).
 func test_essais_finis_retires_du_village() -> void:
 	var z: VillageEssai = load(VILLAGE).instantiate()

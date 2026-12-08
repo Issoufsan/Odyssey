@@ -65,11 +65,16 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
 
 ## ✏️ PROCHAIN RAPPORT (écris ici)
 
+- Le son lorsqu'on ramasse des objet est la meme pour tous les objets, à ameliorer
+
+Tester les denses forets. Diferets zones et objets qu'on verra au long du ch1. (legendes : Chpitre numero = ex: CH1, Hisoire reverance H1, etc.
+)
+
 - Le changement de la taille du texe n'est plus necesaire dans le bac à sable, revois les choses que on peux enlever dans la bac au sable, il commence à étre surchargé.
   → ✅ Panneau retiré (réglage : Échap > Réglages). Ton choix : 6 sorties retirées (horaires, scènes, émotes, météo, sauvegarde, dialogues : finis et dans le jeu ; F5-F10 ou terminal `aller bac`). Gardés : bac à sable principal, combat, boutique, pousser, faim, compagnons.
 
 - Dans les menus du jeu, principal, les talles du texte ne sont pas coherentes selon le menu
-  → ⬜ Prochaine étape (je compare chaque menu sur captures).
+  → ✅ Vu sur captures : chaque page se réduisait à sa façon pour tenir dans l'écran (74 %, 81 %, 100 %). Maintenant toutes les pages gardent la même taille. Test ajouté.
 
 - Quand on pousse un objet, quand le hero est fatigué, il continue quand meme à pousser, à changer
   → ✅ Épuisé : « Trop fatigué… » + goutte de sueur, la caisse ne bouge plus ; il repousse quand la jauge remonte au tiers (comme la course). Test ajouté.
@@ -78,22 +83,22 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
   → ✅ Vu sur la grille : la caisse de démonstration était posée SUR un bord de mare (case avec un coin d'eau). Maintenant aucun objet ne peut arriver sur une case qui montre de l'eau, et la caisse est sur l'herbe. Nouveau test : chaque case d'eau de la mare refuse un objet (vérifié : il échoue si on remet le bug).
 
 - Quand on pousse un objet jusqu'à un mur, on ne peux pas le reculer, comment cela marche sur les otres jeu, propose des solutions.
-  → ✅ Ton choix : **tirer** (F devant la caisse, reculer) + **rune « remettre »** dans les énigmes. Pas de remise en place partout (tu as raison : dans un village, ça se verrait). ⬜ À coder au bac à sable pousser.
+  → ✅ Ton choix, fait : **tirer** (F tenu face à la caisse + flèche opposée ; coûte de l'endurance) + **pierre à rune « Remettre »** à côté de l'énigme. Pas de remise en place partout (tu as raison : dans un village, ça se verrait).
 
 - Les objets qu'on ramasse au sol, on devrais voir le nom, et pas "ramasser" ou les deux?
-  → 🔨 Les deux : « [E] Ramasser : Pomme » (Gemini, en cours).
+  → ✅ Les deux : « [E] Ramasser : Pomme » (Gemini, relu).
 
 - Lorsqu'on veux parler à un pnj, c'est normal on ne vois pas son nom? 
-  → 🔨 Non : son nom s'affichera en haut de la boîte (Gemini, en cours).
+  → ✅ Son nom est en titre en haut de la boîte (Gemini, relu).
 
 - Sept n'as pas la mème aparance choisi.
-  → 🔨 Gemini met l'apparence AB1 partout.
+  → ✅ AB1 (Gemini, vérifié côte à côte avec ton choix).
 
 - Quand on veux donner un objet à un perso, il faut l'aspect de l'opject, et ses stats, donc à revoir.
-  → ⬜ Prochaine étape (fenêtre « donner » avec l'image et les stats).
+  → ✅ Donner à Lysa ou nourrir Sept ouvre maintenant le SAC : on voit l'image et la fiche (effets) de chaque objet, on clique pour donner, Échap pour annuler.
 
 - Lorsque je veux utiliser un objet (manger), message qui dit que je suis en plein forme, s'afiche, sauf que les details de l'objet le cache une grand partie.
-  → ⬜ Prochaine étape.
+  → ✅ Pendant un message, la fiche de l'objet s'efface (elle revient après 3 s).
 
 #TERMINAL DEV
 - Dans le terminal de dev, on ne peux pas avoir de l'xp, supprimer le perso qui sert à ça dans le bac à sable, et mettres ça dans le terminal.
@@ -101,6 +106,6 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
   → ✅ (Gemini, relu) Terminal : `xp 150`, `xp zero`, `sprint`, `force`, `invincible`, `dieu` (les trois). Maître d'armes retiré du bac à sable combat.
 
 - On ne peux pas se téléporter sur les diferets bac à sables, surtout que maintenant il en à pleins, ça prend du temps de devoir marcher à chaque fois, et que les touches Fnumero ne sufficent plus
-  → ⬜ Juste après : un panneau « Voyager » au village d'essai (liste de TOUS les bacs à sable, on choisit, on y est) + `aller bac` complété.
+  → ✅ Le panneau d'accueil du village d'essai (devant toi en arrivant avec F2) : « [E] Voyager », liste de TOUS les bacs à sable. `aller bac faim` / `compagnons` ajoutés au terminal.
 
 

@@ -130,7 +130,7 @@ func test_ramasser_une_seule_fois() -> void:
 		return
 	egal(h.cible_devant(), pomme, "Le héros ne voit pas la pomme devant lui")
 	h._maj_indice()
-	egal(h.etiquette.verbe.text, "Ramasser", "Face à un objet par terre : « Ramasser »")
+	egal(h.etiquette.verbe.text, "Ramasser : Pomme", "Face à un objet par terre : « Ramasser : Pomme »")
 	verifier(h.interagir(), "E ne fait rien face à la pomme")
 	egal(Sac.compter("pomme"), 1, "La pomme n'est pas dans le sac")
 	verifier(_objet(monde, "pomme") == null, "La pomme est toujours par terre")

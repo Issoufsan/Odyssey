@@ -191,18 +191,18 @@ func test_page_etapes() -> void:
 # « Réglages » : la taille du texte et le zoom changent (et le menu suit la taille du texte).
 func test_page_reglages() -> void:
 	var sauve := [Reglages.taille_texte, Reglages.zoom]                   # Les réglages d'avant (rendus à la fin).
-	Reglages.changer_taille_texte("normal")                               # (On part de « normal ».)
+	Reglages.changer_taille_texte("petit")                                # (On part de « petit » : en « grand », le menu touche déjà les bords de l'écran.)
 	var jeu := _jeu()
 	await arbre().process_frame
 	var menu: MenuDepart = jeu.menu
-	var taille_avant: int = menu.boutons[0].get_theme_font_size("font_size")   # La police des choix en « normal ».
+	var taille_avant: int = menu.boutons[0].get_theme_font_size("font_size")   # La police des choix en « petit ».
 	menu.activer(_numero(menu, "reglages"))                               # La page des réglages.
 	egal(menu.page, "reglages", "« Réglages » n'ouvre pas sa page")
 	egal(menu.entrees[menu.choix]["id"], "taille_texte", "La page des réglages ne commence pas par la taille du texte")
 	_touche(KEY_RIGHT)                                                    # Droite : la taille suivante.
 	await arbre().process_frame
-	egal(Reglages.taille_texte, "grand", "Droite ne change pas la taille du texte")
-	verifier(menu.boutons[0].text.contains("Grand"), "Le choix ne montre pas la nouvelle taille (« %s »)" % menu.boutons[0].text)
+	egal(Reglages.taille_texte, "normal", "Droite ne change pas la taille du texte")
+	verifier(menu.boutons[0].text.contains("Normal"), "Le choix ne montre pas la nouvelle taille (« %s »)" % menu.boutons[0].text)
 	verifier(menu.boutons[0].get_theme_font_size("font_size") > taille_avant, "Le menu ne suit pas la taille du texte")
 	menu.deplacer(1)                                                      # Le zoom...
 	var zoom_avant := Reglages.zoom
@@ -326,4 +326,23 @@ func test_cadre_ne_change_pas_de_largeur() -> void:
 			var texte := police.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x
 			verifier(texte <= b.custom_minimum_size.x, "Le texte « %s » dépasse de son bouton" % b.text)
 	egal(largeurs.min(), largeurs.max(), "La largeur du cadre change selon le choix")
+	_remettre()
+
+
+# Rapport du 08/12 : la taille du texte changeait d'une page du menu à l'autre (chaque page se réduisait à sa façon
+# pour tenir dans l'écran). Maintenant toutes les pages gardent la même taille (titre et choix).
+func test_meme_taille_sur_toutes_les_pages() -> void:
+	var jeu := _jeu()
+	await arbre().process_frame
+	var menu: MenuDepart = jeu.menu
+	MenuDepart._ajustements_communs.clear()                               # (on repart de zéro)
+	menu._appliquer_tailles()                                             # La page principale, mesurée...
+	var titre: int = menu.titre.get_theme_font_size("font_size")         # ... sa taille de titre...
+	var choix: int = menu.boutons[0].get_theme_font_size("font_size")    # ... et de choix.
+	menu.ajustement = 1.0                                                 # (une page plus courte voudrait grandir...)
+	for p in ["reglages", "son", "charger", "etapes"]:                    # Chaque autre page :
+		menu.afficher_page(p)
+		await arbre().process_frame
+		egal(menu.titre.get_theme_font_size("font_size"), titre, "Page « %s » : le titre n'a pas la même taille" % p)
+		egal(menu.boutons[0].get_theme_font_size("font_size"), choix, "Page « %s » : les choix n'ont pas la même taille" % p)
 	_remettre()

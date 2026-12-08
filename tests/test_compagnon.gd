@@ -192,6 +192,15 @@ func test_parler_dialogue_et_affinite() -> void:
 	_raz()
 
 
+# La case du sac où se trouve cet objet (-1 sinon).
+func _case(inventaire: Inventaire, id: String) -> int:
+	for i in inventaire.taille():
+		var p = inventaire.pile_a(i)
+		if p != null and p["id"] == id:
+			return i
+	return -1
+
+
 # 6. « Donner un objet » depuis le sac : réaction ♥ (aimé) et 💢 (refusé) selon l'objet.
 func test_donner_objet() -> void:
 	_raz()
@@ -207,11 +216,14 @@ func test_donner_objet() -> void:
 	monde.dialogue.texte.visible_characters = -1
 	monde.dialogue._montrer_choix()
 	monde.dialogue._choisir(1)                                         # Choix 1 : « Donner un objet ».
-	verifier(monde.dialogue.ouverte, "Le menu des cadeaux du sac s'ouvre")
-	verifier("Couteau" in str(monde.dialogue.choix[0]), "Le couteau du sac est proposé")
-	monde.dialogue.texte.visible_characters = -1
-	monde.dialogue._montrer_choix()
-	monde.dialogue._choisir(0)                                         # Offre le couteau.
+	var sac := arbre().get_first_node_in_group("fenetre_inventaire") as FenetreInventaire
+	verifier(sac != null and sac.mode_cadeau(), "Rapport du 08/12 : le SAC (images + fiches) s'ouvre pour choisir le cadeau")
+	if sac == null:
+		monde.free()
+		return
+	verifier(sac.titre_sac.text.contains("Lysa"), "Le titre du sac ne dit pas à qui on donne")
+	sac.cliquer(FenetreInventaire.BAS, _case(Sac.contenu, "couteau"))   # Offre le couteau (clic sur sa case).
+	verifier(not sac.is_inside_tree(), "Le sac reste ouvert après le choix")
 	egal(Amitie.de("Lysa"), 6, "Donner un couteau augmente l'affinité de Lysa à 6")
 	egal(Sac.compter("couteau"), 0, "Le couteau offert est retiré du sac")
 	egal(_bulle(lysa), "♥", "Lysa réagit avec ♥ au couteau")
@@ -222,9 +234,8 @@ func test_donner_objet() -> void:
 	monde.dialogue.texte.visible_characters = -1
 	monde.dialogue._montrer_choix()
 	monde.dialogue._choisir(1)                                         # « Donner un objet ».
-	monde.dialogue.texte.visible_characters = -1
-	monde.dialogue._montrer_choix()
-	monde.dialogue._choisir(0)                                         # Offre le fromage (seul objet restant).
+	sac = arbre().get_first_node_in_group("fenetre_inventaire") as FenetreInventaire
+	sac.cliquer(FenetreInventaire.BAS, _case(Sac.contenu, "fromage"))  # Offre le fromage.
 	egal(Amitie.de("Lysa"), 5, "Donner du fromage baisse l'affinité de Lysa à 5")
 	egal(Sac.compter("fromage"), 1, "Le fromage refusé reste dans le sac")
 	egal(_bulle(lysa), "💢", "Lysa réagit avec 💢 au fromage")

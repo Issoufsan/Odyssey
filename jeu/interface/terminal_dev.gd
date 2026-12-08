@@ -63,6 +63,8 @@ const BACS := {
 	"pousser": ["res://jeu/essai/bac_a_sable_pousser.tscn", Vector2i(1, 11), Vector2i.RIGHT],
 	"interieur": ["res://jeu/essai/bac_a_sable_interieur.tscn", Vector2i(-1, -1), Vector2i.UP],
 	"donjon": ["res://jeu/essai/bac_a_sable_sauvegarde_donjon.tscn", Vector2i(-1, -1), Vector2i.UP],
+	"faim": ["res://jeu/essai/bac_a_sable_faim.tscn", Vector2i(1, 11), Vector2i.RIGHT],
+	"compagnons": ["res://jeu/essai/bac_a_sable_compagnons.tscn", Vector2i(1, 11), Vector2i.RIGHT],
 }
 
 # Réglages de confort et de triche en développement (jamais sauvegardés).

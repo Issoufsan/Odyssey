@@ -44,7 +44,8 @@ const LETTRES_PAR_BLIP := 2         # Un blip toutes les 2 lettres (style Animal
 
 var cadre: PanelContainer           # Le cadre de la boîte.
 var portrait: TextureRect           # La place du PORTRAIT de celui qui parle (plus tard ; caché pour l'instant).
-var nom: Label                      # Le nom de celui qui parle.
+var nom: Label                      # Le nom de celui qui parle (titre en haut de la boîte).
+var separateur_nom: ColorRect       # Fin trait doré sous le titre (caché quand il n'y a pas de nom).
 var texte: RichTextLabel            # Le texte.
 var suite: Label                    # Le petit triangle « suite ».
 var bas: MarginContainer            # Le bas de la boîte : le triangle OU les réponses (au même endroit).
@@ -90,8 +91,15 @@ func _ready() -> void:
 	colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL  # Le texte prend toute la place qui reste.
 	rangee.add_child(colonne)
 	nom = Label.new()
-	nom.add_theme_color_override("font_color", Color(0.95, 0.8, 0.45))
+	nom.add_theme_color_override("font_color", Color(0.95, 0.8, 0.45))   # Couleur dorée du titre.
+	nom.add_theme_constant_override("outline_size", 2)                   # Contour sombre pour détacher le titre.
+	nom.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.08, 0.95))
 	colonne.add_child(nom)
+	separateur_nom = ColorRect.new()                                     # Ligne dorée discrète sous le nom.
+	separateur_nom.custom_minimum_size.y = 1.0
+	separateur_nom.color = Color(0.78, 0.64, 0.38, 0.45)
+	separateur_nom.visible = false
+	colonne.add_child(separateur_nom)
 	texte = RichTextLabel.new()
 	texte.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	texte.scroll_active = false
@@ -205,8 +213,9 @@ func ouvrir(lignes: Array, qui := "", reponses: Array = [], vus: Array = []) -> 
 	choix_vus = vus
 	choix_fait = -1                                           # Aucune réponse choisie pour l'instant.
 	index = 0
-	nom.text = qui
+	nom.text = qui                                            # Le nom en haut de la boîte (titre).
 	nom.visible = qui != ""
+	separateur_nom.visible = qui != ""                        # Le trait sous le titre suit sa visibilité.
 	ouverte = true
 	_ouverte_depuis = Engine.get_process_frames()
 	_reserver_bas()                                           # La place des réponses (ou pas).

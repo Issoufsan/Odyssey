@@ -237,8 +237,11 @@ func test_utiliser_une_potion() -> void:
 	Sac.ajouter("potion_soin", 2)
 	var f := FenetreInventaire.ouvrir(monde)
 	await arbre().process_frame
+	f.curseur = [B, 0]                                         # (le curseur sur la potion : sa bulle d'info s'affiche)
 	f.utiliser(B, 0)
 	egal(Sac.compter("potion_soin"), 2, "En pleine forme, la potion ne doit pas être bue")
+	f._maj_bulle()
+	verifier(not f.bulle.visible, "Rapport du 08/12 : la bulle de l'objet cache le message « pleine forme »")
 	EtatHeros.pv = 30
 	f.utiliser(B, 0)
 	egal(EtatHeros.pv, 50, "La potion doit rendre 20 PV")

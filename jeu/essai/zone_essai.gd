@@ -60,9 +60,12 @@ func _ready() -> void:
 		if occupants[c] == self:
 			occupants.erase(c)
 	if avec_pnj:
-		var noms := ["bram", "mira", "lena", "roland"]
+		var noms := ["bram", "mira", "lena", "roland"]        # Dossiers d'apparence des PNJ d'essai.
+		var affiches := ["Bram", "Mira", "Léna", "Roland"]    # Noms affichés dans la boîte de dialogue.
 		for i in noms.size():
-			var p := Pnj.new()
+			var p := Pnj.new()                                # Un PNJ d'essai...
+			p.name = affiches[i]                              # ... son nom de nœud,
+			p.nom_affiche = affiches[i]                       # ... et son nom affiché comme titre.
 			p.dossier_apparence = "res://assets/graphismes/lpc/personnages/pnj/%s/standard" % noms[i]
 			p.position = Vector2(6 + i * 4, hauteur / 2 + 2) * Personnage.TAILLE_CASE
 			add_child(p)

@@ -46,10 +46,10 @@ static func poser_mobile(z: Zone, type_decor: String, c: Vector2i, sorte_objet: 
 
 # Vrai si un objet peut arriver sur cette case (en glissant ou posé par le héros) :
 # dans la carte, pas d'obstacle ni d'eau, personne ni rien dessus, et pas une sortie (on ne bouche jamais un passage).
-static func case_libre_pour_objet(z: Zone, c: Vector2i) -> bool:
+static func case_libre_pour_objet(z: Zone, c: Vector2i, qui: Node = null) -> bool:
 	if z == null:                                                # Pas de carte : non.
 		return false
-	if not z.est_libre(c):                                       # Hors carte, mur, objet, villageois, eau (l'eau est « occupée ») :
+	if not z.est_libre(c, qui):                                  # (qui : celui qui libère la case en ce moment, le héros qui tire)                                       # Hors carte, mur, objet, villageois, eau (l'eau est « occupée ») :
 		return false                                             #   non.
 	var eau := z.get_node_or_null("Eau") as TileMapLayer         # Le calque de l'eau de la carte (s'il y en a un) :
 	if eau and eau.get_cell_source_id(c) != -1:                  #   même un bord de mare (un seul coin d'eau) : non,
@@ -88,12 +88,13 @@ func case_objet() -> Vector2i:
 
 # Fait glisser l'objet d'une case dans cette direction. Renvoie vrai si la glissade commence.
 # Refusé : objet lourd ou portable, glissade déjà en cours, case d'arrivée pas libre.
-func glisser(direction: Vector2i) -> bool:
+# qui : quelqu'un qui quitte la case d'arrivée en même temps (le héros qui TIRE la caisse : elle prend sa place).
+func glisser(direction: Vector2i, qui: Node = null) -> bool:
 	if not poussable() or en_glisse or zone == null:             # Pas une caisse, ou déjà en route : non.
 		return false
 	var depart := case_objet()                                   # Sa case...
 	var arrivee := depart + direction                            # ... et celle d'à côté.
-	if not case_libre_pour_objet(zone, arrivee):                 # Mur, eau, objet, villageois, sortie : elle ne bouge pas.
+	if not case_libre_pour_objet(zone, arrivee, qui):            # Mur, eau, objet, villageois, sortie : elle ne bouge pas.
 		return false
 	_changer_case(depart, arrivee)                               # Il quitte sa case et réserve TOUT DE SUITE l'arrivée
 	en_glisse = true                                             #   (le héros peut entrer derrière lui dans la case libérée).

@@ -212,7 +212,9 @@ func _process(delta: float) -> void:
 	_maj_indice()
 	if not en_mouvement and not bloque():     # Entre deux pas (et pas pendant un passage) :
 		var direction := lire_direction()
-		if direction != Vector2i.ZERO:
+		if Input.is_action_pressed("agripper") and pousser_porter.tirer(direction, delta):   # F tenu face à une caisse : il l'agrippe (et la tire).
+			pass
+		elif direction != Vector2i.ZERO:
 			_regler_vitesse()
 			if not pousser_porter.pousser(direction, delta):   # Une caisse devant ? Il la pousse (effort, puis elle glisse).
 				tenter_pas(direction)                          # Sinon : un pas normal.
@@ -229,6 +231,8 @@ func _continuer() -> bool:
 	var direction := lire_direction()
 	if direction == Vector2i.ZERO:
 		return false
+	if Input.is_action_pressed("agripper") and apparence.pose == "pousser":   # Il vient de tirer une caisse : il s'arrête
+		return false                                           #   (la case suivante demande un nouvel effort).
 	if pousser_porter.porte == null and apparence.pose == "pousser":   # Il vient de suivre une caisse :
 		pousser_porter.relacher()                              #   les bras reviennent (sinon il marcherait bras tendus).
 	_regler_vitesse()
@@ -312,8 +316,8 @@ func verbe_action(cible: Node) -> String:
 		return "Combattre"
 	if cible is Pnj:
 		return "Parler"
-	if cible is ObjetAuSol:                                      # Un objet par terre.
-		return "Ramasser"
+	if cible is ObjetAuSol:                                      # Un objet par terre : son nom vient du catalogue.
+		return "Ramasser : " + cible.nom_affiche()
 	if cible is ObjetMobile and cible.portable():                # Un pot, un seau, un sac : on peut le soulever.
 		return "Soulever"
 	if cible is Rangement:                                       # « Ouvrir » un coffre, « Fouiller » une bibliothèque.

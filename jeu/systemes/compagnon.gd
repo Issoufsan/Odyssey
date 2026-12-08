@@ -308,29 +308,22 @@ func _sur_choix_menu(index: int, monde: Monde, heros: Personnage) -> void:
 			monde.dialogue.ouvrir(["Entendu. Je garde la position ici."], nom_compagnon)
 
 
-# Ouvre la liste des objets du sac à offrir au compagnon.
+# Ouvre le SAC en mode « donner » (rapport du 08/12 : on voit l'image et la fiche de chaque objet, pas une liste de mots).
 func _ouvrir_menu_cadeau(monde: Monde, heros: Personnage) -> void:
-	var cadeaux := objets_a_donner()           # Les objets disponibles dans le sac.
-	if cadeaux.is_empty():                     # Aucun objet à offrir :
+	if objets_a_donner().is_empty():           # Aucun objet à offrir :
 		monde.dialogue.fini.connect(fin_de_discussion, CONNECT_ONE_SHOT)
 		monde.dialogue.ouvrir(["Ton sac ne contient rien à m'offrir. Ouvre le coffre ou ramasse un objet par terre."], nom_compagnon)
 		return
-	var choix: Array = []                      # Les lignes du menu de choix.
-	for c in cadeaux:
-		var libelle := "%s (×%d)" % [c["nom"], c["n"]] if int(c["n"]) > 1 else str(c["nom"])
-		choix.append(libelle)
-	choix.append("Annuler")                    # Dernière option pour fermer sans donner.
-	monde.dialogue.fini.connect(fin_de_discussion, CONNECT_ONE_SHOT)
-	monde.dialogue.ouvrir(["Que veux-tu me donner ?"], nom_compagnon, choix)
-	monde.dialogue.choisi.connect(_sur_cadeau_choisi.bind(cadeaux, monde, heros), CONNECT_ONE_SHOT)
+	FenetreInventaire.choisir_cadeau(monde, nom_compagnon, _sur_cadeau_choisi.bind(monde, heros), OBJETS_EXCLUS)
 
 
-# Applique le don choisi et montre la réaction du compagnon.
-func _sur_cadeau_choisi(index: int, cadeaux: Array[Dictionary], monde: Monde, heros: Personnage) -> void:
-	if index < 0 or index >= cadeaux.size():   # « Annuler » ou fermeture :
-		return                                 #   fini (fin_de_discussion déjà appelée).
+# Applique le don choisi dans le sac ("" = annulé) et montre la réaction du compagnon.
+func _sur_cadeau_choisi(id_objet: String, monde: Monde, heros: Personnage) -> void:
+	if id_objet == "":                         # Annulé (Échap) : la discussion est finie.
+		fin_de_discussion()
+		return
 	super.parler(heros)                        # Garde le compagnon en discussion pendant sa réponse.
-	var res := recevoir_cadeau(str(cadeaux[index]["id"]))   # Applique affinité + émote.
+	var res := recevoir_cadeau(id_objet)       # Applique affinité + émote.
 	monde.dialogue.fini.connect(fin_de_discussion, CONNECT_ONE_SHOT)
 	monde.dialogue.ouvrir([str(res["texte"])], nom_compagnon)
 

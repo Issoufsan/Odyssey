@@ -66,6 +66,10 @@ var page_texte: Label
 var page_pied: Label
 var cases_haut: Array = []             # Les cases dessinées du haut.
 var cases_sac: Array = []              # Les cases dessinées du sac.
+# MODE « DONNER » (rapport du 08/12 : pour offrir un objet, on doit voir son image et sa fiche, pas une liste de mots) :
+var sur_cadeau := Callable()           # Appelée avec l'identifiant de l'objet choisi ("" = annulé). Vide = fenêtre normale.
+var pour_qui := ""                     # À qui on donne (« Lysa »), pour le titre.
+var exclus: Array = []                 # Les objets qu'on ne peut pas donner.
 
 
 # Ouvre la fenêtre (une seule à la fois). rangement = null : seulement le sac.
@@ -78,6 +82,25 @@ static func ouvrir(parent: Node, r: Rangement = null) -> FenetreInventaire:
 		Sons.jouer_effet("sac_ouvrir")
 	parent.add_child(f)                                          # ... affichée.
 	return f                                                     # Renvoyée.
+
+
+# Ouvre le sac pour CHOISIR un objet à donner à quelqu'un : on voit l'image et la fiche de chaque objet.
+# E / clic sur un objet : il est choisi (quand_choisi(id)) et la fenêtre se ferme ; Échap : quand_choisi("").
+static func choisir_cadeau(parent: Node, qui: String, quand_choisi: Callable, objets_exclus: Array = []) -> FenetreInventaire:
+	for deja in parent.get_tree().get_nodes_in_group("fenetre_inventaire"):   # (Une seule fenêtre à la fois.)
+		deja.fermer()
+	var f := FenetreInventaire.new()                             # Une nouvelle fenêtre (le sac seul)...
+	f.sur_cadeau = quand_choisi                                  # ... en mode « donner »,
+	f.pour_qui = qui
+	f.exclus = objets_exclus
+	Sons.jouer_effet("sac_ouvrir")
+	parent.add_child(f)
+	return f
+
+
+# Vrai si la fenêtre sert à choisir un cadeau.
+func mode_cadeau() -> bool:
+	return sur_cadeau.is_valid()
 
 
 # ------------------------------------------------------------------ CONSTRUCTION
@@ -314,6 +337,8 @@ func _maj() -> void:
 			liste[i].montrer(inventaire.pile_a(i), [g, i] == curseur)   # son objet, et le cadre doré si choisie.
 	titre_haut.text = rangement.titre if rangement else ""      # Les titres.
 	titre_sac.text = "Sac (besace)" if Sac.contenu.taille() <= Sac.TAILLE_BESACE else "Sac"
+	if mode_cadeau():                                            # Mode « donner » : le titre dit à qui.
+		titre_sac.text = "Donner à %s : choisis un objet" % pour_qui
 	texte_pieces.text = str(Sac.pieces())                       # Les pièces.
 	dessin_main.visible = main != null                           # La pile tenue.
 	if main != null:
@@ -327,7 +352,9 @@ func _maj() -> void:
 # Montre un petit message à la place de l'aide ("" = l'aide).
 func _dire(texte: String) -> void:
 	if texte == "":                                              # L'aide :
-		if rangement:
+		if mode_cadeau():
+			message.text = "E / clic : donner cet objet · Échap : annuler"
+		elif rangement:
 			message.text = "E / clic : prendre, poser · Maj+clic : tout ranger · Espace / clic droit : lire, utiliser · Échap : fermer"
 		else:
 			message.text = "E / clic : prendre, poser · Espace / clic droit : lire, utiliser · I / Échap : fermer"
@@ -388,7 +415,7 @@ func case_sous(point: Vector2) -> Array:
 # La bulle d'info : nom + description de l'objet sous le curseur (quand on ne tient rien).
 func _maj_bulle() -> void:
 	var p = inv(curseur[0]).pile_a(curseur[1]) if inv(curseur[0]) else null
-	bulle.visible = p != null and main == null and not lecture_ouverte
+	bulle.visible = p != null and main == null and not lecture_ouverte and _message_restant <= 0.0   # (rapport du 08/12 : pendant un message, la bulle le cachait ; elle revient après)
 	if not bulle.visible:
 		return
 	remplir_bulle(curseur[0], p)                                 # Le texte : nom, prix, effets, description.
@@ -444,6 +471,17 @@ func cliquer(g: String, i: int) -> void:
 	if inventaire == null or i < 0 or i >= inventaire.taille():
 		return
 	var la = inventaire.pile_a(i)                                # Ce qu'il y a dans la case.
+	if mode_cadeau():                                            # MODE « DONNER » : on choisit, on ne déplace rien.
+		if la == null:
+			return
+		if str(la["id"]) in exclus:                              # (un objet qu'on ne donne pas)
+			_dire("%s ne se donne pas." % CatalogueObjets.nom(str(la["id"])))
+			return
+		var rappel := sur_cadeau                                 # On retient à qui répondre...
+		sur_cadeau = Callable()                                  # ... (plus de mode : fermer() ne dira pas « annulé »),
+		fermer()                                                 # ... la fenêtre se ferme...
+		rappel.call(str(la["id"]))                               # ... et l'objet est donné.
+		return
 	if main == null:                                             # 1. La main est vide :
 		if la != null:                                           #   on prend la pile.
 			main = la
@@ -510,7 +548,7 @@ func relacher(g: String, i: int) -> void:
 func utiliser(g: String, i: int) -> void:
 	var inventaire := inv(g)
 	var p = inventaire.pile_a(i) if inventaire else null
-	if p == null:
+	if p == null or mode_cadeau():                               # (En mode « donner », on n'utilise rien.)
 		return
 	var id: String = p["id"]
 	if CatalogueObjets.est_livre(id):                            # Un livre : on l'ouvre.
@@ -558,6 +596,10 @@ func fermer() -> void:
 		Sons.jouer_effet("sac_fermer")
 	get_tree().paused = _pause_avant                             # Le jeu reprend.
 	ferme.emit()
+	if mode_cadeau():                                            # Fermée sans rien choisir : « annulé ».
+		var rappel := sur_cadeau
+		sur_cadeau = Callable()
+		rappel.call_deferred("")
 	get_parent().remove_child(self)                              # Elle quitte l'écran tout de suite...
 	queue_free()                                                 # ... et disparaît.
 
