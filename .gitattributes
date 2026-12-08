@@ -1,3 +1,4 @@
-# Fusion des rapports : si l'utilisateur et un collaborateur écrivent tous les deux dans RAPPORTS.md,
+# Rapports : un fichier par testeur (rapports/<prénom>.md). Si le testeur écrit pendant que Claude répond,
 # git garde les lignes des deux (pas de conflit à régler à la main).
 RAPPORTS.md merge=union
+rapports/*.md merge=union

@@ -1,4 +1,4 @@
-# Guide du testeur — Odyssey (Yanis)
+# Guide du testeur — Odyssey
 
 Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et envoyer tes retours.
 
@@ -14,6 +14,7 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
 3. **Accepter l'invitation GitHub** : ouvre l'e-mail d'invitation GitHub et clique sur le bouton **Accept**.
 4. **Lancer `Installer.bat`** : place `Installer.bat` dans le dossier où tu veux installer le jeu, puis double-clique dessus.
    - La 1re fois, une fenêtre GitHub te demande de te connecter : connecte-toi avec ton compte GitHub.
+   - Il te demande ton **prénom** (yanis, denis ou nassim) : il choisit ton fichier de rapport.
    - Un dossier `Odyssey_Collab` est créé avec le jeu et tes boutons `Jouer.bat` et `Envoyer_rapport.bat`.
 
 ---
@@ -22,13 +23,13 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
 
 1. **Jouer** : ouvre le dossier `Odyssey_Collab` et double-clique sur **`Jouer.bat`**.
    - Il télécharge automatiquement la dernière version stable du jeu, puis lance Odyssey.
-2. **Écrire ton rapport** : ouvre **`RAPPORTS.md`** et écris **UNIQUEMENT** dans ta partie **`## ✏️ RAPPORT DE YANIS (écris ici)`**.
+2. **Écrire ton rapport** : ouvre **ton fichier `rapports\<ton prénom>.md`** (ex. `rapports\denis.md`) et écris dedans. Tes zones de test et les nouveautés à tester sont dans `RAPPORTS.md` (à lire seulement).
    - Pour chaque remarque ou bug, utilise ce format court :
      - **Où :** le lieu, la carte ou le menu
      - **Ce que j'ai fait :** les actions réalisées
      - **Ce que je vois :** ce qui s'est passé à l'écran
      - **Ce que j'attendais :** ce qui aurait dû se passer
-   - Si tu veux joindre des captures d'écran ou vidéos, mets-les dans **`rapports_medias/yanis/`**.
+   - Si tu veux joindre des captures d'écran ou vidéos, mets-les dans **`rapports_medias/<ton prénom>/`** (ex. `rapports_medias/denis/`).
 3. **Envoyer ton rapport** : double-clique sur **`Envoyer_rapport.bat`**.
 
 ---
@@ -50,12 +51,14 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
 - **`F2`** : aller au village d'essai (bacs à sable et Atelier du créateur)
 - **`²`** : ouvrir / fermer le terminal de développeur (en bas de l'écran, met le jeu en pause)
 - **`Échap`** : ouvrir le menu pause ou fermer une fenêtre
+- **`Tab`** : le grand menu (sac, héros, journal, équipement)
+- **`F4`** : lancer un combat d'essai
 
 ---
 
 ## 5. Règle importante
 
-- **Ne modifie aucun autre fichier** du projet (touche seulement à ta partie dans `RAPPORTS.md` et au dossier `rapports_medias/yanis/`).
+- **Ne modifie aucun autre fichier** du projet (touche seulement à ton fichier `rapports/<ton prénom>.md` et à ton dossier `rapports_medias/<ton prénom>/`).
 
 ---
 
