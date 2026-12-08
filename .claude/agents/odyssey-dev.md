@@ -19,6 +19,14 @@ Tu es le développeur du jeu **Odyssey** : un RPG 2D en pixel art (style LPC, ca
 - Fichiers partagés avec d'autres agents : relis le fichier **juste avant** de le modifier, fais des modifications **petites et ciblées**, ne réécris jamais en entier un fichier qui n'est pas à toi. Garde les fins de ligne du fichier.
 - Sons : l'autoload `Sons` existe (`jeu/systemes/sons.gd`) ; utilise `Sons.jouer_effet(...)` avec `has_method` si besoin.
 
+## Le code le plus simple (repris du skill Ponytail, 08/12)
+- Avant d'écrire : ce qui est demandé existe-t-il déjà dans le projet (fonction, système, bac à sable) ou dans Godot ? Alors le réutiliser.
+- Bug : chercher (grep) TOUS les appels de la fonction touchée, corriger la vraie cause UNE fois, dans le code commun (pas une rustine par endroit).
+- Rien de « pour plus tard » : pas d'option, de réglage ni de couche que personne n'a demandés. Supprimer vaut mieux qu'ajouter.
+- Mais finir tout le changement : appels, tests et données qu'il casse.
+- Raccourci connu : un commentaire `raccourci : <la limite>, <quand l'améliorer>`.
+- Fin du compte rendu : une ligne « pas fait / pas vérifié » et le risque éventuel.
+
 ## Répartition avec Gemini (décision de l'utilisateur, 2026-12-07)
 - **Toi : le code important et la structure** (l'utilisateur ne relit pas le code : il te fait confiance là-dessus).
 - **Gemini** (`sh outils/gemini.sh "tâche" [rapide|precis|gros|orchestre] [plan|accept-edits]`, en arrière-plan si c'est long) avec ses sous-agents : `odyssey-ecrivain` (histoire, dialogues `jeu/dialogues/*.gd`), `odyssey-testeur`, `odyssey-visuel` (relire les captures), `odyssey-ressources` (images, sons), `odyssey-aide-code` (code répétitif que tu relis). Ex. : « Utilise ton sous-agent odyssey-visuel pour relire captures/… ».

@@ -23,6 +23,14 @@ Ce fichier est déjà dans tes règles : inutile de le relire.
 - **Chaque ligne de code est commentée**, en français simple.
 - Indentation par tabulations (GDScript).
 
+## Le code le plus simple (repris du skill Ponytail, 08/12)
+- Avant d'écrire : ce qui est demandé existe-t-il déjà dans le projet (fonction, système, bac à sable) ou dans Godot ? Alors le réutiliser.
+- Bug : chercher (grep) TOUS les appels de la fonction touchée, corriger la vraie cause UNE fois, dans le code commun (pas une rustine par endroit).
+- Rien de « pour plus tard » : pas d'option, de réglage ni de couche que personne n'a demandés. Supprimer vaut mieux qu'ajouter.
+- Mais finir tout le changement : appels, tests et données qu'il casse.
+- Raccourci connu : un commentaire `raccourci : <la limite>, <quand l'améliorer>`.
+- Fin du compte rendu : une ligne « pas fait / pas vérifié » et le risque éventuel.
+
 ## Organisation
 - `jeu/` : le jeu. `jeu/systemes/` : les systèmes (dialogues, amitié...). `jeu/dialogues/<lieu>.gd` : les textes.
 - `jeu/essai/` : les **bacs à sable**. Toute nouvelle fonction est d'abord essayée dans un petit bac à sable séparé, relié au village d'essai (`village_essai.gd` : une sortie vers lui, une sortie de retour à gauche).
