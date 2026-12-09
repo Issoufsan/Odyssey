@@ -3,6 +3,8 @@ Version du 09/12 (soir)
 Pour toi :
  - NOUVEAU : cet écran te dit maintenant quand l'équipe a répondu
    à TON rapport, et quand le tableau de l'équipe a changé.
+ - NOUVEAU : un CLASSEMENT des testeurs (onglet « Classement »
+   de TABLEAU_EQUIPE.html). Bugs, idées, corrections = des points !
  - TES IDÉES SONT LES BIENVENUES ! Dans ton rapport, écris :
      Idée : …  —  Pourquoi : …
    Issouf lit chaque idée et te répond sous ton point.

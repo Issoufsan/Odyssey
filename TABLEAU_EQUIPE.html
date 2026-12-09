@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Équipe d'Odyssey</title>
-<meta name="claude:search" content="Tableau d'une petite équipe de testeurs de jeu vidéo : qui teste quels bacs à sable, ce qu'il faut tester dans la nouvelle version, et le journal numéroté des bugs signalés avec leur gravité et leur état. Page sombre façon menu de jeu pixel, avec des cartes par testeur et un journal filtrable. Un suivi de bugs, ou bug tracker, avec des onglets ; sur le site, on peut lire le rapport de chaque testeur et commenter.">
+<meta name="claude:search" content="Tableau d'une petite équipe de testeurs de jeu vidéo : qui teste quels bacs à sable, ce qu'il faut tester dans la nouvelle version, et le journal numéroté des bugs signalés avec leur gravité et leur état, plus un classement des testeurs avec podium. Page sombre façon menu de jeu pixel, avec des cartes par testeur et un journal filtrable. Un suivi de bugs, ou bug tracker, avec des onglets ; sur le site, on peut lire le rapport de chaque testeur et commenter.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -91,6 +91,12 @@ textarea{min-height:80px}
 .note{margin:6px 14px 0;padding:8px 12px;background:#0f0c16;border-radius:6px;font-size:15px}
 .note small{display:block;color:var(--doux);font-size:13px}
 .commenter{margin:0 14px 14px}
+td.pts{font:700 18px Inter,sans-serif;color:var(--or2)}
+.podium{display:flex;gap:12px;align-items:flex-end;justify-content:center;margin:20px 0 24px;flex-wrap:wrap}
+.marche-p{background:color-mix(in srgb,var(--c) 18%,var(--case));border:2px solid var(--c);border-radius:8px 8px 0 0;width:9em;padding:10px;text-align:center;display:flex;flex-direction:column;justify-content:flex-end}
+.marche-p b{font:700 34px 'Pixelify Sans',monospace;display:block}
+.marche-p span{font-weight:600;color:var(--c)}
+.marche-p small{display:block;color:var(--doux);font-size:13px}
 footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
 @media(max-width:900px){.trois{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.tete{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--bord)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--doux);font:400 13px Inter,sans-serif;text-align:left}}
@@ -98,7 +104,7 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
 </style>
 </head>
 <body>
-<nav class="onglets" aria-label="Rubriques"><a href="#testeurs">Testeurs et zones</a><a href="#journal">Journal des rapports</a><a href="#rapports" class="site" hidden>Rapports par personne</a><a class="lien site" id="lien-odyssey" href="#" hidden>← Odyssey</a></nav>
+<nav class="onglets" aria-label="Rubriques"><a href="#testeurs">Testeurs et zones</a><a href="#journal">Journal des rapports</a><a href="#classement">Classement</a><a href="#rapports" class="site" hidden>Rapports par personne</a><a class="lien site" id="lien-odyssey" href="#" hidden>← Odyssey</a></nav>
 <div class="vue" id="v-testeurs">
 <section class="band haut">
   <div class="mur">
@@ -135,11 +141,23 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
   </div>
 </section>
 </div>
+<div class="vue" id="v-classement">
+<section class="band"><div class="mur">
+  <h2>Classement des testeurs</h2>
+  <p class="meta">Calculé tout seul d'après le journal des rapports. Issouf, qui organise, est hors classement.</p>
+  <div class="podium" id="podium"></div>
+  <div class="scroll"><table class="stack" id="t-classement">
+    <thead><tr><th>Rang</th><th>Testeur</th><th>Points</th><th>Signalés</th><th>Corrigés</th><th>Idées</th><th>Envois</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p class="meta" style="margin-top:14px"><b>Comment on gagne des points :</b> +1 par point signalé · +1 s'il est 🟠 gênant, +2 s'il est 🔴 bloquant · +1 pour une 💡 idée · +2 quand ton point est ✅ corrigé ou fait. Un point « 🚫 pas un bug » garde seulement son +1. À égalité, le premier à avoir envoyé passe devant.</p>
+</div></section>
+</div>
 <div class="vue" id="v-rapports">
 <section class="band"><div class="mur">
   <h2>Rapports par personne</h2>
   <p class="meta">Le fichier de chaque testeur (rapports/&lt;prénom&gt;.md), avec les réponses de l'équipe (lignes →). Les images restent dans le projet.</p>
-  <div id="rapports" style="margin-top:18px"></div>
+  <div id="liste-rapports" style="margin-top:18px"></div>
 </div></section>
 </div>
 
@@ -244,7 +262,7 @@ dessine();
 if (D.site) {
   document.querySelectorAll(".site").forEach(e => { e.hidden = false; });
   document.getElementById("lien-odyssey").href = D.odyssey;
-  document.getElementById("rapports").innerHTML = Object.entries(D.rapports).map(([n, html]) =>
+  document.getElementById("liste-rapports").innerHTML = Object.entries(D.rapports).map(([n, html]) =>
     `<article class="rapport" style="--c:${coul(n)}"><h3>${esc(n)}</h3>${html}${zoneNotes("rapport-" + n, "Rapport de " + n)}</article>`).join("");
   document.getElementById("choix-point").innerHTML = D.journal.map(r => `<option value="${esc(r.num)}">${esc(r.num)} · ${esc(r.par)} · ${esc(r.quoi.slice(0, 60))}</option>`).join("");
   document.addEventListener("click", e => {
@@ -287,7 +305,32 @@ if (D.site) {
       .finally(() => { bouton.disabled = false; });
   });
 }
-const VUES = D.site ? ["testeurs", "journal", "rapports"] : ["testeurs", "journal"];
+// --- Le classement (d'après le journal ; Issouf hors classement) ---
+const points = r => {
+  let p = 1;                                                  // +1 par point signalé.
+  if (r.gravite.includes("🟠")) p += 1;                       // Gênant.
+  if (r.gravite.includes("🔴")) p += 2;                       // Bloquant.
+  if (r.num.includes("💡")) p += 1;                           // Une idée.
+  if (corrige(r.etat)) p += 2;                                // Corrigé ou fait grâce à lui.
+  return p;
+};
+const jour = d => { const m = /(\d+)\/(\d+)/.exec(d); return m ? +m[2] * 100 + +m[1] : 9999; };   // « 09/12 » → 1209, pour trier.
+const tableauScores = noms.filter(n => n !== "Issouf").map(n => {
+  const siens = D.journal.filter(r => r.par === n);
+  return {nom: n, points: siens.reduce((t, r) => t + points(r), 0), signales: siens.length,
+    corriges: siens.filter(r => corrige(r.etat)).length, idees: siens.filter(r => r.num.includes("💡")).length,
+    envois: new Set(siens.map(r => r.date)).size, premier: Math.min(9999, ...siens.map(r => jour(r.date)))};
+}).sort((a, b) => b.points - a.points || a.premier - b.premier);
+const MEDAILLE = ["🥇", "🥈", "🥉"];
+const rangDe = i => tableauScores[i].points ? (MEDAILLE[i] || String(i + 1)) : "–";
+document.getElementById("podium").innerHTML = [1, 0, 2].filter(i => tableauScores[i] && tableauScores[i].points).map(i =>
+  `<div class="marche-p" style="--c:${coul(tableauScores[i].nom)};height:${[150, 115, 95][i]}px"><b>${MEDAILLE[i]}</b><span>${esc(tableauScores[i].nom)}</span><small>${tableauScores[i].points} points</small></div>`).join("")
+  || '<p class="vide">Personne n\'a encore de points : le premier rapport ouvre le classement !</p>';
+document.querySelector("#t-classement tbody").innerHTML = tableauScores.map((s, i) => `<tr>
+  <td class="n" data-l="Rang">${rangDe(i)}</td><td data-l="Testeur"><span class="qui" style="--c:${coul(s.nom)}"><i></i>${esc(s.nom)}</span></td>
+  <td class="pts" data-l="Points">${s.points}</td><td data-l="Signalés">${s.signales}</td><td data-l="Corrigés">${s.corriges}</td>
+  <td data-l="Idées">${s.idees}</td><td data-l="Envois">${s.envois}</td></tr>`).join("");
+const VUES = D.site ? ["testeurs", "journal", "classement", "rapports"] : ["testeurs", "journal", "classement"];
 const ouvrir = () => {
   const v = VUES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "testeurs";
   VUES.concat("rapports").forEach(n => document.getElementById("v-" + n).classList.toggle("ici", n === v));
