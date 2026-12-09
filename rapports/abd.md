@@ -11,3 +11,5 @@
 
 Il y a un léger décalage lorsque je relâche le bouton pour avancer : le personnage met une fraction de seconde avant de s'arrêter.
 → **#7** : c'est voulu pour l'instant. Le héros avance **case par case** (comme dans Pokémon) : quand tu relâches la touche, il finit la case commencée avant de s'arrêter (jusqu'à un quart de seconde). Ta remarque est transmise à Issouf, qui décide s'il faut le changer (réponse ici).
+
+Le systeme de puissance est à revoir car je suis niveau 1 et je peux battre un monstre de niveau 2 en quelques coups 
