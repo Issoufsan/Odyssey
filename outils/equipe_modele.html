@@ -664,8 +664,8 @@ function dessinerClassement() {
     const paliers = b[5];
     // Les niveaux : visibles seulement quand quelqu'un a débloqué le badge (avant : seulement le 1er).
     const niv = paliers && qui.length ? `<div class="niveaux">${paliers.map((p, k) => `<span>nv ${k + 1} : ${b[6] ? "???" : esc(String(p))}</span>`).join("")}</div>` : "";
-    const comment = b[6] ? "??? (badge secret)" : condition(b, paliers ? paliers[0] : 1) + (paliers && !qui.length ? " (et ensuite… ?)" : "");
-    return `<article class="badge-carte${qui.length ? "" : " personne"}${b[6] ? " secret" : ""}" style="--c:${b[3]}"><i>${esc(b[0])}</i><div><h3>${esc(b[1])}</h3><p>${esc(comment)}</p>${niv}<small>${qui.length ? qui.map(([n, nv]) => esc(n) + (paliers ? ` (nv ${nv})` : "")).join(", ") : "Personne pour l'instant"}</small></div></article>`;
+    const comment = b[6] ? "" : condition(b, paliers ? paliers[0] : 1) + (paliers && !qui.length ? " (et ensuite… ?)" : "");
+    return `<article class="badge-carte${qui.length ? "" : " personne"}${b[6] ? " secret" : ""}" style="--c:${b[3]}"><i>${esc(b[0])}</i><div><h3>${esc(b[1])}</h3>${comment ? `<p>${esc(comment)}</p>` : ""}${niv}<small>${qui.length ? qui.map(([n, nv]) => esc(n) + (paliers ? ` (nv ${nv})` : "")).join(", ") : "Personne pour l'instant"}</small></div></article>`;
   }).join("");
   document.querySelectorAll(".cacher-sup").forEach(b => { b.setAttribute("aria-pressed", String(cacherSup)); b.textContent = cacherSup ? "Montrer les superviseurs" : "Cacher les superviseurs"; });
 }
