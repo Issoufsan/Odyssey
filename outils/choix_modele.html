@@ -61,6 +61,11 @@ h2.titre{font-size:clamp(36px,5vw,52px);color:var(--or2);margin-top:8px}
 .reponse h2{margin-top:0}
 .opts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
 .opt{min-height:48px;min-width:64px;padding:8px 18px;font:700 22px 'Pixelify Sans',monospace;color:var(--ink);background:var(--case2);border:2px solid var(--bord);border-radius:10px;cursor:pointer}
+.groupe{font-size:17px;color:var(--doux);margin:0 0 6px}
+.point{margin:18px 0;padding:16px;background:var(--case2);border:2px solid var(--bord);border-radius:12px}
+.point.attente{border-color:var(--or)}
+.point h3{margin:0 0 6px}
+.point p{margin:4px 0;font-size:17px}
 .opt[aria-pressed=true]{background:var(--or);color:#120f1a;border-color:var(--or2)}
 .reponse label{display:block;font-size:18px;color:var(--doux)}
 .reponse textarea{display:block;width:100%;margin-top:6px;padding:10px;font:17px Inter,sans-serif;color:var(--ink);background:#0c0a12;border:2px solid var(--bord);border-radius:8px}
@@ -116,8 +121,9 @@ montrer();
 const formulaires = [...document.querySelectorAll('.reponse')];
 formulaires.forEach(f => {
   const etat = f.querySelector('.etat');
-  f.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
-    f.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  f.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {   // Un bouton par groupe (« choix », « gravite »...).
+    const g = b.dataset.groupe || 'choix';
+    f.querySelectorAll('.opt').forEach(x => { if ((x.dataset.groupe || 'choix') === g) x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
     etat.textContent = '';
   }));
   f.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', 'false'));
@@ -133,10 +139,10 @@ claude.use('db').then(db => {
     const doc = db.doc('reponses/' + sujet);
     doc.get().then(snap => {
       if (snap.exists && snap.data().lu) {   // Réponse déjà lue et rangée par Claude : cadre vide pour les nouvelles propositions.
-        etat.textContent = 'Ta réponse du ' + (snap.data().date || '') + ' est rangée (page « Choix passés »).';
+        etat.textContent = '✓ Ta réponse du ' + (snap.data().date || '') + ' a été lue et rangée par Claude.';
       } else if (snap.exists) {             // Réponse pas encore lue : on la remontre.
         const d = snap.data();
-        f.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === d.choix ? 'true' : 'false'));
+        f.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === d[x.dataset.groupe || 'choix'] ? 'true' : 'false'));
         zone.value = d.remarque || '';
         etat.textContent = (d.lu ? '✓ Lu par Claude' : '✓ Envoyé') + ' le ' + (d.date || '');
       } else { etat.textContent = ''; }
@@ -145,10 +151,12 @@ claude.use('db').then(db => {
     f.addEventListener('submit', ev => {
       ev.preventDefault();
       const choisi = f.querySelector('.opt[aria-pressed=true]');
-      if (!choisi && !zone.value.trim()) { etat.textContent = 'Choisis une lettre ou écris une remarque.'; return; }
+      if (!choisi && !zone.value.trim()) { etat.textContent = 'Choisis un bouton ou écris une remarque.'; return; }
+      const valeurs = {choix: ''};                                       // Un champ par groupe de boutons.
+      f.querySelectorAll('.opt[aria-pressed=true]').forEach(x => { valeurs[x.dataset.groupe || 'choix'] = x.dataset.v; });
       bouton.disabled = true; etat.textContent = 'Envoi…';
       const date = new Date().toLocaleString('fr-FR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
-      doc.set({choix: choisi ? choisi.dataset.v : '', remarque: zone.value.trim(), date: date, lu: false})
+      doc.set(Object.assign(valeurs, {remarque: zone.value.trim(), date: date, lu: false}))
         .then(() => { etat.textContent = '✓ Envoyé le ' + date + ' : Claude le lira.'; })
         .catch(() => { etat.textContent = 'Envoi impossible : réessaie, ou réponds dans le chat.'; })
         .finally(() => { bouton.disabled = false; });

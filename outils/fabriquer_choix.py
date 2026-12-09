@@ -8,6 +8,7 @@ import glob                         # Pour trouver les calques du héros.
 import html                         # Pour protéger les textes (< > &).
 import math                         # Pour placer les boutons de la roue.
 import random                       # Pour semer des forêts denses toujours identiques.
+import re                           # Pour lire le journal des testeurs (TABLEAU_EQUIPE.md).
 from pathlib import Path            # Les chemins de fichiers.
 
 from PIL import Image               # Pour découper les sprites du jeu.
@@ -1325,6 +1326,60 @@ def cadre_reponse(p: dict) -> str:
             '<div class="bas"><button type="submit" class="envoyer">Envoyer à Claude</button><span class="etat" aria-live="polite"></span></div></form>')
 
 
+# ------------------------------------------------------------------ 6. BUGS ET IDÉES DES TESTEURS (page « À valider »)
+# Lit le journal de TABLEAU_EQUIPE.md (tous les points) et A_VALIDER.md (ce que Claude propose) ;
+# pour chaque point : ta décision, l'importance et ton commentaire (base « reponses », document « bug-<numéro> »).
+def points_testeurs() -> list:
+    texte = (RACINE / "TABLEAU_EQUIPE.md").read_text(encoding="utf-8")                 # Le tableau commun.
+    points = []                                                                          # Un point par ligne du journal.
+    for ligne in texte.splitlines():                                                     # Chaque ligne du fichier...
+        m = re.match(r"\|\s*(💡)?#(\d+)\s*\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|", ligne)  # ... qui est une ligne du journal.
+        if m:
+            points.append({"n": m.group(2), "idee": bool(m.group(1)), "date": m.group(3).strip(), "par": m.group(4).strip(),
+                           "gravite": m.group(5).strip(), "quoi": m.group(6).strip(), "etat": m.group(9).strip(), "propose": ""})
+    valider = (RACINE / "A_VALIDER.md").read_text(encoding="utf-8")                     # Ce que Claude propose pour les points en attente.
+    for bloc in valider.split("\n### #")[1:]:                                           # Un bloc par point en attente.
+        m = re.match(r"(\d+)", bloc)                                                    # Son numéro...
+        if not m:                                                                        # (le modèle « #N » du haut n'en a pas).
+            continue
+        n = m.group(1)
+        prop = bloc.split("Ce que Claude propose", 1)[-1].split("Issouf :", 1)[0] if "Ce que Claude propose" in bloc else ""
+        verifie = bloc.split("Ce que Claude a vérifié :", 1)[-1].split("\n", 1)[0].strip() if "Ce que Claude a vérifié" in bloc else ""
+        for p in points:
+            if p["n"] == n:
+                p["propose"] = (verifie + "\n" + prop.lstrip(" (au choix):\n")).strip()  # Le texte montré sous le point.
+    return points
+
+
+def cadre_point(p: dict) -> str:
+    lettres = re.findall(r"\*\*([A-Z])\. ", p["propose"])                                  # Point à plusieurs choix (A, B, C) ?
+    choix = (lettres + ["✏️ Autre", "⏸️ Plus tard"]) if lettres else ["✅ Oui", "❌ Non", "✏️ Oui mais", "⏸️ Plus tard"]
+    decision = "".join(f'<button type="button" class="opt" data-groupe="choix" data-v="{e(o)}">{e(o)}</button>' for o in choix)
+    gravite = "".join(f'<button type="button" class="opt" data-groupe="gravite" data-v="{o}">{o}</button>' for o in ["🔴", "🟠", "🟢"])
+    attente = "✋" in p["etat"]                                                           # En attente de ta décision ?
+    propose = "".join(f"<p>{e(l.replace('**', ''))}</p>" for l in p["propose"].splitlines() if l.strip())   # Sans les ** du markdown.
+    return (f'<form class="reponse point{" attente" if attente else ""}" data-sujet="bug-{p["n"]}">'
+            f'<h3>{"💡" if p["idee"] else "🐞"} #{p["n"]} — {e(p["quoi"])}</h3>'
+            f'<p>Par <b>{e(p["par"])}</b> le {e(p["date"])} · importance : {e(p["gravite"])} · état : {e(p["etat"])}</p>{propose}'
+            f'<p class="groupe">Ta décision</p><div class="opts" role="group" aria-label="Ta décision">{decision}</div>'
+            f'<p class="groupe">Importance (🔴 bloquant · 🟠 gênant · 🟢 détail)</p><div class="opts" role="group" aria-label="Importance">{gravite}</div>'
+            '<label>Ton commentaire<textarea rows="2" placeholder="Ex. : oui, mais seulement à la course"></textarea></label>'
+            '<div class="bas"><button type="submit" class="envoyer">Envoyer à Claude</button><span class="etat" aria-live="polite"></span></div></form>')
+
+
+def page_bugs() -> tuple:
+    points = points_testeurs()
+    attente = [p for p in points if "✋" in p["etat"]]
+    autres = [p for p in points if "✋" not in p["etat"]]
+    corps = ('<section class="vue" id="v-bugs"><h2 class="titre">Bugs et idées des testeurs</h2>'
+             '<p class="grand">Les points qui changent le jeu attendent ta décision (✋) : Claude ne les traite pas avant. '
+             'Tu peux aussi changer l\'importance ou commenter n\'importe quel point plus bas. Claude lit tes réponses au début de chaque séance.</p>'
+             '<h2>À valider</h2>' + ("".join(cadre_point(p) for p in attente) or '<div class="vide"><strong>Rien en attente.</strong></div>')
+             + '<h2>Tous les autres points</h2>' + "".join(cadre_point(p) for p in autres) + '</section>')
+    lien = f'<a href="#bugs">Bugs et idées{" ●" if attente else ""}</a>'
+    return lien, corps, attente
+
+
 def fabriquer() -> None:
     IMAGES.mkdir(parents=True, exist_ok=True)
     sprite_heros(2, "heros.png")
@@ -1370,6 +1425,13 @@ def fabriquer() -> None:
         passes += f'<h2>{e(sujet)}</h2><ul class="liste">' + "".join(
             f'<li><b>{e(n)}</b> <span class="date">✓ {d}</span><br>{e(q)}' + (f'<br><span class="remarque">Ta remarque : « {e(r)} »</span>' if r else "") + "</li>"
             for n, d, q, r in liste_choix) + "</ul>"
+    lien_bugs, corps_bugs, bugs_attente = page_bugs()                     # La page des bugs et idées des testeurs.
+    nav = nav.replace('<a href="#passes">', lien_bugs + '<a href="#passes">')
+    corps += corps_bugs
+    if bugs_attente:                                                    # Sur l'accueil : une carte pour les points qui attendent ta décision.
+        carte = (f'<a class="carte" href="#bugs"><strong>Bugs et idées des testeurs</strong><span>{len(bugs_attente)} point(s) attendent ta décision : '
+                 + ", ".join(e("#" + p["n"] + " " + p["quoi"]) for p in bugs_attente) + '</span><em>Voir et décider →</em></a>')
+        corps = corps.replace('<h2>À choisir maintenant</h2><div class="cartes">', '<h2>À choisir maintenant</h2><div class="cartes">' + carte, 1)
     corps += f'<section class="vue" id="v-passes"><h2 class="titre">Choix passés</h2><p class="grand">Le détail complet est dans docs/DECISIONS.md.</p>{passes}</section>'
     modele = (Path(__file__).resolve().parent / "choix_modele.html").read_text(encoding="utf-8")
     page = modele.replace("<!--NAV-->", nav).replace("<!--CORPS-->", corps).replace("<!--SUIVI-->", LIEN_SUIVI)

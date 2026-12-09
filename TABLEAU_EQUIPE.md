@@ -65,7 +65,7 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 
 | N° | Signalé le | Par | Gravité | Ce qui a été signalé | Pris en compte par | Le | État |
 |---|---|---|---|---|---|---|---|
-| 💡#7 | 09/12 | Abd | 🟢 | Le héros met une fraction de seconde à s'arrêter quand on relâche la touche | Claude | 09/12 | ✋ voulu (pas case par case) ; Issouf décide |
+| 💡#7 | 09/12 | Abd | 🟢 | Le héros met une fraction de seconde à s'arrêter quand on relâche la touche | Claude | 09/12 | ✋ voulu (le héros avance case par case) ; Issouf décide |
 | #6 | 09/12 | Issouf | 🟠 | Le défilement ne correspond pas à ce qu'on voit (vidéo) | Claude | 09/12 | ⬜ reçu, à regarder à la reprise |
 | #5 | 08/12 | Issouf | 🟠 | Lysa nous suit, mais ce n'est ni naturel ni réaliste | Claude | 08/12 | ⬜ dans les prochaines étapes (`docs/OBJECTIF_V1.md`) |
 | #4 | 08/12 | Issouf | 🟢 | L'ombre de l'objet poussé ne le suit pas | Claude | 08/12 | ✅ corrigé, test ajouté |
