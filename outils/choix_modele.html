@@ -49,8 +49,13 @@ h2.titre{font-size:clamp(36px,5vw,52px);color:var(--or2);margin-top:8px}
 .liste b{color:#fff;font-size:20px}
 .date{color:var(--vert);font-size:16px;white-space:nowrap;margin-left:6px}
 .remarque{color:var(--or2);font-size:17px}
-.prop{margin:0 0 44px;padding:20px;background:var(--case);border:2px solid var(--bord);border-radius:14px}
-.prop header{display:flex;gap:18px;align-items:flex-start;margin-bottom:16px}
+.prop{margin:0 0 14px;padding:0;background:var(--case);border:2px solid var(--bord);border-radius:14px}
+.prop>summary{list-style:none;cursor:pointer;padding:16px 20px;border-radius:12px}.prop>summary::-webkit-details-marker{display:none}
+.prop>summary:hover{background:var(--case2)}.prop>summary:focus-visible{outline:3px solid var(--or2);outline-offset:-3px}
+.prop header{display:flex;gap:18px;align-items:flex-start}.prop header>div{flex:1}
+.voir-p::after{content:'Voir la maquette ▸';white-space:nowrap;font-size:17px;font-weight:600;color:var(--or2)}.prop[open] .voir-p::after{content:'Fermer ▾'}
+.prop>.cadre{margin:0 20px 20px;width:auto}
+.tout-props{margin:0 0 16px}
 .lettre{flex:none;width:72px;height:72px;display:grid;place-items:center;font-size:44px;background:var(--or);color:#120f1a;border-radius:12px}
 .prop h3{margin:4px 0 6px;font-size:32px;color:#fff}
 .prop p{margin:0;font-size:20px;color:var(--doux);max-width:70ch}
@@ -94,7 +99,7 @@ h2.titre{font-size:clamp(36px,5vw,52px);color:var(--or2);margin-top:8px}
 .etat{font-size:18px;color:var(--vert)}
 button:focus-visible,textarea:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
 /* Téléphone : le haut ne reste plus collé (il cachait la moitié de l'écran), les onglets tiennent sur UNE ligne qui défile de côté, la lettre et le titre côte à côte, le texte prend toute la largeur. */
-@media(max-width:600px){.point>summary{grid-template-columns:auto 1fr auto;gap:6px 10px}.point>summary .quoi-p{grid-column:1/-1;grid-row:2}.point>summary .tags-p{grid-column:1/-1;grid-row:3}.point>summary::after{grid-column:3;grid-row:1}body{font-size:17px}.haut{padding:6px 10px;gap:8px}.haut h1{display:none}nav{grid-template-columns:1fr 1fr}nav a{min-height:50px;padding:8px 12px;font-size:18px}#ouvrir-pages{font-size:18px;padding:8px 12px}.long{display:none}.court{display:inline}#page-ici{font-size:17px}main{padding:16px 10px 60px}h2{font-size:26px;margin:24px 0 12px}h2.titre{font-size:30px}.prop header{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center}.prop header>:not(.lettre){display:contents}.prop header p{grid-column:1/-1}.lettre{width:44px;height:44px;font-size:28px;border-radius:9px}.prop h3{font-size:22px;margin:0}.prop p,.grand{font-size:17px}.prop{padding:10px;margin-bottom:28px}.cadre{border-radius:6px;cursor:zoom-in}.cadre::after{content:'Toucher pour agrandir';position:absolute;right:4px;bottom:4px;padding:2px 7px;font:12px Inter,sans-serif;color:#fff;background:rgba(0,0,0,.65);border-radius:5px}.cadre.zoom{position:fixed;z-index:50;top:0;left:100vw;width:100vh;height:100vw;aspect-ratio:auto;transform:rotate(90deg);transform-origin:0 0;border:0;border-radius:0;background:#000}.cadre.zoom::after{content:'Toucher pour fermer'}body.fige{overflow:hidden}}
+@media(max-width:600px){.voir-p{grid-column:1/-1}.prop>summary{padding:12px}.prop>.cadre{margin:0 10px 12px}.point>summary{grid-template-columns:auto 1fr auto;gap:6px 10px}.point>summary .quoi-p{grid-column:1/-1;grid-row:2}.point>summary .tags-p{grid-column:1/-1;grid-row:3}.point>summary::after{grid-column:3;grid-row:1}body{font-size:17px}.haut{padding:6px 10px;gap:8px}.haut h1{display:none}nav{grid-template-columns:1fr 1fr}nav a{min-height:50px;padding:8px 12px;font-size:18px}#ouvrir-pages{font-size:18px;padding:8px 12px}.long{display:none}.court{display:inline}#page-ici{font-size:17px}main{padding:16px 10px 60px}h2{font-size:26px;margin:24px 0 12px}h2.titre{font-size:30px}.prop header{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center}.prop header>:not(.lettre){display:contents}.prop header p{grid-column:1/-1}.lettre{width:44px;height:44px;font-size:28px;border-radius:9px}.prop h3{font-size:22px;margin:0}.prop p,.grand{font-size:17px}.prop{padding:10px;margin-bottom:28px}.cadre{border-radius:6px;cursor:zoom-in}.cadre::after{content:'Toucher pour agrandir';position:absolute;right:4px;bottom:4px;padding:2px 7px;font:12px Inter,sans-serif;color:#fff;background:rgba(0,0,0,.65);border-radius:5px}.cadre.zoom{position:fixed;z-index:50;top:0;left:100vw;width:100vh;height:100vw;aspect-ratio:auto;transform:rotate(90deg);transform-origin:0 0;border:0;border-radius:0;background:#000}.cadre.zoom::after{content:'Toucher pour fermer'}body.fige{overflow:hidden}}
 </style>
 </head>
 <body>
@@ -159,6 +164,14 @@ const montrer = () => {
 };
 window.addEventListener('hashchange', montrer);
 montrer();
+
+// Pages de choix : « Tout ouvrir » / « Tout fermer » les propositions de la page.
+document.querySelectorAll('.tout-props').forEach(b => b.addEventListener('click', () => {
+  const ouvrir = b.textContent === 'Tout ouvrir';
+  b.closest('.vue').querySelectorAll('details.prop').forEach(d => { d.open = ouvrir; });
+  b.textContent = ouvrir ? 'Tout fermer' : 'Tout ouvrir';
+}));
+document.querySelectorAll('details.prop').forEach(d => d.addEventListener('toggle', ajuster));   // Maquette à la bonne taille une fois dépliée.
 
 // Page « Bugs et idées » : filtre par personne, tri, tout ouvrir / fermer.
 const filtrePar = document.getElementById('filtre-par');

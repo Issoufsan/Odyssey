@@ -1440,8 +1440,9 @@ def bloc_proposition(p: dict) -> str:
     classe = {"choisi": " choisi", "non": " non"}.get(p["etat"], "")
     pastille = {"choisi": "Choisi", "non": "Non retenu"}.get(p["etat"], "")
     pastille = f'<span class="pastille">{pastille}</span>' if pastille else ""
-    return (f'<article class="prop{classe}"><header><span class="lettre">{e(p["lettre"])}</span><div><h3>{e(p["titre"])} {pastille}</h3>'
-            f'<p>{e(p["texte"])}</p></div></header><div class="cadre"><div class="echelle">{p["maquette"]}</div></div></article>')
+    # Repliée par défaut (demande du 09/12) : on voit la lettre, le titre et le texte ; on touche pour déplier la maquette.
+    return (f'<details class="prop{classe}"><summary><header><span class="lettre">{e(p["lettre"])}</span><div><h3>{e(p["titre"])} {pastille}</h3>'
+            f'<p>{e(p["texte"])}</p></div><span class="voir-p" aria-hidden="true"></span></header></summary><div class="cadre"><div class="echelle">{p["maquette"]}</div></div></details>')
 
 
 # Le cadre où l'utilisateur répond sur le site : un bouton par option, une remarque, « Envoyer » (Claude lit la réponse ensuite).
@@ -1551,6 +1552,8 @@ def fabriquer() -> None:
              '<h2>Comment répondre</h2><p class="grand">Sur chaque page, en bas : « Ta réponse ». Choisis une lettre (ou « Mélange / autre »), écris ta remarque si tu veux, puis « Envoyer à Claude ». Claude lit tes réponses au début de chaque étape ; pas besoin de les redire dans le chat.</p></section>')
     for p in liste:
         contenu = f'<p class="grand">{e(p.get("intro", ""))}</p>' if p.get("intro") else ""
+        if p.get("choisir") or p.get("faits"):                                       # Un bouton pour tout déplier d'un coup.
+            contenu += '<button type="button" class="opt tout-props">Tout ouvrir</button>'
         if p.get("choisir"):
             contenu += '<h2>À choisir</h2>' + "".join(bloc_proposition(x) for x in p["choisir"]) + cadre_reponse(p)
         if p.get("faits"):
