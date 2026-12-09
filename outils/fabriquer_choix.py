@@ -1483,13 +1483,20 @@ def cadre_point(p: dict) -> str:
     gravite = "".join(f'<button type="button" class="opt" data-groupe="gravite" data-v="{o}">{o}</button>' for o in ["🔴", "🟠", "🟢"])
     attente = "✋" in p["etat"]                                                           # En attente de ta décision ?
     propose = "".join(f"<p>{e(l.replace('**', ''))}</p>" for l in p["propose"].splitlines() if l.strip())   # Sans les ** du markdown.
-    return (f'<form class="reponse point{" attente" if attente else ""}" data-sujet="bug-{p["n"]}">'
-            f'<h3>{"💡" if p["idee"] else "🐞"} #{p["n"]} — {e(p["quoi"])}</h3>'
-            f'<p>Par <b>{e(p["par"])}</b> le {e(p["date"])}{" (" + e(p["version"]) + ")" if p["version"] else ""}{" · zone : " + e(p["zone"]) if p["zone"] else ""} · importance : {e(p["gravite"])} · état : {e(p["etat"])}</p>{propose}'
+    rang = {"🔴": 3, "🟠": 2, "🟢": 1}.get(p["gravite"][:1], 0)                             # Pour trier par importance.
+    jour = "".join(reversed(p["date"].split("/")))                                          # « 09/12 » → « 1209 », pour trier par date.
+    etat_court = re.sub(r"\s*[:(;].*", "", p["etat"])                                        # « ✋ en attente de décision » ; sans la suite.
+    # Le titre (toujours visible) : numéro, PRÉNOM, ce qui est signalé, importance, état. Le reste se déplie (repli par défaut).
+    return (f'<details class="point{" attente" if attente else ""}" data-par="{e(p["par"])}" data-n="{p["n"]}" data-grav="{rang}" data-date="{jour}">'
+            f'<summary><span class="num-p">#{p["n"]}</span><span class="qui-p">{e(p["par"])}</span>'
+            f'<span class="quoi-p">{"💡 " if p["idee"] else ""}{e(p["quoi"])}</span>'
+            f'<span class="tags-p"><span>{e(p["gravite"])}</span><span>{e(etat_court)}</span></span></summary>'
+            f'<form class="reponse" data-sujet="bug-{p["n"]}">'
+            f'<p class="meta-p">Le {e(p["date"])}{" (" + e(p["version"]) + ")" if p["version"] else ""}{" · zone : " + e(p["zone"]) if p["zone"] else ""}</p><p>État : {e(p["etat"])}</p>{propose}'
             f'<p class="groupe">Ta décision</p><div class="opts" role="group" aria-label="Ta décision">{decision}</div>'
             f'<p class="groupe">Importance (🔴 bloquant · 🟠 gênant · 🟢 détail)</p><div class="opts" role="group" aria-label="Importance">{gravite}</div>'
             '<label>Ton commentaire<textarea rows="2" placeholder="Ex. : oui, mais seulement à la course"></textarea></label>'
-            '<div class="bas"><button type="submit" class="envoyer">Envoyer à Claude</button><span class="etat" aria-live="polite"></span></div></form>')
+            '<div class="bas"><button type="submit" class="envoyer">Envoyer à Claude</button><span class="etat" aria-live="polite"></span></div></form></details>')
 
 
 def page_bugs() -> tuple:
@@ -1498,9 +1505,14 @@ def page_bugs() -> tuple:
     autres = [p for p in points if "✋" not in p["etat"]]
     corps = ('<section class="vue" id="v-bugs"><h2 class="titre">Bugs et idées des testeurs</h2>'
              '<p class="grand">Les points qui changent le jeu attendent ta décision (✋) : Claude ne les traite pas avant. '
-             'Tu peux aussi changer l\'importance ou commenter n\'importe quel point plus bas. Claude lit tes réponses au début de chaque séance.</p>'
-             '<h2>À valider</h2>' + ("".join(cadre_point(p) for p in attente) or '<div class="vide"><strong>Rien en attente.</strong></div>')
-             + '<h2>Tous les autres points</h2>' + "".join(cadre_point(p) for p in autres) + '</section>')
+             'Touche un point pour l\'ouvrir : sa description, ta décision, l\'importance et ton commentaire. Claude lit tes réponses au début de chaque séance.</p>'
+             + '<div class="outils-p"><div class="opts" role="group" aria-label="Qui a signalé" id="filtre-par"><button type="button" class="opt" data-par="" aria-pressed="true">Tous</button>'
+             + "".join(f'<button type="button" class="opt" data-par="{e(n)}" aria-pressed="false">{e(n)}</button>' for n in sorted({p["par"] for p in points}))
+             + '</div><label class="tri-p">Trier <select id="tri-points"><option value="n">Plus récents</option><option value="ancien">Plus anciens</option>'
+             '<option value="grav">Plus graves</option><option value="par">Par personne</option></select></label>'
+             '<button type="button" class="opt" id="tout-ouvrir">Tout ouvrir</button></div>'
+             '<h2>À valider</h2><div class="liste-points">' + ("".join(cadre_point(p) for p in attente) or '<div class="vide"><strong>Rien en attente.</strong></div>')
+             + '</div><h2>Tous les autres points</h2><div class="liste-points">' + "".join(cadre_point(p) for p in autres) + '</div></section>')
     lien = f'<a href="#bugs">Bugs et idées{" ●" if attente else ""}</a>'
     return lien, corps, attente
 
