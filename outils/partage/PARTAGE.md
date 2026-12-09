@@ -6,7 +6,21 @@
 1. Sur GitHub : dépôt `Issoufsan/Odyssey` > Settings > Collaborators > « Add people » : son compte GitHub.
 2. Envoie-lui `outils/partage/windows/Installer.bat` et `outils/partage/LISEZ-MOI_TESTEUR.md`.
    - Testeur **sous Linux** : envoie-lui `outils/partage/linux/Installer.sh` (au lieu de `Installer.bat`) et `outils/partage/LISEZ-MOI_TESTEUR.md`.
-3. **Nouveau testeur pas encore prévu ?** Claude crée `rapports/<prénom>.md` et `rapports_medias/<prénom>/`, lui attribue des bacs à sable dans `TABLEAU_EQUIPE.md` (et sa couleur dans `outils/equipe_modele.html`), puis met à jour la version stable. Les prénoms acceptés = les fichiers de `rapports/`.
+3. **Nouveau testeur** (Issouf dit « nouveau testeur : prénom ») : Claude suit la **liste complète** ci-dessous (`<p>` = prénom en minuscules).
+
+### Liste complète : ajouter un testeur (Claude)
+| # | Fichier | Quoi |
+|---|---|---|
+| 1 | `rapports/<p>.md` | copie de `rapports/abd.md`, prénom remplacé (les prénoms acceptés à l'installation = ces fichiers) |
+| 2 | `rapports_medias/<p>/.gitkeep` | son dossier d'images (le `.gitignore` laisse passer tout dossier de prénom, sauf `issouf/` et `historique/` : rien à y toucher) |
+| 3 | `archives/rapports/<p>.md` | ses anciens rapports (copie de `archives/rapports/abd.md`) |
+| 4 | `TABLEAU_EQUIPE.md` | ligne du tableau du haut ; ses zones dans « QUI TESTE QUOI » (prises aux autres, marquées à valider) ; phrase de rotation ; « première partie » dans « À TESTER » |
+| 5 | `outils/equipe_modele.html` | sa couleur (`COUL`) et sa place dans la rotation (`ROUE`) |
+| 6 | `CLAUDE.md` | la liste des fichiers de `rapports/` (point 0) |
+| 7 | `python outils/fabriquer_equipe.py` | refait `TABLEAU_EQUIPE.html` |
+| 8 | commit, push, **`sh outils/mettre_a_jour_stable.sh`** | sans ça, l'installation refuse son prénom |
+| 9 | Vérifier | `git check-ignore rapports_medias/<p>/x.png` ne doit RIEN afficher ; `grep -c <Prénom> TABLEAU_EQUIPE.html outils/equipe_modele.html` > 0 |
+| 10 | Dire à Issouf | l'inviter sur GitHub, lui envoyer `windows/Installer.bat` ou `linux/Installer.sh` + `LISEZ-MOI_TESTEUR.md` |
 
 ## Une fois (lui)
 1. Installer Git (https://git-scm.com/download/win) et Godot 4.7 (`winget install GodotEngine.GodotEngine`).
