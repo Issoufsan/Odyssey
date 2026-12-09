@@ -1,0 +1,26 @@
+# Prévient Issouf (appli GitHub sur son téléphone + mail de GitHub) quand un testeur envoie un rapport.
+# Le bouton Envoyer_rapport pousse sur la branche « rapports-<prénom> » : ce fichier se lance alors tout seul,
+# et écrit sous le commit du rapport un petit message qui mentionne @Issoufsan (la mention = la notification).
+name: Rapport reçu
+on:
+  push:
+    branches: ["rapports-*"]                      # Seulement les branches des testeurs.
+permissions:
+  contents: write                                 # Le droit d'écrire un commentaire sous un commit.
+jobs:
+  prevenir:
+    runs-on: ubuntu-latest
+    if: contains(github.event.head_commit.message, 'Rapport de')   # Seulement un vrai rapport (pas une simple fusion).
+    steps:
+      - name: Prévenir Issouf
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # La clé donnée par GitHub à ce lancement (rien à régler).
+          MESSAGE: ${{ github.event.head_commit.message }}
+          BRANCHE: ${{ github.ref_name }}
+        run: |
+          TEXTE="@Issoufsan 📬 Nouveau rapport : ${MESSAGE} (branche ${BRANCHE}). Claude le lira au début de la prochaine séance."
+          jq -n --arg body "$TEXTE" '{body: $body}' > corps.json    # Le message, au format attendu par GitHub.
+          curl -sS -f -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/commits/${{ github.sha }}/comments" \
+            -d @corps.json
