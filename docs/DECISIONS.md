@@ -4,6 +4,8 @@
 
 ## 📜 7. DÉCISIONS PRISES
 
+- **2026-12-09 : rapports des testeurs** : tout bug/idée qui change le jeu passe par `A_VALIDER.md` (Issouf valide et commente) avant d'être traité ; plantages et erreurs = traités tout de suite. Les testeurs peuvent proposer des idées (**Idée :** … **Pourquoi :** …).
+
 - 💬 **Décisions du 2026-12-08 (22:15, site des choix)** : **son de fatigue = C, aucun son** (seulement la goutte 💧 ; dans Zelda Breath of the Wild, c'est un halètement du héros + la roue d'endurance qui clignote en rouge : piste gardée pour plus tard). **Son des PNJ = B (note claire) pour la bulle « ! »**, et **C (petit tic feutré) ou d'autres sons pour les autres réactions** (un son par type de réaction). **Lieux du CH1 : les 3 nouvelles forêts (Valcreux, Vieille Route, Pierrelune / camp de Gorn) sont validées**, utilisables dans différents lieux. **Personnages : on garde les choix déjà faits (Jin A, Sept AB1, Lysa C)** ; la seule question restante est le **contraste** (couleurs/contours plus marqués ou non), qui serait appliqué à **tous** les personnages, PNJ compris → nouvelle page sur le site. Site : le cadre « Ta réponse » ne doit plus montrer l'ancienne réponse quand une page a de nouvelles propositions.
 
 - 💬 **Décisions du 2026-12-08 (18:30, MODE DUO) : barre rapide** : **toujours visible** en bas au centre (T ne sert plus à ça) ; touches **1 à 4** = utiliser l'objet ; on la remplit dans le sac **par la touche 1-4 sur l'objet OU en le glissant** sur la barre (sous le sac) ; ce sont des **raccourcis** (l'objet reste dans le sac, le nombre affiché est celui du sac). Les essais des bacs à sable quittent les touches chiffres : commande **`essai N`** du terminal (²).

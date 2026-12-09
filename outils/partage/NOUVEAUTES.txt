@@ -1,14 +1,18 @@
-Version du 09/12
+Version du 09/12 (après-midi)
+
+Pour toi :
+ - TES IDÉES SONT LES BIENVENUES ! Dans ton rapport, écris :
+     Idée : …  —  Pourquoi : …
+   Issouf lit chaque idée et te répond sous ton point.
+ - Ton dossier ne montre plus que TON rapport et TES images
+   (le tableau de l'équipe montre toujours tout le monde).
+ - Si le jeu plante : lance Envoyer_rapport, même sans rien écrire.
+   Les erreurs du jeu partent toutes seules.
 
 Dans le jeu :
  - L'équipement se voit sur le héros (casque, armure, épée), sur la carte ET dans le menu Tab.
  - Le chapeau du héros disparaît sous un casque.
  - Quand on porte un objet : l'épée se cache, et plus de « 4 mains ».
  - Pendant un dialogue, la barre rapide (cases 1 à 4) se cache.
-
-Pour l'équipe :
- - Bienvenue à Denis, Nassim, Abd et Widdy !
- - Les boutons marchent aussi sous Linux.
- - Cet écran : il s'affiche une seule fois à chaque nouvelle version.
 
 Ce que TU dois tester : ouvre TABLEAU_EQUIPE.html (dans ce dossier).
