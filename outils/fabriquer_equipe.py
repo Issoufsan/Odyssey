@@ -272,7 +272,9 @@ def lire_rapports() -> dict:
         md = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", lambda m: "(image : " + Path(m.group(2)).name + ")", md)   # Image → son nom.
         md = re.sub(r"^# .*\n", "", md)                            # Le titre : déjà écrit par la page.
         md = re.sub(r"^>.*\n", "", md, flags=re.M)                 # Les consignes pour le testeur (lignes « > ») : inutiles ici.
-        rapports[fichier.stem.capitalize()] = markdown.markdown(html.escape(md, quote=False), extensions=["tables"])
+        md = re.sub(r"<!--.*?-->", "", md, flags=re.S)             # Les bornes des blocs (commentaires) : invisibles.
+        md = re.sub(r"^(Pour chaque point|Un de tes points).*\n", "", md, flags=re.M)   # Les consignes d'écriture du testeur.
+        rapports[fichier.stem.capitalize()] = markdown.markdown(html.escape(md, quote=False), extensions=["tables", "nl2br"])   # nl2br : une ligne = une ligne.
     return rapports
 
 

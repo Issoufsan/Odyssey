@@ -146,7 +146,15 @@ tr.sup td{background:#ffffff06}.cacher-sup{margin:8px 0}
 .onglets a.lien{background:var(--or);color:#120f1a;border-color:var(--or);margin-left:auto}
 .onglets a:focus-visible,.bouton:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
 .vue{display:none}.vue.ici{display:block}
-.rapport{background:var(--case);border:2px solid var(--bord);border-left:6px solid var(--c);border-radius:8px;padding:6px 20px 16px;margin-bottom:16px}
+.rapport{background:var(--case);border:2px solid var(--bord);border-left:6px solid var(--c);border-radius:8px;margin-bottom:10px}
+.rapport>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:12px 18px;min-height:52px}
+.rapport>summary::-webkit-details-marker,.partie-r>summary::-webkit-details-marker{display:none}
+.rapport>summary::after{content:'▸';margin-left:auto;color:var(--doux)}.rapport[open]>summary::after{content:'▾'}
+.rapport>summary:hover{background:var(--case2)}.rapport>summary:focus-visible,.partie-r>summary:focus-visible{outline:3px solid var(--or2);outline-offset:-3px}
+.nom-r{font:700 20px 'Pixelify Sans',monospace;color:var(--c)}.resume-r{color:var(--doux);font-size:15px}
+.corps-r{border-top:1px solid var(--bord);padding:6px 18px 16px}
+.partie-r{border-bottom:1px solid var(--bord)}.partie-r>summary{list-style:none;cursor:pointer;font-weight:700;font-size:17px;padding:10px 0;min-height:44px}
+.partie-r>summary::before{content:'▸ ';color:var(--doux)}.partie-r[open]>summary::before{content:'▾ '}
 .rapport h3{color:var(--c);margin:12px 0 8px}
 .rapport blockquote{margin:0;color:var(--doux);font-size:14px;border-left:3px solid var(--bord);padding-left:10px}
 .rapport li{margin:6px 0}.rapport ul{padding-left:20px}
@@ -270,7 +278,8 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
 <section class="band"><div class="mur">
   <h2>Rapports par personne</h2>
   <p class="meta">Le fichier de chaque testeur (rapports/&lt;prénom&gt;.md), avec les réponses de l'équipe (lignes →). Les images restent dans le projet.</p>
-  <div id="liste-rapports" style="margin-top:18px"></div>
+  <button type="button" class="bouton" id="tout-rapports">Tout ouvrir</button>
+  <div id="liste-rapports" style="margin-top:12px"></div>
 </div></section>
 </div>
 
@@ -468,8 +477,32 @@ dessine();
 if (D.site) {
   document.querySelectorAll(".site").forEach(e => { e.hidden = false; });
   document.getElementById("lien-odyssey").href = D.odyssey;
-  document.getElementById("liste-rapports").innerHTML = Object.entries(D.rapports).map(([n, html]) =>
-    `<article class="rapport" style="--c:${coul(n)}"><h3>${esc(n)}</h3>${html}${zoneNotes("rapport-" + n, "Rapport de " + n)}</article>`).join("");
+  // Un rapport par personne, REPLIÉ (comme la page « Bugs et idées ») : une ligne (prénom, points, en cours), on touche pour ouvrir.
+  // Dedans, chaque partie (« Ce que tu dois tester », « Ton rapport », anciens rapports…) se replie aussi ; « Ton rapport » est ouvert.
+  const enParties = html => {
+    const boite = document.createElement("div"); boite.innerHTML = html;
+    const sortie = document.createElement("div"); let partie = null;
+    [...boite.childNodes].forEach(nd => {
+      if (nd.nodeName === "H2") {
+        partie = document.createElement("details"); partie.className = "partie-r";
+        partie.open = /ton rapport/i.test(nd.textContent);
+        const s = document.createElement("summary"); s.textContent = nd.textContent; partie.appendChild(s); sortie.appendChild(partie);
+      } else (partie || sortie).appendChild(nd);
+    });
+    return sortie.innerHTML;
+  };
+  document.getElementById("liste-rapports").innerHTML = Object.entries(D.rapports).map(([n, html]) => {
+    const siens = D.journal.filter(r => r.par === n), enCours = siens.filter(r => !corrige(r.etat)).length;
+    return `<details class="rapport" style="--c:${coul(n)}"><summary><span class="nom-r">${esc(n)}</span>
+      <span class="resume-r">${siens.length} point${siens.length > 1 ? "s" : ""} signalé${siens.length > 1 ? "s" : ""}${enCours ? " · " + enCours + " en cours" : ""}</span></summary>
+      <div class="corps-r">${enParties(html)}${zoneNotes("rapport-" + n, "Rapport de " + n)}</div></details>`;
+  }).join("");
+  const toutR = document.getElementById("tout-rapports");
+  toutR.addEventListener("click", () => {
+    const ouvrir = toutR.textContent === "Tout ouvrir";
+    document.querySelectorAll("#liste-rapports details").forEach(d => { d.open = ouvrir; });
+    toutR.textContent = ouvrir ? "Tout fermer" : "Tout ouvrir";
+  });
   document.getElementById("choix-point").innerHTML = D.journal.map(r => `<option value="${esc(r.num)}">${esc(r.num)} · ${esc(r.par)} · ${esc(r.quoi.slice(0, 60))}</option>`).join("");
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-ouvre]"); if (!b) return;
