@@ -144,7 +144,7 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
 <div class="vue" id="v-classement">
 <section class="band"><div class="mur">
   <h2>Classement des testeurs</h2>
-  <p class="meta">Calculé tout seul d'après le journal des rapports. Issouf, qui organise, est hors classement.</p>
+  <p class="meta">Calculé tout seul d'après le journal des rapports. L'organisateur est hors classement.</p>
   <div class="podium" id="podium"></div>
   <div class="scroll"><table class="stack" id="t-classement">
     <thead><tr><th>Rang</th><th>Testeur</th><th>Points</th><th>Signalés</th><th>Corrigés</th><th>Idées</th><th>Envois</th></tr></thead>
@@ -191,7 +191,7 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
   </div>
 </section>
 
-<footer class="band"><div class="mur" id="pied">Page en lecture seule, tenue par Issouf et Claude.</div></footer>
+<footer class="band"><div class="mur" id="pied">Page en lecture seule, tenue par l'équipe.</div></footer>
 
 <script>
 {
@@ -338,7 +338,7 @@ const ouvrir = () => {
 };
 window.addEventListener("hashchange", ouvrir);
 ouvrir();
-document.getElementById("pied").textContent = `Page en lecture seule, tenue par Issouf et Claude. Mise à jour le ${D.fabrique}.`;
+document.getElementById("pied").textContent = `Page en lecture seule, tenue par l'équipe. Mise à jour le ${D.fabrique}.`;
 }
 </script>
 </body>

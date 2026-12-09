@@ -1,6 +1,6 @@
 # 📋 Tableau de l'équipe Odyssey
 
-> **À LIRE SEULEMENT.** Ce tableau est tenu par Issouf et Claude. Si un testeur le modifie, ses changements sont **effacés** à son prochain `Jouer.bat` et ne sont jamais envoyés.
+> **À LIRE SEULEMENT.** Ce tableau est tenu par l'équipe. Si un testeur le modifie, ses changements sont **effacés** à son prochain `Jouer.bat` et ne sont jamais envoyés.
 > 🌐 **Plus lisible : ouvre `TABLEAU_EQUIPE.html`** (double-clic, dans le dossier du jeu, à jour à chaque `Jouer.bat`)
 > **Pour écrire un rapport** : ton fichier à toi, `rapports/<ton prénom>.md`, puis `Envoyer_rapport.bat`.
 
@@ -60,12 +60,12 @@ Pour y aller : la touche indiquée, ou le terminal (`²`) puis `aller bac <nom>`
 
 Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de la personne.
 **Gravité :** 🔴 bloquant (on ne peut plus jouer) · 🟠 gênant · 🟢 détail. Les testeurs peuvent la proposer ; Claude donne le numéro et fixe la gravité.
-**État :** ✋ attend la décision d'Issouf · ✅ corrigé / fait · 🔨 en cours · ⬜ validé, à faire · ⏸️ mis de côté · ❌ refusé (expliqué) · 🚫 pas un bug (expliqué)
-**Idées bienvenues :** un 💡 devant le numéro = une idée de testeur (fonction, histoire, menu…). Issouf décide de chaque idée et de chaque changement du jeu.
+**État :** ✋ en attente de décision · ✅ corrigé / fait · 🔨 en cours · ⬜ validé, à faire · ⏸️ mis de côté · ❌ refusé (expliqué) · 🚫 pas un bug (expliqué)
+**Idées bienvenues :** un 💡 devant le numéro = une idée de testeur (fonction, histoire, menu…). Chaque idée reçoit une réponse sous ton point.
 
 | N° | Signalé le | Par | Gravité | Ce qui a été signalé | Pris en compte par | Le | État |
 |---|---|---|---|---|---|---|---|
-| 💡#7 | 09/12 | Abd | 🟢 | Le héros met une fraction de seconde à s'arrêter quand on relâche la touche | Claude | 09/12 | ✋ voulu (le héros avance case par case) ; Issouf décide |
+| 💡#7 | 09/12 | Abd | 🟢 | Le héros met une fraction de seconde à s'arrêter quand on relâche la touche | Claude | 09/12 | ✋ voulu (le héros avance case par case) ; sera décidé |
 | #6 | 09/12 | Issouf | 🟠 | Le défilement ne correspond pas à ce qu'on voit (vidéo) | Claude | 09/12 | ⬜ reçu, à regarder à la reprise |
 | #5 | 08/12 | Issouf | 🟠 | Lysa nous suit, mais ce n'est ni naturel ni réaliste | Claude | 08/12 | ⬜ dans les prochaines étapes (`docs/OBJECTIF_V1.md`) |
 | #4 | 08/12 | Issouf | 🟢 | L'ombre de l'objet poussé ne le suit pas | Claude | 08/12 | ✅ corrigé, test ajouté |
