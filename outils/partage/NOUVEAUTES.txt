@@ -15,6 +15,7 @@ Pour toi :
    (de 0.1 à la version 1, et les étapes de la version en cours).
  - NOUVEAU : les cartes de TABLEAU_EQUIPE.html sont repliées :
    appuie sur ton prénom pour voir tes tâches.
+ - Classement : un point trouvé dans TES zones vaut +1 de plus.
  - NOUVEAU : 3 zones au plus par personne. Nouveau testeur : tes zones
    arrivent après ton PREMIER rapport (teste les zones libres en attendant).
  - NOUVEAU : une semaine sans rapport = une zone en moins (elle part

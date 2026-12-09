@@ -195,10 +195,10 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
   <p class="meta">Calculé tout seul d'après le journal des rapports. L'organisateur est hors classement.</p>
   <div class="podium" id="podium"></div>
   <div class="scroll"><table class="stack" id="t-classement">
-    <thead><tr><th>Rang</th><th>Testeur</th><th>Points</th><th>Signalés</th><th>Corrigés</th><th>Idées</th><th>Envois</th><th>Badges</th></tr></thead>
+    <thead><tr><th>Rang</th><th>Testeur</th><th>Points</th><th>Signalés</th><th>Dans ses zones</th><th>Corrigés</th><th>Idées</th><th>Envois</th><th>Badges</th></tr></thead>
     <tbody></tbody>
   </table></div>
-  <p class="meta" style="margin-top:14px"><b>Comment on gagne des points :</b> +1 par point signalé · +1 s'il est 🟠 gênant, +2 s'il est 🔴 bloquant · +1 pour une 💡 idée · +2 quand ton point est corrigé (🔍 ou ✅). Un point « 🚫 pas un bug » garde seulement son +1. À égalité, le premier à avoir envoyé passe devant.</p>
+  <p class="meta" style="margin-top:14px"><b>Comment on gagne des points :</b> +1 par point signalé · +1 s'il est dans <b>une de tes zones</b> (pas pour les zones libres ni « Tout le jeu ») · +1 s'il est 🟠 gênant, +2 s'il est 🔴 bloquant · +1 pour une 💡 idée · +2 quand ton point est corrigé (🔍 ou ✅). Un point « 🚫 pas un bug » garde seulement son +1. À égalité, le premier à avoir envoyé passe devant.</p>
   <p class="meta"><b>Badges :</b> <span id="legende-badges"></span></p>
   <h2 style="margin-top:28px">Statistiques</h2>
   <div class="chiffres stats" id="stats"></div>
@@ -456,8 +456,11 @@ if (D.site) {
   });
 }
 // --- Le classement (d'après le journal ; Issouf hors classement) ---
+// Le point a-t-il été trouvé dans UNE DE SES zones (ses 3 zones prévues) ? « Tout le jeu » et les zones libres : non.
+const dansSesZones = r => !!r.zone && r.zone !== "Tout le jeu" && ((D.zones_prevues || D.zones)[r.par] || []).slice(0, 3).some(z => sansAccent(z.quoi).includes(sansAccent(r.zone)));
 const points = r => {
   let p = 1;                                                  // +1 par point signalé.
+  if (dansSesZones(r)) p += 1;                                // +1 s'il est dans une de ses zones (décision du 09/12).
   if (r.gravite.includes("🟠")) p += 1;                       // Gênant.
   if (r.gravite.includes("🔴")) p += 2;                       // Bloquant.
   if (r.num.includes("💡")) p += 1;                           // Une idée.
@@ -469,6 +472,7 @@ const tableauScores = noms.filter(n => n !== "Issouf").map(n => {
   const siens = D.journal.filter(r => r.par === n);
   return {nom: n, points: siens.reduce((t, r) => t + points(r), 0), signales: siens.length,
     corriges: siens.filter(r => corrige(r.etat)).length, idees: siens.filter(r => r.num.includes("💡")).length,
+    zones: siens.filter(dansSesZones).length,
     rouges: siens.filter(r => r.gravite.includes("🔴")).length, fermes: siens.filter(r => /^✅/.test(r.etat)).length,
     envois: new Set(siens.map(r => r.date)).size, premier: Math.min(9999, ...siens.map(r => jour(r.date)))};
 }).sort((a, b) => b.points - a.points || a.premier - b.premier);
@@ -489,7 +493,7 @@ document.getElementById("podium").innerHTML = [1, 0, 2].filter(i => tableauScore
   || '<p class="vide">Personne n\'a encore de points : le premier rapport ouvre le classement !</p>';
 document.querySelector("#t-classement tbody").innerHTML = tableauScores.map((s, i) => `<tr>
   <td class="n" data-l="Rang">${rangDe(i)}</td><td data-l="Testeur"><span class="qui" style="--c:${coul(s.nom)}"><i></i>${esc(s.nom)}</span></td>
-  <td class="pts" data-l="Points">${s.points}</td><td data-l="Signalés">${s.signales}</td><td data-l="Corrigés">${s.corriges}</td>
+  <td class="pts" data-l="Points">${s.points}</td><td data-l="Signalés">${s.signales}</td><td data-l="Dans ses zones">${s.zones}</td><td data-l="Corrigés">${s.corriges}</td>
   <td data-l="Idées">${s.idees}</td><td data-l="Envois">${s.envois}</td>
   <td data-l="Badges" class="badges">${BADGES.filter(b => b[3](s)).map(b => `<span title="${esc(b[1] + " : " + b[2])}">${b[0]}</span>`).join(" ") || "–"}</td></tr>`).join("");
 document.getElementById("legende-badges").innerHTML = BADGES.map(b => `${b[0]} ${esc(b[1])} (${esc(b[2])})`).join(" · ");
