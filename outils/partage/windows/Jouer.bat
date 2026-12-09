@@ -23,6 +23,8 @@ if errorlevel 1 (
 rem Remet a jour les autres boutons et le guide (Jouer.bat lui-meme : avec Mettre_a_jour.bat).
 for %%B in (Envoyer_rapport.bat Mettre_a_jour.bat) do copy /y "outils\partage\windows\%%B" "%%B" >nul 2>nul
 copy /y "outils\partage\LISEZ-MOI_TESTEUR.md" "LISEZ-MOI_TESTEUR.md" >nul 2>nul
+rem Nouvelle version ? On montre ce qui a change, puis on attend une touche.
+call outils\partage\windows\Nouveautes.bat
 echo [3/4] Recherche de Godot 4.7...
 set "GODOT="
 for /d %%D in ("%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine*") do for %%F in ("%%D\Godot_v4.7*_win64.exe") do set "GODOT=%%F"

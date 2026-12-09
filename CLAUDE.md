@@ -84,6 +84,7 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `d
 5. **Aucun objet dans un autre.** C'est vérifié par `test_valcreux` : objets superposés, ou caché derrière un toit.
 6. Mettre à jour `FEUILLE_DE_ROUTE.md` et lancer `python outils/suivi_temps.py`.
 7. `git commit` + `git push`. Dépôt privé : `Issoufsan/Odyssey`. Message terminé par la ligne Co-Authored-By.
+   **Avant, si les testeurs verront du nouveau : réécrire `outils/partage/NOUVEAUTES.txt`** (court, simple : ce qui change pour eux ; il s'affiche une fois au lancement de leur `Jouer`).
    **Puis TOUJOURS `sh outils/mettre_a_jour_stable.sh`** : copie la version dans `../Odyssey_Stable` (celle que l'utilisateur joue avec `Jouer.bat`), seulement si les tests sont tous réussis. Résultat dans `outils/stable_journal.txt`. Oublié le 08/12 : la version stable avait une journée de retard.
 8. **Dire à l'utilisateur QUOI tester**, sous forme d'une liste courte et précise : où aller, quoi faire, ce qu'on doit voir.
 

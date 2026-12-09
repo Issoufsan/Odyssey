@@ -40,6 +40,7 @@ for FICHIER in Envoyer_rapport.sh Mettre_a_jour.sh LISEZ-MOI_TESTEUR.md; do # Li
 done
 chmod +x Envoyer_rapport.sh Mettre_a_jour.sh >/dev/null 2>&1 || true # Garde les droits d'execution sur les scripts copies.
 
+source "outils/partage/linux/Nouveautes.sh" || true # Nouvelle version ? On montre ce qui a change.
 echo "[3/4] Recherche de Godot 4.7..." # Etape 3 : recherche de Godot sous Linux.
 COMMANDE_GODOT=() # Tableau contenant la commande Godot trouvee.
 if command -v godot >/dev/null 2>&1; then # Cherche d'abord la commande godot dans le PATH.

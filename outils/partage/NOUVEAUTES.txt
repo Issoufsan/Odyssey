@@ -1,0 +1,14 @@
+Version du 09/12
+
+Dans le jeu :
+ - L'équipement se voit sur le héros (casque, armure, épée), sur la carte ET dans le menu Tab.
+ - Le chapeau du héros disparaît sous un casque.
+ - Quand on porte un objet : l'épée se cache, et plus de « 4 mains ».
+ - Pendant un dialogue, la barre rapide (cases 1 à 4) se cache.
+
+Pour l'équipe :
+ - Bienvenue à Denis, Nassim, Abd et Widdy !
+ - Les boutons marchent aussi sous Linux.
+ - Cet écran : il s'affiche une seule fois à chaque nouvelle version.
+
+Ce que TU dois tester : ouvre TABLEAU_EQUIPE.html (dans ce dossier).

@@ -17,6 +17,7 @@
 - Il écrit dans **son** fichier `rapports/<prénom>.md` (images dans `rapports_medias/<prénom>/`), puis lance `Envoyer_rapport.bat`.
 
 ## Comment ça marche
+- **Nouvelle version** : `Jouer` affiche une fois `NOUVEAUTES.txt` (écrit par Claude à chaque version), attend une touche, puis lance le jeu (`windows/Nouveautes.bat`, `linux/Nouveautes.sh` ; version vue retenue par `git config odyssey.vu`).
 - **Un fichier par testeur** (comme beaucoup d'équipes : chacun son espace, donc pas de conflit). `TABLEAU_EQUIPE.md` = sommaire, « qui teste quoi » et « à tester », tenu par l'équipe seulement.
 - La branche `stable` sur GitHub est mise à jour par `outils/mettre_a_jour_stable.sh` (seulement si tous les tests passent), en même temps que ton dossier `Odyssey_Stable`.
 - Les rapports de chacun partent sur sa branche `rapports-<prénom>`. Claude les fusionne au début de chaque séance (`outils/fusionner_rapports.sh`).
