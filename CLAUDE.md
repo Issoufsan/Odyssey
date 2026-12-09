@@ -116,4 +116,5 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `d
 - **Planches LPC** : calculer hframes d'après la largeur de chaque texture. Le héros a 13 colonnes, les PNJ en ont 9.
 - **Pont** : la découpe arrière/avant suit le haut de la rambarde de devant pixel par pixel (voir `Pont.haut_rambarde_avant`). Le chemin arrive tout droit sur la rangée du tablier.
 - **`Decor.poser`** refuse un objet sur un autre. `sur_un_autre=true` seulement pour un objet posé exprès sur un meuble.
+- **Boutons des testeurs (.bat)** : jamais de parenthèse dans un message `echo` à l'intérieur d'un bloc `( ... )` (elle ferme le bloc : Installer.bat se fermait tout seul, 09/12). `python outils/verifier_boutons.py` le vérifie (et `bash -n` pour les .sh) ; `mettre_a_jour_stable.sh` refuse la version en cas d'erreur.
 - **Intérieurs** : `bords_en_cases()` = la pièce seule, la caméra la centre et le fond est noir.

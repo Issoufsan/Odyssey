@@ -36,6 +36,9 @@ fi
 # Le JEU a-t-il changé depuis la version stable ? Sinon (seulement des textes : rapports, tableau, documents),
 # les tests sont inutiles et la mise à jour prend quelques secondes au lieu de plusieurs minutes (09/12).
 DERNIERE=$(git -C "$STABLE" rev-parse -q --verify HEAD 2>/dev/null)                    # La version que joue l'équipe.
+# Les boutons des testeurs (Installer, Jouer…) : vérifiés À CHAQUE fois (bug du 09/12 : une parenthèse dans un message
+# fermait Installer.bat). Une erreur = la version ne part pas : sinon TOUS les testeurs pourraient être bloqués.
+BOUTONS=$(PYTHONIOENCODING=utf-8 python outils/verifier_boutons.py 2>&1) || { noter "⚠️ $VERSION PAS copiée : boutons des testeurs en erreur : $(echo "$BOUTONS" | head -3 | tr '\n' ' ')"; exit 1; }
 JEU_CHANGE=1                                                                             # Par prudence : changé, si on ne sait pas.
 if [ -n "$DERNIERE" ] && git cat-file -e "$DERNIERE" 2>/dev/null; then
   git diff --name-only "$DERNIERE" HEAD | grep -qE '^(jeu|assets|tests|addons)/|^project\.godot$|\.(gd|tscn|tres|gdshader)$' || JEU_CHANGE=0
