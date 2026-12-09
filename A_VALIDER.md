@@ -15,4 +15,12 @@ Issouf :
 
 ---
 
-(Rien en attente pour l'instant.)
+### #7 — 💡 ressenti des déplacements — par Abd, le 09/12
+Ce qu'il dit : quand il relâche la touche pour avancer, le héros met une fraction de seconde avant de s'arrêter.
+Ce que Claude a vérifié : ce n'est pas un bug. Le héros avance **case par case** (32 px, comme Pokémon) : en relâchant, il finit la case commencée (0 à 0,27 s à la marche).
+Ce que Claude propose (au choix) :
+- **A. Garder** (c'est le style Pokémon / RPG à cases : PNJ, portes, caisses et combats s'alignent sur les cases).
+- **B. Plus réactif** : le héros marche un peu plus vite (la case se finit plus tôt), sans rien changer d'autre.
+- **C. Déplacement libre** (au pixel, comme Zelda) : gros changement, tout le jeu est construit sur les cases → déconseillé.
+Issouf :
+
