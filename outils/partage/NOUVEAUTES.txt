@@ -1,6 +1,8 @@
 Version du 09/12 (soir)
 
 Pour toi :
+ - Ton dossier est plus léger : seulement le jeu, TON rapport,
+   le tableau de l'équipe et les boutons.
  - NOUVEAU : cet écran te dit maintenant quand l'équipe a répondu
    à TON rapport, et quand le tableau de l'équipe a changé.
  - NOUVEAU : un CLASSEMENT des testeurs (onglet « Classement »

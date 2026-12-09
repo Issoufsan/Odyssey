@@ -1206,6 +1206,7 @@ CHOIX_PASSES = [
         ("Jin", "08/12", "Allure A : cheveux roux hérissés, foulard rouge, gros sac carré.", ""),
         ("Lysa", "08/12", "Allure C : capuche bleue, cape usée ; elle garde la capuche au chapitre 1.", "Lysa C car j'aime pas les autres, elle sera avec la capuche dans le CH1"),
         ("Sept", "08/12", "AB1 : tête de A (cheveux blancs, yeux dorés) + tenue de B (robe blanche et verte).", "Sept : AB, puis AB1 sur le site"),
+        ("Contraste", "09/12", "A : comme maintenant (couleurs LPC d'origine), pour tous les personnages.", ""),
         ("Chef d'équipe", "08/12", "Choisi hors combat : il marche devant et attaque en premier ; ensuite l'Agilité décide l'ordre.", ""),
     ]),
     ("Histoire (chapitre 1)", [
@@ -1265,14 +1266,10 @@ def pages() -> list:
              proposition("✗", "C : les Terres basses, trop vides", "Pas retenues telles quelles : trop désertes.", captures("foret_basses.png", dossier="forets"), "non"),
          ]},
         {"id": "objets", "nom": "Objets", "titre": "Les objets", "bientot": "Les icônes des vêtements et armures (tête, corps, jambes, pieds, bague, collier) pour le grand menu ; les couleurs des raretés."},
-        {"id": "personnages", "nom": "Personnages", "titre": "Les personnages : quel CONTRASTE ?",
-         "intro": "Ici, on ne choisit PAS les habits : ce sont tes tenues déjà choisies (Jin A, Lysa C, Sept AB1), les mêmes sur A, B et C. On choisit seulement le CONTRASTE (couleurs plus vives, contours plus sombres). Le contraste choisi s'appliquera à TOUS les personnages du jeu, PNJ compris.",
-         "choisir": [
-             proposition("A", "Comme maintenant", "Les couleurs LPC d'origine, sans changement.", maquette_perso_trio("A", FICHES_CONTRASTE, motif="contraste")),
-             proposition("B", "Un peu plus contrasté", "Couleurs un peu plus vives et ombres plus marquées : plus « anime » sans changer le style.", maquette_perso_trio("B", FICHES_CONTRASTE, motif="contraste")),
-             proposition("C", "Très contrasté", "Couleurs vives et contours sombres bien nets, façon manga.", maquette_perso_trio("C", FICHES_CONTRASTE, motif="contraste")),
-         ],
+        {"id": "personnages", "nom": "Personnages", "titre": "Les personnages",
+         "intro": "Tout est choisi : les tenues (Jin A, Lysa C, Sept AB1) et le contraste (A, comme maintenant)",
          "faits": [
+             proposition("✓", "Contraste : A, comme maintenant", "Choisi le 09/12 sur le site : on garde les couleurs LPC d'origine, pour tous les personnages.", maquette_perso_trio("A", FICHES_CONTRASTE, motif="contraste"), "choisi"),
              proposition("✓", "Jin : A", "Choisi le 08/12.", maquette_perso("jin", {"A": "Cheveux roux hérissés, foulard rouge, gros sac carré : le rival vif et franc."}), "choisi"),
              proposition("✓", "Sept : AB1", "Choisi le 08/12 sur le site : tête de A, tenue de B.", maquette_perso("sept", {"AB1": "Longs cheveux blancs, yeux dorés, robe blanche et verte."}), "choisi"),
              proposition("✓", "Lysa : C", "Choisi le 08/12 : elle garde sa capuche au chapitre 1.", maquette_perso("lysa", {"C": "Cheveux blonds, yeux violets, bustier lavande : douce et curieuse."}), "choisi"),

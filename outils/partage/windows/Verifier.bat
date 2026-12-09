@@ -24,6 +24,7 @@ echo testeur : %NOM%>>"%JOURNAL%"
 rem 6) Le tableau commun est en lecture seule : on efface les changements faits dedans.
 git checkout -- TABLEAU_EQUIPE.md TABLEAU_EQUIPE.html >nul 2>nul
 rem 7) Sur ton PC : seulement TON rapport, TES images et TES archives (ceux des autres restent sur GitHub ;
+rem    et pas les fichiers de travail de l'equipe : feuille de route, decisions, bible, docs, outils, 09/12) ;
 rem    le tableau commun TABLEAU_EQUIPE.html montre toujours les points de tout le monde).
 set "FILTRE=%TEMP%\odyssey_filtre_%NOM%.txt"
 > "%FILTRE%" echo /*
@@ -33,6 +34,22 @@ set "FILTRE=%TEMP%\odyssey_filtre_%NOM%.txt"
 >>"%FILTRE%" echo /rapports_medias/%NOM%/
 >>"%FILTRE%" echo !/archives/rapports/*
 >>"%FILTRE%" echo /archives/rapports/%NOM%.md
+>>"%FILTRE%" echo !/archives/*
+>>"%FILTRE%" echo /archives/rapports/
+>>"%FILTRE%" echo !/archives/rapports/*
+>>"%FILTRE%" echo /archives/rapports/%NOM%.md
+>>"%FILTRE%" echo !/A_VALIDER.md
+>>"%FILTRE%" echo !/CLAUDE.md
+>>"%FILTRE%" echo !/GEMINI.md
+>>"%FILTRE%" echo !/FEUILLE_DE_ROUTE.md
+>>"%FILTRE%" echo !/docs/
+>>"%FILTRE%" echo !/bible/
+>>"%FILTRE%" echo !/rapports_gemini/
+>>"%FILTRE%" echo !/.claude/
+>>"%FILTRE%" echo !/.agents/
+>>"%FILTRE%" echo !/outils/*
+>>"%FILTRE%" echo /outils/partage/
+>>"%FILTRE%" echo /outils/choix_personnages/
 fc /b "%FILTRE%" ".git\info\sparse-checkout" >nul 2>nul && goto filtre_ok
 if not exist ".git\info" mkdir ".git\info"
 copy /y "%FILTRE%" ".git\info\sparse-checkout" >nul

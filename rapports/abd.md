@@ -7,10 +7,10 @@
 > Image : `![description](../rapports_medias/abd/nom_de_la_capture.png)`
 > Les réponses de l'équipe arrivent sous tes points, sur des lignes qui commencent par **→**.
 
-> ✅ **Rapport du 09/12 pris en compte** (point #7). Merci Abd, et bravo pour l'installation sous Linux !
+> ✅ **Rapports du 09/12 pris en compte** (points #7 et #8). Merci Abd !
 
 Il y a un léger décalage lorsque je relâche le bouton pour avancer : le personnage met une fraction de seconde avant de s'arrêter.
 → **#7** : c'est voulu pour l'instant. Le héros avance **case par case** (comme dans Pokémon) : quand tu relâches la touche, il finit la case commencée avant de s'arrêter (jusqu'à un quart de seconde). Ta remarque est notée : la réponse arrivera ici.
-→ **#7** : c'est voulu pour l'instant. Le héros avance **case par case** (comme dans Pokémon) : quand tu relâches la touche, il finit la case commencée avant de s'arrêter (jusqu'à un quart de seconde). Ta remarque est transmise à Issouf, qui décide s'il faut le changer (réponse ici).
 
-Le systeme de puissance est à revoir car je suis niveau 1 et je peux battre un monstre de niveau 2 en quelques coups 
+Le systeme de puissance est à revoir car je suis niveau 1 et je peux battre un monstre de niveau 2 en quelques coups
+→ **#8** : merci, bonne remarque. Dans les bacs à sable de combat, le héros d'essai a la force d'un niveau 5 pour tester vite, et les premiers monstres sont faibles exprès. L'équilibre des combats n'est pas encore réglé : ta remarque est notée, la réponse arrivera ici.

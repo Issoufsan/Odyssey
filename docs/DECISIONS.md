@@ -4,6 +4,7 @@
 
 ## 📜 7. DÉCISIONS PRISES
 
+- **2026-12-09 (soir, site des choix)** : **contraste des personnages = A, comme maintenant** (couleurs LPC d'origine, pour tous). **Bugs** : #1 (Yanis, héros en combat) ⏸️ plus tard, 🔴, Issouf veut le voir lui-même ; #2 et #3 ✅ 🔴 (déjà faits) ; #4 ✅ 🟠 (déjà fait) ; #5 (Lysa qui suit) ✅ 🟠, Issouf peut faire une vidéo ; #6 (défilement) ✅ 🟠. Site des choix : une ancienne réponse rangée n'affiche plus « lue par Claude » (c'était confus quand la question est nouvelle). Version des testeurs : sans les fichiers de travail (feuille de route, décisions, A_VALIDER, bible…).
 - **2026-12-09 : sites** : le site de suivi devient « **Odyssey** » (principal, simple : État du jeu avec versions cliquables, Feuille de route, Histoire et PNJ ; Issouf **ajoute et commente**, pas tout modifier ; même allure que le site des choix) ; le site des choix reste à part avec un retour vers Odyssey ; **Équipe = site séparé** (Testeurs et zones, Journal, Classement, Rapports par personne ; pas de Gemini dessus). Les testeurs sont **prévenus** (écran « Nouvelle version ») quand leur rapport a une réponse ou que le tableau change. **Classement** des testeurs (Claude a choisi les points : +1 signalé, +1 🟠 / +2 🔴, +1 idée, +2 corrigé ; Issouf hors classement), visible aussi par les testeurs.
 - **2026-12-09 : rapports des testeurs** : tout bug/idée qui change le jeu passe par `A_VALIDER.md` (Issouf valide et commente) avant d'être traité ; plantages et erreurs = traités tout de suite. Les testeurs peuvent proposer des idées (**Idée :** … **Pourquoi :** …).
 

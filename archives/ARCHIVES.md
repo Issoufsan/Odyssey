@@ -441,3 +441,30 @@ Tu les analises, si tu les trouve util, tu les ranges et les utilises dans le pr
   - → ✅ Les 5 fins restent une **piste**, pas une décision. On se concentre sur le chapitre 1, qui aura son **mini-final**.
 
 ---
+
+## Demandes de la feuille de route, finies et rangées le 2026-12-09 (soir)
+
+- Le menu Tab : toutes les fenêtres en grand écran, et le jeu en pause.
+  → ✅ (Claude, Gemini épuisé) Sac, Héros et Journal prennent tout l'écran (le contenu reste centré) ; le jeu est en pause sous chaque onglet (l'heure et la météo s'arrêtent). Test ajouté (il échoue si on enlève la correction).
+
+- Preparer la possibilité de partager la vstable du jeu (via git), et un collaborateur puis le jouer, et écrire les rapports ici. quand il fini, le seul fichier modifié sera rapports, donc à fusioner, dans le cas ou moi aussi je l'aurais modifié de mon coté, ça dois étre simple, il va juste modifier le fichier rapports.
+  → ✅ Prêt. Mode d'emploi : `outils/partage/PARTAGE.md`. Toi : invite son compte GitHub (Settings > Collaborators) et envoie-lui `outils/partage/windows/Installer.bat` (Linux : `outils/partage/linux/Installer.sh`). Lui : `Jouer.bat` (met à jour avec la dernière version **stable**, celle qui a passé les tests, puis lance) et `Envoyer_rapport.bat` (n'envoie que `TABLEAU_EQUIPE.md` et ses images). Si vous écrivez tous les deux dans `TABLEAU_EQUIPE.md`, **les deux textes sont gardés** tout seuls ; je fusionne ses rapports au début de chaque séance.
+
+- Question : à ce rithme (calcul à l'aide du fichier de suivi etc) à ce rythme, dans combien de temps, on pourra jouer (que le prologue) avec tous ces fonctionalités necessaires et fonctionelles sans bug + jeu en bonne état, detaillé et réalite.
+  → **Estimation (honnête, à ± 50 %)** : d'après `docs/SUIVI_TEMPS.md`, on a travaillé **28 h en 6 jours** (≈ 5 h par jour de séance). Beaucoup de « briques » du prologue sont déjà faites au bac à sable (combat, sac, coffres, sauvegarde, dialogues, boutique, créateur, journal, météo, ombres, pousser/porter). **Il manque surtout le contenu** : l'ouverture animée, les étapes 1 à 10 de l'histoire jouables (scènes, quêtes), le Bois des Murmures et la Crypte (2 nouvelles cartes), le Gardien, le Système, Sept dans l'histoire, le nouvel écran de combat, le grand menu (Tab), puis le polissage et la chasse aux bugs. Je compte **≈ 50 à 80 h de travail**, donc **environ 2 à 4 semaines** au rythme actuel (si on ajoute peu de nouvelles idées en route ; chaque nouvelle fonction repousse d'autant). Je te donnerai un chiffre plus sûr à la sortie de la v0.2. #* rajouter une estimation dans le fichier de temps. On dois fixer les choses qu'on va faire, sinon on va jamais finir, choses que je vais ajouter, on les met de coté à faire après valider une version.
+- Question 2 : Quelle serait la/les fonctionalités/detailles qui renderait le jeu encore plus réalite et detaillé, mais qui serait gourmant à faire, et graphiquement.
+  → Les plus « payantes » pour le réalisme, du plus rentable au plus coûteux :
+    1. **Le vent** (arbres, herbes, linge, fumée des cheminées qui bougent ensemble, plus fort pendant l'orage) : effet énorme, coût moyen (un shader). #* Mettre de coté pour plus tard, et estimation du temps que ça va prendre
+    2. **Traces et sol mouillé** : pas dans la boue et la neige qui s'effacent, sol plus sombre et brillant sous la pluie, reflets dans les flaques : coût moyen. #* Pour plus tard
+    3. **Lumière qui entre par les fenêtres** dans les maisons, qui tourne avec l'heure : beau, coût moyen. #* à mettre de coté pour plus tard.
+    4. **Plus d'animations des personnages** (s'asseoir, manger, travailler, dormir, outils) : très vivant, mais **gourmand** (LPC en a peu, il faut les dessiner ou les assembler). idée à tester que dans un bac à sable, pour plus tard, on va tester si ça sera faissable pour le jeu. non urgent.
+    5. **Saisons** (feuilles rousses, neige sur les toits, champs qui changent) : **très gourmand** (chaque décor a besoin de sa version). #* Pour plus tard, si c'est vraiment faissable, et il y en à assez de lpc, on le testera.
+    6. **Portraits expressifs** dans les dialogues (joie, colère, peur) : **très gourmand** en dessin, mais donne beaucoup d'âme. #* expression des persos en sois meme? Pour plus tard à tester comme d'hab
+    7. **Villageois qui se souviennent** (de tes actes, entre eux, rumeurs) : coût en écriture plus qu'en graphismes.
+  Si tu veux, je les mets dans les 💡 IDÉES et on choisit sur le site des choix. #* Oui, exactement, mais c'est idée pas pour maintenatn, mais on peux commancer à faire juste des choix (comme des mini taches que je vais faire quand j'ai le temps, on fait pas le plus gros, mais on prepare la voie)
+
+
+- « Odyssey_Verif : aucun intérêt de la cacher, je ne vois pas l'utilité, tes tests se font normalement sur Odyssey de base. »
+  → ✅ Tu as raison, supprimée. Les tests se font dans `Odyssey`. Il n'y a plus que 2 dossiers (+ `Odyssey_Versions` à la v0.1). Ce qui reste de la correction : ta version stable a **ses propres sauvegardes** et on n'y lance jamais de test.
+- « Je te demande plusieurs choses en même temps : où as-tu gardé la liste des choses prévues et des idées ? Je ne les vois pas ici. »
+  → Elles étaient dans `docs/OBJECTIF_V1.md`, que tu n'ouvres pas : ma faute. ✅ Maintenant (ta réponse) : tout reste dans `docs/OBJECTIF_V1.md` (« ⏭️ PROCHAINES ÉTAPES » et « 💡 IDÉES »), et je te le rappelle. Tes demandes finies sont rangées dans les archives.

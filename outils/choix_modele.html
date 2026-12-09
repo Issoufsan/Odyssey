@@ -140,8 +140,8 @@ claude.use('db').then(db => {
     const sujet = f.dataset.sujet, etat = f.querySelector('.etat'), bouton = f.querySelector('.envoyer'), zone = f.querySelector('textarea');
     const doc = db.doc('reponses/' + sujet);
     doc.get().then(snap => {
-      if (snap.exists && snap.data().lu) {   // Réponse déjà lue et rangée par Claude : cadre vide pour les nouvelles propositions.
-        etat.textContent = '✓ Ta réponse du ' + (snap.data().date || '') + ' a été lue et rangée par Claude.';
+      if (snap.exists && snap.data().lu) {   // Ancienne réponse déjà rangée (elle est dans « Choix passés ») : cadre vide, rien d'écrit,
+        etat.textContent = '';                 // car la question affichée peut être nouvelle (note d'Issouf du 09/12 : « marqué lu » sans réponse = confus).
       } else if (snap.exists) {             // Réponse pas encore lue : on la remontre.
         const d = snap.data();
         f.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === d[x.dataset.groupe || 'choix'] ? 'true' : 'false'));

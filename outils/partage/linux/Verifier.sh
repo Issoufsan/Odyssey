@@ -59,7 +59,7 @@ git checkout -- TABLEAU_EQUIPE.md TABLEAU_EQUIPE.html >/dev/null 2>&1 || true # 
 
 # 7) Sur ton PC : seulement TON rapport, TES images et TES archives (ceux des autres restent sur GitHub ;
 #    le tableau commun TABLEAU_EQUIPE.html montre toujours les points de tout le monde).
-FILTRE=$(printf '%s\n' "/*" "!/rapports/*" "/rapports/$NOM.md" "!/rapports_medias/*/" "/rapports_medias/$NOM/" "!/archives/rapports/*" "/archives/rapports/$NOM.md") # Ce que Git pose sur le PC.
+FILTRE=$(printf '%s\n' "/*" "!/rapports/*" "/rapports/$NOM.md" "!/rapports_medias/*/" "/rapports_medias/$NOM/" "!/archives/rapports/*" "/archives/rapports/$NOM.md" "!/archives/*" "/archives/rapports/" "!/archives/rapports/*" "/archives/rapports/$NOM.md" "!/A_VALIDER.md" "!/CLAUDE.md" "!/GEMINI.md" "!/FEUILLE_DE_ROUTE.md" "!/docs/" "!/bible/" "!/rapports_gemini/" "!/.claude/" "!/.agents/" "!/outils/*" "/outils/partage/" "/outils/choix_personnages/") # Ce que Git pose sur le PC (sans les fichiers de travail, 09/12).
 if [ "$FILTRE" != "$(cat .git/info/sparse-checkout 2>/dev/null)" ]; then # Filtre absent ou ancien : on le (re)met.
 	mkdir -p .git/info # Dossier du filtre.
 	printf '%s\n' "$FILTRE" > .git/info/sparse-checkout # Ecrit le filtre.

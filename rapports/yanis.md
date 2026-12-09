@@ -19,5 +19,6 @@
 
 - Bug d'image ![combat](../rapports_medias/yanis/Capture d'écran 2026-12-08 200659.png)
   → Merci ! Sur la capture, je vois surtout que le héros regarde vers nous au lieu de regarder le chef gobelin. C'est bien ça ? Sinon, dis précisément ce qui ne va pas (où sur l'image). ✅ Vérifié : le héros regarde bien l'ennemi ; seule l'animation « touché » (2 images) le montre de face, c'est la limite des images LPC. Si tu voyais autre chose, dis où sur l'image.
+  → **#1** : mis de côté pour l'instant ; on y reviendra plus tard. Si tu le revois, envoie une nouvelle capture.
   → Astuce : pour une image, mets la capture dans `rapports_medias/yanis/` et écris son nom dans le lien (sinon elle ne s'affiche pas).
 
