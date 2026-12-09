@@ -128,6 +128,7 @@ h3.sous{font-size:18px;margin:18px 0 6px}ul.etapes{list-style:none;padding:0;mar
 .badge-carte>i{width:40px;height:40px;font-size:18px;flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
 .badge-carte h3{margin:0;font:700 16px Inter,sans-serif;color:var(--ink)}.badge-carte p{margin:2px 0;font-size:13px;color:var(--doux)}.badge-carte small{font-size:13px;font-weight:600;color:var(--c)}
 .badge-carte.personne{opacity:.6}.badge-carte.personne small{color:var(--doux);font-weight:400}
+tr.sup td{background:#ffffff06}.cacher-sup{margin:8px 0}
 .etat.verif{background:#7fb8ff22;color:#9fd4ff}
 .etat.ok{background:#9de88c22;color:var(--vert)}
 .etat.ouvert{background:#d9b45c22;color:var(--or2)}
@@ -211,6 +212,7 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
       <label>Testeur <select id="f-par"></select></label>
       <label>Zone <select id="f-zone"></select></label>
       <span class="grav-filtres" id="f-grav" role="group" aria-label="Filtrer par gravité"></span>
+      <button type="button" class="bouton cacher-sup" aria-pressed="false">Cacher les superviseurs</button>
     </div>
     <p class="compte" id="compte" aria-live="polite"></p>
     <div class="tickets" id="tickets"></div>
@@ -228,7 +230,8 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
 <div class="vue" id="v-classement">
 <section class="band"><div class="mur">
   <h2>Classement des testeurs</h2>
-  <p class="meta">Calculé tout seul d'après le journal des rapports. L'organisateur est hors classement.</p>
+  <p class="meta">Calculé tout seul d'après le journal des rapports. Les superviseurs (Issouf, l'organisateur, et les agents Claude et Gemini) sont classés aussi, sans les badges des testeurs.</p>
+  <button type="button" class="bouton cacher-sup" aria-pressed="false">Cacher les superviseurs</button>
   <div class="podium" id="podium"></div>
   <div class="scroll"><table class="stack" id="t-classement">
     <thead><tr><th>Rang</th><th>Testeur</th><th>Points</th><th>Signalés</th><th>Dans ses zones</th><th>Corrigés</th><th>Idées</th><th>Envois</th><th>Badges</th></tr></thead>
@@ -306,7 +309,11 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
 <script>
 {
 const D = /*DONNEES*/null;
-const COUL = {Yanis:"#7fd88a", Denis:"#6fb3ff", Nassim:"#ff8a6a", Abd:"#c99cff", Widdy:"#5fd6d0", Issouf:"#f2cc73"};
+const COUL = {Yanis:"#7fd88a", Denis:"#6fb3ff", Nassim:"#ff8a6a", Abd:"#c99cff", Widdy:"#5fd6d0", Issouf:"#f2cc73", Claude:"#e8956b", Gemini:"#8ab4f8"};
+// Les superviseurs (09/12) : classés comme les autres, sans les badges des testeurs ; un bouton les cache (classement et journal).
+const SUPERVISEURS = ["Issouf", "Claude", "Gemini"];
+const estSup = n => SUPERVISEURS.includes(n);
+let cacherSup = (() => { try { return localStorage.getItem("equipe-cacher-sup") === "1"; } catch (e) { return false; } })();
 const ROUE = ["Yanis","Denis","Nassim","Abd","Widdy"];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const coul = n => COUL[n] || "#b9b0a0";
@@ -409,7 +416,7 @@ const memo = (cle, defaut) => { try { return localStorage.getItem("equipe-" + cl
 const garder = (cle, v) => { try { localStorage.setItem("equipe-" + cle, v); } catch (e) {} };
 let fEtat = memo("etat", "tous"), fPar = memo("par", ""), fZone = memo("zone", ""), fGrav = memo("grav", ""), triT = memo("tri", "priorite"), cherche = "", ouvertNum = "";
 const trouve = r => !cherche || sansAccent([r.num, r.date, r.version, r.zone, r.par, r.gravite, r.quoi, r.pris_par, r.etat, r.detail.replace(/<[^>]+>/g, " ")].join(" ")).includes(cherche);
-const garde = r => (fEtat === "tous" || groupe(r) === fEtat) && (!fPar || r.par === fPar) && (!fZone || r.zone === fZone) && (!fGrav || gravite(r) === fGrav) && trouve(r);
+const garde = r => !(cacherSup && estSup(r.par)) && (fEtat === "tous" || groupe(r) === fEtat) && (!fPar || r.par === fPar) && (!fZone || r.zone === fZone) && (!fGrav || gravite(r) === fGrav) && trouve(r);
 const TRIS = {
   priorite: (a, b) => GROUPES.findIndex(g => g[0] === groupe(a)) - GROUPES.findIndex(g => g[0] === groupe(b)) || (RANG_GRAVITE[gravite(b)] || 0) - (RANG_GRAVITE[gravite(a)] || 0) || numero(b) - numero(a),
   recent: (a, b) => jour(b.date) - jour(a.date) || numero(b) - numero(a),
@@ -430,14 +437,14 @@ document.getElementById("f-zone").innerHTML = options([...new Set(D.journal.map(
 
 function dessine() {
   // Les boutons d'état, avec leur nombre (selon les autres filtres).
-  const base = D.journal.filter(r => (!fPar || r.par === fPar) && (!fZone || r.zone === fZone) && (!fGrav || gravite(r) === fGrav) && trouve(r));
+  const base = D.journal.filter(r => !(cacherSup && estSup(r.par)) && (!fPar || r.par === fPar) && (!fZone || r.zone === fZone) && (!fGrav || gravite(r) === fGrav) && trouve(r));
   document.getElementById("filtres").innerHTML = [["tous", "Tous"], ...GROUPES].map(([id, nom]) => {
     const n = id === "tous" ? base.length : base.filter(r => groupe(r) === id).length;
     return (n || id === "tous" || id === fEtat) ? `<button type="button" data-f="${id}" class="g-${id}" aria-pressed="${id === fEtat}">${nom} <span>${n}</span></button>` : "";
   }).join("");
   document.getElementById("f-grav").innerHTML = GRAVITES.map(([id, nom]) => `<button type="button" data-g="${id}" class="grav-${id}" aria-pressed="${id === fGrav}"><i></i>${nom}</button>`).join("");
   const lignes = D.journal.filter(garde).sort(TRIS[triT] || TRIS.priorite);
-  document.getElementById("compte").textContent = lignes.length + " ticket" + (lignes.length > 1 ? "s" : "") + (lignes.length < D.journal.length ? " sur " + D.journal.length : "");
+  document.getElementById("compte").textContent = lignes.length + " ticket" + (lignes.length > 1 ? "s" : "") + (lignes.length < D.journal.length ? " sur " + D.journal.length : "") + (cacherSup ? " (superviseurs cachés)" : "");
   document.getElementById("tickets").innerHTML = lignes.map(r => {
     const g = gravite(r), ouvre = r.num === ouvertNum;
     return `<article class="ticket grav-${g || "aucune"}${ouvre ? " ouvre" : ""}">
@@ -516,7 +523,7 @@ if (D.site) {
       .finally(() => { bouton.disabled = false; });
   });
 }
-// --- Le classement (d'après le journal ; Issouf hors classement) ---
+// --- Le classement (d'après le journal ; les superviseurs aussi, avec leur badge spécial) ---
 const points = r => {
   let p = 1;                                                  // +1 par point signalé.
   if (dansSesZones(r)) p += 1;                                // +1 s'il est dans une de ses zones (décision du 09/12).
@@ -526,7 +533,8 @@ const points = r => {
   if (corrige(r.etat)) p += 2;                                // Corrigé ou fait grâce à lui.
   return p;
 };
-const tableauScores = noms.filter(n => n !== "Issouf").map(n => {
+const classes = [...new Set([...noms, "Claude", ...D.journal.map(r => r.par)])].filter(n => n && (n !== "Gemini" || D.journal.some(r => r.par === n)));
+const tousScores = classes.map(n => {
   const siens = D.journal.filter(r => r.par === n);
   return {nom: n, points: siens.reduce((t, r) => t + points(r), 0), signales: siens.length,
     corriges: siens.filter(r => corrige(r.etat)).length, idees: siens.filter(r => r.num.includes("💡")).length,
@@ -534,6 +542,7 @@ const tableauScores = noms.filter(n => n !== "Issouf").map(n => {
     rouges: siens.filter(r => r.gravite.includes("🔴")).length, fermes: siens.filter(r => /^✅/.test(r.etat)).length,
     envois: new Set(siens.map(r => r.date)).size, premier: Math.min(9999, ...siens.map(r => jour(r.date)))};
 }).sort((a, b) => b.points - a.points || a.premier - b.premier);
+let tableauScores = tousScores;                                   // Ce qui est montré (sans les superviseurs si cachés).
 const MEDAILLE = ["🥇", "🥈", "🥉"];
 const jourAn = d => { const m = /(\d+)\/(\d+)/.exec(d || ""); return m ? (+m[2] - 1) * 31 + +m[1] : -1; };   // « 09/12 » → un nombre de jours (pour les délais).
 // Les badges : [sigle, nom, comment l'obtenir, couleur, condition].
@@ -546,20 +555,33 @@ const BADGES = [
   ["3", "Fidèle", "envoyer des rapports 3 jours différents", "#f08a3c", s => s.envois >= 3],
 ];
 const pastille = b => `<span class="pastille-b" style="--c:${b[3]}" title="${esc(b[1] + " : " + b[2])}"><i>${esc(b[0])}</i>${esc(b[1])}</span>`;
-const rangDe = i => tableauScores[i].points ? (MEDAILLE[i] || String(i + 1)) : "–";
-document.getElementById("podium").innerHTML = [1, 0, 2].filter(i => tableauScores[i] && tableauScores[i].points).map(i =>
-  `<div class="marche-p" style="--c:${coul(tableauScores[i].nom)};height:${[150, 115, 95][i]}px"><b>${MEDAILLE[i]}</b><span>${esc(tableauScores[i].nom)}</span><small>${tableauScores[i].points} points</small></div>`).join("")
-  || '<p class="vide">Personne n\'a encore de points : le premier rapport ouvre le classement !</p>';
-document.querySelector("#t-classement tbody").innerHTML = tableauScores.map((s, i) => `<tr>
-  <td class="n" data-l="Rang">${rangDe(i)}</td><td data-l="Testeur"><span class="qui" style="--c:${coul(s.nom)}"><i></i>${esc(s.nom)}</span></td>
-  <td class="pts" data-l="Points">${s.points}</td><td data-l="Signalés">${s.signales}</td><td data-l="Dans ses zones">${s.zones}</td><td data-l="Corrigés">${s.corriges}</td>
-  <td data-l="Idées">${s.idees}</td><td data-l="Envois">${s.envois}</td>
-  <td data-l="Badges" class="badges">${BADGES.filter(b => b[4](s)).map(pastille).join("") || "–"}</td></tr>`).join("");
-// La liste des badges : comment l'obtenir et qui l'a.
-document.getElementById("badges-grille").innerHTML = BADGES.map(b => {
-  const qui = tableauScores.filter(b[4]).map(s => esc(s.nom));
-  return `<article class="badge-carte${qui.length ? "" : " personne"}" style="--c:${b[3]}"><i>${esc(b[0])}</i><div><h3>${esc(b[1])}</h3><p>${esc(b[2])}</p><small>${qui.length ? qui.join(", ") : "Personne pour l'instant"}</small></div></article>`;
-}).join("");
+// Les badges spéciaux des superviseurs : Admin pour Issouf, Agent pour Claude et Gemini (pas les badges des testeurs).
+const BADGE_SUP = {Issouf: ["★", "Admin", "l'organisateur du projet", "#f2cc73"], Claude: ["IA", "Agent", "agent IA (Claude)", "#e8956b"], Gemini: ["IA", "Agent", "agent IA (Gemini)", "#8ab4f8"]};
+const badgesDe = s => estSup(s.nom) ? pastille(BADGE_SUP[s.nom]) : BADGES.filter(b => b[4](s)).map(pastille).join("") || "–";
+function dessinerClassement() {
+  tableauScores = tousScores.filter(s => !(cacherSup && estSup(s.nom)));
+  const rangDe = i => tableauScores[i].points ? (MEDAILLE[i] || String(i + 1)) : "–";
+  document.getElementById("podium").innerHTML = [1, 0, 2].filter(i => tableauScores[i] && tableauScores[i].points).map(i =>
+    `<div class="marche-p" style="--c:${coul(tableauScores[i].nom)};height:${[150, 115, 95][i]}px"><b>${MEDAILLE[i]}</b><span>${esc(tableauScores[i].nom)}</span><small>${tableauScores[i].points} points</small></div>`).join("")
+    || '<p class="vide">Personne n\'a encore de points : le premier rapport ouvre le classement !</p>';
+  document.querySelector("#t-classement tbody").innerHTML = tableauScores.map((s, i) => `<tr${estSup(s.nom) ? ' class="sup"' : ""}>
+    <td class="n" data-l="Rang">${rangDe(i)}</td><td data-l="Testeur"><span class="qui" style="--c:${coul(s.nom)}"><i></i>${esc(s.nom)}</span></td>
+    <td class="pts" data-l="Points">${s.points}</td><td data-l="Signalés">${s.signales}</td><td data-l="Dans ses zones">${s.zones}</td><td data-l="Corrigés">${s.corriges}</td>
+    <td data-l="Idées">${s.idees}</td><td data-l="Envois">${s.envois}</td>
+    <td data-l="Badges" class="badges">${badgesDe(s)}</td></tr>`).join("");
+  // La liste des badges des testeurs : comment l'obtenir et qui l'a (jamais les superviseurs).
+  document.getElementById("badges-grille").innerHTML = BADGES.map(b => {
+    const qui = tousScores.filter(s => !estSup(s.nom) && b[4](s)).map(s => esc(s.nom));
+    return `<article class="badge-carte${qui.length ? "" : " personne"}" style="--c:${b[3]}"><i>${esc(b[0])}</i><div><h3>${esc(b[1])}</h3><p>${esc(b[2])}</p><small>${qui.length ? qui.join(", ") : "Personne pour l'instant"}</small></div></article>`;
+  }).join("");
+  document.querySelectorAll(".cacher-sup").forEach(b => { b.setAttribute("aria-pressed", String(cacherSup)); b.textContent = cacherSup ? "Montrer les superviseurs" : "Cacher les superviseurs"; });
+}
+document.querySelectorAll(".cacher-sup").forEach(b => b.addEventListener("click", () => {
+  cacherSup = !cacherSup;
+  try { localStorage.setItem("equipe-cacher-sup", cacherSup ? "1" : "0"); } catch (e) {}
+  dessinerClassement(); dessine();
+}));
+dessinerClassement();
 // Statistiques : tickets par état et délai moyen avant la prise en compte.
 const delais = D.journal.map(r => jourAn(r.le) - jourAn(r.date)).filter(d => d >= 0 && d < 400);
 document.getElementById("stats").innerHTML = [
