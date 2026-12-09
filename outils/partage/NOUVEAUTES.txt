@@ -4,6 +4,8 @@ Pour toi :
  - NOUVEAU : ce que tu dois tester est écrit EN DÉTAIL en haut de
    ton fichier de rapport (où aller, quoi faire, ce que tu dois voir).
    Aussi dans TABLEAU_EQUIPE.html : bouton « Comment tester ».
+ - Journal des rapports : cherche un ticket, trie les colonnes,
+   touche un ticket pour voir son détail et les réponses.
  - Ton dossier est plus léger : seulement le jeu, TON rapport,
    le tableau de l'équipe et les boutons.
  - NOUVEAU : cet écran te dit maintenant quand l'équipe a répondu

@@ -100,6 +100,22 @@ def mettre_a_jour_rapports(donnees: dict, guides: dict) -> None:
         fichier.write_text(md, encoding="utf-8")
 
 
+# Le détail d'un ticket : le paragraphe de rapports/<prénom>.md (ou de ses archives) qui cite son numéro (« #7 »),
+# c'est-à-dire le texte du testeur et les réponses (→). Vide si le numéro n'y est pas écrit.
+def detail_ticket(num: str, par: str) -> str:
+    n = re.sub(r"\D", "", num)                                   # « 💡#7 » → « 7 ».
+    for fichier in (RACINE / "rapports" / (par.lower() + ".md"), RACINE / "archives" / "rapports" / (par.lower() + ".md")):
+        if not fichier.exists():
+            continue
+        md = fichier.read_text(encoding="utf-8")
+        md = md.split(HAUT_FIN)[-1].split(BAS)[0] if fichier.parent.name == "rapports" and HAUT_FIN in md else md   # Sans les blocs écrits par l'équipe.
+        for bloc in re.split(r"\n\s*\n", md):
+            if re.search(r"#" + n + r"(?!\d)", bloc) and not bloc.lstrip().startswith((">", "|", "<!--")):
+                bloc = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", lambda m: "(image : " + Path(m.group(2)).name + ")", bloc)   # Image → son nom.
+                return en_html(bloc.strip())
+    return ""
+
+
 # Lit tout ce que le site affiche.
 def lire() -> dict:
     md = SOURCE.read_text(encoding="utf-8").replace("\r\n", "\n")
@@ -121,6 +137,8 @@ def lire() -> dict:
     # 4) Le journal des rapports.
     noms = ["num", "date", "par", "gravite", "quoi", "pris_par", "le", "etat"]
     journal = [dict(zip(noms, [texte(x) for x in c])) for c in tableau(md, "## 📜 JOURNAL DES RAPPORTS") if len(c) == 8]
+    for r in journal:
+        r["detail"] = detail_ticket(r["num"], r["par"])           # Le texte complet du ticket, s'il est retrouvé.
     return {
         "zones": zones, "rotation": rotation, "a_tester": a_tester,
         "version": version.group(1) if version else "", "journal": journal,
