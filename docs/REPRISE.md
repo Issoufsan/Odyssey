@@ -1,5 +1,7 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **09/12 22:55 (PAUSE demandée par Issouf)** : fait aussi : animations des 3 sites, filtres/tri des testeurs, historique par version, fantômes + badges à niveaux. **À reprendre** : boutons qui se mettent à jour eux-mêmes (a), mise à jour complète auto (b), liste des comptes GitHub + validation. Rien en cours, tout est enregistré.
+
 - **09/12 22:20 (fait)** : Installer.bat réparé + verifier_boutons.py (bloque la version) ; mail à la 1re installation ; temps de jeu (temps_jeu.gd, +1 pt/heure) ; version réelle des testeurs au site Équipe (+1 pt si à jour) ; « Ce qui change » et « Historique » repliés. **Ensuite** : boutons qui se mettent à jour eux-mêmes, mise à jour complète auto, liste des comptes GitHub (choisis par Issouf).
 
 Mis à jour à chaque étape : si Claude s'arrête d'un coup, tout est ici. Issouf n'a pas besoin de le lire (déplacé de la feuille de route le 09/12, à sa demande).
