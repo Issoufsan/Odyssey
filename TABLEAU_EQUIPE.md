@@ -11,6 +11,7 @@
 | Denis | [`rapports/denis.md`](rapports/denis.md) | `rapports_medias/denis/` |
 | Nassim | [`rapports/nassim.md`](rapports/nassim.md) | `rapports_medias/nassim/` |
 | Abd | [`rapports/abd.md`](rapports/abd.md) | `rapports_medias/abd/` |
+| Widdy | [`rapports/widdy.md`](rapports/widdy.md) | `rapports_medias/widdy/` |
 
 **Version à jouer : `Jouer.bat`** (la dernière version qui a passé tous les tests).
 
@@ -20,7 +21,7 @@
 
 **Rotation n° 1** : valable jusqu'à la prochaine version (0.2).
 
-**Comment marche la rotation :** à chaque nouvelle version, les zones tournent d'un cran : celles de Yanis passent à Denis, celles de Denis à Nassim, celles de Nassim à Abd, celles d'Abd à Yanis. Quand on teste toujours le même endroit, on s'habitue et on ne voit plus ses défauts : des yeux neufs trouvent d'autres bugs. **Exception :** un bug encore ouvert reste à celui qui l'a signalé, pour qu'il vérifie lui-même la correction.
+**Comment marche la rotation :** à chaque nouvelle version, les zones tournent d'un cran : celles de Yanis passent à Denis, celles de Denis à Nassim, celles de Nassim à Abd, celles d'Abd à Widdy, celles de Widdy à Yanis. Quand on teste toujours le même endroit, on s'habitue et on ne voit plus ses défauts : des yeux neufs trouvent d'autres bugs. **Exception :** un bug encore ouvert reste à celui qui l'a signalé, pour qu'il vérifie lui-même la correction.
 
 Pour y aller : la touche indiquée, ou le terminal (`²`) puis `aller bac <nom>`. Un bug vu ailleurs que chez toi : note-le quand même, en une ligne.
 
@@ -29,11 +30,8 @@ Pour y aller : la touche indiquée, ou le terminal (`²`) puis `aller bac <nom>`
 | **Yanis** | 🏘️ **Le vrai jeu : Valcreux** (village, maisons, PNJ, quêtes) | `F1` |
 | | ⚔️ Combat | `F4` |
 | | 💬 Dialogues | `F5` |
-| | 🎬 Scènes | `F10` |
-| | 🎵 Sons et musique (tout le jeu) | partout |
 | **Denis** | 🧪 Bac à sable principal | `F3` |
 | | 📦 Pousser / porter | `aller bac pousser` |
-| | 🍖 Faim | `aller bac faim` |
 | | 🧑‍🤝‍🧑 Compagnons (Lysa, Sept) | `aller bac compagnons` |
 | **Nassim** | 🎒 Grand menu (Tab) : sac, héros, journal, barre rapide, équipement | `Tab` |
 | | 🎨 Atelier du créateur (look du héros) | `F2`, dans le village d'essai |
@@ -43,6 +41,9 @@ Pour y aller : la touche indiquée, ou le terminal (`²`) puis `aller bac <nom>`
 | | 🕐 Horaires des PNJ | `F9` |
 | | 😊 Émotes | `aller bac emotes` |
 | | 🏠 Intérieur | `aller bac interieur` |
+| **Widdy** | 🎬 Scènes | `F10` |
+| | 🎵 Sons et musique (tout le jeu) | partout |
+| | 🍖 Faim | `aller bac faim` |
 | **Issouf** | ✨ Les nouveautés (partie « À TESTER »), le terminal (`²`), le village d'essai (`F2`), tout le reste | |
 
 ---
@@ -51,7 +52,7 @@ Pour y aller : la touche indiquée, ou le terminal (`²`) puis `aller bac <nom>`
 - **Yanis** : parle à un PNJ → la barre rapide (cases 1 à 4) disparaît pendant le dialogue, puis revient. En combat, le héros regarde l'ennemi.
 - **Issouf** : F2, Tab, équipe le casque, l'armure et l'épée → ils se voient sur le héros dans le menu ET sur la carte ; retire-les → ils disparaissent ; porte un objet → l'épée se cache. Le chapeau du héros disparaît sous le casque, et revient quand on l'enlève.
 - **Issouf** : F2, porte un objet (seau, sac) → seulement les deux bras levés, plus de « 4 mains ».
-- **Denis, Nassim et Abd** : première partie ! Lisez `LISEZ-MOI_TESTEUR.md`, puis jouez dans vos bacs à sable et écrivez tout ce qui vous surprend, même les petites choses.
+- **Denis, Nassim, Abd et Widdy** : première partie ! Lisez `LISEZ-MOI_TESTEUR.md`, puis jouez dans vos bacs à sable et écrivez tout ce qui vous surprend, même les petites choses.
 
 ---
 
