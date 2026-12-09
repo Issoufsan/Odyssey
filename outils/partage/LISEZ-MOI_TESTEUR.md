@@ -15,7 +15,7 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
 4. **Lancer `Installer.bat`** : place `Installer.bat` dans le dossier où tu veux installer le jeu, puis double-clique dessus.
    - La 1re fois, une fenêtre GitHub te demande de te connecter : connecte-toi avec ton compte GitHub.
    - Il te demande ton **prénom** : il choisit ton fichier de rapport. Si ton prénom n'est pas reconnu, demande à Issouf de t'ajouter.
-   - Un dossier **`Odyssey_Stable`** est créé, avec le jeu et tes boutons `Jouer.bat` et `Envoyer_rapport.bat`.
+   - Un dossier **`Odyssey_Stable`** est créé, avec le jeu et tes fichiers à lancer : `Jouer.bat`, `Envoyer_rapport.bat` et `Mettre_a_jour.bat`.
 
 ---
 
@@ -64,7 +64,7 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
    ```
    bash Installer.sh
    ```
-3. **Jouer et envoyer ton rapport** : ouvre un terminal dans `Odyssey_Stable` et tes boutons sont les fichiers `.sh` (`Installer.sh` n'a mis que ceux-là dans ton dossier) :
+3. **Jouer et envoyer ton rapport** : ouvre un terminal dans `Odyssey_Stable` tes fichiers à lancer sont les `.sh` (`Installer.sh` n'a mis que ceux-là dans ton dossier) :
    - Jouer : `bash Jouer.sh`
    - Envoyer ton rapport : `bash Envoyer_rapport.sh`
    - Si Issouf te dit « mets à jour » : `bash Mettre_a_jour.sh` (remet à jour le jeu, et les fichiers `Jouer.sh`, `Envoyer_rapport.sh`, `Mettre_a_jour.sh` eux-mêmes ; tes rapports sont gardés)
@@ -98,6 +98,6 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
 ## 6. Si un bouton (`.bat`) affiche une erreur
 
 1. **Ne ferme pas tout de suite** : la fenêtre explique le problème (`[ERREUR] ...`) et attend que tu appuies sur une touche.
-2. Les boutons réparent seuls les problèmes connus (mise à jour coupée en plein milieu, fichiers modifiés par Godot…). **Ton rapport n'est jamais effacé** : s'il n'a pas pu partir, relance `Envoyer_rapport.bat` plus tard.
+2. Les fichiers `Jouer`, `Envoyer_rapport` et `Mettre_a_jour` réparent seuls les problèmes connus (mise à jour coupée en plein milieu, fichiers modifiés par Godot…). **Ton rapport n'est jamais effacé** : s'il n'a pas pu partir, relance `Envoyer_rapport.bat` plus tard.
 3. Vérifie : Internet, **Git** et **Godot 4.7** installés, invitation GitHub acceptée et compte connecté.
-4. Si l'erreur continue : envoie à Issouf **une photo de la fenêtre** et le fichier **`journal_boutons.txt`** (dans le dossier du jeu : il note tout ce que les boutons ont fait).
+4. Si l'erreur continue : envoie à Issouf **une photo de la fenêtre** et le fichier **`journal_boutons.txt`** (dans le dossier du jeu : il note tout ce que ces fichiers ont fait).
