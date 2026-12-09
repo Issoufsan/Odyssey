@@ -11,8 +11,8 @@ Pour toi :
  - NOUVEAU : un point marqué 🔍 = corrigé, à TOI de vérifier :
    écris dessous « vérifié, c'est réglé » ou « pas réglé ».
  - Classement : des badges, des statistiques et les tickets par zone.
- - NOUVEAU : où en est le jeu ? En haut de TABLEAU_EQUIPE.html, et
-   en détail dans l'onglet VERSIONS (de 0.1 à la version 1).
+ - NOUVEAU : où en est le jeu ? Onglet VERSIONS de TABLEAU_EQUIPE.html
+   (de 0.1 à la version 1, et les étapes de la version en cours).
  - NOUVEAU : les cartes de TABLEAU_EQUIPE.html sont repliées :
    appuie sur ton prénom pour voir tes tâches.
  - NOUVEAU : une semaine sans rapport = une zone en moins (elle part

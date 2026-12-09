@@ -91,8 +91,6 @@ ol.chrono{margin:0 0 10px;padding-left:20px;color:var(--doux)}ol.chrono b{color:
 .reprise{margin:10px 14px 0;padding:8px 12px;border-radius:6px;background:#3a2a1a;border-left:4px solid var(--or);font-size:14px}.reprise i{color:var(--doux);display:block;margin-top:4px}
 .pause-resume,.averif-resume{white-space:nowrap}.pause-resume{color:var(--or2);font-weight:600}small.recue{flex-basis:100%;color:var(--doux);font-size:13px}
 form.gerer{margin:10px 14px;display:flex;flex-direction:column;gap:6px;font-size:14px}form.gerer select{font:inherit;min-height:40px;background:#0f0c16;color:var(--ink);border:2px solid var(--bord);border-radius:6px;padding:4px 8px}
-.avance{display:grid;grid-template-columns:1fr;gap:6px;margin-top:18px;padding:12px 14px;max-width:640px;background:var(--case);border:2px solid var(--bord);border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
-.avance:hover{border-color:var(--or)}.avance:focus-visible{outline:3px solid var(--or2);outline-offset:2px}.avance small{color:var(--or2)}
 .jauge{display:block;height:12px;background:#0f0c16;border-radius:6px;overflow:hidden}.jauge i{display:block;height:100%;background:var(--vert)}
 ol.marches{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:10px}
 ol.marches li{background:var(--case);border:2px solid var(--bord);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:14px}
@@ -156,7 +154,6 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
       </div>
       <div class="chiffres" id="chiffres"></div>
     </div>
-    <a class="avance" id="avance" href="#versions"></a>
     <div class="actions-cartes"><!-- Barre des petits boutons pour ouvrir ou fermer toutes les cartes -->
       <button type="button" class="bouton" id="tout-ouvrir">Tout ouvrir</button><!-- Bouton pour déplier toutes les cartes d'un coup -->
       <button type="button" class="bouton" id="tout-fermer">Tout fermer</button><!-- Bouton pour replier toutes les cartes d'un coup -->
@@ -511,7 +508,6 @@ document.getElementById("zones-stats").innerHTML = Object.entries(parZone).sort(
 const AV = D.avancement || {versions: [], etapes: [], en_cours: ""};
 const faites = AV.etapes.filter(e => e.etat === "fait").length, pct = AV.etapes.length ? Math.round(faites / AV.etapes.length * 100) : 0;
 const vEnCours = AV.versions.find(v => v.num === AV.en_cours) || {};
-document.getElementById("avance").innerHTML = AV.versions.length ? `<span>Le jeu en est à la <b>version ${esc(AV.en_cours)} « ${esc(vEnCours.nom || "")} »</b> : ${faites} étape${faites > 1 ? "s" : ""} sur ${AV.etapes.length} faite${faites > 1 ? "s" : ""}</span><i class="jauge"><i style="width:${pct}%"></i></i><small>Voir où on en est →</small>` : "";
 document.getElementById("marches").innerHTML = AV.versions.map(v => {
   const etat = v.num < AV.en_cours ? "passee" : v.num === AV.en_cours ? "ici" : "plus-tard";
   return `<li class="${etat}"><b>${esc(v.num)}</b><span class="nom">${esc(v.nom)}</span><span class="quoi">${esc(v.quoi)}</span><small>${etat === "ici" ? "⏳ en cours : " + pct + " %" : etat === "passee" ? "✅ finie" : "à venir"}</small></li>`;
