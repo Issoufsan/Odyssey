@@ -62,18 +62,18 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 **Gravité :** 🔴 bloquant (on ne peut plus jouer) · 🟠 gênant · 🟢 détail. Les testeurs peuvent la proposer ; Claude donne le numéro et fixe la gravité.
 **Le parcours d'un ticket :** 🆕 nouveau → ✋ en attente de décision → ⬜ validé, à faire → 🔨 en cours → 🔍 corrigé, **à vérifier par celui qui l'a signalé** → ✅ fermé (il a confirmé que c'est réglé). Autres fins : ⏸️ mis de côté · ❌ refusé (expliqué) · 🚫 pas un bug (expliqué) · 🔁 doublon de #N (les points comptent pour les deux).
 **Pour fermer un ticket 🔍 :** écris sous ton point « vérifié, c'est réglé » (ou « pas réglé » + ce que tu vois), puis Envoyer_rapport.
-**Version :** celle du jeu où le point a été vu (en bas du menu Échap : « v0.1.0 (mise à jour 47) »).
+**Zone :** l'endroit du jeu (les zones de « Qui teste quoi », ou « Tout le jeu »). **Version :** celle du jeu où le point a été vu (en bas du menu Échap : « v0.1.0 (mise à jour 47) »).
 **Idées bienvenues :** un 💡 devant le numéro = une idée de testeur (fonction, histoire, menu…). Chaque idée reçoit une réponse sous ton point.
 
-| N° | Signalé le | Version | Par | Gravité | Ce qui a été signalé | Pris en compte par | Le | État |
-|---|---|---|---|---|---|---|---|---|
-| 💡#8 | 09/12 | avant 0.1 | Abd | 🟠 | Système de puissance : au niveau 1, il bat un monstre de niveau 2 en quelques coups | Claude | 09/12 | ✋ en attente de décision |
-| 💡#7 | 09/12 | avant 0.1 | Abd | 🟢 | Le héros met une fraction de seconde à s'arrêter quand on relâche la touche | Claude | 09/12 | ✋ voulu (le héros avance case par case) ; sera décidé |
-| #6 | 09/12 | avant 0.1 | Issouf | 🟠 | Le défilement ne correspond pas à ce qu'on voit (vidéo) | Claude | 09/12 | ⬜ validé, à faire à la reprise du jeu |
-| #5 | 08/12 | avant 0.1 | Issouf | 🟠 | Lysa nous suit, mais ce n'est ni naturel ni réaliste | Claude | 09/12 | ⬜ validé, à faire (prochaines étapes) |
-| #4 | 08/12 | avant 0.1 | Issouf | 🟠 | L'ombre de l'objet poussé ne le suit pas | Claude | 08/12 | 🔍 corrigé (test ajouté), à vérifier par Issouf |
-| #3 | 08/12 | avant 0.1 | Yanis | 🔴 | La barre rapide cache le texte des dialogues | Gemini, relu par Claude | 08/12 soir | 🔍 corrigé (cachée pendant les dialogues), à vérifier par Yanis |
-| #2 | 08/12 | avant 0.1 | Yanis | 🔴 | « 4 mains » quand on porte un objet | Gemini, relu par Claude | 08/12 soir | 🔍 corrigé (seulement les bras levés), à vérifier par Yanis |
-| #1 | 08/12 | avant 0.1 | Yanis | 🔴 | En combat, le héros ne regarde pas l'ennemi | Claude | 08/12 soir | ⏸️ mis de côté : à revoir plus tard, avec une image |
+| N° | Signalé le | Version | Zone | Par | Gravité | Ce qui a été signalé | Pris en compte par | Le | État |
+|---|---|---|---|---|---|---|---|---|---|
+| 💡#8 | 09/12 | avant 0.1 | Combat | Abd | 🟠 | Système de puissance : au niveau 1, il bat un monstre de niveau 2 en quelques coups | Claude | 09/12 | ✋ en attente de décision |
+| 💡#7 | 09/12 | avant 0.1 | Tout le jeu | Abd | 🟢 | Le héros met une fraction de seconde à s'arrêter quand on relâche la touche | Claude | 09/12 | ✋ voulu (le héros avance case par case) ; sera décidé |
+| #6 | 09/12 | avant 0.1 | Tout le jeu | Issouf | 🟠 | Le défilement ne correspond pas à ce qu'on voit (vidéo) | Claude | 09/12 | ⬜ validé, à faire à la reprise du jeu |
+| #5 | 08/12 | avant 0.1 | Compagnons | Issouf | 🟠 | Lysa nous suit, mais ce n'est ni naturel ni réaliste | Claude | 09/12 | ⬜ validé, à faire (prochaines étapes) |
+| #4 | 08/12 | avant 0.1 | Pousser / porter | Issouf | 🟠 | L'ombre de l'objet poussé ne le suit pas | Claude | 08/12 | 🔍 corrigé (test ajouté), à vérifier par Issouf |
+| #3 | 08/12 | avant 0.1 | Dialogues | Yanis | 🔴 | La barre rapide cache le texte des dialogues | Gemini, relu par Claude | 08/12 soir | 🔍 corrigé (cachée pendant les dialogues), à vérifier par Yanis |
+| #2 | 08/12 | avant 0.1 | Pousser / porter | Yanis | 🔴 | « 4 mains » quand on porte un objet | Gemini, relu par Claude | 08/12 soir | 🔍 corrigé (seulement les bras levés), à vérifier par Yanis |
+| #1 | 08/12 | avant 0.1 | Combat | Yanis | 🔴 | En combat, le héros ne regarde pas l'ennemi | Claude | 08/12 soir | ⏸️ mis de côté : à revoir plus tard, avec une image |
 
 Rapports plus anciens : `archives/rapports/<prénom>.md` (un fichier par personne).

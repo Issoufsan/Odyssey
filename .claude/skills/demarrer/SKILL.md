@@ -17,7 +17,6 @@ Faire CHAQUE point, dans l'ordre. À la fin, donner à Issouf le petit résumé 
 5. **Le Drive** : `get_file_metadata` du Doc de l'histoire (id `1fprm7N_RHaqbl2_6U9QjkOX_In5YwIgHIlY61XPH2qg`). Si `modifiedTime` est plus récent que la date notée dans la reprise : lire et reporter dans la bible.
 6. **Chaque nouveau rapport de testeur** (fichiers vus au point 2) :
    - colonne **Version** du journal = celle du message de son envoi (`git log -1 origin/rapports-<p>` : « (v0.1.0, mise a jour 47) ») ; un « vérifié, c'est réglé » sous un point 🔍 → ✅ fermé ; « pas réglé » → ⬜ de nouveau ;
-   - **essai des tickets GitHub** : si `gh` est installé, `gh issue list` ; chaque ticket reçu → une ligne au journal, réponse sur le ticket (signée « (Claude) ») ;
    - un point numéroté (#N) en haut du journal de `TABLEAU_EQUIPE.md` pour CHAQUE remarque et CHAQUE erreur de ses journaux ;
    - s'il change le jeu → `A_VALIDER.md` (ce qu'il dit, ce que je propose A/B/C, ligne « Issouf : ») ; sinon le traiter ;
    - répondre sous son point (→) dans `rapports/<prénom>.md`, **au ton neutre** (jamais « Issouf décide » : « sera décidé », « la réponse arrivera ici ») ; ligne « ✅ Rapport du … pris en compte » en haut de ses points ; ses anciens points validés → `archives/rapports/<prénom>.md` ;

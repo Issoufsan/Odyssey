@@ -138,6 +138,30 @@ def version_testeur(qui: str) -> str:
     return f"v{m.group(1)} (mise à jour {m.group(2)})" if m else ""
 
 
+# Lance une commande git et rend sa sortie ("" en cas de souci).
+def git(*args: str) -> str:
+    try:
+        return subprocess.run(["git", *args], cwd=RACINE, capture_output=True, text=True, encoding="utf-8").stdout.strip()
+    except OSError:
+        return ""
+
+
+# Le jour du dernier envoi d'un testeur (sa branche rapports-<prénom>), ex. « 09/12 ». "" s'il n'a rien envoyé.
+def dernier_envoi(qui: str) -> str:
+    return git("log", "-1", "--format=%ad", "--date=format:%d/%m", "origin/rapports-" + qui.lower())
+
+
+# L'historique des versions : chaque « Version 0.1.1 (mise à jour 48) » enregistrée par mettre_a_jour_stable.sh, la plus récente d'abord.
+def historique_versions() -> list:
+    liste = []
+    for ligne in git("log", "--format=%ad|%s", "--date=format:%d/%m à %H:%M", "--grep=^Version ").splitlines():
+        quand, _, sujet = ligne.partition("|")
+        m = re.match(r"Version ([\d.]+) \(mise à jour (\d+)\)", sujet)
+        if m:
+            liste.append({"jeu": m.group(1), "maj": m.group(2), "quand": quand})
+    return liste
+
+
 # Lit tout ce que le site affiche.
 def lire() -> dict:
     md = SOURCE.read_text(encoding="utf-8").replace("\r\n", "\n")
@@ -157,14 +181,16 @@ def lire() -> dict:
     for qui_md, quoi in re.findall(r"^- \*\*([^*]+)\*\* : (.+)$", partie, re.M):
         a_tester.append({"qui": [p.strip() for p in re.split(r" et |, ", qui_md)], "quoi": texte(quoi)})
     # 4) Le journal des rapports.
-    noms = ["num", "date", "version", "par", "gravite", "quoi", "pris_par", "le", "etat"]
-    journal = [dict(zip(noms, [texte(x) for x in c])) for c in tableau(md, "## 📜 JOURNAL DES RAPPORTS") if len(c) == 9]
+    noms = ["num", "date", "version", "zone", "par", "gravite", "quoi", "pris_par", "le", "etat"]
+    journal = [dict(zip(noms, [texte(x) for x in c])) for c in tableau(md, "## 📜 JOURNAL DES RAPPORTS") if len(c) == 10]
     for r in journal:
         r["detail"] = detail_ticket(r["num"], r["par"])           # Le texte complet du ticket, s'il est retrouvé.
     return {
         "zones": zones, "rotation": rotation, "a_tester": a_tester,
         "version": version.group(1) if version else "", "journal": journal,
         "version_jeu": version_jeu(), "versions_testeurs": {q: version_testeur(q) for q in zones},
+        "envois": {q: dernier_envoi(q) for q in zones}, "historique": historique_versions(),
+        "nouveautes": (RACINE / "outils" / "partage" / "NOUVEAUTES.txt").read_text(encoding="utf-8") if (RACINE / "outils" / "partage" / "NOUVEAUTES.txt").exists() else "",
         "fabrique": datetime.datetime.fromtimestamp(SOURCE.stat().st_mtime).strftime("%d/%m à %H:%M"),   # Date du tableau (pas de la fabrication : sinon la page changerait à chaque fois).
     }
 

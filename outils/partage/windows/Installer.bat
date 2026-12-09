@@ -16,7 +16,7 @@ cd /d "%DOSSIER%"
 echo [4/4] Ton prenom...
 call outils\partage\windows\Mon_nom.bat
 if not defined NOM goto erreur
-for %%B in (Jouer.bat Envoyer_rapport.bat Mettre_a_jour.bat Signaler.bat) do copy /y "outils\partage\windows\%%B" "%%B" >nul
+for %%B in (Jouer.bat Envoyer_rapport.bat Mettre_a_jour.bat) do copy /y "outils\partage\windows\%%B" "%%B" >nul
 copy /y "outils\partage\LISEZ-MOI_TESTEUR.md" "LISEZ-MOI_TESTEUR.md" >nul 2>nul
 echo.
 echo Installe, %NOM% ! Ouvre le dossier Odyssey_Stable, lis LISEZ-MOI_TESTEUR.md, puis lance Jouer.bat.

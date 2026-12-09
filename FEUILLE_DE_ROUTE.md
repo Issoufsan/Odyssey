@@ -22,7 +22,6 @@
 ---
 
 ## 🔔 RAPPEL : À FAIRE DE TA PART (Issouf)
-- **Essai des tickets GitHub** (dans ta VM Linux) : 1. crée un 2e compte GitHub (une autre adresse e-mail) ; 2. invite-le sur `Issoufsan/Odyssey` (Settings > Collaborators) ; 3. dis-moi son nom : je crée le testeur « Test » (hors classement) ; 4. dans la VM, installe comme un testeur (`linux/Installer.sh`, prénom `test`) ; 5. lance `Signaler.sh`, envoie un faux bug avec une image ; 6. dis-moi si c'était simple.
 - **Décider #7 et #8** (idées d'Abd : arrêt du héros, force des monstres) : site des choix, page « Bugs et idées ».
 - **Denis et Nassim** (une fois chacun) :
   1. Demande-leur leur **compte GitHub** (à créer sur github.com s'ils n'en ont pas), puis GitHub > `Issoufsan/Odyssey` > Settings > Collaborators > « Add people ».
