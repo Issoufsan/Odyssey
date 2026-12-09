@@ -47,7 +47,7 @@ if [ -f ".git/index.lock" ]; then # Si un fichier verrou Git est reste apres un 
 fi
 
 # 5) Qui es-tu ? (demande une seule fois, puis retenu)
-source "outils/partage/Mon_nom.sh" || true # Charge le prenom du testeur dans NOM.
+source "outils/partage/linux/Mon_nom.sh" || true # Charge le prenom du testeur dans NOM.
 if [ -z "${NOM:-}" ]; then # Si aucun prenom valide n'a ete obtenu.
 	echo "prenom non reconnu" >> "$JOURNAL" # Note l'echec dans le journal.
 	return 1 2>/dev/null || exit 1 # Retourne une erreur au script appelant.

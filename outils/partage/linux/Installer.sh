@@ -42,15 +42,15 @@ fi
 
 cd "$DOSSIER" || erreur # Entre dans le dossier du jeu telecharge.
 echo "[4/4] Ton prenom..." # Etape 4 : configuration du prenom du testeur.
-source "outils/partage/Mon_nom.sh" || true # Demande ou retrouve le prenom dans NOM.
+source "outils/partage/linux/Mon_nom.sh" || true # Demande ou retrouve le prenom dans NOM.
 if [ -z "${NOM:-}" ]; then # Verifie que le prenom a bien ete defini.
 	erreur # Termine en erreur si aucun prenom valide.
 fi
 
 for FICHIER in Jouer.sh Envoyer_rapport.sh LISEZ-MOI_TESTEUR.md Mettre_a_jour.sh; do # Liste les fichiers a copier a la racine du jeu.
-	cp -f "outils/partage/$FICHIER" "$FICHIER" # Copie chaque fichier depuis outils/partage/.
+	SOURCE="outils/partage/linux/$FICHIER"; [ "$FICHIER" = "LISEZ-MOI_TESTEUR.md" ] && SOURCE="outils/partage/$FICHIER"; cp -f "$SOURCE" "$FICHIER" # Copie chaque fichier depuis outils/partage/.
 done
-chmod +x Jouer.sh Envoyer_rapport.sh Mettre_a_jour.sh outils/partage/*.sh # Rend les scripts Linux executables.
+chmod +x Jouer.sh Envoyer_rapport.sh Mettre_a_jour.sh outils/partage/linux/*.sh # Rend les scripts Linux executables.
 
 echo "" # Ligne vide avant le message de fin.
 echo "Installe, $NOM ! Ouvre le dossier Odyssey_Stable, lis LISEZ-MOI_TESTEUR.md, puis lance : bash Jouer.sh" # Confirme la fin de l'installation.

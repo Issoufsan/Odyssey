@@ -5,7 +5,7 @@ title Odyssey - Jouer
 cd /d "%~dp0"
 set "BOUTON=Jouer"
 echo [1/4] Verifications...
-call outils\partage\Verifier.bat
+call outils\partage\windows\Verifier.bat
 if errorlevel 1 goto erreur
 echo [2/4] Mise a jour du jeu (derniere version stable)...
 rem Range ton rapport (pour ne jamais le perdre), puis remet les autres fichiers comme a l'origine
@@ -21,7 +21,8 @@ if errorlevel 1 (
   echo      A jour.
 )
 rem Remet a jour les autres boutons et le guide (Jouer.bat lui-meme : avec Mettre_a_jour.bat).
-for %%B in (Envoyer_rapport.bat Mettre_a_jour.bat LISEZ-MOI_TESTEUR.md) do copy /y "outils\partage\%%B" "%%B" >nul 2>nul
+for %%B in (Envoyer_rapport.bat Mettre_a_jour.bat) do copy /y "outils\partage\windows\%%B" "%%B" >nul 2>nul
+copy /y "outils\partage\LISEZ-MOI_TESTEUR.md" "LISEZ-MOI_TESTEUR.md" >nul 2>nul
 echo [3/4] Recherche de Godot 4.7...
 set "GODOT="
 for /d %%D in ("%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine*") do for %%F in ("%%D\Godot_v4.7*_win64.exe") do set "GODOT=%%F"

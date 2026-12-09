@@ -4,9 +4,9 @@
 
 ICI="$(cd "$(dirname "$0")" && pwd)" # Trouve le dossier contenant ce script.
 cd "$ICI" || exit 1 # Se place dans ce dossier.
-# (Lance depuis outils/partage ? On remonte au dossier du jeu.)
-if [ -f "../../project.godot" ]; then # Verifie si le script a ete lance depuis outils/partage.
-	cd "$ICI/../.." || exit 1 # Remonte a la racine du jeu.
+# (Lance depuis outils/partage/linux ? On remonte au dossier du jeu.)
+if [ -f "../../../project.godot" ]; then # Verifie si le script a ete lance depuis outils/partage.
+	cd "$ICI/../../.." || exit 1 # Remonte a la racine du jeu.
 fi
 BOUTON="Mettre_a_jour" # Nom du bouton ecrit dans journal_boutons.txt.
 JOURNAL="$PWD/journal_boutons.txt" # Chemin du journal local.
@@ -47,13 +47,13 @@ if ! git pull -q --no-rebase --no-edit origin stable >> "$JOURNAL" 2>&1; then # 
 fi
 
 # 2) Controles et prenom (demande une seule fois).
-if ! source "outils/partage/Verifier.sh"; then # Execute les verifications communes et retrouve NOM.
+if ! source "outils/partage/linux/Verifier.sh"; then # Execute les verifications communes et retrouve NOM.
 	erreur # Arrete si Verifier.sh echoue.
 fi
 
 # 3) Remet a jour les boutons et le guide.
 for FICHIER in Jouer.sh Envoyer_rapport.sh LISEZ-MOI_TESTEUR.md; do # Liste les fichiers a actualiser a la racine.
-	cp -f "outils/partage/$FICHIER" "$FICHIER" >/dev/null 2>&1 || true # Copie chaque fichier depuis outils/partage/.
+	SOURCE="outils/partage/linux/$FICHIER"; [ "$FICHIER" = "LISEZ-MOI_TESTEUR.md" ] && SOURCE="outils/partage/$FICHIER"; cp -f "$SOURCE" "$FICHIER" >/dev/null 2>&1 || true # Copie chaque fichier depuis outils/partage/.
 done
 chmod +x Jouer.sh Envoyer_rapport.sh >/dev/null 2>&1 || true # Rend les scripts copies executables.
 

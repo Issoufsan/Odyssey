@@ -15,7 +15,7 @@ erreur() { # Affiche le message d'erreur et attend avant de fermer.
 }
 
 echo "[1/4] Verifications..." # Etape 1 : controles et reparations Git.
-if ! source "outils/partage/Verifier.sh"; then # Execute les verifications communes.
+if ! source "outils/partage/linux/Verifier.sh"; then # Execute les verifications communes.
 	erreur # Arrete si Verifier.sh echoue.
 fi
 
@@ -36,7 +36,7 @@ fi
 
 # Remet a jour les autres boutons et le guide (Jouer.sh lui-meme : avec Mettre_a_jour.sh).
 for FICHIER in Envoyer_rapport.sh Mettre_a_jour.sh LISEZ-MOI_TESTEUR.md; do # Liste les fichiers a actualiser.
-	cp -f "outils/partage/$FICHIER" "$FICHIER" >/dev/null 2>&1 || true # Copie la version a jour a la racine.
+	SOURCE="outils/partage/linux/$FICHIER"; [ "$FICHIER" = "LISEZ-MOI_TESTEUR.md" ] && SOURCE="outils/partage/$FICHIER"; cp -f "$SOURCE" "$FICHIER" >/dev/null 2>&1 || true # Copie la version a jour a la racine.
 done
 chmod +x Envoyer_rapport.sh Mettre_a_jour.sh >/dev/null 2>&1 || true # Garde les droits d'execution sur les scripts copies.
 

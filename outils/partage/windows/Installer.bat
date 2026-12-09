@@ -14,9 +14,10 @@ echo [3/4] Telechargement du jeu (quelques minutes)...
 git clone -c core.longpaths=true --branch stable https://github.com/Issoufsan/Odyssey.git "%DOSSIER%" || (echo [ERREUR] Telechargement interrompu : supprime le dossier Odyssey_Stable, puis relance ce fichier. & goto erreur)
 cd /d "%DOSSIER%"
 echo [4/4] Ton prenom...
-call outils\partage\Mon_nom.bat
+call outils\partage\windows\Mon_nom.bat
 if not defined NOM goto erreur
-for %%B in (Jouer.bat Envoyer_rapport.bat LISEZ-MOI_TESTEUR.md Mettre_a_jour.bat) do copy /y "outils\partage\%%B" "%%B" >nul
+for %%B in (Jouer.bat Envoyer_rapport.bat Mettre_a_jour.bat) do copy /y "outils\partage\windows\%%B" "%%B" >nul
+copy /y "outils\partage\LISEZ-MOI_TESTEUR.md" "LISEZ-MOI_TESTEUR.md" >nul 2>nul
 echo.
 echo Installe, %NOM% ! Ouvre le dossier Odyssey_Stable, lis LISEZ-MOI_TESTEUR.md, puis lance Jouer.bat.
 pause

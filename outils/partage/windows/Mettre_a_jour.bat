@@ -3,8 +3,8 @@ rem Mettre_a_jour.bat (testeur) : prend la derniere version STABLE et remet a jo
 rem Ton rapport n'est jamais efface.
 title Odyssey - Mettre a jour
 cd /d "%~dp0"
-rem (Lance depuis outils\partage ? On remonte au dossier du jeu.)
-if exist "..\..\project.godot" cd /d "%~dp0..\.."
+rem (Lance depuis outils\partage\windows ? On remonte au dossier du jeu.)
+if exist "..\..\..\project.godot" cd /d "%~dp0..\..\.."
 set "BOUTON=Mettre_a_jour"
 set "JOURNAL=%CD%\journal_boutons.txt"
 where git >nul 2>nul || (echo [ERREUR] Git n'est pas installe : https://git-scm.com/download/win & goto erreur)
@@ -24,10 +24,11 @@ if errorlevel 1 (
   goto erreur
 )
 rem 2) Controles et prenom (demande une seule fois).
-call outils\partage\Verifier.bat
+call outils\partage\windows\Verifier.bat
 if errorlevel 1 goto erreur
 rem 3) Remet a jour les boutons et le guide.
-for %%B in (Jouer.bat Envoyer_rapport.bat LISEZ-MOI_TESTEUR.md) do copy /y "outils\partage\%%B" "%%B" >nul 2>nul
+for %%B in (Jouer.bat Envoyer_rapport.bat) do copy /y "outils\partage\windows\%%B" "%%B" >nul 2>nul
+copy /y "outils\partage\LISEZ-MOI_TESTEUR.md" "LISEZ-MOI_TESTEUR.md" >nul 2>nul
 echo.
 echo Tout est a jour, %NOM% ! Ton rapport : rapports\%NOM%.md. Lance Jouer.bat pour jouer.
 rem 4) Ancien nom du dossier (Odyssey_Collab) : on le renomme Odyssey_Stable, comme les nouvelles installations.

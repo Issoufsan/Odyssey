@@ -22,7 +22,7 @@ erreur() { # Affiche le message d'erreur et attend avant de fermer.
 }
 
 echo "[1/5] Verifications..." # Etape 1 : controles et reparations Git.
-if ! source "outils/partage/Verifier.sh"; then # Execute les verifications communes.
+if ! source "outils/partage/linux/Verifier.sh"; then # Execute les verifications communes.
 	erreur # Arrete si Verifier.sh echoue.
 fi
 

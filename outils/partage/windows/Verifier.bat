@@ -1,0 +1,26 @@
+@echo off
+rem Verifier.bat : controles faits AVANT chaque bouton du testeur (appele par Jouer, Envoyer_rapport, Mettre_a_jour).
+rem Il repare tout seul les problemes connus. S'il ne peut pas continuer : il explique et renvoie le code 1.
+rem Tout est note dans journal_boutons.txt (a envoyer a Issouf si un bouton ne marche pas).
+set "JOURNAL=%CD%\journal_boutons.txt"
+echo.>>"%JOURNAL%"
+echo ===== %DATE% %TIME% : %BOUTON% =====>>"%JOURNAL%"
+rem 1) Git est-il installe ?
+where git >nul 2>nul || (echo [ERREUR] Git n'est pas installe : https://git-scm.com/download/win & echo git absent>>"%JOURNAL%" & exit /b 1)
+rem 2) Sommes-nous bien dans le dossier du jeu ?
+if not exist "project.godot" (echo [ERREUR] Ce bouton doit etre dans le dossier du jeu, a cote de project.godot. & echo pas dans le dossier du jeu : %CD%>>"%JOURNAL%" & exit /b 1)
+rem 3) Git refuse parfois un dossier cree par un autre compte Windows ("dubious ownership") : on l'autorise.
+git rev-parse --git-dir >nul 2>nul || git config --global --add safe.directory "%CD:\=/%" >>"%JOURNAL%" 2>&1
+git rev-parse --git-dir >nul 2>nul || (echo [ERREUR] Ce dossier n'est pas une copie Git du jeu : relance Installer.bat. & echo pas un depot git>>"%JOURNAL%" & exit /b 1)
+rem 4) Une operation coupee en plein milieu (fenetre fermee, PC eteint) bloque Git : on l'annule.
+if exist ".git\MERGE_HEAD" (echo Reparation : fusion interrompue annulee. & git merge --abort >>"%JOURNAL%" 2>&1)
+if exist ".git\rebase-merge" (echo Reparation : operation interrompue annulee. & git rebase --abort >>"%JOURNAL%" 2>&1)
+if exist ".git\rebase-apply" (echo Reparation : operation interrompue annulee. & git rebase --abort >>"%JOURNAL%" 2>&1)
+if exist ".git\index.lock" (echo Reparation : verrou de Git oublie supprime. & del /f /q ".git\index.lock" >>"%JOURNAL%" 2>&1)
+rem 5) Qui es-tu ? (demande une seule fois, puis retenu)
+call outils\partage\windows\Mon_nom.bat
+if not defined NOM (echo prenom non reconnu>>"%JOURNAL%" & exit /b 1)
+echo testeur : %NOM%>>"%JOURNAL%"
+rem 6) Le tableau commun est en lecture seule : on efface les changements faits dedans.
+git checkout -- TABLEAU_EQUIPE.md TABLEAU_EQUIPE.html >nul 2>nul
+exit /b 0

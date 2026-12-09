@@ -5,7 +5,7 @@ title Odyssey - Envoyer mon rapport
 cd /d "%~dp0"
 set "BOUTON=Envoyer_rapport"
 echo [1/5] Verifications...
-call outils\partage\Verifier.bat
+call outils\partage\windows\Verifier.bat
 if errorlevel 1 goto erreur
 echo [2/5] Verification de tes images...
 rem GitHub refuse les fichiers de plus de 100 Mo : on bloque a 90 Mo, avec une explication.
