@@ -30,6 +30,19 @@ rem 3) Remet a jour les boutons et le guide.
 for %%B in (Jouer.bat Envoyer_rapport.bat LISEZ-MOI_TESTEUR.md) do copy /y "outils\partage\%%B" "%%B" >nul 2>nul
 echo.
 echo Tout est a jour, %NOM% ! Ton rapport : rapports\%NOM%.md. Lance Jouer.bat pour jouer.
+rem 4) Ancien nom du dossier (Odyssey_Collab) : on le renomme Odyssey_Stable, comme les nouvelles installations.
+rem Un bouton ne peut pas renommer le dossier ou il tourne : une petite fenetre le fait juste apres sa fermeture.
+for %%D in ("%CD%") do set "ICI=%%~nxD" & set "PARENT=%%~dpD"
+if /i not "%ICI%"=="Odyssey_Collab" goto fin
+if exist "%PARENT%Odyssey_Stable" goto fin
+echo.
+echo Le dossier du jeu va s'appeler Odyssey_Stable (au lieu de Odyssey_Collab).
+echo Ferme le jeu et les fenetres ouvertes sur ce dossier, puis appuie sur une touche.
+pause
+echo renommage Odyssey_Collab -^> Odyssey_Stable>>"%JOURNAL%"
+start "Odyssey" /min /d "%PARENT%" cmd /c "ping -n 3 127.0.0.1 >nul & ren Odyssey_Collab Odyssey_Stable"
+exit /b 0
+:fin
 pause
 exit /b 0
 :erreur
