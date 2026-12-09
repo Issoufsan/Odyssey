@@ -1,5 +1,7 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **09/12 23:45 (MODE AUTO, fini, arrêt demandé)** : site Équipe : badge Fantôme sans description ; classement par période (Semaine / Mois / Depuis le début, remise à zéro le lundi 18 h) + 6 badges (Vainqueur, Podium, Champion du mois, Série, Remontée, Semaine parfaite), voir DECISIONS. Vérifié dans Chrome (sans erreur, et en simulant le 12/01). Rien en attente d'Issouf sur ce point.
+
 - **09/12 22:55 (PAUSE demandée par Issouf)** : fait aussi : animations des 3 sites, filtres/tri des testeurs, historique par version, fantômes + badges à niveaux. **À reprendre** : boutons qui se mettent à jour eux-mêmes (a), mise à jour complète auto (b), liste des comptes GitHub + validation. Rien en cours, tout est enregistré.
 
 - **09/12 22:20 (fait)** : Installer.bat réparé + verifier_boutons.py (bloque la version) ; mail à la 1re installation ; temps de jeu (temps_jeu.gd, +1 pt/heure) ; version réelle des testeurs au site Équipe (+1 pt si à jour) ; « Ce qui change » et « Historique » repliés. **Ensuite** : boutons qui se mettent à jour eux-mêmes, mise à jour complète auto, liste des comptes GitHub (choisis par Issouf).

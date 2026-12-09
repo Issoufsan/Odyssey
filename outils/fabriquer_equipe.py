@@ -252,12 +252,16 @@ def temps_de_jeu(qui: str) -> dict:
     try:
         d = json.loads(chemin.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return {"total": 0, "semaine": 0, "zones": {}}         # Pas encore de fichier (ou abîmé) : zéro.
-    aujourd_hui = datetime.date.today()
-    lundi = (aujourd_hui - datetime.timedelta(days=aujourd_hui.weekday())).isoformat()   # Début de la semaine.
+        return {"total": 0, "semaine": 0, "zones": {}, "jours": {}}   # Pas encore de fichier (ou abîmé) : zéro.
+    maintenant = datetime.datetime.now()
+    debut = maintenant - datetime.timedelta(days=maintenant.weekday())   # Le lundi de cette semaine...
+    if maintenant.weekday() == 0 and maintenant.hour < 18:
+        debut -= datetime.timedelta(days=7)                    # ... ou celui d'avant : la semaine change le lundi à 18 h.
+    lundi = debut.date().isoformat()                           # Début de la semaine (jour du lundi 18 h).
     jours = d.get("jours", {}) if isinstance(d.get("jours"), dict) else {}
     return {"total": int(sum(jours.values())), "semaine": int(sum(s for j, s in jours.items() if j >= lundi)),
-            "zones": d.get("zones", {}) if isinstance(d.get("zones"), dict) else {}}
+            "zones": d.get("zones", {}) if isinstance(d.get("zones"), dict) else {},
+            "jours": {j: int(v) for j, v in jours.items()}}       # Jour par jour : pour le classement de la semaine et du mois.
 
 
 def lire() -> dict:

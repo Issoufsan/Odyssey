@@ -256,12 +256,14 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
   <h2>Classement des testeurs</h2>
   <p class="meta">Calculé tout seul d'après le journal des rapports. Les superviseurs (Issouf, l'organisateur, et les agents Claude et Gemini) sont classés aussi, sans les badges des testeurs.</p>
   <button type="button" class="bouton cacher-sup" aria-pressed="false">Cacher les superviseurs</button>
+  <div class="filtres" id="f-periode" role="group" aria-label="Période du classement"></div>
+  <p class="meta" id="periode-texte"></p>
   <div class="podium" id="podium"></div>
   <div class="scroll"><table class="stack" id="t-classement">
     <thead><tr><th>Rang</th><th>Testeur</th><th>Points</th><th>Signalés</th><th>Dans ses zones</th><th>Corrigés</th><th>Idées</th><th>Envois</th><th>Version</th><th>Temps de jeu</th><th>Badges</th></tr></thead>
     <tbody></tbody>
   </table></div>
-  <p class="meta" style="margin-top:14px"><b>Comment on gagne des points :</b> +1 par point signalé · +1 s'il est dans <b>une de tes zones</b> (pas pour les zones libres ni « Tout le jeu ») · +1 s'il est 🟠 gênant, +2 s'il est 🔴 bloquant · +1 pour une 💡 idée · +2 quand ton point est corrigé (🔍 ou ✅) · <b>+1 si ton dernier envoi est sur la dernière version du jeu</b> (✅ à jour ; seulement les grandes mises à jour, quand le jeu change : pas les petites du tableau ou des textes) · <b>+1 par heure de jeu</b> (comptée par le jeu seulement quand tu joues vraiment : fenêtre devant, une touche dans les 2 dernières minutes ; envoyée avec ton rapport). Un point « 🚫 pas un bug » garde seulement son +1. À égalité, le premier à avoir envoyé passe devant.</p>
+  <p class="meta" style="margin-top:14px"><b>Comment on gagne des points :</b> +1 par point signalé · +1 s'il est dans <b>une de tes zones</b> (pas pour les zones libres ni « Tout le jeu ») · +1 s'il est 🟠 gênant, +2 s'il est 🔴 bloquant · +1 pour une 💡 idée · +2 quand ton point est corrigé (🔍 ou ✅) · <b>+1 si ton dernier envoi est sur la dernière version du jeu</b> (✅ à jour ; seulement les grandes mises à jour, quand le jeu change : pas les petites du tableau ou des textes) · <b>+1 par heure de jeu</b> (comptée par le jeu seulement quand tu joues vraiment : fenêtre devant, une touche dans les 2 dernières minutes ; envoyée avec ton rapport). Un point « 🚫 pas un bug » garde seulement son +1. À égalité, le premier à avoir envoyé passe devant. <b>Les points repartent de zéro</b> chaque lundi à 18 h (« Cette semaine ») et à chaque début de mois (« Ce mois », qui commence au 1er lundi 18 h du mois) ; « Depuis le début » garde tout. Un point compte dans la semaine où il a été signalé.</p>
   <h2 style="margin-top:28px">Badges</h2>
   <div class="badges-grille" id="badges-grille"></div>
   <h2 style="margin-top:28px">Statistiques</h2>
@@ -611,17 +613,78 @@ const points = r => {
   return p;
 };
 const classes = [...new Set([...noms, "Claude", ...D.journal.map(r => r.par)])].filter(n => n && (n !== "Gemini" || D.journal.some(r => r.par === n)));
-const tousScores = classes.map(n => {
-  const siens = D.journal.filter(r => r.par === n);
-  const temps = (D.temps || {})[n] || {total: 0, semaine: 0};   // Le temps de jeu (secondes), compté par le jeu.
+// --- Les périodes (09/12) : la semaine va du lundi 18 h au lundi 18 h (heure de Paris) ; le mois commence
+// au 1er lundi 18 h du mois et finit au 1er lundi 18 h du mois suivant (il est fait de semaines entières).
+const MAINTENANT = new Date();                                        // L'heure de celui qui regarde la page.
+const dateDe = d => {                                                 // « 09/12 » → une date (à midi : un lundi compte dans la semaine d'avant).
+  const m = /(\d+)\/(\d+)/.exec(d || ""); if (!m) return null;        // Pas de date : rien.
+  const x = new Date(MAINTENANT.getFullYear(), +m[2] - 1, +m[1], 12); // Cette année...
+  if (x - MAINTENANT > 2 * 864e5) x.setFullYear(x.getFullYear() - 1); // ... ou l'an dernier (« 28/12 » vu en janvier).
+  return x;
+};
+const debutSemaine = t => {                                           // Le lundi 18 h juste avant le moment t.
+  const x = new Date(t); x.setHours(18, 0, 0, 0);                     // Ce jour-là à 18 h...
+  x.setDate(x.getDate() - (x.getDay() + 6) % 7);                      // ... reculé jusqu'au lundi.
+  if (x > t) x.setDate(x.getDate() - 7);                              // Lundi avant 18 h : la semaine d'avant.
+  return x;
+};
+const plusJours = (t, n) => { const x = new Date(t); x.setDate(x.getDate() + n); return x; };   // t + n jours.
+const premierLundi = (an, mois) => {                                  // Le 1er lundi 18 h d'un mois (0 = janvier).
+  const x = new Date(an, mois, 1, 18); x.setDate(1 + (8 - x.getDay()) % 7); return x;
+};
+const moisDe = t => { const l = debutSemaine(t); return {debut: premierLundi(l.getFullYear(), l.getMonth()), fin: premierLundi(l.getFullYear(), l.getMonth() + 1)}; };
+const semaineDe = t => { const l = debutSemaine(t); return {debut: l, fin: plusJours(l, 7)}; };
+const dans = (per, t) => !per || (t && t >= per.debut && t < per.fin);   // Un moment est-il dans la période (null = depuis le début) ?
+const jourJeu = j => { const m = /(\d+)-(\d+)-(\d+)/.exec(j); return m ? new Date(+m[1], +m[2] - 1, +m[3], 12) : null; };   // « 2026-12-09 » → date.
+// Le score de chacun sur une période (le bonus « à jour » seulement depuis le début).
+const scoresDe = (per, qui = classes) => qui.map(n => {
+  const siens = D.journal.filter(r => r.par === n && dans(per, dateDe(r.date)));
+  const t = (D.temps || {})[n] || {total: 0, semaine: 0, jours: {}};   // Le temps de jeu (secondes), compté par le jeu.
+  const jeu = per ? Object.entries(t.jours || {}).filter(([j]) => dans(per, jourJeu(j))).reduce((a, [, v]) => a + v, 0) : t.total;
   const jours = estSup(n) ? 0 : ((D.activite || {})[n] || {}).jours || 0;   // Jours sans rapport (badge Fantôme).
   const version = versionDe(n);                                   // Sa version (d'après son dernier envoi).
-  return {nom: n, points: siens.reduce((t, r) => t + points(r), 0) + Math.floor(temps.total / 3600) + (version && version.grande ? 1 : 0), signales: siens.length, temps, version, jours,
+  return {nom: n, points: siens.reduce((a, r) => a + points(r), 0) + Math.floor(jeu / 3600) + (!per && version && version.grande ? 1 : 0), signales: siens.length,
+    temps: {total: jeu, semaine: t.semaine}, version, jours,
     corriges: siens.filter(r => corrige(r.etat)).length, idees: siens.filter(r => r.num.includes("💡")).length,
     zones: siens.filter(dansSesZones).length,
     rouges: siens.filter(r => r.gravite.includes("🔴")).length, fermes: siens.filter(r => /^✅/.test(r.etat)).length,
-    envois: new Set(siens.map(r => r.date)).size, premier: Math.min(9999, ...siens.map(r => jour(r.date)))};
+    envois: new Set(siens.map(r => r.date)).size, premier: Math.min(9999, ...siens.map(r => jour(r.date))),
+    parfaite: siens.some(r => /🔴|🟠/.test(r.gravite)) && siens.some(r => /^✅/.test(r.etat))};   // Semaine parfaite (badge).
 }).sort((a, b) => b.points - a.points || a.premier - b.premier);
+// L'historique des testeurs (pour les badges) : chaque semaine et chaque mois FINIS, classés sans les superviseurs.
+const testeursSeuls = classes.filter(n => !estSup(n));
+const HIST = Object.fromEntries(testeursSeuls.map(n => [n, {victoires: 0, podiums: 0, mois: 0, serie: 0, remontees: 0, parfaites: 0}]));
+(() => {
+  const dates = D.journal.map(r => dateDe(r.date)).filter(Boolean);
+  if (!dates.length) return;                                         // Pas encore de rapport : pas d'historique.
+  let sem = semaineDe(new Date(Math.min(...dates))), avant = {}, serie = {};
+  while (sem.debut <= MAINTENANT) {                                  // Chaque semaine, jusqu'à celle en cours.
+    const classes_ = scoresDe(sem, testeursSeuls).filter(s => s.points);   // Seulement ceux qui ont des points.
+    classes_.forEach(s => { if (s.parfaite) HIST[s.nom].parfaites++; });   // Une semaine parfaite compte même en cours.
+    if (sem.fin <= MAINTENANT) {                                     // Semaine finie : places, podium, série, remontée.
+      const rang = {};
+      classes_.forEach((s, i) => {
+        rang[s.nom] = i + 1;
+        if (i === 0) HIST[s.nom].victoires++;
+        if (i < 3) HIST[s.nom].podiums++;
+        if (avant[s.nom] && avant[s.nom] - (i + 1) >= 3) HIST[s.nom].remontees++;   // Au moins 3 places gagnées.
+      });
+      testeursSeuls.forEach(n => { serie[n] = rang[n] <= 3 ? (serie[n] || 0) + 1 : 0; HIST[n].serie = Math.max(HIST[n].serie, serie[n]); });
+      avant = rang;
+    }
+    sem = semaineDe(sem.fin);                                        // La semaine suivante.
+  }
+  let mo = moisDe(new Date(Math.min(...dates)));
+  while (mo.fin <= MAINTENANT) {                                     // Chaque mois fini : le 1er gagne « Champion du mois ».
+    const premier = scoresDe(mo, testeursSeuls)[0];
+    if (premier && premier.points) HIST[premier.nom].mois++;
+    mo = moisDe(mo.fin);
+  }
+})();
+const PERIODES = {semaine: semaineDe(MAINTENANT), mois: moisDe(MAINTENANT), tout: null};   // Les 3 onglets du classement.
+let periode = "semaine";                                              // L'onglet choisi (la semaine d'abord).
+let tousScores = scoresDe(PERIODES[periode]);
+const scoresTotal = scoresDe(null);                                   // Les badges se calculent toujours sur tout.
 let tableauScores = tousScores;                                   // Ce qui est montré (sans les superviseurs si cachés).
 // La version d'un testeur (d'après son dernier envoi), ou null.
 function versionDe(n) { return (D.versions_testeurs || {})[n] || null; }
@@ -639,6 +702,12 @@ const BADGES = [
   ["+", "Utile", "avoir N points corrigés", "#9b8cff", s => s.corriges, [3, 10, 25]],
   ["✓", "Vérificateur", "confirmer N correction(s)", "#7fb8ff", s => s.fermes, [1, 5, 15]],
   ["3", "Fidèle", "envoyer des rapports N jours différents", "#f08a3c", s => s.envois, [3, 10, 30]],
+  ["🏆", "Vainqueur", "finir N fois 1er de la semaine", "#f2cc73", s => HIST[s.nom].victoires, [1, 3, 10]],
+  ["🥉", "Podium", "finir N fois dans le top 3 de la semaine", "#d9a066", s => HIST[s.nom].podiums, [1, 5, 15]],
+  ["👑", "Champion du mois", "finir N fois 1er du mois", "#ffd36b", s => HIST[s.nom].mois, [1, 3, 6]],
+  ["🔥", "Série", "rester N semaines d'affilée dans le top 3", "#ff7a45", s => HIST[s.nom].serie, [2, 4, 8]],
+  ["⬆", "Remontée", "gagner au moins 3 places d'une semaine à l'autre (N fois)", "#5fd0a0", s => HIST[s.nom].remontees, [1, 3, 5]],
+  ["★", "Semaine parfaite", "réussir N semaine(s) parfaite(s) : un point 🔴 ou 🟠 signalé, et un point de la semaine confirmé réglé ✅", "#c08cff", s => HIST[s.nom].parfaites, [1, 3, 10]],
   ["👻", "Fantôme", "???", "#9aa3b5", s => s.jours, [FANTOME_JOURS, 60, 90], true],
 ];
 const niveau = (b, s) => (b[5] || [1]).filter(p => b[4](s) >= p).length;   // 0 = pas encore ; 1, 2, 3...
@@ -646,8 +715,22 @@ const condition = (b, p) => b[2].replace("N", p).replace(/\(s\)/g, p > 1 ? "s" :
 const pastille = (b, nv) => `<span class="pastille-b" style="--c:${b[3]}" title="${esc(b[1] + (b[6] ? "" : " : " + condition(b, b[5] ? b[5][nv - 1] : 1)))}"><i>${esc(b[0])}</i>${esc(b[1])}${b[5] && nv ? `<em>nv ${nv}/${b[5].length}</em>` : ""}</span>`;
 // Les badges spéciaux des superviseurs : Admin pour Issouf, Agent pour Claude et Gemini (pas les badges des testeurs).
 const BADGE_SUP = {Issouf: ["★", "Admin", "l'organisateur du projet", "#f2cc73"], Claude: ["IA", "Agent", "agent IA (Claude)", "#e8956b"], Gemini: ["IA", "Agent", "agent IA (Gemini)", "#8ab4f8"]};
-const badgesDe = s => estSup(s.nom) ? pastille(BADGE_SUP[s.nom], 0) : BADGES.map(b => [b, niveau(b, s)]).filter(([b, nv]) => nv).map(([b, nv]) => pastille(b, nv)).join("") || "–";
+const badgesDe = s => estSup(s.nom) ? pastille(BADGE_SUP[s.nom], 0) : BADGES.map(b => [b, niveau(b, scoresTotal.find(t => t.nom === s.nom))]).filter(([b, nv]) => nv).map(([b, nv]) => pastille(b, nv)).join("") || "–";
+// Les onglets de période : les points repartent de zéro chaque lundi 18 h (semaine) et à chaque début de mois.
+const NOMS_PERIODE = [["semaine", "Cette semaine"], ["mois", "Ce mois"], ["tout", "Depuis le début"]];
+const dateCourte = t => t.toLocaleDateString("fr-FR", {weekday: "short", day: "2-digit", month: "2-digit"});   // « lun. 07/12 ».
+function dessinerPeriodes() {
+  document.getElementById("f-periode").innerHTML = NOMS_PERIODE.map(([k, nom]) => `<button type="button" data-p="${k}" aria-pressed="${k === periode}">${nom}</button>`).join("");
+  const per = PERIODES[periode];
+  document.getElementById("periode-texte").textContent = per ? `Du ${dateCourte(per.debut)} 18 h au ${dateCourte(per.fin)} 18 h : les points repartent ensuite de zéro.` : "Tous les points depuis le premier rapport (avec le bonus « à jour »).";
+}
+document.getElementById("f-periode").addEventListener("click", e => {
+  const b = e.target.closest("button[data-p]"); if (!b) return;
+  periode = b.dataset.p; tousScores = scoresDe(PERIODES[periode]);   // On recalcule pour la période choisie.
+  dessinerClassement();
+});
 function dessinerClassement() {
+  dessinerPeriodes();
   tableauScores = tousScores.filter(s => !(cacherSup && estSup(s.nom)));
   const rangDe = i => tableauScores[i].points ? (MEDAILLE[i] || String(i + 1)) : "–";
   document.getElementById("podium").innerHTML = [1, 0, 2].filter(i => tableauScores[i] && tableauScores[i].points).map(i =>
@@ -656,11 +739,11 @@ function dessinerClassement() {
   document.querySelector("#t-classement tbody").innerHTML = tableauScores.map((s, i) => `<tr${estSup(s.nom) ? ' class="sup"' : ""}>
     <td class="n" data-l="Rang">${rangDe(i)}</td><td data-l="Testeur"><span class="qui" style="--c:${coul(s.nom)}"><i></i>${esc(s.nom)}</span></td>
     <td class="pts" data-l="Points">${s.points}</td><td data-l="Signalés">${s.signales}</td><td data-l="Dans ses zones">${s.zones}</td><td data-l="Corrigés">${s.corriges}</td>
-    <td data-l="Idées">${s.idees}</td><td data-l="Envois">${s.envois}</td><td data-l="Version" title="${s.version ? esc(s.version.texte) : "Pas encore de rapport : version inconnue"}">${estSup(s.nom) ? "–" : !s.version ? "?" : s.version.grande ? "✅ à jour" : `⚠️ ${s.version.retard} en retard`}</td><td data-l="Temps de jeu" title="Cette semaine : ${duree(s.temps.semaine)}">${s.temps.total ? duree(s.temps.total) : "–"}</td>
+    <td data-l="Idées">${s.idees}</td><td data-l="Envois">${s.envois}</td><td data-l="Version" title="${s.version ? esc(s.version.texte) : "Pas encore de rapport : version inconnue"}">${estSup(s.nom) ? "–" : !s.version ? "?" : s.version.grande ? "✅ à jour" : `⚠️ ${s.version.retard} en retard`}</td><td data-l="Temps de jeu" title="Temps de jeu sur la période choisie">${s.temps.total ? duree(s.temps.total) : "–"}</td>
     <td data-l="Badges" class="badges">${badgesDe(s)}</td></tr>`).join("");
   // La liste des badges des testeurs : comment l'obtenir et qui l'a (jamais les superviseurs).
   document.getElementById("badges-grille").innerHTML = BADGES.map(b => {
-    const qui = tousScores.filter(s => !estSup(s.nom) && niveau(b, s)).map(s => [s.nom, niveau(b, s)]);
+    const qui = scoresTotal.filter(s => !estSup(s.nom) && niveau(b, s)).map(s => [s.nom, niveau(b, s)]);
     const paliers = b[5];
     // Les niveaux : visibles seulement quand quelqu'un a débloqué le badge (avant : seulement le 1er).
     const niv = paliers && qui.length ? `<div class="niveaux">${paliers.map((p, k) => `<span>nv ${k + 1} : ${b[6] ? "???" : esc(String(p))}</span>`).join("")}</div>` : "";
