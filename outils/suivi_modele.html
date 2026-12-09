@@ -87,8 +87,6 @@ textarea{font:inherit;font-size:16px;width:100%;min-height:90px;padding:10px;bac
 .vide{color:var(--doux);font-style:italic}
 @media(max-width:800px){.deux{grid-template-columns:minmax(0,1fr)}.echelle{grid-template-columns:repeat(2,minmax(0,1fr))}.marche{border-radius:8px;border-bottom:1px solid var(--bord);min-height:0!important}.detail{border-radius:10px;margin-top:10px}}
 @media(max-width:600px){body{font-size:17px}.haut{padding:10px 12px}nav{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px}nav a{flex:none}.persos{grid-template-columns:minmax(0,1fr)}.journal li{grid-template-columns:minmax(0,1fr);gap:0}}
-.haut{position:sticky;top:0;z-index:5;background:var(--bg)}
-.haut{transition:transform .25s ease}.haut.cachee{transform:translateY(-100%)}@media(prefers-reduced-motion:reduce){.haut{transition:none}}
 </style>
 </head>
 <body>
@@ -252,19 +250,6 @@ const montrer = () => {
 window.addEventListener('hashchange', montrer);
 montrer();
 }
-// La barre du haut : cachée quand on descend, revient dès qu'on remonte (comme le site des choix).
-(() => {
-  const barre = document.querySelector('.haut');
-  let dernierY = window.scrollY;
-  const seuil = barre.getBoundingClientRect().bottom + window.scrollY;   // Le bas de la barre au départ (offsetTop bouge quand elle colle).
-  window.addEventListener('scroll', () => {
-    const y = window.scrollY;
-    if (Math.abs(y - dernierY) < 6) return;                  // Ignorer les tout petits mouvements.
-    barre.classList.toggle('cachee', y > dernierY && y > seuil);
-    dernierY = y;
-  }, {passive: true});
-  barre.addEventListener('focusin', () => barre.classList.remove('cachee'));   // Au clavier : la barre revient.
-})();
 </script>
 </body>
 </html>

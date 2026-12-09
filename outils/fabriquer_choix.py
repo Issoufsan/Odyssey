@@ -1458,13 +1458,10 @@ def cadre_reponse(p: dict) -> str:
 # Lit le journal de TABLEAU_EQUIPE.md (tous les points) et A_VALIDER.md (ce que Claude propose) ;
 # pour chaque point : ta décision, l'importance et ton commentaire (base « reponses », document « bug-<numéro> »).
 def points_testeurs() -> list:
-    texte = (RACINE / "TABLEAU_EQUIPE.md").read_text(encoding="utf-8")                 # Le tableau commun.
-    points = []                                                                          # Un point par ligne du journal.
-    for ligne in texte.splitlines():                                                     # Chaque ligne du fichier...
-        m = re.match(r"\|\s*(💡)?#(\d+)\s*\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|", ligne)  # ... qui est une ligne du journal.
-        if m:
-            points.append({"n": m.group(2), "idee": bool(m.group(1)), "date": m.group(3).strip(), "par": m.group(4).strip(),
-                           "gravite": m.group(5).strip(), "quoi": m.group(6).strip(), "etat": m.group(9).strip(), "propose": ""})
+    import fabriquer_equipe                                                              # Bloc commun : la MÊME lecture du journal que le tableau
+    points = [{"n": re.sub(r"\D", "", r["num"]), "idee": "💡" in r["num"], "date": r["date"], "par": r["par"],   # des testeurs (colonnes lues
+               "version": r.get("version", ""), "zone": r.get("zone", ""), "gravite": r["gravite"], "quoi": r["quoi"],   # par leur nom : ajouter une
+               "etat": r["etat"], "propose": ""} for r in fabriquer_equipe.lire()["journal"]]                          # colonne ne casse plus rien).
     valider = (RACINE / "A_VALIDER.md").read_text(encoding="utf-8")                     # Ce que Claude propose pour les points en attente.
     for bloc in valider.split("\n### #")[1:]:                                           # Un bloc par point en attente.
         m = re.match(r"(\d+)", bloc)                                                    # Son numéro...
@@ -1488,7 +1485,7 @@ def cadre_point(p: dict) -> str:
     propose = "".join(f"<p>{e(l.replace('**', ''))}</p>" for l in p["propose"].splitlines() if l.strip())   # Sans les ** du markdown.
     return (f'<form class="reponse point{" attente" if attente else ""}" data-sujet="bug-{p["n"]}">'
             f'<h3>{"💡" if p["idee"] else "🐞"} #{p["n"]} — {e(p["quoi"])}</h3>'
-            f'<p>Par <b>{e(p["par"])}</b> le {e(p["date"])} · importance : {e(p["gravite"])} · état : {e(p["etat"])}</p>{propose}'
+            f'<p>Par <b>{e(p["par"])}</b> le {e(p["date"])}{" (" + e(p["version"]) + ")" if p["version"] else ""}{" · zone : " + e(p["zone"]) if p["zone"] else ""} · importance : {e(p["gravite"])} · état : {e(p["etat"])}</p>{propose}'
             f'<p class="groupe">Ta décision</p><div class="opts" role="group" aria-label="Ta décision">{decision}</div>'
             f'<p class="groupe">Importance (🔴 bloquant · 🟠 gênant · 🟢 détail)</p><div class="opts" role="group" aria-label="Importance">{gravite}</div>'
             '<label>Ton commentaire<textarea rows="2" placeholder="Ex. : oui, mais seulement à la course"></textarea></label>'
