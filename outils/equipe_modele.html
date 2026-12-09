@@ -153,6 +153,9 @@ tr.sup td{background:#ffffff06}.cacher-sup{margin:8px 0}
 .rapport>summary:hover{background:var(--case2)}.rapport>summary:focus-visible,.partie-r>summary:focus-visible{outline:3px solid var(--or2);outline-offset:-3px}
 .nom-r{font:700 20px 'Pixelify Sans',monospace;color:var(--c)}.resume-r{color:var(--doux);font-size:15px}
 .corps-r{border-top:1px solid var(--bord);padding:6px 18px 16px}
+.pli{margin-top:22px}.pli>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px}.pli>summary::-webkit-details-marker{display:none}
+.pli>summary h2{margin:0}.pli>summary::before{content:'▸';color:var(--doux);font-size:20px}.pli[open]>summary::before{content:'▾'}.pli>summary small{color:var(--doux)}
+.pli>summary:focus-visible{outline:3px solid var(--or2);outline-offset:3px}
 .partie-r{border-bottom:1px solid var(--bord)}.partie-r>summary{list-style:none;cursor:pointer;font-weight:700;font-size:17px;padding:10px 0;min-height:44px}
 .partie-r>summary::before{content:'▸ ';color:var(--doux)}.partie-r[open]>summary::before{content:'▾ '}
 .rapport h3{color:var(--c);margin:12px 0 8px}
@@ -242,10 +245,10 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
   <button type="button" class="bouton cacher-sup" aria-pressed="false">Cacher les superviseurs</button>
   <div class="podium" id="podium"></div>
   <div class="scroll"><table class="stack" id="t-classement">
-    <thead><tr><th>Rang</th><th>Testeur</th><th>Points</th><th>Signalés</th><th>Dans ses zones</th><th>Corrigés</th><th>Idées</th><th>Envois</th><th>Temps de jeu</th><th>Badges</th></tr></thead>
+    <thead><tr><th>Rang</th><th>Testeur</th><th>Points</th><th>Signalés</th><th>Dans ses zones</th><th>Corrigés</th><th>Idées</th><th>Envois</th><th>Version</th><th>Temps de jeu</th><th>Badges</th></tr></thead>
     <tbody></tbody>
   </table></div>
-  <p class="meta" style="margin-top:14px"><b>Comment on gagne des points :</b> +1 par point signalé · +1 s'il est dans <b>une de tes zones</b> (pas pour les zones libres ni « Tout le jeu ») · +1 s'il est 🟠 gênant, +2 s'il est 🔴 bloquant · +1 pour une 💡 idée · +2 quand ton point est corrigé (🔍 ou ✅) · <b>+1 par heure de jeu</b> (comptée par le jeu seulement quand tu joues vraiment : fenêtre devant, une touche dans les 2 dernières minutes ; envoyée avec ton rapport). Un point « 🚫 pas un bug » garde seulement son +1. À égalité, le premier à avoir envoyé passe devant.</p>
+  <p class="meta" style="margin-top:14px"><b>Comment on gagne des points :</b> +1 par point signalé · +1 s'il est dans <b>une de tes zones</b> (pas pour les zones libres ni « Tout le jeu ») · +1 s'il est 🟠 gênant, +2 s'il est 🔴 bloquant · +1 pour une 💡 idée · +2 quand ton point est corrigé (🔍 ou ✅) · <b>+1 si ton dernier envoi est sur la dernière version du jeu</b> (✅ à jour ; seulement les grandes mises à jour, quand le jeu change : pas les petites du tableau ou des textes) · <b>+1 par heure de jeu</b> (comptée par le jeu seulement quand tu joues vraiment : fenêtre devant, une touche dans les 2 dernières minutes ; envoyée avec ton rapport). Un point « 🚫 pas un bug » garde seulement son +1. À égalité, le premier à avoir envoyé passe devant.</p>
   <h2 style="margin-top:28px">Badges</h2>
   <div class="badges-grille" id="badges-grille"></div>
   <h2 style="margin-top:28px">Statistiques</h2>
@@ -264,14 +267,14 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
   <h2 style="margin-top:30px">Les versions du jeu</h2>
   <p class="meta">Ta version est écrite en bas du menu Échap. Elle part toute seule avec ton rapport (bouton Envoyer_rapport).</p>
   <div class="chiffres" id="version-actuelle"></div>
-  <h2 style="margin-top:26px">Ce qui change dans cette version</h2>
-  <pre class="nouveautes" id="nouveautes"></pre>
-  <h2 style="margin-top:26px">Historique</h2>
+  <details class="pli"><summary><h2>Ce qui change dans cette version</h2><small>(cliquer pour ouvrir)</small></summary>
+  <pre class="nouveautes" id="nouveautes"></pre></details>
+  <details class="pli"><summary><h2>Historique</h2><small>(toutes les versions)</small></summary>
   <p class="meta">« Jeu » avance quand le jeu change ; « mise à jour » avance à chaque nouvelle version (même quand seuls le tableau ou les textes changent).</p>
   <div class="scroll"><table class="stack" id="t-versions">
     <thead><tr><th>Jeu</th><th>Mise à jour</th><th>Sortie le</th><th>Tickets signalés sur cette version</th></tr></thead>
     <tbody></tbody>
-  </table></div>
+  </table></div></details>
 </div></section>
 </div>
 <div class="vue" id="v-rapports">
@@ -369,7 +372,7 @@ document.getElementById("cartes").innerHTML = noms.map((n, i) => { // Construit 
       <span class="pion" aria-hidden="true">${esc(n[0])}</span> <!-- Pion coloré avec l'initiale du prénom. -->
       <span class="carte-info"> <!-- Colonne prénom et ligne de résumé. -->
         <span class="carte-nom">${esc(n)}</span> <!-- Prénom du testeur, bien visible. -->
-        <span class="carte-resume">${(D.versions_testeurs || {})[n] ? "Joue la " + esc(D.versions_testeurs[n]) + " · " : ""}${D.zones[n].length} zone${D.zones[n].length > 1 ? "s" : ""} · ${ouv} point${ouv > 1 ? "s" : ""} en cours${resumeVerif}${resumePause}</span> <!-- Ligne de résumé avec zones, points en cours et éventuels points à vérifier. -->
+        <span class="carte-resume">${versionDe(n) ? "Joue " + esc(versionDe(n).texte) + (versionDe(n).retard ? ` (⚠️ ${versionDe(n).retard} versions de retard)` : " ✅") + " · " : ""}${D.zones[n].length} zone${D.zones[n].length > 1 ? "s" : ""} · ${ouv} point${ouv > 1 ? "s" : ""} en cours${resumeVerif}${resumePause}</span> <!-- Ligne de résumé avec zones, points en cours et éventuels points à vérifier. -->
       </span> <!-- Fin de carte-info. -->
       <span class="carte-fleche" aria-hidden="true">▸</span> <!-- Flèche décorative d'ouverture ou de fermeture. -->
     </button> <!-- Fin du bouton d'en-tête. -->
@@ -570,13 +573,16 @@ const classes = [...new Set([...noms, "Claude", ...D.journal.map(r => r.par)])].
 const tousScores = classes.map(n => {
   const siens = D.journal.filter(r => r.par === n);
   const temps = (D.temps || {})[n] || {total: 0, semaine: 0};   // Le temps de jeu (secondes), compté par le jeu.
-  return {nom: n, points: siens.reduce((t, r) => t + points(r), 0) + Math.floor(temps.total / 3600), signales: siens.length, temps,
+  const version = versionDe(n);                                   // Sa version (d'après son dernier envoi).
+  return {nom: n, points: siens.reduce((t, r) => t + points(r), 0) + Math.floor(temps.total / 3600) + (version && version.grande ? 1 : 0), signales: siens.length, temps, version,
     corriges: siens.filter(r => corrige(r.etat)).length, idees: siens.filter(r => r.num.includes("💡")).length,
     zones: siens.filter(dansSesZones).length,
     rouges: siens.filter(r => r.gravite.includes("🔴")).length, fermes: siens.filter(r => /^✅/.test(r.etat)).length,
     envois: new Set(siens.map(r => r.date)).size, premier: Math.min(9999, ...siens.map(r => jour(r.date)))};
 }).sort((a, b) => b.points - a.points || a.premier - b.premier);
 let tableauScores = tousScores;                                   // Ce qui est montré (sans les superviseurs si cachés).
+// La version d'un testeur (d'après son dernier envoi), ou null.
+function versionDe(n) { return (D.versions_testeurs || {})[n] || null; }
 // Une durée lisible : 3725 s → « 1 h 02 », 300 s → « 5 min ».
 const duree = s => s >= 3600 ? `${Math.floor(s / 3600)} h ${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}` : `${Math.round(s / 60)} min`;
 const MEDAILLE = ["🥇", "🥈", "🥉"];
@@ -603,7 +609,7 @@ function dessinerClassement() {
   document.querySelector("#t-classement tbody").innerHTML = tableauScores.map((s, i) => `<tr${estSup(s.nom) ? ' class="sup"' : ""}>
     <td class="n" data-l="Rang">${rangDe(i)}</td><td data-l="Testeur"><span class="qui" style="--c:${coul(s.nom)}"><i></i>${esc(s.nom)}</span></td>
     <td class="pts" data-l="Points">${s.points}</td><td data-l="Signalés">${s.signales}</td><td data-l="Dans ses zones">${s.zones}</td><td data-l="Corrigés">${s.corriges}</td>
-    <td data-l="Idées">${s.idees}</td><td data-l="Envois">${s.envois}</td><td data-l="Temps de jeu" title="Cette semaine : ${duree(s.temps.semaine)}">${s.temps.total ? duree(s.temps.total) : "–"}</td>
+    <td data-l="Idées">${s.idees}</td><td data-l="Envois">${s.envois}</td><td data-l="Version" title="${s.version ? esc(s.version.texte) : "Pas encore de rapport : version inconnue"}">${estSup(s.nom) ? "–" : !s.version ? "?" : s.version.grande ? "✅ à jour" : `⚠️ ${s.version.retard} en retard`}</td><td data-l="Temps de jeu" title="Cette semaine : ${duree(s.temps.semaine)}">${s.temps.total ? duree(s.temps.total) : "–"}</td>
     <td data-l="Badges" class="badges">${badgesDe(s)}</td></tr>`).join("");
   // La liste des badges des testeurs : comment l'obtenir et qui l'a (jamais les superviseurs).
   document.getElementById("badges-grille").innerHTML = BADGES.map(b => {

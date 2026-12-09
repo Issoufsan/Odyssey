@@ -132,16 +132,25 @@ def version_jeu() -> str:
     return f"v{v['jeu']} (mise à jour {v.get('maj', '?')})" if "jeu" in v else ""
 
 
-# La version qu'a un testeur : celle écrite par Envoyer_rapport dans son dernier envoi (« Rapport de Abd (v0.1.0, mise à jour 47) »).
-# On ne la connaît qu'à son dernier envoi (le jeu n'envoie rien tout seul). "" si on ne sait pas.
-def version_testeur(qui: str) -> str:
-    try:
-        sujet = subprocess.run(["git", "log", "-1", "--format=%s", "origin/rapports-" + qui.lower()], cwd=RACINE,
-                               capture_output=True, text=True, encoding="utf-8").stdout
-    except OSError:
-        return ""
-    m = re.search(r"\(v([\d.]+), mise [àa] jour (\d+)\)", sujet)
-    return f"v{m.group(1)} (mise à jour {m.group(2)})" if m else ""
+# La version qu'a un testeur, d'après son DERNIER ENVOI (le jeu n'envoie rien tout seul) : la dernière version
+# stable comprise dans sa branche rapports-<prénom>. {"texte", "jeu", "maj", "retard" (versions manquées), "grande"
+# (vrai s'il a la dernière version du JEU : « grande » mise à jour)}. None si on ne sait pas (rien envoyé).
+MOTIF_VERSION = r"^Version ([\d.]+) \(mise [àa] jour (\d+)\)"
+def version_testeur(qui: str) -> dict | None:
+    branche = "origin/rapports-" + qui.lower()
+    base = git("merge-base", branche, "origin/stable")        # Le dernier état stable qu'il a reçu.
+    if not base:
+        return None                                            # Pas de branche : jamais envoyé.
+    titres = git("log", "--format=%s", "origin/stable").splitlines()   # Toutes les versions, de la plus récente.
+    siennes = git("log", "--format=%s", base).splitlines()
+    versions = [re.match(MOTIF_VERSION, s) for s in titres]
+    versions = [m for m in versions if m]
+    sienne = next((m for m in (re.match(MOTIF_VERSION, s) for s in siennes) if m), None)
+    retard = sum(1 for s in git("log", "--format=%s", base + "..origin/stable").splitlines() if re.match(MOTIF_VERSION, s))
+    if not sienne:                                             # D'avant la numérotation des versions.
+        return {"texte": "une ancienne version (avant la v0.1.0)", "jeu": "", "maj": 0, "retard": retard, "grande": False}
+    return {"texte": f"la v{sienne.group(1)} (mise à jour {sienne.group(2)})", "jeu": sienne.group(1), "maj": int(sienne.group(2)),
+            "retard": retard, "grande": bool(versions) and sienne.group(1) == versions[0].group(1)}
 
 
 # Lance une commande git et rend sa sortie ("" en cas de souci).
