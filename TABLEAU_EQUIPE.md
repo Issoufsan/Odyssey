@@ -69,4 +69,4 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 | #2 | 08/12 | Yanis | 🟢 | « 4 mains » quand on porte un objet | Gemini, relu par Claude | 08/12 soir | ✅ seulement les bras levés |
 | #1 | 08/12 | Yanis | 🟢 | En combat, le héros ne regarde pas l'ennemi | Claude | 08/12 soir | 🚫 il le regarde ; seule l'animation « touché » est de face (limite des images LPC) |
 
-Rapports plus anciens : `archives/rapports_anciens.md` (Issouf), `archives/rapports_yanis.md` (Yanis).
+Rapports plus anciens : `archives/rapports/<prénom>.md` (un fichier par personne).
