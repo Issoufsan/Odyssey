@@ -45,6 +45,9 @@ fi
 
 DOSSIER_JOURNAUX="rapports_medias/$NOM/journaux" # Dossier cible pour les journaux d'erreurs du jeu.
 NB_JOURNAUX=0 # Compteur des journaux d'erreurs copies lors de cet envoi.
+for TEMPS in "$HOME/.local/share/godot/app_userdata/Odyssey/temps_jeu.json" "$HOME/.var/app/org.godotengine.Godot/data/godot/app_userdata/Odyssey/temps_jeu.json"; do # Le temps de jeu (compte par le jeu), joint au rapport.
+	[ -f "$TEMPS" ] && mkdir -p "rapports_medias/$NOM" && cp -f "$TEMPS" "rapports_medias/$NOM/temps_jeu.json" # Copie le fichier trouve.
+done
 for DOSSIER_LOGS in "$HOME/.local/share/godot/app_userdata/Odyssey/logs" "$HOME/.var/app/org.godotengine.Godot/data/godot/app_userdata/Odyssey/logs"; do # Parcourt les dossiers de journaux Godot (natif puis Flatpak).
 	[ -d "$DOSSIER_LOGS" ] || continue # Passe au dossier suivant si celui-ci est absent.
 	for FICHIER_LOG in "$DOSSIER_LOGS/"*.log; do # Parcourt les fichiers .log du dossier.

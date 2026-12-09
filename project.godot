@@ -21,6 +21,7 @@ Reglages="*res://jeu/systemes/reglages.gd"
 Horloge="*res://jeu/systemes/horloge.gd"
 Sons="*res://jeu/systemes/sons.gd"
 Sauvegarde="*res://jeu/systemes/sauvegarde.gd"
+TempsJeu="*res://jeu/systemes/temps_jeu.gd"
 
 ; Section ajoutee pour conserver les journaux d'erreurs du jeu.
 [debug]

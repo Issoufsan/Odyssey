@@ -30,6 +30,9 @@ if %NB_JOURNAUX% gtr 0 (
   rem Note le nombre de journaux joints dans journal_boutons.txt.
   >>"%JOURNAL%" echo journaux joints : %NB_JOURNAUX%
 )
+rem Le temps de jeu (compte par le jeu, seulement quand tu joues vraiment) : joint au rapport, pour le tableau.
+if exist "%APPDATA%\Godot\app_userdata\Odyssey\temps_jeu.json" if not exist "rapports_medias\%NOM%\" mkdir "rapports_medias\%NOM%" >nul 2>nul
+if exist "%APPDATA%\Godot\app_userdata\Odyssey\temps_jeu.json" copy /y "%APPDATA%\Godot\app_userdata\Odyssey\temps_jeu.json" "rapports_medias\%NOM%\temps_jeu.json" >nul 2>nul
 echo [3/5] Enregistrement de ton rapport...
 git add "rapports/%NOM%.md" "rapports_medias/%NOM%" >>"%JOURNAL%" 2>&1
 rem Deja envoye ? On compare avec ce qui est deja sur GitHub (ta branche, sinon la version stable).

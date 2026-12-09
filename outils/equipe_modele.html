@@ -242,10 +242,10 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
   <button type="button" class="bouton cacher-sup" aria-pressed="false">Cacher les superviseurs</button>
   <div class="podium" id="podium"></div>
   <div class="scroll"><table class="stack" id="t-classement">
-    <thead><tr><th>Rang</th><th>Testeur</th><th>Points</th><th>Signalés</th><th>Dans ses zones</th><th>Corrigés</th><th>Idées</th><th>Envois</th><th>Badges</th></tr></thead>
+    <thead><tr><th>Rang</th><th>Testeur</th><th>Points</th><th>Signalés</th><th>Dans ses zones</th><th>Corrigés</th><th>Idées</th><th>Envois</th><th>Temps de jeu</th><th>Badges</th></tr></thead>
     <tbody></tbody>
   </table></div>
-  <p class="meta" style="margin-top:14px"><b>Comment on gagne des points :</b> +1 par point signalé · +1 s'il est dans <b>une de tes zones</b> (pas pour les zones libres ni « Tout le jeu ») · +1 s'il est 🟠 gênant, +2 s'il est 🔴 bloquant · +1 pour une 💡 idée · +2 quand ton point est corrigé (🔍 ou ✅). Un point « 🚫 pas un bug » garde seulement son +1. À égalité, le premier à avoir envoyé passe devant.</p>
+  <p class="meta" style="margin-top:14px"><b>Comment on gagne des points :</b> +1 par point signalé · +1 s'il est dans <b>une de tes zones</b> (pas pour les zones libres ni « Tout le jeu ») · +1 s'il est 🟠 gênant, +2 s'il est 🔴 bloquant · +1 pour une 💡 idée · +2 quand ton point est corrigé (🔍 ou ✅) · <b>+1 par heure de jeu</b> (comptée par le jeu seulement quand tu joues vraiment : fenêtre devant, une touche dans les 2 dernières minutes ; envoyée avec ton rapport). Un point « 🚫 pas un bug » garde seulement son +1. À égalité, le premier à avoir envoyé passe devant.</p>
   <h2 style="margin-top:28px">Badges</h2>
   <div class="badges-grille" id="badges-grille"></div>
   <h2 style="margin-top:28px">Statistiques</h2>
@@ -569,13 +569,16 @@ const points = r => {
 const classes = [...new Set([...noms, "Claude", ...D.journal.map(r => r.par)])].filter(n => n && (n !== "Gemini" || D.journal.some(r => r.par === n)));
 const tousScores = classes.map(n => {
   const siens = D.journal.filter(r => r.par === n);
-  return {nom: n, points: siens.reduce((t, r) => t + points(r), 0), signales: siens.length,
+  const temps = (D.temps || {})[n] || {total: 0, semaine: 0};   // Le temps de jeu (secondes), compté par le jeu.
+  return {nom: n, points: siens.reduce((t, r) => t + points(r), 0) + Math.floor(temps.total / 3600), signales: siens.length, temps,
     corriges: siens.filter(r => corrige(r.etat)).length, idees: siens.filter(r => r.num.includes("💡")).length,
     zones: siens.filter(dansSesZones).length,
     rouges: siens.filter(r => r.gravite.includes("🔴")).length, fermes: siens.filter(r => /^✅/.test(r.etat)).length,
     envois: new Set(siens.map(r => r.date)).size, premier: Math.min(9999, ...siens.map(r => jour(r.date)))};
 }).sort((a, b) => b.points - a.points || a.premier - b.premier);
 let tableauScores = tousScores;                                   // Ce qui est montré (sans les superviseurs si cachés).
+// Une durée lisible : 3725 s → « 1 h 02 », 300 s → « 5 min ».
+const duree = s => s >= 3600 ? `${Math.floor(s / 3600)} h ${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}` : `${Math.round(s / 60)} min`;
 const MEDAILLE = ["🥇", "🥈", "🥉"];
 const jourAn = d => { const m = /(\d+)\/(\d+)/.exec(d || ""); return m ? (+m[2] - 1) * 31 + +m[1] : -1; };   // « 09/12 » → un nombre de jours (pour les délais).
 // Les badges : [sigle, nom, comment l'obtenir, couleur, condition].
@@ -600,7 +603,7 @@ function dessinerClassement() {
   document.querySelector("#t-classement tbody").innerHTML = tableauScores.map((s, i) => `<tr${estSup(s.nom) ? ' class="sup"' : ""}>
     <td class="n" data-l="Rang">${rangDe(i)}</td><td data-l="Testeur"><span class="qui" style="--c:${coul(s.nom)}"><i></i>${esc(s.nom)}</span></td>
     <td class="pts" data-l="Points">${s.points}</td><td data-l="Signalés">${s.signales}</td><td data-l="Dans ses zones">${s.zones}</td><td data-l="Corrigés">${s.corriges}</td>
-    <td data-l="Idées">${s.idees}</td><td data-l="Envois">${s.envois}</td>
+    <td data-l="Idées">${s.idees}</td><td data-l="Envois">${s.envois}</td><td data-l="Temps de jeu" title="Cette semaine : ${duree(s.temps.semaine)}">${s.temps.total ? duree(s.temps.total) : "–"}</td>
     <td data-l="Badges" class="badges">${badgesDe(s)}</td></tr>`).join("");
   // La liste des badges des testeurs : comment l'obtenir et qui l'a (jamais les superviseurs).
   document.getElementById("badges-grille").innerHTML = BADGES.map(b => {

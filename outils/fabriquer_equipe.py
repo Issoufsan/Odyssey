@@ -231,6 +231,24 @@ def avancement() -> dict:
 
 
 # Lit tout ce que le site affiche.
+# Le temps de jeu de chacun (compté par le jeu : temps_jeu.gd ; seulement quand il joue vraiment), en secondes :
+# {"total", "semaine" (depuis lundi), "zones"}. Testeurs : le fichier joint à leur rapport ; Issouf : celui de ce PC.
+def temps_de_jeu(qui: str) -> dict:
+    import os                                                  # (Le dossier du joueur sous Windows.)
+    chemin = RACINE / "rapports_medias" / qui.lower() / "temps_jeu.json"
+    if qui == "Issouf":
+        chemin = Path(os.environ.get("APPDATA", "")) / "Godot" / "app_userdata" / "Odyssey" / "temps_jeu.json"
+    try:
+        d = json.loads(chemin.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"total": 0, "semaine": 0, "zones": {}}         # Pas encore de fichier (ou abîmé) : zéro.
+    aujourd_hui = datetime.date.today()
+    lundi = (aujourd_hui - datetime.timedelta(days=aujourd_hui.weekday())).isoformat()   # Début de la semaine.
+    jours = d.get("jours", {}) if isinstance(d.get("jours"), dict) else {}
+    return {"total": int(sum(jours.values())), "semaine": int(sum(s for j, s in jours.items() if j >= lundi)),
+            "zones": d.get("zones", {}) if isinstance(d.get("zones"), dict) else {}}
+
+
 def lire() -> dict:
     md = SOURCE.read_text(encoding="utf-8").replace("\r\n", "\n")
     # 1) Qui teste quoi : la 1re colonne est vide quand la ligne continue le testeur du dessus.
@@ -258,7 +276,7 @@ def lire() -> dict:
     for r in journal:
         r["detail"] = detail_ticket(r["num"], r["par"])           # Le texte complet du ticket, s'il est retrouvé.
     return {
-        "zones": zones, "rotation": rotation, "a_tester": a_tester,
+        "zones": zones, "rotation": rotation, "a_tester": a_tester, "temps": {q: temps_de_jeu(q) for q in [*zones, "Issouf"]},
         "version": version.group(1) if version else "", "journal": journal,
         "version_jeu": version_jeu(), "versions_testeurs": {q: version_testeur(q) for q in zones},
         "envois": {q: dernier_envoi(q) for q in zones}, "avancement": avancement(), "historique": historique_versions(),
