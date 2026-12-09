@@ -116,6 +116,10 @@ func test_menu_au_demarrage() -> void:
 	egal(noms, ["Nouvelle partie", "Charger une partie", "Village d'essai", "Valcreux (libre)", "Aller à une étape de l'histoire", "Réglages", "Quitter"], "Les choix du menu (sans partie enregistrée)")
 	egal(menu.entrees[menu.choix]["id"], "village", "« Village d'essai » n'est pas choisi d'avance")
 	egal(menu.boutons.size(), 7, "Il n'y a pas un bouton par choix")
+	var version := MenuDepart.texte_version()                              # La version (VERSION.txt, 09/12)...
+	verifier(version.begins_with("v0.") and "mise à jour" in version, "La version du jeu n'est pas lue dans VERSION.txt : « %s »" % version)
+	verifier(version in menu.aide.text, "La version n'est pas affichée en bas du menu (les testeurs la donnent dans leurs rapports)")
+	egal(MenuDepart.texte_version("res://fichier_absent.txt"), "", "Sans VERSION.txt, rien ne doit s'afficher")
 	var village := _numero(menu, "village")                               # (le bouton du village d'essai)
 	verifier(menu.boutons[village].text.contains("Village d'essai") and menu.boutons[village].text.contains("►"), "Le choix d'avance n'est pas en surbrillance")
 	egal(menu.titre.text, "ODYSSEY", "Le titre du menu")

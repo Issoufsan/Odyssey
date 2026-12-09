@@ -1,0 +1,80 @@
+# Formulaire « Signaler un bug » (tickets GitHub, essai du 09/12). Ouvert par le bouton Signaler du testeur.
+name: "🐞 Signaler un bug"
+description: Quelque chose ne marche pas comme prévu dans le jeu.
+title: "[Bug] "
+labels: ["bug", "🆕 nouveau"]
+body:
+  - type: markdown
+    attributes:
+      value: "Merci ! Écris simplement, une phrase suffit par case. Tu peux **glisser une image ou une vidéo** dans la dernière case."
+  - type: input
+    id: testeur
+    attributes:
+      label: Ton prénom
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version du jeu
+      description: Écrite en bas du menu Échap (ex. « v0.1.0 (mise à jour 47) »). Le bouton Signaler la remplit tout seul.
+    validations:
+      required: true
+  - type: dropdown
+    id: zone
+    attributes:
+      label: Où ?
+      options:
+        - "Le vrai jeu : Valcreux"
+        - "Combat"
+        - "Dialogues"
+        - "Bac à sable principal"
+        - "Pousser / porter"
+        - "Compagnons"
+        - "Grand menu (Tab)"
+        - "Atelier du créateur"
+        - "Sauvegarde, et son donjon"
+        - "Boutique"
+        - "Météo"
+        - "Horaires des PNJ"
+        - "Émotes"
+        - "Intérieur"
+        - "Scènes"
+        - "Sons et musique"
+        - "Faim"
+        - "Autre (je l'écris dessous)"
+    validations:
+      required: true
+  - type: textarea
+    id: fait
+    attributes:
+      label: Ce que j'ai fait
+      placeholder: "Ex. : j'ai parlé au forgeron, puis j'ai appuyé sur Tab."
+    validations:
+      required: true
+  - type: textarea
+    id: vu
+    attributes:
+      label: Ce que je vois
+      placeholder: "Ex. : le menu s'ouvre derrière le texte."
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Ce que j'attendais
+      placeholder: "Ex. : le menu devant le texte."
+  - type: dropdown
+    id: gravite
+    attributes:
+      label: C'est grave ?
+      description: Ta proposition ; l'équipe la confirme.
+      options:
+        - "🔴 Bloquant : je ne peux plus jouer"
+        - "🟠 Gênant"
+        - "🟢 Détail"
+  - type: textarea
+    id: images
+    attributes:
+      label: Image ou vidéo (facultatif)
+      description: Glisse le fichier ici, ou colle une capture (Ctrl+V).

@@ -21,7 +21,7 @@ preparer() {   # $1 = dossier de la copie, $2 = nom de son dossier de sauvegarde
   sed -i "s|^config/name=\"Odyssey\"$|config/name=\"Odyssey\"\nconfig/use_custom_user_dir=true\nconfig/custom_user_dir_name=\"$2\"|" "$1/project.godot"   # Ses sauvegardes à part.
   # Godot garde dans .godot/ la liste des scripts nommés (class_name) : git ne la met pas à jour.
   # Sans ce passage, les nouveaux scripts sont « introuvables » et le jeu ne démarre pas (bug du 08/12).
-  "$GODOT" --headless --path "$1" --editor --quit > /dev/null 2>&1
+  [ "$JEU_CHANGE" = "0" ] || "$GODOT" --headless --path "$1" --editor --quit > /dev/null 2>&1   # Inutile si le jeu n'a pas changé.
 }
 
 # 0) Le tableau de l'équipe (TABLEAU_EQUIPE.html, que les testeurs ouvrent) suit toujours TABLEAU_EQUIPE.md.
@@ -33,6 +33,14 @@ fi
 
 # 1) VÉRIFICATION ici, dans Odyssey : seulement si tout est enregistré (sinon les tests verraient un travail en cours de Gemini).
 [ -z "$(git status --porcelain)" ] || { noter "⏸️ $VERSION PAS copiée : des fichiers ne sont pas enregistrés (travail en cours)"; exit 0; }
+# Le JEU a-t-il changé depuis la version stable ? Sinon (seulement des textes : rapports, tableau, documents),
+# les tests sont inutiles et la mise à jour prend quelques secondes au lieu de plusieurs minutes (09/12).
+DERNIERE=$(git -C "$STABLE" rev-parse -q --verify HEAD 2>/dev/null)                    # La version que joue l'équipe.
+JEU_CHANGE=1                                                                             # Par prudence : changé, si on ne sait pas.
+if [ -n "$DERNIERE" ] && git cat-file -e "$DERNIERE" 2>/dev/null; then
+  git diff --name-only "$DERNIERE" HEAD | grep -qE '^(jeu|assets|tests|addons)/|^project\.godot$|\.(gd|tscn|tres|gdshader)$' || JEU_CHANGE=0
+fi
+if [ "$JEU_CHANGE" = "1" ]; then
 ERREURS=$("$GODOT" --headless --path . --quit-after 300 2>&1 | grep -c "SCRIPT ERROR")   # Le jeu démarre-t-il proprement ?
 [ "$ERREURS" = "0" ] || { noter "⚠️ $VERSION PAS copiée : $ERREURS erreurs au démarrage"; exit 1; }
 "$GODOT" --headless --path . res://tests/lanceur.tscn > /dev/null 2>&1                   # TOUS les tests (jamais un résultat partiel).
@@ -41,6 +49,9 @@ case "$LIGNE" in
   *", 0 échoués"*) ;;
   *) noter "⚠️ $VERSION PAS copiée (tests : ${LIGNE:-aucun résultat})"; exit 1 ;;
 esac
+else
+  LIGNE="jeu inchangé : tests sautés"                                                     # Seulement des textes.
+fi
 
 # 2) L'utilisateur joue-t-il en ce moment ? Alors on attend la prochaine fois.
 if powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name like 'Godot%'\" | Where-Object { \$_.CommandLine -like '*Odyssey_Stable*' }" 2>/dev/null | grep -q .; then
@@ -57,7 +68,15 @@ if [ ! -d "$NOUVEAU" ] && [ -d "$ANCIEN" ]; then              # Une seule fois :
   for f in reglages.cfg parametres.cfg apparence_heros.tres; do cp "$ANCIEN/$f" "$NOUVEAU/" 2>/dev/null; done
   noter "parties et réglages recopiés dans $NOUVEAU"
 fi
+# Le NUMÉRO DE VERSION (VERSION.txt, lu par le jeu et le tableau) : la mise à jour avance toujours d'un cran,
+# le jeu seulement s'il a changé (0.1.4 → 0.1.5). Enregistré tout seul, avant la copie.
+MAJ=$(sed -n 's/^maj=//p' VERSION.txt); JEU=$(sed -n 's/^jeu=//p' VERSION.txt)
+MAJ=$((MAJ + 1))
+[ "$JEU_CHANGE" = "1" ] && JEU="${JEU%.*}.$(( ${JEU##*.} + 1 ))"
+printf 'jeu=%s\nmaj=%s\ndate=%s\n' "$JEU" "$MAJ" "$(date '+%d/%m')" > VERSION.txt
+git add VERSION.txt && git commit -q -m "Version $JEU (mise à jour $MAJ)" && VERSION=$(git rev-parse --short HEAD)
+git push -q 2>/dev/null                                                                  # La branche de travail aussi (sinon elle aurait un retard).
 preparer "$STABLE" "Odyssey_Stable" || { noter "⚠️ $VERSION : copie stable impossible"; exit 1; }
-noter "mise à jour → $VERSION ($LIGNE)"
+noter "mise à jour $MAJ (jeu $JEU) → $VERSION ($LIGNE)"
 # 4) PARTAGE : la même version va sur la branche « stable » de GitHub (celle des collaborateurs, voir outils/partage/PARTAGE.md).
 git push -q origin HEAD:stable 2>/dev/null && noter "branche stable (GitHub) → $VERSION" || noter "⚠️ branche stable (GitHub) pas envoyée (Internet ?)"

@@ -36,7 +36,14 @@ rem Deja envoye ? On compare avec ce qui est deja sur GitHub (ta branche, sinon 
 set "BASE=origin/stable"
 git rev-parse -q --verify origin/rapports-%NOM% >nul 2>nul && set "BASE=origin/rapports-%NOM%"
 git diff --cached --quiet && (git log %BASE%..HEAD --oneline 2>nul | findstr . >nul || goto rien)
-git diff --cached --quiet || git commit -q -m "Rapport de %NOM%" >>"%JOURNAL%" 2>&1
+rem La version du jeu (VERSION.txt), notee dans l'envoi : on sait ainsi sur quelle version le testeur a joue.
+set "VJEU=?"
+set "VMAJ=?"
+if exist VERSION.txt for /f "usebackq tokens=1,2 delims==" %%a in ("VERSION.txt") do (
+  if "%%a"=="jeu" set "VJEU=%%b"
+  if "%%a"=="maj" set "VMAJ=%%b"
+)
+git diff --cached --quiet || git commit -q -m "Rapport de %NOM% (v%VJEU%, mise a jour %VMAJ%)" >>"%JOURNAL%" 2>&1
 if errorlevel 1 (echo [ERREUR] Le rapport n'a pas pu etre enregistre. & goto erreur)
 rem Remet les autres fichiers comme a l'origine (ton rapport est deja enregistre, il ne risque rien).
 git reset -q --hard HEAD >>"%JOURNAL%" 2>&1

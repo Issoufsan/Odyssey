@@ -9,6 +9,7 @@
 import datetime                     # La date de fabrication.
 import json                         # Pour mettre les données dans la page.
 import re                           # Pour lire les tableaux du fichier.
+import subprocess                   # Pour lire la version des testeurs dans git.
 from pathlib import Path            # Les chemins de fichiers.
 
 RACINE = Path(__file__).resolve().parent.parent      # Le dossier du projet.
@@ -88,7 +89,9 @@ def mettre_a_jour_rapports(donnees: dict, guides: dict) -> None:
         for z in zones:                                           # Chaque zone, avec son guide détaillé.
             titre, corps = guide_de(z["quoi"], guides)
             haut += ["### " + z["quoi"] + (" (" + z["aller"] + ")" if z["aller"] else ""), "", corps or "(Guide détaillé bientôt.)", ""]
-        haut += ["## ✍️ Ton rapport", ""]
+        haut += ["## ✍️ Ton rapport", "",
+                 "Pour chaque point : où, ce que tu as fait, ce que tu vois, ce que tu attendais, et la **version** (en bas du menu Échap, ex. « v0.1.0 (mise à jour 47) »).",
+                 "Un de tes points est marqué 🔍 (corrigé) ? Essaie-le, puis écris dessous « vérifié, c'est réglé » ou « pas réglé ».", ""]
         archive = RACINE / "archives" / "rapports" / (qui.lower() + ".md")
         anciens = archive.read_text(encoding="utf-8").partition("\n")[2].strip() if archive.exists() else ""
         if anciens and not anciens.startswith(("-", "#", ">", "→")):  # 1er paragraphe = l'explication pour l'équipe : on l'enlève.
@@ -116,6 +119,25 @@ def detail_ticket(num: str, par: str) -> str:
     return ""
 
 
+# La version du jeu (VERSION.txt, écrit par mettre_a_jour_stable.sh) : « v0.1.0 (mise à jour 47) ».
+def version_jeu() -> str:
+    f = RACINE / "VERSION.txt"
+    v = dict(l.split("=", 1) for l in f.read_text(encoding="utf-8").split() if "=" in l) if f.exists() else {}
+    return f"v{v['jeu']} (mise à jour {v.get('maj', '?')})" if "jeu" in v else ""
+
+
+# La version qu'a un testeur : celle écrite par Envoyer_rapport dans son dernier envoi (« Rapport de Abd (v0.1.0, mise à jour 47) »).
+# On ne la connaît qu'à son dernier envoi (le jeu n'envoie rien tout seul). "" si on ne sait pas.
+def version_testeur(qui: str) -> str:
+    try:
+        sujet = subprocess.run(["git", "log", "-1", "--format=%s", "origin/rapports-" + qui.lower()], cwd=RACINE,
+                               capture_output=True, text=True, encoding="utf-8").stdout
+    except OSError:
+        return ""
+    m = re.search(r"\(v([\d.]+), mise [àa] jour (\d+)\)", sujet)
+    return f"v{m.group(1)} (mise à jour {m.group(2)})" if m else ""
+
+
 # Lit tout ce que le site affiche.
 def lire() -> dict:
     md = SOURCE.read_text(encoding="utf-8").replace("\r\n", "\n")
@@ -135,13 +157,14 @@ def lire() -> dict:
     for qui_md, quoi in re.findall(r"^- \*\*([^*]+)\*\* : (.+)$", partie, re.M):
         a_tester.append({"qui": [p.strip() for p in re.split(r" et |, ", qui_md)], "quoi": texte(quoi)})
     # 4) Le journal des rapports.
-    noms = ["num", "date", "par", "gravite", "quoi", "pris_par", "le", "etat"]
-    journal = [dict(zip(noms, [texte(x) for x in c])) for c in tableau(md, "## 📜 JOURNAL DES RAPPORTS") if len(c) == 8]
+    noms = ["num", "date", "version", "par", "gravite", "quoi", "pris_par", "le", "etat"]
+    journal = [dict(zip(noms, [texte(x) for x in c])) for c in tableau(md, "## 📜 JOURNAL DES RAPPORTS") if len(c) == 9]
     for r in journal:
         r["detail"] = detail_ticket(r["num"], r["par"])           # Le texte complet du ticket, s'il est retrouvé.
     return {
         "zones": zones, "rotation": rotation, "a_tester": a_tester,
         "version": version.group(1) if version else "", "journal": journal,
+        "version_jeu": version_jeu(), "versions_testeurs": {q: version_testeur(q) for q in zones},
         "fabrique": datetime.datetime.fromtimestamp(SOURCE.stat().st_mtime).strftime("%d/%m à %H:%M"),   # Date du tableau (pas de la fabrication : sinon la page changerait à chaque fois).
     }
 

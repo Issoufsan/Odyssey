@@ -55,6 +55,9 @@
 **C'est un bug si :** Lysa reste coincée derrière la clôture ; elle continue de te suivre en mode « Attends ici » ; son cadre en haut à droite disparaît sans raison.
 
 ## ✍️ Ton rapport
+
+Pour chaque point : où, ce que tu as fait, ce que tu vois, ce que tu attendais, et la **version** (en bas du menu Échap, ex. « v0.1.0 (mise à jour 47) »).
+Un de tes points est marqué 🔍 (corrigé) ? Essaie-le, puis écris dessous « vérifié, c'est réglé » ou « pas réglé ».
 <!-- FIN : CE QUE TU DOIS TESTER -->
 
 > **Denis : écris JUSTE EN DESSOUS de cette ligne**, un point par bug ou remarque. Images dans `rapports_medias/denis/`, puis lance `Envoyer_rapport.bat`.

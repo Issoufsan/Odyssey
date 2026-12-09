@@ -20,5 +20,5 @@ Faire CHAQUE point qui concerne l'étape. Dans le message final, dire en une lig
 3. **Les documents** : `FEUILLE_DE_ROUTE.md` (répondre →, ranger), `docs/DECISIONS.md`, `docs/OBJECTIF_V1.md` (prochaines étapes), `docs/REPRISE.md`, puis `python outils/suivi_temps.py`.
 4. **Les sites** : `python outils/fabriquer_suivi.py`, `fabriquer_choix.py` (si un choix ou un bug a changé), `fabriquer_equipe.py` ; republier ce qui a changé (slugs dans `CLAUDE.md`).
 5. **Enregistrer** : `git commit` (message terminé par la ligne Co-Authored-By), `git push`.
-6. **Version stable** : `sh outils/mettre_a_jour_stable.sh`, puis lire `outils/stable_journal.txt` (il doit dire « mise à jour » et « branche stable »).
+6. **Version stable** : `sh outils/mettre_a_jour_stable.sh`, puis lire `outils/stable_journal.txt` (il doit dire « mise à jour » et « branche stable »). Il avance tout seul `VERSION.txt` (jeu seulement si le jeu a changé ; sinon les tests sont sautés) et l'enregistre lui-même : ne jamais l'écrire à la main.
 7. **Le message à Issouf** : phrases simples et complètes, sans jargon ; relire avant d'envoyer. Une liste « À tester » : où aller, quoi faire, ce qu'on doit voir. Ce qui l'attend (décisions, choix sur le site).

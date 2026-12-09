@@ -33,6 +33,7 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
      - **Ce que j'ai fait :** les actions réalisées
      - **Ce que je vois :** ce qui s'est passé à l'écran
      - **Ce que j'attendais :** ce qui aurait dû se passer
+     - **Version :** écrite en bas du menu Échap (ex. « v0.1.0 (mise à jour 47) »)
    - **Captures d'écran et vidéos** : **déplace-les** dans le dossier **`rapports_medias\<ton prénom>\`**, puis écris leur nom dans ton rapport. ⚠️ Une capture laissée ailleurs (Bureau, dossier Images…) reste sur ton PC : **personne d'autre ne pourra la voir**. Taille maximale : 90 Mo par fichier.
    - **Tes idées sont les bienvenues !** Une fonction qui manque, un menu pas pratique, une idée d'histoire, de son, de quête… Écris : **Idée :** … — **Pourquoi :** … Chaque idée est lue (la réponse arrive sous ton point).
 4. **Envoyer ton rapport** : enregistre ton fichier (Ctrl+S), puis double-clique sur **`Envoyer_rapport.bat`**.
@@ -87,6 +88,8 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
         - **Ce que j'ai fait :** les actions réalisées
         - **Ce que je vois :** ce qui s'est passé à l'écran
         - **Ce que j'attendais :** ce qui aurait dû se passer
+        - **Version :** écrite en bas du menu Échap (ex. « v0.1.0 (mise à jour 47) »)
+     - **Version :** écrite en bas du menu Échap (ex. « v0.1.0 (mise à jour 47) »)
       - **Captures d'écran et vidéos** : **déplace-les** dans le dossier **`rapports_medias/<ton prénom>/`**, puis écris leur nom dans ton rapport, par exemple : `![le pont](../rapports_medias/<ton prénom>/pont.png)`. ⚠️ Une capture laissée ailleurs (dossier Images, Bureau…) reste sur ton PC : **personne d'autre ne pourra la voir**. 90 Mo maximum par fichier.
       - **Tes idées sont les bienvenues !** Écris : **Idée :** … — **Pourquoi :** … Chaque idée est lue, et la réponse arrive sous ton point.
    4. **Envoyer ton rapport** : enregistre ton fichier (Ctrl+S), puis : `bash Envoyer_rapport.sh`

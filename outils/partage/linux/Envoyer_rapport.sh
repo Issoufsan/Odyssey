@@ -80,7 +80,8 @@ if git diff --cached --quiet && ! git log "$BASE..HEAD" --oneline 2>/dev/null | 
 	rien # Informe le testeur et s'arrete.
 fi
 if ! git diff --cached --quiet; then # S'il y a des changements indexes a enregistrer.
-	if ! git commit -q -m "Rapport de $NOM" >> "$JOURNAL" 2>&1; then # Cree le commit du rapport.
+	VJEU=$(sed -n 's/^jeu=//p' VERSION.txt 2>/dev/null | tr -d '\r'); VMAJ=$(sed -n 's/^maj=//p' VERSION.txt 2>/dev/null | tr -d '\r') # La version du jeu, notee dans l'envoi.
+	if ! git commit -q -m "Rapport de $NOM (v${VJEU:-?}, mise a jour ${VMAJ:-?})" >> "$JOURNAL" 2>&1; then # Cree le commit du rapport (avec la version).
 		echo "[ERREUR] Le rapport n'a pas pu etre enregistre." # Signale l'echec du commit.
 		erreur # Arrete en erreur.
 	fi

@@ -151,11 +151,25 @@ func _construire_ecran() -> void:
 	liste = VBoxContainer.new()                         # La liste des choix, de haut en bas.
 	cadre.add_child(liste)                              # (dans le cadre)
 	var touches_dev := "        F1 Valcreux    F2 village d'essai    F12 +2 h" if MODE_DEVELOPPEUR else ""   # (touches de test)
-	aide = _texte(("↑ ↓ choisir    Entrée valider    Échap reprendre" if mode == "pause" else "↑ ↓ choisir    Entrée valider    Retour revenir") + touches_dev, TEXTE_PALE)   # L'aide.
+	aide = _texte(("↑ ↓ choisir    Entrée valider    Échap reprendre" if mode == "pause" else "↑ ↓ choisir    Entrée valider    Retour revenir") + touches_dev + "        " + texte_version(), TEXTE_PALE)   # L'aide, et la version (à donner dans un rapport).
 	aide.set_anchors_preset(Control.PRESET_BOTTOM_WIDE) # En bas de l'écran, sur toute la largeur...
 	aide.grow_vertical = Control.GROW_DIRECTION_BEGIN   # ... (elle grandit vers le haut, pas sous l'écran)...
 	aide.offset_bottom = -6                             # ... un peu au-dessus du bord.
 	add_child(aide)                                     # (ajoutée à l'écran)
+
+
+# La version du jeu, lue dans VERSION.txt (écrit par outils/mettre_a_jour_stable.sh) : « v0.1.3 (mise à jour 48) ».
+# Les testeurs la donnent dans leurs rapports : on sait ainsi sur quelle version un bug a été vu (09/12).
+static func texte_version(chemin := "res://VERSION.txt") -> String:
+	var lignes := FileAccess.get_file_as_string(chemin).split("\n")     # Le fichier (vide s'il manque).
+	var valeurs := {}                                                    # « jeu » → « 0.1.3 », « maj » → « 48 ».
+	for ligne in lignes:                                                 # Chaque ligne « nom=valeur »...
+		var morceaux := ligne.strip_edges().split("=", true, 1)          # ... coupée en deux.
+		if morceaux.size() == 2:
+			valeurs[morceaux[0]] = morceaux[1]                           # (rangée)
+	if not valeurs.has("jeu"):                                           # Pas de fichier : rien à montrer.
+		return ""
+	return "v%s (mise à jour %s)" % [valeurs["jeu"], valeurs.get("maj", "?")]   # Le texte affiché.
 
 
 # Un texte centré, avec un contour sombre (lisible sur l'image de fond).

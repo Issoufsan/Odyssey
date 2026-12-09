@@ -70,6 +70,7 @@ td.d{white-space:nowrap;color:var(--doux)}
 .qui{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600}
 .qui i{width:10px;height:10px;border-radius:2px;background:var(--c)}
 .etat{display:inline-block;padding:2px 8px;border-radius:4px;font-size:14px;background:var(--case2)}
+.etat.verif{background:#7fb8ff22;color:#9fd4ff}
 .etat.ok{background:#9de88c22;color:var(--vert)}
 .etat.ouvert{background:#d9b45c22;color:var(--or2)}
 .vide{color:var(--doux);padding:20px 0}
@@ -140,7 +141,7 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
     <input type="search" id="cherche" class="cherche" placeholder="Chercher un ticket : un mot, un numéro (#7), un prénom…" aria-label="Chercher un ticket">
     <p class="meta" style="margin:8px 0 12px">Touche un en-tête pour trier ; touche un ticket pour voir son détail.</p>
     <div class="scroll"><table class="stack" id="table">
-      <thead><tr><th><button type="button" class="tri" data-t="num">N°</button></th><th><button type="button" class="tri" data-t="date">Signalé le</button></th><th><button type="button" class="tri" data-t="par">Par</button></th><th><button type="button" class="tri" data-t="gravite">Gravité</button></th><th>Ce qui a été signalé</th><th>Pris en compte par</th><th>Le</th><th><button type="button" class="tri" data-t="etat">État</button></th></tr></thead>
+      <thead><tr><th><button type="button" class="tri" data-t="num">N°</button></th><th><button type="button" class="tri" data-t="date">Signalé le</button></th><th><button type="button" class="tri" data-t="version">Version</button></th><th><button type="button" class="tri" data-t="par">Par</button></th><th><button type="button" class="tri" data-t="gravite">Gravité</button></th><th>Ce qui a été signalé</th><th>Pris en compte par</th><th>Le</th><th><button type="button" class="tri" data-t="etat">État</button></th></tr></thead>
       <tbody></tbody>
     </table></div>
     <p class="vide" id="vide" hidden>Rien dans ce filtre.</p>
@@ -160,10 +161,13 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
   <p class="meta">Calculé tout seul d'après le journal des rapports. L'organisateur est hors classement.</p>
   <div class="podium" id="podium"></div>
   <div class="scroll"><table class="stack" id="t-classement">
-    <thead><tr><th>Rang</th><th>Testeur</th><th>Points</th><th>Signalés</th><th>Corrigés</th><th>Idées</th><th>Envois</th></tr></thead>
+    <thead><tr><th>Rang</th><th>Testeur</th><th>Points</th><th>Signalés</th><th>Corrigés</th><th>Idées</th><th>Envois</th><th>Badges</th></tr></thead>
     <tbody></tbody>
   </table></div>
-  <p class="meta" style="margin-top:14px"><b>Comment on gagne des points :</b> +1 par point signalé · +1 s'il est 🟠 gênant, +2 s'il est 🔴 bloquant · +1 pour une 💡 idée · +2 quand ton point est ✅ corrigé ou fait. Un point « 🚫 pas un bug » garde seulement son +1. À égalité, le premier à avoir envoyé passe devant.</p>
+  <p class="meta" style="margin-top:14px"><b>Comment on gagne des points :</b> +1 par point signalé · +1 s'il est 🟠 gênant, +2 s'il est 🔴 bloquant · +1 pour une 💡 idée · +2 quand ton point est corrigé (🔍 ou ✅). Un point « 🚫 pas un bug » garde seulement son +1. À égalité, le premier à avoir envoyé passe devant.</p>
+  <p class="meta"><b>Badges :</b> <span id="legende-badges"></span></p>
+  <h2 style="margin-top:28px">Statistiques</h2>
+  <div class="chiffres stats" id="stats"></div>
 </div></section>
 </div>
 <div class="vue" id="v-rapports">
@@ -181,7 +185,7 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
       <ol>
         <li>Lance <kbd>Jouer.bat</kbd> : le jeu se met à jour tout seul.</li>
         <li>Joue dans tes bacs à sable (ta carte, en haut).</li>
-        <li>Écris dans ton fichier <b>rapports/&lt;ton prénom&gt;.md</b> : Où, Ce que j'ai fait, Ce que je vois, Ce que j'attendais. Images dans <b>rapports_medias/&lt;ton prénom&gt;/</b>.</li>
+        <li>Écris dans ton fichier <b>rapports/&lt;ton prénom&gt;.md</b> : Où, Ce que j'ai fait, Ce que je vois, Ce que j'attendais, et la <b>version</b> (en bas du menu Échap). Images dans <b>rapports_medias/&lt;ton prénom&gt;/</b>.</li>
         <li>Enregistre (Ctrl+S), puis lance <kbd>Envoyer_rapport.bat</kbd>.</li>
       </ol>
     </div>
@@ -198,7 +202,7 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
         <li>🟠 gênant</li>
         <li>🟢 détail</li>
       </ul>
-      <p style="margin-top:10px">✅ corrigé · 🔨 en cours · ⬜ noté, à faire · ⏸️ mis de côté · 🚫 pas un bug (expliqué)</p>
+      <p style="margin-top:10px"><b>Parcours d'un ticket :</b> 🆕 nouveau → ✋ à décider → ⬜ à faire → 🔨 en cours → 🔍 corrigé, <b>à vérifier par toi</b> → ✅ fermé. Aussi : ⏸️ mis de côté · ❌ refusé · 🚫 pas un bug · 🔁 doublon.</p><p>Un ticket 🔍 à toi ? Essaie, puis écris sous ton point « vérifié, c'est réglé » ou « pas réglé ».</p>
       <p style="margin-top:10px">Tu peux proposer une gravité ; Claude donne le numéro et la fixe.</p>
     </div>
   </div>
@@ -213,8 +217,9 @@ const COUL = {Yanis:"#7fd88a", Denis:"#6fb3ff", Nassim:"#ff8a6a", Abd:"#c99cff",
 const ROUE = ["Yanis","Denis","Nassim","Abd","Widdy"];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const coul = n => COUL[n] || "#b9b0a0";
-const ouvert = e => /^(⬜|🔨)/.test(e);
-const corrige = e => /^✅/.test(e);
+const ouvert = e => /^(🆕|⬜|🔨)/.test(e);                    // Reste à faire.
+const corrige = e => /^(✅|🔍)/.test(e);                     // Corrigé (🔍 = à vérifier par celui qui l'a signalé, ✅ = fermé).
+const averifier = e => /^🔍/.test(e);                        // Corrigé, en attente de la confirmation du testeur.
 const noms = Object.keys(D.zones);
 // Un bouton « Commenter » et son cadre (seulement sur le site claude.ai : D.site).
 const zoneNotes = (cle, titre) => `<div class="notes" data-notes="${esc(cle)}"></div>
@@ -223,12 +228,12 @@ const zoneNotes = (cle, titre) => `<div class="notes" data-notes="${esc(cle)}"><
   <div class="rang"><button class="bouton or" type="submit">Envoyer</button><span class="info"></span></div></form>`;
 
 document.getElementById("meta").innerHTML =
-  `Version à tester : <b>${esc(D.version)}</b> · Rotation n° <b>${esc(D.rotation.num)}</b>, ${esc(D.rotation.jusqua)}.`;
+  `Version à tester : <b>${esc(D.version_jeu || D.version)}</b>${D.version_jeu ? " · nouveautés du " + esc(D.version.replace(/^version du /, "")) : ""} · Rotation n° <b>${esc(D.rotation.num)}</b>, ${esc(D.rotation.jusqua)}.`;
 
 const nbOuverts = D.journal.filter(r => ouvert(r.etat)).length;
 const nbCorr = D.journal.filter(r => corrige(r.etat)).length;
 document.getElementById("chiffres").innerHTML = [
-  [nbOuverts, "à faire"], [nbCorr, "corrigés"], [D.journal.length, "signalés"]
+  [nbOuverts, "à faire"], [D.journal.filter(r => averifier(r.etat)).length, "à vérifier"], [nbCorr, "corrigés"], [D.journal.length, "signalés"]
 ].map(([n, l]) => `<div><span class="chiffre">${n}</span><small>${l}</small></div>`).join("");
 
 document.getElementById("cartes").innerHTML = noms.map(n => {
@@ -236,7 +241,7 @@ document.getElementById("cartes").innerHTML = noms.map(n => {
   const ouv = D.journal.filter(r => r.par === n && ouvert(r.etat)).length;
   return `<article class="carte" style="--c:${coul(n)}">
     <header><div class="pion" aria-hidden="true">${esc(n[0])}</div>
-      <div><h3>${esc(n)}</h3><p>${D.zones[n].length} zone${D.zones[n].length > 1 ? "s" : ""} · ${ouv} point${ouv > 1 ? "s" : ""} ouvert${ouv > 1 ? "s" : ""}</p></div></header>
+      <div><h3>${esc(n)}</h3><p>${(D.versions_testeurs || {})[n] ? "Joue la " + esc(D.versions_testeurs[n]) + " · " : ""}${D.zones[n].length} zone${D.zones[n].length > 1 ? "s" : ""} · ${ouv} point${ouv > 1 ? "s" : ""} ouvert${ouv > 1 ? "s" : ""}</p></div></header>
     <div class="maint"><b>À tester maintenant</b>${pour.length ? pour.map(t => `<p>${esc(t.quoi)}</p>`).join("") : "<p>Rien de neuf : continue dans tes zones.</p>"}</div>
     <ul class="zones">${D.zones[n].map(z => `<li><span>${esc(z.quoi)}</span>${z.aller ? `<kbd>${esc(z.aller)}</kbd>` : ""}${z.guide ? `<details class="guide"><summary>Comment tester</summary>${z.guide}</details>` : ""}</li>`).join("")}</ul>
     <div class="site" hidden>${zoneNotes("zones-" + n, "Zones de " + n)}</div>
@@ -246,15 +251,15 @@ document.getElementById("cartes").innerHTML = noms.map(n => {
 document.getElementById("roue").innerHTML =
   ROUE.map(n => `<span style="--c:${coul(n)}">${n}</span>`).join(" → ") + ` → <span style="--c:${coul(ROUE[0])}">${ROUE[0]}</span>`;
 
-const FILTRES = [["tous", "Tous"], ["ouverts", "À faire"], ["corriges", "Corrigés"], ...noms.map(n => ["p:" + n, n])];
+const FILTRES = [["tous", "Tous"], ["ouverts", "À faire"], ["verifier", "🔍 À vérifier"], ["corriges", "Corrigés"], ...noms.map(n => ["p:" + n, n])];
 let filtre = "tous";
 try { filtre = localStorage.getItem("equipe-filtre") || "tous"; } catch (e) {}
 if (!FILTRES.some(f => f[0] === filtre)) filtre = "tous";
-const garde = r => filtre === "tous" || (filtre === "ouverts" && ouvert(r.etat)) || (filtre === "corriges" && corrige(r.etat)) || filtre === "p:" + r.par;
+const garde = r => filtre === "tous" || (filtre === "ouverts" && ouvert(r.etat)) || (filtre === "corriges" && corrige(r.etat)) || (filtre === "verifier" && averifier(r.etat)) || filtre === "p:" + r.par;
 // Recherche (dans tout le ticket) et tri (colonne + sens), et le ticket ouvert.
 let cherche = "", triCol = "num", triSens = -1, ouvertNum = "";
 const sansAccent = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-const trouve = r => !cherche || sansAccent([r.num, r.date, r.par, r.gravite, r.quoi, r.pris_par, r.etat, r.detail.replace(/<[^>]+>/g, " ")].join(" ")).includes(cherche);
+const trouve = r => !cherche || sansAccent([r.num, r.date, r.version, r.par, r.gravite, r.quoi, r.pris_par, r.etat, r.detail.replace(/<[^>]+>/g, " ")].join(" ")).includes(cherche);
 const RANG_GRAVITE = {"🔴": 3, "🟠": 2, "🟢": 1};
 const cleTri = r => triCol === "num" ? +String(r.num).replace(/\D/g, "") : triCol === "date" ? jour(r.date) * 10000 + +String(r.num).replace(/\D/g, "")
   : triCol === "gravite" ? (RANG_GRAVITE[[...r.gravite][0]] || 0) : sansAccent(r[triCol]);
@@ -266,12 +271,12 @@ function dessine() {
   const lignes = D.journal.filter(r => garde(r) && trouve(r)).sort(ordre);
   document.querySelectorAll(".tri").forEach(b => { b.dataset.sens = b.dataset.t === triCol ? triSens : ""; });
   document.querySelector("#table tbody").innerHTML = lignes.map(r => `<tr class="ticket${r.num === ouvertNum ? " ouvert-detail" : ""}" data-num="${esc(r.num)}" tabindex="0" aria-expanded="${r.num === ouvertNum}">
-    <td class="n" data-l="N°">${esc(r.num)}</td><td class="d" data-l="Signalé le">${esc(r.date)}</td>
+    <td class="n" data-l="N°">${esc(r.num)}</td><td class="d" data-l="Signalé le">${esc(r.date)}</td><td class="d" data-l="Version">${esc(r.version || "")}</td>
     <td data-l="Par"><span class="qui" style="--c:${coul(r.par)}"><i></i>${esc(r.par)}</span></td>
     <td data-l="Gravité">${esc(r.gravite)}</td><td data-l="Signalé">${esc(r.quoi)}</td>
     <td data-l="Pris par">${esc(r.pris_par)}</td><td class="d" data-l="Le">${esc(r.le)}</td>
-    <td data-l="État"><span class="etat ${corrige(r.etat) ? "ok" : ouvert(r.etat) ? "ouvert" : ""}">${esc(r.etat)}</span></td></tr>`
-    + (r.num === ouvertNum ? `<tr><td class="detail" colspan="8">${r.detail || "<p>Le détail de ce ticket est dans le fichier de rapport de " + esc(r.par) + ".</p>"}</td></tr>` : "")).join("");
+    <td data-l="État"><span class="etat ${averifier(r.etat) ? "verif" : corrige(r.etat) ? "ok" : ouvert(r.etat) ? "ouvert" : ""}">${esc(r.etat)}</span></td></tr>`
+    + (r.num === ouvertNum ? `<tr><td class="detail" colspan="9">${r.detail || "<p>Le détail de ce ticket est dans le fichier de rapport de " + esc(r.par) + ".</p>"}</td></tr>` : "")).join("");
   document.getElementById("vide").hidden = lignes.length > 0;
 }
 document.getElementById("cherche").addEventListener("input", e => { cherche = sansAccent(e.target.value.trim()); dessine(); });
@@ -351,9 +356,20 @@ const tableauScores = noms.filter(n => n !== "Issouf").map(n => {
   const siens = D.journal.filter(r => r.par === n);
   return {nom: n, points: siens.reduce((t, r) => t + points(r), 0), signales: siens.length,
     corriges: siens.filter(r => corrige(r.etat)).length, idees: siens.filter(r => r.num.includes("💡")).length,
+    rouges: siens.filter(r => r.gravite.includes("🔴")).length, fermes: siens.filter(r => /^✅/.test(r.etat)).length,
     envois: new Set(siens.map(r => r.date)).size, premier: Math.min(9999, ...siens.map(r => jour(r.date)))};
 }).sort((a, b) => b.points - a.points || a.premier - b.premier);
 const MEDAILLE = ["🥇", "🥈", "🥉"];
+const jourAn = d => { const m = /(\d+)\/(\d+)/.exec(d || ""); return m ? (+m[2] - 1) * 31 + +m[1] : -1; };   // « 09/12 » → un nombre de jours (pour les délais).
+// Les badges : [icône, nom, comment l'obtenir, condition].
+const BADGES = [
+  ["🎯", "Premier pas", "1er point signalé", s => s.signales >= 1],
+  ["🔴", "Chasseur", "un bug bloquant trouvé", s => s.rouges >= 1],
+  ["💡", "Inventeur", "3 idées", s => s.idees >= 3],
+  ["🛠️", "Utile", "3 points corrigés", s => s.corriges >= 3],
+  ["🔍", "Vérificateur", "a confirmé une correction (✅)", s => s.fermes >= 1],
+  ["📬", "Fidèle", "des rapports envoyés 3 jours différents", s => s.envois >= 3],
+];
 const rangDe = i => tableauScores[i].points ? (MEDAILLE[i] || String(i + 1)) : "–";
 document.getElementById("podium").innerHTML = [1, 0, 2].filter(i => tableauScores[i] && tableauScores[i].points).map(i =>
   `<div class="marche-p" style="--c:${coul(tableauScores[i].nom)};height:${[150, 115, 95][i]}px"><b>${MEDAILLE[i]}</b><span>${esc(tableauScores[i].nom)}</span><small>${tableauScores[i].points} points</small></div>`).join("")
@@ -361,7 +377,17 @@ document.getElementById("podium").innerHTML = [1, 0, 2].filter(i => tableauScore
 document.querySelector("#t-classement tbody").innerHTML = tableauScores.map((s, i) => `<tr>
   <td class="n" data-l="Rang">${rangDe(i)}</td><td data-l="Testeur"><span class="qui" style="--c:${coul(s.nom)}"><i></i>${esc(s.nom)}</span></td>
   <td class="pts" data-l="Points">${s.points}</td><td data-l="Signalés">${s.signales}</td><td data-l="Corrigés">${s.corriges}</td>
-  <td data-l="Idées">${s.idees}</td><td data-l="Envois">${s.envois}</td></tr>`).join("");
+  <td data-l="Idées">${s.idees}</td><td data-l="Envois">${s.envois}</td>
+  <td data-l="Badges" class="badges">${BADGES.filter(b => b[3](s)).map(b => `<span title="${esc(b[1] + " : " + b[2])}">${b[0]}</span>`).join(" ") || "–"}</td></tr>`).join("");
+document.getElementById("legende-badges").innerHTML = BADGES.map(b => `${b[0]} ${esc(b[1])} (${esc(b[2])})`).join(" · ");
+// Statistiques : tickets par état et délai moyen avant la prise en compte.
+const delais = D.journal.map(r => jourAn(r.le) - jourAn(r.date)).filter(d => d >= 0 && d < 400);
+document.getElementById("stats").innerHTML = [
+  [D.journal.length, "tickets en tout"], [D.journal.filter(r => ouvert(r.etat)).length, "à faire"],
+  [D.journal.filter(r => /^✋/.test(r.etat)).length, "en attente de décision"], [D.journal.filter(r => averifier(r.etat)).length, "à vérifier"],
+  [D.journal.filter(r => /^✅/.test(r.etat)).length, "fermés"],
+  [delais.length ? (delais.reduce((a, b) => a + b, 0) / delais.length).toFixed(1).replace(".", ",") + " j" : "–", "pour être pris en compte"]
+].map(([n, l]) => `<div><span class="chiffre">${n}</span><small>${l}</small></div>`).join("");
 const VUES = D.site ? ["testeurs", "journal", "classement", "rapports"] : ["testeurs", "journal", "classement"];
 const ouvrir = () => {
   const v = VUES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "testeurs";

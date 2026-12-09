@@ -71,6 +71,9 @@
 **C'est un bug si :** Tu ne peux pas parler à la marchande derrière le comptoir ; tu traverses un mur ou un meuble ; la porte de sortie te bloque ou te téléporte au mauvais endroit.
 
 ## ✍️ Ton rapport
+
+Pour chaque point : où, ce que tu as fait, ce que tu vois, ce que tu attendais, et la **version** (en bas du menu Échap, ex. « v0.1.0 (mise à jour 47) »).
+Un de tes points est marqué 🔍 (corrigé) ? Essaie-le, puis écris dessous « vérifié, c'est réglé » ou « pas réglé ».
 <!-- FIN : CE QUE TU DOIS TESTER -->
 
 > **Abd : écris JUSTE EN DESSOUS de cette ligne**, un point par bug ou remarque. Images dans `rapports_medias/abd/`, puis lance `Envoyer_rapport.bat`.

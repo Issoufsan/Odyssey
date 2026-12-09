@@ -6,6 +6,11 @@ Pour toi :
    Aussi dans TABLEAU_EQUIPE.html : bouton « Comment tester ».
  - Journal des rapports : cherche un ticket, trie les colonnes,
    touche un ticket pour voir son détail et les réponses.
+ - NOUVEAU : la version du jeu est écrite en bas du menu Échap.
+   Note-la dans tes rapports (elle part aussi toute seule à l'envoi).
+ - NOUVEAU : un point marqué 🔍 = corrigé, à TOI de vérifier :
+   écris dessous « vérifié, c'est réglé » ou « pas réglé ».
+ - Classement : des badges et des statistiques.
  - Ton dossier est plus léger : seulement le jeu, TON rapport,
    le tableau de l'équipe et les boutons.
  - NOUVEAU : cet écran te dit maintenant quand l'équipe a répondu
