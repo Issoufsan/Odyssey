@@ -1109,6 +1109,123 @@ def maquette_plus_tard_six() -> str:
     return ecran(blocs, "#161320", voile=False)
 
 
+
+# ------------------------------------------------------------------ ICÔNES (demande du 09/12 : « les émojis font IA »)
+ICONES_JEU = RACINE / "assets" / "graphismes" / "lpc" / "objets" / "icones" / "rpg"   # 496 icônes pixel (7Soul1, CC0).
+# Pour les pages (proposition A) : le sens → l'icône du jeu.
+ICONES_PAGES = {"journal": "I_Scroll", "classement": "Ac_Medal01", "versions": "I_Map", "testeurs": "I_Book",
+                "verifier": "I_Mirror", "encours": "I_Clock", "corrige": "I_Key01", "idee": "S_Light01",
+                "bloquant": "P_Red01", "genant": "P_Orange01", "detail": "P_Green01",
+                "or": "Ac_Medal01", "argent": "Ac_Medal02", "bronze": "Ac_Medal03"}
+# Pour les pages (proposition B) : petites icônes dessinées à la main, une seule couleur (grille 9 x 9, « X » = plein).
+DESSINS_PAGES = {
+    "journal": ["XXXXXXX..", "X.....XX.", "X.XXX..X.", "X.....X..", "X.XXX.X..", "X.....X..", "X.XX..X..", "XXXXXXXX.", ".XXXXXXX."],
+    "classement": ["XXX...XXX", ".XX...XX.", "..XX.XX..", "...XXX...", "..XXXXX..", ".XX...XX.", ".X.....X.", ".XX...XX.", "..XXXXX.."],
+    "versions": ["X..XX..X.", "XXX.XXX.X", "X.X.X.X.X", "X.X.X.X.X", "X.X.X.X.X", "X.X.X.X.X", "XXX.XXX.X", ".X..X..XX", "........."],
+    "testeurs": ["...XXX...", "..X...X..", "..X...X..", "...XXX...", "..XXXXX..", ".X.....X.", ".X.....X.", ".XXXXXXX.", "........."],
+    "verifier": ["..XXX....", ".X...X...", "X.....X..", "X.....X..", "X.....X..", ".X...X...", "..XXXXX..", "......XX.", ".......XX"],
+    "encours": ["..XXXXX..", ".X..X..X.", "X...X...X", "X...X...X", "X...XXX.X", "X.......X", "X.......X", ".X.....X.", "..XXXXX.."],
+    "corrige": [".........", "........X", ".......XX", "X.....XX.", "XX...XX..", ".XX.XX...", "..XXX....", "...X.....", "........."],
+    "idee": ["...XXX...", "..X...X..", ".X.....X.", ".X.....X.", ".X.....X.", "..X...X..", "...XXX...", "...XXX...", "....X...."],
+    "bloquant": ["..XXXXX..", ".XXXXXXX.", "XXXXXXXXX", "XXXXXXXXX", "XXXXXXXXX", "XXXXXXXXX", "XXXXXXXXX", ".XXXXXXX.", "..XXXXX.."],
+}
+DESSINS_PAGES["genant"] = DESSINS_PAGES["detail"] = DESSINS_PAGES["bloquant"]
+DESSINS_PAGES["or"] = DESSINS_PAGES["argent"] = DESSINS_PAGES["bronze"] = DESSINS_PAGES["classement"]   # Les médailles du podium.
+COULEURS_GRAVITE = {"bloquant": "#e0484f", "genant": "#f08a3c", "detail": "#6cc04a", "argent": "#c9d1d9", "bronze": "#c58a4f"}   # (or : la couleur par défaut, dorée)
+
+
+# Une icône pour la maquette des pages, selon le style : A = icône du jeu, B = dessin d'une couleur, C = rien.
+def icone_page(sens: str, style: str, taille: int = 22) -> str:
+    if style == "A":
+        return f'<img src="images/icones/{ICONES_PAGES[sens]}.png" alt="" width="{taille}" height="{taille}" style="image-rendering:pixelated;vertical-align:middle">'
+    if style == "B":
+        couleur = COULEURS_GRAVITE.get(sens, "#f2cc73")
+        rects = "".join(f'<rect x="{x}" y="{y}" width="1" height="1"/>' for y, ligne in enumerate(DESSINS_PAGES[sens]) for x, c in enumerate(ligne) if c == "X")
+        return f'<svg viewBox="0 0 9 9" width="{taille}" height="{taille}" fill="{couleur}" shape-rendering="crispEdges" style="vertical-align:middle" aria-hidden="true">{rects}</svg>'
+    return ""
+
+
+# La maquette d'un morceau du tableau des testeurs (onglets, carte, ligne du journal, podium) dans un style.
+def maquette_icones_pages(style: str) -> str:
+    i = lambda sens, t=26: icone_page(sens, style, 34 if style == "A" else t)   # Icônes du jeu : taille réelle (34 px), sinon floues.
+    pastille = lambda texte, coul: f'<span style="display:inline-block;padding:1px 8px;border-radius:10px;background:{coul}33;color:{coul};font-weight:700;font-size:12px">{texte}</span>'
+    grav = (lambda sens, mot: f'{i(sens, 22)} {mot}') if style != "C" else (lambda sens, mot: pastille(mot.upper(), COULEURS_GRAVITE[sens]))
+    onglet = lambda sens, mot: f'<span style="border:2px solid #3d3350;border-radius:6px;padding:4px 8px;display:inline-flex;gap:6px;align-items:center">{i(sens, 24)}{mot}</span>'
+    medaille = lambda sens, nom, pts, h: f'<div style="width:110px;height:{h + 20}px;border:2px solid #3d3350;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px">{i(sens, 40) if style != "C" else f"<b style=\'font-size:20px;color:#f2cc73\'>{ {"or": "1er", "argent": "2e", "bronze": "3e"}[sens] }</b>"}<b>{nom}</b><small>{pts} pts</small></div>'
+    return (f'<div style="background:#16121f;color:#ece6d8;font:17px Inter,sans-serif;padding:18px;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;gap:10px">'
+            f'<div style="display:flex;gap:6px;flex-wrap:wrap">{onglet("testeurs", "Testeurs")}{onglet("journal", "Journal")}{onglet("classement", "Classement")}{onglet("versions", "Versions")}</div>'
+            f'<div style="border:2px solid #3d3350;border-left:4px solid #8fd16a;border-radius:6px;padding:8px 10px"><b style="font-size:16px">Yanis</b><br>'
+            f'<span style="color:#b8afc4">3 zones · {i("encours", 22)} 2 en cours · </span><span style="color:#9fd4ff">{i("verifier", 22)} 2 à vérifier</span></div>'
+            f'<div style="display:grid;grid-template-columns:auto auto 1fr auto;gap:8px;align-items:center;border-bottom:1px solid #3d3350;padding-bottom:6px">'
+            f'<b style="color:#f2cc73">{i("idee", 22)}#8</b><span>{grav("genant", "gênant")}</span><span>Système de puissance trop facile</span><span>{i("encours", 22)} à décider</span>'
+            f'<b style="color:#f2cc73">#3</b><span>{grav("bloquant", "bloquant")}</span><span>La barre rapide cache le dialogue</span><span>{i("corrige", 22)} corrigé</span></div>'
+            f'<div style="display:flex;gap:8px;align-items:flex-end;justify-content:center">{medaille("argent", "Abd", 5, 80)}{medaille("or", "Yanis", 13, 100)}{medaille("bronze", "Denis", 2, 66)}</div></div>')
+
+
+# Les bulles d'émotion du jeu, dessinées en pixel art (grille, 1 caractère = 1 pixel). « o » = contour sombre.
+SYMBOLES_BULLES = {
+    "coeur": (["......", ".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."], "#e0484f"),
+    "colere": ([".X...X.", "XX...XX", ".......", ".......", ".......", "XX...XX", ".X...X."], "#e0484f"),
+    "goutte": (["..X..", "..X..", ".XXX.", "XXXXX", "XXXXX", "XXXXX", ".XXX."], "#5aa8e8"),
+    "sommeil": (["XXXXX...", "...X....", "..X.....", ".X......", "XXXXX...", "....XXXX", "......X.", ".....X..", "....XXXX"], "#9fb3d9"),
+    "note": (["..XXXX", "..X..X", "..X..X", "..X..X", "XXX.XXX", "XXX.XXX", "......."], "#f2cc73"),
+    "eclat": (["...X...", "...X...", "..XXX..", "XXXXXXX", "..XXX..", "...X...", "...X..."], "#f2cc73"),
+}
+
+
+# Dessine les 6 émotions dans un style : A = dans une bulle blanche, B = symbole seul cerné de sombre,
+# C = comme maintenant (le caractère de la police, rendu par Windows). Image agrandie (pixels nets).
+def fabriquer_bulles() -> None:
+    from PIL import ImageDraw, ImageFont
+    dossier = IMAGES / "icones"
+    dossier.mkdir(parents=True, exist_ok=True)
+    for sens, nom in ICONES_PAGES.items():                                  # Les icônes du jeu pour la maquette A des pages.
+        Image.open(ICONES_JEU / (nom + ".png")).save(dossier / (nom + ".png"))
+    noms = list(SYMBOLES_BULLES)
+    pnj = RACINE / "assets" / "graphismes" / "lpc" / "personnages" / "pnj"
+    gens = [sprite_dossier(pnj / n / "standard" / "walk", taille=64) for n in ("aldric", "lena", "bram", "mira", "gaspard", "osric")]   # 6 villageois de face.
+    for style in "ABC":
+        case, zoom = 32, 5                                                   # Une case de 32 px de large (agrandie 5 fois).
+        image = Image.new("RGBA", (case * len(noms), 108), (58, 92, 46, 255))   # Fond d'herbe, au format 16:9.
+        for k, g in enumerate(gens):                                         # Les villageois, sous leur bulle.
+            image.alpha_composite(g, (k * case - 16, 40))
+        d = ImageDraw.Draw(image)
+        for k, cle in enumerate(noms):
+            grille, couleur = SYMBOLES_BULLES[cle]
+            ox = k * case + 7                                                # La bulle (18 px) centrée sur le villageois.
+            case_b = 18
+            if style == "C":                                                 # Le caractère actuel (police de Windows).
+                continue
+            hauteur, largeur = len(grille), max(len(l) for l in grille)
+            x0, y0 = ox + (case_b - largeur) // 2, 34 + (14 - hauteur) // 2
+            if style == "A":                                                 # Une bulle blanche cernée, avec sa pointe.
+                d.rounded_rectangle([ox + 1, 33, ox + case_b - 2, 47], radius=3, fill=(250, 248, 240, 255), outline=(40, 30, 50, 255))
+                d.polygon([(ox + 7, 47), (ox + 10, 47), (ox + 8, 50)], fill=(250, 248, 240, 255))
+                d.line([(ox + 7, 48), (ox + 8, 50), (ox + 10, 47)], fill=(40, 30, 50, 255))
+            pixels = [(x0 + x, y0 + y) for y, l in enumerate(grille) for x, c in enumerate(l) if c == "X"]
+            if style == "B":                                                 # Contour sombre autour du symbole.
+                for x, y in pixels:
+                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        d.point((x + dx, y + dy), fill=(30, 22, 40, 255))
+            for x, y in pixels:
+                d.point((x, y), fill=couleur)
+            if cle == "goutte" or cle == "coeur":                            # Un petit reflet.
+                d.point((x0 + (1 if cle == "coeur" else 1), y0 + (1 if cle == "coeur" else 3)), fill=(255, 255, 255, 255))
+        image = image.resize((image.width * zoom, image.height * zoom), Image.NEAREST)
+        if style == "C":                                                     # Les émojis actuels, en couleur (Segoe UI Emoji).
+            d = ImageDraw.Draw(image)
+            police = ImageFont.truetype("C:/Windows/Fonts/seguiemj.ttf", 60)
+            for k, car in enumerate(["♥", "💢", "💧", "💤", "♪", "✦"]):
+                autre = ImageFont.truetype("C:/Windows/Fonts/seguisym.ttf", 60)   # (♪ et ✦ : pas dans la police des émojis)
+                d.text((k * case * zoom + 40, 34 * zoom - 10), car, font=police if car in "💢💧💤" else autre, embedded_color=car in "💢💧💤", fill=(255, 255, 255) if car != "♥" else (224, 72, 79))
+        image.save(dossier / f"bulles_{style}.png")
+
+
+def maquette_bulles(style: str) -> str:
+    noms = "Cœur · Colère · Sueur · Sommeil · Chant · Éclat"
+    return f'<div style="background:#16121f;height:100%;box-sizing:border-box;padding:6px;text-align:center;display:flex;flex-direction:column"><img src="images/icones/bulles_{style}.png" alt="" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated;border-radius:4px"><p style="color:#b8afc4;font-size:13px;margin:6px 0 0">{noms}</p></div>'
+
+
 # ------------------------------------------------------------------ 4. LE CONTENU DES PAGES
 
 # Une proposition : lettre, titre, explication, maquette, et son état (« choisi », « non retenu » ou à choisir).
@@ -1288,6 +1405,20 @@ def pages() -> list:
              proposition("B", "Baisse douce", "Une note descendante très courte pour signaler la marche forcée.", maquette_son_fatigue("fatigue_B_baisse.ogg", "B — Baisse douce (drop_002)", "Signal discret de jauge vide."), "non"),
              proposition("C", "Aucun son (visuel seul)", "Pas de bruit : on voit seulement la goutte 💧, « Trop fatigué… » et le rond rouge.", maquette_son_fatigue("", "C — Aucun son", "Silencieux : laisse la musique et les bruits de pas tranquilles.", silencieux=True), "choisi"),
          ]},
+        {"id": "icones_pages", "nom": "Icônes : pages", "titre": "Les icônes du tableau des testeurs et des sites",
+         "intro": "Ta remarque du 09/12 : les émojis partout font « IA ». Trois styles pour remplacer les émojis du tableau des testeurs (onglets, cartes, journal, podium) et des sites. Mélange possible (ex. A pour le podium, B ailleurs).",
+         "choisir": [
+             proposition("A", "Les icônes du jeu (pixel art)", "Les vraies icônes du jeu (pack de 496 icônes de 7Soul1, libre) : parchemin pour le journal, médailles or, argent et bronze pour le podium, loupe pour « à vérifier », potions de couleur pour la gravité. Le tableau ressemble au jeu.", maquette_icones_pages("A")),
+             proposition("B", "Petites icônes dessinées, une couleur", "Des icônes simples dessinées en pixels, toutes dorées (rouge, orange ou vert pour la gravité). Plus sobre, comme les menus d'un vieux RPG.", maquette_icones_pages("B")),
+             proposition("C", "Presque pas d'icônes", "Du texte et des pastilles de couleur (BLOQUANT, GÊNANT, DÉTAIL), « 1er / 2e / 3e » au podium. Le plus calme et le plus lisible.", maquette_icones_pages("C")),
+         ]},
+        {"id": "icones_jeu", "nom": "Icônes : jeu", "titre": "Les bulles d'émotion au-dessus des personnages",
+         "intro": "Dans le jeu, les bulles d'émotion (cœur, colère, sueur, sommeil, chant, éclat) sont aujourd'hui des caractères de police ou des émojis (C) : ils ne ressemblent pas au reste du jeu. Deux styles en pixel art, dessinés à la taille du jeu.",
+         "choisir": [
+             proposition("A", "Dans une bulle blanche", "Le symbole dans une petite bulle blanche avec sa pointe, comme dans Pokémon et Stardew Valley. Très lisible sur tous les décors.", maquette_bulles("A")),
+             proposition("B", "Symbole seul, cerné", "Le symbole en pixels, avec un contour sombre, sans bulle. Plus discret, laisse voir le décor.", maquette_bulles("B")),
+             proposition("C", "Comme maintenant", "Les caractères et émojis actuels (rendu de Windows) : ce que tu trouves trop « IA ».", maquette_bulles("C")),
+         ]},
         {"id": "plus_tard", "nom": "Plus tard", "titre": "Plus tard : pistes de réalisme (à préparer sans urgence)",
          "intro": "Pour préparer la suite sans ralentir le chapitre 1 : vent, sol mouillé et traces, lumière des fenêtres, expressions des personnages, saisons, animations (s'asseoir, manger). Choisis par quoi préparer un petit essai en bac à sable plus tard.",
          "choisir": [
@@ -1390,6 +1521,7 @@ def fabriquer() -> None:
     for f in (RACINE / "outils" / "choix_personnages").glob("*.png"):
         (IMAGES / "personnages" / f.name).write_bytes(f.read_bytes())   # Les allures faites par Gemini.
     fabriquer_contraste()                                                # Les 3 niveaux de contraste (page Personnages).
+    fabriquer_bulles()                                                   # Les icônes et bulles (pages Icônes).
     (IMAGES / "combats").mkdir(exist_ok=True)
     for f in (RACINE / "captures" / "combats").glob("*.png"):   # Les vraies captures des combats (outils/captures/combats.tscn).
         (IMAGES / "combats" / f.name).write_bytes(f.read_bytes())

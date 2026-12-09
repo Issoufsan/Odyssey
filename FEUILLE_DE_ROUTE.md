@@ -22,6 +22,7 @@
 ---
 
 ## 🔔 RAPPEL : À FAIRE DE TA PART (Issouf)
+- **Icônes** (site des choix, pages « Icônes : pages » et « Icônes : jeu ») : choisir A, B ou C pour remplacer les émojis.
 - **Décider #7 et #8** (idées d'Abd : arrêt du héros, force des monstres) : site des choix, page « Bugs et idées ».
 - **Denis et Nassim** (une fois chacun) :
   1. Demande-leur leur **compte GitHub** (à créer sur github.com s'ils n'en ont pas), puis GitHub > `Issoufsan/Odyssey` > Settings > Collaborators > « Add people ».
