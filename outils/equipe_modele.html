@@ -95,6 +95,10 @@ ol.marches li b{font:700 22px 'Pixelify Sans',monospace;color:var(--doux)}ol.mar
 ol.marches li.ici{border-color:var(--or);background:#2e2414}ol.marches li.ici b,ol.marches li.ici small{color:var(--or2)}ol.marches li.passee b{color:var(--vert)}
 h3.sous{font-size:18px;margin:18px 0 6px}ul.etapes{list-style:none;padding:0;margin:0;columns:2 18em;font-size:15px}ul.etapes li{margin:4px 0;break-inside:avoid}ul.etapes li.afaire{color:var(--doux)}
 .reprise.libres{margin:16px 0 0}.reprise.libres summary{cursor:pointer;min-height:44px;list-style:none}.reprise.libres summary u{color:var(--or2)}.reprise.libres .zones{padding:0;margin-top:8px}
+.ligne-filtres{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 16px}.ligne-filtres .filtres{margin:0}
+.trier-t{font-size:14px;color:var(--doux);display:flex;align-items:center;gap:8px}
+.pastille-b em{font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:8px;background:var(--c);color:#1a1424;margin-left:2px}
+.badge-carte.secret{border-style:dashed}.badge-carte .niveaux{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.badge-carte .niveaux span{font-size:12px;padding:1px 7px;border-radius:8px;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);color:var(--doux)}
 .outils-tickets{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:4px 0 8px;font-size:14px;color:var(--doux)}
 .outils-tickets select{font:inherit;color:var(--ink);background:#0f0c16;border:2px solid var(--bord);border-radius:6px;min-height:40px;padding:4px 8px;margin-left:4px}
 .outils-tickets select:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
@@ -207,8 +211,8 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
       <button type="button" class="bouton" id="tout-ouvrir">Tout ouvrir</button><!-- Bouton pour déplier toutes les cartes d'un coup -->
       <button type="button" class="bouton" id="tout-fermer">Tout fermer</button><!-- Bouton pour replier toutes les cartes d'un coup -->
     </div><!-- Fin de la barre d'actions des cartes -->
-    <div class="filtres" id="f-testeurs" role="group" aria-label="Filtrer les testeurs"></div>
-    <div class="outils-tickets"><label>Trier <select id="tri-testeurs">
+    <div class="ligne-filtres"><div class="filtres" id="f-testeurs" role="group" aria-label="Filtrer les testeurs"></div>
+    <label class="trier-t">Trier <select id="tri-testeurs">
       <option value="suivre">À suivre d'abord</option><option value="envoi">Dernier rapport</option><option value="nom">Prénom (A → Z)</option>
       <option value="zones">Plus de zones</option><option value="retard">Plus en retard de version</option></select></label></div>
     <div class="cartes" id="cartes"></div>
@@ -335,6 +339,7 @@ let cacherSup = (() => { try { return localStorage.getItem("equipe-cacher-sup") 
 const ROUE = ["Yanis","Denis","Nassim","Abd","Widdy"];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const coul = n => COUL[n] || "#b9b0a0";
+const FANTOME_JOURS = 30;                                         // Un mois sans rapport = fantôme (caché de l'accueil, badge secret).
 const ouvert = e => /^(🆕|⬜|🔨)/.test(e);                    // Reste à faire.
 const corrige = e => /^(✅|🔍)/.test(e);                     // Corrigé (🔍 = à vérifier par celui qui l'a signalé, ✅ = fermé).
 const averifier = e => /^🔍/.test(e);                        // Corrigé, en attente de la confirmation du testeur.
@@ -375,8 +380,9 @@ document.getElementById("cartes").innerHTML = noms.map((n, i) => { // Construit 
   const resumeVerif = verif.length ? ` · <span class="averif-resume">🔍 ${verif.length} à vérifier</span>` : ""; // Ajoute « 🔍 N à vérifier » au résumé s'il y en a.
   const etatT = act && act.nouveau ? "nouveau" : act && act.pause ? "pause" : "actif";   // Son état (pour les filtres).
   const v = versionDe(n);
+  const fantome = !estSup(n) && act && act.jours >= FANTOME_JOURS;   // Un mois sans rapport : caché de l'accueil (filtre « Fantômes »).
   return `<article class="carte" style="--c:${coul(n)}" data-nom="${esc(n)}" data-etat="${etatT}" data-ouv="${ouv}" data-verif="${verif.length}"
-    data-envoi="${envoi || ""}" data-zones="${D.zones[n].length}" data-retard="${v ? v.retard : -1}" data-sup="${estSup(n) ? 1 : 0}">
+    data-envoi="${envoi || ""}" data-zones="${D.zones[n].length}" data-retard="${v ? v.retard : -1}" data-sup="${estSup(n) ? 1 : 0}" data-fantome="${fantome ? 1 : 0}">
     <button type="button" class="carte-tete" aria-expanded="false" aria-controls="${corpsId}"> <!-- En-tête cliquable qui replie ou déplie la carte. -->
       <span class="pion" aria-hidden="true">${esc(n[0])}</span> <!-- Pion coloré avec l'initiale du prénom. -->
       <span class="carte-info"> <!-- Colonne prénom et ligne de résumé. -->
@@ -436,7 +442,7 @@ const sansAccent = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f
 const memo = (cle, defaut) => { try { return localStorage.getItem("equipe-" + cle) || defaut; } catch (e) { return defaut; } };
 const garder = (cle, v) => { try { localStorage.setItem("equipe-" + cle, v); } catch (e) {} };
 // --- Testeurs et zones : filtres et tri des cartes (demande du 09/12 : « les personnes sont placées au hasard ») ---
-const FILTRES_T = [["tous", "Tous"], ["actif", "Actifs"], ["verif", "🔍 À vérifier"], ["nouveau", "1er rapport attendu"], ["pause", "⏸️ En pause"], ["retard", "⚠️ En retard de version"]];
+const FILTRES_T = [["tous", "Tous"], ["actif", "Actifs"], ["verif", "🔍 À vérifier"], ["nouveau", "1er rapport attendu"], ["pause", "⏸️ En pause"], ["retard", "⚠️ En retard de version"], ["fantome", "👻 Fantômes"]];
 let fT = memo("f-testeurs", "tous"), triTe = memo("tri-testeurs", "suivre");
 const dateT = c => c.dataset.envoi ? jour(c.dataset.envoi) : 0;   // « 09/12 » → 1209 (0 = jamais envoyé).
 const TRIS_T = {
@@ -446,12 +452,12 @@ const TRIS_T = {
   zones: (a, b) => b.dataset.zones - a.dataset.zones || a.dataset.nom.localeCompare(b.dataset.nom),
   retard: (a, b) => b.dataset.retard - a.dataset.retard || a.dataset.nom.localeCompare(b.dataset.nom),
 };
-const montreT = c => fT === "tous" || (fT === "verif" ? +c.dataset.verif > 0 : fT === "retard" ? +c.dataset.retard > 0 : c.dataset.etat === fT && !+c.dataset.sup);
+const montreT = c => fT === "fantome" ? +c.dataset.fantome > 0 : +c.dataset.fantome ? false : fT === "tous" || (fT === "verif" ? +c.dataset.verif > 0 : fT === "retard" ? +c.dataset.retard > 0 : c.dataset.etat === fT && !+c.dataset.sup);
 function rangerTesteurs() {
   const boite = document.getElementById("cartes");
   const cartes = [...boite.querySelectorAll(":scope > .carte")].sort(TRIS_T[triTe] || TRIS_T.suivre);
   cartes.forEach(c => { c.hidden = !montreT(c); boite.appendChild(c); });   // Remis dans l'ordre ; les autres cachés.
-  const combien = f => f === "tous" ? cartes.length : cartes.filter(c => { const g = fT; fT = f; const o = montreT(c); fT = g; return o; }).length;
+  const combien = f => f === "tous" ? cartes.filter(c => !+c.dataset.fantome).length : cartes.filter(c => { const g = fT; fT = f; const o = montreT(c); fT = g; return o; }).length;
   document.getElementById("f-testeurs").innerHTML = FILTRES_T.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === fT}">${l} (${combien(v)})</button>`).join("");
   document.getElementById("tri-testeurs").value = triTe;
 }
@@ -608,8 +614,9 @@ const classes = [...new Set([...noms, "Claude", ...D.journal.map(r => r.par)])].
 const tousScores = classes.map(n => {
   const siens = D.journal.filter(r => r.par === n);
   const temps = (D.temps || {})[n] || {total: 0, semaine: 0};   // Le temps de jeu (secondes), compté par le jeu.
+  const jours = estSup(n) ? 0 : ((D.activite || {})[n] || {}).jours || 0;   // Jours sans rapport (badge Fantôme).
   const version = versionDe(n);                                   // Sa version (d'après son dernier envoi).
-  return {nom: n, points: siens.reduce((t, r) => t + points(r), 0) + Math.floor(temps.total / 3600) + (version && version.grande ? 1 : 0), signales: siens.length, temps, version,
+  return {nom: n, points: siens.reduce((t, r) => t + points(r), 0) + Math.floor(temps.total / 3600) + (version && version.grande ? 1 : 0), signales: siens.length, temps, version, jours,
     corriges: siens.filter(r => corrige(r.etat)).length, idees: siens.filter(r => r.num.includes("💡")).length,
     zones: siens.filter(dansSesZones).length,
     rouges: siens.filter(r => r.gravite.includes("🔴")).length, fermes: siens.filter(r => /^✅/.test(r.etat)).length,
@@ -623,18 +630,23 @@ const duree = s => s >= 3600 ? `${Math.floor(s / 3600)} h ${String(Math.floor(s 
 const MEDAILLE = ["🥇", "🥈", "🥉"];
 const jourAn = d => { const m = /(\d+)\/(\d+)/.exec(d || ""); return m ? (+m[2] - 1) * 31 + +m[1] : -1; };   // « 09/12 » → un nombre de jours (pour les délais).
 // Les badges : [sigle, nom, comment l'obtenir, couleur, condition].
+// Les badges : [sigle, nom, comment l'obtenir (avec N), couleur, valeur du testeur, paliers (null = badge unique), secret].
+// Niveaux (09/12) : on voit les niveaux suivants une fois le 1er débloqué ; « nv 2/3 » est écrit dans le badge.
 const BADGES = [
-  ["1", "Premier pas", "signaler un premier point", "#8fd16a", s => s.signales >= 1],
-  ["!", "Chasseur", "trouver un bug bloquant", "#e0484f", s => s.rouges >= 1],
-  ["i", "Inventeur", "proposer 3 idées", "#f2cc73", s => s.idees >= 3],
-  ["+", "Utile", "avoir 3 points corrigés", "#9b8cff", s => s.corriges >= 3],
-  ["✓", "Vérificateur", "confirmer une correction", "#7fb8ff", s => s.fermes >= 1],
-  ["3", "Fidèle", "envoyer des rapports 3 jours différents", "#f08a3c", s => s.envois >= 3],
+  ["1", "Premier pas", "signaler un premier point", "#8fd16a", s => s.signales, null],
+  ["!", "Chasseur", "trouver N bug(s) bloquant(s)", "#e0484f", s => s.rouges, [1, 3, 10]],
+  ["i", "Inventeur", "proposer N idées", "#f2cc73", s => s.idees, [3, 10, 25]],
+  ["+", "Utile", "avoir N points corrigés", "#9b8cff", s => s.corriges, [3, 10, 25]],
+  ["✓", "Vérificateur", "confirmer N correction(s)", "#7fb8ff", s => s.fermes, [1, 5, 15]],
+  ["3", "Fidèle", "envoyer des rapports N jours différents", "#f08a3c", s => s.envois, [3, 10, 30]],
+  ["👻", "Fantôme", "???", "#9aa3b5", s => s.jours, [FANTOME_JOURS, 60, 90], true],
 ];
-const pastille = b => `<span class="pastille-b" style="--c:${b[3]}" title="${esc(b[1] + " : " + b[2])}"><i>${esc(b[0])}</i>${esc(b[1])}</span>`;
+const niveau = (b, s) => (b[5] || [1]).filter(p => b[4](s) >= p).length;   // 0 = pas encore ; 1, 2, 3...
+const condition = (b, p) => b[2].replace("N", p).replace(/\(s\)/g, p > 1 ? "s" : "");   // « 1 bug bloquant », « 3 bugs bloquants ».
+const pastille = (b, nv) => `<span class="pastille-b" style="--c:${b[3]}" title="${esc(b[1] + (b[6] ? "" : " : " + condition(b, b[5] ? b[5][nv - 1] : 1)))}"><i>${esc(b[0])}</i>${esc(b[1])}${b[5] && nv ? `<em>nv ${nv}/${b[5].length}</em>` : ""}</span>`;
 // Les badges spéciaux des superviseurs : Admin pour Issouf, Agent pour Claude et Gemini (pas les badges des testeurs).
 const BADGE_SUP = {Issouf: ["★", "Admin", "l'organisateur du projet", "#f2cc73"], Claude: ["IA", "Agent", "agent IA (Claude)", "#e8956b"], Gemini: ["IA", "Agent", "agent IA (Gemini)", "#8ab4f8"]};
-const badgesDe = s => estSup(s.nom) ? pastille(BADGE_SUP[s.nom]) : BADGES.filter(b => b[4](s)).map(pastille).join("") || "–";
+const badgesDe = s => estSup(s.nom) ? pastille(BADGE_SUP[s.nom], 0) : BADGES.map(b => [b, niveau(b, s)]).filter(([b, nv]) => nv).map(([b, nv]) => pastille(b, nv)).join("") || "–";
 function dessinerClassement() {
   tableauScores = tousScores.filter(s => !(cacherSup && estSup(s.nom)));
   const rangDe = i => tableauScores[i].points ? (MEDAILLE[i] || String(i + 1)) : "–";
@@ -648,8 +660,12 @@ function dessinerClassement() {
     <td data-l="Badges" class="badges">${badgesDe(s)}</td></tr>`).join("");
   // La liste des badges des testeurs : comment l'obtenir et qui l'a (jamais les superviseurs).
   document.getElementById("badges-grille").innerHTML = BADGES.map(b => {
-    const qui = tousScores.filter(s => !estSup(s.nom) && b[4](s)).map(s => esc(s.nom));
-    return `<article class="badge-carte${qui.length ? "" : " personne"}" style="--c:${b[3]}"><i>${esc(b[0])}</i><div><h3>${esc(b[1])}</h3><p>${esc(b[2])}</p><small>${qui.length ? qui.join(", ") : "Personne pour l'instant"}</small></div></article>`;
+    const qui = tousScores.filter(s => !estSup(s.nom) && niveau(b, s)).map(s => [s.nom, niveau(b, s)]);
+    const paliers = b[5];
+    // Les niveaux : visibles seulement quand quelqu'un a débloqué le badge (avant : seulement le 1er).
+    const niv = paliers && qui.length ? `<div class="niveaux">${paliers.map((p, k) => `<span>nv ${k + 1} : ${b[6] ? "???" : esc(String(p))}</span>`).join("")}</div>` : "";
+    const comment = b[6] ? "??? (badge secret)" : condition(b, paliers ? paliers[0] : 1) + (paliers && !qui.length ? " (et ensuite… ?)" : "");
+    return `<article class="badge-carte${qui.length ? "" : " personne"}${b[6] ? " secret" : ""}" style="--c:${b[3]}"><i>${esc(b[0])}</i><div><h3>${esc(b[1])}</h3><p>${esc(comment)}</p>${niv}<small>${qui.length ? qui.map(([n, nv]) => esc(n) + (paliers ? ` (nv ${nv})` : "")).join(", ") : "Personne pour l'instant"}</small></div></article>`;
   }).join("");
   document.querySelectorAll(".cacher-sup").forEach(b => { b.setAttribute("aria-pressed", String(cacherSup)); b.textContent = cacherSup ? "Montrer les superviseurs" : "Cacher les superviseurs"; });
 }
