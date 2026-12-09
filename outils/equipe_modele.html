@@ -36,7 +36,7 @@ p{margin:0}
 .cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(15.5em,1fr));gap:16px;margin-top:12px;align-items:start} /* Grille des cartes, alignée en haut pour garder les cartes repliées compactes. */
 .actions-cartes{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px} /* Rangée des boutons Tout ouvrir / Tout fermer au-dessus des cartes. */
 .actions-cartes .bouton{font-size:14px;padding:0 12px} /* Petits boutons d'ouverture et fermeture, en gardant la hauteur minimale de 44 px. */
-.carte{background:var(--case);border:2px solid var(--bord);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 2px #0006 inset}
+.carte[hidden]{display:none!important}.carte{background:var(--case);border:2px solid var(--bord);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 2px #0006 inset}
 .carte-tete{width:100%;min-height:44px;border:0;border-bottom:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,var(--case));padding:12px 14px;display:flex;gap:12px;align-items:center;text-align:left;font:inherit;color:var(--ink);cursor:pointer} /* Bouton d'en-tête de carte, aux couleurs du testeur et cible d'au moins 44 px. */
 .carte-tete:hover{background:color-mix(in srgb,var(--c) 30%,var(--case))} /* Éclaircit légèrement l'en-tête au survol pour montrer qu'on peut cliquer. */
 .carte-tete:focus-visible{outline:3px solid var(--or2);outline-offset:-3px} /* Contour de focus clavier doré, tracé à l'intérieur pour ne pas être coupé. */
@@ -202,6 +202,10 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
       <button type="button" class="bouton" id="tout-ouvrir">Tout ouvrir</button><!-- Bouton pour déplier toutes les cartes d'un coup -->
       <button type="button" class="bouton" id="tout-fermer">Tout fermer</button><!-- Bouton pour replier toutes les cartes d'un coup -->
     </div><!-- Fin de la barre d'actions des cartes -->
+    <div class="filtres" id="f-testeurs" role="group" aria-label="Filtrer les testeurs"></div>
+    <div class="outils-tickets"><label>Trier <select id="tri-testeurs">
+      <option value="suivre">À suivre d'abord</option><option value="envoi">Dernier rapport</option><option value="nom">Prénom (A → Z)</option>
+      <option value="zones">Plus de zones</option><option value="retard">Plus en retard de version</option></select></label></div>
     <div class="cartes" id="cartes"></div>
     <div id="libres"></div>
     <p class="meta" style="margin-top:14px">Les zones : 3 au plus par testeur. Un nouveau testeur reçoit les siennes après son premier rapport. Une semaine sans rapport = une zone en moins (on en garde une) ; 3 semaines = en pause. Les zones reprises vont au testeur le plus actif qui a de la place, sinon elles sont libres.</p>
@@ -367,7 +371,10 @@ document.getElementById("cartes").innerHTML = noms.map((n, i) => { // Construit 
   const act = (D.activite || {})[n];                                // Son activité : jours sans rapport, zones reprises.
   const resumePause = act && act.nouveau ? ` · <span class="pause-resume">1er rapport attendu</span>` : act && act.pause ? ` · <span class="pause-resume">⏸️ en pause</span>` : act && act.retirees.length ? ` · <span class="pause-resume">−${act.retirees.length} zone${act.retirees.length > 1 ? "s" : ""}</span>` : "";   // Montré dans l'en-tête.
   const resumeVerif = verif.length ? ` · <span class="averif-resume">🔍 ${verif.length} à vérifier</span>` : ""; // Ajoute « 🔍 N à vérifier » au résumé s'il y en a.
-  return `<article class="carte" style="--c:${coul(n)}">
+  const etatT = act && act.nouveau ? "nouveau" : act && act.pause ? "pause" : "actif";   // Son état (pour les filtres).
+  const v = versionDe(n);
+  return `<article class="carte" style="--c:${coul(n)}" data-nom="${esc(n)}" data-etat="${etatT}" data-ouv="${ouv}" data-verif="${verif.length}"
+    data-envoi="${envoi || ""}" data-zones="${D.zones[n].length}" data-retard="${v ? v.retard : -1}" data-sup="${estSup(n) ? 1 : 0}">
     <button type="button" class="carte-tete" aria-expanded="false" aria-controls="${corpsId}"> <!-- En-tête cliquable qui replie ou déplie la carte. -->
       <span class="pion" aria-hidden="true">${esc(n[0])}</span> <!-- Pion coloré avec l'initiale du prénom. -->
       <span class="carte-info"> <!-- Colonne prénom et ligne de résumé. -->
@@ -426,6 +433,32 @@ const sansAccent = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f
 // Ce qui est choisi (gardé entre deux visites).
 const memo = (cle, defaut) => { try { return localStorage.getItem("equipe-" + cle) || defaut; } catch (e) { return defaut; } };
 const garder = (cle, v) => { try { localStorage.setItem("equipe-" + cle, v); } catch (e) {} };
+// --- Testeurs et zones : filtres et tri des cartes (demande du 09/12 : « les personnes sont placées au hasard ») ---
+const FILTRES_T = [["tous", "Tous"], ["actif", "Actifs"], ["verif", "🔍 À vérifier"], ["nouveau", "1er rapport attendu"], ["pause", "⏸️ En pause"], ["retard", "⚠️ En retard de version"]];
+let fT = memo("f-testeurs", "tous"), triTe = memo("tri-testeurs", "suivre");
+const dateT = c => c.dataset.envoi ? jour(c.dataset.envoi) : 0;   // « 09/12 » → 1209 (0 = jamais envoyé).
+const TRIS_T = {
+  suivre: (a, b) => b.dataset.verif - a.dataset.verif || b.dataset.ouv - a.dataset.ouv || dateT(b) - dateT(a),
+  envoi: (a, b) => dateT(b) - dateT(a) || a.dataset.nom.localeCompare(b.dataset.nom),
+  nom: (a, b) => a.dataset.nom.localeCompare(b.dataset.nom, "fr"),
+  zones: (a, b) => b.dataset.zones - a.dataset.zones || a.dataset.nom.localeCompare(b.dataset.nom),
+  retard: (a, b) => b.dataset.retard - a.dataset.retard || a.dataset.nom.localeCompare(b.dataset.nom),
+};
+const montreT = c => fT === "tous" || (fT === "verif" ? +c.dataset.verif > 0 : fT === "retard" ? +c.dataset.retard > 0 : c.dataset.etat === fT && !+c.dataset.sup);
+function rangerTesteurs() {
+  const boite = document.getElementById("cartes");
+  const cartes = [...boite.querySelectorAll(":scope > .carte")].sort(TRIS_T[triTe] || TRIS_T.suivre);
+  cartes.forEach(c => { c.hidden = !montreT(c); boite.appendChild(c); });   // Remis dans l'ordre ; les autres cachés.
+  const combien = f => f === "tous" ? cartes.length : cartes.filter(c => { const g = fT; fT = f; const o = montreT(c); fT = g; return o; }).length;
+  document.getElementById("f-testeurs").innerHTML = FILTRES_T.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === fT}">${l} (${combien(v)})</button>`).join("");
+  document.getElementById("tri-testeurs").value = triTe;
+}
+document.getElementById("f-testeurs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-v]"); if (!b) return;
+  fT = b.dataset.v; garder("f-testeurs", fT); rangerTesteurs();
+});
+document.getElementById("tri-testeurs").addEventListener("change", e => { triTe = e.target.value; garder("tri-testeurs", triTe); rangerTesteurs(); });
+rangerTesteurs();
 let fEtat = memo("etat", "tous"), fPar = memo("par", ""), fZone = memo("zone", ""), fGrav = memo("grav", ""), triT = memo("tri", "priorite"), cherche = "", ouvertNum = "";
 const trouve = r => !cherche || sansAccent([r.num, r.date, r.version, r.zone, r.par, r.gravite, r.quoi, r.pris_par, r.etat, r.detail.replace(/<[^>]+>/g, " ")].join(" ")).includes(cherche);
 const garde = r => !(cacherSup && estSup(r.par)) && (fEtat === "tous" || groupe(r) === fEtat) && (!fPar || r.par === fPar) && (!fZone || r.zone === fZone) && (!fGrav || gravite(r) === fGrav) && trouve(r);
