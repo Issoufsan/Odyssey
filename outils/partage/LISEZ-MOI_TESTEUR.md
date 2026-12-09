@@ -2,6 +2,8 @@
 
 Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et envoyer tes retours.
 
+> 🐧 **Tu es sur Linux ?** Va directement à la partie **« Sur Linux »** plus bas : elle explique tout, du début à la fin.
+
 ---
 
 ## 1. À faire UNE SEULE FOIS (installation)
@@ -73,10 +75,25 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
    ```
    bash Installer.sh
    ```
-3. **Jouer et envoyer ton rapport** : ouvre un terminal dans `Odyssey_Stable` tes fichiers à lancer sont les `.sh` (`Installer.sh` n'a mis que ceux-là dans ton dossier) :
-   - Jouer : `bash Jouer.sh`
-   - Envoyer ton rapport : `bash Envoyer_rapport.sh`
-   - Si Issouf te dit « mets à jour » : `bash Mettre_a_jour.sh` (remet à jour le jeu, et les fichiers `Jouer.sh`, `Envoyer_rapport.sh`, `Mettre_a_jour.sh` eux-mêmes ; tes rapports sont gardés)
+3. **À chaque fois : jouer, écrire, envoyer.** Ouvre un terminal dans le dossier `Odyssey_Stable`. Tes fichiers à lancer sont les `.sh` (`Installer.sh` n'a mis que ceux-là dans ton dossier).
+   1. **Jouer** : `bash Jouer.sh`
+      - Il télécharge tout seul la dernière version, puis lance le jeu.
+      - **La 1re fois**, la préparation dure 5 à 10 minutes et des lignes défilent : c'est normal, ne ferme pas le terminal.
+      - Quand une nouvelle version arrive, un écran « NOUVELLE VERSION » te dit ce qui a changé : appuie sur une touche pour lancer le jeu.
+   2. **Voir ce que tu dois tester** : ouvre **`TABLEAU_EQUIPE.html`** (dans `Odyssey_Stable`) avec ton navigateur. Tes bacs à sable, ce qu'il y a de nouveau à tester, et les réponses à tes points.
+   3. **Écrire ton rapport** : ouvre **ton fichier `rapports/<ton prénom>.md`** avec un éditeur de texte, et écris **juste sous la ligne d'explication du haut**.
+      - Pour chaque bug ou remarque, ce format court :
+        - **Où :** le lieu, la carte ou le menu
+        - **Ce que j'ai fait :** les actions réalisées
+        - **Ce que je vois :** ce qui s'est passé à l'écran
+        - **Ce que j'attendais :** ce qui aurait dû se passer
+      - **Captures d'écran et vidéos** : **déplace-les** dans le dossier **`rapports_medias/<ton prénom>/`**, puis écris leur nom dans ton rapport, par exemple : `![le pont](../rapports_medias/<ton prénom>/pont.png)`. ⚠️ Une capture laissée ailleurs (dossier Images, Bureau…) reste sur ton PC : **personne d'autre ne pourra la voir**. 90 Mo maximum par fichier.
+      - **Tes idées sont les bienvenues !** Écris : **Idée :** … — **Pourquoi :** … Issouf lit chaque idée et te répond.
+   4. **Envoyer ton rapport** : enregistre ton fichier (Ctrl+S), puis : `bash Envoyer_rapport.sh`
+      - **Si le jeu plante** : lance `bash Envoyer_rapport.sh` même sans rien écrire, les erreurs du jeu partent toutes seules.
+   5. **Lire les réponses** : elles arrivent **sous tes points**, dans ton fichier, sur des lignes qui commencent par **`→`** (après ton prochain `bash Jouer.sh`).
+   - Si Issouf te dit « mets à jour » : `bash Mettre_a_jour.sh` (remet à jour le jeu et tes fichiers `.sh` ; tes rapports sont gardés).
+4. **Touches en jeu, règles, et si une erreur s'affiche** : lis les parties **4, 5 et 6** plus bas (elles valent aussi pour Linux ; remplace `.bat` par `bash ….sh`).
 
 ---
 
