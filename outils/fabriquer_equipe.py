@@ -247,7 +247,11 @@ def lire() -> dict:
     version = re.search(r"\(([^)]+)\)", partie.splitlines()[0])
     a_tester = []
     for qui_md, quoi in re.findall(r"^- \*\*([^*]+)\*\* : (.+)$", partie, re.M):
-        a_tester.append({"qui": [p.strip() for p in re.split(r" et |, ", qui_md)], "quoi": texte(quoi)})
+        qui = [p.strip() for p in re.split(r" et |, ", qui_md)]
+        if re.search(r"premi[èe]re partie", quoi, re.I):                  # « Première partie ! » : seulement pour qui n'a
+            qui = [q for q in qui if not date_envoi(q)]                    # encore rien envoyé (sinon : oublié chez Abd, 09/12).
+        if qui:
+            a_tester.append({"qui": qui, "quoi": texte(quoi)})
     # 4) Le journal des rapports.
     noms = ["num", "date", "version", "zone", "par", "gravite", "quoi", "pris_par", "le", "etat"]
     journal = [dict(zip(noms, [texte(x) for x in c])) for c in tableau(md, "## 📜 JOURNAL DES RAPPORTS") if len(c) == 10]

@@ -56,7 +56,7 @@ Pour y aller : la touche indiquée, ou le terminal (`²`) puis `aller bac <nom>`
 - **Yanis** : parle à un PNJ → la barre rapide (cases 1 à 4) disparaît pendant le dialogue, puis revient. En combat, le héros regarde l'ennemi.
 - **Issouf** : F2, Tab, équipe le casque, l'armure et l'épée → ils se voient sur le héros dans le menu ET sur la carte ; retire-les → ils disparaissent ; porte un objet → l'épée se cache. Le chapeau du héros disparaît sous le casque, et revient quand on l'enlève.
 - **Issouf** : F2, porte un objet (seau, sac) → seulement les deux bras levés, plus de « 4 mains ».
-- **Denis, Nassim, Abd et Widdy** : première partie ! Lisez `LISEZ-MOI_TESTEUR.md`, puis jouez dans vos bacs à sable et écrivez tout ce qui vous surprend, même les petites choses.
+- **Denis, Nassim et Widdy** : première partie ! Lisez `LISEZ-MOI_TESTEUR.md`, puis jouez dans vos bacs à sable et écrivez tout ce qui vous surprend, même les petites choses.
 
 ---
 

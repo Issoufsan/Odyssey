@@ -3,9 +3,6 @@
 <!-- DÉBUT : CE QUE TU DOIS TESTER (écrit par l'équipe, ne pas modifier) -->
 ## 🎯 Ce que tu dois tester
 
-**Nouveau dans cette version (version du 08/12, soir) :**
-- première partie ! Lisez LISEZ-MOI_TESTEUR.md, puis jouez dans vos bacs à sable et écrivez tout ce qui vous surprend, même les petites choses.
-
 ### 🌦️ Météo (F6 (et F11))
 
 **Y aller :** `F6` (ou `²` puis `aller bac meteo`), et `F11` n'importe où dehors.
