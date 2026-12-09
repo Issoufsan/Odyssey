@@ -60,7 +60,8 @@ Pour y aller : la touche indiquée, ou le terminal (`²`) puis `aller bac <nom>`
 
 Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de la personne.
 **Gravité :** 🔴 bloquant (on ne peut plus jouer) · 🟠 gênant · 🟢 détail. Les testeurs peuvent la proposer ; Claude donne le numéro et fixe la gravité.
-**État :** ✅ corrigé · 🔨 en cours · ⬜ noté, à faire · ⏸️ mis de côté · 🚫 pas un bug (expliqué)
+**État :** ✋ attend la décision d'Issouf · ✅ corrigé / fait · 🔨 en cours · ⬜ validé, à faire · ⏸️ mis de côté · ❌ refusé (expliqué) · 🚫 pas un bug (expliqué)
+**Idées bienvenues :** un 💡 devant le numéro = une idée de testeur (fonction, histoire, menu…). Issouf décide de chaque idée et de chaque changement du jeu.
 
 | N° | Signalé le | Par | Gravité | Ce qui a été signalé | Pris en compte par | Le | État |
 |---|---|---|---|---|---|---|---|
