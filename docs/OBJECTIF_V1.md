@@ -162,6 +162,7 @@
 
 
 ## 💡 IDÉES (pas encore décidées)
+- 🌐 **Site « Odyssey » qui regroupe tout** (demande du 09/12, ✅ décidé, à faire PLUS TARD) : le site de suivi (https://claude.ai/artifact/G1weQPMvvGGK3a1zAsMKgb) devient le site principal, **nommé « Odyssey »**, avec des **onglets** ; le site des choix y est **intégré** (les gros morceaux s'ouvrent dans un onglet à part) ; liens vers les autres sites et les prochains. Pensé pour le **téléphone**. Il lit les fichiers du projet et Issouf peut **modifier** (enregistré dans la base, recopié par Claude dans les fichiers à chaque séance). Pages : **Feuille de route** (étapes, idées : ajouter, commenter, réordonner, « plus tard »), **État du jeu** (ce qui marche, avancement v1, version stable, tests, nouveautés, captures), **Histoire et PNJ** (personnages, lieux, quêtes, chapitres, commentaires), **Équipe** (testeurs, zones modifiables, envois, réserve de Gemini), **Bugs et idées** (déjà faite). Le tableau des testeurs (`TABLEAU_EQUIPE.html`) **reste à part** (les testeurs n'ont pas accès aux sites claude.ai).
 
 > Ajoute ici tes idées : on décidera ensemble quand les faire.
 - (08/12) **Réalisme, pour PLUS TARD** (ta réponse à la question 2 ; on peut déjà préparer de petits choix sur le site quand tu as le temps, sans faire le gros) :
