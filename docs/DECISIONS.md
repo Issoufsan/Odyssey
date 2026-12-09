@@ -81,7 +81,7 @@
   - **Écran des attaques** façon Pokémon : **grille 2×2 + détails de l'attaque choisie dessous** (dégâts, précision, PM, élément collés à elle) ; tout tient à l'écran.
   - **On voit l'arme (et l'armure) du héros pendant le combat.** Menu **Objet** accessible même sans potion (il montre qu'il ne reste rien).
   - **Vie** : 3 cœurs au départ ; elle monte avec les **niveaux** et des **fragments de cœur cachés**, rares, pour que la vie ne grimpe pas trop vite.
-- **Drive** (document maître) : mis à jour **seulement quand l'utilisateur le dit**.
+- **Drive** (document maître) : gardé **à jour** (09/12 : Issouf y travaille avec Gemini sur le web, en parallèle).
 - **H8 (personnages)** : Sana **survit à la Brèche Rouge, changée** ; **Brenna et Tomas gardés**, avec Kael dans la Crypte en plus de Garin et Elen ; quête **« La lettre jamais envoyée »** (vieux Mathurin, Pierrelune) gardée comme quête secondaire ; Mirelle, Garrek, Héloïse, Corwin retirés de la bible (réserve dans les archives ; décidé par Claude, l'utilisateur ne les reconnaissait pas).
 - **Questions d'histoire : seulement ce qui sert au chapitre 1** et au développement ; rien sur les chapitres futurs (ni posé, ni traité). Le nom « les 7 Anciens Héros » changera sûrement.
 - **RAPPORTS.md court** : seulement « À tester », « Ajouté/changé », « Questions sur le test » et ton prochain rapport ; anciens rapports dans `archives/rapports/issouf.md`. Questions d'histoire : feuille de route, partie 2 (dossier + origine indiqués).
