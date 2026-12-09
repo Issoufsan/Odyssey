@@ -24,7 +24,7 @@
 - **Denis et Nassim** (une fois chacun) :
   1. Demande-leur leur **compte GitHub** (à créer sur github.com s'ils n'en ont pas), puis GitHub > `Issoufsan/Odyssey` > Settings > Collaborators > « Add people ».
   2. Envoie-leur `outils/partage/Installer.bat` et `outils/partage/LISEZ-MOI_TESTEUR.md`. Ils installent Git et Godot 4.7, acceptent l'invitation, lancent `Installer.bat` et tapent leur prénom.
-- **Yanis** (une fois) : lancer `Mettre_a_jour.bat` (nouveaux boutons) ; son rapport est maintenant dans `rapports\yanis.md` (tout son texte y est déjà).
+- **Yanis** (une fois) : envoie-lui le NOUVEAU `outils/partage/Mettre_a_jour.bat` ; il le met dans son dossier du jeu (à la place de l'ancien) et le lance. Ensuite `Jouer.bat` comme d'habitude. Son rapport est dans `rapports\yanis.md`.
 - **Toi** : tes notes vont dans `rapports/issouf.md`.
 
 ---
