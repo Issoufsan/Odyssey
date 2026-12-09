@@ -3,6 +3,7 @@
 ## Une fois par testeur (toi)
 1. Sur GitHub : dépôt `Issoufsan/Odyssey` > Settings > Collaborators > « Add people » : son compte GitHub.
 2. Envoie-lui `outils/partage/Installer.bat` et `outils/partage/LISEZ-MOI_TESTEUR.md`.
+   - Testeur **sous Linux** : envoie-lui `outils/partage/Installer.sh` (au lieu de `Installer.bat`) et `outils/partage/LISEZ-MOI_TESTEUR.md`.
 3. **Nouveau testeur pas encore prévu ?** Claude crée `rapports/<prénom>.md` et `rapports_medias/<prénom>/`, lui attribue des bacs à sable dans `TABLEAU_EQUIPE.md` (et sa couleur dans `outils/equipe_modele.html`), puis met à jour la version stable. Les prénoms acceptés = les fichiers de `rapports/`.
 
 ## Une fois (lui)

@@ -40,6 +40,37 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
 
 ---
 
+## Sur Linux
+
+1. **Installer Git et Godot 4.7** :
+   - Git (avec ton gestionnaire de paquets, par exemple sur Ubuntu / Debian) :
+     ```
+     sudo apt install git
+     ```
+   - **Godot 4.7** (au choix) :
+     - **Flatpak** (le plus simple) :
+       ```
+       sudo apt install flatpak
+       flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+       flatpak install flathub org.godotengine.Godot
+       ```
+     - **ou téléchargement direct** : https://godotengine.org/download/linux/ (prends **Godot 4.7**, la version normale, pas « .NET »), dézippe, puis dans ce dossier :
+       ```
+       chmod +x Godot_v4.7*_linux.x86_64
+       sudo mv Godot_v4.7*_linux.x86_64 /usr/local/bin/godot
+       ```
+     - ⚠️ **Pas** `sudo apt install godot` : il donne souvent une vieille version (Godot 3) qui ne lance pas le jeu.
+2. **Installer le jeu (une fois)** : ouvre un terminal dans le dossier où tu as mis `Installer.sh`, puis lance :
+   ```
+   bash Installer.sh
+   ```
+3. **Jouer et envoyer ton rapport** : ouvre un terminal dans `Odyssey_Stable` et utilise les fichiers `.sh` au lieu des `.bat` :
+   - Jouer : `bash Jouer.sh`
+   - Envoyer ton rapport : `bash Envoyer_rapport.sh`
+   - Mettre à jour les boutons : `bash Mettre_a_jour.sh`
+
+---
+
 ## 3. Lire les réponses de l'équipe
 
 - **`TABLEAU_EQUIPE.html`** : chaque rapport, son numéro (#1, #2…), sa gravité, qui l'a pris en compte, quand, et ce qu'il est devenu. Il se met à jour à chaque `Jouer.bat`.

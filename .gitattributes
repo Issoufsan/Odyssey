@@ -3,3 +3,5 @@
 rapports/*.md merge=union
 # Tableau commun : jamais de conflit ; les changements des testeurs sont ensuite retirés (outils/fusionner_rapports.sh).
 TABLEAU_EQUIPE.md merge=union
+# Scripts Linux : toujours en fins de ligne LF (sinon les fins de ligne Windows cassent bash).
+*.sh text eol=lf
