@@ -1,7 +1,7 @@
 # fabriquer_equipe.py : fabrique le site « Équipe d'Odyssey » (lecture seule, pour les testeurs) à partir de TABLEAU_EQUIPE.md.
 # Il lit les tableaux de TABLEAU_EQUIPE.md (testeurs, qui teste quoi, rotation, à tester, journal des rapports)
-# et écrit outils/equipe_site/index.html ET TABLEAU_EQUIPE.html (à la racine, envoyé aux testeurs avec le jeu) (la mise en page est dans outils/equipe_modele.html).
-# Claude publie ensuite ce fichier comme page claude.ai, à chaque fusion de rapports ou mise à jour du tableau.
+# et écrit TABLEAU_EQUIPE.html (à la racine, envoyé aux testeurs avec le jeu ; ils l'ouvrent d'un double-clic). (la mise en page est dans outils/equipe_modele.html).
+# outils/mettre_a_jour_stable.sh le relance à chaque version stable.
 # Lancer : python outils/fabriquer_equipe.py
 import datetime                     # La date de fabrication.
 import json                         # Pour mettre les données dans la page.
@@ -11,7 +11,6 @@ from pathlib import Path            # Les chemins de fichiers.
 RACINE = Path(__file__).resolve().parent.parent      # Le dossier du projet.
 SOURCE = RACINE / "TABLEAU_EQUIPE.md"                      # Le tableau commun : la seule source du site.
 MODELE = RACINE / "outils" / "equipe_modele.html"    # La mise en page (HTML + CSS + script).
-SORTIE = RACINE / "outils" / "equipe_site" / "index.html"   # Le site à publier sur claude.ai (ignoré par git).
 COPIE = RACINE / "TABLEAU_EQUIPE.html"                # La même page dans le projet : les testeurs l'ouvrent d'un double-clic.
 
 
@@ -64,11 +63,9 @@ def lire() -> dict:
 # Met les données dans le modèle et écrit le site.
 def main() -> None:
     donnees = json.dumps(lire(), ensure_ascii=False).replace("</", "<\\/")   # « </ » couperait la balise <script>.
-    SORTIE.parent.mkdir(parents=True, exist_ok=True)
     page = MODELE.read_text(encoding="utf-8").replace("/*DONNEES*/null", donnees)
-    SORTIE.write_text(page, encoding="utf-8")
     COPIE.write_text(page, encoding="utf-8")                     # Pour les testeurs : ouvert dans leur navigateur.
-    print("Site de l'équipe fabriqué :", SORTIE)
+    print("Tableau de l'équipe fabriqué :", COPIE)
 
 
 if __name__ == "__main__":
