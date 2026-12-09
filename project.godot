@@ -22,6 +22,12 @@ Horloge="*res://jeu/systemes/horloge.gd"
 Sons="*res://jeu/systemes/sons.gd"
 Sauvegarde="*res://jeu/systemes/sauvegarde.gd"
 
+; Section ajoutee pour conserver les journaux d'erreurs du jeu.
+[debug]
+
+; Garde au maximum 10 fichiers de journaux d'erreurs Godot.
+file_logging/max_log_files=10
+
 [display]
 
 window/size/viewport_width=640

@@ -7,8 +7,7 @@ NOM="" # Reinitialise le prenom avant la recherche.
 ESSAIS=0 # Compteur de tentatives pour ne jamais boucler a l'infini.
 LISTE="" # Liste des prenoms connus dans rapports/.
 
-for FICHIER in rapports/*.md; do # Parcourt chaque fichier de rapport existant.
-	[ -e "$FICHIER" ] || continue # Ignore le motif si le dossier rapports est vide.
+for FICHIER in $(git ls-tree --name-only HEAD rapports/ 2>/dev/null); do # Prenoms lus dans Git (chaque testeur n'a que SON fichier sur son PC).
 	LISTE="$LISTE $(basename "$FICHIER" .md)" # Ajoute le nom sans extension a la liste.
 done
 
@@ -20,12 +19,12 @@ NOM=$(printf '%s' "$NOM" | tr '[:upper:]' '[:lower:]' | sed 's/^[[:space:]]*//;s
 if [ -z "$NOM" ]; then # Si aucun prenom odyssey.nom n'est enregistre.
 	CANDIDAT=$(git config user.name 2>/dev/null || true) # Lit le nom d'utilisateur Git existant.
 	CANDIDAT=$(printf '%s' "$CANDIDAT" | tr '[:upper:]' '[:lower:]' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//') # Normalise le candidat en minuscules.
-	if [ -n "$CANDIDAT" ] && [ -f "rapports/$CANDIDAT.md" ]; then # Verifie qu'un fichier de rapport existe pour ce nom.
+	if [ -n "$CANDIDAT" ] && git cat-file -e "HEAD:rapports/$CANDIDAT.md" 2>/dev/null; then # Verifie qu'un fichier de rapport existe pour ce nom.
 		NOM="$CANDIDAT" # Retient ce prenom.
 	fi
 fi
 
-if [ -n "$NOM" ] && [ ! -f "rapports/$NOM.md" ]; then # Verifie que le fichier du prenom retenu existe toujours.
+if [ -n "$NOM" ] && ! git cat-file -e "HEAD:rapports/$NOM.md" 2>/dev/null; then # Verifie que le fichier du prenom retenu existe toujours (dans Git).
 	NOM="" # Sinon efface le prenom pour le redemander.
 fi
 
@@ -42,7 +41,7 @@ while [ -z "$NOM" ]; do # Tant que le prenom n'est pas valide.
 	if [ -z "$NOM" ]; then # Si le testeur a valide sans rien ecrire.
 		continue # Redemande au tour suivant.
 	fi
-	if [ -d "rapports" ] && [ ! -f "rapports/$NOM.md" ]; then # Verifie si ce prenom correspond a un fichier dans rapports/.
+	if ! git cat-file -e "HEAD:rapports/$NOM.md" 2>/dev/null; then # Verifie si ce prenom correspond a un fichier dans rapports/.
 		echo "Prenom inconnu. Prenoms prevus :$LISTE" # Affiche la liste des prenoms attendus.
 		NOM="" # Vide NOM pour recommencer la saisie.
 	fi

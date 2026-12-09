@@ -43,6 +43,32 @@ if [ -n "$TROP_GROS" ]; then # Si un fichier est trop volumineux.
 	erreur # Arrete l'envoi.
 fi
 
+DOSSIER_JOURNAUX="rapports_medias/$NOM/journaux" # Dossier cible pour les journaux d'erreurs du jeu.
+NB_JOURNAUX=0 # Compteur des journaux d'erreurs copies lors de cet envoi.
+for DOSSIER_LOGS in "$HOME/.local/share/godot/app_userdata/Odyssey/logs" "$HOME/.var/app/org.godotengine.Godot/data/godot/app_userdata/Odyssey/logs"; do # Parcourt les dossiers de journaux Godot (natif puis Flatpak).
+	[ -d "$DOSSIER_LOGS" ] || continue # Passe au dossier suivant si celui-ci est absent.
+	for FICHIER_LOG in "$DOSSIER_LOGS/"*.log; do # Parcourt les fichiers .log du dossier.
+		[ -f "$FICHIER_LOG" ] || continue # Ignore les sous-dossiers ou le motif non developpe.
+		if grep -qiE 'ERROR|crash' "$FICHIER_LOG" 2>/dev/null; then # Verifie si le journal contient ERROR ou crash (insensible a la casse).
+			mkdir -p "$DOSSIER_JOURNAUX" >> "$JOURNAL" 2>&1 || true # Cree le dossier cible seulement si un journal est a joindre.
+			NOM_LOG=$(basename "$FICHIER_LOG") # Recupere le nom du fichier journal.
+			if [ "$NOM_LOG" = "godot.log" ]; then # Pour le journal de la derniere session Godot.
+				if cp -f "$FICHIER_LOG" "$DOSSIER_JOURNAUX/derniere_partie.log" 2>/dev/null; then # Copie en ecrasant derniere_partie.log.
+					NB_JOURNAUX=$((NB_JOURNAUX + 1)) # Incremente le compteur de journaux joints.
+				fi # Fin de la copie de godot.log.
+			elif [ ! -e "$DOSSIER_JOURNAUX/$NOM_LOG" ]; then # Pour les autres journaux pas encore presents.
+				if cp "$FICHIER_LOG" "$DOSSIER_JOURNAUX/$NOM_LOG" 2>/dev/null; then # Copie en gardant le nom d'origine.
+					NB_JOURNAUX=$((NB_JOURNAUX + 1)) # Incremente le compteur de journaux joints.
+				fi # Fin de la copie d'un autre journal.
+			fi # Fin du choix selon le nom du journal.
+		fi # Fin du test ERROR ou crash.
+	done # Fin de la boucle sur les fichiers .log.
+done # Fin de la boucle sur les dossiers logs de Godot.
+if [ "$NB_JOURNAUX" -gt 0 ]; then # Si au moins un journal d'erreur a ete joint.
+	echo "Journaux d erreurs du jeu joints : $NB_JOURNAUX" # Affiche le message court au testeur.
+	echo "journaux joints : $NB_JOURNAUX" >> "$JOURNAL" # Note l'ajout dans journal_boutons.txt.
+fi # Fin de l'affichage du bilan des journaux.
+
 echo "[3/5] Enregistrement de ton rapport..." # Etape 3 : commit local du rapport.
 git add "rapports/$NOM.md" "rapports_medias/$NOM" >> "$JOURNAL" 2>&1 || true # Ajoute le rapport et les medias du testeur.
 # Deja envoye ? On compare avec ce qui est deja sur GitHub (ta branche, sinon la version stable).

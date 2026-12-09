@@ -12,6 +12,24 @@ rem GitHub refuse les fichiers de plus de 100 Mo : on bloque a 90 Mo, avec une e
 set "TROP_GROS="
 for %%F in ("rapports_medias\%NOM%\*") do if %%~zF gtr 90000000 (echo      [TROP GROS] %%~nxF : plus de 90 Mo. Fais une video plus courte, ou une capture. & set "TROP_GROS=1")
 if defined TROP_GROS goto erreur
+rem Dossier des journaux generes par Godot sous Windows.
+set "DOSSIER_LOGS=%APPDATA%\Godot\app_userdata\Odyssey\logs"
+rem Dossier de destination dans les medias du testeur.
+set "DOSSIER_JOURNAUX=rapports_medias\%NOM%\journaux"
+rem Compteur des journaux d'erreurs joints lors de cet envoi.
+set "NB_JOURNAUX=0"
+rem Parcourt les fichiers .log si le dossier de Godot existe.
+if exist "%DOSSIER_LOGS%\" (
+  rem Verifie et copie chaque journal contenant ERROR ou crash.
+  for %%F in ("%DOSSIER_LOGS%\*.log") do call :joindre_journal "%%~fF" "%%~nxF"
+)
+rem Affiche et note dans journal_boutons seulement si au moins un journal a ete joint.
+if %NB_JOURNAUX% gtr 0 (
+  rem Informe le testeur du nombre de journaux joints.
+  echo Journaux d erreurs du jeu joints : %NB_JOURNAUX%
+  rem Note le nombre de journaux joints dans journal_boutons.txt.
+  >>"%JOURNAL%" echo journaux joints : %NB_JOURNAUX%
+)
 echo [3/5] Enregistrement de ton rapport...
 git add "rapports/%NOM%.md" "rapports_medias/%NOM%" >>"%JOURNAL%" 2>&1
 rem Deja envoye ? On compare avec ce qui est deja sur GitHub (ta branche, sinon la version stable).
@@ -53,3 +71,22 @@ echo Si tu ne comprends pas le probleme : envoie a Issouf une photo de cette fen
 echo ET le fichier journal_boutons.txt (dans ce dossier).
 pause
 exit /b 1
+
+rem Sous-programme (appele plus haut) : joint un journal du jeu s'il contient une erreur.
+:joindre_journal
+rem Ignore le fichier s'il ne contient ni ERROR ni crash (insensible a la casse).
+findstr /i /l "ERROR crash" "%~1" >nul 2>nul
+rem Sort sans erreur si aucun mot-cle d'erreur n'est trouve.
+if errorlevel 1 exit /b 0
+rem Cree le dossier cible uniquement lorsqu'un journal d'erreur est a copier.
+if not exist "%DOSSIER_JOURNAUX%\" mkdir "%DOSSIER_JOURNAUX%" >>"%JOURNAL%" 2>&1
+rem Copie godot.log en derniere_partie.log en ecrasant l'ancien, et garde les autres s'ils n'existent pas encore.
+if /i "%~2"=="godot.log" (
+  rem Ecrase derniere_partie.log avec la derniere session Godot.
+  copy /y "%~1" "%DOSSIER_JOURNAUX%\derniere_partie.log" >nul 2>nul && set /a NB_JOURNAUX+=1
+) else (
+  rem Copie le journal archive seulement s'il n'est pas deja present.
+  if not exist "%DOSSIER_JOURNAUX%\%~2" copy "%~1" "%DOSSIER_JOURNAUX%\%~2" >nul 2>nul && set /a NB_JOURNAUX+=1
+)
+rem Termine le sous-programme sans erreur.
+exit /b 0

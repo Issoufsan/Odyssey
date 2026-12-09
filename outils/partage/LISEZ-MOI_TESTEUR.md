@@ -33,6 +33,7 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
      - **Ce que j'attendais :** ce qui aurait dû se passer
    - **Captures d'écran et vidéos** : **déplace-les** dans le dossier **`rapports_medias\<ton prénom>\`**, puis écris leur nom dans ton rapport. ⚠️ Une capture laissée ailleurs (Bureau, dossier Images…) reste sur ton PC : **personne d'autre ne pourra la voir**. Taille maximale : 90 Mo par fichier.
 4. **Envoyer ton rapport** : enregistre ton fichier (Ctrl+S), puis double-clique sur **`Envoyer_rapport.bat`**.
+   - **Si le jeu plante** : lance `Envoyer_rapport` même sans rien écrire, les erreurs partent toutes seules.
 
 ---
 
