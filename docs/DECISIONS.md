@@ -4,6 +4,7 @@
 
 ## 📜 7. DÉCISIONS PRISES
 
+- **2026-12-09 (nuit) : notification d'un rapport** : par GitHub (choix d'Issouf, plutôt que ntfy ou un mail Gmail). `.github/workflows/rapport_recu.yml` : à chaque push « Rapport de … » sur une branche `rapports-*`, un commentaire sous le commit mentionne @Issoufsan → notification de l'appli GitHub + mail. Branche d'essai `rapports-essai-notif` à supprimer une fois la notification vue.
 - **2026-12-09 (nuit) : badges** : on garde les 6 badges simples (Premier pas, Chasseur, Inventeur, Utile, Vérificateur, Fidèle), sans niveaux (« trop de badges incompréhensibles ») ; seulement un plus beau style : pastilles de couleur sans émoji, et une carte par badge (comment l'avoir, qui l'a).
 - **2026-12-09 (nuit) : journal des tickets** : liste de cartes (bande de couleur = gravité, pastille d'état courte, « Dans sa zone »), filtres par état (avec leur nombre), testeur, zone et gravité, tri « À traiter d'abord » par défaut (à décider → en cours → à faire → à vérifier → mis de côté → fermés, puis gravité) ; les choix sont gardés entre deux visites.
 - **2026-12-09 (nuit) : classement** : un point trouvé dans **une de ses zones** (ses 3 zones prévues) vaut **+1** de plus qu'un point trouvé dans une zone libre ou « Tout le jeu ». Nouvelle colonne « Dans ses zones ».
