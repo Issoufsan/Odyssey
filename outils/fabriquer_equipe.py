@@ -208,6 +208,19 @@ def repartir(zones: dict, garder: list, aujourdhui=None) -> tuple:
     return nouvelles, activite, libres
 
 
+# Où en est le jeu (pour les testeurs) : les versions prévues (0.1 → 1.0, docs/OBJECTIF_V1.md), celle en cours,
+# et ses étapes (« PROCHAINES ÉTAPES ») avec leur état. Les étapes de travail interne (Gemini, rapports, partage,
+# sites) ne sont pas montrées : seulement ce qui change dans le jeu.
+def avancement() -> dict:
+    import fabriquer_suivi as suivi                               # Les mêmes lectures que le site Odyssey.
+    etapes = []
+    for e in suivi.lire_route()["etapes"]:
+        m = re.search(r"<strong>(.*?)</strong>", e["html"])
+        if m and not re.search(r"Gemini|Rapport|Partage|site", m.group(1)):
+            etapes.append({"titre": re.sub(r"<[^>]+>", "", m.group(1)), "etat": e["etat"]})
+    return {"versions": suivi.lire_versions(), "en_cours": suivi.version_en_cours(), "etapes": etapes}
+
+
 # Lit tout ce que le site affiche.
 def lire() -> dict:
     md = SOURCE.read_text(encoding="utf-8").replace("\r\n", "\n")
@@ -235,7 +248,7 @@ def lire() -> dict:
         "zones": zones, "rotation": rotation, "a_tester": a_tester,
         "version": version.group(1) if version else "", "journal": journal,
         "version_jeu": version_jeu(), "versions_testeurs": {q: version_testeur(q) for q in zones},
-        "envois": {q: dernier_envoi(q) for q in zones}, "historique": historique_versions(),
+        "envois": {q: dernier_envoi(q) for q in zones}, "avancement": avancement(), "historique": historique_versions(),
         "nouveautes": (RACINE / "outils" / "partage" / "NOUVEAUTES.txt").read_text(encoding="utf-8") if (RACINE / "outils" / "partage" / "NOUVEAUTES.txt").exists() else "",
         "fabrique": datetime.datetime.fromtimestamp(SOURCE.stat().st_mtime).strftime("%d/%m à %H:%M"),   # Date du tableau (pas de la fabrication : sinon la page changerait à chaque fois).
     }
