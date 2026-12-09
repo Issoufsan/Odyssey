@@ -19,7 +19,7 @@ RACINE = Path(__file__).resolve().parent.parent      # Le dossier du projet.
 SORTIE = RACINE / "outils" / "suivi_site"            # Où on écrit le site (ignoré par git).
 IMAGES = SORTIE / "images"                           # Les miniatures.
 LIEN_CHOIX = "https://claude.ai/artifact/4feq7MSCFqXJjTCBcxVCqP"   # La planche des choix.
-LIEN_EQUIPE = ""                                                     # Le site de l'équipe (vide = pas encore fait).
+LIEN_EQUIPE = "https://claude.ai/artifact/E5tYeLGVPT1y38VLJR1Vzs"                                                   # Le site de l'équipe (vide = pas encore fait).
 
 
 # Lit un fichier texte du projet (vide s'il n'existe pas).

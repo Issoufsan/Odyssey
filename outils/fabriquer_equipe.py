@@ -2,6 +2,9 @@
 # Il lit les tableaux de TABLEAU_EQUIPE.md (testeurs, qui teste quoi, rotation, à tester, journal des rapports)
 # et écrit TABLEAU_EQUIPE.html (à la racine, envoyé aux testeurs avec le jeu ; ils l'ouvrent d'un double-clic). (la mise en page est dans outils/equipe_modele.html).
 # outils/mettre_a_jour_stable.sh le relance à chaque version stable.
+# Il écrit aussi outils/equipe_site/index.html : le SITE « Équipe » sur claude.ai (pour Issouf seulement), avec en plus
+# l'onglet « Rapports par personne » et des boutons « Commenter » (base du site, collection « notes » : Claude les lit
+# à chaque séance). Les testeurs n'ont que TABLEAU_EQUIPE.html, sans les rapports des autres.
 # Lancer : python outils/fabriquer_equipe.py
 import datetime                     # La date de fabrication.
 import json                         # Pour mettre les données dans la page.
@@ -12,6 +15,8 @@ RACINE = Path(__file__).resolve().parent.parent      # Le dossier du projet.
 SOURCE = RACINE / "TABLEAU_EQUIPE.md"                      # Le tableau commun : la seule source du site.
 MODELE = RACINE / "outils" / "equipe_modele.html"    # La mise en page (HTML + CSS + script).
 COPIE = RACINE / "TABLEAU_EQUIPE.html"                # La même page dans le projet : les testeurs l'ouvrent d'un double-clic.
+SITE = RACINE / "outils" / "equipe_site" / "index.html"   # La version claude.ai (onglets en plus, commentaires).
+LIEN_ODYSSEY = "https://claude.ai/artifact/G1weQPMvvGGK3a1zAsMKgb"   # Le site principal « Odyssey ».
 
 
 # Coupe une ligne de tableau Markdown « | a | b | » en cellules ["a", "b"].
@@ -60,12 +65,28 @@ def lire() -> dict:
     }
 
 
-# Met les données dans le modèle et écrit le site.
+# Le rapport de chaque testeur (rapports/<prénom>.md) en HTML. Les images restent dans le projet : on écrit leur nom.
+def lire_rapports() -> dict:
+    import html, markdown                                        # Seulement pour le site (les testeurs n'en ont pas besoin).
+    rapports = {}
+    for fichier in sorted((RACINE / "rapports").glob("*.md")):
+        md = fichier.read_text(encoding="utf-8")
+        md = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", lambda m: "(image : " + Path(m.group(2)).name + ")", md)   # Image → son nom.
+        md = re.sub(r"^# .*\n", "", md)                            # Le titre : déjà écrit par la page.
+        md = re.sub(r"^>.*\n", "", md, flags=re.M)                 # Les consignes pour le testeur (lignes « > ») : inutiles ici.
+        rapports[fichier.stem.capitalize()] = markdown.markdown(html.escape(md, quote=False), extensions=["tables"])
+    return rapports
+
+
+# Met les données dans le modèle et écrit la page des testeurs, puis le site claude.ai.
 def main() -> None:
-    donnees = json.dumps(lire(), ensure_ascii=False).replace("</", "<\\/")   # « </ » couperait la balise <script>.
-    page = MODELE.read_text(encoding="utf-8").replace("/*DONNEES*/null", donnees)
-    COPIE.write_text(page, encoding="utf-8")                     # Pour les testeurs : ouvert dans leur navigateur.
-    print("Tableau de l'équipe fabriqué :", COPIE)
+    modele = MODELE.read_text(encoding="utf-8")
+    donnees = lire()
+    vers_page = lambda d: modele.replace("/*DONNEES*/null", json.dumps(d, ensure_ascii=False).replace("</", "<\\/"))   # « </ » couperait la balise <script>.
+    COPIE.write_text(vers_page(donnees), encoding="utf-8")       # Pour les testeurs : ouvert dans leur navigateur.
+    SITE.parent.mkdir(parents=True, exist_ok=True)
+    SITE.write_text(vers_page(dict(donnees, site=True, odyssey=LIEN_ODYSSEY, rapports=lire_rapports())), encoding="utf-8")
+    print("Tableau de l'équipe fabriqué :", COPIE, "et", SITE)
 
 
 if __name__ == "__main__":

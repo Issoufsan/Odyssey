@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Équipe d'Odyssey</title>
-<meta name="claude:search" content="Tableau d'une petite équipe de testeurs de jeu vidéo : qui teste quels bacs à sable, ce qu'il faut tester dans la nouvelle version, et le journal numéroté des bugs signalés avec leur gravité et leur état. Page sombre façon menu de jeu pixel, avec des cartes par testeur et un journal filtrable. Un suivi de bugs, ou bug tracker, en lecture seule.">
+<meta name="claude:search" content="Tableau d'une petite équipe de testeurs de jeu vidéo : qui teste quels bacs à sable, ce qu'il faut tester dans la nouvelle version, et le journal numéroté des bugs signalés avec leur gravité et leur état. Page sombre façon menu de jeu pixel, avec des cartes par testeur et un journal filtrable. Un suivi de bugs, ou bug tracker, avec des onglets ; sur le site, on peut lire le rapport de chaque testeur et commenter.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -69,6 +69,28 @@ td.d{white-space:nowrap;color:var(--doux)}
 .bloc li{margin:5px 0}
 .roue{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 10px;font-weight:600}
 .roue span{padding:2px 8px;border-radius:4px;background:color-mix(in srgb,var(--c) 25%,var(--case2));color:var(--c)}
+.onglets{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--or);display:flex;gap:6px;padding:8px max(5vw,16px);overflow-x:auto}
+.onglets a{flex:none;display:flex;align-items:center;min-height:44px;padding:8px 14px;border:2px solid var(--bord);border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600}
+.onglets a[aria-current]{border-color:var(--or);background:var(--case2);color:var(--or2)}
+.onglets a.lien{background:var(--or);color:#120f1a;border-color:var(--or);margin-left:auto}
+.onglets a:focus-visible,.bouton:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
+.vue{display:none}.vue.ici{display:block}
+.rapport{background:var(--case);border:2px solid var(--bord);border-left:6px solid var(--c);border-radius:8px;padding:6px 20px 16px;margin-bottom:16px}
+.rapport h3{color:var(--c);margin:12px 0 8px}
+.rapport blockquote{margin:0;color:var(--doux);font-size:14px;border-left:3px solid var(--bord);padding-left:10px}
+.rapport li{margin:6px 0}.rapport ul{padding-left:20px}
+.rapport code{overflow-wrap:anywhere;background:#0c0a12;padding:1px 5px;border-radius:4px}
+.bouton{font:600 15px Inter,sans-serif;color:var(--ink);background:var(--case2);border:2px solid var(--bord);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+.bouton.or{background:var(--or);color:#120f1a;border-color:var(--or)}
+.ecrire{display:flex;flex-direction:column;gap:8px;margin:10px 14px 14px}
+.ecrire[hidden],.site[hidden]{display:none}
+textarea,select{font:inherit;font-size:16px;width:100%;padding:10px;background:#0f0c16;color:var(--ink);border:2px solid var(--bord);border-radius:8px}
+textarea{min-height:80px}
+.rang{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.info{color:var(--doux);font-size:14px}
+.note{margin:6px 14px 0;padding:8px 12px;background:#0f0c16;border-radius:6px;font-size:15px}
+.note small{display:block;color:var(--doux);font-size:13px}
+.commenter{margin:0 14px 14px}
 footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
 @media(max-width:900px){.trois{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.tete{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--bord)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--doux);font:400 13px Inter,sans-serif;text-align:left}}
@@ -76,6 +98,8 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
 </style>
 </head>
 <body>
+<nav class="onglets" aria-label="Rubriques"><a href="#testeurs">Testeurs et zones</a><a href="#journal">Journal des rapports</a><a href="#rapports" class="site" hidden>Rapports par personne</a><a class="lien site" id="lien-odyssey" href="#" hidden>← Odyssey</a></nav>
+<div class="vue" id="v-testeurs">
 <section class="band haut">
   <div class="mur">
     <div class="tete">
@@ -89,7 +113,9 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
   </div>
 </section>
 
-<section class="band" id="journal">
+</div>
+<div class="vue" id="v-journal">
+<section class="band">
   <div class="mur">
     <h2>Journal des rapports</h2>
     <p class="meta">Chaque point signalé reçoit un numéro, une gravité et un état. Le détail (captures, réponses) est dans le fichier du testeur : rapports/&lt;prénom&gt;.md.</p>
@@ -99,10 +125,25 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
       <tbody></tbody>
     </table></div>
     <p class="vide" id="vide" hidden>Rien dans ce filtre.</p>
+    <form class="ecrire site" data-cle="journal" data-titre="Journal des rapports" style="margin:18px 0 0;max-width:760px" hidden>
+      <h3>Commenter un point du journal</h3>
+      <select id="choix-point" aria-label="Le point à commenter"></select>
+      <textarea aria-label="Ton commentaire"></textarea>
+      <div class="rang"><button class="bouton or" type="submit">Envoyer</button><span class="info"></span></div>
+      <div class="notes" data-notes="journal"></div>
+    </form>
   </div>
 </section>
+</div>
+<div class="vue" id="v-rapports">
+<section class="band"><div class="mur">
+  <h2>Rapports par personne</h2>
+  <p class="meta">Le fichier de chaque testeur (rapports/&lt;prénom&gt;.md), avec les réponses de l'équipe (lignes →). Les images restent dans le projet.</p>
+  <div id="rapports" style="margin-top:18px"></div>
+</div></section>
+</div>
 
-<section class="band">
+<section class="band" id="aide">
   <div class="mur trois">
     <div class="bloc">
       <h3>Envoyer un rapport</h3>
@@ -144,6 +185,11 @@ const coul = n => COUL[n] || "#b9b0a0";
 const ouvert = e => /^(⬜|🔨)/.test(e);
 const corrige = e => /^✅/.test(e);
 const noms = Object.keys(D.zones);
+// Un bouton « Commenter » et son cadre (seulement sur le site claude.ai : D.site).
+const zoneNotes = (cle, titre) => `<div class="notes" data-notes="${esc(cle)}"></div>
+  <div class="commenter"><button type="button" class="bouton" data-ouvre="${esc(cle)}">Commenter</button></div>
+  <form class="ecrire" data-cle="${esc(cle)}" data-titre="${esc(titre)}" hidden><textarea aria-label="Ton commentaire"></textarea>
+  <div class="rang"><button class="bouton or" type="submit">Envoyer</button><span class="info"></span></div></form>`;
 
 document.getElementById("meta").innerHTML =
   `Version à tester : <b>${esc(D.version)}</b> · Rotation n° <b>${esc(D.rotation.num)}</b>, ${esc(D.rotation.jusqua)}.`;
@@ -162,6 +208,7 @@ document.getElementById("cartes").innerHTML = noms.map(n => {
       <div><h3>${esc(n)}</h3><p>${D.zones[n].length} zone${D.zones[n].length > 1 ? "s" : ""} · ${ouv} point${ouv > 1 ? "s" : ""} ouvert${ouv > 1 ? "s" : ""}</p></div></header>
     <div class="maint"><b>À tester maintenant</b>${pour.length ? pour.map(t => `<p>${esc(t.quoi)}</p>`).join("") : "<p>Rien de neuf : continue dans tes zones.</p>"}</div>
     <ul class="zones">${D.zones[n].map(z => `<li><span>${esc(z.quoi)}</span>${z.aller ? `<kbd>${esc(z.aller)}</kbd>` : ""}</li>`).join("")}</ul>
+    <div class="site" hidden>${zoneNotes("zones-" + n, "Zones de " + n)}</div>
   </article>`;
 }).join("");
 
@@ -193,6 +240,61 @@ document.getElementById("filtres").addEventListener("click", e => {
   dessine();
 });
 dessine();
+// --- Seulement sur le site claude.ai : rapports, commentaires, onglets complets ---
+if (D.site) {
+  document.querySelectorAll(".site").forEach(e => { e.hidden = false; });
+  document.getElementById("lien-odyssey").href = D.odyssey;
+  document.getElementById("rapports").innerHTML = Object.entries(D.rapports).map(([n, html]) =>
+    `<article class="rapport" style="--c:${coul(n)}"><h3>${esc(n)}</h3>${html}${zoneNotes("rapport-" + n, "Rapport de " + n)}</article>`).join("");
+  document.getElementById("choix-point").innerHTML = D.journal.map(r => `<option value="${esc(r.num)}">${esc(r.num)} · ${esc(r.par)} · ${esc(r.quoi.slice(0, 60))}</option>`).join("");
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-ouvre]"); if (!b) return;
+    const f = document.querySelector(`form.ecrire[data-cle="${CSS.escape(b.dataset.ouvre)}"]`);
+    f.hidden = !f.hidden; if (!f.hidden) f.querySelector("textarea").focus();
+  });
+  let base = null;
+  const indispo = "Enregistrement indisponible ici : écris-le dans la feuille de route.";
+  const infos = t => document.querySelectorAll("form.ecrire .info").forEach(i => { i.textContent = t; });
+  const minuteur = setTimeout(() => { if (!base) infos(indispo); }, 10000);
+  const montrer = docs => {
+    document.querySelectorAll("[data-notes]").forEach(z => { z.innerHTML = ""; });
+    docs.sort((a, b) => (a.quand || 0) - (b.quand || 0)).forEach(n => {
+      const zone = document.querySelector(`[data-notes="${CSS.escape(n.cle || "")}"]`); if (!zone) return;
+      const p = document.createElement("p"); p.className = "note";
+      const s = document.createElement("small"); s.textContent = (n.date || "") + (n.point ? " · " + n.point : "") + (n.lu ? " · lu et rangé par Claude" : " · pas encore lu");
+      p.append(s, document.createTextNode(n.texte || "")); zone.append(p);
+    });
+  };
+  (typeof claude !== "undefined" ? claude.use("db") : Promise.resolve(null)).then(db => {   // Hors de claude.ai : pas de base.
+    clearTimeout(minuteur);
+    if (!db) { infos(indispo); return; }
+    base = db;
+    db.collection("notes").onSnapshot(s => montrer(s.docs.map(d => d.data())), () => {});
+  });
+  document.addEventListener("submit", e => {
+    const f = e.target.closest("form.ecrire"); if (!f) return;
+    e.preventDefault();
+    const info = f.querySelector(".info"), zone = f.querySelector("textarea"), bouton = f.querySelector("button[type=submit]");
+    if (!base) { info.textContent = indispo; return; }
+    const texte = zone.value.trim(); if (!texte) { info.textContent = "Écris quelque chose d'abord."; return; }
+    const quand = Date.now(), date = new Date().toLocaleString("fr-FR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
+    const choix = f.querySelector("select"), donnees = {page: "equipe", cle: f.dataset.cle, titre: f.dataset.titre, texte, date, quand, lu: false};
+    if (choix) donnees.point = choix.value;                       // Le numéro du point commenté (journal).
+    bouton.disabled = true; info.textContent = "Envoi…";
+    base.doc("notes/" + f.dataset.cle + "-" + quand).set(donnees)
+      .then(() => { zone.value = ""; info.textContent = "✓ Envoyé : Claude le lira."; })
+      .catch(() => { info.textContent = "Envoi impossible : réessaie plus tard."; })
+      .finally(() => { bouton.disabled = false; });
+  });
+}
+const VUES = D.site ? ["testeurs", "journal", "rapports"] : ["testeurs", "journal"];
+const ouvrir = () => {
+  const v = VUES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "testeurs";
+  VUES.concat("rapports").forEach(n => document.getElementById("v-" + n).classList.toggle("ici", n === v));
+  document.querySelectorAll(".onglets a[href^='#']").forEach(a => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + v));
+};
+window.addEventListener("hashchange", ouvrir);
+ouvrir();
 document.getElementById("pied").textContent = `Page en lecture seule, tenue par Issouf et Claude. Mise à jour le ${D.fabrique}.`;
 }
 </script>

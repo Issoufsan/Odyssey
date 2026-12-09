@@ -216,7 +216,7 @@ const montrerNotes = docs => {
     p.append(s, document.createTextNode(n.texte || '')); zone.append(p);
   });
 };
-claude.use('db').then(db => {
+(typeof claude !== 'undefined' ? claude.use('db') : Promise.resolve(null)).then(db => {   // Hors de claude.ai : pas de base.
   clearTimeout(minuteur);
   if (!db) { formulaires().forEach(f => { f.querySelector('.etat').textContent = indispo; }); return; }
   base = db;
