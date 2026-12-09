@@ -6,6 +6,8 @@
 # l'onglet « Rapports par personne » et des boutons « Commenter » (base du site, collection « notes » : Claude les lit
 # à chaque séance). Les testeurs n'ont que TABLEAU_EQUIPE.html, sans les rapports des autres.
 # Lancer : python outils/fabriquer_equipe.py
+import sys as _sys; _sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))   # (Pour trouver animations.py.)
+from animations import animer       # Les animations communes aux 3 sites.
 import datetime                     # La date de fabrication.
 import json                         # Pour mettre les données dans la page.
 import re                           # Pour lire les tableaux du fichier.
@@ -324,7 +326,7 @@ def main() -> None:
     for zones in list(donnees["zones"].values()) + [donnees["libres"]]:   # Et sur les cartes des pages (dépliable).
         for z in zones:
             z["guide"] = en_html(guide_de(z["quoi"], guides)[1])
-    vers_page = lambda d: modele.replace("/*DONNEES*/null", json.dumps(d, ensure_ascii=False).replace("</", "<\\/"))   # « </ » couperait la balise <script>.
+    vers_page = lambda d: animer(modele.replace("/*DONNEES*/null", json.dumps(d, ensure_ascii=False).replace("</", "<\\/")))   # « </ » couperait la balise <script>.
     COPIE.write_text(vers_page(donnees), encoding="utf-8")       # Pour les testeurs : ouvert dans leur navigateur.
     SITE.parent.mkdir(parents=True, exist_ok=True)
     SITE.write_text(vers_page(dict(donnees, site=True, odyssey=LIEN_ODYSSEY, rapports=lire_rapports())), encoding="utf-8")

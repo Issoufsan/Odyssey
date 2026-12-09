@@ -4,6 +4,8 @@
 # Les maquettes sont dessinées ici en HTML (taille d'écran du jeu : 960 x 540), avec les VRAIS sprites du jeu.
 # Lancer : python outils/fabriquer_choix.py   → écrit outils/choix_site/ (index.html + images/), que Claude publie.
 # Pour ajouter un choix : écrire ses maquettes (fonctions « maquette_... »), puis l'ajouter dans PAGES plus bas.
+import sys as _sys; _sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))   # (Pour trouver animations.py.)
+from animations import animer       # Les animations communes aux 3 sites.
 import glob                         # Pour trouver les calques du héros.
 import html                         # Pour protéger les textes (< > &).
 import math                         # Pour placer les boutons de la roue.
@@ -1576,7 +1578,7 @@ def fabriquer() -> None:
     corps += f'<section class="vue" id="v-passes"><h2 class="titre">Choix passés</h2><p class="grand">Le détail complet est dans docs/DECISIONS.md.</p>{passes}</section>'
     modele = (Path(__file__).resolve().parent / "choix_modele.html").read_text(encoding="utf-8")
     page = modele.replace("<!--NAV-->", nav).replace("<!--CORPS-->", corps).replace("<!--SUIVI-->", LIEN_SUIVI)
-    (SORTIE / "index.html").write_text(page, encoding="utf-8")
+    (SORTIE / "index.html").write_text(animer(page), encoding="utf-8")   # (Avec les animations communes.)
     print("Site des choix fabriqué :", SORTIE)
 
 

@@ -5,6 +5,8 @@
 # Les commentaires et ajouts d'Issouf vont dans la base du site (collection « notes ») : Claude les lit
 # à chaque séance (db_list, slug 799ac189-9139-4dc7-903a-2b4129eb99a0), les range, puis met « lu » à vrai.
 # Lancer : python outils/fabriquer_suivi.py   (la mise en page est dans outils/suivi_modele.html)
+import sys as _sys; _sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))   # (Pour trouver animations.py.)
+from animations import animer       # Les animations communes aux 3 sites.
 import datetime                     # La date de fabrication.
 import html                         # Pour protéger le texte dans la page (< > &).
 import json                         # Pour écrire les données dans la page.
@@ -212,7 +214,7 @@ def fabriquer() -> None:
     }
     modele = lire(Path(__file__).resolve().parent / "suivi_modele.html")          # La mise en page.
     page = modele.replace("/*DONNEES*/null", json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/"))
-    (SORTIE / "index.html").write_text(page, encoding="utf-8")
+    (SORTIE / "index.html").write_text(animer(page), encoding="utf-8")   # (Avec les animations communes.)
     print("Site fabriqué :", SORTIE, "|", sum(len(v) for v in donnees["images"].values()), "images")
 
 
