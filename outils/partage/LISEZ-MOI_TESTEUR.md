@@ -12,26 +12,27 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
    winget install GodotEngine.GodotEngine
    ```
 3. **Accepter l'invitation GitHub** : ouvre l'e-mail d'invitation GitHub et clique sur le bouton **Accept**.
-
 4. **Lancer `Installer.bat`** : place `Installer.bat` dans le dossier où tu veux installer le jeu, puis double-clique dessus.
    - La 1re fois, une fenêtre GitHub te demande de te connecter : connecte-toi avec ton compte GitHub.
-   - Il te demande ton **prénom** (~~yanis, denis ou nassim~~ #* il pourrait avoir d'autre collab) : il choisit ton fichier de rapport.
-   - Un dossier `Odyssey_Collab #* Renomer à au meme nom que Odyssey_stable` est créé avec le jeu et tes boutons `Jouer.bat` et `Envoyer_rapport.bat`.
+   - Il te demande ton **prénom** : il choisit ton fichier de rapport. Si ton prénom n'est pas reconnu, demande à Issouf de t'ajouter.
+   - Un dossier **`Odyssey_Stable`** est créé, avec le jeu et tes boutons `Jouer.bat` et `Envoyer_rapport.bat`.
 
 ---
 
 ## 2. À faire À CHAQUE FOIS (tester et envoyer un rapport)
 
-1. **Jouer** : ouvre le dossier `~~~~Odyssey_Collab~~~~` et double-clique sur **`Jouer.bat`**.
+1. **Jouer** : ouvre le dossier `Odyssey_Stable` et double-clique sur **`Jouer.bat`**.
    - Il télécharge automatiquement la dernière version stable du jeu, puis lance Odyssey.
-2. **Écrire ton rapport** : ouvre **ton fichier `rapports\<ton prénom>.md`~~** (ex. `rapports\denis.md`)~~ et écris dedans. Tes zones de test et les nouveautés à tester sont dans `TABLEAU_EQUIPE.md` (à lire seulement). #* mieux vaut lui dire de ouvrir le navigateur, vu c'est plus simple à lire et moins casse tète?. Ce fichier est surtout la source d'info de la page. l'un se met à jour plus que l'autre?
+   - **La 1re fois**, la préparation dure 5 à 10 minutes et des lignes défilent dans la fenêtre noire : c'est normal, ne la ferme pas.
+2. **Voir ce que tu dois tester** : double-clique sur **`TABLEAU_EQUIPE.html`** (dans le même dossier). Il s'ouvre dans ton navigateur : tes bacs à sable, ce qu'il y a de nouveau à tester, et tous les rapports de l'équipe.
+3. **Écrire ton rapport** : ouvre **ton fichier `rapports\<ton prénom>.md`** et écris dedans.
    - Pour chaque remarque ou bug, utilise ce format court :
      - **Où :** le lieu, la carte ou le menu
      - **Ce que j'ai fait :** les actions réalisées
      - **Ce que je vois :** ce qui s'est passé à l'écran
      - **Ce que j'attendais :** ce qui aurait dû se passer
-   - Si tu veux joindre des captures d'écran ou vidéos, mets-les dans **`rapports_medias/<ton prénom>/`** (ex. `~~rapports_medias/denis~~/`). #* expliquer que si les captures ne sont pas deplacés, tu ne pourras pas avoir accés, car ils sont en local chez eux.
-3. **Envoyer ton rapport** : double-clique sur **`Envoyer_rapport.bat`**. 
+   - **Captures d'écran et vidéos** : **déplace-les** dans le dossier **`rapports_medias\<ton prénom>\`**, puis écris leur nom dans ton rapport. ⚠️ Une capture laissée ailleurs (Bureau, dossier Images…) reste sur ton PC : **personne d'autre ne pourra la voir**. Taille maximale : 90 Mo par fichier.
+4. **Envoyer ton rapport** : enregistre ton fichier (Ctrl+S), puis double-clique sur **`Envoyer_rapport.bat`**.
 
 ---
 
@@ -41,10 +42,8 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
 
 ## 3. Lire les réponses de l'équipe
 
-- **Le tableau de l'équipe** (qui teste quoi, à tester, tous les rapports et ce qu'ils sont devenus) : double-clique sur **`TABLEAU_EQUIPE.html`**, dans le dossier du jeu (il s'ouvre dans ton navigateur et se met à jour à chaque `Jouer.bat`).
-
-- Les réponses sont ajoutées **juste sous tes points**, sur des lignes qui commencent par **`→`**.
-- Tu les verras automatiquement la prochaine fois que tu lanceras **`Jouer.bat`**.
+- **`TABLEAU_EQUIPE.html`** : chaque rapport, son numéro (#1, #2…), sa gravité, qui l'a pris en compte, quand, et ce qu'il est devenu. Il se met à jour à chaque `Jouer.bat`.
+- Les réponses détaillées sont ajoutées **juste sous tes points**, dans ton fichier, sur des lignes qui commencent par **`→`**.
 
 ---
 
@@ -61,15 +60,13 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
 
 ## 5. Règle importante
 
-- **Ne modifie aucun autre fichier** du projet (touche seulement à ton fichier `rapports/<ton prénom>.md` et à ton dossier `rapports_medias/<ton prénom>/`).
+- **Ne modifie aucun autre fichier** du projet : seulement ton fichier `rapports\<ton prénom>.md` et ton dossier `rapports_medias\<ton prénom>\`. Les autres changements sont effacés à la prochaine mise à jour.
 
 ---
 
-## 6. Si un fichier `.bat` affiche une erreur
+## 6. Si un bouton (`.bat`) affiche une erreur
 
-1. **Ne ferme pas tout de suite** : lis le message affiché dans la fenêtre noire (par exemple : Git ou Godot 4.7 introuvable, invitation GitHub non acceptée, pas d'Internet).
-2. Vérifie que :
-   - tu es bien connecté à Internet ;
-   - **Git** et **Godot 4.7** sont bien installés ;
-   - tu as bien accepté l'invitation GitHub et connecté ton compte.
-3. Si l'erreur continue, fais une photo ou capture d'écran du message et envoie-la à Issouf.
+1. **Ne ferme pas tout de suite** : la fenêtre explique le problème (`[ERREUR] ...`) et attend que tu appuies sur une touche.
+2. Les boutons réparent seuls les problèmes connus (mise à jour coupée en plein milieu, fichiers modifiés par Godot…). **Ton rapport n'est jamais effacé** : s'il n'a pas pu partir, relance `Envoyer_rapport.bat` plus tard.
+3. Vérifie : Internet, **Git** et **Godot 4.7** installés, invitation GitHub acceptée et compte connecté.
+4. Si l'erreur continue : envoie à Issouf **une photo de la fenêtre** et le fichier **`journal_boutons.txt`** (dans le dossier du jeu : il note tout ce que les boutons ont fait).

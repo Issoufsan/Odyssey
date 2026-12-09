@@ -1,28 +1,49 @@
 @echo off
 rem Jouer.bat (testeur) : met le jeu a jour avec la derniere version STABLE, puis le lance.
+rem Ne s'arrete jamais sans explication : en cas de souci, on joue avec la version deja la.
+title Odyssey - Jouer
 cd /d "%~dp0"
-rem 1) Qui es-tu ? (demande une seule fois, puis retenu)
-call outils\partage\Mon_nom.bat
-if not defined NOM (pause & exit /b 1)
-rem Le tableau commun (TABLEAU_EQUIPE.md et .html) est en lecture seule : on efface tes changements dedans.
-git checkout -- TABLEAU_EQUIPE.md TABLEAU_EQUIPE.html >nul 2>nul
-rem 2) Range d'abord ton rapport (sinon la mise a jour pourrait le bloquer).
-git add "rapports/%NOM%.md" "rapports_medias/%NOM%" >nul 2>nul
-git commit -q -m "Rapport de %NOM% (brouillon)" >nul 2>nul
-rem 3) Prend la derniere version stable ; ton fichier se fusionne tout seul (ton texte et les reponses sont gardes).
-git pull -q --no-rebase --no-edit origin stable || echo (Pas de mise a jour : pas d'Internet ? On joue avec la version actuelle.)
-rem 3b) Remet a jour les autres boutons et le guide (Jouer.bat lui-meme : avec Mettre_a_jour.bat).
-copy /y "outils\partage\Envoyer_rapport.bat" "Envoyer_rapport.bat" >nul 2>nul
-copy /y "outils\partage\Mettre_a_jour.bat" "Mettre_a_jour.bat" >nul 2>nul
-copy /y "outils\partage\LISEZ-MOI_TESTEUR.md" "LISEZ-MOI_TESTEUR.md" >nul 2>nul
-rem 4) Cherche Godot 4.7 (installe avec : winget install GodotEngine.GodotEngine).
+set "BOUTON=Jouer"
+echo [1/4] Verifications...
+call outils\partage\Verifier.bat
+if errorlevel 1 goto erreur
+echo [2/4] Mise a jour du jeu (derniere version stable)...
+rem Range ton rapport (pour ne jamais le perdre), puis remet les autres fichiers comme a l'origine
+rem (Godot en modifie parfois tout seul, et ca bloquait la mise a jour).
+git add "rapports/%NOM%.md" "rapports_medias/%NOM%" >>"%JOURNAL%" 2>&1
+git diff --cached --quiet || git commit -q -m "Rapport de %NOM% (brouillon)" >>"%JOURNAL%" 2>&1
+git reset -q --hard HEAD >>"%JOURNAL%" 2>&1
+git pull -q --no-rebase --no-edit origin stable >>"%JOURNAL%" 2>&1
+if errorlevel 1 (
+  if exist ".git\MERGE_HEAD" git merge --abort >>"%JOURNAL%" 2>&1
+  echo      Pas de mise a jour cette fois ^(Internet ? acces GitHub ?^). On joue avec la version actuelle.
+) else (
+  echo      A jour.
+)
+rem Remet a jour les autres boutons et le guide (Jouer.bat lui-meme : avec Mettre_a_jour.bat).
+for %%B in (Envoyer_rapport.bat Mettre_a_jour.bat LISEZ-MOI_TESTEUR.md) do copy /y "outils\partage\%%B" "%%B" >nul 2>nul
+echo [3/4] Recherche de Godot 4.7...
 set "GODOT="
 for /d %%D in ("%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine*") do for %%F in ("%%D\Godot_v4.7*_win64.exe") do set "GODOT=%%F"
 if exist "%~dp0godot.exe" set "GODOT=%~dp0godot.exe"
-if not defined GODOT (echo Godot 4.7 introuvable. Installe-le : winget install GodotEngine.GodotEngine, ou mets godot.exe dans ce dossier. & pause & exit /b 1)
-rem 5) Refait la liste des scripts de Godot (sinon une nouvelle version peut refuser de demarrer).
-if not exist "%~dp0.godot\imported" echo PREMIERE FOIS : preparation des images et des sons (5 a 10 minutes). NE FERME PAS cette fenetre.
-if exist "%~dp0.godot\imported" echo Preparation du jeu (quelques secondes)...
-"%GODOT%" --headless --path "%~dp0." --editor --quit >nul 2>nul
-rem 6) Lance le jeu.
+if not defined GODOT (echo [ERREUR] Godot 4.7 introuvable. Installe-le : winget install GodotEngine.GodotEngine, ou mets godot.exe dans ce dossier. & echo godot introuvable>>"%JOURNAL%" & goto erreur)
+echo godot : %GODOT%>>"%JOURNAL%"
+echo [4/4] Preparation du jeu...
+if not exist "%~dp0.godot\imported" (
+  echo      PREMIERE FOIS : preparation des images et des sons, 5 a 10 minutes.
+  echo      Des lignes vont defiler : c'est normal. NE FERME PAS cette fenetre.
+  "%GODOT%" --headless --path "%~dp0." --editor --quit
+) else (
+  echo      Quelques secondes...
+  "%GODOT%" --headless --path "%~dp0." --editor --quit >>"%JOURNAL%" 2>&1
+)
+echo Lancement d'Odyssey. Bon jeu, %NOM% !
 start "" "%GODOT%" --path "%~dp0."
+timeout /t 3 >nul
+exit /b 0
+:erreur
+echo.
+echo Le jeu n'a pas pu etre lance. Si tu ne comprends pas pourquoi : envoie a Issouf
+echo une photo de cette fenetre ET le fichier journal_boutons.txt (dans ce dossier).
+pause
+exit /b 1
