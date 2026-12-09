@@ -36,7 +36,7 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
 
 ---
 
-**Si Issouf te dit « mets à jour »** : double-clique sur **`Mettre_a_jour.bat`** (il remet à jour le jeu et tes boutons ; tes rapports sont gardés).
+**Si Issouf te dit « mets à jour »** : double-clique sur **`Mettre_a_jour.bat`** (il remet à jour le jeu, et les fichiers `Jouer.bat`, `Envoyer_rapport.bat`, `Mettre_a_jour.bat` eux-mêmes ; tes rapports sont gardés).
 
 ---
 
@@ -67,7 +67,7 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
 3. **Jouer et envoyer ton rapport** : ouvre un terminal dans `Odyssey_Stable` et tes boutons sont les fichiers `.sh` (`Installer.sh` n'a mis que ceux-là dans ton dossier) :
    - Jouer : `bash Jouer.sh`
    - Envoyer ton rapport : `bash Envoyer_rapport.sh`
-   - Mettre à jour les boutons : `bash Mettre_a_jour.sh`
+   - Si Issouf te dit « mets à jour » : `bash Mettre_a_jour.sh` (remet à jour le jeu, et les fichiers `Jouer.sh`, `Envoyer_rapport.sh`, `Mettre_a_jour.sh` eux-mêmes ; tes rapports sont gardés)
 
 ---
 
