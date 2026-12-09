@@ -9,7 +9,7 @@ where git >nul 2>nul || (echo [ERREUR] Git n'est pas installe : https://git-scm.
 if exist "%DOSSIER%\project.godot" (echo Le jeu est deja installe ici : ouvre le dossier Odyssey_Stable et lance Jouer.bat. & pause & exit /b 0)
 if exist "%DOSSIER%" (echo [ERREUR] Un dossier Odyssey_Stable existe deja ici, mais il est incomplet : supprime-le, puis relance ce fichier. & goto erreur)
 echo [2/4] Connexion a GitHub (une fenetre peut te demander de te connecter)...
-git ls-remote -q https://github.com/Issoufsan/Odyssey.git stable >nul 2>nul || (echo [ERREUR] Acces refuse : as-tu accepte l'invitation GitHub (e-mail) et connecte ton compte ? Verifie aussi Internet. & goto erreur)
+git ls-remote -q https://github.com/Issoufsan/Odyssey.git stable >nul 2>nul || (echo [ERREUR] Acces refuse : as-tu accepte l'invitation GitHub par e-mail, et connecte ton compte ? Verifie aussi Internet. & goto erreur)
 echo [3/4] Telechargement du jeu (quelques minutes)...
 git clone -c core.longpaths=true --branch stable https://github.com/Issoufsan/Odyssey.git "%DOSSIER%" || (echo [ERREUR] Telechargement interrompu : supprime le dossier Odyssey_Stable, puis relance ce fichier. & goto erreur)
 cd /d "%DOSSIER%"
