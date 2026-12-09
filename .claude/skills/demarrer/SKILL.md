@@ -1,0 +1,25 @@
+---
+name: demarrer
+description: Odyssey — liste complète du DÉBUT DE SÉANCE, dans l'ordre, sans rien oublier (git, rapports des testeurs, Gemini, bases des 3 sites, Drive, notes #*, reprise). À utiliser au début de chaque séance sur Odyssey, après un /clear, ou quand l'utilisateur tape /demarrer.
+---
+
+# /demarrer : le début de séance, point par point
+
+Faire CHAQUE point, dans l'ordre. À la fin, donner à Issouf le petit résumé (point 9) avec ✅ ou « rien » pour chaque point : un point sauté se voit.
+
+1. **Le mode et la reprise** : lire `docs/REPRISE.md` (1re ligne : mode DUO ou AUTO, ce qui est en cours, ce qui attend Issouf).
+2. **Le script** : `sh outils/demarrer.sh`. Il donne : git (et les fichiers changés par Issouf : les lire avec `git diff`), la fusion des rapports des testeurs, le quota de Gemini, les notes `#*`, les nouveaux journaux d'erreurs, la version stable.
+3. **La feuille de route** : lire `FEUILLE_DE_ROUTE.md` EN ENTIER (partie 1 = demandes, partie 2 = réponses aux questions, `#*` partout). Répondre sous chaque point (→), puis ranger (décisions → haut de `docs/DECISIONS.md`, demandes finies → `archives/ARCHIVES.md`).
+4. **Les bases des 3 sites** (outil `db_list`, puis `lu: true` avec `db_write` une fois rangé) :
+   - Choix, slug `1db0fe13-4c75-48b6-91e9-091def8c3f32`, collection `reponses` : un document par page (`choix`, `remarque`) et `bug-<N>` (`choix`, `gravite`, `remarque`) → DECISIONS.md, « Choix passés » de `outils/fabriquer_choix.py`, gravité/état au tableau, ligne « Issouf : » de `A_VALIDER.md`.
+   - Odyssey, slug `799ac189-9139-4dc7-903a-2b4129eb99a0`, collection `notes` : ajouts et commentaires (`page`, `cle`, `texte`) → feuille de route, OBJECTIF_V1, bible ou DECISIONS.
+   - Équipe, slug `69f58b33-5b79-4eed-a015-a2037913ddec`, collection `notes` (`zones-<Prénom>`, `rapport-<Prénom>`, `journal` + `point`).
+5. **Le Drive** : `get_file_metadata` du Doc de l'histoire (id `1fprm7N_RHaqbl2_6U9QjkOX_In5YwIgHIlY61XPH2qg`). Si `modifiedTime` est plus récent que la date notée dans la reprise : lire et reporter dans la bible.
+6. **Chaque nouveau rapport de testeur** (fichiers vus au point 2) :
+   - un point numéroté (#N) en haut du journal de `TABLEAU_EQUIPE.md` pour CHAQUE remarque et CHAQUE erreur de ses journaux ;
+   - s'il change le jeu → `A_VALIDER.md` (ce qu'il dit, ce que je propose A/B/C, ligne « Issouf : ») ; sinon le traiter ;
+   - répondre sous son point (→) dans `rapports/<prénom>.md`, **au ton neutre** (jamais « Issouf décide » : « sera décidé », « la réponse arrivera ici ») ; ligne « ✅ Rapport du … pris en compte » en haut de ses points ; ses anciens points validés → `archives/rapports/<prénom>.md` ;
+   - vérifier qu'aucune réponse n'est en double après la fusion.
+7. **Les sites** : si le tableau, un rapport ou un choix a changé → `python outils/fabriquer_equipe.py`, `fabriquer_choix.py`, `fabriquer_suivi.py`, puis republier ce qui a changé (`outils/equipe_site/`, `outils/choix_site/`, `outils/suivi_site/`).
+8. **La reprise** : écrire en haut de `docs/REPRISE.md` la date, le mode, le quota de Gemini et son heure de remise à zéro (heure locale = UTC + 1), ce qui est fait, ce qui attend Issouf, la suite.
+9. **Le résumé à Issouf** : court, en phrases simples, une ligne par point (ce que j'ai trouvé, ce que j'ai fait, ce qui l'attend). Puis, en MODE DUO, lui demander par quoi on continue.

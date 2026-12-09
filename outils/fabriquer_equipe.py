@@ -17,6 +17,17 @@ MODELE = RACINE / "outils" / "equipe_modele.html"    # La mise en page (HTML + C
 COPIE = RACINE / "TABLEAU_EQUIPE.html"                # La même page dans le projet : les testeurs l'ouvrent d'un double-clic.
 SITE = RACINE / "outils" / "equipe_site" / "index.html"   # La version claude.ai (onglets en plus, commentaires).
 LIEN_ODYSSEY = "https://claude.ai/artifact/G1weQPMvvGGK3a1zAsMKgb"   # Le site principal « Odyssey ».
+GUIDES = RACINE / "docs" / "zones_de_test.md"         # Markdown → HTML (le texte est d'abord protégé : aucune balise ne passe).
+def en_html(md: str) -> str:
+    import html, markdown
+    return markdown.markdown(html.escape(md, quote=False)) if md else ""
+
+
+# Le guide détaillé de chaque zone (un « ## » par zone).
+HAUT = "<!-- DÉBUT : CE QUE TU DOIS TESTER (écrit par l'équipe, ne pas modifier) -->"   # Bornes du bloc du haut,
+HAUT_FIN = "<!-- FIN : CE QUE TU DOIS TESTER -->"
+BAS = "<!-- DÉBUT : TES ANCIENS RAPPORTS (déjà traités, ne pas modifier) -->"          # et du bloc du bas.
+BAS_FIN = "<!-- FIN : TES ANCIENS RAPPORTS -->"
 
 
 # Coupe une ligne de tableau Markdown « | a | b | » en cellules ["a", "b"].
@@ -35,6 +46,58 @@ def tableau(md: str, titre: str) -> list:
     partie = md.split(titre, 1)[1].split("\n## ", 1)[0]          # Le texte de la partie seulement.
     lignes = [l for l in partie.splitlines() if l.startswith("|")]
     return [cellules(l) for l in lignes[2:]]                      # Saute l'en-tête et la ligne « |---| ».
+
+
+# Le guide détaillé de chaque zone : {nom de la zone: texte Markdown}.
+def lire_guides() -> dict:
+    guides = {}
+    for bloc in ("\n" + GUIDES.read_text(encoding="utf-8")).split("\n## ")[1:] if GUIDES.exists() else []:
+        titre, _, corps = bloc.partition("\n")
+        guides[titre.strip()] = corps.strip()
+    return guides
+
+
+# Le guide qui va avec une zone du tableau (« 🎒 Grand menu (Tab) : sac… » → « Grand menu (Tab) »).
+def guide_de(zone: str, guides: dict) -> tuple:
+    for titre, corps in guides.items():
+        if titre.lower() in zone.lower():
+            return titre, corps
+    return zone, ""
+
+
+# Remplace le texte entre deux bornes (ou l'ajoute là où on le dit s'il n'y est pas encore).
+def poser_bloc(md: str, debut: str, fin: str, contenu: str, en_haut: bool) -> str:
+    bloc = debut + "\n" + contenu.strip() + "\n" + fin
+    if debut in md and fin in md:                                 # Déjà là : on le remplace.
+        return md.split(debut)[0] + bloc + md.split(fin, 1)[1]
+    if en_haut:                                                   # Juste sous le titre « # Rapport de … ».
+        titre, _, reste = md.partition("\n")
+        return titre + "\n\n" + bloc + "\n" + reste
+    return md.rstrip() + "\n\n" + bloc + "\n"                     # Tout en bas.
+
+
+# Écrit dans rapports/<prénom>.md : en HAUT ses tâches en détail, en BAS ses anciens rapports (copie des archives).
+def mettre_a_jour_rapports(donnees: dict, guides: dict) -> None:
+    for qui, zones in donnees["zones"].items():
+        fichier = RACINE / "rapports" / (qui.lower() + ".md")
+        if not fichier.exists() or qui == "Issouf":               # Issouf n'est pas testeur : ses notes restent telles quelles.
+            continue
+        nouveau = [x["quoi"] for x in donnees["a_tester"] if qui in x["qui"]]
+        haut = ["## 🎯 Ce que tu dois tester", ""]
+        haut += ["**Nouveau dans cette version (" + donnees["version"] + ") :**"] + ["- " + q for q in nouveau] + [""] if nouveau else []
+        for z in zones:                                           # Chaque zone, avec son guide détaillé.
+            titre, corps = guide_de(z["quoi"], guides)
+            haut += ["### " + z["quoi"] + (" (" + z["aller"] + ")" if z["aller"] else ""), "", corps or "(Guide détaillé bientôt.)", ""]
+        haut += ["## ✍️ Ton rapport", ""]
+        archive = RACINE / "archives" / "rapports" / (qui.lower() + ".md")
+        anciens = archive.read_text(encoding="utf-8").partition("\n")[2].strip() if archive.exists() else ""
+        if anciens and not anciens.startswith(("-", "#", ">", "→")):  # 1er paragraphe = l'explication pour l'équipe : on l'enlève.
+            anciens = anciens.split("\n\n", 1)[1].strip() if "\n\n" in anciens else ""
+        bas = "## 📁 Tes anciens rapports (déjà traités)\n\n" + (anciens or "(Aucun pour l'instant.)")
+        md = fichier.read_text(encoding="utf-8")
+        md = poser_bloc(md, HAUT, HAUT_FIN, "\n".join(haut), en_haut=True)
+        md = poser_bloc(md, BAS, BAS_FIN, bas, en_haut=False)
+        fichier.write_text(md, encoding="utf-8")
 
 
 # Lit tout ce que le site affiche.
@@ -82,6 +145,11 @@ def lire_rapports() -> dict:
 def main() -> None:
     modele = MODELE.read_text(encoding="utf-8")
     donnees = lire()
+    guides = lire_guides()
+    mettre_a_jour_rapports(donnees, guides)                       # Le détail des tâches dans le fichier de chaque testeur.
+    for zones in donnees["zones"].values():                       # Et sur les cartes des pages (dépliable).
+        for z in zones:
+            z["guide"] = en_html(guide_de(z["quoi"], guides)[1])
     vers_page = lambda d: modele.replace("/*DONNEES*/null", json.dumps(d, ensure_ascii=False).replace("</", "<\\/"))   # « </ » couperait la balise <script>.
     COPIE.write_text(vers_page(donnees), encoding="utf-8")       # Pour les testeurs : ouvert dans leur navigateur.
     SITE.parent.mkdir(parents=True, exist_ok=True)

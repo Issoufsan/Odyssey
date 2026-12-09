@@ -26,8 +26,9 @@ preparer() {   # $1 = dossier de la copie, $2 = nom de son dossier de sauvegarde
 
 # 0) Le tableau de l'équipe (TABLEAU_EQUIPE.html, que les testeurs ouvrent) suit toujours TABLEAU_EQUIPE.md.
 python outils/fabriquer_equipe.py > /dev/null 2>&1
-if [ -n "$(git status --porcelain TABLEAU_EQUIPE.html)" ] && [ "$(git status --porcelain | grep -vc 'TABLEAU_EQUIPE.html')" = "0" ]; then
-  git add TABLEAU_EQUIPE.html && git commit -q -m "Tableau de l'équipe (page) à jour" && VERSION=$(git rev-parse --short HEAD)
+# (Il écrit aussi le détail des tâches dans rapports/<prénom>.md : ces fichiers-là peuvent changer en même temps.)
+if [ -n "$(git status --porcelain TABLEAU_EQUIPE.html rapports/)" ] && [ "$(git status --porcelain | grep -v -e 'TABLEAU_EQUIPE.html' -e ' rapports/' -c)" = "0" ]; then
+  git add TABLEAU_EQUIPE.html rapports/ && git commit -q -m "Tableau de l'équipe et tâches des testeurs à jour" && VERSION=$(git rev-parse --short HEAD)
 fi
 
 # 1) VÉRIFICATION ici, dans Odyssey : seulement si tout est enregistré (sinon les tests verraient un travail en cours de Gemini).
