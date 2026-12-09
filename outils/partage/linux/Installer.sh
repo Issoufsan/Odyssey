@@ -29,11 +29,25 @@ if [ -e "$DOSSIER" ]; then # Si un dossier Odyssey_Stable existe deja mais sans 
 fi
 
 echo "[2/4] Connexion a GitHub (une invite peut te demander de te connecter)..." # Etape 2 : test d'acces a GitHub.
-if ! git ls-remote -q https://github.com/Issoufsan/Odyssey.git stable >/dev/null 2>&1; then # Teste la connexion a la branche stable sur GitHub.
-	echo "[ERREUR] Acces refuse : as-tu accepte l'invitation GitHub (e-mail) et connecte ton compte ? Verifie aussi Internet." # Explique les causes probables.
+if command -v gh >/dev/null 2>&1; then # GitHub CLI installe : il sert de connexion pour Git.
+	gh auth status >/dev/null 2>&1 || gh auth login --hostname github.com --git-protocol https --web || true # Pas connecte : connexion par le navigateur.
+	gh auth setup-git >/dev/null 2>&1 || true # Dit a Git d'utiliser cette connexion.
+fi
+if ! SORTIE=$(GIT_TERMINAL_PROMPT=0 git ls-remote -q https://github.com/Issoufsan/Odyssey.git stable 2>&1); then # Teste l'acces, sans jamais demander de mot de passe.
+	echo "[ERREUR] GitHub refuse l'acces. Message de Git :" # Montre la vraie cause.
+	echo "$SORTIE" | tail -3 # Les dernieres lignes de l'erreur de Git.
+	if ! command -v gh >/dev/null 2>&1; then # Cause la plus probable sous Linux : pas de connexion GitHub.
+		echo "" # Ligne vide.
+		echo "Sous Linux, il faut se connecter a GitHub une fois (GitHub refuse les mots de passe) :" # Explique.
+		echo "  sudo apt install gh" # Installe GitHub CLI.
+		echo "  gh auth login      (GitHub.com, HTTPS, Yes, Login with a web browser)" # Connexion par le navigateur.
+		echo "  gh auth setup-git" # Relie Git a cette connexion.
+		echo "puis relance : bash Installer.sh" # Et recommencer.
+	else # gh est la mais l'acces est refuse.
+		echo "Verifie : invitation GitHub acceptee AVEC LE MEME COMPTE que celui de 'gh auth status', et Internet." # Autre cause.
+	fi
 	erreur # Termine en erreur.
 fi
-
 echo "[3/4] Telechargement du jeu (quelques minutes)..." # Etape 3 : clonage du depot.
 if ! git clone --branch stable https://github.com/Issoufsan/Odyssey.git "$DOSSIER"; then # Clone la branche stable dans Odyssey_Stable.
 	echo "[ERREUR] Telechargement interrompu : supprime le dossier Odyssey_Stable, puis relance ce fichier." # Explique comment reprendre proprement.
