@@ -87,7 +87,9 @@ def mettre_a_jour_rapports(donnees: dict, guides: dict) -> None:
         haut = ["## 🎯 Ce que tu dois tester", ""]
         haut += ["**Nouveau dans cette version (" + donnees["version"] + ") :**"] + ["- " + q for q in nouveau] + [""] if nouveau else []
         act = donnees.get("activite", {}).get(qui)                # Des zones reprises cette semaine ?
-        if act and act["retirees"]:
+        if act and act.get("nouveau"):
+            haut += ["> 👋 **Bienvenue !** Tes zones arrivent après ton **premier rapport** : joue, écris ici ce que tu remarques (même peu), puis lance `Envoyer_rapport`. Ça vérifie aussi que tout marche chez toi. En attendant, teste les **zones libres** (détail dans `TABLEAU_EQUIPE.html`) : " + " · ".join(z["quoi"] for z in donnees.get("libres", [])) + ".", ""]
+        elif act and act["retirees"] and act["jours"] >= 7:
             haut += [f"> ⏸️ **Pas de rapport depuis {act['jours']} jours** : " + ("tu es **en pause**" if act["pause"] else "des zones t'ont été reprises")
                      + " (" + " ; ".join(r["quoi"] + " → " + r["vers"] for r in act["retirees"]) + "). Envoie un rapport : elles reviennent à la prochaine version.", ""]
         for z in zones:                                           # Chaque zone, avec son guide détaillé.
@@ -172,6 +174,8 @@ def historique_versions() -> list:
 # On compte à partir du 09/12 pour tout le monde (même les nouveaux). Issouf peut l'empêcher pour quelqu'un :
 # ligne « **Garder ses zones :** Prénom, Prénom » de TABLEAU_EQUIPE.md (réglée depuis son site Équipe).
 DEBUT_COMPTE = datetime.date(2026, 12, 9)
+MAX_ZONES = 3                                       # Au plus 3 zones par testeur (Issouf à part), décision du 09/12.
+# Un NOUVEAU testeur (aucun rapport envoyé) n'a pas de zone : il les reçoit après son 1er rapport (qui vérifie aussi que tout marche chez lui).
 
 
 # Le jour (date) du dernier envoi d'un testeur, ou None s'il n'a jamais rien envoyé.
@@ -186,25 +190,30 @@ def date_envoi(qui: str):
 def repartir(zones: dict, garder: list, aujourdhui=None) -> tuple:
     aujourdhui = aujourdhui or datetime.date.today()
     testeurs = [q for q in zones if q != "Issouf"]                  # Issouf organise : il ne perd ni ne reçoit rien.
-    depuis = {q: max(date_envoi(q) or DEBUT_COMPTE, DEBUT_COMPTE) for q in testeurs}
-    jours = {q: (aujourdhui - depuis[q]).days for q in testeurs}
+    envoi = {q: date_envoi(q) for q in testeurs}                     # Le jour de son dernier rapport (None : jamais).
+    jours = {q: (aujourdhui - max(envoi[q] or DEBUT_COMPTE, DEBUT_COMPTE)).days for q in testeurs}
     activite, nouvelles, a_donner, libres = {}, {q: [dict(z) for z in zs] for q, zs in zones.items()}, [], []
     for q in testeurs:
-        garde = q in garder
+        garde, nouveau = q in garder, envoi[q] is None               # Nouveau = jamais envoyé de rapport (09/12).
         n = len(nouvelles[q])
-        perte = 0 if garde else (n if jours[q] >= 21 else min(jours[q] // 7, max(n - 1, 0)))   # Combien il en perd.
-        retirees = nouvelles[q][n - perte:] if perte else []         # Les dernières de sa liste.
-        nouvelles[q] = nouvelles[q][:n - perte]
-        activite[q] = {"jours": jours[q], "retirees": [], "pause": perte > 0 and perte == n, "garde": garde}
-        a_donner += [(q, z) for z in retirees]
-    for de, z in a_donner:                                           # Chaque zone retirée va au plus actif.
-        actifs = [q for q in testeurs if jours[q] < 7 and not activite[q]["pause"]]
+        if nouveau:                                                  # Ses zones arrivent après son 1er rapport.
+            perte, raison = n, f"{q} n'a pas encore envoyé son premier rapport"
+        else:
+            perte = 0 if garde else (n if jours[q] >= 21 else min(jours[q] // 7, max(n - 1, 0)))   # Combien il en perd.
+            raison = f"pas de rapport de {q} depuis {jours[q]} jours"
+        trop = max(0, n - perte - MAX_ZONES)                         # Au plus 3 zones par testeur.
+        retirees = nouvelles[q][n - perte - trop:]                   # Les dernières de sa liste.
+        nouvelles[q] = nouvelles[q][:n - perte - trop]
+        activite[q] = {"jours": jours[q], "retirees": [], "pause": not nouveau and perte > 0 and perte == n, "garde": garde, "nouveau": nouveau}
+        a_donner += [(q, z, raison if k < perte else f"{q} a déjà {MAX_ZONES} zones") for k, z in enumerate(reversed(retirees))]
+    for de, z, raison in a_donner:                                   # Chaque zone retirée va au plus actif qui a de la place.
+        actifs = [q for q in testeurs if jours[q] < 7 and not activite[q]["nouveau"] and not activite[q]["pause"] and len(nouvelles[q]) < MAX_ZONES and q != de]
         vers = min(actifs, key=lambda q: (jours[q], len(nouvelles[q]))) if actifs else ""
         activite[de]["retirees"].append({"quoi": z["quoi"], "vers": vers or "libre"})
         if vers:
-            nouvelles[vers].append(dict(z, recue_de=de, raison=f"reprise à {de} : pas de rapport depuis {jours[de]} jours"))
+            nouvelles[vers].append(dict(z, recue_de=de, raison="reprise : " + raison))
         else:
-            libres.append(dict(z, recue_de=de, raison=f"reprise à {de} ; personne d'actif cette semaine : chacun peut la tester"))
+            libres.append(dict(z, recue_de=de, raison=raison + " ; personne n'a de place : chacun peut la tester"))
     return nouvelles, activite, libres
 
 

@@ -14,7 +14,7 @@
 | 1 | `rapports/<p>.md` | copie de `rapports/abd.md`, prénom remplacé (les prénoms acceptés à l'installation = ces fichiers) |
 | 2 | `rapports_medias/<p>/.gitkeep` | son dossier d'images (le `.gitignore` laisse passer tout dossier de prénom, sauf `issouf/` et `historique/` : rien à y toucher) |
 | 3 | `archives/rapports/<p>.md` | ses anciens rapports (copie de `archives/rapports/abd.md`) |
-| 4 | `TABLEAU_EQUIPE.md` | ligne du tableau du haut ; ses zones dans « QUI TESTE QUOI » (prises aux autres, marquées à valider) ; phrase de rotation ; « première partie » dans « À TESTER » |
+| 4 | `TABLEAU_EQUIPE.md` | ligne du tableau du haut ; ses zones prévues dans « QUI TESTE QUOI » (3 au plus : il les reçoit tout seul après son **premier rapport**, en attendant il teste les zones libres) ; phrase de rotation ; « première partie » dans « À TESTER » |
 | 5 | `outils/equipe_modele.html` | sa couleur (`COUL`) et sa place dans la rotation (`ROUE`) |
 | 6 | `CLAUDE.md` | la liste des fichiers de `rapports/` (point 0) |
 | 7 | `python outils/fabriquer_equipe.py` | refait `TABLEAU_EQUIPE.html` |

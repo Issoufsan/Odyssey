@@ -54,22 +54,6 @@
 
 **C'est un bug si :** Le « ! » du Messager reste caché derrière le toit ; `essai 1` à `9` n'affiche rien sur le héros ; les bulles restent bloquées indéfiniment.
 
-### 🏠 Intérieur (aller bac interieur)
-
-**Y aller :** `F3` puis entre dans la maison « Intérieur de test » (`E` sur la porte), ou `²` puis `aller bac interieur`.
-
-**À faire :**
-
-1. Parle à la marchande derrière le comptoir (`E`) pour vérifier que le comptoir ne bloque pas le dialogue.
-2. Approche-toi du placard / bibliothèque au fond à droite et appuie sur `E` pour lire.
-3. Approche-toi du lit en bas à droite, appuie sur `E` et teste « Oui » puis « Non ».
-4. Essaie de marcher contre les murs et les meubles pour vérifier les collisions.
-5. Place-toi devant la porte en bas et appuie sur `E` pour ressortir dehors.
-
-**Tu dois voir :** On parle à la marchande à travers le comptoir ; la bibliothèque affiche un texte ; le lit propose de dormir (Oui / Non) ; la porte ramène devant la maison dehors.
-
-**C'est un bug si :** Tu ne peux pas parler à la marchande derrière le comptoir ; tu traverses un mur ou un meuble ; la porte de sortie te bloque ou te téléporte au mauvais endroit.
-
 ## ✍️ Ton rapport
 
 Pour chaque point : où, ce que tu as fait, ce que tu vois, ce que tu attendais, et la **version** (en bas du menu Échap, ex. « v0.1.0 (mise à jour 47) »).
