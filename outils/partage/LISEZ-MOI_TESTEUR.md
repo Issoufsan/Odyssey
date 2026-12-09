@@ -95,7 +95,7 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
 
 ---
 
-## 6. Si un bouton (`.bat`) affiche une erreur
+## 6. Si `Jouer`, `Envoyer_rapport` ou `Mettre_a_jour` affiche une erreur
 
 1. **Ne ferme pas tout de suite** : la fenêtre explique le problème (`[ERREUR] ...`) et attend que tu appuies sur une touche.
 2. Les fichiers `Jouer`, `Envoyer_rapport` et `Mettre_a_jour` réparent seuls les problèmes connus (mise à jour coupée en plein milieu, fichiers modifiés par Godot…). **Ton rapport n'est jamais effacé** : s'il n'a pas pu partir, relance `Envoyer_rapport.bat` plus tard.
