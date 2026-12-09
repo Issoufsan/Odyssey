@@ -171,6 +171,7 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
 @media(max-width:900px){.trois{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.tete{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--bord)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--doux);font:400 13px Inter,sans-serif;text-align:left}}
 @media(prefers-reduced-motion:no-preference){.carte{transition:transform .15s}.carte:hover{transform:translateY(-3px)}.carte-fleche{transition:transform .15s}} /* Anime aussi la rotation de la flèche si les animations ne sont pas réduites. */
+.onglets{transition:transform .25s ease}.onglets.cachee{transform:translateY(-100%)}@media(prefers-reduced-motion:reduce){.onglets{transition:none}}
 </style>
 </head>
 <body>
@@ -601,6 +602,19 @@ window.addEventListener("hashchange", ouvrir);
 ouvrir();
 document.getElementById("pied").textContent = `Page en lecture seule, tenue par l'équipe. Mise à jour le ${D.fabrique}.`;
 }
+// La barre du haut : cachée quand on descend, revient dès qu'on remonte (comme le site des choix).
+(() => {
+  const barre = document.querySelector('.onglets');
+  let dernierY = window.scrollY;
+  const seuil = barre.getBoundingClientRect().bottom + window.scrollY;   // Le bas de la barre au départ (offsetTop bouge quand elle colle).
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    if (Math.abs(y - dernierY) < 6) return;                  // Ignorer les tout petits mouvements.
+    barre.classList.toggle('cachee', y > dernierY && y > seuil);
+    dernierY = y;
+  }, {passive: true});
+  barre.addEventListener('focusin', () => barre.classList.remove('cachee'));   // Au clavier : la barre revient.
+})();
 </script>
 </body>
 </html>
