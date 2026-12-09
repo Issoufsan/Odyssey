@@ -81,3 +81,4 @@ preparer "$STABLE" "Odyssey_Stable" || { noter "⚠️ $VERSION : copie stable i
 noter "mise à jour $MAJ (jeu $JEU) → $VERSION ($LIGNE)"
 # 4) PARTAGE : la même version va sur la branche « stable » de GitHub (celle des collaborateurs, voir outils/partage/PARTAGE.md).
 git push -q origin HEAD:stable 2>/dev/null && noter "branche stable (GitHub) → $VERSION" || noter "⚠️ branche stable (GitHub) pas envoyée (Internet ?)"
+git push -q origin HEAD:main 2>/dev/null || noter "⚠️ branche main (GitHub) pas avancée"   # main suit stable : GitHub lance le mail du lundi depuis main.
