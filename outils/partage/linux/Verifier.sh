@@ -56,4 +56,16 @@ echo "testeur : $NOM" >> "$JOURNAL" # Note le prenom du testeur dans le journal.
 
 # 6) Le tableau commun est en lecture seule : on efface les changements faits dedans.
 git checkout -- TABLEAU_EQUIPE.md TABLEAU_EQUIPE.html >/dev/null 2>&1 || true # Remet le tableau commun a son etat d'origine.
+
+# 7) Sur ton PC : seulement TON rapport, TES images et TES archives (ceux des autres restent sur GitHub ;
+#    le tableau commun TABLEAU_EQUIPE.html montre toujours les points de tout le monde).
+FILTRE=$(printf '%s\n' "/*" "!/rapports/*" "/rapports/$NOM.md" "!/rapports_medias/*/" "/rapports_medias/$NOM/" "!/archives/rapports/*" "/archives/rapports/$NOM.md") # Ce que Git pose sur le PC.
+if [ "$FILTRE" != "$(cat .git/info/sparse-checkout 2>/dev/null)" ]; then # Filtre absent ou ancien : on le (re)met.
+	mkdir -p .git/info # Dossier du filtre.
+	printf '%s\n' "$FILTRE" > .git/info/sparse-checkout # Ecrit le filtre.
+	git config core.sparseCheckout true # Active le filtre.
+	git config core.sparseCheckoutCone false # Filtre par motifs (pas par dossiers entiers).
+	git sparse-checkout reapply >> "$JOURNAL" 2>&1 || git read-tree -mu HEAD >> "$JOURNAL" 2>&1 || true # Applique : retire les fichiers des autres.
+	echo "filtre : seulement les fichiers de $NOM" >> "$JOURNAL" # Note dans le journal.
+fi
 return 0 2>/dev/null || exit 0 # Termine avec succes.

@@ -23,4 +23,22 @@ if not defined NOM (echo prenom non reconnu>>"%JOURNAL%" & exit /b 1)
 echo testeur : %NOM%>>"%JOURNAL%"
 rem 6) Le tableau commun est en lecture seule : on efface les changements faits dedans.
 git checkout -- TABLEAU_EQUIPE.md TABLEAU_EQUIPE.html >nul 2>nul
+rem 7) Sur ton PC : seulement TON rapport, TES images et TES archives (ceux des autres restent sur GitHub ;
+rem    le tableau commun TABLEAU_EQUIPE.html montre toujours les points de tout le monde).
+set "FILTRE=%TEMP%\odyssey_filtre_%NOM%.txt"
+> "%FILTRE%" echo /*
+>>"%FILTRE%" echo !/rapports/*
+>>"%FILTRE%" echo /rapports/%NOM%.md
+>>"%FILTRE%" echo !/rapports_medias/*/
+>>"%FILTRE%" echo /rapports_medias/%NOM%/
+>>"%FILTRE%" echo !/archives/rapports/*
+>>"%FILTRE%" echo /archives/rapports/%NOM%.md
+fc /b "%FILTRE%" ".git\info\sparse-checkout" >nul 2>nul && goto filtre_ok
+if not exist ".git\info" mkdir ".git\info"
+copy /y "%FILTRE%" ".git\info\sparse-checkout" >nul
+git config core.sparseCheckout true
+git config core.sparseCheckoutCone false
+git sparse-checkout reapply >>"%JOURNAL%" 2>&1 || git read-tree -mu HEAD >>"%JOURNAL%" 2>&1
+echo filtre : seulement les fichiers de %NOM%>>"%JOURNAL%"
+:filtre_ok
 exit /b 0
