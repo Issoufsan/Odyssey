@@ -2,4 +2,4 @@
 # git garde les lignes des deux (pas de conflit à régler à la main).
 rapports/*.md merge=union
 # Tableau commun : jamais de conflit ; les changements des testeurs sont ensuite retirés (outils/fusionner_rapports.sh).
-RAPPORTS.md merge=union
+TABLEAU_EQUIPE.md merge=union

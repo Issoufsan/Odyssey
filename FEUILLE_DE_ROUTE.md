@@ -1,7 +1,7 @@
 # Feuille de route d'Odyssey
 
 **Notre fichier pour communiquer**, gardé **court** : seulement ce qui bouge. Claude le lit à chaque étape.
-Écris tes demandes en partie 1 (ou n'importe où avec `#*`). Tes rapports de test : `RAPPORTS.md`.
+Écris tes demandes en partie 1 (ou n'importe où avec `#*`). Tes rapports de test : `TABLEAU_EQUIPE.md`.
 
 **Les autres fichiers** (Claude ne les relit qu'au besoin, pour économiser les tokens) :
 - `docs/OBJECTIF_V1.md` : contenu de la v1, les versions, où on en est, les idées, les règles de travail ;
@@ -37,7 +37,7 @@
   → ✅ (Claude, Gemini épuisé) Sac, Héros et Journal prennent tout l'écran (le contenu reste centré) ; le jeu est en pause sous chaque onglet (l'heure et la météo s'arrêtent). Test ajouté (il échoue si on enlève la correction).
 
 - Preparer la possibilité de partager la vstable du jeu (via git), et un collaborateur puis le jouer, et écrire les rapports ici. quand il fini, le seul fichier modifié sera rapports, donc à fusioner, dans le cas ou moi aussi je l'aurais modifié de mon coté, ça dois étre simple, il va juste modifier le fichier rapports.
-  → ✅ Prêt. Mode d'emploi : `outils/partage/PARTAGE.md`. Toi : invite son compte GitHub (Settings > Collaborators) et envoie-lui `outils/partage/Installer.bat`. Lui : `Jouer.bat` (met à jour avec la dernière version **stable**, celle qui a passé les tests, puis lance) et `Envoyer_rapport.bat` (n'envoie que `RAPPORTS.md` et ses images). Si vous écrivez tous les deux dans `RAPPORTS.md`, **les deux textes sont gardés** tout seuls ; je fusionne ses rapports au début de chaque séance.
+  → ✅ Prêt. Mode d'emploi : `outils/partage/PARTAGE.md`. Toi : invite son compte GitHub (Settings > Collaborators) et envoie-lui `outils/partage/Installer.bat`. Lui : `Jouer.bat` (met à jour avec la dernière version **stable**, celle qui a passé les tests, puis lance) et `Envoyer_rapport.bat` (n'envoie que `TABLEAU_EQUIPE.md` et ses images). Si vous écrivez tous les deux dans `TABLEAU_EQUIPE.md`, **les deux textes sont gardés** tout seuls ; je fusionne ses rapports au début de chaque séance.
 
 - Question : à ce rithme (calcul à l'aide du fichier de suivi etc) à ce rythme, dans combien de temps, on pourra jouer (que le prologue) avec tous ces fonctionalités necessaires et fonctionelles sans bug + jeu en bonne état, detaillé et réalite.
   → **Estimation (honnête, à ± 50 %)** : d'après `docs/SUIVI_TEMPS.md`, on a travaillé **28 h en 6 jours** (≈ 5 h par jour de séance). Beaucoup de « briques » du prologue sont déjà faites au bac à sable (combat, sac, coffres, sauvegarde, dialogues, boutique, créateur, journal, météo, ombres, pousser/porter). **Il manque surtout le contenu** : l'ouverture animée, les étapes 1 à 10 de l'histoire jouables (scènes, quêtes), le Bois des Murmures et la Crypte (2 nouvelles cartes), le Gardien, le Système, Sept dans l'histoire, le nouvel écran de combat, le grand menu (Tab), puis le polissage et la chasse aux bugs. Je compte **≈ 50 à 80 h de travail**, donc **environ 2 à 4 semaines** au rythme actuel (si on ajoute peu de nouvelles idées en route ; chaque nouvelle fonction repousse d'autant). Je te donnerai un chiffre plus sûr à la sortie de la v0.2. #* rajouter une estimation dans le fichier de temps. On dois fixer les choses qu'on va faire, sinon on va jamais finir, choses que je vais ajouter, on les met de coté à faire après valider une version.

@@ -1,7 +1,7 @@
 # 📋 Tableau de l'équipe Odyssey
 
 > **À LIRE SEULEMENT.** Ce tableau est tenu par Issouf et Claude. Si un testeur le modifie, ses changements sont **effacés** à son prochain `Jouer.bat` et ne sont jamais envoyés.
-> 🌐 **Plus lisible (téléphone aussi) : le site de l'équipe** : https://claude.ai/artifact/RqiP1Bt1yNYY7cu9dceNEy
+> 🌐 **Plus lisible : ouvre `TABLEAU_EQUIPE.html`** (double-clic, dans le dossier du jeu, à jour à chaque `Jouer.bat`), ou sur téléphone : https://claude.ai/artifact/RqiP1Bt1yNYY7cu9dceNEy
 > **Pour écrire un rapport** : ton fichier à toi, `rapports/<ton prénom>.md`, puis `Envoyer_rapport.bat`.
 
 | Testeur | Son fichier de rapport | Ses images |

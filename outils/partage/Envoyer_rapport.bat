@@ -5,8 +5,8 @@ cd /d "%~dp0"
 rem 1) Qui es-tu ? (demande une seule fois, puis retenu)
 call outils\partage\Mon_nom.bat
 if not defined NOM (pause & exit /b 1)
-rem Le tableau commun (RAPPORTS.md) est en lecture seule : on efface tes changements dedans.
-git checkout -- RAPPORTS.md >nul 2>nul
+rem Le tableau commun (TABLEAU_EQUIPE.md et .html) est en lecture seule : on efface tes changements dedans.
+git checkout -- TABLEAU_EQUIPE.md TABLEAU_EQUIPE.html >nul 2>nul
 rem 2) Enregistre ton rapport et tes images (et rien d'autre).
 git add "rapports/%NOM%.md" "rapports_medias/%NOM%" 2>nul
 git diff --cached --quiet || goto enregistrer

@@ -23,7 +23,7 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
 
 1. **Jouer** : ouvre le dossier `Odyssey_Collab` et double-clique sur **`Jouer.bat`**.
    - Il télécharge automatiquement la dernière version stable du jeu, puis lance Odyssey.
-2. **Écrire ton rapport** : ouvre **ton fichier `rapports\<ton prénom>.md`** (ex. `rapports\denis.md`) et écris dedans. Tes zones de test et les nouveautés à tester sont dans `RAPPORTS.md` (à lire seulement).
+2. **Écrire ton rapport** : ouvre **ton fichier `rapports\<ton prénom>.md`** (ex. `rapports\denis.md`) et écris dedans. Tes zones de test et les nouveautés à tester sont dans `TABLEAU_EQUIPE.md` (à lire seulement).
    - Pour chaque remarque ou bug, utilise ce format court :
      - **Où :** le lieu, la carte ou le menu
      - **Ce que j'ai fait :** les actions réalisées
@@ -40,7 +40,7 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
 
 ## 3. Lire les réponses de l'équipe
 
-- **Le site de l'équipe** (qui teste quoi, à tester, tous les rapports et ce qu'ils sont devenus) : https://claude.ai/artifact/RqiP1Bt1yNYY7cu9dceNEy
+- **Le tableau de l'équipe** (qui teste quoi, à tester, tous les rapports et ce qu'ils sont devenus) : double-clique sur **`TABLEAU_EQUIPE.html`**, dans le dossier du jeu (il s'ouvre dans ton navigateur et se met à jour à chaque `Jouer.bat`). Aussi en ligne : https://claude.ai/artifact/RqiP1Bt1yNYY7cu9dceNEy
 
 - Les réponses sont ajoutées **juste sous tes points**, sur des lignes qui commencent par **`→`**.
 - Tu les verras automatiquement la prochaine fois que tu lanceras **`Jouer.bat`**.

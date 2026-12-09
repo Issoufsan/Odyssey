@@ -131,7 +131,7 @@ def fabriquer() -> None:
         "temps": lire_temps(),
         "git": lire_git(),
         "images": fabriquer_miniatures(),
-        "rapports": en_html(lire(RACINE / "RAPPORTS.md")),
+        "rapports": en_html(lire(RACINE / "TABLEAU_EQUIPE.md")),
         "feuille": en_html(feuille),
         "choix": LIEN_CHOIX,
     }

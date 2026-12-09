@@ -4,11 +4,11 @@ rem (Jouer.bat, Envoyer_rapport.bat, le guide). Ton rapport n'est jamais efface.
 cd /d "%~dp0"
 rem (Lance depuis outils\partage ? On remonte au dossier du jeu.)
 if exist "..\..\project.godot" cd /d "%~dp0..\.."
-rem 1) Range d'abord ton rapport (ancienne version : RAPPORTS.md), puis prend la derniere version stable.
+rem 1) Range d'abord ton rapport (ancienne version : RAPPORTS.md, a la racine), puis prend la derniere version stable.
 git config user.name >nul 2>nul || git config user.name "testeur"
 git config user.email >nul 2>nul || git config user.email "testeur@testeur.odyssey"
-rem Le tableau commun (RAPPORTS.md) est en lecture seule : on efface tes changements dedans.
-git checkout -- RAPPORTS.md >nul 2>nul
+rem Le tableau commun (TABLEAU_EQUIPE.md et .html) est en lecture seule : on efface tes changements dedans.
+git checkout -- TABLEAU_EQUIPE.md TABLEAU_EQUIPE.html >nul 2>nul
 git add rapports rapports_medias >nul 2>nul
 git diff --cached --quiet || git commit -q -m "Rapport d'un testeur (brouillon)"
 git pull -q --no-rebase --no-edit origin stable || (echo Mise a jour impossible : Internet ? & pause & exit /b 1)

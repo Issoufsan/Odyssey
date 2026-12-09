@@ -22,7 +22,7 @@
 - **Liberté** : tu me laisses de la liberté de design et de conception.
 - **Essais** : toute nouvelle fonction est essayée **d'abord au bac à sable**, puis intégrée (voir « Travail en autonomie »).
 - **Avancer** 💬 : plusieurs fonctions en parallèle ; si je reviens trop souvent sur un même problème, je passe à autre chose et je te le dis.
-- **Communication** : par ce fichier (très souvent) et `RAPPORTS.md`.
+- **Communication** : par ce fichier (très souvent) et `TABLEAU_EQUIPE.md`.
 
 ---
 
