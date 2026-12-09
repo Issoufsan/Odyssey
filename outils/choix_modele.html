@@ -22,15 +22,15 @@ a{color:var(--or2)}
 h1,h2,h3,.lettre{font-family:'Pixelify Sans',monospace;line-height:1.1}
 /* En-tête COMPACT et toujours collé en haut (même zoomé ou sur téléphone) : titre + onglets sur une ligne qui défile de côté. */
 .haut{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--or);padding:6px max(2vw,10px);display:flex;gap:6px 16px;align-items:center}
-.haut h1{margin:0;font-size:22px;color:var(--or2);white-space:nowrap}
-#ouvrir-pages{font:600 15px Inter,sans-serif;min-height:40px;padding:6px 14px;border-radius:8px;border:2px solid var(--or);background:var(--case2);color:var(--or2);cursor:pointer;white-space:nowrap}
-#ouvrir-pages:focus-visible{outline:3px solid var(--or2);outline-offset:2px}#nb-a-choisir{color:var(--ink);font-weight:400}
-#page-ici{font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-nav{position:absolute;left:0;right:0;top:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;padding:12px max(2vw,10px) 16px;background:var(--bg);border-bottom:2px solid var(--or);box-shadow:0 12px 24px #0009;max-height:75vh;overflow-y:auto}
+.haut h1{margin:0;font-size:28px;color:var(--or2);white-space:nowrap}
+#ouvrir-pages{font:600 19px Inter,sans-serif;min-height:48px;padding:8px 16px;border-radius:8px;border:2px solid var(--or);background:var(--case2);color:var(--or2);cursor:pointer;white-space:nowrap}
+#ouvrir-pages:focus-visible{outline:3px solid var(--or2);outline-offset:2px}#nb-a-choisir{color:var(--ink);font-weight:400}.court{display:none}
+#page-ici{font-size:20px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+nav{position:absolute;left:0;right:0;top:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;padding:12px max(2vw,10px) 16px;background:var(--bg);border-bottom:2px solid var(--or);box-shadow:0 12px 24px #0009;max-height:75vh;overflow-y:auto}
 nav[hidden]{display:none}
-nav a{padding:6px 12px;min-height:40px;display:flex;align-items:center;border:2px solid var(--bord);border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
+nav a{padding:10px 14px;min-height:50px;display:flex;align-items:center;border:2px solid var(--bord);border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;font-size:19px}
 nav a[aria-current]{border-color:var(--or);background:var(--case2);color:var(--or2)}
-a.retour{display:inline-flex;align-items:center;flex:none;white-space:nowrap;min-height:40px;padding:6px 12px;border-radius:8px;background:var(--or);color:#120f1a;font-weight:600;text-decoration:none}
+a.retour{display:inline-flex;align-items:center;flex:none;white-space:nowrap;min-height:48px;padding:8px 14px;font-size:19px;border-radius:8px;background:var(--or);color:#120f1a;font-weight:600;text-decoration:none}
 nav a:focus-visible,a.retour:focus-visible,.carte:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
 main{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 80px}
 .vue{display:none}.vue.ici{display:block}
@@ -81,14 +81,14 @@ h2.titre{font-size:clamp(36px,5vw,52px);color:var(--or2);margin-top:8px}
 .etat{font-size:18px;color:var(--vert)}
 button:focus-visible,textarea:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
 /* Téléphone : le haut ne reste plus collé (il cachait la moitié de l'écran), les onglets tiennent sur UNE ligne qui défile de côté, la lettre et le titre côte à côte, le texte prend toute la largeur. */
-@media(max-width:600px){body{font-size:17px}.haut{padding:6px 10px;gap:8px}.haut h1{display:none}nav{grid-template-columns:1fr 1fr}nav a{min-height:40px;padding:6px 10px;font-size:15px}main{padding:16px 10px 60px}h2{font-size:26px;margin:24px 0 12px}h2.titre{font-size:30px}.prop header{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center}.prop header>:not(.lettre){display:contents}.prop header p{grid-column:1/-1}.lettre{width:44px;height:44px;font-size:28px;border-radius:9px}.prop h3{font-size:22px;margin:0}.prop p,.grand{font-size:17px}.prop{padding:10px;margin-bottom:28px}.cadre{border-radius:6px;cursor:zoom-in}.cadre::after{content:'Toucher pour agrandir';position:absolute;right:4px;bottom:4px;padding:2px 7px;font:12px Inter,sans-serif;color:#fff;background:rgba(0,0,0,.65);border-radius:5px}.cadre.zoom{position:fixed;z-index:50;top:0;left:100vw;width:100vh;height:100vw;aspect-ratio:auto;transform:rotate(90deg);transform-origin:0 0;border:0;border-radius:0;background:#000}.cadre.zoom::after{content:'Toucher pour fermer'}body.fige{overflow:hidden}}
+@media(max-width:600px){body{font-size:17px}.haut{padding:6px 10px;gap:8px}.haut h1{display:none}nav{grid-template-columns:1fr 1fr}nav a{min-height:50px;padding:8px 12px;font-size:18px}#ouvrir-pages{font-size:18px;padding:8px 12px}.long{display:none}.court{display:inline}#page-ici{font-size:17px}main{padding:16px 10px 60px}h2{font-size:26px;margin:24px 0 12px}h2.titre{font-size:30px}.prop header{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center}.prop header>:not(.lettre){display:contents}.prop header p{grid-column:1/-1}.lettre{width:44px;height:44px;font-size:28px;border-radius:9px}.prop h3{font-size:22px;margin:0}.prop p,.grand{font-size:17px}.prop{padding:10px;margin-bottom:28px}.cadre{border-radius:6px;cursor:zoom-in}.cadre::after{content:'Toucher pour agrandir';position:absolute;right:4px;bottom:4px;padding:2px 7px;font:12px Inter,sans-serif;color:#fff;background:rgba(0,0,0,.65);border-radius:5px}.cadre.zoom{position:fixed;z-index:50;top:0;left:100vw;width:100vh;height:100vw;aspect-ratio:auto;transform:rotate(90deg);transform-origin:0 0;border:0;border-radius:0;background:#000}.cadre.zoom::after{content:'Toucher pour fermer'}body.fige{overflow:hidden}}
 </style>
 </head>
 <body>
 <header class="haut">
 <a class="retour" href="<!--SUIVI-->">← Odyssey</a>
 <h1>Choix d'Odyssey</h1>
-<button type="button" id="ouvrir-pages" aria-expanded="false" aria-controls="pages">Toutes les pages <span id="nb-a-choisir"></span> ▾</button>
+<button type="button" id="ouvrir-pages" aria-expanded="false" aria-controls="pages"><span class="long">Toutes les p</span><span class="court">P</span>ages <span id="nb-a-choisir"></span> ▾</button>
 <span id="page-ici"></span>
 <nav id="pages" aria-label="Sujets" hidden><!--NAV--></nav>
 </header>
@@ -122,7 +122,7 @@ boutonPages.addEventListener('click', () => { menuPages.hidden = !menuPages.hidd
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menuPages.hidden) { fermerPages(); boutonPages.focus(); } });
 document.addEventListener('click', e => { if (!menuPages.hidden && !e.target.closest('#pages, #ouvrir-pages')) fermerPages(); });
 const nbChoisir = [...menuPages.querySelectorAll('a')].filter(a => a.textContent.includes('●')).length;
-document.getElementById('nb-a-choisir').textContent = nbChoisir ? '(' + nbChoisir + ' à choisir)' : '';
+document.getElementById('nb-a-choisir').innerHTML = nbChoisir ? '(' + nbChoisir + '<span class="long"> à choisir</span>)' : '';
 const vues = [...document.querySelectorAll('.vue')].map(v => v.id.slice(2));
 const montrer = () => {
   const v = vues.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'accueil';
