@@ -1,0 +1,44 @@
+# Les mails d'Issouf (GitHub envoie un mail quand un commentaire mentionne @Issoufsan) :
+#  - à chaque nouvelle version (push sur « stable ») : la version et ses nouveautés, les points devenus ✋ (à décider)
+#    et les points devenus 🔴 (bloquants) ;
+#  - chaque lundi à 18 h (heure de Paris, 17 h UTC) : nouvelle semaine, testeurs inactifs, zones libres, ce qui attend.
+# Les messages sont écrits par outils/notifications.py. (Le mail « rapport reçu » est dans rapport_recu.yml.)
+name: Notifications
+on:
+  push:
+    branches: [stable]                            # Une nouvelle version vient de partir.
+  schedule:
+    - cron: "0 17 * * 1"                          # Lundi 17 h UTC = 18 h à Paris (19 h en été : GitHub ne suit pas l'heure d'été).
+  workflow_dispatch:                              # Bouton « Run workflow » pour essayer à la main.
+permissions:
+  contents: write                                 # Écrire un commentaire sous un commit.
+jobs:
+  prevenir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: stable                             # Toujours la version des testeurs.
+          fetch-depth: 0                          # Tout l'historique et les branches des testeurs (dates des rapports).
+      - name: Écrire les messages
+        env:
+          AVANT: ${{ github.event.before }}
+        run: |
+          git fetch -q origin '+refs/heads/rapports-*:refs/remotes/origin/rapports-*' || true
+          if [ "${{ github.event_name }}" = "push" ]; then
+            case "$AVANT" in 0000000*|"") echo "[]" > messages.json ;;
+              *) python3 outils/notifications.py version "$AVANT" HEAD > messages.json ;; esac
+          else
+            python3 outils/notifications.py semaine > messages.json
+          fi
+          cat messages.json
+      - name: Envoyer (un commentaire = un mail)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SHA=$(git rev-parse HEAD)
+          jq -c '.[]' messages.json | while read -r m; do
+            jq -n --argjson body "$m" '{body: $body}' > corps.json
+            curl -sS -f -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${{ github.repository }}/commits/$SHA/comments" -d @corps.json > /dev/null
+          done

@@ -4,6 +4,8 @@
 
 ## 📜 7. DÉCISIONS PRISES
 
+- **2026-12-09 (nuit) : mails d'Issouf** (par GitHub, sans l'appli pour l'instant) : rapport reçu ; nouvelle version (avec les nouveautés) ; point devenu ✋ à décider ; point devenu 🔴 bloquant ; chaque **lundi 18 h** : nouvelle semaine, testeurs inactifs, zones libres, ce qui attend. Fichiers : `.github/workflows/rapport_recu.yml`, `notifications.yml`, `outils/notifications.py`.
+- **2026-12-09 (nuit) : le cycle de la semaine repart le LUNDI à 18 h** (comme la réserve de la semaine de Claude) : semaine de travail, point de la semaine et versions s'organisent autour.
 - **2026-12-09 (nuit) : style des pages du site des choix** : toutes les pages (et les prochaines) suivent la page « Bugs et idées » : une ligne repliée par proposition (lettre, titre, « Choisi »), on la touche pour voir la description et la maquette ; « Tout ouvrir » en haut. Fait dans `bloc_proposition` (fabriquer_choix.py), donc automatique pour chaque nouvelle page.
 - **2026-12-09 (nuit) : notification d'un rapport** : par GitHub (choix d'Issouf, plutôt que ntfy ou un mail Gmail). `.github/workflows/rapport_recu.yml` : à chaque push « Rapport de … » sur une branche `rapports-*`, un commentaire sous le commit mentionne @Issoufsan → notification de l'appli GitHub + mail. Branche d'essai `rapports-essai-notif` à supprimer une fois la notification vue.
 - **2026-12-09 (nuit) : badges** : on garde les 6 badges simples (Premier pas, Chasseur, Inventeur, Utile, Vérificateur, Fidèle), sans niveaux (« trop de badges incompréhensibles ») ; seulement un plus beau style : pastilles de couleur sans émoji, et une carte par badge (comment l'avoir, qui l'a).
