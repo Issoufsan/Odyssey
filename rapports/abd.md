@@ -5,4 +5,4 @@
 > Format : **Où :** … — **Ce que j'ai fait :** … — **Ce que je vois :** … — **Ce que j'attendais :** …
 > Image : `![description](../rapports_medias/abd/nom_de_la_capture.png)`
 > Les réponses de l'équipe arrivent sous tes points, sur des lignes qui commencent par **→**.
-
+Il y a un léger décalage lorsque je relâche le bouton pour avancer : le personnage met une fraction de seconde avant de s'arrêter.
