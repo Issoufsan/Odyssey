@@ -18,7 +18,7 @@ jobs:
           MESSAGE: ${{ github.event.head_commit.message }}
           BRANCHE: ${{ github.ref_name }}
         run: |
-          TEXTE="@Issoufsan 📬 Nouveau rapport : ${MESSAGE} (branche ${BRANCHE}). Claude le lira au début de la prochaine séance."
+          TEXTE="@Issoufsan 📬 Nouveau rapport : ${MESSAGE} (branche ${BRANCHE}, compte GitHub : ${{ github.actor }}). Claude le lira au début de la prochaine séance."
           jq -n --arg body "$TEXTE" '{body: $body}' > corps.json    # Le message, au format attendu par GitHub.
           curl -sS -f -X POST \
             -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \

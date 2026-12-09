@@ -67,6 +67,7 @@ done
 chmod +x Jouer.sh Envoyer_rapport.sh Mettre_a_jour.sh outils/partage/linux/*.sh # Rend les scripts Linux executables.
 
 echo "" # Ligne vide avant le message de fin.
+git push -q origin "HEAD:refs/heads/installe-$NOM" >/dev/null 2>&1 || true # Previent Issouf par mail (branche signal installe-<prenom>, effacee juste apres).
 echo "Installe, $NOM ! Ouvre le dossier Odyssey_Stable, lis LISEZ-MOI_TESTEUR.md, puis lance : bash Jouer.sh" # Confirme la fin de l'installation.
 read -r -p "Appuie sur Entree pour continuer..." _ || true # Attend avant de fermer la fenetre.
 exit 0 # Termine avec succes.

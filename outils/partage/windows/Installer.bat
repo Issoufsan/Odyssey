@@ -19,6 +19,8 @@ if not defined NOM goto erreur
 for %%B in (Jouer.bat Envoyer_rapport.bat Mettre_a_jour.bat) do copy /y "outils\partage\windows\%%B" "%%B" >nul
 copy /y "outils\partage\LISEZ-MOI_TESTEUR.md" "LISEZ-MOI_TESTEUR.md" >nul 2>nul
 echo.
+rem Previent Issouf (mail) : un petit signal sur GitHub, la branche installe-<prenom> (effacee tout de suite apres).
+git push -q origin HEAD:refs/heads/installe-%NOM% >nul 2>nul
 echo Installe, %NOM% ! Ouvre le dossier Odyssey_Stable, lis LISEZ-MOI_TESTEUR.md, puis lance Jouer.bat.
 pause
 exit /b 0

@@ -1,0 +1,24 @@
+# Prévient Issouf (mail de GitHub) quand un testeur vient d'installer le jeu pour la première fois.
+# Installer.bat / Installer.sh poussent à la fin une branche signal « installe-<prénom> » : ce fichier écrit un
+# commentaire qui mentionne @Issoufsan (= le mail), puis efface la branche signal (le dépôt reste propre).
+name: Installation
+on:
+  push:
+    branches: ["installe-*"]
+permissions:
+  contents: write                                 # Écrire le commentaire et effacer la branche signal.
+jobs:
+  prevenir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prévenir Issouf, puis effacer la branche signal
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCHE: ${{ github.ref_name }}
+        run: |
+          QUI="${BRANCHE#installe-}"
+          TEXTE="@Issoufsan 🎉 **${QUI}** vient d'installer Odyssey pour la première fois (compte GitHub : ${{ github.actor }})."
+          jq -n --arg body "$TEXTE" '{body: $body}' > corps.json
+          API="https://api.github.com/repos/${{ github.repository }}"
+          curl -sS -f -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$API/commits/${{ github.sha }}/comments" -d @corps.json > /dev/null
+          curl -sS -X DELETE -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$API/git/refs/heads/$BRANCHE" || true
