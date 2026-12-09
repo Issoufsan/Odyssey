@@ -16,8 +16,7 @@ Pour toi :
  - NOUVEAU : les cartes de TABLEAU_EQUIPE.html sont repliées :
    appuie sur ton prénom pour voir tes tâches.
  - Classement : un point trouvé dans TES zones vaut +1 de plus.
- - Badges : 7 badges à 3 niveaux (bronze, argent, or), avec ta progression
-   (onglet Classement).
+ - Badges plus jolis (onglet Classement) : qui a quoi, et comment l'avoir.
  - Journal des rapports plus clair : filtres par état, testeur, zone et
    gravité, et un tri « À traiter d'abord ».
  - NOUVEAU : 3 zones au plus par personne. Nouveau testeur : tes zones
