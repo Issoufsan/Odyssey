@@ -14,6 +14,7 @@ Faire CHAQUE point, dans l'ordre. À la fin, donner à Issouf le petit résumé 
    - Choix, slug `1db0fe13-4c75-48b6-91e9-091def8c3f32`, collection `reponses` : un document par page (`choix`, `remarque`) et `bug-<N>` (`choix`, `gravite`, `remarque`) → DECISIONS.md, « Choix passés » de `outils/fabriquer_choix.py`, gravité/état au tableau, ligne « Issouf : » de `A_VALIDER.md`.
    - Odyssey, slug `799ac189-9139-4dc7-903a-2b4129eb99a0`, collection `notes` : ajouts et commentaires (`page`, `cle`, `texte`) → feuille de route, OBJECTIF_V1, bible ou DECISIONS.
    - Équipe, slug `69f58b33-5b79-4eed-a015-a2037913ddec`, collection `notes` (`zones-<Prénom>`, `rapport-<Prénom>`, `journal` + `point`).
+   - Équipe : les notes `taches-<Prénom>` (« Gérer ses tâches ») → appliquer dans TABLEAU_EQUIPE.md (voir CLAUDE.md, point 0), puis `lu: true`.
 5. **Le Drive** : `get_file_metadata` du Doc de l'histoire (id `1fprm7N_RHaqbl2_6U9QjkOX_In5YwIgHIlY61XPH2qg`). Si `modifiedTime` est plus récent que la date notée dans la reprise : lire et reporter dans la bible.
 6. **Chaque nouveau rapport de testeur** (fichiers vus au point 2) :
    - colonne **Version** du journal = celle du message de son envoi (`git log -1 origin/rapports-<p>` : « (v0.1.0, mise a jour 47) ») ; un « vérifié, c'est réglé » sous un point 🔍 → ✅ fermé ; « pas réglé » → ⬜ de nouveau ;

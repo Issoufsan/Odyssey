@@ -21,6 +21,9 @@
 
 **Rotation n° 1** : valable jusqu'à la prochaine version (0.2).
 
+**Moins de rapports = moins de zones (09/12) :** chaque semaine sans rapport, une zone en moins (on en garde au moins une) ; après 3 semaines sans rapport, plus aucune zone (« en pause »). Les zones reprises vont au testeur le plus actif. Un nouveau rapport, et tout revient comme prévu.
+**Garder ses zones :** personne
+
 **Comment marche la rotation :** à chaque nouvelle version, les zones tournent d'un cran : celles de Yanis passent à Denis, celles de Denis à Nassim, celles de Nassim à Abd, celles d'Abd à Widdy, celles de Widdy à Yanis. Quand on teste toujours le même endroit, on s'habitue et on ne voit plus ses défauts : des yeux neufs trouvent d'autres bugs. **Exception :** un bug encore ouvert reste à celui qui l'a signalé, pour qu'il vérifie lui-même la correction.
 
 Pour y aller : la touche indiquée, ou le terminal (`²`) puis `aller bac <nom>`. Un bug vu ailleurs que chez toi : note-le quand même, en une ligne.

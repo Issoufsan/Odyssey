@@ -33,11 +33,22 @@ p{margin:0}
 .chiffres div{background:var(--case);border:2px solid var(--bord);border-radius:6px;padding:8px 14px;min-width:6.5em}
 .chiffre{font-size:34px;display:block}
 .chiffres small{color:var(--doux);font-size:13px}
-.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(15.5em,1fr));gap:16px;margin-top:26px}
+.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(15.5em,1fr));gap:16px;margin-top:12px;align-items:start} /* Grille des cartes, alignée en haut pour garder les cartes repliées compactes. */
+.actions-cartes{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px} /* Rangée des boutons Tout ouvrir / Tout fermer au-dessus des cartes. */
+.actions-cartes .bouton{font-size:14px;padding:0 12px} /* Petits boutons d'ouverture et fermeture, en gardant la hauteur minimale de 44 px. */
 .carte{background:var(--case);border:2px solid var(--bord);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 2px #0006 inset}
-.carte header{background:color-mix(in srgb,var(--c) 22%,var(--case));border-bottom:2px solid var(--c);padding:12px 14px;display:flex;gap:12px;align-items:center}
+.carte-tete{width:100%;min-height:44px;border:0;border-bottom:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,var(--case));padding:12px 14px;display:flex;gap:12px;align-items:center;text-align:left;font:inherit;color:var(--ink);cursor:pointer} /* Bouton d'en-tête de carte, aux couleurs du testeur et cible d'au moins 44 px. */
+.carte-tete:hover{background:color-mix(in srgb,var(--c) 30%,var(--case))} /* Éclaircit légèrement l'en-tête au survol pour montrer qu'on peut cliquer. */
+.carte-tete:focus-visible{outline:3px solid var(--or2);outline-offset:-3px} /* Contour de focus clavier doré, tracé à l'intérieur pour ne pas être coupé. */
 .pion{width:44px;height:44px;flex:none;border-radius:4px;background:var(--c);color:#120f1a;display:grid;place-items:center;font:700 26px 'Pixelify Sans',monospace;box-shadow:inset -4px -4px 0 #0003,inset 3px 3px 0 #fff5}
-.carte header p{color:var(--doux);font-size:14px}
+.carte-info{flex:1;min-width:0;display:block} /* Bloc prénom et résumé qui prend la largeur disponible. */
+.carte-nom{display:block;font-family:'Pixelify Sans',monospace;font-size:24px;font-weight:700;line-height:1.05;letter-spacing:-.01em;color:var(--ink)} /* Prénom bien visible avec la police pixel et la couleur claire du thème. */
+.carte-resume{display:block;color:var(--doux);font-size:14px;margin-top:2px} /* Ligne de résumé sous le prénom. */
+.averif-resume{color:#9fd4ff;font-weight:600} /* Met en valeur le rappel « 🔍 N à vérifier » dans l'en-tête. */
+.carte-fleche{flex:none;font-size:18px;color:var(--c)} /* Petite flèche indiquant l'état plié ou déplié. */
+.carte-tete[aria-expanded="true"] .carte-fleche{transform:rotate(90deg)} /* Pivote la flèche vers le bas quand la carte est ouverte. */
+.carte-corps{display:flex;flex-direction:column} /* Contenu dépliable de la carte (suivi, à tester, zones, commentaires). */
+.carte-corps[hidden]{display:none} /* Cache complètement le corps de la carte quand elle est repliée. */
 .maint{margin:12px 14px 4px;padding:10px 12px;border-radius:6px;background:color-mix(in srgb,var(--c) 12%,var(--case2));border-left:4px solid var(--c);font-size:15px}
 .maint b{display:block;font-size:13px;color:var(--c)}
 .maint p+p{margin-top:6px}
@@ -77,6 +88,9 @@ ol.chrono{margin:0 0 10px;padding-left:20px;color:var(--doux)}ol.chrono b{color:
 .chiffre.petit{font:700 18px Inter,sans-serif}
 .barres{max-width:640px}.barre{display:grid;grid-template-columns:170px 1fr 30px;gap:10px;align-items:center;margin:6px 0;font-size:15px}
 .barre i{display:block;height:14px;background:var(--or);border-radius:3px}.barre b{text-align:right}
+.reprise{margin:10px 14px 0;padding:8px 12px;border-radius:6px;background:#3a2a1a;border-left:4px solid var(--or);font-size:14px}.reprise i{color:var(--doux);display:block;margin-top:4px}
+.pause-resume,.averif-resume{white-space:nowrap}.pause-resume{color:var(--or2);font-weight:600}small.recue{flex-basis:100%;color:var(--doux);font-size:13px}
+form.gerer{margin:10px 14px;display:flex;flex-direction:column;gap:6px;font-size:14px}form.gerer select{font:inherit;min-height:40px;background:#0f0c16;color:var(--ink);border:2px solid var(--bord);border-radius:6px;padding:4px 8px}
 .etat.verif{background:#7fb8ff22;color:#9fd4ff}
 .etat.ok{background:#9de88c22;color:var(--vert)}
 .etat.ouvert{background:#d9b45c22;color:var(--or2)}
@@ -119,7 +133,7 @@ td.pts{font:700 18px Inter,sans-serif;color:var(--or2)}
 footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
 @media(max-width:900px){.trois{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.tete{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--bord)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--doux);font:400 13px Inter,sans-serif;text-align:left}}
-@media(prefers-reduced-motion:no-preference){.carte{transition:transform .15s}.carte:hover{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:no-preference){.carte{transition:transform .15s}.carte:hover{transform:translateY(-3px)}.carte-fleche{transition:transform .15s}} /* Anime aussi la rotation de la flèche si les animations ne sont pas réduites. */
 </style>
 </head>
 <body>
@@ -134,7 +148,13 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
       </div>
       <div class="chiffres" id="chiffres"></div>
     </div>
+    <div class="actions-cartes"><!-- Barre des petits boutons pour ouvrir ou fermer toutes les cartes -->
+      <button type="button" class="bouton" id="tout-ouvrir">Tout ouvrir</button><!-- Bouton pour déplier toutes les cartes d'un coup -->
+      <button type="button" class="bouton" id="tout-fermer">Tout fermer</button><!-- Bouton pour replier toutes les cartes d'un coup -->
+    </div><!-- Fin de la barre d'actions des cartes -->
     <div class="cartes" id="cartes"></div>
+    <div id="libres"></div>
+    <p class="meta" style="margin-top:14px">Moins de rapports = moins de zones : une zone en moins par semaine sans rapport (on en garde une), plus aucune après 3 semaines. Les zones reprises vont au testeur le plus actif. Un nouveau rapport, et tout revient.</p>
   </div>
 </section>
 
@@ -246,6 +266,13 @@ const corrige = e => /^(✅|🔍)/.test(e);                     // Corrigé (�
 const averifier = e => /^🔍/.test(e);                        // Corrigé, en attente de la confirmation du testeur.
 const noms = Object.keys(D.zones);
 // Un bouton « Commenter » et son cadre (seulement sur le site claude.ai : D.site).
+// Sur le site d'Issouf : gérer les tâches d'un testeur (lu par Claude, qui change TABLEAU_EQUIPE.md).
+const toutesZones = [...new Set(Object.values(D.zones_prevues || D.zones).flat().map(z => z.quoi))];
+const gerer = (n, act) => `<form class="gerer" data-qui="${esc(n)}"><b>Gérer ses tâches</b>${act && act.garde ? " <small>(ses zones sont protégées)</small>" : ""}
+  <select aria-label="Que faire"><option value="garder">Garder toutes ses zones (pas de retrait)</option><option value="regle">Appliquer la règle normale (retraits)</option>
+  <option value="retirer">Lui retirer la zone…</option><option value="donner">Lui donner la zone…</option></select>
+  <select aria-label="Quelle zone"><option value="">(zone)</option>${toutesZones.map(z => `<option>${esc(z)}</option>`).join("")}</select>
+  <div class="rang"><button class="bouton or" type="submit">Demander</button><span class="info"></span></div></form>`;
 const zoneNotes = (cle, titre) => `<div class="notes" data-notes="${esc(cle)}"></div>
   <div class="commenter"><button type="button" class="bouton" data-ouvre="${esc(cle)}">Commenter</button></div>
   <form class="ecrire" data-cle="${esc(cle)}" data-titre="${esc(titre)}" hidden><textarea aria-label="Ton commentaire"></textarea>
@@ -260,22 +287,53 @@ document.getElementById("chiffres").innerHTML = [
   [nbOuverts, "à faire"], [D.journal.filter(r => averifier(r.etat)).length, "à vérifier"], [nbCorr, "corrigés"], [D.journal.length, "signalés"]
 ].map(([n, l]) => `<div><span class="chiffre">${n}</span><small>${l}</small></div>`).join("");
 
-document.getElementById("cartes").innerHTML = noms.map(n => {
+document.getElementById("cartes").innerHTML = noms.map((n, i) => { // Construit chaque carte de testeur avec son index pour l'id du corps.
   const pour = D.a_tester.filter(t => t.qui.includes(n));
   const ouv = D.journal.filter(r => r.par === n && !/^(✅|⏸️|❌|🚫|🔁)/.test(r.etat)).length;   // Pas encore fermés (à faire, à décider, à vérifier).
+  const siens = D.journal.filter(r => r.par === n); // Tous les tickets signalés par ce testeur.
+  const verif = siens.filter(r => averifier(r.etat)); // Tickets corrigés à vérifier par ce testeur.
+  const attente = siens.filter(r => !averifier(r.etat) && !/^(✅|⏸️|❌|🚫|🔁)/.test(r.etat)); // Tickets encore en cours côté équipe.
+  const ligne = r => `<li><b>${esc(r.num)}</b> ${esc(r.quoi)}</li>`; // Met en forme une ligne de ticket dans le suivi.
+  const envoi = (D.envois || {})[n]; // Date du dernier rapport envoyé par ce testeur.
+  const corpsId = "carte-corps-" + i; // Identifiant unique du panneau dépliable de cette carte.
+  const act = (D.activite || {})[n];                                // Son activité : jours sans rapport, zones reprises.
+  const resumePause = act && act.pause ? ` · <span class="pause-resume">⏸️ en pause</span>` : act && act.retirees.length ? ` · <span class="pause-resume">−${act.retirees.length} zone${act.retirees.length > 1 ? "s" : ""}</span>` : "";   // Montré dans l'en-tête.
+  const resumeVerif = verif.length ? ` · <span class="averif-resume">🔍 ${verif.length} à vérifier</span>` : ""; // Ajoute « 🔍 N à vérifier » au résumé s'il y en a.
   return `<article class="carte" style="--c:${coul(n)}">
-    <header><div class="pion" aria-hidden="true">${esc(n[0])}</div>
-      <div><h3>${esc(n)}</h3><p>${(D.versions_testeurs || {})[n] ? "Joue la " + esc(D.versions_testeurs[n]) + " · " : ""}${D.zones[n].length} zone${D.zones[n].length > 1 ? "s" : ""} · ${ouv} point${ouv > 1 ? "s" : ""} en cours</p></div></header>
-    ${(() => { const siens = D.journal.filter(r => r.par === n);
-      const verif = siens.filter(r => averifier(r.etat)), attente = siens.filter(r => !averifier(r.etat) && !/^(✅|⏸️|❌|🚫|🔁)/.test(r.etat));
-      const ligne = r => `<li><b>${esc(r.num)}</b> ${esc(r.quoi)}</li>`;
-      const envoi = (D.envois || {})[n];
-      return `<div class="suivi">${verif.length ? `<p class="averif">🔍 <b>À toi de vérifier</b></p><ul>${verif.map(ligne).join("")}</ul>` : ""}${attente.length ? `<p>⏳ <b>En cours chez l'équipe</b></p><ul>${attente.map(ligne).join("")}</ul>` : ""}<p class="envoi">${envoi ? "Dernier envoi : le " + esc(envoi) : "Aucun rapport envoyé pour l'instant"}</p></div>`; })()}
-    <div class="maint"><b>À tester maintenant</b>${pour.length ? pour.map(t => `<p>${esc(t.quoi)}</p>`).join("") : "<p>Rien de neuf : continue dans tes zones.</p>"}</div>
-    <ul class="zones">${D.zones[n].map(z => `<li><span>${esc(z.quoi)}</span>${z.aller ? `<kbd>${esc(z.aller)}</kbd>` : ""}${z.guide ? `<details class="guide"><summary>Comment tester</summary>${z.guide}</details>` : ""}</li>`).join("")}</ul>
-    <div class="site" hidden>${zoneNotes("zones-" + n, "Zones de " + n)}</div>
+    <button type="button" class="carte-tete" aria-expanded="false" aria-controls="${corpsId}"> <!-- En-tête cliquable qui replie ou déplie la carte. -->
+      <span class="pion" aria-hidden="true">${esc(n[0])}</span> <!-- Pion coloré avec l'initiale du prénom. -->
+      <span class="carte-info"> <!-- Colonne prénom et ligne de résumé. -->
+        <span class="carte-nom">${esc(n)}</span> <!-- Prénom du testeur, bien visible. -->
+        <span class="carte-resume">${(D.versions_testeurs || {})[n] ? "Joue la " + esc(D.versions_testeurs[n]) + " · " : ""}${D.zones[n].length} zone${D.zones[n].length > 1 ? "s" : ""} · ${ouv} point${ouv > 1 ? "s" : ""} en cours${resumeVerif}${resumePause}</span> <!-- Ligne de résumé avec zones, points en cours et éventuels points à vérifier. -->
+      </span> <!-- Fin de carte-info. -->
+      <span class="carte-fleche" aria-hidden="true">▸</span> <!-- Flèche décorative d'ouverture ou de fermeture. -->
+    </button> <!-- Fin du bouton d'en-tête. -->
+    <div class="carte-corps" id="${corpsId}" hidden> <!-- Corps de la carte, masqué (replié) par défaut. -->
+      <div class="suivi">${verif.length ? `<p class="averif">🔍 <b>À toi de vérifier</b></p><ul>${verif.map(ligne).join("")}</ul>` : ""}${attente.length ? `<p>⏳ <b>En cours chez l'équipe</b></p><ul>${attente.map(ligne).join("")}</ul>` : ""}<p class="envoi">${envoi ? "Dernier envoi : le " + esc(envoi) : "Aucun rapport envoyé pour l'instant"}</p></div>
+      ${act && act.retirees.length ? `<div class="reprise"><b>${act.pause ? "⏸️ En pause" : "Zones reprises cette semaine"}</b> : pas de rapport depuis ${act.jours} jours. ${act.retirees.map(r => esc(r.quoi) + " → " + esc(r.vers)).join(" ; ")}. <i>Envoie un rapport : tes zones reviennent à la prochaine version.</i></div>` : ""}
+      <div class="maint"><b>À tester maintenant</b>${pour.length ? pour.map(t => `<p>${esc(t.quoi)}</p>`).join("") : "<p>Rien de neuf : continue dans tes zones.</p>"}</div>
+      <ul class="zones">${D.zones[n].map(z => `<li><span>${esc(z.quoi)}</span>${z.aller ? `<kbd>${esc(z.aller)}</kbd>` : ""}${z.raison ? `<small class="recue">↪ ${esc(z.raison)}</small>` : ""}${z.guide ? `<details class="guide"><summary>Comment tester</summary>${z.guide}</details>` : ""}</li>`).join("") || '<li><span>Aucune zone cette semaine.</span></li>'}</ul>
+      <div class="site" hidden>${n === "Issouf" ? "" : gerer(n, act)}${zoneNotes("zones-" + n, "Zones de " + n)}</div>
+    </div> <!-- Fin du corps dépliable de la carte. -->
   </article>`;
 }).join("");
+document.getElementById("libres").innerHTML = (D.libres || []).length ? `<div class="reprise" style="margin-top:16px"><b>Zones libres cette semaine</b> (personne d'actif pour les reprendre) : chacun peut les tester. ${D.libres.map(z => esc(z.quoi)).join(" · ")}</div>` : "";
+const reglerCarte = (btn, ouvrir) => { // Ouvre ou replie une carte en mettant à jour aria-expanded et hidden.
+  btn.setAttribute("aria-expanded", String(ouvrir)); // Met à jour l'état accessible du bouton d'en-tête.
+  const corps = document.getElementById(btn.getAttribute("aria-controls")); // Retrouve le panneau de contenu associé au bouton.
+  if (corps) corps.hidden = !ouvrir; // Affiche le corps si ouvrir vaut true, sinon le masque.
+}; // Fin de reglerCarte.
+document.getElementById("cartes").addEventListener("click", e => { // Écoute les clics sur les en-têtes dans la grille des cartes.
+  const btn = e.target.closest(".carte-tete"); // Cherche le bouton d'en-tête cliqué (même si on clique sur le pion ou le texte).
+  if (!btn) return; // Ignore les clics ailleurs dans la carte.
+  reglerCarte(btn, btn.getAttribute("aria-expanded") !== "true"); // Inverse l'état ouvert/replié de la carte cliquée.
+}); // Fin de l'écouteur de clic sur les cartes.
+document.getElementById("tout-ouvrir").addEventListener("click", () => { // Ouvre toutes les cartes au clic sur « Tout ouvrir ».
+  document.querySelectorAll("#cartes .carte-tete").forEach(btn => reglerCarte(btn, true)); // Déplie chaque carte une par une.
+}); // Fin de l'écouteur « Tout ouvrir ».
+document.getElementById("tout-fermer").addEventListener("click", () => { // Replie toutes les cartes au clic sur « Tout fermer ».
+  document.querySelectorAll("#cartes .carte-tete").forEach(btn => reglerCarte(btn, false)); // Replie chaque carte une par une.
+}); // Fin de l'écouteur « Tout fermer ».
 
 document.getElementById("roue").innerHTML =
   ROUE.map(n => `<span style="--c:${coul(n)}">${n}</span>`).join(" → ") + ` → <span style="--c:${coul(ROUE[0])}">${ROUE[0]}</span>`;
@@ -354,6 +412,18 @@ if (D.site) {
     if (!db) { infos(indispo); return; }
     base = db;
     db.collection("notes").onSnapshot(s => montrer(s.docs.map(d => d.data())), () => {});
+  });
+  document.addEventListener("submit", e => {                       // « Gérer ses tâches » : une demande pour Claude.
+    const f = e.target.closest("form.gerer"); if (!f) return;
+    e.preventDefault();
+    const [quoi, zone] = [...f.querySelectorAll("select")].map(s => s.value), info = f.querySelector(".info");
+    if (!base) { info.textContent = indispo; return; }
+    if ((quoi === "retirer" || quoi === "donner") && !zone) { info.textContent = "Choisis la zone."; return; }
+    const texte = {garder: "Garder toutes ses zones", regle: "Appliquer la règle normale", retirer: "Lui retirer : " + zone, donner: "Lui donner : " + zone}[quoi];
+    const quand = Date.now(), date = new Date().toLocaleString("fr-FR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
+    base.doc("notes/taches-" + f.dataset.qui + "-" + quand).set({page: "equipe", cle: "taches-" + f.dataset.qui, titre: "Tâches de " + f.dataset.qui, action: quoi, zone, texte, date, quand, lu: false})
+      .then(() => { info.textContent = "✓ Demandé : appliqué à la prochaine mise à jour."; })
+      .catch(() => { info.textContent = "Envoi impossible : réessaie plus tard."; });
   });
   document.addEventListener("submit", e => {
     const f = e.target.closest("form.ecrire"); if (!f) return;

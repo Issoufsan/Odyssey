@@ -86,9 +86,13 @@ def mettre_a_jour_rapports(donnees: dict, guides: dict) -> None:
         nouveau = [x["quoi"] for x in donnees["a_tester"] if qui in x["qui"]]
         haut = ["## 🎯 Ce que tu dois tester", ""]
         haut += ["**Nouveau dans cette version (" + donnees["version"] + ") :**"] + ["- " + q for q in nouveau] + [""] if nouveau else []
+        act = donnees.get("activite", {}).get(qui)                # Des zones reprises cette semaine ?
+        if act and act["retirees"]:
+            haut += [f"> ⏸️ **Pas de rapport depuis {act['jours']} jours** : " + ("tu es **en pause**" if act["pause"] else "des zones t'ont été reprises")
+                     + " (" + " ; ".join(r["quoi"] + " → " + r["vers"] for r in act["retirees"]) + "). Envoie un rapport : elles reviennent à la prochaine version.", ""]
         for z in zones:                                           # Chaque zone, avec son guide détaillé.
             titre, corps = guide_de(z["quoi"], guides)
-            haut += ["### " + z["quoi"] + (" (" + z["aller"] + ")" if z["aller"] else ""), "", corps or "(Guide détaillé bientôt.)", ""]
+            haut += ["### " + z["quoi"] + (" (" + z["aller"] + ")" if z["aller"] else ""), ""] + (["*↪ " + z["raison"] + "*", ""] if z.get("raison") else []) + [corps or "(Guide détaillé bientôt.)", ""]
         haut += ["## ✍️ Ton rapport", "",
                  "Pour chaque point : où, ce que tu as fait, ce que tu vois, ce que tu attendais, et la **version** (en bas du menu Échap, ex. « v0.1.0 (mise à jour 47) »).",
                  "Un de tes points est marqué 🔍 (corrigé) ? Essaie-le, puis écris dessous « vérifié, c'est réglé » ou « pas réglé ».", ""]
@@ -162,6 +166,48 @@ def historique_versions() -> list:
     return liste
 
 
+# --- Moins de zones pour qui n'envoie plus de rapports (décision du 09/12) ---
+# Chaque semaine (7 jours) sans rapport : une zone en moins (il en garde au moins une) ; 21 jours : plus aucune (« en pause »).
+# Les zones retirées vont au testeur le plus actif (envoi le plus récent ; à égalité, celui qui a le moins de zones).
+# On compte à partir du 09/12 pour tout le monde (même les nouveaux). Issouf peut l'empêcher pour quelqu'un :
+# ligne « **Garder ses zones :** Prénom, Prénom » de TABLEAU_EQUIPE.md (réglée depuis son site Équipe).
+DEBUT_COMPTE = datetime.date(2026, 12, 9)
+
+
+# Le jour (date) du dernier envoi d'un testeur, ou None s'il n'a jamais rien envoyé.
+def date_envoi(qui: str):
+    iso = git("log", "-1", "--format=%as", "origin/rapports-" + qui.lower())
+    return datetime.date.fromisoformat(iso) if iso else None
+
+
+# Calcule les zones de chacun cette semaine. Rend (zones, activite, libres) :
+#   zones    = {prénom: [zones]} (une zone reçue porte « recue_de » et « raison ») ;
+#   activite = {prénom: {"jours": sans rapport, "retirees": [{"quoi", "vers"}], "pause": bool, "garde": bool}}.
+def repartir(zones: dict, garder: list, aujourdhui=None) -> tuple:
+    aujourdhui = aujourdhui or datetime.date.today()
+    testeurs = [q for q in zones if q != "Issouf"]                  # Issouf organise : il ne perd ni ne reçoit rien.
+    depuis = {q: max(date_envoi(q) or DEBUT_COMPTE, DEBUT_COMPTE) for q in testeurs}
+    jours = {q: (aujourdhui - depuis[q]).days for q in testeurs}
+    activite, nouvelles, a_donner, libres = {}, {q: [dict(z) for z in zs] for q, zs in zones.items()}, [], []
+    for q in testeurs:
+        garde = q in garder
+        n = len(nouvelles[q])
+        perte = 0 if garde else (n if jours[q] >= 21 else min(jours[q] // 7, max(n - 1, 0)))   # Combien il en perd.
+        retirees = nouvelles[q][n - perte:] if perte else []         # Les dernières de sa liste.
+        nouvelles[q] = nouvelles[q][:n - perte]
+        activite[q] = {"jours": jours[q], "retirees": [], "pause": perte > 0 and perte == n, "garde": garde}
+        a_donner += [(q, z) for z in retirees]
+    for de, z in a_donner:                                           # Chaque zone retirée va au plus actif.
+        actifs = [q for q in testeurs if jours[q] < 7 and not activite[q]["pause"]]
+        vers = min(actifs, key=lambda q: (jours[q], len(nouvelles[q]))) if actifs else ""
+        activite[de]["retirees"].append({"quoi": z["quoi"], "vers": vers or "libre"})
+        if vers:
+            nouvelles[vers].append(dict(z, recue_de=de, raison=f"reprise à {de} : pas de rapport depuis {jours[de]} jours"))
+        else:
+            libres.append(dict(z, recue_de=de, raison=f"reprise à {de} ; personne d'actif cette semaine : chacun peut la tester"))
+    return nouvelles, activite, libres
+
+
 # Lit tout ce que le site affiche.
 def lire() -> dict:
     md = SOURCE.read_text(encoding="utf-8").replace("\r\n", "\n")
@@ -212,9 +258,15 @@ def lire_rapports() -> dict:
 def main() -> None:
     modele = MODELE.read_text(encoding="utf-8")
     donnees = lire()
+    md = SOURCE.read_text(encoding="utf-8")
+    m = re.search(r"\*\*Garder ses zones :\*\* ?([^\n]*)", md)
+    garder = [x.strip() for x in m.group(1).split(",") if x.strip() and x.strip() != "personne"] if m else []
+    donnees["zones_prevues"] = donnees["zones"]                    # La répartition écrite (avant les retraits).
+    donnees["zones"], donnees["activite"], donnees["libres"] = repartir(donnees["zones"], garder)   # Celle de cette semaine.
+    donnees["garder"] = garder
     guides = lire_guides()
     mettre_a_jour_rapports(donnees, guides)                       # Le détail des tâches dans le fichier de chaque testeur.
-    for zones in donnees["zones"].values():                       # Et sur les cartes des pages (dépliable).
+    for zones in list(donnees["zones"].values()) + [donnees["libres"]]:   # Et sur les cartes des pages (dépliable).
         for z in zones:
             z["guide"] = en_html(guide_de(z["quoi"], guides)[1])
     vers_page = lambda d: modele.replace("/*DONNEES*/null", json.dumps(d, ensure_ascii=False).replace("</", "<\\/"))   # « </ » couperait la balise <script>.

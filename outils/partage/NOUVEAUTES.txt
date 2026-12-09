@@ -11,6 +11,11 @@ Pour toi :
  - NOUVEAU : un point marqué 🔍 = corrigé, à TOI de vérifier :
    écris dessous « vérifié, c'est réglé » ou « pas réglé ».
  - Classement : des badges, des statistiques et les tickets par zone.
+ - NOUVEAU : les cartes de TABLEAU_EQUIPE.html sont repliées :
+   appuie sur ton prénom pour voir tes tâches.
+ - NOUVEAU : une semaine sans rapport = une zone en moins (elle part
+   au testeur le plus actif) ; 3 semaines = en pause. Un rapport,
+   et tes zones reviennent.
  - TABLEAU_EQUIPE.html : ta carte montre tes points « à vérifier »
    et « en cours » ; nouvel onglet VERSIONS (historique, nouveautés) ;
    chaque ticket dit sa zone, sa version et son histoire.
