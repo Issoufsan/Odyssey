@@ -20,9 +20,10 @@ outils/gemini_derniere_conversation.txt
 rapports_medias/*
 !rapports_medias/.gdignore
 # ... sauf celles des testeurs, qui arrivent par GitHub :
-!rapports_medias/yanis/
-!rapports_medias/denis/
-!rapports_medias/nassim/
+# (tout dossier de prénom, donc chaque nouveau testeur, sans retoucher ce fichier ; sauf ceux d'Issouf)
+!rapports_medias/*/
+rapports_medias/issouf/
+rapports_medias/historique/
 outils/suivi_site/
 outils/choix_site/
 outils/stable_journal.txt
