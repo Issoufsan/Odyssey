@@ -57,7 +57,7 @@ def lire() -> dict:
     return {
         "zones": zones, "rotation": rotation, "a_tester": a_tester,
         "version": version.group(1) if version else "", "journal": journal,
-        "fabrique": datetime.datetime.now().strftime("%d/%m à %H:%M"),
+        "fabrique": datetime.datetime.fromtimestamp(SOURCE.stat().st_mtime).strftime("%d/%m à %H:%M"),   # Date du tableau (pas de la fabrication : sinon la page changerait à chaque fois).
     }
 
 
