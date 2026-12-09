@@ -4,6 +4,7 @@
 
 ## 📜 7. DÉCISIONS PRISES
 
+- **2026-12-09 (nuit) : badges** : 7 badges à 3 niveaux (bronze, argent, or) : Chercheur (signalés 1/5/10), Gardien (dans ses zones 1/3/6), Chasseur (bloquants 1/3/5), Inventeur (idées 1/3/6), Utile (corrigés 1/3/6), Vérificateur (confirmés 1/3/6), Fidèle (jours d'envoi 2/5/10). Médaillons sans émoji ; galerie avec la progression de chacun vers le niveau suivant.
 - **2026-12-09 (nuit) : journal des tickets** : liste de cartes (bande de couleur = gravité, pastille d'état courte, « Dans sa zone »), filtres par état (avec leur nombre), testeur, zone et gravité, tri « À traiter d'abord » par défaut (à décider → en cours → à faire → à vérifier → mis de côté → fermés, puis gravité) ; les choix sont gardés entre deux visites.
 - **2026-12-09 (nuit) : classement** : un point trouvé dans **une de ses zones** (ses 3 zones prévues) vaut **+1** de plus qu'un point trouvé dans une zone libre ou « Tout le jeu ». Nouvelle colonne « Dans ses zones ».
 - **2026-12-09 (nuit) : zones** : **3 zones au plus par testeur** (Issouf à part). **Nouveau testeur = aucune zone avant son premier rapport** (ce rapport vérifie aussi que l'installation marche) ; appliqué tout de suite (Denis, Nassim, Widdy). Les zones sans personne sont **libres** (chacun peut les tester, ça compte au classement). Les zones prévues restent écrites dans « QUI TESTE QUOI » : le testeur les reçoit (3 au plus) dès son 1er rapport.

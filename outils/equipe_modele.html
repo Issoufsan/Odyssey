@@ -120,6 +120,17 @@ h3.sous{font-size:18px;margin:18px 0 6px}ul.etapes{list-style:none;padding:0;mar
 .filtres button.g-verifier[aria-pressed=true]{background:#9fd4ff;border-color:#9fd4ff}
 .detail-ticket{border-top:1px solid var(--bord);background:#0f0c16;padding:12px 16px 14px;font-size:15px}.detail-ticket p{margin:6px 0}.detail-ticket ul{padding-left:20px;margin:4px 0}
 @media(max-width:600px){.tete-ticket{grid-template-columns:auto 1fr;gap:8px 10px}.cote{grid-column:1/-1;flex-direction:row;justify-content:flex-start;align-items:center}}
+.medaillon{--b:#3a3448;--h:#6a6280;display:inline-grid;place-items:center;width:52px;height:52px;flex:none;border-radius:50%;font:800 16px Inter,sans-serif;color:#1a1424;background:radial-gradient(circle at 35% 30%,var(--h),var(--b) 70%);box-shadow:inset 0 0 0 3px #0006,0 0 0 2px var(--b);margin-right:4px}
+.medaillon.niv-0{color:var(--doux);background:#2a2436;box-shadow:inset 0 0 0 2px #ffffff1a}
+.niv-1{--b:#a8683a;--h:#e3a06a}.niv-2{--b:#8f97a6;--h:#e4e9f0}.niv-3{--b:#c99a2e;--h:#ffe38a}
+.medaillon.petit{width:32px;height:32px;font-size:12px}
+.niv{display:inline-block;font-size:12px;font-weight:700;color:#1a1424;background:var(--h);border-radius:10px;padding:0 8px}
+.badges-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}
+.badge-tete{display:flex;gap:12px;align-items:center;margin-bottom:10px}.badge-carte{background:var(--case);border:2px solid var(--bord);border-radius:10px;padding:14px}
+.badge-carte h3{margin:2px 0 2px;font:700 18px 'Pixelify Sans',monospace;color:var(--or2)}.badge-carte p{margin:0 0 8px;font-size:13px;color:var(--doux)}
+.badge-carte ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}.badge-carte li{display:grid;grid-template-columns:5.5em minmax(60px,1fr) 8.5em;gap:8px;align-items:center;font-size:13px}
+.badge-carte small{color:var(--doux);white-space:nowrap;text-align:right}.badge-carte p{line-height:1.8}
+.barre-b{height:8px;border-radius:4px;background:#0f0c16;box-shadow:inset 0 0 0 1px #ffffff14;overflow:hidden}.barre-b i{display:block;height:100%;background:var(--h)}
 .etat.verif{background:#7fb8ff22;color:#9fd4ff}
 .etat.ok{background:#9de88c22;color:var(--vert)}
 .etat.ouvert{background:#d9b45c22;color:var(--or2)}
@@ -226,7 +237,9 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
     <tbody></tbody>
   </table></div>
   <p class="meta" style="margin-top:14px"><b>Comment on gagne des points :</b> +1 par point signalé · +1 s'il est dans <b>une de tes zones</b> (pas pour les zones libres ni « Tout le jeu ») · +1 s'il est 🟠 gênant, +2 s'il est 🔴 bloquant · +1 pour une 💡 idée · +2 quand ton point est corrigé (🔍 ou ✅). Un point « 🚫 pas un bug » garde seulement son +1. À égalité, le premier à avoir envoyé passe devant.</p>
-  <p class="meta"><b>Badges :</b> <span id="legende-badges"></span></p>
+  <h2 style="margin-top:28px">Badges</h2>
+  <p class="meta">Chaque badge a trois niveaux : <span class="niv niv-1">Bronze</span> <span class="niv niv-2">Argent</span> <span class="niv niv-3">Or</span>. La barre montre ce qui manque pour le niveau suivant.</p>
+  <div class="badges-grille" id="badges-grille"></div>
   <h2 style="margin-top:28px">Statistiques</h2>
   <div class="chiffres stats" id="stats"></div>
   <h2 style="margin-top:26px">Tickets par zone</h2>
@@ -526,15 +539,19 @@ const tableauScores = noms.filter(n => n !== "Issouf").map(n => {
 }).sort((a, b) => b.points - a.points || a.premier - b.premier);
 const MEDAILLE = ["🥇", "🥈", "🥉"];
 const jourAn = d => { const m = /(\d+)\/(\d+)/.exec(d || ""); return m ? (+m[2] - 1) * 31 + +m[1] : -1; };   // « 09/12 » → un nombre de jours (pour les délais).
-// Les badges : [icône, nom, comment l'obtenir, condition].
+// Les badges à 3 niveaux (bronze, argent, or) : [clé, nom, ce qu'on compte, seuils, champ du score, sigle].
 const BADGES = [
-  ["🎯", "Premier pas", "1er point signalé", s => s.signales >= 1],
-  ["🔴", "Chasseur", "un bug bloquant trouvé", s => s.rouges >= 1],
-  ["💡", "Inventeur", "3 idées", s => s.idees >= 3],
-  ["🛠️", "Utile", "3 points corrigés", s => s.corriges >= 3],
-  ["🔍", "Vérificateur", "a confirmé une correction (✅)", s => s.fermes >= 1],
-  ["📬", "Fidèle", "des rapports envoyés 3 jours différents", s => s.envois >= 3],
+  ["chercheur", "Chercheur", "points signalés", [1, 5, 10], "signales", "Ch"],
+  ["gardien", "Gardien", "points trouvés dans ses zones", [1, 3, 6], "zones", "Ga"],
+  ["chasseur", "Chasseur", "bugs bloquants trouvés", [1, 3, 5], "rouges", "Bl"],
+  ["inventeur", "Inventeur", "idées proposées", [1, 3, 6], "idees", "Id"],
+  ["utile", "Utile", "points corrigés", [1, 3, 6], "corriges", "Co"],
+  ["verificateur", "Vérificateur", "corrections confirmées", [1, 3, 6], "fermes", "Vé"],
+  ["fidele", "Fidèle", "jours avec un rapport envoyé", [2, 5, 10], "envois", "Fi"],
 ];
+const NIVEAUX = ["", "Bronze", "Argent", "Or"];
+const niveau = (b, s) => b[3].filter(x => (s[b[4]] || 0) >= x).length;          // 0 à 3.
+const medaillon = (b, n, petit) => `<span class="medaillon niv-${n}${petit ? " petit" : ""}" title="${esc(b[1] + (n ? " " + NIVEAUX[n] : "") + " : " + b[2])}">${esc(b[5])}</span>`;
 const rangDe = i => tableauScores[i].points ? (MEDAILLE[i] || String(i + 1)) : "–";
 document.getElementById("podium").innerHTML = [1, 0, 2].filter(i => tableauScores[i] && tableauScores[i].points).map(i =>
   `<div class="marche-p" style="--c:${coul(tableauScores[i].nom)};height:${[150, 115, 95][i]}px"><b>${MEDAILLE[i]}</b><span>${esc(tableauScores[i].nom)}</span><small>${tableauScores[i].points} points</small></div>`).join("")
@@ -543,8 +560,17 @@ document.querySelector("#t-classement tbody").innerHTML = tableauScores.map((s, 
   <td class="n" data-l="Rang">${rangDe(i)}</td><td data-l="Testeur"><span class="qui" style="--c:${coul(s.nom)}"><i></i>${esc(s.nom)}</span></td>
   <td class="pts" data-l="Points">${s.points}</td><td data-l="Signalés">${s.signales}</td><td data-l="Dans ses zones">${s.zones}</td><td data-l="Corrigés">${s.corriges}</td>
   <td data-l="Idées">${s.idees}</td><td data-l="Envois">${s.envois}</td>
-  <td data-l="Badges" class="badges">${BADGES.filter(b => b[3](s)).map(b => `<span title="${esc(b[1] + " : " + b[2])}">${b[0]}</span>`).join(" ") || "–"}</td></tr>`).join("");
-document.getElementById("legende-badges").innerHTML = BADGES.map(b => `${b[0]} ${esc(b[1])} (${esc(b[2])})`).join(" · ");
+  <td data-l="Badges" class="badges">${BADGES.filter(b => niveau(b, s)).map(b => medaillon(b, niveau(b, s), true)).join("") || "–"}</td></tr>`).join("");
+// La galerie : une carte par badge, avec chaque testeur, son niveau et ce qui lui manque.
+document.getElementById("badges-grille").innerHTML = BADGES.map(b => {
+  const lignes = tableauScores.map(s => {
+    const n = niveau(b, s), v = s[b[4]] || 0, cible = b[3][Math.min(n, 2)], avant = n ? b[3][n - 1] : 0;
+    const pc = n === 3 ? 100 : Math.round(100 * (v - avant) / (cible - avant));
+    return `<li><span class="qui" style="--c:${coul(s.nom)}"><i></i>${esc(s.nom)}</span><span class="barre-b niv-${Math.min(n + 1, 3)}"><i style="width:${Math.max(pc, 0)}%"></i></span><small>${n === 3 ? "Or ✓" : v + " / " + cible + " → " + NIVEAUX[n + 1]}</small></li>`;
+  }).join("");
+  const meilleur = Math.max(0, ...tableauScores.map(s => niveau(b, s)));
+  return `<article class="badge-carte"><div class="badge-tete">${medaillon(b, meilleur)}<div><h3>${esc(b[1])}</h3><p>${esc(b[2])} : ${b[3].map((x, k) => `<span class="niv niv-${k + 1}">${x}</span>`).join(" ")}</p></div></div><ul>${lignes}</ul></article>`;
+}).join("");
 // Statistiques : tickets par état et délai moyen avant la prise en compte.
 const delais = D.journal.map(r => jourAn(r.le) - jourAn(r.date)).filter(d => d >= 0 && d < 400);
 document.getElementById("stats").innerHTML = [
