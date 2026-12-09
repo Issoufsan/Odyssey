@@ -23,6 +23,9 @@ h1,h2,h3,.lettre{font-family:'Pixelify Sans',monospace;line-height:1.1}
 /* En-tête COMPACT et toujours collé en haut (même zoomé ou sur téléphone) : titre + onglets sur une ligne qui défile de côté. */
 .haut{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--or);padding:6px max(2vw,10px);display:flex;gap:6px 16px;align-items:center}
 .haut h1{margin:0;font-size:28px;color:var(--or2);white-space:nowrap}
+/* Se cache quand on descend, revient dès qu'on remonte. */
+.haut{transition:transform .25s ease}.haut.cachee{transform:translateY(-100%)}
+@media(prefers-reduced-motion:reduce){.haut{transition:none}}
 #ouvrir-pages{font:600 19px Inter,sans-serif;min-height:48px;padding:8px 16px;border-radius:8px;border:2px solid var(--or);background:var(--case2);color:var(--or2);cursor:pointer;white-space:nowrap}
 #ouvrir-pages:focus-visible{outline:3px solid var(--or2);outline-offset:2px}#nb-a-choisir{color:var(--ink);font-weight:400}.court{display:none}
 #page-ici{font-size:20px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -123,6 +126,16 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menuPages
 document.addEventListener('click', e => { if (!menuPages.hidden && !e.target.closest('#pages, #ouvrir-pages')) fermerPages(); });
 const nbChoisir = [...menuPages.querySelectorAll('a')].filter(a => a.textContent.includes('●')).length;
 document.getElementById('nb-a-choisir').innerHTML = nbChoisir ? '(' + nbChoisir + '<span class="long"> à choisir</span>)' : '';
+// La barre du haut : cachée en descendant, visible en remontant (et toujours tout en haut de la page, ou menu ouvert).
+const barre = document.querySelector('.haut');
+let dernierY = window.scrollY;
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  if (Math.abs(y - dernierY) < 6) return;                    // Ignorer les tout petits mouvements.
+  barre.classList.toggle('cachee', y > dernierY && y > barre.offsetHeight && menuPages.hidden);
+  dernierY = y;
+}, {passive: true});
+barre.addEventListener('focusin', () => barre.classList.remove('cachee'));   // Au clavier : la barre revient.
 const vues = [...document.querySelectorAll('.vue')].map(v => v.id.slice(2));
 const montrer = () => {
   const v = vues.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'accueil';
