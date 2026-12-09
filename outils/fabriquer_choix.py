@@ -1440,9 +1440,9 @@ def bloc_proposition(p: dict) -> str:
     classe = {"choisi": " choisi", "non": " non"}.get(p["etat"], "")
     pastille = {"choisi": "Choisi", "non": "Non retenu"}.get(p["etat"], "")
     pastille = f'<span class="pastille">{pastille}</span>' if pastille else ""
-    # Repliée par défaut (demande du 09/12) : on voit la lettre, le titre et le texte ; on touche pour déplier la maquette.
-    return (f'<details class="prop{classe}"><summary><header><span class="lettre">{e(p["lettre"])}</span><div><h3>{e(p["titre"])} {pastille}</h3>'
-            f'<p>{e(p["texte"])}</p></div><span class="voir-p" aria-hidden="true"></span></header></summary><div class="cadre"><div class="echelle">{p["maquette"]}</div></div></details>')
+    # Même style que la page « Bugs et idées » (09/12) : une ligne (lettre, titre, état) ; la description et la maquette se déplient.
+    return (f'<details class="prop{classe}"><summary><span class="lettre">{e(p["lettre"])}</span><span class="titre-prop">{e(p["titre"])}</span>'
+            f'{pastille}</summary><div class="corps-prop"><p>{e(p["texte"])}</p><div class="cadre"><div class="echelle">{p["maquette"]}</div></div></div></details>')
 
 
 # Le cadre où l'utilisateur répond sur le site : un bouton par option, une remarque, « Envoyer » (Claude lit la réponse ensuite).
