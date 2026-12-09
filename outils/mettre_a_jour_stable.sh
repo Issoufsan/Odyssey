@@ -74,7 +74,8 @@ MAJ=$(sed -n 's/^maj=//p' VERSION.txt); JEU=$(sed -n 's/^jeu=//p' VERSION.txt)
 MAJ=$((MAJ + 1))
 [ "$JEU_CHANGE" = "1" ] && JEU="${JEU%.*}.$(( ${JEU##*.} + 1 ))"
 printf 'jeu=%s\nmaj=%s\ndate=%s\n' "$JEU" "$MAJ" "$(date '+%d/%m')" > VERSION.txt
-git add VERSION.txt && git commit -q -m "Version $JEU (mise à jour $MAJ)" && VERSION=$(git rev-parse --short HEAD)
+python outils/fabriquer_equipe.py > /dev/null 2>&1                                       # Le tableau des testeurs montre le nouveau numéro.
+git add VERSION.txt TABLEAU_EQUIPE.html && git commit -q -m "Version $JEU (mise à jour $MAJ)" && VERSION=$(git rev-parse --short HEAD)
 git push -q 2>/dev/null                                                                  # La branche de travail aussi (sinon elle aurait un retard).
 preparer "$STABLE" "Odyssey_Stable" || { noter "⚠️ $VERSION : copie stable impossible"; exit 1; }
 noter "mise à jour $MAJ (jeu $JEU) → $VERSION ($LIGNE)"
