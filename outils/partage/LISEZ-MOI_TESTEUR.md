@@ -64,7 +64,7 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
    ```
    bash Installer.sh
    ```
-3. **Jouer et envoyer ton rapport** : ouvre un terminal dans `Odyssey_Stable` et utilise les fichiers `.sh` au lieu des `.bat` :
+3. **Jouer et envoyer ton rapport** : ouvre un terminal dans `Odyssey_Stable` et tes boutons sont les fichiers `.sh` (`Installer.sh` n'a mis que ceux-là dans ton dossier) :
    - Jouer : `bash Jouer.sh`
    - Envoyer ton rapport : `bash Envoyer_rapport.sh`
    - Mettre à jour les boutons : `bash Mettre_a_jour.sh`
