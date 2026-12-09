@@ -28,3 +28,4 @@ outils/suivi_site/
 outils/choix_site/
 outils/stable_journal.txt
 journal_boutons.txt
+outils/__pycache__/

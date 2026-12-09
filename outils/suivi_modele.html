@@ -3,102 +3,144 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Suivi d'Odyssey</title>
-<meta name="claude:search" content="Tableau de suivi d'un jeu de rôle en pixel art en cours de création : versions prévues, tests réussis, derniers changements, galerie des captures d'écran du jeu, rapports de test et feuille de route en lecture seule. Style sombre violet et or, titres en police pixel.">
+<title>Odyssey</title>
+<meta name="claude:search" content="Site principal d'un jeu de rôle en pixel art en cours de création : état du jeu avec les versions cliquables, tests et captures, feuille de route où l'on ajoute des idées et commente chaque étape, histoire et personnages à commenter. Style sombre violet et or, titres en police pixel, onglets, pensé pour le téléphone.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE  le carnet de bord d'un petit jeu, chaleureux mais précis
-   IDEA   l'écran de menu du jeu lui-même : parchemin sombre, cadre doré, runes
-   PICTURE l'échelle des versions dessinée en marches, la version en cours allumée
+   IDEA   l'écran de menu du jeu lui-même : parchemin sombre, cadre doré
+   PICTURE l'échelle des versions en marches, la version en cours allumée ; on touche une marche pour l'ouvrir
    COLOUR nuit violette #120f1a, or #d9b45c / #f2cc73, vert de réussite #9de88c
    TYPE   Pixelify Sans pour les titres et chiffres, Inter pour le texte
-   LAYOUT onglets en haut ; chiffres en rangée ; échelle pleine largeur ; puis deux colonnes */
+   LAYOUT onglets en haut (défilent sur téléphone) ; une colonne sur téléphone */
 :root{color-scheme:dark;--bg:#120f1a;--case:#1c1726;--case2:#2a2036;--bord:#3d3350;--or:#d9b45c;--or2:#f2cc73;--ink:#ece6d8;--doux:#b9b0a0;--vert:#9de88c}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 a{color:var(--or2)}
-h1,h2,h3,.chiffre{font-family:'Pixelify Sans',monospace;line-height:1.05;letter-spacing:-.01em}
-.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+h1,h2,h3,.chiffre{font-family:'Pixelify Sans',monospace;line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+.band{padding:clamp(20px,4vw,44px) max(5vw,14px)}
 .haut{border-bottom:2px solid var(--or);display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
-.haut h1{margin:0;font-size:clamp(32px,5vw,48px);color:var(--or2)}
+.haut h1{margin:0;font-size:clamp(34px,5vw,50px);color:var(--or2)}
 .haut p{margin:4px 0 0;color:var(--doux);font-size:14px}
 nav{display:flex;flex-wrap:wrap;gap:6px}
-nav a{padding:10px 16px;min-height:44px;border:2px solid var(--bord);border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600}
+nav a{padding:10px 16px;min-height:44px;display:flex;align-items:center;border:2px solid var(--bord);border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600}
 nav a[aria-current]{border-color:var(--or);background:var(--case2);color:var(--or2)}
-nav a.choix{background:var(--or);color:#120f1a;border-color:var(--or)}
+nav a.lien{background:var(--or);color:#120f1a;border-color:var(--or)}
+nav a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
 .vue{display:none}.vue.ici{display:block}
+h2{margin:0 0 14px;font-size:28px;color:var(--or2)}
+h3{margin:0 0 8px;font-size:21px;color:#fff}
+.lecture{color:var(--doux);font-size:14px;margin:0 0 14px;max-width:70ch}
 .chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:14px}
 .chiffres div{padding:16px 18px;background:var(--case);border:1px solid var(--bord);border-radius:10px}
 .chiffre{display:block;font-size:clamp(30px,4vw,42px);color:#fff}
 .chiffres span{color:var(--doux);font-size:14px}
 .echelle{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;margin-top:28px}
-.marche{border-radius:8px 8px 0 0;padding:12px;background:var(--case);border:1px solid var(--bord);border-bottom:0;display:flex;flex-direction:column;gap:4px}
+.marche{font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:8px 8px 0 0;padding:12px;background:var(--case);border:1px solid var(--bord);border-bottom:0;display:flex;flex-direction:column;gap:4px}
+.marche:hover{border-color:var(--or)}
 .marche b{font-family:'Pixelify Sans',monospace;font-size:24px;color:var(--doux)}
 .marche strong{font-size:14px}
-.marche p{margin:0;font-size:13px;color:var(--doux);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.marche small{font-size:12px;color:var(--doux)}
 .marche.faite{background:#1f2a1e;border-color:#3f6e3a}.marche.faite b{color:var(--vert)}
 .marche.ici{background:var(--case2);border:2px solid var(--or);border-bottom:0}.marche.ici b{color:var(--or2)}
+.marche[aria-expanded=true]{outline:3px solid var(--or2);outline-offset:-3px}
+.detail{margin-top:0;background:var(--case2);border:2px solid var(--or);border-radius:0 0 10px 10px;padding:18px 22px}
+.detail[hidden]{display:none}
 .deux{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px;margin-top:32px}
-h2{margin:0 0 14px;font-size:28px;color:var(--or2)}
-.journal{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.journal{list-style:none;margin:0;padding:0}
 .journal li{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:14px;padding:8px 0;border-bottom:1px solid var(--bord);font-size:15px}
 .journal time{color:var(--doux);font-variant-numeric:tabular-nums;white-space:nowrap}
-.texte{background:var(--case);border:1px solid var(--bord);border-radius:10px;padding:8px 24px 20px;max-width:980px}
-.texte h1{font-size:30px;color:var(--or2)}.texte h2{font-size:24px;margin-top:28px}.texte h3{font-size:19px;color:#fff}
-.texte table{border-collapse:collapse;font-size:14px;display:block;overflow-x:auto}
-.texte td,.texte th{border:1px solid var(--bord);padding:6px 8px;vertical-align:top}
-.texte code{overflow-wrap:anywhere;background:#0c0a12;padding:1px 5px;border-radius:4px}
-.lecture{color:var(--doux);font-size:14px;margin:0 0 12px}
+.texte{background:var(--case);border:1px solid var(--bord);border-radius:10px;padding:6px 20px 16px;font-size:15px;max-height:520px;overflow:auto}
+.texte table,.detail table{border-collapse:collapse;font-size:14px;display:block;overflow-x:auto}
+.texte td,.texte th,.detail td,.detail th{border:1px solid var(--bord);padding:6px 8px;vertical-align:top}
+code{overflow-wrap:anywhere;background:#0c0a12;padding:1px 5px;border-radius:4px}
 .filtres{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
-.filtres button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;background:var(--case);color:var(--ink);border:2px solid var(--bord);border-radius:8px;cursor:pointer}
+.filtres button,.bouton{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;background:var(--case);color:var(--ink);border:2px solid var(--bord);border-radius:8px;cursor:pointer}
 .filtres button[aria-pressed=true]{border-color:var(--or);color:var(--or2);background:var(--case2)}
-.filtres button:focus-visible,nav a:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
+.bouton.or{background:var(--or);color:#120f1a;border-color:var(--or);font-weight:600}
 .galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .galerie figure{margin:0;background:var(--case);border:1px solid var(--bord);border-radius:8px;overflow:hidden}
-.galerie img{display:block;width:100%;height:auto;image-rendering:pixelated;max-width:100%}
+.galerie img{display:block;width:100%;height:auto;image-rendering:pixelated}
 .galerie figcaption{padding:6px 10px;font-size:13px;color:var(--doux)}
-@media(max-width:800px){.deux{grid-template-columns:minmax(0,1fr)}.echelle{grid-template-columns:repeat(2,minmax(0,1fr))}.marche{border-radius:8px;border-bottom:1px solid var(--bord)}}
+.liste{display:flex;flex-direction:column;gap:10px;max-width:900px}
+.el{background:var(--case);border:1px solid var(--bord);border-left:5px solid var(--bord);border-radius:8px;padding:10px 16px}
+.el.fait{border-left-color:var(--vert)}.el.encours{border-left-color:var(--or)}
+.el>div>p:first-child{margin-top:4px}
+.el ul,.el ol{padding-left:20px}
+.notes{margin-top:6px}
+.note{margin:6px 0 0;padding:8px 12px;background:#0f0c16;border-radius:6px;font-size:15px}
+.note small{display:block;color:var(--doux);font-size:13px}
+.ecrire{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ecrire[hidden]{display:none}
+textarea{font:inherit;font-size:16px;width:100%;min-height:90px;padding:10px;background:#0f0c16;color:var(--ink);border:2px solid var(--bord);border-radius:8px}
+.rang{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.etat{color:var(--doux);font-size:14px}
+.ajout{background:var(--case2);border:2px solid var(--or);border-radius:10px;padding:14px 18px;margin-bottom:22px;max-width:900px}
+.persos{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:28px}
+.perso{background:var(--case);border:1px solid var(--bord);border-radius:10px;padding:14px 16px}
+.perso .role{color:var(--or2);font-size:14px}.perso .role p{margin:0}
+.perso details{margin-top:6px;font-size:15px}
+.perso summary{cursor:pointer;color:var(--doux);min-height:32px}
+.resume{max-width:900px;background:var(--case);border:1px solid var(--bord);border-radius:10px;padding:6px 22px 16px;margin-bottom:28px}
+.vide{color:var(--doux);font-style:italic}
+@media(max-width:800px){.deux{grid-template-columns:minmax(0,1fr)}.echelle{grid-template-columns:repeat(2,minmax(0,1fr))}.marche{border-radius:8px;border-bottom:1px solid var(--bord);min-height:0!important}.detail{border-radius:10px;margin-top:10px}}
+@media(max-width:600px){body{font-size:17px}.haut{padding:10px 12px}nav{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px}nav a{flex:none}.persos{grid-template-columns:minmax(0,1fr)}.journal li{grid-template-columns:minmax(0,1fr);gap:0}}
 </style>
 </head>
 <body>
 <header class="band haut">
-<div><h1>Suivi d'Odyssey</h1><p id="fabrique">Lecture seule. Pour demander quelque chose : la feuille de route, sur ton PC.</p></div>
+<div><h1>Odyssey</h1><p id="fabrique">Le site du jeu.</p></div>
 <nav aria-label="Rubriques">
-<a href="#accueil">Accueil</a><a href="#images">Images</a><a href="#rapports">Rapports</a><a href="#feuille">Feuille de route</a><a class="choix" id="lien-choix" href="#">Choix à faire →</a>
+<a href="#jeu">État du jeu</a><a href="#route">Feuille de route</a><a href="#histoire">Histoire et PNJ</a><a class="lien" id="lien-choix" href="#">Choix →</a><a class="lien" id="lien-bugs" href="#">Bugs et idées →</a><a class="lien" id="lien-equipe" href="#" hidden>Équipe →</a>
 </nav>
 </header>
 <main>
-<section class="vue band" id="v-accueil">
+<section class="vue band" id="v-jeu">
 <div class="chiffres" id="chiffres"></div>
-<div class="echelle" id="echelle" aria-label="Les versions jusqu'à la version 1"></div>
+<div class="echelle" id="echelle" aria-label="Les versions jusqu'à la version 1 : touche une version pour voir ses détails"></div>
+<div class="detail" id="detail" hidden></div>
 <div class="deux">
 <div><h2>Derniers changements</h2><ul class="journal" id="journal"></ul></div>
 <div><h2>Où on en est</h2><div class="texte" id="reprise"></div></div>
 </div>
-</section>
-<section class="vue band" id="v-images">
-<h2>Le jeu en images</h2>
+<h2 style="margin-top:36px">Le jeu en images</h2>
 <p class="lecture">Les captures prises automatiquement à chaque étape vérifiée : cartes de jour et de nuit, intérieurs, bacs à sable.</p>
 <div class="filtres" id="filtres"></div>
 <div class="galerie" id="galerie"></div>
 </section>
-<section class="vue band" id="v-rapports">
-<p class="lecture">Copie en lecture seule de TABLEAU_EQUIPE.md. Pour écrire ton rapport : le fichier sur ton PC.</p>
-<div class="texte" id="rapports"></div>
+<section class="vue band" id="v-route">
+<h2>Feuille de route</h2>
+<p class="lecture">Ce qui est prévu, dans l'ordre, puis les idées. Ajoute une idée, ou commente n'importe quelle ligne : Claude le lit à la séance suivante et le range dans les fichiers.</p>
+<form class="ajout" id="f-ajout" data-cle="ajout" data-titre="Nouvelle idée">
+<h3>Ajouter une idée ou une demande</h3>
+<textarea id="t-ajout" aria-label="Ton idée ou ta demande"></textarea>
+<div class="rang"><button class="bouton or" type="submit">Envoyer</button><span class="etat"></span></div>
+<div class="notes"></div>
+</form>
+<h3>Prochaines étapes</h3>
+<div class="liste" id="etapes"></div>
+<h3 style="margin-top:28px">Idées</h3>
+<div class="liste" id="idees"></div>
 </section>
-<section class="vue band" id="v-feuille">
-<p class="lecture">Copie en lecture seule de FEUILLE_DE_ROUTE.md.</p>
-<div class="texte" id="feuille"></div>
+<section class="vue band" id="v-histoire">
+<h2>Histoire et PNJ</h2>
+<p class="lecture">Un résumé de l'histoire, puis chaque personnage de la bible. Commente ce que tu veux : Claude le lit à la séance suivante.</p>
+<div class="resume" id="resume"></div>
+<div id="persos"></div>
 </section>
 </main>
 <script>
 {
 const D = /*DONNEES*/null;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('fabrique').textContent = 'Mis à jour le ' + D.fabrique + '. Lecture seule : pour demander quelque chose, la feuille de route sur ton PC.';
+document.getElementById('fabrique').textContent = 'Le site du jeu. Mis à jour le ' + D.fabrique + '.';
 document.getElementById('lien-choix').href = D.choix;
+document.getElementById('lien-bugs').href = D.choix + '#bugs';
+if (D.equipe) { const e = document.getElementById('lien-equipe'); e.href = D.equipe; e.hidden = false; }
+
+// --- État du jeu ---
 const nbImages = Object.values(D.images).reduce((t, l) => t + l.length, 0);
 document.getElementById('chiffres').innerHTML = [
   [D.version, 'version en cours'],
@@ -108,29 +150,100 @@ document.getElementById('chiffres').innerHTML = [
   [D.temps, 'de travail compté']
 ].map(([c, t]) => `<div><span class="chiffre">${esc(c)}</span><span>${esc(t)}</span></div>`).join('');
 const rang = D.versions.findIndex(v => v.num === D.version);
-document.getElementById('echelle').innerHTML = D.versions.map((v, i) =>
-  `<div class="marche ${i < rang ? 'faite' : i === rang ? 'ici' : ''}" style="min-height:${110 + i * 26}px"><b>${esc(v.num)}</b><strong>${esc(v.nom)}${i === rang ? ' · en cours' : ''}</strong><p>${esc(v.quoi)}</p></div>`).join('');
+const echelle = document.getElementById('echelle'), detail = document.getElementById('detail');
+echelle.innerHTML = D.versions.map((v, i) => {
+  const etat = i < rang ? 'faite' : i === rang ? 'ici' : '';
+  return `<button type="button" class="marche ${etat}" data-i="${i}" aria-expanded="false" aria-controls="detail" style="min-height:${90 + i * 22}px"><b>${esc(v.num)}</b><strong>${esc(v.nom)}</strong><small>${i < rang ? '✅ faite' : i === rang ? '🔨 en cours' : 'à venir'} · détails</small></button>`;
+}).join('');
+const ouvrir = i => {
+  const v = D.versions[i], deja = echelle.querySelector(`[data-i="${i}"]`).getAttribute('aria-expanded') === 'true';
+  echelle.querySelectorAll('.marche').forEach(m => m.setAttribute('aria-expanded', 'false'));
+  if (deja) { detail.hidden = true; return; }
+  echelle.querySelector(`[data-i="${i}"]`).setAttribute('aria-expanded', 'true');
+  const etat = i < rang ? '✅ Version faite.' : i === rang ? '🔨 Version en cours.' : 'À venir, après la ' + esc(D.versions[i - 1].num) + '.';
+  detail.innerHTML = `<h3>Version ${esc(v.num)} · ${esc(v.nom)}</h3><p>${etat}</p><p><strong>Ce qu'on doit pouvoir faire :</strong> ${esc(v.quoi)}</p>`
+    + (i === rang ? `<h3>En ce moment</h3>${D.details.en_ce_moment}` : '')
+    + `<h3>Pour passer à la version suivante</h3>${D.details.regles}`;
+  detail.hidden = false;
+};
+echelle.addEventListener('click', e => { const m = e.target.closest('.marche'); if (m) ouvrir(+m.dataset.i); });
 document.getElementById('journal').innerHTML = D.git.map(g => `<li><time>${esc(g.date)}</time><span>${esc(g.texte)}</span></li>`).join('');
-const tmp = document.createElement('div'); tmp.innerHTML = D.feuille;
-const titreReprise = [...tmp.querySelectorAll('h2')].find(h => h.textContent.includes('REPRISE'));
-const reprise = document.getElementById('reprise');
-if (titreReprise && titreReprise.nextElementSibling) reprise.append(titreReprise.nextElementSibling.cloneNode(true));
-else reprise.textContent = 'Voir la feuille de route.';
-document.getElementById('rapports').innerHTML = D.rapports;
-document.getElementById('feuille').innerHTML = D.feuille;
+document.getElementById('reprise').innerHTML = D.reprise;
 const familles = Object.keys(D.images);
-let choix = 'Toutes';
+let famille = 'Toutes';
 const filtres = document.getElementById('filtres'), galerie = document.getElementById('galerie');
-const dessiner = () => {
-  filtres.innerHTML = ['Toutes', ...familles].map(f => `<button type="button" aria-pressed="${f === choix}" data-f="${esc(f)}">${esc(f)} (${f === 'Toutes' ? nbImages : D.images[f].length})</button>`).join('');
-  const liste = choix === 'Toutes' ? familles.flatMap(f => D.images[f]) : D.images[choix];
+const dessinerGalerie = () => {
+  filtres.innerHTML = ['Toutes', ...familles].map(f => `<button type="button" aria-pressed="${f === famille}" data-f="${esc(f)}">${esc(f)} (${f === 'Toutes' ? nbImages : D.images[f].length})</button>`).join('');
+  const liste = famille === 'Toutes' ? familles.flatMap(f => D.images[f]) : D.images[famille];
   galerie.innerHTML = liste.map(im => `<figure><img loading="lazy" src="${esc(im.src)}" alt="${esc(im.nom)}"><figcaption>${esc(im.nom)}</figcaption></figure>`).join('');
 };
-filtres.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { choix = b.dataset.f; dessiner(); } });
-dessiner();
-const vues = ['accueil', 'images', 'rapports', 'feuille'];
+filtres.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { famille = b.dataset.f; dessinerGalerie(); } });
+dessinerGalerie();
+
+// --- Feuille de route et histoire : chaque élément a un bouton « Commenter » ---
+const zoneCommentaire = (cle, titre) => `<div class="notes" data-notes="${esc(cle)}"></div>
+  <div class="rang" style="margin-top:6px"><button type="button" class="bouton" data-ouvre="${esc(cle)}">Commenter</button></div>
+  <form class="ecrire" data-cle="${esc(cle)}" data-titre="${esc(titre)}" hidden><textarea aria-label="Ton commentaire"></textarea>
+  <div class="rang"><button class="bouton or" type="submit">Envoyer</button><span class="etat"></span></div></form>`;
+const titreCourt = html => { const t = document.createElement('div'); t.innerHTML = html; return t.textContent.trim().slice(0, 80); };
+const dessinerListe = (id, liste) => {
+  document.getElementById(id).innerHTML = liste.length ? liste.map(el =>
+    `<div class="el ${el.etat}"><div>${el.html}</div>${zoneCommentaire(el.cle, titreCourt(el.html))}</div>`).join('') : '<p class="vide">Rien pour l\'instant.</p>';
+};
+dessinerListe('etapes', D.route.etapes);
+dessinerListe('idees', D.route.idees);
+document.getElementById('resume').innerHTML = D.resume || '<p class="vide">Le résumé arrive bientôt.</p>';
+document.getElementById('persos').innerHTML = D.persos.map(g => `<h3>${esc(g.titre)}</h3><div class="persos">${g.persos.map(p =>
+  `<article class="perso"><h3>${esc(p.nom)}</h3><div class="role">${p.role}</div><details><summary>Description</summary>${p.texte}</details>${zoneCommentaire(p.cle, p.nom)}</article>`).join('')}</div>`).join('');
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ouvre]'); if (!b) return;
+  const f = document.querySelector(`form.ecrire[data-cle="${CSS.escape(b.dataset.ouvre)}"]`);
+  f.hidden = !f.hidden; if (!f.hidden) f.querySelector('textarea').focus();
+});
+
+// --- La base : commentaires et ajouts (collection « notes », un document par message) ---
+const formulaires = () => document.querySelectorAll('form.ecrire, #f-ajout');
+let base = null;
+const indispo = 'Enregistrement indisponible ici : écris-le dans la feuille de route.';
+const minuteur = setTimeout(() => { if (!base) formulaires().forEach(f => { f.querySelector('.etat').textContent = indispo; }); }, 10000);
+const montrerNotes = docs => {
+  document.querySelectorAll('[data-notes], #f-ajout .notes').forEach(z => { z.innerHTML = ''; });
+  docs.sort((a, b) => (a.quand || 0) - (b.quand || 0)).forEach(n => {
+    const zone = n.cle === 'ajout' ? document.querySelector('#f-ajout .notes') : document.querySelector(`[data-notes="${CSS.escape(n.cle || '')}"]`);
+    if (!zone) return;
+    const p = document.createElement('p'); p.className = 'note';
+    const s = document.createElement('small'); s.textContent = (n.date || '') + (n.lu ? ' · lu et rangé par Claude' : ' · pas encore lu');
+    p.append(s, document.createTextNode(n.texte || '')); zone.append(p);
+  });
+};
+claude.use('db').then(db => {
+  clearTimeout(minuteur);
+  if (!db) { formulaires().forEach(f => { f.querySelector('.etat').textContent = indispo; }); return; }
+  base = db;
+  const temps = setTimeout(() => formulaires().forEach(f => { f.querySelector('.etat').textContent = 'Lecture lente : tes anciens messages arrivent…'; }), 10000);
+  const arret = db.collection('notes').onSnapshot(s => { clearTimeout(temps); formulaires().forEach(f => { f.querySelector('.etat').textContent = ''; }); montrerNotes(s.docs.map(d => d.data())); },
+    () => { clearTimeout(temps); });
+  window.addEventListener('pagehide', () => { if (typeof arret === 'function') arret(); });
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest('form.ecrire, #f-ajout'); if (!f) return;
+  e.preventDefault();
+  const etat = f.querySelector('.etat'), zone = f.querySelector('textarea'), bouton = f.querySelector('button[type=submit]');
+  if (!base) { etat.textContent = indispo; return; }
+  const texte = zone.value.trim(); if (!texte) { etat.textContent = 'Écris quelque chose d\'abord.'; return; }
+  const quand = Date.now(), date = new Date().toLocaleString('fr-FR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
+  const page = f.closest('.vue').id.slice(2);
+  bouton.disabled = true; etat.textContent = 'Envoi…';
+  base.doc('notes/' + f.dataset.cle + '-' + quand).set({page, cle: f.dataset.cle, titre: f.dataset.titre, texte, date, quand, lu: false})
+    .then(() => { zone.value = ''; etat.textContent = '✓ Envoyé : Claude le lira.'; })
+    .catch(() => { etat.textContent = 'Envoi impossible : réessaie plus tard.'; })
+    .finally(() => { bouton.disabled = false; });
+});
+
+// --- Les onglets ---
+const vues = ['jeu', 'route', 'histoire'];
 const montrer = () => {
-  const v = vues.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'accueil';
+  const v = vues.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'jeu';
   vues.forEach(n => document.getElementById('v-' + n).classList.toggle('ici', n === v));
   document.querySelectorAll('nav a[href^="#"]').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + v));
 };

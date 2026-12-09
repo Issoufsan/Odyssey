@@ -1,7 +1,9 @@
-# fabriquer_suivi.py : fabrique la partie « Suivi du projet » du site des choix (une page web en lecture seule).
-# Il lit les fichiers du projet (objectif v1, feuille de route, rapports, tests, git, captures)
-# et écrit tout dans outils/suivi_site/ : index.html + images/ (miniatures des captures en JPEG).
-# Claude publie ensuite ce dossier comme page claude.ai (lien dans l'accueil de la planche « Choix d'Odyssey »).
+# fabriquer_suivi.py : fabrique le site principal « ODYSSEY » (ancien « Suivi d'Odyssey », renommé le 09/12).
+# Onglets : État du jeu (versions cliquables, chiffres, changements, captures), Feuille de route (étapes et idées,
+# Issouf ajoute et commente), Histoire et PNJ (résumé, personnages, commentaires) + liens vers les autres sites.
+# Il lit les fichiers du projet et écrit tout dans outils/suivi_site/ : index.html + images/ (miniatures JPEG).
+# Les commentaires et ajouts d'Issouf vont dans la base du site (collection « notes ») : Claude les lit
+# à chaque séance (db_list, slug 799ac189-9139-4dc7-903a-2b4129eb99a0), les range, puis met « lu » à vrai.
 # Lancer : python outils/fabriquer_suivi.py   (la mise en page est dans outils/suivi_modele.html)
 import datetime                     # La date de fabrication.
 import html                         # Pour protéger le texte dans la page (< > &).
@@ -17,6 +19,7 @@ RACINE = Path(__file__).resolve().parent.parent      # Le dossier du projet.
 SORTIE = RACINE / "outils" / "suivi_site"            # Où on écrit le site (ignoré par git).
 IMAGES = SORTIE / "images"                           # Les miniatures.
 LIEN_CHOIX = "https://claude.ai/artifact/4feq7MSCFqXJjTCBcxVCqP"   # La planche des choix.
+LIEN_EQUIPE = ""                                                     # Le site de l'équipe (vide = pas encore fait).
 
 
 # Lit un fichier texte du projet (vide s'il n'existe pas).
@@ -98,8 +101,10 @@ def fabriquer_miniatures() -> dict:
     IMAGES.mkdir(parents=True, exist_ok=True)
     familles: dict = {}
     for png in sorted((RACINE / "captures").rglob("*.png")):
-        if png.parent.name == "bac_a_sable" or "_porte_" in png.name or "_sortie_" in png.name:
+        if png.parent.name in ("bac_a_sable", "valcreux") or "_porte_" in png.name or "_sortie_" in png.name:
             continue                                     # Doublons et vérifications techniques (portes, sorties) : pas dans la galerie.
+        if re.search(r"_f\d+$", png.stem):
+            continue                                     # Images d'un film image par image (ex. tirer_bas_f04) : la planche suffit.
         nom = png.stem if png.parent.name == "captures" else png.parent.name + "_" + png.stem   # Nom unique.
         cible = IMAGES / (nom + ".jpg")
         if not cible.exists() or cible.stat().st_mtime < png.stat().st_mtime:   # Seulement si la capture a changé.
@@ -115,12 +120,78 @@ def en_html(texte: str) -> str:
     return markdown.markdown(html.escape(texte, quote=False), extensions=["tables"])
 
 
+# Une partie d'un fichier Markdown : de la ligne qui commence par « debut » jusqu'au titre suivant de même niveau.
+def partie(texte: str, debut: str) -> str:
+    lignes, dedans, niveau, garde = texte.splitlines(), False, 0, []
+    for ligne in lignes:
+        if not dedans and ligne.startswith(debut):                 # Le titre cherché : on commence.
+            dedans, niveau = True, len(ligne) - len(ligne.lstrip("#"))
+            continue
+        if dedans and ligne.startswith("#") and len(ligne) - len(ligne.lstrip("#")) <= niveau:
+            break                                                  # Titre suivant de même niveau : on s'arrête.
+        if dedans:
+            garde.append(ligne)
+    return "\n".join(garde)
+
+
+# Les éléments d'une liste Markdown : chaque ligne « - » ou « 1. » collée à gauche, avec ses sous-lignes.
+def elements(texte: str) -> list:
+    liste = []
+    for ligne in texte.splitlines():
+        if re.match(r"^(- |\d+\. )", ligne):                       # Nouvel élément.
+            liste.append(re.sub(r"^(- |\d+\. )", "", ligne))
+        elif liste and ligne.startswith((" ", "\t")) and ligne.strip():
+            liste[-1] += "\n" + ligne                               # Sous-ligne de l'élément.
+    return liste
+
+
+# Une clé courte et stable pour un élément (sert à ranger ses commentaires dans la base).
+def cle(prefixe: str, texte: str) -> str:
+    propre = re.sub(r"[^a-z0-9]+", "-", texte.lower().replace("é", "e").replace("è", "e").replace("à", "a"))
+    return prefixe + "-" + propre.strip("-")[:40]
+
+
+# Étapes et idées de OBJECTIF_V1.md, prêtes pour la page (clé, état, texte en HTML).
+def lire_route() -> dict:
+    texte = lire(RACINE / "docs" / "OBJECTIF_V1.md")
+    def ranger(prefixe, liste):
+        sortie = []
+        for el in liste:
+            etat = "fait" if el.lstrip().startswith("✅") else "encours" if el.lstrip().startswith("🔨") else "afaire"
+            sortie.append({"cle": cle(prefixe, re.sub(r"[*✅🔨⬜💬]", "", el)), "etat": etat, "html": en_html(el)})
+        return sortie
+    return {"etapes": ranger("etape", elements(partie(texte, "## ⏭️ PROCHAINES ÉTAPES"))),
+            "idees": ranger("idee", elements(partie(texte, "## 💡 IDÉES")))}
+
+
+# Le détail de la version en cours (« En ce moment ») et les règles pour passer à la suivante.
+def lire_details_versions() -> dict:
+    texte = lire(RACINE / "docs" / "OBJECTIF_V1.md")
+    regles = re.search(r"\*\*Pour passer à la version suivante, il faut :\*\*\n((?:\d\..*\n)+)", texte)
+    return {"en_ce_moment": en_html(partie(texte, "### En ce moment")),
+            "regles": en_html(regles.group(1)) if regles else ""}
+
+
+# Les personnages de la bible : les tableaux à 3 colonnes (nom en gras, rôle, description), rangés par partie.
+def lire_personnages() -> list:
+    groupes, titre = [], ""
+    for ligne in lire(RACINE / "bible" / "02_personnages.md").splitlines():
+        if ligne.startswith("## "):                                 # Nouvelle partie de la bible.
+            titre = re.sub(r"^## \d+\.\s*", "", ligne).strip()
+        cases = [c.strip() for c in ligne.strip().strip("|").split("|")] if ligne.startswith("| **") else []
+        if len(cases) == 3:                                         # Une ligne de personnage.
+            if not groupes or groupes[-1]["titre"] != titre:
+                groupes.append({"titre": titre, "persos": []})
+            nom = cases[0].replace("**", "")
+            groupes[-1]["persos"].append({"cle": cle("perso", nom), "nom": nom, "role": en_html(cases[1]), "texte": en_html(cases[2])})
+    return groupes
+
+
 # Assemble toutes les données et écrit la page.
 def fabriquer() -> None:
     SORTIE.mkdir(parents=True, exist_ok=True)
     reussis, total = lire_tests()
     nb_commits, premier_jour = compter_git()
-    feuille = lire(RACINE / "FEUILLE_DE_ROUTE.md")
     donnees = {
         "fabrique": datetime.datetime.now().strftime("%d/%m/%Y à %H:%M"),
         "version": version_en_cours(),
@@ -131,9 +202,13 @@ def fabriquer() -> None:
         "temps": lire_temps(),
         "git": lire_git(),
         "images": fabriquer_miniatures(),
-        "rapports": en_html(lire(RACINE / "TABLEAU_EQUIPE.md")),
-        "feuille": en_html(feuille),
+        "reprise": en_html(lire(RACINE / "docs" / "REPRISE.md")),
+        "route": lire_route(),
+        "details": lire_details_versions(),
+        "persos": lire_personnages(),
+        "resume": en_html(lire(RACINE / "outils" / "odyssey_donnees" / "resume_histoire.md")),
         "choix": LIEN_CHOIX,
+        "equipe": LIEN_EQUIPE,
     }
     modele = lire(Path(__file__).resolve().parent / "suivi_modele.html")          # La mise en page.
     page = modele.replace("/*DONNEES*/null", json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/"))

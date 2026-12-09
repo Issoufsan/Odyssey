@@ -25,7 +25,8 @@ h1,h2,h3,.lettre{font-family:'Pixelify Sans',monospace;line-height:1.1}
 nav{display:flex;flex-wrap:wrap;gap:6px}
 nav a{padding:10px 16px;min-height:48px;display:flex;align-items:center;border:2px solid var(--bord);border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;font-size:18px}
 nav a[aria-current]{border-color:var(--or);background:var(--case2);color:var(--or2)}
-nav a:focus-visible,.carte:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
+a.retour{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:8px;background:var(--or);color:#120f1a;font-weight:600;text-decoration:none}
+nav a:focus-visible,a.retour:focus-visible,.carte:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
 main{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 80px}
 .vue{display:none}.vue.ici{display:block}
 h2{font-size:34px;color:#fff;margin:40px 0 16px}
@@ -80,12 +81,13 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--or2);outline
 </head>
 <body>
 <header class="haut">
+<a class="retour" href="<!--SUIVI-->">← Odyssey</a>
 <h1>Choix d'Odyssey</h1>
 <nav aria-label="Sujets"><!--NAV--></nav>
 </header>
 <main>
 <!--CORPS-->
-<p class="pied">Le suivi du projet (versions, tests, captures, rapports) : <a href="<!--SUIVI-->">Suivi d'Odyssey</a>.</p>
+<p class="pied">Retour au site principal : <a href="<!--SUIVI-->">Odyssey</a> (état du jeu, feuille de route, histoire).</p>
 </main>
 <script>
 {
