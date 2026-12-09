@@ -156,6 +156,11 @@ tr.sup td{background:#ffffff06}.cacher-sup{margin:8px 0}
 .pli{margin-top:22px}.pli>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px}.pli>summary::-webkit-details-marker{display:none}
 .pli>summary h2{margin:0}.pli>summary::before{content:'▸';color:var(--doux);font-size:20px}.pli[open]>summary::before{content:'▾'}.pli>summary small{color:var(--doux)}
 .pli>summary:focus-visible{outline:3px solid var(--or2);outline-offset:3px}
+.version-g{border:2px solid var(--bord);border-radius:8px;background:var(--case);margin:10px 0}
+.version-g>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px 16px;min-height:48px}
+.version-g>summary::-webkit-details-marker{display:none}.version-g>summary::after{content:'▸';margin-left:auto;color:var(--doux)}.version-g[open]>summary::after{content:'▾'}
+.version-g>summary b{font:700 19px 'Pixelify Sans',monospace;color:var(--or2)}.version-g>summary span{color:var(--doux)}
+.version-g>summary:focus-visible{outline:3px solid var(--or2);outline-offset:-3px}.version-g .scroll{padding:0 12px 12px}
 .partie-r{border-bottom:1px solid var(--bord)}.partie-r>summary{list-style:none;cursor:pointer;font-weight:700;font-size:17px;padding:10px 0;min-height:44px}
 .partie-r>summary::before{content:'▸ ';color:var(--doux)}.partie-r[open]>summary::before{content:'▾ '}
 .rapport h3{color:var(--c);margin:12px 0 8px}
@@ -275,10 +280,7 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
   <pre class="nouveautes" id="nouveautes"></pre></details>
   <details class="pli"><summary><h2>Historique</h2></summary>
   <p class="meta">« Jeu » avance quand le jeu change ; « mise à jour » avance à chaque nouvelle version (même quand seuls le tableau ou les textes changent).</p>
-  <div class="scroll"><table class="stack" id="t-versions">
-    <thead><tr><th>Jeu</th><th>Mise à jour</th><th>Sortie le</th><th>Tickets signalés sur cette version</th></tr></thead>
-    <tbody></tbody>
-  </table></div></details>
+  <div id="historique"></div></details>
 </div></section>
 </div>
 <div class="vue" id="v-rapports">
@@ -685,10 +687,26 @@ document.getElementById("etapes").innerHTML = AV.etapes.map(e => `<li class="${e
 document.getElementById("version-actuelle").innerHTML = [[D.version_jeu || "–", "version actuelle"], [(D.historique[0] || {}).quand || "–", "sortie le"]]
   .map(([n, l]) => `<div><span class="chiffre petit">${esc(n)}</span><small>${l}</small></div>`).join("");
 document.getElementById("nouveautes").textContent = D.nouveautes.trim() || "Rien de noté pour cette version.";
-document.querySelector("#t-versions tbody").innerHTML = D.historique.map(v => {
-  const n = D.journal.filter(r => (r.version || "").replace(/^v/, "").split(" ")[0] === v.jeu).length;
-  return `<tr><td class="n" data-l="Jeu">v${esc(v.jeu)}</td><td data-l="Mise à jour">${esc(v.maj)}</td><td class="d" data-l="Sortie le">${esc(v.quand)}</td><td data-l="Tickets">${n}</td></tr>`;
-}).join("") || '<tr><td colspan="4">Pas encore d\'historique.</td></tr>';
+// L'historique RANGÉ PAR VERSION DU JEU (demande du 09/12 : les mises à jour se multiplient vite) :
+// une ligne repliée par version du jeu, ses mises à jour dedans ; seule la plus récente est ouverte.
+const ticketsJeu = jeu => D.journal.filter(r => (r.version || "").replace(/^v/, "").split(" ")[0] === jeu).length;
+const ticketsMaj = maj => D.journal.filter(r => new RegExp("mise [àa] jour " + maj + "\\b").test(r.version || "")).length;
+const groupesV = [];
+for (const v of D.historique) {                                   // (Déjà de la plus récente à la plus ancienne.)
+  const g = groupesV.find(x => x.jeu === v.jeu);
+  g ? g.majs.push(v) : groupesV.push({jeu: v.jeu, majs: [v]});
+}
+const jourSeul = q => String(q || "").split(" ")[0];               // « 09/12 à 22:29 » → « 09/12 ».
+document.getElementById("historique").innerHTML = groupesV.map((g, i) => {
+  const premiere = g.majs[g.majs.length - 1], derniere = g.majs[0];
+  const periode = jourSeul(premiere.quand) === jourSeul(derniere.quand) ? "le " + jourSeul(derniere.quand) : `du ${jourSeul(premiere.quand)} au ${jourSeul(derniere.quand)}`;
+  const nb = ticketsJeu(g.jeu);
+  return `<details class="version-g"${i === 0 ? " open" : ""}><summary><b>v${esc(g.jeu)}</b>${i === 0 ? " <em>(actuelle)</em>" : ""}
+    <span>${g.majs.length} mise${g.majs.length > 1 ? "s" : ""} à jour (${esc(premiere.maj)}${g.majs.length > 1 ? " → " + esc(derniere.maj) : ""}) · ${periode} · ${nb} ticket${nb > 1 ? "s" : ""}</span></summary>
+    <div class="scroll"><table class="stack"><thead><tr><th>Mise à jour</th><th>Sortie le</th><th>Tickets signalés</th></tr></thead><tbody>
+    ${g.majs.map(v => `<tr><td class="n" data-l="Mise à jour">${esc(v.maj)}</td><td class="d" data-l="Sortie le">${esc(v.quand)}</td><td data-l="Tickets">${ticketsMaj(v.maj) || "–"}</td></tr>`).join("")}
+    </tbody></table></div></details>`;
+}).join("") || '<p class="vide">Pas encore d\'historique.</p>';
 const VUES = D.site ? ["testeurs", "journal", "classement", "versions", "rapports"] : ["testeurs", "journal", "classement", "versions"];
 const ouvrir = () => {
   const v = VUES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "testeurs";
