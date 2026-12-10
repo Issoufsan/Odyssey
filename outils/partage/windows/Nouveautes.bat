@@ -30,11 +30,11 @@ echo ==================================================
 if defined TEXTE echo        NOUVELLE VERSION D'ODYSSEY !
 if not defined TEXTE echo        DU NOUVEAU POUR TOI
 echo ==================================================
-if defined TEXTE if exist "outils\partage\NOUVEAUTES.txt" type "outils\partage\NOUVEAUTES.txt"
+if defined TEXTE if exist "outils\partage\NOUVEAUTES.txt" call outils\partage\windows\Ecran.bat afficher "outils\partage\NOUVEAUTES.txt"
 if defined TEXTE echo.
 if defined RAPPORT echo  *** TON RAPPORT A ETE LU : l'equipe t'a repondu, lignes avec une fleche, dans rapports\%NOM%.md
 if defined TABLEAU echo  *** LE TABLEAU DE L'EQUIPE A CHANGE : ouvre TABLEAU_EQUIPE.html
 echo ==================================================
-echo Appuie sur une touche pour lancer le jeu...
-pause >nul
+rem Le jeu attendra une touche avant de se lancer (fin de Jouer.bat).
+set "A_LIRE=1"
 exit /b 0

@@ -42,19 +42,19 @@ fi
 
 # 4) Une operation coupee en plein milieu (fenetre fermee, PC eteint) bloque Git : on l'annule.
 if [ -f ".git/MERGE_HEAD" ]; then # Si une fusion Git est restee bloquee.
-	echo "Reparation : fusion interrompue annulee." # Informe le testeur de la reparation.
+	A_LIRE=1; echo "Reparation : fusion interrompue annulee." # Informe le testeur de la reparation.
 	git merge --abort >> "$JOURNAL" 2>&1 || true # Annule la fusion interrompue.
 fi
 if [ -e ".git/rebase-merge" ]; then # Si un rebase interactif est reste bloque.
-	echo "Reparation : operation interrompue annulee." # Informe le testeur de la reparation.
+	A_LIRE=1; echo "Reparation : operation interrompue annulee." # Informe le testeur de la reparation.
 	git rebase --abort >> "$JOURNAL" 2>&1 || true # Annule le rebase bloque.
 fi
 if [ -e ".git/rebase-apply" ]; then # Si une application de patch Git est restee bloquee.
-	echo "Reparation : operation interrompue annulee." # Informe le testeur de la reparation.
+	A_LIRE=1; echo "Reparation : operation interrompue annulee." # Informe le testeur de la reparation.
 	git rebase --abort >> "$JOURNAL" 2>&1 || true # Annule l'operation bloquee.
 fi
 if [ -f ".git/index.lock" ]; then # Si un fichier verrou Git est reste apres un plantage.
-	echo "Reparation : verrou de Git oublie supprime." # Informe le testeur de la reparation.
+	A_LIRE=1; echo "Reparation : verrou de Git oublie supprime." # Informe le testeur de la reparation.
 	rm -f ".git/index.lock" >> "$JOURNAL" 2>&1 || true # Supprime le verrou oublie.
 fi
 

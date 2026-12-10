@@ -1,0 +1,7 @@
+   Bienvenue dans l'équipe des testeurs !
+ 
+   Tu vas jouer à une version EN COURS de fabrication d'Odyssey.
+   Tout ce qui te surprend compte, même les petites choses :
+   écris-le dans ton fichier rapports\<ton prénom>.md, puis lance Envoyer_rapport.
+ 
+   Ce que tu dois tester : ouvre TABLEAU_EQUIPE.html (dans ce dossier).

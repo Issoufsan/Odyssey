@@ -24,5 +24,5 @@ if [ -n "$TEXTE" ] && [ -f "outils/partage/NOUVEAUTES.txt" ]; then cat "outils/p
 [ -n "$RAPPORT" ] && echo " *** TON RAPPORT A ETE LU : l'equipe t'a repondu (lignes avec une fleche) dans rapports/$NOM.md" # Le dire.
 [ -n "$TABLEAU" ] && echo " *** LE TABLEAU DE L'EQUIPE A CHANGE : ouvre TABLEAU_EQUIPE.html" # Le dire.
 echo "==================================================" # Cadre du bas.
-read -r -p "Appuie sur Entree pour lancer le jeu..." _ || true # Attend le testeur.
+A_LIRE=1 # Le jeu attendra Entree avant de se lancer (fin de Jouer.sh).
 return 0 2>/dev/null || exit 0 # Fin.

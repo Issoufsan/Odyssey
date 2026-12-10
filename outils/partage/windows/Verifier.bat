@@ -29,10 +29,10 @@ start "Odyssey" "%CD%\%MON_BOUTON%"
 exit
 :bouton_ok
 rem 4) Une operation coupee en plein milieu (fenetre fermee, PC eteint) bloque Git : on l'annule.
-if exist ".git\MERGE_HEAD" (echo Reparation : fusion interrompue annulee. & git merge --abort >>"%JOURNAL%" 2>&1)
-if exist ".git\rebase-merge" (echo Reparation : operation interrompue annulee. & git rebase --abort >>"%JOURNAL%" 2>&1)
-if exist ".git\rebase-apply" (echo Reparation : operation interrompue annulee. & git rebase --abort >>"%JOURNAL%" 2>&1)
-if exist ".git\index.lock" (echo Reparation : verrou de Git oublie supprime. & del /f /q ".git\index.lock" >>"%JOURNAL%" 2>&1)
+if exist ".git\MERGE_HEAD" (echo Reparation : fusion interrompue annulee. & set "A_LIRE=1" & git merge --abort >>"%JOURNAL%" 2>&1)
+if exist ".git\rebase-merge" (echo Reparation : operation interrompue annulee. & set "A_LIRE=1" & git rebase --abort >>"%JOURNAL%" 2>&1)
+if exist ".git\rebase-apply" (echo Reparation : operation interrompue annulee. & set "A_LIRE=1" & git rebase --abort >>"%JOURNAL%" 2>&1)
+if exist ".git\index.lock" (echo Reparation : verrou de Git oublie supprime. & set "A_LIRE=1" & del /f /q ".git\index.lock" >>"%JOURNAL%" 2>&1)
 rem 5) Qui es-tu ? (demande une seule fois, puis retenu)
 call outils\partage\windows\Mon_nom.bat
 if not defined NOM (echo prenom non reconnu>>"%JOURNAL%" & exit /b 1)

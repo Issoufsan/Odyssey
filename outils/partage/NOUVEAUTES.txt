@@ -1,6 +1,8 @@
 Version du 10/12
 
 Pour toi :
+ - Nouvel écran de lancement, en couleurs. Quand il y a quelque chose
+   à lire, le jeu attend que tu appuies sur une touche pour se lancer.
  - Des mises à jour arrivent TOUS LES JOURS. Cet écran ne s'affiche
    plus que s'il y a du nouveau pour TOI : le jeu a changé, l'équipe
    a répondu à ton rapport, ou le tableau de l'équipe a changé.

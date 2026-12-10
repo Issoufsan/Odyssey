@@ -1,5 +1,7 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **10/12 (fait)** : fenêtre de Jouer redessinée (grand titre ODYSSEY au 1er lancement, couleurs, touche avant de lancer si quelque chose est à lire) ; vue dans une vraie fenêtre Windows. Linux : pas vu sur un vrai Linux.
+
 - **10/12 (MODE DUO, fait)** : blocage par version (`outils/acces.py`, `Acces.bat/.sh`), boutons qui se mettent à jour eux-mêmes, écran « Nouvelle version » seulement si du nouveau pour le testeur. Essayé dans une copie à part (blocage, clé, écran). Pas encore vu sur le vrai PC d'un testeur : la VM d'Issouf (compte `testeur`) le montrera. Pour essayer le blocage : `python outils/acces.py version 0.2 --aussi testeur` (⚠️ passe vraiment le jeu en 0.2).
 
 - **10/12 (MODE DUO, fait)** : compte caché **`testeur`** (compte d'Issouf sur une VM ; d'abord appelé temoin) : rapports/testeur.md, caché des sites et du tableau. **Issouf** : inviter son 2e compte GitHub (Settings > Collaborators), installer avec `Installer.bat`, prénom `testeur`. **Nouveau rythme de la semaine** (CLAUDE.md 3b) : traiter les rapports et le gourmand lundi 18 h → mercredi, léger ensuite ; mises à jour des testeurs tous les jours.
