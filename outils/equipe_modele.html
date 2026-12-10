@@ -235,10 +235,24 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
 @media(max-width:600px){.tete{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--bord)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--doux);font:400 13px Inter,sans-serif;text-align:left}}
 @media(prefers-reduced-motion:no-preference){.carte{transition:transform .15s}.carte:hover{transform:translateY(-3px)}.carte-fleche{transition:transform .15s}} /* Anime aussi la rotation de la flèche si les animations ne sont pas réduites. */
 .onglets{transition:transform .25s ease}.onglets.cachee{transform:translateY(-100%)}@media(prefers-reduced-motion:reduce){.onglets{transition:none}}
+/* « Mes rapports » (10/12, site d'Issouf) : écrire un rapport détaillé avec images, envoyé dans rapports/issouf.md. */
+#form-mr{max-width:760px} /* Le formulaire : pas trop large pour bien lire. */
+#form-mr textarea{font:inherit;width:100%;min-height:70px;background:#0f0c16;color:var(--ink);border:2px solid var(--bord);border-radius:6px;padding:6px 8px} /* Les grands champs de texte. */
+.types-mr{display:flex;gap:6px;flex-wrap:wrap}.types-mr label{flex-direction:row!important;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:2px solid var(--bord);border-radius:20px;cursor:pointer} /* Bug / Idée / Ressenti : 3 gros boutons. */
+.types-mr label:has(input:checked){border-color:var(--or);background:var(--case2);color:var(--or2)} /* Le type choisi, en doré. */
+.types-mr input{position:absolute;opacity:0;width:1px;height:1px}.types-mr label:has(input:focus-visible){outline:3px solid var(--or2)} /* Bouton radio caché, contour au clavier. */
+.depot{border:2px dashed var(--bord);border-radius:8px;padding:16px;text-align:center;color:var(--doux);cursor:pointer} /* La zone où glisser les images. */
+.depot.dessus{border-color:var(--or);background:var(--case2);color:var(--ink)} /* Une image passe au-dessus : la zone s'allume. */
+.medias-mr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.medias-mr figure{position:relative;margin:0;width:120px} /* Les aperçus des images jointes. */
+.medias-mr img,.medias-mr video{width:120px;height:80px;object-fit:cover;border:2px solid var(--bord);border-radius:6px;display:block} /* Une vignette. */
+.medias-mr figcaption{font-size:12px;color:var(--doux);overflow:hidden;text-overflow:ellipsis;white-space:nowrap} /* Son nom, coupé s'il est long. */
+.medias-mr .ote{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:50%;border:0;background:#000c;color:#fff;cursor:pointer} /* Le × pour retirer une image. */
+.envoye-mr{border:2px solid var(--bord);border-radius:8px;background:var(--case);margin:6px 0}.envoye-mr summary{cursor:pointer;min-height:44px;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap} /* Un rapport envoyé, replié. */
+.envoye-mr .corps{padding:0 12px 12px;font-size:15px;white-space:pre-wrap} /* Son détail, déplié. */
 </style>
 </head>
 <body>
-<nav class="onglets" aria-label="Rubriques"><a href="#testeurs">Testeurs et zones</a><a href="#journal">Journal des rapports</a><a href="#classement">Classement</a><a href="#versions">Versions</a><a href="#rapports" class="site" hidden>Rapports par personne</a><a class="lien site" id="lien-odyssey" href="#" hidden>← Odyssey</a></nav>
+<nav class="onglets" aria-label="Rubriques"><a href="#testeurs">Testeurs et zones</a><a href="#journal">Journal des rapports</a><a href="#classement">Classement</a><a href="#versions">Versions</a><a href="#mesrapports" class="site" hidden>Mes rapports</a><a href="#rapports" class="site" hidden>Rapports par personne</a><a class="lien site" id="lien-odyssey" href="#" hidden>← Odyssey</a></nav>
 <div class="vue" id="v-testeurs">
 <section class="band haut">
   <div class="mur">
@@ -339,6 +353,16 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
   <p class="meta">Le fichier de chaque testeur (rapports/&lt;prénom&gt;.md), avec les réponses de l'équipe (lignes →). Les images restent dans le projet.</p>
   <button type="button" class="bouton" id="tout-rapports">Tout ouvrir</button>
   <div id="liste-rapports" style="margin-top:12px"></div>
+</div></section>
+</div>
+<div class="vue" id="v-mesrapports">
+<section class="band"><div class="mur">
+  <h2>Mes rapports</h2>
+  <p class="meta">Écris ton rapport ici : il est ajouté à ton fichier (rapports/issouf.md) à la prochaine séance de Claude, puis pris en charge comme les autres (numéro au journal, réponse sous ton point). Images et vidéos : glisse le fichier, clique pour le choisir, ou colle une capture avec Ctrl+V.</p>
+  <form id="form-mr" class="decision" hidden></form>
+  <h2 style="margin-top:24px">Envoyés</h2>
+  <button type="button" class="bouton" id="tout-mr">Tout ouvrir</button>
+  <div id="liste-mr" style="margin-top:8px"><p class="vide">Rien d'envoyé pour l'instant.</p></div>
 </div></section>
 </div>
 
@@ -610,7 +634,7 @@ const teteDe = n => { const c = n.cle || "";
   if (/^(statut|droits|taches|zones)-/.test(c)) return "carte-" + c.replace(/^[a-z]+-/, "");
   if (c === "journal" && n.point) return "ticket-" + numero({num: n.point});
   return c.replace(/^(ticket-\d+).*/, "$1"); };
-const ongletDe = t => /^(ticket-|journal)/.test(t) ? "journal" : /^rapport-/.test(t) ? "rapports" : "testeurs";
+const ongletDe = t => /^(ticket-|journal)/.test(t) ? "journal" : /^rapport-/.test(t) ? "rapports" : /^mon-rapport/.test(t) ? "mesrapports" : "testeurs";
 function majPastilles() {
   if (!D.site) return;                                            // Page des testeurs : jamais de réponse ni de pastille.
   const parTete = {}, parOnglet = {};                             // Les réponses pas encore ouvertes, par élément et par onglet.
@@ -725,6 +749,159 @@ if (D.site) {
       p.append(s, document.createTextNode(n.texte || ""), suivi); zone.append(p);
     });
   };
+  // --- « Mes rapports » (10/12) : Issouf écrit un rapport détaillé, avec images et vidéos (stockées dans les fichiers du site).
+  // Chaque envoi = une note « mon-rapport » ; Claude l'ajoute à rapports/issouf.md (outils/appliquer_equipe.py), puis le traite.
+  const formMR = document.getElementById("form-mr"), BROUILLON = "equipe-mon-rapport-brouillon";
+  let medias = [], modifie = null;                                // Les fichiers joints ({blob, nom, genre} ou déjà envoyés {id, url}) ; la note qu'on modifie.
+  let envoiAssets = null;                                         // Le stockage des fichiers du site (null : indisponible).
+  formMR.innerHTML = `<div class="types-mr" role="radiogroup" aria-label="Type">
+      <label><input type="radio" name="type" value="bug" checked> 🐞 Bug</label><label><input type="radio" name="type" value="idee"> 💡 Idée</label><label><input type="radio" name="type" value="ressenti"> 💬 Ressenti</label></div>
+    <p class="info" id="modif-mr" hidden></p>
+    <label>Titre (une phrase courte) <input name="titre" autocomplete="off" maxlength="120" placeholder="ex. : le loup traverse la barrière du pont"></label>
+    <label>Où <select name="zone"><option value="">Tout le jeu / ailleurs</option>${toutesZones.map(z => `<option>${esc(z)}</option>`).join("")}</select></label>
+    <label data-pour="bug">Gravité <select name="gravite"><option value="">(à décider)</option><option value="🔴">🔴 Bloquant (plantage, on ne peut plus jouer)</option><option value="🟠">🟠 Gênant</option><option value="🟢">🟢 Petit détail</option></select></label>
+    <label data-pour="bug">Ce que j'ai fait (les étapes, dans l'ordre) <textarea name="fait" placeholder="1. Je vais au pont de Valcreux&#10;2. Je cours vers la gauche…"></textarea></label>
+    <label><span data-titre-vu>Ce que j'ai vu</span> <textarea name="vu" style="min-height:110px"></textarea></label>
+    <label data-pour="bug">Ce que j'attendais <textarea name="attendu"></textarea></label>
+    <label data-pour="bug">Ça arrive <select name="frequence"><option value="">(je ne sais pas)</option><option>À chaque fois</option><option>Parfois</option><option>Une seule fois</option></select></label>
+    <div class="depot" tabindex="0" role="button" aria-label="Ajouter des images ou des vidéos">📎 Glisse ici tes images ou vidéos, clique pour les choisir, ou colle une capture (Ctrl+V)
+      <input type="file" accept="image/*,video/*" multiple hidden></div>
+    <div class="medias-mr"></div>
+    <div class="rang"><button class="bouton or" type="submit">Envoyer</button><button class="bouton" type="button" id="vider-mr">Tout effacer</button><span class="info"></span></div>`;
+  formMR.hidden = false;
+  const infoMR = formMR.querySelector(".rang .info"), depot = formMR.querySelector(".depot"), choisir = depot.querySelector("input");
+  const champ = n => formMR.elements[n];
+  const typeMR = () => formMR.querySelector("input[name=type]:checked").value;
+  const adapterType = () => {                                     // Bug : étapes, attendu, gravité ; idée / ressenti : un seul grand cadre.
+    const bug = typeMR() === "bug";
+    formMR.querySelectorAll("[data-pour=bug]").forEach(e => { e.hidden = !bug; });
+    formMR.querySelector("[data-titre-vu]").textContent = bug ? "Ce que j'ai vu" : typeMR() === "idee" ? "Ton idée (le plus de détails possible)" : "Ce que tu ressens";
+  };
+  const CHAMPS_MR = ["titre", "zone", "gravite", "fait", "vu", "attendu", "frequence"];
+  const garderBrouillon = () => { if (modifie) return; try { localStorage.setItem(BROUILLON, JSON.stringify(Object.fromEntries(CHAMPS_MR.map(n => [n, champ(n).value]).concat([["type", typeMR()]])))); } catch (e) {} };
+  try { const b = JSON.parse(localStorage.getItem(BROUILLON) || "null"); if (b) { CHAMPS_MR.forEach(n => { champ(n).value = b[n] || ""; }); const r = formMR.querySelector(`input[name=type][value="${CSS.escape(b.type || "bug")}"]`); if (r) r.checked = true; } } catch (e) {}   // Le brouillon gardé dans ce navigateur.
+  adapterType();
+  formMR.addEventListener("input", garderBrouillon); formMR.addEventListener("change", () => { adapterType(); garderBrouillon(); });
+  const dessinerMedias = () => {                                  // Les vignettes des fichiers joints, avec un × pour les retirer.
+    const boite = formMR.querySelector(".medias-mr"); boite.innerHTML = "";
+    medias.forEach((m, i) => {
+      const f = document.createElement("figure"), src = m.blob ? URL.createObjectURL(m.blob) : m.url;
+      let vue;
+      if (m.genre === "lien") { vue = document.createElement("p"); vue.textContent = "🔗 lien seulement"; vue.style.cssText = "width:120px;height:80px;margin:0;display:grid;place-items:center;border:2px solid var(--bord);border-radius:6px"; }
+      else { vue = document.createElement(m.genre === "video" ? "video" : "img"); vue.src = src; if (m.genre !== "video") vue.alt = m.nom; }
+      const nom = document.createElement("figcaption"); nom.textContent = m.nom;
+      const ote = document.createElement("button"); ote.type = "button"; ote.className = "ote"; ote.textContent = "×"; ote.setAttribute("aria-label", "Retirer " + m.nom);
+      ote.addEventListener("click", () => { medias.splice(i, 1); dessinerMedias(); });
+      f.append(vue, nom, ote); boite.append(f);
+    });
+  };
+  // Une grande image est réduite (1600 px au plus, JPEG) : plus rapide à envoyer, et Claude la lit aussi bien.
+  const reduire = blob => new Promise(ok => {
+    if (!/^image\/(png|jpeg|webp|bmp)$/.test(blob.type) || blob.size < 700000) return ok(blob);
+    const img = new Image(); img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => ok(b || blob), "image/jpeg", 0.85); URL.revokeObjectURL(img.src);
+    }; img.onerror = () => ok(blob); img.src = URL.createObjectURL(blob);
+  });
+  const ajouterFichiers = async fichiers => {
+    for (const f of fichiers) {
+      if (!/^(image|video)\//.test(f.type)) { infoMR.textContent = "« " + f.name + " » n'est ni une image ni une vidéo."; continue; }
+      if (f.size > 32 * 1024 * 1024) { infoMR.textContent = "« " + f.name + " » est trop gros (32 Mo au plus) : raccourcis la vidéo."; continue; }
+      medias.push({blob: await reduire(f), nom: f.name || "capture.png", genre: f.type.startsWith("video") ? "video" : "image"});
+    }
+    dessinerMedias();
+  };
+  depot.addEventListener("click", () => choisir.click());
+  depot.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choisir.click(); } });
+  choisir.addEventListener("change", () => { ajouterFichiers([...choisir.files]); choisir.value = ""; });
+  ["dragenter", "dragover"].forEach(t => depot.addEventListener(t, e => { e.preventDefault(); depot.classList.add("dessus"); }));
+  depot.addEventListener("dragleave", () => depot.classList.remove("dessus"));
+  depot.addEventListener("drop", async e => {
+    e.preventDefault(); depot.classList.remove("dessus");
+    const fichiers = [...e.dataTransfer.files];
+    if (fichiers.length) return ajouterFichiers(fichiers);       // Un fichier du PC : la vraie image.
+    // Une image glissée depuis une autre page : le navigateur ne donne que son lien. On essaie de la télécharger ;
+    // si le site d'origine refuse, on garde le lien et on explique comment joindre la vraie image.
+    const html = e.dataTransfer.getData("text/html"), m = /<img[^>]+src="([^"]+)"/i.exec(html || "");
+    const lien = (m && m[1]) || (e.dataTransfer.getData("text/uri-list") || "").split("\n")[0].trim();
+    if (!lien) return;
+    try {
+      const b = await (await fetch(lien)).blob(); if (!b.type.startsWith("image/")) throw 0;
+      medias.push({blob: await reduire(b), nom: lien.split("/").pop().split("?")[0].slice(0, 40) || "image", genre: "image"});
+    } catch (er) {
+      if (/^https:\/\//.test(lien)) medias.push({genre: "lien", nom: lien.slice(0, 60), url: lien});
+      infoMR.textContent = "Ce site n'a pas laissé copier l'image : seul son lien est gardé. Pour la vraie image : clic droit > Copier l'image, puis Ctrl+V ici.";
+    }
+    dessinerMedias();
+  });
+  document.addEventListener("paste", e => {                       // Ctrl+V d'une capture (Win+Maj+S), seulement sur l'onglet « Mes rapports ».
+    if (location.hash !== "#mesrapports") return;
+    const fichiers = [...(e.clipboardData || {}).files || []].filter(f => /^(image|video)\//.test(f.type));
+    if (fichiers.length) { e.preventDefault(); ajouterFichiers(fichiers.map((f, i) => f.name && f.name !== "image.png" ? f : new File([f], "capture_" + Date.now() + (i ? "_" + i : "") + ".png", {type: f.type}))); }
+  });
+  const viderMR = () => {
+    formMR.reset(); medias = []; modifie = null; dessinerMedias(); adapterType();
+    formMR.querySelector("#modif-mr").hidden = true; formMR.querySelector("button[type=submit]").textContent = "Envoyer";
+    try { localStorage.removeItem(BROUILLON); } catch (e) {}
+  };
+  formMR.querySelector("#vider-mr").addEventListener("click", () => { if (confirm(modifie ? "Annuler la modification ?" : "Effacer tout ce que tu as écrit ?")) { viderMR(); infoMR.textContent = ""; } });
+  formMR.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!base) { infoMR.textContent = indispo; return; }
+    const v = n => champ(n).value.trim(), type = typeMR(), bug = type === "bug";
+    if (!v("titre")) { infoMR.textContent = "Écris un titre."; champ("titre").focus(); return; }
+    if (!v("vu")) { infoMR.textContent = bug ? "Écris ce que tu as vu." : "Écris ton texte."; champ("vu").focus(); return; }
+    const bouton = formMR.querySelector("button[type=submit]"); bouton.disabled = true;
+    try {
+      if (medias.some(m => m.blob) && !envoiAssets) throw new Error("Les images ne peuvent pas être envoyées ici : retire-les ou réessaie sur claude.ai.");
+      const joints = [];
+      for (const [i, m] of medias.entries()) {                    // Chaque nouveau fichier est envoyé dans les fichiers du site.
+        if (m.blob) { infoMR.textContent = `Envoi des fichiers… ${i + 1}/${medias.length}`; const r = await envoiAssets.upload(m.blob); joints.push({id: r.id, url: r.url, nom: m.nom, genre: m.genre}); }
+        else joints.push({id: m.id || "", url: m.url, nom: m.nom, genre: m.genre});
+      }
+      const nomType = {bug: "🐞 Bug", idee: "💡 Idée", ressenti: "💬 Ressenti"}[type];
+      const quand = modifie ? modifie.quand : Date.now(), date = modifie ? modifie.date : new Date().toLocaleString("fr-FR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
+      const d = {page: "equipe", cle: "mon-rapport", titre: nomType + " : " + v("titre"), type, sujet: v("titre"), zone: v("zone"),
+        gravite: bug ? v("gravite") : "", fait: bug ? v("fait") : "", vu: v("vu"), attendu: bug ? v("attendu") : "", frequence: bug ? v("frequence") : "",
+        version: D.version_jeu || "", medias: joints, texte: nomType + " : " + v("titre") + (joints.length ? " (" + joints.length + " fichier" + (joints.length > 1 ? "s" : "") + ")" : ""),
+        date, quand, lu: false};
+      if (modifie) d.modifie_le = new Date().toLocaleString("fr-FR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
+      infoMR.textContent = "Envoi…";
+      await base.doc("notes/" + (modifie ? modifie.id : "mon-rapport-" + quand)).set(d);
+      viderMR(); infoMR.textContent = "✓ Envoyé : ajouté à ton fichier de rapports à la prochaine séance de Claude.";
+    } catch (er) { infoMR.textContent = (er && er.message) || "Envoi impossible : réessaie plus tard."; }
+    finally { bouton.disabled = false; }
+  });
+  // La liste des rapports envoyés (repliés), du plus récent au plus ancien, avec la réponse de Claude.
+  const dessinerMR = () => {
+    const miens = NOTES.filter(n => n.cle === "mon-rapport").sort((a, b) => (b.quand || 0) - (a.quand || 0));
+    const liste = document.getElementById("liste-mr");
+    if (!miens.length) { liste.innerHTML = '<p class="vide">Rien d\'envoyé pour l\'instant.</p>'; return; }
+    liste.innerHTML = miens.map(n => `<details class="envoye-mr" data-id="${esc(n.id)}"><summary><b>${esc(n.titre)}</b><small>${esc(n.date)}${n.zone ? " · " + esc(n.zone) : ""}${n.gravite ? " · " + esc(n.gravite) : ""}${n.modifie_le ? " · modifié le " + esc(n.modifie_le) : ""}</small>${n.lu ? (n.point ? `<span class="tag">${esc(n.point)} au journal</span>` : "") : '<small class="att-rep">⏳ en attente</small>'}</summary>
+      <div class="corps">${n.fait ? "<b>Ce que j'ai fait</b>\n" + esc(n.fait) + "\n\n" : ""}<b>${n.type === "bug" ? "Ce que j'ai vu" : n.type === "idee" ? "Mon idée" : "Ce que je ressens"}</b>\n${esc(n.vu)}${n.attendu ? "\n\n<b>Ce que j'attendais</b>\n" + esc(n.attendu) : ""}${n.frequence ? "\n\n<b>Ça arrive</b> : " + esc(n.frequence) : ""}</div>
+      <div class="medias-mr" style="padding:0 12px">${(n.medias || []).map(m => m.genre === "lien" ? `<a href="${esc(/^https:\/\//.test(m.url) ? m.url : "#")}" target="_blank" rel="noopener">🔗 ${esc(m.nom)}</a>`
+        : `<a href="${esc(m.id ? "/_blob/" + m.id : "#")}" target="_blank" rel="noopener">${m.genre === "video" ? `<video src="${esc("/_blob/" + m.id)}" muted></video>` : `<img src="${esc("/_blob/" + m.id)}" alt="${esc(m.nom)}">`}</a>`).join("")}</div>
+      <div style="padding:8px 12px">${n.lu ? suiviHtml(n) : `<button type="button" class="bouton" data-modifier-mr="${esc(n.id)}">✏️ Modifier</button> <small>(possible tant que Claude ne l'a pas pris en charge)</small>`}</div></details>`).join("");
+  };
+  document.addEventListener("click", e => {                       // « Modifier » : le rapport revient dans le formulaire.
+    const b = e.target.closest("[data-modifier-mr]"); if (!b) return;
+    const n = NOTES.find(x => x.id === b.dataset.modifierMr); if (!n || n.lu) return;
+    viderMR(); modifie = n;
+    const r = formMR.querySelector(`input[name=type][value="${CSS.escape(n.type || "bug")}"]`); if (r) r.checked = true;
+    champ("titre").value = n.sujet || ""; CHAMPS_MR.slice(1).forEach(k => { champ(k).value = n[k] || ""; });
+    medias = (n.medias || []).map(m => ({...m})); dessinerMedias(); adapterType();
+    const modif = formMR.querySelector("#modif-mr"); modif.hidden = false; modif.textContent = "✏️ Tu modifies « " + (n.sujet || "") + " » (" + n.date + "). « Tout effacer » annule.";
+    formMR.querySelector("button[type=submit]").textContent = "Enregistrer la modification";
+    formMR.scrollIntoView({behavior: "smooth", block: "start"});
+  });
+  const toutMR = document.getElementById("tout-mr");
+  toutMR.addEventListener("click", () => {
+    const ouvrir = toutMR.textContent === "Tout ouvrir";
+    document.querySelectorAll("#liste-mr details.envoye-mr").forEach(d => { d.open = ouvrir; });
+    toutMR.textContent = ouvrir ? "Tout fermer" : "Tout ouvrir";
+  });
+  (typeof claude !== "undefined" ? claude.use("assets") : Promise.resolve(null)).then(a => { envoiAssets = a; }, () => {});
   (typeof claude !== "undefined" ? claude.use("db") : Promise.resolve(null)).then(db => {   // Hors de claude.ai : pas de base.
     clearTimeout(minuteur);
     if (!db) { infos(indispo); return; }
@@ -733,6 +910,7 @@ if (D.site) {
       const docs = s.docs.map(d => ({...d.data(), id: d.id}));    // Toutes (avec leur id, pour « Répondre ») les notes (lues ou non : la page appartient à Issouf).
       NOTES = docs;                                               // Toutes, pour l'historique des décisions et les pastilles.
       montrer(docs);                                              // Les commentaires, sous leur cadre.
+      dessinerMR();                                               // « Mes rapports » : les envoyés et leur suivi.
       ATTENTE = docs.filter(n => !n.lu && n.page === "equipe");   // Pas encore appliqué par Claude.
       marquerAttente();                                           // Les « ⏳ en attente ».
     }, () => {});
@@ -1020,10 +1198,10 @@ document.getElementById("historique").innerHTML = groupesV.map((g, i) => {
     ${g.majs.map(v => `<tr><td class="n" data-l="Mise à jour">${esc(v.maj)}</td><td class="d" data-l="Sortie le">${esc(v.quand)}</td><td data-l="Tickets">${ticketsMaj(v.maj) || "–"}</td></tr>`).join("")}
     </tbody></table></div></details>`;
 }).join("") || '<p class="vide">Pas encore d\'historique.</p>';
-const VUES = D.site ? ["testeurs", "journal", "classement", "versions", "rapports"] : ["testeurs", "journal", "classement", "versions"];
+const VUES = D.site ? ["testeurs", "journal", "classement", "versions", "mesrapports", "rapports"] : ["testeurs", "journal", "classement", "versions"];
 const ouvrir = () => {
   const v = VUES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "testeurs";
-  VUES.concat("rapports").forEach(n => document.getElementById("v-" + n).classList.toggle("ici", n === v));
+  VUES.concat("rapports", "mesrapports").forEach(n => document.getElementById("v-" + n).classList.toggle("ici", n === v));
   document.querySelectorAll(".onglets a[href^='#']").forEach(a => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + v));
 };
 window.addEventListener("hashchange", ouvrir);

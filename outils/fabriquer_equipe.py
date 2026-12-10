@@ -365,7 +365,7 @@ def lire_rapports() -> dict:
         if fichier.stem.capitalize() in CACHES:                    # Les comptes cachés d'Issouf : pas sur le site.
             continue
         md = fichier.read_text(encoding="utf-8")
-        md = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", lambda m: "(image : " + Path(m.group(2)).name + ")", md)   # Image → son nom.
+        md = re.sub(r"!\[([^\]]*)\]\(((?!/_blob/)[^)]+)\)", lambda m: "(image : " + Path(m.group(2)).name + ")", md)   # Image du projet → son nom ; image envoyée sur le site (/_blob/) : affichée.
         md = re.sub(r"^# .*\n", "", md)                            # Le titre : déjà écrit par la page.
         md = re.sub(r"^>.*\n", "", md, flags=re.M)                 # Les consignes pour le testeur (lignes « > ») : inutiles ici.
         md = re.sub(r"<!--.*?-->", "", md, flags=re.S)             # Les bornes des blocs (commentaires) : invisibles.

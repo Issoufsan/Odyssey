@@ -238,6 +238,42 @@ class Tableau:
             self.a_faire.append(f"Tâches de {qui} : {d.get('texte') or action} (déplacer la zone dans « QUI TESTE QUOI »).")
 
 
+RAPPORT_ISSOUF = RACINE / "rapports" / "issouf.md"         # Le fichier des rapports d'Issouf.
+
+
+# Le texte Markdown d'un rapport écrit sur l'onglet « Mes rapports » du site Équipe (10/12) : un point « - », détails en dessous.
+def point_mon_rapport(d: dict, ident: str) -> str:
+    nom_type = {"bug": "🐞 Bug", "idee": "💡 Idée", "ressenti": "💬 Ressenti"}.get(d.get("type"), "📝")
+    infos = ", ".join(x for x in [d.get("zone"), d.get("gravite"), d.get("frequence"), d.get("version")] if x)   # Où, gravité, fréquence, version.
+    lignes = [f"- {nom_type} **{d.get('sujet', '').strip()}**{' (' + infos + ')' if infos else ''} *(ton rapport du site, {d.get('date', '')})* <!-- site:{ident} -->"]
+    titres = [("fait", "Ce que j'ai fait"), ("vu", "Ce que j'ai vu" if d.get("type") == "bug" else "Texte"), ("attendu", "Ce que j'attendais")]
+    for cle, titre in titres:                              # Chaque partie remplie, en retrait sous le point.
+        texte = str(d.get(cle, "")).strip()
+        if texte:
+            lignes.append(f"  - *{titre}* : " + texte.replace("\n", "\n    "))
+    for m in d.get("medias") or []:                        # Images : affichées sur le site (fichiers du site) ; vidéos et liens : un lien.
+        if m.get("genre") == "image" and m.get("id"):
+            lignes.append(f"  - ![{m.get('nom', 'image')}](/_blob/{m['id']})")
+        elif m.get("id"):
+            lignes.append(f"  - [🎬 {m.get('nom', 'vidéo')}](/_blob/{m['id']})")
+        elif str(m.get("url", "")).startswith("https://"):
+            lignes.append(f"  - [🔗 {m.get('nom', 'lien')}]({m['url']})")
+    return "\n".join(lignes)
+
+
+# Ajoute (ou remplace, s'il a été modifié) le rapport dans rapports/issouf.md, en haut des points (juste sous les consignes « > »).
+def ajouter_mon_rapport(md: str, d: dict, ident: str) -> str:
+    point = point_mon_rapport(d, ident)
+    deja = re.search(r"^- .*<!-- site:" + re.escape(ident) + r" -->\n(?:  (?!→).*\n?)*", md, flags=re.M)   # Déjà ajouté (puis modifié sur le site) ?
+    if deja:
+        return md[:deja.start()] + point + "\n" + md[deja.end():]
+    lignes = md.split("\n")
+    i = 0
+    while i < len(lignes) and (lignes[i].startswith("#") or lignes[i].startswith(">") or not lignes[i].strip()):   # Titre, consignes, lignes vides.
+        i += 1
+    return "\n".join(lignes[:i] + [point, ""] + lignes[i:])
+
+
 def main() -> None:
     args = [a for a in sys.argv[1:] if a != "--essai"]     # Le fichier des notes.
     essai = "--essai" in sys.argv                          # Mode essai : on montre, on n'écrit pas.
@@ -267,6 +303,12 @@ def main() -> None:
                 t.note_ajout(d)
             elif cle.startswith("taches-"):
                 t.note_taches(d)
+            elif cle == "mon-rapport":                     # Onglet « Mes rapports » : le rapport va dans rapports/issouf.md.
+                ident = str(n.get("id", ""))
+                if not essai:
+                    RAPPORT_ISSOUF.write_text(ajouter_mon_rapport(RAPPORT_ISSOUF.read_text(encoding="utf-8"), d, ident), encoding="utf-8")
+                t.fait.append(f"Rapport du site ajouté à rapports/issouf.md : « {d.get('sujet', '')} » ({len(d.get('medias') or [])} fichier(s))")
+                t.a_faire.append(f"Rapport du site « {d.get('sujet', '')} » ({ident}) : le traiter comme un rapport (regarder ses images avec read_asset, numéro au journal, réponse → sous le point), puis écrire « point » (#N) sur la note.")
             else:                                          # Commentaires (zones-, rapport-, journal…) : Claude les lit et répond.
                 t.a_faire.append(f"Commentaire « {cle} »{' (' + d['point'] + ')' if d.get('point') else ''} : « {d.get('texte', '')} »")
         except ValueError as e:
