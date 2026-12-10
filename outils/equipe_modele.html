@@ -766,6 +766,9 @@ if (D.site) {
     localStorage.removeItem("equipe-mon-rapport-brouillon"); } catch (e) {}
   const garder = () => { try { localStorage.setItem(BROUILLONS, JSON.stringify(brouillons)); } catch (e) {} };
   const zoneB = document.getElementById("brouillons-mr"), infoMR = document.getElementById("info-mr");
+  // Après un envoi ou une suppression, la page rétrécit et on se retrouvait tout en bas : on saute TOUT DE SUITE au message
+  // (un défilement « doux » était annulé par le redessin de la liste), puis encore une fois après la mise à jour de la base.
+  const remonter = () => { const aller = () => window.scrollTo(0, Math.max(0, infoMR.getBoundingClientRect().top + window.scrollY - 90)); aller(); setTimeout(aller, 400); };
   const nouveauB = (donnees = {}) => { const b = {cle: "b" + Date.now() + Math.random().toString(36).slice(2, 6), type: "bug", medias: [], modifie: null, ...donnees}; brouillons.unshift(b); garder(); return b; };
   const deB = el => brouillons.find(b => b.cle === el.closest("[data-b]").dataset.b);   // Le brouillon d'un élément de la page.
   const resumeB = b => `${NOMS_TYPE[b.type] || "📝"} <b>${esc(b.sujet || "(sans titre)")}</b>${b.zone ? " <small>· " + esc(b.zone) + "</small>" : ""}${(b.medias || []).length ? ` <small>· 📎 ${b.medias.length}</small>` : ""}${b.modifie ? ` <span class="tag">✏️ modification du ${esc(b.modifie.date)}</span>` : ""}`;
@@ -835,7 +838,7 @@ if (D.site) {
       if (!suppr.dataset.sur) { suppr.dataset.sur = "1"; const avant = suppr.textContent; suppr.textContent = b.modifie ? "⚠️ Sûr ? Clique encore pour annuler" : "⚠️ Sûr ? Clique encore pour supprimer";
         suppr.style.borderColor = "var(--rouge)"; setTimeout(() => { if (suppr.isConnected) { delete suppr.dataset.sur; suppr.textContent = avant; suppr.style.borderColor = ""; } }, 4000); return; }
       b.medias.filter(m => m.nouveau && m.id).forEach(m => envoiAssets && envoiAssets.delete(m.id).catch(() => {}));
-      brouillons = brouillons.filter(x => x !== b); garder(); dessinerB(); }
+      brouillons = brouillons.filter(x => x !== b); garder(); dessinerB(); infoMR.textContent = "🗑️ Brouillon supprimé."; remonter(); }
   });
   zoneB.addEventListener("keydown", e => { const d = e.target.closest(".depot"); if (d && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); d.querySelector("input").click(); } });
   zoneB.addEventListener("change", e => { if (e.target.type === "file") { ajouterFichiers(deB(e.target), [...e.target.files]); e.target.value = ""; } });
@@ -892,7 +895,7 @@ if (D.site) {
   };
   zoneB.addEventListener("submit", async e => {
     e.preventDefault(); const b = deB(e.target), bouton = e.target.querySelector("button[type=submit]"); bouton.disabled = true;
-    if (await envoyerB(b)) { dessinerB(); infoMR.textContent = "✓ « " + b.sujet + " » envoyé : ajouté à ton fichier de rapports à la prochaine séance de Claude.";  infoMR.scrollIntoView({behavior: "smooth", block: "start"}); }   // Remonte au message (la page a rétréci).
+    if (await envoyerB(b)) { dessinerB(); infoMR.textContent = "✓ « " + b.sujet + " » envoyé : ajouté à ton fichier de rapports à la prochaine séance de Claude.";  remonter(); }   // Remonte au message (la page a rétréci).
     else bouton.disabled = false;
   });
   document.getElementById("nouveau-mr").addEventListener("click", () => {
@@ -905,7 +908,7 @@ if (D.site) {
     const infos = [...zoneB.querySelectorAll("[data-b]")].map(c => [c.dataset.b, c.querySelector(".info").textContent]);   // Les messages (« Écris un titre »…) gardés au redessin.
     dessinerB(); infos.forEach(([k, t]) => { const c = zoneB.querySelector(`[data-b="${CSS.escape(k)}"] .info`); if (c) c.textContent = t; });
     infoMR.textContent = `✓ ${ok} rapport${ok > 1 ? "s" : ""} envoyé${ok > 1 ? "s" : ""}` + (reste ? ` ; ${reste} à compléter (voir le message dans chacun).` : ".");
-    infoMR.scrollIntoView({behavior: "smooth", block: "start"});      // Remonte au message.
+    remonter();                                                   // Remonte au message.
   });
   document.getElementById("tout-ouvrir-b").addEventListener("click", e => {
     const ouvrir = e.target.textContent === "Tout ouvrir";
