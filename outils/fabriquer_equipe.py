@@ -22,7 +22,7 @@ SITE = RACINE / "outils" / "equipe_site" / "index.html"   # La version claude.ai
 LIEN_ODYSSEY = "https://claude.ai/artifact/G1weQPMvvGGK3a1zAsMKgb"   # Le site principal « Odyssey ».
 # Testeurs CACHÉS (10/12) : comptes d'Issouf pour voir ce qu'un testeur voit. Leur fichier de rapport est rempli
 # comme celui d'un nouveau testeur, mais ils n'apparaissent ni au tableau, ni au site Équipe, ni au classement.
-CACHES = ["Temoin"]
+CACHES = ["Testeur"]
 GUIDES = RACINE / "docs" / "zones_de_test.md"         # Markdown → HTML (le texte est d'abord protégé : aucune balise ne passe).
 def en_html(md: str) -> str:
     import html, markdown

@@ -5,9 +5,9 @@ rem Le prenom est demande UNE fois, puis retenu par Git (git config odyssey.nom)
 set "NOM="
 set "ESSAIS=0"
 set "LISTE="
-rem (Le compte cache temoin n'est pas affiche dans la liste.)
+rem (Le compte cache testeur n'est pas affiche dans la liste.)
 rem (Prenoms lus dans Git, pas sur le disque : chaque testeur n'a que SON fichier sur son PC.)
-for /f "delims=" %%F in ('git ls-tree --name-only HEAD rapports/ 2^>nul') do if /i not "%%~nF"=="temoin" call set "LISTE=%%LISTE%% %%~nF"
+for /f "delims=" %%F in ('git ls-tree --name-only HEAD rapports/ 2^>nul') do if /i not "%%~nF"=="testeur" call set "LISTE=%%LISTE%% %%~nF"
 rem 1) Deja retenu ?
 for /f "delims=" %%N in ('git config odyssey.nom 2^>nul') do set "NOM=%%N"
 rem 2) Sinon, les anciens testeurs : Git connait deja leur prenom (ex. Yanis).

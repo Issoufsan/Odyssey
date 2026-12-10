@@ -8,7 +8,7 @@
    - Testeur **sous Linux** : envoie-lui `outils/partage/linux/Installer.sh` (au lieu de `Installer.bat`) et `outils/partage/LISEZ-MOI_TESTEUR.md`.
 3. **Nouveau testeur** (Issouf dit « nouveau testeur : prénom ») : Claude suit la **liste complète** ci-dessous (`<p>` = prénom en minuscules).
 
-**Compte caché `temoin`** (10/12) : pour Issouf, voir ce qu'un testeur voit (VM, 2e compte GitHub à inviter comme collaborateur). Prénom à taper à l'installation : `temoin`. Rempli comme un nouveau testeur, mais absent du tableau, du site Équipe, du classement et de la liste des prénoms affichée par les boutons (`CACHES` dans `fabriquer_equipe.py`). Autre compte caché : l'ajouter à `CACHES` et aux deux `Mon_nom`.
+**Compte caché `testeur`** (10/12) : pour Issouf, voir ce qu'un testeur voit (VM, 2e compte GitHub à inviter comme collaborateur). Prénom à taper à l'installation : `testeur`. Rempli comme un nouveau testeur, mais absent du tableau, du site Équipe, du classement et de la liste des prénoms affichée par les boutons (`CACHES` dans `fabriquer_equipe.py`). Autre compte caché : l'ajouter à `CACHES` et aux deux `Mon_nom`.
 
 ### Liste complète : ajouter un testeur (Claude)
 | # | Fichier | Quoi |
