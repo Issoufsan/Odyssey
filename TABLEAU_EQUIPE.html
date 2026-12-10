@@ -360,8 +360,8 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
   <h2>Mes rapports</h2>
   <p class="meta">Écris tes rapports ici, autant que tu veux en même temps (chacun est un brouillon repliable, gardé si tu fermes la page). Chacun est ajouté à ton fichier (rapports/issouf.md) à la prochaine séance de Claude, puis pris en charge comme les autres (numéro au journal, réponse sous ton point). Images et vidéos : glisse le fichier, clique pour le choisir, ou colle une capture avec Ctrl+V.</p>
   <div class="rang"><button type="button" class="bouton or" id="nouveau-mr">➕ Nouveau rapport</button><button type="button" class="bouton or" id="tout-envoyer-mr" hidden>📨 Tout envoyer</button><button type="button" class="bouton" id="tout-ouvrir-b">Tout ouvrir</button></div>
-  <p class="info" id="info-mr" aria-live="polite"></p>
-  <h3>📝 Brouillons</h3>
+  <p class="info" id="info-mr" aria-live="polite" style="margin:10px 0 0;scroll-margin-top:90px"></p>
+  <h3 style="margin-top:28px">📝 Brouillons</h3>
   <div id="brouillons-mr"></div>
   <h2 style="margin-top:24px">Envoyés</h2>
   <button type="button" class="bouton" id="tout-mr">Tout ouvrir</button>
@@ -889,7 +889,7 @@ if (D.site) {
   };
   zoneB.addEventListener("submit", async e => {
     e.preventDefault(); const b = deB(e.target), bouton = e.target.querySelector("button[type=submit]"); bouton.disabled = true;
-    if (await envoyerB(b)) { dessinerB(); infoMR.textContent = "✓ « " + b.sujet + " » envoyé : ajouté à ton fichier de rapports à la prochaine séance de Claude."; }
+    if (await envoyerB(b)) { dessinerB(); infoMR.textContent = "✓ « " + b.sujet + " » envoyé : ajouté à ton fichier de rapports à la prochaine séance de Claude.";  infoMR.scrollIntoView({behavior: "smooth", block: "start"}); }   // Remonte au message (la page a rétréci).
     else bouton.disabled = false;
   });
   document.getElementById("nouveau-mr").addEventListener("click", () => {
@@ -902,6 +902,7 @@ if (D.site) {
     const infos = [...zoneB.querySelectorAll("[data-b]")].map(c => [c.dataset.b, c.querySelector(".info").textContent]);   // Les messages (« Écris un titre »…) gardés au redessin.
     dessinerB(); infos.forEach(([k, t]) => { const c = zoneB.querySelector(`[data-b="${CSS.escape(k)}"] .info`); if (c) c.textContent = t; });
     infoMR.textContent = `✓ ${ok} rapport${ok > 1 ? "s" : ""} envoyé${ok > 1 ? "s" : ""}` + (reste ? ` ; ${reste} à compléter (voir le message dans chacun).` : ".");
+    infoMR.scrollIntoView({behavior: "smooth", block: "start"});      // Remonte au message.
   });
   document.getElementById("tout-ouvrir-b").addEventListener("click", e => {
     const ouvrir = e.target.textContent === "Tout ouvrir";
