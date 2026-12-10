@@ -2,9 +2,10 @@
 
 - **GEMINI PRINCIPAL (le seul à suivre)** : vide depuis le 08/12, retour prévu le **14/12 vers 16:00** (à confirmer avec `sh outils/gemini_compte.sh` quand il sera reconnecté). Connecté le 10/12 : un compte SECONDAIRE, 13 % (remise 15/12 23:37).
 
+- **10/12 21 h (MODE DUO, ARRÊT demandé, tout enregistré)** : demandes des sites 1 à 4 FAITES et publiées : 9 choix du 10/12 rangés (site des choix : seuls Combat fond, Combat écran, Plus tard restent à choisir) ; bouton « ✅ Valider » par objectif (note `objectif` → `appliquer_projet.py`) ; « Répondre » + choix en boutons sous chaque réponse de Claude, sur les 3 sites (`outils/repondre.py`, champs `suite`, `suite_lu`, `choix_proposes` : voir /demarrer) ; cadre « Nouvelle demande » (accueil Odyssey, `cle: demande`) ; police lisible (pixel seulement h1/h2) ; feuille de route en 3 parties, 1re étape « en cours », notes `#*` en tête. Pas essayé sur claude.ai avec la vraie base (essayé dans Chrome hors ligne). **Ensuite** : point 5 (maquettes de chaque scène du prologue), puis 6 (jeu).
 - **10/12 20 h 45 (MODE DUO, prêt pour /clear, tout enregistré)** : notes des 3 sites traitées et répondues (`reponse` écrite). Choix rangés dans DECISIONS (carte A + M/Tab, Lysa B+A, compagnons B, interface C réglable, journal B, raretés B, parties C, tâches A+C avec H, ouverture A enrichie). Objectifs 0.1 repassés en 🟡 « à valider par Issouf » : **lui seul coche ✅** ; pas de version 0.2 avant.
   **⏭️ À FAIRE ENSUITE (dans l'ordre, demandes d'Issouf du 10/12 soir)** :
-  1. Site des choix : marquer les 9 choix du 10/12 dans « Choix passés » (`fabriquer_choix.py`) ; republier.
+  1. ✅ FAIT 21 h. Site des choix : marquer les 9 choix du 10/12 dans « Choix passés » (`fabriquer_choix.py`) ; republier.
   2. Bouton « ✅ valider » par objectif (site Odyssey, note `objectif` → `appliquer_projet.py` met ✅) ; Claude ne met jamais ✅ lui-même.
   3. « Répondre » sous chaque réponse de Claude (3 sites) ; réponses de Claude avec des CHOIX en boutons (champ `choix_proposes` → Issouf clique) ; cadre « Nouvelle demande » libre (non urgent). Sécurité : commandes dangereuses jamais depuis un site, seulement dans le chat.
   4. Police lisible pour les chiffres et textes des sites (pixel seulement pour les grands titres) ; feuille de route du site plus intuitive ; notes `#*` en tête.

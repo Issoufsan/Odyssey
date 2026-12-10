@@ -183,8 +183,15 @@ def lire_route() -> dict:
             sortie.append({"cle": cle(prefixe, texte_pour_cle(el)), "etat": etat_de(el), "html": en_html(el),
                            "numero": int(num) if num else rang})       # Le numéro écrit (étapes) ou la place (idées).
         return sortie
+    # Tes notes importantes « #* » (10/12 : en tête de la feuille de route) : les lignes qui en ont, sans réponse « ✅ » de Claude.
+    importants = []
+    for nom in ("FEUILLE_DE_ROUTE.md", "docs/OBJECTIF_V1.md"):
+        for ligne in lire(RACINE / nom).splitlines():
+            if "#*" in ligne and "`#*`" not in ligne and "✅" not in ligne.split("#*", 1)[1]:   # Pas l'explication de « #* », pas déjà traitée.
+                importants.append(en_html(ligne.split("#*", 1)[1].strip(" :-") or ligne))
     return {"etapes": ranger("etape", elements(partie(texte, "## ⏭️ PROCHAINES ÉTAPES"), numeros=True)),
-            "idees": ranger("idee", elements(partie(texte, "## 💡 IDÉES"), numeros=True))}
+            "idees": ranger("idee", elements(partie(texte, "## 💡 IDÉES"), numeros=True)),
+            "importants": importants}
 
 
 # ------------------------------------------------------------------ Objectifs de la version en cours (10/12)

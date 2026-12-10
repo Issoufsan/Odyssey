@@ -19,7 +19,8 @@
 html{scroll-padding-top:90px}
 body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
 a{color:var(--or2)}
-h1,h2,h3,.lettre{font-family:'Pixelify Sans',monospace;line-height:1.1}
+h1,h2,.lettre{font-family:'Pixelify Sans',monospace;line-height:1.1}
+h3,.chiffre{font-family:Inter,system-ui,sans-serif;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}   /* Police lisible (10/12) : le pixel seulement pour les grands titres. */
 /* En-tête COMPACT et toujours collé en haut (même zoomé ou sur téléphone) : titre + onglets sur une ligne qui défile de côté. */
 .haut{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--or);padding:6px max(2vw,10px);display:flex;gap:6px 16px;align-items:center}
 .haut h1{margin:0;font-size:28px;color:var(--or2);white-space:nowrap}
@@ -42,7 +43,7 @@ h2.titre{font-size:clamp(36px,5vw,52px);color:var(--or2);margin-top:8px}
 .grand{font-size:21px;max-width:62ch;color:var(--ink)}
 .cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
 .carte{display:flex;flex-direction:column;gap:8px;padding:22px 24px;background:var(--case2);border:2px solid var(--or);border-radius:12px;text-decoration:none;color:var(--ink)}
-.carte strong{font-family:'Pixelify Sans',monospace;font-size:30px;color:var(--or2)}
+.carte strong{font-family:Inter,system-ui,sans-serif;font-size:30px;color:var(--or2)}
 .carte em{font-style:normal;color:var(--vert);font-weight:600}
 .liste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:12px}
 .liste li{padding:16px 18px;background:var(--case);border:1px solid var(--bord);border-radius:10px}
@@ -70,12 +71,12 @@ h2.titre{font-size:clamp(36px,5vw,52px);color:var(--or2);margin-top:8px}
 .jeu *{box-sizing:border-box}
 .jeu p{max-width:none}
 .vide{padding:28px;background:var(--case);border:2px dashed var(--bord);border-radius:12px;font-size:21px}
-.vide strong{font-family:'Pixelify Sans',monospace;font-size:30px;color:var(--or2)}
+.vide strong{font-family:Inter,system-ui,sans-serif;font-size:30px;color:var(--or2)}
 .pied{margin-top:48px;color:var(--doux);font-size:17px}
 .reponse{margin:8px 0 40px;padding:22px;background:var(--case);border:2px solid var(--or);border-radius:12px}
 .reponse h2{margin-top:0}
 .opts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
-.opt{min-height:48px;min-width:64px;padding:8px 18px;font:700 22px 'Pixelify Sans',monospace;color:var(--ink);background:var(--case2);border:2px solid var(--bord);border-radius:10px;cursor:pointer}
+.opt{min-height:48px;min-width:64px;padding:8px 18px;font:700 22px Inter,system-ui,sans-serif;color:var(--ink);background:var(--case2);border:2px solid var(--bord);border-radius:10px;cursor:pointer}
 .groupe{font-size:17px;color:var(--doux);margin:0 0 6px}
 .point{margin:10px 0;background:var(--case2);border:2px solid var(--bord);border-radius:12px}
 .point>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto auto 1fr auto;gap:12px;align-items:center;padding:12px 16px;min-height:52px}

@@ -1,0 +1,76 @@
+# repondre.py : la DISCUSSION sous chaque réponse de Claude, commune aux 3 sites (Odyssey, Choix, Équipe ; demande d'Issouf du 10/12).
+# Chaque site dessine la réponse de Claude dans un <details class="rep"> et y met :
+#   data-doc   = le chemin du document dans la base (« notes/<id> » ou « reponses/<id> ») ;
+#   data-suite = la suite de la discussion (JSON : [{qui: "issouf"|"claude", texte, choix, date}]) ;
+#   data-choix = les choix proposés par Claude (JSON : ["A", "B"]) : Issouf clique au lieu d'écrire.
+# Ce bloc ajoute dessous : la suite de la discussion, les boutons de choix, et « Répondre ».
+# Une réponse d'Issouf est AJOUTÉE à « suite » du même document, avec « suite_lu: false » (jamais « lu: false » :
+# une décision déjà appliquée ne doit pas être refaite). Claude la lit au début de la séance (/demarrer), ajoute sa réponse
+# dans « suite » ({qui: "claude"}), vide « choix_proposes » et remet « suite_lu: true ».
+# Sécurité : rien de ce qui est écrit ici ne lance une commande ; une demande dangereuse se fait seulement dans le chat.
+
+BLOC = r"""
+<style id="repondre-commun">
+.fil-rep{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.fil-rep .msg{padding:6px 10px;border-radius:8px;font-size:15px;line-height:1.45;white-space:pre-wrap}
+.fil-rep .msg.issouf{background:#2a2036;border-left:3px solid #f2cc73}
+.fil-rep .msg.claude{background:#1c1726;border-left:3px solid #9de88c}
+.fil-rep .msg small{display:block;color:#b9b0a0;font-size:12px}
+.fil-rep .choix-rep{display:flex;flex-wrap:wrap;gap:6px}
+.fil-rep button{font:600 15px Inter,system-ui,sans-serif;padding:8px 14px;min-height:40px;border-radius:8px;border:2px solid #d9b45c;background:#2a2036;color:#f2cc73;cursor:pointer}
+.fil-rep button.plein{background:#d9b45c;color:#120f1a}
+.fil-rep textarea{width:100%;min-height:70px;padding:8px;font:15px Inter,system-ui,sans-serif;color:#ece6d8;background:#0c0a12;border:2px solid #3d3350;border-radius:8px}
+.fil-rep .etat-rep{font-size:13px;color:#b9b0a0}
+</style>
+<script id="repondre-commun-js">
+(() => {
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));   // Jamais de HTML venu de la base.
+  const lire = (el, nom) => { try { return JSON.parse(el.dataset[nom] || "[]"); } catch (e) { return []; } };   // Un champ JSON du <details>.
+  let base = null;                                               // La base (seulement sur claude.ai).
+  if (typeof claude !== "undefined" && typeof claude.use === "function") claude.use("db").then(db => { base = db; }).catch(() => {});
+  // Envoie une réponse d'Issouf : ajoutée à la suite du document, « suite_lu » à faux.
+  const envoyer = (rep, texte, choix, etat) => {
+    if (!base) { etat.textContent = "Envoi impossible ici : réponds dans le chat."; return; }
+    const date = new Date().toLocaleString("fr-FR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});   // L'heure.
+    const suite = lire(rep, "suite").concat([{qui: "issouf", texte, choix, date}]);   // La discussion, avec ce message en plus.
+    etat.textContent = "Envoi…";
+    base.doc(rep.dataset.doc).update({suite, suite_lu: false})
+      .then(() => { rep.dataset.suite = JSON.stringify(suite); rep.dataset.choix = "[]"; dessiner(rep, true); })   // Montré tout de suite.
+      .catch(() => { etat.textContent = "Envoi impossible : réessaie plus tard."; });
+  };
+  // Dessine la discussion sous la réponse de Claude (refait si la page redessine la réponse).
+  const dessiner = (rep, envoye) => {
+    rep.querySelector(":scope > .fil-rep")?.remove();
+    const fil = document.createElement("div"); fil.className = "fil-rep";
+    const suite = lire(rep, "suite"), choix = lire(rep, "choix");
+    fil.innerHTML = suite.map(m => `<div class="msg ${m.qui === "claude" ? "claude" : "issouf"}"><small>${m.qui === "claude" ? "💬 Claude" : "Toi"}${m.date ? " · " + esc(m.date) : ""}</small>`
+        + `${m.choix ? "Choix : <b>" + esc(m.choix) + "</b>" + (m.texte ? "<br>" : "") : ""}${esc(m.texte)}</div>`).join("")
+      + (choix.length ? `<div class="choix-rep">${choix.map(c => `<button type="button" class="plein" data-choix-rep="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : "")
+      + `<button type="button" class="ouvrir-rep">Répondre</button><div class="ecrire-rep" hidden><textarea aria-label="Ta réponse à Claude"></textarea>`
+      + `<button type="button" class="envoyer-rep plein">Envoyer</button></div>`
+      + `<span class="etat-rep">${envoye ? "✓ Envoyé : Claude te répondra à sa prochaine séance." : (suite.length && suite[suite.length - 1].qui !== "claude" ? "⏳ en attente de Claude" : "")}</span>`;
+    rep.append(fil);
+  };
+  // Les clics : ouvrir la case, envoyer, ou choisir.
+  document.addEventListener("click", e => {
+    const rep = e.target.closest("details.rep[data-doc]"); if (!rep) return;
+    const fil = rep.querySelector(":scope > .fil-rep"), etat = fil?.querySelector(".etat-rep");
+    if (e.target.closest(".ouvrir-rep")) { const z = fil.querySelector(".ecrire-rep"); z.hidden = !z.hidden; if (!z.hidden) z.querySelector("textarea").focus(); }
+    else if (e.target.closest(".envoyer-rep")) { const t = fil.querySelector("textarea").value.trim(); if (t) envoyer(rep, t, "", etat); else etat.textContent = "Écris quelque chose d'abord."; }
+    else if (e.target.closest("[data-choix-rep]")) envoyer(rep, fil.querySelector("textarea").value.trim(), e.target.closest("[data-choix-rep]").dataset.choixRep, etat);
+  });
+  // Chaque réponse de Claude qui apparaît (au départ ou redessinée par la page) reçoit sa discussion.
+  const preparer = () => document.querySelectorAll("details.rep[data-doc]").forEach(rep => { if (!rep.querySelector(":scope > .fil-rep")) dessiner(rep, false); });
+  new MutationObserver(preparer).observe(document.body, {childList: true, subtree: true});
+  preparer();
+})();
+</script>
+"""
+
+
+# Les attributs à mettre sur le <details class="rep"> (en JavaScript, dans le modèle de chaque site) : voir en haut.
+def ajouter(page: str) -> str:
+    if 'id="repondre-commun"' in page or "</body>" not in page:   # Déjà là, ou pas une page complète.
+        return page
+    i = page.rfind("</body>")
+    return page[:i] + BLOC + page[i:]

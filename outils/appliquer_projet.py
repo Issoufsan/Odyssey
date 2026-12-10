@@ -2,6 +2,8 @@
 # (onglet Feuille de route ; collection « notes », slug 799ac189-9139-4dc7-903a-2b4129eb99a0).
 #   - étapes (cle « etape ») : monter, descendre, mettre en pause, faire maintenant → ordre dans docs/OBJECTIF_V1.md ;
 #   - idées (cle « idee ») : à faire (va dans les étapes), plus tard, non, maquettes → marquées dans docs/OBJECTIF_V1.md ;
+#   - objectifs (cle « objectif », 10/12) : Issouf valide → « ✅ » dans « ### Objectifs de la version » (Claude ne le met jamais lui-même) ;
+#   - suites de discussion (« suite_lu: false », bloc outils/repondre.py) : listées pour que Claude réponde ;
 #   - accès (« acces-<prénom> »), mise à jour des testeurs (« maj-testeurs ») : listés pour Claude.
 #     (Le bouton « Passer à la version » a été retiré le 10/12 : c'est Claude qui propose de passer, dans le chat.)
 #   - RÉPONDRE : en traitant une note, Claude écrit dans le même document « reponse » (texte) et « reponse_date »
@@ -145,6 +147,37 @@ def lire_notes(chemin: Path) -> list:
     return sorted([n for n in notes if not n["data"].get("lu")], key=lambda n: n["data"].get("quand", 0))   # Non lues, dans l'ordre d'envoi.
 
 
+# Met « ✅ » devant l'objectif validé par Issouf (partie « ### Objectifs de la version »). Renvoie le bilan, ou None si introuvable.
+def appliquer_objectif(lignes: list, note: dict):
+    voulu = note.get("quoi", "").strip()
+    dans = False                                   # Vrai entre « ### Objectifs de la version » et le titre suivant.
+    for i, l in enumerate(lignes):
+        if l.startswith("#"):
+            dans = l.startswith("### Objectifs de la version")
+            continue
+        m = re.match(r"^- (✅|🟡|🔨|⬜)\s*(.+)", l) if dans else None
+        if m and m.group(2).replace("**", "").strip() == voulu:
+            lignes[i] = l.replace(m.group(1), "✅", 1)   # Seul l'état change.
+            return f"objectif validé par Issouf : ✅ {voulu[:70]}"
+    return None
+
+
+# Les discussions où Issouf a répondu (« suite_lu » faux) : [« id : son dernier message »].
+def lire_suites(chemin: Path) -> list:
+    brut = chemin.read_text(encoding="utf-8-sig")
+    try:
+        notes = json.loads(brut)
+    except json.JSONDecodeError:
+        notes = [json.loads(l) for l in brut.splitlines() if l.strip().startswith("{")]
+    sortie = []
+    for n in notes:
+        d = n.get("data", n)
+        if d.get("suite_lu") is False and d.get("suite"):
+            m = d["suite"][-1]                     # Son dernier message.
+            sortie.append(f"{n.get('id', '?')} : {('choix ' + m['choix'] + ' ; ') if m.get('choix') else ''}{m.get('texte', '')[:120]}")
+    return sortie
+
+
 # Le programme : lit les notes, applique, affiche le bilan ; écrit seulement sans --essai.
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")      # Les signes (⬆, ✅…) dans la fenêtre de Windows.
@@ -154,6 +187,7 @@ def main() -> None:
     if not fichiers:
         sys.exit("Utilisation : python outils/appliquer_projet.py [--essai] notes.json")
     notes = lire_notes(Path(fichiers[0]))
+    suites = lire_suites(Path(fichiers[0]))         # Les réponses d'Issouf sous les réponses de Claude.
     brut = OBJECTIF.read_bytes().decode("utf-8")
     fin_ligne = "\r\n" if "\r\n" in brut else "\n"                                  # Garder les fins de ligne du fichier.
     lignes = brut.split(fin_ligne)
@@ -163,7 +197,10 @@ def main() -> None:
         c = d.get("cle", "")
         date = (d.get("date") or datetime.date.today().strftime("%d/%m"))[:5]        # « 10/12 ».
         mot = f" (mot d'Issouf : « {d['texte']} »)" if d.get("texte") else ""             # Le mot facultatif envoyé avec le bouton.
-        if c in ("etape", "idee"):
+        if c == "objectif":
+            bilan = appliquer_objectif(lignes, d)
+            (fait if bilan else a_la_main).append((bilan or f"Objectif « {d.get('quoi', '')[:70]} » introuvable : le cocher ✅ à la main") + mot)
+        elif c in ("etape", "idee"):
             bilan, lignes = (appliquer_etape if c == "etape" else appliquer_idee)(lignes, d, date)
             if bilan is None:
                 a_la_main.append(f"{c} n° {d.get('numero')} « {d.get('quoi', '')[:70]} » : {NOMS.get(d.get('action'), d.get('action'))} → INTROUVABLE, à faire à la main{mot}")
@@ -198,6 +235,11 @@ def main() -> None:
     if autres:
         print("\nAUTRES NOTES (commentaires, ajouts : à ranger comme d'habitude) :")
         for f in autres:
+            print("  -", f)
+    if suites:
+        print("\nRÉPONSES D'ISSOUF À TES RÉPONSES (bouton « Répondre ») : répondre en ajoutant {qui: 'claude', texte, date} à « suite »,")
+        print("   vider « choix_proposes », mettre suite_lu: true (jamais lu: false) :")
+        for f in suites:
             print("  -", f)
     print("\nENSUITE : ranger les décisions dans docs/DECISIONS.md ; sur chaque note (db_write) : lu: true,")
     print("   reponse (ta réponse, courte) et reponse_date (« jj/mm hh:mm ») : Issouf la voit sous sa note sur le site :")

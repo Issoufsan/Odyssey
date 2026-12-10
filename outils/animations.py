@@ -85,6 +85,8 @@ BLOC = r"""
 
 # Ajoute le bloc d'animations en bas d'une page (avant </body>), une seule fois.
 def animer(page: str) -> str:
+    from repondre import ajouter                                 # La discussion sous les réponses de Claude (3 sites, 10/12).
+    page = ajouter(page)
     if 'id="animations-communes"' in page or "</body>" not in page:
         return page
     i = page.rfind("</body>")

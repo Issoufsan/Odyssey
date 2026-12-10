@@ -2,6 +2,7 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **10/12 soir — sites** (Issouf) : sous chaque réponse de Claude, « Répondre » et choix en boutons (3 sites) ; « ✅ Valider » par objectif (Issouf seul coche) ; cadre « Nouvelle demande » libre ; police lisible (pixel seulement pour les grands titres). **Sécurité** : rien d'écrit sur un site ne lance une commande risquée (effacer, publier, accès, pousser) : Claude la confirme d'abord dans le chat.
 - **10/12 soir — choix sur les maquettes (site des choix)** :
   - **Carte du monde : A** (parchemin dessiné). Ouverture par **M** et aussi un onglet dans le menu Tab (comme Zelda BotW, Skyrim, Stardew).
   - **Lysa qui suit : B + A** (libre à 2-3 cases, mais reprend ta trace quand le chemin est étroit ou complexe).

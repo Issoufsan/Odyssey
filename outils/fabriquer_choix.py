@@ -1681,6 +1681,13 @@ def fabriquer_contraste() -> None:
 # Les choix passés, par sujet : (nom, date, ce qui est décidé, ta remarque).
 CHOIX_PASSES = [
     ("Menus et interface", [
+        ("Carte du monde", "10/12", "A : parchemin dessiné ; touche M et onglet du menu Tab.", ""),
+        ("Interface dehors", "10/12", "C : discrète ; tout réglable dans Réglages (toujours visible ou auto).", "Comme GTA : chaque élément réglable"),
+        ("Volet des tâches", "10/12", "A + C : petit cadre d'une ligne, repliable avec H.", ""),
+        ("Journal de quêtes", "10/12", "B : rangé par lieu avec compteur ; onglet à part pour les longues quêtes de découverte.", ""),
+        ("Compagnons dans le menu", "10/12", "B : la liste et la fiche.", ""),
+        ("Raretés des objets", "10/12", "B : fond de la case teinté.", ""),
+        ("Écran des parties", "10/12", "C : grandes cartes avec l'équipe, jour ou nuit.", ""),
         ("Bulles d'émotion", "10/12", "A : le symbole en pixel art dans une petite bulle blanche avec sa pointe (comme Pokémon et Stardew Valley).", ""),
         ("Grand menu (Tab)", "08/12", "Onglets en haut (Sac, Héros, Journal). Le héros est visible au milieu, avec ses 8 emplacements d'équipement autour.", "B, mais façon Minecraft : voir le héros et équiper ce qu'il porte"),
         ("Description des objets", "08/12", "Une bulle s'ouvre à côté de l'objet choisi ; le sac prend toute la hauteur (30 cases par page).", "La description est mal placée : l'inventaire va pouvoir être plus grand"),
@@ -1729,6 +1736,7 @@ CHOIX_PASSES = [
         ("Style des onglets", "08/12", "A : tout en sombre (fond sombre, bord doré), comme le sac.", ""),
     ]),
     ("Personnages", [
+        ("Lysa qui suit", "10/12", "B + A : libre à 2-3 cases, reprend ta trace quand le chemin est étroit.", ""),
         ("Jin", "08/12", "Allure A : cheveux roux hérissés, foulard rouge, gros sac carré.", ""),
         ("Lysa", "08/12", "Allure C : capuche bleue, cape usée ; elle garde la capuche au chapitre 1.", "Lysa C car j'aime pas les autres, elle sera avec la capuche dans le CH1"),
         ("Sept", "08/12", "AB1 : tête de A (cheveux blancs, yeux dorés) + tenue de B (robe blanche et verte).", "Sept : AB, puis AB1 sur le site"),
@@ -1736,6 +1744,7 @@ CHOIX_PASSES = [
         ("Chef d'équipe", "08/12", "Choisi hors combat : il marche devant et attaque en premier ; ensuite l'Agilité décide l'ordre.", ""),
     ]),
     ("Histoire (chapitre 1)", [
+        ("Ouverture", "10/12", "A enrichie : scènes animées, puis fond noir avec le lieu, puis les touches ; titre à la fin du prologue.", "Des propositions pour chaque scène jusqu'à la fin du prologue"),
         ("Personnages", "07/12", "Sana survit, changée. Brenna et Tomas gardés. Jin remplace Maren.", ""),
         ("Fin du chapitre", "06/12", "Une Brèche déborde sur Valcreux : sauver ou poursuivre.", ""),
         ("Guilde", "07/12", "Les Arpenteurs ; rangs E à S, avec des « + ».", ""),
@@ -1920,8 +1929,35 @@ def maquette_ecran_combat(style: str) -> str:
             'style="position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated"></div>')
 
 
-# Les onglets du site. « choisir » = propositions en attente ; « faits » = déjà décidé ; « bientot » = prochains choix.
+# Les choix faits sur le site le 10/12 au soir : page -> (lettres gardées, phrase « Choisi le … »).
+CHOISIS_10_12 = {
+    "carte": ("A", "Choisi le 10/12 : A, le parchemin dessiné. Ouverture avec M, et aussi un onglet dans le menu Tab."),
+    "compagnon": ("AB", "Choisi le 10/12 : B + A. Libre à 2-3 cases, mais elle reprend ta trace quand le chemin est étroit ou compliqué."),
+    "equipe": ("B", "Choisi le 10/12 : B, la liste et la fiche."),
+    "interface": ("C", "Choisi le 10/12 : C, discrète. Tout sera réglable dans Réglages (chaque élément « toujours visible » ou « auto », place de l'endurance)."),
+    "journal": ("B", "Choisi le 10/12 : B, rangé par lieu avec compteur, repliable par village. Les longues quêtes de découverte auront leur propre onglet."),
+    "objets": ("B", "Choisi le 10/12 : B, le fond de la case teinté."),
+    "parties": ("C", "Choisi le 10/12 : C, de grandes cartes avec l'équipe, jour ou nuit."),
+    "taches": ("AC", "Choisi le 10/12 : A + C, un petit cadre d'une ligne, repliable avec H."),
+    "ouverture": ("A", "Choisi le 10/12 : A, enrichie. Scènes animées qui expliquent, puis fond noir avec le lieu, puis les touches. Titre « Odyssey — Chapitre 1 » à la fin du prologue."),
+}
+
+
+# Les onglets du site, avec les choix du 10/12 rangés : la page passe de « À choisir » à « Déjà choisi ».
 def pages() -> list:
+    liste = _pages_brut()
+    for p in liste:
+        if p["id"] in CHOISIS_10_12 and p.get("choisir"):
+            lettres, phrase = CHOISIS_10_12[p["id"]]
+            for x in p["choisir"]:                                       # Chaque proposition : choisie ou non retenue.
+                x["etat"] = "choisi" if x["lettre"] in lettres else "non"
+            p["intro"] = phrase + " " + p["intro"]                       # La décision en tête de la page.
+            p["faits"] = p.pop("choisir")                                # Plus rien à choisir sur cette page.
+    return liste
+
+
+# Les onglets du site. « choisir » = propositions en attente ; « faits » = déjà décidé ; « bientot » = prochains choix.
+def _pages_brut() -> list:
     return [
         {"id": "combat", "nom": "Combat", "titre": "L'écran de combat : décors et placements",
          "intro": "Décidé le 10/12 : seulement le face à face (fini le combat façon Pokémon : le héros ne peut pas regarder les ennemis, et ce n'est pas bon en groupe), avec un fond qui correspond le mieux possible à la zone (voir la page « Combat : fond ») ; les autres choix du tour par tour restent. Menu d'attaque choisi : la croix, avec ZQSD. Tout le monde a une barre de vie, en combat comme dehors.",
@@ -2215,7 +2251,7 @@ const PRIO = {haute: '⏫ En premier', basse: '⏬ Après'};
 const suivi = (id, d) => {
   const envoi = [d.choix, d.gravite, d.priorite && d.priorite !== 'normale' ? PRIO[d.priorite] : '', d.remarque && '« ' + d.remarque + ' »'].filter(Boolean).join(' · ');
   const etat = !d.lu ? '<span class="att">⏳ en attente : Claude ne l’a pas encore lu</span>'
-    : d.reponse ? `<details class="rep" data-vu="${esc(cleVu(id, d))}"><summary>💬 Réponse de Claude${d.reponse_date ? ' · ' + esc(d.reponse_date) : ''}${nouvelle(id, d) ? ' <span class="pastille-rep">nouvelle réponse</span>' : ''}</summary><p>${esc(d.reponse)}</p></details>`
+    : d.reponse ? `<details class="rep" data-vu="${esc(cleVu(id, d))}" data-doc="reponses/${esc(id)}" data-suite="${esc(JSON.stringify(d.suite || []))}" data-choix="${esc(JSON.stringify(d.choix_proposes || []))}"><summary>💬 Réponse de Claude${d.reponse_date ? ' · ' + esc(d.reponse_date) : ''}${nouvelle(id, d) ? ' <span class="pastille-rep">nouvelle réponse</span>' : ''}</summary><p>${esc(d.reponse)}</p></details>`
     : '<span class="lu">✓ Lu, rangé</span>';
   return (envoi ? `<span class="envoi">Ton envoi${d.date ? ' du ' + esc(d.date) : ''} : ${esc(envoi)}</span>` : '') + etat;
 };

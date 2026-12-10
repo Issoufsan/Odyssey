@@ -18,7 +18,8 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:24px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.chiffre{font-family:'Pixelify Sans',monospace;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1,h2{font-family:'Pixelify Sans',monospace;line-height:1.05;letter-spacing:-.01em;margin:0}
+h3,.chiffre{font-family:Inter,system-ui,sans-serif;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;margin:0}   /* Police lisible (10/12) : le pixel seulement pour les grands titres. */
 h1{font-size:clamp(34px,5vw,50px);color:var(--or2)}
 h2{font-size:30px;color:var(--or2);margin-bottom:6px}
 h3{font-size:24px}
@@ -40,9 +41,9 @@ p{margin:0}
 .carte-tete{width:100%;min-height:44px;border:0;border-bottom:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,var(--case));padding:12px 14px;display:flex;gap:12px;align-items:center;text-align:left;font:inherit;color:var(--ink);cursor:pointer} /* Bouton d'en-tête de carte, aux couleurs du testeur et cible d'au moins 44 px. */
 .carte-tete:hover{background:color-mix(in srgb,var(--c) 30%,var(--case))} /* Éclaircit légèrement l'en-tête au survol pour montrer qu'on peut cliquer. */
 .carte-tete:focus-visible{outline:3px solid var(--or2);outline-offset:-3px} /* Contour de focus clavier doré, tracé à l'intérieur pour ne pas être coupé. */
-.pion{width:44px;height:44px;flex:none;border-radius:4px;background:var(--c);color:#120f1a;display:grid;place-items:center;font:700 26px 'Pixelify Sans',monospace;box-shadow:inset -4px -4px 0 #0003,inset 3px 3px 0 #fff5}
+.pion{width:44px;height:44px;flex:none;border-radius:4px;background:var(--c);color:#120f1a;display:grid;place-items:center;font:700 26px Inter,system-ui,sans-serif;box-shadow:inset -4px -4px 0 #0003,inset 3px 3px 0 #fff5}
 .carte-info{flex:1;min-width:0;display:block} /* Bloc prénom et résumé qui prend la largeur disponible. */
-.carte-nom{display:block;font-family:'Pixelify Sans',monospace;font-size:24px;font-weight:700;line-height:1.05;letter-spacing:-.01em;color:var(--ink)} /* Prénom bien visible avec la police pixel et la couleur claire du thème. */
+.carte-nom{display:block;font-family:Inter,system-ui,sans-serif;font-size:24px;font-weight:700;line-height:1.05;letter-spacing:-.01em;color:var(--ink)} /* Prénom bien visible avec la police pixel et la couleur claire du thème. */
 .carte-resume{display:block;color:var(--doux);font-size:14px;margin-top:2px} /* Ligne de résumé sous le prénom. */
 .averif-resume{color:#9fd4ff;font-weight:600} /* Met en valeur le rappel « 🔍 N à vérifier » dans l'en-tête. */
 .carte-fleche{flex:none;font-size:18px;color:var(--c)} /* Petite flèche indiquant l'état plié ou déplié. */
@@ -73,7 +74,7 @@ td.detail{background:#0f0c16;padding:12px 16px;font-size:15px}td.detail p{margin
 table{width:100%;border-collapse:collapse;font-size:15px}
 th{text-align:left;font-size:13px;color:var(--doux);font-weight:600;padding:8px;border-bottom:2px solid var(--bord)}
 td{padding:10px 8px;border-bottom:1px solid var(--bord);vertical-align:top}
-td.n{font:700 18px 'Pixelify Sans',monospace;color:var(--or2);white-space:nowrap}
+td.n{font:700 18px Inter,system-ui,sans-serif;color:var(--or2);white-space:nowrap}
 td.d{white-space:nowrap;color:var(--doux)}
 .qui{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600}
 .qui i{width:10px;height:10px;border-radius:2px;background:var(--c)}
@@ -122,7 +123,7 @@ form.decision textarea{min-height:60px} /* Commentaire : petit au départ. */
 .jauge{display:block;height:12px;background:#0f0c16;border-radius:6px;overflow:hidden}.jauge i{display:block;height:100%;background:var(--vert)}
 ol.marches{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:10px}
 ol.marches li{background:var(--case);border:2px solid var(--bord);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:14px}
-ol.marches li b{font:700 22px 'Pixelify Sans',monospace;color:var(--doux)}ol.marches .nom{font-weight:700}ol.marches .quoi{color:var(--doux)}ol.marches small{margin-top:auto;color:var(--doux)}
+ol.marches li b{font:700 22px Inter,system-ui,sans-serif;color:var(--doux)}ol.marches .nom{font-weight:700}ol.marches .quoi{color:var(--doux)}ol.marches small{margin-top:auto;color:var(--doux)}
 ol.marches li.ici{border-color:var(--or);background:#2e2414}ol.marches li.ici b,ol.marches li.ici small{color:var(--or2)}ol.marches li.passee b{color:var(--vert)}
 h3.sous{font-size:18px;margin:18px 0 6px}ul.etapes{list-style:none;padding:0;margin:0;columns:2 18em;font-size:15px}ul.etapes li{margin:4px 0;break-inside:avoid}ul.etapes li.afaire{color:var(--doux)}
 .reprise.libres{margin:16px 0 0}.reprise.libres summary{cursor:pointer;min-height:44px;list-style:none}.reprise.libres summary u{color:var(--or2)}.reprise.libres .zones{padding:0;margin-top:8px}
@@ -196,7 +197,7 @@ tr.sup td{background:#ffffff06}.cacher-sup{margin:8px 0}
 .rapport>summary::-webkit-details-marker,.partie-r>summary::-webkit-details-marker{display:none}
 .rapport>summary::after{content:'▸';margin-left:auto;color:var(--doux)}.rapport[open]>summary::after{content:'▾'}
 .rapport>summary:hover{background:var(--case2)}.rapport>summary:focus-visible,.partie-r>summary:focus-visible{outline:3px solid var(--or2);outline-offset:-3px}
-.nom-r{font:700 20px 'Pixelify Sans',monospace;color:var(--c)}.resume-r{color:var(--doux);font-size:15px}
+.nom-r{font:700 20px Inter,system-ui,sans-serif;color:var(--c)}.resume-r{color:var(--doux);font-size:15px}
 .corps-r{border-top:1px solid var(--bord);padding:6px 18px 16px}
 .pli{margin-top:22px}.pli>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px}.pli>summary::-webkit-details-marker{display:none}
 .pli>summary h2{margin:0}.pli>summary::before{content:'▸';color:var(--doux);font-size:20px}.pli[open]>summary::before{content:'▾'}.pli>summary small{color:var(--doux)}
@@ -204,7 +205,7 @@ tr.sup td{background:#ffffff06}.cacher-sup{margin:8px 0}
 .version-g{border:2px solid var(--bord);border-radius:8px;background:var(--case);margin:10px 0}
 .version-g>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px 16px;min-height:48px}
 .version-g>summary::-webkit-details-marker{display:none}.version-g>summary::after{content:'▸';margin-left:auto;color:var(--doux)}.version-g[open]>summary::after{content:'▾'}
-.version-g>summary b{font:700 19px 'Pixelify Sans',monospace;color:var(--or2)}.version-g>summary span{color:var(--doux)}
+.version-g>summary b{font:700 19px Inter,system-ui,sans-serif;color:var(--or2)}.version-g>summary span{color:var(--doux)}
 .version-g>summary:focus-visible{outline:3px solid var(--or2);outline-offset:-3px}.version-g .scroll{padding:0 12px 12px}
 .partie-r{border-bottom:1px solid var(--bord)}.partie-r>summary{list-style:none;cursor:pointer;font-weight:700;font-size:17px;padding:10px 0;min-height:44px}
 .partie-r>summary::before{content:'▸ ';color:var(--doux)}.partie-r[open]>summary::before{content:'▾ '}
@@ -226,7 +227,7 @@ textarea{min-height:80px}
 td.pts{font:700 18px Inter,sans-serif;color:var(--or2)}
 .podium{display:flex;gap:12px;align-items:flex-end;justify-content:center;margin:20px 0 24px;flex-wrap:wrap}
 .marche-p{background:color-mix(in srgb,var(--c) 18%,var(--case));border:2px solid var(--c);border-radius:8px 8px 0 0;width:9em;padding:10px;text-align:center;display:flex;flex-direction:column;justify-content:flex-end}
-.marche-p b{font:700 34px 'Pixelify Sans',monospace;display:block}
+.marche-p b{font:700 34px Inter,system-ui,sans-serif;display:block}
 .marche-p span{font-weight:600;color:var(--c)}
 .marche-p small{display:block;color:var(--doux);font-size:13px}
 footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
@@ -602,7 +603,7 @@ const nouvelle = n => !!(n.lu && n.reponse) && !vus().includes(cleVu(n));   // R
 const marquerVu = k => { try { const l = vus(); if (!l.includes(k)) { l.push(k); localStorage.setItem(VU_REP, JSON.stringify(l.slice(-400))); } } catch (e) {} };
 // Le suivi d'une note : la réponse (repliée, ouvrir = vue), « Lu, rangé » sans réponse, ou « ⏳ en attente ».
 const suiviHtml = n => !n.lu ? '<small class="att-rep">⏳ en attente</small>'
-  : n.reponse ? `<details class="rep" data-vu="${esc(cleVu(n))}"><summary>💬 Réponse de Claude${n.reponse_date ? " · " + esc(n.reponse_date) : ""}${nouvelle(n) ? ' <span class="pastille-rep">nouvelle réponse</span>' : ""}</summary><p>${esc(n.reponse)}</p></details>`
+  : n.reponse ? `<details class="rep" data-vu="${esc(cleVu(n))}" data-doc="notes/${esc(n.id || (n.cle + "-" + n.quand))}" data-suite="${esc(JSON.stringify(n.suite || []))}" data-choix="${esc(JSON.stringify(n.choix_proposes || []))}"><summary>💬 Réponse de Claude${n.reponse_date ? " · " + esc(n.reponse_date) : ""}${nouvelle(n) ? ' <span class="pastille-rep">nouvelle réponse</span>' : ""}</summary><p>${esc(n.reponse)}</p></details>`
   : '<small class="lu-rep">✓ Lu, rangé</small>';
 // Où mettre la pastille d'une note : la carte du testeur, le ticket, le rapport… ; et dans quel onglet elle compte.
 const teteDe = n => { const c = n.cle || "";
@@ -729,7 +730,7 @@ if (D.site) {
     if (!db) { infos(indispo); return; }
     base = db;
     db.collection("notes").onSnapshot(s => {
-      const docs = s.docs.map(d => d.data());                     // Toutes les notes (lues ou non : la page appartient à Issouf).
+      const docs = s.docs.map(d => ({...d.data(), id: d.id}));    // Toutes (avec leur id, pour « Répondre ») les notes (lues ou non : la page appartient à Issouf).
       NOTES = docs;                                               // Toutes, pour l'historique des décisions et les pastilles.
       montrer(docs);                                              // Les commentaires, sous leur cadre.
       ATTENTE = docs.filter(n => !n.lu && n.page === "equipe");   // Pas encore appliqué par Claude.

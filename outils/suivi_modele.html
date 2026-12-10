@@ -19,7 +19,8 @@
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 a{color:var(--or2)}
-h1,h2,h3,.chiffre{font-family:'Pixelify Sans',monospace;line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+h1,h2{font-family:'Pixelify Sans',monospace;line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+h3,.chiffre{font-family:Inter,system-ui,sans-serif;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}   /* Police lisible (10/12) : le pixel seulement pour les grands titres. */
 .band{padding:clamp(20px,4vw,44px) max(5vw,14px)}
 .haut{border-bottom:2px solid var(--or);display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
 .haut h1{margin:0;font-size:clamp(34px,5vw,50px);color:var(--or2)}
@@ -40,7 +41,7 @@ h3{margin:0 0 8px;font-size:21px;color:#fff}
 .echelle{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;margin-top:28px}
 .marche{font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:8px 8px 0 0;padding:12px;background:var(--case);border:1px solid var(--bord);border-bottom:0;display:flex;flex-direction:column;gap:4px}
 .marche:hover{border-color:var(--or)}
-.marche b{font-family:'Pixelify Sans',monospace;font-size:24px;color:var(--doux)}
+.marche b{font-family:Inter,system-ui,sans-serif;font-size:24px;color:var(--doux)}
 .marche strong{font-size:14px}
 .marche small{font-size:12px;color:var(--doux)}
 .marche.faite{background:#1f2a1e;border-color:#3f6e3a}.marche.faite b{color:var(--vert)}
@@ -93,7 +94,7 @@ details.el>summary:hover{background:var(--case2)}   /* Survol. */
 details.el>summary:focus-visible{outline:3px solid var(--or2);outline-offset:-3px}   /* Au clavier. */
 details.el>summary::after{content:'▸';color:var(--doux)}details.el[open]>summary::after{content:'▾'}   /* Flèche fermée / ouverte. */
 details.el>.corps{padding:0 16px 12px}   /* Le détail déplié. */
-.num{font-family:'Pixelify Sans',monospace;color:var(--or2);font-size:18px}   /* Le numéro de l'étape. */
+.num{font-family:Inter,system-ui,sans-serif;color:var(--or2);font-size:18px}   /* Le numéro de l'étape. */
 .badge{font-size:13px;padding:2px 8px;border-radius:20px;background:#d9b45c26;color:var(--or2);white-space:nowrap}   /* La pastille « en attente ». */
 .badge[hidden]{display:none}   /* Cachée quand rien n'attend. */
 .el.pause,.el.plustard{border-left-color:#7fb8ff}.el.non{border-left-color:#e06c6c;opacity:.75}.el.maquettes{border-left-color:#c4b8ff}   /* Couleurs des décisions : pause, non, maquettes. */
@@ -124,12 +125,13 @@ nav a .neuf{margin-left:6px}   /* Le nombre dans l'onglet. */
 .attend details>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;background:#0f0c16;min-height:48px}   /* Une ligne repliée. */
 .attend details>summary::-webkit-details-marker{display:none}   /* Pas le triangle du navigateur. */
 .attend details>summary::after{content:'▸';color:var(--doux)}.attend details[open]>summary::after{content:'▾'}   /* Flèche. */
-.attend .nb{font-family:'Pixelify Sans',monospace;font-size:22px;color:var(--or2);min-width:1.6em;text-align:center}   /* Le nombre. */
+.attend .nb{font-family:Inter,system-ui,sans-serif;font-size:22px;color:var(--or2);min-width:1.6em;text-align:center}   /* Le nombre. */
 .attend ul{margin:6px 0 4px;padding-left:22px;font-size:14px;color:var(--doux)}   /* Le détail déplié. */
 .claude p{margin:0 0 8px;font-size:14px}.claude b{color:var(--or2)}   /* « Où en est Claude ». */
 .objectifs{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;max-width:900px}   /* Les objectifs de la version. */
 .objectifs li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;background:var(--case);border:1px solid var(--bord);border-radius:8px}   /* Un objectif. */
 .objectifs small{color:var(--doux)}   /* Son état en mots. */
+.valider-obj{margin-top:4px;padding:6px 12px;min-height:36px;border:2px solid var(--or);border-radius:8px;background:var(--or);color:#120f1a;font:600 14px Inter,sans-serif;cursor:pointer}   /* « ✅ Valider » (toi seul coches). */
 .recommande{margin-top:12px;padding:12px 16px;border:2px solid var(--vert);border-radius:10px;background:#1f2a1e;color:var(--vert);font-weight:600;max-width:900px}   /* « Claude recommande… ». */
 @media(max-width:800px){.accueil{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:800px){.deux{grid-template-columns:minmax(0,1fr)}.echelle{grid-template-columns:repeat(2,minmax(0,1fr))}.marche{border-radius:8px;border-bottom:1px solid var(--bord);min-height:0!important}.detail{border-radius:10px;margin-top:10px}}
@@ -149,6 +151,13 @@ nav a .neuf{margin-left:6px}   /* Le nombre dans l'onglet. */
 <div class="boite"><div class="tete-liste" style="max-width:none"><h2 style="margin:0">Ce qui t'attend</h2><button type="button" class="bouton" data-tout="attend">Tout ouvrir</button></div><ul class="attend" id="attend"></ul></div>
 <div class="boite claude"><h2>Où en est Claude</h2><div id="claude"></div></div>
 </div>
+<form class="ajout ecrire" data-cle="demande" data-titre="Nouvelle demande">
+<h3>Nouvelle demande</h3>
+<p class="lecture" style="margin:0 0 6px">Écris librement ce que tu veux (pas urgent) : Claude le lit au début de sa prochaine séance et te répond ici. Une commande risquée (effacer, publier, changer les accès) se demande seulement dans le chat.</p>
+<textarea aria-label="Ta demande"></textarea>
+<div class="rang"><button class="bouton or" type="submit">Envoyer</button><span class="etat"></span></div>
+<div class="notes" data-notes="demande"></div>
+</form>
 <div class="chiffres" id="chiffres"></div>
 <div class="echelle" id="echelle" aria-label="Les versions jusqu'à la version 1 : touche une version pour voir ses détails"></div>
 <div class="detail" id="detail" hidden></div>
@@ -167,14 +176,15 @@ nav a .neuf{margin-left:6px}   /* Le nombre dans l'onglet. */
 </section>
 <section class="vue band" id="v-route">
 <h2>Feuille de route</h2>
-<p class="lecture">Ce qui est prévu, dans l'ordre, puis les idées. Ajoute une idée, ou commente n'importe quelle ligne : Claude le lit à la séance suivante et le range dans les fichiers.</p>
+<p class="lecture">En 3 parties : <a href="#r-etapes">① ce qui est prévu, dans l'ordre</a> (la 1re étape = celle en cours) · <a href="#r-idees">② les idées</a> · <a href="#panneau">③ les décisions en un clic</a>. Touche une ligne pour la lire, la commenter ou décider (monter, mettre en pause…). Claude lit tout à sa séance suivante.</p>
+<div id="importants"></div>
 <form class="ajout" id="f-ajout" data-cle="ajout" data-titre="Nouvelle idée">
 <h3>Ajouter une idée ou une demande</h3>
 <textarea id="t-ajout" aria-label="Ton idée ou ta demande"></textarea>
 <div class="rang"><button class="bouton or" type="submit">Envoyer</button><span class="etat"></span></div>
 <div class="notes"></div>
 </form>
-<h3>Décisions en un clic</h3>
+<h3>③ Décisions en un clic</h3>
 <p class="lecture">Chaque bouton envoie ta décision : Claude l'applique à sa prochaine séance (rien à écrire dans le chat).</p>
 <div class="panneau" id="panneau">
 <div data-cle="acces"><h4>Accorder l'accès</h4>
@@ -185,9 +195,9 @@ nav a .neuf{margin-left:6px}   /* Le nombre dans l'onglet. */
 <p>Donner tout de suite la dernière version vérifiée aux testeurs.</p>
 <button type="button" class="bouton or" id="b-maj" data-confirmer>Mettre à jour les testeurs maintenant</button><p class="attente"></p><span class="etat"></span></div>
 </div>
-<div class="tete-liste"><h3>Prochaines étapes</h3><button type="button" class="bouton" data-tout="etapes">Tout ouvrir</button></div>
+<div class="tete-liste" id="r-etapes"><h3>① Prochaines étapes</h3><button type="button" class="bouton" data-tout="etapes">Tout ouvrir</button></div>
 <div class="liste" id="etapes"></div>
-<div class="tete-liste" style="margin-top:28px"><h3>Idées</h3><button type="button" class="bouton" data-tout="idees">Tout ouvrir</button></div>
+<div class="tete-liste" id="r-idees" style="margin-top:28px"><h3>② Idées</h3><button type="button" class="bouton" data-tout="idees">Tout ouvrir</button></div>
 <div class="liste" id="idees"></div>
 </section>
 <section class="vue band" id="v-histoire">
@@ -227,7 +237,13 @@ document.getElementById('claude').innerHTML = (C.tete ? `<p><b>${esc(C.tete)}</b
 const O = D.objectifs, MOTS = {'✅': 'fait', '🟡': 'fait selon Claude, à valider par toi', '🔨': 'en cours', '⬜': 'à faire', '❔': 'état pas encore noté'};   // L'état en mots.
 document.getElementById('objectifs-lecture').textContent = 'Version ' + O.version + (O.nom ? ' « ' + O.nom + ' »' : '') + ' : ce qu\'on doit pouvoir faire. '
   + (O.note ? 'Claude tient l\'état de chaque objectif à jour.' : 'Claude n\'a pas encore noté l\'état de chaque objectif.');   // La phrase d'explication.
-document.getElementById('objectifs-liste').innerHTML = O.liste.map(o => `<li><span>${esc(o.etat)}</span><span>${esc(o.texte)}</span><small>${esc(MOTS[o.etat] || '')}</small></li>`).join('');   // Une ligne par objectif.
+document.getElementById('objectifs-liste').innerHTML = O.liste.map(o => `<li><span>${esc(o.etat)}</span><span>${esc(o.texte)}<span class="attente" data-attente-obj="${esc(o.texte)}"></span></span>`
+  + (o.etat === '✅' || o.etat === '❔' ? `<small>${esc(MOTS[o.etat] || '')}</small>` : `<span><small>${esc(MOTS[o.etat] || '')}</small><br><button type="button" class="valider-obj" data-quoi="${esc(o.texte)}">✅ Valider</button><span class="etat"></span></span>`)
+  + `</li>`).join('');   // Une ligne par objectif ; « ✅ Valider » tant qu'il n'est pas coché (toi seul le coches).
+document.getElementById('objectifs-liste').addEventListener('click', e => {   // « ✅ Valider » : une décision « objectif », appliquée à la séance suivante.
+  const b = e.target.closest('.valider-obj'); if (!b) return;
+  envoyerDecision('objectif', {quoi: b.dataset.quoi, action: 'valider', titre: 'Objectif validé : ' + b.dataset.quoi}, b.nextElementSibling, b);
+});
 if (O.recommande) document.getElementById('recommande').innerHTML = `<p class="recommande">✅ Claude recommande de passer à la version ${esc(O.suivante)}. Dis-le-lui dans le chat : c'est lui qui le fait.</p>`;   // Tout est fait.
 const nbImages = Object.values(D.images).reduce((t, l) => t + l.length, 0);
 document.getElementById('chiffres').innerHTML = [
@@ -289,6 +305,8 @@ const dessinerListe = (id, type, liste) => {   // Dessine une liste repliée (é
     <div class="corps"><div>${el.html}</div>${zoneDecision(type, el)}${zoneCommentaire(el.cle, titreCourt(el.html))}</div></details>`).join('') : '<p class="vide">Rien pour l\'instant.</p>';
 };
 dessinerListe('etapes', 'etape', D.route.etapes);   // Les étapes.
+document.querySelector('#etapes > details.el')?.querySelector('summary .num')?.insertAdjacentHTML('afterend', '<span class="badge">▶ en cours</span>');   // La 1re étape : celle en cours.
+document.getElementById('importants').innerHTML = (D.route.importants || []).length ? `<div class="ajout" style="border-color:var(--or2)"><h3>⭐ Tes notes importantes (#*)</h3><ul>${D.route.importants.map(t => `<li>${t}</li>`).join('')}</ul></div>` : '';   // Les « #* » en tête.
 dessinerListe('idees', 'idee', D.route.idees);   // Les idées.
 // « Tout ouvrir » / « Tout fermer » une liste.
 document.querySelectorAll('[data-tout]').forEach(b => b.addEventListener('click', () => {   // Chaque bouton « Tout ouvrir ».
@@ -327,6 +345,9 @@ const montrerAttentes = docs => {   // Montre « en attente » sur ce qui n'est 
       if (z) z.textContent += '⏳ En attente : ' + (LIBELLES[n.action] || n.action) + quand + ' ';   // Ce qui attend.
       const b = document.querySelector(`[data-badge="${CSS.escape(n.element || '')}"]`);   // Sa pastille sur la ligne repliée.
       if (b) b.hidden = false;   // Montrée.
+    } else if (n.cle === 'objectif') {       // Un objectif validé, pas encore coché par Claude.
+      const z = document.querySelector(`[data-attente-obj="${CSS.escape(n.quoi || '')}"]`);
+      if (z) z.textContent = ' ⏳ Validé' + quand + ', coché à la prochaine séance';
     } else if (n.cle === 'maj-testeurs') {       // Mise à jour des testeurs.
       const z = document.querySelector('#panneau > [data-cle="maj-testeurs"] .attente');   // La case du panneau.
       if (z) z.textContent = '⏳ En attente : mise à jour' + quand;   // Ce qui attend.
@@ -368,6 +389,7 @@ const montrerNotes = docs => {
     if (n.texte) p.append(document.createTextNode(n.texte));   // Ce qu'Issouf a écrit.
     if (n.reponse) {   // Claude a répondu : la réponse, repliée.
       const r = document.createElement('details'); r.className = 'rep';
+      r.dataset.doc = 'notes/' + n.id; r.dataset.suite = JSON.stringify(n.suite || []); r.dataset.choix = JSON.stringify(n.choix_proposes || []);   // Pour « Répondre » (outils/repondre.py).
       const t = document.createElement('summary'); t.textContent = '💬 Réponse de Claude' + (n.reponse_date ? ' (' + n.reponse_date + ')' : '');   // Sa ligne.
       const texte = document.createElement('p'); texte.textContent = n.reponse;   // Son texte (sans HTML : protégé).
       r.append(t, texte); p.append(r);
