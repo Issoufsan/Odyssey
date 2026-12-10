@@ -195,6 +195,29 @@ def historique_versions() -> list:
     return liste
 
 
+# CE QUI A FAIT CHANGER CHAQUE VERSION DU JEU (10/12, Issouf ne savait pas pourquoi 0.1.1 → 0.1.2) :
+# mettre_a_jour_stable.sh passe 0.1.x à 0.1.x+1 quand le code du jeu (dossier jeu/) a changé depuis la mise à jour d'avant.
+# Pour chaque version : les enregistrements qui ont touché jeu/ entre la dernière mise à jour de la version d'avant
+# et la 1re de celle-ci (leur titre). Seulement pour le site d'Issouf (titres écrits pour lui, pas pour les testeurs).
+def changements_jeu() -> dict:
+    lignes = git("log", "--reverse", "--format=%H|%s", "--grep=^Version ").splitlines()   # Les mises à jour, de la plus ancienne à la plus récente.
+    premiere, derniere, ordre = {}, {}, []                           # 1re et dernière mise à jour de chaque version du jeu.
+    for ligne in lignes:
+        h, _, sujet = ligne.partition("|")
+        m = re.match(r"Version ([\d.]+) ", sujet)
+        if not m:
+            continue
+        v = m.group(1)
+        if v not in premiere:
+            premiere[v] = h; ordre.append(v)
+        derniere[v] = h
+    sortie = {}
+    for avant, v in zip(ordre, ordre[1:]):                           # Chaque version et celle d'avant.
+        titres = git("log", "--format=%ad · %s", "--date=format:%d/%m %H:%M", derniere[avant] + ".." + premiere[v], "--", "jeu/").splitlines()
+        sortie[v] = [t.split("\n")[0][:220] for t in titres]
+    return sortie
+
+
 # --- Moins de zones pour qui n'envoie plus de rapports (décision du 09/12) ---
 # Chaque semaine (7 jours) sans rapport : une zone en moins (il en garde au moins une) ; 21 jours : plus aucune (« en pause »).
 # Les zones retirées vont au testeur le plus actif (envoi le plus récent ; à égalité, celui qui a le moins de zones).
@@ -397,7 +420,7 @@ def main() -> None:
     vers_page = lambda d: animer(modele.replace("/*DONNEES*/null", json.dumps(d, ensure_ascii=False).replace("</", "<\\/")))   # « </ » couperait la balise <script>.
     COPIE.write_text(vers_page(donnees), encoding="utf-8")       # Pour les testeurs : ouvert dans leur navigateur.
     SITE.parent.mkdir(parents=True, exist_ok=True)
-    SITE.write_text(vers_page(dict(donnees, site=True, odyssey=LIEN_ODYSSEY, rapports=lire_rapports())), encoding="utf-8")
+    SITE.write_text(vers_page(dict(donnees, site=True, odyssey=LIEN_ODYSSEY, rapports=lire_rapports(), changements_jeu=changements_jeu())), encoding="utf-8")
     print("Tableau de l'équipe fabriqué :", COPIE, "et", SITE)
 
 
