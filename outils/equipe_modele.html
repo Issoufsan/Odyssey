@@ -629,7 +629,8 @@ const cleVu = n => (n.cle || "") + "-" + (n.quand || "") + "|" + (n.reponse_date
 const nouvelle = n => !!(n.lu && n.reponse) && !vus().includes(cleVu(n));   // Réponse pas encore ouverte ?
 const marquerVu = k => { try { const l = vus(); if (!l.includes(k)) { l.push(k); localStorage.setItem(VU_REP, JSON.stringify(l.slice(-400))); } } catch (e) {} };
 // Le suivi d'une note : la réponse (repliée, ouvrir = vue), « Lu, rangé » sans réponse, ou « ⏳ en attente ».
-const suiviHtml = n => !n.lu ? '<small class="att-rep">⏳ en attente</small>'
+const supprBouton = chemin => `<button type="button" class="suppr-doc" data-suppr-doc="${esc(chemin)}">🗑️ Supprimer</button>`;   // Bloc commun (repondre.py) : seulement pour un envoi pas encore lu.
+const suiviHtml = n => !n.lu ? '<small class="att-rep">⏳ en attente</small>' + (n.id ? supprBouton("notes/" + n.id) : "")
   : n.reponse ? `<details class="rep" data-vu="${esc(cleVu(n))}" data-doc="notes/${esc(n.id || (n.cle + "-" + n.quand))}" data-suite="${esc(JSON.stringify(n.suite || []))}" data-choix="${esc(JSON.stringify(n.choix_proposes || []))}"><summary>💬 Réponse de Claude${n.reponse_date ? " · " + esc(n.reponse_date) : ""}${nouvelle(n) ? ' <span class="pastille-rep">nouvelle réponse</span>' : ""}</summary><p>${esc(n.reponse)}</p></details>`
   : '<small class="lu-rep">✓ Lu, rangé</small>';
 // Où mettre la pastille d'une note : la carte du testeur, le ticket, le rapport… ; et dans quel onglet elle compte.
@@ -920,7 +921,7 @@ if (D.site) {
       <div class="corps">${n.fait ? "<b>Ce que j'ai fait</b>\n" + esc(n.fait) + "\n\n" : ""}<b>${n.type === "bug" ? "Ce que j'ai vu" : n.type === "idee" ? "Mon idée" : "Ce que je ressens"}</b>\n${esc(n.vu)}${n.attendu ? "\n\n<b>Ce que j'attendais</b>\n" + esc(n.attendu) : ""}${n.frequence ? "\n\n<b>Ça arrive</b> : " + esc(n.frequence) : ""}</div>
       <div class="medias-mr" style="padding:0 12px">${(n.medias || []).map(m => m.genre === "lien" ? `<a href="${esc(/^https:\/\//.test(m.url) ? m.url : "#")}" target="_blank" rel="noopener">🔗 ${esc(m.nom)}</a>`
         : m.id ? `<a href="${esc("/_blob/" + m.id)}" target="_blank" rel="noopener">${m.genre === "video" ? `<video src="${esc("/_blob/" + m.id)}" muted></video>` : `<img src="${esc("/_blob/" + m.id)}" alt="${esc(m.nom)}">`}</a>` : "").join("")}</div>
-      <div style="padding:8px 12px">${n.lu ? suiviHtml(n) : `<button type="button" class="bouton" data-modifier-mr="${esc(n.id)}">✏️ Modifier</button> <small>(possible tant que Claude ne l'a pas pris en charge)</small>`}</div></details>`;
+      <div style="padding:8px 12px">${n.lu ? suiviHtml(n) : `<button type="button" class="bouton" data-modifier-mr="${esc(n.id)}">✏️ Modifier</button>${supprBouton("notes/" + n.id)} <small>(possible tant que Claude ne l'a pas pris en charge)</small>`}</div></details>`;
   const dessinerMR = () => {
     const miens = NOTES.filter(n => n.cle === "mon-rapport").sort((a, b) => (b.quand || 0) - (a.quand || 0));
     const attente = miens.filter(n => !n.lu), anciens = miens.filter(n => n.lu);

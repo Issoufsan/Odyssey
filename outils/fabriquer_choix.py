@@ -2250,7 +2250,7 @@ const PRIO = {haute: '⏫ En premier', basse: '⏬ Après'};
 // Le suivi d'un document : ce qui a été envoyé, puis la réponse / « Lu, rangé » / « ⏳ en attente ».
 const suivi = (id, d) => {
   const envoi = [d.choix, d.gravite, d.priorite && d.priorite !== 'normale' ? PRIO[d.priorite] : '', d.remarque && '« ' + d.remarque + ' »'].filter(Boolean).join(' · ');
-  const etat = !d.lu ? '<span class="att">⏳ en attente : Claude ne l’a pas encore lu</span>'
+  const etat = !d.lu ? `<span class="att">⏳ en attente : Claude ne l’a pas encore lu</span><button type="button" class="suppr-doc" data-suppr-doc="reponses/${esc(id)}">🗑️ Supprimer</button>`   // Bloc commun repondre.py.
     : d.reponse ? `<details class="rep" data-vu="${esc(cleVu(id, d))}" data-doc="reponses/${esc(id)}" data-suite="${esc(JSON.stringify(d.suite || []))}" data-choix="${esc(JSON.stringify(d.choix_proposes || []))}"><summary>💬 Réponse de Claude${d.reponse_date ? ' · ' + esc(d.reponse_date) : ''}${nouvelle(id, d) ? ' <span class="pastille-rep">nouvelle réponse</span>' : ''}</summary><p>${esc(d.reponse)}</p></details>`
     : '<span class="lu">✓ Lu, rangé</span>';
   return (envoi ? `<span class="envoi">Ton envoi${d.date ? ' du ' + esc(d.date) : ''} : ${esc(envoi)}</span>` : '') + etat;

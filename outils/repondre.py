@@ -21,6 +21,8 @@ BLOC = r"""
 .fil-rep button.plein{background:#d9b45c;color:#120f1a}
 .fil-rep textarea{width:100%;min-height:70px;padding:8px;font:15px Inter,system-ui,sans-serif;color:#ece6d8;background:#0c0a12;border:2px solid #3d3350;border-radius:8px}
 .fil-rep .etat-rep{font-size:13px;color:#b9b0a0}
+.suppr-doc{font:600 13px Inter,system-ui,sans-serif;margin-left:8px;padding:4px 10px;min-height:32px;border-radius:6px;border:2px solid #3d3350;background:transparent;color:#ece6d8;cursor:pointer}
+.suppr-doc.sur{border-color:#ff6b5e;color:#ff6b5e}
 </style>
 <script id="repondre-commun-js">
 (() => {
@@ -59,6 +61,21 @@ BLOC = r"""
     else if (e.target.closest(".envoyer-rep")) { const t = fil.querySelector("textarea").value.trim(); if (t) envoyer(rep, t, "", etat); else etat.textContent = "Écris quelque chose d'abord."; }
     else if (e.target.closest("[data-choix-rep]")) envoyer(rep, fil.querySelector("textarea").value.trim(), e.target.closest("[data-choix-rep]").dataset.choixRep, etat);
   });
+  // SUPPRIMER un envoi (10/12, choix d'Issouf : seulement tant que Claude ne l'a pas lu). Chaque site met, à côté de
+  // « ⏳ en attente », un <button class="suppr-doc" data-suppr-doc="notes/<id>"> (ou « reponses/<id> »).
+  // Confirmation sur le bouton (claude.ai bloque confirm()) : 1er clic = « Sûr ? », 2e clic dans les 4 s = supprimé.
+  // La page se redessine seule (la base prévient de la suppression).
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-suppr-doc]"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    if (!base) { b.textContent = "Impossible ici"; return; }
+    if (!b.classList.contains("sur")) {
+      b.classList.add("sur"); b.dataset.avant = b.textContent; b.textContent = "⚠️ Sûr ? Clique encore";
+      setTimeout(() => { if (b.isConnected && b.classList.contains("sur")) { b.classList.remove("sur"); b.textContent = b.dataset.avant; } }, 4000); return;
+    }
+    b.disabled = true; b.textContent = "Suppression…";
+    base.doc(b.dataset.supprDoc).delete().catch(() => { b.disabled = false; b.classList.remove("sur"); b.textContent = "Échec : réessaie"; });
+  }, true);
   // Chaque réponse de Claude qui apparaît (au départ ou redessinée par la page) reçoit sa discussion.
   const preparer = () => document.querySelectorAll("details.rep[data-doc]").forEach(rep => { if (!rep.querySelector(":scope > .fil-rep")) dessiner(rep, false); });
   new MutationObserver(preparer).observe(document.body, {childList: true, subtree: true});

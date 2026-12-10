@@ -334,6 +334,7 @@ const indispo = 'Enregistrement indisponible ici : écris-le dans la feuille de 
 const minuteur = setTimeout(() => { if (!base) formulaires().forEach(f => { f.querySelector('.etat').textContent = indispo; }); }, 10000);
 // Le nom lisible d'une décision (pour « en attente »).
 const LIBELLES = Object.fromEntries([...ACTIONS.etape, ...ACTIONS.idee]);   // action → texte du bouton.
+const supprBouton = id => { const b = document.createElement('button'); b.type = 'button'; b.className = 'suppr-doc'; b.dataset.supprDoc = 'notes/' + id; b.textContent = '🗑️ Supprimer'; return b; };   // Bloc commun repondre.py.
 const montrerAttentes = docs => {   // Montre « en attente » sur ce qui n'est pas encore lu par Claude.
   document.querySelectorAll('.attente').forEach(z => { z.textContent = ''; });   // On efface d'abord.
   document.querySelectorAll('[data-badge]').forEach(b => { b.hidden = true; });   // Les pastilles aussi.
@@ -342,15 +343,15 @@ const montrerAttentes = docs => {   // Montre « en attente » sur ce qui n'est 
     const quand = ' (envoyé le ' + (n.date || '?') + ')';   // Quand elle a été envoyée.
     if (n.cle === 'etape' || n.cle === 'idee') {                       // Une décision sur une étape ou une idée.
       const z = document.querySelector(`[data-attente="${CSS.escape(n.element || '')}"]`);   // La zone de cet élément.
-      if (z) z.textContent += '⏳ En attente : ' + (LIBELLES[n.action] || n.action) + quand + ' ';   // Ce qui attend.
+      if (z) { z.append('⏳ En attente : ' + (LIBELLES[n.action] || n.action) + quand + ' '); if (n.id) z.append(supprBouton(n.id), ' '); }   // Ce qui attend, et son « Supprimer ».
       const b = document.querySelector(`[data-badge="${CSS.escape(n.element || '')}"]`);   // Sa pastille sur la ligne repliée.
       if (b) b.hidden = false;   // Montrée.
     } else if (n.cle === 'objectif') {       // Un objectif validé, pas encore coché par Claude.
       const z = document.querySelector(`[data-attente-obj="${CSS.escape(n.quoi || '')}"]`);
-      if (z) z.textContent = ' ⏳ Validé' + quand + ', coché à la prochaine séance';
+      if (z) { z.textContent = ' ⏳ Validé' + quand + ', coché à la prochaine séance'; if (n.id) z.append(supprBouton(n.id)); }
     } else if (n.cle === 'maj-testeurs') {       // Mise à jour des testeurs.
       const z = document.querySelector('#panneau > [data-cle="maj-testeurs"] .attente');   // La case du panneau.
-      if (z) z.textContent = '⏳ En attente : mise à jour' + quand;   // Ce qui attend.
+      if (z) { z.textContent = '⏳ En attente : mise à jour' + quand; if (n.id) z.append(supprBouton(n.id)); }   // Ce qui attend.
     } else if ((n.cle || '').startsWith('acces-')) {                    // Un accès accordé.
       acces.push((n.prenom || n.cle.slice(6)) + quand);   // Le prénom et la date.
     }
@@ -407,6 +408,7 @@ const montrerNotes = docs => {
       }
     } else {   // Pas de réponse : où en est la note.
       const e3 = document.createElement('span'); e3.className = 'statut'; e3.textContent = n.lu ? 'Lu, rangé' : '⏳ en attente de réponse'; p.append(e3);
+      if (!n.lu && n.id) p.append(supprBouton(n.id));   // Pas encore lu : on peut le supprimer (bloc commun repondre.py).
     }
     zone.append(p);
   });
