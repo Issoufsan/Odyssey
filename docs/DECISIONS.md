@@ -6,6 +6,8 @@
 
 ## 📜 7. DÉCISIONS PRISES
 
+- **10/12 : fichiers de rapport des testeurs plus courts** (Issouf, vu avec son compte testeur) : trop de texte au-dessus de l'endroit où écrire, le testeur écrivait tout en bas. En haut : nouveautés, liste de ses zones (une ligne chacune), puis « Écris ton rapport JUSTE EN DESSOUS » en 2 lignes. Le détail de chaque zone : seulement dans `TABLEAU_EQUIPE.html` (« Comment tester »). Les 6 lignes de consignes retirées. En bas : anciens rapports, 40 lignes au plus (le reste aux archives).
+
 - **10/12 : fenêtre du jeu** (Issouf, vu sur sa VM : jeu en petit au milieu du noir). Cause : fenêtre forcée à 1920 × 1080, plus grande que l'écran. Maintenant : la plus grande fenêtre « nette » (image × 2, × 3…) qui tient dans l'écran (`Reglages.ajuster_fenetre`) ; au tout premier lancement, plein écran s'il donne une plus grande image ; nouveau réglage « Écran : Fenêtre / Plein écran » (Échap > Réglages). On garde l'agrandissement entier (pixels nets) ; agrandir la zone de jeu (« expand ») écarté : combat et menus dessinés pour 640 × 360.
 - **10/12 : lancement de `Jouer` page par page** (Issouf) : logo → touche → étapes ; nouveautés et « mise à jour en attente » sur leur propre page, une touche pour continuer. Guide Linux : les réponses à `gh auth login` AVANT les commandes.
 - **10/12 : bulle des badges** au survol (site Équipe et tableau) : aux couleurs du badge, niveau, ce qu'il a fallu faire, niveau suivant.

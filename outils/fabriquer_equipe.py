@@ -82,31 +82,35 @@ def poser_bloc(md: str, debut: str, fin: str, contenu: str, en_haut: bool) -> st
     return md.rstrip() + "\n\n" + bloc + "\n"                     # Tout en bas.
 
 
-# Écrit dans rapports/<prénom>.md : en HAUT ses tâches en détail, en BAS ses anciens rapports (copie des archives).
-def mettre_a_jour_rapports(donnees: dict, guides: dict) -> None:
+# Écrit dans rapports/<prénom>.md : en HAUT ses tâches en bref (le détail : TABLEAU_EQUIPE.html), en BAS ses anciens rapports (copie des archives).
+def mettre_a_jour_rapports(donnees: dict) -> None:
     for qui, zones in donnees["zones"].items():
         fichier = RACINE / "rapports" / (qui.lower() + ".md")
         if not fichier.exists() or qui == "Issouf":               # Issouf n'est pas testeur : ses notes restent telles quelles.
             continue
         nouveau = [x["quoi"] for x in donnees["a_tester"] if qui in x["qui"]]
+        # Court exprès (demande d'Issouf, 10/12) : trop de texte au-dessus = le testeur écrit tout en bas.
+        # Ici : seulement QUOI tester ; le COMMENT (étapes, ce qu'on doit voir) est dans TABLEAU_EQUIPE.html.
         haut = ["## 🎯 Ce que tu dois tester", ""]
         haut += ["**Nouveau dans cette version (" + donnees["version"] + ") :**"] + ["- " + q for q in nouveau] + [""] if nouveau else []
-        act = donnees.get("activite", {}).get(qui)                # Des zones reprises cette semaine ?
+        act = donnees.get("activite", {}).get(qui)                # Nouveau testeur, ou zones reprises ?
         if act and act.get("nouveau"):
-            haut += ["> 👋 **Bienvenue !** Tes zones arrivent après ton **premier rapport** : joue, écris ici ce que tu remarques (même peu), puis lance `Envoyer_rapport`. Ça vérifie aussi que tout marche chez toi. En attendant, teste les **zones libres** (détail dans `TABLEAU_EQUIPE.html`) : " + " · ".join(z["quoi"] for z in donnees.get("libres", [])) + ".", ""]
+            haut += ["👋 **Bienvenue !** Tes zones arrivent après ton premier rapport. En attendant, teste ce que tu veux parmi les **zones libres** (liste dans `TABLEAU_EQUIPE.html`).", ""]
         elif act and act["retirees"] and act["jours"] >= 7:
-            haut += [f"> ⏸️ **Pas de rapport depuis {act['jours']} jours** : " + ("tu es **en pause**" if act["pause"] else "des zones t'ont été reprises")
+            haut += [f"⏸️ **Pas de rapport depuis {act['jours']} jours** : " + ("tu es **en pause**" if act["pause"] else "des zones t'ont été reprises")
                      + " (" + " ; ".join(r["quoi"] + " → " + r["vers"] for r in act["retirees"]) + "). Envoie un rapport : elles reviennent à la prochaine version.", ""]
-        for z in zones:                                           # Chaque zone, avec son guide détaillé.
-            titre, corps = guide_de(z["quoi"], guides)
-            haut += ["### " + z["quoi"] + (" (" + z["aller"] + ")" if z["aller"] else ""), ""] + (["*↪ " + z["raison"] + "*", ""] if z.get("raison") else []) + [corps or "(Guide détaillé bientôt.)", ""]
-        haut += ["## ✍️ Ton rapport", "",
-                 "Pour chaque point : où, ce que tu as fait, ce que tu vois, ce que tu attendais, et la **version** (en bas du menu Échap, ex. « v0.1.0 (mise à jour 47) »).",
-                 "Un de tes points est marqué 🔍 (corrigé) ? Essaie-le, puis écris dessous « vérifié, c'est réglé » ou « pas réglé ».", ""]
+        if zones:                                                 # Ses zones : une ligne chacune.
+            haut += ["**Tes zones :**"] + ["- " + z["quoi"] + (" (" + z["aller"] + ")" if z["aller"] else "") + (" *(" + z["raison"] + ")*" if z.get("raison") else "") for z in zones]
+            haut += ["", "Comment tester chaque zone (quoi faire, ce que tu dois voir) : ouvre `TABLEAU_EQUIPE.html`.", ""]
+        haut += ["## ✍️ Écris ton rapport JUSTE EN DESSOUS",
+                 "Un point par bug ou idée : où, ce que tu as fait, ce que tu vois, ce que tu attendais. Images : dans `rapports_medias/" + qui.lower() + "/`. Puis lance `Envoyer_rapport`. Les réponses arrivent sous tes points (lignes →)."]
         archive = RACINE / "archives" / "rapports" / (qui.lower() + ".md")
         anciens = archive.read_text(encoding="utf-8").partition("\n")[2].strip() if archive.exists() else ""
         if anciens and not anciens.startswith(("-", "#", ">", "→")):  # 1er paragraphe = l'explication pour l'équipe : on l'enlève.
             anciens = anciens.split("\n\n", 1)[1].strip() if "\n\n" in anciens else ""
+        lignes = anciens.splitlines()                             # Au plus 40 lignes ici (10/12) : la suite reste aux archives.
+        if len(lignes) > 40:
+            anciens = "\n".join(lignes[:40]) + "\n\n(Les plus anciens : `archives/rapports/" + qui.lower() + ".md`.)"
         bas = "## 📁 Tes anciens rapports (déjà traités)\n\n" + (anciens or "(Aucun pour l'instant.)")
         md = fichier.read_text(encoding="utf-8")
         md = poser_bloc(md, HAUT, HAUT_FIN, "\n".join(haut), en_haut=True)
@@ -331,8 +335,8 @@ def main() -> None:
     donnees["zones"], donnees["activite"], donnees["libres"] = repartir(donnees["zones"], garder)   # Celle de cette semaine.
     donnees["garder"] = garder
     guides = lire_guides()
-    mettre_a_jour_rapports(donnees, guides)                       # Le détail des tâches dans le fichier de chaque testeur.
-    mettre_a_jour_rapports(dict(donnees, zones={c: [] for c in CACHES}, activite={c: {"nouveau": True} for c in CACHES}), guides)   # Les cachés : vus comme un nouveau testeur.
+    mettre_a_jour_rapports(donnees)                       # Le détail des tâches dans le fichier de chaque testeur.
+    mettre_a_jour_rapports(dict(donnees, zones={c: [] for c in CACHES}, activite={c: {"nouveau": True} for c in CACHES}))   # Les cachés : vus comme un nouveau testeur.
     for zones in list(donnees["zones"].values()) + [donnees["libres"]]:   # Et sur les cartes des pages (dépliable).
         for z in zones:
             z["guide"] = en_html(guide_de(z["quoi"], guides)[1])

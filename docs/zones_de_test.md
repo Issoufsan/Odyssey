@@ -1,6 +1,6 @@
 # Guide de test des zones — Odyssey
 
-Source unique (écrite par Gemini le 09/12, relue par Claude) : `python outils/fabriquer_equipe.py` recopie la partie de chaque zone en haut du fichier `rapports/<prénom>.md` de son testeur, et dans « Comment tester » des cartes du tableau.
+Source unique (écrite par Gemini le 09/12, relue par Claude) : `python outils/fabriquer_equipe.py` la recopie dans « Comment tester » des cartes du tableau (le fichier `rapports/<prénom>.md` ne montre plus que la liste des zones, 10/12 : trop de texte au-dessus de l'endroit où écrire).
 Dans les bacs à sable, appuie sur `H` pour plier ou déplier l'aide en haut à gauche, et sur `²` pour ouvrir le terminal.
 
 ## Le vrai jeu : Valcreux
