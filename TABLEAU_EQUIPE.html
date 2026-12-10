@@ -830,7 +830,10 @@ if (D.site) {
     if (ote) { const b = deB(ote), [m] = b.medias.splice(+ote.dataset.ote, 1); garder(); majCarte(b);
       if (m && m.nouveau && m.id && envoiAssets) envoiAssets.delete(m.id).catch(() => {}); return; }   // Une image ajoutée ici et retirée : effacée du site.
     const suppr = e.target.closest("[data-suppr-b]");
-    if (suppr) { const b = deB(suppr); if (!confirm(b.modifie ? "Annuler la modification ?" : "Supprimer ce brouillon ?")) return;
+    // Confirmation SUR le bouton (claude.ai bloque les fenêtres confirm() du navigateur) : 1er clic = « Sûr ? », 2e clic (dans les 4 s) = supprimé.
+    if (suppr) { const b = deB(suppr);
+      if (!suppr.dataset.sur) { suppr.dataset.sur = "1"; const avant = suppr.textContent; suppr.textContent = b.modifie ? "⚠️ Sûr ? Clique encore pour annuler" : "⚠️ Sûr ? Clique encore pour supprimer";
+        suppr.style.borderColor = "var(--rouge)"; setTimeout(() => { if (suppr.isConnected) { delete suppr.dataset.sur; suppr.textContent = avant; suppr.style.borderColor = ""; } }, 4000); return; }
       b.medias.filter(m => m.nouveau && m.id).forEach(m => envoiAssets && envoiAssets.delete(m.id).catch(() => {}));
       brouillons = brouillons.filter(x => x !== b); garder(); dessinerB(); }
   });
