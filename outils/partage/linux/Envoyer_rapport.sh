@@ -98,7 +98,9 @@ if ! git ls-remote -q origin stable >> "$JOURNAL" 2>&1; then # Verifie que GitHu
 	erreur # Arrete en erreur.
 fi
 # Prend les reponses de l'equipe (dans ton fichier, les deux textes sont gardes).
-if ! git pull -q --no-rebase --no-edit origin stable >> "$JOURNAL" 2>&1; then # Recupere la branche stable.
+if ! bash "outils/partage/linux/Acces.sh"; then # Mise a jour en attente (Acces.sh) : le rapport part quand meme, sans mettre a jour.
+	true # Rien a faire.
+elif ! git pull -q --no-rebase --no-edit origin stable >> "$JOURNAL" 2>&1; then # Recupere la branche stable.
 	if [ -f ".git/MERGE_HEAD" ]; then # Si la fusion a echoue.
 		git merge --abort >> "$JOURNAL" 2>&1 || true # Annule la fusion pour ne pas bloquer l'envoi.
 	fi

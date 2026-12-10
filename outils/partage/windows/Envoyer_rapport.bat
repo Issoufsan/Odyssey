@@ -54,8 +54,12 @@ echo [4/5] Connexion a GitHub...
 git ls-remote -q origin stable >>"%JOURNAL%" 2>&1
 if errorlevel 1 (echo [ERREUR] GitHub ne repond pas : verifie Internet, et que tu es connecte a ton compte GitHub. Ton rapport est garde : relance ce bouton plus tard. & goto erreur)
 rem Prend les reponses de l'equipe (dans ton fichier, les deux textes sont gardes).
+rem (Sauf si la mise a jour est en attente : Acces.bat. Le rapport part quand meme.)
+call outils\partage\windows\Acces.bat
+if errorlevel 2 goto envoi
 git pull -q --no-rebase --no-edit origin stable >>"%JOURNAL%" 2>&1
 if errorlevel 1 (if exist ".git\MERGE_HEAD" git merge --abort >>"%JOURNAL%" 2>&1)
+:envoi
 echo [5/5] Envoi...
 git push -q origin HEAD:rapports-%NOM% >>"%JOURNAL%" 2>&1
 if errorlevel 1 (

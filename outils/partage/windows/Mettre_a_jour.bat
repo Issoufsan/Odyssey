@@ -16,6 +16,9 @@ if exist ".git\index.lock" del /f /q ".git\index.lock" >>"%JOURNAL%" 2>&1
 git add rapports rapports_medias >>"%JOURNAL%" 2>&1
 git diff --cached --quiet || git commit -q -m "Rapport d'un testeur (brouillon)" >>"%JOURNAL%" 2>&1
 git reset -q --hard HEAD >>"%JOURNAL%" 2>&1
+rem Mise a jour en attente ? (Acces.bat, 10/12 ; la cle envoyee par Issouf est lue dans CE fichier)
+if exist "outils\partage\windows\Acces.bat" call outils\partage\windows\Acces.bat
+if errorlevel 2 goto fin
 echo Mise a jour...
 git pull -q --no-rebase --no-edit origin stable >>"%JOURNAL%" 2>&1
 if errorlevel 1 (

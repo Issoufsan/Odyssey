@@ -33,6 +33,8 @@
 - Il écrit dans **son** fichier `rapports/<prénom>.md` (images dans `rapports_medias/<prénom>/`), puis lance `Envoyer_rapport.bat`.
 
 ## Comment ça marche
+- **Nouvelle version du jeu = accès (10/12)** : `python outils/acces.py version 0.2` → ceux qui n'ont envoyé aucun rapport pendant la version d'avant sont dans `acces.txt` (empreinte de leur clé ; arrivés depuis moins de 7 jours : exemptés). Chez eux, `Acces.bat/.sh` bloque la mise à jour (Jouer, Envoyer_rapport, Mettre_a_jour) et explique quoi faire ; le jeu actuel reste jouable. Accès : `python outils/acces.py fichier <p>` → `outils/acces_fichiers/<p>/Mettre_a_jour.bat` (et `.sh`), avec sa clé (`rem CLE=`), à lui envoyer : il remplace l'ancien. Les clés restent sur le PC d'Issouf (`outils/acces_cles.json`, hors GitHub).
+- **Boutons qui se mettent à jour eux-mêmes (10/12)** : `Verifier` remplace `Jouer` et `Envoyer_rapport` du dossier par ceux de `outils/partage/` s'ils sont plus anciens, puis les relance.
 - **Nouvelle version** : `Jouer` affiche une fois `NOUVEAUTES.txt` (écrit par Claude à chaque version), attend une touche, puis lance le jeu (`windows/Nouveautes.bat`, `linux/Nouveautes.sh` ; version vue retenue par `git config odyssey.vu`).
 - **Un fichier par testeur** (comme beaucoup d'équipes : chacun son espace, donc pas de conflit). `TABLEAU_EQUIPE.md` = sommaire, « qui teste quoi » et « à tester », tenu par l'équipe seulement.
 - La branche `stable` sur GitHub est mise à jour par `outils/mettre_a_jour_stable.sh` (seulement si tous les tests passent), en même temps que ton dossier `Odyssey_Stable`.

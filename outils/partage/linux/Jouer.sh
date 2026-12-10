@@ -25,7 +25,9 @@ echo "[2/4] Mise a jour du jeu (derniere version stable)..." # Etape 2 : recuper
 git add "rapports/$NOM.md" "rapports_medias/$NOM" >> "$JOURNAL" 2>&1 || true # Prepare les modifications du rapport du testeur.
 git diff --cached --quiet || git commit -q -m "Rapport de $NOM (brouillon)" >> "$JOURNAL" 2>&1 || true # Enregistre le brouillon localement.
 git reset -q --hard HEAD >> "$JOURNAL" 2>&1 || true # Remet les autres fichiers du jeu dans leur etat propre.
-if ! git pull -q --no-rebase --no-edit origin stable >> "$JOURNAL" 2>&1; then # Telecharge les nouveautes de la branche stable.
+if ! bash "outils/partage/linux/Acces.sh"; then # Mise a jour en attente ? (nouvelle version, aucun rapport pendant la precedente, 10/12)
+	read -r -p "Appuie sur Entree pour jouer a ta version actuelle..." _ || true # Laisse le temps de lire.
+elif ! git pull -q --no-rebase --no-edit origin stable >> "$JOURNAL" 2>&1; then # Telecharge les nouveautes de la branche stable.
 	if [ -f ".git/MERGE_HEAD" ]; then # Si la mise a jour a laisse une fusion inachevee.
 		git merge --abort >> "$JOURNAL" 2>&1 || true # Annule cette fusion.
 	fi

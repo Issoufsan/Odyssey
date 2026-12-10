@@ -1,50 +1,15 @@
-Version du 09/12 (soir)
+Version du 10/12
 
 Pour toi :
- - NOUVEAU : ce que tu dois tester est écrit EN DÉTAIL en haut de
-   ton fichier de rapport (où aller, quoi faire, ce que tu dois voir).
-   Aussi dans TABLEAU_EQUIPE.html : bouton « Comment tester ».
- - Journal des rapports : cherche un ticket, trie les colonnes,
-   touche un ticket pour voir son détail et les réponses.
- - NOUVEAU : la version du jeu est écrite en bas du menu Échap.
-   Note-la dans tes rapports (elle part aussi toute seule à l'envoi).
- - NOUVEAU : un point marqué 🔍 = corrigé, à TOI de vérifier :
-   écris dessous « vérifié, c'est réglé » ou « pas réglé ».
- - Classement : des badges, des statistiques et les tickets par zone.
- - NOUVEAU : où en est le jeu ? Onglet VERSIONS de TABLEAU_EQUIPE.html
-   (de 0.1 à la version 1, et les étapes de la version en cours).
- - NOUVEAU : les cartes de TABLEAU_EQUIPE.html sont repliées :
-   appuie sur ton prénom pour voir tes tâches.
- - Classement : un point trouvé dans TES zones vaut +1 de plus.
- - Badges plus jolis (onglet Classement) : qui a quoi, et comment l'avoir.
- - Journal des rapports plus clair : filtres par état, testeur, zone et
-   gravité, et un tri « À traiter d'abord ».
- - NOUVEAU : 3 zones au plus par personne. Nouveau testeur : tes zones
-   arrivent après ton PREMIER rapport (teste les zones libres en attendant).
- - NOUVEAU : une semaine sans rapport = une zone en moins (elle part
-   au testeur le plus actif) ; 3 semaines = en pause. Un rapport,
-   et tes zones reviennent.
- - TABLEAU_EQUIPE.html : ta carte montre tes points « à vérifier »
-   et « en cours » ; nouvel onglet VERSIONS (historique, nouveautés) ;
-   chaque ticket dit sa zone, sa version et son histoire.
- - Ton dossier est plus léger : seulement le jeu, TON rapport,
-   le tableau de l'équipe et les boutons.
- - NOUVEAU : cet écran te dit maintenant quand l'équipe a répondu
-   à TON rapport, et quand le tableau de l'équipe a changé.
- - NOUVEAU : un CLASSEMENT des testeurs (onglet « Classement »
-   de TABLEAU_EQUIPE.html). Bugs, idées, corrections = des points !
- - TES IDÉES SONT LES BIENVENUES ! Dans ton rapport, écris :
-     Idée : …  —  Pourquoi : …
-   Chaque idée est lue, et la réponse arrive sous ton point.
- - Ton dossier ne montre plus que TON rapport et TES images
-   (le tableau de l'équipe montre toujours tout le monde).
- - Si le jeu plante : lance Envoyer_rapport, même sans rien écrire.
-   Les erreurs du jeu partent toutes seules.
-
-Dans le jeu :
- - L'équipement se voit sur le héros (casque, armure, épée), sur la carte ET dans le menu Tab.
- - Le chapeau du héros disparaît sous un casque.
- - Quand on porte un objet : l'épée se cache, et plus de « 4 mains ».
- - Pendant un dialogue, la barre rapide (cases 1 à 4) se cache.
+ - Des mises à jour arrivent TOUS LES JOURS. Cet écran ne s'affiche
+   plus que s'il y a du nouveau pour TOI : le jeu a changé, l'équipe
+   a répondu à ton rapport, ou le tableau de l'équipe a changé.
+ - Tes boutons (Jouer, Envoyer_rapport) se mettent à jour tout seuls :
+   une fois, la fenêtre se relance d'elle-même, c'est normal.
+ - IMPORTANT : à chaque nouvelle version du jeu (0.2, 0.3...), si tu
+   n'as envoyé AUCUN rapport pendant la version d'avant, ta mise à
+   jour attend. Tu peux toujours jouer à ta version actuelle. Pour
+   l'avoir : demande ton fichier Mettre_a_jour à Issouf, remplace
+   l'ancien par celui-ci, puis lance-le.
 
 Ce que TU dois tester : ouvre TABLEAU_EQUIPE.html (dans ce dossier).

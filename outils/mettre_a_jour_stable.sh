@@ -75,7 +75,8 @@ fi
 # le jeu seulement s'il a changé (0.1.4 → 0.1.5). Enregistré tout seul, avant la copie.
 MAJ=$(sed -n 's/^maj=//p' VERSION.txt); JEU=$(sed -n 's/^jeu=//p' VERSION.txt)
 MAJ=$((MAJ + 1))
-[ "$JEU_CHANGE" = "1" ] && JEU="${JEU%.*}.$(( ${JEU##*.} + 1 ))"
+# (Sauf juste après « python outils/acces.py version 0.2 » : ligne nouvelle=1, la version part telle quelle, en 0.2.0.)
+[ "$JEU_CHANGE" = "1" ] && ! grep -q '^nouvelle=1' VERSION.txt && JEU="${JEU%.*}.$(( ${JEU##*.} + 1 ))"
 printf 'jeu=%s\nmaj=%s\ndate=%s\n' "$JEU" "$MAJ" "$(date '+%d/%m')" > VERSION.txt
 python outils/fabriquer_equipe.py > /dev/null 2>&1                                       # Le tableau des testeurs montre le nouveau numéro.
 git add VERSION.txt TABLEAU_EQUIPE.html && git commit -q -m "Version $JEU (mise à jour $MAJ)" && VERSION=$(git rev-parse --short HEAD)

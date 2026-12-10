@@ -1,0 +1,1 @@
+# Mises a jour en attente (outils/acces.py) : prenom, version, empreinte de la cle. Vide = personne.

@@ -12,6 +12,22 @@ if not exist "project.godot" (echo [ERREUR] Ce bouton doit etre dans le dossier 
 rem 3) Git refuse parfois un dossier cree par un autre compte Windows ("dubious ownership") : on l'autorise.
 git rev-parse --git-dir >nul 2>nul || git config --global --add safe.directory "%CD:\=/%" >>"%JOURNAL%" 2>&1
 git rev-parse --git-dir >nul 2>nul || (echo [ERREUR] Ce dossier n'est pas une copie Git du jeu : relance Installer.bat. & echo pas un depot git>>"%JOURNAL%" & exit /b 1)
+rem 3b) Boutons qui se mettent a jour eux-memes (10/12) : si Jouer.bat ou Envoyer_rapport.bat de ce dossier
+rem     est plus ancien que celui de outils\partage\windows, on le remplace, puis on le relance dans une nouvelle fenetre.
+set "MON_BOUTON="
+if /i "%BOUTON%"=="Jouer" set "MON_BOUTON=Jouer.bat"
+if /i "%BOUTON%"=="Envoyer_rapport" set "MON_BOUTON=Envoyer_rapport.bat"
+if not defined MON_BOUTON goto bouton_ok
+if not exist "outils\partage\windows\%MON_BOUTON%" goto bouton_ok
+fc /b "outils\partage\windows\%MON_BOUTON%" "%MON_BOUTON%" >nul 2>nul && goto bouton_ok
+copy /y "outils\partage\windows\%MON_BOUTON%" "%MON_BOUTON%" >nul 2>nul
+rem (Copie ratee : on continue avec l'ancien bouton, jamais de relance en boucle.)
+fc /b "outils\partage\windows\%MON_BOUTON%" "%MON_BOUTON%" >nul 2>nul || goto bouton_ok
+echo bouton %MON_BOUTON% mis a jour : relance>>"%JOURNAL%"
+echo Ce bouton vient d'etre mis a jour : il se relance dans une nouvelle fenetre.
+start "Odyssey" "%CD%\%MON_BOUTON%"
+exit
+:bouton_ok
 rem 4) Une operation coupee en plein milieu (fenetre fermee, PC eteint) bloque Git : on l'annule.
 if exist ".git\MERGE_HEAD" (echo Reparation : fusion interrompue annulee. & git merge --abort >>"%JOURNAL%" 2>&1)
 if exist ".git\rebase-merge" (echo Reparation : operation interrompue annulee. & git rebase --abort >>"%JOURNAL%" 2>&1)

@@ -37,6 +37,10 @@ git add rapports rapports_medias >> "$JOURNAL" 2>&1 || true # Ajoute tous les ra
 git diff --cached --quiet || git commit -q -m "Rapport d'un testeur (brouillon)" >> "$JOURNAL" 2>&1 || true # Sauvegarde les changements de rapports.
 git reset -q --hard HEAD >> "$JOURNAL" 2>&1 || true # Remet le reste du projet dans son etat d'origine.
 
+if [ -f "outils/partage/linux/Acces.sh" ] && ! bash "outils/partage/linux/Acces.sh"; then # Mise a jour en attente ? (la cle envoyee par Issouf est lue dans CE fichier)
+	read -r -p "Appuie sur Entree pour fermer..." _ || true # Laisse le temps de lire.
+	exit 0 # Le jeu actuel reste jouable avec Jouer.sh.
+fi
 echo "Mise a jour..." # Informe le testeur que le telechargement commence.
 if ! git pull -q --no-rebase --no-edit origin stable >> "$JOURNAL" 2>&1; then # Recupere la derniere version stable.
 	if [ -f ".git/MERGE_HEAD" ]; then # Si la fusion a echoue.

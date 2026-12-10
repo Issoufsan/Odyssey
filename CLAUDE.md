@@ -87,6 +87,7 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `d
 6. Mettre à jour `FEUILLE_DE_ROUTE.md` et lancer `python outils/suivi_temps.py`.
 7. `git commit` + `git push`. Dépôt privé : `Issoufsan/Odyssey`. Message terminé par la ligne Co-Authored-By.
    **Avant, si les testeurs verront du nouveau : réécrire `outils/partage/NOUVEAUTES.txt`** (court, simple : ce qui change pour eux ; il s'affiche une fois au lancement de leur `Jouer`).
+   **Mises à jour des testeurs (10/12)** : regroupées, à la fin d'une étape finie et vérifiée (1 à 3 par jour), jamais à heure fixe ni à chaque petite retouche ; TOUT DE SUITE pour un bug 🔴, un plantage ou un bouton cassé. L'écran « Nouvelle version » ne s'affiche que s'il y a du nouveau pour le testeur (jeu, NOUVEAUTES.txt, réponse à son rapport, tableau). **Nouvelle version du jeu (0.2, 0.3…)** : `python outils/acces.py version 0.2` (bloque ceux sans aucun rapport pendant la version d'avant ; arrivés depuis moins de 7 j exemptés) ; Issouf dit « accès pour X » → `python outils/acces.py fichier x` et lui donner le dossier `outils/acces_fichiers/x/`.
    **Puis TOUJOURS `sh outils/mettre_a_jour_stable.sh`** : copie la version dans `../Odyssey_Stable` (celle que l'utilisateur joue avec `Jouer.bat`), seulement si les tests sont tous réussis. Résultat dans `outils/stable_journal.txt`. Oublié le 08/12 : la version stable avait une journée de retard.
 8. **Dire à l'utilisateur QUOI tester**, sous forme d'une liste courte et précise : où aller, quoi faire, ce qu'on doit voir.
 

@@ -13,6 +13,13 @@ rem (Godot en modifie parfois tout seul, et ca bloquait la mise a jour).
 git add "rapports/%NOM%.md" "rapports_medias/%NOM%" >>"%JOURNAL%" 2>&1
 git diff --cached --quiet || git commit -q -m "Rapport de %NOM% (brouillon)" >>"%JOURNAL%" 2>&1
 git reset -q --hard HEAD >>"%JOURNAL%" 2>&1
+rem Mise a jour en attente ? (nouvelle version du jeu, aucun rapport pendant la precedente : Acces.bat, 10/12)
+call outils\partage\windows\Acces.bat
+if errorlevel 2 (
+  echo Appuie sur une touche pour jouer a ta version actuelle...
+  pause >nul
+  goto apres_maj
+)
 git pull -q --no-rebase --no-edit origin stable >>"%JOURNAL%" 2>&1
 if errorlevel 1 (
   if exist ".git\MERGE_HEAD" git merge --abort >>"%JOURNAL%" 2>&1
@@ -20,6 +27,7 @@ if errorlevel 1 (
 ) else (
   echo      A jour.
 )
+:apres_maj
 rem Remet a jour les autres boutons et le guide (Jouer.bat lui-meme : avec Mettre_a_jour.bat).
 for %%B in (Envoyer_rapport.bat Mettre_a_jour.bat) do copy /y "outils\partage\windows\%%B" "%%B" >nul 2>nul
 copy /y "outils\partage\LISEZ-MOI_TESTEUR.md" "LISEZ-MOI_TESTEUR.md" >nul 2>nul
