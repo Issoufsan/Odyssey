@@ -69,6 +69,7 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `d
   - vérification visuelle des captures ;
   - gros morceaux indépendants.
 - S'inspirer des jeux du genre : faire une vraie recherche avant d'inventer une mécanique.
+- **Code public d'abord (11/12)** : avant chaque GROSSE fonction nouvelle (compagnons, combat à plusieurs, inventaire, IA des PNJ...), chercher un code ou une extension Godot sous licence libre (MIT, CC0 ; pas de GPL) : vérifier qu'il marche avec Godot 4.7, puis l'adapter à nos blocs, avec commentaires en français et tests. Ne PAS remplacer ce qui marche déjà (dialogues, sauvegarde, tests). Noter la source et la licence dans les crédits.
 
 ## RÈGLES D'EFFICACITÉ (demandées le 2026-12-05)
 - **Tout essai se fait D'ABORD dans un bac à sable** (F2 = village d'essai, d'où l'on marche vers chacun). Décision de l'utilisateur (2026-12-05, « Travail en autonomie ») : une fonction testée (tests + images regardées) au bac à sable va ensuite dans le jeu SANS attendre sa validation ; le dire dans le rapport.
