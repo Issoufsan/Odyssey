@@ -10,7 +10,8 @@ ecran_grand() { # Le grand titre (premier lancement).
 	printf '\033[93m'; cat "$ECRAN/titre.txt"; printf '\033[0m\n' # Le titre, en or.
 	printf '\033[1m   Salut %s !\033[0m\n' "$(ecran_prenom)" # Bonjour.
 	cat "$ECRAN/bienvenue_linux.txt"; cat "$ECRAN/barre.txt" # La bienvenue.
-	A_LIRE=1 # A lire avant de lancer le jeu.
+	ecran_attendre "Appuie sur Entree pour commencer" # Page 1 (10/12) : le logo reste jusqu'a Entree.
+	ecran_petit # Puis les etapes, sur un ecran propre.
 }
 ecran_petit() { # Le bandeau du haut, a chaque lancement.
 	clear 2>/dev/null || true # Ecran propre.
@@ -23,4 +24,5 @@ ecran_etape() { printf '\033[96m  [%s/4]\033[0m %s\n' "$1" "$2"; } # Une etape.
 ecran_ok() { printf '\033[92m         OK\033[0m  %s\n' "$1"; } # Tout va bien.
 ecran_alerte() { printf '\033[93m   /!\\ %s\033[0m\n' "$1"; A_LIRE=1; } # A lire : le jeu attendra.
 ecran_erreur() { printf '\033[91m   [ERREUR] %s\033[0m\n' "$1"; } # Un probleme.
+ecran_suivant() { ecran_attendre "Appuie sur Entree pour continuer"; ecran_petit; } # Fin d'une page (nouveautes...) : Entree, puis ecran propre.
 ecran_attendre() { printf '\n\033[93m   >> %s <<\033[0m' "$1"; read -r _ || true; echo ""; } # Attend Entree.

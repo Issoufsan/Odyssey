@@ -39,3 +39,6 @@ outils/acces_fichiers/
 outils/gemini_compte_principal.txt
 outils/gemini_principal.txt
 outils/gemini_couts.csv
+
+# Raccourcis des sites d Issouf (sur ce PC seulement)
+sites/

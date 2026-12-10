@@ -311,6 +311,7 @@ func _entrees_de_la_page() -> Array:
 		"reglages":                                     # Page des réglages :
 			resultat.append({"id": "taille_texte", "texte": "", "actif": true})  # la taille du texte (texte calculé plus bas),
 			resultat.append({"id": "zoom", "texte": "", "actif": true})          # le zoom,
+			resultat.append({"id": "plein_ecran", "texte": "", "actif": true})   # fenêtre ou plein écran (10/12 : pas de moyen avant),
 			resultat.append({"id": "jauge_endurance", "texte": "", "actif": true})   # où voir l'endurance (rond / barre),
 			resultat.append({"id": "son", "texte": "Son (volumes)", "actif": true})   # la page du son,
 			resultat.append({"id": "retour", "texte": "Retour", "actif": true})  # et « Retour ».
@@ -328,6 +329,8 @@ func _texte_entree(e: Dictionary) -> String:
 			return "Taille du texte :  ◄ %s ►" % Reglages.NOMS_TAILLES_TEXTE[Reglages.taille_texte]
 		"zoom":                                         # Le zoom et sa valeur.
 			return "Zoom :  ◄ %s ►" % NOMS_ZOOMS.get(Reglages.zoom, "Normal")
+		"plein_ecran":                                  # Fenêtre ou plein écran.
+			return "Écran :  ◄ %s ►" % ("Plein écran" if Reglages.plein_ecran else "Fenêtre")
 		"jauge_endurance":                              # L'endurance : près du héros ou sous les cœurs.
 			return "Endurance :  ◄ %s ►" % ("Rond près du héros" if Reglages.jauge_endurance == "rond" else "Barre sous la vie")
 	if e["id"].begins_with("volume:"):                  # Un volume et sa valeur : « Musique :  ◄ 80 % ► ».
@@ -495,7 +498,7 @@ func activer(i: int) -> void:
 	match action:
 		"retour", "non":                                # « Retour » ou « Non » : la page d'avant.
 			revenir()
-		"taille_texte", "zoom", "jauge_endurance":      # Un réglage : la valeur suivante.
+		"taille_texte", "zoom", "plein_ecran", "jauge_endurance":   # Un réglage : la valeur suivante.
 			changer_reglage(id, 1)
 		"oui":                                          # « Oui » à une question : on le fait.
 			_executer(a_confirmer)
@@ -607,6 +610,8 @@ func changer_reglage(id: String, pas: int) -> void:
 	elif id == "zoom":                                  # Le zoom :
 		var i := ORDRE_ZOOMS.find(Reglages.zoom)        # sa place dans la liste...
 		Reglages.changer_zoom(ORDRE_ZOOMS[posmod(i + pas, ORDRE_ZOOMS.size())])   # ... le voisin (appliqué et enregistré).
+	elif id == "plein_ecran":                           # Fenêtre <-> plein écran (2 valeurs : ◄ et ► font pareil).
+		Reglages.changer_plein_ecran(not Reglages.plein_ecran)   # (appliqué et enregistré)
 	elif id == "jauge_endurance":                       # L'endurance : rond <-> barre.
 		var i := Reglages.JAUGES_ENDURANCE.find(Reglages.jauge_endurance)
 		Reglages.changer_jauge_endurance(Reglages.JAUGES_ENDURANCE[posmod(i + pas, Reglages.JAUGES_ENDURANCE.size())])   # (appliqué et enregistré)
@@ -620,7 +625,7 @@ func changer_reglage(id: String, pas: int) -> void:
 
 # Vrai si ce choix est un réglage qui se change avec ◄ ► (taille du texte, zoom, volumes).
 func _est_reglage(id: String) -> bool:
-	return id in ["taille_texte", "zoom", "jauge_endurance"] or id.begins_with("volume:")
+	return id in ["taille_texte", "zoom", "plein_ecran", "jauge_endurance"] or id.begins_with("volume:")
 
 
 # ------------------------------------------------------------------ COMMANDES ET ANIMATION

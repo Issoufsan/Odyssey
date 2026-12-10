@@ -2,7 +2,15 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **10/12 — #8 (Abd, force des monstres)** : ⏸️ plus tard, avec l'équilibrage complet des combats ; gravité 🔴 (site Bugs et idées).
+
 ## 📜 7. DÉCISIONS PRISES
+
+- **10/12 : fenêtre du jeu** (Issouf, vu sur sa VM : jeu en petit au milieu du noir). Cause : fenêtre forcée à 1920 × 1080, plus grande que l'écran. Maintenant : la plus grande fenêtre « nette » (image × 2, × 3…) qui tient dans l'écran (`Reglages.ajuster_fenetre`) ; au tout premier lancement, plein écran s'il donne une plus grande image ; nouveau réglage « Écran : Fenêtre / Plein écran » (Échap > Réglages). On garde l'agrandissement entier (pixels nets) ; agrandir la zone de jeu (« expand ») écarté : combat et menus dessinés pour 640 × 360.
+- **10/12 : lancement de `Jouer` page par page** (Issouf) : logo → touche → étapes ; nouveautés et « mise à jour en attente » sur leur propre page, une touche pour continuer. Guide Linux : les réponses à `gh auth login` AVANT les commandes.
+- **10/12 : bulle des badges** au survol (site Équipe et tableau) : aux couleurs du badge, niveau, ce qu'il a fallu faire, niveau suivant.
+
+- **10/12 : statuts de l'équipe, comme dans un studio** (Issouf). En plus d'**Admin** (Issouf) et d'**Agent** (Claude, Gemini) : **Nouveau** (vient d'arriver, sans zone avant son 1er rapport ; déjà calculé par `fabriquer_equipe.py`) → **Testeur** → **Testeur confirmé** (tout seul, dès **5 points pris en compte** au tableau, sans les doublons ; un badge, et les **nouvelles zones lui sont données en premier**) ; **Chef d'équipe** (nommé par Issouf : « chef d'équipe : X », un seul à la fois ; il **aide les nouveaux** et **repère les doublons** dans le journal). **Case de communication** : un nouveau pose sa question au chef d'équipe dans son rapport (une partie prévue pour ça) ; le chef répond ; le nouveau est **prévenu dans sa fenêtre du jeu** (terminal des boutons) quand la réponse arrive.
 
 - **10/12 : chasse aux bugs par Gemini, gardée** (Issouf : sinon il doit tout trouver lui-même) mais **une zone à la fois** : `sh outils/chasse.sh "Météo"` donne à Gemini le guide de la zone (comme un testeur), il ne corrige rien et rend au plus 10 points avec preuve ; Claude les met au tableau et corrige ou confie.
 - **10/12 : économiser le quota de Gemini** (demande d'Issouf). Constat sur son journal : les tâches coûtaient 100 000 à 1 200 000 jetons ; chaque étape relit toute la conversation ; les tests affichaient 500 lignes (lancés jusqu'à 26 fois dans une tâche) ; les mêmes fichiers relus 10 fois ; des dizaines d'images ; presque tout en réflexion « high ». Fait : `outils/tests_court.bat` (échecs + résultat seulement), réflexion plus basse par défaut (rapide = low, precis = medium), règles ÉCONOMIE dans GEMINI.md, l'écrivain ne lit plus toute la bible, Claude donne des tâches à un seul but, coût noté dans `outils/gemini_couts.csv`.

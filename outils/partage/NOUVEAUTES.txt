@@ -1,6 +1,11 @@
 Version du 10/12
 
 Pour toi :
+ - La fenêtre du jeu prend la meilleure taille pour ton écran (plus
+   de jeu en petit au milieu du noir). La 1re fois, il peut s'ouvrir
+   en plein écran. Pour changer : Échap > Réglages > Écran.
+ - Le lancement se fait page par page : le logo, puis les nouveautés,
+   chacun attend que tu appuies sur une touche.
  - Nouvel écran de lancement, en couleurs. Quand il y a quelque chose
    à lire, le jeu attend que tu appuies sur une touche pour se lancer.
  - Des mises à jour arrivent TOUS LES JOURS. Cet écran ne s'affiche

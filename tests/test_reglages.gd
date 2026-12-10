@@ -24,6 +24,24 @@ func test_tailles_d_ecran_courantes() -> void:
 			verifier(e >= 1, "L'image en zoom %s ne tient pas dans un écran %s" % [z, str(taille)])
 
 
+# Bug du 10/12 (machine virtuelle d'un testeur) : fenêtre 1920 × 1080 sur un écran plus petit = image petite au milieu du noir.
+func test_fenetre_tient_dans_l_ecran() -> void:
+	var image := Vector2i(640, 360)
+	for cas in [[Vector2i(1920, 1040), Vector2i(1280, 720)], [Vector2i(1600, 860), Vector2i(1280, 720)],
+			[Vector2i(2560, 1400), Vector2i(1920, 1080)], [Vector2i(1366, 728), Vector2i(640, 360)],
+			[Vector2i(800, 500), Vector2i(640, 360)], [Vector2i(500, 300), Vector2i(640, 360)]]:
+		var taille: Vector2i = Reglages.taille_fenetre_ideale(image, cas[0])
+		egal(taille, cas[1], "Écran libre %s : fenêtre attendue %s" % [str(cas[0]), str(cas[1])])
+		verifier(taille.x % image.x == 0 and taille.y % image.y == 0, "La fenêtre %s n'est pas un multiple exact de l'image" % str(taille))
+	# Zoom « large » (960 × 540) sur un écran 1920 × 1040 : 1 fois, pas une fenêtre de 1280 (qui laisserait du noir).
+	egal(Reglages.taille_fenetre_ideale(Vector2i(960, 540), Vector2i(1920, 1040)), Vector2i(960, 540), "Zoom large mal calculé")
+	# Premier lancement : plein écran seulement s'il donne une plus grande image que la fenêtre.
+	verifier(Reglages.mieux_en_plein_ecran(image, Vector2i(1920, 1080), Vector2i(1920, 1040)), "Écran 1920 × 1080 : le plein écran (3×) doit l'emporter sur la fenêtre (2×)")
+	verifier(Reglages.mieux_en_plein_ecran(image, Vector2i(1366, 768), Vector2i(1366, 728)), "Portable 1366 × 768 : le plein écran (2×) doit l'emporter sur la fenêtre (1×)")
+	verifier(Reglages.mieux_en_plein_ecran(image, Vector2i(2560, 1440), Vector2i(2560, 1400)), "Écran 2560 × 1440 : le plein écran (4×) doit l'emporter sur la fenêtre (3×)")
+	verifier(not Reglages.mieux_en_plein_ecran(image, Vector2i(1400, 900), Vector2i(1400, 860)), "Écran 1400 × 900 : fenêtre et plein écran font 2× : on garde la fenêtre")
+
+
 func test_enregistrement_relu() -> void:
 	var avant := Reglages.zoom
 	Reglages.changer_zoom("large")

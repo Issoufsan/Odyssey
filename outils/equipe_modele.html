@@ -125,6 +125,16 @@ h3.sous{font-size:18px;margin:18px 0 6px}ul.etapes{list-style:none;padding:0;mar
 .detail-ticket{border-top:1px solid var(--bord);background:#0f0c16;padding:12px 16px 14px;font-size:15px}.detail-ticket p{margin:6px 0}.detail-ticket ul{padding-left:20px;margin:4px 0}
 @media(max-width:600px){.tete-ticket{grid-template-columns:auto 1fr;gap:8px 10px}.cote{grid-column:1/-1;flex-direction:row;justify-content:flex-start;align-items:center}}
 .badges{white-space:normal}
+.pastille-b{cursor:help}
+/* La bulle d'un badge (10/12) : aux couleurs du badge, au-dessus de la souris. */
+#bulle-badge{position:fixed;z-index:50;max-width:280px;pointer-events:none;background:var(--case2);color:var(--ink);border:2px solid var(--c,var(--or));border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px #000a,0 0 0 4px color-mix(in srgb,var(--c,var(--or)) 18%,transparent);opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
+#bulle-badge.bulle-ouverte{opacity:1;transform:none}
+#bulle-badge .tete{display:flex;align-items:center;gap:8px;font:700 15px Inter,sans-serif}
+#bulle-badge .tete i{font:800 14px Inter,sans-serif;font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c);color:#1a1424;flex:none}
+#bulle-badge .tete em{font-style:normal;font-size:11px;font-weight:800;padding:1px 7px;border-radius:8px;background:var(--c);color:#1a1424;margin-left:auto}
+#bulle-badge p{margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--doux)}
+#bulle-badge p b{color:var(--ink)}
+#bulle-badge .suite{border-top:1px solid var(--bord);padding-top:6px;color:var(--c)}
 .pastille-b{display:inline-flex;align-items:center;gap:6px;margin:2px 4px 2px 0;padding:2px 10px 2px 2px;border-radius:14px;font-size:13px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--c) 18%,transparent);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
 .pastille-b i,.badge-carte>i{font:800 13px Inter,sans-serif;font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c);color:#1a1424}
 .badges-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
@@ -712,7 +722,12 @@ const BADGES = [
 ];
 const niveau = (b, s) => (b[5] || [1]).filter(p => b[4](s) >= p).length;   // 0 = pas encore ; 1, 2, 3...
 const condition = (b, p) => b[2].replace("N", p).replace(/\(s\)/g, p > 1 ? "s" : "");   // « 1 bug bloquant », « 3 bugs bloquants ».
-const pastille = (b, nv) => `<span class="pastille-b" style="--c:${b[3]}" title="${esc(b[1] + (b[6] ? "" : " : " + condition(b, b[5] ? b[5][nv - 1] : 1)))}"><i>${esc(b[0])}</i>${esc(b[1])}${b[5] && nv ? `<em>nv ${nv}/${b[5].length}</em>` : ""}</span>`;
+// La pastille d'un badge : la bulle (au survol) lit son nom, ce qu'il a fallu faire et le niveau suivant.
+const pastille = (b, nv) => {
+  const fait = b[6] ? "Badge secret : la condition reste cachée." : "Obtenu pour : " + condition(b, b[5] ? b[5][nv - 1] : 1) + ".";   // Ce qu'il a fait.
+  const suite = b[5] && !b[6] ? (nv < b[5].length ? "Niveau suivant : " + condition(b, b[5][nv]) + "." : "Niveau maximum atteint !") : "";   // La suite.
+  return `<span class="pastille-b" tabindex="0" style="--c:${b[3]}" data-sigle="${esc(b[0])}" data-nom="${esc(b[1])}" data-nv="${b[5] && nv ? `nv ${nv}/${b[5].length}` : ""}" data-fait="${esc(fait)}" data-suite="${esc(suite)}"><i>${esc(b[0])}</i>${esc(b[1])}${b[5] && nv ? `<em>nv ${nv}/${b[5].length}</em>` : ""}</span>`;
+};
 // Les badges spéciaux des superviseurs : Admin pour Issouf, Agent pour Claude et Gemini (pas les badges des testeurs).
 const BADGE_SUP = {Issouf: ["★", "Admin", "l'organisateur du projet", "#f2cc73"], Claude: ["IA", "Agent", "agent IA (Claude)", "#e8956b"], Gemini: ["IA", "Agent", "agent IA (Gemini)", "#8ab4f8"]};
 const badgesDe = s => estSup(s.nom) ? pastille(BADGE_SUP[s.nom], 0) : BADGES.map(b => [b, niveau(b, scoresTotal.find(t => t.nom === s.nom))]).filter(([b, nv]) => nv).map(([b, nv]) => pastille(b, nv)).join("") || "–";
@@ -828,6 +843,28 @@ document.getElementById("pied").textContent = `Page en lecture seule, tenue par 
     dernierY = y;
   }, {passive: true});
   barre.addEventListener('focusin', () => barre.classList.remove('cachee'));   // Au clavier : la barre revient.
+})();
+// La bulle des badges (10/12) : une seule pour toute la page, placée au-dessus du badge survolé.
+(() => {
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));   // Texte sûr (hors du grand bloc).
+  const bulle = document.createElement('div');                       // La bulle elle-même.
+  bulle.id = 'bulle-badge';                                          // Son style est dans le CSS.
+  document.body.appendChild(bulle);                                  // Posée une fois sur la page.
+  const montrer = el => {                                            // Remplit et place la bulle pour ce badge.
+    const d = el.dataset;                                            // Les données de la pastille.
+    bulle.style.setProperty('--c', el.style.getPropertyValue('--c'));   // La couleur du badge.
+    bulle.innerHTML = `<div class="tete"><i>${esc(d.sigle)}</i>${esc(d.nom)}${d.nv ? `<em>${esc(d.nv)}</em>` : ""}</div><p>${esc(d.fait)}</p>${d.suite ? `<p class="suite">${esc(d.suite)}</p>` : ""}`;
+    const r = el.getBoundingClientRect(), l = bulle.offsetWidth, h = bulle.offsetHeight;   // Où est le badge, taille de la bulle.
+    const x = Math.max(8, Math.min(r.left + r.width / 2 - l / 2, innerWidth - l - 8));   // Centrée, sans sortir de l'écran.
+    const y = r.top - h - 10 < 8 ? r.bottom + 10 : r.top - h - 10;   // Au-dessus, ou en dessous s'il n'y a pas la place.
+    bulle.style.left = x + 'px'; bulle.style.top = y + 'px';         // On la place.
+    bulle.classList.add('bulle-ouverte');                                      // Et on l'affiche (en fondu).
+  };
+  const cacher = () => bulle.classList.remove('bulle-ouverte');                // La bulle disparaît.
+  document.addEventListener('mouseover', e => { const el = e.target.closest('.pastille-b'); el ? montrer(el) : cacher(); });   // Souris.
+  document.addEventListener('focusin', e => { const el = e.target.closest('.pastille-b'); if (el) montrer(el); });   // Clavier (Tab) ou doigt.
+  document.addEventListener('focusout', cacher);                     // On quitte le badge au clavier.
+  addEventListener('scroll', cacher, {passive: true});               // La page bouge : on cache.
 })();
 </script>
 </body>

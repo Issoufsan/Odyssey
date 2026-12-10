@@ -48,6 +48,9 @@ func _ready() -> void:
 			jauge_endurance = "rond"
 		if not taille_texte in TAILLES_TEXTE:                # (Valeur inconnue : taille normale.)
 			taille_texte = "normal"
+	elif DisplayServer.get_name() != "headless":             # Tout premier lancement (pas de réglages) :
+		var ecran := get_window().current_screen             #   l'écran du jeu,
+		plein_ecran = mieux_en_plein_ecran(get_window().content_scale_size, DisplayServer.screen_get_size(ecran), DisplayServer.screen_get_usable_rect(ecran).size)   # plein écran s'il donne une plus grande image.
 	appliquer()
 
 
@@ -55,7 +58,42 @@ func _ready() -> void:
 func appliquer() -> void:
 	get_window().content_scale_size = ZOOMS.get(zoom, ZOOMS["normal"])   # Taille de l'image du jeu.
 	get_window().mode = Window.MODE_FULLSCREEN if plein_ecran else Window.MODE_WINDOWED
+	ajuster_fenetre()                                        # Fenêtre : la plus grande taille nette qui tient dans l'écran.
 	zoom_change.emit()                                       # On prévient ceux que ça intéresse.
+
+
+# La place gardée autour de la fenêtre : sa barre de titre (en haut) et un peu d'air (en pixels de l'écran).
+const MARGE_FENETRE := Vector2i(16, 64)
+
+
+# La fenêtre du jeu (10/12, vu sur la machine virtuelle d'un testeur) : une fenêtre trop grande pour l'écran
+# était rétrécie par le système, et l'image (agrandie seulement 2×, 3×... pour garder les pixels nets)
+# restait petite au milieu du noir. On prend donc la plus grande taille nette qui tient dans l'écran.
+func ajuster_fenetre() -> void:
+	if DisplayServer.get_name() == "headless" or get_window().mode != Window.MODE_WINDOWED:   # Tests, plein écran ou agrandie : rien.
+		return
+	var ecran := DisplayServer.screen_get_usable_rect(get_window().current_screen)   # La place libre de l'écran (sans la barre des tâches).
+	var taille := taille_fenetre_ideale(get_window().content_scale_size, ecran.size)   # La meilleure taille.
+	if get_window().size == taille:                          # Déjà la bonne : on ne touche à rien.
+		return
+	get_window().size = taille                               # Nouvelle taille,
+	get_window().position = ecran.position + (ecran.size - taille) / 2   # centrée dans l'écran.
+
+
+# Vrai si le plein écran montre l'image plus grande (2× au lieu de 1×...) qu'une fenêtre qui tient dans l'écran.
+# Ex. : écran 1920 × 1080 → fenêtre 2×, plein écran 3× : plein écran. Choisi au tout premier lancement seulement.
+static func mieux_en_plein_ecran(image: Vector2i, ecran: Vector2i, place: Vector2i) -> bool:
+	var fois_plein := mini(ecran.x / image.x, ecran.y / image.y)   # L'agrandissement en plein écran.
+	var fois_fenetre := taille_fenetre_ideale(image, place).x / image.x   # Celui de la meilleure fenêtre.
+	return fois_plein > fois_fenetre
+
+
+# La plus grande taille de fenêtre « image × N » (N entier, au moins 1) qui tient dans "place", marges comprises.
+# Ex. : image 640 × 360 et écran libre 1600 × 860 → 2 × → fenêtre 1280 × 720.
+static func taille_fenetre_ideale(image: Vector2i, place: Vector2i) -> Vector2i:
+	var libre := place - MARGE_FENETRE                       # La place sans la barre de titre ni l'air autour.
+	var fois := maxi(1, mini(libre.x / image.x, libre.y / image.y))   # Combien de fois l'image entière tient.
+	return image * fois                                      # La fenêtre fait exactement N fois l'image : aucune bande noire.
 
 
 # Combien de pixels de l'écran pour un pixel du jeu (ex : 4 sur un écran 2560 px en zoom normal).
@@ -70,6 +108,13 @@ func echelle() -> float:
 func changer_zoom(nouveau: String) -> void:
 	zoom = nouveau
 	appliquer()
+	enregistrer()
+
+
+# Passe en plein écran (vrai) ou en fenêtre (faux), l'applique et l'enregistre.
+func changer_plein_ecran(oui: bool) -> void:
+	plein_ecran = oui
+	appliquer()                                              # En fenêtre : la fenêtre reprend sa taille nette (ajuster_fenetre).
 	enregistrer()
 
 

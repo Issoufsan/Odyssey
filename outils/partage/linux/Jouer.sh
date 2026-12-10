@@ -31,7 +31,7 @@ git add "rapports/$NOM.md" "rapports_medias/$NOM" >> "$JOURNAL" 2>&1 || true # P
 git diff --cached --quiet || git commit -q -m "Rapport de $NOM (brouillon)" >> "$JOURNAL" 2>&1 || true # Enregistre le brouillon localement.
 git reset -q --hard HEAD >> "$JOURNAL" 2>&1 || true # Remet les autres fichiers du jeu dans leur etat propre.
 if ! bash "outils/partage/linux/Acces.sh"; then # Mise a jour en attente ? (nouvelle version, aucun rapport pendant la precedente, 10/12)
-	A_LIRE=1 # Le message est a lire avant de lancer le jeu.
+	ecran_suivant # Le message est une page a lire : Entree pour continuer.
 elif git pull -q --no-rebase --no-edit origin stable >> "$JOURNAL" 2>&1; then # Telecharge les nouveautes de la branche stable.
 	ecran_ok "A jour." # Confirme que le jeu est a jour.
 else

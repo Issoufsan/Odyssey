@@ -8,6 +8,7 @@ rem   ok texte         : tout va bien, en vert
 rem   alerte texte     : a lire, en jaune ; le jeu attendra une touche avant de se lancer
 rem   erreur texte     : un probleme, en rouge
 rem   attendre texte   : attend une touche, avec ce message
+rem   suivant          : fin d'une page (logo, nouveautes...) : attend une touche, puis ecran propre avec le bandeau
 rem   afficher fichier : ecrit un texte UTF-8 ligne par ligne (type coupe parfois les lettres speciales : bug vu le 10/12)
 rem Les textes a accents sont dans outils\partage\ecran\ : un .bat reste en lettres simples, plus sur.
 if not defined ESC for /f %%E in ('echo prompt $E^| cmd') do set "ESC=%%E"
@@ -23,8 +24,12 @@ call :prenom
 echo %ESC%[1m   Salut %PRENOM% !%ESC%[0m
 call :afficher - "%ECRAN%\bienvenue.txt"
 call :afficher - "%ECRAN%\barre.txt"
-set "A_LIRE=1"
-exit /b 0
+rem Page 1 (10/12) : le logo reste a l'ecran jusqu'a une touche, puis les etapes commencent sur un ecran propre.
+call :attendre - "Appuie sur une touche pour commencer"
+goto petit
+:suivant
+call :attendre - "Appuie sur une touche pour continuer"
+goto petit
 :petit
 cls
 call :prenom

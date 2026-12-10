@@ -71,6 +71,7 @@ Il y a un léger décalage lorsque je relâche le bouton pour avancer : le perso
 
 Le systeme de puissance est à revoir car je suis niveau 1 et je peux battre un monstre de niveau 2 en quelques coups
 → **#8** : merci, bonne remarque. Dans les bacs à sable de combat, le héros d'essai a la force d'un niveau 5 pour tester vite, et les premiers monstres sont faibles exprès. L'équilibre des combats n'est pas encore réglé : ta remarque est notée, la réponse arrivera ici.
+→ (10/12) Décidé : gardé pour plus tard, avec l'équilibrage complet des combats. Ta remarque reste notée comme importante.
 
 <!-- DÉBUT : TES ANCIENS RAPPORTS (déjà traités, ne pas modifier) -->
 ## 📁 Tes anciens rapports (déjà traités)

@@ -16,7 +16,7 @@ if [ -n "$VU" ] && git cat-file -e "$VU" 2>/dev/null; then # La version deja vue
 	git diff --quiet "$VU" "$ACTUELLE" -- TABLEAU_EQUIPE.md 2>/dev/null || TABLEAU=1 # Le tableau a change.
 	[ -z "$TEXTE$RAPPORT$TABLEAU" ] && { return 0 2>/dev/null || exit 0; } # Rien de nouveau pour lui : rien a afficher.
 fi
-echo "" # Ligne vide.
+ecran_petit # Une page a part (10/12) : ecran propre.
 echo "==================================================" # Cadre du haut.
 if [ -n "$TEXTE" ]; then echo "       NOUVELLE VERSION D'ODYSSEY !"; else echo "       DU NOUVEAU POUR TOI"; fi # Titre.
 echo "==================================================" # Cadre.
@@ -24,5 +24,5 @@ if [ -n "$TEXTE" ] && [ -f "outils/partage/NOUVEAUTES.txt" ]; then cat "outils/p
 [ -n "$RAPPORT" ] && echo " *** TON RAPPORT A ETE LU : l'equipe t'a repondu (lignes avec une fleche) dans rapports/$NOM.md" # Le dire.
 [ -n "$TABLEAU" ] && echo " *** LE TABLEAU DE L'EQUIPE A CHANGE : ouvre TABLEAU_EQUIPE.html" # Le dire.
 echo "==================================================" # Cadre du bas.
-A_LIRE=1 # Le jeu attendra Entree avant de se lancer (fin de Jouer.sh).
+ecran_suivant # Entree pour continuer, puis ecran propre.
 return 0 2>/dev/null || exit 0 # Fin.

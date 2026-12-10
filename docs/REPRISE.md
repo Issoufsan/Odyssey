@@ -2,12 +2,16 @@
 
 - **GEMINI PRINCIPAL (le seul à suivre)** : vide depuis le 08/12, retour prévu le **14/12 vers 16:00** (à confirmer avec `sh outils/gemini_compte.sh` quand il sera reconnecté). Connecté le 10/12 : un compte SECONDAIRE, 13 % (remise 15/12 23:37).
 
+- **10/12 (MODE DUO, /demarrer)** : rien de nouveau (testeurs, notes, Drive inchangé depuis 09/12 10:30). Rangé : #8 = ⏸️ plus tard, 🔴. Gemini : secondaire 13 % (remise 15/12 23:37), principal attendu le 14/12 ~16:00. Attend Issouf : icônes A/B/C, #7, inviter Denis et Nassim.
+
 - **10/12 (fait)** : économies Gemini (tests_court.bat, réflexion plus basse, règles ÉCONOMIE dans GEMINI.md, coût par tâche dans outils/gemini_couts.csv). Gemini : 13 % de la semaine (remise 15/12 23:37). À vérifier à la prochaine tâche : le coût baisse-t-il ?
 
 - **10/12 (fait)** : fenêtre de Jouer redessinée (grand titre ODYSSEY au 1er lancement, couleurs, touche avant de lancer si quelque chose est à lire) ; vue dans une vraie fenêtre Windows. Linux : pas vu sur un vrai Linux.
 
 - **10/12 (MODE DUO, fait)** : blocage par version (`outils/acces.py`, `Acces.bat/.sh`), boutons qui se mettent à jour eux-mêmes, écran « Nouvelle version » seulement si du nouveau pour le testeur. Essayé dans une copie à part (blocage, clé, écran). Pas encore vu sur le vrai PC d'un testeur : la VM d'Issouf (compte `testeur`) le montrera. Pour essayer le blocage : `python outils/acces.py version 0.2 --aussi testeur` (⚠️ passe vraiment le jeu en 0.2).
 
+- **10/12 (MODE DUO, fait, enregistré, version des testeurs)** : bulle des badges ; guide Linux (gh auth avant les commandes) ; `Jouer` page par page ; fenêtre du jeu nette + plein écran au 1er lancement + réglage Écran. **À tester par Issouf sur sa VM** : `bash Jouer.sh` (logo puis Entrée, nouveautés puis Entrée), jeu en grand sans noir, Échap > Réglages > Écran.
+- **10/12 (MODE DUO, décidé, ⬜ à faire)** : **statuts de l'équipe** (DECISIONS.md, 10/12) : Nouveau → Testeur → Testeur confirmé (auto, 5 points) + Chef d'équipe (nommé) + case de communication nouveau ↔ chef (alerte dans la fenêtre des boutons). Étape 1 (léger) : badges et calcul dans `fabriquer_equipe.py` + tableau + site Équipe ; étape 2 (plus gros) : la case de communication.
 - **10/12 (MODE DUO, fait)** : compte caché **`testeur`** (compte d'Issouf sur une VM ; d'abord appelé temoin) : rapports/testeur.md, caché des sites et du tableau. **Issouf** : inviter son 2e compte GitHub (Settings > Collaborators), installer avec `Installer.bat`, prénom `testeur`. **Nouveau rythme de la semaine** (CLAUDE.md 3b) : traiter les rapports et le gourmand lundi 18 h → mercredi, léger ensuite ; mises à jour des testeurs tous les jours.
 
 - **09/12 23:45 (MODE AUTO, fini, arrêt demandé)** : site Équipe : badge Fantôme sans description ; classement par période (Semaine / Mois / Depuis le début, remise à zéro le lundi 18 h) + 6 badges (Vainqueur, Podium, Champion du mois, Série, Remontée, Semaine parfaite), voir DECISIONS. Vérifié dans Chrome (sans erreur, et en simulant le 12/01). Rien en attente d'Issouf sur ce point.

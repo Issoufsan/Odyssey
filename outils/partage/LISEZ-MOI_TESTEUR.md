@@ -65,13 +65,20 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
        sudo mv Godot_v4.7*_linux.x86_64 /usr/local/bin/godot
        ```
      - ⚠️ **Pas** `sudo apt install godot` : il donne souvent une vieille version (Godot 3) qui ne lance pas le jeu.
-   - **Connexion à GitHub** (GitHub refuse les mots de passe sous Linux) :
+   - **Connexion à GitHub** (GitHub refuse les mots de passe sous Linux).
+     ⚠️ **Lis d'abord ceci** : la 2e commande (`gh auth login`) te pose 4 questions. Réponds dans l'ordre, avec les flèches et Entrée :
+     1. **GitHub.com**
+     2. **HTTPS**
+     3. **Yes** (se connecter à Git avec ton compte GitHub)
+     4. **Login with a web browser** : un code s'affiche ; note-le, appuie sur Entrée, puis colle le code dans la page qui s'ouvre.
+
+     Ensuite, tape les commandes **une par une** (attends la fin de chacune) :
      ```
      sudo apt install gh
      gh auth login
      gh auth setup-git
      ```
-     Pour `gh auth login`, réponds : GitHub.com, HTTPS, Yes, Login with a web browser (colle le code dans la page qui s'ouvre). Si `gh` est introuvable : https://github.com/cli/cli/blob/trunk/docs/install_linux.md
+     Si `gh` est introuvable : https://github.com/cli/cli/blob/trunk/docs/install_linux.md
 2. **Installer le jeu (une fois)** : ouvre un terminal dans le dossier où tu as mis `Installer.sh`, puis lance :
    ```
    bash Installer.sh

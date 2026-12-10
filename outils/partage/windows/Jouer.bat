@@ -2,7 +2,8 @@
 rem Jouer.bat (testeur) : met le jeu a jour avec la derniere version STABLE, puis le lance.
 rem Ne s'arrete jamais sans explication : en cas de souci, on joue avec la version deja la.
 rem Affichage (10/12) : grand titre au premier lancement, bandeau ensuite ; si quelque chose est a lire
-rem (nouveautes, mise a jour en attente, reparation...), le jeu attend une touche avant de se lancer.
+rem (alerte, reparation...), le jeu attend une touche avant de se lancer. Pages separees (10/12) : logo,
+rem nouveautes et mise a jour en attente ont chacune leur page, une touche pour passer a la suite.
 title Odyssey - Jouer
 cd /d "%~dp0"
 set "BOUTON=Jouer"
@@ -23,13 +24,14 @@ git diff --cached --quiet || git commit -q -m "Rapport de %NOM% (brouillon)" >>"
 git reset -q --hard HEAD >>"%JOURNAL%" 2>&1
 rem Mise a jour en attente ? (nouvelle version du jeu, aucun rapport pendant la precedente : Acces.bat, 10/12)
 call outils\partage\windows\Acces.bat
-if errorlevel 2 (
-  set "A_LIRE=1"
-  goto apres_maj
-)
+if errorlevel 2 goto maj_en_attente
 git pull -q --no-rebase --no-edit origin stable >>"%JOURNAL%" 2>&1
 if errorlevel 1 goto sans_internet
 call %E% ok "A jour."
+goto apres_maj
+:maj_en_attente
+rem Le message de Acces.bat est une page a lire : une touche pour continuer.
+call %E% suivant
 goto apres_maj
 :sans_internet
 if exist ".git\MERGE_HEAD" git merge --abort >>"%JOURNAL%" 2>&1
