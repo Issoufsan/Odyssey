@@ -95,6 +95,18 @@ form.gerer{margin:10px 14px;display:flex;flex-direction:column;gap:6px;font-size
 .attente{margin:6px 0;padding:6px 10px;border-radius:6px;background:#3a2a1a;border-left:4px solid var(--or);font-size:14px} /* Ce qui attend la prochaine séance de Claude. */
 .attente[hidden],.attente-tete[hidden],.tag.attente[hidden]{display:none} /* Rien en attente : rien d'affiché. */
 .tag.attente{background:#d9b45c26;color:var(--or2)} /* Petite étiquette « en attente » sur un ticket. */
+/* Priorité d'un point (10/12) : ⏫ à faire en premier, ⏬ après. */
+.tag.prio-haute{background:#ff8a6a26;color:#ffb39e}.tag.prio-basse{background:#8a84a026;color:#b9b0c8}
+/* Réponses de Claude (10/12, site d'Issouf) : sous chaque commentaire et chaque décision. */
+.tag-rep,.pastille-rep{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;background:#7fd88a;color:#10200f} /* « nouvelle réponse ». */
+.tag-rep[hidden],.pastille-onglet[hidden]{display:none}
+.pastille-onglet{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:#7fd88a;color:#10200f;font:700 13px/20px Inter,sans-serif;text-align:center} /* Le nombre de réponses non ouvertes, dans l'onglet. */
+details.rep{margin:4px 0 2px;padding:4px 10px;border-left:3px solid #7fd88a;background:#7fd88a14;border-radius:4px;font-size:14px} /* La réponse de Claude, repliée. */
+details.rep>summary{cursor:pointer;color:#9de88c;font-weight:600;min-height:32px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+details.rep p{margin:4px 0;white-space:pre-wrap}
+details.rep.anim-entree{opacity:1;transform:none} /* Une réponse ajoutée après coup s'affiche tout de suite (pas d'animation d'entrée). */
+.lu-rep{color:var(--doux)}.att-rep{color:var(--or2)} /* « Lu, rangé » et « ⏳ en attente ». */
+.dem{display:block;margin:4px 0}.dem+.dem{border-top:1px solid #ffffff14;padding-top:4px} /* Une décision envoyée, avec son suivi. */
 details.gestion{margin:6px 14px 10px;font-size:14px} /* Le bloc replié « Statut et droits » d'une carte. */
 details.gestion>summary{cursor:pointer;color:var(--c);font-weight:600;min-height:40px;display:flex;align-items:center} /* Son titre, comme « Comment tester ». */
 form.decision{display:flex;flex-direction:column;gap:6px;margin:8px 0;font-size:14px} /* Un formulaire de décision (statut, droits, ticket, ajout). */
@@ -263,7 +275,7 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
     <div class="outils-tickets">
       <label>Trier <select id="tri-tickets">
         <option value="priorite">À traiter d'abord</option><option value="recent">Plus récents</option><option value="ancien">Plus anciens</option>
-        <option value="grave">Plus graves</option><option value="num">Numéro</option><option value="par">Testeur</option><option value="zone">Zone</option></select></label>
+        <option value="prio">Priorité (⏫ d'abord)</option><option value="grave">Plus graves</option><option value="num">Numéro</option><option value="par">Testeur</option><option value="zone">Zone</option></select></label>
       <label>Testeur <select id="f-par"></select></label>
       <label>Zone <select id="f-zone"></select></label>
       <span class="grav-filtres" id="f-grav" role="group" aria-label="Filtrer par gravité"></span>
@@ -461,7 +473,7 @@ document.getElementById("cartes").innerHTML = noms.map((n, i) => { // Construit 
       <span class="pion" aria-hidden="true">${esc(n[0])}</span> <!-- Pion coloré avec l'initiale du prénom. -->
       <span class="carte-info"> <!-- Colonne prénom et ligne de résumé. -->
         <span class="carte-nom">${esc(n)}</span> <!-- Prénom du testeur, bien visible. -->
-        ${estSup(n) ? "" : `<span class="carte-statut">${badgeStatut(n)}${stDe(n).droits.map(d => `<span class="statut-b" style="--s:#c99cff">🔑 ${esc((D.droits_noms || {})[d] || d)}</span>`).join("")}${D.site ? `<span class="attente-tete" data-attente-tete="${esc(n)}" hidden>⏳ en attente</span>` : ""}</span>`} <!-- Statut, droits, et décision en attente (site d'Issouf). -->
+        ${estSup(n) ? "" : `<span class="carte-statut">${badgeStatut(n)}${stDe(n).droits.map(d => `<span class="statut-b" style="--s:#c99cff">🔑 ${esc((D.droits_noms || {})[d] || d)}</span>`).join("")}${D.site ? `<span class="attente-tete" data-attente-tete="${esc(n)}" hidden>⏳ en attente</span><span class="tag-rep" data-rep="carte-${esc(n)}" hidden>💬 nouvelle réponse</span>` : ""}</span>`} <!-- Statut, droits, et décision en attente (site d'Issouf). -->
         <span class="carte-resume">${versionDe(n) ? "Joue " + esc(versionDe(n).texte) + (versionDe(n).retard ? ` (⚠️ ${versionDe(n).retard} versions de retard)` : " ✅") + " · " : ""}${D.zones[n].length} zone${D.zones[n].length > 1 ? "s" : ""} · ${ouv} point${ouv > 1 ? "s" : ""} en cours${resumeVerif}${resumePause}</span> <!-- Ligne de résumé avec zones, points en cours et éventuels points à vérifier. -->
       </span> <!-- Fin de carte-info. -->
       <span class="carte-fleche" aria-hidden="true">▸</span> <!-- Flèche décorative d'ouverture ou de fermeture. -->
@@ -472,7 +484,7 @@ document.getElementById("cartes").innerHTML = noms.map((n, i) => { // Construit 
         : act && act.retirees.length ? `<div class="reprise"><b>${act.pause ? "⏸️ En pause" : "Zones reprises"}</b>${act.jours >= 7 ? " : pas de rapport depuis " + act.jours + " jours" : ""}. ${act.retirees.map(r => esc(r.quoi) + " → " + esc(r.vers)).join(" ; ")}.${act.jours >= 7 ? " <i>Envoie un rapport : tes zones reviennent à la prochaine version.</i>" : " <i>(3 zones au plus par testeur.)</i>"}</div>` : ""}
       <div class="maint"><b>À tester maintenant</b>${pour.length ? pour.map(t => `<p>${esc(t.quoi)}</p>`).join("") : "<p>Rien de neuf : continue dans tes zones.</p>"}</div>
       <ul class="zones">${D.zones[n].map(z => `<li><span>${esc(z.quoi)}</span>${z.aller ? `<kbd>${esc(z.aller)}</kbd>` : ""}${z.raison ? `<small class="recue">↪ ${esc(z.raison)}</small>` : ""}${z.guide ? `<details class="guide"><summary>Comment tester</summary>${z.guide}</details>` : ""}</li>`).join("") || (act && act.nouveau ? "" : '<li><span>Aucune zone cette semaine.</span></li>')}</ul>
-      ${D.site ? `<div class="site" hidden>${n === "Issouf" ? "" : `<p class="attente" data-attente="carte-${esc(n)}" style="margin:6px 14px" hidden></p>` + gerer(n, act) + gererStatut(n)}${zoneNotes("zones-" + n, "Zones de " + n)}</div>` : ""} <!-- Boutons de gestion : seulement sur le site d'Issouf, jamais dans TABLEAU_EQUIPE.html. -->
+      ${D.site ? `<div class="site" hidden>${n === "Issouf" ? "" : `<div class="attente" data-attente="carte-${esc(n)}" style="margin:6px 14px" hidden></div>` + gerer(n, act) + gererStatut(n)}${zoneNotes("zones-" + n, "Zones de " + n)}</div>` : ""} <!-- Boutons de gestion : seulement sur le site d'Issouf, jamais dans TABLEAU_EQUIPE.html. -->
     </div> <!-- Fin du corps dépliable de la carte. -->
   </article>`;
 }).join("");
@@ -510,6 +522,9 @@ const sansEmoji = s => String(s || "").replace(/^[^\p{L}\p{N}«(]+/u, "").trim()
 const GRAVITES = [["bloquant", "Bloquant", "🔴"], ["genant", "Gênant", "🟠"], ["detail", "Détail", "🟢"]];
 const gravite = r => (GRAVITES.find(g => r.gravite.includes(g[2])) || ["", ""])[0];
 const RANG_GRAVITE = {bloquant: 3, genant: 2, detail: 1};
+// La priorité choisie par Issouf (10/12) : « haute » (⏫ à faire en premier), « normale », « basse » (⏬ après).
+const RANG_PRIO = {haute: 1, basse: -1};                                  // Pour trier : en premier d'abord, après en dernier.
+const prioTag = r => r.priorite === "haute" ? '<span class="tag prio-haute">⏫ En premier</span>' : r.priorite === "basse" ? '<span class="tag prio-basse">⏬ Après</span>' : "";
 const numero = r => +String(r.num).replace(/\D/g, "");
 const estIdee = r => r.num.includes("💡");
 const sansAccent = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -546,9 +561,10 @@ let fEtat = memo("etat", "tous"), fPar = memo("par", ""), fZone = memo("zone", "
 const trouve = r => !cherche || sansAccent([r.num, r.date, r.version, r.zone, r.par, r.gravite, r.quoi, r.pris_par, r.etat, r.detail.replace(/<[^>]+>/g, " ")].join(" ")).includes(cherche);
 const garde = r => !(cacherSup && estSup(r.par)) && (fEtat === "tous" || groupe(r) === fEtat) && (!fPar || r.par === fPar) && (!fZone || r.zone === fZone) && (!fGrav || gravite(r) === fGrav) && trouve(r);
 const TRIS = {
-  priorite: (a, b) => GROUPES.findIndex(g => g[0] === groupe(a)) - GROUPES.findIndex(g => g[0] === groupe(b)) || (RANG_GRAVITE[gravite(b)] || 0) - (RANG_GRAVITE[gravite(a)] || 0) || numero(b) - numero(a),
+  priorite: (a, b) => GROUPES.findIndex(g => g[0] === groupe(a)) - GROUPES.findIndex(g => g[0] === groupe(b)) || (RANG_PRIO[b.priorite] || 0) - (RANG_PRIO[a.priorite] || 0) || (RANG_GRAVITE[gravite(b)] || 0) - (RANG_GRAVITE[gravite(a)] || 0) || numero(b) - numero(a),
   recent: (a, b) => jour(b.date) - jour(a.date) || numero(b) - numero(a),
   ancien: (a, b) => jour(a.date) - jour(b.date) || numero(a) - numero(b),
+  prio: (a, b) => (RANG_PRIO[b.priorite] || 0) - (RANG_PRIO[a.priorite] || 0) || (RANG_GRAVITE[gravite(b)] || 0) - (RANG_GRAVITE[gravite(a)] || 0) || numero(b) - numero(a),   // ⏫ d'abord, ⏬ à la fin.
   grave: (a, b) => (RANG_GRAVITE[gravite(b)] || 0) - (RANG_GRAVITE[gravite(a)] || 0) || numero(b) - numero(a),
   num: (a, b) => numero(b) - numero(a),
   par: (a, b) => a.par.localeCompare(b.par, "fr") || numero(b) - numero(a),
@@ -573,22 +589,60 @@ const formTicket = r => `<form class="decision ticket-decision" data-type="ticke
   <div class="rang"><label>État <select name="etat"><option value="">(ne pas changer)</option>${ETATS_T.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></label>
   <label>Doublon de # <input name="doublon" inputmode="numeric" placeholder="seulement pour 🔁"></label>
   <label>Gravité <select name="gravite"><option value="">(ne pas changer)</option>${GRAVITES.map(g => `<option value="${g[2]}">${g[2]} ${g[1]}</option>`).join("")}</select></label>
+  <label>Priorité <select name="priorite"><option value="">(ne pas changer)</option><option value="haute">⏫ À faire en premier</option><option value="normale">Normal</option><option value="basse">⏬ Après</option></select></label>
   <label>Zone <select name="zone"><option value="">(ne pas changer)</option>${ZONES_T.map(z => `<option>${esc(z)}</option>`).join("")}</select></label></div>
   <textarea name="commentaire" aria-label="Commentaire" placeholder="Commentaire (facultatif)"></textarea>
   <div class="rang"><button class="bouton or" type="submit">Envoyer</button><span class="info"></span></div></form>`;   // Le formulaire, sous le détail du ticket.
+// --- Les réponses de Claude (10/12, site d'Issouf) : Claude écrit « reponse » et « reponse_date » sur la note qu'il a traitée. ---
+let NOTES = [];                                                   // Toutes les notes de la base (lues ou non).
+const VU_REP = "equipe-reponses-vues";                            // Les réponses déjà ouvertes (gardées dans ce navigateur).
+const vus = () => { try { return JSON.parse(localStorage.getItem(VU_REP) || "[]"); } catch (e) { return []; } };   // (Navigateur sans stockage : rien de vu.)
+const cleVu = n => (n.cle || "") + "-" + (n.quand || "") + "|" + (n.reponse_date || "");   // Une réponse = sa note + sa date (une nouvelle réponse = nouvelle pastille).
+const nouvelle = n => !!(n.lu && n.reponse) && !vus().includes(cleVu(n));   // Réponse pas encore ouverte ?
+const marquerVu = k => { try { const l = vus(); if (!l.includes(k)) { l.push(k); localStorage.setItem(VU_REP, JSON.stringify(l.slice(-400))); } } catch (e) {} };
+// Le suivi d'une note : la réponse (repliée, ouvrir = vue), « Lu, rangé » sans réponse, ou « ⏳ en attente ».
+const suiviHtml = n => !n.lu ? '<small class="att-rep">⏳ en attente</small>'
+  : n.reponse ? `<details class="rep" data-vu="${esc(cleVu(n))}"><summary>💬 Réponse de Claude${n.reponse_date ? " · " + esc(n.reponse_date) : ""}${nouvelle(n) ? ' <span class="pastille-rep">nouvelle réponse</span>' : ""}</summary><p>${esc(n.reponse)}</p></details>`
+  : '<small class="lu-rep">✓ Lu, rangé</small>';
+// Où mettre la pastille d'une note : la carte du testeur, le ticket, le rapport… ; et dans quel onglet elle compte.
+const teteDe = n => { const c = n.cle || "";
+  if (/^(statut|droits|taches|zones)-/.test(c)) return "carte-" + c.replace(/^[a-z]+-/, "");
+  if (c === "journal" && n.point) return "ticket-" + numero({num: n.point});
+  return c.replace(/^(ticket-\d+).*/, "$1"); };
+const ongletDe = t => /^(ticket-|journal)/.test(t) ? "journal" : /^rapport-/.test(t) ? "rapports" : "testeurs";
+function majPastilles() {
+  if (!D.site) return;                                            // Page des testeurs : jamais de réponse ni de pastille.
+  const parTete = {}, parOnglet = {};                             // Les réponses pas encore ouvertes, par élément et par onglet.
+  NOTES.filter(nouvelle).forEach(n => { const t = teteDe(n); parTete[t] = (parTete[t] || 0) + 1; parOnglet[ongletDe(t)] = (parOnglet[ongletDe(t)] || 0) + 1; });
+  document.querySelectorAll("[data-rep]").forEach(el => { el.hidden = !parTete[el.dataset.rep]; });
+  document.querySelectorAll(".onglets a[href^='#']").forEach(a => {   // Le nombre dans l'onglet.
+    let p = a.querySelector(".pastille-onglet");
+    if (!p) { p = document.createElement("span"); p.className = "pastille-onglet"; a.append(p); }
+    const k = parOnglet[a.getAttribute("href").slice(1)] || 0;
+    p.textContent = k; p.hidden = !k; p.title = k + " nouvelle" + (k > 1 ? "s" : "") + " réponse" + (k > 1 ? "s" : "") + " de Claude";
+  });
+  const deja = vus();
+  document.querySelectorAll("details.rep").forEach(d => { if (deja.includes(d.dataset.vu)) d.querySelectorAll(".pastille-rep").forEach(x => x.remove()); });
+}
+// Ouvrir une réponse = elle est vue : sa pastille et le nombre de l'onglet baissent.
+document.addEventListener("toggle", e => { const d = e.target; if (d.matches && d.matches("details.rep") && d.open) { marquerVu(d.dataset.vu); majPastilles(); } }, true);
 // Où montrer une note en attente : les notes statut-, droits- et taches- vont sur la carte du testeur ; les autres gardent leur clé.
-const cibleDe = n => /^(statut|droits|taches)-/.test(n.cle || "") ? "carte-" + n.cle.replace(/^[a-z]+-/, "") : n.cle;
+const cibleDe = n => /^(statut|droits|taches)-/.test(n.cle || "") ? "carte-" + n.cle.replace(/^[a-z]+-/, "")
+  : n.cle === "journal" && n.point ? "ticket-" + numero({num: n.point}) : n.cle;   // Un commentaire du journal sur un point : montré aussi dans ce ticket.
 // Montre « ⏳ en attente » partout où une décision n'est pas encore appliquée (sans redessiner : un formulaire en cours reste rempli).
 function marquerAttente() {
-  const par = {};                                                 // {cible: [notes]}.
+  const par = {}, tous = {};                                      // {cible: [notes non lues]} et {cible: [toutes ses notes]}.
   ATTENTE.forEach(n => { const c = cibleDe(n); (par[c] = par[c] || []).push(n); });
-  document.querySelectorAll("[data-attente]").forEach(el => {     // Les encadrés : ce qui attend, en clair.
-    const l = par[el.dataset.attente] || [];
-    el.hidden = !l.length;
-    el.textContent = l.length ? "⏳ En attente (appliqué à la prochaine séance de Claude) : " + l.map(n => n.texte || "").join(" · ") : "";
+  NOTES.forEach(n => { const c = cibleDe(n); (tous[c] = tous[c] || []).push(n); });
+  document.querySelectorAll("[data-attente]").forEach(el => {     // Les encadrés : chaque demande (les 8 dernières) et son suivi.
+    const l = (tous[el.dataset.attente] || []).slice().sort((a, b) => (b.quand || 0) - (a.quand || 0)).slice(0, 8);
+    const html = l.length ? "<b>Tes demandes</b>" + l.map(n => `<div class="dem"><small>${esc(n.date || "")}</small> ${esc(n.texte || "")} ${suiviHtml(n)}</div>`).join("") : "";
+    if (el.dataset.sig === html) return;                          // Rien de neuf : on ne redessine pas (une réponse ouverte reste ouverte).
+    el.dataset.sig = html; el.hidden = !l.length; el.innerHTML = html;
   });
   document.querySelectorAll("[data-attente-tete]").forEach(el => { el.hidden = !par["carte-" + el.dataset.attenteTete]; });   // En-tête des cartes.
   document.querySelectorAll("[data-attente-ticket]").forEach(el => { el.hidden = !par["ticket-" + numero({num: el.dataset.attenteTicket})]; });   // Tickets.
+  majPastilles();                                                 // Les pastilles « nouvelle réponse ».
 }
 function dessine() {
   // Les boutons d'état, avec leur nombre (selon les autres filtres).
@@ -606,10 +660,10 @@ function dessine() {
       <button type="button" class="tete-ticket" data-num="${esc(r.num)}" aria-expanded="${ouvre}">
         <span class="num">#${numero(r)}</span>
         <span class="corps-ticket"><span class="titre-ticket">${esc(r.quoi)}</span>
-          <span class="meta-ticket">${estIdee(r) ? '<span class="tag idee">Idée</span>' : ""}<span class="qui" style="--c:${coul(r.par)}"><i></i>${esc(r.par)}</span>${r.zone ? `<span>${esc(r.zone)}</span>` : ""}<span>le ${esc(r.date)}</span>${r.version ? `<span>${esc(r.version)}</span>` : ""}${dansSesZones(r) ? '<span class="tag zone">Dans sa zone</span>' : ""}${D.site ? `<span class="tag attente" data-attente-ticket="${esc(r.num)}" hidden>⏳ en attente</span>` : ""}</span></span>
+          <span class="meta-ticket">${estIdee(r) ? '<span class="tag idee">Idée</span>' : ""}<span class="qui" style="--c:${coul(r.par)}"><i></i>${esc(r.par)}</span>${r.zone ? `<span>${esc(r.zone)}</span>` : ""}<span>le ${esc(r.date)}</span>${r.version ? `<span>${esc(r.version)}</span>` : ""}${dansSesZones(r) ? '<span class="tag zone">Dans sa zone</span>' : ""}${prioTag(r)}${D.site ? `<span class="tag attente" data-attente-ticket="${esc(r.num)}" hidden>⏳ en attente</span><span class="tag-rep" data-rep="ticket-${numero(r)}" hidden>💬 nouvelle réponse</span>` : ""}</span></span>
         <span class="cote"><span class="grav grav-${g}"><i></i>${(GRAVITES.find(x => x[0] === g) || ["", ""])[1]}</span><span class="etat g-${groupe(r)}" title="${esc(sansEmoji(r.etat))}">${esc(nomGroupe(r))}</span></span>
       </button>
-      ${ouvre ? `<div class="detail-ticket"><ol class="chrono"><li><b>Signalé</b> le ${esc(r.date)} par ${esc(r.par)}${r.version ? " (" + esc(r.version) + ")" : ""}${r.zone ? " · " + esc(r.zone) : ""}</li><li><b>Pris en compte</b> le ${esc(r.le)} par ${esc(r.pris_par)}</li><li><b>Aujourd'hui</b> : ${esc(sansEmoji(r.etat))}${averifier(r.etat) ? " → <b>" + esc(r.par) + "</b>, essaie et dis si c'est réglé" + (absent(r.par) ? " (ou un testeur confirmé)" : "") : avisBienvenu(r.etat) ? " → <b>" + esc(r.par) + "</b>, tu peux encore essayer : ton avis compte" : ""}</li></ol>${r.detail || "<p>Le détail de ce ticket est dans le fichier de rapport de " + esc(r.par) + ".</p>"}${D.site ? `<p class="attente" data-attente="ticket-${numero(r)}" hidden></p>` + formTicket(r) : ""}</div>` : ""}
+      ${ouvre ? `<div class="detail-ticket"><ol class="chrono"><li><b>Signalé</b> le ${esc(r.date)} par ${esc(r.par)}${r.version ? " (" + esc(r.version) + ")" : ""}${r.zone ? " · " + esc(r.zone) : ""}</li><li><b>Pris en compte</b> le ${esc(r.le)} par ${esc(r.pris_par)}</li><li><b>Aujourd'hui</b> : ${esc(sansEmoji(r.etat))}${averifier(r.etat) ? " → <b>" + esc(r.par) + "</b>, essaie et dis si c'est réglé" + (absent(r.par) ? " (ou un testeur confirmé)" : "") : avisBienvenu(r.etat) ? " → <b>" + esc(r.par) + "</b>, tu peux encore essayer : ton avis compte" : ""}</li></ol>${r.detail || "<p>Le détail de ce ticket est dans le fichier de rapport de " + esc(r.par) + ".</p>"}${D.site ? `<div class="attente" data-attente="ticket-${numero(r)}" hidden></div>` + formTicket(r) : ""}</div>` : ""}
     </article>`;
   }).join("");
   document.getElementById("vide").hidden = lignes.length > 0;
@@ -641,7 +695,7 @@ if (D.site) {
   document.getElementById("liste-rapports").innerHTML = Object.entries(D.rapports).map(([n, html]) => {
     const siens = D.journal.filter(r => r.par === n), enCours = siens.filter(r => !corrige(r.etat)).length;
     return `<details class="rapport" style="--c:${coul(n)}"><summary><span class="nom-r">${esc(n)}</span>
-      <span class="resume-r">${siens.length} point${siens.length > 1 ? "s" : ""} signalé${siens.length > 1 ? "s" : ""}${enCours ? " · " + enCours + " en cours" : ""}</span></summary>
+      <span class="tag-rep" data-rep="rapport-${esc(n)}" hidden>💬 nouvelle réponse</span><span class="resume-r">${siens.length} point${siens.length > 1 ? "s" : ""} signalé${siens.length > 1 ? "s" : ""}${enCours ? " · " + enCours + " en cours" : ""}</span></summary>
       <div class="corps-r">${enParties(html)}${zoneNotes("rapport-" + n, "Rapport de " + n)}</div></details>`;
   }).join("");
   const toutR = document.getElementById("tout-rapports");
@@ -665,8 +719,9 @@ if (D.site) {
     docs.sort((a, b) => (a.quand || 0) - (b.quand || 0)).forEach(n => {
       const zone = document.querySelector(`[data-notes="${CSS.escape(n.cle || "")}"]`); if (!zone) return;
       const p = document.createElement("p"); p.className = "note";
-      const s = document.createElement("small"); s.textContent = (n.date || "") + (n.point ? " · " + n.point : "") + (n.lu ? " · lu et rangé par Claude" : " · pas encore lu");
-      p.append(s, document.createTextNode(n.texte || "")); zone.append(p);
+      const s = document.createElement("small"); s.textContent = (n.date || "") + (n.point ? " · " + n.point : "");
+      const suivi = document.createElement("span"); suivi.innerHTML = suiviHtml(n);   // La réponse de Claude, « Lu, rangé » ou « ⏳ en attente » (texte échappé).
+      p.append(s, document.createTextNode(n.texte || ""), suivi); zone.append(p);
     });
   };
   (typeof claude !== "undefined" ? claude.use("db") : Promise.resolve(null)).then(db => {   // Hors de claude.ai : pas de base.
@@ -675,20 +730,21 @@ if (D.site) {
     base = db;
     db.collection("notes").onSnapshot(s => {
       const docs = s.docs.map(d => d.data());                     // Toutes les notes (lues ou non : la page appartient à Issouf).
+      NOTES = docs;                                               // Toutes, pour l'historique des décisions et les pastilles.
       montrer(docs);                                              // Les commentaires, sous leur cadre.
       ATTENTE = docs.filter(n => !n.lu && n.page === "equipe");   // Pas encore appliqué par Claude.
       marquerAttente();                                           // Les « ⏳ en attente ».
     }, () => {});
   });
   // « Ajouter un testeur » (10/12) : une note equipe-ajout ; Claude suit ensuite la liste de outils/partage/PARTAGE.md.
-  document.getElementById("ajout-testeur").innerHTML = `<details class="reprise libres"><summary><b>➕ Ajouter un testeur</b> : prénom, compte GitHub, ordinateur. <u>Ouvrir</u></summary>
+  document.getElementById("ajout-testeur").innerHTML = `<details class="reprise libres"><summary><b>➕ Ajouter un testeur</b> : prénom, compte GitHub, ordinateur. <u>Ouvrir</u> <span class="tag-rep" data-rep="equipe-ajout" hidden>💬 nouvelle réponse</span></summary>
     <form class="decision" data-type="ajout">
       <label>Prénom <input name="prenom" autocomplete="off"></label>
       <label>Compte GitHub <input name="github" autocomplete="off" placeholder="son nom d'utilisateur GitHub"></label>
       <label>Ordinateur <select name="systeme"><option>Windows</option><option>Linux</option></select></label>
       <label>Remarque <textarea name="remarque" placeholder="facultatif"></textarea></label>
       <div class="rang"><button class="bouton or" type="submit">Envoyer</button><span class="info"></span></div>
-    </form><p class="attente" data-attente="equipe-ajout" hidden></p></details>`;
+    </form><div class="attente" data-attente="equipe-ajout" hidden></div></details>`;
   marquerAttente();                                               // (Rien encore : la base répond plus tard.)
   // Les décisions d'Issouf (statut, droits, ticket, ajout) : chacune devient une note « lu: false » que Claude applique
   // au début de sa séance suivante (outils/appliquer_equipe.py).
@@ -712,12 +768,12 @@ if (D.site) {
       d = {cle: "droits-" + qui, titre: "Droits de " + qui, qui, droits, fermer: droits.includes("fermer"), zones: droits.includes("zones+"), acces: droits.includes("acces"),
         texte: "Droits : " + (droits.map(k => D.droits_noms[k]).join(", ") || "aucun")};
     } else {                                                      // Un ticket du journal.
-      const etat = val("etat"), gravite = val("gravite"), zone = val("zone"), doublon = val("doublon").replace(/\D/g, ""), commentaire = val("commentaire");
-      if (!etat && !gravite && !zone && !commentaire) { info.textContent = "Choisis un changement, ou écris un commentaire."; return; }
+      const etat = val("etat"), gravite = val("gravite"), priorite = val("priorite"), zone = val("zone"), doublon = val("doublon").replace(/\D/g, ""), commentaire = val("commentaire");
+      if (!etat && !gravite && !priorite && !zone && !commentaire) { info.textContent = "Choisis un changement, ou écris un commentaire."; return; }
       if (etat === "doublon" && !doublon) { info.textContent = "Écris le numéro du ticket d'origine (doublon de #…)."; return; }
       const nomEtat = (ETATS_T.find(x => x[0] === etat) || ["", ""])[1].replace("#N", "#" + doublon);   // Son nom lisible.
-      d = {cle: "ticket-" + numero({num: f.dataset.num}), titre: "Ticket " + f.dataset.num, point: f.dataset.num, etat, gravite, zone, doublon, commentaire,
-        texte: [nomEtat, gravite && "gravité " + gravite, zone && "zone : " + zone, commentaire && "« " + commentaire + " »"].filter(Boolean).join(" · ")};
+      d = {cle: "ticket-" + numero({num: f.dataset.num}), titre: "Ticket " + f.dataset.num, point: f.dataset.num, etat, gravite, priorite, zone, doublon, commentaire,
+        texte: [nomEtat, gravite && "gravité " + gravite, priorite && {haute: "⏫ à faire en premier", normale: "priorité normale", basse: "⏬ après"}[priorite], zone && "zone : " + zone, commentaire && "« " + commentaire + " »"].filter(Boolean).join(" · ")};
     }
     const quand = Date.now(), date = new Date().toLocaleString("fr-FR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
     bouton.disabled = true; info.textContent = "Envoi…";

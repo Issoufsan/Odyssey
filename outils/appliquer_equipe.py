@@ -5,11 +5,16 @@
 # Le script fait tout ce qui est mécanique (statuts, droits, état / gravité / zone des tickets, « Garder ses zones »),
 # affiche ce qu'il a fait, puis la liste de ce que Claude doit faire à la main. Il ne touche jamais à la base :
 # c'est Claude qui met ensuite « lu: true » sur chaque note traitée.
+# Il lit aussi les documents « bug-<N> » du site des choix (base « reponses », slug 1db0fe13-…) : même format, sans « cle ».
+# Priorité (10/12) : champ « priorite » (haute / normale / basse) d'un « ticket-<N> » ou « bug-<N> » → marqueur ⏫ / ⏬ dans la colonne Gravité.
+# RÉPONSES VISIBLES (10/12) : en mettant « lu: true », Claude écrit aussi « reponse » (son texte, court) et « reponse_date »
+# (« 10/12 19:40 ») sur le document : Issouf la voit sous son envoi, avec une pastille tant qu'il ne l'a pas ouverte.
 # Lancer : python outils/appliquer_equipe.py notes.json          (écrit dans TABLEAU_EQUIPE.md)
 #          python outils/appliquer_equipe.py --essai notes.json  (montre seulement, n'écrit rien)
 import json                         # Pour lire le fichier des notes.
 import re                           # Pour retrouver les lignes des tableaux.
 import sys                          # Les arguments de la ligne de commande.
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))   # Pour trouver fabriquer_equipe.py (bloc commun).
 from pathlib import Path            # Les chemins de fichiers.
 
 sys.stdout.reconfigure(encoding="utf-8")                  # Les émojis s'affichent aussi dans la console Windows.
@@ -32,6 +37,21 @@ ETATS = {
     "pasbug": "🚫 pas un bug (réponse sous le point)",
     "doublon": "🔁 doublon de #{n}",
 }
+
+
+from fabriquer_equipe import PRIORITES, separer_priorite   # Bloc commun : la priorité est lue de la même façon partout.
+
+
+# Le code d'une priorité envoyée par une page (« haute », « ⏫ À faire en premier », « Normal »…) ; "" si inconnue.
+def code_priorite(valeur: str) -> str:
+    v = str(valeur).lower()
+    if "⏫" in v or "haute" in v or "premier" in v:       # À faire en premier.
+        return "haute"
+    if "⏬" in v or "basse" in v or "après" in v:          # Après.
+        return "basse"
+    if "normal" in v:                                      # Normal (aucun marqueur).
+        return "normale"
+    return ""
 
 
 # Coupe une ligne « | a | b | » en cellules ["a", "b"].
@@ -147,8 +167,19 @@ class Tableau:
                     changes.append((9, ETATS[d["etat"]].format(par=par, n=d.get("doublon", ""), de_par=("d'" if par[:1] in "AEIOUYÉ" else "de ") + par)))
             elif d.get("etat"):
                 self.a_faire.append(f"#{n} : état inconnu « {d['etat']} » (à lire à la main).")
+            grav, prio = separer_priorite(c[5])            # La case « Gravité » garde aussi la priorité (« 🟠 ⏫ »).
             if d.get("gravite") in ("🔴", "🟠", "🟢"):     # La gravité.
-                changes.append((5, d["gravite"]))
+                grav = d["gravite"]
+            if d.get("priorite"):                          # La priorité (10/12) : code, ou texte du bouton.
+                p = code_priorite(d["priorite"])
+                if p:
+                    prio = p
+                else:
+                    self.a_faire.append(f"#{n} : priorité inconnue « {d['priorite']} » (à lire à la main).")
+            case = (grav + (" " + PRIORITES[prio] if prio in PRIORITES else "")).strip()   # « 🟠 ⏫ », ou « 🟠 » si normale.
+            grav_change = grav != separer_priorite(c[5])[0]   # La gravité elle-même a-t-elle changé ?
+            if case != c[5]:
+                changes.append((5, case))
             if d.get("zone"):                              # La zone.
                 changes.append((3, d["zone"]))
             for col, valeur in changes:
@@ -156,10 +187,12 @@ class Tableau:
                     self.fait.append(f"Journal {c[0]} : « {c[col]} » → « {valeur} »")
                     c[col] = valeur
             self.lignes[i] = ligne_de(c)
-            if changes:                                    # Le testeur doit savoir ce que devient son point.
+            if any(col != 5 for col, _ in changes) or grav_change:   # Le testeur doit savoir (pas pour la priorité seule) ce que devient son point.
                 self.a_faire.append(f"{c[0]} : répondre à {par} sous son point (rapports/{par.lower()}.md) ; mettre à jour A_VALIDER.md et docs/DECISIONS.md si c'est une décision.")
-            if d.get("commentaire"):
-                self.a_faire.append(f"{c[0]} : commentaire d'Issouf à traiter : « {d['commentaire']} »")
+            if d.get("commentaire") or d.get("remarque"):  # (« remarque » : document bug-<N> du site des choix.)
+                self.a_faire.append(f"{c[0]} : commentaire d'Issouf à traiter : « {d.get('commentaire') or d.get('remarque')} »")
+            if d.get("choix"):                             # Décision prise sur la page « Bugs et idées » : à ranger par Claude.
+                self.a_faire.append(f"{c[0]} : décision d'Issouf « {d['choix']} » (A_VALIDER.md, état au journal, réponse au testeur).")
             return
         self.a_faire.append(f"Ticket #{n} introuvable dans le journal (note à lire à la main).")
 
@@ -219,7 +252,8 @@ def main() -> None:
     t = Tableau(brut.replace("\r\n", "\n"))
     traitees = []                                          # Les ids que Claude passera à « lu: true ».
     for n in notes:
-        d, cle = n.get("data", {}), n.get("data", {}).get("cle", "")
+        d = n.get("data", {})
+        cle = d.get("cle") or str(n.get("id", ""))          # Les documents du site des choix n'ont pas de « cle » : leur id (« bug-9 »).
         try:
             if cle.startswith("statut-"):
                 t.note_statut(d)
@@ -227,6 +261,8 @@ def main() -> None:
                 t.note_droits(d)
             elif cle.startswith("ticket-"):
                 t.note_ticket(d)
+            elif cle.startswith("bug-"):                   # Site des choix, page « Bugs et idées » (base « reponses ») : même traitement.
+                t.note_ticket(dict(d, cle=cle))
             elif cle == "equipe-ajout":
                 t.note_ajout(d)
             elif cle.startswith("taches-"):
@@ -244,7 +280,7 @@ def main() -> None:
         print("\nÀ FAIRE PAR CLAUDE :")
         for x in t.a_faire:
             print("  •", x)
-    print("\nPuis : python outils/fabriquer_equipe.py, republier le site Équipe, et mettre « lu: true » sur :", ", ".join(map(str, traitees)) or "(aucune)")
+    print("\nPuis : python outils/fabriquer_equipe.py, republier le site Équipe, et mettre « lu: true » + « reponse » (texte court) + « reponse_date » (« jj/mm hh:mm ») sur :", ", ".join(map(str, traitees)) or "(aucune)")
     if not essai and t.fait:
         SOURCE.write_bytes(fin_ligne.join(t.lignes).encode("utf-8"))   # Écrit tel quel (pas de conversion des fins de ligne).
 

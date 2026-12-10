@@ -187,10 +187,117 @@ def lire_route() -> dict:
             "idees": ranger("idee", elements(partie(texte, "## 💡 IDÉES"), numeros=True))}
 
 
-# La version suivante (0.1.4 → 0.2), lue dans VERSION.txt (ligne « jeu=0.1.4 »).
-def version_suivante() -> str:
-    m = re.search(r"^jeu=(\d+)\.(\d+)", lire(RACINE / "VERSION.txt"), re.M)
-    return f"{m.group(1)}.{int(m.group(2)) + 1}" if m else ""
+# ------------------------------------------------------------------ Objectifs de la version en cours (10/12)
+# CONVENTION tenue par Claude dans docs/OBJECTIF_V1.md, partie « 🔨 5. OÙ ON EN EST » :
+#   ### Objectifs de la version 0.1
+#   - ✅ Valcreux complet (3 zones)        (✅ fait · 🟡 presque fait · 🔨 en cours · ⬜ à faire)
+# Sans cette partie : les objectifs viennent de la ligne de la version (tableau des étapes), avec l'état « ❔ pas encore noté ».
+ETATS_OBJECTIF = ("✅", "🟡", "🔨", "⬜")                    # Les 4 états possibles, en tête de ligne.
+
+
+# Coupe « a, b (c, d), e » en ["a", "b (c, d)", "e"] : les virgules entre parenthèses ne coupent pas.
+def couper_virgules(texte: str) -> list:
+    morceaux, profondeur, courant = [], 0, ""                # Les morceaux, le niveau de parenthèses, le morceau en cours.
+    for lettre in texte.rstrip(". "):                        # (Sans le point final.)
+        profondeur += {"(": 1, ")": -1}.get(lettre, 0)       # On entre ou on sort d'une parenthèse.
+        if lettre == "," and profondeur == 0:                # Une virgule « libre » : fin d'un morceau.
+            morceaux.append(courant.strip()); courant = ""
+        else:
+            courant += lettre                                # Sinon, la lettre va dans le morceau en cours.
+    return [m for m in morceaux + [courant.strip()] if m]    # Le dernier morceau aussi, sans les vides.
+
+
+# Les objectifs de la version en cours, leur état, et la recommandation de Claude (passer à la suivante ?).
+def lire_objectifs() -> dict:
+    texte = lire(RACINE / "docs" / "OBJECTIF_V1.md")
+    num, versions = version_en_cours(), lire_versions()
+    rang = next((i for i, v in enumerate(versions) if v["num"] == num), -1)   # La place de la version en cours.
+    suivante = versions[rang + 1]["num"] if 0 <= rang < len(versions) - 1 else ""   # La version d'après (tableau des étapes).
+    liste = []
+    for ligne in partie(texte, "### Objectifs de la version " + num).splitlines():   # La partie tenue par Claude (convention).
+        m = re.match(r"^- (✅|🟡|🔨|⬜)\s*(.+)", ligne)          # « - ✅ texte ».
+        if m:
+            liste.append({"etat": m.group(1), "texte": m.group(2).replace("**", "").strip()})
+    note = bool(liste)                                         # Vrai si Claude a noté les états.
+    if not note and rang >= 0:                                 # Pas encore de partie : la ligne du tableau, sans état.
+        liste = [{"etat": "❔", "texte": o} for o in couper_virgules(versions[rang]["quoi"])]
+    pret = note and all(o["etat"] in ("✅", "🟡") for o in liste)   # Tout fait (ou presque) : Claude recommande de passer.
+    return {"version": num, "nom": versions[rang]["nom"] if rang >= 0 else "", "liste": liste,
+            "note": note, "suivante": suivante, "recommande": pret and bool(suivante)}
+
+
+# ------------------------------------------------------------------ « Ce qui t'attend » (10/12)
+# Le journal de TABLEAU_EQUIPE.md : [{"n", "quoi", "etat"}], colonnes trouvées par leur nom (l'ordre peut changer).
+def lire_journal() -> list:
+    lignes = partie(lire(RACINE / "TABLEAU_EQUIPE.md"), "## 📜 JOURNAL").splitlines()
+    tete, points = None, []
+    for ligne in lignes:
+        if not ligne.startswith("|") or set(ligne) <= set("|-: "):
+            continue                                           # Pas une ligne de tableau, ou la ligne de séparation.
+        cases = [c.strip() for c in ligne.strip().strip("|").split("|")]
+        if tete is None:                                       # La 1re ligne : les noms des colonnes.
+            tete = cases
+            continue
+        ligne_d = dict(zip(tete, cases))                       # Nom de colonne → case.
+        points.append({"n": ligne_d.get("N°", ""), "quoi": ligne_d.get("Ce qui a été signalé", ""), "etat": ligne_d.get("État", "")})
+    return points
+
+
+# Les pages du site des choix qui attendent encore un choix : lues dans la page fabriquée (nav, liens marqués « ● »).
+def maquettes_en_attente() -> list:
+    page = lire(RACINE / "outils" / "choix_site" / "index.html")
+    nav = re.search(r'<nav id="pages".*?</nav>', page, re.S)  # Les onglets du site des choix.
+    liens = re.findall(r'<a href="#([\w-]+)">([^<]*?)\s*●</a>', nav.group(0) if nav else "")   # « Nom ● » = choix en attente.
+    return [{"id": i, "nom": html.unescape(n)} for i, n in liens if i != "bugs"]   # (Le « ● » de Bugs = des bugs, comptés à part.)
+
+
+# Les questions pour Issouf (FEUILLE_DE_ROUTE.md, partie 2) : un élément « - » sans réponse (pas de « → ») ni « ✅ ».
+def questions_ouvertes() -> list:
+    texte = partie(lire(RACINE / "FEUILLE_DE_ROUTE.md"), "## ❓ 2.")
+    return [re.sub(r"[*`]", "", q.split("\n")[0])[:160] for q in elements(texte)
+            if "→" not in q and not q.lstrip().startswith("✅")]
+
+
+# La liste « Ce qui t'attend » : [{"nombre", "texte", "lien", "details": [...]}] ; vide = rien n'attend.
+def ce_qui_attend(objectifs: dict) -> list:
+    journal = lire_journal()
+    a_decider = [p for p in journal if "✋" in p["etat"]]          # Bugs et idées en attente de décision.
+    a_fermer = [p for p in journal if p["etat"].startswith("🔍")]  # Corrigés, à vérifier (Issouf peut les fermer).
+    maquettes, questions = maquettes_en_attente(), questions_ouvertes()
+    sortie = []
+    if a_decider:
+        sortie.append({"nombre": len(a_decider), "texte": "bug(s) ou idée(s) ✋ à décider", "lien": LIEN_CHOIX + "#bugs",
+                       "details": [f"{p['n']} : {p['quoi']}" for p in a_decider]})
+    if a_fermer:
+        sortie.append({"nombre": len(a_fermer), "texte": "bug(s) 🔍 corrigé(s), à fermer", "lien": LIEN_CHOIX + "#bugs",
+                       "details": [f"{p['n']} : {p['quoi']}" for p in a_fermer]})
+    if maquettes:
+        sortie.append({"nombre": len(maquettes), "texte": "page(s) de maquettes à choisir", "lien": LIEN_CHOIX,
+                       "details": [m["nom"] for m in maquettes]})
+    if questions:
+        sortie.append({"nombre": len(questions), "texte": "question(s) de Claude (FEUILLE_DE_ROUTE.md, partie 2)", "lien": "",
+                       "details": questions})
+    if objectifs["recommande"]:
+        sortie.append({"nombre": 1, "texte": f"Claude recommande de passer à la version {objectifs['suivante']}", "lien": "#objectifs",
+                       "details": ["Dis-le à Claude dans le chat : c'est lui qui passe à la version suivante."]})
+    return sortie
+
+
+# ------------------------------------------------------------------ « Où en est Claude » (10/12)
+# Tiré de docs/REPRISE.md : la 1re ligne GEMINI et la 1re entrée datée, en texte court (sans gras ni code).
+def ou_en_est_claude() -> dict:
+    propre = lambda s: re.sub(r"[*`]", "", s).strip()              # Sans ** ni `.
+    gemini, entree = "", ""
+    for ligne in lire(RACINE / "docs" / "REPRISE.md").splitlines():
+        if not gemini and ligne.startswith("- **GEMINI"):          # La ligne de Gemini.
+            gemini = propre(ligne[2:])
+        elif not entree and re.match(r"^- \*\*\d\d/\d\d", ligne):   # La 1re entrée datée (« - **10/12 soir (…)** : … »).
+            entree = propre(ligne[2:])
+    tete, _, corps = entree.partition(" : ")                        # « 10/12 soir (MODE DUO, FAIT…) » et la suite.
+    attend = re.search(r"Attend Issouf ?: ([^.]*)", corps)          # Ce qui attend Issouf, s'il y en a.
+    corps = corps[:attend.start()].strip() if attend else corps     # (Montré à part : pas deux fois.)
+    return {"gemini": gemini, "tete": tete, "texte": corps[:420] + ("…" if len(corps) > 420 else ""),
+            "attend": attend.group(1).strip() if attend else "", "reserve": "Réserve de Claude : repart le lundi à 18 h."}
 
 
 # Les prénoms des testeurs (rapports/<prénom>.md), sans Issouf ni le compte caché « testeur ».
@@ -226,6 +333,7 @@ def fabriquer() -> None:
     SORTIE.mkdir(parents=True, exist_ok=True)
     reussis, total = lire_tests()
     nb_commits, premier_jour = compter_git()
+    objectifs = lire_objectifs()                                   # Les objectifs de la version en cours et leur état.
     donnees = {
         "fabrique": datetime.datetime.now().strftime("%d/%m/%Y à %H:%M"),
         "version": version_en_cours(),
@@ -241,7 +349,9 @@ def fabriquer() -> None:
         "details": lire_details_versions(),
         "persos": lire_personnages(),
         "resume": en_html(lire(RACINE / "outils" / "odyssey_donnees" / "resume_histoire.md")),
-        "suivante": version_suivante(),                            # Pour le bouton « Passer à la version 0.X ».
+        "objectifs": objectifs,                                    # Onglet État du jeu : objectifs de la version en cours.
+        "attend": ce_qui_attend(objectifs),                        # « Ce qui t'attend » en haut de l'accueil.
+        "claude": ou_en_est_claude(),                              # « Où en est Claude » (REPRISE.md).
         "prenoms": prenoms_testeurs(),                             # Pour le bouton « Accorder l'accès à … ».
         "choix": LIEN_CHOIX,
         "equipe": LIEN_EQUIPE,

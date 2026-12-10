@@ -11,6 +11,7 @@ Faire CHAQUE point, dans l'ordre. À la fin, donner à Issouf le petit résumé 
 2. **Le script** : `sh outils/demarrer.sh`. Il donne : git (et les fichiers changés par Issouf : les lire avec `git diff`), la fusion des rapports des testeurs, le quota de Gemini, les notes `#*`, les nouveaux journaux d'erreurs, la version stable.
 3. **La feuille de route** : lire `FEUILLE_DE_ROUTE.md` EN ENTIER (partie 1 = demandes, partie 2 = réponses aux questions, `#*` partout). Répondre sous chaque point (→), puis ranger (décisions → haut de `docs/DECISIONS.md`, demandes finies → `archives/ARCHIVES.md`).
 4. **Les bases des 3 sites** (outil `db_list`, puis `lu: true` avec `db_write` une fois rangé) :
+   - **TOUJOURS répondre dans le document** (10/12, demande d'Issouf : il voit la réponse sur le site) : avec `lu: true`, écrire `reponse` (court, simple, ce qui a été fait ou décidé) et `reponse_date` (« 10/12 19:40 »).
    - Choix, slug `1db0fe13-4c75-48b6-91e9-091def8c3f32`, collection `reponses` : un document par page (`choix`, `remarque`) et `bug-<N>` (`choix`, `gravite`, `remarque`) → DECISIONS.md, « Choix passés » de `outils/fabriquer_choix.py`, gravité/état au tableau, ligne « Issouf : » de `A_VALIDER.md`.
    - Odyssey, slug `799ac189-9139-4dc7-903a-2b4129eb99a0`, collection `notes` : ajouts et commentaires (`page`, `cle`, `texte`) → feuille de route, OBJECTIF_V1, bible ou DECISIONS.
    - Équipe, slug `69f58b33-5b79-4eed-a015-a2037913ddec`, collection `notes` (`zones-<Prénom>`, `rapport-<Prénom>`, `journal` + `point`).

@@ -2109,7 +2109,7 @@ def cadre_reponse(p: dict) -> str:
 def points_testeurs() -> list:
     import fabriquer_equipe                                                              # Bloc commun : la MÊME lecture du journal que le tableau
     points = [{"n": re.sub(r"\D", "", r["num"]), "idee": "💡" in r["num"], "date": r["date"], "par": r["par"],   # des testeurs (colonnes lues
-               "version": r.get("version", ""), "zone": r.get("zone", ""), "gravite": r["gravite"], "quoi": r["quoi"],   # par leur nom : ajouter une
+               "version": r.get("version", ""), "zone": r.get("zone", ""), "gravite": r["gravite"], "quoi": r["quoi"], "priorite": r.get("priorite", "normale"),   # par leur nom : ajouter une
                "etat": r["etat"], "propose": ""} for r in fabriquer_equipe.lire()["journal"]]                          # colonne ne casse plus rien).
     valider = (RACINE / "A_VALIDER.md").read_text(encoding="utf-8")                     # Ce que Claude propose pour les points en attente.
     for bloc in valider.split("\n### #")[1:]:                                           # Un bloc par point en attente.
@@ -2125,6 +2125,10 @@ def points_testeurs() -> list:
     return points
 
 
+PRIORITES_BOUTONS = [("haute", "⏫ À faire en premier"), ("normale", "Normal"), ("basse", "⏬ Après")]   # Les 3 boutons de priorité.
+PRIO_TAG = {"haute": "⏫ En premier", "basse": "⏬ Après"}                                    # L'étiquette sur la ligne du point.
+
+
 def cadre_point(p: dict) -> str:
     lettres = re.findall(r"\*\*([A-Z])\. ", p["propose"])                                  # Point à plusieurs choix (A, B, C) ?
     choix = (lettres + ["✏️ Autre", "⏸️ Plus tard"]) if lettres else ["✅ Oui", "❌ Non", "✏️ Oui mais", "⏸️ Plus tard"]
@@ -2132,20 +2136,25 @@ def cadre_point(p: dict) -> str:
         choix = ["✅ Fermer, avis du testeur bienvenu", "✅ Fermer, sans attendre le testeur", "❌ Pas réglé"]
     decision = "".join(f'<button type="button" class="opt" data-groupe="choix" data-v="{e(o)}">{e(o)}</button>' for o in choix)
     gravite = "".join(f'<button type="button" class="opt" data-groupe="gravite" data-v="{o}">{o}</button>' for o in ["🔴", "🟠", "🟢"])
+    # Priorité (10/12) : enregistrée tout de suite dans « bug-<N> » (champ « priorite ») ; Claude la met au journal (⏫ / ⏬).
+    priorite = "".join(f'<button type="button" class="opt prio" data-groupe="priorite" data-v="{v}">{e(nom)}</button>' for v, nom in PRIORITES_BOUTONS)
     attente = "✋" in p["etat"]                                                           # En attente de ta décision ?
     propose = "".join(f"<p>{e(l.replace('**', ''))}</p>" for l in p["propose"].splitlines() if l.strip())   # Sans les ** du markdown.
     rang = {"🔴": 3, "🟠": 2, "🟢": 1}.get(p["gravite"][:1], 0)                             # Pour trier par importance.
+    prio = p.get("priorite", "normale")                                                    # « haute », « normale » ou « basse ».
     jour = "".join(reversed(p["date"].split("/")))                                          # « 09/12 » → « 1209 », pour trier par date.
     etat_court = re.sub(r"\s*[:(;].*", "", p["etat"])                                        # « ✋ en attente de décision » ; sans la suite.
     # Le titre (toujours visible) : numéro, PRÉNOM, ce qui est signalé, importance, état. Le reste se déplie (repli par défaut).
-    return (f'<details class="point{" attente" if attente else ""}" data-par="{e(p["par"])}" data-n="{p["n"]}" data-grav="{rang}" data-date="{jour}">'
+    return (f'<details class="point{" attente" if attente else ""}" data-par="{e(p["par"])}" data-n="{p["n"]}" data-grav="{rang}" data-date="{jour}" data-prio="{prio}">'
             f'<summary><span class="num-p">#{p["n"]}</span><span class="qui-p">{e(p["par"])}</span>'
             f'<span class="quoi-p">{"💡 " if p["idee"] else ""}{e(p["quoi"])}</span>'
-            f'<span class="tags-p"><span>{e(p["gravite"])}</span><span>{e(etat_court)}</span></span></summary>'
+            f'<span class="tags-p"><span>{e(p["gravite"])}</span><span class="tag-prio">{e(PRIO_TAG.get(prio, ""))}</span><span>{e(etat_court)}</span>'
+            f'<span class="tag-rep" hidden>💬 nouvelle réponse</span></span></summary>'
             f'<form class="reponse" data-sujet="bug-{p["n"]}">'
             f'<p class="meta-p">Le {e(p["date"])}{" (" + e(p["version"]) + ")" if p["version"] else ""}{" · zone : " + e(p["zone"]) if p["zone"] else ""}</p><p>État : {e(p["etat"])}</p>{propose}'
             f'<p class="groupe">Ta décision</p><div class="opts" role="group" aria-label="Ta décision">{decision}</div>'
             f'<p class="groupe">Importance (🔴 bloquant · 🟠 gênant · 🟢 détail)</p><div class="opts" role="group" aria-label="Importance">{gravite}</div>'
+            f'<p class="groupe">Priorité (enregistrée tout de suite)</p><div class="opts" role="group" aria-label="Priorité">{priorite}</div>'
             '<label>Ton commentaire<textarea rows="2" placeholder="Ex. : oui, mais seulement à la course"></textarea></label>'
             '<div class="bas"><button type="submit" class="envoyer">Envoyer à Claude</button><span class="etat" aria-live="polite"></span></div></form></details>')
 
@@ -2161,7 +2170,7 @@ def page_bugs() -> tuple:
              + '<div class="outils-p"><div class="opts" role="group" aria-label="Qui a signalé" id="filtre-par"><button type="button" class="opt" data-par="" aria-pressed="true">Tous</button>'
              + "".join(f'<button type="button" class="opt" data-par="{e(n)}" aria-pressed="false">{e(n)}</button>' for n in sorted({p["par"] for p in points}))
              + '</div><label class="tri-p">Trier <select id="tri-points"><option value="n">Plus récents</option><option value="ancien">Plus anciens</option>'
-             '<option value="grav">Plus graves</option><option value="par">Par personne</option></select></label>'
+             '<option value="prio">Priorité (⏫ en premier)</option><option value="grav">Plus graves</option><option value="par">Par personne</option></select></label>'
              '<button type="button" class="opt" id="tout-ouvrir">Tout ouvrir</button></div>'
              '<h2>À valider</h2><div class="liste-points">' + ("".join(cadre_point(p) for p in attente) or '<div class="vide"><strong>Rien en attente.</strong></div>')
              + '</div><h2>Corrigés, à vérifier</h2><p class="grand">Tu peux les fermer toi-même ; « avis du testeur bienvenu » lui laisse quand même l\'essai.</p><div class="liste-points">'
@@ -2169,6 +2178,109 @@ def page_bugs() -> tuple:
              + '</div><h2>Tous les autres points</h2><div class="liste-points">' + "".join(cadre_point(p) for p in autres) + '</div></section>')
     lien = f'<a href="#bugs">Bugs et idées{" ●" if attente else ""}</a>'
     return lien, corps, attente
+
+
+# --- Réponses visibles, pastilles et priorité (10/12, demande d'Issouf) ---
+# Ajouté à la fin de la page (après le script de choix_modele.html) : sous chaque « Ta réponse », ce que tu as envoyé
+# et la réponse de Claude (champs « reponse » et « reponse_date », écrits par Claude quand il range le document),
+# « ✓ Lu, rangé » s'il n'y en a pas, ou « ⏳ en attente ». Une réponse pas encore ouverte = une pastille sur la page,
+# le point et le lien du menu (gardé dans ce navigateur : localStorage). Les boutons de priorité s'enregistrent tout de suite.
+REPONSES_VISIBLES = """<style>
+.suivi-rep{margin:10px 0 0;padding:8px 12px;border-left:4px solid var(--or);background:#ffffff08;border-radius:6px;font-size:17px}
+.suivi-rep[hidden],.tag-rep[hidden],.pastille-nav[hidden]{display:none}
+.suivi-rep .envoi{color:var(--doux);display:block}.suivi-rep .att{color:var(--or2)}.suivi-rep .lu{color:var(--doux)}
+details.rep{margin-top:6px;border-left:3px solid var(--vert);padding:4px 10px;background:#9de88c14;border-radius:4px}
+details.rep>summary{cursor:pointer;color:var(--vert);font-weight:600;min-height:40px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+details.rep p{margin:6px 0;white-space:pre-wrap}
+details.rep.anim-entree{opacity:1;transform:none} /* Une réponse ajoutée après coup s'affiche tout de suite (pas d'animation d'entrée). */
+.tag-rep,.pastille-rep,.pastille-nav{display:inline-block;font:700 14px/22px Inter,sans-serif;padding:0 9px;border-radius:11px;background:var(--vert);color:#10200f;margin-left:6px}
+.tag-prio:empty{display:none}
+.pastille-nav::after{content:'💬 ' attr(data-n)} /* Le nombre est dessiné par le CSS : le nom de la page (textContent) reste propre. */
+</style>
+<script>
+{
+// La clé d'une réponse : son document + sa date (une nouvelle réponse sur le même document = nouvelle pastille).
+const VU = 'choix-reponses-vues';
+const vus = () => { try { return JSON.parse(localStorage.getItem(VU) || '[]'); } catch (e) { return []; } };   // (Sans stockage : rien de vu.)
+const marquerVu = k => { try { const l = vus(); if (!l.includes(k)) { l.push(k); localStorage.setItem(VU, JSON.stringify(l.slice(-400))); } } catch (e) {} };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));   // Texte de la base : jamais du HTML.
+const cleVu = (id, d) => id + '|' + (d.reponse_date || '');
+const nouvelle = (id, d) => !!(d.lu && d.reponse) && !vus().includes(cleVu(id, d));
+const formulaires = [...document.querySelectorAll('form.reponse')];
+// Une boîte de suivi sous chaque formulaire (vide tant que rien n'a été envoyé).
+formulaires.forEach(f => { const b = document.createElement('div'); b.className = 'suivi-rep'; b.hidden = true; f.after(b); });
+let DOCS = {};                                                    // {id du document: données}, depuis la base.
+const PRIO = {haute: '⏫ En premier', basse: '⏬ Après'};
+// Le suivi d'un document : ce qui a été envoyé, puis la réponse / « Lu, rangé » / « ⏳ en attente ».
+const suivi = (id, d) => {
+  const envoi = [d.choix, d.gravite, d.priorite && d.priorite !== 'normale' ? PRIO[d.priorite] : '', d.remarque && '« ' + d.remarque + ' »'].filter(Boolean).join(' · ');
+  const etat = !d.lu ? '<span class="att">⏳ en attente : Claude ne l’a pas encore lu</span>'
+    : d.reponse ? `<details class="rep" data-vu="${esc(cleVu(id, d))}"><summary>💬 Réponse de Claude${d.reponse_date ? ' · ' + esc(d.reponse_date) : ''}${nouvelle(id, d) ? ' <span class="pastille-rep">nouvelle réponse</span>' : ''}</summary><p>${esc(d.reponse)}</p></details>`
+    : '<span class="lu">✓ Lu, rangé</span>';
+  return (envoi ? `<span class="envoi">Ton envoi${d.date ? ' du ' + esc(d.date) : ''} : ${esc(envoi)}</span>` : '') + etat;
+};
+// Redessine les suivis, la priorité des points et les pastilles (élément, lien du menu, bouton « Pages »).
+const dessiner = () => {
+  formulaires.forEach(f => {
+    const id = f.dataset.sujet, d = DOCS[id], b = f.nextElementSibling;
+    const html = d ? suivi(id, d) : '';
+    if (b.dataset.sig !== html) { b.dataset.sig = html; b.innerHTML = html; b.hidden = !html; }   // Inchangé : rien (une réponse ouverte reste ouverte).
+    const pt = f.closest('details.point');
+    if (pt) {
+      if (d && d.priorite && !d.lu) pt.dataset.prio = d.priorite;   // Priorité pas encore rangée par Claude : celle de la base.
+      const p = pt.dataset.prio || 'normale';
+      pt.querySelector('.tag-prio').textContent = PRIO[p] || '';
+      f.querySelectorAll('.opt.prio').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === p)));
+      pt.querySelector('.tag-rep').hidden = !(d && nouvelle(id, d));
+    }
+  });
+  const parPage = {};
+  Object.entries(DOCS).forEach(([id, d]) => { if (nouvelle(id, d)) { const pg = id.startsWith('bug-') ? 'bugs' : id; parPage[pg] = (parPage[pg] || 0) + 1; } });
+  let total = 0;
+  document.querySelectorAll('#pages a[href^="#"]').forEach(a => {
+    let s = a.querySelector('.pastille-nav');
+    if (!s) { s = document.createElement('span'); s.className = 'pastille-nav'; a.append(s); }
+    const k = parPage[a.getAttribute('href').slice(1)] || 0; total += k;
+    s.dataset.n = k; s.hidden = !k; s.title = k + ' réponse(s) de Claude pas encore ouverte(s)';
+  });
+  let t = document.getElementById('pastille-pages');
+  if (!t) { t = document.createElement('span'); t.id = 'pastille-pages'; t.className = 'pastille-nav'; document.getElementById('ouvrir-pages').append(t); }
+  t.dataset.n = total; t.hidden = !total;
+};
+document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.rep') && d.open) { marquerVu(d.dataset.vu); d.querySelectorAll('.pastille-rep').forEach(x => x.remove()); dessiner(); } }, true);
+// Le tri « Priorité » de la page Bugs (le tri de base range d'abord, celui-ci passe après).
+const tri = document.getElementById('tri-points');
+const trierPrio = () => {
+  if (!tri || tri.value !== 'prio') return;
+  const r = {haute: 0, normale: 1, basse: 2};
+  document.querySelectorAll('.liste-points').forEach(l => [...l.querySelectorAll(':scope > .point')]
+    .sort((a, b) => (r[a.dataset.prio] ?? 1) - (r[b.dataset.prio] ?? 1) || +b.dataset.grav - +a.dataset.grav || +b.dataset.n - +a.dataset.n).forEach(x => l.appendChild(x)));
+};
+if (tri) tri.addEventListener('change', trierPrio);
+let base = null;
+// Les boutons de priorité : enregistrés tout de suite (sans effacer la décision ni le commentaire du document).
+document.querySelectorAll('.opt.prio').forEach(b => b.addEventListener('click', () => {
+  const f = b.closest('form'), id = f.dataset.sujet, etat = f.querySelector('.etat'), pt = f.closest('details.point');
+  if (!base) { etat.textContent = 'Enregistrement indisponible ici : réponds dans le chat.'; return; }
+  const date = new Date().toLocaleString('fr-FR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
+  const doc = base.doc('reponses/' + id), champs = {priorite: b.dataset.v, priorite_date: date, lu: false};
+  pt.dataset.prio = b.dataset.v; dessiner(); trierPrio();
+  (DOCS[id] ? doc.update(champs) : doc.set(Object.assign({choix: '', remarque: '', date: date}, champs)))
+    .then(() => { etat.textContent = '✓ Priorité enregistrée : Claude la rangera.'; })
+    .catch(() => { etat.textContent = 'Priorité non enregistrée : réessaie plus tard.'; });
+}));
+dessiner();
+if (typeof claude !== 'undefined') claude.use('db').then(db => {   // Hors de claude.ai : pas de base, rien à montrer.
+  if (!db) return;
+  base = db;
+  db.collection('reponses').onSnapshot(s => {
+    const d = {}; s.docs.forEach(x => { d[x.id] = x.data(); }); DOCS = d;   // Tous les documents (lus ou non).
+    dessiner(); trierPrio();
+  }, () => {});
+});
+}
+</script>
+"""
 
 
 def fabriquer() -> None:
@@ -2231,6 +2343,7 @@ def fabriquer() -> None:
     corps += f'<section class="vue" id="v-passes"><h2 class="titre">Choix passés</h2><p class="grand">Le détail complet est dans docs/DECISIONS.md.</p>{passes}</section>'
     modele = (Path(__file__).resolve().parent / "choix_modele.html").read_text(encoding="utf-8")
     page = modele.replace("<!--NAV-->", nav).replace("<!--CORPS-->", corps).replace("<!--SUIVI-->", LIEN_SUIVI)
+    page = page.replace("</body>", REPONSES_VISIBLES + "</body>", 1)    # Réponses de Claude, pastilles et priorité (10/12).
     (SORTIE / "index.html").write_text(animer(page), encoding="utf-8")   # (Avec les animations communes.)
     print("Site des choix fabriqué :", SORTIE)
 

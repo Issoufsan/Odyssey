@@ -306,6 +306,19 @@ def temps_de_jeu(qui: str) -> dict:
             "jours": {j: int(v) for j, v in jours.items()}}       # Jour par jour : pour le classement de la semaine et du mois.
 
 
+# --- Priorité d'un point (10/12, choisie par Issouf) : un marqueur dans la colonne « Gravité » du journal ---
+# « 🟠 ⏫ » = à faire en premier, « 🟢 ⏬ » = après, sans marqueur = normal. Les autres colonnes ne bougent pas.
+PRIORITES = {"haute": "⏫", "basse": "⏬"}                  # Code de la priorité → son marqueur (« normale » : aucun).
+
+
+# Sépare la gravité et la priorité d'une case « Gravité » : (« 🟠 », « haute » / « basse » / « normale »).
+def separer_priorite(case: str) -> tuple:
+    prio = next((code for code, signe in PRIORITES.items() if signe in case), "normale")   # Le marqueur trouvé, sinon normal.
+    for signe in PRIORITES.values():                          # La gravité seule, sans marqueur.
+        case = case.replace(signe, "")
+    return case.strip(), prio
+
+
 def lire() -> dict:
     md = SOURCE.read_text(encoding="utf-8").replace("\r\n", "\n")
     # 1) Qui teste quoi : la 1re colonne est vide quand la ligne continue le testeur du dessus.
@@ -332,6 +345,7 @@ def lire() -> dict:
     journal = [dict(zip(noms, [texte(x) for x in c])) for c in tableau(md, "## 📜 JOURNAL DES RAPPORTS") if len(c) == 10]
     for r in journal:
         r["detail"] = detail_ticket(r["num"], r["par"])           # Le texte complet du ticket, s'il est retrouvé.
+        r["gravite"], r["priorite"] = separer_priorite(r["gravite"])   # « 🟠 ⏫ » → gravité « 🟠 », priorité « haute » (10/12).
     return {
         "statuts": lire_statuts(md),                               # Statuts et droits (10/12).
         "zones": zones, "rotation": rotation, "a_tester": a_tester, "temps": {q: temps_de_jeu(q) for q in [*zones, "Issouf"]},

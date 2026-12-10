@@ -135,6 +135,14 @@
 
 ## 🔨 5. OÙ ON EN EST (version 0.1 « Valcreux vivant »)
 
+### Objectifs de la version 0.1
+- ✅ Valcreux complet (3 zones : village, champs, lisière)
+- ✅ jour/nuit (ombres qui suivent l'heure, lumières)
+- ✅ villageois avec horaires et pauses
+- ✅ parler (dialogues à choix, affinités)
+- ✅ entrer dans les bâtiments importants
+- ✅ taille du texte
+
 ### En ce moment
 - ✅ **Pont** large, aligné et centré (tu l'as trouvé « plus naturel »).
 - ✅ **Champs et moulin** (sortie SUD) : moulin à roue animée (Bertrand), ferme des Gaudin (Margot), étang, épouvantail et chapeau de Léna, poulailler, verger, ruches, ponton (Tobias), lavoir (Pia), Gilles, pierre secrète, barrière à l'est.

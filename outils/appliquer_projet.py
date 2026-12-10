@@ -2,7 +2,10 @@
 # (onglet Feuille de route ; collection « notes », slug 799ac189-9139-4dc7-903a-2b4129eb99a0).
 #   - étapes (cle « etape ») : monter, descendre, mettre en pause, faire maintenant → ordre dans docs/OBJECTIF_V1.md ;
 #   - idées (cle « idee ») : à faire (va dans les étapes), plus tard, non, maquettes → marquées dans docs/OBJECTIF_V1.md ;
-#   - version (« version »), accès (« acces-<prénom> »), mise à jour des testeurs (« maj-testeurs ») : listés pour Claude.
+#   - accès (« acces-<prénom> »), mise à jour des testeurs (« maj-testeurs ») : listés pour Claude.
+#     (Le bouton « Passer à la version » a été retiré le 10/12 : c'est Claude qui propose de passer, dans le chat.)
+#   - RÉPONDRE : en traitant une note, Claude écrit dans le même document « reponse » (texte) et « reponse_date »
+#     (« 10/12 19:40 ») en plus de « lu: true » : le site la montre sous la note, avec une pastille « nouvelle réponse ».
 # Utilisation, à chaque séance :
 #   1. Claude lit les notes non lues (db_list) et les enregistre dans un fichier JSON : liste de {"id": ..., "data": {...}}.
 #   2. python outils/appliquer_projet.py --essai notes.json   → montre ce qui changerait, sans rien écrire ;
@@ -172,9 +175,6 @@ def main() -> None:
                     a_la_main.append(f"Idée refusée « {d.get('quoi', '')[:70]} » : la ranger dans archives/ARCHIVES.md{mot}")
                 if mot and d.get("action") not in ("maquettes", "non"):
                     a_la_main.append(f"Lire le mot d'Issouf sur {c} n° {d.get('numero')} :{mot}")
-        elif c == "version" and c not in vus:
-            vus.add(c)
-            a_la_main.append(f"Nouvelle version {d.get('version')} : python outils/acces.py version {d.get('version')} ; puis git commit et sh outils/mettre_a_jour_stable.sh{mot}")
         elif c.startswith("acces-") and c not in vus:
             vus.add(c)
             qui = (d.get("prenom") or c[6:]).lower()
@@ -199,7 +199,8 @@ def main() -> None:
         print("\nAUTRES NOTES (commentaires, ajouts : à ranger comme d'habitude) :")
         for f in autres:
             print("  -", f)
-    print("\nENSUITE : ranger les décisions dans docs/DECISIONS.md, mettre lu: true sur ces notes (db_write) :")
+    print("\nENSUITE : ranger les décisions dans docs/DECISIONS.md ; sur chaque note (db_write) : lu: true,")
+    print("   reponse (ta réponse, courte) et reponse_date (« jj/mm hh:mm ») : Issouf la voit sous sa note sur le site :")
     print("  ", ", ".join(n["id"] for n in notes) or "aucune")
     print("   puis python outils/fabriquer_suivi.py et republier outils/suivi_site/.")
     nouveau = fin_ligne.join(lignes)

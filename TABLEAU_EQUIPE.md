@@ -83,7 +83,7 @@ Tenu par l'équipe. **Statut** : Nouveau (pas encore de rapport) → Testeur →
 ## 📜 JOURNAL DES RAPPORTS : ce que chacun a signalé, et ce qu'on en a fait
 
 Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de la personne.
-**Gravité :** 🔴 bloquant (on ne peut plus jouer) · 🟠 gênant · 🟢 détail. Les testeurs peuvent la proposer ; Claude donne le numéro et fixe la gravité.
+**Gravité :** 🔴 bloquant (on ne peut plus jouer) · 🟠 gênant · 🟢 détail. Les testeurs peuvent la proposer ; Claude donne le numéro et fixe la gravité. Après la gravité, ⏫ = à faire en premier, ⏬ = après (sans signe : normal).
 **Le parcours d'un ticket :** 🆕 nouveau → ✋ en attente de décision → ⬜ validé, à faire → 🔨 en cours → 🔍 corrigé, **à vérifier par celui qui l'a signalé** → ✅ fermé (il a confirmé que c'est réglé). Autres fins : ⏸️ mis de côté · ❌ refusé (expliqué) · 🚫 pas un bug (expliqué) · 🔁 doublon de #N (les points comptent pour les deux).
 **Pour fermer un ticket 🔍 :** écris sous ton point « vérifié, c'est réglé » (ou « pas réglé » + ce que tu vois), puis Envoyer_rapport. L'équipe peut aussi le fermer elle-même : « ✅ fermé par l'équipe, avis de X bienvenu » (essaie quand même, « pas réglé » le rouvre) ou « ✅ fermé par l'équipe ». **Testeur confirmé** (5 points pris en compte) : il peut vérifier la correction d'un testeur absent (« #N vérifié, c'est réglé » dans son rapport).
 **Zone :** l'endroit du jeu (les zones de « Qui teste quoi », ou « Tout le jeu »). **Version :** celle du jeu où le point a été vu (en bas du menu Échap : « v0.1.0 (mise à jour 47) »).
