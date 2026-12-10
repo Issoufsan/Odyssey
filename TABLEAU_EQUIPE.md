@@ -55,6 +55,7 @@ Pour y aller : la touche indiquée, ou le terminal (`²`) puis `aller bac <nom>`
 ## 🧪 À TESTER (version du 10/12)
 - **Yanis** : F4, lance un combat contre un seul monstre → le héros et le monstre sont **face à face**, à la même hauteur (ton point #1 : ton avis compte).
 - **Abd** : F3, touche ², tape `vitesse 2`, `vitesse 3`, `vitesse 4`, puis `vitesse 1` → compare la marche quand tu relâches la touche (ton point #7).
+- **Issouf** : F4, combat contre un seul monstre → face à face ; F3, ², `vitesse 1` à `vitesse 4` → choisis la vitesse (#7) ; le « ! » gris des bulles (bac à sable des émotes, ², `essai 0`) est-il assez lisible ?
 - **Tous** : les bulles au-dessus des personnages (cœur, colère, sommeil, « ! » et « ? » de quête) sont maintenant dans une petite bulle blanche.
 - **Yanis** : parle à un PNJ → la barre rapide (cases 1 à 4) disparaît pendant le dialogue, puis revient. En combat, le héros regarde l'ennemi.
 - **Issouf** : F2, Tab, équipe le casque, l'armure et l'épée → ils se voient sur le héros dans le menu ET sur la carte ; retire-les → ils disparaissent ; porte un objet → l'épée se cache. Le chapeau du héros disparaît sous le casque, et revient quand on l'enlève.

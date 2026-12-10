@@ -5,6 +5,7 @@
 
 **Nouveau dans cette version (version du 10/12) :**
 - F3, touche ², tape vitesse 2, vitesse 3, vitesse 4, puis vitesse 1 → compare la marche quand tu relâches la touche (ton point #7).
+- les bulles au-dessus des personnages (cœur, colère, sommeil, « ! » et « ? » de quête) sont maintenant dans une petite bulle blanche.
 
 **Tes zones :**
 - 🌦️ Météo (F6 (et F11))

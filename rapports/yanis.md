@@ -5,6 +5,7 @@
 
 **Nouveau dans cette version (version du 10/12) :**
 - F4, lance un combat contre un seul monstre → le héros et le monstre sont face à face, à la même hauteur (ton point #1 : ton avis compte).
+- les bulles au-dessus des personnages (cœur, colère, sommeil, « ! » et « ? » de quête) sont maintenant dans une petite bulle blanche.
 - parle à un PNJ → la barre rapide (cases 1 à 4) disparaît pendant le dialogue, puis revient. En combat, le héros regarde l'ennemi.
 
 **🔍 Corrigé, à vérifier par toi** (écris sous ton point « vérifié, c'est réglé » ou « pas réglé ») :

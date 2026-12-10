@@ -84,11 +84,12 @@ def poser_bloc(md: str, debut: str, fin: str, contenu: str, en_haut: bool) -> st
 
 # Écrit dans rapports/<prénom>.md : en HAUT ses tâches en bref (le détail : TABLEAU_EQUIPE.html), en BAS ses anciens rapports (copie des archives).
 def mettre_a_jour_rapports(donnees: dict) -> None:
-    for qui, zones in donnees["zones"].items():
+    personnes = {"Issouf": [], **donnees["zones"]}                # Issouf aussi (10/12) : ce qu'il doit tester, en haut de SON fichier.
+    for qui, zones in personnes.items():
         fichier = RACINE / "rapports" / (qui.lower() + ".md")
-        if not fichier.exists() or qui == "Issouf":               # Issouf n'est pas testeur : ses notes restent telles quelles.
+        if not fichier.exists():
             continue
-        nouveau = [x["quoi"] for x in donnees["a_tester"] if qui in x["qui"]]
+        nouveau = [x["quoi"] for x in donnees["a_tester"] if qui in x["qui"] or "Tous" in x["qui"]]   # Les siens et ceux de « Tous ».
         # Court exprès (demande d'Issouf, 10/12) : trop de texte au-dessus = le testeur écrit tout en bas.
         # Ici : seulement QUOI tester ; le COMMENT (étapes, ce qu'on doit voir) est dans TABLEAU_EQUIPE.html.
         haut = ["## 🎯 Ce que tu dois tester", ""]
@@ -100,6 +101,10 @@ def mettre_a_jour_rapports(donnees: dict) -> None:
             haut += ["**🔍 Corrigé, à vérifier par toi** (écris sous ton point « vérifié, c'est réglé » ou « pas réglé ») :"] + ["- " + r["num"] + " " + r["quoi"] for r in verif] + [""]
         if bienvenu:                                              # Fermés par l'équipe : son avis compte encore.
             haut += ["**✅ Déjà validé par l'équipe, ton avis compte** (essaie si tu veux) :"] + ["- " + r["num"] + " " + r["quoi"] for r in bienvenu] + [""]
+        if qui == "Issouf":                                       # Lui peut fermer les tickets corrigés de tout le monde.
+            autres = [r for r in donnees.get("journal", []) if r["par"] != qui and r["etat"].startswith("🔍")]
+            if autres:
+                haut += ["**🔍 Corrigés chez les testeurs** (tu peux les fermer : site des choix, page « Bugs et idées ») :"] + ["- " + r["num"] + " " + r["quoi"] + " (" + r["par"] + ")" for r in autres] + [""]
         act = donnees.get("activite", {}).get(qui)                # Nouveau testeur, ou zones reprises ?
         if act and act.get("nouveau"):
             haut += ["👋 **Bienvenue !** Tes zones arrivent après ton premier rapport. En attendant, teste ce que tu veux parmi les **zones libres** (liste dans `TABLEAU_EQUIPE.html`).", ""]

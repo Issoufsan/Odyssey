@@ -3,6 +3,9 @@
 <!-- DÉBUT : CE QUE TU DOIS TESTER (écrit par l'équipe, ne pas modifier) -->
 ## 🎯 Ce que tu dois tester
 
+**Nouveau dans cette version (version du 10/12) :**
+- les bulles au-dessus des personnages (cœur, colère, sommeil, « ! » et « ? » de quête) sont maintenant dans une petite bulle blanche.
+
 👋 **Bienvenue !** Tes zones arrivent après ton premier rapport. En attendant, teste ce que tu veux parmi les **zones libres** (liste dans `TABLEAU_EQUIPE.html`).
 
 ## ✍️ Écris ton rapport JUSTE EN DESSOUS
