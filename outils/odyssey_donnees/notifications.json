@@ -1,0 +1,4 @@
+[
+  {"site": "equipe", "urgence": 6, "nombre": 15, "texte": "réponse(s) de Claude à tes envois (Mes rapports, tickets)", "lien": "https://claude.ai/artifact/E5tYeLGVPT1y38VLJR1Vzs#mesrapports", "details": ["Tes rapports du 10/12 : #10 à #18 au journal", "Ticket #1 : fermé, en 🟠, points gardés", "Gravité, formulaire, anciens rapports, zones à tester : faits"]},
+  {"site": "choix", "urgence": 6, "nombre": 1, "texte": "réponse de Claude à lire", "lien": "https://claude.ai/artifact/4feq7MSCFqXJjTCBcxVCqP#compagnon", "details": ["Lysa qui suit : corrigé en B + C"]}
+]

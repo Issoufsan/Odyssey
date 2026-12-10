@@ -174,6 +174,20 @@ def etat_de(el: str) -> str:
     return "fait" if el.lstrip().startswith("✅") else "encours" if el.lstrip().startswith("🔨") else "afaire"
 
 
+# Le type d'une étape ou d'une idée (11/12, demande d'Issouf) : « sites », « orga » (équipe, testeurs, outils) ou « jeu ».
+# Claude peut le forcer en écrivant [Jeu], [Sites] ou [Orga] dans le texte.
+def type_de(el: str) -> str:
+    force = re.search(r"\[(Jeu|Sites|Orga)\]", el)                 # Type écrit à la main ?
+    if force:
+        return force.group(1).lower()
+    bas = el.lower()                                               # Sinon, d'après les mots.
+    if re.search(r"\bsites?\b|page web|planche", bas):
+        return "sites"
+    if re.search(r"testeur|équipe d'odyssey|gemini|outil|github|rapport", bas):
+        return "orga"
+    return "jeu"
+
+
 # Étapes et idées de OBJECTIF_V1.md, prêtes pour la page (clé, numéro, état, titre court, texte en HTML).
 def lire_route() -> dict:
     texte = lire(RACINE / "docs" / "OBJECTIF_V1.md")
@@ -181,7 +195,8 @@ def lire_route() -> dict:
         sortie = []
         for rang, (num, el) in enumerate(liste, 1):
             sortie.append({"cle": cle(prefixe, texte_pour_cle(el)), "etat": etat_de(el), "html": en_html(el),
-                           "numero": int(num) if num else rang})       # Le numéro écrit (étapes) ou la place (idées).
+                           "numero": int(num) if num else rang,        # Le numéro écrit (étapes) ou la place (idées).
+                           "type": type_de(el)})                       # Jeu, sites ou organisation (11/12).
         return sortie
     # Tes notes importantes « #* » (10/12 : en tête de la feuille de route) : les lignes qui en ont, sans réponse « ✅ » de Claude.
     importants = []
@@ -265,7 +280,16 @@ def questions_ouvertes() -> list:
             if "→" not in q and not q.lstrip().startswith("✅")]
 
 
-# La liste « Ce qui t'attend » : [{"nombre", "texte", "lien", "details": [...]}] ; vide = rien n'attend.
+# Les nouvelles des autres sites (11/12) : Claude les écrit à chaque séance dans outils/odyssey_donnees/notifications.json
+# (une liste de {"site": "choix" | "equipe" | "odyssey", "urgence": 1 à 9, "nombre", "texte", "lien", "details"}),
+# car une page ne peut pas lire la base d'un autre site.
+def notifications() -> list:
+    fichier = RACINE / "outils" / "odyssey_donnees" / "notifications.json"
+    return json.loads(lire(fichier) or "[]")
+
+
+# La liste « Ce qui t'attend » : [{"site", "urgence", "nombre", "texte", "lien", "details": [...]}], la plus urgente en haut.
+# Urgence (11/12) : 1 = bloque la version, 2 = bloque le développement (maquettes), 3 = décisions, 4 = vérifications, 5 = le reste.
 def ce_qui_attend(objectifs: dict) -> list:
     journal = lire_journal()
     a_decider = [p for p in journal if "✋" in p["etat"]]          # Bugs et idées en attente de décision.
@@ -273,42 +297,54 @@ def ce_qui_attend(objectifs: dict) -> list:
     maquettes, questions = maquettes_en_attente(), questions_ouvertes()
     sortie = []
     if a_decider:
-        sortie.append({"nombre": len(a_decider), "texte": "bug(s) ou idée(s) ✋ à décider", "lien": LIEN_CHOIX + "#bugs",
+        sortie.append({"site": "choix", "urgence": 3, "nombre": len(a_decider), "texte": "bug(s) ou idée(s) ✋ à décider", "lien": LIEN_CHOIX + "#bugs",
                        "details": [f"{p['n']} : {p['quoi']}" for p in a_decider]})
     if a_fermer:
-        sortie.append({"nombre": len(a_fermer), "texte": "bug(s) 🔍 corrigé(s), à fermer", "lien": LIEN_CHOIX + "#bugs",
+        sortie.append({"site": "choix", "urgence": 4, "nombre": len(a_fermer), "texte": "bug(s) 🔍 corrigé(s), à fermer", "lien": LIEN_CHOIX + "#bugs",
                        "details": [f"{p['n']} : {p['quoi']}" for p in a_fermer]})
     if maquettes:
-        sortie.append({"nombre": len(maquettes), "texte": "page(s) de maquettes à choisir", "lien": LIEN_CHOIX,
+        sortie.append({"site": "choix", "urgence": 2, "nombre": len(maquettes), "texte": "page(s) de maquettes à choisir", "lien": LIEN_CHOIX,
                        "details": [m["nom"] for m in maquettes]})
     if questions:
-        sortie.append({"nombre": len(questions), "texte": "question(s) de Claude (FEUILLE_DE_ROUTE.md, partie 2)", "lien": "",
+        sortie.append({"site": "odyssey", "urgence": 5, "nombre": len(questions), "texte": "question(s) de Claude (FEUILLE_DE_ROUTE.md, partie 2)", "lien": "",
                        "details": questions})
     a_valider = [o for o in objectifs.get("liste", []) if o.get("etat") == "🟡"]   # Faits selon Claude, à cocher par Issouf.
     if a_valider:
-        sortie.append({"nombre": len(a_valider), "texte": "objectif(s) de la version fait(s) selon Claude, à valider par toi", "lien": "#objectifs",
+        sortie.append({"site": "odyssey", "urgence": 1, "nombre": len(a_valider), "texte": "objectif(s) de la version fait(s) selon Claude, à valider par toi", "lien": "#objectifs",
                        "details": [o.get("texte", "") for o in a_valider]})
     if objectifs["recommande"]:
-        sortie.append({"nombre": 1, "texte": f"Claude recommande de passer à la version {objectifs['suivante']}", "lien": "#objectifs",
+        sortie.append({"site": "odyssey", "urgence": 1, "nombre": 1, "texte": f"Claude recommande de passer à la version {objectifs['suivante']}", "lien": "#objectifs",
                        "details": ["Dis-le à Claude dans le chat : c'est lui qui passe à la version suivante."]})
-    return sortie
+    sortie += notifications()                                      # Les nouvelles des autres sites.
+    return sorted(sortie, key=lambda a: a.get("urgence", 5))      # La plus urgente en haut (tri stable).
 
 
-# ------------------------------------------------------------------ « Où en est Claude » (10/12)
-# Tiré de docs/REPRISE.md : la 1re ligne GEMINI et la 1re entrée datée, en texte court (sans gras ni code).
-def ou_en_est_claude() -> dict:
-    propre = lambda s: re.sub(r"[*`]", "", s).strip()              # Sans ** ni `.
-    gemini, entree = "", ""
-    for ligne in lire(RACINE / "docs" / "REPRISE.md").splitlines():
-        if not gemini and ligne.startswith("- **GEMINI"):          # La ligne de Gemini.
-            gemini = propre(ligne[2:])
-        elif not entree and re.match(r"^- \*\*\d\d/\d\d", ligne):   # La 1re entrée datée (« - **10/12 soir (…)** : … »).
-            entree = propre(ligne[2:])
-    tete, _, corps = entree.partition(" : ")                        # « 10/12 soir (MODE DUO, FAIT…) » et la suite.
-    attend = re.search(r"Attend Issouf ?: ([^.]*)", corps)          # Ce qui attend Issouf, s'il y en a.
-    corps = corps[:attend.start()].strip() if attend else corps     # (Montré à part : pas deux fois.)
-    return {"gemini": gemini, "tete": tete, "texte": corps[:420] + ("…" if len(corps) > 420 else ""),
-            "attend": attend.group(1).strip() if attend else "", "reserve": "Réserve de Claude : repart le lundi à 18 h."}
+# Une liste Markdown en lignes repliables (11/12, onglets Décisions et Archives) : [{"titre", "groupe", "html"}].
+# Titre = le gras du début (« **10/12 — sites** »), sinon les 90 premières lettres ; groupe = le dernier titre ### ou ## vu.
+def lignes_repliables(texte: str) -> list:
+    sortie, groupe, courant = [], "", None
+    for ligne in texte.splitlines():
+        if ligne.startswith("#"):                                  # Un titre : nouveau groupe.
+            groupe = ligne.lstrip("# ").strip()
+            courant = None
+        elif ligne.startswith("- "):                               # Un nouvel élément.
+            gras = re.match(r"- \*\*(.+?)\*\*", ligne)
+            titre = gras.group(1) if gras else re.sub(r"[*`]", "", ligne[2:])[:90]
+            courant = {"titre": titre, "groupe": groupe, "md": ligne[2:]}
+            sortie.append(courant)
+        elif courant and ligne.strip():                             # Sa suite (sous-lignes).
+            courant["md"] += "\n" + ligne
+    return [{"titre": e["titre"], "groupe": e["groupe"], "html": en_html(e["md"])} for e in sortie]
+
+
+# Les bacs à sable (docs/BACS_A_SABLE.md, 11/12) : [{"nom", "acces", "etat", "quoi", "cle"}].
+def lire_bacs() -> list:
+    bacs = []
+    for ligne in lire(RACINE / "docs" / "BACS_A_SABLE.md").splitlines():
+        cases = [c.strip() for c in ligne.strip().strip("|").split("|")]
+        if len(cases) == 4 and ligne.startswith("|") and cases[0] not in ("Bac à sable", "---"):
+            bacs.append({"nom": cases[0], "acces": cases[1].replace("`", ""), "etat": cases[2], "quoi": cases[3], "cle": cle("bac", cases[0])})
+    return bacs
 
 
 # Les prénoms des testeurs (rapports/<prénom>.md), sans Issouf ni le compte caché « testeur ».
@@ -362,7 +398,9 @@ def fabriquer() -> None:
         "resume": en_html(lire(RACINE / "outils" / "odyssey_donnees" / "resume_histoire.md")),
         "objectifs": objectifs,                                    # Onglet État du jeu : objectifs de la version en cours.
         "attend": ce_qui_attend(objectifs),                        # « Ce qui t'attend » en haut de l'accueil.
-        "claude": ou_en_est_claude(),                              # « Où en est Claude » (REPRISE.md).
+        "decisions": lignes_repliables(lire(RACINE / "docs" / "DECISIONS.md")),   # Onglet Décisions (11/12).
+        "archives": lignes_repliables(lire(RACINE / "archives" / "ARCHIVES.md")),  # Onglet Archives (11/12).
+        "bacs": lire_bacs(),                                       # « ④ Bacs à sable » (11/12).
         "prenoms": prenoms_testeurs(),                             # Pour le bouton « Accorder l'accès à … ».
         "choix": LIEN_CHOIX,
         "equipe": LIEN_EQUIPE,

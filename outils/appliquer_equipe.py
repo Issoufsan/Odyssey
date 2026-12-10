@@ -39,7 +39,7 @@ ETATS = {
 }
 
 
-from fabriquer_equipe import PRIORITES, separer_priorite   # Bloc commun : la priorité est lue de la même façon partout.
+from fabriquer_equipe import PRIORITES, separer_priorite, separer_gardes   # Bloc commun : la priorité est lue de la même façon partout.
 
 
 # Le code d'une priorité envoyée par une page (« haute », « ⏫ À faire en premier », « Normal »…) ; "" si inconnue.
@@ -168,16 +168,22 @@ class Tableau:
             elif d.get("etat"):
                 self.a_faire.append(f"#{n} : état inconnu « {d['etat']} » (à lire à la main).")
             grav, prio = separer_priorite(c[5])            # La case « Gravité » garde aussi la priorité (« 🟠 ⏫ »).
+            grav, garde = separer_gardes(grav)             # Et les points gardés (« 🟠 (points 🔴) », 11/12).
+            ancienne = grav                                # La gravité avant la décision.
             if d.get("gravite") in ("🔴", "🟠", "🟢"):     # La gravité.
                 grav = d["gravite"]
+            if grav != ancienne and not c[9].startswith(("🆕", "✋")):   # Ticket déjà validé : ses points ne baissent jamais (11/12).
+                rang = {"🟢": 0, "🟠": 1, "🔴": 2}
+                haute = max([g for g in (ancienne, garde) if g in rang], key=rang.get, default="")
+                garde = haute if haute and rang[haute] > rang.get(grav, 0) else ""
             if d.get("priorite"):                          # La priorité (10/12) : code, ou texte du bouton.
                 p = code_priorite(d["priorite"])
                 if p:
                     prio = p
                 else:
                     self.a_faire.append(f"#{n} : priorité inconnue « {d['priorite']} » (à lire à la main).")
-            case = (grav + (" " + PRIORITES[prio] if prio in PRIORITES else "")).strip()   # « 🟠 ⏫ », ou « 🟠 » si normale.
-            grav_change = grav != separer_priorite(c[5])[0]   # La gravité elle-même a-t-elle changé ?
+            case = (grav + (f" (points {garde})" if garde else "") + (" " + PRIORITES[prio] if prio in PRIORITES else "")).strip()   # « 🟠 (points 🔴) ⏫ », ou « 🟠 » si normale.
+            grav_change = grav != ancienne                 # La gravité elle-même a-t-elle changé ?
             if case != c[5]:
                 changes.append((5, case))
             if d.get("zone"):                              # La zone.

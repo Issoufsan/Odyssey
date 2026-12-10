@@ -21,6 +21,13 @@ Faire CHAQUE point, dans l'ordre. À la fin, donner à Issouf le petit résumé 
      - Équipe (`equipe-ajout`, `statut-<P>`, `droits-<P>`, `ticket-<N>`, `taches-<P>`) : `python outils/appliquer_equipe.py --essai f.json`, puis sans `--essai` ;
      - Odyssey (`etape`, `idee`, `objectif`, `version`, `acces-<p>`, `maj-testeurs`) : `python outils/appliquer_projet.py --essai f.json`, puis sans `--essai` ;
      - faire la liste « À FAIRE PAR CLAUDE » qu'ils affichent (nouveau testeur = PARTAGE.md, `acces.py`, maquettes, mise à jour stable…), ranger dans DECISIONS.md, `lu: true` sur les ids listés, refaire et republier les sites.
+   - **Nouveautés du 11/12 (demandes d'Issouf)** :
+     - **Orthographe** : tout texte d'Issouf ou d'un testeur qui s'affiche sur un site est corrigé en le rangeant : avec `lu: true`, réécrire `texte` (ou `vu`, `fait`…) corrigé et garder l'original dans `texte_original`.
+     - **Doublons** : une demande qui répète une autre → écrire `doublon_de` (titre court de l'autre) ; le site montre « Oui, les réunir / Non ». Une note revenue avec `doublon_avis` (`fusionner` ou `garder`, `lu: false`) → réunir les deux (une seule réponse, l'autre `lu: true` avec « Réunie avec … ») ou les garder, puis `lu: true`.
+     - **Citer** : une note peut avoir `ref` (objectif, version, étape, idée ou bac à sable cité) : c'est de ÇA qu'elle parle.
+     - **Bacs à sable** (Odyssey, notes `cle: bac`, `action` = `essai` / `fini` / `retirer`) : appliquer à la main dans `docs/BACS_A_SABLE.md` (et le village d'essai, les zones de test du tableau), puis `lu: true`.
+     - **Nouvelles des autres sites** : réécrire `outils/odyssey_donnees/notifications.json` (liste de `{site: choix|equipe|odyssey, urgence: 1-9, nombre, texte, lien, details}`) : réponses de Claude encore à lire sur Équipe et Choix, rapports de testeurs reçus, etc. Le site Odyssey les montre dans « Ce qui t'attend » (une page ne peut pas lire la base d'un autre site).
+     - Les notes `test-fait-…` (Équipe, cases « fait » de Mes rapports) sont déjà lues : rien à faire.
 5. **Le Drive** : `get_file_metadata` du Doc de l'histoire (id `1fprm7N_RHaqbl2_6U9QjkOX_In5YwIgHIlY61XPH2qg`). Si `modifiedTime` est plus récent que la date notée dans la reprise : lire et reporter dans la bible.
 6. **Chaque nouveau rapport de testeur** (fichiers vus au point 2) :
    - colonne **Version** du journal = celle du message de son envoi (`git log -1 origin/rapports-<p>` : « (v0.1.0, mise a jour 47) ») ; un « vérifié, c'est réglé » sous un point 🔍 → ✅ fermé ; « pas réglé » → ⬜ de nouveau ;
@@ -30,4 +37,4 @@ Faire CHAQUE point, dans l'ordre. À la fin, donner à Issouf le petit résumé 
    - vérifier qu'aucune réponse n'est en double après la fusion.
 7. **Les sites** : si le tableau, un rapport ou un choix a changé → `python outils/fabriquer_equipe.py`, `fabriquer_choix.py`, `fabriquer_suivi.py`, puis republier ce qui a changé (`outils/equipe_site/`, `outils/choix_site/`, `outils/suivi_site/`).
 8. **La reprise** : écrire en haut de `docs/REPRISE.md` la date, le mode, le quota de Gemini et son heure de remise à zéro (heure locale = UTC + 1), ce qui est fait, ce qui attend Issouf, la suite.
-9. **Le résumé à Issouf** : court, en phrases simples, une ligne par point (ce que j'ai trouvé, ce que j'ai fait, ce qui l'attend). Puis, en MODE DUO, lui demander par quoi on continue.
+9. **Le résumé à Issouf** : court, en phrases simples, une ligne par point (ce que j'ai trouvé, ce que j'ai fait, ce qui l'attend). **Puis les priorités (11/12)** : les étapes qu'Issouf a marquées « ▶ Faire maintenant » ou montées sur le site, et celles que je recommande (en disant pourquoi) ; en MODE DUO, il dit de commencer ou non.

@@ -335,6 +335,13 @@ PRIORITES = {"haute": "⏫", "basse": "⏬"}                  # Code de la prior
 
 
 # Sépare la gravité et la priorité d'une case « Gravité » : (« 🟠 », « haute » / « basse » / « normale »).
+# « 🟠 (points 🔴) » → (« 🟠 », « 🔴 ») : la gravité, et celle qui compte pour les points quand elle a baissé après
+# la validation (règle d'Issouf du 11/12 : les points gagnés grâce à un ticket validé ne sont jamais retirés).
+def separer_gardes(case: str) -> tuple:
+    m = re.search(r"\s*\(points ([🔴🟠🟢])\)", case)
+    return (case[:m.start()] + case[m.end():]).strip() if m else case.strip(), m.group(1) if m else ""
+
+
 def separer_priorite(case: str) -> tuple:
     prio = next((code for code, signe in PRIORITES.items() if signe in case), "normale")   # Le marqueur trouvé, sinon normal.
     for signe in PRIORITES.values():                          # La gravité seule, sans marqueur.
@@ -369,6 +376,7 @@ def lire() -> dict:
     for r in journal:
         r["detail"] = detail_ticket(r["num"], r["par"])           # Le texte complet du ticket, s'il est retrouvé.
         r["gravite"], r["priorite"] = separer_priorite(r["gravite"])   # « 🟠 ⏫ » → gravité « 🟠 », priorité « haute » (10/12).
+        r["gravite"], r["gardes"] = separer_gardes(r["gravite"])   # « 🟠 (points 🔴) » → points gardés (11/12).
     return {
         "statuts": lire_statuts(md),                               # Statuts et droits (10/12).
         "zones": zones, "rotation": rotation, "a_tester": a_tester, "temps": {q: temps_de_jeu(q) for q in [*zones, "Issouf"]},
@@ -382,19 +390,32 @@ def lire() -> dict:
 
 # Le rapport de chaque testeur (rapports/<prénom>.md) en HTML. Les images restent dans le projet : on écrit leur nom.
 def lire_rapports() -> dict:
-    import html, markdown                                        # Seulement pour le site (les testeurs n'en ont pas besoin).
     rapports = {}
     for fichier in sorted((RACINE / "rapports").glob("*.md")):
         if fichier.stem.capitalize() in CACHES:                    # Les comptes cachés d'Issouf : pas sur le site.
             continue
-        md = fichier.read_text(encoding="utf-8")
-        md = re.sub(r"!\[([^\]]*)\]\(((?!/_blob/)[^)]+)\)", lambda m: "(image : " + Path(m.group(2)).name + ")", md)   # Image du projet → son nom ; image envoyée sur le site (/_blob/) : affichée.
-        md = re.sub(r"^# .*\n", "", md)                            # Le titre : déjà écrit par la page.
-        md = re.sub(r"^>.*\n", "", md, flags=re.M)                 # Les consignes pour le testeur (lignes « > ») : inutiles ici.
-        md = re.sub(r"<!--.*?-->", "", md, flags=re.S)             # Les bornes des blocs (commentaires) : invisibles.
-        md = re.sub(r"^(Pour chaque point|Un de tes points).*\n", "", md, flags=re.M)   # Les consignes d'écriture du testeur.
-        rapports[fichier.stem.capitalize()] = markdown.markdown(html.escape(md, quote=False), extensions=["tables", "nl2br"])   # nl2br : une ligne = une ligne.
+        rapports[fichier.stem.capitalize()] = rapport_html(fichier.read_text(encoding="utf-8"))
     return rapports
+
+
+# Un fichier de rapport (Markdown) en HTML pour le site.
+def rapport_html(md: str) -> str:
+    import html, markdown                                        # Seulement pour le site.
+    md = re.sub(r"!\[([^\]]*)\]\(((?!/_blob/)[^)]+)\)", lambda m: "(image : " + Path(m.group(2)).name + ")", md)   # Image du projet → son nom ; image envoyée sur le site (/_blob/) : affichée.
+    md = re.sub(r"^# .*\n", "", md)                            # Le titre : déjà écrit par la page.
+    md = re.sub(r"^>.*\n", "", md, flags=re.M)                 # Les consignes pour le testeur (lignes « > ») : inutiles ici.
+    md = re.sub(r"<!--.*?-->", "", md, flags=re.S)             # Les bornes des blocs (commentaires) : invisibles.
+    md = re.sub(r"^(Pour chaque point|Un de tes points).*\n", "", md, flags=re.M)   # Les consignes d'écriture du testeur.
+    return markdown.markdown(html.escape(md, quote=False), extensions=["tables", "nl2br"])   # nl2br : une ligne = une ligne.
+
+
+# « Tous mes rapports d'avant » d'Issouf (11/12, onglet Mes rapports) : son fichier puis ses archives.
+def mes_anciens() -> str:
+    morceaux = []
+    for fichier, titre in ((RACINE / "rapports" / "issouf.md", "Mon fichier de rapports"), (RACINE / "archives" / "rapports" / "issouf.md", "Mes rapports archivés (points fermés)")):
+        if fichier.exists():
+            morceaux.append(f"<h3>{titre}</h3>" + rapport_html(fichier.read_text(encoding="utf-8")))
+    return "".join(morceaux)
 
 
 # Met les données dans le modèle et écrit la page des testeurs, puis le site claude.ai.
@@ -420,7 +441,7 @@ def main() -> None:
     vers_page = lambda d: animer(modele.replace("/*DONNEES*/null", json.dumps(d, ensure_ascii=False).replace("</", "<\\/")))   # « </ » couperait la balise <script>.
     COPIE.write_text(vers_page(donnees), encoding="utf-8")       # Pour les testeurs : ouvert dans leur navigateur.
     SITE.parent.mkdir(parents=True, exist_ok=True)
-    SITE.write_text(vers_page(dict(donnees, site=True, odyssey=LIEN_ODYSSEY, rapports=lire_rapports(), changements_jeu=changements_jeu())), encoding="utf-8")
+    SITE.write_text(vers_page(dict(donnees, site=True, odyssey=LIEN_ODYSSEY, rapports=lire_rapports(), mes_anciens=mes_anciens(), changements_jeu=changements_jeu())), encoding="utf-8")
     print("Tableau de l'équipe fabriqué :", COPIE, "et", SITE)
 
 

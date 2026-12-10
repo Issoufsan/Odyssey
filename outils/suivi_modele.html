@@ -118,7 +118,7 @@ details.rep>p{margin:4px 0 0;white-space:pre-wrap}   /* Son texte (les retours �
 .neuf[hidden]{display:none}   /* Cachée quand tout est vu. */
 nav a .neuf{margin-left:6px}   /* Le nombre dans l'onglet. */
 /* Haut de l'accueil : « Ce qui t'attend » et « Où en est Claude » (10/12). */
-.accueil{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;margin-bottom:28px}   /* Deux cases côte à côte. */
+.accueil{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:28px;max-width:900px}   /* Deux cases côte à côte. */
 .boite{background:var(--case);border:1px solid var(--bord);border-radius:10px;padding:14px 18px}   /* Une case. */
 .boite h2{font-size:24px;margin-bottom:10px}   /* Son titre. */
 .attend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}   /* La liste de ce qui attend. */
@@ -134,6 +134,26 @@ nav a .neuf{margin-left:6px}   /* Le nombre dans l'onglet. */
 .valider-obj{margin-top:4px;padding:6px 12px;min-height:36px;border:2px solid var(--or);border-radius:8px;background:var(--or);color:#120f1a;font:600 14px Inter,sans-serif;cursor:pointer}   /* « ✅ Valider » (toi seul coches). */
 .recommande{margin-top:12px;padding:12px 16px;border:2px solid var(--vert);border-radius:10px;background:#1f2a1e;color:var(--vert);font-weight:600;max-width:900px}   /* « Claude recommande… ». */
 @media(max-width:800px){.accueil{grid-template-columns:minmax(0,1fr)}}
+/* 11/12 : site de chaque ligne, filtres, notes anciennes repliées, citer, doublons, onglets Décisions / Archives, bacs à sable. */
+.site{font-size:12px;padding:2px 8px;border-radius:20px;background:#ffffff14;color:var(--doux);white-space:nowrap}   /* « Choix », « Équipe »… */
+.filtres-site{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}   /* Les boutons de filtre. */
+.filtres-site button{font:inherit;font-size:14px;min-height:36px;padding:4px 12px;border-radius:20px;border:1px solid var(--bord);background:#0f0c16;color:var(--ink);cursor:pointer}
+.filtres-site button[aria-pressed="true"]{background:var(--or);color:#120f1a;border-color:var(--or)}   /* Le filtre choisi. */
+details.anciennes{margin-top:8px}details.anciennes>summary{cursor:pointer;color:var(--doux);font-size:14px;min-height:36px;display:flex;align-items:center}   /* Notes déjà traitées, repliées. */
+.citer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 6px;font-size:14px;color:var(--doux)}   /* « 📎 Citer ». */
+.citer select{font:inherit;font-size:14px;min-height:36px;max-width:100%;background:var(--case);color:var(--ink);border:1px solid var(--bord);border-radius:8px}
+.ref{display:inline-block;margin:2px 0;font-size:13px;color:var(--or2)}   /* Ce qui est cité, sur la note. */
+.doublon{margin-top:6px;padding:8px 10px;border-radius:8px;background:#7fb8ff1a;font-size:14px}   /* « 🔁 Peut-être un doublon ». */
+.doublon button{margin:6px 6px 0 0}
+.type{font-size:12px;padding:2px 8px;border-radius:20px;background:#ffffff14;white-space:nowrap}   /* 🎮 Jeu, 🌐 Sites, 🗂️ Orga. */
+.longue>details{margin:0 0 6px;background:var(--case);border:1px solid var(--bord);border-radius:8px;padding:6px 12px;max-width:900px}   /* Décisions, archives. */
+.longue>details>summary{cursor:pointer;min-height:40px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.longue .groupe{font-size:12px;color:var(--doux)}
+.longue h3{margin:22px 0 8px}
+.chercher{font:inherit;font-size:16px;min-height:44px;width:100%;max-width:900px;padding:8px 10px;margin:0 0 12px;background:var(--case);color:var(--ink);border:2px solid var(--bord);border-radius:8px}
+.bacs{display:flex;flex-direction:column;gap:6px;max-width:900px}   /* ④ Bacs à sable. */
+details.pli>summary{cursor:pointer;list-style:none}details.pli>summary::-webkit-details-marker{display:none}
+details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]>summary h2::after{content:' ▾'}
 @media(max-width:800px){.deux{grid-template-columns:minmax(0,1fr)}.echelle{grid-template-columns:repeat(2,minmax(0,1fr))}.marche{border-radius:8px;border-bottom:1px solid var(--bord);min-height:0!important}.detail{border-radius:10px;margin-top:10px}}
 @media(max-width:600px){body{font-size:17px}.haut{padding:10px 12px}nav{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px}nav a{flex:none}.persos{grid-template-columns:minmax(0,1fr)}.journal li{grid-template-columns:minmax(0,1fr);gap:0}}
 </style>
@@ -142,19 +162,20 @@ nav a .neuf{margin-left:6px}   /* Le nombre dans l'onglet. */
 <header class="band haut">
 <div><h1>Odyssey</h1><p id="fabrique">Le site du jeu.</p></div>
 <nav aria-label="Rubriques">
-<a href="#jeu">État du jeu</a><a href="#route">Feuille de route</a><a href="#histoire">Histoire et PNJ</a><a class="lien" id="lien-choix" href="#">Choix →</a><a class="lien" id="lien-bugs" href="#">Bugs et idées →</a><a class="lien" id="lien-equipe" href="#" hidden>Équipe →</a>
+<a href="#jeu">État du jeu</a><a href="#route">Feuille de route</a><a href="#histoire">Histoire et PNJ</a><a href="#decisions">Décisions</a><a href="#archives">Archives</a><a class="lien" id="lien-choix" href="#">Choix →</a><a class="lien" id="lien-bugs" href="#">Bugs et idées →</a><a class="lien" id="lien-equipe" href="#" hidden>Équipe →</a>
 </nav>
 </header>
 <main>
 <section class="vue band" id="v-jeu">
 <div class="accueil">
-<div class="boite"><div class="tete-liste" style="max-width:none"><h2 style="margin:0">Ce qui t'attend</h2><button type="button" class="bouton" data-tout="attend">Tout ouvrir</button></div><ul class="attend" id="attend"></ul></div>
-<div class="boite claude"><h2>Où en est Claude</h2><div id="claude"></div></div>
+<div class="boite"><div class="tete-liste" style="max-width:none"><h2 style="margin:0">Ce qui t'attend</h2><button type="button" class="bouton" data-tout="attend">Tout ouvrir</button></div>
+<p class="lecture" style="margin:0 0 8px">Le plus urgent en haut. Les nouvelles des autres sites sont notées par Claude à chaque séance.</p>
+<div class="filtres-site" id="filtre-attend"></div><ul class="attend" id="attend"></ul></div>
 </div>
 <form class="ajout ecrire" data-cle="demande" data-titre="Nouvelle demande">
 <h3>Nouvelle demande</h3>
 <p class="lecture" style="margin:0 0 6px">Écris librement ce que tu veux (pas urgent) : Claude le lit au début de sa prochaine séance et te répond ici. Une commande risquée (effacer, publier, changer les accès) se demande seulement dans le chat.</p>
-<textarea aria-label="Ta demande"></textarea>
+<div class="citer" data-citer></div><textarea aria-label="Ta demande"></textarea>
 <div class="rang"><button class="bouton or" type="submit">Envoyer</button><span class="etat"></span></div>
 <div class="notes" data-notes="demande"></div>
 </form>
@@ -169,10 +190,10 @@ nav a .neuf{margin-left:6px}   /* Le nombre dans l'onglet. */
 <div><h2>Derniers changements</h2><ul class="journal" id="journal"></ul></div>
 <div><h2>Où on en est</h2><div class="texte" id="reprise"></div></div>
 </div>
-<h2 style="margin-top:36px">Le jeu en images</h2>
+<details class="pli" style="margin-top:36px"><summary><h2>Le jeu en images</h2></summary>
 <p class="lecture">Les captures prises automatiquement à chaque étape vérifiée : cartes de jour et de nuit, intérieurs, bacs à sable.</p>
 <div class="filtres" id="filtres"></div>
-<div class="galerie" id="galerie"></div>
+<div class="galerie" id="galerie"></div></details>
 </section>
 <section class="vue band" id="v-route">
 <h2>Feuille de route</h2>
@@ -180,7 +201,7 @@ nav a .neuf{margin-left:6px}   /* Le nombre dans l'onglet. */
 <div id="importants"></div>
 <form class="ajout" id="f-ajout" data-cle="ajout" data-titre="Nouvelle idée">
 <h3>Ajouter une idée ou une demande</h3>
-<textarea id="t-ajout" aria-label="Ton idée ou ta demande"></textarea>
+<div class="citer" data-citer></div><textarea id="t-ajout" aria-label="Ton idée ou ta demande"></textarea>
 <div class="rang"><button class="bouton or" type="submit">Envoyer</button><span class="etat"></span></div>
 <div class="notes"></div>
 </form>
@@ -196,15 +217,34 @@ nav a .neuf{margin-left:6px}   /* Le nombre dans l'onglet. */
 <button type="button" class="bouton or" id="b-maj" data-confirmer>Mettre à jour les testeurs maintenant</button><p class="attente"></p><span class="etat"></span></div>
 </div>
 <div class="tete-liste" id="r-etapes"><h3>① Prochaines étapes</h3><button type="button" class="bouton" data-tout="etapes">Tout ouvrir</button></div>
+<p class="lecture" style="margin:0 0 6px">Chaque ligne dit son type : 🎮 jeu, 🌐 sites, 🗂️ organisation (équipe, outils). Une seule liste, car tout se fait avec le même temps ; les boutons montrent un seul type. « ▶ Faire maintenant » = ta priorité : Claude te la rappelle au début de chaque séance, avec la sienne.</p>
+<div class="filtres-site" id="filtre-type"></div>
 <div class="liste" id="etapes"></div>
 <div class="tete-liste" id="r-idees" style="margin-top:28px"><h3>② Idées</h3><button type="button" class="bouton" data-tout="idees">Tout ouvrir</button></div>
 <div class="liste" id="idees"></div>
+<div class="tete-liste" id="r-bacs" style="margin-top:28px"><h3>④ Bacs à sable</h3></div>
+<p class="lecture">🧪 En essai = relié au village d'essai (F2). ✅ Fini = la fonction est dans le vrai jeu : le bac sort du village d'essai mais reste ouvrable (touche F ou terminal « aller ») pour revérifier un bug ; ses tests restent. 🗑️ Retiré = effacé, quand le vrai jeu et ses tests couvrent tout. La zone de test des testeurs suit son bac.</p>
+<div class="bacs liste" id="bacs"></div>
 </section>
 <section class="vue band" id="v-histoire">
 <h2>Histoire et PNJ</h2>
 <p class="lecture">Un résumé de l'histoire, puis chaque personnage de la bible. Commente ce que tu veux : Claude le lit à la séance suivante.</p>
 <div class="resume" id="resume"></div>
 <div id="persos"></div>
+</section>
+<section class="vue band" id="v-decisions">
+<h2>Décisions</h2>
+<p class="lecture">Toutes les décisions prises sur le projet (docs/DECISIONS.md), la plus récente en haut. Les plus anciennes sont dans l'onglet Archives.</p>
+<input class="chercher" type="search" data-chercher="liste-decisions" placeholder="Chercher un mot…" aria-label="Chercher dans les décisions">
+<div class="tete-liste"><span></span><button type="button" class="bouton" data-tout="liste-decisions">Tout ouvrir</button></div>
+<div class="longue" id="liste-decisions"></div>
+</section>
+<section class="vue band" id="v-archives">
+<h2>Archives</h2>
+<p class="lecture">Les anciennes demandes, décisions et l'historique (archives/ARCHIVES.md), rangés par partie.</p>
+<input class="chercher" type="search" data-chercher="liste-archives" placeholder="Chercher un mot…" aria-label="Chercher dans les archives">
+<div class="tete-liste"><span></span><button type="button" class="bouton" data-tout="liste-archives">Tout ouvrir</button></div>
+<div class="longue" id="liste-archives"></div>
 </section>
 </main>
 <script>
@@ -218,21 +258,24 @@ if (D.equipe) { const e = document.getElementById('lien-equipe'); e.href = D.equ
 
 // --- État du jeu ---
 // « Ce qui t'attend » : une ligne repliée par sorte (nombre, texte, lien) ; le détail se déplie.
-const ligneAttend = a => `<li><details><summary><span class="nb">${esc(a.nombre)}</span><span>${esc(a.texte)}</span>${a.lien ? `<a href="${esc(a.lien)}"${a.lien.startsWith('#') ? '' : ' target="_blank" rel="noopener"'}>Ouvrir →</a>` : '<span></span>'}</summary>
+const NOMS_SITES = {odyssey: 'Odyssey', choix: 'Choix', equipe: 'Équipe'};   // Le nom court de chaque site.
+let filtreSite = 'tout';   // Le filtre choisi dans « Ce qui t'attend ».
+const ligneAttend = a => `<li data-site="${esc(a.site || 'odyssey')}"><details><summary><span class="nb">${esc(a.nombre)}</span><span>${esc(a.texte)} <span class="site">${esc(NOMS_SITES[a.site] || 'Odyssey')}</span></span>${a.lien ? `<a href="${esc(a.lien)}"${a.lien.startsWith('#') ? '' : ' target="_blank" rel="noopener"'}>Ouvrir →</a>` : '<span></span>'}</summary>
   <ul>${(a.details || []).map(d => `<li>${esc(d)}</li>`).join('')}</ul></details></li>`;   // Le nombre, le texte, le lien, puis le détail.
 const dessinerAttend = (nouvelles) => {   // nouvelles = réponses de Claude pas encore ouvertes (calculé avec la base).
   const lignes = [...D.attend];   // Ce que le site a lu dans les fichiers.
-  if (nouvelles.length) lignes.unshift({nombre: nouvelles.length, texte: 'nouvelle(s) réponse(s) de Claude à lire', lien: '#' + nouvelles[0].vue,   // En premier : les réponses de Claude.
+  if (nouvelles.length) lignes.unshift({site: 'odyssey', nombre: nouvelles.length, texte: 'nouvelle(s) réponse(s) de Claude à lire', lien: '#' + nouvelles[0].vue,   // En premier : les réponses de Claude.
     details: nouvelles.map(n => n.titre)});   // Le titre de chaque note qui a une réponse neuve.
-  document.getElementById('attend').innerHTML = lignes.length ? lignes.map(ligneAttend).join('') : '<li class="vide">Rien ne t\'attend.</li>';   // Ou « Rien ne t'attend ».
+  const montrees = lignes.filter(a => filtreSite === 'tout' || (a.site || 'odyssey') === filtreSite);   // Le filtre par site.
+  document.getElementById('attend').innerHTML = montrees.length ? montrees.map(ligneAttend).join('') : '<li class="vide">Rien ne t\'attend.</li>';   // Ou « Rien ne t'attend ».
+  const compte = s => lignes.filter(a => s === 'tout' || (a.site || 'odyssey') === s).length;   // Combien par site.
+  document.getElementById('filtre-attend').innerHTML = ['tout', 'odyssey', 'choix', 'equipe'].map(s =>
+    `<button type="button" data-site="${s}" aria-pressed="${s === filtreSite}">${s === 'tout' ? 'Tout' : NOMS_SITES[s]} (${compte(s)})</button>`).join('');
+  dernieresNouvelles = nouvelles;   // Gardé pour redessiner au changement de filtre.
 };
+let dernieresNouvelles = [];
+document.getElementById('filtre-attend').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { filtreSite = b.dataset.site; dessinerAttend(dernieresNouvelles); } });
 dessinerAttend([]);   // D'abord sans la base (elle arrive après).
-// « Où en est Claude » : la ligne de Gemini, la dernière étape notée dans la reprise, la réserve.
-const C = D.claude;   // (Lu dans docs/REPRISE.md.)
-document.getElementById('claude').innerHTML = (C.tete ? `<p><b>${esc(C.tete)}</b> : ${esc(C.texte)}</p>` : '')   // La dernière étape.
-  + (C.attend ? `<p><b>Attend de toi :</b> ${esc(C.attend)}</p>` : '')   // Ce qui t'attend, d'après Claude.
-  + (C.gemini ? `<p><b>Gemini :</b> ${esc(C.gemini.replace(/^GEMINI[^:]*:\s*/, ''))}</p>` : '')   // Le quota de Gemini et son retour.
-  + `<p>${esc(C.reserve)}</p>`;   // La réserve de Claude.
 // Objectifs de la version en cours, avec leur état ; « Claude recommande… » quand tout est fait.
 const O = D.objectifs, MOTS = {'✅': 'fait', '🟡': 'fait selon Claude, à valider par toi', '🔨': 'en cours', '⬜': 'à faire', '❔': 'état pas encore noté'};   // L'état en mots.
 document.getElementById('objectifs-lecture').textContent = 'Version ' + O.version + (O.nom ? ' « ' + O.nom + ' »' : '') + ' : ce qu\'on doit pouvoir faire. '
@@ -299,15 +342,56 @@ const zoneDecision = (type, el) => `<form class="decider" data-type="${type}" da
   <input type="text" maxlength="300" placeholder="Un mot pour Claude (facultatif)" aria-label="Un mot pour Claude (facultatif)">
   <div class="rang">${ACTIONS[type].map(([a, t]) => `<button type="submit" class="bouton" value="${a}">${t}</button>`).join('')}</div>
   <p class="attente" data-attente="${esc(el.cle)}"></p><span class="etat"></span></form>`;
+const TYPES = {jeu: '🎮 Jeu', sites: '🌐 Sites', orga: '🗂️ Orga'};   // Le type de chaque étape ou idée (11/12).
 const dessinerListe = (id, type, liste) => {   // Dessine une liste repliée (étapes ou idées).
   document.getElementById(id).innerHTML = liste.length ? liste.map(el =>   // Une ligne repliée par élément, ou « Rien ».
-    `<details class="el ${el.etat}" data-cle="${esc(el.cle)}"><summary><span class="num">${type === 'etape' ? el.numero + '.' : '💡'}</span><span>${esc(titreCourt(el.html))}</span><span class="badge" data-badge="${esc(el.cle)}" hidden>⏳ en attente</span></summary>
+    `<details class="el ${el.etat}" data-cle="${esc(el.cle)}"><summary><span class="num">${type === 'etape' ? el.numero + '.' : '💡'}</span><span>${esc(titreCourt(el.html))} <span class="type">${TYPES[el.type] || ''}</span></span><span class="badge" data-badge="${esc(el.cle)}" hidden>⏳ en attente</span></summary>
     <div class="corps"><div>${el.html}</div>${zoneDecision(type, el)}${zoneCommentaire(el.cle, titreCourt(el.html))}</div></details>`).join('') : '<p class="vide">Rien pour l\'instant.</p>';
 };
 dessinerListe('etapes', 'etape', D.route.etapes);   // Les étapes.
 document.querySelector('#etapes > details.el')?.querySelector('summary .num')?.insertAdjacentHTML('afterend', '<span class="badge">▶ en cours</span>');   // La 1re étape : celle en cours.
 document.getElementById('importants').innerHTML = (D.route.importants || []).length ? `<div class="ajout" style="border-color:var(--or2)"><h3>⭐ Tes notes importantes (#*)</h3><ul>${D.route.importants.map(t => `<li>${t}</li>`).join('')}</ul></div>` : '';   // Les « #* » en tête.
 dessinerListe('idees', 'idee', D.route.idees);   // Les idées.
+// Filtre par type (11/12) : cache les lignes des autres types, dans les étapes et les idées.
+const filtreType = document.getElementById('filtre-type');
+const dessinerFiltreType = choisi => {
+  const tous = [...D.route.etapes, ...D.route.idees];   // Pour compter.
+  filtreType.innerHTML = ['tout', 'jeu', 'sites', 'orga'].map(s => `<button type="button" data-type="${s}" aria-pressed="${s === choisi}">${s === 'tout' ? 'Tout' : TYPES[s]} (${tous.filter(e => s === 'tout' || e.type === s).length})</button>`).join('');
+  [['etapes', D.route.etapes], ['idees', D.route.idees]].forEach(([id, liste]) => document.querySelectorAll('#' + id + ' > details.el').forEach((d, i) => { d.hidden = choisi !== 'tout' && liste[i].type !== choisi; }));
+};
+filtreType.addEventListener('click', e => { const b = e.target.closest('button'); if (b) dessinerFiltreType(b.dataset.type); });
+dessinerFiltreType('tout');
+// ④ Bacs à sable (11/12) : une ligne repliée par bac, avec ses boutons de décision.
+const ACTIONS_BAC = [['essai', '🧪 En essai'], ['fini', '✅ Fini'], ['retirer', '🗑️ Retirer']];
+document.getElementById('bacs').innerHTML = D.bacs.map(b => `<details class="el" data-cle="${esc(b.cle)}"><summary><span class="num">${esc(b.etat.split(' ')[0])}</span><span>${esc(b.nom)} <span class="type">${esc(b.acces)}</span></span><span class="badge" data-badge="${esc(b.cle)}" hidden>⏳ en attente</span></summary>
+  <div class="corps"><div>${esc(b.quoi)} · état : ${esc(b.etat)}</div><form class="decider" data-type="bac" data-element="${esc(b.cle)}" data-numero="0" data-nom="${esc(b.nom)}">
+  <input type="text" maxlength="300" placeholder="Un mot pour Claude (facultatif)" aria-label="Un mot pour Claude (facultatif)">
+  <div class="rang">${ACTIONS_BAC.map(([a, t]) => `<button type="submit" class="bouton" value="${a}">${t}</button>`).join('')}</div>
+  <p class="attente" data-attente="${esc(b.cle)}"></p><span class="etat"></span></form><div class="notes" data-notes="${esc(b.cle)}"></div></div></details>`).join('');
+// Onglets Décisions et Archives (11/12) : une ligne repliée par élément, rangées par partie, avec recherche.
+const dessinerLongue = (id, liste) => {
+  let groupe = null;
+  document.getElementById(id).innerHTML = liste.map(e => {
+    const tete = e.groupe !== groupe && e.groupe ? `<h3>${esc(e.groupe)}</h3>` : ''; groupe = e.groupe;   // Le titre de la partie, une fois.
+    return tete + `<details><summary><span>${esc(e.titre)}</span></summary>${e.html}</details>`;
+  }).join('') || '<p class="vide">Rien pour l\'instant.</p>';
+};
+dessinerLongue('liste-decisions', D.decisions);
+dessinerLongue('liste-archives', D.archives);
+document.querySelectorAll('[data-chercher]').forEach(c => c.addEventListener('input', () => {   // Recherche : cache ce qui ne contient pas le mot.
+  const mot = c.value.trim().toLowerCase();
+  document.querySelectorAll('#' + c.dataset.chercher + ' > details').forEach(d => { d.hidden = mot && !d.textContent.toLowerCase().includes(mot); if (mot && !d.hidden) d.open = true; });
+}));
+// « 📎 Citer » (11/12) : choisir un objectif, une version, une étape ou une idée ; c'est envoyé avec la note.
+const references = [
+  ...D.objectifs.liste.map(o => 'Objectif : ' + o.texte),
+  ...D.versions.map(v => 'Version ' + v.num + ' : ' + v.nom),
+  ...D.route.etapes.map(e => 'Étape ' + e.numero + ' : ' + titreCourt(e.html)),
+  ...D.route.idees.map(e => 'Idée : ' + titreCourt(e.html)),
+  ...D.bacs.map(b => 'Bac à sable : ' + b.nom)];
+document.querySelectorAll('[data-citer]').forEach(z => {
+  z.innerHTML = `<label>📎 Citer (facultatif) : <select><option value="">rien</option>${references.map(r => `<option>${esc(r.slice(0, 110))}</option>`).join('')}</select></label>`;
+});
 // « Tout ouvrir » / « Tout fermer » une liste.
 document.querySelectorAll('[data-tout]').forEach(b => b.addEventListener('click', () => {   // Chaque bouton « Tout ouvrir ».
   const ouvrir = b.textContent === 'Tout ouvrir';   // Ouvrir ou fermer ?
@@ -333,7 +417,7 @@ let base = null;
 const indispo = 'Enregistrement indisponible ici : écris-le dans la feuille de route.';
 const minuteur = setTimeout(() => { if (!base) formulaires().forEach(f => { f.querySelector('.etat').textContent = indispo; }); }, 10000);
 // Le nom lisible d'une décision (pour « en attente »).
-const LIBELLES = Object.fromEntries([...ACTIONS.etape, ...ACTIONS.idee]);   // action → texte du bouton.
+const LIBELLES = Object.fromEntries([...ACTIONS.etape, ...ACTIONS.idee, ...ACTIONS_BAC]);   // action → texte du bouton.
 const supprBouton = id => { const b = document.createElement('button'); b.type = 'button'; b.className = 'suppr-doc'; b.dataset.supprDoc = 'notes/' + id; b.textContent = '🗑️ Supprimer'; return b; };   // Bloc commun repondre.py.
 const montrerAttentes = docs => {   // Montre « en attente » sur ce qui n'est pas encore lu par Claude.
   document.querySelectorAll('.attente').forEach(z => { z.textContent = ''; });   // On efface d'abord.
@@ -341,7 +425,7 @@ const montrerAttentes = docs => {   // Montre « en attente » sur ce qui n'est 
   const acces = [];   // Les accès en attente.
   docs.filter(n => !n.lu).sort((a, b) => (a.quand || 0) - (b.quand || 0)).forEach(n => {   // Les notes non lues, dans l'ordre d'envoi.
     const quand = ' (envoyé le ' + (n.date || '?') + ')';   // Quand elle a été envoyée.
-    if (n.cle === 'etape' || n.cle === 'idee') {                       // Une décision sur une étape ou une idée.
+    if (n.cle === 'etape' || n.cle === 'idee' || n.cle === 'bac') {     // Une décision sur une étape, une idée ou un bac à sable.
       const z = document.querySelector(`[data-attente="${CSS.escape(n.element || '')}"]`);   // La zone de cet élément.
       if (z) { z.append('⏳ En attente : ' + (LIBELLES[n.action] || n.action) + quand + ' '); if (n.id) z.append(supprBouton(n.id), ' '); }   // Ce qui attend, et son « Supprimer ».
       const b = document.querySelector(`[data-badge="${CSS.escape(n.element || '')}"]`);   // Sa pastille sur la ligne repliée.
@@ -363,11 +447,12 @@ const montrerAttentes = docs => {   // Montre « en attente » sur ce qui n'est 
 const vueCle = n => 'odyssey-vu-' + n.id + '|' + (n.reponse_date || '');   // La clé de mémoire d'une réponse.
 const dejaVue = n => { try { return localStorage.getItem(vueCle(n)) === '1'; } catch (e) { return false; } };   // Vue ? (faux si le navigateur refuse.)
 const marquerVue = n => { try { localStorage.setItem(vueCle(n), '1'); } catch (e) {} };   // Retenir qu'elle est vue.
-const repOuvertes = new Set();   // Les réponses ouvertes : elles restent ouvertes quand la page se redessine.
-const NOMS_DECISION = {'etape': 'Décision sur l\'étape', 'idee': 'Décision sur l\'idée'};   // Pour le titre d'une décision.
+const repOuvertes = new Set();
+const zonesOuvertes = new Set();   // Les « Notes déjà traitées » ouvertes : elles le restent au redessin.   // Les réponses ouvertes : elles restent ouvertes quand la page se redessine.
+const NOMS_DECISION = {'etape': 'Décision sur l\'étape', 'idee': 'Décision sur l\'idée', 'bac': 'Décision sur le bac à sable'};   // Pour le titre d'une décision.
 const zoneDe = n => {   // Où afficher une note : sous l'élément commenté, l'ajout, ou la case du panneau.
   if (n.cle === 'ajout') return document.querySelector('#f-ajout .notes');   // Une idée ajoutée.
-  if (n.cle === 'etape' || n.cle === 'idee') return document.querySelector(`[data-notes="${CSS.escape(n.element || '')}"]`);   // Une décision : sous son élément.
+  if (n.cle === 'etape' || n.cle === 'idee' || n.cle === 'bac') return document.querySelector(`[data-notes="${CSS.escape(n.element || '')}"]`);   // Une décision : sous son élément.
   if ((n.cle || '').startsWith('acces-')) return document.querySelector('#panneau > [data-cle="acces"] .notes');   // Un accès accordé.
   if (n.cle === 'maj-testeurs') return document.querySelector('#panneau > [data-cle="maj-testeurs"] .notes');   // Une mise à jour des testeurs.
   return document.querySelector(`[data-notes="${CSS.escape(n.cle || '')}"]`);   // Un commentaire : sous son élément.
@@ -379,7 +464,8 @@ const montrerNotes = docs => {
   document.querySelectorAll('[data-notes], #f-ajout .notes, #panneau .notes').forEach(z => { z.innerHTML = ''; });   // On efface les notes affichées.
   document.querySelectorAll('.neuf').forEach(b => b.remove());   // Et les pastilles « nouvelle réponse ».
   const nouvelles = [];   // Les réponses pas encore ouvertes : [{vue, titre}].
-  docs.sort((a, b) => (a.quand || 0) - (b.quand || 0)).forEach(n => {
+  const anciennes = new Map();   // Zone → notes déjà traitées (repliées en bas, 11/12).
+  docs.sort((a, b) => (b.quand || 0) - (a.quand || 0)).forEach(n => {   // La plus récente en haut (11/12).
     const decision = !!n.action;   // Une décision (bouton) plutôt qu'un commentaire écrit.
     if (decision && !n.lu) return;   // Décision pas encore lue : déjà montrée « ⏳ En attente » à côté de ses boutons.
     const zone = zoneDe(n);
@@ -387,7 +473,20 @@ const montrerNotes = docs => {
     const p = document.createElement('div'); p.className = 'note';   // Le cadre de la note.
     const s = document.createElement('small'); s.textContent = (n.date || '') + (decision ? ' · ' + (n.titre || NOMS_DECISION[n.cle] || 'Décision') : '');   // La date (et ce qui a été décidé).
     p.append(s);
+    if (n.ref) { const r0 = document.createElement('span'); r0.className = 'ref'; r0.textContent = '📎 ' + n.ref; p.append(document.createElement('br'), r0, document.createElement('br')); }   // Ce qui est cité.
     if (n.texte) p.append(document.createTextNode(n.texte));   // Ce qu'Issouf a écrit.
+    if (n.doublon_de && !n.doublon_avis) {   // Claude pense que c'est un doublon (11/12) : Issouf confirme en un clic.
+      const d = document.createElement('div'); d.className = 'doublon';
+      d.append('🔁 Peut-être la même demande que : « ' + n.doublon_de + ' ». ');
+      [['fusionner', '✅ Oui, les réunir'], ['garder', '❌ Non, ce sont deux demandes']].forEach(([a, t]) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'bouton'; b.textContent = t;
+        b.addEventListener('click', () => { if (base) base.doc('notes/' + n.id).set({doublon_avis: a, lu: false}, {merge: true}); });   // Claude l'applique à la séance suivante.
+        d.append(b);
+      });
+      p.append(d);
+    } else if (n.doublon_avis && !n.lu) {
+      const d = document.createElement('div'); d.className = 'doublon'; d.textContent = '⏳ ' + (n.doublon_avis === 'fusionner' ? 'À réunir' : 'Gardées à part') + ' : Claude le fait à sa prochaine séance.'; p.append(d);
+    }
     if (n.reponse) {   // Claude a répondu : la réponse, repliée.
       const r = document.createElement('details'); r.className = 'rep';
       r.dataset.doc = 'notes/' + n.id; r.dataset.suite = JSON.stringify(n.suite || []); r.dataset.choix = JSON.stringify(n.choix_proposes || []);   // Pour « Répondre » (outils/repondre.py).
@@ -410,7 +509,18 @@ const montrerNotes = docs => {
       const e3 = document.createElement('span'); e3.className = 'statut'; e3.textContent = n.lu ? 'Lu, rangé' : '⏳ en attente de réponse'; p.append(e3);
       if (!n.lu && n.id) p.append(supprBouton(n.id));   // Pas encore lu : on peut le supprimer (bloc commun repondre.py).
     }
-    zone.append(p);
+    const neuve = n.reponse && (!dejaVue(n) || repOuvertes.has(n.id));   // Réponse pas encore lue (ou ouverte en ce moment) : reste en haut.
+    if (n.lu && !neuve) {   // Déjà traitée et lue : rangée dans « Notes déjà traitées » (repliée).
+      if (!anciennes.has(zone)) anciennes.set(zone, []);
+      anciennes.get(zone).push(p);
+    } else zone.append(p);
+  });
+  anciennes.forEach((liste, zone) => {   // En bas de chaque zone : les notes déjà traitées, repliées.
+    const d = document.createElement('details'); d.className = 'anciennes';
+    d.open = zonesOuvertes.has(zone.dataset.notes || zone.closest('[id]')?.id || '');   // Ouverte avant : le reste.
+    const s2 = document.createElement('summary'); s2.textContent = '📁 ' + liste.length + ' note(s) déjà traitée(s)';
+    d.append(s2, ...liste); zone.append(d);
+    d.addEventListener('toggle', () => { const k = zone.dataset.notes || zone.closest('[id]')?.id || ''; d.open ? zonesOuvertes.add(k) : zonesOuvertes.delete(k); });
   });
   document.querySelectorAll('nav a[href^="#"]').forEach(a => {   // Le nombre de réponses neuves dans chaque onglet.
     const nb = nouvelles.filter(x => '#' + x.vue === a.getAttribute('href')).length;
@@ -436,8 +546,9 @@ document.addEventListener('submit', e => {
   const quand = Date.now(), date = new Date().toLocaleString('fr-FR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});   // L'heure de l'envoi.
   const page = f.closest('.vue').id.slice(2);
   bouton.disabled = true; etat.textContent = 'Envoi…';   // Pas deux envois à la fois.
-  base.doc('notes/' + f.dataset.cle + '-' + quand).set({page, cle: f.dataset.cle, titre: f.dataset.titre, texte, date, quand, lu: false})
-    .then(() => { zone.value = ''; etat.textContent = '✓ Envoyé : Claude le lira.'; })
+  const choixRef = f.querySelector('[data-citer] select'), ref = choixRef ? choixRef.value : '';   // Ce qui est cité (11/12).
+  base.doc('notes/' + f.dataset.cle + '-' + quand).set({page, cle: f.dataset.cle, titre: f.dataset.titre, texte, date, quand, lu: false, ...(ref ? {ref} : {})})
+    .then(() => { zone.value = ''; if (choixRef) choixRef.value = ''; etat.textContent = '✓ Envoyé : Claude le lira.'; })
     .catch(() => { etat.textContent = 'Envoi impossible : réessaie plus tard.'; })   // Raté.
     .finally(() => { bouton.disabled = false; });   // Le bouton revient.
 });
@@ -460,7 +571,7 @@ document.addEventListener('submit', e => {
   const el = f.closest('details'), mot = f.querySelector('input');   // L'élément et le mot facultatif.
   const quoi = el.querySelector('.corps > div').textContent.trim();     // Le texte exact de l'étape ou de l'idée.
   envoyerDecision(type, {element: f.dataset.element, numero: +f.dataset.numero, quoi, action,   // Envoi : clé de l'élément, numéro, texte exact, action.
-    titre: (type === 'etape' ? 'Étape ' : 'Idée ') + f.dataset.numero + ' : ' + LIBELLES[action], texte: mot.value.trim()},   // Un titre lisible et le mot.
+    titre: type === 'bac' ? 'Bac à sable « ' + f.dataset.nom + ' » : ' + LIBELLES[action] : (type === 'etape' ? 'Étape ' : 'Idée ') + f.dataset.numero + ' : ' + LIBELLES[action], texte: mot.value.trim()},   // Un titre lisible et le mot.
     f.querySelector('.etat'), bouton).then(ok => { if (ok) mot.value = ''; });   // Envoyé : le champ se vide.
 });
 // Le panneau : 1er clic = « Sûr ? », 2e clic = envoi (pas de fenêtre de confirmation ici).
@@ -481,7 +592,7 @@ document.getElementById('panneau').addEventListener('click', e => {   // Les 3 b
 });
 
 // --- Les onglets ---
-const vues = ['jeu', 'route', 'histoire'];
+const vues = ['jeu', 'route', 'histoire', 'decisions', 'archives'];
 const montrer = () => {
   const v = vues.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'jeu';
   vues.forEach(n => document.getElementById('v-' + n).classList.toggle('ici', n === v));
