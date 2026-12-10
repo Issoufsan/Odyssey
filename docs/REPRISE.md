@@ -1,5 +1,7 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **10/12 (fait)** : économies Gemini (tests_court.bat, réflexion plus basse, règles ÉCONOMIE dans GEMINI.md, coût par tâche dans outils/gemini_couts.csv). Gemini : 13 % de la semaine (remise 15/12 23:37). À vérifier à la prochaine tâche : le coût baisse-t-il ?
+
 - **10/12 (fait)** : fenêtre de Jouer redessinée (grand titre ODYSSEY au 1er lancement, couleurs, touche avant de lancer si quelque chose est à lire) ; vue dans une vraie fenêtre Windows. Linux : pas vu sur un vrai Linux.
 
 - **10/12 (MODE DUO, fait)** : blocage par version (`outils/acces.py`, `Acces.bat/.sh`), boutons qui se mettent à jour eux-mêmes, écran « Nouvelle version » seulement si du nouveau pour le testeur. Essayé dans une copie à part (blocage, clé, écran). Pas encore vu sur le vrai PC d'un testeur : la VM d'Issouf (compte `testeur`) le montrera. Pour essayer le blocage : `python outils/acces.py version 0.2 --aussi testeur` (⚠️ passe vraiment le jeu en 0.2).

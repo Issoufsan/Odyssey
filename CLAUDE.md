@@ -20,7 +20,8 @@ RPG 2D pixel art (Godot 4.7.2, GDScript). L'utilisateur est débutant et parle f
 
 ## Collaboration avec Gemini (pour garder les tokens de Claude)
 Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `docs/workflow_claude_gemini.md`.
-- Commande : `sh outils/gemini.sh "tâche" [niveau] [mode]`. Niveaux : `rapide` (lire, petite correction), `precis` (bug, tests), `gros` (nouvelle fonction, remaniement), `orchestre` (longue tâche multi-fichiers). Mode `plan` = lecture seule, `accept-edits` = modifie.
+- Commande : `sh outils/gemini.sh "tâche" [niveau] [mode]`. Niveaux (10/12 : Hydrogen seulement) : `rapide` = low (lire, textes, petite correction ; par défaut), `precis` = medium (bug, tests, code répétitif), `gros` = high (rare : découper plutôt). Mode `plan` = lecture seule, `accept-edits` = modifie.
+- **Économiser Gemini (10/12)** : chaque étape relit toute sa conversation, comme Claude sans /clear. Donc : **une tâche = un seul but** (plusieurs petites tâches plutôt qu'une grosse) ; donner les fichiers ET les fonctions ou lignes, et recopier dans la tâche les décisions utiles (au lieu de « lis DECISIONS.md ») ; jamais de chasse ouverte (« cherche les bugs ») ; captures et images : 3 au plus, seulement si besoin. Ses tests : `outils\tests_court.bat` (n'affiche que les échecs). Coût de chaque tâche : `outils/gemini_couts.csv`.
 - `GEMINI.md` = son system prompt (chargé tout seul) : la tâche ne contient que **BUT / FICHIERS / INTERDIT / FINI QUAND**, en phrases courtes.
 - Sécurité du script : bac à sable d'Antigravity (écrit seulement dans le projet), Godot autorisé, `git commit/push/reset/checkout` interdits.
 - À déléguer : tâches de code isolées, corrections ciblées, tests, analyses, travail répétitif. À garder : architecture, histoire, décisions, revue.

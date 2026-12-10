@@ -1,11 +1,12 @@
 #!/bin/sh
 # gemini.sh : Claude confie une tâche à Gemini (CLI Antigravity « agy »), sans fenêtre.
 # Utilisation : outils/gemini.sh "la tâche" [niveau] [mode]
-#   niveau : rapide    = Hydrogen medium (lire, chercher, petite correction)       [par défaut]
-#            precis    = Hydrogen high   (bug ciblé, correction de tests)
-#            gros      = Carbon high     (nouvelle fonction, gros remaniement, sécurité)
-#            orchestre = Orchestrator Neon (longue tâche multi-fichiers : Neon planifie, Hydrogen exécute)
-#            (ou un nom exact de « agy models »)
+#   niveau : rapide    = Hydrogen low    (lire, chercher, petite correction, textes)  [par défaut]
+#            precis    = Hydrogen medium (bug ciblé, correction de tests, code répétitif)
+#            gros      = Hydrogen high   (nouvelle fonction, gros remaniement) : à éviter, découper plutôt
+#            (ou un nom exact de « agy models » ; le 10/12 il ne reste que Hydrogen low / medium / high / xhigh)
+#   ÉCONOMIE (10/12) : le niveau = la réflexion de Gemini (ses « thinking tokens ») ; avant, presque tout partait
+#   en « high ». Une tâche = un seul but : chaque étape de Gemini relit toute la conversation (comme Claude sans /clear).
 #   durée  : 4e argument facultatif, en minutes (par défaut : rapide 10, precis 25, gros 40, orchestre 60)
 #   mode   : plan = lecture seule (analyse) ; accept-edits = peut modifier les fichiers (par défaut)
 # Les règles permanentes de Gemini (son « system prompt ») sont dans GEMINI.md, chargé automatiquement :
@@ -15,10 +16,9 @@ PROJET="C:/Users/Sanogo/Desktop/Workspace/projects/Odyssey"   # dossier autoris�
 TACHE="$1"                                               # la tâche donnée par Claude
 # DÉLAIS (décidés le 08/12 : ne pas attendre Gemini pour rien) : durée maximum selon le niveau.
 case "${2:-rapide}" in                                   # niveau -> vrai nom du modèle et durée maximum (minutes)
-	rapide)    MODELE="gemini-4-hydrogen-medium"; DUREE=10 ;;
-	precis)    MODELE="gemini-4-hydrogen-high"; DUREE=25 ;;
-	gros)      MODELE="gemini-4-carbon-high"; DUREE=40 ;;
-	orchestre) MODELE="gemini-pro-orchestrator-neon"; DUREE=60 ;;
+	rapide)    MODELE="gemini-4-hydrogen-low"; DUREE=10 ;;
+	precis)    MODELE="gemini-4-hydrogen-medium"; DUREE=20 ;;
+	gros|orchestre) MODELE="gemini-4-hydrogen-high"; DUREE=30 ;;   # (Carbon et Orchestrator n'existent plus, 10/12.)
 	*)         MODELE="$2"; DUREE=25 ;;                  # un nom exact donné tel quel
 esac
 DUREE="${4:-$DUREE}"                                     # 4e argument (facultatif) : une autre durée en minutes
@@ -51,8 +51,16 @@ if [ -n "$MINI" ] && [ "$MINI" -lt 5 ]; then             # presque plus rien : o
 fi
 # Lancement : $DUREE minutes maximum (selon le niveau) ; le flux détaillé passe par gemini_suivi.py (journal, chien de garde, réponse finale)
 # Codes de sortie : 0 fini ; 1 erreur (ou délai dépassé) ; 2 quota épuisé ; 3 Gemini bloqué (10 min sans signe de vie)
-agy -p "$TACHE" --model "$MODELE" --mode "$MODE" --settings "$REGLAGES" --print-timeout "$((DUREE * 60))s" --sandbox --output-format stream-json 2>&1 | tee outils/gemini_flux_brut.jsonl | python outils/gemini_suivi.py "$JOURNAL" "$MODELE"
+agy -p "$TACHE" --disable-slash-commands --model "$MODELE" --mode "$MODE" --settings "$REGLAGES" --print-timeout "$((DUREE * 60))s" --sandbox --output-format stream-json 2>&1 | tee outils/gemini_flux_brut.jsonl | python outils/gemini_suivi.py "$JOURNAL" "$MODELE"
 CODE=$?                                                   # comment la tâche s'est terminée
+# COÛT de chaque tâche, pour suivre les économies (10/12) : date, niveau, jetons lus, écrits, réflexion, relus (cache), quota après.
+python -c "import json,sys,datetime
+u={}
+for l in open('outils/gemini_flux_brut.jsonl',encoding='utf-8',errors='ignore'):
+    try: d=json.loads(l)
+    except ValueError: continue
+    if d.get('event')=='result': u=d.get('result',d).get('usage',{}) or d.get('usage',{})
+print(';'.join([datetime.datetime.now().strftime('%d/%m %H:%M'),sys.argv[1]]+[str(u.get(k,'?')) for k in ('input_tokens','output_tokens','thinking_tokens','cache_read_tokens','total_tokens')]))" "${2:-rapide}" >> outils/gemini_couts.csv 2>/dev/null
 echo "$(date +%H:%M:%S)  📊 Quota Gemini après la tâche : $(agy usage 2>/dev/null | grep "Gemini Models" | awk -F'	' '{print $2": "$3}' | tr '
 ' ' ')" >> "$JOURNAL"
 exit $CODE
