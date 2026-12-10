@@ -101,7 +101,9 @@ def mettre_a_jour_rapports(donnees: dict) -> None:
         if bienvenu:                                              # Fermés par l'équipe : son avis compte encore.
             haut += ["**✅ Déjà validé par l'équipe, ton avis compte** (essaie si tu veux) :"] + ["- " + r["num"] + " " + r["quoi"] for r in bienvenu] + [""]
         act = donnees.get("activite", {}).get(qui)                # Nouveau testeur, ou zones reprises ?
-        if act and act.get("nouveau"):
+        if act and act.get("pause_forcee"):                       # Mis en pause par l'équipe (10/12).
+            haut += ["⏸️ **Tu es en pause** : tes zones sont libres pour l'instant. Tu peux toujours envoyer un rapport.", ""]
+        elif act and act.get("nouveau"):
             haut += ["👋 **Bienvenue !** Tes zones arrivent après ton premier rapport. En attendant, teste ce que tu veux parmi les **zones libres** (liste dans `TABLEAU_EQUIPE.html`).", ""]
         elif act and act["retirees"] and act["jours"] >= 7:
             haut += [f"⏸️ **Pas de rapport depuis {act['jours']} jours** : " + ("tu es **en pause**" if act["pause"] else "des zones t'ont été reprises")
@@ -209,30 +211,56 @@ def date_envoi(qui: str):
     return datetime.date.fromisoformat(iso) if iso else None
 
 
+# --- Statuts et droits (10/12) : section « 👥 STATUTS ET DROITS » de TABLEAU_EQUIPE.md, réglée depuis le site d'Issouf ---
+DROITS = {"fermer": "Peut fermer les bugs des autres", "zones+": "Plus de 3 zones", "acces": "Nouvelle version même sans rapport"}   # Code → nom lisible.
+ZONES_SANS_LIMITE = 99                              # Droit « zones+ » : plus de limite de 3 zones.
+
+
+# Lit le tableau des statuts : {prénom: {"statut", "force" (confirmé forcé), "droits": [codes]}}.
+def lire_statuts(md: str) -> dict:
+    if "## 👥 STATUTS ET DROITS" not in md:                         # Pas encore de section : tout le monde au calcul automatique.
+        return {}
+    statuts = {}
+    for c in tableau(md, "## 👥 STATUTS ET DROITS"):
+        if len(c) >= 4 and texte(c[0]):                              # Une ligne complète : Prénom | Statut | Confirmé forcé | Droits.
+            droits = [d.strip() for d in texte(c[3]).split(",") if d.strip() in DROITS]   # Seulement les codes connus.
+            statuts[texte(c[0])] = {"statut": texte(c[1]) or "Testeur", "force": texte(c[2]).lower() == "oui", "droits": droits}
+    return statuts
+
+
 # Calcule les zones de chacun cette semaine. Rend (zones, activite, libres) :
 #   zones    = {prénom: [zones]} (une zone reçue porte « recue_de » et « raison ») ;
 #   activite = {prénom: {"jours": sans rapport, "retirees": [{"quoi", "vers"}], "pause": bool, "garde": bool}}.
-def repartir(zones: dict, garder: list, aujourdhui=None) -> tuple:
+# statuts (10/12) : « En pause » ou « Retiré » = toutes ses zones partent ; droit « zones+ » = plus de limite de 3.
+def repartir(zones: dict, garder: list, aujourdhui=None, statuts=None) -> tuple:
     aujourdhui = aujourdhui or datetime.date.today()
+    statuts = statuts or {}                                          # Sans tableau des statuts : la règle normale.
     testeurs = [q for q in zones if q != "Issouf"]                  # Issouf organise : il ne perd ni ne reçoit rien.
     envoi = {q: date_envoi(q) for q in testeurs}                     # Le jour de son dernier rapport (None : jamais).
     jours = {q: (aujourdhui - max(envoi[q] or DEBUT_COMPTE, DEBUT_COMPTE)).days for q in testeurs}
+    statut = {q: statuts.get(q, {}).get("statut", "") for q in testeurs}   # « En pause », « Retiré »… (vide = rien de forcé).
+    maxi = {q: ZONES_SANS_LIMITE if "zones+" in statuts.get(q, {}).get("droits", []) else MAX_ZONES for q in testeurs}   # Sa limite de zones.
     activite, nouvelles, a_donner, libres = {}, {q: [dict(z) for z in zs] for q, zs in zones.items()}, [], []
     for q in testeurs:
         garde, nouveau = q in garder, envoi[q] is None               # Nouveau = jamais envoyé de rapport (09/12).
         n = len(nouvelles[q])
-        if nouveau:                                                  # Ses zones arrivent après son 1er rapport.
+        if statut[q] in ("Retiré", "En pause"):                      # Décision de l'équipe : toutes ses zones partent.
+            perte = n
+            raison = f"{q} a quitté l'équipe" if statut[q] == "Retiré" else f"{q} est en pause"
+        elif nouveau:                                                # Ses zones arrivent après son 1er rapport.
             perte, raison = n, f"{q} n'a pas encore envoyé son premier rapport"
         else:
             perte = 0 if garde else (n if jours[q] >= 21 else min(jours[q] // 7, max(n - 1, 0)))   # Combien il en perd.
             raison = f"pas de rapport de {q} depuis {jours[q]} jours"
-        trop = max(0, n - perte - MAX_ZONES)                         # Au plus 3 zones par testeur.
+        trop = max(0, n - perte - maxi[q])                           # Au plus 3 zones par testeur (sauf droit « zones+ »).
         retirees = nouvelles[q][n - perte - trop:]                   # Les dernières de sa liste.
         nouvelles[q] = nouvelles[q][:n - perte - trop]
-        activite[q] = {"jours": jours[q], "retirees": [], "pause": not nouveau and perte > 0 and perte == n, "garde": garde, "nouveau": nouveau}
+        forcee = statut[q] in ("Retiré", "En pause")                 # Pause ou retrait décidés par l'équipe.
+        activite[q] = {"jours": jours[q], "retirees": [], "pause": forcee or (not nouveau and perte > 0 and perte == n), "garde": garde,
+                       "nouveau": nouveau and not forcee, "pause_forcee": statut[q] == "En pause", "retire": statut[q] == "Retiré"}
         a_donner += [(q, z, raison if k < perte else f"{q} a déjà {MAX_ZONES} zones") for k, z in enumerate(reversed(retirees))]
     for de, z, raison in a_donner:                                   # Chaque zone retirée va au plus actif qui a de la place.
-        actifs = [q for q in testeurs if jours[q] < 7 and not activite[q]["nouveau"] and not activite[q]["pause"] and len(nouvelles[q]) < MAX_ZONES and q != de]
+        actifs = [q for q in testeurs if jours[q] < 7 and not activite[q]["nouveau"] and not activite[q]["pause"] and len(nouvelles[q]) < maxi[q] and q != de]
         vers = min(actifs, key=lambda q: (jours[q], len(nouvelles[q]))) if actifs else ""
         activite[de]["retirees"].append({"quoi": z["quoi"], "vers": vers or "libre"})
         if vers:
@@ -305,6 +333,7 @@ def lire() -> dict:
     for r in journal:
         r["detail"] = detail_ticket(r["num"], r["par"])           # Le texte complet du ticket, s'il est retrouvé.
     return {
+        "statuts": lire_statuts(md),                               # Statuts et droits (10/12).
         "zones": zones, "rotation": rotation, "a_tester": a_tester, "temps": {q: temps_de_jeu(q) for q in [*zones, "Issouf"]},
         "version": version.group(1) if version else "", "journal": journal,
         "version_jeu": version_jeu(), "versions_testeurs": {q: version_testeur(q) for q in zones},
@@ -339,8 +368,12 @@ def main() -> None:
     m = re.search(r"\*\*Garder ses zones :\*\* ?([^\n]*)", md)
     garder = [x.strip() for x in m.group(1).split(",") if x.strip() and x.strip() != "personne"] if m else []
     donnees["zones_prevues"] = donnees["zones"]                    # La répartition écrite (avant les retraits).
-    donnees["zones"], donnees["activite"], donnees["libres"] = repartir(donnees["zones"], garder)   # Celle de cette semaine.
+    donnees["zones"], donnees["activite"], donnees["libres"] = repartir(donnees["zones"], garder, statuts=donnees["statuts"])   # Celle de cette semaine.
+    for qui, st in donnees["statuts"].items():                     # Un testeur Retiré disparaît des cartes (ses tickets restent au journal).
+        if st["statut"] == "Retiré":
+            donnees["zones"].pop(qui, None)
     donnees["garder"] = garder
+    donnees["droits_noms"] = DROITS                                # Les noms lisibles des droits, pour la page.
     guides = lire_guides()
     mettre_a_jour_rapports(donnees)                       # Le détail des tâches dans le fichier de chaque testeur.
     mettre_a_jour_rapports(dict(donnees, zones={c: [] for c in CACHES}, activite={c: {"nouveau": True} for c in CACHES}))   # Les cachés : vus comme un nouveau testeur.

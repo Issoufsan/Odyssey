@@ -52,6 +52,22 @@ Pour y aller : la touche indiquée, ou le terminal (`²`) puis `aller bac <nom>`
 
 ---
 
+## 👥 STATUTS ET DROITS
+
+Tenu par l'équipe. **Statut** : Nouveau (pas encore de rapport) → Testeur → Confirmé (tout seul dès **5 points pris en compte**, sans les doublons) ; Chef d'équipe (un seul à la fois : il aide les nouveaux et repère les doublons) ; En pause ; Retiré (n'apparaît plus sur les cartes ni au classement, ses tickets restent).
+**Confirmé forcé** : « oui » = confirmé sans attendre les 5 points ; « – » = calcul automatique.
+**Droits** : `fermer` = peut vérifier et fermer les bugs 🔍 des autres ; `zones+` = peut avoir plus de 3 zones ; `acces` = reçoit la nouvelle version même sans rapport ; « – » = aucun.
+
+| Prénom | Statut | Confirmé forcé | Droits |
+|---|---|---|---|
+| Yanis | Testeur | – | – |
+| Denis | Nouveau | – | – |
+| Nassim | Nouveau | – | – |
+| Abd | Testeur | – | – |
+| Widdy | Nouveau | – | – |
+
+---
+
 ## 🧪 À TESTER (version du 10/12)
 - **Yanis** : F4, lance un combat contre un seul monstre → le héros et le monstre sont **face à face**, à la même hauteur (ton point #1 : ton avis compte).
 - **Abd** : F3, touche ², tape `vitesse 2`, `vitesse 3`, `vitesse 4`, puis `vitesse 1` → compare la marche quand tu relâches la touche (ton point #7).

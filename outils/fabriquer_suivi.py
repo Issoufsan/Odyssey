@@ -137,14 +137,16 @@ def partie(texte: str, debut: str) -> str:
 
 
 # Les éléments d'une liste Markdown : chaque ligne « - » ou « 1. » collée à gauche, avec ses sous-lignes.
-def elements(texte: str) -> list:
+# Avec numeros=True : des paires (numéro écrit devant, ou "" pour « - » ; texte).
+def elements(texte: str, numeros: bool = False) -> list:
     liste = []
     for ligne in texte.splitlines():
-        if re.match(r"^(- |\d+\. )", ligne):                       # Nouvel élément.
-            liste.append(re.sub(r"^(- |\d+\. )", "", ligne))
+        m = re.match(r"^(?:- |(\d+)\. )", ligne)                    # Nouvel élément (avec son numéro s'il en a un).
+        if m:
+            liste.append([m.group(1) or "", ligne[m.end():]])      # Le numéro et le texte sans « - » ni « 1. ».
         elif liste and ligne.startswith((" ", "\t")) and ligne.strip():
-            liste[-1] += "\n" + ligne                               # Sous-ligne de l'élément.
-    return liste
+            liste[-1][1] += "\n" + ligne                            # Sous-ligne de l'élément.
+    return [tuple(el) for el in liste] if numeros else [el[1] for el in liste]   # Paires, ou textes seuls (comme avant).
 
 
 # Une clé courte et stable pour un élément (sert à ranger ses commentaires dans la base).
@@ -153,17 +155,47 @@ def cle(prefixe: str, texte: str) -> str:
     return prefixe + "-" + propre.strip("-")[:40]
 
 
-# Étapes et idées de OBJECTIF_V1.md, prêtes pour la page (clé, état, texte en HTML).
+# Les marques posées par les boutons de décision du site (outils/appliquer_projet.py), au début d'une étape ou d'une idée :
+# « ⏸️ **En pause** (10/12) : », « ⏸️ **Plus tard** (10/12) : », « ❌ **Non** (10/12) : », « 🎨 **Maquettes demandées** (10/12) : ».
+MARQUES = {"pause": "⏸️ **En pause**", "plustard": "⏸️ **Plus tard**", "non": "❌ **Non**", "maquettes": "🎨 **Maquettes demandées**"}
+RE_MARQUE = re.compile(r"^(?:" + "|".join(re.escape(m) for m in MARQUES.values()) + r") \(\d\d/\d\d\) : ")   # Une marque et sa date.
+
+
+# Le texte d'un élément sans ses marques de décision ni ses signes d'état : sa clé ne change pas quand on le décide.
+def texte_pour_cle(el: str) -> str:
+    return re.sub(r"[*✅🔨⬜💬]", "", RE_MARQUE.sub("", el.lstrip()))
+
+
+# L'état d'un élément d'après son début : fait, en cours, en pause / plus tard, refusé, maquettes, ou à faire.
+def etat_de(el: str) -> str:
+    m = RE_MARQUE.match(el.lstrip())                               # Une décision prise sur le site ?
+    if m:
+        return next(n for n, marque in MARQUES.items() if m.group(0).startswith(marque))
+    return "fait" if el.lstrip().startswith("✅") else "encours" if el.lstrip().startswith("🔨") else "afaire"
+
+
+# Étapes et idées de OBJECTIF_V1.md, prêtes pour la page (clé, numéro, état, titre court, texte en HTML).
 def lire_route() -> dict:
     texte = lire(RACINE / "docs" / "OBJECTIF_V1.md")
     def ranger(prefixe, liste):
         sortie = []
-        for el in liste:
-            etat = "fait" if el.lstrip().startswith("✅") else "encours" if el.lstrip().startswith("🔨") else "afaire"
-            sortie.append({"cle": cle(prefixe, re.sub(r"[*✅🔨⬜💬]", "", el)), "etat": etat, "html": en_html(el)})
+        for rang, (num, el) in enumerate(liste, 1):
+            sortie.append({"cle": cle(prefixe, texte_pour_cle(el)), "etat": etat_de(el), "html": en_html(el),
+                           "numero": int(num) if num else rang})       # Le numéro écrit (étapes) ou la place (idées).
         return sortie
-    return {"etapes": ranger("etape", elements(partie(texte, "## ⏭️ PROCHAINES ÉTAPES"))),
-            "idees": ranger("idee", elements(partie(texte, "## 💡 IDÉES")))}
+    return {"etapes": ranger("etape", elements(partie(texte, "## ⏭️ PROCHAINES ÉTAPES"), numeros=True)),
+            "idees": ranger("idee", elements(partie(texte, "## 💡 IDÉES"), numeros=True))}
+
+
+# La version suivante (0.1.4 → 0.2), lue dans VERSION.txt (ligne « jeu=0.1.4 »).
+def version_suivante() -> str:
+    m = re.search(r"^jeu=(\d+)\.(\d+)", lire(RACINE / "VERSION.txt"), re.M)
+    return f"{m.group(1)}.{int(m.group(2)) + 1}" if m else ""
+
+
+# Les prénoms des testeurs (rapports/<prénom>.md), sans Issouf ni le compte caché « testeur ».
+def prenoms_testeurs() -> list:
+    return [f.stem.capitalize() for f in sorted((RACINE / "rapports").glob("*.md")) if f.stem not in ("issouf", "testeur")]
 
 
 # Le détail de la version en cours (« En ce moment ») et les règles pour passer à la suivante.
@@ -209,6 +241,8 @@ def fabriquer() -> None:
         "details": lire_details_versions(),
         "persos": lire_personnages(),
         "resume": en_html(lire(RACINE / "outils" / "odyssey_donnees" / "resume_histoire.md")),
+        "suivante": version_suivante(),                            # Pour le bouton « Passer à la version 0.X ».
+        "prenoms": prenoms_testeurs(),                             # Pour le bouton « Accorder l'accès à … ».
         "choix": LIEN_CHOIX,
         "equipe": LIEN_EQUIPE,
     }
