@@ -34,3 +34,8 @@ outils/equipe_site/
 # Clés d'accès des testeurs bloqués et leurs fichiers Mettre_a_jour (outils/acces.py) : jamais sur GitHub.
 outils/acces_cles.json
 outils/acces_fichiers/
+
+# Gemini : adresse du compte principal et son dernier quota (outils/gemini_compte.sh) : sur ce PC seulement.
+outils/gemini_compte_principal.txt
+outils/gemini_principal.txt
+outils/gemini_couts.csv

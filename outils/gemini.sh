@@ -43,6 +43,7 @@ fi
 QUOTA=$(agy usage 2>/dev/null | grep "Gemini Models" | awk -F'	' '{print $2": "$3}' | tr '
 ' ' ')   # ex. « Weekly Limit Remaining: 82% Five Hour Limit Remaining: 32% »
 echo "$(date +%H:%M:%S)  📊 Quota Gemini restant : $QUOTA" >> "$JOURNAL"
+echo "$(date +%H:%M:%S)  👤 $(sh outils/gemini_compte.sh | head -1)" >> "$JOURNAL"   # Compte principal ou secondaire (10/12).
 MINI=$(agy usage 2>/dev/null | grep "Gemini Models" | grep -o "[0-9]*%" | tr -d '%' | sort -n | head -1)   # le plus bas des deux
 if [ -n "$MINI" ] && [ "$MINI" -lt 5 ]; then             # presque plus rien : on ne lance pas
 	echo "$(date +%H:%M:%S)  🛑 QUOTA GEMINI PRESQUE ÉPUISÉ ($MINI %) : tâche NON lancée." >> "$JOURNAL"

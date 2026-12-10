@@ -18,7 +18,7 @@ echo "--- Rapports arrivés depuis le début de ce script :"
 git diff --stat "$AVANT" HEAD -- rapports/ rapports_medias/ | tail -15   # Les fichiers de testeurs qui ont changé.
 
 echo "=== 3. GEMINI ==="
-agy usage 2>&1 | head -5                                          # Quota de la semaine et heure de remise à zéro (UTC : ajouter 1 h).
+sh outils/gemini_compte.sh                                       # Quel compte Gemini (PRINCIPAL ou secondaire), son quota et sa remise à zéro (UTC : ajouter 1 h).
 
 echo "=== 4. NOTES #* EN ATTENTE ==="
 grep -rn "#\*" --include=*.md . 2>/dev/null \
