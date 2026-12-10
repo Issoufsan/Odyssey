@@ -91,6 +91,15 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 
 | N° | Signalé le | Version | Zone | Par | Gravité | Ce qui a été signalé | Pris en compte par | Le | État |
 |---|---|---|---|---|---|---|---|---|---|
+| #18 | 11/12 | v0.1.4 | Combat | Issouf | 🟠 | Après un combat, la barre d'endurance disparaît et la fatigue ne marche plus, jusqu'au redémarrage | Claude | 11/12 | ⬜ validé, à faire |
+| #17 | 10/12 | v0.1.4 | Pousser / porter | Issouf | 🟠 | En portant un objet, l'endurance s'épuise mais le héros continue à marcher | Claude | 11/12 | ⬜ validé, à faire |
+| #16 | 10/12 | v0.1.4 | Pousser / porter | Issouf | 🟠 | L'objet porté ne suit pas le héros quand il se déplace | Claude | 11/12 | ⬜ validé, à faire |
+| 💡#15 | 10/12 | v0.1.4 | Tout le jeu | Issouf | 🟢 | À l'arrêt, un appui court sur ZQSD devrait seulement tourner le héros, pas le faire marcher | Claude | 11/12 | ⬜ validé, à faire |
+| #14 | 10/12 | v0.1.4 | Pousser / porter | Issouf | 🟢 | Les objets (une pierre aussi) ont l'air de flotter | Claude | 11/12 | ⬜ validé, à faire |
+| #13 | 10/12 | v0.1.4 | Tout le jeu | Issouf | 🟠 | La touche pour courir semble rester enfoncée : le héros court tout seul et vide son endurance | Claude | 11/12 | ⬜ validé, à faire |
+| 💡#12 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Journal vide : retirer le texte après « Aucune » et mieux placer « aucune quête pour le moment » (maquettes) | Claude | 11/12 | ⬜ validé, à faire |
+| 💡#11 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Fermer le menu Tab au deuxième appui | Claude | 11/12 | ⬜ validé, à faire |
+| #10 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Le menu Tab n'utilise pas toute la place libre de l'écran | Claude | 11/12 | ⬜ validé, à faire |
 | 💡#9 | 10/12 | v0.1.4 | Combat | Issouf | 🟠 | L'écran de combat est à revoir : style, position, taille, détails trop grands, animations (le menu des attaques est bien) | Claude | 10/12 | 🔨 maquettes en cours (site des choix) |
 | 💡#8 | 09/12 | avant 0.1 | Combat | Abd | 🟠 | Système de puissance : au niveau 1, il bat un monstre de niveau 2 en quelques coups | Claude | 10/12 | ⏸️ gardé pour l'équilibrage des combats (plus tard) |
 | 💡#7 | 09/12 | avant 0.1 | Tout le jeu | Abd | 🟢 | Le héros met une fraction de seconde à s'arrêter quand on relâche la touche | Claude | 10/12 | 🔨 essai prêt (F3, touche ², « vitesse 1 » à « vitesse 4 ») : la vitesse sera choisie |
@@ -99,6 +108,6 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 | #4 | 08/12 | avant 0.1 | Pousser / porter | Issouf | 🟠 | L'ombre de l'objet poussé ne le suit pas | Claude | 08/12 | 🔍 corrigé (test ajouté), à vérifier par Issouf |
 | #3 | 08/12 | avant 0.1 | Dialogues | Yanis | 🟠 | La barre rapide cache le texte des dialogues | Gemini, relu par Claude | 08/12 soir | 🔍 corrigé (cachée pendant les dialogues), à vérifier par Yanis |
 | #2 | 08/12 | avant 0.1 | Pousser / porter | Yanis | 🟠 | « 4 mains » quand on porte un objet | Gemini, relu par Claude | 08/12 soir | 🔍 corrigé (seulement les bras levés), à vérifier par Yanis |
-| #1 | 08/12 | avant 0.1 | Combat | Yanis | 🔴 | En combat, le héros ne regarde pas l'ennemi | Claude | 10/12 | ✅ fermé par l'équipe (tous les combats sont maintenant en face à face) ; avis de Yanis bienvenu |
+| #1 | 08/12 | avant 0.1 | Combat | Yanis | 🟠 | En combat, le héros ne regarde pas l'ennemi | Claude | 10/12 | ✅ fermé par l'équipe (tous les combats sont maintenant en face à face) ; avis de Yanis bienvenu |
 
 Rapports plus anciens : `archives/rapports/<prénom>.md` (un fichier par personne).

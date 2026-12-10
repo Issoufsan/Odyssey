@@ -117,6 +117,11 @@
 ---
 
 ## ⏭️ PROCHAINES ÉTAPES (dans l'ordre, mises à jour à chaque étape)
+
+> 🌐 **Demandes pour les sites (10/12 soir, rangées le 11/12)** : liste complète et ordre à choisir par Issouf dans le chat du 11/12.
+> - **Odyssey** : notes rangées par état (anciennes repliées, nouvelles en haut) ; cadre « Ajouter » repliable ; doublons marqués et fusionnés en un clic ; « Prochaines étapes » avec le type de chaque demande et tes priorités (jeu / sites séparés ?) ; retirer « Où en est Claude » ; « Le jeu en images » replié ; onglet Archives ; onglet Décisions ; « Ce qui t'attend » trié par urgence ; notifications des 3 sites réunies (par site, avec lien) ; citer un objectif ou une version dans une note ; gérer les bacs à sable (valider, retirer, anciens) ; textes affichés corrigés (orthographe).
+> - **Équipe (Mes rapports)** : gravité en boutons ; pas de type choisi d'avance (obligatoire) ; « Ce que j'ai fait » après « Ce que j'ai vu » ; gravité perdue en modifiant un envoi (bug) ; tes anciens rapports affichés ; tes zones à tester avec un suivi fait / pas fait ; traiter selon le type et la gravité ; commentaires sous « Rapport de X » pas clairs ; badge « vérificateur » de Yanis à tort (bug) ; tes rapports visibles au tableau sauf si « cacher les superviseurs ».
+> - **Jeu (idées, après la version)** : mini-jeu avec « pousser » (labyrinthe, puzzle) + portes et coffres à clé, au bac à sable.
 > 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).
 1. ✅ **Écran de combat** (F4) : menu en croix à 2 niveaux (ZQSD choisit, E ouvre / attaque, A retour, Tab objets, Échap ×2 fuir), bulle de détails, ordre des tours en haut, plus de grand panneau en bas. ⬜ Reste : placement selon la situation (face à face / Pokémon / groupe) et décor selon le lieu.
 2. ✅ **Barre de vie** à la place des cœurs : en haut à gauche dehors (chiffres + armure) et sur les fiches du combat ; rouge sous 25 %. ✅ Petite barre au-dessus des monstres et de Lysa sur la carte, quand ils sont blessés (Gemini, relu ; bacs à sable compagnons touche 3, combat touche 1).
@@ -137,7 +142,7 @@
 
 ### Objectifs de la version 0.1
 - 🟡 Valcreux complet (3 zones : village, champs, lisière)
-- 🟡 jour/nuit (ombres qui suivent l'heure, lumières)
+- ✅ jour/nuit (ombres qui suivent l'heure, lumières)
 - 🟡 villageois avec horaires et pauses
 - 🟡 parler (dialogues à choix, affinités)
 - 🟡 entrer dans les bâtiments importants
