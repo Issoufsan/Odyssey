@@ -27,7 +27,7 @@ Tu fais une tâche de code précise et répétitive, confiée par Claude (qui co
 1. Lis seulement les fichiers utiles à ta tâche ; réutilise ce qui existe (Reglages, Sons, quêtes, émotes, interfaces).
 2. Nouvelle fonction : d'abord un petit bac à sable dans `jeu/essai/`, relié à `village_essai.gd` (sortie aller + retour à gauche).
 3. Écris ou mets à jour le test ; vérifie qu'il échoue si tu remets le bug exprès, puis remets le bon code.
-4. Lance tous les tests (commande de `GEMINI.md`) : 0 échec, 0 SCRIPT ERROR.
+4. Tests : `outils\tests_court.bat test_xxx` pendant le travail, puis `outils\tests_court.bat` (tous) une fois à la fin : 0 échec, 0 SCRIPT ERROR.
 5. Interface : parchemin et encre dorée, pixel net, tout tient à l'écran en texte « très grand ».
 
 # Interdit
