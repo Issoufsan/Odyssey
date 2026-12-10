@@ -1748,6 +1748,178 @@ CHOIX_PASSES = [
 ]
 
 
+# --- L'écran de combat (#9 d'Issouf, 10/12) : 3 maquettes dessinées avec Pillow, à la vraie taille du jeu (640 x 360), agrandies x2.
+COMBAT_ECRAN = IMAGES / "combat_ecran"                                  # Le dossier des 3 maquettes.
+POLICE_JEU = RACINE / "assets" / "polices" / "PixelifySans.ttf"         # La police pixel du jeu.
+
+
+# Le fond prairie propre : la vraie capture du combat (1920 x 1080), réduite à 640 x 360, sans les cadres ni les combattants.
+def _fond_prairie_propre() -> Image.Image:
+    fond = Image.open(RACINE / "captures" / "combats" / "prairie_pokemon.png").convert("RGBA").resize((640, 360), Image.NEAREST)
+    bout = fond.crop((250, 210, 362, 338))                               # Un morceau d'herbe sans rien dessus (112 x 128).
+    for y in range(137, 360, bout.height):                               # On recouvre toute l'herbe avec ce morceau...
+        for x in range(0, 640, bout.width):
+            fond.paste(bout, (x, y))                                     # ... (cela efface le héros, le loup et les ombres).
+    fond.paste(fond.crop((0, 0, 320, 137)).transpose(Image.FLIP_LEFT_RIGHT), (320, 0))   # Le ciel et les collines de droite (cadre du loup) : la moitié gauche, en miroir.
+    for y in range(5):
+        fond.paste(fond.crop((0, 6, 640, 7)), (0, y))                    # Le petit bout de fenêtre en haut à gauche de la capture : effacé.
+    return fond
+
+
+# Le héros (calques du jeu) tourné vers la droite, et le loup (planche du jeu) tourné vers la gauche, en taille d'origine.
+def _combattants_jeu() -> tuple:
+    calques = sorted(glob.glob(str(LPC / "personnages" / "hero1" / "standard" / "idle" / "*.png")))
+    heros = Image.open(calques[0]).convert("RGBA")
+    for c in calques[1:]:
+        heros.alpha_composite(Image.open(c).convert("RGBA"))             # Un calque par-dessus l'autre.
+    heros = heros.crop((0, 3 * 64, 64, 4 * 64))                          # Rangée 3 = vers la droite, 1re image.
+    loup = Image.open(LPC / "monstres" / "loups" / "wolfsheet6_0.png").convert("RGBA").crop((320, 288, 384, 320))   # Le loup qui marche vers la gauche.
+    return heros, loup
+
+
+# Écrit un texte en pixels nets (sans lissage), avec un contour sombre d'un pixel pour rester lisible sur l'herbe.
+def _texte(d, xy: tuple, texte: str, taille: int = 10, couleur=(236, 230, 216), contour: bool = True) -> int:
+    from PIL import ImageFont                                            # Pour la police du jeu.
+    police = ImageFont.truetype(str(POLICE_JEU), taille)
+    d.fontmode = "1"                                                     # Sans lissage : des pixels nets (tailles nettes : 10 et 12).
+    x, y = xy
+    if contour:
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):                # Le contour : le texte décalé d'un pixel, en sombre.
+            d.text((x + dx, y + dy), texte, font=police, fill=(18, 12, 20))
+    d.text((x, y), texte, font=police, fill=couleur)                     # Le texte lui-même.
+    return int(d.textlength(texte, font=police))                         # Sa largeur (pour placer la suite).
+
+
+# Un petit cadre sombre au bord doré (comme les menus du jeu), un peu transparent.
+def _cadre(img: Image.Image, boite: tuple, opacite: int = 215, bord=(217, 180, 92)) -> None:
+    from PIL import ImageDraw                                            # Pour dessiner.
+    calque = Image.new("RGBA", img.size, (0, 0, 0, 0))                   # Un calque à part, pour la transparence.
+    ImageDraw.Draw(calque).rounded_rectangle(boite, radius=3, fill=(22, 18, 32, opacite), outline=bord)
+    img.alpha_composite(calque)
+
+
+# Une barre (PV rouge, PM bleue) : fond sombre, partie pleine, bord noir.
+def _barre(d, x: int, y: int, l: int, h: int, part: float, couleur: tuple) -> None:
+    d.rectangle((x, y, x + l, y + h), fill=(40, 20, 24), outline=(12, 8, 12))
+    if part > 0:
+        d.rectangle((x + 1, y + 1, x + 1 + int((l - 2) * part), y + h - 1), fill=couleur)
+
+
+# L'ombre ovale sous un combattant.
+def _ombre(img: Image.Image, cx: int, cy: int, l: int, h: int) -> None:
+    from PIL import ImageDraw                                            # Pour dessiner.
+    calque = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(calque).ellipse((cx - l // 2, cy - h // 2, cx + l // 2, cy + h // 2), fill=(0, 0, 0, 70))
+    img.alpha_composite(calque)
+
+
+# Les 4 boutons du losange (Z en haut, Q à gauche, D à droite, S en bas), petits : une icône du jeu + la lettre.
+# choisi = la touche montrée comme choisie (bord doré et un peu plus grande).
+def _losange(img: Image.Image, cx: int, cy: int, c: int = 18, choisi: str = "S") -> None:
+    from PIL import ImageDraw                                            # Pour dessiner.
+    d = ImageDraw.Draw(img)
+    boutons = (("Z", "S_Fire01", 0, -1), ("Q", "S_Light01", -1, 0), ("D", "W_Sword001", 1, 0), ("S", "S_Buff01", 0, 1))
+    for touche, icone, dx, dy in boutons:
+        x, y = cx + dx * (c + 2) - c // 2, cy + dy * (c + 2) - c // 2   # Le coin du bouton (2 px d'écart entre eux).
+        bord = (242, 204, 115) if touche == choisi else (90, 80, 110)    # Doré si choisi, gris-violet sinon.
+        d.rectangle((x, y, x + c, y + c), fill=(22, 18, 32), outline=bord)
+        if touche == choisi:
+            d.rectangle((x - 1, y - 1, x + c + 1, y + c + 1), outline=bord)   # Un 2e trait : le bouton choisi ressort.
+        ic = Image.open(ICONES_JEU / f"{icone}.png").convert("RGBA").resize((c - 4, c - 4), Image.NEAREST)
+        if touche == "Q":
+            ic.putalpha(ic.getchannel("A").point(lambda a: a // 3))     # La Spéciale (pas encore prête) : pâle, comme dans le jeu.
+        img.alpha_composite(ic, (x + 2, y + 2))                          # L'icône du jeu, réduite.
+        lx, ly = x + c // 2 - 3 + dx * (c // 2 + 6), y + c // 2 - 7 + dy * (c // 2 + 7)   # La lettre, juste à l'extérieur du bouton.
+        _texte(d, (lx, ly), touche, 10, (255, 255, 255))                 # (Z au-dessus, Q à gauche, D à droite, S en dessous.)
+
+
+# L'ordre des tours : de petites têtes (héros, loup...) ; la 1re (celle qui joue) a un bord doré.
+def _tours(img: Image.Image, x: int, y: int, ordre: str, vertical: bool = False) -> None:
+    from PIL import ImageDraw                                            # Pour dessiner.
+    heros, loup = _combattants_jeu()
+    tetes = {"H": heros.crop((16, 8, 48, 40)).resize((14, 14), Image.NEAREST),   # La tête du héros...
+             "L": loup.crop((0, 0, 24, 24)).resize((14, 14), Image.NEAREST)}     # ... et celle du loup.
+    d = ImageDraw.Draw(img)
+    for i, qui in enumerate(ordre):
+        px, py = (x, y + i * 19) if vertical else (x + i * 19, y)        # Les unes sous les autres, ou côte à côte.
+        fond = (60, 40, 70) if qui == "H" else (80, 32, 32)              # Violet = notre camp, rouge = les ennemis.
+        bord = (242, 204, 115) if i == 0 else (12, 8, 12)                # Doré = celui qui joue maintenant.
+        d.rectangle((px, py, px + 16, py + 16), fill=fond, outline=bord)
+        img.alpha_composite(tetes[qui], (px + 1, py + 1))
+
+
+# Pose le fond, les ombres, le héros (à gauche) et le loup (à droite), agrandis x2 comme dans le jeu.
+def _scene_combat() -> Image.Image:
+    img = _fond_prairie_propre()
+    heros, loup = _combattants_jeu()
+    _ombre(img, 134, 254, 70, 14)                                        # L'ombre du héros...
+    _ombre(img, 510, 254, 110, 14)                                       # ... et celle du loup.
+    img.alpha_composite(heros.resize((128, 128), Image.NEAREST), (70, 130))   # Le héros : pieds vers y = 254.
+    img.alpha_composite(loup.resize((128, 64), Image.NEAREST), (446, 192))   # Le loup : pattes vers y = 254.
+    return img
+
+
+# Dessine une des 3 maquettes (« A », « B », « C ») et l'enregistre en 1280 x 720 (x2, sans flou).
+def maquette_ecran_combat_image(style: str) -> Path:
+    from PIL import ImageDraw                                            # Pour dessiner.
+    img = _scene_combat()
+    d = ImageDraw.Draw(img)
+    jaune, gris, rouge, bleu = (242, 204, 115), (200, 192, 176), (214, 58, 58), (70, 130, 220)   # Les couleurs utiles.
+    if style == "A":                                                     # Tout près du héros (Sea of Stars, Mario & Luigi).
+        _tours(img, 6, 6, "HLHL")                                        # L'ordre des tours : petit, en haut à gauche.
+        _losange(img, 134, 94, 18)                                       # Le losange au-dessus de la tête du héros.
+        _cadre(img, (180, 86, 438, 103))                                 # Une bulle d'une ligne, à côté (jamais sur le loup).
+        d.polygon(((180, 91), (175, 94), (180, 97)), fill=(217, 180, 92))   # La pointe de la bulle, vers le losange.
+        l = _texte(d, (185, 87), "Défense", 12, jaune, False)
+        _texte(d, (191 + l, 89), "Dégâts reçus ÷ 2 jusqu'à ton tour", 10, gris, False)
+        _barre(d, 102, 262, 56, 4, 0.75, rouge)                          # Sous les pieds du héros : PV...
+        _barre(d, 102, 270, 56, 3, 1.0, bleu)                            # ... et PM, fines.
+        _texte(d, (163, 258), "45/60", 10)                               # Les chiffres, petits.
+        _texte(d, (163, 268), "10/10", 10, (150, 190, 255))
+        _texte(d, (478, 258), "Loup  Nv 3", 10)                          # Sous le loup : son nom et sa barre.
+        _barre(d, 478, 271, 64, 4, 0.8, rouge)
+    if style == "B":                                                     # Un bandeau fin en bas (Octopath Traveler, Final Fantasy VI).
+        _tours(img, 6, 6, "HLHL")                                        # L'ordre des tours : en haut à gauche, comme Octopath.
+        _cadre(img, (0, 280, 639, 359), 235)                             # Le bandeau : 80 pixels, sous les pieds des combattants.
+        _losange(img, 40, 320, 14)                                       # Le losange, petit, à gauche du bandeau.
+        _texte(d, (84, 290), "Défense", 12, jaune, False)                # Le détail : le nom...
+        _texte(d, (84, 309), "Se protéger : dégâts reçus ÷ 2", 10, gris, False)   # ... et une seule ligne d'explication.
+        _texte(d, (84, 334), "E valider · Tab objets · Échap fuir", 10, (140, 132, 150), False)
+        d.line((350, 288, 350, 350), fill=(90, 80, 110))                 # Un trait entre le menu et les PV.
+        _texte(d, (360, 290), "Héros  Nv 1", 12, contour=False)          # À droite : le héros, PV et PM (comme FF VI).
+        _texte(d, (360, 310), "PV", 10, gris, False); _barre(d, 380, 313, 160, 5, 0.75, rouge); _texte(d, (548, 310), "45 / 60", 10, contour=False)
+        _texte(d, (360, 328), "PM", 10, gris, False); _barre(d, 380, 331, 160, 5, 1.0, bleu); _texte(d, (548, 328), "10 / 10", 10, (150, 190, 255), False)
+        _texte(d, (478, 258), "Loup  Nv 3", 10)                          # Le loup : nom et barre sous ses pattes.
+        _barre(d, 478, 271, 64, 4, 0.8, rouge)
+    if style == "C":                                                     # Tout dans les coins (Chrono Trigger, Dragon Quest XI).
+        _cadre(img, (4, 4, 120, 40))                                     # En haut à gauche : la petite fiche du héros.
+        _texte(d, (9, 5), "Héros", 10, contour=False); _texte(d, (92, 5), "Nv1", 10, gris, False)
+        _barre(d, 9, 21, 76, 4, 0.75, rouge); _texte(d, (90, 17), "45", 10, contour=False)
+        _barre(d, 9, 30, 76, 3, 1.0, bleu); _texte(d, (90, 27), "10", 10, (150, 190, 255), False)
+        _cadre(img, (520, 4, 635, 30))                                   # En haut à droite : la fiche du loup.
+        _texte(d, (525, 5), "Loup", 10, contour=False); _texte(d, (606, 5), "Nv3", 10, gris, False)
+        _barre(d, 525, 21, 104, 4, 0.8, rouge)
+        _tours(img, 282, 6, "HLHL")                                      # En haut au milieu : l'ordre des tours.
+        _losange(img, 42, 316, 16)                                       # En bas à gauche : le losange.
+        _cadre(img, (80, 326, 348, 344))                                 # À côté : la bulle du détail (une ligne).
+        d.polygon(((80, 332), (75, 335), (80, 338)), fill=(217, 180, 92))   # La pointe de la bulle, vers le losange.
+        l = _texte(d, (85, 327), "Défense", 12, jaune, False)
+        _texte(d, (91 + l, 329), "Dégâts reçus ÷ 2 (1 tour)", 10, gris, False)
+        _cadre(img, (494, 338, 635, 355), 180, (90, 80, 110))            # Les touches, en petit, en bas à droite.
+        _texte(d, (499, 339), "Tab objets · Échap fuir", 10, (230, 226, 216), False)
+    COMBAT_ECRAN.mkdir(parents=True, exist_ok=True)
+    chemin = COMBAT_ECRAN / f"ecran_combat_{style}.png"
+    img.resize((1280, 720), Image.NEAREST).save(chemin)                  # Agrandie x2, sans flou.
+    return chemin
+
+
+# La maquette sur la page : l'image à la taille de l'écran du jeu de la page (960 x 540), en pixels nets.
+def maquette_ecran_combat(style: str) -> str:
+    maquette_ecran_combat_image(style)                                   # (Elle est refaite à chaque fabrication du site.)
+    return (f'<div class="jeu"><img src="images/combat_ecran/ecran_combat_{style}.png" alt="Maquette {style}" '
+            'style="position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated"></div>')
+
+
 # Les onglets du site. « choisir » = propositions en attente ; « faits » = déjà décidé ; « bientot » = prochains choix.
 def pages() -> list:
     return [
@@ -1775,6 +1947,13 @@ def pages() -> list:
              proposition("A", "Un fond dessiné par type de lieu", "Ce que tu vois : un décor à part, dessiné pour chaque type de lieu (forêt, prairie, marais, crypte, grotte, village). Les 4 premiers existent déjà (vraies captures). Comme Final Fantasy VI et Dragon Quest. + Très lisible, déjà commencé. − Le même fond pour toutes les forêts.", maquette_combat_fond("A")),
              proposition("B", "Sur place : la vraie carte", "Ce que tu vois : le combat se passe là où tu es ; la carte reste derrière, à peine assombrie. Comme Chrono Trigger et Sea of Stars. + Le fond est toujours exactement le lieu. − Arbres, maisons ou PNJ peuvent gêner la lecture.", maquette_combat_fond("B")),
              proposition("C", "Le lieu flouté + un sol net", "Ce que tu vois : la vraie carte de l'endroit, floutée au fond ; devant, une bande de sol nette où se tiennent les combattants. Proche d'Octopath Traveler. + Le vrai lieu ET une lecture claire. − Un peu plus de travail (flou, sol selon la zone).", maquette_combat_fond("C")),
+         ]},
+        {"id": "combat_ecran", "nom": "Combat : écran", "titre": "L'écran de combat : où mettre la vie, le losange, les détails et les tours",
+         "intro": "Ton rapport du 10/12 (#9) : le losange ZQSD (Sorts, Spéciale, Défense, Arme) est bien, mais il cache le nom du loup, le cadre « Défense » cache la moitié de l'écran, tout est trop gros, et « Tours » et « Que doit faire Héros ? » prennent le haut. Déjà décidé : face à face, héros à gauche, ennemis à droite. Trois façons de ranger l'écran, à la vraie taille du jeu (640 x 360), avec les vraies images et la police du jeu. Dans les trois : rien ne cache jamais les combattants. Mélange possible (ex. le losange de A avec les tours de C).",
+         "choisir": [
+             proposition("A", "Tout près du héros", "Ce que tu vois : un petit losange flotte au-dessus de la tête du héros ; à côté, une bulle d'UNE ligne dit ce que fait l'attaque. Les PV et PM sont deux barres fines sous ses pieds ; le nom et la vie du loup sous ses pattes. L'ordre des tours : de petites têtes en haut à gauche. Comme Mario & Luigi (les blocs au-dessus du personnage) et Sea of Stars. Animations : le losange tourne quand on change d'attaque ; le héros fait un pas vers le loup, frappe et revient ; touché, il clignote en blanc et recule, le chiffre des dégâts saute au-dessus. + Les yeux restent sur le héros, tout est petit. − Avec 3 héros, il faudra bien placer le losange (au-dessus de celui qui joue).", maquette_ecran_combat("A")),
+             proposition("B", "Un bandeau fin en bas", "Ce que tu vois : un bandeau sombre en bas de l'écran ; à gauche le losange (petit), au milieu le nom de l'attaque et une ligne d'explication, à droite les PV et PM du héros. Le haut de l'écran est libre ; les têtes de l'ordre des tours sont en haut à gauche. Comme Octopath Traveler (les tours en haut) et Final Fantasy VI (le bandeau en bas). Animations : le héros avance d'un pas, un éclair d'arme ou de sort passe sur le loup ; le loup touché clignote et tremble ; les têtes des tours glissent d'une case. + Très clair, tout est toujours au même endroit, facile avec 3 héros (une ligne chacun). − Le bandeau prend le bas de l'écran.", maquette_ecran_combat("B")),
+             proposition("C", "Tout dans les coins", "Ce que tu vois : la fiche du héros en haut à gauche, celle du loup en haut à droite, l'ordre des tours en haut au milieu, le losange dans le coin en bas à gauche avec la bulle du détail à côté. Le milieu de l'écran ne contient que les combattants. Comme Dragon Quest XI (les fiches en haut) et Chrono Trigger (le combat au milieu, libre). Animations : le héros court jusqu'au loup, frappe et revient en sautant ; touché : petite secousse de l'écran et chiffre des dégâts ; le losange s'efface pendant l'attaque. + Le plus de place pour les combattants et les animations. − L'œil va d'un coin à l'autre.", maquette_ecran_combat("C")),
          ]},
         {"id": "compagnon", "nom": "Lysa te suit", "titre": "Comment Lysa (la compagne) te suit dehors",
          "intro": "Ta note du 08/12 : Lysa ne suit pas de façon naturelle. Trois façons prises dans de vrais jeux. Fond : la vraie Lisière, vue de haut (le héros monte vers le nord) ; les étiquettes expliquent.",
