@@ -91,6 +91,7 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 
 | N° | Signalé le | Version | Zone | Par | Gravité | Ce qui a été signalé | Pris en compte par | Le | État |
 |---|---|---|---|---|---|---|---|---|---|
+| 💡#9 | 10/12 | v0.1.4 | Combat | Issouf | 🟠 | L'écran de combat est à revoir : style, position, taille, détails trop grands, animations (le menu des attaques est bien) | Claude | 10/12 | 🔨 maquettes en cours (site des choix) |
 | 💡#8 | 09/12 | avant 0.1 | Combat | Abd | 🟠 | Système de puissance : au niveau 1, il bat un monstre de niveau 2 en quelques coups | Claude | 10/12 | ⏸️ gardé pour l'équilibrage des combats (plus tard) |
 | 💡#7 | 09/12 | avant 0.1 | Tout le jeu | Abd | 🟢 | Le héros met une fraction de seconde à s'arrêter quand on relâche la touche | Claude | 10/12 | 🔨 essai prêt (F3, touche ², « vitesse 1 » à « vitesse 4 ») : la vitesse sera choisie |
 | #6 | 09/12 | avant 0.1 | Tout le jeu | Issouf | 🟠 | Le défilement ne correspond pas à ce qu'on voit (vidéo) | Claude | 09/12 | ⬜ validé, à faire à la reprise du jeu |
