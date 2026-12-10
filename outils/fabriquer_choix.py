@@ -1736,7 +1736,7 @@ CHOIX_PASSES = [
         ("Style des onglets", "08/12", "A : tout en sombre (fond sombre, bord doré), comme le sac.", ""),
     ]),
     ("Personnages", [
-        ("Lysa qui suit", "10/12", "B + A : libre à 2-3 cases, reprend ta trace quand le chemin est étroit.", ""),
+        ("Lysa qui suit", "11/12", "B + C : libre à 2-3 cases en marchant ; à l'arrêt, elle vient à côté de toi, regarde autour, réagit et s'assoit.", "Corrigé le 11/12 : B + C, pas A."),
         ("Jin", "08/12", "Allure A : cheveux roux hérissés, foulard rouge, gros sac carré.", ""),
         ("Lysa", "08/12", "Allure C : capuche bleue, cape usée ; elle garde la capuche au chapitre 1.", "Lysa C car j'aime pas les autres, elle sera avec la capuche dans le CH1"),
         ("Sept", "08/12", "AB1 : tête de A (cheveux blancs, yeux dorés) + tenue de B (robe blanche et verte).", "Sept : AB, puis AB1 sur le site"),
@@ -1932,7 +1932,7 @@ def maquette_ecran_combat(style: str) -> str:
 # Les choix faits sur le site le 10/12 au soir : page -> (lettres gardées, phrase « Choisi le … »).
 CHOISIS_10_12 = {
     "carte": ("A", "Choisi le 10/12 : A, le parchemin dessiné. Ouverture avec M, et aussi un onglet dans le menu Tab."),
-    "compagnon": ("AB", "Choisi le 10/12 : B + A. Libre à 2-3 cases, mais elle reprend ta trace quand le chemin est étroit ou compliqué."),
+    "compagnon": ("BC", "Choisi : B + C (corrigé le 11/12). Libre à 2-3 cases en marchant ; à l'arrêt, elle vient à côté de toi, regarde autour, réagit à ce qui est près et s'assoit après un moment."),
     "equipe": ("B", "Choisi le 10/12 : B, la liste et la fiche."),
     "interface": ("C", "Choisi le 10/12 : C, discrète. Tout sera réglable dans Réglages (chaque élément « toujours visible » ou « auto », place de l'endurance)."),
     "journal": ("B", "Choisi le 10/12 : B, rangé par lieu avec compteur, repliable par village. Les longues quêtes de découverte auront leur propre onglet."),
