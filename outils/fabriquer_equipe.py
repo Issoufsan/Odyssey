@@ -20,6 +20,9 @@ MODELE = RACINE / "outils" / "equipe_modele.html"    # La mise en page (HTML + C
 COPIE = RACINE / "TABLEAU_EQUIPE.html"                # La même page dans le projet : les testeurs l'ouvrent d'un double-clic.
 SITE = RACINE / "outils" / "equipe_site" / "index.html"   # La version claude.ai (onglets en plus, commentaires).
 LIEN_ODYSSEY = "https://claude.ai/artifact/G1weQPMvvGGK3a1zAsMKgb"   # Le site principal « Odyssey ».
+# Testeurs CACHÉS (10/12) : comptes d'Issouf pour voir ce qu'un testeur voit. Leur fichier de rapport est rempli
+# comme celui d'un nouveau testeur, mais ils n'apparaissent ni au tableau, ni au site Équipe, ni au classement.
+CACHES = ["Temoin"]
 GUIDES = RACINE / "docs" / "zones_de_test.md"         # Markdown → HTML (le texte est d'abord protégé : aucune balise ne passe).
 def en_html(md: str) -> str:
     import html, markdown
@@ -305,6 +308,8 @@ def lire_rapports() -> dict:
     import html, markdown                                        # Seulement pour le site (les testeurs n'en ont pas besoin).
     rapports = {}
     for fichier in sorted((RACINE / "rapports").glob("*.md")):
+        if fichier.stem.capitalize() in CACHES:                    # Les comptes cachés d'Issouf : pas sur le site.
+            continue
         md = fichier.read_text(encoding="utf-8")
         md = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", lambda m: "(image : " + Path(m.group(2)).name + ")", md)   # Image → son nom.
         md = re.sub(r"^# .*\n", "", md)                            # Le titre : déjà écrit par la page.
@@ -327,6 +332,7 @@ def main() -> None:
     donnees["garder"] = garder
     guides = lire_guides()
     mettre_a_jour_rapports(donnees, guides)                       # Le détail des tâches dans le fichier de chaque testeur.
+    mettre_a_jour_rapports(dict(donnees, zones={c: [] for c in CACHES}, activite={c: {"nouveau": True} for c in CACHES}), guides)   # Les cachés : vus comme un nouveau testeur.
     for zones in list(donnees["zones"].values()) + [donnees["libres"]]:   # Et sur les cartes des pages (dépliable).
         for z in zones:
             z["guide"] = en_html(guide_de(z["quoi"], guides)[1])

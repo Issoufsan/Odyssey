@@ -8,6 +8,7 @@ ESSAIS=0 # Compteur de tentatives pour ne jamais boucler a l'infini.
 LISTE="" # Liste des prenoms connus dans rapports/.
 
 for FICHIER in $(git ls-tree --name-only HEAD rapports/ 2>/dev/null); do # Prenoms lus dans Git (chaque testeur n'a que SON fichier sur son PC).
+	[ "$(basename "$FICHIER" .md)" = "temoin" ] && continue # Le compte cache n'est pas affiche.
 	LISTE="$LISTE $(basename "$FICHIER" .md)" # Ajoute le nom sans extension a la liste.
 done
 
