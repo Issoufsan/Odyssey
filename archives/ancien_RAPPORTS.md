@@ -13,11 +13,11 @@ Court exprès : seulement **quoi tester**, **ce qui a changé** et **les questio
    
    - **Barrière de l'énigme** (F2, pousser) : une petite rune éteinte sur le poteau ; E devant → « Fermé. La même rune est gravée sur le bouton au sol. » ; caisse sur le bouton → la rune s'allume en or.
 
-#* Lysa nous suive, mais revois ça, ce n'est pas naturelle et réaliste, 
+(traité, voir rapports/issouf.md) Lysa nous suive, mais revois ça, ce n'est pas naturelle et réaliste, 
 
 1. **Pousser / porter (nouveau)** : F2, puis la sortie **en bas à gauche** (petit sentier sous la grande rue), E.
    - Marche contre une caisse en gardant la flèche : petit effort, puis elle glisse d'une case et le héros suit, bras tendus (4 directions). 
-   #* ça marche, avec bug des ombre du objet en question 
+   (traité, voir rapports/issouf.md) ça marche, avec bug des ombre du objet en question 
    - Caisse contre la remise ou vers l'eau : elle ne bouge pas. Le rocher gris : « Trop lourd… » et une goutte de sueur.
    - E devant le seau : il passe au-dessus de la tête. Marche (plus lent, pas de course). E devant la porte ou devant Aude : « Pose d'abord ce que tu portes. » E face à une case libre : posé.
    - Énigme : la caisse de droite (sous la rue) 2 fois à droite puis 2 fois en haut, sur la dalle à rune → rune dorée, la barrière s'efface, la pomme est accessible. **R** remet tout en place.

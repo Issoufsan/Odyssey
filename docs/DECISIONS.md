@@ -2,6 +2,7 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **10/12 — dossiers des rapports** (Issouf) : on ne change rien. `rapports/` (un fichier par personne), `rapports_medias/` (images, vidéos et journaux des testeurs, utilisé par leurs boutons) et `rapports_gemini/` (chasses aux bugs de Gemini) restent à part à la racine. L'ancien `RAPPORTS.md` est rangé dans `archives/ancien_RAPPORTS.md`.
 - **10/12 — fermeture des tickets corrigés (🔍)** (Issouf) : des testeurs ne sont plus actifs. Issouf peut fermer lui-même (page « Bugs et idées ») : « avis du testeur bienvenu » (fermé, mais le testeur le voit encore sur sa carte et en haut de son rapport ; son « pas réglé » rouvre) ou « sans attendre le testeur » (plus demandé) ; « pas réglé » → à refaire. Un **testeur confirmé** (5 points pris en compte, sans doublon) peut aussi confirmer la correction d'un testeur absent (pause ou 7 jours sans rapport).
 - **10/12 — combat : seulement le face à face** (Issouf, d'après Yanis #1) : fini le placement façon Pokémon (le héros ne peut pas regarder les ennemis, mauvais en groupe). Fond qui correspond le mieux à la zone ; les autres choix du tour par tour gardés. Yanis informé, sans lui demander de valider (Issouf a validé ; son avis reste bienvenu).
 - **10/12 — bulles d'émotion du jeu : A** (symbole dans une bulle blanche à pointe, pixel art). Page « Icônes : pages » retirée (le site a déjà les bons changements).
