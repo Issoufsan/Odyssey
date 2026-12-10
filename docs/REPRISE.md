@@ -1,6 +1,6 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
-- **10/12 (MODE DUO, fait)** : compte caché **`testeur`** (compte d'Issouf sur une VM ; d'abord appelé temoin) : rapports/testeur.md, caché des sites et du tableau. **Issouf** : inviter son 2e compte GitHub (Settings > Collaborators), installer avec `Installer.bat`, prénom `testeur`. **Nouveau rythme de la semaine** (CLAUDE.md 3b) : gourmand lundi 18 h → mercredi, version jeudi, léger vendredi → lundi.
+- **10/12 (MODE DUO, fait)** : compte caché **`testeur`** (compte d'Issouf sur une VM ; d'abord appelé temoin) : rapports/testeur.md, caché des sites et du tableau. **Issouf** : inviter son 2e compte GitHub (Settings > Collaborators), installer avec `Installer.bat`, prénom `testeur`. **Nouveau rythme de la semaine** (CLAUDE.md 3b) : traiter les rapports et le gourmand lundi 18 h → mercredi, léger ensuite ; mises à jour des testeurs tous les jours.
 
 - **09/12 23:45 (MODE AUTO, fini, arrêt demandé)** : site Équipe : badge Fantôme sans description ; classement par période (Semaine / Mois / Depuis le début, remise à zéro le lundi 18 h) + 6 badges (Vainqueur, Podium, Champion du mois, Série, Remontée, Semaine parfaite), voir DECISIONS. Vérifié dans Chrome (sans erreur, et en simulant le 12/01). Rien en attente d'Issouf sur ce point.
 
