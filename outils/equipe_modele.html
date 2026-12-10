@@ -332,7 +332,7 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
         <li>🟠 gênant</li>
         <li>🟢 détail</li>
       </ul>
-      <p style="margin-top:10px"><b>Parcours d'un ticket :</b> 🆕 nouveau → ✋ à décider → ⬜ à faire → 🔨 en cours → 🔍 corrigé, <b>à vérifier par toi</b> → ✅ fermé. Aussi : ⏸️ mis de côté · ❌ refusé · 🚫 pas un bug · 🔁 doublon.</p><p>Un ticket 🔍 à toi ? Essaie, puis écris sous ton point « vérifié, c'est réglé » ou « pas réglé ».</p>
+      <p style="margin-top:10px"><b>Parcours d'un ticket :</b> 🆕 nouveau → ✋ à décider → ⬜ à faire → 🔨 en cours → 🔍 corrigé, <b>à vérifier par toi</b> → ✅ fermé. Aussi : ⏸️ mis de côté · ❌ refusé · 🚫 pas un bug · 🔁 doublon.</p><p>Un ticket 🔍 à toi ? Essaie, puis écris sous ton point « vérifié, c'est réglé » ou « pas réglé ». L'équipe peut aussi fermer un ticket elle-même : s'il est marqué « avis bienvenu », essaie quand même, ton avis compte (« pas réglé » le rouvre). <b>Testeur confirmé</b> (5 points pris en compte) : tu peux vérifier la correction d'un testeur absent ; écris « #N vérifié, c'est réglé » dans ton rapport.</p>
       <p style="margin-top:10px">Tu peux proposer une gravité ; Claude donne le numéro et la fixe.</p>
     </div>
   </div>
@@ -355,6 +355,11 @@ const FANTOME_JOURS = 30;                                         // Un mois san
 const ouvert = e => /^(🆕|⬜|🔨)/.test(e);                    // Reste à faire.
 const corrige = e => /^(✅|🔍)/.test(e);                     // Corrigé (🔍 = à vérifier par celui qui l'a signalé, ✅ = fermé).
 const averifier = e => /^🔍/.test(e);                        // Corrigé, en attente de la confirmation du testeur.
+const avisBienvenu = e => /^✅/.test(e) && /avis .*bienvenu/.test(e);   // Fermé par l'équipe (10/12), mais l'avis du testeur compte encore.
+// Testeur confirmé (10/12) : 5 points pris en compte au tableau, sans les doublons. Il peut aussi vérifier
+// les corrections d'un testeur absent (en pause, ou 7 jours sans rapport).
+const confirme = n => !estSup(n) && D.journal.filter(r => r.par === n && !/^🔁/.test(r.etat)).length >= 5;
+const absent = n => { const a = (D.activite || {})[n]; return !!a && (a.pause || a.jours >= 7); };
 const noms = Object.keys(D.zones);
 // Un bouton « Commenter » et son cadre (seulement sur le site claude.ai : D.site).
 // Sur le site d'Issouf : gérer les tâches d'un testeur (lu par Claude, qui change TABLEAU_EQUIPE.md).
@@ -384,6 +389,8 @@ document.getElementById("cartes").innerHTML = noms.map((n, i) => { // Construit 
   const siens = D.journal.filter(r => r.par === n); // Tous les tickets signalés par ce testeur.
   const verif = siens.filter(r => averifier(r.etat)); // Tickets corrigés à vérifier par ce testeur.
   const attente = siens.filter(r => !averifier(r.etat) && !/^(✅|⏸️|❌|🚫|🔁)/.test(r.etat)); // Tickets encore en cours côté équipe.
+  const bienvenu = siens.filter(r => avisBienvenu(r.etat));          // Déjà fermés par l'équipe : son essai reste bienvenu.
+  const autresVerif = confirme(n) ? D.journal.filter(r => r.par !== n && averifier(r.etat) && absent(r.par)) : [];   // Tickets d'absents qu'il peut vérifier.
   const ligne = r => `<li><b>${esc(r.num)}</b> ${esc(r.quoi)}</li>`; // Met en forme une ligne de ticket dans le suivi.
   const envoi = (D.envois || {})[n]; // Date du dernier rapport envoyé par ce testeur.
   const corpsId = "carte-corps-" + i; // Identifiant unique du panneau dépliable de cette carte.
@@ -404,7 +411,7 @@ document.getElementById("cartes").innerHTML = noms.map((n, i) => { // Construit 
       <span class="carte-fleche" aria-hidden="true">▸</span> <!-- Flèche décorative d'ouverture ou de fermeture. -->
     </button> <!-- Fin du bouton d'en-tête. -->
     <div class="carte-corps" id="${corpsId}" hidden> <!-- Corps de la carte, masqué (replié) par défaut. -->
-      <div class="suivi">${verif.length ? `<p class="averif">🔍 <b>À toi de vérifier</b></p><ul>${verif.map(ligne).join("")}</ul>` : ""}${attente.length ? `<p>⏳ <b>En cours chez l'équipe</b></p><ul>${attente.map(ligne).join("")}</ul>` : ""}<p class="envoi">${envoi ? "Dernier envoi : le " + esc(envoi) : "Aucun rapport envoyé pour l'instant"}</p></div>
+      <div class="suivi">${confirme(n) ? `<p class="averif">⭐ <b>Testeur confirmé</b> : tu peux aussi vérifier les corrections des testeurs absents.</p>` : ""}${verif.length ? `<p class="averif">🔍 <b>À toi de vérifier</b></p><ul>${verif.map(ligne).join("")}</ul>` : ""}${bienvenu.length ? `<p>✅ <b>Déjà validé par l'équipe</b> : essaie si tu veux, ton avis compte</p><ul>${bienvenu.map(ligne).join("")}</ul>` : ""}${autresVerif.length ? `<p class="averif">🔍 <b>Tu peux vérifier</b> (testeur absent)</p><ul>${autresVerif.map(r => `<li><b>${esc(r.num)}</b> ${esc(r.quoi)} <i>(${esc(r.par)})</i></li>`).join("")}</ul>` : ""}${attente.length ? `<p>⏳ <b>En cours chez l'équipe</b></p><ul>${attente.map(ligne).join("")}</ul>` : ""}<p class="envoi">${envoi ? "Dernier envoi : le " + esc(envoi) : "Aucun rapport envoyé pour l'instant"}</p></div>
       ${act && act.nouveau ? `<div class="reprise"><b>Bienvenue !</b> Tes zones arrivent après ton <b>premier rapport</b> : joue, écris ce que tu remarques (même peu), puis lance Envoyer_rapport. Ça vérifie aussi que tout marche chez toi. En attendant, teste les zones libres (en bas).</div>`
         : act && act.retirees.length ? `<div class="reprise"><b>${act.pause ? "⏸️ En pause" : "Zones reprises"}</b>${act.jours >= 7 ? " : pas de rapport depuis " + act.jours + " jours" : ""}. ${act.retirees.map(r => esc(r.quoi) + " → " + esc(r.vers)).join(" ; ")}.${act.jours >= 7 ? " <i>Envoie un rapport : tes zones reviennent à la prochaine version.</i>" : " <i>(3 zones au plus par testeur.)</i>"}</div>` : ""}
       <div class="maint"><b>À tester maintenant</b>${pour.length ? pour.map(t => `<p>${esc(t.quoi)}</p>`).join("") : "<p>Rien de neuf : continue dans tes zones.</p>"}</div>
@@ -519,7 +526,7 @@ function dessine() {
           <span class="meta-ticket">${estIdee(r) ? '<span class="tag idee">Idée</span>' : ""}<span class="qui" style="--c:${coul(r.par)}"><i></i>${esc(r.par)}</span>${r.zone ? `<span>${esc(r.zone)}</span>` : ""}<span>le ${esc(r.date)}</span>${r.version ? `<span>${esc(r.version)}</span>` : ""}${dansSesZones(r) ? '<span class="tag zone">Dans sa zone</span>' : ""}</span></span>
         <span class="cote"><span class="grav grav-${g}"><i></i>${(GRAVITES.find(x => x[0] === g) || ["", ""])[1]}</span><span class="etat g-${groupe(r)}" title="${esc(sansEmoji(r.etat))}">${esc(nomGroupe(r))}</span></span>
       </button>
-      ${ouvre ? `<div class="detail-ticket"><ol class="chrono"><li><b>Signalé</b> le ${esc(r.date)} par ${esc(r.par)}${r.version ? " (" + esc(r.version) + ")" : ""}${r.zone ? " · " + esc(r.zone) : ""}</li><li><b>Pris en compte</b> le ${esc(r.le)} par ${esc(r.pris_par)}</li><li><b>Aujourd'hui</b> : ${esc(sansEmoji(r.etat))}${averifier(r.etat) ? " → <b>" + esc(r.par) + "</b>, essaie et dis si c'est réglé" : ""}</li></ol>${r.detail || "<p>Le détail de ce ticket est dans le fichier de rapport de " + esc(r.par) + ".</p>"}</div>` : ""}
+      ${ouvre ? `<div class="detail-ticket"><ol class="chrono"><li><b>Signalé</b> le ${esc(r.date)} par ${esc(r.par)}${r.version ? " (" + esc(r.version) + ")" : ""}${r.zone ? " · " + esc(r.zone) : ""}</li><li><b>Pris en compte</b> le ${esc(r.le)} par ${esc(r.pris_par)}</li><li><b>Aujourd'hui</b> : ${esc(sansEmoji(r.etat))}${averifier(r.etat) ? " → <b>" + esc(r.par) + "</b>, essaie et dis si c'est réglé" + (absent(r.par) ? " (ou un testeur confirmé)" : "") : avisBienvenu(r.etat) ? " → <b>" + esc(r.par) + "</b>, tu peux encore essayer : ton avis compte" : ""}</li></ol>${r.detail || "<p>Le détail de ce ticket est dans le fichier de rapport de " + esc(r.par) + ".</p>"}</div>` : ""}
     </article>`;
   }).join("");
   document.getElementById("vide").hidden = lignes.length > 0;

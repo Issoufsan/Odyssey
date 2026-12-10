@@ -52,7 +52,10 @@ Pour y aller : la touche indiquée, ou le terminal (`²`) puis `aller bac <nom>`
 
 ---
 
-## 🧪 À TESTER (version du 08/12, soir)
+## 🧪 À TESTER (version du 10/12)
+- **Yanis** : F4, lance un combat contre un seul monstre → le héros et le monstre sont **face à face**, à la même hauteur (ton point #1 : ton avis compte).
+- **Abd** : F3, touche ², tape `vitesse 2`, `vitesse 3`, `vitesse 4`, puis `vitesse 1` → compare la marche quand tu relâches la touche (ton point #7).
+- **Tous** : les bulles au-dessus des personnages (cœur, colère, sommeil, « ! » et « ? » de quête) sont maintenant dans une petite bulle blanche.
 - **Yanis** : parle à un PNJ → la barre rapide (cases 1 à 4) disparaît pendant le dialogue, puis revient. En combat, le héros regarde l'ennemi.
 - **Issouf** : F2, Tab, équipe le casque, l'armure et l'épée → ils se voient sur le héros dans le menu ET sur la carte ; retire-les → ils disparaissent ; porte un objet → l'épée se cache. Le chapeau du héros disparaît sous le casque, et revient quand on l'enlève.
 - **Issouf** : F2, porte un objet (seau, sac) → seulement les deux bras levés, plus de « 4 mains ».
@@ -65,19 +68,19 @@ Pour y aller : la touche indiquée, ou le terminal (`²`) puis `aller bac <nom>`
 Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de la personne.
 **Gravité :** 🔴 bloquant (on ne peut plus jouer) · 🟠 gênant · 🟢 détail. Les testeurs peuvent la proposer ; Claude donne le numéro et fixe la gravité.
 **Le parcours d'un ticket :** 🆕 nouveau → ✋ en attente de décision → ⬜ validé, à faire → 🔨 en cours → 🔍 corrigé, **à vérifier par celui qui l'a signalé** → ✅ fermé (il a confirmé que c'est réglé). Autres fins : ⏸️ mis de côté · ❌ refusé (expliqué) · 🚫 pas un bug (expliqué) · 🔁 doublon de #N (les points comptent pour les deux).
-**Pour fermer un ticket 🔍 :** écris sous ton point « vérifié, c'est réglé » (ou « pas réglé » + ce que tu vois), puis Envoyer_rapport.
+**Pour fermer un ticket 🔍 :** écris sous ton point « vérifié, c'est réglé » (ou « pas réglé » + ce que tu vois), puis Envoyer_rapport. L'équipe peut aussi le fermer elle-même : « ✅ fermé par l'équipe, avis de X bienvenu » (essaie quand même, « pas réglé » le rouvre) ou « ✅ fermé par l'équipe ». **Testeur confirmé** (5 points pris en compte) : il peut vérifier la correction d'un testeur absent (« #N vérifié, c'est réglé » dans son rapport).
 **Zone :** l'endroit du jeu (les zones de « Qui teste quoi », ou « Tout le jeu »). **Version :** celle du jeu où le point a été vu (en bas du menu Échap : « v0.1.0 (mise à jour 47) »).
 **Idées bienvenues :** un 💡 devant le numéro = une idée de testeur (fonction, histoire, menu…). Chaque idée reçoit une réponse sous ton point.
 
 | N° | Signalé le | Version | Zone | Par | Gravité | Ce qui a été signalé | Pris en compte par | Le | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 💡#8 | 09/12 | avant 0.1 | Combat | Abd | 🔴 | Système de puissance : au niveau 1, il bat un monstre de niveau 2 en quelques coups | Claude | 10/12 | ⏸️ gardé pour l'équilibrage des combats (plus tard) |
-| 💡#7 | 09/12 | avant 0.1 | Tout le jeu | Abd | 🟢 | Le héros met une fraction de seconde à s'arrêter quand on relâche la touche | Claude | 09/12 | ✋ voulu (le héros avance case par case) ; sera décidé |
+| 💡#8 | 09/12 | avant 0.1 | Combat | Abd | 🟠 | Système de puissance : au niveau 1, il bat un monstre de niveau 2 en quelques coups | Claude | 10/12 | ⏸️ gardé pour l'équilibrage des combats (plus tard) |
+| 💡#7 | 09/12 | avant 0.1 | Tout le jeu | Abd | 🟢 | Le héros met une fraction de seconde à s'arrêter quand on relâche la touche | Claude | 10/12 | 🔨 essai prêt (F3, touche ², « vitesse 1 » à « vitesse 4 ») : la vitesse sera choisie |
 | #6 | 09/12 | avant 0.1 | Tout le jeu | Issouf | 🟠 | Le défilement ne correspond pas à ce qu'on voit (vidéo) | Claude | 09/12 | ⬜ validé, à faire à la reprise du jeu |
 | #5 | 08/12 | avant 0.1 | Compagnons | Issouf | 🟠 | Lysa nous suit, mais ce n'est ni naturel ni réaliste | Claude | 09/12 | ⬜ validé, à faire (prochaines étapes) |
 | #4 | 08/12 | avant 0.1 | Pousser / porter | Issouf | 🟠 | L'ombre de l'objet poussé ne le suit pas | Claude | 08/12 | 🔍 corrigé (test ajouté), à vérifier par Issouf |
 | #3 | 08/12 | avant 0.1 | Dialogues | Yanis | 🔴 | La barre rapide cache le texte des dialogues | Gemini, relu par Claude | 08/12 soir | 🔍 corrigé (cachée pendant les dialogues), à vérifier par Yanis |
 | #2 | 08/12 | avant 0.1 | Pousser / porter | Yanis | 🔴 | « 4 mains » quand on porte un objet | Gemini, relu par Claude | 08/12 soir | 🔍 corrigé (seulement les bras levés), à vérifier par Yanis |
-| #1 | 08/12 | avant 0.1 | Combat | Yanis | 🔴 | En combat, le héros ne regarde pas l'ennemi | Claude | 08/12 soir | ⏸️ mis de côté : à revoir plus tard, avec une image |
+| #1 | 08/12 | avant 0.1 | Combat | Yanis | 🔴 | En combat, le héros ne regarde pas l'ennemi | Claude | 10/12 | ✅ fermé par l'équipe (tous les combats sont maintenant en face à face) ; avis de Yanis bienvenu |
 
 Rapports plus anciens : `archives/rapports/<prénom>.md` (un fichier par personne).

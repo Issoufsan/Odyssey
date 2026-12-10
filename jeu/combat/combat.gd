@@ -33,12 +33,10 @@ const TUILES := preload("res://jeu/monde/tuiles_exterieur.tres")   # Les tuiles 
 const ICONE_POTION := "res://assets/graphismes/lpc/objets/icones/rpg/P_Red01.png"
 const LARGEUR := 640.0                                        # Taille de l'écran du jeu.
 const HAUTEUR := 360.0
-# PLACEMENT selon la situation (décision du 08/12, « le mélange ») : façon Pokémon (en diagonale), face à face (même hauteur,
-# pour un duel ou un chef), en groupe (deux colonnes, comme Final Fantasy, quand il y a du monde). Pieds de chacun :
+# PLACEMENT (décision du 10/12) : toujours FACE À FACE (même hauteur : le héros regarde ses ennemis). Le placement façon
+# Pokémon (en diagonale) est retiré : le héros ne pouvait pas regarder les ennemis, et c'était mauvais en groupe.
+# « groupe » (deux colonnes, comme Final Fantasy) reste seulement pour les essais du bac à sable. Pieds de chacun :
 const PLACEMENTS := {
-	"pokemon": {"allies": [Vector2(150, 262), Vector2(78, 246), Vector2(70, 300)],
-		"ennemis": {1: [Vector2(500, 172)], 2: [Vector2(450, 178), Vector2(560, 166)], 3: [Vector2(420, 188), Vector2(505, 152), Vector2(580, 188)]},
-		"estrades": [[Vector2(150, 270), Vector2(92, 22)], [Vector2(505, 182), Vector2(135, 28)]]},
 	"face_a_face": {"allies": [Vector2(180, 236), Vector2(100, 220), Vector2(100, 262)],
 		"ennemis": {1: [Vector2(470, 236)], 2: [Vector2(450, 222), Vector2(545, 252)], 3: [Vector2(425, 212), Vector2(505, 254), Vector2(585, 212)]},
 		"estrades": [[Vector2(150, 244), Vector2(110, 26)], [Vector2(500, 240), Vector2(130, 28)]]},
@@ -119,7 +117,7 @@ var cible := 0                         # La cible choisie.
 var action_en_attente := {}            # L'attaque choisie, en attente de sa cible.
 var attend_continuer := false          # Vrai sur l'écran de victoire (on attend un appui).
 var actif: Combattant = null           # Le combattant dont c'est le tour.
-var placement := "pokemon"             # « pokemon », « face_a_face » ou « groupe » (voir PLACEMENTS).
+var placement := "face_a_face"         # « face_a_face » (toujours dans le jeu) ou « groupe » (essais ; voir PLACEMENTS).
 var decor := "prairie"                 # Le fond : « prairie », « foret », « marais » ou « crypte ».
 
 
@@ -215,19 +213,19 @@ static func decor_du_lieu(zone: Node) -> String:
 		return dit
 	if zone.get("donjon") == true:                         # Un donjon : la crypte.
 		return "crypte"
+	if zone.get("exterieur") == false:                     # Dans une maison : le sol de dalles de la crypte (pas d'herbe dedans).
+		return "crypte"
 	if str(zone.get("meteo")) == "lisiere":                # La lisière : la forêt (les lieux de meteo.gd).
 		return "foret"
 	return "prairie"
 
 
-# Le placement selon la situation (ton choix du site, 08/12) : un chef ou du monde (3 ennemis ou des compagnons) = face à face ;
-# sinon façon Pokémon. Le placement « groupe » reste pour les essais (bac à sable).
-static func placement_auto(nb_allies: int, nb_ennemis: int, boss: bool) -> String:
+# Le placement (décision du 10/12) : toujours face à face, quels que soient le nombre et le chef.
+# Seul le bac à sable peut en imposer un autre (« groupe »).
+static func placement_auto() -> String:
 	if essai_placement != "":                              # (bac à sable : imposé)
 		return essai_placement
-	if boss or nb_allies > 1 or nb_ennemis >= 3:          # Un chef ou un combat en groupe : face à face.
-		return "face_a_face"
-	return "pokemon"                                       # Sinon : façon Pokémon.
+	return "face_a_face"                                   # Sinon, toujours face à face.
 
 
 # Les pieds des alliés pour le placement choisi.
@@ -260,7 +258,7 @@ func preparer(equipe: Array[Combattant], adversaires: Array[Combattant], opts :=
 	var d := str(opts.get("decor", ""))                    # Le fond demandé...
 	decor = d if d in DECORS else "prairie"                # ... ou la prairie.
 	var p := str(opts.get("placement", ""))                # La place de chacun : demandée, ou selon la situation.
-	placement = p if p in PLACEMENTS else placement_auto(allies.size(), ennemis.size(), boss)
+	placement = p if p in PLACEMENTS else placement_auto()
 	_dessiner_fond()
 	var pa := places_allies()
 	for i in allies.size():                                # Le héros (et ses compagnons), à gauche.

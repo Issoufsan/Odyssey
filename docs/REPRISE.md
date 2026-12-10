@@ -2,6 +2,8 @@
 
 - **GEMINI PRINCIPAL (le seul à suivre)** : vide depuis le 08/12, retour prévu le **14/12 vers 16:00** (à confirmer avec `sh outils/gemini_compte.sh` quand il sera reconnecté). Connecté le 10/12 : un compte SECONDAIRE, 13 % (remise 15/12 23:37).
 
+- **10/12 soir (MODE DUO, EN COURS)** : /demarrer fait (aucun rapport, Drive inchangé, Gemini secondaire 13 %, remise 15/12 23:37). Réponses du site rangées (#7 = B essai de vitesse, #8 plus tard 🟠, combat = face à face seulement, bulles A, page icônes des pages retirée ; `lu` mis). ✅ Fermeture des tickets 🔍 par Issouf (3 boutons, page Bugs et idées) + testeurs confirmés (tableau, cartes, haut des rapports). 🔨 2 agents en arrière-plan : (1) maquettes de propositions dans `fabriquer_choix.py` ; (2) odyssey-dev : combat face à face seulement, essai de vitesse #7 au bac à sable, bulles A. Ensuite : relire leurs diffs, tests, republier les sites (choix + équipe), /fin-etape.
+
 - **10/12 (MODE DUO, /demarrer)** : rien de nouveau (testeurs, notes, Drive inchangé depuis 09/12 10:30). Rangé : #8 = ⏸️ plus tard, 🔴. Gemini : secondaire 13 % (remise 15/12 23:37), principal attendu le 14/12 ~16:00. Attend Issouf : icônes A/B/C, #7, inviter Denis et Nassim.
 
 - **10/12 (fait)** : économies Gemini (tests_court.bat, réflexion plus basse, règles ÉCONOMIE dans GEMINI.md, coût par tâche dans outils/gemini_couts.csv). Gemini : 13 % de la semaine (remise 15/12 23:37). À vérifier à la prochaine tâche : le coût baisse-t-il ?

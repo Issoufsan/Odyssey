@@ -3,7 +3,7 @@
 <!-- DÉBUT : CE QUE TU DOIS TESTER (écrit par l'équipe, ne pas modifier) -->
 ## 🎯 Ce que tu dois tester
 
-**Nouveau dans cette version (version du 08/12, soir) :**
+**Nouveau dans cette version (version du 10/12) :**
 - première partie ! Lisez LISEZ-MOI_TESTEUR.md, puis jouez dans vos bacs à sable et écrivez tout ce qui vous surprend, même les petites choses.
 
 👋 **Bienvenue !** Tes zones arrivent après ton premier rapport. En attendant, teste ce que tu veux parmi les **zones libres** (liste dans `TABLEAU_EQUIPE.html`).

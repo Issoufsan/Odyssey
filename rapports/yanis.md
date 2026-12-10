@@ -3,8 +3,16 @@
 <!-- DÉBUT : CE QUE TU DOIS TESTER (écrit par l'équipe, ne pas modifier) -->
 ## 🎯 Ce que tu dois tester
 
-**Nouveau dans cette version (version du 08/12, soir) :**
+**Nouveau dans cette version (version du 10/12) :**
+- F4, lance un combat contre un seul monstre → le héros et le monstre sont face à face, à la même hauteur (ton point #1 : ton avis compte).
 - parle à un PNJ → la barre rapide (cases 1 à 4) disparaît pendant le dialogue, puis revient. En combat, le héros regarde l'ennemi.
+
+**🔍 Corrigé, à vérifier par toi** (écris sous ton point « vérifié, c'est réglé » ou « pas réglé ») :
+- #3 La barre rapide cache le texte des dialogues
+- #2 « 4 mains » quand on porte un objet
+
+**✅ Déjà validé par l'équipe, ton avis compte** (essaie si tu veux) :
+- #1 En combat, le héros ne regarde pas l'ennemi
 
 **Tes zones :**
 - 🏘️ Le vrai jeu : Valcreux (village, maisons, PNJ, quêtes) (F1)
@@ -29,6 +37,7 @@ Un point par bug ou idée : où, ce que tu as fait, ce que tu vois, ce que tu at
 - Bug d'image ![combat](../rapports_medias/yanis/Capture d'écran 2026-12-08 200659.png)
   → Merci ! Sur la capture, je vois surtout que le héros regarde vers nous au lieu de regarder le chef gobelin. C'est bien ça ? Sinon, dis précisément ce qui ne va pas (où sur l'image). ✅ Vérifié : le héros regarde bien l'ennemi ; seule l'animation « touché » (2 images) le montre de face, c'est la limite des images LPC. Si tu voyais autre chose, dis où sur l'image.
   → **#1** : mis de côté pour l'instant ; on y reviendra plus tard. Si tu le revois, envoie une nouvelle capture.
+  → **Nouveau (10/12)** : tu avais raison. Le combat « façon Pokémon » (en diagonale) est retiré : tous les combats seront en **face à face**, avec un fond qui correspond à la zone. Ton avis sera le bienvenu quand ce sera dans ta version.
   → Astuce : pour une image, mets la capture dans `rapports_medias/yanis/` et écris son nom dans le lien (sinon elle ne s'affiche pas).
 
 <!-- DÉBUT : TES ANCIENS RAPPORTS (déjà traités, ne pas modifier) -->

@@ -1,5 +1,5 @@
 # combats.gd : photographie l'écran de combat dans chaque DÉCOR (prairie, forêt, marais, crypte) et chaque PLACEMENT
-# (façon Pokémon, face à face, en groupe), pour le site des choix.
+# (face à face, en groupe), pour le site des choix.
 # Lancer : godot --path . res://outils/captures/combats.tscn   → captures/combats/*.png
 extends Node
 
@@ -7,9 +7,9 @@ const DOSSIER := "res://captures/combats/"                   # Où vont les phot
 const HEROS := "res://assets/graphismes/lpc/personnages/hero1/standard"   # Le dessin du héros.
 # [nom de la photo, décor, placement, ennemis]
 const PHOTOS := [
-	["prairie_pokemon", "prairie", "pokemon", ["loup"]],
+	["prairie_face", "prairie", "face_a_face", ["loup"]],
 	["foret_groupe", "foret", "groupe", ["loup", "loup", "loup"]],
-	["marais_pokemon", "marais", "pokemon", ["loup", "loup"]],
+	["marais_face", "marais", "face_a_face", ["loup", "loup"]],
 	["crypte_face", "crypte", "face_a_face", ["loup"]],
 ]
 

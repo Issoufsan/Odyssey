@@ -109,11 +109,11 @@ const COULEURS := {                                         # Symbole -> [couleu
 	"!": [Color(0.88, 0.16, 0.14), Color(0.55, 0.06, 0.08), Color(1.0, 0.55, 0.45)],     # rouge vif (surprise),
 	"?": [Color(0.2, 0.42, 0.9), Color(0.1, 0.2, 0.55), Color(0.6, 0.78, 1.0)],         # bleu (question),
 	"...": [Color(0.38, 0.35, 0.44), Color(0.2, 0.18, 0.25), Color(0.6, 0.58, 0.66)],   # gris (gêne),
-	"♥": [Color(0.93, 0.25, 0.42), Color(0.62, 0.1, 0.25), Color(1.0, 0.72, 0.8)],      # rose (affection),
-	"♪": [Color(0.42, 0.3, 0.78), Color(0.22, 0.14, 0.48), Color(0.7, 0.62, 1.0)],      # violet (chant),
+	"♥": [Color(0.88, 0.28, 0.31), Color(0.58, 0.1, 0.14), Color(1.0, 0.7, 0.7)],       # rouge (affection ; maquette A du 10/12),
+	"♪": [Color(0.95, 0.75, 0.3), Color(0.7, 0.46, 0.08), Color(1.0, 0.95, 0.7)],       # doré (chant ; maquette A),
 	"💢": [Color(0.9, 0.12, 0.12), Color(0.55, 0.04, 0.06), Color(1.0, 0.5, 0.45)],      # rouge (colère),
 	"💧": [Color(0.4, 0.7, 0.98), Color(0.18, 0.38, 0.75), Color(0.95, 0.99, 1.0)],     # bleu clair (sueur),
-	"💤": [Color(0.3, 0.45, 0.85), Color(0.15, 0.22, 0.5), Color(0.6, 0.75, 1.0)],      # bleu nuit (sommeil),
+	"💤": [Color(0.5, 0.6, 0.85), Color(0.3, 0.36, 0.6), Color(0.8, 0.86, 1.0)],        # bleu pâle (sommeil ; maquette A),
 	"✦": [Color(0.98, 0.76, 0.18), Color(0.72, 0.45, 0.05), Color(1.0, 0.97, 0.7)],     # doré (idée).
 }
 const CONTOUR := Color(0.13, 0.1, 0.16)    # Le bord de la bulle (presque noir).
@@ -176,37 +176,64 @@ func jouer(duree := 1.0) -> void:                           # (voir le commentai
 	queue_free()                                                          # Plus besoin d'elle.
 
 
-# Dessin de la bulle (la pointe en bas est à la position (0, 0)).
+# Dessin de la bulle (la pointe en bas est à la position (0, 0)) et de son icône, centrée dedans.
 func _draw() -> void:                                       # (voir le commentaire au-dessus)
-	var largeur := LARGEUR_INTERIEUR                        # L'intérieur de la bulle (pixels)...
-	var haut_bulle := HAUTEUR_INTERIEUR                     # ... en largeur et en hauteur.
-	var gauche := -largeur / 2                      # Le coin haut-gauche de l'intérieur (centré au-dessus de la pointe).
-	var haut := -haut_bulle - 4                     # (4 pixels plus bas : la pointe et le bord du bas.)
-	# Le bord sombre : la bulle 1 pixel plus grande tout autour, aux coins arrondis (2 rectangles croisés).
-	draw_rect(Rect2(gauche, haut - 1, largeur, haut_bulle + 2), CONTOUR)          # Bord du haut et du bas,
-	draw_rect(Rect2(gauche - 1, haut, largeur + 2, haut_bulle), CONTOUR)          # bord de gauche et de droite.
-	# L'intérieur blanc, aux coins arrondis (on retire les coins).
-	draw_rect(Rect2(gauche + 1, haut, largeur - 2, haut_bulle), FOND)             # Le milieu (haut en bas),
-	draw_rect(Rect2(gauche, haut + 1, largeur, haut_bulle - 2), FOND)             # le milieu (gauche à droite).
-	draw_rect(Rect2(gauche + 1, haut + haut_bulle - 1, largeur - 2, 1), OMBRE_FOND)   # La rangée du bas, un peu grise (relief).
-	draw_rect(Rect2(gauche, haut + haut_bulle - 2, 1, 1), OMBRE_FOND)             # (Et les deux coins du bas,
-	draw_rect(Rect2(gauche + largeur - 1, haut + haut_bulle - 2, 1, 1), OMBRE_FOND)   # pour suivre l'arrondi.)
-	# La pointe (un petit triangle vers la tête) : 3 rangées, sous le milieu de la bulle.
-	var bas := haut + haut_bulle                            # La 1re rangée sous l'intérieur.
-	draw_rect(Rect2(-2, bas, 5, 1), CONTOUR)                # 1re rangée : bord de 5 pixels...
-	draw_rect(Rect2(-1, bas, 3, 1), OMBRE_FOND)             # ... l'intérieur au milieu (gris, comme le bas de la bulle) ;
-	draw_rect(Rect2(-1, bas + 1, 3, 1), CONTOUR)            # 2e rangée : bord de 3 pixels...
-	draw_rect(Rect2(0, bas + 1, 1, 1), OMBRE_FOND)          # ... l'intérieur au milieu ;
-	draw_rect(Rect2(0, bas + 2, 1, 1), CONTOUR)             # 3e rangée : la pointe (1 pixel).
-	# L'icône, centrée dans la bulle, pixel par pixel.
+	peindre(self, pixels())                                 # Tous ses rectangles, dans l'ordre.
+
+
+# Ce que la bulle dessine : la liste des rectangles [Rect2, couleur] (la bulle, puis l'icône). Les tests la lisent.
+func pixels() -> Array:
 	var dessin: Array = DESSINS[symbole]                    # Le dessin du symbole choisi.
-	var l: int = dessin[0].length()                 # Largeur de l'icône (pixels)...
-	var h: int = dessin.size()                      # ... et hauteur.
-	var couleurs: Array = COULEURS[symbole]                 # Ses trois couleurs : [couleur, ombre, reflet].
-	var depart := Vector2i(gauche + (largeur - l + 1) / 2, haut + (haut_bulle - h + 1) / 2 + _decalage_icone)   # Le coin haut-gauche de l'icône (centrée).
-	for y in h:                                             # Rangée par rangée...
-		for x in l:                                         # ... pixel par pixel :
-			var c: String = dessin[y][x]                    # Le caractère de ce pixel.
+	var l: int = dessin[0].length()                         # Largeur de l'icône (pixels)...
+	var h: int = dessin.size()                              # ... et hauteur.
+	var coin := coin_interieur(LARGEUR_INTERIEUR, HAUTEUR_INTERIEUR)   # Le haut-gauche de l'intérieur de la bulle.
+	var depart := coin + Vector2i((LARGEUR_INTERIEUR - l + 1) / 2, (HAUTEUR_INTERIEUR - h + 1) / 2 + _decalage_icone)   # Le coin haut-gauche de l'icône (centrée).
+	return rectangles_bulle(LARGEUR_INTERIEUR, HAUTEUR_INTERIEUR) + rectangles_icone(dessin, COULEURS[symbole], depart)
+
+
+# ------------------------------------------------------------------ LE BLOC COMMUN DES BULLES
+# Style A choisi le 10/12 (« dans une bulle blanche », comme Pokémon et Stardew Valley) : une bulle blanche à bord sombre,
+# aux coins arrondis, avec sa pointe en bas qui touche (0, 0). Sert aussi aux marqueurs de quête (marqueur_quete.gd) :
+# toutes les bulles du jeu se ressemblent. On fabrique une LISTE de rectangles [Rect2, couleur], puis on la peint.
+
+# Le coin haut-gauche de l'intérieur d'une bulle (centrée au-dessus de la pointe, 4 pixels plus haut : la pointe et le bord du bas).
+static func coin_interieur(largeur: int, haut_bulle: int) -> Vector2i:
+	return Vector2i(-largeur / 2, -haut_bulle - 4)
+
+
+# Les rectangles d'une bulle dont l'intérieur mesure largeur x haut_bulle pixels.
+static func rectangles_bulle(largeur: int, haut_bulle: int) -> Array:
+	var coin := coin_interieur(largeur, haut_bulle)         # Le haut-gauche de l'intérieur.
+	var gauche := coin.x
+	var haut := coin.y
+	var bas := haut + haut_bulle                            # La 1re rangée sous l'intérieur (pour la pointe).
+	return [
+		# Le bord sombre : la bulle 1 pixel plus grande tout autour, aux coins arrondis (2 rectangles croisés).
+		[Rect2(gauche, haut - 1, largeur, haut_bulle + 2), CONTOUR],          # Bord du haut et du bas,
+		[Rect2(gauche - 1, haut, largeur + 2, haut_bulle), CONTOUR],          # bord de gauche et de droite.
+		# L'intérieur blanc, aux coins arrondis (on retire les coins).
+		[Rect2(gauche + 1, haut, largeur - 2, haut_bulle), FOND],             # Le milieu (haut en bas),
+		[Rect2(gauche, haut + 1, largeur, haut_bulle - 2), FOND],             # le milieu (gauche à droite).
+		[Rect2(gauche + 1, haut + haut_bulle - 1, largeur - 2, 1), OMBRE_FOND],   # La rangée du bas, un peu grise (relief).
+		[Rect2(gauche, haut + haut_bulle - 2, 1, 1), OMBRE_FOND],             # (Et les deux coins du bas,
+		[Rect2(gauche + largeur - 1, haut + haut_bulle - 2, 1, 1), OMBRE_FOND],   # pour suivre l'arrondi.)
+		# La pointe (un petit triangle vers la tête) : 3 rangées, sous le milieu de la bulle.
+		[Rect2(-2, bas, 5, 1), CONTOUR],                    # 1re rangée : bord de 5 pixels...
+		[Rect2(-1, bas, 3, 1), OMBRE_FOND],                 # ... l'intérieur au milieu (gris, comme le bas de la bulle) ;
+		[Rect2(-1, bas + 1, 3, 1), CONTOUR],                # 2e rangée : bord de 3 pixels...
+		[Rect2(0, bas + 1, 1, 1), OMBRE_FOND],              # ... l'intérieur au milieu ;
+		[Rect2(0, bas + 2, 1, 1), CONTOUR],                 # 3e rangée : la pointe (1 pixel).
+	]
+
+
+# Les rectangles d'une icône (un par pixel), à partir de « depart » (son coin haut-gauche).
+# Chaque caractère = un pixel : « # » couleurs[0], « d » couleurs[1] (ombre), « + » couleurs[2] (reflet), « . » rien.
+static func rectangles_icone(dessin: Array, couleurs: Array, depart: Vector2i) -> Array:
+	var liste := []                                         # Les pixels de l'icône.
+	for y in dessin.size():                                 # Rangée par rangée...
+		var rangee: String = dessin[y]                      # (la rangée en cours)
+		for x in rangee.length():                           # ... pixel par pixel :
+			var c := rangee[x]                              # Le caractère de ce pixel.
 			if c == ".":                                    # « . » : rien (le blanc de la bulle).
 				continue
 			var couleur: Color = couleurs[0]                # « # » : la couleur de l'icône,
@@ -214,4 +241,11 @@ func _draw() -> void:                                       # (voir le commentai
 				couleur = couleurs[1]                       # « d » : son ombre,
 			elif c == "+":
 				couleur = couleurs[2]                       # « + » : son reflet.
-			draw_rect(Rect2(depart + Vector2i(x, y), Vector2.ONE), couleur)   # Un pixel de l'icône.
+			liste.append([Rect2(depart + Vector2i(x, y), Vector2.ONE), couleur])   # Un pixel de l'icône.
+	return liste
+
+
+# Peint une liste de rectangles [Rect2, couleur] sur « toile » (à appeler dans son _draw).
+static func peindre(toile: CanvasItem, rectangles: Array) -> void:
+	for r in rectangles:                                    # Chaque rectangle, dans l'ordre (le dernier passe devant).
+		toile.draw_rect(r[0], r[1])

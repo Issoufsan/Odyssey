@@ -6,6 +6,9 @@ extends Personnage
 
 const VITESSE_MARCHE := 120.0   # Pixels par seconde en marchant.
 const VITESSE_COURSE := 200.0   # Pixels par seconde en courant (touche Maj / bouton X).
+# ESSAI #7 (10/12, choix B « plus réactif ») : la vitesse de marche, changée seulement par le terminal (² puis « vitesse 1-4 »)
+# pour comparer. Elle revient à VITESSE_MARCHE à chaque lancement du jeu : la vitesse du vrai jeu ne change pas.
+static var vitesse_marche := VITESSE_MARCHE   # La marche du héros en ce moment (pixels par seconde).
 
 
 func _ready() -> void:
@@ -54,7 +57,7 @@ func entrer_dans(nouvelle_zone: Zone, c: Vector2i, direction: Vector2i) -> void:
 # Fin d'un pas : s'il arrive sur une sortie (qu'on traverse en marchant), il voyage.
 func _finir_pas() -> void:
 	super()
-	Sons.jouer_pas(zone, case, vitesse > VITESSE_MARCHE)      # Un bruit de pas selon le sol (herbe, terre, bois...).
+	Sons.jouer_pas(zone, case, vitesse >= VITESSE_COURSE)     # Un bruit de pas selon le sol (herbe, terre, bois...) ; plus fort en courant.
 	var sortie := zone.sortie_a(case)
 	if sortie and not sortie.demande_action and pousser_porter.porte != null:   # En portant : on ne part pas.
 		pousser_porter.montrer_message(PousserPorter.MESSAGE_REFUS)
@@ -261,7 +264,7 @@ func _regler_vitesse() -> void:
 		vitesse = PousserPorter.VITESSE_PORTE
 		return
 	var veut_courir := Input.is_action_pressed("courir")
-	vitesse = VITESSE_COURSE if veut_courir and (endurance == null or endurance.peut_courir()) else VITESSE_MARCHE   # Épuisé : marche forcée.
+	vitesse = VITESSE_COURSE if veut_courir and (endurance == null or endurance.peut_courir()) else vitesse_marche   # Épuisé : marche forcée.
 
 
 # Ce que fait le héros en ce moment, pour l'endurance : "pousser", "porter", "course", "marche" ou "repos".

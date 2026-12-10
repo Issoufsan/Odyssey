@@ -153,7 +153,7 @@ func test_cmd_aide() -> void:
 	_sauver_etat()
 	var t := _creer_terminal()
 	var rep := t.executer("aide")                               # Exécute aide.
-	for mot: String in ["meteo", "heure", "aller", "soin", "pieces", "objet", "drapeau", "affinite", "endurance", "xp", "essai", "sprint", "force", "invincible", "dieu", "efface"]:
+	for mot: String in ["meteo", "heure", "aller", "soin", "pieces", "objet", "drapeau", "affinite", "endurance", "xp", "essai", "sprint", "vitesse", "force", "invincible", "dieu", "efface"]:
 		verifier(rep.contains(mot), "aide doit mentionner la commande « %s »" % mot)
 	verifier(t.lignes.size() <= 8, "La sortie d'aide doit tenir dans les 8 lignes (%d)" % t.lignes.size())
 	var err := t.executer("aide trop")                          # Argument en trop : message clair.
@@ -421,6 +421,34 @@ func test_cmd_sprint() -> void:
 	e.free()
 	t.fermer()
 	await arbre().process_frame
+	_restaurer_etat()
+
+
+# Commande « vitesse <1-4> » (essai #7, 10/12) : la vitesse du jeu reste 120 ; la commande change la marche du héros
+# (lue à chaque pas), « vitesse 1 » la remet ; un mauvais numéro est refusé.
+func test_cmd_vitesse() -> void:
+	egal(Heros.VITESSE_MARCHE, 120.0, "La vitesse de marche du vrai jeu a changé")
+	egal(TDev.VITESSES_ESSAI[0], Heros.VITESSE_MARCHE, "« vitesse 1 » n'est pas la vitesse du jeu")
+	_sauver_etat()
+	var t := _creer_terminal()
+	var zone := creer_zone(12, 8)
+	var h := ajouter(zone, Heros.new(), Vector2i(3, 3), "res://assets/graphismes/lpc/personnages/hero1/standard") as Heros
+	var rep := t.executer("vitesse 3")                          # La 3e vitesse : 160 px/s.
+	egal(Heros.vitesse_marche, 160.0, "vitesse 3 ne règle pas la marche à 160")
+	verifier(rep.contains("160"), "La réponse ne dit pas la nouvelle vitesse")
+	h._regler_vitesse()                                         # Le héros marche (sans « courir ») :
+	egal(h.vitesse, 160.0, "Le héros ne marche pas à la vitesse choisie")
+	var err := t.executer("vitesse 9")                          # Hors de la liste : refusé, rien ne change.
+	verifier(err.contains("Usage"), "vitesse 9 n'est pas refusé clairement")
+	egal(Heros.vitesse_marche, 160.0, "Un mauvais numéro change la vitesse")
+	t.executer("vitesse 1")                                     # Retour à la vitesse du jeu.
+	egal(Heros.vitesse_marche, Heros.VITESSE_MARCHE, "vitesse 1 ne remet pas la vitesse du jeu")
+	h._regler_vitesse()
+	egal(h.vitesse, Heros.VITESSE_MARCHE, "Après vitesse 1, le héros ne marche pas à la vitesse du jeu")
+	Heros.vitesse_marche = Heros.VITESSE_MARCHE                 # (Sécurité : rien ne reste pour les autres tests.)
+	t.fermer()
+	await arbre().process_frame
+	zone.queue_free()
 	_restaurer_etat()
 
 

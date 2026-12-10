@@ -22,8 +22,8 @@
 ---
 
 ## 🔔 RAPPEL : À FAIRE DE TA PART (Issouf)
-- **Icônes** (site des choix, pages « Icônes : pages » et « Icônes : jeu ») : choisir A, B ou C pour remplacer les émojis.
-- **Décider #7 et #8** (idées d'Abd : arrêt du héros, force des monstres) : site des choix, page « Bugs et idées ».
+- **Nouvelles maquettes** sur le site des choix (10/12) : choisir A, B ou C.
+- **Tickets corrigés (🔍)** : tu peux les fermer toi-même (site des choix, page « Bugs et idées », partie « Corrigés, à vérifier »).
 - **Denis et Nassim** (une fois chacun) :
   1. Demande-leur leur **compte GitHub** (à créer sur github.com s'ils n'en ont pas), puis GitHub > `Issoufsan/Odyssey` > Settings > Collaborators > « Add people ».
   2. Envoie-leur `outils/partage/windows/Installer.bat` (Linux : `outils/partage/linux/Installer.sh`) et `outils/partage/LISEZ-MOI_TESTEUR.md`. Ils installent Git et Godot 4.7, acceptent l'invitation, lancent `Installer.bat` et tapent leur prénom.

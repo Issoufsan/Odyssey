@@ -560,15 +560,19 @@ func test_menu_en_croix() -> void:
 	e.free()
 
 
-# Placement et décor (08/12) : un chef = face à face, du monde = en groupe, sinon façon Pokémon ;
+# Placement et décor (10/12) : toujours face à face (plus de placement façon Pokémon) ;
 # le décor suit le lieu (forêt, marais, souterrain) ; chaque combattant reste dans l'écran.
 func test_placement_et_decor_selon_la_situation() -> void:
 	EcranCombat.essai_decor = ""
 	EcranCombat.essai_placement = ""
-	egal(EcranCombat.placement_auto(1, 1, false), "pokemon", "1 contre 1 n'est pas façon Pokémon")
-	egal(EcranCombat.placement_auto(1, 1, true), "face_a_face", "Contre un chef, pas face à face")
-	egal(EcranCombat.placement_auto(1, 3, false), "face_a_face", "À 3 ennemis, pas face à face")
-	egal(EcranCombat.placement_auto(2, 1, false), "face_a_face", "Avec un compagnon, pas face à face")
+	egal(EcranCombat.placement_auto(), "face_a_face", "Le placement normal n'est pas face à face")
+	verifier(not EcranCombat.PLACEMENTS.has("pokemon"), "Le placement façon Pokémon existe encore")
+	var duel := _ecran([Progression.combattant()] as Array[Combattant], [Combattant.ennemi("loup")] as Array[Combattant], Callable(), {})
+	egal(duel.placement, "face_a_face", "En 1 contre 1, l'écran n'est pas face à face")
+	var h_pieds: Vector2 = duel.places_allies()[0]               # Le héros et l'ennemi à la même hauteur : il le regarde en face.
+	var l_pieds: Vector2 = EcranCombat.PLACEMENTS[duel.placement]["ennemis"][1][0]
+	verifier(absf(h_pieds.y - l_pieds.y) < 8.0, "En 1 contre 1, le héros et l'ennemi ne sont pas face à face (%s / %s)" % [h_pieds, l_pieds])
+	duel.queue_free()
 	var zone := Zone.new()
 	zone.meteo = "lisiere"
 	egal(EcranCombat.decor_du_lieu(zone), "foret", "À la lisière, le combat n'est pas en forêt")
@@ -577,6 +581,8 @@ func test_placement_et_decor_selon_la_situation() -> void:
 	zone.decor_combat = ""
 	zone.meteo = "village"
 	egal(EcranCombat.decor_du_lieu(zone), "prairie", "Au village, le combat n'est pas dans la prairie")
+	zone.exterieur = false                                       # Dans une maison : des dalles, pas de l'herbe.
+	egal(EcranCombat.decor_du_lieu(zone), "crypte", "Dans une maison, le combat n'est pas sur des dalles")
 	zone.free()
 	for p in EcranCombat.PLACEMENTS:                             # Tout le monde dans l'écran, jamais deux au même endroit.
 		var pieds: Array = EcranCombat.PLACEMENTS[p]["allies"].duplicate()

@@ -1,6 +1,6 @@
 # terminal_dev.gd : le TERMINAL DE DÉVELOPPEUR, ouvert ou fermé par la touche ² (uniquement en version de développement).
 # Il apparaît en bas de l'écran, met le jeu en pause, affiche les 8 dernières lignes de réponse et un champ de saisie.
-# Commandes : aide, meteo, heure, aller, soin, pieces, objet, drapeau, affinite, endurance, xp, essai, sprint, force, invincible, dieu, efface.
+# Commandes : aide, meteo, heure, aller, soin, pieces, objet, drapeau, affinite, endurance, xp, essai, sprint, vitesse, force, invincible, dieu, efface.
 
 class_name TerminalDev   # Utilisable partout sous le nom « TerminalDev ».
 extends CanvasLayer      # Une couche d'interface, au-dessus de toutes les autres fenêtres.
@@ -36,10 +36,11 @@ const COMMANDES: Array[String] = [
 	"pieces",
 	"soin",
 	"sprint",
+	"vitesse",                                                  # Commande « vitesse <1-4> » : essai de la vitesse de marche (#7).
 	"xp",
 ]
 # Les commandes qui attendent un mot après elles (Tab ajoute un espace après une complétion unique).
-const COMMANDES_AVEC_SUITE := ["affinite", "aller", "drapeau", "essai", "heure", "meteo", "objet", "pieces", "xp"]   # Commandes suivies d'un argument.
+const COMMANDES_AVEC_SUITE := ["affinite", "aller", "drapeau", "essai", "heure", "meteo", "objet", "pieces", "vitesse", "xp"]   # Commandes suivies d'un argument.
 # Les PNJ connus qui n'ont pas encore d'entrée dans jeu/dialogues/ (pour compléter « affinite » partout).
 const PNJ_COMPLEMENTAIRES := [
 	"Bertrand",
@@ -72,6 +73,8 @@ const BACS := {
 static var sprint_infini := false                               # Vrai : course infinie (l'endurance ne baisse plus).
 static var force_infinie := false                               # Vrai : dégâts infinis (chaque coup met l'ennemi à 0 PV).
 static var invincible := false                                  # Vrai : le héros ne perd plus de PV en combat.
+# Les vitesses de marche à comparer (essai #7, en pixels par seconde ; une case = 32 px) : 1 = celle du jeu, puis plus rapide.
+const VITESSES_ESSAI := [120.0, 140.0, 160.0, 180.0]
 
 var lignes: Array[String] = []                                  # Les dernières lignes affichées (au plus MAX_LIGNES).
 var historique: Array[String] = []                              # Les commandes déjà tapées (Flèche haut).
@@ -421,6 +424,8 @@ func _traiter_commande(cmd: String, args: Array[String]) -> String:
 			return _cmd_essai(args)
 		"sprint":
 			return _cmd_sprint(args)
+		"vitesse":                                              # Essai de la vitesse de marche du héros.
+			return _cmd_vitesse(args)
 		"force":
 			return _cmd_force(args)
 		"invincible":
@@ -439,7 +444,7 @@ func _cmd_aide(args: Array[String]) -> String:
 		return "La commande « aide » ne prend pas d'argument."
 	return "\n".join([
 		"Commandes disponibles :",
-		"  aide | efface | soin | endurance | essai <n>",       # Liste les commandes courtes (avec essai <n>).
+		"  aide | efface | soin | endurance | essai <n> | vitesse <1-4>",   # Les commandes courtes (vitesse : essai de marche, 1 = normale).
 		"  meteo <clair|nuageux|pluie|brouillard|orage|hasard>",
 		"  heure <0-23> | aller <village|valcreux|bac nom>",
 		"  pieces <n> | objet <id> [n] | xp <n|zero>",          # Garde l'aide complète en 7 lignes lisibles.
@@ -661,6 +666,21 @@ func _cmd_sprint(args: Array[String]) -> String:
 	return "Course infinie (sprint) : allumée (l'endurance ne baisse plus)." if sprint_infini else "Course infinie (sprint) : éteinte."
 
 
+# Commande « vitesse <1-4> » (essai #7) : change la vitesse de MARCHE du héros jusqu'à la fin de la partie lancée
+# (1 = celle du jeu). Sans argument : dit la vitesse actuelle. Une case = 32 px, donc durée d'un pas = 32 / vitesse.
+func _cmd_vitesse(args: Array[String]) -> String:
+	var n := VITESSES_ESSAI.find(Heros.vitesse_marche) + 1      # Le numéro de la vitesse actuelle (0 si inconnue).
+	if args.size() == 1 and args[0].is_valid_int():             # Un numéro donné :
+		n = int(args[0])
+		if n < 1 or n > VITESSES_ESSAI.size():                  #   hors de la liste : on explique.
+			return "Usage : vitesse <1-%d> (1 = normale)." % VITESSES_ESSAI.size()
+		Heros.vitesse_marche = VITESSES_ESSAI[n - 1]            #   la nouvelle vitesse de marche (lue à chaque pas).
+	elif not args.is_empty():                                   # Autre chose qu'un numéro : on explique.
+		return "Usage : vitesse <1-%d> (1 = normale)." % VITESSES_ESSAI.size()
+	var v := Heros.vitesse_marche                               # Le message : numéro, pixels/s et durée d'une case.
+	return "Vitesse de marche %d : %d px/s (une case en %.2f s)%s." % [n, int(v), 32.0 / v, " = celle du jeu" if n == 1 else ""]
+
+
 # Commande « force [oui|non] » : active ou coupe les dégâts infinis en combat.
 func _cmd_force(args: Array[String]) -> String:
 	var r := _calculer_bascule(args, force_infinie, "force")    # Lit oui/non ou inverse l'état.
@@ -833,6 +853,9 @@ func _analyser_completion(texte: String) -> Dictionary:
 		"xp":
 			if not apres_cmd.contains(" "):                       # 1er mot après xp : propose « zero ».
 				return {"base": base_cmd, "candidats": _filtrer_prefixe(["zero"], apres_cmd), "espace_si_unique": false}
+		"vitesse":
+			if not apres_cmd.contains(" "):                       # 1er mot : le numéro de la vitesse.
+				return {"base": base_cmd, "candidats": _filtrer_prefixe(["1", "2", "3", "4"], apres_cmd), "espace_si_unique": false}
 		"sprint", "force", "invincible", "dieu":
 			if not apres_cmd.contains(" "):                       # 1er mot optionnel : oui ou non.
 				return {"base": base_cmd, "candidats": _filtrer_prefixe(["oui", "non"], apres_cmd), "espace_si_unique": false}

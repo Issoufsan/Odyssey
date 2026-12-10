@@ -94,7 +94,7 @@ func _couche(nom: String) -> TileMapLayer:
 
 
 # Commandes « essai 2 » et « essai 3 » : fait tourner le décor (selon le lieu → prairie → forêt → marais → crypte) ou le placement
-# (selon la situation → Pokémon → face à face → groupe) imposés au prochain combat. Renvoie le message à montrer.
+# (selon la situation = face à face → face à face → groupe) imposés au prochain combat. Renvoie le message à montrer.
 static func _changer_essai_combat(decor: bool) -> String:
 	if decor:
 		EcranCombat.essai_decor = _suivant(EcranCombat.DECORS, EcranCombat.essai_decor)

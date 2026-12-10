@@ -93,6 +93,13 @@ def mettre_a_jour_rapports(donnees: dict) -> None:
         # Ici : seulement QUOI tester ; le COMMENT (étapes, ce qu'on doit voir) est dans TABLEAU_EQUIPE.html.
         haut = ["## 🎯 Ce que tu dois tester", ""]
         haut += ["**Nouveau dans cette version (" + donnees["version"] + ") :**"] + ["- " + q for q in nouveau] + [""] if nouveau else []
+        siens = [r for r in donnees.get("journal", []) if r["par"] == qui]   # Ses tickets, pour la vérification (10/12).
+        verif = [r for r in siens if r["etat"].startswith("🔍")]
+        bienvenu = [r for r in siens if r["etat"].startswith("✅") and "bienvenu" in r["etat"]]
+        if verif:                                                 # Corrigés : à lui de dire si c'est réglé.
+            haut += ["**🔍 Corrigé, à vérifier par toi** (écris sous ton point « vérifié, c'est réglé » ou « pas réglé ») :"] + ["- " + r["num"] + " " + r["quoi"] for r in verif] + [""]
+        if bienvenu:                                              # Fermés par l'équipe : son avis compte encore.
+            haut += ["**✅ Déjà validé par l'équipe, ton avis compte** (essaie si tu veux) :"] + ["- " + r["num"] + " " + r["quoi"] for r in bienvenu] + [""]
         act = donnees.get("activite", {}).get(qui)                # Nouveau testeur, ou zones reprises ?
         if act and act.get("nouveau"):
             haut += ["👋 **Bienvenue !** Tes zones arrivent après ton premier rapport. En attendant, teste ce que tu veux parmi les **zones libres** (liste dans `TABLEAU_EQUIPE.html`).", ""]

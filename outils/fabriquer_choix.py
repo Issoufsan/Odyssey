@@ -589,9 +589,9 @@ def ecran(contenu: str, fond: str = "#1f3322", voile: bool = True) -> str:
 
 
 # Les onglets en haut du grand menu (le premier est l'onglet ouvert).
-def onglets(actif: str = "Sac") -> str:
+def onglets(actif: str = "Sac", noms: tuple = ("Sac", "Héros", "Journal")) -> str:
     h = ""
-    for nom in ("Sac", "Héros", "Journal"):
+    for nom in noms:                                                     # (Page Équipe : un onglet de plus.)
         if nom == actif:
             h += f'<div style="padding:10px 26px;background:#120f1a;border:2px solid {OR};border-bottom:0;border-radius:8px 8px 0 0;font-size:18px;font-weight:700;color:{OR2}">{nom}</div>'
         else:
@@ -660,17 +660,12 @@ def maquette_menu_sous_heros() -> str:
 
 # La barre rapide (T) : 4 cases, touches 1 à 4, en bas au centre (choisi le 08/12).
 def maquette_barre() -> str:
-    cases = "".join(
-        f'<div style="width:56px;height:56px;position:relative;background:{CASE};border:2px solid {OR2 if t == "1" else BORD};border-radius:6px;display:flex;align-items:center;justify-content:center">'
-        f'{icone(i, 36)}<span style="position:absolute;left:4px;top:1px;font-size:13px;color:{OR2}">{t}</span><span style="position:absolute;right:4px;bottom:0;font-size:12px">{n}</span></div>'
-        for t, i, n in (("1", "potion", "3"), ("2", "pain", "2"), ("3", "pomme", "5"), ("4", "", "")))
     decor = ('<div style="position:absolute;left:0;right:0;top:300px;height:70px;background:#b89a62"></div>'
              '<div style="position:absolute;left:600px;top:160px;width:140px;height:110px;background:#7a4a2e;border-radius:4px"></div>'
              '<div style="position:absolute;left:585px;top:130px;width:170px;height:50px;background:#a8452c;border-radius:6px 6px 0 0"></div>'
              '<img src="images/heros.png" alt="" style="position:absolute;left:400px;top:250px;width:120px;height:120px;image-rendering:pixelated">'
              '<div style="position:absolute;left:20px;top:16px;font-size:24px;color:#e0414f;letter-spacing:3px">♥♥♥♥♡</div>')
-    barre = f'<div style="position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;background:rgba(18,15,26,.85);border:2px solid {OR};border-radius:8px">{cases}</div>'
-    return ecran(decor + barre, "#3d6b34", voile=False)
+    return ecran(decor + cases_rapides(), "#3d6b34", voile=False)        # (Les 4 cases : bloc commun avec la page Interface.)
 
 
 # La fiche d'un combattant : nom, niveau, barre de vie (et de PM).
@@ -1228,6 +1223,416 @@ def maquette_bulles(style: str) -> str:
     return f'<div style="background:#16121f;height:100%;box-sizing:border-box;padding:6px;text-align:center;display:flex;flex-direction:column"><img src="images/icones/bulles_{style}.png" alt="" style="width:100%;height:100%;object-fit:cover;image-rendering:pixelated;border-radius:4px"><p style="color:#b8afc4;font-size:13px;margin:6px 0 0">{noms}</p></div>'
 
 
+# ------------------------------------------------------------------ 3 ter. NOUVELLES PAGES DU 10/12
+# Lysa qui suit, fond du combat, interface dehors, volet des tâches, onglet Équipe, raretés, journal, parties, carte, ouverture.
+
+NOUVEAU = IMAGES / "nouveau"                                             # Les images de ces pages.
+ICONES_NOUVEAU = ("W_Sword001", "A_Clothing01", "W_Dagger001", "Ac_Ring01", "W_Bow01", "A_Armour01", "W_Sword005", "Ac_Necklace03",
+                  "P_Red01", "I_C_Bread", "I_C_Mushroom", "I_Leaf", "I_GoldCoin", "I_Scroll")   # Les vraies icônes du jeu utilisées.
+
+
+# Recadre une vraie capture (boîte en pixels, au format 16:9), la met à la taille voulue et la range.
+def _capture(src: Path, nom: str, boite: tuple = None, taille: tuple = (960, 540)) -> None:
+    image = Image.open(src).convert("RGB")                               # La capture, sans transparence.
+    if boite:
+        image = image.crop(boite)                                        # Le morceau voulu (ex. : sans l'ancienne interface).
+    filtre = Image.LANCZOS if image.width > taille[0] else Image.NEAREST # Réduire en douceur, agrandir en pixels nets.
+    image.resize(taille, filtre).save(NOUVEAU / nom)
+
+
+# Prépare les images des nouvelles pages : vraies captures recadrées, sprites LPC, têtes des PNJ, icônes.
+def fabriquer_nouveautes() -> None:
+    from PIL import ImageEnhance, ImageStat                              # Pour éclaircir un plan trop sombre.
+    NOUVEAU.mkdir(parents=True, exist_ok=True)
+    cap = RACINE / "captures"                                            # Les vraies captures du jeu.
+    sans_hud = (192, 108, 1920, 1080)                                    # Coupe le coin de l'ancienne interface (cœurs, pièces).
+    _capture(cap / "plan_jour_lisiere.png", "lisiere_route.png", (600, 380, 1080, 650))    # La route de la Lisière (Lysa).
+    _capture(cap / "plan_jour_lisiere.png", "lisiere_combat.png", (560, 600, 1040, 870))   # Un coin de Lisière (combat sur place).
+    _capture(cap / "jour_valcreux_sortie_VersChamps.png", "hud_valcreux.png", sans_hud)    # Valcreux (interface, menus).
+    _capture(cap / "forets" / "foret_calme.png", "foret_calme.png", sans_hud)                        # La forêt du prologue.
+    _capture(cap / "combats" / "crypte_face.png", "combat_crypte.png")                       # Le face à face en crypte.
+    for n in ("foret_groupe", "prairie_pokemon", "marais_pokemon", "crypte_face"):           # Les 4 fonds déjà dessinés.
+        _capture(cap / "combats" / f"{n}.png", f"mini_{n}.png", taille=(240, 135))
+    _capture(cap / "jour_lisiere_vieux_chene.png", "mini_chene.png", sans_hud, (192, 108))   # Les miniatures des parties.
+    _capture(cap / "jour_champs_moulin_roue.png", "mini_moulin.png", sans_hud, (192, 108))
+    _capture(cap / "valcreux" / "jour_valcreux_pont.png", "mini_pont.png", sans_hud, (192, 108))
+    for n in ("lisiere", "valcreux", "champs"):                         # Les plans des 3 lieux (page Carte).
+        plan = Image.open(cap / f"plan_jour_{n}.png").convert("RGB")
+        clarte = ImageStat.Stat(plan.convert("L")).mean[0]                 # (Le plan des Champs a été pris trop sombre.)
+        plan = ImageEnhance.Brightness(plan).enhance(max(1.0, 90 / clarte))   # Même clarté pour les 3 plans.
+        plan.resize((200, round(200 * plan.height / plan.width)), Image.LANCZOS).save(NOUVEAU / f"plan_{n}.png")
+    pnj = LPC / "personnages" / "pnj"                                    # Les PNJ du jeu.
+    for rangee, sens in ((0, "haut"), (1, "gauche"), (2, "face"), (3, "droite")):
+        sprite_dossier(pnj / "lysa" / "standard" / "walk", NOUVEAU / f"lysa_{sens}.png", rangee, 128)
+        sprite_dossier(LPC / "personnages" / "hero1" / "standard" / "walk", NOUVEAU / f"heros_{sens}.png", rangee, 128)
+    sprite_dossier(pnj / "sept" / "standard" / "walk", NOUVEAU / "sept_face.png", 2, 128)
+    for n in ("aldric", "lena", "osric", "ysolde"):                      # Les têtes des PNJ (affiches du journal).
+        tete = sprite_dossier(pnj / n / "standard" / "walk", taille=64).crop((16, 8, 48, 40))
+        tete.resize((96, 96), Image.NEAREST).save(NOUVEAU / f"tete_{n}.png")
+    for nom in ICONES_NOUVEAU:                                           # Les icônes (34 px, pack de 7Soul1).
+        Image.open(ICONES_JEU / f"{nom}.png").save(NOUVEAU / f"{nom}.png")
+
+
+# Une image posée dans la maquette (pixels nets).
+def _img(src: str, x: int, y: int, l: int, h: int = None, style: str = "") -> str:
+    return (f'<img src="images/{src}" alt="" style="position:absolute;left:{x}px;top:{y}px;width:{l}px;height:{h or l}px;'
+            f'image-rendering:pixelated;{style}">')
+
+
+# L'écran du jeu avec une vraie capture en fond (voile = assombrir, filtre = flou, couleurs...).
+def ecran_photo(src: str, contenu: str, voile: float = 0, filtre: str = "") -> str:
+    fond = f'<img src="images/{src}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:{filtre or "none"}">'
+    v = f'<div style="position:absolute;inset:0;background:rgba(8,6,12,{voile})"></div>' if voile else ""
+    return f'<div class="jeu">{fond}{v}{contenu}</div>'
+
+
+# Une petite étiquette d'explication (or sur fond sombre), posée sur la maquette.
+def etiquette(texte: str, x: int, y: int, largeur: int = 0) -> str:
+    l = f"width:{largeur}px;" if largeur else "white-space:nowrap;"
+    return (f'<div style="position:absolute;left:{x}px;top:{y}px;{l}padding:4px 9px;background:rgba(18,15,26,.88);border:2px dashed {OR2};'
+            f'border-radius:6px;font-size:14px;color:{OR2}">{texte}</div>')
+
+
+# Des traces de pas (petits points) d'un point à un autre.
+def traces(x1: int, y1: int, x2: int, y2: int, n: int = 8) -> str:
+    return "".join(f'<div style="position:absolute;left:{x1 + (x2 - x1) * k / n - 4 + (5 if k % 2 else -5):.0f}px;top:{y1 + (y2 - y1) * k / n:.0f}px;'
+                   f'width:8px;height:6px;background:rgba(255,240,170,.85);border-radius:50%"></div>' for k in range(n + 1))
+
+
+# Une petite bulle blanche (comme les bulles d'émotion choisies le 10/12) avec un signe dedans.
+def bulle(signe: str, x: int, y: int) -> str:
+    return (f'<div style="position:absolute;left:{x}px;top:{y}px;width:34px;height:30px;background:#faf8f0;border:2px solid #281e32;border-radius:8px;'
+            f'display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#e0484f">{signe}</div>')
+
+
+# --- Lysa qui suit le héros (route de la Lisière, vue de haut ; le héros monte vers le nord).
+def maquette_compagnon(style: str) -> str:
+    h = ""
+    if style == "A":                                                     # Sur ta trace, une case derrière.
+        h = (traces(668, 520, 668, 300) + _img("nouveau/lysa_haut.png", 625, 245, 84) + _img("nouveau/heros_haut.png", 625, 160, 84)
+             + etiquette("Lysa : 1 case derrière, exactement sur tes pas", 40, 40) + etiquette("Tu t'arrêtes : elle s'arrête aussi", 40, 84))
+    if style == "B":                                                     # Libre, à quelques pas.
+        h = ('<div style="position:absolute;left:530px;top:110px;width:270px;height:270px;border:3px dashed rgba(255,240,170,.8);border-radius:50%"></div>'
+             '<svg style="position:absolute;inset:0" width="960" height="540"><path d="M470 540 C 470 430, 560 400, 575 330" stroke="rgba(255,240,170,.9)" stroke-width="4" stroke-dasharray="10 8" fill="none"/></svg>'
+             + _img("nouveau/lysa_haut.png", 532, 250, 84) + _img("nouveau/heros_haut.png", 625, 160, 84)
+             + etiquette("Elle reste dans ce cercle (2 à 3 cases)", 40, 40) + etiquette("Elle prend son propre chemin et coupe les virages", 40, 84))
+    if style == "C":                                                     # Sur ta trace, et vivante à l'arrêt.
+        h = (_img("nouveau/heros_face.png", 625, 160, 84) + _img("nouveau/lysa_gauche.png", 548, 172, 84) + bulle("♪", 572, 140)
+             + etiquette("En marchant : sur tes pas, comme A", 40, 40) + etiquette("À l'arrêt : elle vient à côté de toi et regarde autour", 40, 84)
+             + etiquette("Après un long moment : elle s'assoit, s'étire, chantonne", 40, 128))
+    return ecran_photo("nouveau/lisiere_route.png", h)
+
+
+# --- Le fond du combat face à face, selon la zone.
+def maquette_combat_fond(style: str) -> str:
+    combattants = (_img("heros_droite.png", 190, 230, 170) + _img("gobelin.png", 590, 225, 175)
+                   + f'<div style="position:absolute;left:40px;top:70px">{fiche_heros()}</div>'
+                   + f'<div style="position:absolute;right:40px;top:70px">{fiche_ennemi("Gobelin", 2, 22, 30)}</div>' + ordre_tours(("Héros", "Gobelin")))
+    if style == "A":                                                     # Un fond dessiné pour chaque type de lieu.
+        minis = "".join(f'<div style="text-align:center;font-size:13px"><img src="images/nouveau/mini_{n}.png" alt="" style="width:150px;height:84px;border:2px solid {OR}"><br>{t}</div>'
+                        for n, t in (("foret_groupe", "Forêt"), ("prairie_pokemon", "Prairie"), ("marais_pokemon", "Marais"), ("crypte_face", "Crypte")))
+        return ecran_photo("nouveau/combat_crypte.png", f'<div style="position:absolute;left:0;right:0;bottom:0;padding:10px;background:rgba(18,15,26,.9);display:flex;gap:14px;justify-content:center">{minis}</div>'
+                           + etiquette("Vraie capture : la crypte. Un fond déjà dessiné par type de lieu :", 20, 16))
+    if style == "B":                                                     # La vraie carte, à l'endroit du combat.
+        return ecran_photo("nouveau/lisiere_combat.png", combattants + etiquette("La vraie Lisière, à l'endroit exact du combat", 300, 480), voile=.15)
+    sol = '<div style="position:absolute;left:0;right:0;top:300px;bottom:0;background:linear-gradient(rgba(70,100,46,0),rgba(70,100,46,.95) 30%,rgba(52,76,34,.98))"></div>'
+    return ecran_photo("nouveau/lisiere_combat.png", sol + combattants + etiquette("Le même lieu, flouté au fond ; un sol net devant", 290, 480),
+                       voile=.1, filtre="blur(4px) saturate(.8)")
+
+
+# --- L'interface dehors (vie en rouge, endurance, pièces, heure, barre rapide).
+def _vie_rouge(large: int = 220) -> str:
+    return (f'<div style="display:flex;align-items:center;gap:8px"><div style="width:{large}px;height:16px;background:#2a1418;border:2px solid #000">'
+            f'<div style="width:76%;height:100%;background:#c8323c"></div></div><span style="font-size:17px;text-shadow:0 2px 0 #000">46 / 60</span></div>')
+
+
+def _pieces() -> str:
+    return f'<div style="display:flex;align-items:center;gap:6px;font-size:18px;text-shadow:0 2px 0 #000"><img src="images/nouveau/I_GoldCoin.png" alt="" width="26" height="26" style="image-rendering:pixelated">48</div>'
+
+
+def _rond_endurance(x: int, y: int) -> str:
+    return (f'<svg style="position:absolute;left:{x}px;top:{y}px" width="34" height="34"><circle cx="17" cy="17" r="13" stroke="#2a2236" stroke-width="6" fill="none"/>'
+            '<circle cx="17" cy="17" r="13" stroke="#8fd16a" stroke-width="6" fill="none" stroke-dasharray="57 82" transform="rotate(-90 17 17)"/></svg>')
+
+
+# Les 4 cases de la barre rapide (touches 1 à 4), en bas au centre.
+def cases_rapides() -> str:
+    cases = "".join(
+        f'<div style="width:56px;height:56px;position:relative;background:{CASE};border:2px solid {OR2 if t == "1" else BORD};border-radius:6px;display:flex;align-items:center;justify-content:center">'
+        f'{icone(i, 36)}<span style="position:absolute;left:4px;top:1px;font-size:13px;color:{OR2}">{t}</span><span style="position:absolute;right:4px;bottom:0;font-size:12px">{n}</span></div>'
+        for t, i, n in (("1", "potion", "3"), ("2", "pain", "2"), ("3", "pomme", "5"), ("4", "", "")))
+    return f'<div style="position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;background:rgba(18,15,26,.85);border:2px solid {OR};border-radius:8px">{cases}</div>'
+
+
+def maquette_interface(style: str) -> str:
+    heure = '<span style="font-size:16px;text-shadow:0 2px 0 #000">☀ 9 h 40 · Ensoleillé</span>'
+    if style == "A":                                                     # Tout en haut à gauche.
+        bloc = (f'<div style="position:absolute;left:14px;top:12px;display:flex;flex-direction:column;gap:6px">{_vie_rouge()}'
+                '<div style="width:220px;height:7px;background:#2a2236;border:1px solid #000"><div style="width:60%;height:100%;background:#8fd16a"></div></div>'
+                f'{_pieces()}{heure}</div>')
+        return ecran_photo("nouveau/hud_valcreux.png", bloc + cases_rapides())
+    if style == "B":                                                     # Chaque chose dans son coin (Stardew Valley).
+        horloge = (f'<div style="position:absolute;right:14px;top:12px;padding:8px 14px;background:rgba(18,15,26,.88);border:2px solid {OR};border-radius:8px;'
+                   f'display:flex;flex-direction:column;gap:4px;align-items:flex-end"><b style="color:{OR2};font-size:16px">Lundi 12</b>{heure}{_pieces()}</div>')
+        return ecran_photo("nouveau/hud_valcreux.png", f'<div style="position:absolute;left:14px;top:12px">{_vie_rouge()}</div>' + horloge
+                           + _rond_endurance(458, 350) + etiquette("Endurance : un rond près du héros, seulement quand tu cours", 505, 346, 230) + cases_rapides())
+    return ecran_photo("nouveau/hud_valcreux.png",                       # Discret : n'apparaît que quand c'est utile.
+                       f'<div style="position:absolute;left:14px;top:12px;opacity:.9">{_vie_rouge(160)}</div>'
+                       + etiquette("La vie : seulement quand tu es blessé", 14, 50)
+                       + f'<div style="position:absolute;right:20px;top:14px">{_pieces()}</div>' + etiquette("+5 pièces : s'affiche 3 s puis s'efface", 640, 52)
+                       + _rond_endurance(458, 350) + etiquette("Tout le reste caché ; touche Alt = tout voir", 330, 470))
+
+
+# --- Le volet des tâches (bible, prologue étape 1 : « s'affiche sur le bord gauche dès la première fleur cueillie »).
+def maquette_taches(style: str) -> str:
+    vie = f'<div style="position:absolute;left:14px;top:12px">{_vie_rouge()}</div>'
+    if style == "A":                                                     # Un petit cadre toujours là, sous la vie.
+        cadre = (f'<div style="position:absolute;left:14px;top:50px;width:270px;padding:10px 12px;background:rgba(18,15,26,.82);border:2px solid {OR};border-radius:8px">'
+                 f'<b style="color:{OR2};font-size:16px">Les simples d\'Aldren</b>'
+                 '<div style="margin-top:6px;font-size:15px">▸ Cueillir des simples <b style="color:#fff">3 / 5</b></div>'
+                 '<div style="font-size:15px;color:#8a8296">▹ Les rapporter à Aldren</div></div>')
+        return ecran_photo("nouveau/foret_calme.png", vie + cadre)
+    if style == "B":                                                     # Un bandeau qui glisse puis se replie.
+        bandeau = (f'<div style="position:absolute;left:50%;top:70px;transform:translateX(-50%);padding:12px 30px;background:rgba(18,15,26,.92);border-top:3px solid {OR};border-bottom:3px solid {OR};text-align:center">'
+                   f'<div style="font-size:14px;color:#a89c80">Nouvelle tâche</div><b style="font-size:24px;color:{OR2}">Les simples d\'Aldren</b>'
+                   '<div style="font-size:15px">Cueillir 5 simples dans la forêt</div></div>')
+        onglet = (f'<div style="position:absolute;left:0;top:200px;padding:8px 8px 8px 4px;background:rgba(18,15,26,.88);border:2px solid {OR};border-left:0;border-radius:0 8px 8px 0">'
+                  '<img src="images/nouveau/I_Scroll.png" alt="" width="34" height="34" style="image-rendering:pixelated"></div>')
+        return ecran_photo("nouveau/foret_calme.png", vie + bandeau + onglet + etiquette("Après 4 s : il se replie dans ce petit onglet (touche J pour le rouvrir)", 60, 206, 330))
+    ligne = (f'<div style="position:absolute;left:16px;top:52px;font-size:17px;text-shadow:0 2px 0 #000,0 0 4px #000">'
+             f'<span style="color:{OR2}">◆</span> Cueillir des simples <b>3 / 5</b></div>')
+    return ecran_photo("nouveau/foret_calme.png", vie + ligne + etiquette("Une seule ligne, sans cadre", 16, 90))
+
+
+# --- L'onglet Équipe du grand menu (compagnons : Lysa, Sept).
+MEMBRES = (("Héros", "nouveau/heros_face.png", 3, 46, 60, "", True, ("P_Red01", "")),
+           ("Lysa", "nouveau/lysa_face.png", 3, 38, 48, "Amie", False, ("P_Red01", "I_C_Bread")),
+           ("Sept", "nouveau/sept_face.png", 2, 30, 40, "Proche", False, ("", "")))
+
+
+def _case_icone(nom: str, taille: int = 44, bord: str = BORD, fond: str = CASE, extra: str = "") -> str:
+    ic = f'<img src="images/nouveau/{nom}.png" alt="" width="34" height="34" style="image-rendering:pixelated">' if nom else ""
+    return (f'<div style="width:{taille}px;height:{taille}px;position:relative;background:{fond};border:2px solid {bord};border-radius:5px;'
+            f'display:flex;align-items:center;justify-content:center">{ic}{extra}</div>')
+
+
+# Le cadre du grand menu avec l'onglet ouvert (le jeu en pause derrière).
+def menu_onglet(actif: str, contenu: str, noms: tuple = ("Sac", "Héros", "Équipe", "Journal")) -> str:
+    return ecran_photo("nouveau/hud_valcreux.png", onglets(actif, noms)
+                       + f'<div style="position:absolute;left:60px;top:74px;width:840px;height:420px;background:#120f1a;border:2px solid {OR};border-radius:0 10px 10px 10px;padding:18px">{contenu}</div>'
+                       + AIDE_MENU, voile=.55)
+
+
+def maquette_equipe(style: str) -> str:
+    if style == "A":                                                     # Trois cartes côte à côte.
+        cartes = "".join(
+            f'<div style="flex:1;padding:10px;background:{CASE};border:2px solid {OR2 if n == "Lysa" else BORD};border-radius:8px;display:flex;flex-direction:column;gap:6px;align-items:center">'
+            f'<div style="height:22px;font-size:14px;color:{OR2}">{"★ Chef d&#39;équipe" if chef else ""}</div>'
+            f'<img src="images/{img}" alt="" style="width:128px;height:128px;image-rendering:pixelated">'
+            f'<div style="width:100%;display:flex;justify-content:space-between"><b style="font-size:18px;color:#fff">{n}</b><span style="color:{OR2}">Niv. {niv}</span></div>'
+            f'<div style="width:100%">{barre_vie(pv, pvmax)}</div><div style="width:100%;font-size:14px;color:#a89c80">{"Lien : " + lien if lien else "&nbsp;"}</div>'
+            f'<div style="display:flex;gap:6px;align-items:center;font-size:13px;color:#a89c80">Garde : {_case_icone(o[0])}{_case_icone(o[1])}</div></div>'
+            for n, img, niv, pv, pvmax, lien, chef, o in MEMBRES)
+        return menu_onglet("Équipe", f'<div style="display:flex;gap:14px;height:100%">{cartes}</div>')
+    if style == "B":                                                     # Une liste à gauche, la fiche à droite.
+        liste = "".join(
+            f'<div style="display:flex;gap:8px;align-items:center;padding:6px 8px;background:{"#2a2036" if n == "Lysa" else CASE};border:2px solid {OR2 if n == "Lysa" else BORD};border-radius:6px">'
+            f'<img src="images/{img}" alt="" style="width:64px;height:64px;image-rendering:pixelated"><div style="flex:1"><b style="color:#fff">{n}{" ★" if chef else ""}</b> <span style="color:{OR2};font-size:13px">Niv. {niv}</span>{barre_vie(pv, pvmax, 7)}</div></div>'
+            for n, img, niv, pv, pvmax, lien, chef, o in MEMBRES)
+        stats = "".join(f'<div style="padding:5px;background:{CASE};border-radius:6px;text-align:center;font-size:13px">{s}<br><b style="font-size:17px;color:{OR2}">{v}</b></div>'
+                        for s, v in (("Attaque", 5), ("Défense", 4), ("Magie", 9), ("Agilité", 7)))
+        fiche = (f'<div style="flex:1;display:flex;gap:14px"><img src="images/nouveau/lysa_face.png" alt="" style="width:160px;height:160px;image-rendering:pixelated">'
+                 f'<div style="flex:1;display:flex;flex-direction:column;gap:8px"><b style="font-size:24px;color:#fff">Lysa <span style="font-size:15px;color:{OR2}">Niv. 3 · Lien : Amie</span></b>'
+                 f'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">{stats}</div>'
+                 '<div style="font-size:15px">Attaques : <b style="color:#fff">Coup de bâton</b> · <b style="color:#fff">Soin léger</b> · <b style="color:#fff">Lumière</b></div>'
+                 f'<div style="display:flex;gap:6px;align-items:center;font-size:14px;color:#a89c80">Garde : {_case_icone("P_Red01")}{_case_icone("I_C_Bread")}</div>'
+                 f'<div style="font-size:14px;color:{OR2}">E : la nommer chef d\'équipe · Espace : lui donner un objet</div></div></div>')
+        return menu_onglet("Équipe", f'<div style="display:flex;gap:16px;height:100%"><div style="width:270px;display:flex;flex-direction:column;gap:8px">{liste}</div>{fiche}</div>')
+    entete = "".join(f'<span style="padding:4px 14px;border-radius:12px;{"background:" + OR + ";color:#120f1a;font-weight:700" if n == "Lysa" else "background:#2a2236"}">{n}</span>' for n, *_ in MEMBRES)
+    contenu = (f'<div style="display:flex;gap:10px;align-items:center;justify-content:center;margin-bottom:10px;font-size:16px"><b style="color:{OR2}">◀</b>{entete}<b style="color:{OR2}">▶</b></div>'
+               f'<div style="display:flex;gap:22px"><div style="width:400px">{heros_equipe().replace("images/heros.png", "images/nouveau/lysa_face.png")}</div>'
+               f'<div style="flex:1;display:flex;flex-direction:column;gap:10px">{stats_courtes()}<p style="margin:0;font-size:15px">Pas d\'onglet en plus : l\'onglet Héros montre un membre à la fois, avec ses 8 emplacements, comme pour le héros.</p></div></div>')
+    return menu_onglet("Héros", contenu, ("Sac", "Héros", "Journal"))
+
+
+# --- Les couleurs des raretés (v1 : Commune, Atypique, Rare, Épique).
+RARETES = {"Commune": "#a0a0a0", "Atypique": "#5cc04a", "Rare": "#4a8fe0", "Épique": "#b060f0"}
+OBJETS_RARES = (("W_Sword001", "Commune"), ("A_Clothing01", "Commune"), ("W_Dagger001", "Atypique"), ("Ac_Ring01", "Atypique"),
+                ("W_Bow01", "Rare"), ("A_Armour01", "Rare"), ("W_Sword005", "Épique"), ("Ac_Necklace03", "Épique"),
+                ("P_Red01", ""), ("I_C_Bread", ""), ("I_C_Mushroom", ""), ("I_Leaf", ""))
+
+
+# Une case du sac selon le style : A = bord de couleur, B = fond teinté, C = petit losange dans le coin.
+def _case_rarete(nom: str, rarete: str, style: str, choisie: bool = False) -> str:
+    c = RARETES.get(rarete)
+    bord, fond, extra = BORD, CASE, ""
+    if c and style == "A":
+        bord = c
+    if c and style == "B":
+        fond = f"radial-gradient(circle,{c}88,{c}22 70%,{CASE})"
+    if c and style == "C":
+        extra = f'<span style="position:absolute;right:3px;top:3px;width:9px;height:9px;background:{c};transform:rotate(45deg);border:1px solid #000"></span>'
+    if c and style == "A":
+        bord += ";border-width:3px"                                      # Un bord plus épais pour bien voir la couleur.
+    if choisie:                                                          # La case choisie : un cadre doré autour.
+        bord += f";box-shadow:0 0 0 3px #120f1a,0 0 0 6px {OR2}"
+    return _case_icone(nom, 60, bord, fond, extra)
+
+
+def maquette_raretes(style: str) -> str:
+    cases = "".join(_case_rarete(n, r, style, n == "W_Bow01") for n, r in OBJETS_RARES) + "".join(_case_icone("", 60) for _ in range(6))
+    nom = f'<b style="font-size:19px;color:{RARETES["Rare"] if style == "C" else "#fff"}">Arc de frêne</b>'
+    fiche = (f'<div style="position:absolute;left:490px;top:20px;width:240px;padding:10px 12px;background:{CASE};border:2px solid #ece0b8;border-radius:6px;box-shadow:0 4px 0 rgba(0,0,0,.5)">'
+             f'{nom}<div style="font-size:14px;color:{RARETES["Rare"]}">◆ Rare</div><div style="font-size:14px;color:#9de88c">Arc · Attaque +6</div></div>')
+    legende = "".join(f'<div style="display:flex;gap:6px;align-items:center">{_case_rarete("", r, style).replace("width:60px;height:60px", "width:26px;height:26px")}<span style="color:{c}">{r}</span></div>'
+                      for r, c in RARETES.items())
+    contenu = (f'<div style="position:relative;display:grid;grid-template-columns:repeat(6,60px);gap:10px;padding-left:40px">{cases}{fiche}</div>'
+               f'<div style="margin-top:40px;display:flex;gap:26px;justify-content:center;font-size:16px">{legende}</div>')
+    return menu_onglet("Sac", contenu, ("Sac", "Héros", "Journal"))
+
+
+# --- Le journal de quêtes (même cadre sombre que le vrai journal du jeu).
+QUETES = (("Les simples d'Aldren", "aldric", "Maître Aldren", "Valcreux · maison d'Aldren", (("Cueillir 5 simples à la Lisière", "3 / 5"), ("Les rapporter à Aldren", ""))),
+          ("Le chapeau de Léna", "lena", "Léna", "Champs · l'épouvantail", (("Retrouver le chapeau", ""),)),
+          ("Du bois pour Osric", "osric", "Osric", "Lisière · camp d'Osric", (("Ramasser 4 bûches", "1 / 4"),)),
+          ("Les livres d'Ysolde", "ysolde", "Ysolde", "Lisière · cabane d'Ysolde", (("Rendre le livre bleu", ""),)))
+
+
+def _titre_journal() -> str:
+    return (f'<div style="text-align:center;font-size:26px;color:{OR2};border-bottom:2px solid {OR};padding-bottom:6px">◊ Journal de quêtes ◊</div>'
+            f'<div style="display:flex;gap:22px;margin:8px 0 10px;font-size:16px"><span style="color:{OR2}">▸ En cours (4)</span><span>Terminées (12)</span><span>Liens</span>'
+            f'<span style="margin-left:auto">Terminées : 12 / 40</span></div>')
+
+
+def _detail_quete(q: tuple) -> str:
+    titre, tete, qui, lieu, etapes = q
+    lignes = "".join(f'<div style="font-size:15px;{"color:#8a8296" if not n and k else ""}">{"▸" if k == 0 else "▹"} {t} <b style="color:#fff">{n}</b></div>' for k, (t, n) in enumerate(etapes))
+    return (f'<div style="flex:1;padding:12px;background:{CASE};border:2px solid {BORD};border-radius:8px;display:flex;flex-direction:column;gap:6px">'
+            f'<div style="display:flex;gap:10px;align-items:center"><img src="images/nouveau/tete_{tete}.png" alt="" style="width:64px;height:64px;image-rendering:pixelated;background:#2a2236;border-radius:6px">'
+            f'<div><b style="font-size:20px;color:#fff">{titre}</b><div style="font-size:14px;color:#a89c80">Donnée par {qui} · {lieu}</div></div></div>'
+            f'{lignes}<div style="margin-top:auto;font-size:14px;color:{OR2}">Récompense : 20 pièces · lien avec {qui}</div></div>')
+
+
+def maquette_journal(style: str) -> str:
+    if style == "A":                                                     # Une liste à gauche, le détail à droite.
+        liste = "".join(f'<div style="padding:7px 10px;border-radius:6px;font-size:16px;{"background:#2a2036;border:2px solid " + OR + ";color:" + OR2 if k == 0 else "border:2px solid transparent"}">{q[0]}</div>'
+                        for k, q in enumerate(QUETES))
+        corps = f'<div style="display:flex;gap:14px;height:300px"><div style="width:280px;display:flex;flex-direction:column;gap:4px">{liste}</div>{_detail_quete(QUETES[0])}</div>'
+    elif style == "B":                                                   # Rangées par lieu, avec un compteur par lieu.
+        lieux = (("Valcreux", "3 / 9", [QUETES[0]]), ("Champs", "4 / 10", [QUETES[1]]), ("Lisière", "5 / 8", [QUETES[2], QUETES[3]]), ("Bois des Murmures", "? / ?", []))
+        liste = "".join(f'<div style="font-size:16px;color:{OR2};margin-top:4px">{"▾" if qs else "▸"} {l} <span style="float:right;color:#a89c80">{c}</span></div>'
+                        + "".join(f'<div style="padding:3px 0 3px 22px;font-size:15px;{"color:#fff;font-weight:700" if q is QUETES[0] else ""}">{q[0]}</div>' for q in qs)
+                        for l, c, qs in lieux)
+        corps = f'<div style="display:flex;gap:14px;height:300px"><div style="width:300px">{liste}</div>{_detail_quete(QUETES[0])}</div>'
+    else:                                                                # Des affiches épinglées, comme un tableau de quêtes.
+        corps = '<div style="display:flex;gap:14px;justify-content:center">' + "".join(
+            f'<div style="position:relative;width:180px;height:290px;padding:12px 10px;background:#e8d8b0;color:#3a2a1a;border:3px solid {OR2 if k == 0 else "#8a6a3a"};border-radius:4px;transform:rotate({(-2, 1.5, -1, 2)[k]}deg);text-align:center">'
+            f'<div style="position:absolute;left:50%;top:-8px;width:14px;height:14px;margin-left:-7px;background:#c8323c;border-radius:50%;border:2px solid #000"></div>'
+            f'<img src="images/nouveau/tete_{q[1]}.png" alt="" style="width:96px;height:96px;image-rendering:pixelated">'
+            f'<b style="display:block;font-size:17px;margin:4px 0">{q[0]}</b><div style="font-size:13px">{q[3]}</div>'
+            f'<div style="margin-top:10px;font-size:14px">{q[4][0][0]} <b>{q[4][0][1]}</b></div></div>' for k, q in enumerate(QUETES)) + "</div>"
+    return menu_onglet("Journal", _titre_journal() + corps, ("Sac", "Héros", "Journal"))
+
+
+# --- L'écran des parties (plusieurs sauvegardes, menu principal).
+PARTIES = (("Partie 1", "Lisière · le Vieux Chêne", "Prologue", "3 h 12", "mini_chene.png", "10/12 à 21 h 04", "☀ Jour"),
+           ("Partie 2", "Champs · le moulin", "Prologue", "0 h 48", "mini_moulin.png", "09/12 à 18 h 30", "☾ Nuit"),
+           ("Partie 3", "Valcreux · le pont", "Prologue", "0 h 05", "mini_pont.png", "08/12 à 14 h 10", "☀ Jour"))
+
+
+def maquette_parties(style: str) -> str:
+    titre = f'<div style="position:absolute;left:0;right:0;top:18px;text-align:center;font-size:46px;font-weight:700;color:{OR2};text-shadow:0 4px 0 #000">Odyssey</div>'
+    if style == "A":                                                     # 3 emplacements fixes.
+        lignes = "".join(
+            f'<div style="display:flex;gap:16px;align-items:center;padding:8px 16px;background:{CASE};border:2px solid {OR2 if k == 0 else BORD};border-radius:8px">'
+            f'<b style="font-size:22px;color:{OR2}">{k + 1}</b><img src="images/nouveau/heros_face.png" alt="" style="width:80px;height:80px;image-rendering:pixelated">'
+            f'<div style="flex:1"><b style="font-size:19px;color:#fff">{lieu}</b><div style="font-size:14px;color:#a89c80">{chap} · {temps} de jeu</div></div></div>'
+            for k, (_, lieu, chap, temps, *_r) in enumerate(PARTIES[:2]))
+        lignes += f'<div style="padding:22px 16px;background:{CASE};border:2px dashed {BORD};border-radius:8px;font-size:18px;color:#a89c80"><b style="color:{OR2}">3</b> &nbsp; — Vide — Nouvelle partie</div>'
+        contenu = f'<div style="position:absolute;left:180px;right:180px;top:100px;display:flex;flex-direction:column;gap:12px">{lignes}</div>'
+    elif style == "B":                                                   # Une liste avec l'image du lieu.
+        lignes = "".join(
+            f'<div style="display:flex;gap:14px;align-items:center;padding:6px;background:{CASE};border:2px solid {OR2 if k == 0 else BORD};border-radius:8px">'
+            f'<img src="images/nouveau/{mini}" alt="" style="width:154px;height:86px;border-radius:4px"><div style="flex:1"><b style="font-size:18px;color:#fff">{lieu}</b>'
+            f'<div style="font-size:14px;color:#a89c80">{chap} · {temps} de jeu</div><div style="font-size:13px;color:#a89c80">Sauvé le {date}</div></div></div>'
+            for k, (_, lieu, chap, temps, mini, date, _m) in enumerate(PARTIES))
+        contenu = (f'<div style="position:absolute;left:160px;right:160px;top:92px;display:flex;flex-direction:column;gap:8px">'
+                   f'<div style="text-align:center;padding:6px;border:2px solid {OR};border-radius:8px;color:{OR2}">+ Nouvelle partie</div>{lignes}</div>')
+    else:                                                                # De grandes cartes avec l'équipe.
+        cartes = "".join(
+            f'<div style="width:250px;background:{CASE};border:2px solid {OR2 if k == 0 else BORD};border-radius:10px;overflow:hidden">'
+            f'<div style="position:relative;height:150px;background:url(images/nouveau/{mini}) center/cover">'
+            f'<img src="images/nouveau/heros_face.png" alt="" style="position:absolute;left:40px;bottom:-6px;width:96px;height:96px;image-rendering:pixelated">'
+            + (f'<img src="images/nouveau/sept_face.png" alt="" style="position:absolute;left:110px;bottom:-6px;width:96px;height:96px;image-rendering:pixelated">' if k == 0 else "")
+            + ('<div style="position:absolute;inset:0;background:rgba(20,30,70,.55)"></div>' if "Nuit" in moment else "")   # La nuit : image assombrie.
+            + f'<span style="position:absolute;right:6px;top:6px;padding:2px 8px;background:rgba(18,15,26,.85);border-radius:8px;font-size:13px">{moment}</span></div>'
+            f'<div style="padding:8px 12px"><b style="font-size:17px;color:#fff">{lieu}</b><div style="font-size:14px;color:#a89c80">{chap} · {temps}</div></div></div>'
+            for k, (_, lieu, chap, temps, mini, _d, moment) in enumerate(PARTIES[:2]))
+        cartes += f'<div style="width:250px;border:2px dashed {BORD};border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#a89c80">+ Nouvelle partie</div>'
+        contenu = f'<div style="position:absolute;left:0;right:0;top:130px;display:flex;gap:20px;justify-content:center;height:220px">{cartes}</div>'
+    return ecran_photo("nouveau/foret_calme.png", titre + contenu + '<div style="position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:14px;color:#d8d2c4">Flèches : choisir · E : jouer · Suppr : effacer</div>', voile=.6)
+
+
+# --- La carte du monde (bible : reçue à la Guilde ; ne montre que les lieux déjà visités).
+def _plans(filtre: str = "") -> str:
+    return "".join(f'<img src="images/nouveau/plan_{n}.png" alt="" style="position:absolute;left:380px;top:{y}px;width:200px;filter:{filtre or "none"}">'
+                   for n, y in (("lisiere", 12), ("valcreux", 162), ("champs", 319)))
+
+
+def _noms_carte(couleur: str, police: str) -> str:
+    return "".join(f'<div style="position:absolute;left:{x}px;top:{y}px;font:italic 700 20px {police};color:{couleur}">{t}</div>'
+                   for t, x, y in (("La Lisière", 600, 60), ("Valcreux", 600, 225), ("Les Champs", 600, 380)))
+
+
+def maquette_carte(style: str) -> str:
+    pion = '<div style="position:absolute;left:470px;top:235px;width:18px;height:18px;background:#c8323c;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 3px #000"></div>'
+    if style == "A":                                                     # Parchemin dessiné à la main.
+        dessin = ('<svg style="position:absolute;inset:0" width="960" height="540">'
+                  '<path d="M420 0 C 400 120, 450 200, 410 300 S 440 460, 420 540" stroke="#5a8ab0" stroke-width="12" fill="none"/>'
+                  '<path d="M480 40 L 480 480 M480 250 L 700 260" stroke="#8a6a3a" stroke-width="5" stroke-dasharray="2 0" fill="none"/>'
+                  '<path d="M700 260 L 900 230" stroke="#8a6a3a" stroke-width="5" stroke-dasharray="10 10" fill="none"/>'
+                  + "".join(f'<g transform="translate({x},{y})"><rect x="-14" y="-6" width="28" height="18" fill="#c8a070" stroke="#3a2a1a" stroke-width="2"/>'
+                            f'<path d="M-18 -6 L0 -20 L18 -6 Z" fill="#a8452c" stroke="#3a2a1a" stroke-width="2"/></g>' for x, y in ((500, 230), (530, 250), (505, 268)))
+                  + "".join(f'<circle cx="{x}" cy="{y}" r="11" fill="#4a7a3a" stroke="#2a4a20" stroke-width="2"/>' for x, y in ((520, 60), (545, 80), (500, 95), (560, 110), (470, 120)))
+                  + '<circle cx="520" cy="420" r="16" fill="#d8b860" stroke="#8a6a3a" stroke-width="2"/></svg>')
+        fond = '<div style="position:absolute;inset:0;background:radial-gradient(#f0e0b8,#d8c090 75%,#8a6a3a)"></div>'
+        return f'<div class="jeu">{fond}{dessin}{_noms_carte("#3a2a1a", "Georgia,serif")}{pion}' + etiquette("Le reste est vide : il se dessine quand tu y vas", 520, 480) + "</div>"
+    if style == "B":                                                     # Les vrais plans, brouillard sur l'inconnu.
+        brouillard = '<div style="position:absolute;inset:0;background:radial-gradient(ellipse 260px 330px at 480px 245px,transparent 80%,rgba(10,10,16,.97))"></div>'
+        return (f'<div class="jeu" style="background:#0a0a10">{_plans()}{brouillard}{_noms_carte("#fff", "Pixelify Sans,monospace")}{pion}'
+                + '<div style="position:absolute;left:760px;top:240px;font-size:40px;color:#555">?</div>' + etiquette("Brouillard sur les lieux pas encore visités", 560, 480) + "</div>")
+    fond = '<div style="position:absolute;inset:0;background:radial-gradient(#f0e0b8,#d8c090 75%,#8a6a3a)"></div>'   # Vrais plans, couleur parchemin.
+    return (f'<div class="jeu">{fond}{_plans("sepia(.85) contrast(1.1) brightness(1.05)")}{_noms_carte("#3a2a1a", "Georgia,serif")}{pion}'
+            + etiquette("Les vrais plans, teintés parchemin, noms à la plume", 520, 480) + "</div>")
+
+
+# --- L'ouverture du jeu (bible, prologue étape 1 : la forêt calme de Valcreux, à l'aube, on cueille des simples).
+def _case_film(contenu: str, legende: str) -> str:
+    return (f'<div style="width:280px"><div style="position:relative;width:280px;height:158px;overflow:hidden;border:2px solid {OR};border-radius:4px;background:#000">{contenu}</div>'
+            f'<p style="margin:8px 0 0;font-size:15px;text-align:center">{legende}</p></div>')
+
+
+def maquette_ouverture(style: str) -> str:
+    foret = lambda f="": f'<img src="images/nouveau/foret_calme.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:{f or "none"}">'
+    aube = "sepia(.35) saturate(1.2) brightness(.9) hue-rotate(-10deg)"   # Une lumière d'aube.
+    texte = lambda t, taille=15: f'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;font-size:{taille}px;color:#fff;text-shadow:0 2px 0 #000">{t}</div>'
+    if style == "A":
+        cases = (_case_film(texte("<i>Valcreux, à la fin de l'été.<br>L'aube se lève sur la forêt…</i>"), "1. Fond noir, quelques phrases")
+                 + _case_film(foret(aube) + '<div style="position:absolute;inset:0;background:rgba(0,0,0,.5)"></div>', "2. Fondu vers la forêt")
+                 + _case_film(foret(aube), "3. Le héros cueille déjà : on joue"))
+    elif style == "B":
+        ciel = '<div style="position:absolute;inset:0;background:linear-gradient(#2a3a6a,#e8a070 80%,#f0d090)"></div>'
+        cases = (_case_film(ciel + texte("ODYSSEY", 34), "1. Le titre sur le ciel de l'aube")
+                 + _case_film(foret(aube).replace("object-fit:cover", "object-fit:cover;object-position:top;transform:scale(1.6)") + texte("ODYSSEY", 24), "2. La caméra descend dans les arbres")
+                 + _case_film(foret(aube), "3. Elle s'arrête sur le héros : on joue"))
+    else:
+        cases = (_case_film(foret(aube) + texte("ZQSD : marcher", 13).replace("center;text-align", "flex-end;text-align"), "1. On joue tout de suite")
+                 + _case_film(foret(aube) + '<div style="position:absolute;left:6px;top:6px;font-size:12px;color:#fff;text-shadow:0 1px 0 #000">◆ Cueillir des simples 1 / 5</div>', "2. On cueille les premières fleurs")
+                 + _case_film('<img src="images/nouveau/plan_valcreux.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">' + texte("ODYSSEY", 34), "3. En sortant du bois : le titre sur Valcreux"))
+    return (f'<div class="jeu" style="background:#16121f"><div style="position:absolute;left:0;right:0;top:110px;text-align:center;font-size:22px;color:{OR2}">Ce qu\'on voit en lançant le jeu, dans l\'ordre</div>'
+            f'<div style="position:absolute;left:30px;right:30px;top:190px;display:flex;justify-content:space-between">{cases}</div></div>')
+
+
 # ------------------------------------------------------------------ 4. LE CONTENU DES PAGES
 
 # Une proposition : lettre, titre, explication, maquette, et son état (« choisi », « non retenu » ou à choisir).
@@ -1276,6 +1681,7 @@ def fabriquer_contraste() -> None:
 # Les choix passés, par sujet : (nom, date, ce qui est décidé, ta remarque).
 CHOIX_PASSES = [
     ("Menus et interface", [
+        ("Bulles d'émotion", "10/12", "A : le symbole en pixel art dans une petite bulle blanche avec sa pointe (comme Pokémon et Stardew Valley).", ""),
         ("Grand menu (Tab)", "08/12", "Onglets en haut (Sac, Héros, Journal). Le héros est visible au milieu, avec ses 8 emplacements d'équipement autour.", "B, mais façon Minecraft : voir le héros et équiper ce qu'il porte"),
         ("Description des objets", "08/12", "Une bulle s'ouvre à côté de l'objet choisi ; le sac prend toute la hauteur (30 cases par page).", "La description est mal placée : l'inventaire va pouvoir être plus grand"),
         ("Barre rapide (T)", "08/12", "4 cases fixes choisies par le joueur, touches 1 à 4, en bas au centre.", ""),
@@ -1299,7 +1705,8 @@ CHOIX_PASSES = [
         ("Ombres", "08/12", "Une ombre douce sous tout ce qui est posé.", ""),
     ]),
     ("Combat", [
-        ("Placement", "08/12", "Mélange : face à face ou façon Pokémon selon la situation et les ennemis ; l'ordre des tours toujours en haut.", "MIX : face à face et façon Pokémon, dépend des situations, ennemis. Ordre des tours"),
+        ("Placement : face à face seulement", "10/12", "Seulement le face à face (fini le combat façon Pokémon) ; un fond qui correspond le mieux possible à la zone ; les autres choix du tour par tour restent.", "On garde seulement le face à face (fini le combat façon Pokémon : le héros ne peut pas regarder les ennemis, pas bon en groupe), avec un fond qui correspond le mieux possible à la zone, et les autres choix de tour à tour"),
+        ("Placement (ancien)", "08/12", "Mélange : face à face ou façon Pokémon selon la situation (remplacé le 10/12 : face à face seulement).", "MIX : face à face et façon Pokémon, dépend des situations, ennemis. Ordre des tours"),
         ("Décor du combat", "08/12", "Il change selon le lieu (forêt, grotte, plaine...).", "Le fond des combats sera différent selon les lieux"),
         ("Vie pour tous", "08/12", "Une barre de vie façon Pokémon pour tout le monde (héros, ennemis, alliés), en combat comme dehors : elle remplace les cœurs.", "C'est mieux le même système de vie pour tout le monde et tout le temps ; barre de vie comme Pokémon (rapport, point 17)"),
         ("Début du jeu", "07/12", "Épée en bois : 2 attaques simples sans élément, et Parade.", ""),
@@ -1345,17 +1752,15 @@ CHOIX_PASSES = [
 def pages() -> list:
     return [
         {"id": "combat", "nom": "Combat", "titre": "L'écran de combat : décors et placements",
-         "intro": "Décidé le 08/12 (ton choix « mélange ») : le placement change selon le combat (face à face, façon Pokémon, ou en groupe), l'ordre des tours est toujours en haut, et le décor change selon le lieu. Menu d'attaque choisi : la croix, avec ZQSD. Tout le monde a une barre de vie façon Pokémon, en combat comme dehors.",
-         "choisir": [
-             proposition("A", "Prairie, façon Pokémon (1 loup)", "FAIT (vraie capture) : le décor des champs et des villages ; l'ennemi au loin en haut, le héros devant.", captures("prairie_pokemon.png", dossier="combats"), options=["A me va"]),
-             proposition("B", "Forêt, en groupe (3 loups)", "FAIT : troncs serrés, feuillage, rayons de lumière ; à 3 ennemis (ou avec des compagnons), deux colonnes face à face.", captures("foret_groupe.png", dossier="combats"), options=["B me va"]),
-             proposition("C", "Marais, façon Pokémon (2 loups)", "FAIT : herbe jaunie, flaques, roseaux, brume pâle (Terres basses).", captures("marais_pokemon.png", dossier="combats"), options=["C me va"]),
-             proposition("D", "Crypte, face à face (chef)", "FAIT : mur de pierres, piliers, torches, dalles ; contre un chef, les deux camps à la même hauteur.", captures("crypte_face.png", dossier="combats"), options=["D me va"]),
-         ],
+         "intro": "Décidé le 10/12 : seulement le face à face (fini le combat façon Pokémon : le héros ne peut pas regarder les ennemis, et ce n'est pas bon en groupe), avec un fond qui correspond le mieux possible à la zone (voir la page « Combat : fond ») ; les autres choix du tour par tour restent. Menu d'attaque choisi : la croix, avec ZQSD. Tout le monde a une barre de vie, en combat comme dehors.",
          "faits": [
+             proposition("✓", "Crypte, face à face", "Choisi le 10/12 : les deux camps à la même hauteur, face à face.", captures("crypte_face.png", dossier="combats"), "choisi"),
+             proposition("✓", "Forêt, face à face en groupe", "Gardé le 10/12 : à plusieurs, deux colonnes face à face ; le décor de forêt.", captures("foret_groupe.png", dossier="combats"), "choisi"),
+             proposition("✗", "Prairie, façon Pokémon", "Non retenu le 10/12 : fini le combat façon Pokémon (le décor des champs reste utile).", captures("prairie_pokemon.png", dossier="combats"), "non"),
+             proposition("✗", "Marais, façon Pokémon", "Non retenu le 10/12 : fini le combat façon Pokémon (le décor du marais reste utile).", captures("marais_pokemon.png", dossier="combats"), "non"),
              proposition("✓", "Menu : la croix (B), 1. les types d'attaques", "Choisi le 08/12 : le dessin B (comme Sea of Stars). ZQSD choisit un TYPE d'attaque (Arme, Sorts, Spéciale, Défense ; il y en aura d'autres), E l'ouvre. Tab = Objets, Échap = Fuir.", maquette_combat_types(), "choisi"),
              proposition("✓", "Menu : la croix (B), 2. les attaques du type", "Après E sur « Arme » : ses attaques dans la même croix, avec la bulle de détails. E attaque, A revient aux types.", maquette_combat_attaques(), "choisi"),
-             proposition("✓", "Placement : le mélange", "Choisi le 08/12 : face à face ou façon Pokémon selon la situation et les ennemis ; en groupe avec l'ordre des tours.", maquette_combat_c(), "choisi"),
+             proposition("✗", "Placement : le mélange (ancien)", "Choisi le 08/12, remplacé le 10/12 par « face à face seulement ».", maquette_combat_c(), "non"),
              proposition("✗", "Pokémon classique, attaques en grand", "Non retenu le 08/12 : la croix (B) a été préférée.", maquette_pokemon_grand(), "non"),
              proposition("✗", "Pokémon récent, attaques à droite", "Non retenu le 08/12 : la croix (B) a été préférée.", maquette_pokemon_droite(), "non"),
              proposition("✗", "Les cartes d'attaque", "Non retenu le 08/12 : tu préfères le style Pokémon.", maquette_menu_cartes(), "non"),
@@ -1363,6 +1768,34 @@ def pages() -> list:
              proposition("✗", "La roue autour du héros", "Non retenu le 08/12 : pas autour du héros.", maquette_menu_roue(), "non"),
              proposition("✗", "La liste à côté du héros", "Non retenu le 08/12 : menu déroulant, pas intéressant.", maquette_menu_liste(), "non"),
              proposition("✗", "Ancien menu en bas", "Non retenu : le grand panneau en bas de l'écran.", maquette_combat_a(), "non"),
+         ]},
+        {"id": "combat_fond", "nom": "Combat : fond", "titre": "Le fond du combat face à face, selon la zone",
+         "intro": "Suite de ton choix du 10/12 (face à face seulement, avec un fond qui correspond le mieux possible à la zone) : trois façons de faire ce fond. Mélange possible (ex. C dehors, A dans les grottes et cryptes).",
+         "choisir": [
+             proposition("A", "Un fond dessiné par type de lieu", "Ce que tu vois : un décor à part, dessiné pour chaque type de lieu (forêt, prairie, marais, crypte, grotte, village). Les 4 premiers existent déjà (vraies captures). Comme Final Fantasy VI et Dragon Quest. + Très lisible, déjà commencé. − Le même fond pour toutes les forêts.", maquette_combat_fond("A")),
+             proposition("B", "Sur place : la vraie carte", "Ce que tu vois : le combat se passe là où tu es ; la carte reste derrière, à peine assombrie. Comme Chrono Trigger et Sea of Stars. + Le fond est toujours exactement le lieu. − Arbres, maisons ou PNJ peuvent gêner la lecture.", maquette_combat_fond("B")),
+             proposition("C", "Le lieu flouté + un sol net", "Ce que tu vois : la vraie carte de l'endroit, floutée au fond ; devant, une bande de sol nette où se tiennent les combattants. Proche d'Octopath Traveler. + Le vrai lieu ET une lecture claire. − Un peu plus de travail (flou, sol selon la zone).", maquette_combat_fond("C")),
+         ]},
+        {"id": "compagnon", "nom": "Lysa te suit", "titre": "Comment Lysa (la compagne) te suit dehors",
+         "intro": "Ta note du 08/12 : Lysa ne suit pas de façon naturelle. Trois façons prises dans de vrais jeux. Fond : la vraie Lisière, vue de haut (le héros monte vers le nord) ; les étiquettes expliquent.",
+         "choisir": [
+             proposition("A", "Pas à pas, sur ta trace", "Ce que tu vois : Lysa repasse exactement par tes cases, une case derrière toi ; tu t'arrêtes, elle s'arrête. Comme Chrono Trigger, EarthBound et le Pokémon qui suit dans Pokémon Or HeartGold. + Jamais perdue ni coincée, très lisible. − Un peu « petit train », raide.", maquette_compagnon("A")),
+             proposition("B", "Libre, à quelques pas", "Ce que tu vois : elle reste à 2 ou 3 cases de toi, prend son propre chemin, coupe les virages, accélère si elle est loin. Comme Secret of Mana. + Naturel, vivant. − Elle peut se coincer derrière un arbre (elle te rejoint alors hors de l'écran).", maquette_compagnon("B")),
+             proposition("C", "Sur ta trace, et vivante à l'arrêt", "Ce que tu vois : en marchant, comme A ; à l'arrêt, elle vient à côté de toi, regarde autour, réagit à ce qui est près (fleur, animal : petite bulle), s'assoit après un long moment. Comme Pokémon HeartGold (le Pokémon qui regarde autour) et Mother 3. + Lisible ET naturel. − Quelques petites animations en plus.", maquette_compagnon("C")),
+         ]},
+        {"id": "interface", "nom": "Interface", "titre": "Ce qui reste à l'écran dehors (vie, endurance, pièces, heure)",
+         "intro": "Déjà décidé : la barre de vie rouge (avec les chiffres) remplace les cœurs, la barre rapide (1 à 4) est en bas au centre. Reste à placer le reste : endurance, pièces, heure et météo. Fond : vraie capture de Valcreux.",
+         "choisir": [
+             proposition("A", "Tout en haut à gauche", "Ce que tu vois : un seul bloc en haut à gauche : la vie, l'endurance juste dessous (fine barre verte), les pièces, l'heure et la météo. Comme Zelda : A Link to the Past. + Tout au même endroit. − Le coin est chargé.", maquette_interface("A")),
+             proposition("B", "Chaque chose dans son coin", "Ce que tu vois : la vie en haut à gauche ; un cadre en haut à droite avec le jour, l'heure, la météo et les pièces ; l'endurance en petit rond près du héros, seulement quand tu cours. Comme Stardew Valley. + Clair, chaque chose a sa place. − L'œil va d'un coin à l'autre.", maquette_interface("B")),
+             proposition("C", "Discret : seulement quand c'est utile", "Ce que tu vois : un écran presque vide ; la vie apparaît quand tu es blessé, les pièces quand tu en gagnes, l'endurance en rond quand tu cours ; une touche montre tout. Comme Zelda Breath of the Wild et Hollow Knight. + Le plus beau, on voit le monde. − Il faut s'habituer.", maquette_interface("C")),
+         ]},
+        {"id": "taches", "nom": "Volet des tâches", "titre": "Le volet des tâches (ce que tu dois faire maintenant)",
+         "intro": "La bible (prologue, étape 1) : « dès la première fleur cueillie, le volet discret des tâches s'affiche sur le bord gauche de l'écran ». Trois façons de le montrer. Fond : vraie capture de la forêt calme.",
+         "choisir": [
+             proposition("A", "Un petit cadre, toujours là", "Ce que tu vois : sous la vie, un petit cadre avec la quête suivie et ses étapes (3 / 5). Comme Skyrim et beaucoup de RPG récents. + On sait toujours quoi faire. − Prend un peu de place à l'écran.", maquette_taches("A")),
+             proposition("B", "Un bandeau qui se replie", "Ce que tu vois : quand une tâche change, un bandeau s'affiche au milieu en haut, puis se replie en un petit onglet au bord gauche (J pour le rouvrir). Comme Zelda Breath of the Wild. + Bien visible au bon moment, puis discret. − Il faut rouvrir pour relire.", maquette_taches("B")),
+             proposition("C", "Une seule ligne, sans cadre", "Ce que tu vois : juste une ligne sous la vie : « ◆ Cueillir des simples 3 / 5 ». Comme Pokémon Légendes Arceus. + Très discret et clair. − Une seule étape à la fois.", maquette_taches("C")),
          ]},
         {"id": "menus", "nom": "Menus", "titre": "Les menus du héros",
          "intro": "NOUVEAU (vraie capture, Sac de la proposition C) : le héros et ses 8 emplacements (Tête, Corps, Jambes, Pieds, Arme, Main gauche, Bague, Collier), les bonus en vert ; Espace ou clic droit = équiper / retirer. Tab ouvre le grand menu, T montre la barre rapide. 1re étape FAITE (vraies captures ci-dessous) : Tab ouvre le Sac, puis Tab passe à Héros, Journal, et revient au Sac ; I, C, J ouvrent directement leur onglet ; on peut cliquer sur les onglets. Ensuite : le héros et ses 8 emplacements dans l'onglet Héros, et la bulle.",
@@ -1372,6 +1805,48 @@ def pages() -> list:
              proposition("✓", "Grand menu (Tab) : la bulle", "Choisi le 08/12. Le héros au milieu avec son équipement ; la description de l'objet choisi s'ouvre dans une bulle à côté de lui, comme dans Minecraft. Le sac a toute la hauteur pour grandir.", maquette_menu_bulle(), "choisi"),
              proposition("✓", "Barre rapide (T)", "Choisi le 08/12. 4 cases que tu remplis toi-même, touches 1 à 4, en bas au centre.", maquette_barre(), "choisi"),
              proposition("✗", "Description sous le héros", "Non retenu : la description restait fixe sous le héros.", maquette_menu_sous_heros(), "non"),
+         ]},
+        {"id": "equipe", "nom": "Menu : Équipe", "titre": "Les compagnons dans le grand menu (Tab)",
+         "intro": "Prévu : un onglet « Équipe » (à confirmer) pour voir tes compagnons, leur vie, leur lien avec toi, les 1 ou 2 objets qu'ils gardent, et choisir le chef d'équipe (★). Sprites : les vrais Lysa et Sept du jeu.",
+         "choisir": [
+             proposition("A", "Trois cartes côte à côte", "Ce que tu vois : un onglet Équipe avec une carte par membre (sprite, niveau, vie, lien, objets gardés). Comme Chrono Trigger et Sea of Stars. + Toute l'équipe d'un coup d'œil. − Peu de place pour les détails.", maquette_equipe("A")),
+             proposition("B", "Une liste et une fiche", "Ce que tu vois : la liste de l'équipe à gauche ; à droite, la fiche du membre choisi (stats, attaques, objets gardés, lien, « chef d'équipe »). Comme l'écran Équipe de Pokémon. + Tous les détails. − Un membre à la fois pour les détails.", maquette_equipe("B")),
+             proposition("C", "Pas d'onglet : ◀ ▶ dans l'onglet Héros", "Ce que tu vois : l'onglet Héros montre un membre à la fois, avec ses 8 emplacements ; ◀ ▶ passent au membre suivant. Comme Dragon Quest XI. + On équipe chacun comme le héros, pas d'onglet en plus. − On ne voit pas toute l'équipe d'un coup.", maquette_equipe("C")),
+         ]},
+        {"id": "journal", "nom": "Journal", "titre": "Le journal de quêtes (« 12 / 40 »)",
+         "intro": "Le journal existe déjà (vrai cadre sombre, en cours / terminées / liens). Il va se remplir : beaucoup de petites quêtes au chapitre 1. Trois façons de les ranger. Visages : les vrais PNJ du jeu.",
+         "choisir": [
+             proposition("A", "Une liste et le détail", "Ce que tu vois : les quêtes en liste à gauche ; à droite, le détail : qui la donne, où, les étapes cochées, la récompense. Comme Zelda Breath of the Wild et Skyrim. + Simple et clair. − Longue liste quand il y a 40 quêtes.", maquette_journal("A")),
+             proposition("B", "Rangé par lieu", "Ce que tu vois : les quêtes rangées par lieu (Valcreux, Champs, Lisière…), avec un compteur par lieu (« 3 / 9 ») ; les lieux pas encore visités en « ? ». Comme Pokémon Légendes Arceus. + On voit où il reste des choses à faire. − Un clic de plus.", maquette_journal("B")),
+             proposition("C", "Des affiches épinglées", "Ce que tu vois : chaque quête est une petite affiche avec le visage du PNJ, comme sur un tableau de quêtes. Comme Monster Hunter (et la Guilde de l'histoire). + Joli, va bien avec la Guilde. − Moins de quêtes visibles ; change un peu du style sombre choisi.", maquette_journal("C")),
+         ]},
+        {"id": "objets", "nom": "Objets", "titre": "Les objets : la couleur des raretés",
+         "intro": "Les 4 raretés de la v1 : Commune (gris), Atypique (vert), Rare (bleu), Épique (violet). Comment les montrer dans le sac ? Icônes : les vraies icônes du jeu. Après : les icônes des vêtements et armures.",
+         "choisir": [
+             proposition("A", "Le bord de la case en couleur", "Ce que tu vois : la case de l'objet a un bord de la couleur de sa rareté. Comme Diablo. + Très lisible d'un coup d'œil. − Le bord doré de la case choisie se voit moins.", maquette_raretes("A")),
+             proposition("B", "Le fond de la case teinté", "Ce que tu vois : un halo de la couleur de la rareté derrière l'icône. Comme Genshin Impact. + Les objets rares « brillent ». − Plus chargé.", maquette_raretes("B")),
+             proposition("C", "Un petit losange et le nom en couleur", "Ce que tu vois : la case reste sombre, un petit losange de couleur dans le coin ; le nom de l'objet est en couleur dans la bulle. Comme Minecraft et World of Warcraft. + Le plus sobre. − Moins visible dans un sac plein.", maquette_raretes("C")),
+         ]},
+        {"id": "parties", "nom": "Parties", "titre": "L'écran des parties (plusieurs sauvegardes)",
+         "intro": "Prévu pour la v0.4 : plusieurs sauvegardes dans le menu principal. Images : les vraies captures des lieux.",
+         "choisir": [
+             proposition("A", "3 emplacements", "Ce que tu vois : 3 places fixes : le héros, le lieu, le chapitre, le temps de jeu ; une place vide = « Nouvelle partie ». Comme Zelda : A Link to the Past. + Simple. − 3 parties au plus.", maquette_parties("A")),
+             proposition("B", "Une liste avec l'image du lieu", "Ce que tu vois : autant de parties que tu veux, chacune avec une petite image de l'endroit où tu as sauvé et la date. Comme Stardew Valley. + On reconnaît tout de suite sa partie. − Une liste qui peut devenir longue.", maquette_parties("B")),
+             proposition("C", "De grandes cartes avec l'équipe", "Ce que tu vois : une grande carte par partie : le lieu en fond, ton équipe devant (héros, Sept…), jour ou nuit. Comme Sea of Stars. + Très beau, vivant. − Peu de parties visibles à la fois.", maquette_parties("C")),
+         ]},
+        {"id": "carte", "nom": "Carte", "titre": "La carte du monde (reçue à la Guilde)",
+         "intro": "La bible : la carte ne montre que les lieux déjà visités (pas de flèche magique : on s'oriente avec les panneaux). Trois styles. B et C utilisent les vrais plans de la Lisière, Valcreux et des Champs.",
+         "choisir": [
+             proposition("A", "Parchemin dessiné à la main", "Ce que tu vois : une carte dessinée (rivière, routes, maisons, arbres), qui se complète quand tu découvres un lieu. Comme Zelda : A Link to the Past. + Très « aventure ». − Moins précise.", maquette_carte("A")),
+             proposition("B", "Les vrais lieux, brouillard sur l'inconnu", "Ce que tu vois : les vrais lieux vus de haut ; ce que tu n'as pas visité reste dans le noir. Comme Hollow Knight et GTA. + Précise, on retrouve chaque maison. − Moins médiéval.", maquette_carte("B")),
+             proposition("C", "Les vrais lieux, couleur parchemin", "Ce que tu vois : les vrais plans, teintés comme un vieux parchemin, avec les noms écrits à la plume. Proche de la carte de Stardew Valley. + Précise ET dans le style. − Moins de détails dessinés à la main.", maquette_carte("C")),
+         ]},
+        {"id": "ouverture", "nom": "Ouverture", "titre": "L'ouverture du jeu (prologue, étape 1)",
+         "intro": "Prévu pour la v0.2 : l'ouverture animée. La bible : tout commence dans la forêt calme de Valcreux, à l'aube ; le héros cueille des simples pour Maître Aldren. Trois façons d'entrer dans le jeu (images : la vraie forêt, teintée d'aube).",
+         "choisir": [
+             proposition("A", "Quelques phrases, puis l'aube", "Ce que tu vois : un fond noir avec 2 ou 3 phrases, un fondu vers la forêt, et tu joues. Comme Zelda : A Link to the Past. + Pose l'ambiance. − Un peu de lecture avant de jouer.", maquette_ouverture("A")),
+             proposition("B", "Le titre, puis la caméra descend", "Ce que tu vois : le titre « Odyssey » sur le ciel de l'aube, puis la caméra descend à travers les arbres jusqu'au héros. Comme Sea of Stars. + Beau, cinéma. − Quelques secondes sans jouer.", maquette_ouverture("B")),
+             proposition("C", "On joue tout de suite", "Ce que tu vois : tu joues dès la 1re seconde ; le titre n'apparaît qu'en sortant du bois, au-dessus de Valcreux. Comme Zelda Breath of the Wild. + On entre dans le jeu sans attendre, le titre devient un moment fort. − Moins d'explication au début.", maquette_ouverture("C")),
          ]},
         {"id": "villages", "nom": "Villages", "titre": "Les lieux du chapitre 1 : forêts denses",
          "intro": "Validé le 08/12 : les 3 forêts ci-dessous pourront servir dans différents lieux du CH1. D'après la bible (scènes vivantes, jamais désertes) : voici 3 zones boisées du CH1 avec leurs vrais objets LPC. Légende : CH1 = Chapitre 1, H1 = référence de l'histoire dans la bible.",
@@ -1384,7 +1859,6 @@ def pages() -> list:
              proposition("✗", "A : la Forêt calme, trop vide", "Pas retenue telle quelle : trop clairsemée.", captures("foret_calme.png", dossier="forets"), "non"),
              proposition("✗", "C : les Terres basses, trop vides", "Pas retenues telles quelles : trop désertes.", captures("foret_basses.png", dossier="forets"), "non"),
          ]},
-        {"id": "objets", "nom": "Objets", "titre": "Les objets", "bientot": "Les icônes des vêtements et armures (tête, corps, jambes, pieds, bague, collier) pour le grand menu ; les couleurs des raretés."},
         {"id": "personnages", "nom": "Personnages", "titre": "Les personnages",
          "intro": "Tout est choisi : les tenues (Jin A, Lysa C, Sept AB1) et le contraste (A, comme maintenant)",
          "faits": [
@@ -1407,19 +1881,12 @@ def pages() -> list:
              proposition("B", "Baisse douce", "Une note descendante très courte pour signaler la marche forcée.", maquette_son_fatigue("fatigue_B_baisse.ogg", "B — Baisse douce (drop_002)", "Signal discret de jauge vide."), "non"),
              proposition("C", "Aucun son (visuel seul)", "Pas de bruit : on voit seulement la goutte 💧, « Trop fatigué… » et le rond rouge.", maquette_son_fatigue("", "C — Aucun son", "Silencieux : laisse la musique et les bruits de pas tranquilles.", silencieux=True), "choisi"),
          ]},
-        {"id": "icones_pages", "nom": "Icônes : pages", "titre": "Les icônes du tableau des testeurs et des sites",
-         "intro": "Ta remarque du 09/12 : les émojis partout font « IA ». Trois styles pour remplacer les émojis du tableau des testeurs (onglets, cartes, journal, podium) et des sites. Mélange possible (ex. A pour le podium, B ailleurs).",
-         "choisir": [
-             proposition("A", "Les icônes du jeu (pixel art)", "Les vraies icônes du jeu (pack de 496 icônes de 7Soul1, libre) : parchemin pour le journal, médailles or, argent et bronze pour le podium, loupe pour « à vérifier », potions de couleur pour la gravité. Le tableau ressemble au jeu.", maquette_icones_pages("A")),
-             proposition("B", "Petites icônes dessinées, une couleur", "Des icônes simples dessinées en pixels, toutes dorées (rouge, orange ou vert pour la gravité). Plus sobre, comme les menus d'un vieux RPG.", maquette_icones_pages("B")),
-             proposition("C", "Presque pas d'icônes", "Du texte et des pastilles de couleur (BLOQUANT, GÊNANT, DÉTAIL), « 1er / 2e / 3e » au podium. Le plus calme et le plus lisible.", maquette_icones_pages("C")),
-         ]},
         {"id": "icones_jeu", "nom": "Icônes : jeu", "titre": "Les bulles d'émotion au-dessus des personnages",
-         "intro": "Dans le jeu, les bulles d'émotion (cœur, colère, sueur, sommeil, chant, éclat) sont aujourd'hui des caractères de police ou des émojis (C) : ils ne ressemblent pas au reste du jeu. Deux styles en pixel art, dessinés à la taille du jeu.",
-         "choisir": [
-             proposition("A", "Dans une bulle blanche", "Le symbole dans une petite bulle blanche avec sa pointe, comme dans Pokémon et Stardew Valley. Très lisible sur tous les décors.", maquette_bulles("A")),
-             proposition("B", "Symbole seul, cerné", "Le symbole en pixels, avec un contour sombre, sans bulle. Plus discret, laisse voir le décor.", maquette_bulles("B")),
-             proposition("C", "Comme maintenant", "Les caractères et émojis actuels (rendu de Windows) : ce que tu trouves trop « IA ».", maquette_bulles("C")),
+         "intro": "Choisi le 10/12 : A, le symbole en pixel art dans une petite bulle blanche (comme Pokémon et Stardew Valley), à la place des caractères et émojis actuels.",
+         "faits": [
+             proposition("✓", "Dans une bulle blanche", "Choisi le 10/12 : le symbole dans une petite bulle blanche avec sa pointe. Très lisible sur tous les décors.", maquette_bulles("A"), "choisi"),
+             proposition("✗", "Symbole seul, cerné", "Non retenu le 10/12.", maquette_bulles("B"), "non"),
+             proposition("✗", "Comme maintenant", "Non retenu le 10/12 : les émojis de Windows font trop « IA ».", maquette_bulles("C"), "non"),
          ]},
         {"id": "plus_tard", "nom": "Plus tard", "titre": "Plus tard : pistes de réalisme (à préparer sans urgence)",
          "intro": "Pour préparer la suite sans ralentir le chapitre 1 : vent, sol mouillé et traces, lumière des fenêtres, expressions des personnages, saisons, animations (s'asseoir, manger). Choisis par quoi préparer un petit essai en bac à sable plus tard.",
@@ -1482,6 +1949,8 @@ def points_testeurs() -> list:
 def cadre_point(p: dict) -> str:
     lettres = re.findall(r"\*\*([A-Z])\. ", p["propose"])                                  # Point à plusieurs choix (A, B, C) ?
     choix = (lettres + ["✏️ Autre", "⏸️ Plus tard"]) if lettres else ["✅ Oui", "❌ Non", "✏️ Oui mais", "⏸️ Plus tard"]
+    if p["etat"].startswith("🔍"):                                                         # Corrigé, à vérifier (10/12) : tu peux fermer toi-même.
+        choix = ["✅ Fermer, avis du testeur bienvenu", "✅ Fermer, sans attendre le testeur", "❌ Pas réglé"]
     decision = "".join(f'<button type="button" class="opt" data-groupe="choix" data-v="{e(o)}">{e(o)}</button>' for o in choix)
     gravite = "".join(f'<button type="button" class="opt" data-groupe="gravite" data-v="{o}">{o}</button>' for o in ["🔴", "🟠", "🟢"])
     attente = "✋" in p["etat"]                                                           # En attente de ta décision ?
@@ -1505,7 +1974,8 @@ def cadre_point(p: dict) -> str:
 def page_bugs() -> tuple:
     points = points_testeurs()
     attente = [p for p in points if "✋" in p["etat"]]
-    autres = [p for p in points if "✋" not in p["etat"]]
+    verif = [p for p in points if p["etat"].startswith("🔍")]                # Corrigés, à vérifier : tu peux les fermer toi-même (10/12).
+    autres = [p for p in points if "✋" not in p["etat"] and p not in verif]
     corps = ('<section class="vue" id="v-bugs"><h2 class="titre">Bugs et idées des testeurs</h2>'
              '<p class="grand">Les points qui changent le jeu attendent ta décision (✋) : Claude ne les traite pas avant. '
              'Touche un point pour l\'ouvrir : sa description, ta décision, l\'importance et ton commentaire. Claude lit tes réponses au début de chaque séance.</p>'
@@ -1515,6 +1985,8 @@ def page_bugs() -> tuple:
              '<option value="grav">Plus graves</option><option value="par">Par personne</option></select></label>'
              '<button type="button" class="opt" id="tout-ouvrir">Tout ouvrir</button></div>'
              '<h2>À valider</h2><div class="liste-points">' + ("".join(cadre_point(p) for p in attente) or '<div class="vide"><strong>Rien en attente.</strong></div>')
+             + '</div><h2>Corrigés, à vérifier</h2><p class="grand">Tu peux les fermer toi-même ; « avis du testeur bienvenu » lui laisse quand même l\'essai.</p><div class="liste-points">'
+             + ("".join(cadre_point(p) for p in verif) or '<div class="vide"><strong>Aucun.</strong></div>')
              + '</div><h2>Tous les autres points</h2><div class="liste-points">' + "".join(cadre_point(p) for p in autres) + '</div></section>')
     lien = f'<a href="#bugs">Bugs et idées{" ●" if attente else ""}</a>'
     return lien, corps, attente
@@ -1534,6 +2006,7 @@ def fabriquer() -> None:
         (IMAGES / "personnages" / f.name).write_bytes(f.read_bytes())   # Les allures faites par Gemini.
     fabriquer_contraste()                                                # Les 3 niveaux de contraste (page Personnages).
     fabriquer_bulles()                                                   # Les icônes et bulles (pages Icônes).
+    fabriquer_nouveautes()                                               # Les images des pages du 10/12 (Lysa, interface, carte...).
     (IMAGES / "combats").mkdir(exist_ok=True)
     for f in (RACINE / "captures" / "combats").glob("*.png"):   # Les vraies captures des combats (outils/captures/combats.tscn).
         (IMAGES / "combats" / f.name).write_bytes(f.read_bytes())
@@ -1548,7 +2021,8 @@ def fabriquer() -> None:
     # L'accueil : ce qui attend ton choix, puis les derniers choix.
     attente = "".join(f'<a class="carte" href="#{p["id"]}"><strong>{e(p["titre"])}</strong><span>{len(p["choisir"])} propositions : '
                       + ", ".join(e(x["lettre"] + " " + x["titre"].lower()) for x in p["choisir"]) + '</span><em>Voir et choisir →</em></a>' for p in liste if p.get("choisir"))
-    recents = "".join(f'<li><b>{e(n)}</b> <span class="date">✓ {d}</span><br>{e(q)}</li>' for n, d, q, _ in CHOIX_PASSES[0][1][:3])
+    tous = sorted((c for _, l in CHOIX_PASSES for c in l), key=lambda c: c[1].split("/")[::-1], reverse=True)   # Les plus récents d'abord (mois, puis jour).
+    recents = "".join(f'<li><b>{e(n)}</b> <span class="date">✓ {d}</span><br>{e(q)}</li>' for n, d, q, _ in tous[:3])
     corps = (f'<section class="vue" id="v-accueil"><h2>À choisir maintenant</h2><div class="cartes">{attente}</div>'
              f'<h2>Choisi récemment</h2><ul class="liste">{recents}</ul>'
              '<h2>Comment répondre</h2><p class="grand">Sur chaque page, en bas : « Ta réponse ». Choisis une lettre (ou « Mélange / autre »), écris ta remarque si tu veux, puis « Envoyer à Claude ». Claude lit tes réponses au début de chaque étape ; pas besoin de les redire dans le chat.</p></section>')

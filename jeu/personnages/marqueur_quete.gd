@@ -3,6 +3,7 @@
 #   - « ! » doré  ("mission")   : il a une mission pour toi ;
 #   - « ? » doré  ("rendre")    : tu dois revenir lui parler (lui rendre compte) ;
 #   - « ! » gris  ("plus_tard") : il aura une mission... mais pas encore (fais d'abord autre chose).
+# Le signe est dans une BULLE BLANCHE avec sa pointe (style A choisi le 10/12, la même bulle que les émotes : bulle_emote.gd).
 # Il flotte doucement (il monte et descend), il est dessiné AU-DESSUS des toits (on le voit de loin),
 # et il n'est pas assombri la nuit. Il se cache pendant un dialogue, une scène animée, quand le héros est juste
 # devant le villageois (l'étiquette « [E] Parler » prend sa place) ou quand le villageois a une bulle d'émotion.
@@ -15,7 +16,7 @@ class_name MarqueurQuete  # Utilisable partout sous le nom « MarqueurQuete ».
 extends Node2D            # Un dessin 2D.
 
 # Le dessin des deux signes, rangée par rangée : "#" couleur, "d" ombre, "+" reflet, "." rien.
-# (Le bord sombre tout autour est ajouté automatiquement : il fait ressortir le signe sur n'importe quel fond.)
+# (La bulle blanche autour le fait ressortir sur n'importe quel fond.)
 const DESSINS := {
 	"!": [                                       # Le grand point d'exclamation (4 x 12 pixels).
 		"+##d",
@@ -46,12 +47,14 @@ const DESSINS := {
 		"..dd...",
 	],
 }
-# Les couleurs : [couleur, ombre, reflet, bord].
-const OR := [Color(1.0, 0.8, 0.18), Color(0.8, 0.5, 0.06), Color(1.0, 0.97, 0.7), Color(0.22, 0.12, 0.04)]     # Doré.
-const GRIS := [Color(0.7, 0.7, 0.74), Color(0.48, 0.48, 0.54), Color(0.9, 0.9, 0.93), Color(0.16, 0.16, 0.2)]  # Gris.
+# Les couleurs : [couleur, ombre, reflet].
+const OR := [Color(1.0, 0.8, 0.18), Color(0.8, 0.5, 0.06), Color(1.0, 0.97, 0.7)]     # Doré.
+const GRIS := [Color(0.7, 0.7, 0.74), Color(0.48, 0.48, 0.54), Color(0.9, 0.9, 0.93)]  # Gris.
+const LARGEUR_BULLE := 13                  # L'intérieur de la bulle : aussi large que celle des émotes...
+const HAUTEUR_BULLE := 16                  # ... un peu plus haute (le signe fait 12 pixels de haut, + 2 de marge en haut et en bas).
 const Z_MARQUEUR := 160                    # Ordre de dessin : au-dessus des toits, des arbres (0) et de la météo (pluie : 150), sous l'étiquette « E » (200).
-const AU_DESSUS_TETE := -38.0              # Où est le BAS du signe, par rapport aux pieds du villageois (au-dessus de sa tête).
-const AU_DESSUS_PORTE := -26.0             # Où est le bas du signe, par rapport à la case de la porte (villageois dans sa maison).
+const AU_DESSUS_TETE := -34.0              # Où est la POINTE de la bulle, par rapport aux pieds du villageois (au-dessus de sa tête).
+const AU_DESSUS_PORTE := -24.0             # Où est la pointe de la bulle, par rapport à la case de la porte (villageois dans sa maison).
 const FLOTTEMENT := 2.0                    # Pixels : il monte et descend de 2 pixels...
 const PERIODE := 1.6                       # ... en 1,6 seconde (doucement).
 
@@ -110,29 +113,19 @@ func _signe() -> String:
 	return "?" if etat == "rendre" else "!"
 
 
-# Le dessin : le signe (le bas du signe est à la position (0, 0)), avec un bord sombre tout autour.
+# Le dessin : la bulle blanche (sa pointe à la position (0, 0)), puis le signe centré dedans.
 func _draw() -> void:
+	BulleEmote.peindre(self, pixels())                     # (le bloc commun des bulles, bulle_emote.gd)
+
+
+# Ce que le marqueur dessine : la liste des rectangles [Rect2, couleur] (vide sans marqueur). Les tests la lisent.
+func pixels() -> Array:
 	if etat == "":
-		return
+		return []
 	var dessin: Array = DESSINS[_signe()]                  # Le dessin du signe.
 	var couleurs: Array = GRIS if etat == "plus_tard" else OR   # Gris (pas encore) ou doré.
 	var l: int = dessin[0].length()                        # Largeur...
 	var h: int = dessin.size()                             # ... et hauteur du signe.
-	var depart := Vector2i(-l / 2, -h)                     # Le coin haut-gauche (centré, posé sur (0, 0)).
-	# 1. Le bord : chaque pixel du signe, décalé d'un pixel dans les 8 directions, en couleur sombre.
-	for y in h:                                            # Rangée par rangée...
-		for x in l:                                        # ... pixel par pixel :
-			if dessin[y][x] != ".":                        # un pixel du signe :
-				draw_rect(Rect2(depart + Vector2i(x - 1, y - 1), Vector2(3, 3)), couleurs[3])   # un carré sombre de 3 x 3 autour.
-	# 2. Le signe par-dessus, avec son ombre et son reflet.
-	for y in h:
-		for x in l:
-			var c: String = dessin[y][x]                   # Le caractère de ce pixel.
-			if c == ".":
-				continue                                   # Rien ici.
-			var couleur: Color = couleurs[0]               # « # » : la couleur,
-			if c == "d":
-				couleur = couleurs[1]                      # « d » : l'ombre,
-			elif c == "+":
-				couleur = couleurs[2]                      # « + » : le reflet.
-			draw_rect(Rect2(depart + Vector2i(x, y), Vector2.ONE), couleur)   # Un pixel du signe.
+	var coin := BulleEmote.coin_interieur(LARGEUR_BULLE, HAUTEUR_BULLE)   # Le haut-gauche de l'intérieur de la bulle.
+	var depart := coin + Vector2i((LARGEUR_BULLE - l + 1) / 2, (HAUTEUR_BULLE - h) / 2)   # Le coin haut-gauche du signe (centré).
+	return BulleEmote.rectangles_bulle(LARGEUR_BULLE, HAUTEUR_BULLE) + BulleEmote.rectangles_icone(dessin, couleurs, depart)

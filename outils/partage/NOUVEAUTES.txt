@@ -1,22 +1,16 @@
-Version du 10/12
+Version du 10/12 (soir)
 
 Pour toi :
- - La fenêtre du jeu prend la meilleure taille pour ton écran (plus
-   de jeu en petit au milieu du noir). La 1re fois, il peut s'ouvrir
-   en plein écran. Pour changer : Échap > Réglages > Écran.
- - Le lancement se fait page par page : le logo, puis les nouveautés,
-   chacun attend que tu appuies sur une touche.
- - Nouvel écran de lancement, en couleurs. Quand il y a quelque chose
-   à lire, le jeu attend que tu appuies sur une touche pour se lancer.
- - Des mises à jour arrivent TOUS LES JOURS. Cet écran ne s'affiche
-   plus que s'il y a du nouveau pour TOI : le jeu a changé, l'équipe
-   a répondu à ton rapport, ou le tableau de l'équipe a changé.
- - Tes boutons (Jouer, Envoyer_rapport) se mettent à jour tout seuls :
-   une fois, la fenêtre se relance d'elle-même, c'est normal.
- - IMPORTANT : à chaque nouvelle version du jeu (0.2, 0.3...), si tu
-   n'as envoyé AUCUN rapport pendant la version d'avant, ta mise à
-   jour attend. Tu peux toujours jouer à ta version actuelle. Pour
-   l'avoir : demande ton fichier Mettre_a_jour à Issouf, remplace
-   l'ancien par celui-ci, puis lance-le.
+ - Combats : tous les combats sont maintenant en FACE A FACE (fini
+   le combat en diagonale). Le fond suit le lieu ; dans une maison,
+   un sol de dalles.
+ - Les bulles au-dessus des personnages (coeur, colere, sommeil,
+   « ! » et « ? » de quete) sont dans une petite bulle blanche.
+ - Essai de vitesse de marche : F3, touche ², tape « vitesse 2 »,
+   « vitesse 3 » ou « vitesse 4 » (« vitesse 1 » = comme avant).
+ - Tableau de l'equipe : un bug corrige peut etre ferme par l'equipe ;
+   s'il est marque « avis bienvenu », essaie quand meme, ton avis
+   compte. Testeur confirme (5 points) : tu peux aussi verifier la
+   correction d'un testeur absent.
 
 Ce que TU dois tester : ouvre TABLEAU_EQUIPE.html (dans ce dossier).

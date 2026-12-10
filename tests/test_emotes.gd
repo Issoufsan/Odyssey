@@ -81,6 +81,50 @@ func test_marqueur_affichage() -> void:
 	_remettre()
 
 
+# STYLE A des bulles (choisi le 10/12) : chaque émote ET chaque marqueur de quête est un dessin dans une bulle blanche
+# à bord sombre, avec sa pointe (1 pixel sombre) qui touche la tête ; le symbole est tout entier dans le blanc ;
+# les marqueurs gardent leurs couleurs (« ! » et « ? » dorés, « ! » gris).
+func _verifier_bulle(rects: Array, largeur: int, hauteur: int, nom: String, couleur_attendue: Color) -> void:
+	var interieur := Rect2(BulleEmote.coin_interieur(largeur, hauteur), Vector2(largeur, hauteur))   # Le blanc de la bulle.
+	var fond_blanc := false                                 # Le blanc de la bulle est-il dessiné ?
+	var pointe := false                                     # La pointe (1 pixel sombre juste au-dessus de la tête) ?
+	var icone := 0                                          # Combien de pixels du symbole.
+	var bonne_couleur := false                              # Le symbole a-t-il sa couleur ?
+	for r in rects:
+		var rect: Rect2 = r[0]
+		var couleur: Color = r[1]
+		if couleur == BulleEmote.FOND and rect.size.x >= largeur - 2:
+			fond_blanc = true
+		elif couleur == BulleEmote.CONTOUR and rect == Rect2(0, -2, 1, 1):
+			pointe = true
+		elif couleur != BulleEmote.CONTOUR and couleur != BulleEmote.FOND and couleur != BulleEmote.OMBRE_FOND:
+			icone += 1                                      # Un pixel du symbole : il doit être dans le blanc.
+			verifier(interieur.encloses(rect), "%s : un pixel du symbole sort de la bulle (%s)" % [nom, rect.position])
+			bonne_couleur = bonne_couleur or couleur == couleur_attendue
+	verifier(fond_blanc, "%s : pas de bulle blanche" % nom)
+	verifier(pointe, "%s : la bulle n'a pas sa pointe vers la tête" % nom)
+	verifier(icone > 0, "%s : la bulle est vide" % nom)
+	verifier(bonne_couleur, "%s : le symbole n'a pas sa couleur" % nom)
+
+
+func test_bulles_style_a() -> void:
+	_preparer()
+	for symbole in BulleEmote.DESSINS:                      # Chaque émote (« ! », « ? », cœur, colère, sueur...).
+		var b := BulleEmote.new(symbole)
+		_verifier_bulle(b.pixels(), BulleEmote.LARGEUR_INTERIEUR, BulleEmote.HAUTEUR_INTERIEUR, "Émote " + symbole, BulleEmote.COULEURS[symbole][0])
+		b.free()
+	var z := creer_zone()
+	var p := _pnj(z, "Testeur", Vector2i(5, 5))
+	await arbre().process_frame                             # (le marqueur est posé sur la carte à l'image suivante)
+	var m := p.marqueur_noeud
+	for etat in ["mission", "rendre", "plus_tard"]:         # Chaque marqueur de quête, avec sa couleur.
+		p.marqueur = etat
+		m._process(0.016)
+		var couleur: Color = (MarqueurQuete.GRIS if etat == "plus_tard" else MarqueurQuete.OR)[0]
+		_verifier_bulle(m.pixels(), MarqueurQuete.LARGEUR_BULLE, MarqueurQuete.HAUTEUR_BULLE, "Marqueur " + etat, couleur)
+	_remettre()
+
+
 # Le marqueur se cache pendant un dialogue et pendant une scène animée, puis revient.
 func test_marqueur_cache_en_dialogue_et_scene() -> void:
 	_preparer()

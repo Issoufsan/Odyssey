@@ -22,7 +22,7 @@ Ce que Claude a vérifié : dans les bacs à sable de combat, le héros d'essai 
 Ce que Claude propose (au choix) :
 - **A. Plus tard (conseillé)** : l'équilibrage complet (force selon le niveau, monstres plus durs) se fait avec la version 0.3 (combats de la Crypte). On garde la remarque.
 - **B. Maintenant, petit réglage** : chaque niveau d'écart rend le monstre plus fort (PV et attaque), et le héros d'essai affiche son vrai niveau (5).
-Issouf : ⏸️ Plus tard (site, 09/12 18:38 ; gravité 🔴)
+Issouf : ⏸️ Plus tard (site, 10/12 16:31 ; gravité 🟠)
 
 ### #7 — 💡 ressenti des déplacements — par Abd, le 09/12
 Ce qu'il dit : quand il relâche la touche pour avancer, le héros met une fraction de seconde avant de s'arrêter.
@@ -31,5 +31,5 @@ Ce que Claude propose (au choix) :
 - **A. Garder** (c'est le style Pokémon / RPG à cases : PNJ, portes, caisses et combats s'alignent sur les cases).
 - **B. Plus réactif** : le héros marche un peu plus vite (la case se finit plus tôt), sans rien changer d'autre.
 - **C. Déplacement libre** (au pixel, comme Zelda) : gros changement, tout le jeu est construit sur les cases → déconseillé.
-Issouf :
+Issouf : B (site, 10/12 16:32 ; 🟢) « À tester la vitesse dans un bac à sable. » → 🔨 essai en cours
 

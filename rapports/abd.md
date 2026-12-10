@@ -3,6 +3,9 @@
 <!-- DÉBUT : CE QUE TU DOIS TESTER (écrit par l'équipe, ne pas modifier) -->
 ## 🎯 Ce que tu dois tester
 
+**Nouveau dans cette version (version du 10/12) :**
+- F3, touche ², tape vitesse 2, vitesse 3, vitesse 4, puis vitesse 1 → compare la marche quand tu relâches la touche (ton point #7).
+
 **Tes zones :**
 - 🌦️ Météo (F6 (et F11))
 - 🕐 Horaires des PNJ (F9)
