@@ -136,12 +136,12 @@
 ## 🔨 5. OÙ ON EN EST (version 0.1 « Valcreux vivant »)
 
 ### Objectifs de la version 0.1
-- ✅ Valcreux complet (3 zones : village, champs, lisière)
-- ✅ jour/nuit (ombres qui suivent l'heure, lumières)
-- ✅ villageois avec horaires et pauses
-- ✅ parler (dialogues à choix, affinités)
-- ✅ entrer dans les bâtiments importants
-- ✅ taille du texte
+- 🟡 Valcreux complet (3 zones : village, champs, lisière)
+- 🟡 jour/nuit (ombres qui suivent l'heure, lumières)
+- 🟡 villageois avec horaires et pauses
+- 🟡 parler (dialogues à choix, affinités)
+- 🟡 entrer dans les bâtiments importants
+- 🟡 taille du texte
 
 ### En ce moment
 - ✅ **Pont** large, aligné et centré (tu l'as trouvé « plus naturel »).

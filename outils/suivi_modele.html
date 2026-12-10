@@ -224,7 +224,7 @@ document.getElementById('claude').innerHTML = (C.tete ? `<p><b>${esc(C.tete)}</b
   + (C.gemini ? `<p><b>Gemini :</b> ${esc(C.gemini.replace(/^GEMINI[^:]*:\s*/, ''))}</p>` : '')   // Le quota de Gemini et son retour.
   + `<p>${esc(C.reserve)}</p>`;   // La réserve de Claude.
 // Objectifs de la version en cours, avec leur état ; « Claude recommande… » quand tout est fait.
-const O = D.objectifs, MOTS = {'✅': 'fait', '🟡': 'presque fait', '🔨': 'en cours', '⬜': 'à faire', '❔': 'état pas encore noté'};   // L'état en mots.
+const O = D.objectifs, MOTS = {'✅': 'fait', '🟡': 'fait selon Claude, à valider par toi', '🔨': 'en cours', '⬜': 'à faire', '❔': 'état pas encore noté'};   // L'état en mots.
 document.getElementById('objectifs-lecture').textContent = 'Version ' + O.version + (O.nom ? ' « ' + O.nom + ' »' : '') + ' : ce qu\'on doit pouvoir faire. '
   + (O.note ? 'Claude tient l\'état de chaque objectif à jour.' : 'Claude n\'a pas encore noté l\'état de chaque objectif.');   // La phrase d'explication.
 document.getElementById('objectifs-liste').innerHTML = O.liste.map(o => `<li><span>${esc(o.etat)}</span><span>${esc(o.texte)}</span><small>${esc(MOTS[o.etat] || '')}</small></li>`).join('');   // Une ligne par objectif.

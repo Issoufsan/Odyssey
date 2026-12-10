@@ -97,8 +97,8 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 | #6 | 09/12 | avant 0.1 | Tout le jeu | Issouf | 🟠 | Le défilement ne correspond pas à ce qu'on voit (vidéo) | Claude | 09/12 | ⬜ validé, à faire à la reprise du jeu |
 | #5 | 08/12 | avant 0.1 | Compagnons | Issouf | 🟠 | Lysa nous suit, mais ce n'est ni naturel ni réaliste | Claude | 09/12 | ⬜ validé, à faire (prochaines étapes) |
 | #4 | 08/12 | avant 0.1 | Pousser / porter | Issouf | 🟠 | L'ombre de l'objet poussé ne le suit pas | Claude | 08/12 | 🔍 corrigé (test ajouté), à vérifier par Issouf |
-| #3 | 08/12 | avant 0.1 | Dialogues | Yanis | 🔴 | La barre rapide cache le texte des dialogues | Gemini, relu par Claude | 08/12 soir | 🔍 corrigé (cachée pendant les dialogues), à vérifier par Yanis |
-| #2 | 08/12 | avant 0.1 | Pousser / porter | Yanis | 🔴 | « 4 mains » quand on porte un objet | Gemini, relu par Claude | 08/12 soir | 🔍 corrigé (seulement les bras levés), à vérifier par Yanis |
+| #3 | 08/12 | avant 0.1 | Dialogues | Yanis | 🟠 | La barre rapide cache le texte des dialogues | Gemini, relu par Claude | 08/12 soir | 🔍 corrigé (cachée pendant les dialogues), à vérifier par Yanis |
+| #2 | 08/12 | avant 0.1 | Pousser / porter | Yanis | 🟠 | « 4 mains » quand on porte un objet | Gemini, relu par Claude | 08/12 soir | 🔍 corrigé (seulement les bras levés), à vérifier par Yanis |
 | #1 | 08/12 | avant 0.1 | Combat | Yanis | 🔴 | En combat, le héros ne regarde pas l'ennemi | Claude | 10/12 | ✅ fermé par l'équipe (tous les combats sont maintenant en face à face) ; avis de Yanis bienvenu |
 
 Rapports plus anciens : `archives/rapports/<prénom>.md` (un fichier par personne).

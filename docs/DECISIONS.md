@@ -2,6 +2,18 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **10/12 soir — choix sur les maquettes (site des choix)** :
+  - **Carte du monde : A** (parchemin dessiné). Ouverture par **M** et aussi un onglet dans le menu Tab (comme Zelda BotW, Skyrim, Stardew).
+  - **Lysa qui suit : B + A** (libre à 2-3 cases, mais reprend ta trace quand le chemin est étroit ou complexe).
+  - **Compagnons dans le menu : B** (liste et fiche).
+  - **Interface dehors : C** (discrète, n'apparaît que quand c'est utile) ; **tout réglable** dans Réglages comme GTA : chaque élément « toujours visible » ou « auto » ; la place de l'endurance aussi.
+  - **Journal de quêtes : B** (rangé par lieu, avec compteur), repliable par village maintenant, par région plus tard ; les **longues quêtes de découverte** (la femme à retrouver, l'épée…) auront leur propre onglet quand elles se débloquent.
+  - **Raretés : B** (fond teinté). **Écran des parties : C** (grandes cartes avec l'équipe, jour/nuit).
+  - **Volet des tâches : A + C** (petit cadre, une ligne), repliable avec **H** comme dans les bacs à sable.
+  - **Ouverture : A**, enrichie par Issouf : d'abord des scènes animées qui expliquent (texte validé avec E) ; puis fond noir + texte qui dit où on est (« près d'un village, région de … ») ; puis les touches expliquées avec le volet des tâches choisi. Scènes avec des mouvements dessinés en plus des packs (ex. le héros couché au début, SHIFT pour se lever). Titre « Odyssey » + « Chapitre 1 » affiché à la fin du prologue (retour au village, puis on prend la route). **À faire : des propositions pour chaque étape / quête / scène jusqu'à la fin du prologue** (site des choix).
+- **10/12 soir — gravité de #2 et #3 (Yanis)** : 🟠 (au lieu de 🔴).
+- **10/12 soir — objectifs de version** (Issouf) : c'est **Issouf seul qui coche** un objectif comme fait, depuis le site (Claude peut suggérer « à valider »). Pas de passage de version sans ses coches.
+- **10/12 soir — notes `#*`** = demandes importantes, à traiter en priorité.
 - **10/12 — boutons de décision sur les sites** (Issouf) : site Équipe = ajouter un testeur, statuts (chef d'équipe, confirmé forcé, pause, retrait), droits (`fermer` les bugs des autres, `zones+`, `acces`), décider d'un ticket depuis le journal ; site Odyssey = ordre des étapes, idées en un clic, passer de version, accorder l'accès, mise à jour des testeurs. Appliqués par Claude au début de la séance suivante. Le mode DUO/AUTO reste dans le chat (il change le comportement de Claude tout de suite). Choix de l'agent, à confirmer : le droit `fermer` montre tous les 🔍 des autres ; le chef d'équipe n'est pas compté comme confirmé.
 - **10/12 — dossiers des rapports** (Issouf) : on ne change rien. `rapports/` (un fichier par personne), `rapports_medias/` (images, vidéos et journaux des testeurs, utilisé par leurs boutons) et `rapports_gemini/` (chasses aux bugs de Gemini) restent à part à la racine. L'ancien `RAPPORTS.md` est rangé dans `archives/ancien_RAPPORTS.md`.
 - **10/12 — fermeture des tickets corrigés (🔍)** (Issouf) : des testeurs ne sont plus actifs. Issouf peut fermer lui-même (page « Bugs et idées ») : « avis du testeur bienvenu » (fermé, mais le testeur le voit encore sur sa carte et en haut de son rapport ; son « pas réglé » rouvre) ou « sans attendre le testeur » (plus demandé) ; « pas réglé » → à refaire. Un **testeur confirmé** (5 points pris en compte, sans doublon) peut aussi confirmer la correction d'un testeur absent (pause ou 7 jours sans rapport).

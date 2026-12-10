@@ -221,7 +221,7 @@ def lire_objectifs() -> dict:
     note = bool(liste)                                         # Vrai si Claude a noté les états.
     if not note and rang >= 0:                                 # Pas encore de partie : la ligne du tableau, sans état.
         liste = [{"etat": "❔", "texte": o} for o in couper_virgules(versions[rang]["quoi"])]
-    pret = note and all(o["etat"] in ("✅", "🟡") for o in liste)   # Tout fait (ou presque) : Claude recommande de passer.
+    pret = note and all(o["etat"] == "✅" for o in liste)   # Tout coché par Issouf (✅ = lui seul, 10/12) : on peut passer.
     return {"version": num, "nom": versions[rang]["nom"] if rang >= 0 else "", "liste": liste,
             "note": note, "suivante": suivante, "recommande": pret and bool(suivante)}
 
@@ -277,6 +277,10 @@ def ce_qui_attend(objectifs: dict) -> list:
     if questions:
         sortie.append({"nombre": len(questions), "texte": "question(s) de Claude (FEUILLE_DE_ROUTE.md, partie 2)", "lien": "",
                        "details": questions})
+    a_valider = [o for o in objectifs.get("liste", []) if o.get("etat") == "🟡"]   # Faits selon Claude, à cocher par Issouf.
+    if a_valider:
+        sortie.append({"nombre": len(a_valider), "texte": "objectif(s) de la version fait(s) selon Claude, à valider par toi", "lien": "#objectifs",
+                       "details": [o.get("texte", "") for o in a_valider]})
     if objectifs["recommande"]:
         sortie.append({"nombre": 1, "texte": f"Claude recommande de passer à la version {objectifs['suivante']}", "lien": "#objectifs",
                        "details": ["Dis-le à Claude dans le chat : c'est lui qui passe à la version suivante."]})
