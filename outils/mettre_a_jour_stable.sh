@@ -39,6 +39,9 @@ DERNIERE=$(git -C "$STABLE" rev-parse -q --verify HEAD 2>/dev/null)             
 # Les boutons des testeurs (Installer, Jouer…) : vérifiés À CHAQUE fois (bug du 09/12 : une parenthèse dans un message
 # fermait Installer.bat). Une erreur = la version ne part pas : sinon TOUS les testeurs pourraient être bloqués.
 BOUTONS=$(PYTHONIOENCODING=utf-8 python outils/verifier_boutons.py 2>&1) || { noter "⚠️ $VERSION PAS copiée : boutons des testeurs en erreur : $(echo "$BOUTONS" | head -3 | tr '\n' ' ')"; exit 1; }
+# Les pages de l'équipe (TABLEAU_EQUIPE.html, site Équipe) : ouvertes dans Chrome sans écran, À CHAQUE fois (11/12 :
+# la mise à jour 87 avait une erreur qui cassait tous les onglets du tableau des testeurs). Une erreur = la version ne part pas.
+PAGES=$(PYTHONIOENCODING=utf-8 python outils/verifier_pages.py 2>&1) || { noter "⚠️ $VERSION PAS copiée : pages de l'équipe en erreur : $(echo "$PAGES" | head -3 | tr '\n' ' ')"; exit 1; }
 JEU_CHANGE=1                                                                             # Par prudence : changé, si on ne sait pas.
 if [ -n "$DERNIERE" ] && git cat-file -e "$DERNIERE" 2>/dev/null; then
   git diff --name-only "$DERNIERE" HEAD | grep -qE '^(jeu|assets|tests|addons)/|^project\.godot$|\.(gd|tscn|tres|gdshader)$' || JEU_CHANGE=0
