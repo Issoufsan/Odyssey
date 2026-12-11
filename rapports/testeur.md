@@ -13,9 +13,6 @@
 Le plus simple : site `EQUIPE`, onglet « Mes rapports » (Chrome ou Edge). Ou ici : un point par bug ou idée (où, ce que tu as fait, ce que tu vois, ce que tu attendais) ; images dans `rapports_medias/testeur/`. Puis lance `Envoyer_rapport`. Les réponses arrivent sous tes points (lignes →).
 <!-- FIN : CE QUE TU DOIS TESTER -->
 
-- 💬 Ressenti **test** (v0.1.4 mise à jour 84) *(écrit le 11/12 19:39)* <!-- page:mxjbyn6r -->
-  - *Mon ressenti* : Tout semble marcher.
-
 <!-- DÉBUT : TES ANCIENS RAPPORTS (déjà traités, ne pas modifier) -->
 ## 📁 Tes anciens rapports (déjà traités)
 
