@@ -104,15 +104,15 @@ def mettre_a_jour_rapports(donnees: dict) -> None:
         if act and act.get("pause_forcee"):                       # Mis en pause par l'équipe (10/12).
             haut += ["⏸️ **Tu es en pause** : tes zones sont libres pour l'instant. Tu peux toujours envoyer un rapport.", ""]
         elif act and act.get("nouveau"):
-            haut += ["👋 **Bienvenue !** Tes zones arrivent après ton premier rapport. En attendant, teste ce que tu veux parmi les **zones libres** (liste dans `TABLEAU_EQUIPE.html`).", ""]
+            haut += ["👋 **Bienvenue !** Tes zones arrivent après ton premier rapport. En attendant, teste ce que tu veux parmi les **zones libres** (liste dans le site `EQUIPE`).", ""]
         elif act and act["retirees"] and act["jours"] >= 7:
             haut += [f"⏸️ **Pas de rapport depuis {act['jours']} jours** : " + ("tu es **en pause**" if act["pause"] else "des zones t'ont été reprises")
                      + " (" + " ; ".join(r["quoi"] + " → " + r["vers"] for r in act["retirees"]) + "). Envoie un rapport : elles reviennent à la prochaine version.", ""]
         if zones:                                                 # Ses zones : une ligne chacune.
             haut += ["**Tes zones :**"] + ["- " + z["quoi"] + (" (" + z["aller"] + ")" if z["aller"] else "") + (" *(" + z["raison"] + ")*" if z.get("raison") else "") for z in zones]
-            haut += ["", "Comment tester chaque zone (quoi faire, ce que tu dois voir) : ouvre `TABLEAU_EQUIPE.html`.", ""]
+            haut += ["", "Comment tester chaque zone (quoi faire, ce que tu dois voir) : ouvre le site `EQUIPE`.", ""]
         haut += ["## ✍️ Écris ton rapport JUSTE EN DESSOUS",
-                 "Un point par bug ou idée : où, ce que tu as fait, ce que tu vois, ce que tu attendais. Images : dans `rapports_medias/" + qui.lower() + "/`. Puis lance `Envoyer_rapport`. Les réponses arrivent sous tes points (lignes →)."]
+                 "Le plus simple : site `EQUIPE`, onglet « Mes rapports » (Chrome ou Edge). Ou ici : un point par bug ou idée (où, ce que tu as fait, ce que tu vois, ce que tu attendais) ; images dans `rapports_medias/" + qui.lower() + "/`. Puis lance `Envoyer_rapport`. Les réponses arrivent sous tes points (lignes →)."]
         archive = RACINE / "archives" / "rapports" / (qui.lower() + ".md")
         anciens = archive.read_text(encoding="utf-8").partition("\n")[2].strip() if archive.exists() else ""
         if anciens and not anciens.startswith(("-", "#", ">", "→")):  # 1er paragraphe = l'explication pour l'équipe : on l'enlève.

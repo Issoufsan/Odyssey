@@ -20,10 +20,10 @@
 - ⚔️ Combat (F4)
 - 💬 Dialogues (F5)
 
-Comment tester chaque zone (quoi faire, ce que tu dois voir) : ouvre `TABLEAU_EQUIPE.html`.
+Comment tester chaque zone (quoi faire, ce que tu dois voir) : ouvre le site `EQUIPE`.
 
 ## ✍️ Écris ton rapport JUSTE EN DESSOUS
-Un point par bug ou idée : où, ce que tu as fait, ce que tu vois, ce que tu attendais. Images : dans `rapports_medias/yanis/`. Puis lance `Envoyer_rapport`. Les réponses arrivent sous tes points (lignes →).
+Le plus simple : site `EQUIPE`, onglet « Mes rapports » (Chrome ou Edge). Ou ici : un point par bug ou idée (où, ce que tu as fait, ce que tu vois, ce que tu attendais) ; images dans `rapports_medias/yanis/`. Puis lance `Envoyer_rapport`. Les réponses arrivent sous tes points (lignes →).
 <!-- FIN : CE QUE TU DOIS TESTER -->
 
 - ✅ **Rapport du 08/12 bien reçu et pris en compte, merci !** Les 3 points sont traités dans la version du 08/12 soir (à vérifier, voir « À TESTER »).

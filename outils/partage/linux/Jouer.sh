@@ -40,10 +40,11 @@ else
 fi
 
 # Remet a jour les autres boutons et le guide (Jouer.sh lui-meme : par Verifier.sh).
-for FICHIER in Envoyer_rapport.sh Mettre_a_jour.sh LISEZ-MOI_TESTEUR.md Mon_rapport.sh; do # Liste les fichiers a actualiser.
+for FICHIER in Envoyer_rapport.sh Mettre_a_jour.sh LISEZ-MOI_TESTEUR.md EQUIPE.sh; do # Liste les fichiers a actualiser.
 	SOURCE="outils/partage/linux/$FICHIER"; [ "$FICHIER" = "LISEZ-MOI_TESTEUR.md" ] && SOURCE="outils/partage/$FICHIER"; cp -f "$SOURCE" "$FICHIER" >/dev/null 2>&1 || true # Copie la version a jour a la racine.
 done
-chmod +x Envoyer_rapport.sh Mettre_a_jour.sh Mon_rapport.sh >/dev/null 2>&1 || true # Garde les droits d'execution sur les scripts copies.
+chmod +x Envoyer_rapport.sh Mettre_a_jour.sh EQUIPE.sh >/dev/null 2>&1 || true # Garde les droits d'execution sur les scripts copies.
+rm -f Mon_rapport.sh 2>/dev/null || true # L'ancien bouton (11/12), remplace par EQUIPE.sh.
 
 source "outils/partage/linux/Nouveautes.sh" || true # Nouvelle version ? Ce qui a change pour toi (le jeu attendra Entree).
 ecran_etape 3 "Recherche de Godot 4.7..." # Etape 3 : recherche de Godot sous Linux.

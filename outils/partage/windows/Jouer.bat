@@ -38,7 +38,9 @@ if exist ".git\MERGE_HEAD" git merge --abort >>"%JOURNAL%" 2>&1
 call %E% alerte "Pas de mise a jour cette fois : Internet ou GitHub ne repond pas. On joue avec la version actuelle."
 :apres_maj
 rem Remet a jour les autres boutons et le guide (Jouer.bat lui-meme : par Verifier.bat).
-for %%B in (Envoyer_rapport.bat Mettre_a_jour.bat Mon_rapport.bat) do copy /y "outils\partage\windows\%%B" "%%B" >nul 2>nul
+for %%B in (Envoyer_rapport.bat Mettre_a_jour.bat EQUIPE.bat) do copy /y "outils\partage\windows\%%B" "%%B" >nul 2>nul
+rem L'ancien bouton Mon_rapport, 11/12, remplace par EQUIPE.
+if exist "Mon_rapport.bat" del /f /q "Mon_rapport.bat" >nul 2>nul
 copy /y "outils\partage\LISEZ-MOI_TESTEUR.md" "LISEZ-MOI_TESTEUR.md" >nul 2>nul
 rem Nouvelle version ? Ce qui a change pour toi (le jeu attendra une touche).
 call outils\partage\windows\Nouveautes.bat

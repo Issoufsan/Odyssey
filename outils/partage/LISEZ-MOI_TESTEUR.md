@@ -27,7 +27,7 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
    - Il télécharge automatiquement la dernière version stable du jeu, puis lance Odyssey.
    - **La 1re fois**, la préparation dure 5 à 10 minutes et des lignes défilent dans la fenêtre noire : c'est normal, ne la ferme pas.
 2. **Voir ce que tu dois tester** : double-clique sur **`TABLEAU_EQUIPE.html`** (dans le même dossier). Il s'ouvre dans ton navigateur : tes bacs à sable, ce qu'il y a de nouveau à tester, et tous les rapports de l'équipe.
-3. **Écrire ton rapport, le plus simple : double-clique sur `Mon_rapport.bat`.** Une page s'ouvre dans **Chrome ou Edge** (pas Firefox) : choisis Bug, Idée ou Ressenti, remplis, glisse tes captures (ou Ctrl+V), puis « Enregistrer ». Elle range tout dans ton fichier et tes images au bon endroit. La 1re fois, choisis le dossier `Odyssey_Stable` et accepte qu'elle modifie les fichiers.
+3. **Écrire ton rapport, le plus simple : double-clique sur `EQUIPE.bat`**, puis onglet **« Mes rapports »**. Le site de l'équipe s'ouvre dans **Chrome ou Edge** (pas Firefox) : choisis Bug, Idée ou Ressenti, remplis, glisse tes captures (ou Ctrl+V), puis « Enregistrer ». Il range tout dans ton fichier et tes images au bon endroit. La 1re fois, choisis le dossier `Odyssey_Stable` et accepte qu'elle modifie les fichiers.
    **Ou à la main** : ouvre **ton fichier `rapports\<ton prénom>.md`** et écris dedans.
    - Pour chaque remarque ou bug, utilise ce format court :
      - **Où :** le lieu, la carte ou le menu
@@ -90,7 +90,7 @@ Bienvenue ! Voici comment installer le jeu, jouer à la dernière version et env
       - **La 1re fois**, la préparation dure 5 à 10 minutes et des lignes défilent : c'est normal, ne ferme pas le terminal.
       - Quand une nouvelle version arrive, un écran « NOUVELLE VERSION » te dit ce qui a changé : appuie sur une touche pour lancer le jeu.
    2. **Voir ce que tu dois tester** : ouvre **`TABLEAU_EQUIPE.html`** (dans `Odyssey_Stable`) avec ton navigateur. Tes bacs à sable, ce qu'il y a de nouveau à tester, et les réponses à tes points.
-   3. **Écrire ton rapport, le plus simple : `bash Mon_rapport.sh`** (page dans Chrome, Chromium ou Edge : remplis, glisse tes captures, « Enregistrer » ; elle range tout au bon endroit).
+   3. **Écrire ton rapport, le plus simple : `bash EQUIPE.sh`**, onglet « Mes rapports » (site dans Chrome, Chromium ou Edge : remplis, glisse tes captures, « Enregistrer » ; il range tout au bon endroit).
       **Ou à la main** : ouvre **ton fichier `rapports/<ton prénom>.md`** avec un éditeur de texte, et écris **juste sous la ligne d'explication du haut**.
       - Pour chaque bug ou remarque, ce format court :
         - **Où :** le lieu, la carte ou le menu

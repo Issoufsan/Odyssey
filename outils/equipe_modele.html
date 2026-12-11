@@ -253,7 +253,7 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
 </style>
 </head>
 <body>
-<nav class="onglets" aria-label="Rubriques"><a href="#testeurs">Testeurs et zones</a><a href="#journal">Journal des rapports</a><a href="#classement">Classement</a><a href="#versions">Versions</a><a href="#mesrapports" class="site" hidden>Mes rapports</a><a href="#rapports" class="site" hidden>Rapports par personne</a><a class="lien site" id="lien-odyssey" href="#" hidden>← Odyssey</a></nav>
+<nav class="onglets" aria-label="Rubriques"><a href="#testeurs">Testeurs et zones</a><a href="#journal">Journal des rapports</a><a href="#classement">Classement</a><a href="#versions">Versions</a><a href="#mesrapports" class="site" id="lien-mr" hidden>Mes rapports</a><a href="#rapports" class="site" hidden>Rapports par personne</a><a class="lien site" id="lien-odyssey" href="#" hidden>← Odyssey</a></nav>
 <div class="vue" id="v-testeurs">
 <section class="band haut">
   <div class="mur">
@@ -1265,7 +1265,8 @@ document.getElementById("historique").innerHTML = groupesV.map((g, i) => {
     ${g.majs.map(v => `<tr><td class="n" data-l="Mise à jour">${esc(v.maj)}</td><td class="d" data-l="Sortie le">${esc(v.quand)}</td><td data-l="Tickets">${ticketsMaj(v.maj) || "–"}</td></tr>`).join("")}
     </tbody></table></div></details>`;
 }).join("") || '<p class="vide">Pas encore d\'historique.</p>';
-const VUES = D.site ? ["testeurs", "journal", "classement", "versions", "mesrapports", "rapports"] : ["testeurs", "journal", "classement", "versions"];
+const VUES = D.site ? ["testeurs", "journal", "classement", "versions", "mesrapports", "rapports"] : ["testeurs", "journal", "classement", "versions", "mesrapports"];   // Testeurs : « Mes rapports » local (11/12).
+window.EQUIPE_LOCALE = !D.site;                                   // Lu par le bloc « Mes rapports » des testeurs, en bas.
 const ouvrir = () => {
   const v = VUES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "testeurs";
   VUES.concat("rapports", "mesrapports").forEach(n => document.getElementById("v-" + n).classList.toggle("ici", n === v));
@@ -1310,6 +1311,417 @@ document.getElementById("pied").textContent = `Page en lecture seule, tenue par 
   document.addEventListener('focusout', cacher);                     // On quitte le badge au clavier.
   addEventListener('scroll', cacher, {passive: true});               // La page bouge : on cache.
 })();
+</script>
+<!-- « Mes rapports » des TESTEURS (11/12) : seulement dans TABLEAU_EQUIPE.html (pas le site d'Issouf). La page écrit directement dans
+     rapports/<prénom>.md et rapports_medias/<prénom>/ du dossier du jeu (Chrome / Edge), puis le testeur lance Envoyer_rapport. -->
+<style>
+#v-mesrapports h3{font-size:18px;margin:16px 0 6px}   /* Petits titres. */
+#v-mesrapports .doux{color:var(--doux)}   /* Texte secondaire. */
+#v-mesrapports .ml-cadre{background:var(--case);border:2px solid var(--bord);border-radius:8px;padding:14px 16px;margin:12px 0}   /* Un cadre. */
+#v-mesrapports label.champ{display:flex;flex-direction:column;gap:2px;margin:10px 0}   /* Un champ avec son titre au-dessus. */
+#v-mesrapports input[type=text],#v-mesrapports textarea{font:inherit;width:100%;background:#0f0c16;color:var(--ink);border:2px solid var(--bord);border-radius:6px;padding:8px}   /* Zones de texte. */
+#v-mesrapports textarea{min-height:80px;resize:vertical}   /* Grands champs. */
+#v-mesrapports .choix{display:flex;gap:6px;flex-wrap:wrap}   /* Boutons de choix (type, gravité, fréquence). */
+#v-mesrapports .choix label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:2px solid var(--bord);border-radius:22px;cursor:pointer}   /* Un choix en forme de pastille. */
+#v-mesrapports .choix label:has(input:checked){border-color:var(--or);background:var(--case2);color:var(--or2)}   /* Le choix fait, en doré. */
+#v-mesrapports .choix input{position:absolute;opacity:0;width:1px;height:1px}   /* Le vrai bouton radio, caché. */
+#v-mesrapports .choix label:has(input:focus-visible){outline:3px solid var(--or2)}   /* Contour au clavier. */
+#v-mesrapports .titre-champ{font-weight:600}   /* Titre d'un champ. */
+#v-mesrapports .oblig{color:var(--rouge)}   /* Étoile « obligatoire ». */
+#v-mesrapports .depot{border:2px dashed var(--bord);border-radius:8px;padding:18px;text-align:center;color:var(--doux);cursor:pointer;margin-top:4px}   /* Zone où glisser les images. */
+#v-mesrapports .depot.dessus{border-color:var(--or);background:var(--case2);color:var(--ink)}   /* Une image passe au-dessus. */
+#v-mesrapports .medias{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}   /* Aperçus des images. */
+#v-mesrapports .medias figure{position:relative;margin:0;width:120px}   /* Un aperçu. */
+#v-mesrapports .medias img,#v-mesrapports .medias video{width:120px;height:80px;object-fit:cover;border:2px solid var(--bord);border-radius:6px;display:block}   /* La vignette. */
+#v-mesrapports .medias figcaption{font-size:12px;color:var(--doux);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* Son nom. */
+#v-mesrapports .medias .ote{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:50%;border:0;background:#000c;color:#fff;cursor:pointer}   /* Le × pour retirer. */
+#v-mesrapports .info{min-height:1.5em;font-weight:600}   /* Messages (enregistré, erreur). */
+#v-mesrapports .info.ok{color:var(--vert)}#v-mesrapports .info.err{color:var(--rouge)}   /* Vert = bien, rouge = problème. */
+#v-mesrapports .ml-point{border:2px solid var(--bord);border-radius:8px;background:var(--case);margin:8px 0;padding:10px 12px;white-space:pre-wrap;font-size:15px}   /* Un point du fichier. */
+#v-mesrapports .ml-point .rep{color:var(--vert)}   /* Les réponses de l'équipe (→). */
+#v-mesrapports .ml-point .rang{white-space:normal}   /* Les boutons sous un point. */
+#v-mesrapports .consignes{font-size:15px}#v-mesrapports .consignes ul{padding-left:20px;margin:4px 0}   /* Le bloc « Ce que tu dois tester ». */
+#v-mesrapports details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}   /* Parties repliables. */
+#v-mesrapports .alerte{border-color:var(--rouge)}   /* Cadre d'alerte (mauvais navigateur). */
+</style>
+<template id="mr-local">
+<h2>Mes rapports</h2>
+<p class="doux">Écris tes rapports ici : il est rangé tout seul dans ton fichier <code>rapports/<span class="ml-nom">ton prénom</span>.md</code>, avec tes images. <b>Puis lance <code>Envoyer_rapport</code></b>, comme avant.</p>
+
+<!-- Mauvais navigateur : la page ne peut pas écrire de fichier. -->
+<div class="ml-cadre alerte" id="ml-pas-chrome" hidden>
+  <h3>⚠️ Ouvre cette page avec Chrome ou Edge</h3>
+  <p>Ce navigateur ne peut pas écrire dans ton fichier de rapport. Le plus simple : double-clique sur <code>Mon_rapport</code> dans le dossier du jeu (il ouvre Chrome ou Edge tout seul).</p>
+  <p class="doux">Sinon, tu peux quand même remplir le formulaire : « Enregistrer » copiera le texte (à coller dans ton fichier <code>rapports/&lt;ton prénom&gt;.md</code>) et téléchargera tes images (à mettre dans <code>rapports_medias/&lt;ton prénom&gt;/</code>).</p>
+</div>
+
+<!-- 1re fois : choisir le dossier du jeu. Ensuite : un clic pour le rouvrir. -->
+<div class="ml-cadre" id="ml-etape-dossier" hidden>
+  <h3 id="ml-titre-dossier">1. Choisis le dossier du jeu</h3>
+  <p id="ml-texte-dossier">Clique, puis choisis le dossier <b>Odyssey_Stable</b> (celui où il y a <code>Jouer</code> et <code>Envoyer_rapport</code>). Le navigateur te demande l'autorisation de modifier des fichiers : accepte. Il ne le demande qu'une fois.</p>
+  <div class="rang"><button type="button" class="bouton or" id="ml-choisir-dossier">📁 Choisir le dossier du jeu</button><button type="button" class="bouton" id="ml-autre-dossier" hidden>Choisir un autre dossier</button></div>
+  <div class="rang" id="ml-choix-nom" hidden></div>
+  <p class="info" id="ml-info-dossier" aria-live="polite"></p>
+</div>
+
+<!-- Le formulaire. -->
+<form class="ml-cadre" id="ml-formulaire" novalidate>
+  <h2 style="margin-top:0" id="ml-titre-form">Nouveau point</h2>
+  <p class="doux" id="ml-mode-modif" hidden>✏️ Tu modifies un point déjà enregistré. <button type="button" class="bouton" id="ml-annuler-modif">Annuler la modification</button></p>
+  <div class="titre-champ">Type <span class="oblig">*</span></div>
+  <div class="choix" id="ml-types">
+    <label><input type="radio" name="type" value="bug">🐞 Bug</label>
+    <label><input type="radio" name="type" value="idee">💡 Idée</label>
+    <label><input type="radio" name="type" value="ressenti">💬 Ressenti</label>
+  </div>
+  <label class="champ"><span class="titre-champ">Titre en quelques mots <span class="oblig">*</span></span><input type="text" name="sujet" maxlength="80" placeholder="ex. : la porte de la forge ne s'ouvre pas"></label>
+  <label class="champ"><span class="titre-champ">Où ?</span><input type="text" name="zone" list="ml-zones" placeholder="ex. : Valcreux, place du village (F1) ; combat (F4)"></label>
+  <datalist id="ml-zones"></datalist>
+  <div class="titre-champ">Gravité <span class="doux" style="font-weight:400">(ce que tu penses ; l'équipe la fixe)</span></div>
+  <div class="choix">
+    <label><input type="radio" name="gravite" value="🔴">🔴 Bloquant</label>
+    <label><input type="radio" name="gravite" value="🟠">🟠 Gênant</label>
+    <label><input type="radio" name="gravite" value="🟢">🟢 Détail</label>
+  </div>
+  <div class="titre-champ" style="margin-top:10px">Ça arrive…</div>
+  <div class="choix">
+    <label><input type="radio" name="frequence" value="Une seule fois">Une seule fois</label>
+    <label><input type="radio" name="frequence" value="Parfois">Parfois</label>
+    <label><input type="radio" name="frequence" value="À chaque fois">À chaque fois</label>
+  </div>
+  <label class="champ"><span class="titre-champ" id="ml-titre-vu">Ce que j'ai vu <span class="oblig">*</span></span><textarea name="vu" placeholder="Décris ce qui se passe."></textarea></label>
+  <label class="champ" id="ml-champ-attendu"><span class="titre-champ">Ce que j'attendais</span><textarea name="attendu" placeholder="Ce qui aurait dû se passer."></textarea></label>
+  <label class="champ"><span class="titre-champ">Ce que j'ai fait <span class="doux" style="font-weight:400">(les étapes, dans l'ordre ; facultatif)</span></span><textarea name="fait" placeholder="1. Je suis allé… 2. J'ai appuyé sur…"></textarea></label>
+  <div class="titre-champ">Images et vidéos</div>
+  <div class="depot" id="ml-depot" tabindex="0" role="button">Glisse tes images ou vidéos ici, clique pour les choisir, ou colle une capture avec <b>Ctrl+V</b> (Win+Maj+S pour en faire une).</div>
+  <input type="file" id="ml-fichiers" accept="image/*,video/*" multiple hidden>
+  <div class="medias" id="ml-medias"></div>
+  <div class="rang" style="margin-top:16px"><button type="submit" class="bouton or" id="ml-enregistrer">💾 Enregistrer dans mon rapport</button><button type="button" class="bouton" id="ml-vider">Vider le formulaire</button></div>
+  <p class="info" id="ml-info" aria-live="polite"></p>
+  <p class="doux" id="ml-rappel-envoi" hidden>✅ Enregistré. Tu peux écrire d'autres points. Quand tu as fini : <b>lance <code>Envoyer_rapport</code></b>.</p>
+</form>
+
+<!-- Ce qu'il y a déjà dans le fichier. -->
+<section id="ml-fichier" hidden>
+  <h2>📄 Mes points <span class="doux" style="font-size:15px;font-weight:400">(dans <code id="ml-chemin-fichier"></code>)</span></h2>
+  <p class="doux">Les réponses de l'équipe arrivent sous tes points (lignes →), après <code>Jouer</code> ou <code>Mettre_a_jour</code>. Un point sans réponse peut encore être modifié.</p>
+  <div class="rang"><button type="button" class="bouton" id="ml-relire">🔄 Relire le fichier</button></div>
+  <div id="ml-points"></div>
+  <details class="ml-cadre"><summary>🎯 Ce que tu dois tester</summary><div class="consignes" id="ml-consignes"></div></details>
+</section>
+</template>
+<script>
+"use strict";
+if (window.EQUIPE_LOCALE) {                                                  // Seulement la page des testeurs.
+document.getElementById("v-mesrapports").innerHTML = '<section class="band"><div class="mur" style="max-width:860px">' + document.getElementById("mr-local").innerHTML + "</div></section>";   // L'onglet prend le formulaire local.
+document.getElementById("lien-mr").hidden = false;                          // Le lien « Mes rapports » s'affiche.
+
+// ---------- Petits outils ----------
+const $ = s => document.querySelector(s);                                   // Un élément de la page.
+const form = $("#ml-formulaire");                                              // Le formulaire.
+const PEUT_ECRIRE = "showDirectoryPicker" in window;                        // Chrome / Edge : on peut écrire des fichiers.
+const echapper = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));   // Texte sûr dans la page.
+const deux = n => String(n).padStart(2, "0");                               // 7 → « 07 ».
+const maintenant = () => { const d = new Date(); return `${deux(d.getDate())}/${deux(d.getMonth()+1)} ${deux(d.getHours())}:${deux(d.getMinutes())}`; };   // « 11/12 18:05 ».
+const horodatage = () => { const d = new Date(); return `${d.getFullYear()}${deux(d.getMonth()+1)}${deux(d.getDate())}_${deux(d.getHours())}${deux(d.getMinutes())}${deux(d.getSeconds())}`; };   // Pour les noms de fichiers.
+const dire = (el, texte, genre) => { el.textContent = texte; el.className = "info" + (genre ? " " + genre : ""); };   // Un message (ok / err).
+
+// ---------- Mémoire du navigateur (IndexedDB) : le dossier choisi, pour ne pas le redemander ----------
+const ouvrirBase = () => new Promise((ok, ko) => { const r = indexedDB.open("odyssey-rapport", 1); r.onupgradeneeded = () => r.result.createObjectStore("cles"); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });   // La petite base.
+const lireCle = async cle => { const b = await ouvrirBase(); return new Promise(ok => { const r = b.transaction("cles").objectStore("cles").get(cle); r.onsuccess = () => ok(r.result); r.onerror = () => ok(undefined); }); };   // Lire une valeur.
+const ecrireCle = async (cle, v) => { const b = await ouvrirBase(); return new Promise(ok => { const t = b.transaction("cles", "readwrite"); t.objectStore("cles").put(v, cle); t.oncomplete = () => ok(); t.onerror = () => ok(); }); };   // Garder une valeur.
+
+// ---------- Brouillon et points enregistrés (localStorage) ----------
+const BROUILLON = "odyssey-rapport-brouillon";                              // Le formulaire en cours, gardé si on ferme la page.
+const SAUVES = "odyssey-rapport-sauves";                                    // Les points enregistrés (pour pouvoir les modifier).
+const lireJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };   // Lire sans planter.
+const garderJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };   // Garder sans planter.
+
+// ---------- État ----------
+let dossier = null;                                                         // Le dossier du jeu (Odyssey_Stable).
+let nom = "";                                                               // Le prénom du testeur (nom de son fichier).
+let medias = [];                                                            // Images du point en cours : {nom, type, fichier (Blob) ou deja (nom du fichier déjà écrit)}.
+let enModif = "";                                                           // Identifiant du point modifié (vide = nouveau point).
+
+// ---------- Le dossier du jeu ----------
+// Ouvre (ou crée) un sous-dossier.
+const sousDossier = async (racine, chemin, creer) => { let d = racine; for (const p of chemin.split("/")) d = await d.getDirectoryHandle(p, {create: creer}); return d; };
+// Lit un fichier texte du dossier du jeu (vide s'il n'existe pas).
+const lireTexte = async chemin => { try { const parts = chemin.split("/"); const f = parts.pop(); const d = parts.length ? await sousDossier(dossier, parts.join("/"), false) : dossier; return await (await (await d.getFileHandle(f)).getFile()).text(); } catch (e) { return ""; } };
+// Écrit un fichier (texte ou Blob) dans le dossier du jeu.
+const ecrireFichier = async (chemin, contenu) => { const parts = chemin.split("/"); const f = parts.pop(); const d = await sousDossier(dossier, parts.join("/"), true); const w = await (await d.getFileHandle(f, {create: true})).createWritable(); await w.write(contenu); await w.close(); };
+// Efface un fichier (sans erreur s'il n'existe plus).
+const effacerFichier = async chemin => { try { const parts = chemin.split("/"); const f = parts.pop(); await (await sousDossier(dossier, parts.join("/"), false)).removeEntry(f); } catch (e) {} };
+
+// Vérifie le dossier choisi et trouve le prénom (les fichiers de rapports/ : chez un testeur, il n'y a que le sien).
+async function prendreDossier(d) {
+  let rapports;                                                             // Le dossier rapports/.
+  try { rapports = await d.getDirectoryHandle("rapports"); } catch (e) {    // Pas de dossier rapports : mauvais dossier.
+    dire($("#ml-info-dossier"), "Ce n'est pas le dossier du jeu : il n'y a pas de dossier « rapports ». Choisis le dossier Odyssey_Stable.", "err"); return false; }
+  const noms = [];                                                          // Les prénoms trouvés.
+  for await (const [n, h] of rapports.entries()) if (h.kind === "file" && n.endsWith(".md")) noms.push(n.slice(0, -3));   // Chaque fichier .md.
+  if (!noms.length) { dire($("#ml-info-dossier"), "Aucun fichier de rapport dans « rapports ». Lance d'abord Jouer une fois.", "err"); return false; }
+  dossier = d;                                                              // Le bon dossier.
+  const deja = await lireCle("nom");                                        // Prénom déjà choisi avant ?
+  if (noms.length === 1) nom = noms[0];                                     // Un seul fichier : c'est le sien.
+  else if (deja && noms.includes(deja)) nom = deja;                         // Déjà choisi.
+  else {                                                                    // Plusieurs fichiers : il choisit son prénom.
+    const zone = $("#ml-choix-nom"); zone.hidden = false;                      // La rangée de boutons.
+    zone.innerHTML = "<span>C'est qui ?</span>" + noms.filter(n => n !== "issouf").map(n => `<button type="button" class="bouton" data-nom="${echapper(n)}">${echapper(n[0].toUpperCase() + n.slice(1))}</button>`).join("");
+    return new Promise(ok => zone.onclick = async e => { const b = e.target.closest("[data-nom]"); if (!b) return; nom = b.dataset.nom; await ecrireCle("nom", nom); zone.hidden = true; ok(true); });
+  }
+  await ecrireCle("nom", nom);                                              // On retient le prénom.
+  return true;
+}
+
+// Après le choix du dossier : on montre le formulaire et le fichier.
+async function pret() {
+  $("#ml-etape-dossier").hidden = true;                                        // Plus besoin de l'étape « dossier ».
+  document.querySelectorAll(".ml-nom").forEach(e => e.textContent = nom);      // Le prénom dans les textes.
+  $("#ml-chemin-fichier").textContent = `rapports/${nom}.md`;                  // Le chemin du fichier.
+  $("#ml-fichier").hidden = false;                                             // La partie « Mes points ».
+  await relire();                                                           // Lit le fichier et l'affiche.
+}
+
+// Bouton « Choisir le dossier du jeu » (ou « Reprendre »).
+$("#ml-choisir-dossier").onclick = async () => {
+  try {
+    const ancien = await lireCle("dossier");                                // Le dossier retenu, s'il y en a un.
+    if (ancien && $("#ml-choisir-dossier").dataset.reprendre) {                // « Reprendre » : redemander l'autorisation.
+      if (await ancien.requestPermission({mode: "readwrite"}) === "granted" && await prendreDossier(ancien)) return pret();
+    }
+    const d = await window.showDirectoryPicker({id: "odyssey", mode: "readwrite"});   // Le navigateur demande le dossier et l'autorisation.
+    if (await prendreDossier(d)) { await ecrireCle("dossier", d); pret(); } // Bon dossier : on le retient.
+  } catch (e) { if (e.name !== "AbortError") dire($("#ml-info-dossier"), "Impossible d'ouvrir ce dossier : " + e.message, "err"); }   // Annulé = rien.
+};
+$("#ml-autre-dossier").onclick = () => { delete $("#ml-choisir-dossier").dataset.reprendre; $("#ml-choisir-dossier").click(); };   // Changer de dossier.
+
+// Au chargement : dossier déjà retenu ? On le reprend (en silence si l'autorisation est encore là).
+async function demarrer() {
+  restaurerBrouillon();                                                     // Le formulaire en cours.
+  if (!PEUT_ECRIRE) { $("#ml-pas-chrome").hidden = false; $("#ml-enregistrer").textContent = "📋 Copier le texte et télécharger les images"; return; }   // Firefox : mode secours.
+  $("#ml-etape-dossier").hidden = false;                                       // L'étape « dossier ».
+  const ancien = await lireCle("dossier");                                  // Déjà choisi ?
+  if (!ancien) return;                                                      // 1re fois : il clique sur « Choisir ».
+  if (await ancien.queryPermission({mode: "readwrite"}) === "granted" && await prendreDossier(ancien)) return pret();   // Autorisation encore valable.
+  $("#ml-titre-dossier").textContent = "Reprendre ton rapport";                // Sinon : un clic pour la redonner.
+  $("#ml-texte-dossier").innerHTML = `Clique pour rouvrir ton dossier <b>${echapper(ancien.name)}</b>. Le navigateur redemande l'autorisation à chaque visite : clique sur « Autoriser » ou « Modifier les fichiers ».`;
+  $("#ml-choisir-dossier").textContent = "▶ Reprendre"; $("#ml-choisir-dossier").dataset.reprendre = "1"; $("#ml-autre-dossier").hidden = false;
+}
+
+// ---------- Lire le fichier de rapport ----------
+const FIN_CONSIGNES = "<!-- FIN : CE QUE TU DOIS TESTER -->";               // Fin du bloc écrit par l'équipe en haut.
+const DEBUT_ANCIENS = "<!-- DÉBUT : TES ANCIENS RAPPORTS";                  // Début des anciens rapports, en bas.
+let fichierBrut = "";                                                       // Le texte du fichier, tel quel.
+
+// Coupe le fichier : consignes en haut, points au milieu, anciens rapports en bas.
+function decouper(md) {
+  const i = md.indexOf(FIN_CONSIGNES), j = md.indexOf(DEBUT_ANCIENS);       // Les deux repères.
+  const debut = i >= 0 ? i + FIN_CONSIGNES.length : 0;                      // Début des points.
+  const fin = j >= 0 && j > debut ? j : md.length;                          // Fin des points.
+  return {haut: md.slice(0, debut), milieu: md.slice(debut, fin), bas: md.slice(fin)};
+}
+
+// Relit le fichier et met à jour la page (points, consignes, zones proposées).
+async function relire() {
+  fichierBrut = (await lireTexte(`rapports/${nom}.md`)).replace(/\r\n/g, "\n");   // Fins de ligne simples pour travailler.
+  const {haut, milieu} = decouper(fichierBrut);                             // Les parties.
+  afficherConsignes(haut);                                                  // « Ce que tu dois tester ».
+  afficherPoints(milieu);                                                   // « Mes points ».
+}
+
+// Le bloc du haut, en HTML simple (titres, listes, gras).
+function afficherConsignes(haut) {
+  const lignes = haut.split("\n").filter(l => !l.startsWith("<!--") && !l.startsWith("# "));   // Sans les repères ni le grand titre.
+  let html = "", liste = false;                                             // Le HTML, et « dans une liste ».
+  const enLigne = t => echapper(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>");   // Gras et code.
+  const zones = [];                                                         // Les zones du testeur (pour « Où ? »).
+  let dansZones = false;                                                    // Dans la liste « Tes zones » ?
+  for (const l of lignes) {
+    if (l.startsWith("- ")) { if (!liste) { html += "<ul>"; liste = true; } html += "<li>" + enLigne(l.slice(2)) + "</li>"; if (dansZones) zones.push(l.slice(2).trim()); continue; }   // Un élément de liste.
+    if (liste) { html += "</ul>"; liste = false; }                           // Fin de liste.
+    dansZones = /Tes zones/.test(l);                                        // La liste suivante = ses zones.
+    if (l.startsWith("## ")) html += "<h3>" + enLigne(l.slice(3)) + "</h3>"; // Un titre.
+    else if (l.trim()) html += "<p>" + enLigne(l) + "</p>";                 // Un paragraphe.
+  }
+  if (liste) html += "</ul>";                                               // Ferme la dernière liste.
+  $("#ml-consignes").innerHTML = html || "<p class='doux'>Rien pour l'instant.</p>";
+  $("#ml-zones").innerHTML = zones.map(z => `<option value="${echapper(z)}">`).join("");   // Propositions pour « Où ? ».
+}
+
+// Repère d'un point écrit par cette page, et son bloc entier (ligne « - » + lignes en retrait, sans les réponses →).
+const repere = id => `<!-- page:${id} -->`;
+const blocDuPoint = (md, id) => new RegExp("^- .*" + repere(id).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\n(?:  (?!→).*\\n?)*", "m").exec(md);
+
+// Les points du fichier, un cadre chacun ; ceux écrits ici sans réponse ont « Modifier » et « Supprimer ».
+function afficherPoints(milieu) {
+  const blocs = [];                                                         // Les points (texte de chaque bloc).
+  for (const l of milieu.split("\n")) {
+    if (l.startsWith("- ")) blocs.push(l);                                  // Un nouveau point.
+    else if (blocs.length && (l.startsWith("  ") || l.startsWith("\t"))) blocs[blocs.length - 1] += "\n" + l;   // La suite du point (détails, réponses).
+  }
+  const sauves = lireJSON(SAUVES, {});                                      // Les points écrits avec cette page.
+  $("#ml-points").innerHTML = blocs.length ? blocs.slice().reverse().map(b => {   // Le plus récent en haut.
+    const id = (b.match(/<!-- page:(\w+) -->/) || [])[1];                   // Écrit avec cette page ?
+    const repondu = /^\s*→/m.test(b);                                       // L'équipe a déjà répondu ?
+    const texte = b.replace(/<!--.*?-->/g, "").split("\n").map(l => /^\s*→/.test(l) ? `<span class="rep">${echapper(l.trim())}</span>` : echapper(l)).join("\n");   // Réponses en vert.
+    const boutons = id && !repondu && sauves[id] ? `<div class="rang"><button type="button" class="bouton" data-modif="${id}">✏️ Modifier</button><button type="button" class="bouton" data-suppr="${id}">🗑️ Supprimer</button></div>` : "";
+    return `<div class="ml-point">${texte}${boutons}</div>`;
+  }).join("") : "<p class='doux'>Aucun point pour l'instant.</p>";
+}
+$("#ml-relire").onclick = () => relire();                                      // Relire à la main (après Jouer, par exemple).
+
+// Modifier / Supprimer un point (supprimer : 2e clic dans les 4 secondes, jamais de fenêtre confirm).
+$("#ml-points").onclick = async e => {
+  const m = e.target.closest("[data-modif]"), s = e.target.closest("[data-suppr]");   // Le bouton touché.
+  if (m) chargerPoint(m.dataset.modif);                                     // Modifier : le point revient dans le formulaire.
+  if (s) {
+    if (!s.dataset.sur) { s.dataset.sur = "1"; s.textContent = "⚠️ Sûr ? Clique encore"; setTimeout(() => { delete s.dataset.sur; s.textContent = "🗑️ Supprimer"; }, 4000); return; }
+    await supprimerPoint(s.dataset.suppr);                                  // 2e clic : on supprime.
+  }
+};
+
+// ---------- Le formulaire ----------
+const CHAMPS = ["type", "sujet", "zone", "gravite", "frequence", "vu", "attendu", "fait"];   // Les champs du formulaire.
+const valeur = n => (form.elements[n] instanceof RadioNodeList ? form.elements[n].value : form.elements[n].value).trim();   // La valeur d'un champ.
+const donnees = () => ({type: valeur("type"), sujet: valeur("sujet"), zone: valeur("zone"), gravite: valeur("gravite"), frequence: valeur("frequence"), vu: valeur("vu"), attendu: valeur("attendu"), fait: valeur("fait")});   // Tout le formulaire.
+function remplir(d) {                                                       // Remet des valeurs dans le formulaire.
+  for (const [k, v] of Object.entries(d)) { const el = form.elements[k]; if (!el || !CHAMPS.includes(k)) continue; if (el instanceof RadioNodeList) { for (const r of el) r.checked = r.value === v; } else el.value = v || ""; }   // Seulement les champs du texte (pas « fichiers » : bug trouvé par le test).
+  adapterType();                                                            // Champs selon le type.
+}
+function adapterType() {                                                    // Bug : « Ce que j'ai vu » + « attendu » ; idée / ressenti : « Ton idée » / « Ton ressenti ».
+  const t = valeur("type");                                                 // Le type choisi.
+  $("#ml-titre-vu").innerHTML = (t === "idee" ? "Ton idée" : t === "ressenti" ? "Ton ressenti" : "Ce que j'ai vu") + ' <span class="oblig">*</span>';
+  $("#ml-champ-attendu").hidden = t === "idee" || t === "ressenti";            // « Attendu » seulement pour un bug.
+}
+form.addEventListener("change", () => { adapterType(); garderBrouillon(); });   // Chaque choix : brouillon gardé.
+form.addEventListener("input", () => garderBrouillon());                    // Chaque lettre : brouillon gardé.
+function garderBrouillon() { if (!enModif) garderJSON(BROUILLON, donnees()); }   // (Pas pendant une modification.)
+function restaurerBrouillon() { remplir(lireJSON(BROUILLON, {})); }          // Au chargement.
+
+// Vider le formulaire (et les images).
+function vider() { form.reset(); medias.forEach(m => m.url && URL.revokeObjectURL(m.url)); medias = []; dessinerMedias(); enModif = ""; $("#ml-mode-modif").hidden = true; $("#ml-titre-form").textContent = "Nouveau point"; garderJSON(BROUILLON, {}); adapterType(); }
+$("#ml-vider").onclick = () => { vider(); dire($("#ml-info"), ""); };
+$("#ml-annuler-modif").onclick = () => { vider(); restaurerBrouillon(); };
+
+// ---------- Images et vidéos ----------
+function ajouterFichiers(liste) {                                           // Ajoute des fichiers au point en cours.
+  for (const f of liste) {
+    if (!/^(image|video)\//.test(f.type)) continue;                         // Seulement images et vidéos.
+    if (f.size > 90e6) { dire($("#ml-info"), `« ${f.name} » fait plus de 90 Mo : GitHub le refusera. Fais une vidéo plus courte.`, "err"); continue; }
+    medias.push({nom: f.name || "capture.png", type: f.type, fichier: f, url: URL.createObjectURL(f)});   // Gardé en mémoire jusqu'à « Enregistrer ».
+  }
+  dessinerMedias();
+}
+function dessinerMedias() {                                                 // Les vignettes.
+  $("#ml-medias").innerHTML = medias.map((m, i) => `<figure>${m.type.startsWith("video") ? `<video src="${m.url || ""}" muted></video>` : m.url ? `<img src="${m.url}" alt="">` : `<div class="doux" style="width:120px;height:80px;border:2px solid var(--bord);border-radius:6px;display:grid;place-items:center">🖼️</div>`}<figcaption>${echapper(m.deja || m.nom)}</figcaption><button type="button" class="ote" data-i="${i}" aria-label="Retirer">×</button></figure>`).join("");
+}
+$("#ml-medias").onclick = e => { const b = e.target.closest(".ote"); if (b) { medias.splice(+b.dataset.i, 1); dessinerMedias(); } };   // Retirer une image.
+const depot = $("#ml-depot");                                                  // La zone de dépôt.
+depot.onclick = () => $("#ml-fichiers").click();                               // Clic : choisir des fichiers.
+depot.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#ml-fichiers").click(); } };   // Au clavier aussi.
+$("#ml-fichiers").onchange = e => { ajouterFichiers(e.target.files); e.target.value = ""; };
+depot.ondragover = e => { e.preventDefault(); depot.classList.add("dessus"); };   // Une image passe au-dessus.
+depot.ondragleave = () => depot.classList.remove("dessus");
+depot.ondrop = e => { e.preventDefault(); depot.classList.remove("dessus"); ajouterFichiers(e.dataTransfer.files); };
+document.addEventListener("paste", e => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); ajouterFichiers(f); } });   // Ctrl+V d'une capture.
+
+// ---------- Fabriquer le texte du point (même forme que les rapports du site Équipe) ----------
+function texteDuPoint(d, id, liens) {
+  const nomType = {bug: "🐞 Bug", idee: "💡 Idée", ressenti: "💬 Ressenti"}[d.type];   // Le type, en clair.
+  const infos = [d.zone, d.gravite, d.frequence, d.version].filter(Boolean).join(", ");   // Où, gravité, fréquence, version.
+  const lignes = [`- ${nomType} **${d.sujet}**${infos ? " (" + infos + ")" : ""} *(écrit le ${d.date})* ${repere(id)}`];
+  const titreVu = d.type === "idee" ? "Mon idée" : d.type === "ressenti" ? "Mon ressenti" : "Ce que j'ai vu";   // Titre du texte principal.
+  for (const [cle, titre] of [["vu", titreVu], ["attendu", "Ce que j'attendais"], ["fait", "Ce que j'ai fait"]]) {
+    if (d[cle] && !(cle === "attendu" && d.type !== "bug")) lignes.push(`  - *${titre}* : ` + d[cle].replace(/\n/g, "\n    "));   // Plusieurs lignes : en retrait.
+  }
+  for (const l of liens) lignes.push(`  - ${l}`);                           // Les images.
+  return lignes.join("\n");
+}
+// Un nom de fichier propre (sans espaces ni accents), unique grâce à l'heure.
+const nomPropre = (n, i) => { const ext = (n.match(/\.(\w{2,5})$/) || [, "png"])[1].toLowerCase(); return `${nom || "rapport"}_${horodatage()}_${i + 1}.${ext}`; };
+// Le lien Markdown d'une image ou d'une vidéo (chemin vu depuis rapports/).
+const lienMedia = (fichier, video) => video ? `[🎬 ${fichier}](../rapports_medias/${nom}/${fichier})` : `![${fichier}](../rapports_medias/${nom}/${fichier})`;
+
+// ---------- Enregistrer ----------
+form.onsubmit = async e => {
+  e.preventDefault();                                                       // Pas de rechargement de page.
+  const d = donnees();                                                      // Le formulaire.
+  if (!d.type) return dire($("#ml-info"), "Choisis le type : Bug, Idée ou Ressenti.", "err");
+  if (!d.sujet) return dire($("#ml-info"), "Écris un titre en quelques mots.", "err");
+  if (!d.vu) return dire($("#ml-info"), "Décris ce que tu as vu (ou ton idée).", "err");
+  if (!PEUT_ECRIRE) return secours(d);                                      // Firefox : copier le texte.
+  if (!dossier) return dire($("#ml-info"), "Choisis d'abord le dossier du jeu (en haut).", "err");
+  $("#ml-enregistrer").disabled = true;                                        // Pas de double clic.
+  try {
+    const version = await lireTexte("VERSION.txt");                         // La version du jeu, notée dans le point.
+    const vj = (version.match(/^jeu=(.+)$/m) || [])[1], vm = (version.match(/^maj=(.+)$/m) || [])[1];
+    d.version = vj ? `v${vj}${vm ? " mise à jour " + vm.trim() : ""}` : "";
+    const sauves = lireJSON(SAUVES, {});                                    // Les points écrits ici.
+    const id = enModif || Date.now().toString(36);                          // Identifiant du point.
+    d.date = enModif && sauves[id] ? sauves[id].date : maintenant();        // Une modification garde sa date.
+    const liens = [], fichiers = [];                                        // Liens Markdown, et noms des fichiers gardés.
+    for (const [i, m] of medias.entries()) {                                // Chaque image : écrite dans rapports_medias/<prénom>/.
+      const f = m.deja || nomPropre(m.nom, i);                              // Déjà écrite (modification) ou nouveau nom.
+      if (!m.deja) await ecrireFichier(`rapports_medias/${nom}/${f}`, m.fichier);
+      liens.push(lienMedia(f, m.type.startsWith("video"))); fichiers.push({nom: f, type: m.type});
+    }
+    for (const ancienne of (sauves[id]?.fichiers || [])) if (!fichiers.some(f => f.nom === ancienne.nom)) await effacerFichier(`rapports_medias/${nom}/${ancienne.nom}`);   // Image retirée : effacée.
+    await ecrirePoint(id, texteDuPoint(d, id, liens));                      // Le texte dans le fichier.
+    sauves[id] = {...d, fichiers}; garderJSON(SAUVES, sauves);              // Gardé pour pouvoir le modifier.
+    vider();                                                                // Formulaire vide pour le point suivant.
+    dire($("#ml-info"), `✅ Enregistré dans rapports/${nom}.md (${fichiers.length} image(s)).`, "ok"); $("#ml-rappel-envoi").hidden = false;
+    await relire();                                                         // La liste à jour.
+  } catch (err) {
+    dire($("#ml-info"), "❌ Pas enregistré : " + err.message + ". Clique sur « Reprendre » en haut, ou ferme puis rouvre la page.", "err");
+  } finally { $("#ml-enregistrer").disabled = false; }
+};
+
+// Écrit le point dans le fichier : il remplace l'ancien (modification) ou va à la fin de tes points (avant les anciens rapports).
+async function ecrirePoint(id, texte) {
+  const brut = await lireTexte(`rapports/${nom}.md`);                       // Relu juste avant (Jouer a pu le changer).
+  const crlf = brut.includes("\r\n");                                       // Fins de ligne Windows ? On les garde.
+  let md = brut.replace(/\r\n/g, "\n");                                     // Texte de travail.
+  const deja = blocDuPoint(md, id);                                         // Point déjà là ?
+  if (deja) md = md.slice(0, deja.index) + texte + "\n" + md.slice(deja.index + deja[0].length);   // Remplacé à sa place.
+  else { const {haut, milieu, bas} = decouper(md); md = haut + milieu.replace(/\n*$/, "\n\n") + texte + "\n\n" + bas; }   // Ajouté à la fin des points.
+  await ecrireFichier(`rapports/${nom}.md`, crlf ? md.replace(/\n/g, "\r\n") : md);
+}
+
+// Remet un point enregistré dans le formulaire.
+function chargerPoint(id) {
+  const s = lireJSON(SAUVES, {})[id]; if (!s) return;                       // Inconnu : rien.
+  vider(); enModif = id; remplir(s);                                        // Ses valeurs.
+  medias = (s.fichiers || []).map(f => ({nom: f.nom, type: f.type, deja: f.nom}));   // Ses images (déjà écrites).
+  dessinerMedias();
+  $("#ml-mode-modif").hidden = false; $("#ml-titre-form").textContent = "Modifier un point";
+  form.scrollIntoView({behavior: "smooth"});
+}
+
+// Supprime un point du fichier (et ses images).
+async function supprimerPoint(id) {
+  const brut = await lireTexte(`rapports/${nom}.md`); const crlf = brut.includes("\r\n");
+  let md = brut.replace(/\r\n/g, "\n");                                     // Texte de travail.
+  const b = blocDuPoint(md, id);                                            // Le bloc du point.
+  if (b) { md = md.slice(0, b.index) + md.slice(b.index + b[0].length).replace(/^\n/, ""); await ecrireFichier(`rapports/${nom}.md`, crlf ? md.replace(/\n/g, "\r\n") : md); }
+  const sauves = lireJSON(SAUVES, {});                                      // Ses images : effacées.
+  for (const f of (sauves[id]?.fichiers || [])) await effacerFichier(`rapports_medias/${nom}/${f.nom}`);
+  delete sauves[id]; garderJSON(SAUVES, sauves);
+  if (enModif === id) vider();                                              // Il était en modification : formulaire vidé.
+  dire($("#ml-info"), "🗑️ Point supprimé.", "ok"); await relire();
+}
+
+// ---------- Secours sans Chrome / Edge : copier le texte, télécharger les images ----------
+async function secours(d) {
+  d.date = maintenant(); const id = Date.now().toString(36);                // Date et identifiant.
+  const liens = medias.map((m, i) => { const f = nomPropre(m.nom, i); const a = document.createElement("a"); a.href = m.url; a.download = f; a.click(); return lienMedia(f, m.type.startsWith("video")); });   // Chaque image téléchargée.
+  const texte = texteDuPoint(d, id, liens).replace(" " + repere(id), "");   // Le texte du point (sans repère : il ne sera pas modifiable ici).
+  try { await navigator.clipboard.writeText(texte); dire($("#ml-info"), "📋 Texte copié : colle-le (Ctrl+V) en bas de tes points dans rapports/<ton prénom>.md. Mets les images téléchargées dans rapports_medias/<ton prénom>/. Puis Envoyer_rapport.", "ok"); }
+  catch (e) { dire($("#ml-info"), "Copie impossible : sélectionne le texte ci-dessous et copie-le.", "err"); $("#ml-points").innerHTML = `<div class="ml-point">${echapper(texte)}</div>`; $("#ml-fichier").hidden = false; }
+}
+
+demarrer();                                                                 // C'est parti.
+}
 </script>
 </body>
 </html>

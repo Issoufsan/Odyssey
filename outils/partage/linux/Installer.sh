@@ -61,10 +61,10 @@ if [ -z "${NOM:-}" ]; then # Verifie que le prenom a bien ete defini.
 	erreur # Termine en erreur si aucun prenom valide.
 fi
 
-for FICHIER in Jouer.sh Envoyer_rapport.sh LISEZ-MOI_TESTEUR.md Mettre_a_jour.sh Mon_rapport.sh; do # Liste les fichiers a copier a la racine du jeu.
+for FICHIER in Jouer.sh Envoyer_rapport.sh LISEZ-MOI_TESTEUR.md Mettre_a_jour.sh EQUIPE.sh; do # Liste les fichiers a copier a la racine du jeu.
 	SOURCE="outils/partage/linux/$FICHIER"; [ "$FICHIER" = "LISEZ-MOI_TESTEUR.md" ] && SOURCE="outils/partage/$FICHIER"; cp -f "$SOURCE" "$FICHIER" # Copie chaque fichier depuis outils/partage/.
 done
-chmod +x Jouer.sh Envoyer_rapport.sh Mettre_a_jour.sh Mon_rapport.sh outils/partage/linux/*.sh # Rend les scripts Linux executables.
+chmod +x Jouer.sh Envoyer_rapport.sh Mettre_a_jour.sh EQUIPE.sh outils/partage/linux/*.sh # Rend les scripts Linux executables.
 
 echo "" # Ligne vide avant le message de fin.
 git push -q origin "HEAD:refs/heads/installe-$NOM" >/dev/null 2>&1 || true # Previent Issouf par mail (branche signal installe-<prenom>, effacee juste apres).

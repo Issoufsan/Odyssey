@@ -1,9 +1,9 @@
 @echo off
-rem Mon_rapport.bat (testeur) : ouvre la page pour ecrire ton rapport, dans Chrome s'il est installe, sinon Edge.
-rem La page ecrit dans rapports\<ton prenom>.md et rapports_medias\<ton prenom>\ ; ensuite lance Envoyer_rapport.bat.
+rem EQUIPE.bat (testeur) : ouvre le site de l'equipe, TABLEAU_EQUIPE.html, dans Chrome s'il est installe, sinon Edge.
+rem Son onglet Mes rapports ecrit dans rapports\<ton prenom>.md et rapports_medias\<ton prenom>\ ; ensuite lance Envoyer_rapport.bat.
 cd /d "%~dp0"
-rem La page, dans le dossier du jeu.
-set "PAGE=%~dp0outils\partage\rapport\Mon_rapport.html"
+rem Le site, dans le dossier du jeu.
+set "PAGE=%~dp0TABLEAU_EQUIPE.html"
 if not exist "%PAGE%" goto pas_de_page
 rem Chrome installe pour tout le PC, ou pour ce compte seulement ?
 set "CHROME="
@@ -15,6 +15,6 @@ if defined CHROME start "" "%CHROME%" "%PAGE%"
 if not defined CHROME start "" msedge "%PAGE%"
 exit /b 0
 :pas_de_page
-echo La page du rapport est introuvable. Lance d'abord Mettre_a_jour.bat, puis recommence.
+echo Le site de l'equipe est introuvable. Lance d'abord Mettre_a_jour.bat, puis recommence.
 pause
 exit /b 1

@@ -30,7 +30,9 @@ rem 2) Controles et prenom (demande une seule fois).
 call outils\partage\windows\Verifier.bat
 if errorlevel 1 goto erreur
 rem 3) Remet a jour les boutons et le guide.
-for %%B in (Jouer.bat Envoyer_rapport.bat Mon_rapport.bat) do copy /y "outils\partage\windows\%%B" "%%B" >nul 2>nul
+for %%B in (Jouer.bat Envoyer_rapport.bat EQUIPE.bat) do copy /y "outils\partage\windows\%%B" "%%B" >nul 2>nul
+rem L'ancien bouton Mon_rapport, 11/12, remplace par EQUIPE.
+if exist "Mon_rapport.bat" del /f /q "Mon_rapport.bat" >nul 2>nul
 copy /y "outils\partage\LISEZ-MOI_TESTEUR.md" "LISEZ-MOI_TESTEUR.md" >nul 2>nul
 echo.
 echo Tout est a jour, %NOM% ! Ton rapport : rapports\%NOM%.md. Lance Jouer.bat pour jouer.

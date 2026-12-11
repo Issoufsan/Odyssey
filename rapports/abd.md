@@ -12,10 +12,10 @@
 - 🕐 Horaires des PNJ (F9)
 - 😊 Émotes (aller bac emotes)
 
-Comment tester chaque zone (quoi faire, ce que tu dois voir) : ouvre `TABLEAU_EQUIPE.html`.
+Comment tester chaque zone (quoi faire, ce que tu dois voir) : ouvre le site `EQUIPE`.
 
 ## ✍️ Écris ton rapport JUSTE EN DESSOUS
-Un point par bug ou idée : où, ce que tu as fait, ce que tu vois, ce que tu attendais. Images : dans `rapports_medias/abd/`. Puis lance `Envoyer_rapport`. Les réponses arrivent sous tes points (lignes →).
+Le plus simple : site `EQUIPE`, onglet « Mes rapports » (Chrome ou Edge). Ou ici : un point par bug ou idée (où, ce que tu as fait, ce que tu vois, ce que tu attendais) ; images dans `rapports_medias/abd/`. Puis lance `Envoyer_rapport`. Les réponses arrivent sous tes points (lignes →).
 <!-- FIN : CE QUE TU DOIS TESTER -->
 
 > ✅ **Rapports du 09/12 pris en compte** (points #7 et #8). Merci Abd !
