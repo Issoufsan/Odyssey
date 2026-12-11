@@ -122,6 +122,12 @@ def mettre_a_jour_rapports(donnees: dict) -> None:
             anciens = "\n".join(lignes[:40]) + "\n\n(Les plus anciens : `archives/rapports/" + qui.lower() + ".md`.)"
         bas = "## 📁 Tes anciens rapports (déjà traités)\n\n" + (anciens or "(Aucun pour l'instant.)")
         md = fichier.read_text(encoding="utf-8")
+        # Compteur des réponses de l'équipe (11/12) : l'écran « Nouveautés » des testeurs dit « ton rapport a été lu »
+        # seulement s'il AUGMENTE (avant : n'importe quel changement de ce bloc le disait, même sans réponse).
+        milieu = md.split(HAUT_FIN, 1)[-1].split(BAS, 1)[0]       # Ses points (sans ce bloc ni les anciens rapports).
+        ecrites = archive.read_text(encoding="utf-8") if archive.exists() else ""   # Ses points archivés gardent leurs réponses.
+        nb = sum(1 for l in (milieu + "\n" + ecrites).splitlines() if l.lstrip().startswith("→"))   # Lignes « → ».
+        haut = [f"<!-- reponses:{nb} (compteur de l'équipe, ne pas modifier) -->"] + haut
         md = poser_bloc(md, HAUT, HAUT_FIN, "\n".join(haut), en_haut=True)
         md = poser_bloc(md, BAS, BAS_FIN, bas, en_haut=False)
         fichier.write_text(md, encoding="utf-8")

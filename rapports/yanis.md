@@ -1,6 +1,7 @@
 # Rapport de Yanis — Odyssey
 
 <!-- DÉBUT : CE QUE TU DOIS TESTER (écrit par l'équipe, ne pas modifier) -->
+<!-- reponses:6 (compteur de l'équipe, ne pas modifier) -->
 ## 🎯 Ce que tu dois tester
 
 **Nouveau dans cette version (version du 10/12) :**
