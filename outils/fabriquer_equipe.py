@@ -29,6 +29,23 @@ def en_html(md: str) -> str:
     return markdown.markdown(html.escape(md, quote=False)) if md else ""
 
 
+# Les gros changements du cadre « Nouveautés » de l'accueil (11/12) : outils/nouveautes_site.txt, « mise à jour | texte ».
+# Chacun reste 10 mises à jour après la sienne, puis disparaît tout seul. La plus récente en haut.
+NOUVEAUTES_SITE = RACINE / "outils" / "nouveautes_site.txt"
+DUREE_NOUVEAUTE = 10                                               # En mises à jour.
+def nouveautes_site() -> list:
+    v = dict(l.split("=", 1) for l in (RACINE / "VERSION.txt").read_text(encoding="utf-8").split() if "=" in l)
+    maj = int(v.get("maj", 0))                                      # La mise à jour actuelle.
+    liste = []
+    for l in (NOUVEAUTES_SITE.read_text(encoding="utf-8").splitlines() if NOUVEAUTES_SITE.exists() else []):
+        if l.startswith("#") or "|" not in l:                       # Commentaires et lignes vides.
+            continue
+        n, texte = (x.strip() for x in l.split("|", 1))
+        if n.isdigit() and 0 <= maj - int(n) < DUREE_NOUVEAUTE:     # Encore récente (et pas d'avance).
+            liste.append({"maj": int(n), "html": en_html(texte).removeprefix("<p>").removesuffix("</p>")})
+    return sorted(liste, key=lambda x: -x["maj"])
+
+
 # Le guide détaillé de chaque zone (un « ## » par zone).
 HAUT = "<!-- DÉBUT : CE QUE TU DOIS TESTER (écrit par l'équipe, ne pas modifier) -->"   # Bornes du bloc du haut,
 HAUT_FIN = "<!-- FIN : CE QUE TU DOIS TESTER -->"
@@ -438,6 +455,7 @@ def main() -> None:
             donnees["zones"].pop(qui, None)
     donnees["garder"] = garder
     donnees["droits_noms"] = DROITS                                # Les noms lisibles des droits, pour la page.
+    donnees["nouveautes"] = nouveautes_site()                       # Le cadre « Nouveautés » de l'accueil.
     guides = lire_guides()
     mettre_a_jour_rapports(donnees)                       # Le détail des tâches dans le fichier de chaque testeur.
     mettre_a_jour_rapports(dict(donnees, zones={c: [] for c in CACHES}, activite={c: {"nouveau": True} for c in CACHES}))   # Les cachés : vus comme un nouveau testeur.

@@ -1,0 +1,4 @@
+# Nouveautés affichées en haut de la page d'accueil du site EQUIPE (TABLEAU_EQUIPE.html), pour les testeurs.
+# Seulement les GROS changements. Une ligne par nouveauté : « mise à jour | texte » (Markdown court).
+# Elle s'affiche pendant 10 mises à jour après la sienne, puis disparaît toute seule (fabriquer_equipe.py).
+87 | **Ton site EQUIPE** : double-clique sur `EQUIPE` (dans le dossier du jeu) pour l'ouvrir. Nouvel onglet **« Mes rapports »** : choisis Bug, Idée ou Ressenti, remplis, glisse tes captures (ou Ctrl+V), puis « Enregistrer » ; tout est rangé dans ton fichier. Puis lance `Envoyer_rapport`. À ouvrir avec **Chrome ou Edge**.

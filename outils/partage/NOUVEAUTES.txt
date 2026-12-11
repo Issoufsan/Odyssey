@@ -1,16 +1,14 @@
-Version du 10/12 (soir)
+Version du 11/12 (soir)
 
 Pour toi :
- - Combats : tous les combats sont maintenant en FACE A FACE (fini
-   le combat en diagonale). Le fond suit le lieu ; dans une maison,
-   un sol de dalles.
- - Les bulles au-dessus des personnages (coeur, colere, sommeil,
-   « ! » et « ? » de quete) sont dans une petite bulle blanche.
- - Essai de vitesse de marche : F3, touche ², tape « vitesse 2 »,
-   « vitesse 3 » ou « vitesse 4 » (« vitesse 1 » = comme avant).
- - Tableau de l'equipe : un bug corrige peut etre ferme par l'equipe ;
-   s'il est marque « avis bienvenu », essaie quand meme, ton avis
-   compte. Testeur confirme (5 points) : tu peux aussi verifier la
-   correction d'un testeur absent.
+ - Ton SITE D'EQUIPE : double-clique sur EQUIPE (dans ce dossier).
+   Il s'ouvre avec Chrome ou Edge (pas Firefox).
+ - Nouvel onglet « Mes rapports » : choisis Bug, Idee ou Ressenti,
+   remplis, glisse tes captures (ou Ctrl+V), puis « Enregistrer ».
+   Tout est range dans ton fichier, avec tes images.
+   Ensuite, lance Envoyer_rapport comme avant.
+ - La 1re fois : choisis ton dossier Odyssey_Stable et accepte
+   que la page modifie les fichiers.
+ - Tu peux toujours ecrire a la main dans ton fichier, si tu preferes.
 
-Ce que TU dois tester : ouvre TABLEAU_EQUIPE.html (dans ce dossier).
+Ce que TU dois tester : ouvre EQUIPE (1er onglet).

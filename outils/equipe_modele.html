@@ -220,6 +220,7 @@ tr.sup td{background:#ffffff06}.cacher-sup{margin:8px 0}
 textarea,select{font:inherit;font-size:16px;width:100%;padding:10px;background:#0f0c16;color:var(--ink);border:2px solid var(--bord);border-radius:8px}
 textarea{min-height:80px}
 .rang{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nouv-site{margin-top:18px;border:2px solid var(--or);background:var(--case2);border-radius:8px;padding:12px 18px}.nouv-site h3{color:var(--or2);font-size:20px}.nouv-site ul{margin:8px 0 0;padding-left:20px}.nouv-site li{margin:4px 0}.nouv-site small{color:var(--doux)} /* Le cadre « Nouveautés » de l'accueil (11/12). */
 .info{color:var(--doux);font-size:14px}
 .note{margin:6px 14px 0;padding:8px 12px;background:#0f0c16;border-radius:6px;font-size:15px}
 .note small{display:block;color:var(--doux);font-size:13px}
@@ -264,6 +265,7 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
       </div>
       <div class="chiffres" id="chiffres"></div>
     </div>
+    <div id="nouveautes"></div><!-- Cadre « Nouveautés » : les gros changements récents (outils/nouveautes_site.txt) -->
     <div class="actions-cartes"><!-- Barre des petits boutons pour ouvrir ou fermer toutes les cartes -->
       <button type="button" class="bouton" id="tout-ouvrir">Tout ouvrir</button><!-- Bouton pour déplier toutes les cartes d'un coup -->
       <button type="button" class="bouton" id="tout-fermer">Tout fermer</button><!-- Bouton pour replier toutes les cartes d'un coup -->
@@ -1274,6 +1276,8 @@ const ouvrir = () => {
 };
 window.addEventListener("hashchange", ouvrir);
 ouvrir();
+// Le cadre « Nouveautés » (11/12) : les gros changements des dernières mises à jour ; vide = caché.
+if ((D.nouveautes || []).length) document.getElementById("nouveautes").innerHTML = `<div class="nouv-site"><h3>📣 Nouveautés</h3><ul>${D.nouveautes.map(n => `<li>${n.html} <small>(mise à jour ${n.maj})</small></li>`).join("")}</ul></div>`;   // Texte déjà en HTML sûr (fabriquer_equipe.py).
 document.getElementById("pied").textContent = `Page en lecture seule, tenue par l'équipe. Mise à jour le ${D.fabrique}.`;
 }
 // La barre du haut : cachée quand on descend, revient dès qu'on remonte (comme le site des choix).
