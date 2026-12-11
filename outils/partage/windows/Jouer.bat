@@ -28,6 +28,8 @@ if errorlevel 2 goto maj_en_attente
 git pull -q --no-rebase --no-edit origin stable >>"%JOURNAL%" 2>&1
 if errorlevel 1 goto sans_internet
 call %E% ok "A jour."
+rem Le bouton Jouer a change avec cette mise a jour ? Il redemarre tout seul, 11/12.
+call outils\partage\windows\Relancer_si_nouveau.bat
 goto apres_maj
 :maj_en_attente
 rem Le message de Acces.bat est une page a lire : une touche pour continuer.

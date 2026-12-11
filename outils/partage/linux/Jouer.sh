@@ -34,6 +34,7 @@ if ! bash "outils/partage/linux/Acces.sh"; then # Mise a jour en attente ? (nouv
 	ecran_suivant # Le message est une page a lire : Entree pour continuer.
 elif git pull -q --no-rebase --no-edit origin stable >> "$JOURNAL" 2>&1; then # Telecharge les nouveautes de la branche stable.
 	ecran_ok "A jour." # Confirme que le jeu est a jour.
+	source "outils/partage/linux/Relancer_si_nouveau.sh" # Jouer.sh a change avec cette mise a jour ? Il redemarre tout seul (11/12).
 else
 	[ -f ".git/MERGE_HEAD" ] && git merge --abort >> "$JOURNAL" 2>&1 # Annule une fusion inachevee.
 	ecran_alerte "Pas de mise a jour cette fois : Internet ou GitHub ne repond pas. On joue avec la version actuelle." # Continue quand meme.

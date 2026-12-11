@@ -17,17 +17,7 @@ rem     est plus ancien que celui de outils\partage\windows, on le remplace, pui
 set "MON_BOUTON="
 if /i "%BOUTON%"=="Jouer" set "MON_BOUTON=Jouer.bat"
 if /i "%BOUTON%"=="Envoyer_rapport" set "MON_BOUTON=Envoyer_rapport.bat"
-if not defined MON_BOUTON goto bouton_ok
-if not exist "outils\partage\windows\%MON_BOUTON%" goto bouton_ok
-fc /b "outils\partage\windows\%MON_BOUTON%" "%MON_BOUTON%" >nul 2>nul && goto bouton_ok
-copy /y "outils\partage\windows\%MON_BOUTON%" "%MON_BOUTON%" >nul 2>nul
-rem (Copie ratee : on continue avec l'ancien bouton, jamais de relance en boucle.)
-fc /b "outils\partage\windows\%MON_BOUTON%" "%MON_BOUTON%" >nul 2>nul || goto bouton_ok
-echo bouton %MON_BOUTON% mis a jour : relance>>"%JOURNAL%"
-echo Ce bouton vient d'etre mis a jour : il se relance dans une nouvelle fenetre.
-start "Odyssey" "%CD%\%MON_BOUTON%"
-exit
-:bouton_ok
+call outils\partage\windows\Relancer_si_nouveau.bat
 rem 4) Une operation coupee en plein milieu (fenetre fermee, PC eteint) bloque Git : on l'annule.
 if exist ".git\MERGE_HEAD" (echo Reparation : fusion interrompue annulee. & set "A_LIRE=1" & git merge --abort >>"%JOURNAL%" 2>&1)
 if exist ".git\rebase-merge" (echo Reparation : operation interrompue annulee. & set "A_LIRE=1" & git rebase --abort >>"%JOURNAL%" 2>&1)

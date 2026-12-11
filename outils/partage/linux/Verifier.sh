@@ -31,14 +31,7 @@ fi
 # 3b) Boutons qui se mettent a jour eux-memes (10/12) : si Jouer.sh ou Envoyer_rapport.sh de ce dossier
 #     est plus ancien que celui de outils/partage/linux, on le remplace, puis on le relance.
 case "${BOUTON:-}" in Jouer) MON_BOUTON="Jouer.sh" ;; Envoyer_rapport) MON_BOUTON="Envoyer_rapport.sh" ;; *) MON_BOUTON="" ;; esac # Le bouton en cours.
-if [ -n "$MON_BOUTON" ] && [ -f "outils/partage/linux/$MON_BOUTON" ] && ! cmp -s "outils/partage/linux/$MON_BOUTON" "$MON_BOUTON"; then # Plus ancien ?
-	if cp -f "outils/partage/linux/$MON_BOUTON" "$MON_BOUTON" 2>/dev/null && cmp -s "outils/partage/linux/$MON_BOUTON" "$MON_BOUTON"; then # Copie reussie (sinon : on garde l'ancien, jamais de boucle).
-		chmod +x "$MON_BOUTON" 2>/dev/null || true # Reste executable.
-		echo "bouton $MON_BOUTON mis a jour : relance" >> "$JOURNAL" # Note dans le journal.
-		echo "Ce bouton vient d'etre mis a jour : il se relance." # Le dire.
-		exec bash "$PWD/$MON_BOUTON" # Relance le nouveau bouton (remplace celui-ci).
-	fi
-fi
+source "outils/partage/linux/Relancer_si_nouveau.sh" # Plus ancien que celui de outils/partage/linux ? Remplace et relance.
 
 # 4) Une operation coupee en plein milieu (fenetre fermee, PC eteint) bloque Git : on l'annule.
 if [ -f ".git/MERGE_HEAD" ]; then # Si une fusion Git est restee bloquee.
