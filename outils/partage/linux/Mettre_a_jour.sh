@@ -56,10 +56,10 @@ if ! source "outils/partage/linux/Verifier.sh"; then # Execute les verifications
 fi
 
 # 3) Remet a jour les boutons et le guide.
-for FICHIER in Jouer.sh Envoyer_rapport.sh LISEZ-MOI_TESTEUR.md; do # Liste les fichiers a actualiser a la racine.
+for FICHIER in Jouer.sh Envoyer_rapport.sh LISEZ-MOI_TESTEUR.md Mon_rapport.sh; do # Liste les fichiers a actualiser a la racine.
 	SOURCE="outils/partage/linux/$FICHIER"; [ "$FICHIER" = "LISEZ-MOI_TESTEUR.md" ] && SOURCE="outils/partage/$FICHIER"; cp -f "$SOURCE" "$FICHIER" >/dev/null 2>&1 || true # Copie chaque fichier depuis outils/partage/.
 done
-chmod +x Jouer.sh Envoyer_rapport.sh >/dev/null 2>&1 || true # Rend les scripts copies executables.
+chmod +x Jouer.sh Envoyer_rapport.sh Mon_rapport.sh >/dev/null 2>&1 || true # Rend les scripts copies executables.
 
 echo "" # Ligne vide avant la confirmation.
 echo "Tout est a jour, $NOM ! Ton rapport : rapports/$NOM.md. Lance bash Jouer.sh pour jouer." # Confirme que la mise a jour est finie.

@@ -119,6 +119,7 @@
 ## ⏭️ PROCHAINES ÉTAPES (dans l'ordre, mises à jour à chaque étape)
 
 > 🌐 ✅ **Demandes pour les sites du 10/12 : toutes faites le 11/12** (notes repliées et récentes en haut, citer, doublons, types et filtres, onglets Décisions et Archives, « Ce qui t'attend » trié par urgence et par site, bacs à sable, Mes rapports : gravité en boutons, type obligatoire, tests à cocher, anciens rapports ; badge Vérificateur ; points gardés). ⬜ Attend ton choix A/B/C sur les versions (site Odyssey, ta demande sur les versions).
+> 🗂️ ✅ **Page de rapports locale pour les testeurs** (11/12, avancée à la demande d'Issouf) : `Mon_rapport.bat` → `outils/partage/rapport/Mon_rapport.html` (Chrome / Edge). ⬜ Issouf la teste avec son compte testeur avant de la donner à tous. ⬜ Notes `#*` épinglées sur les sites. Détail : `docs/DECISIONS.md` (11/12).
 > - **Jeu (idées, après la version)** : mini-jeu avec « pousser » (labyrinthe, puzzle) + portes et coffres à clé, au bac à sable.
 > 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).
 1. ✅ **Écran de combat** (F4) : menu en croix à 2 niveaux (ZQSD choisit, E ouvre / attaque, A retour, Tab objets, Échap ×2 fuir), bulle de détails, ordre des tours en haut, plus de grand panneau en bas. ⬜ Reste : placement selon la situation (face à face / Pokémon / groupe) et décor selon le lieu.
