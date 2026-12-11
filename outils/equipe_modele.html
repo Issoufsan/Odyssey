@@ -265,7 +265,7 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
       </div>
       <div class="chiffres" id="chiffres"></div>
     </div>
-    <div id="nouveautes"></div><!-- Cadre « Nouveautés » : les gros changements récents (outils/nouveautes_site.txt) -->
+    <div id="nouv-accueil"></div><!-- Cadre « Nouveautés » : les gros changements récents (outils/nouveautes_site.txt) -->
     <div class="actions-cartes"><!-- Barre des petits boutons pour ouvrir ou fermer toutes les cartes -->
       <button type="button" class="bouton" id="tout-ouvrir">Tout ouvrir</button><!-- Bouton pour déplier toutes les cartes d'un coup -->
       <button type="button" class="bouton" id="tout-fermer">Tout fermer</button><!-- Bouton pour replier toutes les cartes d'un coup -->
@@ -1277,7 +1277,7 @@ const ouvrir = () => {
 window.addEventListener("hashchange", ouvrir);
 ouvrir();
 // Le cadre « Nouveautés » (11/12) : les gros changements des dernières mises à jour ; vide = caché.
-if ((D.nouveautes || []).length) document.getElementById("nouveautes").innerHTML = `<div class="nouv-site"><h3>📣 Nouveautés</h3><ul>${D.nouveautes.map(n => `<li>${n.html} <small>(mise à jour ${n.maj})</small></li>`).join("")}</ul></div>`;   // Texte déjà en HTML sûr (fabriquer_equipe.py).
+if ((D.nouv_accueil || []).length) document.getElementById("nouv-accueil").innerHTML = `<div class="nouv-site"><h3>📣 Nouveautés</h3><ul>${D.nouv_accueil.map(n => `<li>${n.html} <small>(mise à jour ${n.maj})</small></li>`).join("")}</ul></div>`;   // Texte déjà en HTML sûr (fabriquer_equipe.py).
 document.getElementById("pied").textContent = `Page en lecture seule, tenue par l'équipe. Mise à jour le ${D.fabrique}.`;
 }
 // La barre du haut : cachée quand on descend, revient dès qu'on remonte (comme le site des choix).

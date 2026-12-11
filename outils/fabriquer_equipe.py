@@ -455,7 +455,7 @@ def main() -> None:
             donnees["zones"].pop(qui, None)
     donnees["garder"] = garder
     donnees["droits_noms"] = DROITS                                # Les noms lisibles des droits, pour la page.
-    donnees["nouveautes"] = nouveautes_site()                       # Le cadre « Nouveautés » de l'accueil.
+    donnees["nouv_accueil"] = nouveautes_site()                       # Le cadre « Nouveautés » de l'accueil.
     guides = lire_guides()
     mettre_a_jour_rapports(donnees)                       # Le détail des tâches dans le fichier de chaque testeur.
     mettre_a_jour_rapports(dict(donnees, zones={c: [] for c in CACHES}, activite={c: {"nouveau": True} for c in CACHES}))   # Les cachés : vus comme un nouveau testeur.
