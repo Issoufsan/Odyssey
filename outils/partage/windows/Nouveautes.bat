@@ -19,7 +19,13 @@ git cat-file -e %VU% 2>nul || goto afficher
 git diff --quiet %VU% %ACTUELLE% -- jeu assets addons project.godot outils/partage/NOUVEAUTES.txt 2>nul && set "TEXTE="
 set "NOM="
 for /f "delims=" %%N in ('git config odyssey.nom 2^>nul') do set "NOM=%%N"
-if defined NOM (git diff --quiet %VU% %ACTUELLE% -- "rapports/%NOM%.md" 2>nul || set "RAPPORT=1")
+rem L'equipe a repondu ? Seulement si le compteur reponses:N, en haut de son fichier, a AUGMENTE, 11/12.
+rem Avant, n'importe quel changement du fichier le disait, meme sans reponse : faux message du 11/12.
+set "R_AVANT="
+set "R_APRES="
+if defined NOM for /f "tokens=3 delims=: " %%R in ('git show "%VU%:rapports/%NOM%.md" 2^>nul ^| findstr /c:"<!-- reponses:"') do set "R_AVANT=%%R"
+if defined NOM for /f "tokens=3 delims=: " %%R in ('git show "%ACTUELLE%:rapports/%NOM%.md" 2^>nul ^| findstr /c:"<!-- reponses:"') do set "R_APRES=%%R"
+if defined R_AVANT if defined R_APRES if %R_APRES% gtr %R_AVANT% set "RAPPORT=1"
 git diff --quiet %VU% %ACTUELLE% -- TABLEAU_EQUIPE.md 2>nul || set "TABLEAU=1"
 rem Rien de nouveau pour lui : la mise a jour s'est faite sans rien afficher.
 if not defined TEXTE if not defined RAPPORT if not defined TABLEAU exit /b 0
@@ -33,7 +39,7 @@ echo ==================================================
 if defined TEXTE if exist "outils\partage\NOUVEAUTES.txt" call outils\partage\windows\Ecran.bat afficher "outils\partage\NOUVEAUTES.txt"
 if defined TEXTE echo.
 if defined RAPPORT echo  *** TON RAPPORT A ETE LU : l'equipe t'a repondu, lignes avec une fleche, dans rapports\%NOM%.md
-if defined TABLEAU echo  *** LE TABLEAU DE L'EQUIPE A CHANGE : ouvre TABLEAU_EQUIPE.html
+if defined TABLEAU echo  *** LE TABLEAU DE L'EQUIPE A CHANGE : ouvre EQUIPE
 echo ==================================================
 call outils\partage\windows\Ecran.bat suivant
 exit /b 0
