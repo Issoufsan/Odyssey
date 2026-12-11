@@ -1,6 +1,9 @@
 {
 	"jours": {
-		"2026-12-10": 120
+		"2026-12-10": 210
 	},
-	"zones": {}
+	"zones": {
+		"valcreux": 4,
+		"village_essai": 14
+	}
 }
