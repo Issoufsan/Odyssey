@@ -370,6 +370,7 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
   <h2 style="margin-top:24px">Envoyés</h2>
   <button type="button" class="bouton" id="tout-mr">Tout ouvrir</button>
   <div id="liste-mr" style="margin-top:8px"><p class="vide">Rien d'envoyé pour l'instant.</p></div>
+  <details class="pli-anciens" style="margin-top:16px"><summary><h3 style="display:inline">🛟 Copies de sécurité (dans ce navigateur)</h3></summary><p class="meta">Chaque rapport envoyé est aussi gardé ici, en entier (les 100 derniers).</p><div id="copies-mr"></div></details>
   <details class="pli-anciens" style="margin-top:16px"><summary><h3 style="display:inline">📚 Tous mes rapports d'avant (fichier rapports/issouf.md et archives)</h3></summary><p class="meta">Relis-les avant d'écrire : ça évite d'envoyer deux fois la même chose.</p><div class="corps-r" id="fichier-mr"></div></details>
 </div></section>
 </div>
@@ -774,6 +775,20 @@ if (D.site) {
     if (ancien && (ancien.titre || ancien.vu)) brouillons.push({cle: "b" + Date.now(), type: ancien.type || "bug", ...ancien, sujet: ancien.titre || "", medias: [], modifie: null});
     localStorage.removeItem("equipe-mon-rapport-brouillon"); } catch (e) {}
   const garder = () => { try { localStorage.setItem(BROUILLONS, JSON.stringify(brouillons)); } catch (e) {} };
+  // COPIES DE SÉCURITÉ (14/12) : chaque rapport envoyé reste aussi dans ce navigateur (les 100 derniers), même si l'envoi échoue.
+  const COPIES = "equipe-mes-rapports-copies";
+  const lireCopies = () => { try { return JSON.parse(localStorage.getItem(COPIES) || "[]"); } catch (e) { return []; } };
+  const garderCopie = b => {
+    const copie = {cle: b.cle, quand: Date.now(), type: b.type, ...Object.fromEntries(CHAMPS_MR.map(k => [k, b[k] || ""])), medias: (b.medias || []).map(m => ({...m, nouveau: false}))};
+    try { localStorage.setItem(COPIES, JSON.stringify([copie, ...lireCopies().filter(c => c.cle !== b.cle)].slice(0, 100))); } catch (e) {}
+    dessinerCopies();
+  };
+  const dessinerCopies = () => {
+    const l = lireCopies();
+    document.getElementById("copies-mr").innerHTML = l.length ? l.map(c => `<details class="envoye-mr"><summary><b>${NOMS_TYPE[c.type] || "📝"} : ${esc(c.sujet)}</b><small>${esc(new Date(c.quand).toLocaleString("fr-FR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}))}</small></summary>
+      <div class="corps">${esc([c.vu, c.attendu && "Ce que j'attendais : " + c.attendu, c.fait && "Ce que j'ai fait : " + c.fait].filter(Boolean).join("\n\n"))}</div>
+      <div style="padding:8px 12px"><button type="button" class="bouton" data-copie-mr="${esc(c.cle)}">Reprendre en nouveau brouillon</button></div></details>`).join("") : '<p class="vide">Aucune copie pour l\'instant.</p>';
+  };
   const zoneB = document.getElementById("brouillons-mr"), infoMR = document.getElementById("info-mr");
   // Après un envoi ou une suppression, la page rétrécit et on se retrouvait tout en bas : on saute TOUT DE SUITE au message
   // (un défilement « doux » était annulé par le redessin de la liste), puis encore une fois après la mise à jour de la base.
@@ -894,13 +909,24 @@ if (D.site) {
     const maintenant = new Date().toLocaleString("fr-FR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
     const quand = b.modifie ? b.modifie.quand : Date.now(), date = b.modifie ? b.modifie.date : maintenant;
     const d = {page: "equipe", cle: "mon-rapport", titre: NOMS_TYPE[b.type] + " : " + v("sujet"), type: b.type, sujet: v("sujet"), zone: v("zone"),
-      gravite: v("gravite"), fait: bug ? v("fait") : "",   // La gravité pour tous les types (11/12 : elle se perdait en modifiant une idée). vu: v("vu"), attendu: bug ? v("attendu") : "", frequence: bug ? v("frequence") : "",
+      gravite: v("gravite"),                                      // La gravité pour tous les types (11/12 : elle se perdait en modifiant une idée).
+      vu: v("vu"),                                                // LE TEXTE. (14/12 : un commentaire au milieu de la ligne l'effaçait, 22 rapports perdus.)
+      fait: bug ? v("fait") : "", attendu: bug ? v("attendu") : "", frequence: bug ? v("frequence") : "",   // Seulement pour un bug.
       version: D.version_jeu || "", medias: joints, texte: NOMS_TYPE[b.type] + " : " + v("sujet") + (joints.length ? " (" + joints.length + " fichier" + (joints.length > 1 ? "s" : "") + ")" : ""),
       date, quand, lu: false};
     if (b.modifie) d.modifie_le = maintenant;
     dire("Envoi…");
-    try { await base.doc("notes/" + (b.modifie ? b.modifie.id : "mon-rapport-" + quand)).set(d); }
-    catch (er) { dire("Envoi impossible : réessaie plus tard."); return false; }
+    garderCopie(b);                                               // D'abord une copie dans ce navigateur : le texte ne peut plus se perdre.
+    const ident = b.modifie ? b.modifie.id : "mon-rapport-" + quand, doc = base.doc("notes/" + ident);
+    try { await doc.set(d); }
+    catch (er) { dire("Envoi impossible : réessaie plus tard. Ton texte est toujours là."); return false; }
+    // Puis on RELIT ce qui est arrivé, comparé à ce qui est écrit dans le brouillon (pas à « d », qui peut être faux).
+    let recu = null; try { const s = await doc.get(); recu = s.exists ? s.data() : null; } catch (er) {}
+    const perdu = recu ? CHAMPS_MR.filter(k => (bug || !["fait", "attendu", "frequence"].includes(k)) && String(recu[k] || "") !== v(k)) : CHAMPS_MR;
+    if (perdu.length || (recu.medias || []).length !== b.medias.length) {
+      b.modifie = {id: ident, quand, date}; garder();              // Un nouvel essai remplacera cet envoi (pas de doublon).
+      dire("⚠️ L'envoi n'est pas arrivé en entier : ton brouillon est gardé, réessaie ou préviens Claude."); return false;
+    }
     brouillons = brouillons.filter(x => x !== b); garder(); return true;
   };
   zoneB.addEventListener("submit", async e => {
@@ -924,13 +950,19 @@ if (D.site) {
     const ouvrir = e.target.textContent === "Tout ouvrir";
     zoneB.querySelectorAll("[data-b]").forEach(d => { d.open = ouvrir; }); e.target.textContent = ouvrir ? "Tout fermer" : "Tout ouvrir";
   });
-  dessinerB();
+  dessinerB(); dessinerCopies();
+  document.getElementById("copies-mr").addEventListener("click", e => {   // Une copie redevient un brouillon.
+    const bt = e.target.closest("[data-copie-mr]"), c = bt && lireCopies().find(x => x.cle === bt.dataset.copieMr); if (!c) return;
+    const {cle, quand, ...donnees} = c; const b = nouveauB(donnees); dessinerB();
+    zoneB.querySelector(`[data-b="${CSS.escape(b.cle)}"]`).scrollIntoView({block: "start"});
+  });
   // Les envoyés (repliés), du plus récent au plus ancien : d'abord « en attente » (modifiables), puis les anciens (déjà pris en charge).
-  const carteEnvoye = n => `<details class="envoye-mr" data-id="${esc(n.id)}"><summary><b>${esc(n.titre)}</b><small>${esc(n.date)}${n.zone ? " · " + esc(n.zone) : ""}${n.gravite ? " · " + esc(n.gravite) : ""}${n.modifie_le ? " · modifié le " + esc(n.modifie_le) : ""}</small>${n.lu ? (n.point ? `<span class="tag">${esc(n.point)} au journal</span>` : "") + (nouvelle(n) ? ' <span class="pastille-rep">nouvelle réponse</span>' : "") : '<small class="att-rep">⏳ en attente</small>'}</summary>
-      <div class="corps"><b>${n.type === "bug" ? "Ce que j'ai vu" : n.type === "idee" ? "Mon idée" : "Ce que je ressens"}</b>\n${esc(n.vu)}${n.attendu ? "\n\n<b>Ce que j'attendais</b>\n" + esc(n.attendu) : ""}${n.frequence ? "\n\n<b>Ça arrive</b> : " + esc(n.frequence) : ""}${n.fait ? "\n\n<b>Ce que j'ai fait</b>\n" + esc(n.fait) : ""}</div>
+  const sansTexte = n => !n.lu && !String(n.vu || "").trim();    // Un envoi dont le texte n'est jamais arrivé.
+  const carteEnvoye = n => `<details class="envoye-mr" data-id="${esc(n.id)}"><summary><b>${esc(n.titre)}</b><small>${esc(n.date)}${n.zone ? " · " + esc(n.zone) : ""}${n.gravite ? " · " + esc(n.gravite) : ""}${n.modifie_le ? " · modifié le " + esc(n.modifie_le) : ""}</small>${n.lu ? (n.point ? `<span class="tag">${esc(n.point)} au journal</span>` : "") + (nouvelle(n) ? ' <span class="pastille-rep">nouvelle réponse</span>' : "") : sansTexte(n) ? '<span class="pastille-rep">✏️ texte à réécrire</span>' : '<small class="att-rep">⏳ en attente</small>'}</summary>
+      <div class="corps">${sansTexte(n) ? "⚠️ Le texte de ce rapport n'est pas arrivé (erreur du site, réparée le 14/12). Titre, gravité et fichiers sont gardés : il manque seulement ton texte.\n\n" : ""}<b>${n.type === "bug" ? "Ce que j'ai vu" : n.type === "idee" ? "Mon idée" : "Ce que je ressens"}</b>\n${esc(n.vu)}${n.attendu ? "\n\n<b>Ce que j'attendais</b>\n" + esc(n.attendu) : ""}${n.frequence ? "\n\n<b>Ça arrive</b> : " + esc(n.frequence) : ""}${n.fait ? "\n\n<b>Ce que j'ai fait</b>\n" + esc(n.fait) : ""}</div>
       <div class="medias-mr" style="padding:0 12px">${(n.medias || []).map(m => m.genre === "lien" ? `<a href="${esc(/^https:\/\//.test(m.url) ? m.url : "#")}" target="_blank" rel="noopener">🔗 ${esc(m.nom)}</a>`
         : m.id ? `<a href="${esc("/_blob/" + m.id)}" target="_blank" rel="noopener">${m.genre === "video" ? `<video src="${esc("/_blob/" + m.id)}" muted></video>` : `<img src="${esc("/_blob/" + m.id)}" alt="${esc(m.nom)}">`}</a>` : "").join("")}</div>
-      <div style="padding:8px 12px">${n.lu ? suiviHtml(n) : `<button type="button" class="bouton" data-modifier-mr="${esc(n.id)}">✏️ Modifier</button>${supprBouton("notes/" + n.id)} <small>(possible tant que Claude ne l'a pas pris en charge)</small>`}</div></details>`;
+      <div style="padding:8px 12px">${n.lu ? suiviHtml(n) : `<button type="button" class="bouton" data-modifier-mr="${esc(n.id)}">${sansTexte(n) ? "✏️ Réécrire le texte" : "✏️ Modifier"}</button>${supprBouton("notes/" + n.id)} <small>(possible tant que Claude ne l'a pas pris en charge)</small>`}</div></details>`;
   // « Ce que je dois tester » (11/12) : les lignes de l'À TESTER pour Issouf (et « Tous »), chacune cochée « fait » ou non.
   // La coche est gardée dans la base (note « test-fait-… », déjà « lue » : rien à traiter pour Claude), donc sur tous tes appareils.
   const cleTest = q => "test-fait-" + [...q].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36);   // Une clé courte et stable par ligne.
@@ -952,7 +984,7 @@ if (D.site) {
     dessinerTests();
     const miens = NOTES.filter(n => n.cle === "mon-rapport").sort((a, b) => (b.quand || 0) - (a.quand || 0));
     const attente = miens.filter(n => !n.lu), anciens = miens.filter(n => n.lu);
-    document.getElementById("liste-mr").innerHTML = miens.length ? (attente.length ? `<h3>⏳ En attente (${attente.length})</h3>` + attente.map(carteEnvoye).join("") : "")
+    document.getElementById("liste-mr").innerHTML = miens.length ? (attente.length ? `<h3>⏳ En attente (${attente.length}${attente.some(sansTexte) ? ", dont " + attente.filter(sansTexte).length + " à réécrire" : ""})</h3>` + attente.map(carteEnvoye).join("") : "")
       + (anciens.length ? `<details class="pli-anciens"${attente.length ? "" : " open"}><summary><h3 style="display:inline">📂 Anciens, pris en charge (${anciens.length})</h3></summary>${anciens.map(carteEnvoye).join("")}</details>` : "")
       : '<p class="vide">Rien d\'envoyé pour l\'instant.</p>';
   };

@@ -311,6 +311,9 @@ def main() -> None:
                 t.note_taches(d)
             elif cle == "mon-rapport":                     # Onglet « Mes rapports » : le rapport va dans rapports/issouf.md.
                 ident = str(n.get("id", ""))
+                if not str(d.get("vu", "")).strip():       # Texte jamais arrivé (14/12) : on le laisse modifiable, surtout pas « lu ».
+                    t.a_faire.append(f"⚠️ Rapport « {d.get('sujet', '')} » ({ident}) SANS TEXTE : ne pas mettre lu: true, Issouf doit pouvoir le réécrire.")
+                    continue
                 if not essai:
                     RAPPORT_ISSOUF.write_text(ajouter_mon_rapport(RAPPORT_ISSOUF.read_text(encoding="utf-8"), d, ident), encoding="utf-8")
                 t.fait.append(f"Rapport du site ajouté à rapports/issouf.md : « {d.get('sujet', '')} » ({len(d.get('medias') or [])} fichier(s))")
