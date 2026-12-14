@@ -2,25 +2,19 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin (pour économiser les tokens). Ce qui bouge est dans `FEUILLE_DE_ROUTE.md`.
 
-## 🔀 MODES DE TRAVAIL 💬 (2026-12-06)
-- **MODE AUTO** : Claude travaille seul et avance en boucle, sans rien te demander (règles ci-dessous). Il te dit ce qu'il a fait et quoi tester.
-- **MODE DUO** : comme avant : questions, choix, explications, validation.
-- Tu changes de mode en écrivant simplement « MODE AUTO » ou « MODE DUO ». **Mode actuel : DUO.**
-
-## 🌙 TRAVAIL EN AUTONOMIE (= MODE AUTO)
-- Claude avance seul vers la **version 1 complète**, **sans l'archiver** : tu la testeras.
-- Il continue après chaque limite de tokens (reprise automatique), jusqu'à ce que tu l'interrompes.
+## 🤝 FAÇON DE TRAVAILLER (14/12 : le MODE AUTO est supprimé)
+- Questions, choix, explications, puis ton accord avant chaque étape. Claude ne travaille plus seul en boucle.
 - **Intégration** : une fonction qui marche au bac à sable (tests + images vérifiées) va dans le jeu sans attendre ta validation. Chaque étape est enregistrée sur GitHub, on peut revenir en arrière.
 - **Combat** : sur un **écran de combat séparé** (transition avec zoom), comme Pokémon ou Final Fantasy.
 - **Sons et musiques** : Claude télécharge lui-même des packs gratuits (licences libres, notées dans les crédits).
 - **Créateur de personnage** 💬 « le plus détaillé possible, donc tout, voire plus ».
-- **Après la v1** : tant que tu ne m'interromps pas, je continue à **polir le jeu** (corriger, vérifier en boucle, améliorer les détails).
+- **Après la v1** : on continue à **polir le jeu** (corriger, vérifier, améliorer les détails), étape par étape, avec ton accord.
 
 ## 📌 3. CONSIGNES PERMANENTES
 
 - **Noms** : je décide les noms des villes, objets, PNJ, antagonistes, etc., sauf si tu les changes.
 - **Liberté** : tu me laisses de la liberté de design et de conception.
-- **Essais** : toute nouvelle fonction est essayée **d'abord au bac à sable**, puis intégrée (voir « Travail en autonomie »).
+- **Essais** : toute nouvelle fonction est essayée **d'abord au bac à sable**, puis intégrée (voir « Façon de travailler »).
 - **Avancer** 💬 : plusieurs fonctions en parallèle ; si je reviens trop souvent sur un même problème, je passe à autre chose et je te le dis.
 - **Communication** : par ce fichier (très souvent) et `TABLEAU_EQUIPE.md`.
 
@@ -129,38 +123,62 @@
 
 ---
 
-## ⏭️ PROCHAINES ÉTAPES (dans l'ordre, mises à jour à chaque étape)
+## ⏭️ PROCHAINES ÉTAPES (dans l'ordre : 1 = en cours, 2 = la suivante)
 
-> 🌐 ✅ **Demandes pour les sites du 10/12 : toutes faites le 11/12** (notes repliées et récentes en haut, citer, doublons, types et filtres, onglets Décisions et Archives, « Ce qui t'attend » trié par urgence et par site, bacs à sable, Mes rapports : gravité en boutons, type obligatoire, tests à cocher, anciens rapports ; badge Vérificateur ; points gardés). ⬜ Attend ton choix A/B/C sur les versions (site Odyssey, ta demande sur les versions).
-> 🌐 ⬜ **Demandes d'Issouf pour les sites (11 et 12/12), à faire, dans cet ordre** :
-> 1. ✅ (14/12) Modifier une note déjà envoyée (site Odyssey) ; modifier et supprimer une réponse (3 sites, bloc `repondre.py`).
-> 2. ✅ (14/12, sauf le tri par importance) Une note où Issouf a répondu remonte en haut et affiche « ⏳ en attente » même repliée ; réponses de Claude triées par importance, avec des choix en boutons.
-> 3. ✅ (14/12) Pouvoir plier « Ce qui t'attend ».
-> 4. « Citer » : plusieurs choses à la fois, avec une recherche ; recherche dans toutes les listes déroulantes longues, boutons pour les courtes.
-> 5. « Mes rapports » : titre choisi avec des boutons (Jeu / Site, puis une précision), mêmes mots en filtres.
-> 6. ✅ (14/12) « Bugs et idées » déplacé dans le site Équipe ; texte de la priorité plus clair ; sur un ticket d'Issouf, seulement « Fermer » et « Pas réglé ».
-> 7. Retirer « ③ Décisions en un clic » ; remettre et améliorer « Où en est Claude » ; réunir Décisions et Archives.
-> 🎮 ✅ **#6, pancarte des bacs à sable** (14/12) : le bac sélectionné reste à sa place dans la liste. À vérifier par Issouf.
-> 🐞 ⬜ **Étape 2, bugs (Sonnet)** : #16 (l'objet porté ne se tourne que vers la gauche et le bas), #14 (grande pierre), #35 (caisses mal posées), #11 (changer d'onglet du menu avec la souris).
-> 🖼️ ⬜ **Étape 3, nouvelles maquettes (Opus)**, d'après les choix du 14/12 : points de force du sac et style des menus (#32, #34) ; combat, bandeau puis losange (#9) ; plan de Valcreux en plus grand ; ponts comparés aux autres jeux (#36). Liste affichée sur l'accueil du site des choix (`EN_PREPARATION` dans `fabriquer_choix.py`).
-> 🎮 ⬜ **Prêt à coder, choix faits** : sac A et coffres (#33, #29, #10 ; après la maquette des points de force), journal vide (#12), ennemis (#31), dormir B + C (#23).
-> 🗂️ ✅ **Site des testeurs** (11/12) : `EQUIPE.bat` ouvre leur tableau, avec l'onglet « Mes rapports » (Chrome / Edge). ⬜ Issouf le teste avec son compte testeur ; ⬜ puis annonce à tous (NOUVEAUTES.txt + version stable). ⬜ Notes `#*` épinglées sur les sites. Détail : `docs/DECISIONS.md` (11/12).
-> - **Jeu (idées, après la version)** : mini-jeu avec « pousser » (labyrinthe, puzzle) + portes et coffres à clé, au bac à sable.
+> Numéros toujours de 1 à N, dans l'ordre où on les fait : ce sont les MÊMES sur le site et dans le chat. Une étape finie part dans « ÉTAPES TERMINÉES » et les autres avancent d'une place. Claude range seul, selon la priorité et ce qu'il recommande ; un déplacement d'Issouf passe toujours avant (14/12).
 > 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).
-1. ✅ **Écran de combat** (F4) : menu en croix à 2 niveaux (ZQSD choisit, E ouvre / attaque, A retour, Tab objets, Échap ×2 fuir), bulle de détails, ordre des tours en haut, plus de grand panneau en bas. ⬜ Reste : placement selon la situation (face à face / Pokémon / groupe) et décor selon le lieu.
-2. ✅ **Barre de vie** à la place des cœurs : en haut à gauche dehors (chiffres + armure) et sur les fiches du combat ; rouge sous 25 %. ✅ Petite barre au-dessus des monstres et de Lysa sur la carte, quand ils sont blessés (Gemini, relu ; bacs à sable compagnons touche 3, combat touche 1).
-3. ⬜ **Compagnons** : ✅ bac à sable (Lysa suit, parle, cadeau, attendre) → ⬜ combat à plusieurs, **chef d'équipe**, onglet **« Équipe »** dans le grand menu (à confirmer).
-4. ⬜ **Personnages choisis** (Jin A, Lysa C, Sept AB1) posés au village d'essai ; puis d'autres propositions plus « manga » (Gemini).
-5. ✅ **Gemini** : Tab qui complète les commandes du terminal ; barrière de l'énigme plus claire (rune + message).
-6. ⬜ **Sons à choisir sur le site** (approche d'un PNJ, fatigue) ; ✅ sons de ramassage selon l'objet (Gemini) ; endurance : ✅ décidé (objets et repas) ⬜ à faire.
-7. 🔨 **Grand menu (Tab)** : ✅ 1re étape (Tab fait le tour Sac → Héros → Journal, bande d'onglets, captures sur le site : style à choisir) ; ⬜ le héros et ses 8 emplacements, la bulle ; ✅ **l'équipement porté se voit sur le héros** (carte + menu, 08/12) ; ✅ **barre rapide** (toujours visible, 1 à 4) ; **F = porter / poser**.
-13. ✅ **Rapport de Yanis (08/12)** : barre rapide cachée en dialogue, plus de 4 mains en portant (Gemini, relu, 08/12 soir) ; le héros regardait déjà l'ennemi.
-14. ⬜ **Lysa qui suit le héros : pas naturel** (note d'Issouf, 08/12) : chercher comment font les jeux du genre (distance, petits arrêts, regards) avant de changer.
-12. ✅ **Barre de vie en ROUGE** (ta demande du 08/12 : c'est mieux que le vert) : dehors, en combat et au-dessus des monstres (un seul bloc `BarreVie` à changer). Petite tâche pour Gemini.
-10. ⬜ **Forêts denses du CH1** : maquettes sur le site des choix (zones et objets, légendes CH1 / H1).
-11. ✅ **Partage avec un collaborateur** (`outils/partage/PARTAGE.md`).
-8. ✅ Petits restes : ombre du tas de rondins, lueur de l'ange ; ⬜ fusion dans `main`.
-9. ✅ **Rapport du 08/12 (après-midi)** : Voyager, tailles des menus, donner avec le sac, message visible, tirer (F) + rune « Remettre », nom des objets au sol et des PNJ, Sept AB1.
+
+1. 🔨 **Nouvelles maquettes à choisir**, d'après tes choix du 14/12 : points de force du sac et style des menus (#32, #34) ; combat, bandeau puis losange (#9) ; plan de Valcreux en plus grand ; ponts comparés aux autres jeux (#36). Liste affichée sur l'accueil du site des choix (`EN_PREPARATION` dans `fabriquer_choix.py`).
+    - **Priorité haute** : tes choix sur ces maquettes débloquent l'étape du sac, le combat et le plan de Valcreux. [Jeu]
+2. ⬜ **La route du jeu** (site Odyssey, demande du 14/12) : la feuille de route devient un chemin à parcourir (versions et étapes), avec l'accord donné d'avance, l'ordre, la version, « Ça marche / Pas réglé » et l'envoi de tout en une fois. Maquettes A, B, C publiées le 14/12 (site des choix, page « La route du jeu », `outils/choix_route_1412.py`) : attend le choix d'Issouf. À faire avec « Où en est Claude ».
+    - **Priorité haute** : moins de messages dans le chat, donc moins de réserve utilisée. [Sites]
+3. ⬜ **Nouveau sac et coffres** (choix A : trois colonnes, fiche toujours à droite) : #33, #34, #29, #10. Attend la maquette des points de force (étape « Nouvelles maquettes »).
+    - **Priorité haute** : deux tickets 🟠 (#33, #34) en dépendent. [Jeu]
+4. ⬜ **Journal vide (#12), ennemis (#31) et dormir (#23, B + C)** : choix faits, prêts à coder.
+    - **Priorité haute** : tes choix sont faits, il n'y a plus qu'à coder. [Jeu]
+5. ⬜ **Terminal : « dieu » devient « god »**, avec des options (ex. immortel, mais sans la force infinie) ; demande d'Issouf du 14/12 (#8). Le héros d'essai des bacs à sable de combat reprend alors la force de son vrai niveau (aujourd'hui : niveau 5, pour tester vite).
+    - **Priorité moyenne** : petit travail, et il rend tes tests de combat plus justes. [Jeu]
+6. ⬜ **Barre de recherche dans les longues listes des sites** : une recherche dans toutes les listes déroulantes longues, des boutons à la place pour les courtes ; « Citer » : plusieurs choses à la fois, avec une recherche.
+    - **Priorité moyenne** : tu t'en sers à chaque note ; travail léger, plutôt à partir de jeudi. [Sites]
+7. ⬜ **« Mes rapports » : choisir le titre avec des boutons** (Jeu ou Site, puis une précision) ; les mêmes mots servent de filtres.
+    - **Priorité moyenne** : des rapports plus rapides à écrire et à retrouver. [Sites]
+8. ⬜ **Remettre et améliorer « Où en est Claude »**, et réunir les onglets Décisions et Archives (site Odyssey).
+    - **Priorité moyenne** : tu vois où j'en suis sans lire le chat. [Sites]
+9. ⬜ **Lysa qui suit le héros : pas naturel** (note d'Issouf, 08/12) : chercher comment font les jeux du genre (distance, petits arrêts, regards) avant de changer.
+    - **Priorité moyenne** : à régler avant d'ajouter d'autres compagnons. [Jeu]
+10. ⬜ **Compagnons** : ✅ bac à sable (Lysa suit, parle, cadeau, attendre) → ⬜ combat à plusieurs, **chef d'équipe**, onglet **« Équipe »** dans le grand menu (à confirmer).
+    - **Priorité moyenne** : gros morceau ; dépend de Lysa et de l'écran de combat. [Jeu]
+11. ⬜ **Personnages choisis** (Jin A, Lysa C, Sept AB1) posés au village d'essai ; puis d'autres propositions plus « manga » (Gemini).
+    - **Priorité moyenne** : les images sont choisies, il reste à les poser. [Jeu]
+12. 🔨 **Grand menu (Tab)** : ✅ 1re étape (Tab fait le tour Sac → Héros → Journal, bande d'onglets, captures sur le site : style à choisir) ; ⬜ le héros et ses 8 emplacements, la bulle ; ✅ **l'équipement porté se voit sur le héros** (carte + menu, 08/12) ; ✅ **barre rapide** (toujours visible, 1 à 4) ; **F = porter / poser**.
+    - **Priorité moyenne** : à finir une fois le nouveau sac en place. [Jeu]
+13. ⬜ **Ouvrir le site des testeurs à tous** : Issouf l'essaie d'abord avec son compte testeur (`EQUIPE.bat`), puis annonce (NOUVEAUTES.txt + version stable).
+    - **Priorité moyenne** : attend ton essai avec le compte testeur. [Orga]
+14. ⬜ **Trier les réponses de Claude par importance** (3 sites).
+    - **Priorité basse** : petit confort, la plus récente remonte déjà en haut. [Sites]
+15. ⬜ **Sons à choisir sur le site** (approche d'un PNJ, fatigue) ; ✅ sons de ramassage selon l'objet (Gemini) ; endurance : ✅ décidé (objets et repas) ⬜ à faire.
+    - **Priorité basse** : du confort, rien n'en dépend. [Jeu]
+16. ⬜ **Forêts denses du CH1** : maquettes sur le site des choix (zones et objets, légendes CH1 / H1).
+    - **Priorité basse** : sert au chapitre 1, donc à une version suivante. [Jeu]
+17. ⬜ **Réunir la branche de travail et la branche principale** (fusion dans `main`).
+    - **Priorité basse** : à faire quand la version 0.1 est validée. [Orga]
+18. ⬜ **Mini-jeu avec « pousser »** (labyrinthe, puzzle), avec des portes et coffres à clé : au bac à sable d'abord, après la version en cours. Claude prépare d'abord des propositions.
+    - **Priorité basse** : une idée nouvelle : après la version en cours. [Jeu]
+
+## ✅ ÉTAPES TERMINÉES (la plus récente en haut)
+
+- ✅ **Corriger 4 bugs** (14/12) : #14 (ombre de la grande pierre), #35 (tas de caisses), #11 (onglets du menu à la souris) corrigés ; #16 (objet porté) : il suit bien le héros, son dessin attend un choix (A ou B, journal du site Équipe).
+- ✅ **Demandes d'Issouf pour les sites, faites le 14/12** : modifier une note envoyée, modifier et supprimer une réponse (3 sites) ; une note où Issouf a répondu remonte en haut avec « ⏳ en attente » ; choix en boutons ; plier « Ce qui t'attend » ; « Bugs et idées » dans le site Équipe ; « Décisions en un clic » après les bacs à sable.
+- ✅ **Demandes pour les sites du 10/12 : toutes faites le 11/12** (notes repliées et récentes en haut, citer, doublons, types et filtres, onglets Décisions et Archives, « Ce qui t'attend » trié par urgence et par site, bacs à sable, Mes rapports : gravité en boutons, type obligatoire, tests à cocher, anciens rapports ; badge Vérificateur ; points gardés).
+- ✅ **#6, pancarte des bacs à sable** (14/12) : le bac sélectionné reste à sa place dans la liste. À vérifier par Issouf.
+- ✅ **Écran de combat** (F4) : menu en croix à 2 niveaux (ZQSD choisit, E ouvre / attaque, A retour, Tab objets, Échap ×2 fuir), bulle de détails, ordre des tours en haut, plus de grand panneau en bas.
+- ✅ **Barre de vie** à la place des cœurs : en haut à gauche dehors (chiffres + armure) et sur les fiches du combat ; rouge sous 25 %. ✅ Petite barre au-dessus des monstres et de Lysa sur la carte, quand ils sont blessés (Gemini, relu ; bacs à sable compagnons touche 3, combat touche 1).
+- ✅ **Gemini** : Tab qui complète les commandes du terminal ; barrière de l'énigme plus claire (rune + message).
+- ✅ **Rapport du 08/12 (après-midi)** : Voyager, tailles des menus, donner avec le sac, message visible, tirer (F) + rune « Remettre », nom des objets au sol et des PNJ, Sept AB1.
+- ✅ **Partage avec un collaborateur** (`outils/partage/PARTAGE.md`).
+- ✅ **Barre de vie en ROUGE** (ta demande du 08/12 : c'est mieux que le vert) : dehors, en combat et au-dessus des monstres (un seul bloc `BarreVie` à changer). Petite tâche pour Gemini.
+- ✅ **Rapport de Yanis (08/12)** : barre rapide cachée en dialogue, plus de 4 mains en portant (Gemini, relu, 08/12 soir) ; le héros regardait déjà l'ennemi.
+- ✅ **Petits restes** : ombre du tas de rondins, lueur de l'ange.
 
 ## 🔨 5. OÙ ON EN EST (version 0.1 « Valcreux vivant »)
 
@@ -213,7 +231,7 @@
   - **saisons** : à essayer seulement s'il y a assez d'images LPC ;
   - **expressions des personnages** (sur le personnage lui-même ou en portrait) : à essayer au bac à sable ;
   - **villageois qui se souviennent** (de tes actes, rumeurs) : surtout de l'écriture.
-- (08/12) Effets lumineux : lampes qui s'allument et s'éteignent dans certains lieux et sur les routes ; améliorer les effets en général (au bac à sable d'abord ; pour plus tard ou le MODE AUTO).
+- (08/12) Effets lumineux : lampes qui s'allument et s'éteignent dans certains lieux et sur les routes ; améliorer les effets en général (au bac à sable d'abord ; pour plus tard).
 - (08/12) Histoire : propositions de Gemini pour Gorn et la Brèche Rouge, quand on reprendra l'histoire.
 - Une barre, pour recuperer de la force, pour courir. En gros, ne pas pouboir courir à l'infini, cela rendra le jeu plus réaliste?
 

@@ -59,6 +59,13 @@ static func touche(fenetre: CanvasLayer, event: InputEvent, actuel: int) -> bool
 	return true
 
 
+# Vrai si ce point de l'écran est sur la bande d'onglets de la fenêtre (une fenêtre qui lit la souris dans _input
+# doit alors laisser le clic aux boutons des onglets).
+static func sur_la_bande(fenetre: CanvasLayer, position: Vector2) -> bool:
+	var bande := fenetre.get_node_or_null("BandeOnglets") as Control   # La bande (absente dans un coffre ou « donner à »).
+	return bande != null and bande.visible and bande.get_global_rect().has_point(position)
+
+
 # L'onglet suivant (en boucle).
 static func suivant(fenetre: Node, actuel: int) -> void:
 	aller(fenetre, (actuel + 1) % ONGLETS.size())

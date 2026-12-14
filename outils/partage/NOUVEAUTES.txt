@@ -4,8 +4,10 @@ Dans le jeu :
  - Le heros change de direction des que tu appuies sur une autre
    touche. Un appui court le tourne sans le faire marcher.
  - Tab ouvre le menu, et Tab le ferme.
+ - Dans le menu, clique sur un onglet pour l'ouvrir.
  - L'equipement porte se voit sur le heros.
  - Un objet porte suit le heros. A bout de souffle, il s'arrete.
+ - Les tas de caisses et la grande pierre sont bien poses.
  - Les animaux s'ecartent devant toi.
  - A Valcreux, la route du sud est degagee et le pont est aligne.
 

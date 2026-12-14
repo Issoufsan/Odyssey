@@ -323,7 +323,8 @@ def repartir(zones: dict, garder: list, aujourdhui=None, statuts=None) -> tuple:
 def avancement() -> dict:
     import fabriquer_suivi as suivi                               # Les mêmes lectures que le site Odyssey.
     etapes = []
-    for e in suivi.lire_route()["etapes"]:
+    route = suivi.lire_route()
+    for e in route["terminees"] + route["etapes"]:                # Les finies, puis les prochaines dans l'ordre.
         m = re.search(r"<strong>(.*?)</strong>", e["html"])
         if m and not re.search(r"Gemini|Rapport|Partage|site", m.group(1)):
             etapes.append({"titre": re.sub(r"<[^>]+>", "", m.group(1)), "etat": e["etat"]})

@@ -1970,6 +1970,7 @@ EN_PREPARATION = ["Combat : bandeau, puis losange", "Sac : les points de force",
 
 # Les pages rangées par thème (14/12 : « le site des choix doit être mieux organisé »). Une page oubliée ici va dans « Autres ».
 THEMES = [
+    ("🌐 Les sites", ("route",)),
     ("⚔️ Combat et ennemis", ("combat_v2", "ennemis", "combat_ecran", "combat_fond", "combat")),
     ("🎒 Menus et écrans", ("sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
     ("🏘️ Monde et villages", ("place_village", "villages", "dormir")),
@@ -1990,7 +1991,8 @@ def par_theme(liste: list) -> list:
 # Les onglets du site, avec les choix du 10/12 rangés : la page passe de « À choisir » à « Déjà choisi ».
 def pages() -> list:
     import choix_maquettes_1412                                          # Les maquettes du 14/12 (combat, sac, menus, ennemis, village, dormir).
-    liste = choix_maquettes_1412.pages() + _pages_brut()
+    import choix_route_1412                                              # La route du jeu (14/12, 3 maquettes à essayer).
+    liste = choix_route_1412.pages() + choix_maquettes_1412.pages() + _pages_brut()
     for p in liste:
         if p["id"] in CHOISIS_10_12 and p.get("choisir"):
             lettres, phrase = CHOISIS_10_12[p["id"]]
@@ -2171,7 +2173,7 @@ def bloc_proposition(p: dict) -> str:
     pastille = f'<span class="pastille">{pastille}</span>' if pastille else ""
     # Même style que la page « Bugs et idées » (09/12) : une ligne (lettre, titre, état) ; la description et la maquette se déplient.
     return (f'<details class="prop{classe}"><summary><span class="lettre">{e(p["lettre"])}</span><span class="titre-prop">{e(p["titre"])}</span>'
-            f'{pastille}</summary><div class="corps-prop"><p>{e(p["texte"])}</p><div class="cadre"><div class="echelle">{p["maquette"]}</div></div></div></details>')
+            f'{pastille}</summary><div class="corps-prop"><p>{e(p["texte"])}</p>' + (p["maquette"] if p.get("libre") else f'<div class="cadre"><div class="echelle">{p["maquette"]}</div></div>') + '</div></details>')
 
 
 # Le cadre où l'utilisateur répond sur le site : un bouton par option, une remarque, « Envoyer » (Claude lit la réponse ensuite).

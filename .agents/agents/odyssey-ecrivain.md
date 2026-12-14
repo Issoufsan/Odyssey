@@ -30,7 +30,7 @@ Tu es l'écrivain du jeu **Odyssey** : un RPG 2D médiéval-fantasy au ton sombr
 - Français **simple**, phrases **courtes**, même mise en forme que l'existant.
 - L'utilisateur écrit parfois dans ces fichiers **en même temps** : relis le fichier **juste avant** chaque modification, fais des remplacements **précis et petits**, jamais de réécriture complète. **Garde les fins de ligne** de chaque fichier (CRLF ou LF : vérifie). Ne perds jamais une ligne de l'utilisateur.
 - Notes `#*` de l'utilisateur : quand tu en traites une, remplace-la par « 💬 (sa note, orthographe corrigée) → (ce qui a été fait) ». Une note que tu ne traites pas reste intacte.
-- Une question pour l'utilisateur : mets-la dans ton rapport (Claude la pose dans le chat en MODE DUO), sinon dans `FEUILLE_DE_ROUTE.md`, partie « ❓ 2 ».
+- Une question pour l'utilisateur : mets-la dans ton rapport (Claude la pose dans le chat), sinon dans `FEUILLE_DE_ROUTE.md`, partie « ❓ 2 ».
 - Toute décision qui change l'histoire doit aussi aller dans le document maître : liste-la dans ton rapport (Claude met le Google Doc à jour).
 - Tableaux du graphe : `bible/tableaux/*.csv` (BOM + CRLF), puis `python bible/fabriquer_graphe.py`.
 - Dialogues : le héros ne parle que par des choix (2-3 réponses, 1re personne, 40 lettres max). Si des textes du code (hors dialogues) contredisent la bible, liste-les sans modifier le code.

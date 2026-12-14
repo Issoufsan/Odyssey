@@ -7,7 +7,7 @@ description: Odyssey — liste complète du DÉBUT DE SÉANCE, dans l'ordre, san
 
 Faire CHAQUE point, dans l'ordre. À la fin, donner à Issouf le petit résumé (point 9) avec ✅ ou « rien » pour chaque point : un point sauté se voit.
 
-1. **Le mode et la reprise** : lire `docs/REPRISE.md` (1re ligne : mode DUO ou AUTO, ce qui est en cours, ce qui attend Issouf).
+1. **La reprise** : lire `docs/REPRISE.md` (1re ligne : ce qui est en cours, ce qui attend Issouf).
 2. **Le script** : `sh outils/demarrer.sh`. Il donne : git (et les fichiers changés par Issouf : les lire avec `git diff`), la fusion des rapports des testeurs, le quota de Gemini, les notes `#*`, les nouveaux journaux d'erreurs, la version stable.
 3. **La feuille de route** : lire `FEUILLE_DE_ROUTE.md` EN ENTIER (partie 1 = demandes, partie 2 = réponses aux questions, `#*` partout). Répondre sous chaque point (→), puis ranger (décisions → haut de `docs/DECISIONS.md`, demandes finies → `archives/ARCHIVES.md`).
 4. **Les bases des 3 sites** : lancer l'agent **`odyssey-secretaire`** (modèle léger, 14/12), tâche « collecter », en arrière-plan dès le début ; décider d'après son résumé ; puis lui donner les réponses (tâche « répondre ») et les sites à publier (tâche « publier », point 7). Les règles à suivre :
@@ -36,5 +36,5 @@ Faire CHAQUE point, dans l'ordre. À la fin, donner à Issouf le petit résumé 
    - répondre sous son point (→) dans `rapports/<prénom>.md`, **au ton neutre** (jamais « Issouf décide » : « sera décidé », « la réponse arrivera ici ») ; ligne « ✅ Rapport du … pris en compte » en haut de ses points ; ses anciens points validés → `archives/rapports/<prénom>.md` ;
    - vérifier qu'aucune réponse n'est en double après la fusion.
 7. **Les sites** : si le tableau, un rapport ou un choix a changé → `python outils/fabriquer_equipe.py`, `fabriquer_choix.py`, `fabriquer_suivi.py`, puis republier ce qui a changé (`outils/equipe_site/`, `outils/choix_site/`, `outils/suivi_site/`).
-8. **La reprise** : écrire en haut de `docs/REPRISE.md` la date, le mode, le quota de Gemini et son heure de remise à zéro (heure locale = UTC + 1), ce qui est fait, ce qui attend Issouf, la suite.
-9. **Le résumé à Issouf** : court, en phrases simples, une ligne par point (ce que j'ai trouvé, ce que j'ai fait, ce qui l'attend). **Puis les priorités (11/12)** : les étapes qu'Issouf a marquées « ▶ Faire maintenant » ou montées sur le site, et celles que je recommande (en disant pourquoi) ; en MODE DUO, il dit de commencer ou non.
+8. **La reprise** : écrire en haut de `docs/REPRISE.md` la date, le quota de Gemini et son heure de remise à zéro (heure locale = UTC + 1), ce qui est fait, ce qui attend Issouf, la suite.
+9. **Le résumé à Issouf** : court, en phrases simples, une ligne par point (ce que j'ai trouvé, ce que j'ai fait, ce qui l'attend). **Puis les priorités (11/12)** : les étapes qu'Issouf a marquées « ▶ Faire maintenant » ou montées sur le site, et celles que je recommande (en disant pourquoi) ; il dit de commencer ou non.

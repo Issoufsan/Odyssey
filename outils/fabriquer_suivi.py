@@ -194,9 +194,12 @@ def lire_route() -> dict:
     def ranger(prefixe, liste):
         sortie = []
         for rang, (num, el) in enumerate(liste, 1):
-            sortie.append({"cle": cle(prefixe, texte_pour_cle(el)), "etat": etat_de(el), "html": en_html(el),
-                           "numero": int(num) if num else rang,        # Le numéro écrit (étapes) ou la place (idées).
-                           "type": type_de(el)})                       # Jeu, sites ou organisation (11/12).
+            prio = re.search(r"\*\*Priorit[eé]\s+(haute|moyenne|basse)\*\*", el, re.I)   # Lit la priorité si présente.
+            texte_html = re.sub(r"\s*\[(?:Jeu|Sites|Orga)\]", "", el)   # Retire la marque de type pour l'affichage.
+            sortie.append({"cle": cle(prefixe, texte_pour_cle(el)), "etat": etat_de(el), "html": en_html(texte_html),
+                           "numero": rang,                             # La place dans la liste : toujours 1, 2, 3… (14/12).
+                           "type": type_de(el),                        # Jeu, sites ou organisation (11/12).
+                           "priorite": prio.group(1).lower() if prio else ""})   # Haute, moyenne, basse ou vide.
         return sortie
     # Tes notes importantes « #* » (10/12 : en tête de la feuille de route) : les lignes qui en ont, sans réponse « ✅ » de Claude.
     importants = []
@@ -205,6 +208,7 @@ def lire_route() -> dict:
             if "#*" in ligne and "`#*`" not in ligne and "✅" not in ligne.split("#*", 1)[1]:   # Pas l'explication de « #* », pas déjà traitée.
                 importants.append(en_html(ligne.split("#*", 1)[1].strip(" :-") or ligne))
     return {"etapes": ranger("etape", elements(partie(texte, "## ⏭️ PROCHAINES ÉTAPES"), numeros=True)),
+            "terminees": ranger("etape", elements(partie(texte, "## ✅ ÉTAPES TERMINÉES"), numeros=True)),   # Finies (14/12).
             "idees": ranger("idee", elements(partie(texte, "## 💡 IDÉES"), numeros=True)),
             "importants": importants}
 

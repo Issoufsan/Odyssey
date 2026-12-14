@@ -52,6 +52,11 @@ def decouper(lignes: list, titre: str) -> tuple:
 
 # Remet les morceaux à la place de la partie.
 def recoller(lignes: list, debut: int, fin: int, morceaux: list) -> list:
+    rang = 0                                       # Le numéro de l'étape (14/12 : toujours 1, 2, 3… dans l'ordre).
+    for m in morceaux:
+        if m[0] == "el" and m[1]:                  # Un élément numéroté (les idées n'ont pas de numéro).
+            rang += 1
+            m[1], m[2][0] = str(rang), re.sub(r"^\d+\.", f"{rang}.", m[2][0])
     plat = [l for m in morceaux for l in (m[2] if m[0] == "el" else [m[1]])]       # Toutes les lignes, dans l'ordre.
     return lignes[:debut + 1] + plat + lignes[fin:]
 

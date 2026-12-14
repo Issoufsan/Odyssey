@@ -114,6 +114,7 @@
   - [🎬 vidéo](/_blob/c04159a9929489d246a2b1a4254864fe)
   → #20, corrigé : sur ta vidéo, c'est une pile de caisses dont celle du haut flottait. Les caisses sont maintenant posées les unes sur les autres, et on ne passe plus dessous.
   → 14/12 : fermé. Les autres caisses mal posées ont leur ticket : #35.
+  → 14/12 (nuit) : #35 corrigé, le tas de 3 caisses a un nouveau dessin (échoppe, moulin, boutique, Valcreux). À vérifier ; si tu pensais à un autre tas, envoie une image.
 
 - 💬 Ressenti **Ombre des bancs** (🛒 Boutique, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 11:45)* <!-- site:mon-rapport-1797072333296 -->
   - *Texte* : L'ombre des bancs est à revoir.
@@ -133,6 +134,7 @@
   - *Ce que j'ai vu* : Quand on se déplace en portant un objet, l'objet ne change pas de position comme le héros : il reste à sa place de départ.
   → #16. L'objet doit rester au-dessus de la tête du héros : à corriger.
   → 14/12 : pas réglé, l'objet porté ne se tourne avec le héros que vers la gauche et le bas. À corriger pour le haut et la droite.
+  → 14/12 (nuit) : filmé dans les 4 sens, l'objet suit bien le héros. Mais il n'a qu'un seul dessin, de face, que le jeu retourne vers la gauche : vers le haut et la droite, il ne change pas. Il faut choisir (#16, journal du site Équipe).
 
 - 💬 Ressenti **MOUVEMENT** (v0.1.4 (mise à jour 82)) *(ton rapport du site, 10/12 23:46)* <!-- site:mon-rapport-1796942817996 -->
   - *Texte* : À l'arrêt, un appui court sur ZQSD fait déjà marcher le héros : pas pratique, par exemple pour choisir où poser un objet porté. Un appui court devrait seulement le tourner, et un appui un peu plus long le faire marcher.
@@ -143,6 +145,7 @@
   - ![capture_1796938472982.png](/_blob/8be981db04bc739b92d341e68ca246f3)
   → #14. Je regarde ta capture avec la grille des cases avant de corriger (ombre ou position trop haute).
   → 14/12 : pas réglé, la grande pierre de « Pousser / porter » est à revoir.
+  → 14/12 (nuit) : corrigé. Son ombre se plaçait sous le petit caillou devant elle ; elle est maintenant sous la pierre, et plus large. À vérifier.
 
 - 🐞 Bug **Endurance** (🟠, À chaque fois, v0.1.4 (mise à jour 82)) *(ton rapport du site, 10/12 22:20)* <!-- site:mon-rapport-1796937658113 -->
   - *Ce que j'ai fait* : Je cours, j'appuie puis je lâche : arrive au hasard.
@@ -157,6 +160,7 @@
   - *Texte* : Fermer le menu Tab (inventaire) au deuxième appui : c'est mieux, car les autres onglets ont déjà leur accès rapide.
   → 💡#11. Bonne idée : Tab ouvre, Tab ferme.
   → 14/12 : rouvert. Tab ferme bien le menu ; il reste à pouvoir changer d'onglet en cliquant dessus.
+  → 14/12 (nuit) : corrigé. Depuis l'onglet Sac, le clic n'arrivait pas aux onglets. À vérifier.
 
 - 💬 Ressenti **MENU TAB** (v0.1.4 (mise à jour 82)) *(ton rapport du site, 10/12 22:03)* <!-- site:mon-rapport-1796936580837 -->
   - *Texte* : Le menu n'est pas adapté à tout l'espace libre : l'agrandir permettra aussi d'afficher plus de choses.

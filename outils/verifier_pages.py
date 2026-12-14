@@ -16,6 +16,7 @@ NAVIGATEURS = [                                                    # Chrome d'ab
 PAGES = [
     ("TABLEAU_EQUIPE.html", ['id="cartes"><article', 'id="ml-formulaire"']),   # Cartes des testeurs + onglet « Mes rapports » local.
     ("outils/equipe_site/index.html", ['id="cartes"><article']),                # Le site d'Issouf : cartes des testeurs.
+    ("outils/suivi_site/index.html", ['id="etapes"><details']),                 # Le site de suivi : feuille de route construite.
 ]
 
 

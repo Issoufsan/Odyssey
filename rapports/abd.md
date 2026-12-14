@@ -1,7 +1,7 @@
 # Rapport de Abd — Odyssey
 
 <!-- DÉBUT : CE QUE TU DOIS TESTER (écrit par l'équipe, ne pas modifier) -->
-<!-- reponses:4 (compteur de l'équipe, ne pas modifier) -->
+<!-- reponses:5 (compteur de l'équipe, ne pas modifier) -->
 ## 🎯 Ce que tu dois tester
 
 **Nouveau dans cette version (version du 14/12) :**
@@ -26,6 +26,7 @@ Il y a un léger décalage lorsque je relâche le bouton pour avancer : le perso
 
 Le systeme de puissance est à revoir car je suis niveau 1 et je peux battre un monstre de niveau 2 en quelques coups
 → **#8** : merci, bonne remarque. Dans les bacs à sable de combat, le héros d'essai a la force d'un niveau 5 pour tester vite, et les premiers monstres sont faibles exprès. L'équilibre des combats n'est pas encore réglé : ta remarque est notée, la réponse arrivera ici.
+→ 14/12 : ticket fermé. Dans les bacs à sable de combat, le héros d'essai aura bientôt la force de son vrai niveau, pour que les combats se testent comme dans le vrai jeu. L'équilibrage complet viendra avec les combats de la Crypte. Merci Abd !
 → (10/12) Décidé : gardé pour plus tard, avec l'équilibrage complet des combats. Ta remarque reste notée.
 
 <!-- DÉBUT : TES ANCIENS RAPPORTS (déjà traités, ne pas modifier) -->

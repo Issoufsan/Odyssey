@@ -151,7 +151,7 @@ details.anciennes{margin-top:8px}details.anciennes>summary{cursor:pointer;color:
 .longue .groupe{font-size:12px;color:var(--doux)}
 .longue h3{margin:22px 0 8px}
 .chercher{font:inherit;font-size:16px;min-height:44px;width:100%;max-width:900px;padding:8px 10px;margin:0 0 12px;background:var(--case);color:var(--ink);border:2px solid var(--bord);border-radius:8px}
-.bacs{display:flex;flex-direction:column;gap:6px;max-width:900px}   /* ④ Bacs à sable. */
+.bacs{display:flex;flex-direction:column;gap:6px;max-width:900px}   /* ③ Bacs à sable. */
 details.pli>summary{cursor:pointer;list-style:none}details.pli>summary::-webkit-details-marker{display:none}
 details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]>summary h2::after{content:' ▾'}
 @media(max-width:800px){.deux{grid-template-columns:minmax(0,1fr)}.echelle{grid-template-columns:repeat(2,minmax(0,1fr))}.marche{border-radius:8px;border-bottom:1px solid var(--bord);min-height:0!important}.detail{border-radius:10px;margin-top:10px}}
@@ -198,7 +198,7 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 </section>
 <section class="vue band" id="v-route">
 <h2>Feuille de route</h2>
-<p class="lecture">En 3 parties : <a href="#r-etapes">① ce qui est prévu, dans l'ordre</a> (la 1re étape = celle en cours) · <a href="#r-idees">② les idées</a> · <a href="#panneau">③ les décisions en un clic</a>. Touche une ligne pour la lire, la commenter ou décider (monter, mettre en pause…). Claude lit tout à sa séance suivante.</p>
+<p class="lecture">En 4 parties : <a href="#r-etapes">① ce qui est prévu, dans l'ordre</a> (1 = en cours, 2 = la suivante) · <a href="#r-idees">② les idées</a> · <a href="#r-bacs">③ les bacs à sable</a> · <a href="#panneau">④ les décisions en un clic</a>. Touche une ligne pour la lire, la commenter ou décider (monter, mettre en pause…). Claude lit tout à sa séance suivante.</p>
 <div id="importants"></div>
 <form class="ajout" id="f-ajout" data-cle="ajout" data-titre="Nouvelle idée">
 <h3>Ajouter une idée ou une demande</h3>
@@ -206,7 +206,17 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 <div class="rang"><button class="bouton or" type="submit">Envoyer</button><span class="etat"></span></div>
 <div class="notes"></div>
 </form>
-<h3>③ Décisions en un clic</h3>
+<div class="tete-liste" id="r-etapes"><h3>① Prochaines étapes</h3><button type="button" class="bouton" data-tout="etapes">Tout ouvrir</button></div>
+<p class="lecture" style="margin:0 0 6px"><strong>On les fait dans l'ordre des numéros</strong>, et Claude utilise les mêmes numéros dans le chat. Une étape finie descend dans « Étapes terminées » et les autres avancent d'une place. Chaque ligne dit son type : 🎮 jeu, 🌐 sites, 🗂️ organisation (équipe, outils). Une seule liste, car tout se fait avec le même temps ; les boutons montrent un seul type. « ▶ Faire maintenant » = ta priorité : Claude te la rappelle au début de chaque séance, avec la sienne. Claude range les étapes selon la priorité et ce qu'il recommande (la raison est dans chaque ligne) ; tu peux changer l'ordre avec Monter et Descendre.</p>
+<div class="filtres-site" id="filtre-type"></div>
+<div class="liste" id="etapes"></div>
+<details class="el fait" id="bloc-terminees" style="margin-top:10px"><summary id="titre-terminees"></summary><div class="corps liste" id="terminees"></div></details>
+<div class="tete-liste" id="r-idees" style="margin-top:28px"><h3>② Idées</h3><button type="button" class="bouton" data-tout="idees">Tout ouvrir</button></div>
+<div class="liste" id="idees"></div>
+<div class="tete-liste" id="r-bacs" style="margin-top:28px"><h3>③ Bacs à sable</h3></div>
+<p class="lecture">🧪 En essai = relié au village d'essai (F2). ✅ Fini = la fonction est dans le vrai jeu : le bac sort du village d'essai mais reste ouvrable (touche F ou terminal « aller ») pour revérifier un bug ; ses tests restent. 🗑️ Retiré = effacé, quand le vrai jeu et ses tests couvrent tout. La zone de test des testeurs suit son bac.</p>
+<div class="bacs liste" id="bacs"></div>
+<h3 style="margin-top:28px">④ Décisions en un clic</h3>
 <p class="lecture">Chaque bouton envoie ta décision : Claude l'applique à sa prochaine séance (rien à écrire dans le chat).</p>
 <div class="panneau" id="panneau">
 <div data-cle="acces"><h4>Accorder l'accès</h4>
@@ -217,15 +227,6 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 <p>Donner tout de suite la dernière version vérifiée aux testeurs.</p>
 <button type="button" class="bouton or" id="b-maj" data-confirmer>Mettre à jour les testeurs maintenant</button><p class="attente"></p><span class="etat"></span></div>
 </div>
-<div class="tete-liste" id="r-etapes"><h3>① Prochaines étapes</h3><button type="button" class="bouton" data-tout="etapes">Tout ouvrir</button></div>
-<p class="lecture" style="margin:0 0 6px">Chaque ligne dit son type : 🎮 jeu, 🌐 sites, 🗂️ organisation (équipe, outils). Une seule liste, car tout se fait avec le même temps ; les boutons montrent un seul type. « ▶ Faire maintenant » = ta priorité : Claude te la rappelle au début de chaque séance, avec la sienne.</p>
-<div class="filtres-site" id="filtre-type"></div>
-<div class="liste" id="etapes"></div>
-<div class="tete-liste" id="r-idees" style="margin-top:28px"><h3>② Idées</h3><button type="button" class="bouton" data-tout="idees">Tout ouvrir</button></div>
-<div class="liste" id="idees"></div>
-<div class="tete-liste" id="r-bacs" style="margin-top:28px"><h3>④ Bacs à sable</h3></div>
-<p class="lecture">🧪 En essai = relié au village d'essai (F2). ✅ Fini = la fonction est dans le vrai jeu : le bac sort du village d'essai mais reste ouvrable (touche F ou terminal « aller ») pour revérifier un bug ; ses tests restent. 🗑️ Retiré = effacé, quand le vrai jeu et ses tests couvrent tout. La zone de test des testeurs suit son bac.</p>
-<div class="bacs liste" id="bacs"></div>
 </section>
 <section class="vue band" id="v-histoire">
 <h2>Histoire et PNJ</h2>
@@ -335,7 +336,11 @@ const zoneCommentaire = (cle, titre) => `<div class="notes" data-notes="${esc(cl
   <div class="rang" style="margin-top:6px"><button type="button" class="bouton" data-ouvre="${esc(cle)}">Commenter</button></div>
   <form class="ecrire" data-cle="${esc(cle)}" data-titre="${esc(titre)}" hidden><textarea aria-label="Ton commentaire"></textarea>
   <div class="rang"><button class="bouton or" type="submit">Envoyer</button><span class="etat"></span></div></form>`;
-const titreCourt = html => { const t = document.createElement('div'); t.innerHTML = html; return t.textContent.trim().slice(0, 80); };
+const titreCourt = html => {   // Renvoie le titre court d'un élément (1re balise strong ou 80 lettres).
+  const t = document.createElement('div'); t.innerHTML = html;   // Lit le HTML dans un bloc temporaire.
+  const s = t.querySelector('strong');   // Cherche la première balise strong.
+  return s ? s.textContent.trim().replace(/:$/, '').trim() : t.textContent.trim().slice(0, 80);   // Sans deux-points final, sinon 80 lettres.
+};
 // Les boutons de décision : [action, texte du bouton] pour les étapes, puis pour les idées.
 const ACTIONS = {   // Les boutons de décision : [action, texte du bouton].
   etape: [['monter', '⬆ Monter'], ['descendre', '⬇ Descendre'], ['pause', '⏸️ Mettre en pause'], ['maintenant', '▶ Faire maintenant']],   // Pour une étape.
@@ -346,13 +351,16 @@ const zoneDecision = (type, el) => `<form class="decider" data-type="${type}" da
   <div class="rang">${ACTIONS[type].map(([a, t]) => `<button type="submit" class="bouton" value="${a}">${t}</button>`).join('')}</div>
   <p class="attente" data-attente="${esc(el.cle)}"></p><span class="etat"></span></form>`;
 const TYPES = {jeu: '🎮 Jeu', sites: '🌐 Sites', orga: '🗂️ Orga'};   // Le type de chaque étape ou idée (11/12).
+const PRIORITES = {haute: '🔺 haute', moyenne: '🔸 moyenne', basse: '🔹 basse'};   // Étiquettes de priorité des étapes.
 const dessinerListe = (id, type, liste) => {   // Dessine une liste repliée (étapes ou idées).
   document.getElementById(id).innerHTML = liste.length ? liste.map(el =>   // Une ligne repliée par élément, ou « Rien ».
-    `<details class="el ${el.etat}" data-cle="${esc(el.cle)}"><summary><span class="num">${type === 'etape' ? el.numero + '.' : '💡'}</span><span>${esc(titreCourt(el.html))} <span class="type">${TYPES[el.type] || ''}</span></span><span class="badge" data-badge="${esc(el.cle)}" hidden>⏳ en attente</span></summary>
-    <div class="corps"><div>${el.html}</div>${zoneDecision(type, el)}${zoneCommentaire(el.cle, titreCourt(el.html))}</div></details>`).join('') : '<p class="vide">Rien pour l\'instant.</p>';
+    `<details class="el ${el.etat}" data-cle="${esc(el.cle)}"><summary><span class="num">${type === 'etape' ? el.numero + '.' : type === 'finie' ? '✅' : '💡'}</span><span>${esc(titreCourt(el.html))} <span class="type">${TYPES[el.type] || ''}</span>${type === 'etape' && el.priorite ? ` <span class="type" title="Priorité ${esc(el.priorite)}">${PRIORITES[el.priorite] || ''}</span>` : ''}</span><span class="badge" data-badge="${esc(el.cle)}" hidden>⏳ en attente</span></summary>
+    <div class="corps"><div>${el.html}</div>${ACTIONS[type] ? zoneDecision(type, el) : ''}${zoneCommentaire(el.cle, titreCourt(el.html))}</div></details>`).join('') : '<p class="vide">Rien pour l\'instant.</p>';
 };
 dessinerListe('etapes', 'etape', D.route.etapes);   // Les étapes.
-document.querySelector('#etapes > details.el')?.querySelector('summary .num')?.insertAdjacentHTML('afterend', '<span class="badge">▶ en cours</span>');   // La 1re étape : celle en cours.
+document.querySelectorAll('#etapes > details.el').forEach((d, i) => { if (i < 2) d.querySelector('summary .num + span').insertAdjacentHTML('beforeend', ` <span class="badge">${i ? '⏭️ la suivante' : '▶ en cours'}</span>`); });   // La 1re : en cours ; la 2e : la suivante (14/12).
+dessinerListe('terminees', 'finie', D.route.terminees);   // Les étapes terminées, repliées (14/12).
+document.getElementById('titre-terminees').textContent = '✅ Étapes terminées (' + D.route.terminees.length + ')';   // Leur nombre.
 document.getElementById('importants').innerHTML = (D.route.importants || []).length ? `<div class="ajout" style="border-color:var(--or2)"><h3>⭐ Tes notes importantes (#*)</h3><ul>${D.route.importants.map(t => `<li>${t}</li>`).join('')}</ul></div>` : '';   // Les « #* » en tête.
 dessinerListe('idees', 'idee', D.route.idees);   // Les idées.
 // Filtre par type (11/12) : cache les lignes des autres types, dans les étapes et les idées.
@@ -364,7 +372,7 @@ const dessinerFiltreType = choisi => {
 };
 filtreType.addEventListener('click', e => { const b = e.target.closest('button'); if (b) dessinerFiltreType(b.dataset.type); });
 dessinerFiltreType('tout');
-// ④ Bacs à sable (11/12) : une ligne repliée par bac, avec ses boutons de décision.
+// ③ Bacs à sable (11/12) : une ligne repliée par bac, avec ses boutons de décision.
 const ACTIONS_BAC = [['essai', '🧪 En essai'], ['fini', '✅ Fini'], ['retirer', '🗑️ Retirer']];
 document.getElementById('bacs').innerHTML = D.bacs.map(b => `<details class="el" data-cle="${esc(b.cle)}"><summary><span class="num">${esc(b.etat.split(' ')[0])}</span><span>${esc(b.nom)} <span class="type">${esc(b.acces)}</span></span><span class="badge" data-badge="${esc(b.cle)}" hidden>⏳ en attente</span></summary>
   <div class="corps"><div>${esc(b.quoi)} · état : ${esc(b.etat)}</div><form class="decider" data-type="bac" data-element="${esc(b.cle)}" data-numero="0" data-nom="${esc(b.nom)}">

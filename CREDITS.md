@@ -61,6 +61,7 @@ Autres crédits (décors, bâtiments, armes...) : voir `assets/CREDITS.txt` et l
 
 Kenney (Interface Sounds, UI sound effects, Music jingles, RPG Audio), rubberduck (80 CC0 RPG SFX, 100 CC0 SFX 1 et 2, metal and wood, water/splash/slime, SFX loops), artisticdude (RPG Sound Pack, Goblins, Freeze Spell), Ogrebane (Monster SFX), Cici Fyre (RPG Voice Starter Pack), TinyWorlds, Fantozzi, Corsica_S, HaelDB (pas), qubodup (portes, métal), JaggedStone (donjon, sorts), Ylmir (pluie), IgnasD (vent, miaou), Wolfgang_ (grillons), independent.nu ljudbank (boucles fantomatiques), AntumDeluge (feu, mouton), PagDev (cheminée), VishwaJai et themightyglider (forge), Kerzoven (chat), isaiah658 (oiseaux).
 
+- `decors/caisses_empilees.png` : tas de caisses recomposé à partir des caisses de la ferme de Daniel Eddeland (daneeklu), même licence que l'original.
 ## Grande collecte de graphismes LPC (2026-12-05) : ville, intérieurs, nature, donjons, monstres, PNJ
 
 - **Dossiers** : `assets/graphismes/lpc/<catégorie>/<pack>/` ; chaque pack a son `CREDITS.txt` (titre, auteurs, licences, lien) et souvent le fichier de crédits d'origine de l'auteur (à garder).

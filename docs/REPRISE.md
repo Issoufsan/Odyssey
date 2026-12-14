@@ -1,5 +1,9 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **14/12 23 h 10 (étape « Corriger 4 bugs » FAITE)** : #14, #35, #11 corrigés (🔍) ; #16 ✋ (A : dessins de côté et de dos ; B : laisser). MODE AUTO supprimé partout. Feuille de route : étapes 1 à N dans l'ordre, avec priorité, MÊMES numéros dans le chat. #8 fermé. Gemini PRINCIPAL ~98 % (remise 21/12 vers 16 h).
+  **Attend Issouf** : choix de « La route du jeu » (A, B ou C, site des choix) ; #16 ; vérifier #14, #35, #11 ; fenêtre du niveau avant le Système ; liste des versions ; accord pour retirer les zones des testeurs.
+  **Ensuite** : étape 1 = nouvelles maquettes (points de force et style des menus, combat bandeau + losange, plan de Valcreux, ponts), puis étape 2 = la route du jeu.
+
 - **14/12 22 h 10 (MODE DUO, ÉTAPE 1 FAITE, enregistrée)** : les 29 notes des 3 sites sont traitées et répondues (DECISIONS, 14/12 nuit). 13 tickets fermés ; remis à faire : #11 (souris sur les onglets), #14, #16, #29 ; nouveaux : #33 coffre, #34 menu du sac qui bouge, #35 caisses, #36 ponts. Page « Bugs et idées » supprimée du site des choix : tout est dans le journal du site Équipe (boutons rapides). Gemini PRINCIPAL 99 % (remise 21/12 vers 16 h).
   **Ensuite** (détail : OBJECTIF_V1) : étape 2 = bugs #16 #14 #35 #11 (Sonnet, `odyssey-dev`) ; étape 3 = maquettes (points de force et style des menus, combat, plan de Valcreux, ponts) ; puis coder sac A, journal, ennemis, dormir.
   **Attend Issouf** : fenêtre du niveau avant le Système (site des choix, « Style des menus ») ; vérifier #18 et #28 ; nouvelle liste des versions (site Odyssey) ; son accord pour retirer toutes les zones des testeurs.

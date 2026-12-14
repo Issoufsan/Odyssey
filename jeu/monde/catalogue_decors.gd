@@ -37,6 +37,7 @@ const AK := "res://assets/graphismes/lpc/batiments/atlas_divers/ak's_assets_0.pn
 const PANNEAUX := "res://assets/graphismes/lpc/batiments/panneaux_tombes_epouvantail/signpost-outsidestuff_0.png"  # Panneaux, épouvantail, linge.
 const VILLE := "res://assets/graphismes/lpc/batiments/ville_exterieur/LPC_city_outside_1/LPC_city_outside/city_outside.png"  # Puits, lampadaire, étals.
 const DOSSIER_FERME := "res://assets/graphismes/lpc/divers/ferme_magie_interface/submission_daneeklu/submission_daneeklu/tilesets/"  # La ferme.
+const CAISSES_EMPILEES := "res://assets/graphismes/lpc/decors/caisses_empilees.png"          # Le tas de 3 caisses (refait avec les caisses de la ferme, #35).
 const FERME := DOSSIER_FERME + "farming_fishing.png"                                        # Sacs, bois, enclume, caisses de légumes.
 const PLANTES := DOSSIER_FERME + "plants.png"                                               # Les légumes du potager.
 const CLOTURE := DOSSIER_FERME + "fence.png"                                                # Clôture en rondins.
@@ -111,7 +112,7 @@ const DECORS := {
 	"souche_petite": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(740, 582, 25, 19)},  # Petite souche.
 	"rondins": {"categorie": "vegetation", "image": MENUISIER, "region": Rect2(1, 388, 30, 24), "ombre": true},  # Deux rondins couchés (en biais : ombre de leur forme, pas une tache plate qui les ferait flotter).
 	"tas_de_rondins": {"categorie": "vegetation", "image": MENUISIER, "region": Rect2(70, 385, 53, 28), "cases": DEUX, "ombre": true},  # Tas de rondins (2 cases ; en biais : ombre de sa forme).
-	"rocher": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(834, 803, 28, 27),    # Rocher gris moyen.
+	"rocher": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(834, 803, 28, 27), "ombre_large": 1.25,    # Rocher gris moyen.
 		"variantes": [Rect2(930, 846, 29, 44)]},                                                  # Variante 1 : rocher dressé.
 	"rocher_gros": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(866, 753, 61, 43),  # Gros rocher gris (2 cases).
 		"variantes": [Rect2(866, 852, 58, 41)], "cases": DEUX},                                   # Variante 1 : rocher plat.
@@ -132,8 +133,7 @@ const DECORS := {
 	"tonneaux": {"categorie": "village", "image": BASE, "region": Rect2(608, 514, 48, 61), "cases": DEUX},  # Trois tonneaux entassés.
 	"seau": {"categorie": "village", "image": BASE, "region": Rect2(485, 453, 21, 24)},           # Un seau d'eau.
 	"caisse": {"categorie": "village", "image": FERME, "region": Rect2(160, 262, 32, 36)},        # Une caisse en bois.
-	"caisses": {"categorie": "village", "image": FERME, "region": Rect2(160, 262, 64, 36), "cases": DEUX,  # Deux caisses côte à côte...
-		"calques": [{"region": Rect2(160, 262, 32, 36), "position": Vector2(16, -20)}]},          # ... et une 3e posée dessus (avant : une caisse flottait, on passait « sous la table », rapport du 12/12).
+	"caisses": {"categorie": "village", "image": CAISSES_EMPILEES, "region": Rect2(0, 0, 62, 65), "cases": DEUX, "haut": true, "pied": 36},  # (le haut s'efface si on est derrière) Deux caisses côte à côte et une 3e bien POSÉE dessus (dessin refait : avant, la 3e flottait, puis chevauchait les deux autres, #35).
 	"caisses_cerclees": {"categorie": "village", "image": BASE, "region": Rect2(672, 544, 64, 64), "cases": DEUX},  # Grosses caisses cerclées de fer.
 	"coffre": {"categorie": "village", "image": BASE, "region": Rect2(608, 584, 32, 24)},         # Un coffre bas.
 	"sac": {"categorie": "village", "image": FERME, "region": Rect2(0, 81, 32, 31),               # Un sac de toile.

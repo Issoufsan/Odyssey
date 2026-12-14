@@ -82,6 +82,49 @@ func test_clic_sur_un_onglet() -> void:
 	arbre().paused = false
 
 
+# #11 : un VRAI clic de souris (mouvement, appui, relâchement envoyés à la fenêtre) sur un onglet de la bande y mène,
+# depuis chaque onglet (et pas seulement l'appel de la fonction).
+func test_vrai_clic_sur_un_onglet() -> void:
+	var monde := Node.new()
+	lanceur.add_child(monde)
+	for depart in [GrandMenu.SAC, GrandMenu.HEROS, GrandMenu.JOURNAL]:
+		for cible in [GrandMenu.SAC, GrandMenu.HEROS, GrandMenu.JOURNAL]:
+			if cible == depart:
+				continue
+			var fenetre: Node = GrandMenu.ouvrir_onglet(monde, depart)
+			await _images()
+			var bouton := fenetre.get_node("BandeOnglets/Onglet%d" % cible) as Button
+			var centre := bouton.get_global_rect().get_center()  # Le milieu de l'onglet, à l'écran.
+			_souris(centre, false)                               # La souris arrive sur l'onglet...
+			_souris(centre, true)                                # ... appuie...
+			_souris(centre, false, true)                         # ... et relâche.
+			await _images()
+			var attendu := [0, 0, 0]
+			attendu[cible] = 1
+			egal(_ouvertes(), attendu, "Un vrai clic sur l'onglet %d (depuis %d) ne change pas d'onglet" % [cible, depart])
+			_touche(KEY_TAB)                                     # (ménage : Tab ferme)
+			await _images()
+	arbre().paused = false
+
+
+# Envoie un événement de souris « pour de vrai » : sans appui = déplacement ; appui ; ou relâchement.
+func _souris(position: Vector2, appui: bool, relache := false) -> void:
+	var ev: InputEvent
+	if appui or relache:
+		var clic := InputEventMouseButton.new()
+		clic.button_index = MOUSE_BUTTON_LEFT
+		clic.pressed = appui
+		clic.position = position
+		clic.global_position = position
+		ev = clic
+	else:
+		var mouvement := InputEventMouseMotion.new()
+		mouvement.position = position
+		mouvement.global_position = position
+		ev = mouvement
+	lanceur.get_viewport().push_input(ev)
+
+
 # Un coffre ou le sac « donner à… » ne sont pas le grand menu : pas de bande, et Tab ne mène pas ailleurs.
 func test_sac_pour_donner_sans_onglets() -> void:
 	var monde := Node.new()

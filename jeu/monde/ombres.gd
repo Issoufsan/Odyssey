@@ -304,10 +304,42 @@ func _contact_decor(d: Decor, planches := {}) -> Dictionary:
 	var region := CatalogueDecors.region_de(d.type, d.variante)  # Le rectangle de son dessin.
 	var coin := d.coin_dessin(region)                            # Son coin haut-gauche (depuis la position).
 	var plein := partie_visible(d.fiche["image"], region, planches)        # Ce qu'on voit vraiment (certains dessins ont des lignes vides en bas).
-	var largeur := plein.size.x * CONTACT_LARGEUR
+	var largeur := plein.size.x * float(d.fiche.get("ombre_large", CONTACT_LARGEUR))   # (un rocher bombé : une ombre plus large que lui, sinon elle est cachée, #14)
 	var hauteur := minf(largeur * CONTACT_HAUTEUR, CONTACT_HAUTEUR_MAX)
-	var centre := d.position + coin + Vector2(plein.position.x + plein.size.x / 2.0, plein.end.y + CONTACT_DEPASSE - hauteur / 2.0)   # Collée au pied : elle ne dépasse que de 3 px.
+	var bas := bas_du_corps(d.fiche["image"], region, planches)   # Le bas du CORPS de l'objet (sans un petit caillou qui dépasse dessous, #14).
+	var centre := d.position + coin + Vector2(plein.position.x + plein.size.x / 2.0, bas + CONTACT_DEPASSE - hauteur / 2.0)   # Collée au pied : elle ne dépasse que de 3 px.
 	return {"centre": centre, "largeur": largeur, "noeud": d, "base": d.position}
+
+
+const CAILLOU_LARGEUR := 0.4          # Une rangée du bas plus étroite que 40 % de l'objet = un petit morceau qui dépasse (caillou, brindille).
+const CAILLOU_HAUTEUR_MAX := 6        # ... et il ne compte que s'il fait 6 px de haut au plus (un pied de panneau, lui, reste le pied).
+
+# Le bas du CORPS d'un dessin (en px depuis le haut du morceau) : le bas de ce qu'on voit, sans un petit caillou posé devant
+# (la grande pierre avait son ombre sous le caillou et paraissait flotter, #14). Un pied long et fin (poteau) reste le pied.
+static func bas_du_corps(chemin: String, region: Rect2, planches := {}) -> float:
+	var plein := partie_visible(chemin, region, planches)        # Ce qu'on voit.
+	if not planches.has(chemin):                                 # (planche pas encore lue)
+		planches[chemin] = _lire_planche(chemin)
+	var planche: Image = planches[chemin]
+	if planche == null:                                          # Image illisible (tests sans écran) : le bas de ce qu'on voit.
+		return plein.end.y
+	var bas := int(plein.end.y)                                  # On remonte depuis la dernière rangée...
+	var saute := 0
+	while bas > plein.position.y + 1 and saute < CAILLOU_HAUTEUR_MAX and _largeur_rangee(planche, region, bas - 1) < plein.size.x * CAILLOU_LARGEUR:
+		bas -= 1                                                 #   ... tant qu'elle est trop étroite.
+		saute += 1
+	if bas > plein.position.y + 1 and _largeur_rangee(planche, region, bas - 1) < plein.size.x * CAILLOU_LARGEUR:   # Encore étroit après 6 rangées : un vrai pied.
+		return plein.end.y
+	return float(bas)
+
+
+# Le nombre de pixels dessinés dans une rangée (y depuis le haut du morceau).
+static func _largeur_rangee(planche: Image, region: Rect2, y: int) -> int:
+	var n := 0
+	for x in int(region.size.x):
+		if planche.get_pixel(int(region.position.x) + x, int(region.position.y) + y).a > 0.0:
+			n += 1
+	return n
 
 
 static var _parties_visibles := {}                               # « planche|rectangle » -> la partie dessinée (mesurée une seule fois).

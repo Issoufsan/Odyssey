@@ -867,6 +867,8 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseButton:                           # LA SOURIS :
+		if GrandMenu.sur_la_bande(self, event.position):         #   Sur un onglet du haut : on laisse le bouton recevoir le clic (#11),
+			return                                               #   sinon cette fenêtre l'avalait et on ne pouvait pas changer d'onglet.
 		var sous := case_sous(event.position)
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:

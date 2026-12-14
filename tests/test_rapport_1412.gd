@@ -115,6 +115,69 @@ func test_porter_fatigue_et_suit() -> void:
 	_lacher_tout()
 
 
+# #16 : l'objet porté suit le héros et se tourne avec lui dans les QUATRE sens (haut, droite, bas, gauche), à l'arrêt comme en marchant,
+# et reste devant le héros, au-dessus de sa tête.
+func test_porter_dans_les_quatre_sens() -> void:
+	var h := _heros(Vector2i(8, 7))
+	var seau := ObjetMobile.poser_mobile(h.zone, "seau", Vector2i(8, 8), "portable", "Seau")
+	h.regard = Vector2i.DOWN
+	verifier(h.interagir(), "Il doit soulever le seau")
+	_vivre(h, 30)
+	verifier(h.pousser_porter.porte == seau, "Le seau doit être porté")
+	for sens in ["haut", "droite", "bas", "gauche", "haut", "gauche", "droite", "bas"]:
+		var direction: Vector2i = Heros.TOUCHES[sens]
+		_lacher_tout()
+		_vivre(h, 40)                                             # À l'arrêt...
+		Input.action_press(sens)                                  # ... un appui court : il se tourne seulement.
+		_vivre(h, 3)
+		Input.action_release(sens)
+		_vivre(h, 4)
+		egal(h.regard, direction, "%s : le héros doit se tourner" % sens)
+		_verifier_objet_porte(h, seau, "%s, à l'arrêt" % sens)
+		Input.action_press(sens)                                  # Puis il marche (touche gardée).
+		for i in 25:
+			h._process(IMAGE)
+			_verifier_objet_porte(h, seau, "%s, en marchant" % sens)
+	for paire in [["haut", "droite"], ["droite", "haut"], ["bas", "gauche"], ["gauche", "bas"]]:   # Il change de sens SANS s'arrêter.
+		_lacher_tout()
+		_vivre(h, 40)
+		Input.action_press(paire[0])
+		_vivre(h, 10)
+		Input.action_press(paire[1])
+		for i in 25:
+			h._process(IMAGE)
+			_verifier_objet_porte(h, seau, "%s puis %s, sans s'arrêter" % paire)
+	_lacher_tout()
+
+
+# L'objet porté est à sa place : au-dessus de la tête, un peu vers l'avant, tourné comme le héros, DEVANT lui (jamais caché derrière).
+func _verifier_objet_porte(h: Heros, objet: ObjetMobile, quand: String) -> void:
+	var p := objet.position
+	verifier(absf(p.x - (-16.0 + 2.0 * h.regard.x)) < 0.01, "%s : l'objet doit suivre le héros côté droite/gauche (x = %s)" % [quand, p.x])
+	verifier(p.y <= PousserPorter.HAUT_PORTE and p.y >= PousserPorter.HAUT_PORTE - 2.0, "%s : l'objet doit rester au-dessus de la tête (y = %s)" % [quand, p.y])
+	egal(objet.dessin.flip_h, h.regard == Vector2i.LEFT, "%s : l'objet doit se tourner avec le héros" % quand)
+	verifier(objet.z_index >= 0, "%s : l'objet ne doit pas passer derrière le héros" % quand)
+	verifier(objet.get_parent() == h, "%s : l'objet est dans les bras du héros" % quand)
+
+
+# #35 : le tas de caisses est UN dessin où la caisse du haut est POSÉE sur celles du bas (avant : elle flottait, puis chevauchait les autres).
+# Règle : dans le dessin, un bord du bas (pixel plein sans rien dessous) n'existe qu'au sol, dans les derniers pixels (les pieds).
+func test_tas_de_caisses_pose() -> void:
+	var fiche: Dictionary = CatalogueDecors.fiche("caisses")
+	verifier(fiche.get("calques", []).is_empty(), "Le tas de caisses est un seul dessin (pas une caisse collée par-dessus)")
+	var region: Rect2 = CatalogueDecors.region_de("caisses", 0)
+	var image := (load(fiche["image"]) as Texture2D).get_image()
+	var flottantes := 0
+	for x in int(region.size.x):
+		for y in int(region.size.y) - 8:                         # (les 8 derniers pixels = les pieds : ils touchent le sol)
+			var plein := image.get_pixel(int(region.position.x) + x, int(region.position.y) + y).a > 0.0
+			var dessous := image.get_pixel(int(region.position.x) + x, int(region.position.y) + y + 1).a > 0.0
+			if plein and not dessous:
+				flottantes += 1
+	egal(flottantes, 0, "Une caisse du tas flotte : un bord du bas sans rien dessous")
+	verifier(region.size.y > 40.0, "Le tas fait bien deux caisses de haut")
+
+
 # #18 : « course infinie » restait allumée sans que rien ne le dise : le petit affichage le rappelle.
 func test_modes_de_test_visibles() -> void:
 	var avant := [TerminalDev.sprint_infini, TerminalDev.force_infinie, TerminalDev.invincible]
@@ -156,7 +219,7 @@ func test_animal_s_ecarte() -> void:
 
 # #14 : l'ombre de contact touche le VRAI bas du dessin et n'en dépasse que de quelques pixels.
 func test_ombre_collee_a_l_objet() -> void:
-	for type in ["sac", "seau", "banc", "caisse"]:
+	for type in ["sac", "seau", "banc", "caisse", "rocher"]:
 		var fiche: Dictionary = CatalogueDecors.fiche(type)
 		var region := CatalogueDecors.region_de(type, 0)
 		var plein := Ombres.partie_visible(fiche["image"], region)
@@ -164,8 +227,16 @@ func test_ombre_collee_a_l_objet() -> void:
 		var d := Decor.poser(z, type, Vector2i(5, 5), 0)
 		var c: Dictionary = Ombres.new()._contact_decor(d)
 		var haut: float = c["centre"].y - minf(c["largeur"] * Ombres.CONTACT_HAUTEUR, Ombres.CONTACT_HAUTEUR_MAX) / 2.0
-		var bas_dessin: float = d.position.y + d.coin_dessin(region).y + plein.end.y
+		var bas_dessin: float = d.position.y + d.coin_dessin(region).y + Ombres.bas_du_corps(fiche["image"], region)   # (le bas du corps : sans un caillou qui dépasse)
 		verifier(haut < bas_dessin, "%s : l'ombre doit commencer derrière l'objet, pas dessous" % type)
+		verifier(plein.end.y - Ombres.bas_du_corps(fiche["image"], region) <= Ombres.CAILLOU_HAUTEUR_MAX, "%s : le corps ne peut pas être plus haut que le bas du dessin de plus d'un caillou" % type)
+	# La grande pierre : le petit caillou devant elle (5 rangées) ne doit pas décider du pied ; un pied long (panneau) reste le pied.
+	var pierre: Dictionary = CatalogueDecors.fiche("rocher")
+	var region_pierre := CatalogueDecors.region_de("rocher", 0)
+	egal(Ombres.bas_du_corps(pierre["image"], region_pierre), 22.0, "Le pied de la pierre est le bas de son corps (rangée 21), pas son caillou")
+	var panneau: Dictionary = CatalogueDecors.fiche("panneau")
+	var region_panneau := CatalogueDecors.region_de("panneau", 0)
+	egal(Ombres.bas_du_corps(panneau["image"], region_panneau), Ombres.partie_visible(panneau["image"], region_panneau).end.y, "Un pied long et fin (poteau) reste le pied")
 
 
 # #6 : dans la liste (pancarte, juke-box), le choix avance à sa place ; la liste ne défile qu'au bord.
