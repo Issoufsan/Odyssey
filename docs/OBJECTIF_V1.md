@@ -138,10 +138,12 @@
 > 3. ✅ (14/12) Pouvoir plier « Ce qui t'attend ».
 > 4. « Citer » : plusieurs choses à la fois, avec une recherche ; recherche dans toutes les listes déroulantes longues, boutons pour les courtes.
 > 5. « Mes rapports » : titre choisi avec des boutons (Jeu / Site, puis une précision), mêmes mots en filtres.
-> 6. « Bugs et idées » déplacé dans le site Équipe ; texte de la priorité plus clair ; sur un ticket d'Issouf, seulement « Fermer » et « Pas réglé ».
+> 6. ✅ (14/12) « Bugs et idées » déplacé dans le site Équipe ; texte de la priorité plus clair ; sur un ticket d'Issouf, seulement « Fermer » et « Pas réglé ».
 > 7. Retirer « ③ Décisions en un clic » ; remettre et améliorer « Où en est Claude » ; réunir Décisions et Archives.
 > 🎮 ✅ **#6, pancarte des bacs à sable** (14/12) : le bac sélectionné reste à sa place dans la liste. À vérifier par Issouf.
-> 🖼️ ⬜ **Maquettes du 14/12** (site des choix, 7 pages : combat, ennemis, sac, style des menus, journal vide, place de Valcreux, dormir) : après les choix d'Issouf, les coder dans cet ordre : place de Valcreux, sac et menus, journal, combat, ennemis, dormir.
+> 🐞 ⬜ **Étape 2, bugs (Sonnet)** : #16 (l'objet porté ne se tourne que vers la gauche et le bas), #14 (grande pierre), #35 (caisses mal posées), #11 (changer d'onglet du menu avec la souris).
+> 🖼️ ⬜ **Étape 3, nouvelles maquettes (Opus)**, d'après les choix du 14/12 : points de force du sac et style des menus (#32, #34) ; combat, bandeau puis losange (#9) ; plan de Valcreux en plus grand ; ponts comparés aux autres jeux (#36). Liste affichée sur l'accueil du site des choix (`EN_PREPARATION` dans `fabriquer_choix.py`).
+> 🎮 ⬜ **Prêt à coder, choix faits** : sac A et coffres (#33, #29, #10 ; après la maquette des points de force), journal vide (#12), ennemis (#31), dormir B + C (#23).
 > 🗂️ ✅ **Site des testeurs** (11/12) : `EQUIPE.bat` ouvre leur tableau, avec l'onglet « Mes rapports » (Chrome / Edge). ⬜ Issouf le teste avec son compte testeur ; ⬜ puis annonce à tous (NOUVEAUTES.txt + version stable). ⬜ Notes `#*` épinglées sur les sites. Détail : `docs/DECISIONS.md` (11/12).
 > - **Jeu (idées, après la version)** : mini-jeu avec « pousser » (labyrinthe, puzzle) + portes et coffres à clé, au bac à sable.
 > 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).

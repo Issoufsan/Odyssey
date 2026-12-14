@@ -1,3 +1,4 @@
 [
-  {"site": "equipe", "urgence": 4, "nombre": 23, "texte": "réponse(s) de Claude à lire", "lien": "https://claude.ai/artifact/E5tYeLGVPT1y38VLJR1Vzs#mesrapports", "details": ["Tes 22 rapports du 12/12 (#19 à #32)", "Modifier ou supprimer tes réponses : quand et où c'est noté"]}
+  {"site": "choix", "urgence": 4, "nombre": 8, "texte": "réponse(s) de Claude à lire", "lien": "https://claude.ai/artifact/4feq7MSCFqXJjTCBcxVCqP", "details": ["Tes choix du 14/12 : combat, sac, menus, journal, ennemis, village, dormir, plus tard", "Une question : la fenêtre du héros avant le Système (page « Style des menus »)"]},
+  {"site": "equipe", "urgence": 4, "nombre": 3, "texte": "réponse(s) de Claude à lire", "lien": "https://claude.ai/artifact/E5tYeLGVPT1y38VLJR1Vzs#mesrapports", "details": ["Coffre (#33), menu du sac (#34), ponts (#36)"]}
 ]

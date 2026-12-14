@@ -162,7 +162,7 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 <header class="band haut">
 <div><h1>Odyssey</h1><p id="fabrique">Le site du jeu.</p></div>
 <nav aria-label="Rubriques">
-<a href="#jeu">État du jeu</a><a href="#route">Feuille de route</a><a href="#histoire">Histoire et PNJ</a><a href="#decisions">Décisions</a><a href="#archives">Archives</a><a class="lien" id="lien-choix" href="#">Choix →</a><a class="lien" id="lien-bugs" href="#">Bugs et idées →</a><a class="lien" id="lien-equipe" href="#" hidden>Équipe →</a>
+<a href="#jeu">État du jeu</a><a href="#route">Feuille de route</a><a href="#histoire">Histoire et PNJ</a><a href="#decisions">Décisions</a><a href="#archives">Archives</a><a class="lien" id="lien-choix" href="#">Choix →</a><a class="lien" id="lien-equipe" href="#" hidden>Équipe →</a>
 </nav>
 </header>
 <main>
@@ -254,7 +254,6 @@ const D = /*DONNEES*/null;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('fabrique').textContent = 'Le site du jeu. Mis à jour le ' + D.fabrique + '.';
 document.getElementById('lien-choix').href = D.choix;
-document.getElementById('lien-bugs').href = D.choix + '#bugs';
 if (D.equipe) { const e = document.getElementById('lien-equipe'); e.href = D.equipe; e.hidden = false; }
 
 // --- État du jeu ---

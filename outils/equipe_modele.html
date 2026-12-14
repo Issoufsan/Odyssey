@@ -118,6 +118,9 @@ form.decision input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)
 form.decision input:focus-visible,form.decision select:focus-visible{outline:3px solid var(--or2);outline-offset:2px} /* Contour doré au clavier. */
 form.decision textarea{min-height:60px} /* Commentaire : petit au départ. */
 .ticket-decision{border-top:1px solid var(--bord);padding-top:10px;margin-top:12px!important} /* Sous le détail d'un ticket. */
+.rapides{display:flex;flex-wrap:wrap;gap:8px}.rapides .bouton{min-height:44px}.rapides .bouton[aria-pressed=true]{background:var(--or);color:#1a1208;border-color:var(--or2)} /* Décision rapide. */
+.propose{border-left:4px solid var(--or);padding:4px 12px;background:#ffffff08;border-radius:6px}.propose p{margin:4px 0} /* Ce que Claude propose. */
+.autres-reglages>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--or2)} /* Les réglages rares, repliés. */
 .ticket-decision .rang label{flex:1 1 11em} /* Les listes du ticket côte à côte quand il y a la place. */
 #ajout-testeur form.decision{max-width:520px} /* Formulaire d'ajout pas trop large. */
 .jauge{display:block;height:12px;background:#0f0c16;border-radius:6px;overflow:hidden}.jauge i{display:block;height:100%;background:var(--vert)}
@@ -621,14 +624,32 @@ const ETATS_T = [["nouveau", "🆕 Nouveau"], ["decider", "✋ En attente de dé
   ["cote", "⏸️ Mis de côté"], ["refuse", "❌ Refusé"], ["pasbug", "🚫 Pas un bug"], ["doublon", "🔁 Doublon de #N"]];
 const nomZone = z => z.replace(/^[^\p{L}\p{N}]+/u, "").split(" (")[0].trim();   // « 🎒 Grand menu (Tab) : … » → « Grand menu ».
 const ZONES_T = [...new Set(["Tout le jeu", ...D.journal.map(r => r.zone).filter(Boolean), ...toutesZones.map(nomZone)])];   // Les zones qu'on peut choisir.
-const formTicket = r => `<form class="decision ticket-decision" data-type="ticket" data-num="${esc(r.num)}"><b>Décider de ce ticket</b>
-  <div class="rang"><label>État <select name="etat"><option value="">(ne pas changer)</option>${ETATS_T.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></label>
+// Les boutons rapides d'un ticket (14/12, ancienne page « Bugs et idées ») : [texte, code de l'état], selon où il en est.
+const rapides = r => {
+  if (averifier(r.etat)) return r.par === "Issouf" ? [["✅ Fermer", "ferme"], ["❌ Pas réglé", "afaire"]]   // Son propre ticket : 2 boutons suffisent.
+    : [["✅ Fermer, avis du testeur bienvenu", "ferme-avis"], ["✅ Fermer, sans attendre le testeur", "ferme"], ["❌ Pas réglé", "afaire"]];
+  if (/^✋/.test(r.etat)) return [...(r.lettres && r.lettres.length ? r.lettres.map(l => [l, "afaire"]) : [["✅ Oui", "afaire"], ["❌ Non", "refuse"]]), ["✏️ Oui, mais…", "afaire"], ["⏸️ Plus tard", "cote"]];
+  return groupe(r) === "ferme" ? [["↩️ Rouvrir", "afaire"]] : [["✅ Fermer", "ferme"], ["⏸️ Plus tard", "cote"]];
+};
+const formTicket = r => `<form class="decision ticket-decision" data-type="ticket" data-num="${esc(r.num)}"><b>Ta décision</b>
+  ${r.propose ? `<div class="propose">${r.propose.split("\n").filter(l => l.trim()).map(l => `<p>${esc(l)}</p>`).join("")}</div>` : ""}
+  <div class="rapides" role="group" aria-label="Ta décision">${rapides(r).map(([l, v]) => `<button type="button" class="bouton" data-rapide="${v}" data-choix="${esc(l)}" aria-pressed="false">${esc(l)}</button>`).join("")}</div>
+  <textarea name="commentaire" aria-label="Commentaire" placeholder="Ta remarque (facultatif)"></textarea>
+  <details class="autres-reglages"><summary>Gravité, ordre, zone, autre état</summary><div class="rang"><label>État <select name="etat"><option value="">(ne pas changer)</option>${ETATS_T.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></label>
   <label>Doublon de # <input name="doublon" inputmode="numeric" placeholder="seulement pour 🔁"></label>
-  <label>Gravité <select name="gravite"><option value="">(ne pas changer)</option>${GRAVITES.map(g => `<option value="${g[2]}">${g[2]} ${g[1]}</option>`).join("")}</select></label>
-  <label>Priorité <select name="priorite"><option value="">(ne pas changer)</option><option value="haute">⏫ À faire en premier</option><option value="normale">Normal</option><option value="basse">⏬ Après</option></select></label>
-  <label>Zone <select name="zone"><option value="">(ne pas changer)</option>${ZONES_T.map(z => `<option>${esc(z)}</option>`).join("")}</select></label></div>
-  <textarea name="commentaire" aria-label="Commentaire" placeholder="Commentaire (facultatif)"></textarea>
+  <label>Gravité (à quel point ça gêne) <select name="gravite"><option value="">(ne pas changer)</option>${GRAVITES.map(g => `<option value="${g[2]}">${g[2]} ${g[1]}</option>`).join("")}</select></label>
+  <label>Ordre (quand Claude le traite) <select name="priorite"><option value="">(ne pas changer)</option><option value="haute">⏫ Avant les autres</option><option value="normale">À son tour</option><option value="basse">⏬ Après les autres</option></select></label>
+  <label>Zone <select name="zone"><option value="">(ne pas changer)</option>${ZONES_T.map(z => `<option>${esc(z)}</option>`).join("")}</select></label></div></details>
   <div class="rang"><button class="bouton or" type="submit">Envoyer</button><span class="info"></span></div></form>`;   // Le formulaire, sous le détail du ticket.
+// Un bouton rapide : choisi (doré), il règle aussi la liste « État » ; un 2e appui l'enlève. Rien ne part avant « Envoyer ».
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-rapide]"); if (!b) return;
+  const f = b.closest("form"), choisi = b.getAttribute("aria-pressed") !== "true";
+  f.querySelectorAll("[data-rapide]").forEach(x => x.setAttribute("aria-pressed", String(x === b && choisi)));
+  f.elements.etat.value = choisi ? b.dataset.rapide : "";
+});
+// L'état changé dans la liste : le bouton rapide ne compte plus.
+document.addEventListener("change", e => { if (e.target.matches(".ticket-decision select[name=etat]")) e.target.form.querySelectorAll("[data-rapide]").forEach(x => x.setAttribute("aria-pressed", "false")); });
 // --- Les réponses de Claude (10/12, site d'Issouf) : Claude écrit « reponse » et « reponse_date » sur la note qu'il a traitée. ---
 let NOTES = [];                                                   // Toutes les notes de la base (lues ou non).
 const VU_REP = "equipe-reponses-vues";                            // Les réponses déjà ouvertes (gardées dans ce navigateur).
@@ -716,7 +737,7 @@ dessine();
 if (D.site) {
   document.querySelectorAll(".site").forEach(e => { e.hidden = false; });
   document.getElementById("lien-odyssey").href = D.odyssey;
-  // Un rapport par personne, REPLIÉ (comme la page « Bugs et idées ») : une ligne (prénom, points, en cours), on touche pour ouvrir.
+  // Un rapport par personne, REPLIÉ (comme les tickets) : une ligne (prénom, points, en cours), on touche pour ouvrir.
   // Dedans, chaque partie (« Ce que tu dois tester », « Ton rapport », anciens rapports…) se replie aussi ; « Ton rapport » est ouvert.
   const enParties = html => {
     const boite = document.createElement("div"); boite.innerHTML = html;
@@ -1050,14 +1071,15 @@ if (D.site) {
       const etat = val("etat"), gravite = val("gravite"), priorite = val("priorite"), zone = val("zone"), doublon = val("doublon").replace(/\D/g, ""), commentaire = val("commentaire");
       if (!etat && !gravite && !priorite && !zone && !commentaire) { info.textContent = "Choisis un changement, ou écris un commentaire."; return; }
       if (etat === "doublon" && !doublon) { info.textContent = "Écris le numéro du ticket d'origine (doublon de #…)."; return; }
-      const nomEtat = (ETATS_T.find(x => x[0] === etat) || ["", ""])[1].replace("#N", "#" + doublon);   // Son nom lisible.
-      d = {cle: "ticket-" + numero({num: f.dataset.num}), titre: "Ticket " + f.dataset.num, point: f.dataset.num, etat, gravite, priorite, zone, doublon, commentaire,
+      const rapide = f.querySelector('[data-rapide][aria-pressed="true"]'), choix = rapide ? rapide.dataset.choix : "";   // Le bouton rapide choisi.
+      const nomEtat = choix || (ETATS_T.find(x => x[0] === etat) || ["", ""])[1].replace("#N", "#" + doublon);   // Son nom lisible.
+      d = {cle: "ticket-" + numero({num: f.dataset.num}), titre: "Ticket " + f.dataset.num, point: f.dataset.num, etat, gravite, priorite, zone, doublon, commentaire, choix,
         texte: [nomEtat, gravite && "gravité " + gravite, priorite && {haute: "⏫ à faire en premier", normale: "priorité normale", basse: "⏬ après"}[priorite], zone && "zone : " + zone, commentaire && "« " + commentaire + " »"].filter(Boolean).join(" · ")};
     }
     const quand = Date.now(), date = new Date().toLocaleString("fr-FR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
     bouton.disabled = true; info.textContent = "Envoi…";
     base.doc("notes/" + d.cle + "-" + quand).set({page: "equipe", ...d, date, quand, lu: false})
-      .then(() => { info.textContent = "✓ Envoyé : appliqué à la prochaine séance de Claude."; if (f.dataset.type === "ajout" || f.dataset.type === "ticket") f.reset(); })
+      .then(() => { info.textContent = "✓ Envoyé : appliqué à la prochaine séance de Claude."; if (f.dataset.type === "ajout" || f.dataset.type === "ticket") f.reset(); f.querySelectorAll("[data-rapide]").forEach(x => x.setAttribute("aria-pressed", "false")); })
       .catch(() => { info.textContent = "Envoi impossible : réessaie plus tard."; })
       .finally(() => { bouton.disabled = false; });
   });

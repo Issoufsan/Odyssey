@@ -270,7 +270,7 @@ def maquettes_en_attente() -> list:
     page = lire(RACINE / "outils" / "choix_site" / "index.html")
     nav = re.search(r'<nav id="pages".*?</nav>', page, re.S)  # Les onglets du site des choix.
     liens = re.findall(r'<a href="#([\w-]+)">([^<]*?)\s*●</a>', nav.group(0) if nav else "")   # « Nom ● » = choix en attente.
-    return [{"id": i, "nom": html.unescape(n)} for i, n in liens if i != "bugs"]   # (Le « ● » de Bugs = des bugs, comptés à part.)
+    return [{"id": i, "nom": html.unescape(n)} for i, n in liens]
 
 
 # Les questions pour Issouf (FEUILLE_DE_ROUTE.md, partie 2) : un élément « - » sans réponse (pas de « → ») ni « ✅ ».
@@ -297,10 +297,10 @@ def ce_qui_attend(objectifs: dict) -> list:
     maquettes, questions = maquettes_en_attente(), questions_ouvertes()
     sortie = []
     if a_decider:
-        sortie.append({"site": "choix", "urgence": 3, "nombre": len(a_decider), "texte": "bug(s) ou idée(s) ✋ à décider", "lien": LIEN_CHOIX + "#bugs",
+        sortie.append({"site": "equipe", "urgence": 3, "nombre": len(a_decider), "texte": "bug(s) ou idée(s) ✋ à décider", "lien": LIEN_EQUIPE + "#journal",
                        "details": [f"{p['n']} : {p['quoi']}" for p in a_decider]})
     if a_fermer:
-        sortie.append({"site": "choix", "urgence": 4, "nombre": len(a_fermer), "texte": "bug(s) 🔍 corrigé(s), à fermer", "lien": LIEN_CHOIX + "#bugs",
+        sortie.append({"site": "equipe", "urgence": 4, "nombre": len(a_fermer), "texte": "bug(s) 🔍 corrigé(s), à fermer", "lien": LIEN_EQUIPE + "#journal",
                        "details": [f"{p['n']} : {p['quoi']}" for p in a_fermer]})
     if maquettes:
         sortie.append({"site": "choix", "urgence": 2, "nombre": len(maquettes), "texte": "page(s) de maquettes à choisir", "lien": LIEN_CHOIX,

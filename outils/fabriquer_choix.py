@@ -1681,6 +1681,9 @@ def fabriquer_contraste() -> None:
 # Les choix passés, par sujet : (nom, date, ce qui est décidé, ta remarque).
 CHOIX_PASSES = [
     ("Menus et interface", [
+        ("Sac et équipement", "14/12", "A : trois colonnes (héros, sac, fiche toujours à droite) ; aussi pour les coffres.", "L'affichage des points de force, je n'aime pas : faire des maquettes."),
+        ("Style des menus", "14/12", "Le style actuel, amélioré.", "J'aime ce qui est déjà proposé dans le jeu, tu peux l'améliorer."),
+        ("Journal vide", "14/12", "Ton choix du 10/12 : rangé par lieu, avec compteurs.", "J'avais déjà décidé cette fenêtre, trouve l'ancien choix."),
         ("Carte du monde", "10/12", "A : parchemin dessiné ; touche M et onglet du menu Tab.", ""),
         ("Interface dehors", "10/12", "C : discrète ; tout réglable dans Réglages (toujours visible ou auto).", "Comme GTA : chaque élément réglable"),
         ("Volet des tâches", "10/12", "A + C : petit cadre d'une ligne, repliable avec H.", ""),
@@ -1712,6 +1715,8 @@ CHOIX_PASSES = [
         ("Ombres", "08/12", "Une ombre douce sous tout ce qui est posé.", ""),
     ]),
     ("Combat", [
+        ("Écran du combat, les 2 menus", "14/12", "Le 1er menu comme la C (bandeau), puis le 2e comme la B (losange) ; maquette à venir.", "Plutôt la B, mais le premier choix doit être comme la C, puis comme la B."),
+        ("Ennemis sur la carte", "14/12", "Tous les comportements (caractère, discrétion, force et heure), sans zone de vision affichée.", "On aura juste à voir le comportement d'un ennemi de loin, puis on s'approche sans passer devant lui."),
         ("Fond du combat", "11/12", "A : un fond dessiné pour chaque type de lieu.", ""),
         ("Écran du combat", "11/12", "C (tout dans les coins), avec les cases noires de la B et le 2e menu à droite ; de nouvelles propositions à venir.", "Pars de ce qui est déjà en place, puis modifie ou déplace ce que tu veux me montrer."),
         ("Placement : face à face seulement", "10/12", "Seulement le face à face (fini le combat façon Pokémon) ; un fond qui correspond le mieux possible à la zone ; les autres choix du tour par tour restent.", "On garde seulement le face à face (fini le combat façon Pokémon : le héros ne peut pas regarder les ennemis, pas bon en groupe), avec un fond qui correspond le mieux possible à la zone, et les autres choix de tour à tour"),
@@ -1727,6 +1732,9 @@ CHOIX_PASSES = [
         ("Vie (ancien)", "06/12", "3 cœurs au départ : remplacé le 08/12 par la barre de vie.", ""),
     ]),
     ("Lieux", [
+        ("Plan de Valcreux", "14/12", "Tout le plan du village est à revoir, en plus grand ; maquettes à venir.", "C'est le plan de tout le village qui doit être revu, car il est trop petit."),
+        ("Dormir", "14/12", "B + C : les rêves, puis l'heure du réveil et le résumé du matin.", ""),
+        ("Pistes pour plus tard", "14/12", "A : l'ambiance dehors d'abord (vent, sol mouillé et traces, saisons).", ""),
         ("Les 3 forêts du CH1", "08/12", "Forêt de Valcreux, Vieille Route, Pierrelune et camp de Gorn : validées, utilisables dans différents lieux.", ""),
         ("Allure des lieux", "08/12", "Le Bois des Murmures (B) est le modèle : des lieux pleins et serrés, jamais des zones désertes.", "C'est ce genre de scénario qui sont réalisés, pas les zones déserts"),
     ]),
@@ -1944,7 +1952,20 @@ CHOISIS_10_12 = {
     "combat_fond": ("A", "Choisi le 11/12 : A, un fond dessiné pour chaque type de lieu."),
     "combat_ecran": ("C", "Choisi le 11/12 : C, avec les cases noires de la B, le 2e menu à droite et des textes lisibles. De nouvelles propositions arriveront ici, dessinées à partir de l'écran actuel du jeu."),
     "ouverture": ("A", "Choisi le 10/12 : A, enrichie. Scènes animées qui expliquent, puis fond noir avec le lieu, puis les touches. Titre « Odyssey — Chapitre 1 » à la fin du prologue."),
+    # Les choix du 14/12.
+    "combat_v2": ("BC", "Choisi le 14/12 : le 1er menu comme la C (bandeau), puis le 2e comme la B (losange). Une nouvelle maquette qui réunit les deux arrive avant de coder."),
+    "sac_v2": ("A", "Choisi le 14/12 : A, trois colonnes. L'affichage des points de force est à refaire : de nouvelles maquettes arrivent."),
+    "menus_style": ("A", "Choisi le 14/12 : le style actuel (sombre et doré), amélioré. De nouvelles maquettes partiront du menu actuel."),
+    "journal_vide": ("B", "Choisi : ton choix du 10/12 pour le journal (rangé par lieu, avec compteur). Même vide, chaque lieu reste affiché avec son compteur."),
+    "ennemis": ("ABC", "Choisi le 14/12 : tous les comportements, mais SANS zone de vision affichée. On observe l'ennemi de loin, puis on s'approche sans passer devant lui."),
+    "place_village": ("", "Décidé le 14/12 : aucune des 3 places. C'est le plan de tout le village qui est à revoir, car il est trop petit. De nouvelles maquettes arrivent."),
+    "dormir": ("BC", "Choisi le 14/12 : B + C, les rêves certaines nuits, et l'heure du réveil avec le résumé du matin."),
+    "plus_tard": ("A", "Choisi le 14/12 : A, l'ambiance dehors d'abord (vent, sol mouillé et traces de pas, saisons)."),
 }
+
+# Les maquettes que Claude prépare : montrées sur l'accueil quand il n'y a rien à choisir. À vider quand elles sont publiées.
+EN_PREPARATION = ["Combat : bandeau, puis losange", "Sac : les points de force", "Style des menus, à partir du menu actuel",
+                  "Le plan de Valcreux, plus grand", "Les ponts, comparés à ceux d'autres jeux"]
 
 
 # Les pages rangées par thème (14/12 : « le site des choix doit être mieux organisé »). Une page oubliée ici va dans « Autres ».
@@ -1975,7 +1996,7 @@ def pages() -> list:
             lettres, phrase = CHOISIS_10_12[p["id"]]
             for x in p["choisir"]:                                       # Chaque proposition : choisie ou non retenue.
                 x["etat"] = "choisi" if x["lettre"] in lettres else "non"
-            p["intro"] = phrase + " " + p["intro"]                       # La décision en tête de la page.
+            p["intro"] = phrase                                          # La décision remplace l'ancien texte (« Voici 3 façons... »).
             p["faits"] = p.pop("choisir")                                # Plus rien à choisir sur cette page.
     return liste
 
@@ -2163,83 +2184,6 @@ def cadre_reponse(p: dict) -> str:
             '<div class="bas"><button type="submit" class="envoyer">Envoyer à Claude</button><span class="etat" aria-live="polite"></span></div></form>')
 
 
-# ------------------------------------------------------------------ 6. BUGS ET IDÉES DES TESTEURS (page « À valider »)
-# Lit le journal de TABLEAU_EQUIPE.md (tous les points) et A_VALIDER.md (ce que Claude propose) ;
-# pour chaque point : ta décision, l'importance et ton commentaire (base « reponses », document « bug-<numéro> »).
-def points_testeurs() -> list:
-    import fabriquer_equipe                                                              # Bloc commun : la MÊME lecture du journal que le tableau
-    points = [{"n": re.sub(r"\D", "", r["num"]), "idee": "💡" in r["num"], "date": r["date"], "par": r["par"],   # des testeurs (colonnes lues
-               "version": r.get("version", ""), "zone": r.get("zone", ""), "gravite": r["gravite"], "quoi": r["quoi"], "priorite": r.get("priorite", "normale"),   # par leur nom : ajouter une
-               "etat": r["etat"], "propose": ""} for r in fabriquer_equipe.lire()["journal"]]                          # colonne ne casse plus rien).
-    valider = (RACINE / "A_VALIDER.md").read_text(encoding="utf-8")                     # Ce que Claude propose pour les points en attente.
-    for bloc in valider.split("\n### #")[1:]:                                           # Un bloc par point en attente.
-        m = re.match(r"(\d+)", bloc)                                                    # Son numéro...
-        if not m:                                                                        # (le modèle « #N » du haut n'en a pas).
-            continue
-        n = m.group(1)
-        prop = bloc.split("Ce que Claude propose", 1)[-1].split("Issouf :", 1)[0] if "Ce que Claude propose" in bloc else ""
-        verifie = bloc.split("Ce que Claude a vérifié :", 1)[-1].split("\n", 1)[0].strip() if "Ce que Claude a vérifié" in bloc else ""
-        for p in points:
-            if p["n"] == n:
-                p["propose"] = (verifie + "\n" + prop.lstrip(" (au choix):\n")).strip()  # Le texte montré sous le point.
-    return points
-
-
-PRIORITES_BOUTONS = [("haute", "⏫ À faire en premier"), ("normale", "Normal"), ("basse", "⏬ Après")]   # Les 3 boutons de priorité.
-PRIO_TAG = {"haute": "⏫ En premier", "basse": "⏬ Après"}                                    # L'étiquette sur la ligne du point.
-
-
-def cadre_point(p: dict) -> str:
-    lettres = re.findall(r"\*\*([A-Z])\. ", p["propose"])                                  # Point à plusieurs choix (A, B, C) ?
-    choix = (lettres + ["✏️ Autre", "⏸️ Plus tard"]) if lettres else ["✅ Oui", "❌ Non", "✏️ Oui mais", "⏸️ Plus tard"]
-    if p["etat"].startswith("🔍"):                                                         # Corrigé, à vérifier (10/12) : tu peux fermer toi-même.
-        choix = ["✅ Fermer, avis du testeur bienvenu", "✅ Fermer, sans attendre le testeur", "❌ Pas réglé"]
-    decision = "".join(f'<button type="button" class="opt" data-groupe="choix" data-v="{e(o)}">{e(o)}</button>' for o in choix)
-    gravite = "".join(f'<button type="button" class="opt" data-groupe="gravite" data-v="{o}">{o}</button>' for o in ["🔴", "🟠", "🟢"])
-    # Priorité (10/12) : enregistrée tout de suite dans « bug-<N> » (champ « priorite ») ; Claude la met au journal (⏫ / ⏬).
-    priorite = "".join(f'<button type="button" class="opt prio" data-groupe="priorite" data-v="{v}">{e(nom)}</button>' for v, nom in PRIORITES_BOUTONS)
-    attente = "✋" in p["etat"]                                                           # En attente de ta décision ?
-    propose = "".join(f"<p>{e(l.replace('**', ''))}</p>" for l in p["propose"].splitlines() if l.strip())   # Sans les ** du markdown.
-    rang = {"🔴": 3, "🟠": 2, "🟢": 1}.get(p["gravite"][:1], 0)                             # Pour trier par importance.
-    prio = p.get("priorite", "normale")                                                    # « haute », « normale » ou « basse ».
-    jour = "".join(reversed(p["date"].split("/")))                                          # « 09/12 » → « 1209 », pour trier par date.
-    etat_court = re.sub(r"\s*[:(;].*", "", p["etat"])                                        # « ✋ en attente de décision » ; sans la suite.
-    # Le titre (toujours visible) : numéro, PRÉNOM, ce qui est signalé, importance, état. Le reste se déplie (repli par défaut).
-    return (f'<details class="point{" attente" if attente else ""}" data-par="{e(p["par"])}" data-n="{p["n"]}" data-grav="{rang}" data-date="{jour}" data-prio="{prio}">'
-            f'<summary><span class="num-p">#{p["n"]}</span><span class="qui-p">{e(p["par"])}</span>'
-            f'<span class="quoi-p">{"💡 " if p["idee"] else ""}{e(p["quoi"])}</span>'
-            f'<span class="tags-p"><span>{e(p["gravite"])}</span><span class="tag-prio">{e(PRIO_TAG.get(prio, ""))}</span><span>{e(etat_court)}</span>'
-            f'<span class="tag-rep" hidden>💬 nouvelle réponse</span></span></summary>'
-            f'<form class="reponse" data-sujet="bug-{p["n"]}">'
-            f'<p class="meta-p">Le {e(p["date"])}{" (" + e(p["version"]) + ")" if p["version"] else ""}{" · zone : " + e(p["zone"]) if p["zone"] else ""}</p><p>État : {e(p["etat"])}</p>{propose}'
-            f'<p class="groupe">Ta décision</p><div class="opts" role="group" aria-label="Ta décision">{decision}</div>'
-            f'<p class="groupe">Importance (🔴 bloquant · 🟠 gênant · 🟢 détail)</p><div class="opts" role="group" aria-label="Importance">{gravite}</div>'
-            f'<p class="groupe">Priorité (enregistrée tout de suite)</p><div class="opts" role="group" aria-label="Priorité">{priorite}</div>'
-            '<label>Ton commentaire<textarea rows="2" placeholder="Ex. : oui, mais seulement à la course"></textarea></label>'
-            '<div class="bas"><button type="submit" class="envoyer">Envoyer à Claude</button><span class="etat" aria-live="polite"></span></div></form></details>')
-
-
-def page_bugs() -> tuple:
-    points = points_testeurs()
-    attente = [p for p in points if "✋" in p["etat"]]
-    verif = [p for p in points if p["etat"].startswith("🔍")]                # Corrigés, à vérifier : tu peux les fermer toi-même (10/12).
-    autres = [p for p in points if "✋" not in p["etat"] and p not in verif]
-    corps = ('<section class="vue" id="v-bugs"><h2 class="titre">Bugs et idées des testeurs</h2>'
-             '<p class="grand">Les points qui changent le jeu attendent ta décision (✋) : Claude ne les traite pas avant. '
-             'Touche un point pour l\'ouvrir : sa description, ta décision, l\'importance et ton commentaire. Claude lit tes réponses au début de chaque séance.</p>'
-             + '<div class="outils-p"><div class="opts" role="group" aria-label="Qui a signalé" id="filtre-par"><button type="button" class="opt" data-par="" aria-pressed="true">Tous</button>'
-             + "".join(f'<button type="button" class="opt" data-par="{e(n)}" aria-pressed="false">{e(n)}</button>' for n in sorted({p["par"] for p in points}))
-             + '</div><label class="tri-p">Trier <select id="tri-points"><option value="n">Plus récents</option><option value="ancien">Plus anciens</option>'
-             '<option value="prio">Priorité (⏫ en premier)</option><option value="grav">Plus graves</option><option value="par">Par personne</option></select></label>'
-             '<button type="button" class="opt" id="tout-ouvrir">Tout ouvrir</button></div>'
-             '<h2>À valider</h2><div class="liste-points">' + ("".join(cadre_point(p) for p in attente) or '<div class="vide"><strong>Rien en attente.</strong></div>')
-             + '</div><h2>Corrigés, à vérifier</h2><p class="grand">Tu peux les fermer toi-même ; « avis du testeur bienvenu » lui laisse quand même l\'essai.</p><div class="liste-points">'
-             + ("".join(cadre_point(p) for p in verif) or '<div class="vide"><strong>Aucun.</strong></div>')
-             + '</div><h2>Tous les autres points</h2><div class="liste-points">' + "".join(cadre_point(p) for p in autres) + '</div></section>')
-    lien = f'<a href="#bugs">Bugs et idées{" ●" if attente else ""}</a>'
-    return lien, corps, attente
-
-
 # --- Réponses visibles, pastilles et priorité (10/12, demande d'Issouf) ---
 # Ajouté à la fin de la page (après le script de choix_modele.html) : sous chaque « Ta réponse », ce que tu as envoyé
 # et la réponse de Claude (champs « reponse » et « reponse_date », écrits par Claude quand il range le document),
@@ -2259,7 +2203,6 @@ details.rep>summary{cursor:pointer;color:var(--vert);font-weight:600;min-height:
 details.rep p{margin:6px 0;white-space:pre-wrap}
 details.rep.anim-entree{opacity:1;transform:none} /* Une réponse ajoutée après coup s'affiche tout de suite (pas d'animation d'entrée). */
 .tag-rep,.pastille-rep,.pastille-nav{display:inline-block;font:700 14px/22px Inter,sans-serif;padding:0 9px;border-radius:11px;background:var(--vert);color:#10200f;margin-left:6px}
-.tag-prio:empty{display:none}
 .pastille-nav::after{content:'💬 ' attr(data-n)} /* Le nombre est dessiné par le CSS : le nom de la page (textContent) reste propre. */
 </style>
 <script>
@@ -2284,23 +2227,15 @@ const suivi = (id, d) => {
     : '<span class="lu">✓ Lu, rangé</span>';
   return (envoi ? `<span class="envoi">Ton envoi${d.date ? ' du ' + esc(d.date) : ''} : ${esc(envoi)}</span>` : '') + etat;
 };
-// Redessine les suivis, la priorité des points et les pastilles (élément, lien du menu, bouton « Pages »).
+// Redessine les suivis et les pastilles (élément, lien du menu, bouton « Pages »).
 const dessiner = () => {
   formulaires.forEach(f => {
     const id = f.dataset.sujet, d = DOCS[id], b = f.nextElementSibling;
     const html = d ? suivi(id, d) : '';
     if (b.dataset.sig !== html) { b.dataset.sig = html; b.innerHTML = html; b.hidden = !html; }   // Inchangé : rien (une réponse ouverte reste ouverte).
-    const pt = f.closest('details.point');
-    if (pt) {
-      if (d && d.priorite && !d.lu) pt.dataset.prio = d.priorite;   // Priorité pas encore rangée par Claude : celle de la base.
-      const p = pt.dataset.prio || 'normale';
-      pt.querySelector('.tag-prio').textContent = PRIO[p] || '';
-      f.querySelectorAll('.opt.prio').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === p)));
-      pt.querySelector('.tag-rep').hidden = !(d && nouvelle(id, d));
-    }
   });
   const parPage = {};
-  Object.entries(DOCS).forEach(([id, d]) => { if (nouvelle(id, d)) { const pg = id.startsWith('bug-') ? 'bugs' : id; parPage[pg] = (parPage[pg] || 0) + 1; } });
+  Object.entries(DOCS).forEach(([id, d]) => { if (nouvelle(id, d)) { parPage[id] = (parPage[id] || 0) + 1; } });
   let total = 0;
   document.querySelectorAll('#pages a[href^="#"]').forEach(a => {
     let s = a.querySelector('.pastille-nav');
@@ -2313,34 +2248,12 @@ const dessiner = () => {
   t.dataset.n = total; t.hidden = !total;
 };
 document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details.rep') && d.open) { marquerVu(d.dataset.vu); d.querySelectorAll('.pastille-rep').forEach(x => x.remove()); dessiner(); } }, true);
-// Le tri « Priorité » de la page Bugs (le tri de base range d'abord, celui-ci passe après).
-const tri = document.getElementById('tri-points');
-const trierPrio = () => {
-  if (!tri || tri.value !== 'prio') return;
-  const r = {haute: 0, normale: 1, basse: 2};
-  document.querySelectorAll('.liste-points').forEach(l => [...l.querySelectorAll(':scope > .point')]
-    .sort((a, b) => (r[a.dataset.prio] ?? 1) - (r[b.dataset.prio] ?? 1) || +b.dataset.grav - +a.dataset.grav || +b.dataset.n - +a.dataset.n).forEach(x => l.appendChild(x)));
-};
-if (tri) tri.addEventListener('change', trierPrio);
-let base = null;
-// Les boutons de priorité : enregistrés tout de suite (sans effacer la décision ni le commentaire du document).
-document.querySelectorAll('.opt.prio').forEach(b => b.addEventListener('click', () => {
-  const f = b.closest('form'), id = f.dataset.sujet, etat = f.querySelector('.etat'), pt = f.closest('details.point');
-  if (!base) { etat.textContent = 'Enregistrement indisponible ici : réponds dans le chat.'; return; }
-  const date = new Date().toLocaleString('fr-FR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
-  const doc = base.doc('reponses/' + id), champs = {priorite: b.dataset.v, priorite_date: date, lu: false};
-  pt.dataset.prio = b.dataset.v; dessiner(); trierPrio();
-  (DOCS[id] ? doc.update(champs) : doc.set(Object.assign({choix: '', remarque: '', date: date}, champs)))
-    .then(() => { etat.textContent = '✓ Priorité enregistrée : Claude la rangera.'; })
-    .catch(() => { etat.textContent = 'Priorité non enregistrée : réessaie plus tard.'; });
-}));
 dessiner();
 if (typeof claude !== 'undefined') claude.use('db').then(db => {   // Hors de claude.ai : pas de base, rien à montrer.
   if (!db) return;
-  base = db;
   db.collection('reponses').onSnapshot(s => {
     const d = {}; s.docs.forEach(x => { d[x.id] = x.data(); }); DOCS = d;   // Tous les documents (lus ou non).
-    dessiner(); trierPrio();
+    dessiner();
   }, () => {});
 });
 }
@@ -2384,6 +2297,9 @@ def fabriquer() -> None:
                        + (", ".join(e(x["lettre"] + " " + x["titre"].lower()) for x in p["choisir"]) if p.get("choisir") else "✓ déjà choisi") + "</span></a>")
     attente = "".join(ligne(p) for _, l in groupes for p in l if p.get("choisir") and p["id"] != "plus_tard")
     nb = sum(1 for p in liste if p.get("choisir") and p["id"] != "plus_tard")
+    if EN_PREPARATION:                                                   # Ce qui arrive bientôt, sous ce qui est à choisir.
+        attente += ('<div class="vide"><strong>' + ("Bientôt ici" if nb else "Rien à choisir pour l'instant") + '</strong><p>Maquettes en préparation : '
+                    + e(" · ".join(EN_PREPARATION)) + '</p></div>')
     themes = "".join(f'<details class="prop theme-pages"><summary><span class="titre-prop">{n}</span><span class="pastille">{sum(1 for p in l if p.get("choisir")) or "✓"}{" à choisir" if any(p.get("choisir") for p in l) else ""}</span></summary>'
                      f'<div class="corps-prop">{"".join(ligne(p) for p in l)}</div></details>' for n, l in groupes)
     tous = sorted((c for _, l in CHOIX_PASSES for c in l), key=lambda c: c[1].split("/")[::-1], reverse=True)   # Les plus récents d'abord (mois, puis jour).
@@ -2410,13 +2326,6 @@ def fabriquer() -> None:
         passes += f'<h2>{e(sujet)}</h2><ul class="liste">' + "".join(
             f'<li><b>{e(n)}</b> <span class="date">✓ {d}</span><br>{e(q)}' + (f'<br><span class="remarque">Ta remarque : « {e(r)} »</span>' if r else "") + "</li>"
             for n, d, q, r in liste_choix) + "</ul>"
-    lien_bugs, corps_bugs, bugs_attente = page_bugs()                     # La page des bugs et idées des testeurs.
-    nav = nav.replace('<a href="#passes">', lien_bugs + '<a href="#passes">', 1)
-    corps += corps_bugs
-    if bugs_attente:                                                    # Sur l'accueil : une carte pour les points qui attendent ta décision.
-        carte = (f'<a class="carte" href="#bugs"><strong>Bugs et idées des testeurs</strong><span>{len(bugs_attente)} point(s) attendent ta décision : '
-                 + ", ".join(e("#" + p["n"] + " " + p["quoi"]) for p in bugs_attente) + '</span><em>Voir et décider →</em></a>')
-        corps = corps.replace(f'<h2>À choisir maintenant ({nb})</h2><div class="cartes lignes-pages">', f'<h2>À choisir maintenant ({nb})</h2><div class="cartes lignes-pages">' + carte, 1)
     corps += f'<section class="vue" id="v-passes"><h2 class="titre">Choix passés</h2><p class="grand">Le détail complet est dans docs/DECISIONS.md.</p>{passes}</section>'
     modele = (Path(__file__).resolve().parent / "choix_modele.html").read_text(encoding="utf-8")
     page = modele.replace("<!--NAV-->", nav).replace("<!--CORPS-->", corps).replace("<!--SUIVI-->", LIEN_SUIVI)

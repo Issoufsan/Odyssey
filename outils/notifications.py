@@ -13,7 +13,7 @@ from pathlib import Path                                          # Les chemins.
 RACINE = Path(__file__).resolve().parent.parent                   # Le dossier du projet.
 sys.path.insert(0, str(RACINE / "outils"))                        # Pour importer fabriquer_equipe (bloc commun).
 MOI = "@Issoufsan"                                                # La mention qui déclenche le mail.
-SITE_CHOIX = "https://claude.ai/artifact/4feq7MSCFqXJjTCBcxVCqP#bugs"   # La page « Bugs et idées » (pour décider).
+SITE_TICKETS = "https://claude.ai/artifact/E5tYeLGVPT1y38VLJR1Vzs#journal"   # Le journal du site Équipe (pour décider).
 
 
 # Le journal d'un fichier TABLEAU_EQUIPE.md (texte) : {numéro: {colonne: valeur}}, colonnes lues par leur nom.
@@ -46,7 +46,7 @@ def messages_version(avant: str, apres: str) -> list:
         ancien = vieux.get(n, {})
         quoi = f"#{n} ({p.get('Par', '?')}) : {p.get('Ce qui a été signalé', '')}"
         if "✋" in p.get("État", "") and "✋" not in ancien.get("État", ""):
-            messages.append(f"{MOI} ✋ **À décider** : {quoi}\n\nTa décision sur la page « Bugs et idées » : {SITE_CHOIX}")
+            messages.append(f"{MOI} ✋ **À décider** : {quoi}\n\nTa décision dans le journal du site Équipe : {SITE_TICKETS}")
         if "🔴" in p.get("Gravité", "") and "🔴" not in ancien.get("Gravité", ""):
             messages.append(f"{MOI} 🔴 **Point bloquant** : {quoi}\n\nÉtat : {p.get('État', '')}")
     return messages
@@ -75,7 +75,7 @@ def messages_semaine() -> list:
     attente = [num(r) + " " + r["quoi"] for r in donnees["journal"] if "✋" in r["etat"]]
     verifier = [num(r) + " (" + r["par"] + ")" for r in donnees["journal"] if "🔍" in r["etat"]]
     if attente:
-        lignes += ["", f"**À décider** ({len(attente)}) : " + " · ".join(attente) + f"\n{SITE_CHOIX}"]
+        lignes += ["", f"**À décider** ({len(attente)}) : " + " · ".join(attente) + f"\n{SITE_TICKETS}"]
     if verifier:
         lignes += ["", f"**Corrigés, à vérifier par les testeurs** : " + ", ".join(verifier)]
     return ["\n".join(lignes)]

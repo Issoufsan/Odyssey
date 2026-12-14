@@ -2,6 +2,16 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **14/12 nuit — choix d'Issouf sur les 7 pages de maquettes et les tickets** :
+  - **Combat** : 1er menu comme la C (bandeau), puis 2e comme la B (losange) ; une maquette qui réunit les deux avant de coder.
+  - **Sac : A** (trois colonnes, fiche de l'objet toujours à droite), aussi pour les **coffres** (#33). Les points de force (« Force +2 · Défense +1 ») ne plaisent pas : maquettes.
+  - **Style des menus** : le style actuel, amélioré (maquettes à partir du menu actuel). Fenêtre du niveau avant le Système (éveil dans la Crypte, quête 7 du prologue) : Claude recommande de la cacher jusque-là ; question posée sur le site.
+  - **Journal vide** : son choix du 10/12 (rangé par lieu, avec compteurs).
+  - **Ennemis** : tous les comportements (A, B, C), **sans zone de vision affichée** : on observe l'ennemi de loin, puis on s'approche sans passer devant lui. Ex. : un gobelin seul, à tuer vite, sinon il prévient les autres.
+  - **Valcreux** : tout le plan du village est à revoir, il est trop petit (maquettes).
+  - **Dormir : B + C** (rêves, puis heure du réveil et résumé). **Plus tard : A** (ambiance dehors d'abord).
+  - **Faim** : pas développée pour l'instant, son bac à sable reste en attente. **Ponts** : comparer aux autres jeux, puis maquettes (#36).
+  - **Tickets** : tout se gère dans le **journal du site Équipe** ; la page « Bugs et idées » du site des choix est supprimée.
 - **14/12 nuit — modèle selon la tâche** : Gemini Hydrogen d'abord, puis Haiku (notes, sites), Sonnet (code borné, tests, textes), Opus (structure, code difficile, décisions). Détail : CLAUDE.md. Une étape = une conversation, puis `/clear`.
 - **14/12 soir — modèles d'IA** : les notes, tickets, réponses, publications et recherches passent par un agent léger (`odyssey-secretaire`) ; le modèle puissant garde le code, les maquettes et les décisions.
 - **14/12 soir — rapports du 12/12 (#19 à #32)** :

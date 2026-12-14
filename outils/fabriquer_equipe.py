@@ -158,6 +158,7 @@ def detail_ticket(num: str, par: str) -> str:
         if not fichier.exists():
             continue
         md = fichier.read_text(encoding="utf-8")
+        md = re.sub(r"[ \t]*<!-- site:.*?-->", "", md)           # La marque d'un rapport du site : invisible dans le ticket (14/12).
         md = md.split(HAUT_FIN)[-1].split(BAS)[0] if fichier.parent.name == "rapports" and HAUT_FIN in md else md   # Sans les blocs écrits par l'équipe.
         for bloc in re.split(r"\n\s*\n", md):
             if re.search(r"#" + n + r"(?!\d)", bloc) and not bloc.lstrip().startswith((">", "|", "<!--")):
@@ -411,6 +412,21 @@ def lire() -> dict:
     }
 
 
+# Ce que Claude propose pour chaque point ✋ (A_VALIDER.md), montré au-dessus des boutons de décision (14/12, ancienne page
+# « Bugs et idées » du site des choix). Seulement pour le site d'Issouf : {numéro: {"propose": texte, "lettres": ["A", "B"]}}.
+def propositions() -> dict:
+    sortie = {}
+    for bloc in (RACINE / "A_VALIDER.md").read_text(encoding="utf-8").split("\n### #")[1:]:   # Un bloc par point.
+        m = re.match(r"(\d+)", bloc)                              # Son numéro (le modèle « #N » du haut n'en a pas).
+        if not m:
+            continue
+        prop = bloc.split("Ce que Claude propose", 1)[-1].split("Issouf :", 1)[0] if "Ce que Claude propose" in bloc else ""
+        verifie = bloc.split("Ce que Claude a vérifié :", 1)[-1].split("\n", 1)[0].strip() if "Ce que Claude a vérifié" in bloc else ""
+        texte_prop = (verifie + "\n" + prop.lstrip(" (au choix):\n")).strip()
+        sortie[m.group(1)] = {"propose": texte_prop.replace("**", ""), "lettres": re.findall(r"\*\*([A-Z])\. ", texte_prop)}
+    return sortie
+
+
 # Le rapport de chaque testeur (rapports/<prénom>.md) en HTML. Les images restent dans le projet : on écrit leur nom.
 def lire_rapports() -> dict:
     rapports = {}
@@ -465,7 +481,9 @@ def main() -> None:
     vers_page = lambda d: animer(modele.replace("/*DONNEES*/null", json.dumps(d, ensure_ascii=False).replace("</", "<\\/")))   # « </ » couperait la balise <script>.
     COPIE.write_text(vers_page(donnees), encoding="utf-8")       # Pour les testeurs : ouvert dans leur navigateur.
     SITE.parent.mkdir(parents=True, exist_ok=True)
-    SITE.write_text(vers_page(dict(donnees, site=True, odyssey=LIEN_ODYSSEY, rapports=lire_rapports(), mes_anciens=mes_anciens(), changements_jeu=changements_jeu())), encoding="utf-8")
+    props = propositions()                                           # Les propositions de Claude, sur les tickets du site d'Issouf seulement.
+    journal_site = [dict(r, **props.get(re.sub(r"\D", "", r["num"]), {})) if "✋" in r["etat"] else r for r in donnees["journal"]]
+    SITE.write_text(vers_page(dict(donnees, journal=journal_site, site=True, odyssey=LIEN_ODYSSEY, rapports=lire_rapports(), mes_anciens=mes_anciens(), changements_jeu=changements_jeu())), encoding="utf-8")
     print("Tableau de l'équipe fabriqué :", COPIE, "et", SITE)
 
 

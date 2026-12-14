@@ -2,6 +2,20 @@
 
 > Écris ici tes ressentis et bugs (images dans `rapports_medias/issouf/`). Claude répond dessous (→).
 
+- 💡 Idée **Ponts** (v0.1.5 (mise à jour 90)) *(ton rapport du site, 14/12 21:10)* <!-- site:mon-rapport-1797279054925 -->
+  - *Texte* : Comparer les ponts du jeu avec ceux des autres jeux de ce style, changer le style s'il le faut.
+  → #36 : je compare avec les ponts d'autres jeux du genre, puis je te montre des maquettes avant de toucher au jeu.
+
+- 🐞 Bug **Menu du sac** (🟠, v0.1.5 (mise à jour 90)) *(ton rapport du site, 14/12 21:09)* <!-- site:mon-rapport-1797278988172 -->
+  - *Ce que j'ai vu* : Faire les maquettes, puis régler en même temps les problèmes du menu (le menu se déplace, comme une case sur une page web, en flex, qui bouge).
+  - ![capture_1797278920430.png](/_blob/109c88919286210ce269fdb7cf59ac83)
+  → #34 : à corriger avec le nouveau menu. Sur ton image, la ligne « Force +2 · Défense +1 · Armure +1 » passe sur 2 lignes : c'est sans doute elle qui pousse le reste. Chaque partie aura une place fixe. D'abord la maquette des points de force, demandée sur le site des choix.
+
+- 💬 Ressenti **Détails des objets dans un coffre** (🟠, v0.1.5 (mise à jour 90)) *(ton rapport du site, 14/12 20:41)* <!-- site:mon-rapport-1797277264639 -->
+  - *Texte* : Les détails des objets sont à revoir en maquettes : ils prennent trop de place et cachent les autres objets quand on ouvre un nouveau coffre. Dans tous les cas, j'ai choisi une maquette dans le site des choix.
+  - ![capture_1797277176269.png](/_blob/f0761c3a24b26a5898420955ae96096d)
+  → #33 : vu sur ton image, la bulle cache 2 lignes du coffre et le titre du sac. Ton choix A du sac règle ça : la fiche de l'objet sera toujours à droite, dans le coffre aussi.
+
 - 💡 Idée **Ennemis** (🔴, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 22:14)* <!-- site:mon-rapport-1797110056323 -->
   - *Texte* : Je n'ai plus la référence de ce ticket, mais il parle des ennemis : il faudra revoir leur mécanique, avec des maquettes ; on passe au code après avoir vu un aperçu. On va l'appliquer à tout. Le site des choix doit être mieux organisé, car plein de décisions sur le jeu doivent y être proposées. Commencer par le site, vu que c'est la base, puis implémenter les maquettes.
   → #31 : fait pour le site des choix, rangé par thème, avec « À choisir maintenant » en haut. Les ennemis ont leur page avec 3 idées. Règle notée : des maquettes avant de coder tout ce qui se voit.
@@ -14,6 +28,7 @@
   - *Ce que j'ai vu* : J'ai parlé de plusieurs choses sur le menu équipement : les équipements qui ne s'affichent pas dans le jeu, l'aperçu mal optimisé, le menu qui se déplace pendant les manipulations (les cases deviennent petites ou grandes). Régler ces bugs, puis faire des maquettes (inspirées aussi d'autres jeux) pour tout le menu et les autres.
   - ![capture](/_blob/c51baed12db6f4be771c5f735f134ce5)
   → #29, corrigé : l'équipement porté remplace les habits, dans le menu et dans le jeu (avant, il était caché sous la tunique). Le menu ne bouge plus (#21). Pour le nouveau style, 3 pages t'attendent sur le site des choix : « Sac et équipement », « Style des menus » et « Journal vide ».
+  → 14/12 : pas réglé ; à reprendre avec le nouveau menu (#34), après les maquettes.
 
 - 🐞 Bug **Village** (🏘️ Le vrai jeu : Valcreux (village, maisons, PNJ, quêtes), 🟢, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 21:56)* <!-- site:mon-rapport-1797109018966 -->
   - *Ce que j'ai vu* : J'arrive à passer sur cet objet, juste devant le héros : c'est voulu ?
@@ -29,6 +44,7 @@
   - *Ce que j'ai vu* : Tu peux voir le bug (image).
   - ![capture](/_blob/8a2269bc691c4b58326de37eab14268e)
   → #26, corrigé : le panneau de la faim cachait d'autres informations. Il est maintenant en bas à droite.
+  → 14/12 : fermé. La faim n'est pas développée pour l'instant ; son bac à sable reste en attente.
 
 - 🐞 Bug **Scènes** (🟠, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 17:53)* <!-- site:mon-rapport-1797094408162 -->
   - *Ce que j'ai vu* : Je ne sais plus, tu peux la supprimer.
@@ -81,6 +97,7 @@
   - *Ce que j'ai vu* : À revoir, les ponts : ils devraient être décalés vers le haut pour être bien alignés sur la route. Là, ils sont un peu décalés.
   - ![capture](/_blob/2319d03eb6983fe1d998712b3101573c)
   → #22, corrigé : les ponts sont remontés et alignés sur la route (vérifié sur une image du jeu).
+  → 14/12 : fermé ; le style des ponts passe en maquettes (#36).
 
 - 💡 Idée **Sauvegardes / donjon** (🟢, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 16:55)* <!-- site:mon-rapport-1797090946800 -->
   - *Texte* : Je ne sais plus.
@@ -90,11 +107,13 @@
   - *Ce que j'ai vu* : Je ne sais plus.
   - [🎬 vidéo](/_blob/2adc3961a984319e1f53e64dc7541b1c)
   → #21, corrigé : ta vidéo montre le menu du sac qui change de taille quand on passe d'un objet à l'autre. Il garde maintenant la même taille.
+  → 14/12 : fermé ; ce menu sera refait (#32, #34).
 
 - 🐞 Bug **Objets** (🟠, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 16:39)* <!-- site:mon-rapport-1797089963165 -->
   - *Ce que j'ai vu* : Je crois que c'est une vidéo : on passe sous les tables.
   - [🎬 vidéo](/_blob/c04159a9929489d246a2b1a4254864fe)
   → #20, corrigé : sur ta vidéo, c'est une pile de caisses dont celle du haut flottait. Les caisses sont maintenant posées les unes sur les autres, et on ne passe plus dessous.
+  → 14/12 : fermé. Les autres caisses mal posées ont leur ticket : #35.
 
 - 💬 Ressenti **Ombre des bancs** (🛒 Boutique, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 11:45)* <!-- site:mon-rapport-1797072333296 -->
   - *Texte* : L'ombre des bancs est à revoir.
@@ -113,6 +132,7 @@
 - 🐞 Bug **MOUVEMENT** (📦 Pousser / porter, 🟠, v0.1.4 (mise à jour 82)) *(ton rapport du site, 10/12 23:49)* <!-- site:mon-rapport-1796942970822 -->
   - *Ce que j'ai vu* : Quand on se déplace en portant un objet, l'objet ne change pas de position comme le héros : il reste à sa place de départ.
   → #16. L'objet doit rester au-dessus de la tête du héros : à corriger.
+  → 14/12 : pas réglé, l'objet porté ne se tourne avec le héros que vers la gauche et le bas. À corriger pour le haut et la droite.
 
 - 💬 Ressenti **MOUVEMENT** (v0.1.4 (mise à jour 82)) *(ton rapport du site, 10/12 23:46)* <!-- site:mon-rapport-1796942817996 -->
   - *Texte* : À l'arrêt, un appui court sur ZQSD fait déjà marcher le héros : pas pratique, par exemple pour choisir où poser un objet porté. Un appui court devrait seulement le tourner, et un appui un peu plus long le faire marcher.
@@ -122,6 +142,7 @@
   - *Ce que j'ai vu* : Les objets ont l'air de flotter (une pierre aussi).
   - ![capture_1796938472982.png](/_blob/8be981db04bc739b92d341e68ca246f3)
   → #14. Je regarde ta capture avec la grille des cases avant de corriger (ombre ou position trop haute).
+  → 14/12 : pas réglé, la grande pierre de « Pousser / porter » est à revoir.
 
 - 🐞 Bug **Endurance** (🟠, À chaque fois, v0.1.4 (mise à jour 82)) *(ton rapport du site, 10/12 22:20)* <!-- site:mon-rapport-1796937658113 -->
   - *Ce que j'ai fait* : Je cours, j'appuie puis je lâche : arrive au hasard.
@@ -135,6 +156,7 @@
 - 💡 Idée **MENU TAB** (v0.1.4 (mise à jour 82)) *(ton rapport du site, 10/12 22:05)* <!-- site:mon-rapport-1796936738286 -->
   - *Texte* : Fermer le menu Tab (inventaire) au deuxième appui : c'est mieux, car les autres onglets ont déjà leur accès rapide.
   → 💡#11. Bonne idée : Tab ouvre, Tab ferme.
+  → 14/12 : rouvert. Tab ferme bien le menu ; il reste à pouvoir changer d'onglet en cliquant dessus.
 
 - 💬 Ressenti **MENU TAB** (v0.1.4 (mise à jour 82)) *(ton rapport du site, 10/12 22:03)* <!-- site:mon-rapport-1796936580837 -->
   - *Texte* : Le menu n'est pas adapté à tout l'espace libre : l'agrandir permettra aussi d'afficher plus de choses.
