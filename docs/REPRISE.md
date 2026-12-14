@@ -1,5 +1,12 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **14/12 21 h 55 (MODE DUO)** : /demarrer fait. Gemini PRINCIPAL 100 % (remise 21/12 vers 16 h). Drive inchangé depuis le 09/12 10:30, aucun nouveau rapport de testeur, erreur `menu_depart.gd:648` déjà corrigée.
+  ✅ Modèle selon la tâche (CLAUDE.md) : `odyssey-dev` et `odyssey-ecrivain` passés d'Opus à Sonnet. ✅ `gemini.sh` : ne bloque plus Claude quand la fenêtre de suivi s'ouvre ; le mode `plan` est vraiment en lecture seule. 1ers coûts mesurés : 17 000 à 23 000 jetons par petite tâche.
+  ⬜ **29 notes des sites LUES mais PAS traitées ni répondues** (toujours `lu: false`), attendent son « commence » :
+  - Choix, tickets : fermer #6 #11 #13 #15 #17 #19 #20 #21 #22 #24 #25 #26 #27 #30 ; pas réglés #14 (grande pierre à revoir), #16 (l'objet porté ne change de sens qu'en allant à gauche ou en bas), #29 (menus : maquettes d'abord). À éclaircir : #11 fermé mais « on ne peut toujours pas changer de menu avec la souris » ; #17 a la même remarque que #16 ; #20 réglé, mais d'autres caisses mal posées. #21 à refaire, #22 ponts en maquettes, #26 la faim reste en attente.
+  - Choix, maquettes : combat_v2 = 1er choix comme C, puis comme B (faire une maquette) ; dormir B+C ; ennemis = tous les comportements, SANS zone de vision affichée ; journal_vide = reprendre son ancien choix ; menus_style = garder le style actuel, l'améliorer (question : la fenêtre avant le déblocage du système) ; place_village = agrandir tout le plan du village ; plus_tard A ; sac_v2 A, mais refaire l'affichage des points de force.
+  - Équipe : 3 rapports d'Issouf (détails d'objet trop grands dans le coffre ; le menu du sac bouge ; comparer nos ponts aux autres jeux). Odyssey : supprimer « Bugs et idées » du site des choix et gérer tous les tickets dans le journal du site Équipe.
+
 - **14/12 20 h 20 (MODE DUO)** : ✅ les 22 rapports d'Issouf sont réécrits, traités et répondus (#19 à #32) ; bugs du jeu corrigés (tests : `tests/test_rapport_1412.gd`) ; site des choix rangé par thème, 7 pages de maquettes (`outils/choix_maquettes_1412.py`, photos du jeu : `outils/captures/photos.gd`).
   **Attend Issouf** : ses choix sur les 7 pages ; la nouvelle liste des versions (site Odyssey) ; son accord pour retirer toutes les zones des testeurs (demande du 12/12) ; vérifier les tickets 🔍.
   **Ensuite** : 1) demandes des sites 4 à 7 (OBJECTIF_V1 ; 1 à 3 faites le 14/12, essai : `outils/essai_discussion.py`) ; 2) coder les maquettes choisies ; 3) Lysa #5 ; 4) combat à plusieurs.

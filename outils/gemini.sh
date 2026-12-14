@@ -4,7 +4,7 @@
 #   niveau : rapide    = Hydrogen low    (lire, chercher, petite correction, textes)  [par défaut]
 #            precis    = Hydrogen medium (bug ciblé, correction de tests, code répétitif)
 #            gros      = Hydrogen high   (nouvelle fonction, gros remaniement) : à éviter, découper plutôt
-#            (ou un nom exact de « agy models » ; le 10/12 il ne reste que Hydrogen low / medium / high / xhigh)
+#            (ou un nom exact de « agy models » ; mesuré le 14/12, même tâche : Hydrogen low 17 500 jetons, Neon low 33 300 → on garde Hydrogen)
 #   ÉCONOMIE (10/12) : le niveau = la réflexion de Gemini (ses « thinking tokens ») ; avant, presque tout partait
 #   en « high ». Une tâche = un seul but : chaque étape de Gemini relit toute la conversation (comme Claude sans /clear).
 #   durée  : 4e argument facultatif, en minutes (par défaut : rapide 10, precis 25, gros 40, orchestre 60)
@@ -37,7 +37,8 @@ JOURNAL="outils/gemini_journal.txt"
 echo "" >> "$JOURNAL"                                     # ligne vide entre deux tâches
 echo "==== $(date +%H:%M:%S) TÂCHE ($MODELE, $MODE) : $(echo "$TACHE" | head -c 200)" >> "$JOURNAL"
 if ! tasklist //v 2>/dev/null | grep -q "Suivi Gemini"; then   # pas encore de fenêtre de suivi ?
-	cmd //c start "Suivi Gemini" powershell -NoExit -Command "\$Host.UI.RawUI.WindowTitle='Suivi Gemini'; [Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Content -Wait -Tail 40 -Encoding UTF8 '$JOURNAL'"
+	# Start-Process (et pas « cmd start ») : sinon la fenêtre gardait la sortie du script ouverte et Claude attendait 10 minutes pour rien (14/12).
+	powershell -NoProfile -Command "Start-Process powershell -ArgumentList '-NoExit','-ExecutionPolicy','Bypass','-File','outils/gemini_fenetre.ps1','$JOURNAL'"
 fi
 # QUOTA : Gemini n'est pas illimité. On regarde ce qui reste AVANT de lancer.
 QUOTA=$(agy usage 2>/dev/null | grep "Gemini Models" | awk -F'	' '{print $2": "$3}' | tr '
@@ -52,7 +53,9 @@ if [ -n "$MINI" ] && [ "$MINI" -lt 5 ]; then             # presque plus rien : o
 fi
 # Lancement : $DUREE minutes maximum (selon le niveau) ; le flux détaillé passe par gemini_suivi.py (journal, chien de garde, réponse finale)
 # Codes de sortie : 0 fini ; 1 erreur (ou délai dépassé) ; 2 quota épuisé ; 3 Gemini bloqué (10 min sans signe de vie)
-agy -p "$TACHE" --disable-slash-commands --model "$MODELE" --mode "$MODE" --settings "$REGLAGES" --print-timeout "$((DUREE * 60))s" --sandbox --output-format stream-json 2>&1 | tee outils/gemini_flux_brut.jsonl | python outils/gemini_suivi.py "$JOURNAL" "$MODELE"
+SANS_SLASH="--disable-slash-commands"                   # (Pas de commandes « / » dans une tâche.)
+if [ "$MODE" = "plan" ]; then SANS_SLASH=""; fi          # Lecture seule : avec cette option, agy ignorait le mode plan et pouvait écrire (14/12).
+agy -p "$TACHE" $SANS_SLASH --model "$MODELE" --mode "$MODE" --settings "$REGLAGES" --print-timeout "$((DUREE * 60))s" --sandbox --output-format stream-json 2>&1 | tee outils/gemini_flux_brut.jsonl | python outils/gemini_suivi.py "$JOURNAL" "$MODELE"
 CODE=$?                                                   # comment la tâche s'est terminée
 # COÛT de chaque tâche, pour suivre les économies (10/12) : date, niveau, jetons lus, écrits, réflexion, relus (cache), quota après.
 python -c "import json,sys,datetime
