@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **14/12 nuit (/demarrer fait)** : Gemini PRINCIPAL 99 % (remise 21/12 vers 16 h). Aucun nouveau rapport, Drive inchangé depuis le 09/12 10:30. Choix rangé : route du jeu = **A + B** (étape 2 prête à coder).
+  **Attend Issouf** : son accord pour commencer (étape 1 recommandée, ou étape 2) ; #16 (A ou B) ; vérifier #14, #35, #11 ; fenêtre du niveau avant le Système ; liste des versions ; accord pour retirer les zones des testeurs.
+
 - **14/12 23 h 10 (étape « Corriger 4 bugs » FAITE)** : #14, #35, #11 corrigés (🔍) ; #16 ✋ (A : dessins de côté et de dos ; B : laisser). MODE AUTO supprimé partout. Feuille de route : étapes 1 à N dans l'ordre, avec priorité, MÊMES numéros dans le chat. #8 fermé. Gemini PRINCIPAL ~98 % (remise 21/12 vers 16 h).
   **Attend Issouf** : choix de « La route du jeu » (A, B ou C, site des choix) ; #16 ; vérifier #14, #35, #11 ; fenêtre du niveau avant le Système ; liste des versions ; accord pour retirer les zones des testeurs.
   **Ensuite** : étape 1 = nouvelles maquettes (points de force et style des menus, combat bandeau + losange, plan de Valcreux, ponts), puis étape 2 = la route du jeu.

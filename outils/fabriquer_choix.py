@@ -1960,6 +1960,7 @@ CHOISIS_10_12 = {
     "ennemis": ("ABC", "Choisi le 14/12 : tous les comportements, mais SANS zone de vision affichée. On observe l'ennemi de loin, puis on s'approche sans passer devant lui."),
     "place_village": ("", "Décidé le 14/12 : aucune des 3 places. C'est le plan de tout le village qui est à revoir, car il est trop petit. De nouvelles maquettes arrivent."),
     "dormir": ("BC", "Choisi le 14/12 : B + C, les rêves certaines nuits, et l'heure du réveil avec le résumé du matin."),
+    "route": ("AB", "Choisi le 14/12 : A + B. La carte pour voir et préparer les versions (avec les étapes prévues et recommandées), le sentier pour régler chaque étape."),
     "plus_tard": ("A", "Choisi le 14/12 : A, l'ambiance dehors d'abord (vent, sol mouillé et traces de pas, saisons)."),
 }
 
