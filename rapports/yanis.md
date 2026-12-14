@@ -1,7 +1,7 @@
 # Rapport de Yanis — Odyssey
 
 <!-- DÉBUT : CE QUE TU DOIS TESTER (écrit par l'équipe, ne pas modifier) -->
-<!-- reponses:6 (compteur de l'équipe, ne pas modifier) -->
+<!-- reponses:8 (compteur de l'équipe, ne pas modifier) -->
 ## 🎯 Ce que tu dois tester
 
 **Nouveau dans cette version (version du 10/12) :**
@@ -9,11 +9,9 @@
 - les bulles au-dessus des personnages (cœur, colère, sommeil, « ! » et « ? » de quête) sont maintenant dans une petite bulle blanche.
 - parle à un PNJ → la barre rapide (cases 1 à 4) disparaît pendant le dialogue, puis revient. En combat, le héros regarde l'ennemi.
 
-**🔍 Corrigé, à vérifier par toi** (écris sous ton point « vérifié, c'est réglé » ou « pas réglé ») :
+**✅ Déjà validé par l'équipe, ton avis compte** (essaie si tu veux) :
 - #3 La barre rapide cache le texte des dialogues
 - #2 « 4 mains » quand on porte un objet
-
-**✅ Déjà validé par l'équipe, ton avis compte** (essaie si tu veux) :
 - #1 En combat, le héros ne regarde pas l'ennemi
 
 **Tes zones :**
@@ -33,8 +31,10 @@ Le plus simple : site `EQUIPE`, onglet « Mes rapports » (Chrome ou Edge). Ou i
 
 - Quand il y a un dialogue avec un personnage, on voit l'inventaire en bas et ça peut gâcher le texte !
   → Bien vu : c'est la barre rapide (cases 1 à 4). Elle sera cachée pendant les dialogues. ✅ Corrigé : cachée pendant les dialogues.
+  → (14/12) Vérifié et fermé (#3). Si tu le revois, écris « pas réglé » ici.
 - Quand je prends un objet, il y a 4 mains, mdrr ![4 mains](../rapports_medias/yanis/Capture d'écran 2026-12-08 195739.png)
   → Vu sur ta capture : en portant le sac, le héros garde ses bras normaux EN PLUS des bras levés. ✅ Corrigé : seulement les bras levés.
+  → (14/12) Vérifié et fermé (#2). Si tu le revois, écris « pas réglé » ici.
 
 - Bug d'image ![combat](../rapports_medias/yanis/Capture d'écran 2026-12-08 200659.png)
   → Merci ! Sur la capture, je vois surtout que le héros regarde vers nous au lieu de regarder le chef gobelin. C'est bien ça ? Sinon, dis précisément ce qui ne va pas (où sur l'image). ✅ Vérifié : le héros regarde bien l'ennemi ; seule l'animation « touché » (2 images) le montre de face, c'est la limite des images LPC. Si tu voyais autre chose, dis où sur l'image.

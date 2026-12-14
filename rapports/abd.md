@@ -1,11 +1,10 @@
 # Rapport de Abd — Odyssey
 
 <!-- DÉBUT : CE QUE TU DOIS TESTER (écrit par l'équipe, ne pas modifier) -->
-<!-- reponses:3 (compteur de l'équipe, ne pas modifier) -->
+<!-- reponses:4 (compteur de l'équipe, ne pas modifier) -->
 ## 🎯 Ce que tu dois tester
 
 **Nouveau dans cette version (version du 10/12) :**
-- F3, touche ², tape vitesse 2, vitesse 3, vitesse 4, puis vitesse 1 → compare la marche quand tu relâches la touche (ton point #7).
 - les bulles au-dessus des personnages (cœur, colère, sommeil, « ! » et « ? » de quête) sont maintenant dans une petite bulle blanche.
 
 **Tes zones :**
@@ -22,11 +21,12 @@ Le plus simple : site `EQUIPE`, onglet « Mes rapports » (Chrome ou Edge). Ou i
 > ✅ **Rapports du 09/12 pris en compte** (points #7 et #8). Merci Abd !
 
 Il y a un léger décalage lorsque je relâche le bouton pour avancer : le personnage met une fraction de seconde avant de s'arrêter.
-→ **#7** : c'est voulu pour l'instant. Le héros avance **case par case** (comme dans Pokémon) : quand tu relâches la touche, il finit la case commencée avant de s'arrêter (jusqu'à un quart de seconde). Ta remarque est notée : la réponse arrivera ici.
+→ **#7** : c'est voulu pour l'instant. Le héros avance **case par case** (comme dans Pokémon) : quand tu relâches la touche, il finit la case commencée avant de s'arrêter (jusqu'à un quart de seconde). Ta remarque est notée.
+  → (14/12) Décidé, après des essais de vitesse : la marche actuelle est gardée. Merci pour ta remarque !
 
 Le systeme de puissance est à revoir car je suis niveau 1 et je peux battre un monstre de niveau 2 en quelques coups
 → **#8** : merci, bonne remarque. Dans les bacs à sable de combat, le héros d'essai a la force d'un niveau 5 pour tester vite, et les premiers monstres sont faibles exprès. L'équilibre des combats n'est pas encore réglé : ta remarque est notée, la réponse arrivera ici.
-→ (10/12) Décidé : gardé pour plus tard, avec l'équilibrage complet des combats. Ta remarque reste notée comme importante.
+→ (10/12) Décidé : gardé pour plus tard, avec l'équilibrage complet des combats. Ta remarque reste notée.
 
 <!-- DÉBUT : TES ANCIENS RAPPORTS (déjà traités, ne pas modifier) -->
 ## 📁 Tes anciens rapports (déjà traités)

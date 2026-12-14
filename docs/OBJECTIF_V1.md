@@ -119,6 +119,15 @@
 ## ⏭️ PROCHAINES ÉTAPES (dans l'ordre, mises à jour à chaque étape)
 
 > 🌐 ✅ **Demandes pour les sites du 10/12 : toutes faites le 11/12** (notes repliées et récentes en haut, citer, doublons, types et filtres, onglets Décisions et Archives, « Ce qui t'attend » trié par urgence et par site, bacs à sable, Mes rapports : gravité en boutons, type obligatoire, tests à cocher, anciens rapports ; badge Vérificateur ; points gardés). ⬜ Attend ton choix A/B/C sur les versions (site Odyssey, ta demande sur les versions).
+> 🌐 ⬜ **Demandes d'Issouf pour les sites (11 et 12/12), à faire, dans cet ordre** :
+> 1. Modifier une note déjà envoyée (site Odyssey) ; modifier et supprimer une réponse (3 sites, bloc `repondre.py`).
+> 2. Une note où Issouf a répondu remonte en haut et affiche « ⏳ en attente » même repliée ; réponses de Claude triées par importance, avec des choix en boutons.
+> 3. Pouvoir plier « Ce qui t'attend ».
+> 4. « Citer » : plusieurs choses à la fois, avec une recherche ; recherche dans toutes les listes déroulantes longues, boutons pour les courtes.
+> 5. « Mes rapports » : titre choisi avec des boutons (Jeu / Site, puis une précision), mêmes mots en filtres.
+> 6. « Bugs et idées » déplacé dans le site Équipe ; texte de la priorité plus clair ; sur un ticket d'Issouf, seulement « Fermer » et « Pas réglé ».
+> 7. Retirer « ③ Décisions en un clic » ; remettre et améliorer « Où en est Claude » ; réunir Décisions et Archives.
+> 🎮 ⬜ **#6, pancarte des bacs à sable** : pas un bug, mais on s'y perd. Le bac sélectionné doit rester à sa place dans la liste, au lieu d'être affiché en grand en haut.
 > 🗂️ ✅ **Site des testeurs** (11/12) : `EQUIPE.bat` ouvre leur tableau, avec l'onglet « Mes rapports » (Chrome / Edge). ⬜ Issouf le teste avec son compte testeur ; ⬜ puis annonce à tous (NOUVEAUTES.txt + version stable). ⬜ Notes `#*` épinglées sur les sites. Détail : `docs/DECISIONS.md` (11/12).
 > - **Jeu (idées, après la version)** : mini-jeu avec « pousser » (labyrinthe, puzzle) + portes et coffres à clé, au bac à sable.
 > 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).

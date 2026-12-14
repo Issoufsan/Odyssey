@@ -70,8 +70,7 @@ Tenu par l'équipe. **Statut** : Nouveau (pas encore de rapport) → Testeur →
 
 ## 🧪 À TESTER (version du 10/12)
 - **Yanis** : F4, lance un combat contre un seul monstre → le héros et le monstre sont **face à face**, à la même hauteur (ton point #1 : ton avis compte).
-- **Abd** : F3, touche ², tape `vitesse 2`, `vitesse 3`, `vitesse 4`, puis `vitesse 1` → compare la marche quand tu relâches la touche (ton point #7).
-- **Issouf** : F4, combat contre un seul monstre → face à face ; F3, ², `vitesse 1` à `vitesse 4` → choisis la vitesse (#7) ; le « ! » gris des bulles (bac à sable des émotes, ², `essai 0`) est-il assez lisible ?
+- **Issouf** : F4, combat contre un seul monstre → face à face ; le « ! » gris des bulles (bac à sable des émotes, ², `essai 0`) est-il assez lisible ?
 - **Tous** : les bulles au-dessus des personnages (cœur, colère, sommeil, « ! » et « ? » de quête) sont maintenant dans une petite bulle blanche.
 - **Yanis** : parle à un PNJ → la barre rapide (cases 1 à 4) disparaît pendant le dialogue, puis revient. En combat, le héros regarde l'ennemi.
 - **Issouf** : F2, Tab, équipe le casque, l'armure et l'épée → ils se voient sur le héros dans le menu ET sur la carte ; retire-les → ils disparaissent ; porte un objet → l'épée se cache. Le chapeau du héros disparaît sous le casque, et revient quand on l'enlève.
@@ -101,13 +100,13 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 | 💡#11 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Fermer le menu Tab au deuxième appui | Claude | 11/12 | ⬜ validé, à faire |
 | #10 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Le menu Tab n'utilise pas toute la place libre de l'écran | Claude | 11/12 | ⬜ validé, à faire |
 | 💡#9 | 10/12 | v0.1.4 | Combat | Issouf | 🟠 | L'écran de combat est à revoir : style, position, taille, détails trop grands, animations (le menu des attaques est bien) | Claude | 10/12 | 🔨 maquettes en cours (site des choix) |
-| 💡#8 | 09/12 | avant 0.1 | Combat | Abd | 🟠 | Système de puissance : au niveau 1, il bat un monstre de niveau 2 en quelques coups | Claude | 10/12 | ⏸️ gardé pour l'équilibrage des combats (plus tard) |
-| 💡#7 | 09/12 | avant 0.1 | Tout le jeu | Abd | 🟢 | Le héros met une fraction de seconde à s'arrêter quand on relâche la touche | Claude | 10/12 | 🔨 essai prêt (F3, touche ², « vitesse 1 » à « vitesse 4 ») : la vitesse sera choisie |
+| 💡#8 | 09/12 | avant 0.1 | Combat | Abd | 🟢 (points 🟠) | Système de puissance : au niveau 1, il bat un monstre de niveau 2 en quelques coups | Claude | 10/12 | ⏸️ gardé pour l'équilibrage des combats (plus tard) |
+| 💡#7 | 09/12 | avant 0.1 | Tout le jeu | Abd | 🟢 | Le héros met une fraction de seconde à s'arrêter quand on relâche la touche | Claude | 10/12 | ✅ fermé par l'équipe (décidé : la marche actuelle est gardée) |
 | #6 | 09/12 | avant 0.1 | Tout le jeu | Issouf | 🟠 | Le défilement ne correspond pas à ce qu'on voit (vidéo) | Claude | 09/12 | ⬜ validé, à faire à la reprise du jeu |
 | #5 | 08/12 | avant 0.1 | Compagnons | Issouf | 🟠 | Lysa nous suit, mais ce n'est ni naturel ni réaliste | Claude | 09/12 | ⬜ validé, à faire (prochaines étapes) |
-| #4 | 08/12 | avant 0.1 | Pousser / porter | Issouf | 🟠 | L'ombre de l'objet poussé ne le suit pas | Claude | 08/12 | 🔍 corrigé (test ajouté), à vérifier par Issouf |
-| #3 | 08/12 | avant 0.1 | Dialogues | Yanis | 🟠 | La barre rapide cache le texte des dialogues | Gemini, relu par Claude | 08/12 soir | 🔍 corrigé (cachée pendant les dialogues), à vérifier par Yanis |
-| #2 | 08/12 | avant 0.1 | Pousser / porter | Yanis | 🟠 | « 4 mains » quand on porte un objet | Gemini, relu par Claude | 08/12 soir | 🔍 corrigé (seulement les bras levés), à vérifier par Yanis |
+| #4 | 08/12 | avant 0.1 | Pousser / porter | Issouf | 🟠 | L'ombre de l'objet poussé ne le suit pas | Claude | 08/12 | ✅ fermé par l'équipe |
+| #3 | 08/12 | avant 0.1 | Dialogues | Yanis | 🟠 | La barre rapide cache le texte des dialogues | Gemini, relu par Claude | 08/12 soir | ✅ fermé par l'équipe, avis de Yanis bienvenu |
+| #2 | 08/12 | avant 0.1 | Pousser / porter | Yanis | 🟠 | « 4 mains » quand on porte un objet | Gemini, relu par Claude | 08/12 soir | ✅ fermé par l'équipe, avis de Yanis bienvenu |
 | #1 | 08/12 | avant 0.1 | Combat | Yanis | 🟠 (points 🔴) | En combat, le héros ne regarde pas l'ennemi | Claude | 10/12 | ✅ fermé par l'équipe (tous les combats sont maintenant en face à face) ; avis de Yanis bienvenu |
 
 Rapports plus anciens : `archives/rapports/<prénom>.md` (un fichier par personne).

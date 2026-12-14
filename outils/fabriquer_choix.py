@@ -1712,6 +1712,8 @@ CHOIX_PASSES = [
         ("Ombres", "08/12", "Une ombre douce sous tout ce qui est posé.", ""),
     ]),
     ("Combat", [
+        ("Fond du combat", "11/12", "A : un fond dessiné pour chaque type de lieu.", ""),
+        ("Écran du combat", "11/12", "C (tout dans les coins), avec les cases noires de la B et le 2e menu à droite ; de nouvelles propositions à venir.", "Pars de ce qui est déjà en place, puis modifie ou déplace ce que tu veux me montrer."),
         ("Placement : face à face seulement", "10/12", "Seulement le face à face (fini le combat façon Pokémon) ; un fond qui correspond le mieux possible à la zone ; les autres choix du tour par tour restent.", "On garde seulement le face à face (fini le combat façon Pokémon : le héros ne peut pas regarder les ennemis, pas bon en groupe), avec un fond qui correspond le mieux possible à la zone, et les autres choix de tour à tour"),
         ("Placement (ancien)", "08/12", "Mélange : face à face ou façon Pokémon selon la situation (remplacé le 10/12 : face à face seulement).", "MIX : face à face et façon Pokémon, dépend des situations, ennemis. Ordre des tours"),
         ("Décor du combat", "08/12", "Il change selon le lieu (forêt, grotte, plaine...).", "Le fond des combats sera différent selon les lieux"),
@@ -1939,6 +1941,8 @@ CHOISIS_10_12 = {
     "objets": ("B", "Choisi le 10/12 : B, le fond de la case teinté."),
     "parties": ("C", "Choisi le 10/12 : C, de grandes cartes avec l'équipe, jour ou nuit."),
     "taches": ("AC", "Choisi le 10/12 : A + C, un petit cadre d'une ligne, repliable avec H."),
+    "combat_fond": ("A", "Choisi le 11/12 : A, un fond dessiné pour chaque type de lieu."),
+    "combat_ecran": ("C", "Choisi le 11/12 : C, avec les cases noires de la B, le 2e menu à droite et des textes lisibles. De nouvelles propositions arriveront ici, dessinées à partir de l'écran actuel du jeu."),
     "ouverture": ("A", "Choisi le 10/12 : A, enrichie. Scènes animées qui expliquent, puis fond noir avec le lieu, puis les touches. Titre « Odyssey — Chapitre 1 » à la fin du prologue."),
 }
 
@@ -2242,7 +2246,7 @@ const marquerVu = k => { try { const l = vus(); if (!l.includes(k)) { l.push(k);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));   // Texte de la base : jamais du HTML.
 const cleVu = (id, d) => id + '|' + (d.reponse_date || '');
 const nouvelle = (id, d) => !!(d.lu && d.reponse) && !vus().includes(cleVu(id, d));
-const formulaires = [...document.querySelectorAll('form.reponse')];
+const formulaires = [...document.querySelectorAll('form.reponse, .rep-seule')];   // « rep-seule » : choix déjà rangé, plus de cadre, mais la réponse reste.
 // Une boîte de suivi sous chaque formulaire (vide tant que rien n'a été envoyé).
 formulaires.forEach(f => { const b = document.createElement('div'); b.className = 'suivi-rep'; b.hidden = true; f.after(b); });
 let DOCS = {};                                                    // {id du document: données}, depuis la base.
@@ -2361,6 +2365,8 @@ def fabriquer() -> None:
             contenu += '<h2>À choisir</h2>' + "".join(bloc_proposition(x) for x in p["choisir"]) + cadre_reponse(p)
         if p.get("faits"):
             contenu += '<h2>Déjà choisi</h2>' + "".join(bloc_proposition(x) for x in p["faits"])
+        if not p.get("choisir"):                                       # Choix rangé : plus de cadre « Ta réponse », mais la réponse de Claude
+            contenu = f'<div class="rep-seule" data-sujet="{e(p["id"])}"></div>' + contenu   # doit rester visible (14/12 : elle disparaissait).
         if p.get("bientot"):
             contenu += f'<div class="vide"><strong>Rien à choisir pour l\'instant.</strong><p>Prochains choix ici : {e(p["bientot"])}</p></div>'
         corps += f'<section class="vue" id="v-{p["id"]}"><h2 class="titre">{e(p["titre"])}</h2>{contenu}</section>'

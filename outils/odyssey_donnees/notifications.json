@@ -1,4 +1,5 @@
 [
-  {"site": "equipe", "urgence": 6, "nombre": 15, "texte": "réponse(s) de Claude à tes envois (Mes rapports, tickets)", "lien": "https://claude.ai/artifact/E5tYeLGVPT1y38VLJR1Vzs#mesrapports", "details": ["Tes rapports du 10/12 : #10 à #18 au journal", "Ticket #1 : fermé, en 🟠, points gardés", "Gravité, formulaire, anciens rapports, zones à tester : faits"]},
-  {"site": "choix", "urgence": 6, "nombre": 1, "texte": "réponse de Claude à lire", "lien": "https://claude.ai/artifact/4feq7MSCFqXJjTCBcxVCqP#compagnon", "details": ["Lysa qui suit : corrigé en B + C"]}
+  {"site": "choix", "urgence": 5, "nombre": 10, "texte": "réponse(s) de Claude à lire", "lien": "https://claude.ai/artifact/4feq7MSCFqXJjTCBcxVCqP#bugs", "details": ["Tickets #2, #3, #4, #7, #8", "Combat : fond et écran", "Sons et forêts : réponses en retard"]},
+  {"site": "equipe", "urgence": 2, "nombre": 22, "texte": "rapport(s) du 12/12 dont le texte est à réécrire", "lien": "https://claude.ai/artifact/E5tYeLGVPT1y38VLJR1Vzs#mesrapports", "details": ["Titre, gravité et fichiers gardés : il manque seulement ton texte", "Bouton « Réécrire le texte » dans « En attente »"]},
+  {"site": "equipe", "urgence": 6, "nombre": 3, "texte": "réponse(s) de Claude à lire", "lien": "https://claude.ai/artifact/E5tYeLGVPT1y38VLJR1Vzs#mesrapports", "details": ["Endurance après un combat (#18)", "Modifier ou supprimer tes réponses", "Ticket #7"]}
 ]
