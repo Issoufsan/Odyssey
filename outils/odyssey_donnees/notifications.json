@@ -1,4 +1,3 @@
 [
-  {"site": "choix", "urgence": 2, "nombre": 7, "texte": "page(s) de maquettes à choisir", "lien": "https://claude.ai/artifact/4feq7MSCFqXJjTCBcxVCqP", "details": ["Combat, ennemis", "Sac, style des menus, journal vide", "Place de Valcreux, dormir"]},
   {"site": "equipe", "urgence": 4, "nombre": 23, "texte": "réponse(s) de Claude à lire", "lien": "https://claude.ai/artifact/E5tYeLGVPT1y38VLJR1Vzs#mesrapports", "details": ["Tes 22 rapports du 12/12 (#19 à #32)", "Modifier ou supprimer tes réponses : quand et où c'est noté"]}
 ]

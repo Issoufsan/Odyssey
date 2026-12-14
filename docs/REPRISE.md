@@ -2,7 +2,7 @@
 
 - **14/12 20 h 20 (MODE DUO)** : ✅ les 22 rapports d'Issouf sont réécrits, traités et répondus (#19 à #32) ; bugs du jeu corrigés (tests : `tests/test_rapport_1412.gd`) ; site des choix rangé par thème, 7 pages de maquettes (`outils/choix_maquettes_1412.py`, photos du jeu : `outils/captures/photos.gd`).
   **Attend Issouf** : ses choix sur les 7 pages ; la nouvelle liste des versions (site Odyssey) ; son accord pour retirer toutes les zones des testeurs (demande du 12/12) ; vérifier les tickets 🔍.
-  **Ensuite** : 1) demandes des sites 1 à 7 (OBJECTIF_V1) ; 2) coder les maquettes choisies ; 3) Lysa #5 ; 4) combat à plusieurs.
+  **Ensuite** : 1) demandes des sites 4 à 7 (OBJECTIF_V1 ; 1 à 3 faites le 14/12, essai : `outils/essai_discussion.py`) ; 2) coder les maquettes choisies ; 3) Lysa #5 ; 4) combat à plusieurs.
 
 - **14/12 18 h 30 (MODE DUO)** : **Gemini PRINCIPAL à 100 %** (remise 21/12 vers 16 h). ✅ Site Équipe, « Mes rapports » RÉPARÉ et republié : depuis le 11/12 le texte n'était plus envoyé (commentaire au milieu d'une ligne) ; maintenant relecture après envoi, copies de sécurité dans le navigateur, et essai d'envoi automatique dans `verifier_pages.py` (à lancer AVANT chaque publication du site Équipe).
   ✅ Les 22 notes `mon-rapport` du 12/12 (perdues) ont été réécrites par Issouf et traitées.

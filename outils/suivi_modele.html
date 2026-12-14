@@ -168,9 +168,10 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 <main>
 <section class="vue band" id="v-jeu">
 <div class="accueil">
-<div class="boite"><div class="tete-liste" style="max-width:none"><h2 style="margin:0">Ce qui t'attend</h2><button type="button" class="bouton" data-tout="attend">Tout ouvrir</button></div>
+<details class="boite" id="pli-attend" open><summary style="cursor:pointer;min-height:44px"><h2 style="display:inline;margin:0">Ce qui t'attend</h2> <span class="site" id="nb-attend"></span></summary>
+<div class="tete-liste" style="max-width:none;justify-content:flex-end"><button type="button" class="bouton" data-tout="attend">Tout ouvrir</button></div>
 <p class="lecture" style="margin:0 0 8px">Le plus urgent en haut. Les nouvelles des autres sites sont notées par Claude à chaque séance.</p>
-<div class="filtres-site" id="filtre-attend"></div><ul class="attend" id="attend"></ul></div>
+<div class="filtres-site" id="filtre-attend"></div><ul class="attend" id="attend"></ul></details>
 </div>
 <form class="ajout ecrire" data-cle="demande" data-titre="Nouvelle demande">
 <h3>Nouvelle demande</h3>
@@ -266,6 +267,7 @@ const dessinerAttend = (nouvelles) => {   // nouvelles = réponses de Claude pas
   const lignes = [...D.attend];   // Ce que le site a lu dans les fichiers.
   if (nouvelles.length) lignes.unshift({site: 'odyssey', nombre: nouvelles.length, texte: 'nouvelle(s) réponse(s) de Claude à lire', lien: '#' + nouvelles[0].vue,   // En premier : les réponses de Claude.
     details: nouvelles.map(n => n.titre)});   // Le titre de chaque note qui a une réponse neuve.
+  document.getElementById('nb-attend').textContent = lignes.length || '✓';   // Le nombre, visible même replié.
   const montrees = lignes.filter(a => filtreSite === 'tout' || (a.site || 'odyssey') === filtreSite);   // Le filtre par site.
   document.getElementById('attend').innerHTML = montrees.length ? montrees.map(ligneAttend).join('') : '<li class="vide">Rien ne t\'attend.</li>';   // Ou « Rien ne t'attend ».
   const compte = s => lignes.filter(a => s === 'tout' || (a.site || 'odyssey') === s).length;   // Combien par site.
@@ -275,6 +277,8 @@ const dessinerAttend = (nouvelles) => {   // nouvelles = réponses de Claude pas
 };
 let dernieresNouvelles = [];
 document.getElementById('filtre-attend').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { filtreSite = b.dataset.site; dessinerAttend(dernieresNouvelles); } });
+try { document.getElementById('pli-attend').open = localStorage.getItem('odyssey-attend') !== 'plie'; } catch (e) {}   // Plié la dernière fois : il le reste.
+document.getElementById('pli-attend').addEventListener('toggle', e => { if (e.target.id === 'pli-attend') try { localStorage.setItem('odyssey-attend', e.target.open ? 'ouvert' : 'plie'); } catch (x) {} });
 dessinerAttend([]);   // D'abord sans la base (elle arrive après).
 // Objectifs de la version en cours, avec leur état ; « Claude recommande… » quand tout est fait.
 const O = D.objectifs, MOTS = {'✅': 'fait', '🟡': 'fait selon Claude, à valider par toi', '🔨': 'en cours', '⬜': 'à faire', '❔': 'état pas encore noté'};   // L'état en mots.
@@ -447,6 +451,7 @@ const montrerAttentes = docs => {   // Montre « en attente » sur ce qui n'est 
 const vueCle = n => 'odyssey-vu-' + n.id + '|' + (n.reponse_date || '');   // La clé de mémoire d'une réponse.
 const dejaVue = n => { try { return localStorage.getItem(vueCle(n)) === '1'; } catch (e) { return false; } };   // Vue ? (faux si le navigateur refuse.)
 const marquerVue = n => { try { localStorage.setItem(vueCle(n), '1'); } catch (e) {} };   // Retenir qu'elle est vue.
+const relance = n => { const s = n.suite || []; return s.length > 0 && s[s.length - 1].qui !== 'claude'; };   // Issouf a répondu en dernier : la note attend Claude.
 const repOuvertes = new Set();
 const zonesOuvertes = new Set();   // Les « Notes déjà traitées » ouvertes : elles le restent au redessin.   // Les réponses ouvertes : elles restent ouvertes quand la page se redessine.
 const NOMS_DECISION = {'etape': 'Décision sur l\'étape', 'idee': 'Décision sur l\'idée', 'bac': 'Décision sur le bac à sable'};   // Pour le titre d'une décision.
@@ -465,7 +470,7 @@ const montrerNotes = docs => {
   document.querySelectorAll('.neuf').forEach(b => b.remove());   // Et les pastilles « nouvelle réponse ».
   const nouvelles = [];   // Les réponses pas encore ouvertes : [{vue, titre}].
   const anciennes = new Map();   // Zone → notes déjà traitées (repliées en bas, 11/12).
-  docs.sort((a, b) => (b.quand || 0) - (a.quand || 0)).forEach(n => {   // La plus récente en haut (11/12).
+  docs.sort((a, b) => relance(b) - relance(a) || (b.quand || 0) - (a.quand || 0)).forEach(n => {   // Celles où Issouf a répondu, puis la plus récente (14/12).
     const decision = !!n.action;   // Une décision (bouton) plutôt qu'un commentaire écrit.
     if (decision && !n.lu) return;   // Décision pas encore lue : déjà montrée « ⏳ En attente » à côté de ses boutons.
     const zone = zoneDe(n);
@@ -502,14 +507,19 @@ const montrerNotes = docs => {
       if (!dejaVue(n)) {   // Pas encore ouverte : pastille sur la réponse, sur l'élément et dans l'onglet.
         const b = document.createElement('span'); b.className = 'neuf'; b.textContent = 'nouvelle'; t.append(b);   // Sur la réponse.
         const ici = pastilleSur(zone);   // Sur l'élément (ligne repliée ou titre).
-        if (ici && !ici.querySelector(':scope > .neuf')) { const e2 = document.createElement('span'); e2.className = 'neuf'; e2.textContent = '💬 nouvelle réponse'; ici.append(e2); }
+        if (ici && !ici.querySelector(':scope > .neuf:not(.relance)')) { const e2 = document.createElement('span'); e2.className = 'neuf'; e2.textContent = '💬 nouvelle réponse'; ici.append(e2); }
         nouvelles.push({vue: zone.closest('.vue').id.slice(2), titre: n.titre || n.texte || '?'});   // Pour l'onglet et « Ce qui t'attend ».
       }
     } else {   // Pas de réponse : où en est la note.
       const e3 = document.createElement('span'); e3.className = 'statut'; e3.textContent = n.lu ? 'Lu, rangé' : '⏳ en attente de réponse'; p.append(e3);
+      if (!n.lu && n.id && !n.action) { const m = document.createElement('button'); m.type = 'button'; m.className = 'suppr-doc'; m.dataset.modifDoc = 'notes/' + n.id; m.textContent = '✏️ Modifier'; p.append(m); }   // Modifier une note (bloc commun).
       if (!n.lu && n.id) p.append(supprBouton(n.id));   // Pas encore lu : on peut le supprimer (bloc commun repondre.py).
     }
-    const neuve = n.reponse && (!dejaVue(n) || repOuvertes.has(n.id));   // Réponse pas encore lue (ou ouverte en ce moment) : reste en haut.
+    if (relance(n)) {   // Sa réponse attend Claude : « ⏳ » sur l'élément, même replié.
+      const ici = pastilleSur(zone);
+      if (ici && !ici.querySelector(':scope > .relance')) { const e4 = document.createElement('span'); e4.className = 'neuf relance'; e4.textContent = '⏳ en attente'; ici.append(e4); }
+    }
+    const neuve = n.reponse && (!dejaVue(n) || repOuvertes.has(n.id) || relance(n));   // Réponse pas encore lue (ou ouverte en ce moment) : reste en haut.
     if (n.lu && !neuve) {   // Déjà traitée et lue : rangée dans « Notes déjà traitées » (repliée).
       if (!anciennes.has(zone)) anciennes.set(zone, []);
       anciennes.get(zone).push(p);

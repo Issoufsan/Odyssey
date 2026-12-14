@@ -2,6 +2,7 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **14/12 soir — modèles d'IA** : les notes, tickets, réponses, publications et recherches passent par un agent léger (`odyssey-secretaire`) ; le modèle puissant garde le code, les maquettes et les décisions.
 - **14/12 soir — rapports du 12/12 (#19 à #32)** :
   - **Des maquettes avant de coder tout ce qui se voit** (menus, ennemis, villages...) ; le site des choix est la base, rangé par thème.
   - **Villages** (Valcreux et les prochains) : routes libres, marché groupé, un centre qu'on reconnaît.

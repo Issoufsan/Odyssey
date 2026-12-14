@@ -636,6 +636,7 @@ const vus = () => { try { return JSON.parse(localStorage.getItem(VU_REP) || "[]"
 const cleVu = n => (n.cle || "") + "-" + (n.quand || "") + "|" + (n.reponse_date || "");   // Une réponse = sa note + sa date (une nouvelle réponse = nouvelle pastille).
 const nouvelle = n => !!(n.lu && n.reponse) && !vus().includes(cleVu(n));   // Réponse pas encore ouverte ?
 const marquerVu = k => { try { const l = vus(); if (!l.includes(k)) { l.push(k); localStorage.setItem(VU_REP, JSON.stringify(l.slice(-400))); } } catch (e) {} };
+const relance = n => { const s = n.suite || []; return s.length > 0 && s[s.length - 1].qui !== "claude"; };   // Issouf a répondu en dernier : la note attend Claude.
 // Le suivi d'une note : la réponse (repliée, ouvrir = vue), « Lu, rangé » sans réponse, ou « ⏳ en attente ».
 const supprBouton = chemin => `<button type="button" class="suppr-doc" data-suppr-doc="${esc(chemin)}">🗑️ Supprimer</button>`;   // Bloc commun (repondre.py) : seulement pour un envoi pas encore lu.
 const suiviHtml = n => !n.lu ? '<small class="att-rep">⏳ en attente</small>' + (n.id ? supprBouton("notes/" + n.id) : "")
@@ -672,7 +673,7 @@ function marquerAttente() {
   ATTENTE.forEach(n => { const c = cibleDe(n); (par[c] = par[c] || []).push(n); });
   NOTES.forEach(n => { const c = cibleDe(n); (tous[c] = tous[c] || []).push(n); });
   document.querySelectorAll("[data-attente]").forEach(el => {     // Les encadrés : chaque demande (les 8 dernières) et son suivi.
-    const l = (tous[el.dataset.attente] || []).slice().sort((a, b) => (b.quand || 0) - (a.quand || 0)).slice(0, 8);
+    const l = (tous[el.dataset.attente] || []).slice().sort((a, b) => relance(b) - relance(a) || (b.quand || 0) - (a.quand || 0)).slice(0, 8);
     const html = l.length ? "<b>Tes demandes</b>" + l.map(n => `<div class="dem"><small>${esc(n.date || "")}</small> ${esc(n.texte || "")} ${suiviHtml(n)}</div>`).join("") : "";
     if (el.dataset.sig === html) return;                          // Rien de neuf : on ne redessine pas (une réponse ouverte reste ouverte).
     el.dataset.sig = html; el.hidden = !l.length; el.innerHTML = html;
@@ -958,7 +959,7 @@ if (D.site) {
   });
   // Les envoyés (repliés), du plus récent au plus ancien : d'abord « en attente » (modifiables), puis les anciens (déjà pris en charge).
   const sansTexte = n => !n.lu && !String(n.vu || "").trim();    // Un envoi dont le texte n'est jamais arrivé.
-  const carteEnvoye = n => `<details class="envoye-mr" data-id="${esc(n.id)}"><summary><b>${esc(n.titre)}</b><small>${esc(n.date)}${n.zone ? " · " + esc(n.zone) : ""}${n.gravite ? " · " + esc(n.gravite) : ""}${n.modifie_le ? " · modifié le " + esc(n.modifie_le) : ""}</small>${n.lu ? (n.point ? `<span class="tag">${esc(n.point)} au journal</span>` : "") + (nouvelle(n) ? ' <span class="pastille-rep">nouvelle réponse</span>' : "") : sansTexte(n) ? '<span class="pastille-rep">✏️ texte à réécrire</span>' : '<small class="att-rep">⏳ en attente</small>'}</summary>
+  const carteEnvoye = n => `<details class="envoye-mr" data-id="${esc(n.id)}"><summary><b>${esc(n.titre)}</b><small>${esc(n.date)}${n.zone ? " · " + esc(n.zone) : ""}${n.gravite ? " · " + esc(n.gravite) : ""}${n.modifie_le ? " · modifié le " + esc(n.modifie_le) : ""}</small>${n.lu ? (n.point ? `<span class="tag">${esc(n.point)} au journal</span>` : "") + (relance(n) ? ' <small class="att-rep">⏳ ta réponse attend Claude</small>' : nouvelle(n) ? ' <span class="pastille-rep">nouvelle réponse</span>' : "") : sansTexte(n) ? '<span class="pastille-rep">✏️ texte à réécrire</span>' : '<small class="att-rep">⏳ en attente</small>'}</summary>
       <div class="corps">${sansTexte(n) ? "⚠️ Le texte de ce rapport n'est pas arrivé (erreur du site, réparée le 14/12). Titre, gravité et fichiers sont gardés : il manque seulement ton texte.\n\n" : ""}<b>${n.type === "bug" ? "Ce que j'ai vu" : n.type === "idee" ? "Mon idée" : "Ce que je ressens"}</b>\n${esc(n.vu)}${n.attendu ? "\n\n<b>Ce que j'attendais</b>\n" + esc(n.attendu) : ""}${n.frequence ? "\n\n<b>Ça arrive</b> : " + esc(n.frequence) : ""}${n.fait ? "\n\n<b>Ce que j'ai fait</b>\n" + esc(n.fait) : ""}</div>
       <div class="medias-mr" style="padding:0 12px">${(n.medias || []).map(m => m.genre === "lien" ? `<a href="${esc(/^https:\/\//.test(m.url) ? m.url : "#")}" target="_blank" rel="noopener">🔗 ${esc(m.nom)}</a>`
         : m.id ? `<a href="${esc("/_blob/" + m.id)}" target="_blank" rel="noopener">${m.genre === "video" ? `<video src="${esc("/_blob/" + m.id)}" muted></video>` : `<img src="${esc("/_blob/" + m.id)}" alt="${esc(m.nom)}">`}</a>` : "").join("")}</div>
@@ -983,7 +984,7 @@ if (D.site) {
   const dessinerMR = () => {
     dessinerTests();
     const miens = NOTES.filter(n => n.cle === "mon-rapport").sort((a, b) => (b.quand || 0) - (a.quand || 0));
-    const attente = miens.filter(n => !n.lu), anciens = miens.filter(n => n.lu);
+    const attente = miens.filter(n => !n.lu || relance(n)), anciens = miens.filter(n => n.lu && !relance(n));   // Un ancien où Issouf a répondu remonte (14/12).
     document.getElementById("liste-mr").innerHTML = miens.length ? (attente.length ? `<h3>⏳ En attente (${attente.length}${attente.some(sansTexte) ? ", dont " + attente.filter(sansTexte).length + " à réécrire" : ""})</h3>` + attente.map(carteEnvoye).join("") : "")
       + (anciens.length ? `<details class="pli-anciens"${attente.length ? "" : " open"}><summary><h3 style="display:inline">📂 Anciens, pris en charge (${anciens.length})</h3></summary>${anciens.map(carteEnvoye).join("")}</details>` : "")
       : '<p class="vide">Rien d\'envoyé pour l\'instant.</p>';
@@ -1010,7 +1011,7 @@ if (D.site) {
       NOTES = docs;                                               // Toutes, pour l'historique des décisions et les pastilles.
       montrer(docs);                                              // Les commentaires, sous leur cadre.
       dessinerMR();                                               // « Mes rapports » : les envoyés et leur suivi.
-      ATTENTE = docs.filter(n => !n.lu && n.page === "equipe");   // Pas encore appliqué par Claude.
+      ATTENTE = docs.filter(n => (!n.lu || relance(n)) && n.page === "equipe");   // Pas encore appliqué par Claude.
       marquerAttente();                                           // Les « ⏳ en attente ».
     }, () => {});
   });
