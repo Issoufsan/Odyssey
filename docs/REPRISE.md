@@ -1,6 +1,6 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
-- **14/12 22 h 10 (MODE DUO, ÉTAPE 1 FAITE, enregistrée)** : les 29 notes des 3 sites sont traitées et répondues (DECISIONS, 14/12 nuit). 14 tickets fermés ; remis à faire : #11 (souris sur les onglets), #14, #16, #29 ; nouveaux : #33 coffre, #34 menu du sac qui bouge, #35 caisses, #36 ponts. Page « Bugs et idées » supprimée du site des choix : tout est dans le journal du site Équipe (boutons rapides). Gemini PRINCIPAL 99 % (remise 21/12 vers 16 h).
+- **14/12 22 h 10 (MODE DUO, ÉTAPE 1 FAITE, enregistrée)** : les 29 notes des 3 sites sont traitées et répondues (DECISIONS, 14/12 nuit). 13 tickets fermés ; remis à faire : #11 (souris sur les onglets), #14, #16, #29 ; nouveaux : #33 coffre, #34 menu du sac qui bouge, #35 caisses, #36 ponts. Page « Bugs et idées » supprimée du site des choix : tout est dans le journal du site Équipe (boutons rapides). Gemini PRINCIPAL 99 % (remise 21/12 vers 16 h).
   **Ensuite** (détail : OBJECTIF_V1) : étape 2 = bugs #16 #14 #35 #11 (Sonnet, `odyssey-dev`) ; étape 3 = maquettes (points de force et style des menus, combat, plan de Valcreux, ponts) ; puis coder sac A, journal, ennemis, dormir.
   **Attend Issouf** : fenêtre du niveau avant le Système (site des choix, « Style des menus ») ; vérifier #18 et #28 ; nouvelle liste des versions (site Odyssey) ; son accord pour retirer toutes les zones des testeurs.
 
