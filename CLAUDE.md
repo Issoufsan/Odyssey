@@ -35,6 +35,7 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `d
     2. **Haiku** (`odyssey-secretaire`) : notes, sites, recherches ;
     3. **Sonnet** (`odyssey-dev`, `odyssey-testeur`, `odyssey-ecrivain`) : bug ciblé, fonction bornée, bac à sable, test ;
     4. **Opus** (Claude principal, ou `odyssey-dev` avec `model: opus`) : structure, bloc commun, combat, bug raté une fois par Sonnet.
+  - **Dire QUI fait la tâche, en une ligne, avant de commencer (14/12, demande d'Issouf)** : « Gemini écrit, Haiku publie ». Il ne doit jamais avoir à demander Gemini lui-même. **Document de l'histoire (Drive)** : Gemini prépare les textes, `odyssey-secretaire` les met dans le Drive ; Claude principal ne fait que relire.
   - **Ce qui coûte le plus = la longueur de la conversation** (chaque action la relit en entier ; moyenne 200 000 jetons, pointes à 366 000) : une étape = une conversation, puis REPRISE et `/clear` ; pas d'agent pour une tâche de moins de 5 actions ; ne jamais afficher un long fichier en entier.
   - Claude (`.claude/agents/`) : `odyssey-dev` (code, architecture). Claude principal : coordonne et relit.
   - Gemini (`.agents/agents/`, lancés par Gemini comme sous-agents) : `odyssey-ecrivain`, `odyssey-testeur`, `odyssey-visuel`, `odyssey-ressources`, `odyssey-aide-code` (code répétitif relu par Claude). Ex. : « utilise ton sous-agent odyssey-ecrivain pour… ».
