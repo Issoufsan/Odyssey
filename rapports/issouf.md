@@ -5,7 +5,7 @@
 - 💡 Idée **Ponts** (v0.1.5 (mise à jour 90)) *(ton rapport du site, 14/12 21:10)* <!-- site:mon-rapport-1797279054925 -->
   - *Texte* : Comparer les ponts du jeu avec ceux des autres jeux de ce style, changer le style s'il le faut.
   → #36 : je compare avec les ponts d'autres jeux du genre, puis je te montre des maquettes avant de toucher au jeu.
-  → 14/12, 23 h 45 : 4 ponts t'attendent sur le site des choix, page « Les ponts ».
+  → 14/12 : 4 ponts t'attendent sur le site des choix, page « Les ponts ».
 
 - 🐞 Bug **Menu du sac** (🟠, v0.1.5 (mise à jour 90)) *(ton rapport du site, 14/12 21:09)* <!-- site:mon-rapport-1797278988172 -->
   - *Ce que j'ai vu* : Faire les maquettes, puis régler en même temps les problèmes du menu (le menu se déplace, comme une case sur une page web, en flex, qui bouge).
