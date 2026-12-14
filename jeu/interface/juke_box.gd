@@ -13,7 +13,7 @@ const OR := Color(0.78, 0.64, 0.38)            # Le doré des bordures (comme le
 const OR_CLAIR := Color(0.95, 0.8, 0.45)       # Le doré du titre et du morceau choisi.
 const TEXTE := Color(0.98, 0.93, 0.8)          # Le texte normal (crème).
 const TEXTE_PALE := Color(0.7, 0.66, 0.6)      # Le texte secondaire.
-const VOISINS := 4                             # Combien de morceaux on montre au-dessus et au-dessous du choix.
+const VISIBLES := 9                            # Combien de lignes de la liste on voit à la fois.
 const LARGEUR_MAX := 600.0                     # Largeur maximum de la fenêtre (reste toujours dans l'écran).
 
 var morceaux: Array = []       # Toutes les musiques : [[nom, fichier], ...] (voir Sons.toutes_les_musiques).
@@ -22,7 +22,7 @@ var _ouvert_a := 0             # L'image où il s'est ouvert (le même appui de 
 var _pause_avant := false      # Le jeu était-il déjà en pause avant ? (on remet pareil en fermant)
 var cadre: PanelContainer      # Le cadre doré (largeur fixe quel que soit le morceau).
 var titre: Label               # « JUKE-BOX ».
-var ligne_choix: Label         # « ◄  Cattus — Town theme  ► ».
+var premiere := 0              # La première ligne visible de la liste.
 var etat: Label                # « ▶ En lecture » / « ■ Arrêté » et le numéro du morceau.
 var liste: Label               # Les morceaux autour du choix.
 var aide: Label                # Les touches.
@@ -72,11 +72,9 @@ func _construire() -> void:
 	cadre.add_child(colonne)                            # (dans le cadre)
 	titre = _texte("♪ JUKE-BOX ♪", OR_CLAIR, 14)        # Le titre.
 	colonne.add_child(titre)
-	ligne_choix = _texte("", OR_CLAIR, 12)              # Le morceau choisi.
-	colonne.add_child(ligne_choix)
 	etat = _texte("", TEXTE, 10)                        # En lecture / arrêté.
 	colonne.add_child(etat)
-	liste = _texte("", TEXTE_PALE, 9)                   # Les morceaux autour.
+	liste = _texte("", OR_CLAIR, 10)                   # Les morceaux autour.
 	colonne.add_child(liste)
 	aide = _texte("◄ ► changer      Entrée jouer / arrêter      Échap fermer", TEXTE_PALE, 9)   # Les touches.
 	colonne.add_child(aide)
@@ -84,7 +82,7 @@ func _construire() -> void:
 	var largeur_cadre := minf(largeur_colonne + marge * 2.0 + 4.0, LARGEUR_MAX)   # Plafond dans l'écran.
 	cadre.custom_minimum_size.x = largeur_cadre         # Le cadre ne rétrécit ni ne grandit quand on change de morceau.
 	colonne.custom_minimum_size.x = largeur_cadre - marge * 2.0 - 4.0
-	for lbl in [ligne_choix, etat, liste]:              # Les libellés gardent la largeur fixe...
+	for lbl in [etat, liste]:              # Les libellés gardent la largeur fixe...
 		lbl.custom_minimum_size.x = colonne.custom_minimum_size.x
 		lbl.clip_text = true                            # ... sans jamais pousser les bords...
 		lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -110,15 +108,12 @@ func joue_le_choix() -> bool:
 # Écrit le morceau choisi, son état et ses voisins.
 func _maj() -> void:
 	if morceaux.is_empty():                             # (Aucune musique trouvée.)
-		ligne_choix.text = "(aucune musique)"
+		liste.text = "(aucune musique)"
 		return
-	ligne_choix.text = "◄   %s   ►" % morceaux[choix][0]   # Le morceau choisi, entre les flèches.
 	etat.text = "%s      %d / %d" % ["▶ En lecture" if joue_le_choix() else "■ Arrêté", choix + 1, morceaux.size()]   # Son état et son numéro.
-	var lignes: Array[String] = []                      # Les voisins (au-dessus et au-dessous)...
-	for d in range(-VOISINS, VOISINS + 1):
-		var i := posmod(choix + d, morceaux.size())     # (on boucle au bout de la liste)
-		lignes.append(("» %s «" if d == 0 else "%s") % morceaux[i][0])   # (le choix est marqué)
-	liste.text = "\n".join(lignes)                      # ... un par ligne.
+	var vue := CadreListe.lignes(morceaux, choix, premiere, VISIBLES)   # Le choix marqué à sa place dans la liste.
+	liste.text = vue[0]
+	premiere = vue[1]
 
 
 # Change de morceau : pas = -1 (précédent) ou +1 (suivant). On boucle.

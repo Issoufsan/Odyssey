@@ -50,7 +50,7 @@ const CONTACT_LARGEUR := 0.95         # La tache fait 95 % de la largeur du dess
 const CONTACT_HAUTEUR := 0.35         # ... et 35 % de cette largeur en hauteur (aplatie, comme posée au sol)...
 const CONTACT_HAUTEUR_MAX := 10.0     # ... sans dépasser 10 px de haut (un grand meuble ne fait pas une flaque noire).
 const PIED_OBJET_AU_SOL := Vector2(16, -3)   # Un objet à ramasser : son dessin est centré à (16, -13), 16 px de haut → le bas à -5 (+2 : l'ombre dépasse dessous).
-const CONTACT_DESCENTE := 2.0         # L'ombre descend de 2 px sous le bas du dessin : elle dépasse dessous et se voit (comme celle des personnages).
+const CONTACT_DEPASSE := 3.0          # L'ombre dépasse de 3 px sous le bas du dessin ; le reste est DERRIÈRE l'objet (#14 : plus basse, il avait l'air de flotter).
 const LARGEUR_OBJET_AU_SOL := 16.0    # Sa petite ombre : 16 px de large.
 
 static var actives := true            # Interrupteur général : faux = aucune ombre nulle part (pour comparer).
@@ -152,7 +152,7 @@ func recenser() -> void:
 		elif enfant is ObjetAuSol:                               # Un objet à ramasser (pomme, pain...) : une petite ombre à son pied.
 			contacts.append({"centre": enfant.position + PIED_OBJET_AU_SOL, "largeur": LARGEUR_OBJET_AU_SOL})
 		elif enfant is Decor and not zone.exterieur:             # Dedans : pas d'ombre de soleil, mais une ombre douce au pied des meubles.
-			var c := _contact_decor(enfant)
+			var c := _contact_decor(enfant, planches)
 			if not c.is_empty():
 				contacts.append(c)
 		elif enfant is Maison:                                   # Une maison : ombre en forme de maison.
@@ -162,7 +162,7 @@ func recenser() -> void:
 			if not p.is_empty():
 				porteurs.append(p)
 			else:                                                # ... sinon (petit : coffre, tonneau, buisson) une ombre douce à son pied.
-				var c := _contact_decor(enfant)
+				var c := _contact_decor(enfant, planches)
 				if not c.is_empty():
 					contacts.append(c)
 	_calque_decors.queue_redraw()                                # On redessine tout.
@@ -298,13 +298,34 @@ static func a_une_ombre_de_contact(fiche: Dictionary) -> bool:
 
 
 # L'ombre de contact d'un décor : {"centre", "largeur"} ({} s'il n'en a pas).
-func _contact_decor(d: Decor) -> Dictionary:
+func _contact_decor(d: Decor, planches := {}) -> Dictionary:
 	if not a_une_ombre_de_contact(d.fiche):                      # Pas pour lui.
 		return {}
 	var region := CatalogueDecors.region_de(d.type, d.variante)  # Le rectangle de son dessin.
 	var coin := d.coin_dessin(region)                            # Son coin haut-gauche (depuis la position).
-	var centre := d.position + Vector2(coin.x + region.size.x / 2.0, coin.y + region.size.y + CONTACT_DESCENTE - 1.0)   # Le milieu du bas de son dessin (un peu plus bas).
-	return {"centre": centre, "largeur": region.size.x * CONTACT_LARGEUR, "noeud": d, "base": d.position}
+	var plein := partie_visible(d.fiche["image"], region, planches)        # Ce qu'on voit vraiment (certains dessins ont des lignes vides en bas).
+	var largeur := plein.size.x * CONTACT_LARGEUR
+	var hauteur := minf(largeur * CONTACT_HAUTEUR, CONTACT_HAUTEUR_MAX)
+	var centre := d.position + coin + Vector2(plein.position.x + plein.size.x / 2.0, plein.end.y + CONTACT_DEPASSE - hauteur / 2.0)   # Collée au pied : elle ne dépasse que de 3 px.
+	return {"centre": centre, "largeur": largeur, "noeud": d, "base": d.position}
+
+
+static var _parties_visibles := {}                               # « planche|rectangle » -> la partie dessinée (mesurée une seule fois).
+
+# La partie DESSINÉE d'un morceau de planche (sans les lignes et colonnes transparentes autour), depuis son coin haut-gauche.
+static func partie_visible(chemin: String, region: Rect2, planches := {}) -> Rect2:
+	var cle := "%s|%s" % [chemin, region]
+	if not _parties_visibles.has(cle):
+		var tout := Rect2(Vector2.ZERO, region.size)             # (image illisible : tout le morceau)
+		if not planches.has(chemin):                             # La planche n'est pas encore lue : une fois par recensement.
+			planches[chemin] = _lire_planche(chemin)
+		var planche: Image = planches[chemin]
+		if planche != null:
+			var utile := planche.get_region(Rect2i(region)).get_used_rect()
+			if utile.has_area():
+				tout = Rect2(utile)
+		_parties_visibles[cle] = tout
+	return _parties_visibles[cle]
 
 
 # L'ombre d'une maison : un bloc flou de la taille du mur et du toit, posé au pied du mur.

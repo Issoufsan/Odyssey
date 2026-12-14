@@ -37,8 +37,8 @@ func _onglet_choisi() -> String:
 	return ""
 
 
-# Tab fait le tour : Sac → Héros → Journal → Sac, le jeu reste en pause, une seule fenêtre à la fois, Échap ferme tout.
-func test_tab_fait_le_tour() -> void:
+# C, J, I vont d'un onglet à l'autre, le jeu reste en pause, une seule fenêtre à la fois ; Tab ferme tout, dans chaque onglet (#11).
+func test_onglets_et_tab_ferme() -> void:
 	var monde := Node.new()                                      # (un parent tout simple à la place du monde)
 	lanceur.add_child(monde)
 	GrandMenu.ouvrir_onglet(monde, GrandMenu.SAC)                # Tab dehors ouvre le Sac.
@@ -46,15 +46,20 @@ func test_tab_fait_le_tour() -> void:
 	egal(_ouvertes(), [1, 0, 0], "Le grand menu ne s'ouvre pas sur le Sac")
 	egal(_onglet_choisi(), "Sac", "La bande d'onglets ne montre pas « Sac »")
 	var attendus := [[[0, 1, 0], "Héros"], [[0, 0, 1], "Journal"], [[1, 0, 0], "Sac"]]
-	for a in attendus:                                           # Trois Tab : le tour complet.
-		_touche(KEY_TAB)
+	for k in 3:                                                  # Le tour complet, avec C, J puis I.
+		var a = attendus[k]
+		_touche([KEY_C, KEY_J, KEY_I][k])
 		await _images()
-		egal(_ouvertes(), a[0], "Tab ne mène pas à l'onglet « %s »" % a[1])
+		egal(_ouvertes(), a[0], "La touche ne mène pas à l'onglet « %s »" % a[1])
 		egal(_onglet_choisi(), a[1], "La bande ne montre pas « %s »" % a[1])
 		verifier(arbre().paused, "Le jeu sort de pause en changeant d'onglet (%s)" % a[1])
-	_touche(KEY_ESCAPE)                                          # Échap : tout se ferme.
-	await _images()
-	egal(_ouvertes(), [0, 0, 0], "Échap ne ferme pas le grand menu")
+	for i in 3:                                                  # Tab : tout se ferme, depuis chaque onglet.
+		if i > 0:
+			GrandMenu.ouvrir_onglet(monde, i)
+			await _images()
+		_touche(KEY_TAB)
+		await _images()
+		egal(_ouvertes(), [0, 0, 0], "Tab ne ferme pas le grand menu (onglet %d)" % i)
 	verifier(not arbre().paused, "Le jeu reste en pause après le grand menu")
 	verifier(not GrandMenu.changement, "Le grand menu reste « en changement » (les sons resteraient coupés)")
 	arbre().paused = false

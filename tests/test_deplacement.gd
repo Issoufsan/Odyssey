@@ -92,6 +92,7 @@ func test_position_alignee_sur_les_pixels_ecran() -> void:
 func test_heros_enchaine_sans_arret() -> void:
 	var zone := creer_zone(40, 5)
 	var h := ajouter(zone, Heros.new(), Vector2i(1, 2), "res://assets/graphismes/lpc/personnages/hero1/standard") as Heros
+	h.regard = Vector2i.RIGHT                                    # (déjà tourné : sinon il se tourne d'abord, ticket #15)
 	Input.action_press("droite")
 	var arrets := 0
 	h._process(1.0 / 165.0)

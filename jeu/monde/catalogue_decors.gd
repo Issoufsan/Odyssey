@@ -132,7 +132,8 @@ const DECORS := {
 	"tonneaux": {"categorie": "village", "image": BASE, "region": Rect2(608, 514, 48, 61), "cases": DEUX},  # Trois tonneaux entassés.
 	"seau": {"categorie": "village", "image": BASE, "region": Rect2(485, 453, 21, 24)},           # Un seau d'eau.
 	"caisse": {"categorie": "village", "image": FERME, "region": Rect2(160, 262, 32, 36)},        # Une caisse en bois.
-	"caisses": {"categorie": "village", "image": FERME, "region": Rect2(160, 262, 64, 68), "cases": DEUX},  # Caisses empilées.
+	"caisses": {"categorie": "village", "image": FERME, "region": Rect2(160, 262, 64, 36), "cases": DEUX,  # Deux caisses côte à côte...
+		"calques": [{"region": Rect2(160, 262, 32, 36), "position": Vector2(16, -20)}]},          # ... et une 3e posée dessus (avant : une caisse flottait, on passait « sous la table », rapport du 12/12).
 	"caisses_cerclees": {"categorie": "village", "image": BASE, "region": Rect2(672, 544, 64, 64), "cases": DEUX},  # Grosses caisses cerclées de fer.
 	"coffre": {"categorie": "village", "image": BASE, "region": Rect2(608, 584, 32, 24)},         # Un coffre bas.
 	"sac": {"categorie": "village", "image": FERME, "region": Rect2(0, 81, 32, 31),               # Un sac de toile.
@@ -180,7 +181,7 @@ const DECORS := {
 		"lumiere": {"position": Vector2(16, -14), "rayon": 110.0, "couleur": LUEUR_FLAMME, "puissance": 1.1, "scintille": true, "nuit_seulement": false}},  # Toujours allumé.
 	"corde_a_linge": {"categorie": "village", "image": PANNEAUX, "region": Rect2(12, 64, 77, 32),  # Deux poteaux et une corde (3 cases).
 		"calques": [{"region": Rect2(28, 102, 50, 20), "position": Vector2(16, 6)}],              # Le linge, accroché sur la corde.
-		"cases": TROIS, "bloque": [Vector2i(-1, 0), Vector2i(1, 0)]},                             # Les poteaux bloquent ; on passe sous la corde.
+		"cases": TROIS},                                                                          # Tout bloque : le linge et la barre du bas se traversaient (rapport du 12/12).
 	"jardiniere": {"categorie": "village", "image": AK, "region": Rect2(160, 426, 32, 22),        # Jardinière fleurie (roses).
 		"variantes": [Rect2(192, 426, 32, 22), Rect2(160, 458, 32, 14)]},                         # 1 = orange, 2 = bleue (basse).
 	"bac_a_fleurs": {"categorie": "village", "image": VILLE, "region": Rect2(448, 388, 32, 28),   # Bac rond en pierre, herbe.

@@ -8,6 +8,7 @@ const VITESSE_MARCHE := 120.0   # Pixels par seconde en marchant.
 const VITESSE_COURSE := 200.0   # Pixels par seconde en courant (touche Maj / bouton X).
 # ESSAI #7 (10/12, choix B « plus réactif ») : la vitesse de marche, changée seulement par le terminal (² puis « vitesse 1-4 »)
 # pour comparer. Elle revient à VITESSE_MARCHE à chaque lancement du jeu : la vitesse du vrai jeu ne change pas.
+const DELAI_TOURNER := 0.09       # #15 : à l'arrêt, un appui plus court que ça (secondes) tourne le héros sans le faire marcher.
 static var vitesse_marche := VITESSE_MARCHE   # La marche du héros en ce moment (pixels par seconde).
 
 
@@ -218,6 +219,7 @@ func texte_bandeau(cible: Node) -> String:
 
 
 func _process(delta: float) -> void:
+	_suivre_touches()                         # Quelle flèche a été appuyée en dernier ? (avant le pas : il peut finir dans cette image)
 	super(delta)                              # D'abord le déplacement commun.
 	pousser_porter.avancer(delta)             # Le geste en cours (soulever, poser), s'il y en a un.
 	if endurance:
@@ -229,13 +231,27 @@ func _process(delta: float) -> void:
 			pass
 		elif direction != Vector2i.ZERO:
 			_regler_vitesse()
-			if not pousser_porter.pousser(direction, delta):   # Une caisse devant ? Il la pousse (effort, puis elle glisse).
+			if _se_tourne(direction, delta):                   # #15 : appui tout court à l'arrêt : il se tourne seulement.
+				pass
+			elif not pousser_porter.peut_marcher_charge():     # #17 : épuisé en portant : il souffle avant de repartir.
+				pass
+			elif not pousser_porter.pousser(direction, delta):   # Une caisse devant ? Il la pousse (effort, puis elle glisse).
 				tenter_pas(direction)                          # Sinon : un pas normal.
 		else:
-			pousser_porter.relacher()                          # Touche lâchée : il arrête de pousser.
+			_temps_tourne = 0.0                                # Touche lâchée : le prochain appui court pourra le tourner.
+			_en_train_de_tourner = false
+			pousser_porter.relacher()                          # Il arrête de pousser.
 	elif bloque():                                             # Un dialogue, un combat, une scène commence pendant l'effort :
 		pousser_porter.lacher_prise()                          #   il lâche la caisse...
 		pousser_porter.relacher()                              #   ... et arrête de pousser (pas figé bras tendus).
+
+
+# Un pas : si un animal est devant, il s'écarte d'abord (sinon il peut nous enfermer).
+func tenter_pas(direction: Vector2i) -> bool:
+	var devant = zone.occupants.get(case + direction) if zone else null
+	if devant is Animal and not en_mouvement:
+		devant.s_ecarter(case, direction)
+	return super(direction)
 
 
 # À la fin d'un pas : si une direction est toujours appuyée, il repart AUSSITÔT.
@@ -252,7 +268,7 @@ func _continuer() -> bool:
 			return false                      #   (la case suivante demande un nouvel effort).
 	if pousser_porter.porte == null and apparence.pose == "pousser":   # Il vient de suivre une caisse (ou de lâcher F) :
 		pousser_porter.relacher()                              #   les bras reviennent (sinon il marcherait bras tendus).
-	if direction == Vector2i.ZERO:
+	if direction == Vector2i.ZERO or not pousser_porter.peut_marcher_charge():   # Rien d'appuyé, ou épuisé en portant (#17) : il s'arrête.
 		return false
 	_regler_vitesse()
 	return tenter_pas(direction)
@@ -280,17 +296,64 @@ func activite() -> String:
 	return "course" if vitesse >= VITESSE_COURSE else "marche"
 
 
+# Les 4 directions et leur touche.
+const TOUCHES := {"haut": Vector2i.UP, "bas": Vector2i.DOWN, "gauche": Vector2i.LEFT, "droite": Vector2i.RIGHT}
+var _touches: Array[String] = []              # Les flèches appuyées en ce moment, dans l'ordre (la dernière appuyée est à la fin).
+var _temps_tourne := 0.0                      # Depuis combien de temps il se tourne sur place (secondes).
+var _en_train_de_tourner := false             # Vrai pendant l'attente « tourner ou marcher ? ».
+
+
+# Tient à jour la liste des flèches appuyées : lâchée = retirée ; nouvelle = ajoutée à la fin.
+func _suivre_touches() -> void:
+	for t in TOUCHES:
+		if not Input.is_action_pressed(t):
+			_touches.erase(t)
+		elif not t in _touches:
+			_touches.append(t)
+
+
 # La direction appuyée (une seule à la fois : pas de diagonale), ou ZERO.
+# La DERNIÈRE touche appuyée gagne, dans les 4 sens (avant, Q gagnait sur D et Z sur S, mais jamais l'inverse).
 func lire_direction() -> Vector2i:
-	if Input.is_action_pressed("haut"):
-		return Vector2i.UP
-	if Input.is_action_pressed("bas"):
-		return Vector2i.DOWN
-	if Input.is_action_pressed("gauche"):
-		return Vector2i.LEFT
-	if Input.is_action_pressed("droite"):
-		return Vector2i.RIGHT
-	return Vector2i.ZERO
+	_suivre_touches()
+	return Vector2i.ZERO if _touches.is_empty() else TOUCHES[_touches.back()]
+
+
+# #15 : à l'arrêt, une flèche vers un AUTRE côté le tourne d'abord ; il ne marche que si on la garde appuyée (comme Pokémon).
+# Renvoie vrai tant qu'il ne fait que se tourner. (En marche, _continuer enchaîne les pas : aucun délai.)
+func _se_tourne(direction: Vector2i, delta: float) -> bool:
+	if direction != regard and _temps_tourne == 0.0:          # Nouvel appui vers un autre côté :
+		regard = direction                                    #   il se tourne tout de suite,
+		apparence.arreter(regard)
+		_dernier_etat = []                                    #   (l'étiquette « [E] ... » suit)
+		_en_train_de_tourner = true                           #   et on attend de voir si la touche reste appuyée.
+	_temps_tourne += delta
+	if _en_train_de_tourner and _temps_tourne >= DELAI_TOURNER:   # Touche gardée : il marche.
+		_en_train_de_tourner = false
+	return _en_train_de_tourner
+
+
+# #13 : la touche « courir » restait parfois enfoncée pour le jeu (Maj relâchée pendant une capture Windows+Maj+S,
+# un changement de fenêtre...). Si une touche du clavier arrive SANS Maj, ou si la fenêtre perd la main, on la relâche.
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.physical_keycode != KEY_SHIFT and not event.shift_pressed \
+			and Input.is_action_pressed("courir") and not _manette_court():
+		Input.action_release("courir")
+
+
+# La fenêtre du jeu perd la main : plus aucune touche n'est appuyée (sinon il court ou marche tout seul au retour).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		for action in ["courir"] + TOUCHES.keys():
+			Input.action_release(action)
+
+
+# Vrai si c'est la manette (bouton X) qui fait courir : le clavier n'a rien à relâcher.
+func _manette_court() -> bool:
+	for m in Input.get_connected_joypads():
+		if Input.is_joy_button_pressed(m, JOY_BUTTON_X):
+			return true
+	return false
 
 
 # Affiche le « E » au-dessus de ce qu'on peut utiliser, et le bandeau (destination, nom du lieu).

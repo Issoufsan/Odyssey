@@ -39,8 +39,9 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	poser("bois_de_chauffage", 7, 0)              # Les bûches prêtes.
 	# --- LES LIVRES ET LES CARTES (à droite) ---
 	accrocher("carte_murale", 9, 42)              # Ses vieilles cartes épinglées au mur (sur le plâtre, au-dessus de la bibliothèque).
-	Rangement.poser_bibliotheque(self, ici(9, 0), "bibliotheque", [["livre_val_aube", 1], ["carnet_arpenteur", 1], ["livre_breches", 1], ["contes_lisiere", 1]], "Les livres de Maître Aldren")   # Deux bibliothèques : celle-ci se fouille...
-	poser("placard", 10, 0, 1)  # Encore un meuble.
+	var livres := [["livre_val_aube", 1], ["carnet_arpenteur", 1], ["livre_breches", 1], ["contes_lisiere", 1]]   # Ce qu'on y trouve.
+	for x in [9, 10]:                             # Deux bibliothèques pareilles, un seul contenu : les deux se fouillent (avant, seulement celle de gauche).
+		Rangement.poser_bibliotheque(self, ici(x, 0), "bibliotheque", livres, "Les livres de Maître Aldren")
 	poser("placard", 11, 0, 3)                    # ... et un meuble à tiroirs.
 	accrocher("cordes", 11, 42)                   # Des cordes d'explorateur, dégagées de la poutre et des cartes.
 	# --- LA TABLE (à droite, au milieu) ---

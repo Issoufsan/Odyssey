@@ -306,9 +306,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if not (event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion or event is InputEventAction):
 		return                                                   # (la souris : les onglets et la molette se débrouillent)
-	if event.is_action_pressed("grand_menu"):                    # Tab : l'onglet suivant (retour au Sac).
-		get_viewport().set_input_as_handled()
-		GrandMenu.suivant(self, GrandMenu.JOURNAL)
+	if GrandMenu.touche(self, event, GrandMenu.JOURNAL):         # Tab : fermer ; I, C : les autres onglets.
 		return
 	if event.is_action_pressed("journal") or event.is_action_pressed("annuler") or event.is_action_pressed("menu"):
 		get_viewport().set_input_as_handled()

@@ -22,7 +22,8 @@
 ---
 
 ## 🔔 RAPPEL : À FAIRE DE TA PART (Issouf)
-- **Nouvelles maquettes** sur le site des choix (10/12) : choisir A, B ou C.
+- **7 pages de maquettes** sur le site des choix (14/12) : choisir A, B, C ou un mélange.
+- **Nouvelle liste des versions** (site Odyssey, « Nouvelle demande » du 10/12) : la valider.
 - **Tickets corrigés (🔍)** : tu peux les fermer toi-même (site des choix, page « Bugs et idées », partie « Corrigés, à vérifier »).
 - **Denis et Nassim** (une fois chacun) :
   1. Demande-leur leur **compte GitHub** (à créer sur github.com s'ils n'en ont pas), puis GitHub > `Issoufsan/Odyssey` > Settings > Collaborators > « Add people ».

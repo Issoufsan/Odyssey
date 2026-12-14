@@ -10,7 +10,7 @@ class_name Pont
 extends Node2D
 
 const IMAGE := "res://assets/graphismes/lpc/decors/Atlas/base_out_atlas.png"
-const DESCENTE := 22       # Décalage vers le bas : les pieds du héros (bas de sa case) tombent sur les planches du tablier.
+const DESCENTE := 18       # Décalage vers le bas : les pieds du héros (bas de sa case) tombent sur les planches du tablier.
 
 var rangee := 0            # La (première) rangée du tablier (où l'on marche).
 var largeur := 1           # Le nombre de rangées du tablier (2 = pont large, aligné sur un chemin de 2 cases).

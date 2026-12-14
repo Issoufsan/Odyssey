@@ -2,6 +2,12 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **14/12 soir — rapports du 12/12 (#19 à #32)** :
+  - **Des maquettes avant de coder tout ce qui se voit** (menus, ennemis, villages...) ; le site des choix est la base, rangé par thème.
+  - **Villages** (Valcreux et les prochains) : routes libres, marché groupé, un centre qu'on reconnaît.
+  - **Versions** : « A et B ensemble » (fonctions d'abord, puis contenu, versions de taille égale). **Aucune date prévue** : on range selon l'importance et ce qui dépend de quoi. Liste à valider dans OBJECTIF_V1.
+  - **En portant, à bout de souffle** (#17) : le héros s'arrête et souffle ; il peut toujours poser l'objet.
+
 - **14/12 — réponses d'Issouf sur les sites (11 et 12/12)** :
   - **Fond du combat : A** (un fond dessiné par type de lieu). **Écran du combat : C**, avec le fond noir des cases d'attaque de la B ; le 2e menu s'ouvre à droite ; textes lisibles, adaptés à la longueur de la case. D'autres propositions à faire **en partant d'une capture de l'écran actuel** (les icônes des prochains tours étaient fausses).
   - **Règle pour toutes les maquettes** : partir de ce qui est déjà en place, puis modifier ou déplacer.

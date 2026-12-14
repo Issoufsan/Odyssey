@@ -31,6 +31,7 @@ var porte: ObjetMobile = null       # L'objet porté en ce moment (null = les ma
 var agrippe: ObjetMobile = null     # La caisse agrippée en ce moment (null = aucune).
 var temps_poussee := 0.0            # Secondes d'effort contre l'objet de devant.
 var direction_poussee := Vector2i.ZERO   # Le sens de l'effort en cours (ZERO = il ne pousse pas).
+var fatigue_signalee := false       # Vrai quand « Trop fatigué… » a déjà été montré en portant (#17).
 var lourd_signale := false          # Vrai quand « Trop lourd… » a déjà été montré pour cet effort.
 var geste := ""                     # Le geste en cours : "soulever", "poser" ou "" (aucun).
 var temps_geste := 0.0              # Secondes écoulées depuis le début du geste.
@@ -73,6 +74,9 @@ func avancer(delta: float) -> void:
 			montrer_message(MESSAGE_FATIGUE)                     #     « Trop fatigué… »
 			Emotes.bulle_sur(heros, "💧", 1.2)                   #     goutte de sueur,
 			lacher_prise()                                       #     et il la lâche.
+	if geste == "" and porte != null:                            # Il porte un objet, sans geste en cours :
+		porte.position = place_portee()                          #   l'objet suit ses pas et se tourne avec lui (#16).
+		porte.dessin.flip_h = heros.regard == Vector2i.LEFT
 	if geste == "" or porte == null:                             # Pas de geste : rien à faire.
 		return
 	temps_geste += delta                                         # Le temps passe...
@@ -90,6 +94,27 @@ func avancer(delta: float) -> void:
 		geste = ""
 		temps_geste = 0.0
 		heros._dernier_etat = []                                 #   (l'étiquette « [E] ... » est recalculée)
+
+
+# Où est l'objet porté en ce moment (depuis le héros) : au-dessus de la tête, un peu en avant quand il est de profil,
+# et il monte d'un pixel à chaque foulée (sinon il a l'air cloué en l'air).
+func place_portee() -> Vector2:
+	var foulee := 0.0                                            # À l'arrêt : il ne bouge pas.
+	if heros.en_mouvement:
+		foulee = -1.0 if fmod(heros.progres, 16.0) >= 8.0 else 0.0   # Deux petits rebonds par case.
+	return Vector2(-Decor.CASE / 2.0 + heros.regard.x * 2.0, HAUT_PORTE + foulee)
+
+
+# #17 : en portant, endurance vidée = il s'arrête et souffle (il peut toujours se tourner et POSER) ;
+# il repart quand la jauge remonte au tiers, comme pour la course et les caisses.
+func peut_marcher_charge() -> bool:
+	if porte == null or not _trop_fatigue():
+		fatigue_signalee = false                                 # (reposé : le message pourra revenir)
+		return true
+	if not fatigue_signalee:
+		fatigue_signalee = true
+		montrer_message(MESSAGE_FATIGUE)                         # « Trop fatigué… » (une seule fois).
+	return false
 
 
 # ------------------------------------------------------------------ POUSSER
@@ -355,6 +380,7 @@ func commencer_pose() -> void:
 func _finir_pose() -> void:
 	var objet := porte
 	porte = null                                                 # Les mains sont libres.
+	objet.dessin.flip_h = false                                  # (il reprend son sens normal)
 	objet.revenir_au_sol(heros.zone, _case_pose)                 # L'objet est au sol, sur sa case (de nouveau bloquée).
 	heros.apparence.changer_pose("")                             # Les bras redescendent.
 	heros.apparence.arreter(heros.regard)
@@ -369,6 +395,7 @@ func lacher_avant_depart() -> void:
 	if porte == null:                                            # Les mains libres : rien à faire.
 		return
 	var objet := porte
+	objet.dessin.flip_h = false                                  # (il reprend son sens normal)
 	if geste == "poser" and heros.zone:                          # En train de le poser : sa case est déjà réservée,
 		geste = ""                                               #   on finit la pose tout de suite (il n'est jamais perdu).
 		_finir_pose()

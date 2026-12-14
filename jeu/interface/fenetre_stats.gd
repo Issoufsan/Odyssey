@@ -308,9 +308,7 @@ func _input(event: InputEvent) -> void:
 		retirer_point()
 	elif event.is_action_pressed("interagir"):
 		valider()
-	elif event.is_action_pressed("grand_menu"):                  # Tab : l'onglet suivant (Journal).
-		get_viewport().set_input_as_handled()
-		GrandMenu.suivant(self, GrandMenu.HEROS)
+	elif GrandMenu.touche(self, event, GrandMenu.HEROS):         # Tab : fermer ; I, J : les autres onglets.
 		return
 	elif event.is_action_pressed("stats") or event.is_action_pressed("menu") or event.is_action_pressed("annuler"):
 		get_viewport().set_input_as_handled()                    # D'ABORD dire « touche utilisée » (sinon Échap ouvrait AUSSI la pause)...

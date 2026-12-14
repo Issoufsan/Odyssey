@@ -420,6 +420,7 @@ func test_vitesse_reduite_en_portant() -> void:
 	var zone := creer_zone(20, 8)
 	var h := _heros(zone, Vector2i(3, 3), Vector2i.DOWN)
 	ObjetMobile.poser_mobile(zone, "sac", Vector2i(3, 4), "portable")
+	h.regard = Vector2i.RIGHT                                     # (déjà tourné : sinon il se tourne d'abord, ticket #15)
 	Input.action_press("courir")
 	Input.action_press("droite")
 	h._process(IMAGE)
@@ -431,6 +432,7 @@ func test_vitesse_reduite_en_portant() -> void:
 	h.interagir()
 	_attendre(h, PousserPorter.DUREE_GESTE + 0.1)
 	egal(h.pousser_porter.porte, sac, "Le héros porte le sac")
+	h.regard = Vector2i.RIGHT
 	Input.action_press("droite")
 	h._process(IMAGE)
 	egal(h.vitesse, PousserPorter.VITESSE_PORTE, "En portant : marche lente, même avec « courir »")

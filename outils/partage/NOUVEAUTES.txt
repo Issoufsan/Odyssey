@@ -1,14 +1,17 @@
-Version du 11/12 (soir)
+Version du 14/12
+
+Dans le jeu :
+ - Le heros change de direction des que tu appuies sur une autre
+   touche. Un appui court le tourne sans le faire marcher.
+ - Tab ouvre le menu, et Tab le ferme.
+ - L'equipement porte se voit sur le heros.
+ - Un objet porte suit le heros. A bout de souffle, il s'arrete.
+ - Les animaux s'ecartent devant toi.
+ - A Valcreux, la route du sud est degagee et le pont est aligne.
 
 Pour toi :
- - Ton SITE D'EQUIPE : double-clique sur EQUIPE (dans ce dossier).
-   Il s'ouvre avec Chrome ou Edge (pas Firefox).
- - Nouvel onglet « Mes rapports » : choisis Bug, Idee ou Ressenti,
-   remplis, glisse tes captures (ou Ctrl+V), puis « Enregistrer ».
-   Tout est range dans ton fichier, avec tes images.
-   Ensuite, lance Envoyer_rapport comme avant.
- - La 1re fois : choisis ton dossier Odyssey_Stable et accepte
-   que la page modifie les fichiers.
- - Tu peux toujours ecrire a la main dans ton fichier, si tu preferes.
+ - Ton SITE D'EQUIPE : double-clique sur EQUIPE (dans ce dossier),
+   avec Chrome ou Edge. L'onglet « Mes rapports » sert a ecrire
+   tes rapports. Ensuite, lance Envoyer_rapport comme avant.
 
 Ce que TU dois tester : ouvre EQUIPE (1er onglet).

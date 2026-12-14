@@ -4,6 +4,18 @@
 extends RefCounted      # Simple boîte à outils, sans nœud à placer dans l'arbre.
 
 
+# Les lignes visibles d'une longue liste : le choix est marqué À SA PLACE (#6 : avant, il était recopié en grand en haut
+# et toute la liste défilait). La liste ne défile que si le choix sort du bord. Renvoie [texte, première ligne visible].
+static func lignes(elements: Array, choix: int, premiere: int, visibles: int) -> Array:
+	var n := mini(visibles, elements.size())                                                               # Combien de lignes on montre.
+	premiere = clampi(premiere, choix - n + 1, choix)                                                      # Le choix est toujours visible...
+	premiere = clampi(premiere, 0, elements.size() - n)                                                    # ... sans dépasser les bouts.
+	var textes: Array[String] = []
+	for i in range(premiere, premiere + n):
+		textes.append(("►   %s   ◄" if i == choix else "%s") % elements[i][0])
+	return ["\n".join(textes), premiere]
+
+
 # Calcule la largeur fixe nécessaire pour contenir le titre, l'aide et chaque choix sans déformer le cadre.
 static func largeur_fixe(titre: Label, bas: Label, elements: Array, marge_titre := 0.0) -> float:
 	var police: Font = titre.get_theme_font("font")                                                        # Police utilisée par les étiquettes.

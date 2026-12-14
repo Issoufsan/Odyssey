@@ -11,7 +11,7 @@ const CadreListe := preload("res://jeu/interface/cadre_liste.gd")   # Largeur fi
 const OR := Color(0.78, 0.64, 0.38)                                                # Le doré des bordures (comme le juke-box).
 const OR_CLAIR := Color(0.95, 0.8, 0.45)                                           # Le doré du titre et du choix.
 const TEXTE_PALE := Color(0.7, 0.66, 0.6)                                          # Le texte secondaire.
-const VOISINS := 4                                                                 # Combien de lieux on montre au-dessus et au-dessous du choix.
+const VISIBLES := 9                            # Combien de lignes de la liste on voit à la fois.
 const ICONE_CARTE := "res://assets/graphismes/lpc/objets/icones/rpg/I_Map.png"     # L'icône de carte médiévale du jeu.
 const LARGEUR_MAX := 600.0                                                         # Largeur maximum de la fenêtre (ne déborde jamais de l'écran).
 
@@ -38,7 +38,7 @@ var choix := 0                 # Le numéro du lieu choisi.
 var _ouvert_a := 0             # L'image où elle s'est ouverte (le même appui de E ne doit pas faire partir).
 var _pause_avant := false      # Le jeu était-il déjà en pause avant ? (on remet pareil en fermant)
 var cadre: PanelContainer        # Le cadre doré (largeur fixe quelle que soit la destination).
-var ligne_choix: Label         # « ◄  Combat et monstres  ► ».
+var premiere := 0              # La première ligne visible de la liste.
 var liste: Label               # Les lieux autour du choix.
 
 
@@ -90,9 +90,7 @@ func _construire() -> void:
 	var titre := _texte("SE RENDRE", OR_CLAIR, 14)                  # Le titre sans émoji moderne.
 	entete.add_child(titre)                                         # (au milieu)
 	entete.add_child(_icone_carte())                                # Icône carte à droite.
-	ligne_choix = _texte("", OR_CLAIR, 12)                          # Le lieu choisi.
-	colonne.add_child(ligne_choix)                                  # (ajouté)
-	liste = _texte("", TEXTE_PALE, 9)                               # Les lieux autour.
+	liste = _texte("", OR_CLAIR, 10)                               # Les lieux autour.
 	colonne.add_child(liste)                                        # (ajouté)
 	var bas := _texte("↑ ↓ choisir      Entrée partir      Échap fermer", TEXTE_PALE, 9)   # Les touches.
 	colonne.add_child(bas)                                          # (ajouté)
@@ -100,7 +98,7 @@ func _construire() -> void:
 	var largeur_cadre := minf(largeur_colonne + marge * 2.0 + 4.0, LARGEUR_MAX)            # Largeur totale du cadre.
 	cadre.custom_minimum_size.x = largeur_cadre                     # Empêche le cadre de grandir ou rétrécir.
 	colonne.custom_minimum_size.x = largeur_cadre - marge * 2.0 - 4.0                      # Largeur interne disponible.
-	for lbl in [ligne_choix, liste]:                                # Les libellés qui changent gardent cette largeur...
+	for lbl in [liste]:                                # Les libellés qui changent gardent cette largeur...
 		lbl.custom_minimum_size.x = colonne.custom_minimum_size.x   # ... fixée...
 		lbl.clip_text = true                                        # ... sans jamais élargir le cadre...
 		lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS   # ... et coupent proprement si besoin.
@@ -132,12 +130,9 @@ func _texte(contenu: String, couleur: Color, taille: int) -> Label:
 
 # Écrit le lieu choisi et ses voisins.
 func _maj() -> void:
-	ligne_choix.text = "◄   %s   ►" % lieux[choix][0]   # Le lieu choisi, entre les flèches.
-	var lignes: Array[String] = []                      # Les voisins (au-dessus et au-dessous)...
-	for d in range(-VOISINS, VOISINS + 1):
-		var i := posmod(choix + d, lieux.size())        # (on boucle au bout de la liste)
-		lignes.append(("» %s «" if d == 0 else "%s") % lieux[i][0])   # (le choix est marqué)
-	liste.text = "\n".join(lignes)
+	var vue := CadreListe.lignes(lieux, choix, premiere, VISIBLES)   # Le choix marqué à sa place dans la liste.
+	liste.text = vue[0]
+	premiere = vue[1]
 
 
 # Change de lieu : pas = -1 (précédent) ou +1 (suivant). On boucle.

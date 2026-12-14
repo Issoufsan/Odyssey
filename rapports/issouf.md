@@ -2,6 +2,105 @@
 
 > Écris ici tes ressentis et bugs (images dans `rapports_medias/issouf/`). Claude répond dessous (→).
 
+- 💡 Idée **Ennemis** (🔴, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 22:14)* <!-- site:mon-rapport-1797110056323 -->
+  - *Texte* : Je n'ai plus la référence de ce ticket, mais il parle des ennemis : il faudra revoir leur mécanique, avec des maquettes ; on passe au code après avoir vu un aperçu. On va l'appliquer à tout. Le site des choix doit être mieux organisé, car plein de décisions sur le jeu doivent y être proposées. Commencer par le site, vu que c'est la base, puis implémenter les maquettes.
+  → #31 : fait pour le site des choix, rangé par thème, avec « À choisir maintenant » en haut. Les ennemis ont leur page avec 3 idées. Règle notée : des maquettes avant de coder tout ce qui se voit.
+
+- 🐞 Bug **Marche, touches ZQSD** (🟠, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 22:09)* <!-- site:mon-rapport-1797109758748 -->
+  - *Ce que j'ai vu* : Quand j'avance avec D puis que j'appuie en même temps sur Q, le héros change de direction : c'est plus fluide. Mais ça ne marche pas dans l'autre sens (Q puis D). Pareil pour S puis Z, qui marche, mais pas l'inverse. Améliorer aussi la réactivité des touches, si possible.
+  → #30, corrigé : la dernière touche appuyée gagne toujours, dans les 4 directions. Pour la réactivité, dis-moi ton avis en jouant.
+
+- 🐞 Bug **Équipements** (🟠, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 22:02)* <!-- site:mon-rapport-1797109358589 -->
+  - *Ce que j'ai vu* : J'ai parlé de plusieurs choses sur le menu équipement : les équipements qui ne s'affichent pas dans le jeu, l'aperçu mal optimisé, le menu qui se déplace pendant les manipulations (les cases deviennent petites ou grandes). Régler ces bugs, puis faire des maquettes (inspirées aussi d'autres jeux) pour tout le menu et les autres.
+  - ![capture](/_blob/c51baed12db6f4be771c5f735f134ce5)
+  → #29, corrigé : l'équipement porté remplace les habits, dans le menu et dans le jeu (avant, il était caché sous la tunique). Le menu ne bouge plus (#21). Pour le nouveau style, 3 pages t'attendent sur le site des choix : « Sac et équipement », « Style des menus » et « Journal vide ».
+
+- 🐞 Bug **Village** (🏘️ Le vrai jeu : Valcreux (village, maisons, PNJ, quêtes), 🟢, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 21:56)* <!-- site:mon-rapport-1797109018966 -->
+  - *Ce que j'ai vu* : J'arrive à passer sur cet objet, juste devant le héros : c'est voulu ?
+  - [🎬 vidéo](/_blob/b6b695b4550067a4bebdf73696e02de8)
+  → #28 : non, ce n'était pas voulu. La corde à linge bloque maintenant le passage.
+
+- 🐞 Bug **Placements** (🏘️ Le vrai jeu : Valcreux (village, maisons, PNJ, quêtes), 🟠, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 21:53)* <!-- site:mon-rapport-1797108801671 -->
+  - *Ce que j'ai vu* : Comme tu peux voir, la route est barrée à cause du mauvais placement des objets. À revoir : placer plus intelligemment les éléments de ce village et des futurs. Faire des maquettes pour le village et les prochains.
+  - ![capture](/_blob/f86c241f41e7819e1343c5fe73b19249)
+  → #27 : la route est dégagée. Pour ranger toute la place, 3 idées t'attendent avec de vraies images du jeu : site des choix, page « Place de Valcreux ». Les mêmes règles serviront pour les prochains villages.
+
+- 🐞 Bug **Faim** (🍖 Faim, 🟠, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 21:51)* <!-- site:mon-rapport-1797108699195 -->
+  - *Ce que j'ai vu* : Tu peux voir le bug (image).
+  - ![capture](/_blob/8a2269bc691c4b58326de37eab14268e)
+  → #26, corrigé : le panneau de la faim cachait d'autres informations. Il est maintenant en bas à droite.
+
+- 🐞 Bug **Scènes** (🟠, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 17:53)* <!-- site:mon-rapport-1797094408162 -->
+  - *Ce que j'ai vu* : Je ne sais plus, tu peux la supprimer.
+  - ![capture](/_blob/5a57bbadbc5563efea32f67b99c2bbda)
+  → D'accord, je ferme ce rapport.
+
+- 🐞 Bug **Poules et animaux** (🟠, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 17:47)* <!-- site:mon-rapport-1797094051185 -->
+  - *Ce que j'ai vu* : Ces poules barrent le passage, ça pourrait nous bloquer.
+  - ![capture](/_blob/11f4ad5180146e82fc1655e4d96fc99e)
+  → #25, corrigé : quand tu avances vers un animal, il s'écarte. S'il n'a pas de place, il te laisse passer.
+
+- 🐞 Bug **Ennemis** (🟢, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 17:46)* <!-- site:mon-rapport-1797093999327 -->
+  - *Ce que j'ai vu* : Je ne sais plus.
+  → Réuni avec ton autre rapport sur les ennemis (#31) : les maquettes sont sur le site des choix.
+
+- 💬 Ressenti **Bac à sable** (🟠, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 17:44)* <!-- site:mon-rapport-1797093864201 -->
+  - *Texte* : Je ne sais plus.
+  → Pas de souci. Sans image ni détail, je ne peux rien corriger : je ferme ce rapport sans numéro. Si tu revois le problème, refais un rapport.
+
+- 💬 Ressenti **Bibliothèques** (🟢, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 17:42)* <!-- site:mon-rapport-1797093758549 -->
+  - *Texte* : Certaines bibliothèques ne sont pas accessibles.
+  → #24, corrigé chez Maître Aldren : ses deux bibliothèques se fouillent. Celles de la chapelle et de l'échoppe se regardent seulement, c'est voulu ; dis-moi si tu veux y trouver quelque chose.
+
+- 💬 Ressenti **Dormir** (🟢, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 17:41)* <!-- site:mon-rapport-1797093699556 -->
+  - *Texte* : L'animation pour dormir et se réveiller doit être plus intéressante.
+  → #23 : 3 maquettes t'attendent. Choisis A, B ou C sur le site des choix, page « Dormir ».
+
+- 🐞 Bug **Sac** (🟠, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 17:39)* <!-- site:mon-rapport-1797093572647 -->
+  - *Ce que j'ai vu* : Je ne sais plus.
+  → Réuni avec #21 (le menu du sac qui changeait de taille), corrigé.
+
+- 🐞 Bug **BUG** (🔴, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 17:36)* <!-- site:mon-rapport-1797093389881 -->
+  - *Ce que j'ai vu* : Je ne sais plus.
+  → Pas de souci. Sans image ni détail, je ne peux rien corriger : je ferme ce rapport sans numéro. Si tu revois le problème, refais un rapport. Tu l'avais mis en 🔴 : si quelque chose te bloque encore, dis-le-moi tout de suite, même en une ligne.
+
+- 💡 Idée **Pièces** (v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 17:26)* <!-- site:mon-rapport-1797092765495 -->
+  - *Texte* : Je ne sais plus.
+  → Pas de souci. Sans image ni détail, je ne peux rien corriger : je ferme ce rapport sans numéro. Si tu revois le problème, refais un rapport.
+
+- 💬 Ressenti **Menu TAB** (🟠, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 17:18)* <!-- site:mon-rapport-1797092329327 -->
+  - *Texte* : Je ne sais plus.
+  → Pas de souci. Sans image ni détail, je ne peux rien corriger : je ferme ce rapport sans numéro. Si tu revois le problème, refais un rapport. Le menu Tab a déjà changé : un 2e appui sur Tab le ferme (#11).
+
+- 💡 Idée **Sac** (v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 17:17)* <!-- site:mon-rapport-1797092236093 -->
+  - *Texte* : Je ne sais plus ; de toute façon, le sac est à revoir.
+  - ![capture](/_blob/17f308cf0e9bbf54f784ccb658ede5d7)
+  → #32 : 3 maquettes du sac t'attendent. Choisis A, B ou C sur le site des choix, page « Sac et équipement ».
+
+- 🐞 Bug **Ponts** (v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 17:09)* <!-- site:mon-rapport-1797091745175 -->
+  - *Ce que j'ai vu* : À revoir, les ponts : ils devraient être décalés vers le haut pour être bien alignés sur la route. Là, ils sont un peu décalés.
+  - ![capture](/_blob/2319d03eb6983fe1d998712b3101573c)
+  → #22, corrigé : les ponts sont remontés et alignés sur la route (vérifié sur une image du jeu).
+
+- 💡 Idée **Sauvegardes / donjon** (🟢, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 16:55)* <!-- site:mon-rapport-1797090946800 -->
+  - *Texte* : Je ne sais plus.
+  → Pas de souci. Sans image ni détail, je ne peux rien corriger : je ferme ce rapport sans numéro. Si tu revois le problème, refais un rapport.
+
+- 🐞 Bug **Menus** (🟠, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 16:47)* <!-- site:mon-rapport-1797090469810 -->
+  - *Ce que j'ai vu* : Je ne sais plus.
+  - [🎬 vidéo](/_blob/2adc3961a984319e1f53e64dc7541b1c)
+  → #21, corrigé : ta vidéo montre le menu du sac qui change de taille quand on passe d'un objet à l'autre. Il garde maintenant la même taille.
+
+- 🐞 Bug **Objets** (🟠, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 16:39)* <!-- site:mon-rapport-1797089963165 -->
+  - *Ce que j'ai vu* : Je crois que c'est une vidéo : on passe sous les tables.
+  - [🎬 vidéo](/_blob/c04159a9929489d246a2b1a4254864fe)
+  → #20, corrigé : sur ta vidéo, c'est une pile de caisses dont celle du haut flottait. Les caisses sont maintenant posées les unes sur les autres, et on ne passe plus dessous.
+
+- 💬 Ressenti **Ombre des bancs** (🛒 Boutique, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 11:45)* <!-- site:mon-rapport-1797072333296 -->
+  - *Texte* : L'ombre des bancs est à revoir.
+  - ![capture](/_blob/cdeb7143d6e2eeeec971bd600ae2fbb8)
+  → #19, corrigé : l'ombre part maintenant du pied du banc. La même correction règle les objets qui avaient l'air de flotter (#14).
+
 - 🐞 Bug **ENDURANCE** (⚔️ Combat, 🟠, À chaque fois, v0.1.4 (mise à jour 82)) *(ton rapport du site, 11/12 00:05)* <!-- site:mon-rapport-1796943955634 -->
   - *Ce que j'ai fait* : Aller au bac à sable combat, battre les deux gobelins, finir le combat (gagné ; à tester aussi en cas de défaite).
   - *Ce que j'ai vu* : Après le combat, la barre d'endurance disparaît et la fatigue ne marche plus : même en la mettant sous la barre de vie dans les Réglages, la barre verte ne bouge pas quand on court. Ça dure dans tout le jeu jusqu'au redémarrage.

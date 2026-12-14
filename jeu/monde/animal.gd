@@ -384,6 +384,26 @@ func _commencer_pas() -> bool:
 	return true
 
 
+# Le héros veut passer sur sa case (rapport du 12/12 : une poule dans un portail pouvait nous enfermer).
+# Il s'écarte devant ou de côté ; s'il n'a aucune place, il échange sa place avec le héros. Jamais bloqué.
+func s_ecarter(case_heros: Vector2i, direction: Vector2i) -> void:
+	var cote := Vector2i(direction.y, direction.x)                     # Une case sur le côté...
+	var vers := case_heros                                             # (sans place libre : la case que le héros quitte)
+	for d in [direction, cote, -cote]:                                 # ... on essaie tout droit, puis les côtés.
+		if zone.est_libre(case + d, self) and zone.sortie_a(case + d) == null:
+			vers = case + d
+			break
+	zone.liberer(case, self)                                           # Sa case est libre : le héros peut y entrer.
+	zone.occuper(vers, self)                                           # Il réserve l'autre.
+	_de = position                                                     # Il part d'où il est vraiment.
+	_vers = Personnage.centre(vers)
+	regard = _direction_vers(_vers - _de)
+	case = vers
+	_avance = 0.0
+	_pas_restants = 1
+	etat = "marche"
+
+
 # À chaque image : il avance, il anime, il change d'activité quand c'est le moment.
 func _process(delta: float) -> void:
 	_temps_total += delta                                              # Le temps passe.

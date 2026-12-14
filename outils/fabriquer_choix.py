@@ -1947,9 +1947,29 @@ CHOISIS_10_12 = {
 }
 
 
+# Les pages rangées par thème (14/12 : « le site des choix doit être mieux organisé »). Une page oubliée ici va dans « Autres ».
+THEMES = [
+    ("⚔️ Combat et ennemis", ("combat_v2", "ennemis", "combat_ecran", "combat_fond", "combat")),
+    ("🎒 Menus et écrans", ("sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
+    ("🏘️ Monde et villages", ("place_village", "villages", "dormir")),
+    ("🎭 Personnages et histoire", ("ouverture", "compagnon", "personnages", "icones_jeu")),
+    ("🔊 Sons et idées pour plus tard", ("sons_pnj", "sons_fatigue", "plus_tard")),
+]
+
+
+# [(thème, [pages])] : les pages à choisir d'abord dans chaque thème.
+def par_theme(liste: list) -> list:
+    reste = {p["id"]: p for p in liste}
+    groupes = [(nom, [reste.pop(i) for i in ids if i in reste]) for nom, ids in THEMES]
+    if reste:
+        groupes.append(("Autres", list(reste.values())))
+    return [(n, sorted(l, key=lambda p: not p.get("choisir"))) for n, l in groupes if l]
+
+
 # Les onglets du site, avec les choix du 10/12 rangés : la page passe de « À choisir » à « Déjà choisi ».
 def pages() -> list:
-    liste = _pages_brut()
+    import choix_maquettes_1412                                          # Les maquettes du 14/12 (combat, sac, menus, ennemis, village, dormir).
+    liste = choix_maquettes_1412.pages() + _pages_brut()
     for p in liste:
         if p["id"] in CHOISIS_10_12 and p.get("choisir"):
             lettres, phrase = CHOISIS_10_12[p["id"]]
@@ -2226,6 +2246,11 @@ def page_bugs() -> tuple:
 # « ✓ Lu, rangé » s'il n'y en a pas, ou « ⏳ en attente ». Une réponse pas encore ouverte = une pastille sur la page,
 # le point et le lien du menu (gardé dans ce navigateur : localStorage). Les boutons de priorité s'enregistrent tout de suite.
 REPONSES_VISIBLES = """<style>
+nav b.theme{grid-column:1/-1;color:var(--or2);font-size:18px;margin-top:6px}
+.lignes-pages{display:flex!important;flex-direction:column;gap:8px}
+.ligne-page{display:flex;gap:6px 16px;flex-wrap:wrap;align-items:baseline;padding:12px 16px;min-height:48px;border:2px solid var(--bord);border-radius:8px;color:var(--ink);text-decoration:none;margin-bottom:8px;font-size:19px}
+.lignes-pages .ligne-page{margin:0}.ligne-page span{color:var(--doux);font-size:17px}.ligne-page.a-choisir{border-color:var(--or)}
+.ligne-page:hover,.ligne-page:focus-visible{background:var(--case2);outline:none;border-color:var(--or2)}
 .suivi-rep{margin:10px 0 0;padding:8px 12px;border-left:4px solid var(--or);background:#ffffff08;border-radius:6px;font-size:17px}
 .suivi-rep[hidden],.tag-rep[hidden],.pastille-nav[hidden]{display:none}
 .suivi-rep .envoi{color:var(--doux);display:block}.suivi-rep .att{color:var(--or2)}.suivi-rep .lu{color:var(--doux)}
@@ -2337,7 +2362,9 @@ def fabriquer() -> None:
         (IMAGES / "personnages" / f.name).write_bytes(f.read_bytes())   # Les allures faites par Gemini.
     fabriquer_contraste()                                                # Les 3 niveaux de contraste (page Personnages).
     fabriquer_bulles()                                                   # Les icônes et bulles (pages Icônes).
+    import choix_maquettes_1412
     fabriquer_nouveautes()                                               # Les images des pages du 10/12 (Lysa, interface, carte...).
+    choix_maquettes_1412.images()                                        # Les photos du jeu pour les maquettes du 14/12.
     (IMAGES / "combats").mkdir(exist_ok=True)
     for f in (RACINE / "captures" / "combats").glob("*.png"):   # Les vraies captures des combats (outils/captures/combats.tscn).
         (IMAGES / "combats" / f.name).write_bytes(f.read_bytes())
@@ -2348,13 +2375,21 @@ def fabriquer() -> None:
     for f in (RACINE / "captures" / "menus").glob("*.png"):     # Les vraies captures du grand menu (noms sans accent).
         (IMAGES / "menus" / f.name.replace("é", "e")).write_bytes(f.read_bytes())
     liste = pages()
-    nav = '<a href="#accueil">Accueil</a>' + "".join(f'<a href="#{p["id"]}">{e(p["nom"])}{" ●" if p.get("choisir") else ""}</a>' for p in liste) + '<a href="#passes">Choix passés</a>'
+    groupes = par_theme(liste)
+    lien = lambda p: f'<a href="#{p["id"]}">{e(p["nom"])}{" ●" if p.get("choisir") else ""}</a>'
+    nav = ('<a href="#accueil">Accueil</a><a href="#passes">Choix passés</a>'
+           + "".join(f'<b class="theme">{n}</b>' + "".join(lien(p) for p in l) for n, l in groupes))
     # L'accueil : ce qui attend ton choix, puis les derniers choix.
-    attente = "".join(f'<a class="carte" href="#{p["id"]}"><strong>{e(p["titre"])}</strong><span>{len(p["choisir"])} propositions : '
-                      + ", ".join(e(x["lettre"] + " " + x["titre"].lower()) for x in p["choisir"]) + '</span><em>Voir et choisir →</em></a>' for p in liste if p.get("choisir"))
+    ligne = lambda p: (f'<a class="ligne-page{" a-choisir" if p.get("choisir") else ""}" href="#{p["id"]}"><strong>{e(p["nom"])}</strong><span>'
+                       + (", ".join(e(x["lettre"] + " " + x["titre"].lower()) for x in p["choisir"]) if p.get("choisir") else "✓ déjà choisi") + "</span></a>")
+    attente = "".join(ligne(p) for _, l in groupes for p in l if p.get("choisir") and p["id"] != "plus_tard")
+    nb = sum(1 for p in liste if p.get("choisir") and p["id"] != "plus_tard")
+    themes = "".join(f'<details class="prop theme-pages"><summary><span class="titre-prop">{n}</span><span class="pastille">{sum(1 for p in l if p.get("choisir")) or "✓"}{" à choisir" if any(p.get("choisir") for p in l) else ""}</span></summary>'
+                     f'<div class="corps-prop">{"".join(ligne(p) for p in l)}</div></details>' for n, l in groupes)
     tous = sorted((c for _, l in CHOIX_PASSES for c in l), key=lambda c: c[1].split("/")[::-1], reverse=True)   # Les plus récents d'abord (mois, puis jour).
     recents = "".join(f'<li><b>{e(n)}</b> <span class="date">✓ {d}</span><br>{e(q)}</li>' for n, d, q, _ in tous[:3])
-    corps = (f'<section class="vue" id="v-accueil"><h2>À choisir maintenant</h2><div class="cartes">{attente}</div>'
+    corps = (f'<section class="vue" id="v-accueil"><h2>À choisir maintenant ({nb})</h2><div class="cartes lignes-pages">{attente}</div>'
+             f'<h2>Toutes les pages, par thème</h2><button type="button" class="opt tout-props">Tout ouvrir</button>{themes}'
              f'<h2>Choisi récemment</h2><ul class="liste">{recents}</ul>'
              '<h2>Comment répondre</h2><p class="grand">Sur chaque page, en bas : « Ta réponse ». Choisis une lettre (ou « Mélange / autre »), écris ta remarque si tu veux, puis « Envoyer à Claude ». Claude lit tes réponses au début de chaque étape ; pas besoin de les redire dans le chat.</p></section>')
     for p in liste:
@@ -2376,12 +2411,12 @@ def fabriquer() -> None:
             f'<li><b>{e(n)}</b> <span class="date">✓ {d}</span><br>{e(q)}' + (f'<br><span class="remarque">Ta remarque : « {e(r)} »</span>' if r else "") + "</li>"
             for n, d, q, r in liste_choix) + "</ul>"
     lien_bugs, corps_bugs, bugs_attente = page_bugs()                     # La page des bugs et idées des testeurs.
-    nav = nav.replace('<a href="#passes">', lien_bugs + '<a href="#passes">')
+    nav = nav.replace('<a href="#passes">', lien_bugs + '<a href="#passes">', 1)
     corps += corps_bugs
     if bugs_attente:                                                    # Sur l'accueil : une carte pour les points qui attendent ta décision.
         carte = (f'<a class="carte" href="#bugs"><strong>Bugs et idées des testeurs</strong><span>{len(bugs_attente)} point(s) attendent ta décision : '
                  + ", ".join(e("#" + p["n"] + " " + p["quoi"]) for p in bugs_attente) + '</span><em>Voir et décider →</em></a>')
-        corps = corps.replace('<h2>À choisir maintenant</h2><div class="cartes">', '<h2>À choisir maintenant</h2><div class="cartes">' + carte, 1)
+        corps = corps.replace(f'<h2>À choisir maintenant ({nb})</h2><div class="cartes lignes-pages">', f'<h2>À choisir maintenant ({nb})</h2><div class="cartes lignes-pages">' + carte, 1)
     corps += f'<section class="vue" id="v-passes"><h2 class="titre">Choix passés</h2><p class="grand">Le détail complet est dans docs/DECISIONS.md.</p>{passes}</section>'
     modele = (Path(__file__).resolve().parent / "choix_modele.html").read_text(encoding="utf-8")
     page = modele.replace("<!--NAV-->", nav).replace("<!--CORPS-->", corps).replace("<!--SUIVI-->", LIEN_SUIVI)

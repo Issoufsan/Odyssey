@@ -380,7 +380,7 @@ class CadreFaim:
 		_maj()
 		fond.reset_size()
 		var ecran := get_viewport().get_visible_rect().size
-		fond.position = Vector2(ecran.x - fond.size.x - 6.0, 5.0)    # En haut à droite, sans chevaucher les cœurs ni l'aide.
+		fond.position = ecran - fond.size - Vector2(6.0, 6.0)        # En bas à droite : en haut, il couvrait l'aide dépliée (rapport du 12/12).
 
 	func _maj() -> void:
 		var vh := Faim.afficher_valeur(Faim.faim_heros)

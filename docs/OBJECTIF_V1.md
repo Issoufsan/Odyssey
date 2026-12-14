@@ -94,6 +94,19 @@
 | 0.5 | La Guilde | Vieille Route (plusieurs zones + relais), quartier de la Guilde, rang E, carte du monde, Lysa, 1re Brèche en équipe, Jin, amélioration avec les minerais. |
 | 0.6 | Chapitre 1 | Le reste du chapitre 1 : missions de la Guilde, Gorn et ses gobelins, fin du chapitre. |
 | 1.0 | Version 1 | Tout est peaufiné : sons, musiques, effets, détails vivants partout, aucun bug connu. |
+
+**🟡 NOUVELLE LISTE PROPOSÉE le 14/12 (choix « A et B ensemble » : les fonctions d'abord, puis l'histoire, versions de taille égale ; sans date). Attend la validation d'Issouf sur le site Odyssey ; le tableau ci-dessus reste valable avant.**
+- **0.1 Valcreux vivant** : comme aujourd'hui.
+- **0.2 Les objets et les menus** : marcher, pousser, porter, sac, équipement, grand menu, journal, carte.
+- **0.3 Le combat** : écran de combat, ennemis sur la carte, éléments, butin, niveaux.
+- **0.4 La vie de tous les jours** : sauvegardes, boutiques, faim, sommeil, coffres, sons.
+- **0.5 Les compagnons** : Lysa suit et réagit, combat à plusieurs, onglet « Équipe ».
+- **0.6 Le réveil** : créateur de personnage, ouverture, journée au village (étapes 1 à 3).
+- **0.7 La Crypte** : Bois des Murmures, Crypte, Sept, le Gardien (étapes 4 à 9).
+- **0.8 Le retour** : fin du prologue (étape 10), Vieille Route et relais.
+- **0.9 La Guilde** : quartier, rang E, première Brèche en équipe, Jin.
+- **0.10 Chapitre 1** : missions de la Guilde, Gorn, fin du chapitre ; puis **1.0**, tout peaufiné.
+
 **Numéros de version (ta règle du 08/12)** :
 - **v1** = le chapitre 1 complet, tout ce qui était prévu, sans bug visible ; **v1.x** = de vrais changements (on reste au chapitre 1) ; **v1.x.y** = petits correctifs rapides (développement, corrections).
 - **v2** = le chapitre 2 complet, et ainsi de suite jusqu'à **v6**. Après la v6, les numéros ne suivent plus les chapitres (extensions de la carte, mode en ligne...).
@@ -127,7 +140,8 @@
 > 5. « Mes rapports » : titre choisi avec des boutons (Jeu / Site, puis une précision), mêmes mots en filtres.
 > 6. « Bugs et idées » déplacé dans le site Équipe ; texte de la priorité plus clair ; sur un ticket d'Issouf, seulement « Fermer » et « Pas réglé ».
 > 7. Retirer « ③ Décisions en un clic » ; remettre et améliorer « Où en est Claude » ; réunir Décisions et Archives.
-> 🎮 ⬜ **#6, pancarte des bacs à sable** : pas un bug, mais on s'y perd. Le bac sélectionné doit rester à sa place dans la liste, au lieu d'être affiché en grand en haut.
+> 🎮 ✅ **#6, pancarte des bacs à sable** (14/12) : le bac sélectionné reste à sa place dans la liste. À vérifier par Issouf.
+> 🖼️ ⬜ **Maquettes du 14/12** (site des choix, 7 pages : combat, ennemis, sac, style des menus, journal vide, place de Valcreux, dormir) : après les choix d'Issouf, les coder dans cet ordre : place de Valcreux, sac et menus, journal, combat, ennemis, dormir.
 > 🗂️ ✅ **Site des testeurs** (11/12) : `EQUIPE.bat` ouvre leur tableau, avec l'onglet « Mes rapports » (Chrome / Edge). ⬜ Issouf le teste avec son compte testeur ; ⬜ puis annonce à tous (NOUVEAUTES.txt + version stable). ⬜ Notes `#*` épinglées sur les sites. Détail : `docs/DECISIONS.md` (11/12).
 > - **Jeu (idées, après la version)** : mini-jeu avec « pousser » (labyrinthe, puzzle) + portes et coffres à clé, au bac à sable.
 > 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).

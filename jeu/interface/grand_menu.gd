@@ -38,7 +38,28 @@ static func aller(fenetre: Node, vers: int) -> void:
 	Sons.jouer_effet("menu_deplacer")                            # Un petit « tic ».
 
 
-# Tab : l'onglet suivant (en boucle).
+# Les touches communes aux 3 fenêtres (#11) : Tab FERME (comme elle ouvre) ; Maj+Tab : l'onglet suivant ;
+# I, C, J : directement le Sac, le Héros, le Journal. Renvoie vrai si la touche a servi.
+static func touche(fenetre: CanvasLayer, event: InputEvent, actuel: int) -> bool:
+	var vers := -1                                               # L'onglet demandé (-1 = aucun).
+	if event.is_action_pressed("grand_menu"):                    # Tab :
+		fenetre.get_viewport().set_input_as_handled()            #   (le héros ne la reçoit pas : il rouvrirait le menu)
+		if event is InputEventKey and event.shift_pressed:
+			suivant(fenetre, actuel)
+		else:
+			fenetre.fermer()
+		return true
+	for paire in [["sac", SAC], ["stats", HEROS], ["journal", JOURNAL]]:
+		if event.is_action_pressed(paire[0]):
+			vers = paire[1]
+	if vers == -1 or vers == actuel:                             # Pas une touche d'onglet, ou celle de cette fenêtre (elle se ferme).
+		return false
+	fenetre.get_viewport().set_input_as_handled()
+	aller(fenetre, vers)
+	return true
+
+
+# L'onglet suivant (en boucle).
 static func suivant(fenetre: Node, actuel: int) -> void:
 	aller(fenetre, (actuel + 1) % ONGLETS.size())
 
@@ -75,8 +96,8 @@ static func ajouter_bande(fenetre: CanvasLayer, actuel: int) -> HBoxContainer:
 		if not choisi:                                           # Clic sur un autre onglet : on y va.
 			b.pressed.connect(func(): GrandMenu.aller(fenetre, i))
 		bande.add_child(b)
-	var aide := Label.new()                                      # Le rappel de la touche, à droite.
-	aide.text = "Tab ›"
+	var aide := Label.new()                                      # Le rappel des touches, à droite.
+	aide.text = "I · C · J      Tab : fermer"
 	aide.add_theme_font_size_override("font_size", Reglages.police(8))
 	aide.add_theme_color_override("font_color", FenetreStats.TEXTE)   # Rappel en texte clair.
 	aide.add_theme_color_override("font_outline_color", Color(0.07, 0.06, 0.1))   # Contour sombre : lisible sur tous les fonds.

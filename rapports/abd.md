@@ -4,7 +4,7 @@
 <!-- reponses:4 (compteur de l'équipe, ne pas modifier) -->
 ## 🎯 Ce que tu dois tester
 
-**Nouveau dans cette version (version du 10/12) :**
+**Nouveau dans cette version (version du 14/12) :**
 - les bulles au-dessus des personnages (cœur, colère, sommeil, « ! » et « ? » de quête) sont maintenant dans une petite bulle blanche.
 
 **Tes zones :**

@@ -18,6 +18,7 @@ var barre_endurance: Control       # La barre d'endurance sous la vie (seulement
 var ligne_pieces: HBoxContainer    # La pièce et son nombre, côte à côte.
 var icone_piece: TextureRect       # La petite pièce.
 var texte_pieces: Label            # Le nombre de pièces.
+var modes_test: Label              # Les modes du terminal allumés (« course infinie »...) : sinon on croit à un bug (#18).
 
 
 func _ready() -> void:
@@ -47,6 +48,11 @@ func _ready() -> void:
 	texte_pieces.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.02))
 	texte_pieces.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne_pieces.add_child(texte_pieces)
+	modes_test = Label.new()                                  # Les modes de test, sous les pièces (caché s'il n'y en a pas).
+	modes_test.add_theme_color_override("font_color", Color(0.75, 0.9, 1.0))
+	modes_test.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.02))
+	modes_test.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	colonne.add_child(modes_test)
 	appliquer_taille()                                        # Les tailles du réglage...
 	Reglages.taille_texte_changee.connect(appliquer_taille)   # ... à chaque changement de taille du texte...
 	Reglages.zoom_change.connect(appliquer_taille)            # ... et de zoom (les pixels d'écran changent).
@@ -60,6 +66,8 @@ func appliquer_taille() -> void:
 	icone_piece.custom_minimum_size = Vector2(hauteur, hauteur)
 	texte_pieces.add_theme_font_size_override("font_size", Reglages.police(11))   # Comme le texte de l'interface.
 	texte_pieces.add_theme_constant_override("outline_size", maxi(3, Reglages.police(3)))   # Le contour sombre suit.
+	modes_test.add_theme_font_size_override("font_size", Reglages.police(8))   # (petit : c'est un rappel)
+	modes_test.add_theme_constant_override("outline_size", maxi(3, Reglages.police(3)))
 	ligne_pieces.add_theme_constant_override("separation", roundi(Reglages.taille_interface(3)))   # Écart pièce / nombre.
 	colonne.add_theme_constant_override("separation", roundi(Reglages.taille_interface(1)))       # Écart cœurs / pièces.
 	colonne.reset_size()                                      # La colonne reprend sa taille.
@@ -87,5 +95,7 @@ func _sous_le_dialogue(monde: Monde) -> bool:
 
 # Recopie les valeurs du héros (vie, armure, pièces).
 func _maj() -> void:
+	modes_test.text = TerminalDev.modes_allumes()
+	modes_test.visible = modes_test.text != ""
 	vie.definir(EtatHeros.pv, EtatHeros.pv_max(), EtatHeros.armure)
 	texte_pieces.text = str(EtatHeros.pieces)

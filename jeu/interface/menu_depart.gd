@@ -645,6 +645,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		revenir()                                       # On revient à la page principale.
 	else:
 		return                                          # Pas une de nos commandes : on laisse passer (F1, F2, F12...).
+	if not is_inside_tree():                            # Ce choix vient de fermer le menu (« Jouer ») : plus d'écran à prévenir (erreur du journal, 11/12).
+		return
 	get_viewport().set_input_as_handled()               # Commande utilisée : personne d'autre ne la reçoit.
 
 

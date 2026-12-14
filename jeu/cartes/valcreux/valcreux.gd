@@ -195,7 +195,7 @@ func _place_et_rues() -> void:
 	_poser("tableau_quetes", p + Vector2i(3, -3), 0, true)
 	_poser("etal_marchand", p + Vector2i(-5, 1), 0, true)
 	_poser("etal_marchand", p + Vector2i(1, 3), 1, true)
-	for c in [p + Vector2i(-2, 3), p + Vector2i(-1, 3), p + Vector2i(0, 3)]:   # Caisses devant le marché (hors du toit de la forge).
+	for c in [Vector2i(27, 25), Vector2i(27, 26), Vector2i(27, 27)]:   # Caisses du marché, LE LONG de la route du sud (avant, elles la barraient : rapport du 12/12).
 		_poser("caisse_legumes", c, -1, true)
 	_poser("banc", p + Vector2i(-3, -3), 0, true)
 	_poser("banc", p + Vector2i(4, 1), 0, true)
@@ -353,7 +353,7 @@ func _foret() -> void:
 			elif hasard.randf() < 0.3:
 				Decor.poser(self, ["buisson_rond", "buisson_feuillu"][hasard.randi_range(0, 1)], c, 0)
 	# Quelques arbres isolés dans le village (ombre, pommiers près des maisons).
-	for c in [Vector2i(12, 24), Vector2i(16, 25), Vector2i(23, 12), Vector2i(35, 11), Vector2i(47, 13), Vector2i(10, 20), Vector2i(34, 37), Vector2i(27, 31), Vector2i(14, 33), Vector2i(52, 26)]:
+	for c in [Vector2i(12, 24), Vector2i(16, 25), Vector2i(23, 12), Vector2i(35, 12), Vector2i(47, 13), Vector2i(10, 20), Vector2i(34, 37), Vector2i(27, 31), Vector2i(14, 33), Vector2i(52, 26)]:
 		_poser(["pommier", "chene", "jeune_arbre"][hasard.randi_range(0, 2)], c, 0)
 
 
@@ -401,6 +401,9 @@ func _poser_touffe_herbe_haute(origine: Vector2i) -> void:   # Regroupe les haut
 # Fleurs, herbes, cailloux, champignons sur l'herbe libre : des petits détails partout.
 func _herbe_et_fleurs() -> void:
 	var fleurs := ["fleurs_rouges", "fleurs_jaunes", "fleurs_bleues", "fleurs_blanches", "fleurs_violettes", "fleurs_roses"]
+	for x in range(36, 38):                                   # La place de Bram (il garde ses moutons en 37, 36) et son accès : ni caillou ni souche.
+		for y in range(35, 43):
+			pris[Vector2i(x, y)] = true
 	for x in LARGEUR:
 		for y in HAUTEUR:
 			var c := Vector2i(x, y)

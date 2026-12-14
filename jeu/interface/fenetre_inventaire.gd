@@ -416,6 +416,8 @@ func appliquer_taille() -> void:
 	if panneau_heros:                                            # Le panneau du héros.
 		titre_heros.add_theme_font_size_override("font_size", Reglages.police(11))
 		texte_bonus.add_theme_font_size_override("font_size", Reglages.police(8))
+		texte_bonus.custom_minimum_size.y = 3.0 * texte_bonus.get_line_height()   # 3 lignes gardées d'avance (« Force · Défense · Armure »).
+	message.custom_minimum_size.y = 3.0 * message.get_line_height()   # L'aide et les messages : 3 lignes gardées d'avance.
 	bulle_texte.custom_minimum_size.x = 150 + 40 * (Reglages.police(10) - 10) / 8.0   # Bulle plus large si le texte est grand.
 
 
@@ -486,7 +488,7 @@ func _dire(texte: String) -> void:
 		elif rangement:
 			message.text = "E / clic : prendre, poser · Maj+clic : tout ranger · Espace / clic droit : lire, utiliser · Échap : fermer"
 		else:
-			message.text = "E / clic : prendre, poser · Espace / clic droit : utiliser, équiper · 1 à 4 : barre rapide · ← : le héros · Tab : onglet suivant · Échap : fermer" if avec_equipement() else "E / clic : prendre, poser · Espace / clic droit : lire, utiliser · I / Échap : fermer"
+			message.text = "E / clic : prendre, poser · Espace / clic droit : utiliser, équiper · 1 à 4 : barre rapide · ← : le héros · Tab : fermer" if avec_equipement() else "E / clic : prendre, poser · Espace / clic droit : lire, utiliser · I / Échap : fermer"
 		message.add_theme_color_override("font_color", Color(0.78, 0.75, 0.68))
 		_message_restant = 0.0
 	else:                                                        # Un message, pour 3 secondes.
@@ -510,6 +512,9 @@ func _process(delta: float) -> void:
 # Centre la fenêtre (et la page du livre) ; la réduit si l'écran est trop petit (zoom « proche »).
 func _placer() -> void:
 	var ecran := get_viewport().get_visible_rect().size          # La taille de l'écran du jeu.
+	for l in [message, texte_bonus]:                             # Ces textes changent de longueur : leur place ne rétrécit jamais...
+		if l != null and l.get_line_count() > 0:                 # ... (sinon toute la fenêtre saute et les cases changent de taille, rapport du 12/12).
+			l.custom_minimum_size.y = maxf(l.custom_minimum_size.y, l.get_minimum_size().y)
 	cadre.reset_size()                                           # La taille de son contenu.
 	var taille := cadre.size
 	var echelle := minf(1.0, minf((ecran.x - 8) / taille.x, (ecran.y - 8) / taille.y))   # Réduite seulement si besoin.
@@ -877,9 +882,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if not (event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion or event is InputEventAction):
 		return
-	if event.is_action_pressed("grand_menu") and rangement == null and not mode_cadeau():   # Tab : l'onglet suivant (Héros).
-		get_viewport().set_input_as_handled()
-		GrandMenu.suivant(self, GrandMenu.SAC)
+	if avec_equipement() and GrandMenu.touche(self, event, GrandMenu.SAC):   # Tab : fermer ; C, J : les autres onglets.
 		return
 	if event.is_action_pressed("annuler") or event.is_action_pressed("menu") or event.is_action_pressed("sac") or event.is_action_pressed("grand_menu"):
 		get_viewport().set_input_as_handled()                    # (la touche ne sert qu'à fermer : le héros ne la reçoit pas)

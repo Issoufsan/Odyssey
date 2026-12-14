@@ -699,6 +699,18 @@ func _cmd_invincible(args: Array[String]) -> String:
 	return "Invincibilité : allumée (le héros ne perd plus de PV)." if invincible else "Invincibilité : éteinte."
 
 
+# Les modes de test allumés, pour le rappel à l'écran (hud.gd) ; "" s'il n'y en a aucun.
+static func modes_allumes() -> String:
+	var noms: Array[String] = []
+	if sprint_infini:
+		noms.append("course infinie")
+	if force_infinie:
+		noms.append("force infinie")
+	if invincible:
+		noms.append("invincible")
+	return "" if noms.is_empty() else "Mode test : %s\n(² puis « dieu non » pour l'éteindre)" % ", ".join(noms)
+
+
 # Commande « dieu [oui|non] » : allume ou éteint sprint, force et invincible d'un coup.
 func _cmd_dieu(args: Array[String]) -> String:
 	var tout_allume := sprint_infini and force_infinie and invincible   # Vrai seulement si les trois sont allumés.

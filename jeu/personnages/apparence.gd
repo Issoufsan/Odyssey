@@ -170,6 +170,26 @@ func _suivre_equipement() -> void:
 		Equipement.cases.change.connect(mettre_a_jour_equipement)
 
 
+# Vrai si cette image est un habit du créateur que l'équipement peut remplacer (chapeau, haut, dessus, bas, chaussures).
+static func _est_un_habit(chemin: String) -> bool:
+	return "/hat/" in chemin or "/legs/" in chemin or "/feet/" in chemin or ("/torso/" in chemin and not "/waist/" in chemin)
+
+
+# Vrai si l'équipement porté remplace cet habit (avant, la tunique équipée restait cachée SOUS la veste du look : rapport du 14/12).
+static func _est_remplace(chemin: String) -> bool:
+	if "/hat/" in chemin:                                    # Un casque remplace le chapeau,
+		return Equipement.porte("tete") != ""
+	if "/legs/" in chemin:                                   # un pantalon remplace le bas,
+		return Equipement.porte("jambes") != ""
+	if "/feet/" in chemin:                                   # des bottes remplacent les chaussures.
+		return Equipement.porte("pieds") != ""
+	var id := Equipement.porte("corps")                      # Le corps :
+	if id == "":
+		return false
+	var chemise := "sleeve/" in chemin                       # (la chemise du look : manches courtes ou longues)
+	return not chemise or "/clothes/" in str(CatalogueObjets.fiche(id).get("lpc", ""))   # une armure laisse voir la chemise ; une tunique remplace tout.
+
+
 # Met à jour les calques LPC de l'équipement porté sur le héros (et garde la pose et l'animation alignées).
 func mettre_a_jour_equipement() -> void:
 	_suivre_equipement()                                     # S'assure que les prochains Equipement.equiper/retirer préviendront ce nœud.
@@ -185,13 +205,12 @@ func mettre_a_jour_equipement() -> void:
 	if _est_heros():                                         # Ajoute chaque pièce d'équipement équipée qui a une image LPC.
 		for infos in Equipement.calques_portes(corps_masculin):
 			_ajouter_calques_equipement(infos)
-	var casque_porte := _est_heros() and Equipement.porte("tete") != ""   # Vrai si le héros a quelque chose sur la tête.
-	if look != null:                                         # Pour un look du créateur, cache ses propres chapeaux sous un casque.
+	if look != null:                                         # Pour un look du créateur : ce qu'on équipe REMPLACE l'habit du même endroit.
 		for calque in calques:                               # Parcourt tous les calques affichés...
 			if calque in calques_equipement:                 # ... sans jamais cacher les calques de l'équipement porté.
 				continue                                     # Passe aux calques suivants.
-			if calque.texture and "/hat/" in calque.texture.resource_path:   # Calque de chapeau issu d'ApparenceHeros.
-				calque.visible = not casque_porte            # Cache le chapeau du look avec casque, le réaffiche sans casque.
+			if calque.texture and _est_un_habit(calque.texture.resource_path):   # Un habit choisi à la création :
+				calque.visible = not (_est_heros() and _est_remplace(calque.texture.resource_path))   # caché par l'équipement, remontré sans lui.
 	if pose_avant != "":                                     # Réapplique la pose (ex : masque les manches longues en portant).
 		changer_pose(pose_avant)
 	else:
