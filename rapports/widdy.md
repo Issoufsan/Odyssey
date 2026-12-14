@@ -8,7 +8,7 @@
 - les bulles au-dessus des personnages (cœur, colère, sommeil, « ! » et « ? » de quête) sont maintenant dans une petite bulle blanche.
 - première partie ! Lisez LISEZ-MOI_TESTEUR.md, puis jouez dans vos bacs à sable et écrivez tout ce qui vous surprend, même les petites choses.
 
-👋 **Bienvenue !** Tes zones arrivent après ton premier rapport. En attendant, teste ce que tu veux parmi les **zones libres** (liste dans le site `EQUIPE`).
+🗺️ **Toutes les zones sont libres** : teste ce que tu veux, dans l'ordre que tu veux. La liste, avec « comment tester », est dans le site `EQUIPE`.
 
 ## ✍️ Écris ton rapport JUSTE EN DESSOUS
 Le plus simple : site `EQUIPE`, onglet « Mes rapports » (Chrome ou Edge). Ou ici : un point par bug ou idée (où, ce que tu as fait, ce que tu vois, ce que tu attendais) ; images dans `rapports_medias/widdy/`. Puis lance `Envoyer_rapport`. Les réponses arrivent sous tes points (lignes →).

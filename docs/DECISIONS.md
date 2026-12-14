@@ -2,6 +2,8 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **14/12 nuit — toutes les zones des testeurs sont retirées** (demande d'Issouf) : chacun teste ce qu'il veut. Ligne « **Toutes les zones sont libres :** oui » de `TABLEAU_EQUIPE.md` (la mettre à « non » rend la répartition d'avant ; `repartir()` dans `fabriquer_equipe.py`).
+- **14/12 nuit — « voir maquettes »** dans une réponse du site des choix = il veut une NOUVELLE maquette qui réunit ses choix, avant de coder.
 - **14/12 nuit — La route du jeu : A + B** (site Odyssey) : la **carte** (A) sert à voir les versions, à préparer les prochaines et à y noter des idées (Claude y met les étapes déjà prévues et celles qu'il recommande) ; le **sentier** (B) sert à régler chaque étape (accord, ordre, version).
 - **14/12 nuit — MODE AUTO supprimé** (demande d'Issouf) : une seule façon de travailler, avec questions, choix et son accord avant chaque étape. Les mentions plus anciennes du MODE AUTO ne sont plus valables.
 - **14/12 nuit — #8 fermé** : plus de héros d'essai à la force d'un niveau 5 ; pour tester vite, il y a le mode dieu, à renommer « god » avec des options (ex. immortel sans force infinie).

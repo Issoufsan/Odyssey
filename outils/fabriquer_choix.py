@@ -1960,21 +1960,20 @@ CHOISIS_10_12 = {
     "ennemis": ("ABC", "Choisi le 14/12 : tous les comportements, mais SANS zone de vision affichée. On observe l'ennemi de loin, puis on s'approche sans passer devant lui."),
     "place_village": ("", "Décidé le 14/12 : aucune des 3 places. C'est le plan de tout le village qui est à revoir, car il est trop petit. De nouvelles maquettes arrivent."),
     "dormir": ("BC", "Choisi le 14/12 : B + C, les rêves certaines nuits, et l'heure du réveil avec le résumé du matin."),
-    "route": ("AB", "Choisi le 14/12 : A + B. La carte pour voir et préparer les versions (avec les étapes prévues et recommandées), le sentier pour régler chaque étape."),
+    "route": ("AB", "Choisi le 14/12 : A + B. La carte pour voir et préparer les versions (avec les étapes prévues et recommandées), le sentier pour régler chaque étape. La nouvelle maquette qui réunit les deux est à essayer sur la page « La route du jeu : carte + sentier »."),
     "plus_tard": ("A", "Choisi le 14/12 : A, l'ambiance dehors d'abord (vent, sol mouillé et traces de pas, saisons)."),
 }
 
 # Les maquettes que Claude prépare : montrées sur l'accueil quand il n'y a rien à choisir. À vider quand elles sont publiées.
-EN_PREPARATION = ["Combat : bandeau, puis losange", "Sac : les points de force", "Style des menus, à partir du menu actuel",
-                  "Le plan de Valcreux, plus grand", "Les ponts, comparés à ceux d'autres jeux"]
+EN_PREPARATION = []
 
 
 # Les pages rangées par thème (14/12 : « le site des choix doit être mieux organisé »). Une page oubliée ici va dans « Autres ».
 THEMES = [
-    ("🌐 Les sites", ("route",)),
-    ("⚔️ Combat et ennemis", ("combat_v2", "ennemis", "combat_ecran", "combat_fond", "combat")),
-    ("🎒 Menus et écrans", ("sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
-    ("🏘️ Monde et villages", ("place_village", "villages", "dormir")),
+    ("🌐 Les sites", ("route_v2", "route")),
+    ("⚔️ Combat et ennemis", ("combat_v3", "combat_v2", "ennemis", "combat_ecran", "combat_fond", "combat")),
+    ("🎒 Menus et écrans", ("sac_force", "menus_style2", "sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
+    ("🏘️ Monde et villages", ("valcreux_plan", "ponts", "place_village", "villages", "dormir")),
     ("🎭 Personnages et histoire", ("ouverture", "compagnon", "personnages", "icones_jeu")),
     ("🔊 Sons et idées pour plus tard", ("sons_pnj", "sons_fatigue", "plus_tard")),
 ]
@@ -1992,8 +1991,9 @@ def par_theme(liste: list) -> list:
 # Les onglets du site, avec les choix du 10/12 rangés : la page passe de « À choisir » à « Déjà choisi ».
 def pages() -> list:
     import choix_maquettes_1412                                          # Les maquettes du 14/12 (combat, sac, menus, ennemis, village, dormir).
+    import choix_maquettes_1412b                                         # La 2e série du 14/12 (combat, points de force, menus, plan du village, ponts).
     import choix_route_1412                                              # La route du jeu (14/12, 3 maquettes à essayer).
-    liste = choix_route_1412.pages() + choix_maquettes_1412.pages() + _pages_brut()
+    liste = choix_route_1412.pages() + choix_maquettes_1412b.pages() + choix_maquettes_1412.pages() + _pages_brut()
     for p in liste:
         if p["id"] in CHOISIS_10_12 and p.get("choisir"):
             lettres, phrase = CHOISIS_10_12[p["id"]]
@@ -2280,7 +2280,9 @@ def fabriquer() -> None:
     fabriquer_bulles()                                                   # Les icônes et bulles (pages Icônes).
     import choix_maquettes_1412
     fabriquer_nouveautes()                                               # Les images des pages du 10/12 (Lysa, interface, carte...).
+    import choix_maquettes_1412b
     choix_maquettes_1412.images()                                        # Les photos du jeu pour les maquettes du 14/12.
+    choix_maquettes_1412b.images()                                       # Les plans du village et les ponts (2e série).
     (IMAGES / "combats").mkdir(exist_ok=True)
     for f in (RACINE / "captures" / "combats").glob("*.png"):   # Les vraies captures des combats (outils/captures/combats.tscn).
         (IMAGES / "combats" / f.name).write_bytes(f.read_bytes())

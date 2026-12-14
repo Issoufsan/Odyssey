@@ -64,15 +64,17 @@ const ech = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const ICI = '0.1';        // La version en cours.
 const PR = {haute:'🔺 haute', moyenne:'🔸 moyenne', basse:'🔹 basse'};   // Les priorités.
 document.querySelectorAll('.rt').forEach(boite => {   // Chaque maquette a sa propre copie : on peut tout essayer.
-  const forme = boite.dataset.forme;                  // A (carte), B (sentier) ou C (tableau).
+  if (boite.dataset.pret) return; boite.dataset.pret = 1;   // Déjà construite.
+  const forme = boite.dataset.forme;                  // A (carte), B (sentier), C (tableau) ou AB (la carte, puis le sentier).
+  let avis;                                           // AB : ma réponse à chaque étape recommandée (prise ou non).
   let L, notes, vue, choisi, envoye;                  // Étapes, changements, version ouverte, étape ouverte, déjà envoyé.
-  const debut = () => { L = DR.etapes.map(e => ({...e})); notes = []; vue = ICI; choisi = null; envoye = false; };
+  const debut = () => { L = DR.etapes.map(e => ({...e})); notes = []; avis = {}; vue = ICI; choisi = null; envoye = false; };
   debut();
   const rang = e => L.indexOf(e) + 1;                 // Le numéro = la place dans la liste.
   const noter = t => { notes.push(t); envoye = false; };   // Garde un changement à envoyer.
   const num = e => `<span class="num ${rang(e) === 1 ? 'ici' : ''} ${e.ok ? 'ok' : ''}">${rang(e)}</span>`;
   const b = (a, t, plus = '') => `<button type="button" data-a="${a}" ${plus}>${t}</button>`;   // Un bouton d'action.
-  const ligne = e => `<button type="button" class="ligne" data-etape="${e.id}" aria-expanded="${choisi === e.id}">${forme === 'B' ? '' : num(e)}<span>${ech(e.t)}<br><span class="doux">${PR[e.p] || ''}${e.ok ? ' · accord donné' : ''}${e.e ? ' · ' + ech(e.e) : ''}</span></span></button>${choisi === e.id ? fiche(e) : ''}`;
+  const ligne = e => `<button type="button" class="ligne" data-etape="${e.id}" aria-expanded="${choisi === e.id}">${forme.includes('B') ? '' : num(e)}<span>${ech(e.t)}<br><span class="doux">${PR[e.p] || ''}${e.ok ? ' · accord donné' : ''}${e.e ? ' · ' + ech(e.e) : ''}</span></span></button>${choisi === e.id ? fiche(e) : ''}`;
   const fiche = e => `<div class="fiche">
     <p>${ech(e.r || '')}</p>
     <div class="rangee">${b('accord', e.ok ? '✅ Accord donné : Claude peut la faire' : 'Donner mon accord', `aria-pressed="${e.ok}"`)}</div>
@@ -95,7 +97,16 @@ document.querySelectorAll('.rt').forEach(boite => {   // Chaque maquette a sa pr
     const arbres = Array.from({length: Math.round(large / 26)}, (_, i) => { const x = (i * 97) % large, y = (i * 61) % H; return `<circle cx="${x}" cy="${y}" r="${9 + i % 6}" fill="#25402b"/><circle cx="${x - 3}" cy="${y - 4}" r="${5 + i % 4}" fill="#3f6a3c"/>`; }).join('');
     return `<div class="carte" style="height:${H}px"><svg aria-hidden="true">${arbres}<path d="${trace}" fill="none" stroke="#6b4f2c" stroke-width="20" stroke-linecap="round"/><path d="${trace}" fill="none" stroke="#c9a56a" stroke-width="13" stroke-linecap="round"/></svg>
       ${DR.versions.map((v, i) => `<button type="button" class="lieu ${v.num === ICI ? 'ici' : 'loin'}" data-vue="${v.num}" aria-pressed="${vue === v.num}" style="left:${P[i][0]}px;top:${P[i][1]}px"><img src="images/nouveau/${v.img}.png" alt=""><b>${v.num} ${ech(v.nom)}<br><span class="doux" style="font-size:13px">${etapesDe(v.num).length || 'aucune'} étape${etapesDe(v.num).length > 1 ? 's' : ''}</span></b></button>`).join('')}
-      <img class="heros" src="images/nouveau/heros_face.png" alt="Tu es ici" style="left:${P[0][0]}px;top:${P[0][1] - 42}px"></div>${tete(DR.versions.find(v => v.num === vue))}<div style="display:grid;gap:8px">${etapesDe(vue).map(ligne).join('') || '<p>Aucune étape prévue ici pour l\\'instant.</p>'}</div>${ajout()}`; };
+      <img class="heros" src="images/nouveau/heros_face.png" alt="Tu es ici" style="left:${P[0][0]}px;top:${P[0][1] - 42}px"></div>${forme === 'AB' ? interieur() : `${tete(DR.versions.find(v => v.num === vue))}<div style="display:grid;gap:8px">${etapesDe(vue).map(ligne).join('') || '<p>Aucune étape prévue ici pour l\\'instant.</p>'}</div>${ajout()}`}`; };
+
+  const pas = (e, a, z) => `<div class="pas"><div class="sentier" style="padding:0"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M${a},0C${a},50 ${z},50 ${z},100" fill="none" stroke="#c9a56a" stroke-width="12" vector-effect="non-scaling-stroke"/></svg><span style="position:absolute;top:0;left:${(a + z) / 2}%">${num(e)}</span></div><div>${ligne(e)}</div></div>`;   // Un pas du sentier.
+  const prevu = v => v.num === ICI ? [] : v.quoi.replace(/\\.$/, '').split(/, (?![^(]*\\))/);   // Ce que le projet prévoit déjà pour une version.
+  const interieur = () => {   // AB : la version ouverte = son sentier, ce que Claude recommande, puis les idées.
+    const v = DR.versions.find(x => x.num === vue), X = i => 50 + 30 * Math.sin(i * 1.1), R = prevu(v).map((t, i) => [t, v.num + '-' + i]).filter(r => !avis[r[1]]);
+    return `<div class="rangee" style="margin:14px 0 4px"><h4 style="flex:1">${v.num} · ${ech(v.nom)}</h4><span class="doux">${v.num === ICI ? 'Tu es ici · ' + DR.valides + ' objectif validé sur ' + DR.objectifs : 'plus tard'}</span></div>
+      <p class="doux" style="margin-bottom:10px">Touche une étape pour la régler.</p>${etapesDe(vue).map((e, i) => pas(e, X(i), X(i + 1))).join('') || '<p>Le sentier est vide : prends une étape recommandée, ou ajoute la tienne.</p>'}
+      ${R.length ? `<h4 style="margin:18px 0 8px">Prévu ou recommandé pour la ${v.num}</h4><div style="display:grid;gap:8px">${R.map(([t, c]) => `<div class="rangee" style="background:#120f1a;border:1px dashed var(--or);border-radius:9px;padding:8px 12px"><span style="flex:1 1 200px">${ech(t[0].toUpperCase() + t.slice(1))}</span>${b('prendre', '+ Mettre sur le sentier', `data-c="${c}"`)}${b('refuser', 'Pas maintenant', `data-c="${c}"`)}</div>`).join('')}</div>` : ''}
+      <h4 style="margin:18px 0 8px">Tes idées pour la ${v.num}</h4><div class="rangee"><input id="neuf-${forme}" aria-label="Ton idée" placeholder="Écris une idée ou une étape" style="flex:1 1 180px;width:auto">${b('idee', '💡 Noter l\\'idée')}${b('neuf', '+ En faire une étape')}</div>`; };
 
   const sentier = () => {   // B : un seul sentier qui descend ; bornes = versions, pas = étapes.
     let k = 0; const X = i => 50 + 30 * Math.sin(i * 1.1);   // La place du sentier, de gauche à droite (en %).
@@ -107,7 +118,7 @@ document.querySelectorAll('.rt').forEach(boite => {   // Chaque maquette a sa pr
     return `<div class="ruban">${DR.versions.map(v => `<button type="button" data-vue="${v.num}" aria-pressed="${vue === v.num}">${v.num}<br>${ech(v.nom)}</button>`).join('')}</div>${tete(DR.versions.find(v => v.num === vue))}
       <div class="cols">${sec('En cours', de.filter(e => rang(e) === 1), 'Rien en cours ici.')}${sec('Accord donné', de.filter(e => e.ok && rang(e) > 1), 'Ouvre une étape et donne ton accord : elle passe ici.')}${sec('À décider', de.filter(e => !e.ok && rang(e) > 1), 'Plus rien à décider.')}</div>${ajout()}`; };
 
-  const dessiner = () => { boite.innerHTML = {A: carte, B: sentier, C: tableau}[forme]() + bas(); };   // Redessine tout.
+  const dessiner = () => { boite.innerHTML = {A: carte, B: sentier, C: tableau, AB: carte}[forme]() + bas(); };   // Redessine tout.
   boite.addEventListener('click', ev => {
     const c = ev.target.closest('button'); if (!c) return;
     if (c.dataset.vue) { vue = c.dataset.vue; choisi = null; }                             // Une version.
@@ -125,6 +136,11 @@ document.querySelectorAll('.rt').forEach(boite => {   // Chaque maquette a sa pr
       if (/^v\\d/.test(a)) { e.v = a.slice(1); vue = e.v; noter('Version ' + e.v + ' : ' + e.t); }
       if (a === 'mot') { const m = boite.querySelector('#mot-' + forme).value.trim(); if (!m) return; noter('Mot sur « ' + e.t + ' » : ' + m); }
       if (a === 'neuf') { const t = boite.querySelector('#neuf-' + forme).value.trim(); if (!t) return; L.push({id: Date.now(), t, v: vue, p: '', r: 'Ajoutée par toi.', ok: false, e: 'nouvelle'}); noter('Nouvelle étape (' + vue + ') : ' + t); }
+      if (a === 'idee') { const t = boite.querySelector('#neuf-' + forme).value.trim(); if (!t) return; noter('Idée pour la ' + vue + ' : ' + t); }
+      if (a === 'prendre' || a === 'refuser') {                                            // Une étape recommandée : prise ou laissée.
+        const t = prevu(DR.versions.find(v => v.num === vue))[+c.dataset.c.split('-')[1]]; avis[c.dataset.c] = a;
+        if (a === 'prendre') L.push({id: Date.now(), t: t[0].toUpperCase() + t.slice(1), v: vue, p: 'moyenne', r: 'Recommandée par Claude, prise par toi.', ok: false, e: ''});
+        noter((a === 'prendre' ? 'Prise pour la ' : 'Pas maintenant, ') + vue + ' : ' + t); }
       if (a === 'envoyer') envoye = true;                                                  // Maquette : rien ne part vraiment.
       if (a === 'zero') debut();
     }
@@ -132,7 +148,7 @@ document.querySelectorAll('.rt').forEach(boite => {   // Chaque maquette a sa pr
   });
   dessiner();
   boite.closest('details')?.addEventListener('toggle', dessiner);   // La carte a besoin de la vraie largeur : redessinée à l'ouverture.
-  if (forme === 'A') { let l = 0; new ResizeObserver(() => { if (boite.clientWidth !== l) { l = boite.clientWidth; dessiner(); } }).observe(boite); }
+  if (forme[0] === 'A') { let l = 0; new ResizeObserver(() => { if (boite.clientWidth !== l) { l = boite.clientWidth; dessiner(); } }).observe(boite); }
 });
 }</script>"""
 
@@ -140,14 +156,19 @@ document.querySelectorAll('.rt').forEach(boite => {   // Chaque maquette a sa pr
 # Une maquette : la boîte vide que le script remplit (le style une fois au début, le script une fois à la fin).
 def route(forme: str) -> str:
     donnees = json.dumps(_donnees(), ensure_ascii=False).replace("</", "<\\/")
-    return ((STYLE if forme == "A" else "") + f'<div class="rt" data-forme="{forme}"></div>'
-            + (SCRIPT.replace("__DONNEES__", donnees) if forme == "C" else ""))
+    return ((STYLE if forme in ("A", "AB") else "") + f'<div class="rt" data-forme="{forme}"></div>'
+            + (SCRIPT.replace("__DONNEES__", donnees) if forme in ("C", "AB") else ""))
 
 
 # La page du site des choix.
 def pages() -> list:
     p = lambda *a: dict(f.proposition(*a), libre=True)                     # « libre » : une vraie page, pas un écran de jeu réduit.
-    return [{"id": "route", "nom": "La route du jeu", "titre": "La route du jeu (feuille de route du site Odyssey)",
+    return [{"id": "route_v2", "nom": "La route du jeu : carte + sentier", "titre": "La route du jeu : la carte, puis le sentier",
+             "intro": "Ton choix A + B réuni. Tout est cliquable, avec les vraies étapes ; c'est un essai, rien n'est envoyé. "
+                      "La liste « Prévu ou recommandé » vient du plan des versions : dans la vraie page, ce qui est déjà fait n'y sera plus.",
+             "choisir": [p("AB", "La carte, puis le sentier", "En haut, la carte des versions. Touche un lieu : son sentier s'ouvre dessous. Tu règles chaque étape (accord, ordre, version, test), "
+                           "tu prends ou laisses ce que Claude recommande pour les prochaines versions, et tu notes tes idées.", route("AB"))]},
+            {"id": "route", "nom": "La route du jeu", "titre": "La route du jeu (feuille de route du site Odyssey)",
              "intro": "Tout est cliquable, avec les vraies étapes ; c'est un essai, rien n'est envoyé. Dans les 3 idées : tu donnes ton accord d'avance, "
                       "tu changes l'ordre ou la version, tu dis si ça marche, puis tu envoies tout en une fois. Dans le chat, il reste un seul mot à écrire : « demarrer ».",
              "choisir": [p("A", "La carte", "Un lieu par version, reliés par un chemin ; le héros est là où nous en sommes. Touche un lieu pour voir ses étapes.", route("A")),

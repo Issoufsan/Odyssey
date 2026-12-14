@@ -120,6 +120,8 @@ def mettre_a_jour_rapports(donnees: dict) -> None:
         act = donnees.get("activite", {}).get(qui)                # Nouveau testeur, ou zones reprises ?
         if act and act.get("pause_forcee"):                       # Mis en pause par l'équipe (10/12).
             haut += ["⏸️ **Tu es en pause** : tes zones sont libres pour l'instant. Tu peux toujours envoyer un rapport.", ""]
+        elif act and act.get("libre"):                            # Toutes les zones sont libres (14/12).
+            haut += ["🗺️ **Toutes les zones sont libres** : teste ce que tu veux, dans l'ordre que tu veux. La liste, avec « comment tester », est dans le site `EQUIPE`.", ""]
         elif act and act.get("nouveau"):
             haut += ["👋 **Bienvenue !** Tes zones arrivent après ton premier rapport. En attendant, teste ce que tu veux parmi les **zones libres** (liste dans le site `EQUIPE`).", ""]
         elif act and act["retirees"] and act["jours"] >= 7:
@@ -288,6 +290,13 @@ def repartir(zones: dict, garder: list, aujourdhui=None, statuts=None) -> tuple:
     statut = {q: statuts.get(q, {}).get("statut", "") for q in testeurs}   # « En pause », « Retiré »… (vide = rien de forcé).
     maxi = {q: ZONES_SANS_LIMITE if "zones+" in statuts.get(q, {}).get("droits", []) else MAX_ZONES for q in testeurs}   # Sa limite de zones.
     activite, nouvelles, a_donner, libres = {}, {q: [dict(z) for z in zs] for q, zs in zones.items()}, [], []
+    if re.search(r"\*\*Toutes les zones sont libres :\*\* oui", SOURCE.read_text(encoding="utf-8")):   # Décision d'Issouf (14/12) : plus aucune zone attribuée.
+        for q in testeurs:
+            libres += [dict(z, recue_de="", raison="") for z in nouvelles[q]]
+            nouvelles[q] = []
+            activite[q] = {"jours": jours[q], "retirees": [], "pause": statut[q] in ("Retiré", "En pause"), "garde": False, "nouveau": envoi[q] is None and not statut[q] in ("Retiré", "En pause"),
+                           "pause_forcee": statut[q] == "En pause", "retire": statut[q] == "Retiré", "libre": True}
+        return nouvelles, activite, libres
     for q in testeurs:
         garde, nouveau = q in garder, envoi[q] is None               # Nouveau = jamais envoyé de rapport (09/12).
         n = len(nouvelles[q])

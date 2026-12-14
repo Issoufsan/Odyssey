@@ -14,12 +14,7 @@
 - #2 « 4 mains » quand on porte un objet
 - #1 En combat, le héros ne regarde pas l'ennemi
 
-**Tes zones :**
-- 🏘️ Le vrai jeu : Valcreux (village, maisons, PNJ, quêtes) (F1)
-- ⚔️ Combat (F4)
-- 💬 Dialogues (F5)
-
-Comment tester chaque zone (quoi faire, ce que tu dois voir) : ouvre le site `EQUIPE`.
+🗺️ **Toutes les zones sont libres** : teste ce que tu veux, dans l'ordre que tu veux. La liste, avec « comment tester », est dans le site `EQUIPE`.
 
 ## ✍️ Écris ton rapport JUSTE EN DESSOUS
 Le plus simple : site `EQUIPE`, onglet « Mes rapports » (Chrome ou Edge). Ou ici : un point par bug ou idée (où, ce que tu as fait, ce que tu vois, ce que tu attendais) ; images dans `rapports_medias/yanis/`. Puis lance `Envoyer_rapport`. Les réponses arrivent sous tes points (lignes →).

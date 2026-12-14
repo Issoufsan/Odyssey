@@ -7,12 +7,7 @@
 **Nouveau dans cette version (version du 14/12) :**
 - les bulles au-dessus des personnages (cœur, colère, sommeil, « ! » et « ? » de quête) sont maintenant dans une petite bulle blanche.
 
-**Tes zones :**
-- 🌦️ Météo (F6 (et F11))
-- 🕐 Horaires des PNJ (F9)
-- 😊 Émotes (aller bac emotes)
-
-Comment tester chaque zone (quoi faire, ce que tu dois voir) : ouvre le site `EQUIPE`.
+🗺️ **Toutes les zones sont libres** : teste ce que tu veux, dans l'ordre que tu veux. La liste, avec « comment tester », est dans le site `EQUIPE`.
 
 ## ✍️ Écris ton rapport JUSTE EN DESSOUS
 Le plus simple : site `EQUIPE`, onglet « Mes rapports » (Chrome ou Edge). Ou ici : un point par bug ou idée (où, ce que tu as fait, ce que tu vois, ce que tu attendais) ; images dans `rapports_medias/abd/`. Puis lance `Envoyer_rapport`. Les réponses arrivent sous tes points (lignes →).

@@ -24,6 +24,7 @@
 **3 zones au plus par testeur (09/12).** Un **nouveau testeur** reçoit ses zones après son **premier rapport** (il vérifie aussi que tout marche chez lui) ; en attendant, il teste les zones libres. Les zones qui n'ont personne sont **libres** : chacun peut les tester.
 **Moins de rapports = moins de zones (09/12) :** chaque semaine sans rapport, une zone en moins (on en garde au moins une) ; après 3 semaines sans rapport, plus aucune zone (« en pause »). Les zones reprises vont au testeur le plus actif qui a de la place (sinon : libres). Un nouveau rapport, et tout revient comme prévu.
 **Garder ses zones :** personne
+**Toutes les zones sont libres :** oui (depuis le 14/12). Chacun teste ce qu'il veut. Le tableau ci-dessous sert de liste des zones ; les prénoms ne comptent plus pour l'instant, et les règles au-dessus non plus.
 
 **Comment marche la rotation :** à chaque nouvelle version, les zones tournent d'un cran : celles de Yanis passent à Denis, celles de Denis à Nassim, celles de Nassim à Abd, celles d'Abd à Widdy, celles de Widdy à Yanis. Quand on teste toujours le même endroit, on s'habitue et on ne voit plus ses défauts : des yeux neufs trouvent d'autres bugs. **Exception :** un bug encore ouvert reste à celui qui l'a signalé, pour qu'il vérifie lui-même la correction.
 
@@ -92,11 +93,11 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 
 | N° | Signalé le | Version | Zone | Par | Gravité | Ce qui a été signalé | Pris en compte par | Le | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 💡#36 | 14/12 | v0.1.5 | Tout le jeu | Issouf | 🟢 | Comparer nos ponts à ceux des autres jeux, changer leur style s'il le faut | Claude | 14/12 | 🔨 maquettes à faire |
+| 💡#36 | 14/12 | v0.1.5 | Tout le jeu | Issouf | 🟢 | Comparer nos ponts à ceux des autres jeux, changer leur style s'il le faut | Claude | 14/12 | ✋ maquettes prêtes, choix attendu |
 | #35 | 14/12 | v0.1.5 | Tout le jeu | Issouf | 🟢 | Des caisses sont mal posées sur d'autres caisses | Claude | 14/12 | 🔍 corrigé, à vérifier par Issouf |
 | #34 | 14/12 | v0.1.5 | Menus | Issouf | 🟠 | Le menu du sac se déplace encore quand on change d'objet ou d'équipement | Claude | 14/12 | ⬜ validé, à faire (avec le nouveau menu du sac) |
 | #33 | 14/12 | v0.1.5 | Menus | Issouf | 🟠 | Dans un coffre, les détails d'un objet cachent les autres objets | Claude | 14/12 | ⬜ validé, à faire (fiche toujours à droite, comme le sac A) |
-| 💡#32 | 12/12 | v0.1.4 | Menus | Issouf | 🟠 | Revoir le sac et le style de tous les menus | Claude | 14/12 | ⬜ validé, à faire (sac A choisi ; points de force et style : maquettes d'abord) |
+| 💡#32 | 12/12 | v0.1.4 | Menus | Issouf | 🟠 | Revoir le sac et le style de tous les menus | Claude | 14/12 | ✋ maquettes prêtes (points de force, style), choix attendu |
 | 💡#31 | 12/12 | v0.1.4 | Combat | Issouf | 🟠 | Revoir le comportement des ennemis sur la carte | Claude | 14/12 | ⬜ validé, à faire (tous les comportements, sans zone de vision affichée) |
 | #30 | 12/12 | v0.1.4 | Tout le jeu | Issouf | 🟠 | Q puis D, ou Z puis S : le héros ne change pas de direction | Claude | 14/12 | ✅ fermé par l'équipe |
 | #29 | 12/12 | v0.1.4 | Menus | Issouf | 🟠 | L'équipement porté ne se voit pas sur le héros | Claude | 14/12 | ⬜ validé, à faire (avec le nouveau menu du sac) |
@@ -119,7 +120,7 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 | 💡#12 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Journal vide : retirer le texte après « Aucune » et mieux placer « aucune quête pour le moment » (maquettes) | Claude | 11/12 | ⬜ validé, à faire (choisi : rangé par lieu, avec compteurs) |
 | 💡#11 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Fermer le menu Tab au deuxième appui | Claude | 11/12 | 🔍 corrigé, à vérifier par Issouf (clic sur les onglets) |
 | #10 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Le menu Tab n'utilise pas toute la place libre de l'écran | Claude | 11/12 | ⬜ validé, à faire (avec le nouveau menu du sac, A) |
-| 💡#9 | 10/12 | v0.1.4 | Combat | Issouf | 🟠 | L'écran de combat est à revoir : style, position, taille, détails trop grands, animations (le menu des attaques est bien) | Claude | 10/12 | 🔨 nouvelle maquette à faire (choix du 14/12 : C puis B) |
+| 💡#9 | 10/12 | v0.1.4 | Combat | Issouf | 🟠 | L'écran de combat est à revoir : style, position, taille, détails trop grands, animations (le menu des attaques est bien) | Claude | 10/12 | ✋ maquettes prêtes (bandeau puis losange), choix attendu |
 | 💡#8 | 09/12 | avant 0.1 | Combat | Abd | 🟢 (points 🟠) | Système de puissance : au niveau 1, il bat un monstre de niveau 2 en quelques coups | Claude | 10/12 | ✅ fermé par l'équipe |
 | 💡#7 | 09/12 | avant 0.1 | Tout le jeu | Abd | 🟢 | Le héros met une fraction de seconde à s'arrêter quand on relâche la touche | Claude | 10/12 | ✅ fermé par l'équipe (décidé : la marche actuelle est gardée) |
 | #6 | 09/12 | avant 0.1 | Tout le jeu | Issouf | 🟠 | Le défilement ne correspond pas à ce qu'on voit (vidéo) | Claude | 09/12 | ✅ fermé par l'équipe |

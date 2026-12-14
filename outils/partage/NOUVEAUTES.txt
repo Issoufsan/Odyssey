@@ -12,6 +12,7 @@ Dans le jeu :
  - A Valcreux, la route du sud est degagee et le pont est aligne.
 
 Pour toi :
+ - Toutes les zones sont LIBRES : teste ce que tu veux.
  - Ton SITE D'EQUIPE : double-clique sur EQUIPE (dans ce dossier),
    avec Chrome ou Edge. L'onglet « Mes rapports » sert a ecrire
    tes rapports. Ensuite, lance Envoyer_rapport comme avant.
