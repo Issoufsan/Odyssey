@@ -1,7 +1,7 @@
 # Rapport de Testeur — Odyssey
 
 <!-- DÉBUT : CE QUE TU DOIS TESTER (écrit par l'équipe, ne pas modifier) -->
-<!-- reponses:0 (compteur de l'équipe, ne pas modifier) -->
+<!-- reponses:4 (compteur de l'équipe, ne pas modifier) -->
 ## 🎯 Ce que tu dois tester
 
 **Nouveau dans cette version (version du 14/12) :**
@@ -19,6 +19,10 @@ Le plus simple : site `EQUIPE`, onglet « Mes rapports » (Chrome ou Edge). Ou i
     Question: que ce passe t'il si lorqu'on choisi le dossier de depot des rapports, sur la page mes rapports, on choixie un dossier erroné sans faire exprès? 
     
     Idée : j'ai du faire cette demande dans les rapports car ce testeur n'as aucun moyen de faire des demandes pour claude. donne une idée.
+  → ✅ Rapport du 15/12 pris en compte.
+  → **Chef d'équipe** : demande bien reçue ; un changement de droits est toujours confirmé par un admin avant d'être appliqué. La réponse arrivera ici.
+  → **Mauvais dossier choisi** : s'il n'y a pas de dossier « rapports » dedans, la page le refuse avec un message et n'écrit rien. Seul risque : une ANCIENNE copie du jeu est acceptée, et le rapport y reste sans partir. Le bouton « Choisir un autre dossier » n'apparaît que quand la page redemande l'autorisation : une amélioration est proposée (bouton toujours visible, et vérification que c'est bien la copie actuelle du jeu).
+  → **Faire une demande** : idée proposée, un type « Demande à l'équipe » dans « Mes rapports », à côté de Bug et Idée. Elle part avec le rapport et n'est appliquée qu'après validation par un admin. Ce sera décidé, la réponse arrivera ici.
 
 <!-- DÉBUT : TES ANCIENS RAPPORTS (déjà traités, ne pas modifier) -->
 ## 📁 Tes anciens rapports (déjà traités)

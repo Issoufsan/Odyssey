@@ -1681,6 +1681,9 @@ def fabriquer_contraste() -> None:
 # Les choix passés, par sujet : (nom, date, ce qui est décidé, ta remarque).
 CHOIX_PASSES = [
     ("Menus et interface", [
+        ("Points de force du sac", "15/12", "A : quatre plaques ; trois icônes à refaire.", "Afficher seulement ces quatre dans le sac ; le reste dans le menu Héros."),
+        ("Style des menus, la suite", "15/12", "À revoir, à partir de la fenêtre du Système déjà en place.", "On ne voit pas le titre ; pas besoin d'afficher le héros."),
+        ("La route du jeu", "15/12", "A + C : la carte et le tableau de bord.", "Erreur dans le choix d'avant (A + B)."),
         ("Sac et équipement", "14/12", "A : trois colonnes (héros, sac, fiche toujours à droite) ; aussi pour les coffres.", "L'affichage des points de force, je n'aime pas : faire des maquettes."),
         ("Style des menus", "14/12", "Le style actuel, amélioré.", "J'aime ce qui est déjà proposé dans le jeu, tu peux l'améliorer."),
         ("Journal vide", "14/12", "Ton choix du 10/12 : rangé par lieu, avec compteurs.", "J'avais déjà décidé cette fenêtre, trouve l'ancien choix."),
@@ -1715,6 +1718,7 @@ CHOIX_PASSES = [
         ("Ombres", "08/12", "Une ombre douce sous tout ce qui est posé.", ""),
     ]),
     ("Combat", [
+        ("Écran de combat : bandeau et losange", "15/12", "A, en inversant l'aspect des deux menus.", "Rendre le menu plus joli ; dernière maquette à faire."),
         ("Écran du combat, les 2 menus", "14/12", "Le 1er menu comme la C (bandeau), puis le 2e comme la B (losange) ; maquette à venir.", "Plutôt la B, mais le premier choix doit être comme la C, puis comme la B."),
         ("Ennemis sur la carte", "14/12", "Tous les comportements (caractère, discrétion, force et heure), sans zone de vision affichée.", "On aura juste à voir le comportement d'un ennemi de loin, puis on s'approche sans passer devant lui."),
         ("Fond du combat", "11/12", "A : un fond dessiné pour chaque type de lieu.", ""),
@@ -1732,6 +1736,8 @@ CHOIX_PASSES = [
         ("Vie (ancien)", "06/12", "3 cœurs au départ : remplacé le 08/12 par la barre de vie.", ""),
     ]),
     ("Lieux", [
+        ("Plan de Valcreux", "15/12", "A : le même village, plus large.", "La forêt du début est à gauche de la maison du maître, dans une autre carte."),
+        ("Ponts", "15/12", "A pour le village ; les autres modèles ailleurs.", "Décaler le pont d'un pixel vers le haut."),
         ("Plan de Valcreux", "14/12", "Tout le plan du village est à revoir, en plus grand ; maquettes à venir.", "C'est le plan de tout le village qui doit être revu, car il est trop petit."),
         ("Dormir", "14/12", "B + C : les rêves, puis l'heure du réveil et le résumé du matin.", ""),
         ("Pistes pour plus tard", "14/12", "A : l'ambiance dehors d'abord (vent, sol mouillé et traces, saisons).", ""),
@@ -1960,12 +1966,19 @@ CHOISIS_10_12 = {
     "ennemis": ("ABC", "Choisi le 14/12 : tous les comportements, mais SANS zone de vision affichée. On observe l'ennemi de loin, puis on s'approche sans passer devant lui."),
     "place_village": ("", "Décidé le 14/12 : aucune des 3 places. C'est le plan de tout le village qui est à revoir, car il est trop petit. De nouvelles maquettes arrivent."),
     "dormir": ("BC", "Choisi le 14/12 : B + C, les rêves certaines nuits, et l'heure du réveil avec le résumé du matin."),
-    "route": ("AB", "Choisi le 14/12 : A + B. La carte pour voir et préparer les versions (avec les étapes prévues et recommandées), le sentier pour régler chaque étape. La nouvelle maquette qui réunit les deux est à essayer sur la page « La route du jeu : carte + sentier »."),
+    "route": ("AC", "Choisi : A + C (corrigé le 15/12). La carte pour prévoir les versions, le tableau de bord pour régler les étapes. Une nouvelle maquette qui réunit les deux arrive."),
+    # Les choix du 15/12.
+    "route_v2": ("", "Corrigé le 15/12 : tu voulais A + C (la carte et le tableau de bord), pas A + B. Une nouvelle maquette arrive."),
+    "combat_v3": ("A", "Choisi le 15/12 : A, en inversant les deux aspects (le losange pour le 1er menu, les cases du bandeau pour le 2e). Une dernière maquette, plus jolie, arrive avant de coder."),
+    "sac_force": ("A", "Choisi le 15/12 : A, quatre plaques. L'icône de l'arme reste ; des maquettes arrivent pour les trois autres. Le reste ira dans le menu Héros."),
+    "menus_style2": ("", "À revoir (15/12) : la prochaine maquette partira de la fenêtre du Système déjà dans le jeu, avec son titre bien visible et sans le héros."),
+    "valcreux_plan": ("A", "Choisi le 15/12 : A, le même village plus large. La forêt du début sera à gauche de la maison du maître, dans une autre carte."),
+    "ponts": ("A", "Choisi le 15/12 : A pour le village, décalé d'un pixel vers le haut. Les autres modèles serviront ailleurs dans le jeu."),
     "plus_tard": ("A", "Choisi le 14/12 : A, l'ambiance dehors d'abord (vent, sol mouillé et traces de pas, saisons)."),
 }
 
 # Les maquettes que Claude prépare : montrées sur l'accueil quand il n'y a rien à choisir. À vider quand elles sont publiées.
-EN_PREPARATION = []
+EN_PREPARATION = ["Combat : la dernière maquette", "Style des menus, à partir de la fenêtre du Système", "Les 3 icônes des points de force", "La route du jeu : carte + tableau de bord"]
 
 
 # Les pages rangées par thème (14/12 : « le site des choix doit être mieux organisé »). Une page oubliée ici va dans « Autres ».

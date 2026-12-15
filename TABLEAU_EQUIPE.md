@@ -93,11 +93,11 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 
 | N° | Signalé le | Version | Zone | Par | Gravité | Ce qui a été signalé | Pris en compte par | Le | État |
 |---|---|---|---|---|---|---|---|---|---|
-| 💡#36 | 14/12 | v0.1.5 | Tout le jeu | Issouf | 🟢 | Comparer nos ponts à ceux des autres jeux, changer leur style s'il le faut | Claude | 14/12 | ✋ maquettes prêtes, choix attendu |
+| 💡#36 | 14/12 | v0.1.5 | Tout le jeu | Issouf | 🟢 | Comparer nos ponts à ceux des autres jeux, changer leur style s'il le faut | Claude | 14/12 | ⬜ validé, à faire (pont A au village, un pixel plus haut ; les autres modèles ailleurs) |
 | #35 | 14/12 | v0.1.5 | Tout le jeu | Issouf | 🟢 | Des caisses sont mal posées sur d'autres caisses | Claude | 14/12 | 🔍 corrigé, à vérifier par Issouf |
 | #34 | 14/12 | v0.1.5 | Menus | Issouf | 🟠 | Le menu du sac se déplace encore quand on change d'objet ou d'équipement | Claude | 14/12 | ⬜ validé, à faire (avec le nouveau menu du sac) |
 | #33 | 14/12 | v0.1.5 | Menus | Issouf | 🟠 | Dans un coffre, les détails d'un objet cachent les autres objets | Claude | 14/12 | ⬜ validé, à faire (fiche toujours à droite, comme le sac A) |
-| 💡#32 | 12/12 | v0.1.4 | Menus | Issouf | 🟠 | Revoir le sac et le style de tous les menus | Claude | 14/12 | ✋ maquettes prêtes (points de force, style), choix attendu |
+| 💡#32 | 12/12 | v0.1.4 | Menus | Issouf | 🟠 | Revoir le sac et le style de tous les menus | Claude | 14/12 | ⬜ validé, à faire (sac : quatre plaques ; style des menus : nouvelle maquette à venir) |
 | 💡#31 | 12/12 | v0.1.4 | Combat | Issouf | 🟠 | Revoir le comportement des ennemis sur la carte | Claude | 14/12 | ⬜ validé, à faire (tous les comportements, sans zone de vision affichée) |
 | #30 | 12/12 | v0.1.4 | Tout le jeu | Issouf | 🟠 | Q puis D, ou Z puis S : le héros ne change pas de direction | Claude | 14/12 | ✅ fermé par l'équipe |
 | #29 | 12/12 | v0.1.4 | Menus | Issouf | 🟠 | L'équipement porté ne se voit pas sur le héros | Claude | 14/12 | ⬜ validé, à faire (avec le nouveau menu du sac) |

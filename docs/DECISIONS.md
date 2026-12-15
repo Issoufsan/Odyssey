@@ -2,9 +2,17 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **15/12 — choix d'Issouf sur les 6 maquettes** :
+  - **Combat : A** (tout dans le bandeau), en **inversant les deux aspects** : le 1er menu (arme, sorts...) prend l'aspect du menu du milieu (losange), et le menu du milieu prend l'aspect du 1er (cases du bandeau). Menu plus joli en général. Une DERNIÈRE maquette, puis on code.
+  - **Points de force du sac : A** (quatre plaques). L'icône de l'arme est bonne ; les trois autres sont à changer (maquettes). Le sac montre seulement ces quatre-là ; le reste ira dans le menu Héros.
+  - **Style des menus : à revoir.** Partir de la fenêtre du Système déjà dans le jeu et l'améliorer ; le titre « fenêtre du Système » doit se voir ; pas besoin d'afficher le héros. Nom « Système » : à confirmer.
+  - **Plan de Valcreux : A** (le même village, plus large). La forêt du début du jeu est **à gauche de la maison du maître, dans une autre carte**. Règle : chaque carte utilise toute la taille possible.
+  - **Ponts : A pour le village**, décalé d'un pixel vers le haut (il ne semble pas au milieu de la route). Les autres modèles (planches, pierre claire, pierre sombre) serviront ailleurs dans le jeu.
+  - **Route du jeu : A + C** (corrige le « A + B » du 14/12, une erreur de choix) : la carte pour prévoir les versions, le tableau de bord pour régler les étapes. Nouvelle maquette à faire.
+- **15/12 — mini-jeu « pousser »** : en pause, pour la prochaine version.
 - **14/12 nuit — toutes les zones des testeurs sont retirées** (demande d'Issouf) : chacun teste ce qu'il veut. Ligne « **Toutes les zones sont libres :** oui » de `TABLEAU_EQUIPE.md` (la mettre à « non » rend la répartition d'avant ; `repartir()` dans `fabriquer_equipe.py`).
 - **14/12 nuit — « voir maquettes »** dans une réponse du site des choix = il veut une NOUVELLE maquette qui réunit ses choix, avant de coder.
-- **14/12 nuit — La route du jeu : A + B** (site Odyssey) : la **carte** (A) sert à voir les versions, à préparer les prochaines et à y noter des idées (Claude y met les étapes déjà prévues et celles qu'il recommande) ; le **sentier** (B) sert à régler chaque étape (accord, ordre, version).
+- **14/12 nuit — La route du jeu : A + B** (REMPLACÉ le 15/12 par A + C ; site Odyssey) : la **carte** (A) sert à voir les versions, à préparer les prochaines et à y noter des idées (Claude y met les étapes déjà prévues et celles qu'il recommande) ; le **sentier** (B) sert à régler chaque étape (accord, ordre, version).
 - **14/12 nuit — MODE AUTO supprimé** (demande d'Issouf) : une seule façon de travailler, avec questions, choix et son accord avant chaque étape. Les mentions plus anciennes du MODE AUTO ne sont plus valables.
 - **14/12 nuit — #8 fermé** : plus de héros d'essai à la force d'un niveau 5 ; pour tester vite, il y a le mode dieu, à renommer « god » avec des options (ex. immortel sans force infinie).
 - **14/12 nuit — choix d'Issouf sur les 7 pages de maquettes et les tickets** :

@@ -128,43 +128,45 @@
 > Numéros toujours de 1 à N, dans l'ordre où on les fait : ce sont les MÊMES sur le site et dans le chat. Une étape finie part dans « ÉTAPES TERMINÉES » et les autres avancent d'une place. Claude range seul, selon la priorité et ce qu'il recommande ; un déplacement d'Issouf passe toujours avant (14/12).
 > 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).
 
-1. 🔨 **Nouvelles maquettes à choisir** : ✅ publiées le 14/12 (site des choix) : la route du jeu (A + B réunis), combat (bandeau puis losange, #9), points de force du sac et style des menus (#32, #34), plan de Valcreux en plus grand (3 plans), ponts (#36). ⬜ Attend les choix d'Issouf. Fichiers : `outils/choix_maquettes_1412b.py`, `outils/captures/village_maquette.gd`.
+1. 🔨 **Nouvelles maquettes à choisir** : ✅ les 6 pages du 14/12 sont choisies (15/12, voir DECISIONS). ⬜ Reste 4 maquettes : combat (A avec les deux aspects inversés, la dernière), style des menus (à partir de la fenêtre du Système déjà dans le jeu), 3 icônes des points de force, route du jeu (A + C). Fichiers : `outils/choix_maquettes_1412b.py`, `outils/choix_route_1412.py`.
     - **Priorité haute** : tes choix sur ces maquettes débloquent l'étape du sac, le combat et le plan de Valcreux. [Jeu]
-2. ⬜ **La route du jeu** (site Odyssey, demande du 14/12) : la feuille de route devient un chemin à parcourir (versions et étapes), avec l'accord donné d'avance, l'ordre, la version, « Ça marche / Pas réglé » et l'envoi de tout en une fois. **Choisi le 14/12 : A + B**, la carte pour les versions (prévoir, idées, étapes recommandées), le sentier pour régler chaque étape (maquettes : `outils/choix_route_1412.py`). Nouvelle maquette qui réunit les deux publiée le 14/12 (page « La route du jeu : carte + sentier ») : attend son avis. À faire avec « Où en est Claude ».
+2. ⬜ **La route du jeu** (site Odyssey, demande du 14/12) : la feuille de route devient un chemin à parcourir (versions et étapes), avec l'accord donné d'avance, l'ordre, la version, « Ça marche / Pas réglé » et l'envoi de tout en une fois. **Choisi : A + C** (corrigé le 15/12), la carte pour les versions (prévoir, idées, étapes recommandées), le tableau de bord pour régler les étapes. Attend la nouvelle maquette (étape 1). À faire avec « Où en est Claude ».
     - **Priorité haute** : moins de messages dans le chat, donc moins de réserve utilisée. [Sites]
 3. ⬜ **Page « Qui fait quoi »** (site Odyssey, demande du 14/12) : un tableau où Issouf choisit qui fait chaque sorte de tâche (Gemini, Haiku, Sonnet, Opus), avec un remplaçant si Gemini n'a plus de quota, et ce que chaque tâche a coûté. Claude suit ce tableau sans qu'on le lui redise. Exemple : le document de l'histoire sur le Drive = Gemini écrit, l'agent secrétaire (Haiku) le met dans le Drive. Maquettes d'abord.
     - **Priorité haute** : tu sais toujours quel modèle travaille, et les petites demandes n'utilisent pas Opus pour rien. [Sites]
-4. ⬜ **Nouveau sac et coffres** (choix A : trois colonnes, fiche toujours à droite) : #33, #34, #29, #10. Attend la maquette des points de force (étape « Nouvelles maquettes »).
+4. ⬜ **Nouveau sac et coffres** (choix A : trois colonnes, fiche toujours à droite) : #33, #34, #29, #10. Points de force : quatre plaques (choisi le 15/12) ; attend les 3 icônes (étape « Nouvelles maquettes »).
     - **Priorité haute** : deux tickets 🟠 (#33, #34) en dépendent. [Jeu]
 5. ⬜ **Journal vide (#12), ennemis (#31) et dormir (#23, B + C)** : choix faits, prêts à coder.
     - **Priorité haute** : tes choix sont faits, il n'y a plus qu'à coder. [Jeu]
-6. ⬜ **Terminal : « dieu » devient « god »**, avec des options (ex. immortel, mais sans la force infinie) ; demande d'Issouf du 14/12 (#8). Le héros d'essai des bacs à sable de combat reprend alors la force de son vrai niveau (aujourd'hui : niveau 5, pour tester vite).
+6. ⬜ **Agrandir Valcreux** (plan A, choisi le 15/12) : 84 cases sur 64, rues larges ; sortie vers la forêt du début, à gauche de la maison du maître (autre carte) ; pont du village décalé d'un pixel vers le haut (#36).
+    - **Priorité haute** : ton choix est fait, et le reste du prologue se place dans ce village. [Jeu]
+7. ⬜ **Terminal : « dieu » devient « god »**, avec des options (ex. immortel, mais sans la force infinie) ; demande d'Issouf du 14/12 (#8). Le héros d'essai des bacs à sable de combat reprend alors la force de son vrai niveau (aujourd'hui : niveau 5, pour tester vite).
     - **Priorité moyenne** : petit travail, et il rend tes tests de combat plus justes. [Jeu]
-7. ⬜ **Barre de recherche dans les longues listes des sites** : une recherche dans toutes les listes déroulantes longues, des boutons à la place pour les courtes ; « Citer » : plusieurs choses à la fois, avec une recherche.
+8. ⬜ **Barre de recherche dans les longues listes des sites** : une recherche dans toutes les listes déroulantes longues, des boutons à la place pour les courtes ; « Citer » : plusieurs choses à la fois, avec une recherche.
     - **Priorité moyenne** : tu t'en sers à chaque note ; travail léger, plutôt à partir de jeudi. [Sites]
-8. ⬜ **« Mes rapports » : choisir le titre avec des boutons** (Jeu ou Site, puis une précision) ; les mêmes mots servent de filtres.
+9. ⬜ **« Mes rapports » : choisir le titre avec des boutons** (Jeu ou Site, puis une précision) ; les mêmes mots servent de filtres.
     - **Priorité moyenne** : des rapports plus rapides à écrire et à retrouver. [Sites]
-9. ⬜ **Remettre et améliorer « Où en est Claude »**, et réunir les onglets Décisions et Archives (site Odyssey).
+10. ⬜ **Remettre et améliorer « Où en est Claude »**, et réunir les onglets Décisions et Archives (site Odyssey).
     - **Priorité moyenne** : tu vois où j'en suis sans lire le chat. [Sites]
-10. ⬜ **Lysa qui suit le héros : pas naturel** (note d'Issouf, 08/12) : chercher comment font les jeux du genre (distance, petits arrêts, regards) avant de changer.
+11. ⬜ **Lysa qui suit le héros : pas naturel** (note d'Issouf, 08/12) : chercher comment font les jeux du genre (distance, petits arrêts, regards) avant de changer.
     - **Priorité moyenne** : à régler avant d'ajouter d'autres compagnons. [Jeu]
-11. ⬜ **Compagnons** : ✅ bac à sable (Lysa suit, parle, cadeau, attendre) → ⬜ combat à plusieurs, **chef d'équipe**, onglet **« Équipe »** dans le grand menu (à confirmer).
+12. ⬜ **Compagnons** : ✅ bac à sable (Lysa suit, parle, cadeau, attendre) → ⬜ combat à plusieurs, **chef d'équipe**, onglet **« Équipe »** dans le grand menu (à confirmer).
     - **Priorité moyenne** : gros morceau ; dépend de Lysa et de l'écran de combat. [Jeu]
-12. ⬜ **Personnages choisis** (Jin A, Lysa C, Sept AB1) posés au village d'essai ; puis d'autres propositions plus « manga » (Gemini).
+13. ⬜ **Personnages choisis** (Jin A, Lysa C, Sept AB1) posés au village d'essai ; puis d'autres propositions plus « manga » (Gemini).
     - **Priorité moyenne** : les images sont choisies, il reste à les poser. [Jeu]
-13. 🔨 **Grand menu (Tab)** : ✅ 1re étape (Tab fait le tour Sac → Héros → Journal, bande d'onglets, captures sur le site : style à choisir) ; ⬜ le héros et ses 8 emplacements, la bulle ; ✅ **l'équipement porté se voit sur le héros** (carte + menu, 08/12) ; ✅ **barre rapide** (toujours visible, 1 à 4) ; **F = porter / poser**.
-    - **Priorité moyenne** : à finir une fois le nouveau sac en place. [Jeu]
-14. ⬜ **Ouvrir le site des testeurs à tous** : Issouf l'essaie d'abord avec son compte testeur (`EQUIPE.bat`), puis annonce (NOUVEAUTES.txt + version stable).
-    - **Priorité moyenne** : attend ton essai avec le compte testeur. [Orga]
-15. ⬜ **Trier les réponses de Claude par importance** (3 sites).
+14. ⬜ **Trier les réponses de Claude par importance** (3 sites).
     - **Priorité basse** : petit confort, la plus récente remonte déjà en haut. [Sites]
-16. ⬜ **Sons à choisir sur le site** (approche d'un PNJ, fatigue) ; ✅ sons de ramassage selon l'objet (Gemini) ; endurance : ✅ décidé (objets et repas) ⬜ à faire.
+15. 🔨 **Grand menu (Tab)** : ✅ 1re étape (Tab fait le tour Sac → Héros → Journal, bande d'onglets, captures sur le site : style à choisir) ; ⬜ le héros et ses 8 emplacements, la bulle ; ✅ **l'équipement porté se voit sur le héros** (carte + menu, 08/12) ; ✅ **barre rapide** (toujours visible, 1 à 4) ; **F = porter / poser**.
+    - **Priorité moyenne** : à finir une fois le nouveau sac en place. [Jeu]
+16. ⬜ **Ouvrir le site des testeurs à tous** : Issouf l'essaie d'abord avec son compte testeur (`EQUIPE.bat`), puis annonce (NOUVEAUTES.txt + version stable).
+    - **Priorité moyenne** : attend ton essai avec le compte testeur. [Orga]
+17. ⬜ **Sons à choisir sur le site** (approche d'un PNJ, fatigue) ; ✅ sons de ramassage selon l'objet (Gemini) ; endurance : ✅ décidé (objets et repas) ⬜ à faire.
     - **Priorité basse** : du confort, rien n'en dépend. [Jeu]
-17. ⬜ **Forêts denses du CH1** : maquettes sur le site des choix (zones et objets, légendes CH1 / H1).
+18. ⬜ **Forêts denses du CH1** : maquettes sur le site des choix (zones et objets, légendes CH1 / H1).
     - **Priorité basse** : sert au chapitre 1, donc à une version suivante. [Jeu]
-18. ⬜ **Réunir la branche de travail et la branche principale** (fusion dans `main`).
+19. ⬜ **Réunir la branche de travail et la branche principale** (fusion dans `main`).
     - **Priorité basse** : à faire quand la version 0.1 est validée. [Orga]
-19. ⬜ **Mini-jeu avec « pousser »** (labyrinthe, puzzle), avec des portes et coffres à clé : au bac à sable d'abord, après la version en cours. Claude prépare d'abord des propositions.
+20. ⏸️ **En pause** (14/12) : ⬜ **Mini-jeu avec « pousser »** (labyrinthe, puzzle), avec des portes et coffres à clé : au bac à sable d'abord, après la version en cours. Claude prépare d'abord des propositions.
     - **Priorité basse** : une idée nouvelle : après la version en cours. [Jeu]
 
 ## ✅ ÉTAPES TERMINÉES (la plus récente en haut)

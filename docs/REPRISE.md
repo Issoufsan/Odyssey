@@ -1,5 +1,9 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **15/12 après-midi (/demarrer fait)** : Gemini PRINCIPAL 100 % (remise 21/12 vers 16 h). Drive inchangé depuis le 09/12 10:30. Les 6 choix d'Issouf (15/12) sont rangés dans DECISIONS : combat A inversé, points de force A, style des menus à revoir, Valcreux A, ponts A, route **A + C** (pas A + B). Étapes renumérotées ; nouvelle étape 6 = agrandir Valcreux. Rapport du compte testeur : répondu dans `rapports/testeur.md`.
+  **Attend Issouf** : son accord pour commencer ; le compte testeur chef d'équipe (droits, à confirmer dans le chat) ; type « Demande à l'équipe » et bouton « changer de dossier » dans « Mes rapports » ; nom « Système » ; #16 (A ou B) ; vérifier #14, #35, #11 ; liste des versions.
+  **Ensuite** : étape 1 = 4 maquettes (combat inversé, style des menus à partir de la fenêtre du Système, 3 icônes, route A + C) ; ou étape 5 (journal, ennemis, dormir), prête à coder.
+
 - **14/12 nuit (étape 1 : maquettes PUBLIÉES, zones retirées)** : Gemini PRINCIPAL 99 % (remise 21/12 vers 16 h). Aucun nouveau rapport, Drive inchangé depuis le 09/12 10:30. 6 pages nouvelles sur le site des choix : route du jeu (A + B réunis), combat, points de force, style des menus, plan de Valcreux, ponts. Toutes les zones des testeurs sont libres.
   **Attend Issouf** : ses choix sur les 6 pages ; #16 (A ou B) ; vérifier #14, #35, #11 ; fenêtre du niveau avant le Système ; liste des versions.
   **Ensuite** : pendant qu'il choisit, l'étape 5 (journal, ennemis, dormir : choix déjà faits) avec son accord ; puis la route du jeu, le sac.
