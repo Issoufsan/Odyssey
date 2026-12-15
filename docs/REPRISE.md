@@ -1,7 +1,7 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
 - **15/12 22 h 23** : ✅ **Nouvel écran de combat** : bandeau en bas : losange des actions en couleurs, attaques en cases, détails à droite ; fiches de vie dans les coins du haut ; les pieds du héros à la bonne hauteur (en 🔍 : #9)
-  **Ensuite** : étape 1 = Lysa qui suit le héros (accord donné), puis étape 2 = combat à deux (accord donné). Gemini au maximum, Haiku pour publier. Attend Issouf : la petite fiche de vie du 2e personnage ; vérifier #9, #39, #40, #31, #23, #14, #18 ; les 6 rêves ; la liste des versions
+  **Ensuite** : étape 1 = Lysa qui suit le héros (accord donné), puis étape 2 = combat à deux (accord donné). Gemini au maximum, Haiku pour publier. Fiches de vie à plusieurs : choisies (DECISIONS). Attend Issouf : vérifier #9, #39, #40, #31, #23, #14, #18 ; les 6 rêves ; la liste des versions
 
 - **15/12 21 h 45 (/demarrer fait)** : Gemini PRINCIPAL 98 % (remise 21/12 vers 16 h). Drive inchangé depuis le 09/12 10:30, aucun rapport de testeur, sites Choix et Équipe : rien de nouveau. Issouf a monté « Nouveau sac et coffres » avant « Agrandir Valcreux » : sac = étape 4, Valcreux = étape 5.
   **Ensuite** : étape 1 = nouvel écran de combat (#9, choix B), accord donné le 15/12 : la commencer sans redemander. Puis 2 (suivi de Lysa) et 3 (combat à deux), accords donnés. Gemini au maximum.

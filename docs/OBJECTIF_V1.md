@@ -154,7 +154,7 @@
 
 1. ⬜ **Lysa qui suit le héros : pas naturel** (note d'Issouf, 08/12) : chercher comment font les jeux du genre (distance, petits arrêts, regards) avant de changer.
     - **Priorité haute** : à régler avant le combat à deux (ordre d'Issouf, 15/12). [Jeu] [accord 15/12]
-2. ⬜ **Combat à deux avec Lysa** : elle se bat à côté du héros, au bac à sable d'abord (compagnons), avec le nouvel écran de combat. Sa fiche de vie est beaucoup plus petite que celle du héros. Avec : faiblesses à découvrir en jouant, garde à briser, gros coup annoncé par une icône (DECISIONS, 15/12 22 h 30).
+2. ⬜ **Combat à deux avec Lysa** : elle se bat à côté du héros, au bac à sable d'abord (compagnons), avec le nouvel écran de combat. Fiches de vie : grande pour celui qui joue, petite ligne pour les autres, ordre toujours le même (`docs/brouillons/maquette_fiches_combat.png`). Avec : faiblesses à découvrir en jouant, garde à briser, gros coup annoncé par une icône (DECISIONS, 15/12 22 h 30).
     - **Priorité haute** : demande d'Issouf du 15/12, à essayer dès que Lysa suit bien le héros. [Jeu] [ajoutée 15/12] [accord 15/12]
 3. ⬜ **Nouveau sac et coffres** (choix A : trois colonnes, fiche toujours à droite) : #33, #34, #29, #10. Points de force : quatre plaques, icônes A à retoucher (bouclier sans croix, Armure et Esprit à changer) : petite maquette d'abord.
     - **Priorité haute** : deux tickets 🟠 (#33, #34) en dépendent. [Jeu]
