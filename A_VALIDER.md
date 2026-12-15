@@ -16,9 +16,13 @@ Issouf :
 
 ---
 
-### #38 — 🐞 tas de caisses — par Issouf, le 15/12
-Ce qu'il dit : à première vue, la caisse du haut n'est pas du tout posée sur les autres.
-Ce que Claude propose (images sur le site des choix, « Le tas de caisses ») : **A.** deux bacs côte à côte ; **B.** un tas de tonneaux (conseillé) ; **C.** deux bacs et un tonneau.
+### #40 — 💬 barre rapide — par Issouf, le 15/12
+Ce qu'il dit : la barre rapide cache le héros.
+Ce que Claude a vérifié : en bas d'une carte, la caméra s'arrête au bord et le héros descend derrière la barre.
+Ce que Claude propose (au choix) :
+- **A. La barre passe en haut (conseillé)** : seulement quand le héros est tout en bas de l'écran, comme dans Stardew Valley. Elle reste lisible.
+- **B. La barre devient transparente** quand le héros passe derrière. Elle ne bouge pas, mais on la lit moins bien.
+- **C. La caméra descend un peu plus** : le héros reste au-dessus de la barre, mais on voit une bande noire sous la carte.
 Issouf :
 
 ### #16 — 🐞 objet porté — par Issouf, le 10/12

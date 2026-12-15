@@ -97,17 +97,19 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 
 | N° | Signalé le | Version | Zone | Par | Gravité | Ce qui a été signalé | Pris en compte par | Le | État |
 |---|---|---|---|---|---|---|---|---|---|
-| #38 | 15/12 | v0.1.8 | Tout le jeu | Issouf | 🟢 | Tas de caisses : celle du haut n'a pas l'air posée sur les autres (et on la traversait) | Claude | 15/12 | ✋ en attente de décision (on ne la traverse plus ; dessin à choisir, site des choix) |
-| #37 | 15/12 | v0.1.8 | Tout le jeu | Issouf | 🟢 | Le héros marche sur l'eau, au bord de la mare | Claude | 15/12 | 🔍 corrigé, à vérifier par Issouf (bac à sable pousser et porter, puis les bords de l'eau du village) |
+| #40 | 15/12 | v0.1.9 | Tout le jeu | Issouf | 🟢 | En bas d'une carte, la barre rapide cache le héros | Claude | 15/12 | ✋ en attente de décision (A, B ou C) |
+| #39 | 15/12 | v0.1.9 | Pousser / porter | Issouf | 🟠 | En poussant un objet, le héros a 4 mains | Claude | 15/12 | ⬜ validé, à faire (cause trouvée) |
+| #38 | 15/12 | v0.1.8 | Tout le jeu | Issouf | 🟢 | Tas de caisses : celle du haut n'a pas l'air posée sur les autres (et on la traversait) | Claude | 15/12 | ✅ fermé par l'équipe |
+| #37 | 15/12 | v0.1.8 | Tout le jeu | Issouf | 🟢 | Le héros marche sur l'eau, au bord de la mare | Claude | 15/12 | ✅ fermé par l'équipe |
 | 💡#36 | 14/12 | v0.1.5 | Tout le jeu | Issouf | 🟢 | Comparer nos ponts à ceux des autres jeux, changer leur style s'il le faut | Claude | 14/12 | ⬜ validé, à faire (pont A au village, un pixel plus haut ; les autres modèles ailleurs) |
-| #35 | 14/12 | v0.1.5 | Tout le jeu | Issouf | 🟢 | Des caisses sont mal posées sur d'autres caisses | Claude | 14/12 | 🔍 corrigé, à vérifier par Issouf |
+| #35 | 14/12 | v0.1.5 | Tout le jeu | Issouf | 🟢 | Des caisses sont mal posées sur d'autres caisses | Claude | 14/12 | ✅ fermé par l'équipe |
 | #34 | 14/12 | v0.1.5 | Menus | Issouf | 🟠 | Le menu du sac se déplace encore quand on change d'objet ou d'équipement | Claude | 14/12 | ⬜ validé, à faire (avec le nouveau menu du sac) |
 | #33 | 14/12 | v0.1.5 | Menus | Issouf | 🟠 | Dans un coffre, les détails d'un objet cachent les autres objets | Claude | 14/12 | ⬜ validé, à faire (fiche toujours à droite, comme le sac A) |
 | 💡#32 | 12/12 | v0.1.4 | Menus | Issouf | 🟠 | Revoir le sac et le style de tous les menus | Claude | 14/12 | ⬜ validé, à faire (sac : quatre plaques ; style des menus : nouvelle maquette à venir) |
 | 💡#31 | 12/12 | v0.1.4 | Combat | Issouf | 🟠 | Revoir le comportement des ennemis sur la carte | Claude | 14/12 | 🔍 corrigé, à vérifier par Issouf (F4 : meute, guetteur, fuite, chef la nuit, herbes pour se cacher) |
 | #30 | 12/12 | v0.1.4 | Tout le jeu | Issouf | 🟠 | Q puis D, ou Z puis S : le héros ne change pas de direction | Claude | 14/12 | ✅ fermé par l'équipe |
 | #29 | 12/12 | v0.1.4 | Menus | Issouf | 🟠 | L'équipement porté ne se voit pas sur le héros | Claude | 14/12 | ⬜ validé, à faire (avec le nouveau menu du sac) |
-| #28 | 12/12 | v0.1.4 | Valcreux | Issouf | 🟢 | On traverse la corde à linge | Claude | 14/12 | 🔍 corrigé, à vérifier par Issouf |
+| #28 | 12/12 | v0.1.4 | Valcreux | Issouf | 🟢 | On traverse la corde à linge | Claude | 14/12 | ✅ fermé par l'équipe |
 | #27 | 12/12 | v0.1.4 | Valcreux | Issouf | 🟠 | La route est barrée par des objets mal placés | Claude | 14/12 | ✅ fermé par l'équipe |
 | #26 | 12/12 | v0.1.4 | Faim | Issouf | 🟠 | Le panneau de la faim cache d'autres informations | Claude | 14/12 | ✅ fermé par l'équipe |
 | #25 | 12/12 | v0.1.4 | Tout le jeu | Issouf | 🟠 | Les poules barrent le passage | Claude | 14/12 | ✅ fermé par l'équipe |
@@ -123,7 +125,7 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 | 💡#15 | 10/12 | v0.1.4 | Tout le jeu | Issouf | 🟢 | À l'arrêt, un appui court sur ZQSD devrait seulement tourner le héros, pas le faire marcher | Claude | 11/12 | ✅ fermé par l'équipe |
 | #14 | 10/12 | v0.1.4 | Pousser / porter | Issouf | 🟢 | Les objets (une pierre aussi) ont l'air de flotter | Claude | 11/12 | 🔍 corrigé, à vérifier par Issouf (l'ombre touche la grande pierre) |
 | #13 | 10/12 | v0.1.4 | Tout le jeu | Issouf | 🟠 | La touche pour courir semble rester enfoncée : le héros court tout seul et vide son endurance | Claude | 11/12 | ✅ fermé par l'équipe |
-| 💡#12 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Journal vide : retirer le texte après « Aucune » et mieux placer « aucune quête pour le moment » (maquettes) | Claude | 11/12 | 🔍 corrigé, à vérifier par Issouf (J : rangé par lieu, avec compteurs) |
+| 💡#12 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Journal vide : retirer le texte après « Aucune » et mieux placer « aucune quête pour le moment » (maquettes) | Claude | 11/12 | ✅ fermé par l'équipe |
 | 💡#11 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Fermer le menu Tab au deuxième appui | Claude | 11/12 | ✅ fermé par l'équipe |
 | #10 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Le menu Tab n'utilise pas toute la place libre de l'écran | Claude | 11/12 | ⬜ validé, à faire (avec le nouveau menu du sac, A) |
 | 💡#9 | 10/12 | v0.1.4 | Combat | Issouf | 🟠 | L'écran de combat est à revoir : style, position, taille, détails trop grands, animations (le menu des attaques est bien) | Claude | 10/12 | ⬜ validé, à faire (maquette choisie : une couleur par action) |

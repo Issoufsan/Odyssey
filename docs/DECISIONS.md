@@ -2,6 +2,10 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **15/12 (21 h) — notes d'Issouf sur les 3 sites** :
+  - **Tas de caisses (#38, fermé)** : les 3 maquettes sont refusées. **Règle pour tout le jeu : ne plus poser un objet sur un autre qui n'est pas prévu pour ça**, et varier les objets selon l'endroit.
+  - Tickets fermés par Issouf : 💡#12, #28, #35, #37, #38.
+  - Route du jeu : « Trier les réponses de Claude par importance » monte avant « Réunir les onglets Décisions et Archives » ; le mini-jeu « pousser » passe en version 0.1 (il reste en pause).
 - **15/12 (17 h) — réglages choisis par Claude, à ajuster après l'essai d'Issouf** :
   - **La route du jeu** (`outils/suivi_route.js`, `appliquer_projet.py`, essai `outils/essai_route.py`) : « Nouveau » dure 3 jours ; les boutons « Ça marche / Pas réglé » sont sur l'étape en cours et sur les étapes finies à tester, pas sur celles qui ne sont pas commencées ; une nouvelle étape se met avant celles en pause.
   - **#37, eau** : une case qui montre de l'eau, même un seul coin, ne se marche plus, sauf ponts, gué, chemins et 2 passages des champs (`PASSAGES_EAU` : pied du ponton, bord du bief). Bloqué en dernier (`Zone.bloquer_pointes_d_eau`) : les décors ne bougent pas.

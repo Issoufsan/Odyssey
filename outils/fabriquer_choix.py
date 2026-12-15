@@ -1715,6 +1715,7 @@ CHOIX_PASSES = [
         ("Faim", "08/12", "Essai au bac à sable seulement (fait par Gemini) ; à 0, le héros ne peut plus courir.", ""),
     ]),
     ("Monde vivant", [
+        ("Le tas de caisses", "15/12", "Aucune des 3 idées. On ne pose plus un objet sur un autre qui n'est pas prévu pour ça.", "Tu as juste à varier selon l'endroit."),
         ("Flaques", "08/12", "3 tailles, surtout sur les chemins ; elles sèchent plus vite au soleil.", ""),
         ("Herbes hautes", "08/12", "Deux fois plus serrées, en touffes ; elles s'écartent au passage.", ""),
         ("Météo", "08/12", "Dans tous les lieux dehors, jamais à l'intérieur.", ""),
@@ -1981,6 +1982,7 @@ CHOISIS_10_12 = {
     "menus_style3": ("BC", "Choisi le 15/12 : B + C, les deux parties avec la lumière du Système. Les totaux deviennent des barres qui se remplissent, et la couleur change selon le niveau. Version provisoire, à revoir avant la v1."),
     "route_v3": ("AC", "Validée le 15/12, avec deux changements : « À décider » passe en bas, et les étapes ajoutées récemment sont marquées « Nouveau »."),
     "sac_icones": ("A", "Choisi le 15/12 : A, à retoucher. Le bouclier perd sa croix ; l'Armure et l'Esprit auront de nouvelles icônes."),
+    "tas_caisses": ("", "Décidé le 15/12 : aucune des 3. On ne pose plus un objet sur un autre qui n'est pas prévu pour ça, et les objets changent selon l'endroit."),
     "plus_tard": ("A", "Choisi le 14/12 : A, l'ambiance dehors d'abord (vent, sol mouillé et traces de pas, saisons)."),
 }
 

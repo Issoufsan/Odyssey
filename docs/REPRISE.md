@@ -1,5 +1,10 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **15/12 21 h (/demarrer fait)** : Gemini PRINCIPAL 99 % (remise 21/12 vers 16 h). Drive inchangé depuis le 09/12 10:30, aucun rapport de testeur. Issouf a fermé #12 #28 #35 #37 #38, refusé les 3 maquettes du tas de caisses (règle dans DECISIONS), changé la route (3 changements). Ses points fermés sont archivés.
+  2 nouveaux rapports, causes trouvées, RIEN de codé : **#39** 4 mains en poussant (`apparence.gd`, `changer_pose` : « pousser » ajoute `push arms.png` sans effacer les bras du corps ni les manches longues ; faire comme « porter ») ; **#40** barre rapide sur le héros en bas d'une carte (`barre_rapide_hud.gd`, A/B/C dans A_VALIDER).
+  **Ensuite** : étape 1 = petites corrections du 15/12 (#39, tas de caisses aux 4 endroits, #40 une fois choisi), puis étape 2 = écran de combat ; accord à demander pour les deux.
+  **Attend Issouf** : son accord ; #40 ; vérifier #31, #23, #14, #18 ; le mini-jeu « pousser » en v0.1 : le garder en pause ? ; relire les 6 rêves ; liste des versions.
+
 - **15/12 17 h** : mise à jour 101 partie (504 tests). #37 en 🔍. #38 ✋ : Issouf dit que la caisse du haut n'a pas l'air posée ; page « Le tas de caisses » (`tas_caisses`) sur le site des choix, le code attend son choix.
 
 - **15/12 16 h 48** : ✅ **La route du jeu** : la carte des versions, puis le tableau de bord (accord d'avance, ordre, version, pause, mot, idées, « Ça marche / Pas réglé ») ; tout part en un seul envoi. « Où en est Claude » est en haut de la page. (en 🔍 : #37 #38)
