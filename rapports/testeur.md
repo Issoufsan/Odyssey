@@ -7,7 +7,9 @@
 **Nouveau dans cette version (version du 14/12) :**
 - les bulles au-dessus des personnages (cœur, colère, sommeil, « ! » et « ? » de quête) sont maintenant dans une petite bulle blanche.
 
-👋 **Bienvenue !** Tes zones arrivent après ton premier rapport. En attendant, teste ce que tu veux parmi les **zones libres** (liste dans le site `EQUIPE`).
+🔑 **Chef d'équipe** : Peut fermer les bugs des autres, Plus de 3 zones, Nouvelle version même sans rapport.
+
+🗺️ **Toutes les zones sont libres** : teste ce que tu veux, dans l'ordre que tu veux. La liste, avec « comment tester », est dans le site `EQUIPE`.
 
 ## ✍️ Écris ton rapport JUSTE EN DESSOUS
 Le plus simple : site `EQUIPE`, onglet « Mes rapports » (Chrome ou Edge). Ou ici : un point par bug ou idée (où, ce que tu as fait, ce que tu vois, ce que tu attendais) ; images dans `rapports_medias/testeur/`. Puis lance `Envoyer_rapport`. Les réponses arrivent sous tes points (lignes →).
@@ -20,9 +22,9 @@ Le plus simple : site `EQUIPE`, onglet « Mes rapports » (Chrome ou Edge). Ou i
     
     Idée : j'ai du faire cette demande dans les rapports car ce testeur n'as aucun moyen de faire des demandes pour claude. donne une idée.
   → ✅ Rapport du 15/12 pris en compte.
-  → **Chef d'équipe** : demande bien reçue ; un changement de droits est toujours confirmé par un admin avant d'être appliqué. La réponse arrivera ici.
-  → **Mauvais dossier choisi** : s'il n'y a pas de dossier « rapports » dedans, la page le refuse avec un message et n'écrit rien. Seul risque : une ANCIENNE copie du jeu est acceptée, et le rapport y reste sans partir. Le bouton « Choisir un autre dossier » n'apparaît que quand la page redemande l'autorisation : une amélioration est proposée (bouton toujours visible, et vérification que c'est bien la copie actuelle du jeu).
-  → **Faire une demande** : idée proposée, un type « Demande à l'équipe » dans « Mes rapports », à côté de Bug et Idée. Elle part avec le rapport et n'est appliquée qu'après validation par un admin. Ce sera décidé, la réponse arrivera ici.
+  → **Chef d'équipe** : ✅ accordé le 15/12 par un admin, avec trois droits : fermer les bugs des autres, avoir plus de 3 zones, recevoir la nouvelle version même sans rapport. Ton compte reste invisible dans le tableau. Ton rôle est écrit en haut de ce fichier.
+  → **Mauvais dossier choisi** : s'il n'y a pas de dossier « rapports » dedans, la page le refuse avec un message et n'écrit rien. Seul risque : une ANCIENNE copie du jeu est acceptée, et le rapport y reste sans partir. ✅ Corrigé le 15/12 : une ancienne copie est maintenant refusée avec un message, et le bouton « Choisir un autre dossier » est toujours visible.
+  → **Faire une demande** : ✅ ajouté le 15/12 : le type « Demande à l'équipe » dans « Mes rapports », à côté de Bug et Idée. Elle part avec le rapport, et un admin la valide avant tout changement.
 
 <!-- DÉBUT : TES ANCIENS RAPPORTS (déjà traités, ne pas modifier) -->
 ## 📁 Tes anciens rapports (déjà traités)

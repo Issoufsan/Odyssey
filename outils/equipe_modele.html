@@ -1433,7 +1433,9 @@ document.getElementById("pied").textContent = `Page en lecture seule, tenue par 
     <label><input type="radio" name="type" value="bug">🐞 Bug</label>
     <label><input type="radio" name="type" value="idee">💡 Idée</label>
     <label><input type="radio" name="type" value="ressenti">💬 Ressenti</label>
+    <label><input type="radio" name="type" value="demande">📨 Demande à l'équipe</label>
   </div>
+  <p class="doux" id="ml-aide-demande" hidden>Pour demander un droit, un rôle, une zone, ou poser une question. Un admin la valide avant tout changement ; la réponse arrive sous ta demande.</p>
   <label class="champ"><span class="titre-champ">Titre en quelques mots <span class="oblig">*</span></span><input type="text" name="sujet" maxlength="80" placeholder="ex. : la porte de la forge ne s'ouvre pas"></label>
   <label class="champ"><span class="titre-champ">Où ?</span><input type="text" name="zone" list="ml-zones" placeholder="ex. : Valcreux, place du village (F1) ; combat (F4)"></label>
   <datalist id="ml-zones"></datalist>
@@ -1464,6 +1466,7 @@ document.getElementById("pied").textContent = `Page en lecture seule, tenue par 
 <!-- Ce qu'il y a déjà dans le fichier. -->
 <section id="ml-fichier" hidden>
   <h2>📄 Mes points <span class="doux" style="font-size:15px;font-weight:400">(dans <code id="ml-chemin-fichier"></code>)</span></h2>
+  <p class="doux">Dossier du jeu : <b id="ml-nom-dossier"></b> <button type="button" class="bouton" id="ml-changer">📁 Choisir un autre dossier</button></p>
   <p class="doux">Les réponses de l'équipe arrivent sous tes points (lignes →), après <code>Jouer</code> ou <code>Mettre_a_jour</code>. Un point sans réponse peut encore être modifié.</p>
   <div class="rang"><button type="button" class="bouton" id="ml-relire">🔄 Relire le fichier</button></div>
   <div id="ml-points"></div>
@@ -1514,10 +1517,18 @@ const ecrireFichier = async (chemin, contenu) => { const parts = chemin.split("/
 const effacerFichier = async chemin => { try { const parts = chemin.split("/"); const f = parts.pop(); await (await sousDossier(dossier, parts.join("/"), false)).removeEntry(f); } catch (e) {} };
 
 // Vérifie le dossier choisi et trouve le prénom (les fichiers de rapports/ : chez un testeur, il n'y a que le sien).
+const MAJ_PAGE = +((document.getElementById("version-actuelle").textContent || "").match(/mise à jour (\d+)/) || [])[1] || 0;   // La mise à jour de cette page.
 async function prendreDossier(d) {
   let rapports;                                                             // Le dossier rapports/.
   try { rapports = await d.getDirectoryHandle("rapports"); } catch (e) {    // Pas de dossier rapports : mauvais dossier.
     dire($("#ml-info-dossier"), "Ce n'est pas le dossier du jeu : il n'y a pas de dossier « rapports ». Choisis le dossier Odyssey_Stable.", "err"); return false; }
+  // Une ancienne copie du jeu a aussi un dossier « rapports », mais le rapport y resterait sans jamais partir (15/12).
+  try { await d.getDirectoryHandle(".git").catch(() => d.getFileHandle(".git")); } catch (e) {                   // Sans ce dossier caché, « Envoyer_rapport » ne peut rien envoyer.
+    dire($("#ml-info-dossier"), "Cette copie du jeu ne peut pas envoyer de rapport. Choisis le dossier Odyssey_Stable, celui où tu lances Jouer.", "err"); return false; }
+  let maj = 0;                                                              // La mise à jour de cette copie (VERSION.txt).
+  try { maj = +((await (await (await d.getFileHandle("VERSION.txt")).getFile()).text()).match(/^maj=(\d+)/m) || [])[1] || 0; } catch (e) {}   // Pas de fichier : très vieille copie.
+  if (maj < MAJ_PAGE) {                                                     // Plus vieille que cette page : ce n'est pas le dossier joué.
+    dire($("#ml-info-dossier"), `C'est une ancienne copie du jeu (mise à jour ${maj || "inconnue"}, cette page : ${MAJ_PAGE}). Choisis le dossier où tu lances Jouer, ou lance Mettre_a_jour.`, "err"); return false; }
   const noms = [];                                                          // Les prénoms trouvés.
   for await (const [n, h] of rapports.entries()) if (h.kind === "file" && n.endsWith(".md")) noms.push(n.slice(0, -3));   // Chaque fichier .md.
   if (!noms.length) { dire($("#ml-info-dossier"), "Aucun fichier de rapport dans « rapports ». Lance d'abord Jouer une fois.", "err"); return false; }
@@ -1539,6 +1550,7 @@ async function pret() {
   $("#ml-etape-dossier").hidden = true;                                        // Plus besoin de l'étape « dossier ».
   document.querySelectorAll(".ml-nom").forEach(e => e.textContent = nom);      // Le prénom dans les textes.
   $("#ml-chemin-fichier").textContent = `rapports/${nom}.md`;                  // Le chemin du fichier.
+  $("#ml-nom-dossier").textContent = dossier.name;                            // Le dossier choisi, toujours affiché (15/12).
   $("#ml-fichier").hidden = false;                                             // La partie « Mes points ».
   await relire();                                                           // Lit le fichier et l'affiche.
 }
@@ -1556,6 +1568,9 @@ $("#ml-choisir-dossier").onclick = async () => {
 };
 $("#ml-autre-dossier").onclick = () => { delete $("#ml-choisir-dossier").dataset.reprendre; $("#ml-choisir-dossier").click(); };   // Changer de dossier.
 
+$("#ml-changer").onclick = () => {                                           // Mauvais dossier accepté : on peut toujours en changer (15/12).
+  $("#ml-etape-dossier").hidden = false; dire($("#ml-info-dossier"), "");       // L'étape « dossier » revient (ses messages aussi).
+  $("#ml-etape-dossier").scrollIntoView({block: "center"}); $("#ml-autre-dossier").click(); };
 // Au chargement : dossier déjà retenu ? On le reprend (en silence si l'autorisation est encore là).
 async function demarrer() {
   restaurerBrouillon();                                                     // Le formulaire en cours.
@@ -1651,8 +1666,9 @@ function remplir(d) {                                                       // R
 }
 function adapterType() {                                                    // Bug : « Ce que j'ai vu » + « attendu » ; idée / ressenti : « Ton idée » / « Ton ressenti ».
   const t = valeur("type");                                                 // Le type choisi.
-  $("#ml-titre-vu").innerHTML = (t === "idee" ? "Ton idée" : t === "ressenti" ? "Ton ressenti" : "Ce que j'ai vu") + ' <span class="oblig">*</span>';
-  $("#ml-champ-attendu").hidden = t === "idee" || t === "ressenti";            // « Attendu » seulement pour un bug.
+  $("#ml-titre-vu").innerHTML = (t === "idee" ? "Ton idée" : t === "ressenti" ? "Ton ressenti" : t === "demande" ? "Ta demande" : "Ce que j'ai vu") + ' <span class="oblig">*</span>';
+  $("#ml-aide-demande").hidden = t !== "demande";                           // L'explication d'une demande.
+  $("#ml-champ-attendu").hidden = t === "idee" || t === "ressenti" || t === "demande";            // « Attendu » seulement pour un bug.
 }
 form.addEventListener("change", () => { adapterType(); garderBrouillon(); });   // Chaque choix : brouillon gardé.
 form.addEventListener("input", () => garderBrouillon());                    // Chaque lettre : brouillon gardé.
@@ -1688,10 +1704,10 @@ document.addEventListener("paste", e => { const f = [...(e.clipboardData?.files 
 
 // ---------- Fabriquer le texte du point (même forme que les rapports du site Équipe) ----------
 function texteDuPoint(d, id, liens) {
-  const nomType = {bug: "🐞 Bug", idee: "💡 Idée", ressenti: "💬 Ressenti"}[d.type];   // Le type, en clair.
+  const nomType = {bug: "🐞 Bug", idee: "💡 Idée", ressenti: "💬 Ressenti", demande: "📨 Demande à l'équipe"}[d.type];   // Le type, en clair.
   const infos = [d.zone, d.gravite, d.frequence, d.version].filter(Boolean).join(", ");   // Où, gravité, fréquence, version.
   const lignes = [`- ${nomType} **${d.sujet}**${infos ? " (" + infos + ")" : ""} *(écrit le ${d.date})* ${repere(id)}`];
-  const titreVu = d.type === "idee" ? "Mon idée" : d.type === "ressenti" ? "Mon ressenti" : "Ce que j'ai vu";   // Titre du texte principal.
+  const titreVu = d.type === "idee" ? "Mon idée" : d.type === "ressenti" ? "Mon ressenti" : d.type === "demande" ? "Ma demande" : "Ce que j'ai vu";   // Titre du texte principal.
   for (const [cle, titre] of [["vu", titreVu], ["attendu", "Ce que j'attendais"], ["fait", "Ce que j'ai fait"]]) {
     if (d[cle] && !(cle === "attendu" && d.type !== "bug")) lignes.push(`  - *${titre}* : ` + d[cle].replace(/\n/g, "\n    "));   // Plusieurs lignes : en retrait.
   }
@@ -1707,9 +1723,9 @@ const lienMedia = (fichier, video) => video ? `[🎬 ${fichier}](../rapports_med
 form.onsubmit = async e => {
   e.preventDefault();                                                       // Pas de rechargement de page.
   const d = donnees();                                                      // Le formulaire.
-  if (!d.type) return dire($("#ml-info"), "Choisis le type : Bug, Idée ou Ressenti.", "err");
+  if (!d.type) return dire($("#ml-info"), "Choisis le type : Bug, Idée, Ressenti ou Demande.", "err");
   if (!d.sujet) return dire($("#ml-info"), "Écris un titre en quelques mots.", "err");
-  if (!d.vu) return dire($("#ml-info"), "Décris ce que tu as vu (ou ton idée).", "err");
+  if (!d.vu) return dire($("#ml-info"), "Décris ce que tu as vu (ou ton idée, ou ta demande).", "err");
   if (!PEUT_ECRIRE) return secours(d);                                      // Firefox : copier le texte.
   if (!dossier) return dire($("#ml-info"), "Choisis d'abord le dossier du jeu (en haut).", "err");
   $("#ml-enregistrer").disabled = true;                                        // Pas de double clic.

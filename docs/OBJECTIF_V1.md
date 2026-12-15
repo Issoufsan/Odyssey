@@ -128,7 +128,7 @@
 > Numéros toujours de 1 à N, dans l'ordre où on les fait : ce sont les MÊMES sur le site et dans le chat. Une étape finie part dans « ÉTAPES TERMINÉES » et les autres avancent d'une place. Claude range seul, selon la priorité et ce qu'il recommande ; un déplacement d'Issouf passe toujours avant (14/12).
 > 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).
 
-1. 🔨 **Nouvelles maquettes à choisir** : ✅ les 6 pages du 14/12 sont choisies (15/12, voir DECISIONS). ⬜ Reste 4 maquettes : combat (A avec les deux aspects inversés, la dernière), style des menus (à partir de la fenêtre du Système déjà dans le jeu), 3 icônes des points de force, route du jeu (A + C). Fichiers : `outils/choix_maquettes_1412b.py`, `outils/choix_route_1412.py`.
+1. 🔨 **Nouvelles maquettes à choisir** : ✅ les 6 pages du 14/12 sont choisies (15/12, voir DECISIONS). ✅ 4 nouvelles maquettes publiées le 15/12 : combat (aspects inversés, la dernière), fenêtre du Système améliorée, icônes des points de force, route du jeu (A + C). ⬜ Attend les choix d'Issouf. Fichiers : `outils/choix_maquettes_1512.py`, `outils/choix_route_1412.py`.
     - **Priorité haute** : tes choix sur ces maquettes débloquent l'étape du sac, le combat et le plan de Valcreux. [Jeu]
 2. ⬜ **La route du jeu** (site Odyssey, demande du 14/12) : la feuille de route devient un chemin à parcourir (versions et étapes), avec l'accord donné d'avance, l'ordre, la version, « Ça marche / Pas réglé » et l'envoi de tout en une fois. **Choisi : A + C** (corrigé le 15/12), la carte pour les versions (prévoir, idées, étapes recommandées), le tableau de bord pour régler les étapes. Attend la nouvelle maquette (étape 1). À faire avec « Où en est Claude ».
     - **Priorité haute** : moins de messages dans le chat, donc moins de réserve utilisée. [Sites]
@@ -136,7 +136,7 @@
     - **Priorité haute** : tu sais toujours quel modèle travaille, et les petites demandes n'utilisent pas Opus pour rien. [Sites]
 4. ⬜ **Nouveau sac et coffres** (choix A : trois colonnes, fiche toujours à droite) : #33, #34, #29, #10. Points de force : quatre plaques (choisi le 15/12) ; attend les 3 icônes (étape « Nouvelles maquettes »).
     - **Priorité haute** : deux tickets 🟠 (#33, #34) en dépendent. [Jeu]
-5. ⬜ **Journal vide (#12), ennemis (#31) et dormir (#23, B + C)** : choix faits, prêts à coder.
+5. 🔨 **Journal vide (#12), ennemis (#31) et dormir (#23, B + C)** : accord d'Issouf le 15/12, en cours. Rêves écrits par Gemini : `docs/brouillons/reves_prologue.md` (à relire par Issouf).
     - **Priorité haute** : tes choix sont faits, il n'y a plus qu'à coder. [Jeu]
 6. ⬜ **Agrandir Valcreux** (plan A, choisi le 15/12) : 84 cases sur 64, rues larges ; sortie vers la forêt du début, à gauche de la maison du maître (autre carte) ; pont du village décalé d'un pixel vers le haut (#36).
     - **Priorité haute** : ton choix est fait, et le reste du prologue se place dans ce village. [Jeu]

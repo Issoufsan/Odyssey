@@ -78,20 +78,60 @@ PILOTE = r"""<script>
 </script>"""
 
 
-def essayer_envoi(nav: Path) -> list:
-    """Envoie de faux rapports dans une copie du site Équipe ; renvoie les champs perdus (vide = tout arrive)."""
-    page = (RACINE / "outils/equipe_site/index.html").read_text(encoding="utf-8")
-    i, j = page.index("<head>") + 6, page.rindex("</body>")         # La fausse base au début, le pilote à la fin.
-    page = page[:i] + FAUSSE_BASE + page[i:j] + PILOTE + page[j:]
+# ESSAI DU DOSSIER (15/12) : la page des testeurs doit refuser un mauvais dossier ou une ancienne copie, et bien écrire une demande.
+FAUSSE_MEMOIRE = r"""<script>
+// La mémoire du navigateur, en faux : la vraie est trop lente pour l'essai et ne sait pas garder un faux dossier.
+{ const plus_tard = (o, f) => { setTimeout(() => o[f] && o[f](), 0); return o; }, garde = {};
+  const base = {transaction: () => { const tr = {objectStore: () => ({get: k => plus_tard({result: garde[k]}, "onsuccess"), put: (v, k) => { garde[k] = v; }})}; return plus_tard(tr, "oncomplete"); }};
+  Object.defineProperty(window, "indexedDB", {value: {open: () => plus_tard({result: base}, "onsuccess")}}); }
+</script>"""
+PILOTE_DOSSIER = r"""<script>
+(async () => {
+  const pause = () => new Promise(r => setTimeout(r, 200)), soucis = [], $ = s => document.querySelector(s);
+  const absent = () => { throw new DOMException("absent", "NotFoundError"); };
+  const dossierFaux = (name, arbre) => ({kind: "directory", name,   // Un faux dossier : { nom: texte ou sous-dossier }.
+    getDirectoryHandle: async n => typeof arbre[n] === "object" ? dossierFaux(n, arbre[n]) : absent(),
+    getFileHandle: async (n, o) => { if (typeof arbre[n] !== "string") { if (o && o.create) arbre[n] = ""; else absent(); }
+      return {getFile: async () => ({text: async () => arbre[n]}), createWritable: async () => ({write: async v => { arbre[n] = v; }, close: async () => {}})}; },
+    entries: async function* () { for (const k of Object.keys(arbre)) yield [k, {kind: typeof arbre[k] === "string" ? "file" : "directory"}]; }});
+  const copie = maj => ({".git": {}, "VERSION.txt": "jeu=0.1.7\nmaj=" + maj + "\n", rapports: {"essai.md": "# Rapport\n"}});
+  const choisir = async (bouton, d) => { window.showDirectoryPicker = async () => d; $(bouton).click(); await pause(); return $("#ml-info-dossier").textContent; };
+  try {
+    await pause();
+    const maj = +(document.getElementById("version-actuelle").textContent.match(/mise à jour (\d+)/) || [])[1], bon = copie(maj), sansGit = copie(maj); delete sansGit[".git"];
+    if (!(await choisir("#ml-choisir-dossier", dossierFaux("Images", {}))).includes("Ce n'est pas le dossier")) soucis.push("un dossier sans « rapports » est accepté");
+    if (!(await choisir("#ml-choisir-dossier", dossierFaux("Copie", sansGit))).includes("ne peut pas envoyer")) soucis.push("une copie sans Git est acceptée");
+    if (!(await choisir("#ml-choisir-dossier", dossierFaux("Vieux", copie(maj - 1)))).includes("ancienne copie")) soucis.push("une ancienne copie est acceptée");
+    if (!$("#ml-fichier").hidden) soucis.push("le formulaire s'ouvre avec un mauvais dossier");
+    await choisir("#ml-choisir-dossier", dossierFaux("Odyssey_Stable", bon));
+    if ($("#ml-fichier").hidden || $("#ml-nom-dossier").textContent !== "Odyssey_Stable") soucis.push("le bon dossier est refusé : " + $("#ml-info-dossier").textContent);
+    await choisir("#ml-changer", dossierFaux("Vieux", copie(maj - 1)));   // Changer, puis se tromper : le bon dossier reste.
+    if ($("#ml-etape-dossier").hidden || !$("#ml-info-dossier").textContent.includes("ancienne copie")) soucis.push("changer de dossier : pas de message d'erreur");
+    const f = $("#ml-formulaire"); f.querySelector("[value=demande]").click(); f.elements.sujet.value = "Essai demande"; f.elements.vu.value = "Je voudrais une zone";
+    if ($("#ml-aide-demande").hidden) soucis.push("demande : l'explication ne s'affiche pas");
+    f.requestSubmit(); await pause();
+    const ecrit = bon.rapports["essai.md"];
+    if (!ecrit.includes("📨 Demande à l'équipe **Essai demande**") || !ecrit.includes("*Ma demande* : Je voudrais une zone")) soucis.push("la demande n'est pas écrite dans le fichier");
+  } catch (e) { soucis.push("l'essai s'est arrêté : " + e.message); }
+  const r = document.createElement("p"); r.id = "resultat-essai"; r.textContent = "ESSAI-FINI|" + soucis.join("|"); document.body.append(r);
+})();
+</script>"""
+
+
+def essayer(nav: Path, page: str, avant: str, pilote: str, nom: str) -> list:
+    """Ouvre une copie de la page avec un pilote qui s'en sert tout seul ; renvoie ce qui ne marche pas (vide = tout va bien)."""
+    texte = (RACINE / page).read_text(encoding="utf-8")
+    i, j = texte.index("<head>") + 6, texte.rindex("</body>")       # Ce qui prépare au début, le pilote à la fin.
+    texte = texte[:i] + avant + texte[i:j] + pilote + texte[j:]
     with tempfile.TemporaryDirectory() as dossier:
-        copie = Path(dossier) / "essai.html"; copie.write_text(page, encoding="utf-8")
+        copie = Path(dossier) / "essai.html"; copie.write_text(texte, encoding="utf-8")
         r = subprocess.run([str(nav), "--headless=new", "--disable-gpu", f"--user-data-dir={Path(dossier) / 'profil'}",
                             "--virtual-time-budget=15000", "--dump-dom", copie.as_uri() + "#mesrapports"],
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90)
     m = re.search(r'id="resultat-essai">ESSAI-FINI\|([^<]*)<', r.stdout)
     if not m:
-        return ["Mes rapports : l'essai d'envoi n'a pas pu se terminer"]
-    return ["Mes rapports, " + s for s in m.group(1).split("|") if s]
+        return [f"{nom} : l'essai n'a pas pu se terminer"]
+    return [f"{nom}, " + s for s in m.group(1).split("|") if s]
 
 
 def main() -> int:
@@ -100,7 +140,8 @@ def main() -> int:
         print("Pages : pas de Chrome ni d'Edge pour les vérifier (sautée).")
         return 0
     problemes = [p for page, attendus in PAGES for p in verifier(nav, page, attendus)]
-    problemes += essayer_envoi(nav)                                # Un rapport envoyé arrive-t-il EN ENTIER ?
+    problemes += essayer(nav, "outils/equipe_site/index.html", FAUSSE_BASE, PILOTE, "Mes rapports")   # Un rapport envoyé arrive-t-il EN ENTIER ?
+    problemes += essayer(nav, "TABLEAU_EQUIPE.html", FAUSSE_MEMOIRE, PILOTE_DOSSIER, "Mes rapports des testeurs")   # Mauvais dossier refusé, demande écrite ?
     for p in problemes:
         print("❌", p)
     print("Pages de l'équipe :", "OK" if not problemes else f"{len(problemes)} problème(s)")

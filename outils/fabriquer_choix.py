@@ -1978,14 +1978,14 @@ CHOISIS_10_12 = {
 }
 
 # Les maquettes que Claude prépare : montrées sur l'accueil quand il n'y a rien à choisir. À vider quand elles sont publiées.
-EN_PREPARATION = ["Combat : la dernière maquette", "Style des menus, à partir de la fenêtre du Système", "Les 3 icônes des points de force", "La route du jeu : carte + tableau de bord"]
+EN_PREPARATION = []
 
 
 # Les pages rangées par thème (14/12 : « le site des choix doit être mieux organisé »). Une page oubliée ici va dans « Autres ».
 THEMES = [
-    ("🌐 Les sites", ("route_v2", "route")),
-    ("⚔️ Combat et ennemis", ("combat_v3", "combat_v2", "ennemis", "combat_ecran", "combat_fond", "combat")),
-    ("🎒 Menus et écrans", ("sac_force", "menus_style2", "sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
+    ("🌐 Les sites", ("route_v3", "route_v2", "route")),
+    ("⚔️ Combat et ennemis", ("combat_v4", "combat_v3", "combat_v2", "ennemis", "combat_ecran", "combat_fond", "combat")),
+    ("🎒 Menus et écrans", ("menus_style3", "sac_icones", "sac_force", "menus_style2", "sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
     ("🏘️ Monde et villages", ("valcreux_plan", "ponts", "place_village", "villages", "dormir")),
     ("🎭 Personnages et histoire", ("ouverture", "compagnon", "personnages", "icones_jeu")),
     ("🔊 Sons et idées pour plus tard", ("sons_pnj", "sons_fatigue", "plus_tard")),
@@ -2005,8 +2005,9 @@ def par_theme(liste: list) -> list:
 def pages() -> list:
     import choix_maquettes_1412                                          # Les maquettes du 14/12 (combat, sac, menus, ennemis, village, dormir).
     import choix_maquettes_1412b                                         # La 2e série du 14/12 (combat, points de force, menus, plan du village, ponts).
+    import choix_maquettes_1512                                          # La 3e série, 15/12 (combat, fenêtre du Système, icônes du sac).
     import choix_route_1412                                              # La route du jeu (14/12, 3 maquettes à essayer).
-    liste = choix_route_1412.pages() + choix_maquettes_1412b.pages() + choix_maquettes_1412.pages() + _pages_brut()
+    liste = choix_route_1412.pages() + choix_maquettes_1512.pages() + choix_maquettes_1412b.pages() + choix_maquettes_1412.pages() + _pages_brut()
     for p in liste:
         if p["id"] in CHOISIS_10_12 and p.get("choisir"):
             lettres, phrase = CHOISIS_10_12[p["id"]]
@@ -2294,7 +2295,9 @@ def fabriquer() -> None:
     import choix_maquettes_1412
     fabriquer_nouveautes()                                               # Les images des pages du 10/12 (Lysa, interface, carte...).
     import choix_maquettes_1412b
+    import choix_maquettes_1512
     choix_maquettes_1412.images()                                        # Les photos du jeu pour les maquettes du 14/12.
+    choix_maquettes_1512.images()                                        # Les boucliers et la fenêtre du Système (3e série).
     choix_maquettes_1412b.images()                                       # Les plans du village et les ponts (2e série).
     (IMAGES / "combats").mkdir(exist_ok=True)
     for f in (RACINE / "captures" / "combats").glob("*.png"):   # Les vraies captures des combats (outils/captures/combats.tscn).

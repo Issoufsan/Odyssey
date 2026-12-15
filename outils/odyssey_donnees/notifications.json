@@ -2,12 +2,14 @@
   {
     "site": "choix",
     "urgence": 4,
-    "nombre": 6,
-    "texte": "réponse(s) de Claude à lire",
+    "nombre": 4,
+    "texte": "maquette(s) à choisir",
     "lien": "https://claude.ai/artifact/4feq7MSCFqXJjTCBcxVCqP",
     "details": [
-      "Tes 6 choix du 15/12 sont rangés : combat, points de force, menus, Valcreux, ponts, route",
-      "Une question : le nom « Système » (page « Style des menus, la suite »)"
+      "Combat : la dernière maquette",
+      "Fenêtre du Système",
+      "Les icônes du sac",
+      "La route du jeu : carte + tableau"
     ]
   },
   {

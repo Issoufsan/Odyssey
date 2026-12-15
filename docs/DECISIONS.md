@@ -2,6 +2,8 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **15/12 — compte testeur d'Issouf = chef d'équipe, toujours invisible**, avec les 3 droits (`fermer`, `zones+`, `acces`). Écrit dans `DROITS_CACHES` (`fabriquer_equipe.py`), jamais dans TABLEAU_EQUIPE.md que les testeurs lisent. Toute demande de testeur est validée par un admin avant d'être appliquée.
+- **15/12 — « Mes rapports » des testeurs** : type « 📨 Demande à l'équipe » ; un mauvais dossier, une copie sans Git ou une ancienne copie est refusé ; bouton « Choisir un autre dossier » toujours visible. Essai automatique dans `verifier_pages.py`.
 - **15/12 — choix d'Issouf sur les 6 maquettes** :
   - **Combat : A** (tout dans le bandeau), en **inversant les deux aspects** : le 1er menu (arme, sorts...) prend l'aspect du menu du milieu (losange), et le menu du milieu prend l'aspect du 1er (cases du bandeau). Menu plus joli en général. Une DERNIÈRE maquette, puis on code.
   - **Points de force du sac : A** (quatre plaques). L'icône de l'arme est bonne ; les trois autres sont à changer (maquettes). Le sac montre seulement ces quatre-là ; le reste ira dans le menu Héros.

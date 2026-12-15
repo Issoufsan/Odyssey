@@ -23,6 +23,9 @@ LIEN_ODYSSEY = "https://claude.ai/artifact/G1weQPMvvGGK3a1zAsMKgb"   # Le site p
 # Testeurs CACHÉS (10/12) : comptes d'Issouf pour voir ce qu'un testeur voit. Leur fichier de rapport est rempli
 # comme celui d'un nouveau testeur, mais ils n'apparaissent ni au tableau, ni au site Équipe, ni au classement.
 CACHES = ["Testeur"]
+# Le rôle et les droits d'un compte caché (accord d'Issouf, 15/12) : écrits ici et pas dans TABLEAU_EQUIPE.md, que les testeurs lisent.
+# Claude applique ces droits en lisant son rapport ; un changement de droits reste toujours validé par Issouf.
+DROITS_CACHES = {"Testeur": {"statut": "Chef d'équipe", "droits": ["fermer", "zones+", "acces"]}}
 GUIDES = RACINE / "docs" / "zones_de_test.md"         # Markdown → HTML (le texte est d'abord protégé : aucune balise ne passe).
 def en_html(md: str) -> str:
     import html, markdown
@@ -117,6 +120,9 @@ def mettre_a_jour_rapports(donnees: dict) -> None:
             haut += ["**🔍 Corrigé, à vérifier par toi** (écris sous ton point « vérifié, c'est réglé » ou « pas réglé ») :"] + ["- " + r["num"] + " " + r["quoi"] for r in verif] + [""]
         if bienvenu:                                              # Fermés par l'équipe : son avis compte encore.
             haut += ["**✅ Déjà validé par l'équipe, ton avis compte** (essaie si tu veux) :"] + ["- " + r["num"] + " " + r["quoi"] for r in bienvenu] + [""]
+        role = DROITS_CACHES.get(qui)                             # Le rôle d'un compte caché : visible seulement dans SON fichier.
+        if role:
+            haut += [f"🔑 **{role['statut']}** : " + ", ".join(DROITS[d] for d in role["droits"]) + ".", ""]
         act = donnees.get("activite", {}).get(qui)                # Nouveau testeur, ou zones reprises ?
         if act and act.get("pause_forcee"):                       # Mis en pause par l'équipe (10/12).
             haut += ["⏸️ **Tu es en pause** : tes zones sont libres pour l'instant. Tu peux toujours envoyer un rapport.", ""]
@@ -484,7 +490,7 @@ def main() -> None:
     donnees["nouv_accueil"] = nouveautes_site()                       # Le cadre « Nouveautés » de l'accueil.
     guides = lire_guides()
     mettre_a_jour_rapports(donnees)                       # Le détail des tâches dans le fichier de chaque testeur.
-    mettre_a_jour_rapports(dict(donnees, zones={c: [] for c in CACHES}, activite={c: {"nouveau": True} for c in CACHES}))   # Les cachés : vus comme un nouveau testeur.
+    mettre_a_jour_rapports(dict(donnees, zones={c: [] for c in CACHES}, activite={c: {"libre": True} if c in DROITS_CACHES else {"nouveau": True} for c in CACHES}))   # Les cachés : vus comme un nouveau testeur.
     for zones in list(donnees["zones"].values()) + [donnees["libres"]]:   # Et sur les cartes des pages (dépliable).
         for z in zones:
             z["guide"] = en_html(guide_de(z["quoi"], guides)[1])
