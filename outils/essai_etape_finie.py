@@ -32,7 +32,7 @@ def main() -> None:
             rate.append("--essai a écrit")
         ranger(d, 2, "deux", "fait", ["36=au village"], "Trois", QUAND, False)
         o = lire("docs/OBJECTIF_V1.md")
-        attendu = OBJECTIF.replace("2. ⬜ **Deux** : b\n    - **Priorité basse** : y [Jeu]\n", "").replace("3. ⬜", "2. ⬜").replace("- ✅ **Vieille**", "- ✅ **Deux** (15/12) : fait\n- ✅ **Vieille**")
+        attendu = OBJECTIF.replace("2. ⬜ **Deux** : b\n    - **Priorité basse** : y [Jeu]\n", "").replace("3. ⬜", "2. ⬜").replace("- ✅ **Vieille**", "- ✅ **Deux** (15/12) : fait [à tester]\n- ✅ **Vieille**")
         if o != attendu.replace("\n", "\r\n"):
             rate.append("étapes mal rangées :\n" + o)
         if "| 🔍 corrigé, à vérifier par Issouf (au village) |" not in lire("TABLEAU_EQUIPE.md"):

@@ -55,6 +55,7 @@ func _ready() -> void:
 	_panneaux()                                               # Les panneaux (leur texte est calculé d'après les sorties).
 	_villageois()
 	_animaux()                                                # Les animaux (posés en dernier : sur des cases libres).
+	bloquer_pointes_d_eau(cases_pont.keys() + cases_chemin.keys())   # Plus personne ne marche sur une pointe d'eau (#37), sauf aux passages.
 	add_child(Flaques.new())                                  # Les flaques d'eau sur les chemins et l'herbe rase (pluie puis séchage).
 
 

@@ -36,7 +36,7 @@ def ranger_etape(lignes: list, numero: int, titre: str, resume: str, date: str) 
         sys.exit("Partie « ÉTAPES TERMINÉES » introuvable : rien n'est écrit.")
     while place + 1 < len(lignes) and not lignes[place + 1].startswith(("- ", "## ")):
         place += 1                                 # Saute la ligne vide sous le titre.
-    return lignes[:place + 1] + [f"- ✅ **{vrai}** ({date}) : {resume}"] + lignes[place + 1:], vrai
+    return lignes[:place + 1] + [f"- ✅ **{vrai}** ({date}) : {resume} [à tester]"] + lignes[place + 1:], vrai
 
 
 # Passe un ticket en 🔍 dans le journal. « ou » = où vérifier (facultatif).

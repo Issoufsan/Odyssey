@@ -26,6 +26,7 @@ sites() {
 sites
 faire "pages vérifiées" python outils/verifier_pages.py
 faire "discussions vérifiées" python outils/essai_discussion.py
+faire "route du jeu vérifiée" python outils/essai_route.py
 [ "$MESSAGE" != "--essai" ] || { echo "=== ESSAI : rien n'est enregistré ==="; git status --short; exit 0; }
 
 # 2) Git : l'enregistrement, puis l'envoi sur GitHub.

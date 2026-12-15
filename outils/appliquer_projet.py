@@ -1,6 +1,7 @@
 # appliquer_projet.py : applique les DÉCISIONS prises par Issouf avec les boutons du site principal « Odyssey »
 # (onglet Feuille de route ; collection « notes », slug 799ac189-9139-4dc7-903a-2b4129eb99a0).
 #   - étapes (cle « etape ») : monter, descendre, mettre en pause, faire maintenant → ordre dans docs/OBJECTIF_V1.md ;
+#   - la route du jeu (cle « route », 15/12) : une note = une liste de changements (« ops »), rejoués dans l'ordre comme sur la page ;
 #   - idées (cle « idee ») : à faire (va dans les étapes), plus tard, non, maquettes → marquées dans docs/OBJECTIF_V1.md ;
 #   - objectifs (cle « objectif », 10/12) : Issouf valide → « ✅ » dans « ### Objectifs de la version » (Claude ne le met jamais lui-même) ;
 #   - suites de discussion (« suite_lu: false », bloc outils/repondre.py) : listées pour que Claude réponde ;
@@ -20,7 +21,7 @@ import re                                          # Lire les lignes de la liste
 import sys                                         # Les mots tapés après la commande.
 from pathlib import Path                           # Les chemins.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from fabriquer_suivi import MARQUES, RE_MARQUE, cle, texte_pour_cle   # Les mêmes clés et marques que le site (blocs communs).
+from fabriquer_suivi import MARQUES, RE_MARQUE, SORTES_ETIQUETTE, cle, texte_pour_cle   # Les mêmes clés, marques et étiquettes que le site (blocs communs).
 
 RACINE = Path(__file__).resolve().parent.parent    # Le dossier du projet.
 OBJECTIF = RACINE / "docs" / "OBJECTIF_V1.md"      # Le fichier où sont les étapes et les idées.
@@ -141,6 +142,107 @@ def appliquer_idee(lignes: list, note: dict, date: str):
     return f"idée « {court(el)} » : ✅ à faire → étape {num}", recoller(lignes, debut, fin, etapes)
 
 
+# ------------------------------------------------------------------ La route du jeu (15/12)
+# Met une étiquette (« [v0.2] », « [accord 15/12] »…) à la fin d'un élément, à la place de l'ancienne de même sorte ; texte vide = retirée.
+def etiqueter(morceau: list, sorte: str, texte: str) -> None:
+    motif = re.compile(r"[ \t]*\[(?:" + SORTES_ETIQUETTE[sorte] + r")\]")
+    morceau[2] = [motif.sub("", l) for l in morceau[2]]                            # Sans l'ancienne.
+    if texte:
+        morceau[2][-1] = morceau[2][-1].rstrip() + f" [{texte}]"
+
+
+# La place d'une étape : par sa clé, par le nom provisoire d'une étape ajoutée (« neuve-… »), sinon par son titre en gras.
+def trouver_route(morceaux: list, op: dict, provisoires: dict):
+    voulu = provisoires.get(op.get("el"), op.get("el"))
+    i = trouver(morceaux, "etape", {"element": voulu})
+    if i is None and op.get("titre"):
+        i = next((k for k, m in enumerate(morceaux) if m[0] == "el" and f"**{op['titre']}**" in m[2][0]), None)
+    return i
+
+
+# Ajoute une ligne « - … » tout en haut d'une partie du fichier.
+def ajouter_ligne(lignes: list, titre: str, ligne: str) -> list:
+    i = next(k for k, l in enumerate(lignes) if l.startswith(titre))
+    return lignes[:i + 1] + [ligne] + lignes[i + 1:]
+
+
+# Retire (remplace vide) ou remplace une ligne de « ### Reste à prévoir ».
+def changer_prevu(lignes: list, op: dict, remplace: str) -> list:
+    voulu = f"- {op.get('val')} · {op.get('texte')}"
+    sortie = [remplace if l.strip() == voulu else l for l in lignes]
+    return sortie if remplace else [l for l, avant in zip(sortie, lignes) if avant.strip() != voulu]
+
+
+# Rejoue UN changement de la route. Renvoie (fait ou None si introuvable, à faire par Claude ou "", lignes).
+def appliquer_op(lignes: list, op: dict, date: str, provisoires: dict) -> tuple:
+    a, dit = op.get("a"), op.get("dit", op.get("a", "?"))
+    texte = " ".join(str(op.get("texte", "")).split())                              # Sur une seule ligne.
+    if a == "idee":
+        return dit, "", ajouter_ligne(lignes, TITRE_IDEES, f"- {texte} (idée d'Issouf pour la {op.get('val')}, {date})")
+    if a == "refuser":
+        return dit, "", changer_prevu(lignes, op, f"- {op.get('val')} · {texte} [pas maintenant {date}]")
+    if a == "prendre":
+        lignes = changer_prevu(lignes, op, "")                                      # Elle devient une étape.
+    debut, fin, morceaux = decouper(lignes, TITRE_ETAPES)
+    places = [k for k, m in enumerate(morceaux) if m[0] == "el"]                   # Où sont les étapes.
+    ordre = [morceaux[k] for k in places]
+    en_pause = lambda m: texte_el(m).startswith(MARQUES["pause"])
+    if a in ("neuf", "prendre"):                   # Une nouvelle étape : avant celles en pause, à ranger par Claude.
+        qui = "demandée par Issouf" if a == "neuf" else "recommandée par Claude, prise par Issouf"
+        m = ["el", "1", [f"1. ⬜ **{texte.replace('*', '')}** ({qui} le {date})", f"    - [v{op.get('val')}] [ajoutée {date}]"]]
+        provisoires[op.get("el")] = cle("etape", texte_pour_cle(texte_el(m)))       # Les changements suivants la retrouvent.
+        rang = next((k for k, x in enumerate(ordre) if en_pause(x)), len(ordre))
+        morceaux.insert(places[rang] if rang < len(places) else (places[-1] + 1 if places else len(morceaux)), m)
+        return dit, f"Nouvelle étape « {texte[:80]} » : la détailler, lui donner une priorité, la ranger", recoller(lignes, debut, fin, morceaux)
+    i = trouver_route(morceaux, op, provisoires)
+    if i is None and a in ("marche", "casse"):     # Une étape finie (« ÉTAPES TERMINÉES ») qu'il vient de tester.
+        d2, f2, finies = decouper(lignes, "## ✅ ÉTAPES TERMINÉES")
+        j = trouver_route(finies, op, provisoires)
+        if j is None:
+            return None, "", lignes
+        tickets = " ".join(re.findall(r"#\d+", texte_el(finies[j])))               # Les tickets cités dans l'étape.
+        if a == "marche":
+            etiqueter(finies[j], "test", f"testée {date}")
+            return dit, f"« {op.get('titre')} » marche : fermer ses tickets {tickets or '(aucun cité)'}", recoller(lignes, d2, f2, finies)
+        return dit, f"🔁 PAS RÉGLÉ « {op.get('titre')} » ({tickets or 'sans ticket'}) : lui demander ce qu'il voit, puis corriger", lignes
+    if i is None:
+        return None, "", lignes
+    el, rang, suite = morceaux[i], places.index(i), ""
+    if a == "accord":
+        etiqueter(el, "accord", f"accord {date}" if op.get("val") else "")
+    elif a == "version":
+        etiqueter(el, "version", f"v{op.get('val')}")
+    elif a == "maintenant":                        # En premier, avec son accord.
+        marquer(el, None, date)
+        etiqueter(el, "accord", f"accord {date}")
+        ordre.insert(0, ordre.pop(rang))
+    elif a == "pause":
+        marquer(el, "pause", date)
+        ordre.append(ordre.pop(rang))
+    elif a == "reprendre":
+        marquer(el, None, date)
+    elif a == "placer":                            # Juste avant ou juste après une autre étape.
+        but = trouver(morceaux, "etape", {"element": provisoires.get(op.get("avant") or op.get("apres"), op.get("avant") or op.get("apres"))})
+        if but is None:
+            return None, "", lignes
+        autre = morceaux[but]
+        if autre is not el:
+            ordre.pop(rang)
+            k = next(n for n, x in enumerate(ordre) if x is autre)                  # (Comparer l'objet, pas le texte.)
+            ordre.insert(k if op.get("avant") else k + 1, el)
+    elif a == "mot":
+        suite = f"Mot d'Issouf sur l'étape « {op.get('titre')} » : « {texte} »"
+    elif a == "marche":
+        suite = f"« {op.get('titre')} » marche selon Issouf : la finir (etape_finie.py)"
+    elif a == "casse":
+        suite = f"🔁 PAS RÉGLÉ « {op.get('titre')} » : lui demander ce qu'il voit, puis corriger"
+    else:
+        return None, "", lignes
+    for k, m in zip(places, ordre):
+        morceaux[k] = m
+    return dit, suite, recoller(lignes, debut, fin, morceaux)
+
+
 # Lit le fichier des notes : liste de {id, data} (comme db_list), ou une note JSON par ligne.
 def lire_notes(chemin: Path) -> list:
     brut = chemin.read_text(encoding="utf-8-sig")
@@ -196,13 +298,20 @@ def main() -> None:
     brut = OBJECTIF.read_bytes().decode("utf-8")
     fin_ligne = "\r\n" if "\r\n" in brut else "\n"                                  # Garder les fins de ligne du fichier.
     lignes = brut.split(fin_ligne)
+    provisoires = {}                               # « neuve-… » → la vraie clé d'une étape ajoutée sur la route.
     fait, a_la_main, autres, vus = [], [], [], set()   # Ce qui a été appliqué, ce que Claude doit faire, les autres notes, les doublons.
     for n in notes:
         d = n["data"]
         c = d.get("cle", "")
         date = (d.get("date") or datetime.date.today().strftime("%d/%m"))[:5]        # « 10/12 ».
         mot = f" (mot d'Issouf : « {d['texte']} »)" if d.get("texte") else ""             # Le mot facultatif envoyé avec le bouton.
-        if c == "objectif":
+        if c == "route":                           # La route du jeu : chaque changement, dans l'ordre.
+            for op in d.get("ops") or []:
+                bilan, suite, lignes = appliquer_op(lignes, op, date, provisoires)
+                (fait if bilan else a_la_main).append(bilan or f"Route, « {op.get('dit', op.get('a'))} » : étape INTROUVABLE, à faire à la main")
+                if suite:
+                    a_la_main.append(suite)
+        elif c == "objectif":
             bilan = appliquer_objectif(lignes, d)
             (fait if bilan else a_la_main).append((bilan or f"Objectif « {d.get('quoi', '')[:70]} » introuvable : le cocher ✅ à la main") + mot)
         elif c in ("etape", "idee"):

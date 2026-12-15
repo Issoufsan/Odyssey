@@ -88,6 +88,18 @@ func liberer(c: Vector2i, qui: Node) -> void:
 		occupants.erase(c)
 
 
+# Bloque les POINTES d'eau (#37) : les cases où l'eau ne touche qu'un coin, encore libres une fois toute la carte posée.
+# Appelé en DERNIER par chaque carte : les décors, les habitants et les animaux gardent donc leur place.
+# « permises » : les cases où l'on doit pouvoir marcher quand même (pont, gué, chemin...).
+func bloquer_pointes_d_eau(permises: Array = []) -> void:
+	var eau := get_node_or_null("Eau") as TileMapLayer         # Le calque de l'eau de la carte.
+	if eau == null:                                           # Pas d'eau ici : rien à faire.
+		return
+	for c in eau.get_used_cells():                            # Chaque case qui montre de l'eau...
+		if est_libre(c) and not permises.has(c):              # ... encore libre, et pas un passage :
+			occuper(c, self)                                  # ... on ne marche plus dessus.
+
+
 # Le rectangle de la carte, en cases.
 func bords_en_cases() -> Rect2i:
 	return sol.get_used_rect() if sol else Rect2i(0, 0, 40, 30)

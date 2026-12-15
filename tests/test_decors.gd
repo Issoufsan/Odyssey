@@ -74,6 +74,17 @@ func test_cases_bloquees_et_liberees() -> void:
 	egal(zone.occupants.size(), 0, "Des cases restent prises")  # ... tout est libre.
 
 
+# Ticket #38 : le tas de caisses bloque ses 2 rangées (les deux du bas ET la caisse du haut) : on ne passe plus derrière, plus de transparence.
+func test_tas_de_caisses_bloque_derriere() -> void:
+	var zone := creer_zone()                      # Une petite carte.
+	var tas := Decor.poser(zone, "caisses", Vector2i(8, 6))   # Le tas, posé en (8, 6).
+	for c in [Vector2i(8, 6), Vector2i(9, 6), Vector2i(8, 5), Vector2i(9, 5)]:   # Les 2 caisses du bas et la rangée derrière (la 3e caisse).
+		verifier(not zone.est_libre(c), "Tas de caisses : la case %s est libre (on passerait derrière)" % str(c))
+	verifier(zone.est_libre(Vector2i(7, 6)) and zone.est_libre(Vector2i(10, 6)) and zone.est_libre(Vector2i(8, 4)), "Le tas bloque trop de cases autour de lui")
+	verifier(not tas.est_haut(), "Le tas ne doit plus avoir de partie haute qui devient transparente")
+	tas.free()
+
+
 # Les fleurs, l'herbe, les cultures... ne bloquent rien : on marche dessus.
 func test_objets_praticables() -> void:
 	var zone := creer_zone()                      # Une petite carte.

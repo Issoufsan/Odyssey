@@ -2,6 +2,11 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **15/12 (17 h) — réglages choisis par Claude, à ajuster après l'essai d'Issouf** :
+  - **La route du jeu** (`outils/suivi_route.js`, `appliquer_projet.py`, essai `outils/essai_route.py`) : « Nouveau » dure 3 jours ; les boutons « Ça marche / Pas réglé » sont sur l'étape en cours et sur les étapes finies à tester, pas sur celles qui ne sont pas commencées ; une nouvelle étape se met avant celles en pause.
+  - **#37, eau** : une case qui montre de l'eau, même un seul coin, ne se marche plus, sauf ponts, gué, chemins et 2 passages des champs (`PASSAGES_EAU` : pied du ponton, bord du bief). Bloqué en dernier (`Zone.bloquer_pointes_d_eau`) : les décors ne bougent pas.
+  - **#38, tas de caisses** : 2 cases sur 2, on ne passe plus derrière.
+- **15/12 (16 h 20) — fenêtre du Système (Issouf, chat)** : nouvelle couleur **tous les 25 niveaux** ; le total garde le nom « **Éléments** ». Plus tard (idée vague) : une compétence débloquée à chaque changement de couleur.
 - **15/12 (16 h 10) — ordre des étapes changé par Issouf** (site Odyssey) : « La route du jeu » à faire maintenant (étape 1), « Agrandir Valcreux » descend (étape 3, après le combat).
 - **15/12 (16 h) — choix d'Issouf sur les 4 dernières maquettes et 3 tickets** :
   - **Combat : B**, une couleur par sorte d'action (losange, puis cases). C'était la dernière maquette : on peut coder (#9).

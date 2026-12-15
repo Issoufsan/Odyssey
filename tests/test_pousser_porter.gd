@@ -508,17 +508,19 @@ func test_poser_mobile_refuse_les_mauvaises_cases() -> void:
 
 
 # Rapport du 08/12 (image « marche_sur_l_eau ») : une caisse poussée au BORD de la mare paraissait flotter.
-# Toute case qui montre de l'eau (même un seul coin, où le héros peut encore marcher) refuse un objet.
+# Ticket #37 (15/12) : le héros marchait sur la pointe de la mare (case à 1 seul coin d'eau). Toute case qui montre de l'eau est bloquée,
+# donc ni héros ni objet n'y va ; et les caisses posées au départ (dont celle en (11, 16)) restent sur de l'herbe.
 func test_jamais_un_objet_sur_l_eau() -> void:
 	var carte = load("res://jeu/essai/bac_a_sable_pousser.tscn").instantiate()
 	lanceur.add_child(carte)
 	var eau: TileMapLayer = carte.get_node("Eau")
-	var bords := 0                                                # Les cases de bord (de l'eau, mais où l'on marche).
+	var cases_eau := 0                                            # Les cases qui montrent de l'eau.
 	for c in eau.get_used_cells():                                # Chaque case qui montre de l'eau :
-		if carte.est_libre(c):
-			bords += 1
+		cases_eau += 1
+		verifier(not carte.est_libre(c), "Case %s (de l'eau, même un seul coin) : le héros peut y marcher" % c)
 		verifier(not ObjetMobile.case_libre_pour_objet(carte, c), "Case %s (de l'eau) : un objet peut y arriver" % c)
-	verifier(bords > 0, "La mare n'a pas de bord où l'on marche (le test ne vérifie plus rien)")
+	verifier(cases_eau > 0, "La mare est vide (le test ne vérifie plus rien)")
+	verifier(carte.caisses.size() == 5, "Une caisse de départ est refusée (posée sur l'eau ?) : %d sur 5" % carte.caisses.size())
 	carte.free()
 
 

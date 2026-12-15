@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **15/12 16 h 48** : ✅ **La route du jeu** : la carte des versions, puis le tableau de bord (accord d'avance, ordre, version, pause, mot, idées, « Ça marche / Pas réglé ») ; tout part en un seul envoi. « Où en est Claude » est en haut de la page. (en 🔍 : #37 #38)
+  **Ensuite** : étape 1 = nouvel écran de combat, dès qu'elle a l'accord d'Issouf (sur la route ou dans le chat).
+
 - **15/12 16 h 20 (/demarrer fait)** : Gemini PRINCIPAL 99 % (remise 21/12 vers 16 h). Drive inchangé depuis le 09/12 10:30, aucun rapport de testeur, site des choix : rien de nouveau. Issouf a changé l'ordre : **route du jeu (1)**, combat (2), Valcreux (3), sac (4). 2 bugs 🟢 d'Issouf, causes trouvées, PAS corrigés : #37 pointe d'eau (`Terrain.cases_couvertes(…, 2)` laisse passer les cases à 1 coin ; attention aux ponts et aux bords), #38 tas de caisses (fiche "caisses" de `catalogue_decors.gd` : bloquer aussi la rangée derrière).
   **Ensuite** : étape 1 (marquée « Faire maintenant ») et #37/#38, dès son accord dans le chat.
   **Attend Issouf** : son accord ; couleur de la fenêtre du Système tous les 25 niveaux ? nom « Défense magique » ? vérifier #12, #31, #23, #14, #35, #18, #28 ; relire les 6 rêves ; liste des versions.

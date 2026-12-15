@@ -20,6 +20,7 @@ Faire CHAQUE point, dans l'ordre. À la fin, donner à Issouf le petit résumé 
    - **Boutons de décision d'Issouf (10/12)** : enregistrer les notes non lues de chaque site dans un JSON (liste de `{id, data}`, dossier temporaire), puis :
      - Équipe (`equipe-ajout`, `statut-<P>`, `droits-<P>`, `ticket-<N>`, `taches-<P>`) : `python outils/appliquer_equipe.py --essai f.json`, puis sans `--essai` ;
      - Odyssey (`etape`, `idee`, `objectif`, `version`, `acces-<p>`, `maj-testeurs`) : `python outils/appliquer_projet.py --essai f.json`, puis sans `--essai` ;
+     - **La route du jeu (15/12)** : une note `route` = tous les changements d'Issouf envoyés en une fois (`ops`), appliqués par `appliquer_projet.py` comme les autres. **Une étape marquée `[accord jj/mm]` dans OBJECTIF_V1.md a son accord d'avance** : la commencer dans l'ordre des numéros, sans le redemander dans le chat (le dire en une ligne). Sans accord : le demander. Une étape qui se voit passe toujours par ses maquettes. Une nouvelle étape ou une idée ne donne pas d'accord.
      - faire la liste « À FAIRE PAR CLAUDE » qu'ils affichent (nouveau testeur = PARTAGE.md, `acces.py`, maquettes, mise à jour stable…), ranger dans DECISIONS.md, `lu: true` sur les ids listés, refaire et republier les sites.
    - **Nouveautés du 11/12 (demandes d'Issouf)** :
      - **Orthographe** : tout texte d'Issouf ou d'un testeur qui s'affiche sur un site est corrigé en le rangeant : avec `lu: true`, réécrire `texte` (ou `vu`, `fait`…) corrigé et garder l'original dans `texte_original`.

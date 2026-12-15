@@ -153,3 +153,19 @@ func _objets_seuls_dans(chemin: String) -> void:
 
 func _nom(n: Node) -> String:
 	return n.type if n is Decor else "maison(%d,%d)" % [n.case_origine().x, n.case_origine().y]
+
+
+# Ticket #37 : dans les 3 vraies cartes, on ne marche sur AUCUNE case qui montre de l'eau, sauf aux passages voulus.
+func test_on_ne_marche_pas_sur_l_eau() -> void:
+	for nom in ["valcreux", "champs", "lisiere"]:             # Le village, les champs, la lisière.
+		var z := _carte("res://jeu/cartes/valcreux/%s.tscn" % nom)
+		var permises: Array = z.cases_pont.keys() + z.cases_chemin.keys()   # Les ponts, le ponton et les chemins.
+		if nom == "lisiere":
+			permises += z.cases_gue                           # Les pierres du gué.
+		if nom == "champs":
+			permises += z.PASSAGES_EAU                        # Le pied du ponton et le bord du bief (voir champs.gd).
+		var eau: TileMapLayer = z.get_node("Eau")             # Le calque de l'eau.
+		verifier(eau.get_used_cells().size() > 20, "%s : pas d'eau (le test ne vérifie plus rien)" % nom)
+		for c in eau.get_used_cells():                        # Chaque case qui montre de l'eau, même un seul coin :
+			verifier(permises.has(c) or not z.est_libre(c), "%s : on marche sur l'eau en %s" % [nom, c])
+		z.free()

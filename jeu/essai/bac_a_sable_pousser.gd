@@ -66,7 +66,7 @@ func _ready() -> void:
 	var masques: Dictionary = Terrain.peindre(calque_eau, eau, Terrain.EAU)   # l'eau et ses berges arrondies,
 	Terrain.animer_eau(calque_eau)                     # le courant et les reflets.
 	super()                                            # La suite normale d'une zone (calques, tri, météo...).
-	for c in Terrain.cases_couvertes(masques, 2):      # L'eau bloque (on ne marche pas dedans, on n'y pousse rien).
+	for c in Terrain.cases_couvertes(masques, Terrain.COINS_EAU_BLOQUANTE):      # L'eau bloque (on ne marche pas dedans, on n'y pousse rien).
 		occuper(c, self)
 	_lieux()                                           # La remise, la villageoise, le panneau.
 	_objets()                                          # Les caisses, les objets portables, le rocher.

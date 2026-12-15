@@ -17,6 +17,7 @@ const VALCREUX := "res://jeu/cartes/valcreux/valcreux.tscn"        # Le village,
 const MOULIN := "res://jeu/cartes/valcreux/interieurs/moulin.tscn" # L'intérieur du moulin.
 const FERME := "res://jeu/cartes/valcreux/interieurs/ferme.tscn"   # L'intérieur de la ferme des Gaudin.
 const RANGEE_PONT := 15                                            # Le tablier du pont : rangées 15 et 16 (la route passe en 16,5).
+const PASSAGES_EAU: Array[Vector2i] = [Vector2i(3, 10), Vector2i(12, 11)]   # Pointes d'eau où l'on marche quand même : le pied du ponton (seul accès à la rive ouest) et le bord du bief (pour regarder la roue).
 const RANGEE_PONTON := 9                                           # Le plancher du ponton de pêche (rangée 9, plan n° 6).
 const ARRIVEE := Vector2i(19, 2)                                   # Où l'on arrive depuis Valcreux (en haut du chemin).
 const POULAILLER := Rect2i(20, 22, 7, 5)                           # L'enclos des poules : clôture de x 20 à 26, y 22 à 26.
@@ -62,6 +63,7 @@ func _ready() -> void:  # Construction de la carte, étape par étape.
 	ObjetAuSol.poser_objet(self, "pomme", Vector2i(3, 19), "verger_2")      #     ... une autre, plus bas.
 	_panneau()                                                # 5d. Le panneau (texte calculé d'après la sortie et les lieux).
 	_animaux()                                                # 5e. Les poules, le coq et les moineaux (en dernier : cases libres).
+	bloquer_pointes_d_eau(cases_pont.keys() + cases_chemin.keys() + PASSAGES_EAU)   # Plus personne ne marche sur une pointe d'eau (#37), sauf aux passages.
 	add_child(Flaques.new())                                  # Les flaques d'eau sur les chemins et l'herbe rase (pluie puis séchage).
 
 

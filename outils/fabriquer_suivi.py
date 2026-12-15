@@ -20,6 +20,7 @@ from PIL import Image               # Pour fabriquer les miniatures des captures
 RACINE = Path(__file__).resolve().parent.parent      # Le dossier du projet.
 SORTIE = RACINE / "outils" / "suivi_site"            # Où on écrit le site (ignoré par git).
 IMAGES = SORTIE / "images"                           # Les miniatures.
+JOURS_NOUVEAU = 3                                    # Une étape reste marquée « Nouveau » pendant 3 jours.
 LIEN_CHOIX = "https://claude.ai/artifact/4feq7MSCFqXJjTCBcxVCqP"   # La planche des choix.
 LIEN_EQUIPE = "https://claude.ai/artifact/E5tYeLGVPT1y38VLJR1Vzs"                                                   # Le site de l'équipe (vide = pas encore fait).
 
@@ -169,9 +170,30 @@ MARQUES = {"pause": "⏸️ **En pause**", "plustard": "⏸️ **Plus tard**", "
 RE_MARQUE = re.compile(r"^(?:" + "|".join(re.escape(m) for m in MARQUES.values()) + r") \(\d\d/\d\d\) : ")   # Une marque et sa date.
 
 
-# Le texte d'un élément sans ses marques de décision ni ses signes d'état : sa clé ne change pas quand on le décide.
+# Les étiquettes entre crochets, à la fin d'une étape (15/12, route du jeu) : son type, sa version, l'accord d'Issouf,
+# la date où elle a été ajoutée, et « à tester » / « testée » pour une étape finie. Elles ne s'affichent jamais telles quelles.
+SORTES_ETIQUETTE = {"type": r"Jeu|Sites|Orga", "version": r"v(\d+\.\d+)", "accord": r"accord (\d\d/\d\d)",
+                    "ajoutee": r"ajoutée (\d\d/\d\d)", "test": r"à tester|testée \d\d/\d\d", "refus": r"pas maintenant \d\d/\d\d"}
+RE_ETIQUETTE = re.compile(r"[ \t]*\[(?:" + "|".join(m.replace("(", "(?:") for m in SORTES_ETIQUETTE.values()) + r")\]")   # N'importe laquelle.
+
+
+# Ce que dit une étiquette (« version » → « 0.2 »), ou "" si l'élément ne l'a pas.
+def etiquette(el: str, sorte: str) -> str:
+    m = re.search(r"\[(?:" + SORTES_ETIQUETTE[sorte] + r")\]", el)
+    return "" if not m else next((g for g in m.groups() if g), m.group(0)[1:-1])   # Sa partie utile, sinon son texte entier.
+
+
+# Vrai si une date « 15/12 » est aujourd'hui ou dans les « jours » derniers jours (l'année n'est pas écrite).
+def date_recente(date: str, jours: int) -> bool:
+    if not date:
+        return False
+    passe = [(datetime.date.today() - datetime.timedelta(days=n)).strftime("%d/%m") for n in range(jours + 1)]
+    return date in passe
+
+
+# Le texte d'un élément sans ses marques de décision, ses étiquettes ni ses signes d'état : sa clé ne change pas quand on le décide.
 def texte_pour_cle(el: str) -> str:
-    return re.sub(r"[*✅🔨⬜💬]", "", RE_MARQUE.sub("", el.lstrip()))
+    return re.sub(r"[*✅🔨⬜💬]", "", RE_ETIQUETTE.sub("", RE_MARQUE.sub("", el.lstrip())))
 
 
 # L'état d'un élément d'après son début : fait, en cours, en pause / plus tard, refusé, maquettes, ou à faire.
@@ -203,10 +225,14 @@ def lire_route() -> dict:
         sortie = []
         for rang, (num, el) in enumerate(liste, 1):
             prio = re.search(r"\*\*Priorit[eé]\s+(haute|moyenne|basse)\*\*", el, re.I)   # Lit la priorité si présente.
-            texte_html = re.sub(r"\s*\[(?:Jeu|Sites|Orga)\]", "", el)   # Retire la marque de type pour l'affichage.
+            texte_html = RE_ETIQUETTE.sub("", el)                  # Sans les étiquettes, pour l'affichage.
             sortie.append({"cle": cle(prefixe, texte_pour_cle(el)), "etat": etat_de(el), "html": en_html(texte_html),
                            "numero": rang,                             # La place dans la liste : toujours 1, 2, 3… (14/12).
                            "type": type_de(el),                        # Jeu, sites ou organisation (11/12).
+                           "version": etiquette(el, "version") or version_en_cours(),   # Sa version sur la route (15/12) ; sans étiquette : celle en cours.
+                           "accord": bool(etiquette(el, "accord")),     # Issouf a donné son accord d'avance.
+                           "nouveau": date_recente(etiquette(el, "ajoutee"), JOURS_NOUVEAU),   # Ajoutée ces derniers jours.
+                           "tester": etiquette(el, "test") == "à tester",   # Étape finie qu'Issouf n'a pas encore testée.
                            "priorite": prio.group(1).lower() if prio else ""})   # Haute, moyenne, basse ou vide.
         return sortie
     # Tes notes importantes « #* » (10/12 : en tête de la feuille de route) : les lignes qui en ont, sans réponse « ✅ » de Claude.
@@ -218,7 +244,24 @@ def lire_route() -> dict:
     return {"etapes": ranger("etape", elements(partie(texte, "## ⏭️ PROCHAINES ÉTAPES"), numeros=True)),
             "terminees": ranger("etape", elements(partie(texte, "## ✅ ÉTAPES TERMINÉES"), numeros=True)),   # Finies (14/12).
             "idees": ranger("idee", elements(partie(texte, "## 💡 IDÉES"), numeros=True)),
+            "prevu": lire_prevu(),
             "importants": importants}
+
+
+# Ce que le plan prévoit encore pour chaque version, sans être déjà une étape (OBJECTIF_V1.md, « ### Reste à prévoir ») :
+# une ligne « - 0.2 · Ouverture animée » ; « [pas maintenant 15/12] » à la fin = Issouf l'a laissée de côté.
+def lire_prevu() -> list:
+    texte = partie(lire(RACINE / "docs" / "OBJECTIF_V1.md"), "### Reste à prévoir")
+    return [{"version": v, "texte": t.strip()} for v, t in re.findall(r"^- (\d+\.\d+) · (.+)$", texte, re.M) if not etiquette(t, "refus")]
+
+
+# Les images de la carte (une par version, et le héros) : copiées dans le site. Renvoie {numéro de version: image}.
+def images_route() -> dict:
+    images = {}
+    for png in sorted((RACINE / "outils" / "odyssey_donnees" / "route").glob("*.png")):
+        (IMAGES / ("route_" + png.name)).write_bytes(png.read_bytes())
+        images[png.stem.replace("version_", "")] = "images/route_" + png.name
+    return images
 
 
 # ------------------------------------------------------------------ Objectifs de la version en cours (10/12)
@@ -405,6 +448,7 @@ def fabriquer() -> None:
         "images": fabriquer_miniatures(),
         "reprise": en_html(lire(RACINE / "docs" / "REPRISE.md")),
         "route": lire_route(),
+        "carte": images_route(),                                   # Les images de la carte des versions (15/12).
         "details": lire_details_versions(),
         "persos": lire_personnages(),
         "resume": en_html(lire(RACINE / "outils" / "odyssey_donnees" / "resume_histoire.md")),
@@ -418,6 +462,7 @@ def fabriquer() -> None:
         "equipe": LIEN_EQUIPE,
     }
     modele = lire(Path(__file__).resolve().parent / "suivi_modele.html")          # La mise en page.
+    modele = modele.replace("/*ROUTE*/", lire(Path(__file__).resolve().parent / "suivi_route.js"))   # Le script de la route du jeu.
     page = modele.replace("/*DONNEES*/null", json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/"))
     (SORTIE / "index.html").write_text(animer(page), encoding="utf-8")   # (Avec les animations communes.)
     print("Site fabriqué :", SORTIE, "|", sum(len(v) for v in donnees["images"].values()), "images")

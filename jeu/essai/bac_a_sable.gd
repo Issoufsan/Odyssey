@@ -45,7 +45,7 @@ func _ready() -> void:
 	# Le pont est CENTRÉ sur le ruisseau (milieu de l'eau = colonne 21) : cases 18 à 23, il dépasse autant des deux côtés.
 	var pont := Pont.poser(self, 9, 18, 23, 2)
 	var tablier := pont.cases_tablier()
-	for c in Terrain.cases_couvertes(masques, 2):                         # L'eau bloque, sauf le pont.
+	for c in Terrain.cases_couvertes(masques, Terrain.COINS_EAU_BLOQUANTE):   # L'eau bloque, sauf le pont.
 		if not tablier.has(c):
 			occuper(c, self)
 	# Une maison où l'on peut entrer, une maison fermée.

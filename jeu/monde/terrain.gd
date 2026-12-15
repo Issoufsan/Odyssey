@@ -134,6 +134,10 @@ static func tache(coins: Dictionary, centre: Vector2, rayon: Vector2, graine := 
 				coins[Vector2i(x, y)] = true
 
 
+# Nombre de coins dans l'eau à partir duquel une case d'eau BLOQUE le héros (#37 : 1 seul coin = la pointe d'une mare, on ne marche plus dessus).
+const COINS_EAU_BLOQUANTE := 1
+
+
 # Les cases entièrement (ou presque) couvertes : pour savoir où on ne peut pas marcher (l'eau).
 static func cases_couvertes(masques: Dictionary, coins_minimum := 2) -> Array[Vector2i]:
 	var liste: Array[Vector2i] = []

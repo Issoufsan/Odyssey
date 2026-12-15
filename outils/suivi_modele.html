@@ -154,6 +154,33 @@ details.anciennes{margin-top:8px}details.anciennes>summary{cursor:pointer;color:
 .bacs{display:flex;flex-direction:column;gap:6px;max-width:900px}   /* ③ Bacs à sable. */
 details.pli>summary{cursor:pointer;list-style:none}details.pli>summary::-webkit-details-marker{display:none}
 details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]>summary h2::after{content:' ▾'}
+/* La route du jeu (15/12, maquette A + C choisie) : la carte des versions, puis le tableau de bord. */
+.rt{max-width:1100px;container-type:inline-size}.rt p{margin:0}.rt .doux{color:var(--doux);font-size:14px}
+.rangee{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rt .bouton:disabled{opacity:.4;cursor:default}.rt .bouton[aria-pressed=true]{background:var(--or);border-color:var(--or2);color:#120f1a;font-weight:600}
+.rangee>input{font:inherit;font-size:16px;flex:1 1 200px;min-height:44px;padding:8px 12px;background:#0f0c16;color:var(--ink);border:2px solid var(--bord);border-radius:8px}
+.rangee>input:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
+.rt h4{margin:0;font-size:18px;color:var(--or2)}
+.carte{position:relative;border-radius:10px;overflow:hidden;background:#2f4a31}   /* La carte : un lieu par version. */
+.carte svg{position:absolute;inset:0;width:100%;height:100%}
+.lieu{position:absolute;transform:translate(-50%,-50%);width:132px;padding:0;background:#120f1a;color:var(--ink);border:3px solid #6b5a3a;border-radius:10px;overflow:hidden;cursor:pointer;font:600 13px/1.25 Inter,system-ui,sans-serif;text-align:left}
+.lieu img{display:block;width:100%;height:62px;object-fit:cover;image-rendering:pixelated}.lieu b{display:block;padding:5px 7px 6px}
+.lieu.loin img{filter:grayscale(.8) brightness(.6)}.lieu.ici{border-color:var(--or2)}.lieu:hover{border-color:var(--or)}
+.lieu[aria-pressed=true]{border-color:#fff;color:var(--or2)}
+.heros-carte{position:absolute;width:56px;height:56px;transform:translate(-50%,-100%);image-rendering:pixelated;object-fit:contain;pointer-events:none;z-index:2}
+.tableau{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;margin-top:12px}   /* En cours | Accord donné, puis À décider en bas. */
+.tableau>section{background:#0f0c16;border:1px solid var(--bord);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.tableau>.large{grid-column:1/-1}
+.rond{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--bord);color:var(--ink);font-weight:700;font-size:16px}
+.rond.ici{background:var(--or);color:#120f1a}.rond.ok{box-shadow:0 0 0 3px var(--vert)}   /* Anneau vert = accord donné. */
+.rt .corps{display:flex;flex-direction:column;gap:12px}
+.conseil{background:var(--case);border:1px dashed var(--or);border-radius:8px;padding:8px 12px}.conseil>span{flex:1 1 220px}
+.barre-route{position:sticky;bottom:8px;z-index:5;margin-top:16px;background:#0d0b13;border:2px solid var(--or);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}   /* Toujours visible : la prochaine séance et l'envoi. */
+.barre-route summary{cursor:pointer;min-height:32px;font-size:14px}.barre-route ul{margin:0;padding-left:18px;max-height:130px;overflow:auto;font-size:14px;color:var(--doux)}
+.ou-claude{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px;max-width:1100px}   /* « Où en est Claude ». */
+.ou-claude>div{background:var(--case);border:1px solid var(--bord);border-radius:10px;padding:12px 16px}.ou-claude small{display:block;color:var(--doux);font-size:13px}
+@container(max-width:640px){.tableau{grid-template-columns:minmax(0,1fr)}.lieu{width:118px}}
+@media(max-width:700px){.ou-claude{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:800px){.deux{grid-template-columns:minmax(0,1fr)}.echelle{grid-template-columns:repeat(2,minmax(0,1fr))}.marche{border-radius:8px;border-bottom:1px solid var(--bord);min-height:0!important}.detail{border-radius:10px;margin-top:10px}}
 @media(max-width:600px){body{font-size:17px}.haut{padding:10px 12px}nav{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px}nav a{flex:none}.persos{grid-template-columns:minmax(0,1fr)}.journal li{grid-template-columns:minmax(0,1fr);gap:0}}
 </style>
@@ -162,7 +189,7 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 <header class="band haut">
 <div><h1>Odyssey</h1><p id="fabrique">Le site du jeu.</p></div>
 <nav aria-label="Rubriques">
-<a href="#jeu">État du jeu</a><a href="#route">Feuille de route</a><a href="#histoire">Histoire et PNJ</a><a href="#decisions">Décisions</a><a href="#archives">Archives</a><a class="lien" id="lien-choix" href="#">Choix →</a><a class="lien" id="lien-equipe" href="#" hidden>Équipe →</a>
+<a href="#jeu">État du jeu</a><a href="#route">La route du jeu</a><a href="#histoire">Histoire et PNJ</a><a href="#decisions">Décisions</a><a href="#archives">Archives</a><a class="lien" id="lien-choix" href="#">Choix →</a><a class="lien" id="lien-equipe" href="#" hidden>Équipe →</a>
 </nav>
 </header>
 <main>
@@ -197,26 +224,26 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 <div class="galerie" id="galerie"></div></details>
 </section>
 <section class="vue band" id="v-route">
-<h2>Feuille de route</h2>
-<p class="lecture">En 4 parties : <a href="#r-etapes">① ce qui est prévu, dans l'ordre</a> (1 = en cours, 2 = la suivante) · <a href="#r-idees">② les idées</a> · <a href="#r-bacs">③ les bacs à sable</a> · <a href="#panneau">④ les décisions en un clic</a>. Touche une ligne pour la lire, la commenter ou décider (monter, mettre en pause…). Claude lit tout à sa séance suivante.</p>
+<h2>La route du jeu</h2>
+<p class="lecture">Touche un lieu de la carte pour voir les étapes de cette version, puis une étape pour la régler. Tes changements restent ici jusqu'à « Envoyer » : tout part en une fois. <b>Une étape avec ton accord</b> (anneau vert) peut être faite par Claude sans te le redemander dans le chat. Plus bas : <a href="#r-idees">les idées</a> · <a href="#r-bacs">les bacs à sable</a> · <a href="#panneau">les décisions en un clic</a>.</p>
+<div class="ou-claude" id="ou-claude" aria-label="Où en est Claude"></div>
 <div id="importants"></div>
+<div class="tete-liste" id="r-etapes" style="max-width:1100px"><div class="filtres-site" id="filtre-type" style="margin:0"></div><button type="button" class="bouton" data-tout="etapes">Tout ouvrir</button></div>
+<div class="rt" id="etapes"></div>
+<div class="notes" data-notes="route" style="max-width:1100px"></div>
+<details class="el fait" id="bloc-terminees" style="margin:18px 0 28px;max-width:1100px"><summary id="titre-terminees"></summary><div class="corps liste" id="terminees"></div></details>
 <form class="ajout" id="f-ajout" data-cle="ajout" data-titre="Nouvelle idée">
 <h3>Ajouter une idée ou une demande</h3>
 <div class="citer" data-citer></div><textarea id="t-ajout" aria-label="Ton idée ou ta demande"></textarea>
 <div class="rang"><button class="bouton or" type="submit">Envoyer</button><span class="etat"></span></div>
 <div class="notes"></div>
 </form>
-<div class="tete-liste" id="r-etapes"><h3>① Prochaines étapes</h3><button type="button" class="bouton" data-tout="etapes">Tout ouvrir</button></div>
-<p class="lecture" style="margin:0 0 6px"><strong>On les fait dans l'ordre des numéros</strong>, et Claude utilise les mêmes numéros dans le chat. Une étape finie descend dans « Étapes terminées » et les autres avancent d'une place. Chaque ligne dit son type : 🎮 jeu, 🌐 sites, 🗂️ organisation (équipe, outils). Une seule liste, car tout se fait avec le même temps ; les boutons montrent un seul type. « ▶ Faire maintenant » = ta priorité : Claude te la rappelle au début de chaque séance, avec la sienne. Claude range les étapes selon la priorité et ce qu'il recommande (la raison est dans chaque ligne) ; tu peux changer l'ordre avec Monter et Descendre.</p>
-<div class="filtres-site" id="filtre-type"></div>
-<div class="liste" id="etapes"></div>
-<details class="el fait" id="bloc-terminees" style="margin-top:10px"><summary id="titre-terminees"></summary><div class="corps liste" id="terminees"></div></details>
-<div class="tete-liste" id="r-idees" style="margin-top:28px"><h3>② Idées</h3><button type="button" class="bouton" data-tout="idees">Tout ouvrir</button></div>
+<div class="tete-liste" id="r-idees" style="margin-top:28px"><h3>Idées</h3><button type="button" class="bouton" data-tout="idees">Tout ouvrir</button></div>
 <div class="liste" id="idees"></div>
-<div class="tete-liste" id="r-bacs" style="margin-top:28px"><h3>③ Bacs à sable</h3></div>
+<div class="tete-liste" id="r-bacs" style="margin-top:28px"><h3>Bacs à sable</h3></div>
 <p class="lecture">🧪 En essai = relié au village d'essai (F2). ✅ Fini = la fonction est dans le vrai jeu : le bac sort du village d'essai mais reste ouvrable (touche F ou terminal « aller ») pour revérifier un bug ; ses tests restent. 🗑️ Retiré = effacé, quand le vrai jeu et ses tests couvrent tout. La zone de test des testeurs suit son bac.</p>
 <div class="bacs liste" id="bacs"></div>
-<h3 style="margin-top:28px">④ Décisions en un clic</h3>
+<h3 style="margin-top:28px">Décisions en un clic</h3>
 <p class="lecture">Chaque bouton envoie ta décision : Claude l'applique à sa prochaine séance (rien à écrire dans le chat).</p>
 <div class="panneau" id="panneau">
 <div data-cle="acces"><h4>Accorder l'accès</h4>
@@ -357,18 +384,21 @@ const dessinerListe = (id, type, liste) => {   // Dessine une liste repliée (é
     `<details class="el ${el.etat}" data-cle="${esc(el.cle)}"><summary><span class="num">${type === 'etape' ? el.numero + '.' : type === 'finie' ? '✅' : '💡'}</span><span>${esc(titreCourt(el.html))} <span class="type">${TYPES[el.type] || ''}</span>${type === 'etape' && el.priorite ? ` <span class="type" title="Priorité ${esc(el.priorite)}">${PRIORITES[el.priorite] || ''}</span>` : ''}</span><span class="badge" data-badge="${esc(el.cle)}" hidden>⏳ en attente</span></summary>
     <div class="corps"><div>${el.html}</div>${ACTIONS[type] ? zoneDecision(type, el) : ''}${zoneCommentaire(el.cle, titreCourt(el.html))}</div></details>`).join('') : '<p class="vide">Rien pour l\'instant.</p>';
 };
-dessinerListe('etapes', 'etape', D.route.etapes);   // Les étapes.
-document.querySelectorAll('#etapes > details.el').forEach((d, i) => { if (i < 2) d.querySelector('summary .num + span').insertAdjacentHTML('beforeend', ` <span class="badge">${i ? '⏭️ la suivante' : '▶ en cours'}</span>`); });   // La 1re : en cours ; la 2e : la suivante (14/12).
 dessinerListe('terminees', 'finie', D.route.terminees);   // Les étapes terminées, repliées (14/12).
 document.getElementById('titre-terminees').textContent = '✅ Étapes terminées (' + D.route.terminees.length + ')';   // Leur nombre.
 document.getElementById('importants').innerHTML = (D.route.importants || []).length ? `<div class="ajout" style="border-color:var(--or2)"><h3>⭐ Tes notes importantes (#*)</h3><ul>${D.route.importants.map(t => `<li>${t}</li>`).join('')}</ul></div>` : '';   // Les « #* » en tête.
 dessinerListe('idees', 'idee', D.route.idees);   // Les idées.
+let base = null;   // La base du site (elle arrive après).
+const indispo = 'Enregistrement indisponible ici : écris-le dans la feuille de route.';
+/*ROUTE*/
 // Filtre par type (11/12) : cache les lignes des autres types, dans les étapes et les idées.
 const filtreType = document.getElementById('filtre-type');
 const dessinerFiltreType = choisi => {
   const tous = [...D.route.etapes, ...D.route.idees];   // Pour compter.
+  R.type = choisi;   // La route montre le même type.
   filtreType.innerHTML = ['tout', 'jeu', 'sites', 'orga'].map(s => `<button type="button" data-type="${s}" aria-pressed="${s === choisi}">${s === 'tout' ? 'Tout' : TYPES[s]} (${tous.filter(e => s === 'tout' || e.type === s).length})</button>`).join('');
-  [['etapes', D.route.etapes], ['idees', D.route.idees]].forEach(([id, liste]) => document.querySelectorAll('#' + id + ' > details.el').forEach((d, i) => { d.hidden = choisi !== 'tout' && liste[i].type !== choisi; }));
+  document.querySelectorAll('#idees > details.el').forEach((d, i) => { d.hidden = choisi !== 'tout' && D.route.idees[i].type !== choisi; });
+  dessinerRoute();
 };
 filtreType.addEventListener('click', e => { const b = e.target.closest('button'); if (b) dessinerFiltreType(b.dataset.type); });
 dessinerFiltreType('tout');
@@ -406,7 +436,7 @@ document.querySelectorAll('[data-citer]').forEach(z => {
 // « Tout ouvrir » / « Tout fermer » une liste.
 document.querySelectorAll('[data-tout]').forEach(b => b.addEventListener('click', () => {   // Chaque bouton « Tout ouvrir ».
   const ouvrir = b.textContent === 'Tout ouvrir';   // Ouvrir ou fermer ?
-  document.querySelectorAll('#' + b.dataset.tout + ' > details, #' + b.dataset.tout + ' > li > details').forEach(d => { d.open = ouvrir; });   // Toutes les lignes de sa liste.
+  document.querySelectorAll('#' + b.dataset.tout + ' > details, #' + b.dataset.tout + ' > li > details, #' + b.dataset.tout + ' > [data-version]:not([hidden]) details.el').forEach(d => { d.open = ouvrir; });   // Toutes les lignes de sa liste.
   b.textContent = ouvrir ? 'Tout fermer' : 'Tout ouvrir';   // Le bouton change de nom.
 }));
 // Le panneau des décisions rapides : les prénoms des testeurs.
@@ -424,8 +454,6 @@ document.addEventListener('click', e => {
 
 // --- La base : commentaires et ajouts (collection « notes », un document par message) ---
 const formulaires = () => document.querySelectorAll('form.ecrire, #f-ajout, form.decider, #panneau > div');   // Tout ce qui affiche un état d'envoi.
-let base = null;
-const indispo = 'Enregistrement indisponible ici : écris-le dans la feuille de route.';
 const minuteur = setTimeout(() => { if (!base) formulaires().forEach(f => { f.querySelector('.etat').textContent = indispo; }); }, 10000);
 // Le nom lisible d'une décision (pour « en attente »).
 const LIBELLES = Object.fromEntries([...ACTIONS.etape, ...ACTIONS.idee, ...ACTIONS_BAC]);   // action → texte du bouton.
@@ -550,7 +578,7 @@ const montrerNotes = docs => {
   if (!db) { formulaires().forEach(f => { f.querySelector('.etat').textContent = indispo; }); return; }
   base = db;
   const temps = setTimeout(() => formulaires().forEach(f => { f.querySelector('.etat').textContent = 'Lecture lente : tes anciens messages arrivent…'; }), 10000);
-  const arret = db.collection('notes').onSnapshot(s => { clearTimeout(temps); formulaires().forEach(f => { f.querySelector('.etat').textContent = ''; }); montrerNotes(s.docs.map(d => ({...d.data(), id: d.id || (d.data().cle + '-' + d.data().quand)}))); },
+  const arret = db.collection('notes').onSnapshot(s => { clearTimeout(temps); formulaires().forEach(f => { f.querySelector('.etat').textContent = ''; }); R.docs = s.docs.map(d => ({...d.data(), id: d.id || (d.data().cle + '-' + d.data().quand)})); dessinerRoute(); },
     () => { clearTimeout(temps); });
   window.addEventListener('pagehide', () => { if (typeof arret === 'function') arret(); });
 });
@@ -616,6 +644,7 @@ const montrer = () => {
   document.querySelectorAll('nav a[href^="#"]').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + v));
 };
 window.addEventListener('hashchange', montrer);
+let routeLarge = null; new ResizeObserver(() => { const l = document.getElementById('etapes').clientWidth > 640; if (l !== routeLarge) { routeLarge = l; dessinerRoute(); } }).observe(document.getElementById('etapes'));   // Onglet ouvert ou téléphone tourné : la carte se replace.
 montrer();
 }
 </script>
