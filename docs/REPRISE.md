@@ -1,5 +1,9 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **15/12 16 h 20 (/demarrer fait)** : Gemini PRINCIPAL 99 % (remise 21/12 vers 16 h). Drive inchangé depuis le 09/12 10:30, aucun rapport de testeur, site des choix : rien de nouveau. Issouf a changé l'ordre : **route du jeu (1)**, combat (2), Valcreux (3), sac (4). 2 bugs 🟢 d'Issouf, causes trouvées, PAS corrigés : #37 pointe d'eau (`Terrain.cases_couvertes(…, 2)` laisse passer les cases à 1 coin ; attention aux ponts et aux bords), #38 tas de caisses (fiche "caisses" de `catalogue_decors.gd` : bloquer aussi la rangée derrière).
+  **Ensuite** : étape 1 (marquée « Faire maintenant ») et #37/#38, dès son accord dans le chat.
+  **Attend Issouf** : son accord ; couleur de la fenêtre du Système tous les 25 niveaux ? nom « Défense magique » ? vérifier #12, #31, #23, #14, #35 ; relire les 6 rêves ; liste des versions.
+
 - **15/12 16 h (/demarrer fait)** : Gemini PRINCIPAL 99 % (remise 21/12 vers 16 h). Aucun nouveau rapport de testeur, Drive inchangé depuis le 09/12 10:30. ✅ 4 choix rangés (combat B, fenêtre du Système B + C, route A + C validée, icônes du sac A à retoucher) ; #16 et #11 fermés, #9 à coder. Étapes renumérotées.
   **Ensuite** : étape 1 = agrandir Valcreux (accord à demander) ; puis route du jeu (2), combat (3), sac (4).
   **Attend Issouf** : couleur de la fenêtre du Système tous les 25 niveaux ? nom « Défense magique » à la place d'« Éléments » ? vérifier #12, #31, #23, #14, #35 ; relire les 6 rêves ; liste des versions.

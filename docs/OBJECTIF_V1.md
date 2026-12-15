@@ -128,12 +128,12 @@
 > Numéros toujours de 1 à N, dans l'ordre où on les fait : ce sont les MÊMES sur le site et dans le chat. Une étape finie part dans « ÉTAPES TERMINÉES » et les autres avancent d'une place. Claude range seul, selon la priorité et ce qu'il recommande ; un déplacement d'Issouf passe toujours avant (14/12).
 > 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).
 
-1. ⬜ **Agrandir Valcreux** (plan A, choisi le 15/12) : 84 cases sur 64, rues larges ; sortie vers la forêt du début, à gauche de la maison du maître (autre carte) ; pont du village décalé d'un pixel vers le haut (#36).
-    - **Priorité haute** : ton choix est fait, et le reste du prologue se place dans ce village. [Jeu]
-2. ⬜ **La route du jeu** (site Odyssey) : la feuille de route devient un chemin à parcourir (versions et étapes), avec l'accord donné d'avance, l'ordre, la version, « Ça marche / Pas réglé » et l'envoi de tout en une fois. **Maquette A + C validée le 15/12** : la carte, puis le tableau de bord ; « À décider » en bas, sur toute la largeur ; étapes ajoutées récemment marquées « Nouveau ». À faire avec « Où en est Claude ».
+1. ⬜ **La route du jeu** (site Odyssey) : la feuille de route devient un chemin à parcourir (versions et étapes), avec l'accord donné d'avance, l'ordre, la version, « Ça marche / Pas réglé » et l'envoi de tout en une fois. **Maquette A + C validée le 15/12** : la carte, puis le tableau de bord ; « À décider » en bas, sur toute la largeur ; étapes ajoutées récemment marquées « Nouveau ». À faire avec « Où en est Claude ».
     - **Priorité haute** : moins de messages dans le chat, donc moins de réserve utilisée. [Sites]
-3. ⬜ **Nouvel écran de combat** (#9, choix B du 15/12) : 1er menu en losange avec une couleur par sorte d'action, puis les attaques en cases. Maquette : `outils/choix_maquettes_1512.py`, `combat("B")`.
+2. ⬜ **Nouvel écran de combat** (#9, choix B du 15/12) : 1er menu en losange avec une couleur par sorte d'action, puis les attaques en cases. Maquette : `outils/choix_maquettes_1512.py`, `combat("B")`.
     - **Priorité haute** : dernière maquette choisie, il ne reste qu'à coder. [Jeu]
+3. ⬜ **Agrandir Valcreux** (plan A, choisi le 15/12) : 84 cases sur 64, rues larges ; sortie vers la forêt du début, à gauche de la maison du maître (autre carte) ; pont du village décalé d'un pixel vers le haut (#36).
+    - **Priorité haute** : ton choix est fait, et le reste du prologue se place dans ce village. [Jeu]
 4. ⬜ **Nouveau sac et coffres** (choix A : trois colonnes, fiche toujours à droite) : #33, #34, #29, #10. Points de force : quatre plaques, icônes A à retoucher (bouclier sans croix, Armure et Esprit à changer) : petite maquette d'abord.
     - **Priorité haute** : deux tickets 🟠 (#33, #34) en dépendent. [Jeu]
 5. ⬜ **Fenêtre du Système améliorée** (choix B + C du 15/12) : deux parties, lumière bleue, totaux en barres qui se remplissent, couleur selon le niveau (tous les 25 niveaux : à confirmer), nom du total « Éléments » à changer. Version provisoire, à revoir avant la v1.

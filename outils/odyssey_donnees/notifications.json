@@ -1,26 +1,13 @@
 [
   {
-    "site": "choix",
-    "urgence": 4,
-    "nombre": 4,
-    "texte": "maquette(s) à choisir",
-    "lien": "https://claude.ai/artifact/4feq7MSCFqXJjTCBcxVCqP",
-    "details": [
-      "Combat : la dernière maquette",
-      "Fenêtre du Système",
-      "Les icônes du sac",
-      "La route du jeu : carte + tableau"
-    ]
-  },
-  {
     "site": "equipe",
     "urgence": 4,
-    "nombre": 6,
+    "nombre": 7,
     "texte": "ticket(s) : réponse à lire ou correction à vérifier",
     "lien": "https://claude.ai/artifact/E5tYeLGVPT1y38VLJR1Vzs#mesrapports",
     "details": [
-      "À vérifier : journal (#12), dormir (#23), ennemis (#31)",
-      "Coffre (#33), menu du sac (#34), ponts (#36)"
+      "À vérifier : journal (#12), dormir (#23), ennemis (#31), pierre (#14), caisses (#35)",
+      "Réponses à lire : eau (#37), tas de caisses (#38)"
     ]
   }
 ]

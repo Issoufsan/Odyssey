@@ -2,6 +2,7 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **15/12 (16 h 10) — ordre des étapes changé par Issouf** (site Odyssey) : « La route du jeu » à faire maintenant (étape 1), « Agrandir Valcreux » descend (étape 3, après le combat).
 - **15/12 (16 h) — choix d'Issouf sur les 4 dernières maquettes et 3 tickets** :
   - **Combat : B**, une couleur par sorte d'action (losange, puis cases). C'était la dernière maquette : on peut coder (#9).
   - **Fenêtre du Système : B + C** (compris par Claude : les deux parties de la B, la lumière bleue de la C). Les totaux (Vie, PM, Coups, Sorts, Défense, Éléments, Vitesse, Critique) deviennent des **barres qui se remplissent** quand la valeur augmente. La couleur de la fenêtre change selon le niveau, tous les 25 niveaux (à confirmer). Version provisoire : elle sera revue plus tard, avant la v1. « Éléments » n'était pas clair pour lui : c'est la défense contre les attaques à élément (feu, eau...), elle vient de l'Esprit ; nom à changer (« Défense magique », à confirmer).

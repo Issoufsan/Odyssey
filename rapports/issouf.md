@@ -2,6 +2,16 @@
 
 > Écris ici tes ressentis et bugs (images dans `rapports_medias/issouf/`). Claude répond dessous (→).
 
+- 🐞 Bug **objets** (🟢, v0.1.8 (mise à jour 98)) *(ton rapport du site, 15/12 16:05)* <!-- site:mon-rapport-1797347151522 -->
+  - *Ce que j'ai vu* : Le problème : l'objet est au sol, mais on le traverse et il devient transparent. Ce n'est pas logique.
+  - ![capture_1797347108224.png](/_blob/ffa1a38a00c8b2518e8a1f590475a576)
+  → #38 : vu sur ta photo. C'est la 3e caisse, posée sur les deux autres : le jeu laisse passer derrière le tas et efface le haut. Comme elle a l'air posée au sol, on ne doit pas pouvoir la traverser. Proposition : bloquer aussi le passage derrière le tas, partout dans le jeu.
+
+- 🐞 Bug **limites** (🟢, v0.1.8 (mise à jour 98)) *(ton rapport du site, 15/12 16:02)* <!-- site:mon-rapport-1797346968096 -->
+  - *Ce que j'ai vu* : Le héros marche sur l'eau.
+  - ![capture_1797346953401.png](/_blob/42f33fdb6172c37a92b9c73782879e25)
+  → #37 : vu sur ta photo (bac à sable « pousser et porter »). La pointe de la mare n'a qu'un petit coin d'eau, et le jeu ne bloque une case qu'à partir de deux coins. À corriger pour toutes les eaux du jeu à la fois.
+
 - 💡 Idée **Ponts** (v0.1.5 (mise à jour 90)) *(ton rapport du site, 14/12 21:10)* <!-- site:mon-rapport-1797279054925 -->
   - *Texte* : Comparer les ponts du jeu avec ceux des autres jeux de ce style, changer le style s'il le faut.
   → #36 : je compare avec les ponts d'autres jeux du genre, puis je te montre des maquettes avant de toucher au jeu.
