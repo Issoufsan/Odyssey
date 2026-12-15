@@ -1,9 +1,13 @@
 {
 	"jours": {
-		"2026-12-10": 210
+		"2026-12-12": 604
 	},
 	"zones": {
-		"valcreux": 4,
-		"village_essai": 14
+		"auberge": 37,
+		"bac_a_sable": 230,
+		"bac_a_sable_pousser": 62,
+		"provisoire_route": 15,
+		"valcreux": 40,
+		"village_essai": 193
 	}
 }
