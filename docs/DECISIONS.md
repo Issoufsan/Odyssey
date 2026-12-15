@@ -2,6 +2,12 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **15/12 (16 h) — choix d'Issouf sur les 4 dernières maquettes et 3 tickets** :
+  - **Combat : B**, une couleur par sorte d'action (losange, puis cases). C'était la dernière maquette : on peut coder (#9).
+  - **Fenêtre du Système : B + C** (compris par Claude : les deux parties de la B, la lumière bleue de la C). Les totaux (Vie, PM, Coups, Sorts, Défense, Éléments, Vitesse, Critique) deviennent des **barres qui se remplissent** quand la valeur augmente. La couleur de la fenêtre change selon le niveau, tous les 25 niveaux (à confirmer). Version provisoire : elle sera revue plus tard, avant la v1. « Éléments » n'était pas clair pour lui : c'est la défense contre les attaques à élément (feu, eau...), elle vient de l'Esprit ; nom à changer (« Défense magique », à confirmer).
+  - **Route du jeu : A + C validée**, avec deux changements : la colonne « À décider » passe **en bas**, sur toute la largeur ; les étapes **ajoutées récemment sont marquées « Nouveau »**, pour voir tout de suite que ses demandes sont prises en compte.
+  - **Icônes du sac : A**, mais à retoucher : le bouclier de la Défense sans la croix au milieu (autre motif), et de nouvelles icônes pour l'Armure et l'Esprit.
+  - **#16 : B**, l'objet porté garde un seul dessin (fermé). **#11** fermé.
 - **15/12 — testeurs en pause** (demande d'Issouf : aucun testeur actif) : l'automatique, qui ne coûte rien, continue (scripts, sites, version stable, pour son compte testeur sur Ubuntu) ; plus aucun texte écrit à la main pour eux.
 - **15/12 — réglages des ennemis, du sommeil et du journal (choisis par Claude, à ajuster après l'essai d'Issouf)** :
   - **Ennemis** (`monstre_carte.gd`) : un loup prévient ceux à 8 cases ; un gobelin seul court vers un autre gobelin jusqu'à 14 cases ; un monstre s'enfuit si le héros a 3 niveaux de plus que lui (jamais un boss) ; un allié à 3 cases ou moins rejoint le combat (3 ennemis au plus) ; dans les hautes herbes, on n'est vu qu'à une case.

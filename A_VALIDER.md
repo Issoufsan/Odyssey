@@ -22,7 +22,7 @@ Ce que Claude a vérifié : filmé dans les 4 sens, l'objet reste bien au-dessus
 Ce que Claude propose (au choix) :
 - **A. De vrais dessins (conseillé)** : un dessin de côté et un de dos pour chaque objet à porter (le seau et les sacs aujourd'hui). Aperçu sur le site des choix avant de les mettre dans le jeu.
 - **B. Laisser comme ça** : l'objet garde un seul dessin, comme dans beaucoup de jeux du genre.
-Issouf :
+Issouf : **B, laisser comme ça** (site Équipe, 15/12 15:32) → ✅ fermé
 
 ### #8 — 💡 équilibre des combats — par Abd, le 09/12
 Ce qu'il dit : « Le système de puissance est à revoir : je suis niveau 1 et je bats un monstre de niveau 2 en quelques coups. »

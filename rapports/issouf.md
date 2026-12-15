@@ -136,6 +136,7 @@
   → #16. L'objet doit rester au-dessus de la tête du héros : à corriger.
   → 14/12 : pas réglé, l'objet porté ne se tourne avec le héros que vers la gauche et le bas. À corriger pour le haut et la droite.
   → 14/12 (nuit) : filmé dans les 4 sens, l'objet suit bien le héros. Mais il n'a qu'un seul dessin, de face, que le jeu retourne vers la gauche : vers le haut et la droite, il ne change pas. Il faut choisir (#16, journal du site Équipe).
+  → 15/12 : ton choix est B, l'objet garde un seul dessin. #16 est fermé.
 
 - 💬 Ressenti **MOUVEMENT** (v0.1.4 (mise à jour 82)) *(ton rapport du site, 10/12 23:46)* <!-- site:mon-rapport-1796942817996 -->
   - *Texte* : À l'arrêt, un appui court sur ZQSD fait déjà marcher le héros : pas pratique, par exemple pour choisir où poser un objet porté. Un appui court devrait seulement le tourner, et un appui un peu plus long le faire marcher.
@@ -160,6 +161,7 @@
 - 💡 Idée **MENU TAB** (v0.1.4 (mise à jour 82)) *(ton rapport du site, 10/12 22:05)* <!-- site:mon-rapport-1796936738286 -->
   - *Texte* : Fermer le menu Tab (inventaire) au deuxième appui : c'est mieux, car les autres onglets ont déjà leur accès rapide.
   → 💡#11. Bonne idée : Tab ouvre, Tab ferme.
+  → 15/12 : tu as fermé #11, c'est réglé.
   → 14/12 : rouvert. Tab ferme bien le menu ; il reste à pouvoir changer d'onglet en cliquant dessus.
   → 14/12 (nuit) : corrigé. Depuis l'onglet Sac, le clic n'arrivait pas aux onglets. À vérifier.
 
@@ -170,6 +172,7 @@
 
 - ![combat](../rapports_medias/issouf/combat_2026-12-10.png) Le combat est totalement à revoir : les animations ; le format du menu des attaques est bien, mais tout ce qui est style, position, taille, et l'affichage des détails qui prennent trop de place. Faire des propositions sur le site. *(ta note du 10/12)*
   → 🔨 **#9** au tableau. Sur ta capture : le menu en losange recouvre le nom du loup, le cadre « Défense » cache la moitié de l'écran et le loup, tout est très gros. Des maquettes A/B/C arrivent sur le site des choix (page « L'écran de combat ») : disposition, taille, détails plus discrets, animations.
+  → 15/12 : maquette choisie, le losange puis les cases, avec une couleur par action (B). Il reste à le coder.
 
 - Le défilement ne correspond pas à ce qu'on voit : la suite du défilement n'est pas logique. *(ta note du 09/12)* <video controls src="../rapports_medias/issouf/defilement_2026-12-09.mp4"></video>
   → ⬜ Reçu (vidéo rangée dans `rapports_medias/issouf/`). Je la regarde à la reprise du développement ; noté dans le journal de `TABLEAU_EQUIPE.md`.

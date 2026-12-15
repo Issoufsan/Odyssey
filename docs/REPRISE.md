@@ -1,5 +1,9 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **15/12 16 h (/demarrer fait)** : Gemini PRINCIPAL 99 % (remise 21/12 vers 16 h). Aucun nouveau rapport de testeur, Drive inchangé depuis le 09/12 10:30. ✅ 4 choix rangés (combat B, fenêtre du Système B + C, route A + C validée, icônes du sac A à retoucher) ; #16 et #11 fermés, #9 à coder. Étapes renumérotées.
+  **Ensuite** : étape 1 = agrandir Valcreux (accord à demander) ; puis route du jeu (2), combat (3), sac (4).
+  **Attend Issouf** : couleur de la fenêtre du Système tous les 25 niveaux ? nom « Défense magique » à la place d'« Éléments » ? vérifier #12, #31, #23, #14, #35 ; relire les 6 rêves ; liste des versions.
+
 - **15/12 15 h 32** : ✅ **Les 4 scripts de fin d'étape** : etape_finie.py (ranger l'étape), enregistrer.sh (sites, vérifications, commit, push, version stable), a_publier.py (fichiers des sites à publier), captures_changees.py (photos changées seulement) ; cités dans /fin-etape. /demarrer du 15/12 15 h 30 fait : rien de nouveau (3 sites, testeurs, Drive 09/12 10:30), Gemini PRINCIPAL 99 % (remise 21/12 vers 16 h)
   **Ensuite** : étape 5 = agrandir Valcreux (accord d'Issouf à demander avant de commencer)
 

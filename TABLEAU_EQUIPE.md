@@ -117,14 +117,14 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 | #19 | 12/12 | v0.1.4 | Boutique | Issouf | 🟢 | L'ombre des bancs est mal placée | Claude | 14/12 | ✅ fermé par l'équipe |
 | #18 | 11/12 | v0.1.4 | Combat | Issouf | 🟠 | Après un combat, la barre d'endurance disparaît et la fatigue ne marche plus, jusqu'au redémarrage | Claude | 11/12 | 🔍 cause probable trouvée (mode de test « course infinie » resté allumé, maintenant affiché à l’écran), à vérifier par Issouf |
 | #17 | 10/12 | v0.1.4 | Pousser / porter | Issouf | 🟠 | En portant un objet, l'endurance s'épuise mais le héros continue à marcher | Claude | 11/12 | ✅ fermé par l'équipe |
-| #16 | 10/12 | v0.1.4 | Pousser / porter | Issouf | 🟠 | L'objet porté ne suit pas le héros quand il se déplace | Claude | 11/12 | ✋ à décider (l'objet suit bien le héros ; il n'a qu'un dessin, retourné vers la gauche) |
+| #16 | 10/12 | v0.1.4 | Pousser / porter | Issouf | 🟠 | L'objet porté ne suit pas le héros quand il se déplace | Claude | 11/12 | ✅ fermé par l'équipe (l'objet porté garde un seul dessin) |
 | 💡#15 | 10/12 | v0.1.4 | Tout le jeu | Issouf | 🟢 | À l'arrêt, un appui court sur ZQSD devrait seulement tourner le héros, pas le faire marcher | Claude | 11/12 | ✅ fermé par l'équipe |
 | #14 | 10/12 | v0.1.4 | Pousser / porter | Issouf | 🟢 | Les objets (une pierre aussi) ont l'air de flotter | Claude | 11/12 | 🔍 corrigé, à vérifier par Issouf (l'ombre touche la grande pierre) |
 | #13 | 10/12 | v0.1.4 | Tout le jeu | Issouf | 🟠 | La touche pour courir semble rester enfoncée : le héros court tout seul et vide son endurance | Claude | 11/12 | ✅ fermé par l'équipe |
 | 💡#12 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Journal vide : retirer le texte après « Aucune » et mieux placer « aucune quête pour le moment » (maquettes) | Claude | 11/12 | 🔍 corrigé, à vérifier par Issouf (J : rangé par lieu, avec compteurs) |
-| 💡#11 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Fermer le menu Tab au deuxième appui | Claude | 11/12 | 🔍 corrigé, à vérifier par Issouf (clic sur les onglets) |
+| 💡#11 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Fermer le menu Tab au deuxième appui | Claude | 11/12 | ✅ fermé par l'équipe |
 | #10 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Le menu Tab n'utilise pas toute la place libre de l'écran | Claude | 11/12 | ⬜ validé, à faire (avec le nouveau menu du sac, A) |
-| 💡#9 | 10/12 | v0.1.4 | Combat | Issouf | 🟠 | L'écran de combat est à revoir : style, position, taille, détails trop grands, animations (le menu des attaques est bien) | Claude | 10/12 | ✋ maquettes prêtes (bandeau puis losange), choix attendu |
+| 💡#9 | 10/12 | v0.1.4 | Combat | Issouf | 🟠 | L'écran de combat est à revoir : style, position, taille, détails trop grands, animations (le menu des attaques est bien) | Claude | 10/12 | ⬜ validé, à faire (maquette choisie : une couleur par action) |
 | 💡#8 | 09/12 | avant 0.1 | Combat | Abd | 🟢 (points 🟠) | Système de puissance : au niveau 1, il bat un monstre de niveau 2 en quelques coups | Claude | 10/12 | ✅ fermé par l'équipe |
 | 💡#7 | 09/12 | avant 0.1 | Tout le jeu | Abd | 🟢 | Le héros met une fraction de seconde à s'arrêter quand on relâche la touche | Claude | 10/12 | ✅ fermé par l'équipe (décidé : la marche actuelle est gardée) |
 | #6 | 09/12 | avant 0.1 | Tout le jeu | Issouf | 🟠 | Le défilement ne correspond pas à ce qu'on voit (vidéo) | Claude | 09/12 | ✅ fermé par l'équipe |

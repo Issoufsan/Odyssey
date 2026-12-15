@@ -1681,6 +1681,9 @@ def fabriquer_contraste() -> None:
 # Les choix passés, par sujet : (nom, date, ce qui est décidé, ta remarque).
 CHOIX_PASSES = [
     ("Menus et interface", [
+        ("Fenêtre du Système", "15/12", "B + C : deux parties, lumière bleue, totaux en barres qui se remplissent.", "La fenêtre changera de couleur selon le niveau ; on garde ça pour le moment."),
+        ("Icônes du sac", "15/12", "A, à retoucher : le bouclier sans croix, nouvelles icônes pour l'Armure et l'Esprit.", "Défense : changer la croix au milieu ; Armure, Esprit à changer."),
+        ("La route du jeu, validée", "15/12", "A + C, « À décider » en bas et les nouvelles étapes marquées.", "Je vois directement que mes dernières demandes ont été ajoutées."),
         ("Points de force du sac", "15/12", "A : quatre plaques ; trois icônes à refaire.", "Afficher seulement ces quatre dans le sac ; le reste dans le menu Héros."),
         ("Style des menus, la suite", "15/12", "À revoir, à partir de la fenêtre du Système déjà en place.", "On ne voit pas le titre ; pas besoin d'afficher le héros."),
         ("La route du jeu", "15/12", "A + C : la carte et le tableau de bord.", "Erreur dans le choix d'avant (A + B)."),
@@ -1974,11 +1977,15 @@ CHOISIS_10_12 = {
     "menus_style2": ("", "À revoir (15/12) : la prochaine maquette partira de la fenêtre du Système déjà dans le jeu, avec son titre bien visible et sans le héros."),
     "valcreux_plan": ("A", "Choisi le 15/12 : A, le même village plus large. La forêt du début sera à gauche de la maison du maître, dans une autre carte."),
     "ponts": ("A", "Choisi le 15/12 : A pour le village, décalé d'un pixel vers le haut. Les autres modèles serviront ailleurs dans le jeu."),
+    "combat_v4": ("B", "Choisi le 15/12 : B, une couleur par action. C'était la dernière maquette : il reste à le coder."),
+    "menus_style3": ("BC", "Choisi le 15/12 : B + C, les deux parties avec la lumière du Système. Les totaux deviennent des barres qui se remplissent, et la couleur change selon le niveau. Version provisoire, à revoir avant la v1."),
+    "route_v3": ("AC", "Validée le 15/12, avec deux changements : « À décider » passe en bas, et les étapes ajoutées récemment sont marquées « Nouveau »."),
+    "sac_icones": ("A", "Choisi le 15/12 : A, à retoucher. Le bouclier perd sa croix ; l'Armure et l'Esprit auront de nouvelles icônes."),
     "plus_tard": ("A", "Choisi le 14/12 : A, l'ambiance dehors d'abord (vent, sol mouillé et traces de pas, saisons)."),
 }
 
 # Les maquettes que Claude prépare : montrées sur l'accueil quand il n'y a rien à choisir. À vider quand elles sont publiées.
-EN_PREPARATION = []
+EN_PREPARATION = ["Sac : les icônes de la Défense, de l'Armure et de l'Esprit"]
 
 
 # Les pages rangées par thème (14/12 : « le site des choix doit être mieux organisé »). Une page oubliée ici va dans « Autres ».
