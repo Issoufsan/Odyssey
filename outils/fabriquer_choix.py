@@ -1993,7 +1993,7 @@ THEMES = [
     ("🌐 Les sites", ("route_v3", "route_v2", "route")),
     ("⚔️ Combat et ennemis", ("combat_v4", "combat_v3", "combat_v2", "ennemis", "combat_ecran", "combat_fond", "combat")),
     ("🎒 Menus et écrans", ("menus_style3", "sac_icones", "sac_force", "menus_style2", "sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
-    ("🏘️ Monde et villages", ("valcreux_plan", "ponts", "place_village", "villages", "dormir")),
+    ("🏘️ Monde et villages", ("tas_caisses", "valcreux_plan", "ponts", "place_village", "villages", "dormir")),
     ("🎭 Personnages et histoire", ("ouverture", "compagnon", "personnages", "icones_jeu")),
     ("🔊 Sons et idées pour plus tard", ("sons_pnj", "sons_fatigue", "plus_tard")),
 ]

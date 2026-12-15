@@ -1,5 +1,7 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **15/12 17 h** : mise à jour 101 partie (504 tests). #37 en 🔍. #38 ✋ : Issouf dit que la caisse du haut n'a pas l'air posée ; page « Le tas de caisses » (`tas_caisses`) sur le site des choix, le code attend son choix.
+
 - **15/12 16 h 48** : ✅ **La route du jeu** : la carte des versions, puis le tableau de bord (accord d'avance, ordre, version, pause, mot, idées, « Ça marche / Pas réglé ») ; tout part en un seul envoi. « Où en est Claude » est en haut de la page. (en 🔍 : #37 #38)
   **Ensuite** : étape 1 = nouvel écran de combat, dès qu'elle a l'accord d'Issouf (sur la route ou dans le chat).
 

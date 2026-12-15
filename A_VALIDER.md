@@ -16,6 +16,11 @@ Issouf :
 
 ---
 
+### #38 — 🐞 tas de caisses — par Issouf, le 15/12
+Ce qu'il dit : à première vue, la caisse du haut n'est pas du tout posée sur les autres.
+Ce que Claude propose (images sur le site des choix, « Le tas de caisses ») : **A.** deux bacs côte à côte ; **B.** un tas de tonneaux (conseillé) ; **C.** deux bacs et un tonneau.
+Issouf :
+
 ### #16 — 🐞 objet porté — par Issouf, le 10/12
 Ce qu'il dit : l'objet porté ne se tourne avec le héros que vers la gauche et le bas.
 Ce que Claude a vérifié : filmé dans les 4 sens, l'objet reste bien au-dessus de la tête. Mais le seau et le sac n'ont qu'un dessin, de face : le jeu le retourne vers la gauche, et il reste pareil vers la droite et le haut.

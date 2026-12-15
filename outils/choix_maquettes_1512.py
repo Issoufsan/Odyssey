@@ -32,7 +32,25 @@ def images() -> None:
         Image.open(f.ICONES_JEU / f"{n}.png").save(f.NOUVEAU / f"{n}.png")
     _bouclier("#2f5da8", "#4a7fd0", "#f4e6b8").save(f.NOUVEAU / "bouclier_bleu.png")
     _bouclier("#7a4a26", "#9c6636", "#d9dde6").save(f.NOUVEAU / "bouclier_bois.png")
+    tas_de_caisses()
     f._capture(f.RACINE / "captures" / "photos" / "heros.png", "photo_systeme.png")   # La fenêtre d'aujourd'hui, pour comparer.
+
+
+# Le tas de caisses (#38, 15/12) : 3 idées avec les vrais dessins du jeu, à côté du héros, agrandies 4 fois.
+def tas_de_caisses() -> None:
+    decors = f.RACINE / "assets/graphismes/lpc"
+    ferme = Image.open(decors / "divers/ferme_magie_interface/submission_daneeklu/submission_daneeklu/tilesets/farming_fishing.png").convert("RGBA")
+    base = Image.open(decors / "decors/Atlas/base_out_atlas.png").convert("RGBA")
+    bac, tonneaux, tonneau = ferme.crop((160, 262, 192, 298)), base.crop((608, 514, 656, 575)), base.crop((578, 458, 606, 496))   # Les découpes du jeu.
+    heros = Image.open(f.NOUVEAU / "heros_face.png").convert("RGBA")
+    heros = heros.crop(heros.getbbox())
+    SOL = 84                                   # La ligne du sol, en pixels.
+    for nom, objets in {"A": [(bac, 70), (bac, 101)], "B": [(tonneaux, 78)], "C": [(bac, 62), (bac, 93), (tonneau, 127)]}.items():
+        image = Image.new("RGBA", (176, 100), (46, 128, 48, 255))   # L'herbe du jeu.
+        ImageDraw.Draw(image).rectangle((0, 70, 176, 100), fill=(190, 144, 78, 255))   # Le chemin.
+        for dessin, x in [(heros, 18)] + objets:
+            image.alpha_composite(dessin, (x, SOL - dessin.height))   # Tout est posé sur la même ligne.
+        image.resize((704, 400), Image.NEAREST).save(f.NOUVEAU / f"tas_{nom}.png")
 
 
 # ------------------------------------------------------------------ 1. COMBAT : le losange d'abord, les cases du bandeau ensuite
@@ -123,7 +141,14 @@ def pages() -> list:
     lisible = lambda h: h.replace('<div class="jeu">', '<div class="jeu" style="font-family:Inter,system-ui,sans-serif">')   # Chiffres lisibles : la police du texte.
     p = lambda lettre, titre, texte, maquette: f.proposition(lettre, titre, texte, lisible(maquette))
     ic = lambda s: "".join(reversed(icones(s)))                          # Les icônes en grand, puis le sac.
+    tas = lambda l, titre, texte: dict(f.proposition(l, titre, texte, f'<img src="images/nouveau/tas_{l}.png" alt="{titre}" style="width:100%;max-width:704px;image-rendering:pixelated;border-radius:8px">'), libre=True)
     return [
+        {"id": "tas_caisses", "nom": "Le tas de caisses", "titre": "Le tas de caisses (#38)",
+         "intro": "Tu as raison : la caisse du haut n'a pas l'air posée sur les autres. C'est un bac ouvert, avec des pieds, donc il ne s'empile pas bien. Je propose de ne plus l'empiler. "
+                  "Ce tas est à Valcreux, à l'échoppe, au moulin et au bac à sable de la boutique.",
+         "choisir": [tas("A", "Deux bacs côte à côte", "Les mêmes, sans celui du haut. Le plus simple."),
+                     tas("B", "Un tas de tonneaux", "Un vrai tas, déjà dessiné comme ça : il paraît naturel."),
+                     tas("C", "Deux bacs et un tonneau", "Plus varié, tout est posé au sol. Prend 3 cases au lieu de 2.")]},
         {"id": "combat_v4", "nom": "Combat : la dernière maquette", "titre": "L'écran de combat : le losange, puis les cases",
          "intro": "Les deux aspects sont inversés, comme tu l'as demandé : le premier menu (sorts, arme...) est en losange, les attaques sont en cases. Le placement est le même dans les deux idées.",
          "choisir": [p("A", "Sombre et doré", "Comme les autres menus du jeu : seul ce qui est choisi est éclairé.", combat("A")),

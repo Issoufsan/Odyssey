@@ -6,7 +6,9 @@
   - *Ce que j'ai vu* : Le problème : l'objet est au sol, mais on le traverse et il devient transparent. Ce n'est pas logique.
   - ![capture_1797347108224.png](/_blob/ffa1a38a00c8b2518e8a1f590475a576)
   → #38 : vu sur ta photo. C'est la 3e caisse, posée sur les deux autres : le jeu laisse passer derrière le tas et efface le haut. Comme elle a l'air posée au sol, on ne doit pas pouvoir la traverser. Proposition : bloquer aussi le passage derrière le tas, partout dans le jeu.
-  → 15/12, 17 h : corrigé, à vérifier. On ne passe plus derrière le tas, partout dans le jeu.
+  → 15/12, 17 h : on ne passe plus derrière le tas.
+  - *Ta réponse (15/12 16:26)* : Sauf qu'à première vue, la caisse n'est pas du tout posée sur les autres, c'est plutôt ça le problème.
+  → Tu as raison : c'est un bac ouvert, avec des pieds, donc il ne s'empile pas bien. 3 idées t'attendent sur le site des choix, page « Le tas de caisses ».
 
 - 🐞 Bug **limites** (🟢, v0.1.8 (mise à jour 98)) *(ton rapport du site, 15/12 16:02)* <!-- site:mon-rapport-1797346968096 -->
   - *Ce que j'ai vu* : Le héros marche sur l'eau.

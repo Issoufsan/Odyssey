@@ -97,7 +97,7 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 
 | N° | Signalé le | Version | Zone | Par | Gravité | Ce qui a été signalé | Pris en compte par | Le | État |
 |---|---|---|---|---|---|---|---|---|---|
-| #38 | 15/12 | v0.1.8 | Tout le jeu | Issouf | 🟢 | On traverse la caisse du haut d'un tas, et elle devient transparente | Claude | 15/12 | 🔍 corrigé, à vérifier par Issouf (F7, derrière le tas de caisses) |
+| #38 | 15/12 | v0.1.8 | Tout le jeu | Issouf | 🟢 | Tas de caisses : celle du haut n'a pas l'air posée sur les autres (et on la traversait) | Claude | 15/12 | ✋ en attente de décision (on ne la traverse plus ; dessin à choisir, site des choix) |
 | #37 | 15/12 | v0.1.8 | Tout le jeu | Issouf | 🟢 | Le héros marche sur l'eau, au bord de la mare | Claude | 15/12 | 🔍 corrigé, à vérifier par Issouf (bac à sable pousser et porter, puis les bords de l'eau du village) |
 | 💡#36 | 14/12 | v0.1.5 | Tout le jeu | Issouf | 🟢 | Comparer nos ponts à ceux des autres jeux, changer leur style s'il le faut | Claude | 14/12 | ⬜ validé, à faire (pont A au village, un pixel plus haut ; les autres modèles ailleurs) |
 | #35 | 14/12 | v0.1.5 | Tout le jeu | Issouf | 🟢 | Des caisses sont mal posées sur d'autres caisses | Claude | 14/12 | 🔍 corrigé, à vérifier par Issouf |

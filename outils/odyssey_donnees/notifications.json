@@ -2,11 +2,11 @@
   {
     "site": "equipe",
     "urgence": 4,
-    "nombre": 9,
+    "nombre": 8,
     "texte": "ticket(s) : réponse à lire ou correction à vérifier",
     "lien": "https://claude.ai/artifact/E5tYeLGVPT1y38VLJR1Vzs#mesrapports",
     "details": [
-      "À vérifier : journal (#12), dormir (#23), ennemis (#31), pierre (#14), caisses (#35), endurance après un combat (#18), corde à linge (#28), marche sur l'eau (#37), tas de caisses (#38)"
+      "À vérifier : journal (#12), dormir (#23), ennemis (#31), pierre (#14), caisses (#35), endurance après un combat (#18), corde à linge (#28), marche sur l'eau (#37)"
     ]
   }
 ]
