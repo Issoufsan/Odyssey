@@ -1,15 +1,14 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **15/12 15 h 32** : ✅ **Les 4 scripts de fin d'étape** : etape_finie.py (ranger l'étape), enregistrer.sh (sites, vérifications, commit, push, version stable), a_publier.py (fichiers des sites à publier), captures_changees.py (photos changées seulement) ; cités dans /fin-etape. /demarrer du 15/12 15 h 30 fait : rien de nouveau (3 sites, testeurs, Drive 09/12 10:30), Gemini PRINCIPAL 99 % (remise 21/12 vers 16 h)
+  **Ensuite** : étape 5 = agrandir Valcreux (accord d'Issouf à demander avant de commencer)
+
 - **15/12 après-midi (/demarrer fait)** : Gemini PRINCIPAL 100 % (remise 21/12 vers 16 h). Drive inchangé depuis le 09/12 10:30. Les 6 choix d'Issouf (15/12) sont rangés dans DECISIONS : combat A inversé, points de force A, style des menus à revoir, Valcreux A, ponts A, route **A + C** (pas A + B). Étapes renumérotées ; nouvelle étape 6 = agrandir Valcreux. Rapport du compte testeur : répondu dans `rapports/testeur.md`.
   **15 h 10** : accord d'Issouf pour l'étape 1 puis la 5. ✅ 4 maquettes publiées (site des choix : combat_v4, menus_style3, sac_icones, route_v3). ✅ Compte testeur chef d'équipe. ✅ « Mes rapports » : demande, mauvais dossier refusé (pas encore chez les testeurs : version stable à refaire en fin d'étape 5).
   ⏸️ **Testeurs en pause** (demande d'Issouf) : l'automatique continue, mais plus aucun texte écrit à la main pour eux.
   ✅ **Étape « Journal, ennemis, dormir » FAITE** (#12, #31, #23 en 🔍). Les rêves ne viennent pour l'instant qu'au bac à sable : les scènes du prologue ne sont pas encore dans le jeu.
   ✅ Version stable 0.1.8 (mise à jour 95) et 3 sites publiés (15/12 15 h 21).
-  🔨 **EN COURS, accord d'Issouf le 15/12 : 4 scripts pour économiser la réserve** (arrêtés au tout début pour un /clear : vérifier `git status`, puis reprendre) :
-    - **3. `outils/a_publier.py <choix|odyssey|equipe>`** (Gemini `precis`) : JSON des fichiers du site changés depuis la dernière publication (sha256 dans `outils/publies.json`), `--fait` pour noter la publication ; essai `outils/essai_a_publier.py`. Au 15/12 15 h 21, tout est publié, sauf peut-être des images du site Odyssey refaites par les captures.
-    - **4. `outils/captures_changees.py`** (Gemini `precis`) : compare `captures/` à `captures/.reference/`, planches avant | après des seules photos changées (seuil 2 % de pixels), `--accepter` ; essai `outils/essai_captures_changees.py`.
-    - **1. Fin d'étape** (Claude) : une commande range l'étape finie dans « ÉTAPES TERMINÉES », renumérote, passe les tickets en 🔍, note la reprise (réutiliser `decouper` / `recoller` de `appliquer_projet.py`).
-    - **2. Enregistrement** (Claude) : une commande = sites, `verifier_pages.py`, `essai_discussion.py`, commit, push, version stable ; s'arrête à la première erreur. Puis citer les 4 dans `/fin-etape`.
+  ✅ Les 4 scripts sont faits (voir la note du dessus).
   **Ensuite** : étape 5 = agrandir Valcreux (ne dépend PAS des maquettes ; Issouf veut que des étapes avancent en même temps) ; dès que ses 4 choix sont faits : route du jeu (2), sac (4), combat.
   **Attend Issouf** : vérifier #12, #31, #23 ; ses choix sur les 4 pages ; relire les 6 rêves (`docs/brouillons/reves_prologue.md`) ; #16 (A ou B) ; vérifier #14, #35, #11 ; liste des versions.
 
