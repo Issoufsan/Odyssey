@@ -7,7 +7,8 @@
 # PLAN (40 x 24 cases) :
 #     [hautes herbes]   slime     chauve-souris     araignée
 #   ← retour ═══════════════════ chemin ═════════════════════ Gorn
-#     loup        sanglier        2 gobelins      squelette
+#     2 loups     sanglier   gobelin seul → 2 gobelins   squelette     (la nuit : le chef gobelin, tout en bas)
+#   Au milieu du chemin, des herbes pour se CACHER (sans rencontre) : x 12 à 15, y 13 à 15.
 
 extends Zone  # Une carte du monde (zone.gd).
 
@@ -24,7 +25,10 @@ const MONSTRES := [
 	["Slime", ["slime"], Vector2i(16, 4), Rect2i(14, 2, 6, 6), Vector2i.DOWN],
 	["ChauveSouris", ["chauve_souris", "chauve_souris"], Vector2i(24, 4), Rect2i(22, 2, 6, 6), Vector2i.LEFT],
 	["Araignee", ["araignee"], Vector2i(33, 4), Rect2i(30, 2, 7, 6), Vector2i.DOWN],
-	["Loup", ["loup"], Vector2i(7, 18), Rect2i(4, 15, 7, 6), Vector2i.RIGHT],
+	["Loup", ["loup"], Vector2i(7, 18), Rect2i(4, 15, 7, 4), Vector2i.RIGHT],
+	["Loup2", ["loup"], Vector2i(5, 20), Rect2i(4, 19, 7, 2), Vector2i.UP],
+	["GobelinSeul", ["gobelin"], Vector2i(21, 15), Rect2i(20, 14, 4, 4), Vector2i.UP],
+	["ChefGobelin", ["chef_gobelin"], Vector2i(30, 21), Rect2i(28, 20, 5, 2), Vector2i.UP],
 	["Sanglier", ["sanglier"], Vector2i(17, 18), Rect2i(14, 15, 7, 6), Vector2i.UP],
 	["Gobelins", ["gobelin", "gobelin"], Vector2i(27, 18), Rect2i(24, 15, 7, 6), Vector2i.LEFT],
 	["Squelette", ["squelette"], Vector2i(36, 18), Rect2i(34, 15, 5, 6), Vector2i.UP],
@@ -63,12 +67,23 @@ func _ready() -> void:
 	for c in cases_herbe:                              # Quelques touffes (on marche dedans, elles cachent les pieds).
 		if (c.x * 7 + c.y * 3) % 4 == 0:
 			Decor.poser(self, "herbe_haute", c, 0)
+	_herbes_cachette()
 	for m in MONSTRES:                                 # Les monstres visibles.
 		_monstre(m[0], m[1], m[2], m[3], m[4])
 	var aide := Decor.poser(self, "panneau", Vector2i(3, 9), 0)   # Le panneau d'aide, au bord du chemin.
 	if aide:
-		aide.texte_perso = "COMBAT : les monstres voient devant eux (cône). Touche-les PAR DERRIÈRE ou frappe (E) avant d'être vu : tu joues le premier. Pris dans le dos : eux d'abord. Cours (Maj) pour leur échapper. Hautes herbes : rencontres au hasard. C : fenêtre du Système. F12 : +2 h (les monstres battus reviennent après 6 h)."
+		aide.texte_perso = "COMBAT : observe les monstres avant d'approcher. Les loups chassent à deux, le gobelin seul court prévenir les autres, les faibles s'enfuient si tu es fort, le chef sort la nuit. Cache-toi dans les herbes. Touche-les PAR DERRIÈRE ou frappe (E) avant d'être vu : tu joues le premier. Pris dans le dos : eux d'abord. Cours (Maj) pour leur échapper. Hautes herbes : rencontres au hasard. C : fenêtre du Système. F12 : +2 h (les monstres battus reviennent après 6 h)."
 	BAC_A_SABLE.ajouter_retour_village(self, VillageEssai.RETOUR_COMBAT, Vector2i.UP, Rect2i(0, 10, 1, 3))   # Sortie à gauche : retour au village d'essai.
+
+
+# Des hautes herbes pour se cacher des monstres, sans rencontre au hasard.
+func _herbes_cachette() -> void:
+	var cases := {}
+	for x in range(12, 16):
+		for y in range(13, 16):
+			cases[Vector2i(x, y)] = true
+			Decor.poser(self, "herbe_haute", Vector2i(x, y), 0)
+	HautesHerbes.poser(self, cases.keys(), 0)                 # (0 % : aucune rencontre ici)
 
 
 # Pose un monstre visible.

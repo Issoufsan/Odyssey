@@ -67,3 +67,5 @@ Six rêves courts pour les nuits du héros pendant le Prologue (3 à 5 phrases p
   3. Un chiffre gravé luit sur la pierre.
   4. Tu rentres chez toi sous les étoiles.
 - **Lien avec l'histoire :** Rappel de l'alcôve de feuilles luminescentes, du chiffre VII et du retour avec Sept.
+
+> Copiés dans le jeu le 15/12 : `jeu/systemes/reves.gd`. Une correction se fait là-bas.

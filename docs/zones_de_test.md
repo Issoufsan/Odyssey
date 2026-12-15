@@ -25,11 +25,13 @@ Dans les bacs à sable, appuie sur `H` pour plier ou déplier l'aide en haut à 
 
 1. Marche dans les hautes herbes en haut à gauche pour déclencher un combat au hasard.
 2. Approche un monstre visible par derrière et appuie sur `E` (ou touche-le) pour prendre l'avantage.
-3. Laisse un autre monstre te voir dans son cône de vision et te toucher.
-4. Essaie de fuir un combat, puis appuie sur `C` pour vérifier la fenêtre du Système.
-5. Bats un monstre, puis appuie 3 fois sur `F12` (+6 heures) pour voir s'il réapparaît.
+3. Observe de loin, puis approche : les deux loups (en bas à gauche) attaquent ensemble ; le gobelin seul (au milieu) court prévenir les autres, essaie de le rattraper avant.
+4. Cache-toi dans les herbes du milieu pendant qu'un monstre te poursuit.
+5. Essaie de fuir un combat, puis appuie sur `C` pour vérifier la fenêtre du Système.
+6. Bats un monstre, puis appuie 3 fois sur `F12` (+6 heures) pour voir s'il réapparaît.
+7. La nuit (`F12`), cherche le chef gobelin en bas de la carte. Avec un héros de niveau 4 ou plus, la gelée s'enfuit.
 
-**Tu dois voir :** L'attaque par derrière te fait jouer en premier ; pris de face ou dans le dos, l'ennemi commence ; après une fuite, tes PV restent tels quels ; après 6 heures, les monstres battus reviennent.
+**Tu dois voir :** L'attaque par derrière te fait jouer en premier ; pris de face ou dans le dos, l'ennemi commence ; après une fuite, tes PV restent tels quels ; après 6 heures, les monstres battus reviennent ; un monstre qui te poursuit te perd dans les herbes ; des alliés tout proches rejoignent le combat (3 ennemis au plus).
 
 **C'est un bug si :** L'écran de combat reste bloqué ; tes PV remontent tout seuls après une fuite ; les touches d'attaque ou de fuite ne répondent pas.
 
@@ -205,11 +207,11 @@ Dans les bacs à sable, appuie sur `H` pour plier ou déplier l'aide en haut à 
 
 1. Parle à la marchande derrière le comptoir (`E`) pour vérifier que le comptoir ne bloque pas le dialogue.
 2. Approche-toi du placard / bibliothèque au fond à droite et appuie sur `E` pour lire.
-3. Approche-toi du lit en bas à droite, appuie sur `E` et teste « Oui » puis « Non ».
+3. Approche-toi du lit en bas à droite, appuie sur `E` : change l'heure du réveil avec `←` `→`, puis `E` pour dormir. Recommence et annule avec `Échap`.
 4. Essaie de marcher contre les murs et les meubles pour vérifier les collisions.
 5. Place-toi devant la porte en bas et appuie sur `E` pour ressortir dehors.
 
-**Tu dois voir :** On parle à la marchande à travers le comptoir ; la bibliothèque affiche un texte ; le lit propose de dormir (Oui / Non) ; la porte ramène devant la maison dehors.
+**Tu dois voir :** On parle à la marchande à travers le comptoir ; la bibliothèque affiche un texte ; le lit demande l'heure du réveil, la nuit passe, un rêve s'affiche, puis un résumé (jour, heure, temps, vie) ; la porte ramène devant la maison dehors.
 
 **C'est un bug si :** Tu ne peux pas parler à la marchande derrière le comptoir ; tu traverses un mur ou un meuble ; la porte de sortie te bloque ou te téléporte au mauvais endroit.
 

@@ -69,7 +69,11 @@ Tenu par l'équipe. **Statut** : Nouveau (pas encore de rapport) → Testeur →
 
 ---
 
-## 🧪 À TESTER (version du 14/12)
+## 🧪 À TESTER (version du 15/12)
+- **Issouf** : F4, observe les monstres → les deux loups attaquent ensemble ; le gobelin seul court prévenir les autres ; caché dans les herbes du milieu, on ne te voit plus ; la nuit (F12), le chef gobelin sort en bas.
+- **Issouf** : `²`, `aller bac interieur`, E sur le lit → choisis l'heure avec ← →, la nuit passe, un rêve, puis le résumé. Échap annule.
+- **Issouf** : J → les quêtes sont rangées par lieu, avec un compteur ; E replie le lieu.
+- **Tous** : les monstres ont chacun leur caractère, et on peut dormir jusqu'à l'heure voulue. Dis ce qui te semble trop facile, trop dur ou bizarre.
 - **Issouf** : F2, porte un objet et marche → l'objet suit le héros et se tourne avec lui ; à bout de souffle, le héros s'arrête.
 - **Issouf** : tiens Q puis appuie sur D, tiens Z puis appuie sur S → le héros change de direction tout de suite ; un appui court le tourne seulement.
 - **Issouf** : F4, fais un combat, puis cours → la barre d'endurance baisse. Si elle ne baisse pas et que « Mode test : course infinie » est écrit à l'écran, c'était la cause de #18 : `²`, puis `dieu non`. Si rien n'est écrit, dis-le-moi.
@@ -98,7 +102,7 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 | #34 | 14/12 | v0.1.5 | Menus | Issouf | 🟠 | Le menu du sac se déplace encore quand on change d'objet ou d'équipement | Claude | 14/12 | ⬜ validé, à faire (avec le nouveau menu du sac) |
 | #33 | 14/12 | v0.1.5 | Menus | Issouf | 🟠 | Dans un coffre, les détails d'un objet cachent les autres objets | Claude | 14/12 | ⬜ validé, à faire (fiche toujours à droite, comme le sac A) |
 | 💡#32 | 12/12 | v0.1.4 | Menus | Issouf | 🟠 | Revoir le sac et le style de tous les menus | Claude | 14/12 | ⬜ validé, à faire (sac : quatre plaques ; style des menus : nouvelle maquette à venir) |
-| 💡#31 | 12/12 | v0.1.4 | Combat | Issouf | 🟠 | Revoir le comportement des ennemis sur la carte | Claude | 14/12 | ⬜ validé, à faire (tous les comportements, sans zone de vision affichée) |
+| 💡#31 | 12/12 | v0.1.4 | Combat | Issouf | 🟠 | Revoir le comportement des ennemis sur la carte | Claude | 14/12 | 🔍 corrigé, à vérifier par Issouf (F4 : meute, guetteur, fuite, chef la nuit, herbes pour se cacher) |
 | #30 | 12/12 | v0.1.4 | Tout le jeu | Issouf | 🟠 | Q puis D, ou Z puis S : le héros ne change pas de direction | Claude | 14/12 | ✅ fermé par l'équipe |
 | #29 | 12/12 | v0.1.4 | Menus | Issouf | 🟠 | L'équipement porté ne se voit pas sur le héros | Claude | 14/12 | ⬜ validé, à faire (avec le nouveau menu du sac) |
 | #28 | 12/12 | v0.1.4 | Valcreux | Issouf | 🟢 | On traverse la corde à linge | Claude | 14/12 | 🔍 corrigé, à vérifier par Issouf |
@@ -106,7 +110,7 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 | #26 | 12/12 | v0.1.4 | Faim | Issouf | 🟠 | Le panneau de la faim cache d'autres informations | Claude | 14/12 | ✅ fermé par l'équipe |
 | #25 | 12/12 | v0.1.4 | Tout le jeu | Issouf | 🟠 | Les poules barrent le passage | Claude | 14/12 | ✅ fermé par l'équipe |
 | #24 | 12/12 | v0.1.4 | Valcreux | Issouf | 🟢 | Certaines bibliothèques ne se fouillent pas | Claude | 14/12 | ✅ fermé par l'équipe |
-| 💡#23 | 12/12 | v0.1.4 | Tout le jeu | Issouf | 🟢 | Dormir et se réveiller : une animation plus intéressante | Claude | 14/12 | ⬜ validé, à faire (choisi : rêves + heure du réveil et résumé) |
+| 💡#23 | 12/12 | v0.1.4 | Tout le jeu | Issouf | 🟢 | Dormir et se réveiller : une animation plus intéressante | Claude | 14/12 | 🔍 corrigé, à vérifier par Issouf (heure du réveil, nuit qui passe, rêve, résumé) |
 | #22 | 12/12 | v0.1.4 | Tout le jeu | Issouf | 🟢 | Les ponts ne sont pas alignés avec la route | Claude | 14/12 | ✅ fermé par l'équipe |
 | #21 | 12/12 | v0.1.4 | Menus | Issouf | 🟠 | Le menu du sac change de taille quand on passe d'un objet à l'autre | Claude | 14/12 | ✅ fermé par l'équipe |
 | #20 | 12/12 | v0.1.4 | Tout le jeu | Issouf | 🟠 | On passe sous une pile de caisses qui flotte | Claude | 14/12 | ✅ fermé par l'équipe |
@@ -117,7 +121,7 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 | 💡#15 | 10/12 | v0.1.4 | Tout le jeu | Issouf | 🟢 | À l'arrêt, un appui court sur ZQSD devrait seulement tourner le héros, pas le faire marcher | Claude | 11/12 | ✅ fermé par l'équipe |
 | #14 | 10/12 | v0.1.4 | Pousser / porter | Issouf | 🟢 | Les objets (une pierre aussi) ont l'air de flotter | Claude | 11/12 | 🔍 corrigé, à vérifier par Issouf (l'ombre touche la grande pierre) |
 | #13 | 10/12 | v0.1.4 | Tout le jeu | Issouf | 🟠 | La touche pour courir semble rester enfoncée : le héros court tout seul et vide son endurance | Claude | 11/12 | ✅ fermé par l'équipe |
-| 💡#12 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Journal vide : retirer le texte après « Aucune » et mieux placer « aucune quête pour le moment » (maquettes) | Claude | 11/12 | ⬜ validé, à faire (choisi : rangé par lieu, avec compteurs) |
+| 💡#12 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Journal vide : retirer le texte après « Aucune » et mieux placer « aucune quête pour le moment » (maquettes) | Claude | 11/12 | 🔍 corrigé, à vérifier par Issouf (J : rangé par lieu, avec compteurs) |
 | 💡#11 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Fermer le menu Tab au deuxième appui | Claude | 11/12 | 🔍 corrigé, à vérifier par Issouf (clic sur les onglets) |
 | #10 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Le menu Tab n'utilise pas toute la place libre de l'écran | Claude | 11/12 | ⬜ validé, à faire (avec le nouveau menu du sac, A) |
 | 💡#9 | 10/12 | v0.1.4 | Combat | Issouf | 🟠 | L'écran de combat est à revoir : style, position, taille, détails trop grands, animations (le menu des attaques est bien) | Claude | 10/12 | ✋ maquettes prêtes (bandeau puis losange), choix attendu |

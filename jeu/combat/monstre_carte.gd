@@ -9,6 +9,14 @@
 #            on peut lui échapper en courant).
 #   - ABANDONNER : si le héros est loin (9 cases) ou si lui-même s'éloigne trop de sa place (12 cases) : « ? »,
 #            il rentre chez lui.
+#   - CHACUN SON CARACTÈRE (ticket #31, choix A + B + C d'Issouf ; champs "caractere" et "nocturne" de donnees_monstres.gd) :
+#       · "meute" (loup) : s'il voit le héros, les loups proches arrivent aussi et l'entourent ;
+#       · "guetteur" (gobelin SEUL) : il court prévenir les siens ; à battre avant qu'il les rejoigne ;
+#       · trop faible (3 niveaux de moins que le héros) : il s'enfuit ;
+#       · "nocturne" (chef) : il ne sort que la nuit.
+#     Les monstres de la même sorte tout près, qui poursuivent aussi, REJOIGNENT le combat (3 ennemis au plus).
+#   - SE CACHER : dans les hautes herbes, on n'est vu que de tout près ; un poursuivant y perd le héros.
+#     Aucune zone de vision n'est dessinée (décision du 14/12) : on observe le monstre avant d'approcher.
 #   - CONTACT = COMBAT (écran séparé, EcranCombat.lancer) :
 #       · le héros le touche PAR DERRIÈRE, ou l'attaque (E) AVANT D'ÊTRE VU → AVANTAGE : le héros joue seul au 1er tour ;
 #       · le monstre surprend le héros PAR DERRIÈRE → DÉSAVANTAGE : les monstres jouent seuls au 1er tour ;
@@ -27,19 +35,25 @@ const LAISSE := 12.0                 # Il ne s'éloigne jamais à plus de 12 cas
 const RAYON_ERRANCE := 3             # Sans zone donnée : il erre à 3 cases au plus de sa place.
 const VITESSE_ERRANCE := 44.0        # Pixels par seconde quand il se promène (plus lent qu'un villageois).
 const HEURES_REAPPARITION := 6.0     # Il revient 6 heures de jeu après sa défaite.
+const PORTEE_HERBES := 1.5           # Dans les hautes herbes, le héros n'est vu qu'à une case (même en biais).
+const PORTEE_APPEL := 8.0            # Un loup (ou un gobelin) prévient les siens jusqu'à 8 cases...
+const PORTEE_GUETTEUR := 14.0        # ... et un gobelin seul court chercher de l'aide jusqu'à 14 cases.
+const PORTEE_RENFORT := 3.0          # À 3 cases ou moins, un allié qui poursuit rejoint le combat.
+const ECART_FUITE := 3               # Le héros a 3 niveaux de plus que lui : il s'enfuit.
 const SECONDES_ETOURDI := 4.0        # Après une fuite : il ne poursuit plus pendant 4 secondes.
 
 
 @export var groupe: Array = ["slime"]    # Les ennemis du combat (identifiants de DonneesMonstres), 3 au plus.
 @export var zone_errance := Rect2i()     # Les cases où il se promène (vide = autour de sa place).
 
-var etat := "errer"                  # "errer", "poursuivre", "retour", "etourdi", "combat" ou "vaincu".
+var etat := "errer"                  # "errer", "poursuivre", "fuir", "prevenir", "retour", "etourdi", "combat" ou "vaincu".
 var maison := Vector2i.ZERO          # Sa place de départ (il y revient).
 var image: ApparenceMonstre          # Son dessin.
 var cle := ""                        # Son nom unique dans le jeu (pour se souvenir qu'il a été battu).
 var hasard := RandomNumberGenerator.new()   # Son hasard (les tests peuvent le fixer).
 var auto := true                     # Faux (tests) : il ne lance pas le combat tout seul, il le signale seulement.
 var dernier_contact := ""            # Tests : le dernier contact vu ("avantage", "desavantage", "normal").
+var allie: MonstreCarte = null       # Un guetteur : celui qu'il court prévenir.
 var _attente := 1.0                  # Secondes avant son prochain pas (en se promenant).
 var _etourdi := 0.0                  # Secondes d'étourdissement restantes.
 var pv_max := 20                     # Points de vie maximum du monstre (ou du groupe) sur la carte.
@@ -73,7 +87,7 @@ func _ready() -> void:
 	cle = Sac.cle_carte(zone) + "/" + str(name)            # Son nom unique : « lisiere/Slime1 ».
 	hasard.randomize()                                     # Un hasard différent pour chacun.
 	_attente = hasard.randf_range(0.5, 2.0)                # (Ils ne partent pas tous en même temps.)
-	if est_encore_vaincu():                                # Battu il y a moins de 6 heures : caché.
+	if not peut_etre_la():                                 # Battu il y a moins de 6 heures (ou il ne sort que la nuit) : caché.
 		_cacher()
 
 
@@ -92,6 +106,11 @@ func est_encore_vaincu() -> bool:
 	return true
 
 
+# Vrai s'il peut être sur la carte : pas battu récemment, et la nuit seulement pour un « nocturne ».
+func peut_etre_la() -> bool:
+	return not est_encore_vaincu() and (Horloge.est_nuit() or not DonneesMonstres.fiche(groupe[0]).get("nocturne", false))
+
+
 # ------------------------------------------------------------------ CHAQUE IMAGE
 
 func _process(delta: float) -> void:
@@ -99,8 +118,11 @@ func _process(delta: float) -> void:
 	_maj_dessin()                                          # Son dessin suit sa direction et sa marche.
 	_maj_barre_vie()                                       # Met à jour la barre de vie si les PV ou la direction ont changé.
 	if etat == "vaincu":                                   # Caché : il attend son retour.
-		if not est_encore_vaincu():
+		if peut_etre_la():
 			_revenir()
+		return
+	if etat in ["errer", "retour"] and not en_mouvement and not peut_etre_la():   # Le jour se lève : un nocturne s'en va.
+		_cacher()
 		return
 	if etat == "combat" or _monde_bloque():                # Combat, dialogue, passage : il ne fait rien.
 		return
@@ -122,7 +144,7 @@ func _process(delta: float) -> void:
 
 # Juste à la fin d'un pas : il continue tout de suite s'il poursuit ou rentre (pas d'arrêt entre deux cases).
 func _continuer() -> bool:
-	if etat in ["poursuivre", "retour"] and not _monde_bloque():
+	if etat in ["poursuivre", "fuir", "prevenir", "retour"] and not _monde_bloque():
 		return _decider()
 	return false
 
@@ -136,7 +158,14 @@ func _decider() -> bool:
 				etat = "retour"
 				return false
 			vitesse = vitesse_poursuite()                  # Il court !
-			return _pas_vers(h.case)
+			return _pas_vers(_but_de_poursuite(h))
+		"fuir":
+			var h := _heros()
+			vitesse = vitesse_poursuite()
+			return h != null and _pas_loin_de(h.case)
+		"prevenir":
+			vitesse = vitesse_poursuite()
+			return allie != null and is_instance_valid(allie) and _pas_vers(allie.case)
 		"retour":
 			vitesse = VITESSE_ERRANCE
 			if case == maison:                             # Arrivé chez lui : il se promène de nouveau.
@@ -157,6 +186,39 @@ func _decider() -> bool:
 				regard = d
 				return false
 			return tenter_pas(d)
+
+
+# Où courir pour attraper le héros : tout droit ; en meute, le 2e vient par derrière et le 3e par le côté.
+func _but_de_poursuite(h: Personnage) -> Vector2i:
+	if DonneesMonstres.fiche(groupe[0]).get("caractere", "") != "meute" or Vector2(h.case - case).length() <= 2.0:   # Seul, ou tout près : droit sur lui.
+		return h.case
+	var rang := _semblables(PORTEE_ABANDON).filter(func(m): return m.etat == "poursuivre" and m.get_index() < get_index()).size()   # Combien de loups avant lui.
+	var place: Vector2i = h.case + [Vector2i.ZERO, -h.regard, Vector2i(h.regard.y, h.regard.x)][mini(rang, 2)]
+	return place if zone.est_libre(place, self) else h.case   # (Place prise : tout droit.)
+
+
+# Un pas qui éloigne de cette case (le plus loin possible, sans dépasser sa laisse). Coincé : il la regarde.
+func _pas_loin_de(danger: Vector2i) -> bool:
+	var mieux := Vector2i.ZERO
+	var plus_loin := Vector2(case - danger).length()
+	for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		var distance := Vector2(case + d - danger).length()
+		if distance > plus_loin and Vector2(case + d - maison).length() <= LAISSE and zone.est_libre(case + d, self):
+			mieux = d
+			plus_loin = distance
+	if mieux == Vector2i.ZERO:
+		regard = _direction_vers(danger)
+		return false
+	return tenter_pas(mieux)
+
+
+# Les autres monstres de la même sorte, visibles et pas en combat, à cette distance au plus.
+func _semblables(portee: float) -> Array:
+	var liste := []
+	for m in zone.get_children():
+		if m is MonstreCarte and m != self and m.groupe[0] == groupe[0] and not m.etat in ["vaincu", "combat"] and Vector2(m.case - case).length() <= portee:
+			liste.append(m)
+	return liste
 
 
 # La vitesse quand il poursuit : selon sa vitesse de combat (slime ~ 92, loup ~ 116, chauve-souris ~ 124 pixels/s).
@@ -218,26 +280,75 @@ static func vue_degagee(z: Zone, depuis: Vector2i, cible: Vector2i) -> bool:
 	return true
 
 
+# Vrai s'il voit le héros, là, maintenant. Dans les hautes herbes, seulement de tout près.
+func voit_le_heros(h: Personnage) -> bool:
+	if not voit(zone, case, regard, h.case):               # (D'abord le plus rapide à vérifier.)
+		return false
+	return Vector2(h.case - case).length() <= PORTEE_HERBES or not _dans_les_herbes(h.case)
+
+
+# Vrai si cette case est dans des hautes herbes (hautes_herbes.gd).
+func _dans_les_herbes(c: Vector2i) -> bool:
+	return zone.get_children().any(func(n): return n is HautesHerbes and n.cases.has(c))
+
+
 # Regarde le héros : le voit-il (« ! », il poursuit) ? L'entend-il courir ? L'a-t-il perdu (« ? ») ?
 func _regarder_le_heros(h: Personnage) -> void:
 	var distance := Vector2(h.case - case).length()
 	match etat:
 		"errer", "retour":
-			if distance <= PORTEE_OUIE and Pnj.heros_court(h) and not voit(zone, case, regard, h.case):   # Il l'entend courir :
+			if distance <= PORTEE_OUIE and Pnj.heros_court(h) and not voit_le_heros(h):   # Il l'entend courir :
 				regard = _direction_vers(h.case)           #   il se retourne.
-			if voit(zone, case, regard, h.case):           # Il le VOIT :
+			if voit_le_heros(h):                           # Il le VOIT :
+				_reagir()
+		"fuir":
+			if distance > PORTEE_ABANDON:                  # Assez loin : il se calme et rentre.
+				etat = "retour"
+		"prevenir":
+			if not is_instance_valid(allie) or allie.etat in ["vaincu", "combat"]:   # Plus personne à prévenir : il se bat.
+				alerter()
+			elif Vector2(allie.case - case).length() <= 2.0:   # Il l'a rejoint : les deux attaquent.
+				allie.alerter()
 				alerter()
 		"poursuivre":
-			if distance > PORTEE_ABANDON or Vector2(case - maison).length() > LAISSE:   # Trop loin :
+			var cache := distance > PORTEE_HERBES * 2.0 and _dans_les_herbes(h.case)   # Le héros s'est caché dans les herbes.
+			if cache or distance > PORTEE_ABANDON or Vector2(case - maison).length() > LAISSE:   # Perdu de vue, ou trop loin :
 				etat = "retour"                            #   il abandonne et rentre.
 				_bulle("?", 1.2)
 
 
-# Il a vu le héros : « ! » et poursuite.
+# Il vient de voir le héros : selon son caractère, il s'enfuit, va prévenir les siens, ou attaque.
+func _reagir() -> void:
+	var f := DonneesMonstres.fiche(groupe[0])
+	if not f.get("boss", false) and Progression.niveau - int(f.get("niveau", 1)) >= ECART_FUITE:   # Le héros est bien trop fort :
+		_s_affoler("fuir")
+		return
+	if f.get("caractere", "") == "guetteur" and groupe.size() == 1:   # Un gobelin seul : va-t-il chercher de l'aide ?
+		var proches := _semblables(PORTEE_GUETTEUR)
+		proches.sort_custom(func(a, b): return Vector2(a.case - case).length() < Vector2(b.case - case).length())
+		if not proches.is_empty():
+			allie = proches[0]                             # Le plus proche des siens.
+			_s_affoler("prevenir")
+			return
+	alerter()
+
+
+# « ! » et il part en courant, sans attaquer.
+func _s_affoler(nouvel_etat: String) -> void:
+	etat = nouvel_etat
+	_bulle("!", 1.0)
+	Sons.jouer_effet("emote_exclamation", 0.8)
+
+
+# Il attaque : « ! » et poursuite. En meute, les loups proches arrivent aussi.
 func alerter() -> void:
 	if etat == "poursuivre":
 		return
 	etat = "poursuivre"
+	if DonneesMonstres.fiche(groupe[0]).get("caractere", "") == "meute":
+		for m: MonstreCarte in _semblables(PORTEE_APPEL):
+			if m.etat in ["errer", "retour"]:
+				m.alerter()
 	_bulle("!", 1.0)                                       # Le « ! » juste au-dessus de sa tête.
 	Sons.jouer_effet("emote_exclamation", 0.8)             # (Le petit « bong » de la surprise.)
 
@@ -299,7 +410,7 @@ func attaque_du_heros(h: Personnage) -> void:
 
 # Le combat commence : qui a l'avantage, puis l'écran de combat.
 func engager(qui: String, h: Personnage) -> void:
-	dernier_contact = type_de_contact(qui, case, regard, etat == "poursuivre", h.case, h.regard)
+	dernier_contact = type_de_contact(qui, case, regard, etat in ["poursuivre", "fuir", "prevenir"], h.case, h.regard)
 	etat = "combat"
 	if not auto:                                           # (Tests : on s'arrête là.)
 		return
@@ -314,18 +425,43 @@ func engager(qui: String, h: Personnage) -> void:
 # Le combat lui-même (fonction « static » : elle continue même si le monstre disparaît pendant le combat).
 static func _combat(monde: Monde, monstre: MonstreCarte, ids: Array, contact: String) -> void:
 	var opts := {"avantage": contact}                      # Avantage, désavantage ou normal.
-	if monstre.pv < monstre.pv_max and not monstre.pv_groupe.is_empty():   # Monstre déjà blessé sur la carte :
-		opts["pv_ennemis"] = monstre.pv_groupe.duplicate() #   reprend le combat avec ses PV restants.
+	var tous: Array = [monstre] + monstre.renforts()       # Lui, et ses alliés tout près.
+	var pv_depart := []
+	ids = []
+	for m: MonstreCarte in tous:                           # Les ennemis du combat, dans l'ordre, avec leurs PV restants.
+		m.etat = "combat"
+		ids.append_array(m.groupe.slice(0, 3))
+		pv_depart.append_array(m.pv_groupe)
+	if tous.any(func(m): return m.pv < m.pv_max):          # L'un d'eux est déjà blessé :
+		opts["pv_ennemis"] = pv_depart                     #   le combat reprend avec les PV restants.
 	if contact == "avantage":
 		opts["intro"] = "Attaque surprise ! Vous frappez le premier."
 	elif contact == "desavantage":
 		opts["intro"] = "Pris par surprise ! Les monstres attaquent les premiers."
+	elif tous.size() > 1:
+		opts["intro"] = "Ils arrivent à plusieurs !"
 	if ids.any(func(i): return DonneesMonstres.est_boss(i)):   # Un boss : pas de fuite.
 		opts["fuite_possible"] = false
 	var fin: String = await EcranCombat.lancer(monde, ids, opts)
-	if not is_instance_valid(monstre):                     # (Défaite : la carte a changé, le monstre n'existe plus.)
-		return
-	monstre.apres_combat(fin, opts.get("pv_fin_ennemis", []))   # Transmet les PV restants de la fin du combat.
+	var pv_fin: Array = opts.get("pv_fin_ennemis", [])
+	var debut := 0
+	for m in tous:                                         # Chacun reprend SA part des PV de la fin du combat.
+		if not is_instance_valid(m):                       # (Défaite : la carte a changé, les monstres n'existent plus.)
+			return
+		var nb: int = m.groupe.slice(0, 3).size()
+		m.apres_combat(fin, pv_fin.slice(debut, debut + nb))
+		debut += nb
+
+
+# Les alliés qui rejoignent le combat : de la même sorte, tout près, en poursuite aussi ; 3 ennemis au plus en tout.
+func renforts() -> Array:
+	var liste := []
+	var nb := groupe.size()
+	for m: MonstreCarte in _semblables(PORTEE_RENFORT):
+		if m.etat == "poursuivre" and nb + m.groupe.size() <= 3:
+			liste.append(m)
+			nb += m.groupe.size()
+	return liste
 
 
 # Après le combat : victoire → il disparaît ; fuite → étourdi ; défaite → il rentre chez lui.

@@ -172,8 +172,7 @@ func interagir() -> bool:
 		if cible.sur_action.is_valid():                       # Un objet qui a sa propre fonction (ex : « Taille du texte ») :
 			cible.sur_action.call()                           #   on l'appelle.
 		elif cible.action == "dormir":                        # Un lit : on propose de dormir.
-			monde.dialogue.ouvrir(["Dormir jusqu'au matin ?"], "", ["Oui", "Non"])
-			monde.dialogue.choisi.connect(func(i): if i == 0: monde.dormir(), CONNECT_ONE_SHOT)
+			monde.dormir()                                    #   il choisit l'heure du réveil (ecran_sommeil.gd).
 		else:
 			monde.dialogue.ouvrir([cible.texte()])            # Panneau, bibliothèque, cheminée... : un petit texte.
 	elif cible is Maison:

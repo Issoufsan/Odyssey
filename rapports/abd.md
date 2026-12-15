@@ -4,7 +4,8 @@
 <!-- reponses:5 (compteur de l'équipe, ne pas modifier) -->
 ## 🎯 Ce que tu dois tester
 
-**Nouveau dans cette version (version du 14/12) :**
+**Nouveau dans cette version (version du 15/12) :**
+- les monstres ont chacun leur caractère, et on peut dormir jusqu'à l'heure voulue. Dis ce qui te semble trop facile, trop dur ou bizarre.
 - les bulles au-dessus des personnages (cœur, colère, sommeil, « ! » et « ? » de quête) sont maintenant dans une petite bulle blanche.
 
 🗺️ **Toutes les zones sont libres** : teste ce que tu veux, dans l'ordre que tu veux. La liste, avec « comment tester », est dans le site `EQUIPE`.

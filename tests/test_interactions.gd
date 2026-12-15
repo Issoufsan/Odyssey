@@ -153,7 +153,7 @@ func test_regarder_un_objet() -> void:
 	verifier("livres" in monde.dialogue.texte.text, "Mauvais texte : " + monde.dialogue.texte.text)
 
 
-# Le lit : « Dormir ? » Oui → on se réveille à 7 h ; Non → rien ne change.
+# Le lit : on choisit l'heure du réveil, le temps passe, la vie revient, un rêve puis le résumé ; Échap : rien ne change.
 func test_dormir() -> void:
 	var monde: Monde = await _interieur_test()
 	var h := monde.heros
@@ -163,16 +163,50 @@ func test_dormir() -> void:
 	h.entrer_dans(monde.zone, a_cote, Vector2i.RIGHT)
 	Horloge.regler(22.0)
 	var jour := Horloge.jour
+	EcranSommeil.rapidite = 20.0                               # (Les images passent vite pendant le test.)
+	EtatHeros.pv = 1
 	verifier(h.interagir(), "E ne fait rien face au lit")
+	var ecran := arbre().get_first_node_in_group("ecran_sommeil") as EcranSommeil
+	verifier(ecran != null and monde.heros_bloque(), "L'écran de sommeil doit s'ouvrir et bloquer le héros")
+	ecran.heure_choisie.emit(-1)                               # Échap : on ne dort pas.
 	await arbre().process_frame
-	await _attendre(func(): return monde.dialogue.ligne_choix.visible)
-	egal(monde.dialogue.ligne_choix.get_child_count(), 2, "Pas de choix Oui / Non")
-	monde.dialogue.avancer()                                   # E sur « Oui » (choisi au départ).
-	await _attendre(func(): return not monde.en_voyage and monde.dialogue.ouverte, 5.0)
-	verifier(absf(Horloge.heure - 7.0) < 0.1, "On ne se réveille pas à 7 h (heure : %.2f)" % Horloge.heure)
+	verifier(not monde.en_voyage and absf(Horloge.heure - 22.0) < 0.1, "Annuler ne doit rien changer")
+	await arbre().process_frame
+	h.interagir()
+	ecran = arbre().get_first_node_in_group("ecran_sommeil") as EcranSommeil
+	egal(ecran.heure, 7, "L'heure proposée au départ")
+	ecran.changer(1)
+	ecran.changer(1)                                           # 9 h.
+	verifier("11 heures" in ecran.detail.text, "De 22 h à 9 h : 11 heures de sommeil (%s)" % ecran.detail.text)
+	ecran.heure_choisie.emit(ecran.heure)
+	var etapes := {}                                           # Les étapes vues.
+	await _attendre(func():
+		if is_instance_valid(ecran):
+			etapes[ecran.etape] = ecran.detail.text
+		return not monde.en_voyage, 8.0)
+	verifier(not monde.en_voyage, "Le héros ne se réveille jamais")
+	verifier(absf(Horloge.heure - 9.0) < 0.1, "On ne se réveille pas à 9 h (heure : %.2f)" % Horloge.heure)
 	egal(Horloge.jour, jour + 1, "Le jour ne change pas après la nuit")
+	egal(EtatHeros.pv, EtatHeros.pv_max(), "Dormir doit rendre toute la vie")
+	verifier(etapes.has("ciel") and etapes.has("reve") and etapes.has("resume"), "Étapes vues : %s" % str(etapes.keys()))
+	verifier("Vie" in etapes.get("resume", ""), "Le résumé doit donner la vie")
+	EcranSommeil.rapidite = 1.0
 	Horloge.regler(8.0)
 
+
+# Les rêves : une seule fois chacun, après leur moment de l'histoire, jamais pendant une sieste ; phrases courtes.
+func test_reves() -> void:
+	var zone := creer_zone()
+	Dialogues.drapeaux.clear()
+	egal(Reves.de_la_nuit(zone, 9.0), [], "Sans drapeau d'histoire : pas de rêve")
+	Dialogues.drapeaux["prologue_3"] = true
+	egal(Reves.de_la_nuit(zone, 2.0), [], "Une sieste : pas de rêve")
+	egal(Reves.de_la_nuit(zone, 9.0), Reves.LISTE[0]["phrases"], "La 1re nuit après la scène : son rêve")
+	egal(Reves.de_la_nuit(zone, 9.0), [], "Un rêve ne revient pas")
+	for r in Reves.LISTE:
+		for p in r["phrases"]:
+			verifier(p.length() <= 60, "Phrase trop longue : " + p)
+	Dialogues.drapeaux.clear()
 
 # Le « E » apparaît seulement face à quelque chose d'utilisable.
 func test_indice_e() -> void:

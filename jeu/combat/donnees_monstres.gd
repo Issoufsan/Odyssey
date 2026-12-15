@@ -52,7 +52,7 @@ const FICHES := {
 		"butin": [["soie_araignee", 50, 2]],
 		"attaques": [["Morsure venimeuse", Elements.NEUTRE, 6, 90, 10, "poison", 30], ["Toile épineuse", Elements.PLANTE, 5, 85, 5]]},
 	"loup": {"nom": "Loup", "niveau": 3, "pv": 26, "force": 6, "defense": 3, "esprit": 4, "resistance": 3, "vitesse": 9,
-		"element": Elements.TENEBRES, "xp": 12, "pieces": [2, 5], "dessin": "loup",
+		"element": Elements.TENEBRES, "xp": 12, "pieces": [2, 5], "dessin": "loup", "caractere": "meute",
 		"butin": [["croc_loup", 40, 1], ["fourrure_loup", 25, 1]],
 		"attaques": [["Morsure", Elements.NEUTRE, 6, 90, 15], ["Croc d'ombre", Elements.TENEBRES, 5, 85, 10]]},
 	"sanglier": {"nom": "Sanglier", "niveau": 4, "pv": 44, "force": 8, "defense": 6, "esprit": 2, "resistance": 3, "vitesse": 4,
@@ -60,7 +60,7 @@ const FICHES := {
 		"butin": [["viande_crue", 60, 1], ["defense_sanglier", 20, 1]],
 		"attaques": [["Charge", Elements.NEUTRE, 8, 85, 15], ["Coup de boutoir", Elements.TERRE, 6, 90, 5]]},
 	"gobelin": {"nom": "Gobelin", "niveau": 4, "pv": 32, "force": 7, "defense": 4, "esprit": 4, "resistance": 3, "vitesse": 6,
-		"element": Elements.PLANTE, "xp": 14, "pieces": [4, 9], "dessin": "gobelin",
+		"element": Elements.PLANTE, "xp": 14, "pieces": [4, 9], "dessin": "gobelin", "caractere": "guetteur",
 		"butin": [["dague_rouillee", 10, 1], ["pain", 15, 1], ["potion_soin", 8, 1]],
 		"attaques": [["Coup de lance", Elements.NEUTRE, 7, 90, 10], ["Jet de ronces", Elements.PLANTE, 5, 85, 5, "poison", 35]]},
 	# --------------------------------------------------------------- LA CRYPTE DES RACINES
@@ -77,7 +77,7 @@ const FICHES := {
 	# --------------------------------------------------------------- L'ARÈNE D'ENTRAÎNEMENT (bac à sable)
 	"chef_gobelin": {"nom": "Chef gobelin", "niveau": 6, "pv": 75, "force": 7, "defense": 6, "esprit": 6, "resistance": 4, "vitesse": 5,
 		"element": Elements.PLANTE, "xp": 40, "pieces": [25, 35], "dessin": "gobelin", "taille": 1.3,
-		"teinte": Color(1.0, 0.75, 0.65), "boss": true,
+		"teinte": Color(1.0, 0.75, 0.65), "boss": true, "nocturne": true,
 		"butin": [["potion_soin", 50, 1]],
 		"attaques": [["Grand coup", Elements.NEUTRE, 12, 85, 10], ["Racines", Elements.PLANTE, 9, 90, 5, "poison", 40]]},
 }

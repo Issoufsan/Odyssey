@@ -15,10 +15,11 @@
   {
     "site": "equipe",
     "urgence": 4,
-    "nombre": 3,
-    "texte": "réponse(s) de Claude à lire",
+    "nombre": 6,
+    "texte": "ticket(s) : réponse à lire ou correction à vérifier",
     "lien": "https://claude.ai/artifact/E5tYeLGVPT1y38VLJR1Vzs#mesrapports",
     "details": [
+      "À vérifier : journal (#12), dormir (#23), ennemis (#31)",
       "Coffre (#33), menu du sac (#34), ponts (#36)"
     ]
   }

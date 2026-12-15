@@ -4,7 +4,8 @@
 <!-- reponses:4 (compteur de l'équipe, ne pas modifier) -->
 ## 🎯 Ce que tu dois tester
 
-**Nouveau dans cette version (version du 14/12) :**
+**Nouveau dans cette version (version du 15/12) :**
+- les monstres ont chacun leur caractère, et on peut dormir jusqu'à l'heure voulue. Dis ce qui te semble trop facile, trop dur ou bizarre.
 - les bulles au-dessus des personnages (cœur, colère, sommeil, « ! » et « ? » de quête) sont maintenant dans une petite bulle blanche.
 
 🔑 **Chef d'équipe** : Peut fermer les bugs des autres, Plus de 3 zones, Nouvelle version même sans rapport.

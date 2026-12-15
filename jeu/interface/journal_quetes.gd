@@ -2,14 +2,16 @@
 # (assorti au sac : fond sombre, bord doré, texte clair).
 #
 #   ┌──────────── ✦ Journal de quêtes ✦ ────────────┐
-#   │  [En cours (2)]   Terminées (1)    1 / 3       │   <- les deux onglets, et combien sont terminées
+#   │  [En cours (2)]   Terminées (1)    1 / 3       │   <- les onglets, et combien sont terminées
+#   │  ▾ Valcreux       ▬▬▬─────  1 / 3             │   <- en-tête de lieu (cliquable / E pour replier)
 #   │ ┌────────────────────────────────────────────┐ │
 #   │ │ Le chapeau de Léna                         │ │   <- chaque quête : titre (encre dorée),
 #   │ │ Donnée par : Maître Aldren                 │ │      qui l'a donnée,
 #   │ │ Objectif : Retourne voir Léna...           │ │      l'objectif actuel,
 #   │ │ Récompense : 10 pièces                     │ │      la récompense (seulement si elle a été annoncée)
 #   │ └────────────────────────────────────────────┘ │
-#   │  ← → : onglet · ↑ ↓ : choisir · J : fermer      │
+#   │  ? ? ?                                         │   <- lieu jamais visité (une seule ligne)
+#   │  ← → : onglet · ↑ ↓ : choisir · E : replier    │
 #   └────────────────────────────────────────────────┘
 # Le jeu est EN PAUSE pendant que le journal est ouvert. La souris : clic sur un onglet, molette pour défiler.
 # Les quêtes viennent de jeu/systemes/quetes.gd.
@@ -45,9 +47,13 @@ var filtre_lieu := ""              # Onglet « Liens » : seulement les personna
 var compteur: Label                # « 1 / 3 » (terminées / connues).
 var defile: ScrollContainer        # La liste défile si elle est longue.
 var liste: VBoxContainer           # Les quêtes.
-var vide: Label                    # « Aucune quête en cours... ».
+var vide_cadre: PanelContainer     # Le cadre du texte quand l'onglet est vide.
+var vide: Label                    # « Rien en cours... ».
 var pied: Label                    # L'aide en bas.
 var fiches: Array = []             # Les cadres des quêtes affichées (dans l'ordre).
+var entetes_lieux: Array = []      # Les en-têtes des lieux affichés.
+var lieux_replies := {}            # Nom du lieu -> vrai s'il est replié.
+var _dernier_lieu := ""            # Dernier lieu replié (pour pouvoir le déplier si plus rien n'est visible).
 
 
 # Ouvre le journal (un seul à la fois, et pas par-dessus une autre fenêtre).
@@ -115,12 +121,15 @@ func _ready() -> void:
 	liste.add_theme_constant_override("separation", 6)
 	liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	defile.add_child(liste)
+	vide_cadre = PanelContainer.new()                            # Un cadre discret quand il n'y a aucune quête.
+	vide_cadre.add_theme_stylebox_override("panel", _style(FOND_FICHE, BORD_DISCRET, 1, 7))
 	vide = _label(TEXTE_PALE)                                    # Le texte quand la liste est vide.
 	vide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vide.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	liste.add_child(vide)
+	vide_cadre.add_child(vide)
+	liste.add_child(vide_cadre)
 	pied = _label(TEXTE_PALE)                                    # L'aide.
-	pied.text = "← → : onglet  ·  ↑ ↓ : choisir  ·  J ou Échap : fermer"
+	pied.text = "← → : onglet  ·  ↑ ↓ : choisir  ·  E : replier  ·  J ou Échap : fermer"
 	pied.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pied.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	colonne.add_child(pied)
@@ -161,11 +170,22 @@ func appliquer_taille() -> void:
 
 # ------------------------------------------------------------------ CONTENU
 
-# Ce que montre l'onglet : les quêtes (en cours / terminées), ou les noms des personnages rencontrés (« Liens »).
+# Les quêtes d'une liste qui appartiennent à ce lieu.
+func _quetes_du_lieu(nom_lieu: String, base: Array) -> Array:
+	return base.filter(func(id): return str(Quetes.fiche(id).get("lieu", "Valcreux")) == nom_lieu)
+
+
+# Ce que montre l'onglet : les quêtes visibles (en cours / terminées, par lieu non replié), ou les noms des personnages (« Liens »).
 func quetes_montrees() -> Array:
 	if onglet == LIENS:
 		return Amitie.connus_tries(filtre_lieu)                  # Les personnages rencontrés : les plus proches en haut, filtrés par lieu.
-	return Quetes.en_cours() if onglet == EN_COURS else Quetes.terminees()
+	var base := Quetes.en_cours() if onglet == EN_COURS else Quetes.terminees()
+	var visibles := []                                           # Seulement les quêtes des lieux dépliés.
+	for lieu in Quetes.lieux():
+		if not lieu["visite"] or lieux_replies.get(lieu["nom"], false):
+			continue
+		visibles.append_array(_quetes_du_lieu(lieu["nom"], base))
+	return visibles
 
 
 # Refait la liste des quêtes de l'onglet.
@@ -175,6 +195,9 @@ func remplir() -> void:
 	for f in fiches:                                             # Les anciennes fiches s'en vont.
 		f.queue_free()
 	fiches.clear()
+	for e in entetes_lieux:                                      # Les anciens en-têtes de lieux aussi.
+		e.queue_free()
+	entetes_lieux.clear()
 	var ids := quetes_montrees()
 	var nb_cours := Quetes.en_cours().size()
 	var nb_fini := Quetes.terminees().size()
@@ -186,20 +209,71 @@ func remplir() -> void:
 	onglet_fini.text = ("▸ " if onglet == TERMINEES else "") + onglet_fini.text
 	onglet_liens.text = ("▸ " if onglet == LIENS else "") + "Liens (%d)" % Amitie.connus().size()   # 3e onglet.
 	onglet_liens.add_theme_color_override("font_color", OR if onglet == LIENS else TEXTE_PALE)
-	compteur.text = "Terminées : %d / %d" % [nb_fini, nb_cours + nb_fini]   # ... et le compteur (« 12 / 40 » plus tard).
-	vide.visible = ids.is_empty()                                # Rien à montrer :
-	vide.text = "Aucune quête en cours. Parle aux villageois qui ont un « ! » doré au-dessus de la tête." if onglet == EN_COURS else "Aucune quête terminée pour l'instant."
-	if onglet == LIENS:
-		vide.text = "Tu n'as encore parlé à personne."
-	if onglet == LIENS:                                          # Dans « Liens », le compteur dit le filtre :
-		compteur.text = "Lieu : %s   (E : changer)" % (filtre_lieu if filtre_lieu != "" else "partout")
-		if filtre_lieu != "" and ids.is_empty():
-			vide.text = "Personne rencontré ici."
+	compteur.text = "Terminées : %d / %d" % [nb_fini, Quetes.lieux().reduce(func(somme, l): return somme + l["total"], 0)]   # ... et le compteur (le total des lieux affichés).
 	choix = clampi(choix, 0, maxi(0, ids.size() - 1))
-	for i in ids.size():                                         # Une fiche par quête (ou par personnage).
-		var f := _fiche_lien(ids[i], i == choix) if onglet == LIENS else _fiche(ids[i], i == choix)
-		liste.add_child(f)
-		fiches.append(f)
+	if onglet == LIENS:                                          # Onglet « Liens » : inchangé.
+		compteur.text = "Lieu : %s   (E : changer)" % (filtre_lieu if filtre_lieu != "" else "partout")
+		vide_cadre.visible = ids.is_empty()
+		vide.text = "Personne rencontré ici." if filtre_lieu != "" else "Tu n'as encore parlé à personne."
+		for i in ids.size():
+			var f := _fiche_lien(ids[i], i == choix)
+			liste.add_child(f)
+			fiches.append(f)
+		liste.move_child(vide_cadre, -1)
+		return
+	var base := Quetes.en_cours() if onglet == EN_COURS else Quetes.terminees()
+	var index_fiche := 0                                         # Rang parmi les fiches visibles.
+	for lieu in Quetes.lieux():                                  # Une ligne d'en-tête par lieu, puis ses quêtes.
+		var entete := _entete_lieu(lieu)
+		liste.add_child(entete)
+		entetes_lieux.append(entete)
+		if lieu["visite"] and not lieux_replies.get(lieu["nom"], false):
+			for id in _quetes_du_lieu(lieu["nom"], base):
+				var f := _fiche(id, index_fiche == choix)
+				liste.add_child(f)
+				fiches.append(f)
+				index_fiche += 1
+	vide_cadre.visible = base.is_empty()                         # Aucune quête dans l'onglet : cadre court sous les lieux.
+	vide.text = "Rien en cours. Cherche un villageois avec un « ! » au-dessus de la tête." if onglet == EN_COURS else "Aucune quête terminée."
+	liste.move_child(vide_cadre, -1)
+
+
+# L'en-tête d'un lieu : flèche (▾ / ▸), nom doré, barre fine et compteur « 1 / 3 » (ou « ? ? ? » si jamais visité).
+func _entete_lieu(lieu: Dictionary) -> HBoxContainer:
+	var ligne := HBoxContainer.new()
+	ligne.add_theme_constant_override("separation", 8)
+	if not lieu["visite"]:                                       # Lieu jamais visité : juste « ? ? ? », sans chiffre.
+		var inconnu := _label(TEXTE_PALE)
+		inconnu.text = "? ? ?"
+		inconnu.add_theme_font_size_override("font_size", Reglages.police(10))
+		ligne.add_child(inconnu)
+		return ligne
+	var nom_lieu: String = lieu["nom"]
+	var replie: bool = lieux_replies.get(nom_lieu, false)
+	ligne.mouse_filter = Control.MOUSE_FILTER_STOP               # Clic sur l'en-tête : replie ou déplie.
+	ligne.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: basculer_lieu(nom_lieu))
+	var nom := _label(OR)                                        # Nom du lieu (doré), avec ▾ ou ▸.
+	nom.text = ("▸ " if replie else "▾ ") + nom_lieu
+	nom.add_theme_font_size_override("font_size", Reglages.police(10))
+	ligne.add_child(nom)
+	var barre_fond := ColorRect.new()                            # Barre fine remplie selon terminées / total.
+	barre_fond.color = BORD_DISCRET
+	barre_fond.custom_minimum_size = Vector2(70, 5)
+	barre_fond.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	barre_fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var barre_remplie := ColorRect.new()
+	barre_remplie.color = OR
+	barre_remplie.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	var total: int = maxi(1, int(lieu["total"]))
+	barre_remplie.anchor_right = clampf(float(lieu["terminees"]) / float(total), 0.0, 1.0)
+	barre_remplie.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	barre_fond.add_child(barre_remplie)
+	ligne.add_child(barre_fond)
+	var compte := _label(TEXTE_PALE)                             # Compteur « terminées / total ».
+	compte.text = "%d / %d" % [int(lieu["terminees"]), int(lieu["total"])]
+	compte.add_theme_font_size_override("font_size", Reglages.police(9))
+	ligne.add_child(compte)
+	return ligne
 
 
 # La fiche d'une quête : titre (encre dorée), donneur, objectif, récompense annoncée.
@@ -269,6 +343,15 @@ func changer_onglet(nouvel: String) -> void:
 	defile.scroll_vertical = 0
 
 
+# Replie ou déplie un lieu dans les onglets de quêtes.
+func basculer_lieu(nom_lieu: String) -> void:
+	if nom_lieu == "":
+		return
+	lieux_replies[nom_lieu] = not lieux_replies.get(nom_lieu, false)
+	_dernier_lieu = nom_lieu
+	remplir()
+
+
 # Onglet « Liens » : passe au filtre suivant (partout → 1er lieu → 2e lieu... → partout).
 func changer_filtre() -> void:
 	var filtres: Array = [""] + Amitie.lieux_connus()            # "" = partout, puis chaque lieu de rencontre.
@@ -320,9 +403,15 @@ func _input(event: InputEvent) -> void:
 		choisir(-1)
 	elif event.is_action_pressed("bas", true):
 		choisir(1)
-	elif event.is_action_pressed("interagir"):                   # E : dans « Liens », le lieu suivant (sinon rien : le héros ne bouge pas).
+	elif event.is_action_pressed("interagir"):                   # E : dans « Liens », le lieu suivant ; sinon, replie/déplie le lieu de la quête choisie.
 		if onglet == LIENS:
 			changer_filtre()
+		else:
+			var ids := quetes_montrees()
+			if choix >= 0 and choix < ids.size():
+				basculer_lieu(str(Quetes.fiche(ids[choix]).get("lieu", "Valcreux")))
+			elif _dernier_lieu != "" and lieux_replies.get(_dernier_lieu, false):
+				basculer_lieu(_dernier_lieu)                     # Si toutes les quêtes sont cachées, E déplie le dernier lieu.
 	else:
 		return
 	get_viewport().set_input_as_handled()

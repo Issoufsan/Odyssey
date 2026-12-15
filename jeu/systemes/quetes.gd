@@ -99,6 +99,37 @@ static func _triees(ids: Array) -> Array:
 	return ids
 
 
+# Les lieux à afficher dans le journal (dans l'ordre des données) et leurs compteurs.
+# Une quête « Bac à sable » n'est comptée et montrée que si elle est connue.
+static func lieux() -> Array:
+	var par_nom := {}                                            # Nom du lieu -> {nom, visite, terminees, total}.
+	var ordre := []                                              # L'ordre d'apparition dans les données.
+	var connus_amitie := Amitie.lieux_connus()                   # Les lieux où le héros a déjà parlé à quelqu'un.
+	for id in DonneesQuetes.QUETES:                              # On parcourt toutes les quêtes des données.
+		var nom := str(DonneesQuetes.QUETES[id].get("lieu", "Valcreux"))   # Le lieu de cette quête.
+		if nom == "Bac à sable" and not est_connue(id):          # Quête d'essai inconnue : ni comptée, ni montrée.
+			continue
+		if not par_nom.has(nom):                                 # Premier passage sur ce lieu :
+			ordre.append(nom)                                    #   on retient son ordre,
+			var deja := nom == "Valcreux" or nom in connus_amitie   #   visité si départ ou déjà rencontré quelqu'un.
+			par_nom[nom] = {"nom": nom, "visite": deja, "terminees": 0, "total": 0}
+		par_nom[nom]["total"] += 1                               # Une quête de plus dans ce lieu.
+		if est_connue(id):                                       # Une quête connue rend le lieu visité.
+			par_nom[nom]["visite"] = true
+		if est_terminee(id):                                     # Une quête terminée de plus dans ce lieu.
+			par_nom[nom]["terminees"] += 1
+	var resultat := []                                           # Les lieux visités d'abord, puis une seule ligne « ? ? ? ».
+	var a_non_visite := false
+	for nom in ordre:
+		if par_nom[nom]["visite"]:
+			resultat.append(par_nom[nom])
+		else:
+			a_non_visite = true
+	if a_non_visite:                                             # Tous les lieux jamais visités -> une seule ligne.
+		resultat.append({"nom": "? ? ?", "visite": false, "terminees": 0, "total": 0})
+	return resultat
+
+
 # ------------------------------------------------------------------ FAIRE AVANCER
 
 # Commence une quête (à l'étape 0, ou à une autre). Faux si elle était déjà connue (rien ne change).

@@ -4,7 +4,8 @@
 <!-- reponses:8 (compteur de l'équipe, ne pas modifier) -->
 ## 🎯 Ce que tu dois tester
 
-**Nouveau dans cette version (version du 14/12) :**
+**Nouveau dans cette version (version du 15/12) :**
+- les monstres ont chacun leur caractère, et on peut dormir jusqu'à l'heure voulue. Dis ce qui te semble trop facile, trop dur ou bizarre.
 - F4, lance un combat contre un seul monstre → le héros et le monstre sont face à face, à la même hauteur (ton point #1 : ton avis compte).
 - les bulles au-dessus des personnages (cœur, colère, sommeil, « ! » et « ? » de quête) sont maintenant dans une petite bulle blanche.
 - parle à un PNJ → la barre rapide (cases 1 à 4) disparaît pendant le dialogue, puis revient. En combat, le héros regarde l'ennemi.

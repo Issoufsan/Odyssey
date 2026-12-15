@@ -233,6 +233,46 @@ func test_journal() -> void:
 	_remettre()
 
 
+# Le journal rangé par lieu : compteur à 0 au départ, après une quête terminée, lieu affiché même vide, repli avec E.
+func test_journal_par_lieu() -> void:
+	_remettre()
+	var lieux_depart := Quetes.lieux()                         # Au départ : seul Valcreux est montré (Bac à sable inconnu).
+	egal(lieux_depart.size(), 1, "Au départ : un seul lieu affiché (Valcreux)")
+	egal(lieux_depart[0]["nom"], "Valcreux", "Le lieu de départ est Valcreux")
+	egal(lieux_depart[0]["terminees"], 0, "Compteur à 0 au départ")
+	egal(lieux_depart[0]["total"], 1, "Une quête à Valcreux")
+	var j := JournalQuetes.ouvrir(lanceur)
+	await arbre().process_frame
+	egal(j.entetes_lieux.size(), 1, "Un en-tête de lieu affiché même sans quête")
+	var texte_entete := _textes(j.entetes_lieux[0])
+	verifier("Valcreux" in texte_entete and "0 / 1" in texte_entete, "En-tête au départ : Valcreux 0 / 1 (%s)" % texte_entete)
+	verifier(j.vide_cadre.visible, "Aucune quête en cours : le cadre court est visible")
+	verifier("Rien en cours." in j.vide.text and not ("Aucune" in j.vide.text), "Message court quand rien en cours (%s)" % j.vide.text)
+	j.changer_onglet(JournalQuetes.TERMINEES)
+	egal(j.vide.text, "Aucune quête terminée.", "Message court quand aucune quête terminée")
+	Quetes.terminer("chapeau_lena")                            # On termine la quête de Valcreux.
+	j.changer_onglet(JournalQuetes.EN_COURS)
+	egal(j.entetes_lieux.size(), 1, "Valcreux reste affiché dans « En cours » même sans quête en cours")
+	texte_entete = _textes(j.entetes_lieux[0])
+	verifier("1 / 1" in texte_entete, "Compteur après une quête terminée : 1 / 1 (%s)" % texte_entete)
+	Quetes.ajouter("essai_gateau")                             # Une quête d'essai connue : Bac à sable apparaît.
+	egal(j.entetes_lieux.size(), 2, "Bac à sable apparaît quand sa quête est connue")
+	egal(j.fiches.size(), 1, "Une quête visible (essai_gateau)")
+	var appui_e := InputEventAction.new()                      # E : replie le lieu de la quête choisie (Bac à sable).
+	appui_e.action = "interagir"
+	appui_e.pressed = true
+	j._input(appui_e)
+	verifier(j.lieux_replies.get("Bac à sable", false), "E replie le lieu de la quête choisie")
+	egal(j.fiches.size(), 0, "Lieu replié : sa quête est cachée")
+	verifier("▸ Bac à sable" in _textes(j.entetes_lieux[1]), "Flèche ▸ devant le lieu replié")
+	j._input(appui_e)                                          # E de nouveau : déplie le lieu.
+	verifier(not j.lieux_replies.get("Bac à sable", false), "E déplie le lieu")
+	egal(j.fiches.size(), 1, "Lieu déplié : sa quête revient")
+	verifier("▾ Bac à sable" in _textes(j.entetes_lieux[1]), "Flèche ▾ devant le lieu déplié")
+	j.fermer()
+	_remettre()
+
+
 # Tous les textes d'une fiche du journal, mis bout à bout.
 func _textes(n: Node) -> String:
 	var t := ""

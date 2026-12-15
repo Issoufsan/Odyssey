@@ -192,20 +192,29 @@ func montrer_bandeau(texte: String) -> void:
 	bandeau.visible = texte != "" and not (dialogue and dialogue.ouverte)
 
 
-# Dormir : fondu au noir, l'horloge avance jusqu'à 7 h du matin, le héros se réveille.
+# Dormir (E sur un lit) : choisir l'heure du réveil, la nuit passe, un rêve certaines nuits, puis le résumé (ecran_sommeil.gd).
 func dormir() -> void:
 	if en_voyage:
 		return
 	en_voyage = true                                       # (Le héros ne bouge plus pendant ce temps.)
+	var ecran := EcranSommeil.ouvrir(self)
+	var reveil: int = await ecran.choisir_heure()
+	if reveil < 0:                                         # Annulé : rien ne change.
+		ecran.queue_free()
+		en_voyage = false
+		return
+	var depart := Horloge.heure                            # L'heure du coucher, et combien de temps il dort.
+	var heures := EcranSommeil.heures_jusqu_a(reveil)
 	await _fondu(1.0)
-	var attente := 7.0 - Horloge.heure                     # Jusqu'à 7 h...
-	if attente <= 0.0:
-		attente += 24.0                                    # ... du lendemain si 7 h est déjà passée.
-	Horloge.avancer(attente)
-	EtatHeros.soigner_tout()                               # Une nuit de sommeil rend tous les cœurs.
+	Horloge.avancer(heures)
+	EtatHeros.soigner_tout()                               # Dormir rend toute la vie et les PM.
 	_maj_lumiere()
 	_allumer_eclairages(Horloge.est_nuit())
-	await get_tree().create_timer(0.6).timeout
+	await ecran.montrer_ciel(depart, heures)
+	var reve := Reves.de_la_nuit(zone, heures)             # Certaines nuits seulement.
+	if not reve.is_empty():
+		await ecran.montrer_reve(reve)
+	await ecran.montrer_resume()
+	ecran.queue_free()
 	await _fondu(0.0)
 	en_voyage = false
-	dialogue.ouvrir(["Tu te réveilles reposé. Le soleil se lève sur Valcreux."])

@@ -2,6 +2,11 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **15/12 — testeurs en pause** (demande d'Issouf : aucun testeur actif) : l'automatique, qui ne coûte rien, continue (scripts, sites, version stable, pour son compte testeur sur Ubuntu) ; plus aucun texte écrit à la main pour eux.
+- **15/12 — réglages des ennemis, du sommeil et du journal (choisis par Claude, à ajuster après l'essai d'Issouf)** :
+  - **Ennemis** (`monstre_carte.gd`) : un loup prévient ceux à 8 cases ; un gobelin seul court vers un autre gobelin jusqu'à 14 cases ; un monstre s'enfuit si le héros a 3 niveaux de plus que lui (jamais un boss) ; un allié à 3 cases ou moins rejoint le combat (3 ennemis au plus) ; dans les hautes herbes, on n'est vu qu'à une case.
+  - **Dormir** (`ecran_sommeil.gd`, `reves.gd`) : 7 h proposé, toute heure possible ; un rêve par scène du prologue, une seule fois, jamais pendant une sieste (moins de 4 h). Au bac à sable : un rêve à chaque nuit.
+  - **Journal** : E replie ou déplie un lieu ; un lieu jamais visité s'écrit « ? ? ? ».
 - **15/12 — compte testeur d'Issouf = chef d'équipe, toujours invisible**, avec les 3 droits (`fermer`, `zones+`, `acces`). Écrit dans `DROITS_CACHES` (`fabriquer_equipe.py`), jamais dans TABLEAU_EQUIPE.md que les testeurs lisent. Toute demande de testeur est validée par un admin avant d'être appliquée.
 - **15/12 — « Mes rapports » des testeurs** : type « 📨 Demande à l'équipe » ; un mauvais dossier, une copie sans Git ou une ancienne copie est refusé ; bouton « Choisir un autre dossier » toujours visible. Essai automatique dans `verifier_pages.py`.
 - **15/12 — choix d'Issouf sur les 6 maquettes** :

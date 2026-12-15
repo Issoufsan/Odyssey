@@ -2,6 +2,7 @@
 #
 # CE QU'ON PEUT METTRE DANS UNE QUÊTE :
 #   "titre"      : le titre dans le journal (« Le chapeau de Léna »).
+#   "lieu"       : le lieu de la quête dans le journal (« Valcreux », « Bac à sable »...).
 #   "donneur"    : qui l'a donnée (nom affiché du villageois).
 #   "recompense" : (facultatif) la récompense ANNONCÉE, écrite dans le journal (« 10 pièces »). Absente : rien d'écrit.
 #   "gain"       : (facultatif) ce qu'on reçoit VRAIMENT à la fin : {"pieces": 10, "amitie": {"Nom": 1}}.
@@ -27,6 +28,7 @@ const QUETES := {
 	# ------------------------------------------------------------ VALCREUX : la petite quête de démonstration
 	"chapeau_lena": {
 		"titre": "Le chapeau de Léna",
+		"lieu": "Valcreux",                                       # Le lieu où se passe la quête.
 		"donneur": "Maître Aldren",
 		"avant": {"Maître Aldren": "mission", "Léna": "plus_tard"},     # Aldren : « ! » doré ; Léna : « ! » gris.
 		"etapes": [
@@ -44,6 +46,7 @@ const QUETES := {
 	# bonus (« apres ») : une réplique et +1 d'amitié, mais ce n'est PAS une étape (ni journal, ni « ? »).
 	"essai_gateau": {
 		"titre": "Un gâteau pour Maëlle",
+		"lieu": "Bac à sable",                                    # Lieu d'essai (montré seulement si la quête est connue).
 		"donneur": "Maëlle",
 		"recompense": "10 pièces",
 		"gain": {"pieces": 10, "amitie": {"Maëlle": 1}},
