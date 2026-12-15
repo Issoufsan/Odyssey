@@ -118,6 +118,10 @@ def fabriquer_miniatures() -> dict:
             im.thumbnail((960, 960) if png.name.startswith("plan_") else (480, 480))   # Les cartes entières en plus grand.
             im.save(cible, "JPEG", quality=78)
         familles.setdefault(famille(png), []).append({"src": "images/" + cible.name, "nom": legende(png.stem)})
+    gardees = {i["src"].split("/")[-1] for images in familles.values() for i in images}   # Les images de la galerie.
+    for vieille in IMAGES.glob("*.jpg"):                 # Une capture disparue : sa miniature ne sert plus, on ne la publie pas.
+        if vieille.name not in gardees:
+            vieille.unlink()
     return familles
 
 
