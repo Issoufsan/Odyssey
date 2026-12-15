@@ -120,7 +120,7 @@ func _coins_de_vie() -> void:
 		_poser(["stele", "croix_tombe", "stele_ancienne", "croix"][i % 4], p.tombes.position + Vector2i(1 + (i % 3) * 3, 1 + (i / 3) * 3))
 	for m in p.maisons:
 		var large: int = STYLES.get(m[0], [4])[0]
-		_poser(["tonneau", "caisses", "jardiniere", "sacs"][(m[1] + m[2]) % 4], Vector2i(m[1] + large, m[2]), 0, true)
+		_poser(["tonneau", "caisse", "jardiniere", "sacs"][(m[1] + m[2]) % 4], Vector2i(m[1] + large, m[2]), 0, true)   # Petit décor au coin de chaque maison.
 		if m[0] == "Forge":                                   # Le feu et l'enclume, devant.
 			_poser("forge", Vector2i(m[1] + large + 2, m[2] - 1), 0, true)
 			_poser("enclume_forge", Vector2i(m[1] + large + 2, m[2] + 1), 0, true)

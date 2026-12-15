@@ -160,24 +160,6 @@ func _verifier_objet_porte(h: Heros, objet: ObjetMobile, quand: String) -> void:
 	verifier(objet.get_parent() == h, "%s : l'objet est dans les bras du héros" % quand)
 
 
-# #35 : le tas de caisses est UN dessin où la caisse du haut est POSÉE sur celles du bas (avant : elle flottait, puis chevauchait les autres).
-# Règle : dans le dessin, un bord du bas (pixel plein sans rien dessous) n'existe qu'au sol, dans les derniers pixels (les pieds).
-func test_tas_de_caisses_pose() -> void:
-	var fiche: Dictionary = CatalogueDecors.fiche("caisses")
-	verifier(fiche.get("calques", []).is_empty(), "Le tas de caisses est un seul dessin (pas une caisse collée par-dessus)")
-	var region: Rect2 = CatalogueDecors.region_de("caisses", 0)
-	var image := (load(fiche["image"]) as Texture2D).get_image()
-	var flottantes := 0
-	for x in int(region.size.x):
-		for y in int(region.size.y) - 8:                         # (les 8 derniers pixels = les pieds : ils touchent le sol)
-			var plein := image.get_pixel(int(region.position.x) + x, int(region.position.y) + y).a > 0.0
-			var dessous := image.get_pixel(int(region.position.x) + x, int(region.position.y) + y + 1).a > 0.0
-			if plein and not dessous:
-				flottantes += 1
-	egal(flottantes, 0, "Une caisse du tas flotte : un bord du bas sans rien dessous")
-	verifier(region.size.y > 40.0, "Le tas fait bien deux caisses de haut")
-
-
 # #18 : « course infinie » restait allumée sans que rien ne le dise : le petit affichage le rappelle.
 func test_modes_de_test_visibles() -> void:
 	var avant := [TerminalDev.sprint_infini, TerminalDev.force_infinie, TerminalDev.invincible]

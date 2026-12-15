@@ -52,7 +52,7 @@ func _ready() -> void:
 	Terrain.peindre(_couche("Terre"), terre, Terrain.TERRE)
 	super()                                            # La suite normale d'une zone (calques, tri...).
 	Decor.poser(self, "etal_marchand", Vector2i(10, 8), 0)          # L'étal garni de la marchande (nourriture).
-	Decor.poser(self, "caisses", Vector2i(15, 8), 0)                # Des caisses à côté.
+	Decor.poser(self, "caisse_legumes", Vector2i(15, 8), 2)         # Une caisse de légumes à côté.
 	Decor.poser(self, "tonneau", Vector2i(16, 8), 0)                # Un tonneau.
 	Decor.poser(self, "lampadaire", Vector2i(19, 8), 0)             # Un lampadaire sur la place.
 	Decor.poser(self, "banc", Vector2i(24, 14), 0)                  # Un banc.

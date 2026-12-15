@@ -6,11 +6,13 @@
   - *Texte* : cache le hero
   - ![capture_1797363954599.png](/_blob/c3f0d23d62b5347a28fb1791f2bf0d26)
   → #40 : vu sur ta photo. Au bord du bas d'une carte, la caméra s'arrête et le héros descend derrière la barre. 3 idées t'attendent dans le journal du site Équipe (#40).
+  → 15/12 (soir) : ton choix est A, à l'essai. La barre passe en haut quand tu es tout en bas, puis redescend. À vérifier.
 
 - 🐞 Bug **pousser** (🟠, v0.1.9 (mise à jour 103)) *(ton rapport du site, 15/12 20:45)* <!-- site:mon-rapport-1797363947213 -->
   - *Ce que j'ai vu* : 4 mains
   - ![capture_1797363945023.png](/_blob/803ccf8423f60d5ea6624458788558a5)
   → #39 : vu sur ta photo. Le jeu ajoute les bras tendus, mais n'efface pas les bras normaux. C'était déjà corrigé quand il porte un objet, pas quand il pousse. À corriger pour tous les corps et toutes les tenues.
+  → 15/12 (soir) : corrigé, le héros n'a plus que deux mains, dans les 4 sens. À vérifier.
 
 - 💡 Idée **Ponts** (v0.1.5 (mise à jour 90)) *(ton rapport du site, 14/12 21:10)* <!-- site:mon-rapport-1797279054925 -->
   - *Texte* : Comparer les ponts du jeu avec ceux des autres jeux de ce style, changer le style s'il le faut.

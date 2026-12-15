@@ -108,3 +108,37 @@ func test_cachee_pendant_dialogue_et_revient_apres() -> void:
 	monde.dialogue.fermer()                                       # Ferme le dialogue.
 	barre._process(0.0)                                           # Met à jour la visibilité après le dialogue.
 	verifier(barre.visible, "La barre rapide doit revenir après le dialogue")
+
+
+# Billet #40 : tout en bas de la carte, la barre rapide monte en haut pour ne pas cacher le héros, avec deux seuils.
+func test_barre_monte_quand_heros_en_bas() -> void:
+	var monde := Monde.new()                                      # Crée un monde complet avec héros et barre rapide.
+	lanceur.add_child(monde)                                      # Ajoute le monde à la scène de test.
+	monde.demarrer("res://jeu/essai/bac_a_sable.tscn", Vector2i(2, 10), Vector2i.RIGHT, "res://assets/graphismes/lpc/personnages/hero1/standard")   # Démarre sur le bac à sable.
+	await _images(3)                                              # Laisse le monde et la caméra se placer.
+	monde.nom_du_lieu.modulate.a = 0.0                            # Coupe le fondu du nom de lieu pour un test stable.
+	var barre := monde.find_child("BarreRapide", true, false) as BarreRapideHud   # Récupère la barre rapide du HUD.
+	verifier(barre != null, "La barre rapide doit exister dans le monde")          # Vérifie sa présence.
+	if barre == null:                                             # Sécurité si la barre est absente.
+		return                                                    # Interrompt le test proprement.
+	var ecran := barre.get_viewport_rect().size                   # Taille de l'écran en pixels du jeu.
+	var taille := barre.get_combined_minimum_size() * BarreRapideHud.ECHELLE   # Taille réelle de la barre.
+	var y_bas := ecran.y - taille.y - BarreRapideHud.MARGE_BAS    # Ordonnée attendue en bas de l'écran.
+	barre._process(0.0)                                           # Met à jour la position avec le héros au milieu.
+	verifier(absf(barre.position.y - y_bas) < 1.0, "Héros au milieu : la barre doit rester en bas")   # Vérifie la position basse.
+	var limite_bas := float(monde.heros.camera.limit_bottom)      # Bord bas de la carte où la caméra s'arrête.
+	monde.heros.position.y = limite_bas - 10.0                    # Place le héros tout en bas de l'écran.
+	await _images(3)                                              # Laisse la caméra et la barre se mettre à jour.
+	var pieds_ecran := monde.heros.get_global_transform_with_canvas().origin   # Position des pieds à l'écran.
+	var rect_barre := Rect2(barre.position, taille)               # Rectangle occupé par la barre à l'écran.
+	var rect_heros := Rect2(pieds_ecran.x - 16.0, pieds_ecran.y - 48.0, 32.0, 48.0)   # Zone du héros à l'écran.
+	verifier(barre.position.y < ecran.y * 0.5, "Héros en bas : la barre doit passer en haut")   # Vérifie la position haute.
+	verifier(not rect_barre.intersects(rect_heros), "La barre en haut ne doit pas toucher le héros")   # Aucun chevauchement.
+	var y_entre := y_bas - BarreRapideHud.MARGE_PROCHE - BarreRapideHud.HYSTERESIS * 0.5   # Position entre les deux seuils.
+	monde.heros.position.y = limite_bas - (ecran.y - y_entre)     # Remonte le héros entre les deux seuils.
+	await _images(3)                                              # Laisse la caméra et la barre se mettre à jour.
+	verifier(barre.position.y < ecran.y * 0.5, "Entre les deux seuils : la barre doit rester en haut")   # Pas de clignotement.
+	var y_remonte := y_bas - BarreRapideHud.MARGE_PROCHE - BarreRapideHud.HYSTERESIS - 12.0   # Position au-dessus du seuil haut.
+	monde.heros.position.y = limite_bas - (ecran.y - y_remonte)   # Remonte le héros au-dessus du seuil de redescente.
+	await _images(3)                                              # Laisse la caméra et la barre se mettre à jour.
+	verifier(absf(barre.position.y - y_bas) < 1.0, "Héros remonté : la barre doit revenir en bas")   # Retour en bas.

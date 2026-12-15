@@ -37,7 +37,6 @@ const AK := "res://assets/graphismes/lpc/batiments/atlas_divers/ak's_assets_0.pn
 const PANNEAUX := "res://assets/graphismes/lpc/batiments/panneaux_tombes_epouvantail/signpost-outsidestuff_0.png"  # Panneaux, épouvantail, linge.
 const VILLE := "res://assets/graphismes/lpc/batiments/ville_exterieur/LPC_city_outside_1/LPC_city_outside/city_outside.png"  # Puits, lampadaire, étals.
 const DOSSIER_FERME := "res://assets/graphismes/lpc/divers/ferme_magie_interface/submission_daneeklu/submission_daneeklu/tilesets/"  # La ferme.
-const CAISSES_EMPILEES := "res://assets/graphismes/lpc/decors/caisses_empilees.png"          # Le tas de 3 caisses (refait avec les caisses de la ferme, #35).
 const FERME := DOSSIER_FERME + "farming_fishing.png"                                        # Sacs, bois, enclume, caisses de légumes.
 const PLANTES := DOSSIER_FERME + "plants.png"                                               # Les légumes du potager.
 const CLOTURE := DOSSIER_FERME + "fence.png"                                                # Clôture en rondins.
@@ -133,7 +132,6 @@ const DECORS := {
 	"tonneaux": {"categorie": "village", "image": BASE, "region": Rect2(608, 514, 48, 61), "cases": DEUX},  # Trois tonneaux entassés.
 	"seau": {"categorie": "village", "image": BASE, "region": Rect2(485, 453, 21, 24)},           # Un seau d'eau.
 	"caisse": {"categorie": "village", "image": FERME, "region": Rect2(160, 262, 32, 36)},        # Une caisse en bois.
-	"caisses": {"categorie": "village", "image": CAISSES_EMPILEES, "region": Rect2(0, 0, 62, 65), "cases": CARRE},  # 2 x 2 cases (#38 : la rangée du haut est bloquée aussi, on ne passe plus derrière la 3e caisse, donc plus de transparence). Deux caisses côte à côte et une 3e bien POSÉE dessus (dessin refait : avant, la 3e flottait, puis chevauchait les deux autres, #35).
 	"caisses_cerclees": {"categorie": "village", "image": BASE, "region": Rect2(672, 544, 64, 64), "cases": DEUX},  # Grosses caisses cerclées de fer.
 	"coffre": {"categorie": "village", "image": BASE, "region": Rect2(608, 584, 32, 24)},         # Un coffre bas.
 	"sac": {"categorie": "village", "image": FERME, "region": Rect2(0, 81, 32, 31),               # Un sac de toile.

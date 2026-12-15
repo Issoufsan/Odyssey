@@ -97,8 +97,8 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 
 | N° | Signalé le | Version | Zone | Par | Gravité | Ce qui a été signalé | Pris en compte par | Le | État |
 |---|---|---|---|---|---|---|---|---|---|
-| #40 | 15/12 | v0.1.9 | Tout le jeu | Issouf | 🟢 | En bas d'une carte, la barre rapide cache le héros | Claude | 15/12 | ✋ en attente de décision (A, B ou C) |
-| #39 | 15/12 | v0.1.9 | Pousser / porter | Issouf | 🟠 | En poussant un objet, le héros a 4 mains | Claude | 15/12 | ⬜ validé, à faire (cause trouvée) |
+| #40 | 15/12 | v0.1.9 | Tout le jeu | Issouf | 🟢 | En bas d'une carte, la barre rapide cache le héros | Claude | 15/12 | 🔍 corrigé, à vérifier par Issouf (tout en bas d'une carte) |
+| #39 | 15/12 | v0.1.9 | Pousser / porter | Issouf | 🟠 | En poussant un objet, le héros a 4 mains | Claude | 15/12 | 🔍 corrigé, à vérifier par Issouf (bac à sable pousser et porter) |
 | #38 | 15/12 | v0.1.8 | Tout le jeu | Issouf | 🟢 | Tas de caisses : celle du haut n'a pas l'air posée sur les autres (et on la traversait) | Claude | 15/12 | ✅ fermé par l'équipe |
 | #37 | 15/12 | v0.1.8 | Tout le jeu | Issouf | 🟢 | Le héros marche sur l'eau, au bord de la mare | Claude | 15/12 | ✅ fermé par l'équipe |
 | 💡#36 | 14/12 | v0.1.5 | Tout le jeu | Issouf | 🟢 | Comparer nos ponts à ceux des autres jeux, changer leur style s'il le faut | Claude | 14/12 | ⬜ validé, à faire (pont A au village, un pixel plus haut ; les autres modèles ailleurs) |

@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **15/12 21 h 30** : ✅ **Petites corrections du 15/12** : #39 : plus que deux mains en poussant (tous les corps, manches longues) ; le tas de caisses est retiré du jeu, remplacé par des objets posés au sol, différents selon l'endroit ; #40 : la barre rapide passe en haut quand le héros est tout en bas. [à tester] (en 🔍 : #39 #40)
+  **Ensuite** : étape 1 = nouvel écran de combat (#9, choix B, accord donné le 15/12) ; puis étape 2 = suivi de Lysa, étape 3 = combat à deux avec Lysa (accords donnés). Issouf fait /clear avant de commencer le combat. Utiliser Gemini au maximum (99 %, demande d'Issouf).
+
 - **15/12 21 h (/demarrer fait)** : Gemini PRINCIPAL 99 % (remise 21/12 vers 16 h). Drive inchangé depuis le 09/12 10:30, aucun rapport de testeur. Issouf a fermé #12 #28 #35 #37 #38, refusé les 3 maquettes du tas de caisses (règle dans DECISIONS), changé la route (3 changements). Ses points fermés sont archivés.
   2 nouveaux rapports, causes trouvées, RIEN de codé : **#39** 4 mains en poussant (`apparence.gd`, `changer_pose` : « pousser » ajoute `push arms.png` sans effacer les bras du corps ni les manches longues ; faire comme « porter ») ; **#40** barre rapide sur le héros en bas d'une carte (`barre_rapide_hud.gd`, A/B/C dans A_VALIDER).
   **Ensuite** : étape 1 = petites corrections du 15/12 (#39, tas de caisses aux 4 endroits, #40 une fois choisi), puis étape 2 = écran de combat ; accord à demander pour les deux.

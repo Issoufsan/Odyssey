@@ -74,15 +74,27 @@ func test_cases_bloquees_et_liberees() -> void:
 	egal(zone.occupants.size(), 0, "Des cases restent prises")  # ... tout est libre.
 
 
-# Ticket #38 : le tas de caisses bloque ses 2 rangées (les deux du bas ET la caisse du haut) : on ne passe plus derrière, plus de transparence.
-func test_tas_de_caisses_bloque_derriere() -> void:
-	var zone := creer_zone()                      # Une petite carte.
-	var tas := Decor.poser(zone, "caisses", Vector2i(8, 6))   # Le tas, posé en (8, 6).
-	for c in [Vector2i(8, 6), Vector2i(9, 6), Vector2i(8, 5), Vector2i(9, 5)]:   # Les 2 caisses du bas et la rangée derrière (la 3e caisse).
-		verifier(not zone.est_libre(c), "Tas de caisses : la case %s est libre (on passerait derrière)" % str(c))
-	verifier(zone.est_libre(Vector2i(7, 6)) and zone.est_libre(Vector2i(10, 6)) and zone.est_libre(Vector2i(8, 4)), "Le tas bloque trop de cases autour de lui")
-	verifier(not tas.est_haut(), "Le tas ne doit plus avoir de partie haute qui devient transparente")
-	tas.free()
+# Le tas de 3 caisses empilées (« caisses ») a été retiré : on vérifie qu'il n'est plus au catalogue et qu'il est remplacé au sol dans chaque carte.
+func test_caisses_retirees_et_remplacees() -> void:
+	verifier(not CatalogueDecors.noms().has("caisses"), "Le décor « caisses » ne doit plus être dans le catalogue")   # Retiré du catalogue.
+	var attendus := {                                                              # Carte -> liste de [case, type, variante] attendus.
+		"res://jeu/cartes/valcreux/valcreux.tscn": [[Vector2i(42, 31), "caisse", 0], [Vector2i(43, 31), "caisse_legumes", 1]],  # Derrière les maisons, à côté de la ruelle.
+		"res://jeu/cartes/valcreux/interieurs/echoppe.tscn": [[Vector2i(8, 6), "caisse", 0], [Vector2i(9, 6), "coffre", 0]],      # Coin de l'échoppe.
+		"res://jeu/cartes/valcreux/interieurs/moulin.tscn": [[Vector2i(0, 5), "sac", 1], [Vector2i(1, 5), "sac", 0]],             # Près de la porte du moulin.
+		"res://jeu/essai/bac_a_sable_boutique.tscn": [[Vector2i(15, 8), "caisse_legumes", 2]],                                    # À côté du tonneau.
+	}
+	for chemin in attendus:                                                        # Pour chaque carte concernée :
+		var zone: Zone = load(chemin).instantiate()                                # On charge la carte...
+		lanceur.add_child(zone)                                                    # ... et on l'ajoute pour lancer _ready().
+		for item in attendus[chemin]:                                              # Pour chaque objet attendu :
+			var c: Vector2i = zone.ici(item[0].x, item[0].y) if zone is Interieur else item[0]   # Coordonnées réelles (intérieur décalé).
+			var obj = zone.occupants.get(c)                                        # Ce qui occupe la case.
+			verifier(obj is Decor, "%s : aucun décor en %s" % [chemin, str(item[0])])   # Un décor doit y être posé.
+			if obj is Decor:                                                       # Si présent :
+				egal(obj.type, item[1], "%s : mauvais décor en %s" % [chemin, str(item[0])])   # Bon type.
+				if item[2] >= 0:                                                   # Si une variante précise est attendue :
+					egal(obj.variante, item[2], "%s : mauvaise variante en %s" % [chemin, str(item[0])])   # Bonne variante.
+		zone.free()                                                                # On nettoie la carte.
 
 
 # Les fleurs, l'herbe, les cultures... ne bloquent rien : on marche dessus.

@@ -249,7 +249,8 @@ func _coins_de_vie() -> void:
 	_poser("seau", Vector2i(32, 31), 0)
 	# Arrière des maisons du rang sud : petits jardins, linge, poules (plus tard).
 	_poser("corde_a_linge", Vector2i(39, 31), 0)
-	_poser("caisses", Vector2i(42, 30))
+	_poser("caisse", Vector2i(42, 31), 0)                      # Une caisse dans l'herbe, au bord de la ruelle (pas dessus : on passe).
+	_poser("caisse_legumes", Vector2i(43, 31), 1)              # Une caisse de légumes à côté (dessin fixe : le hasard du reste du village ne change pas).
 	_poser("bois_de_chauffage", Vector2i(47, 30))
 	for x in range(44, 48):
 		_poser("culture", Vector2i(x, 32), x % 6)

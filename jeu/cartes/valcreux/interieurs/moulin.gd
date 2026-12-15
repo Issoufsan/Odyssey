@@ -34,7 +34,8 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	poser("sacs", 0, 0)                       # Des piles de sacs contre le mur...
 	poser("sacs", 0, 2, 1)                    # ... d'autres sacs, ouverts,
 	poser("sac", 2, 0)                        # ... un sac tout seul,
-	poser("caisses", 0, 5)                    # ... des caisses de grain près de la porte.
+	poser("sac", 0, 5, 1)                     # Un sac de grain ouvert près de la porte...
+	poser("sac", 1, 5)                        # ... et un sac fermé à côté.
 	accrocher("fenetre", 2, 30)               # Une fenêtre : on voit la roue tourner dehors.
 	accrocher("cordes", 0, 40)                # Des cordes pour hisser les sacs.
 	# --- LE FOND À DROITE : les outils et les réserves ---

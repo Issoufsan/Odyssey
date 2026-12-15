@@ -290,9 +290,9 @@ static func _materiau_tissu(nom_couleur: String) -> Material:
 # Solution retenue (la plus propre, vérifiée sur captures) : chaque calque du héros GARDE SON IMAGE DE MARCHE
 # (dans ces animations LPC, les jambes, la tête et les habits bougent comme pour marcher ; seuls les BRAS changent),
 # et on AJOUTE seulement les bras du pack, recolorés avec la peau du héros (même shader de palette que son corps) :
-#   - « porter »  : les mains levées par-dessus tout ; pour un corps masculin, le corps est remplacé par le corps
-#                   « sans bras » du pack et les bras « derrière » passent sous lui (pas de bras qui pendent en double) ;
-#   - « pousser » : les avant-bras tendus vers l'avant, par-dessus le reste.
+#   - pour les deux poses, les bras pendants d'origine (corps masculin/féminin et manches longues) sont retirés ;
+#   - « porter »  : ajoute les bras de côté sous le corps et les mains levées par-dessus tout ;
+#   - « pousser » : ajoute les avant-bras tendus vers l'avant, par-dessus tout.
 const DOSSIER_POSES := "res://assets/graphismes/lpc/packs_personnages/pousser_porter/body/male/"   # Les bras du pack.
 
 var pose := ""                           # La pose actuelle : "" (normale), "porter" ou "pousser".
@@ -314,28 +314,29 @@ func changer_pose(nouvelle: String) -> void:
 		return
 	_enlever_pose()                                          # On revient d'abord à la pose normale...
 	pose = nouvelle                                          # ... puis on prend la nouvelle.
-	if nouvelle == "porter":
+	if nouvelle == "porter" or nouvelle == "pousser":        # Les deux poses remplacent les bras normaux par ceux du pack.
+		var mat_peau: Material = null                        # Matériau de peau d'origine (avant remplacement du corps).
 		if calque_corps:                                     # Remplace ou masque les bras normaux du corps (tous corps).
 			_texture_corps = calque_corps.texture            # Garde l'image d'origine du corps...
 			_hframes_corps = calque_corps.hframes            # ... son découpage en colonnes...
 			_materiau_corps_origine = calque_corps.material  # ... et son matériau d'origine.
-			var mat_peau := _materiau_peau(calque_corps, _texture_corps)   # Même couleur de peau pour le corps et les bras.
+			mat_peau = _materiau_peau(calque_corps, _texture_corps)   # Même couleur de peau pour le corps et les bras.
 			if corps_masculin:                               # Corps masculin : le corps « sans bras » du pack...
 				calque_corps.texture = load(DOSSIER_POSES + "walk without arms.png")
 				calque_corps.hframes = calque_corps.texture.get_width() / TAILLE_IMAGE   # Adapte les colonnes (9 ici).
 				calque_corps.material = mat_peau             # Applique la peau d'origine (ex : olive pour hero1).
 			else:                                            # Corps féminin : efface les bras pendants de l'image.
 				calque_corps.texture = _texture_sans_bras(_texture_corps)
-			_ajouter_calque_pose("carry arms behind.png", true, mat_peau)    # Les bras de côté, SOUS le corps.
 		for calque in calques:                               # Cache aussi les manches longues qui feraient double bras.
 			if calque != calque_corps and calque.texture and _a_des_manches_longues(calque.texture.resource_path):
 				_textures_caches.append([calque, calque.texture])   # Retient le calque et son image...
 				calque.texture = _texture_sans_bras(calque.texture) # ... et retire les manches pendantes.
-		var mat_dessus := _materiau_peau(calque_corps, _texture_corps if _texture_corps else (calque_corps.texture if calque_corps else null))
-		_ajouter_calque_pose("carry arms above.png", false, mat_dessus)       # Les mains levées, par-dessus tout.
-	elif nouvelle == "pousser":
-		var mat_pousser := _materiau_peau(calque_corps, calque_corps.texture if calque_corps else null)
-		_ajouter_calque_pose("push arms.png", false, mat_pousser)             # Les avant-bras tendus, par-dessus tout.
+		if nouvelle == "porter":                             # Pose « porter » : bras de côté dessous + mains levées dessus.
+			if calque_corps:                                 # Les bras de côté passent sous le corps sans bras.
+				_ajouter_calque_pose("carry arms behind.png", true, mat_peau)
+			_ajouter_calque_pose("carry arms above.png", false, mat_peau)   # Les mains levées, par-dessus tout.
+		else:                                                # Pose « pousser » : avant-bras tendus par-dessus tout.
+			_ajouter_calque_pose("push arms.png", false, mat_peau)
 	if nouvelle != "":                                       # En portant / poussant, les mains sont prises : l'arme est cachée.
 		for calque in calques_equipement:
 			if calque.get_meta("arme", false):

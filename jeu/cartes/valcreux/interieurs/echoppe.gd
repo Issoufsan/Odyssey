@@ -41,7 +41,8 @@ func meubler() -> void:  # Les meubles, les objets et les lumières.
 	poser("caisse_legumes", 0, 6, 3)          # Des légumes...
 	poser("caisse_legumes", 1, 6, 1)  # Encore des légumes.
 	poser("sacs", 0, 3)                       # ... des sacs,
-	poser("caisses", 8, 6)                    # ... des caisses,
+	poser("caisse", 8, 6)                     # Une caisse dans le coin...
+	poser("coffre", 9, 6)                     # ... et un coffre à côté.
 	poser("tonneau", 9, 3)                    # ... un tonneau,
 	poser("panier_laine", 8, 3, 1)            # ... des paniers de pelotes,
 	poser("panier_laine", 7, 6, 2)  # Encore un panier de laine.

@@ -23,7 +23,7 @@ Ce que Claude propose (au choix) :
 - **A. La barre passe en haut (conseillé)** : seulement quand le héros est tout en bas de l'écran, comme dans Stardew Valley. Elle reste lisible.
 - **B. La barre devient transparente** quand le héros passe derrière. Elle ne bouge pas, mais on la lit moins bien.
 - **C. La caméra descend un peu plus** : le héros reste au-dessus de la barre, mais on voit une bande noire sous la carte.
-Issouf :
+Issouf : **A, la barre passe en haut**, à l'essai : « je vais voir si ça me plaît » (chat, 15/12) → 🔍 fait
 
 ### #16 — 🐞 objet porté — par Issouf, le 10/12
 Ce qu'il dit : l'objet porté ne se tourne avec le héros que vers la gauche et le bas.
