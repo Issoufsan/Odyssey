@@ -4,7 +4,13 @@
   **15 h 10** : accord d'Issouf pour l'étape 1 puis la 5. ✅ 4 maquettes publiées (site des choix : combat_v4, menus_style3, sac_icones, route_v3). ✅ Compte testeur chef d'équipe. ✅ « Mes rapports » : demande, mauvais dossier refusé (pas encore chez les testeurs : version stable à refaire en fin d'étape 5).
   ⏸️ **Testeurs en pause** (demande d'Issouf) : l'automatique continue, mais plus aucun texte écrit à la main pour eux.
   ✅ **Étape « Journal, ennemis, dormir » FAITE** (#12, #31, #23 en 🔍). Les rêves ne viennent pour l'instant qu'au bac à sable : les scènes du prologue ne sont pas encore dans le jeu.
-  **Ensuite** (avec son accord) : étape 5 = agrandir Valcreux ; dès que ses 4 choix sont faits : route du jeu (2), sac (4), combat.
+  ✅ Version stable 0.1.8 (mise à jour 95) et 3 sites publiés (15/12 15 h 21).
+  🔨 **EN COURS, accord d'Issouf le 15/12 : 4 scripts pour économiser la réserve** (arrêtés au tout début pour un /clear : vérifier `git status`, puis reprendre) :
+    - **3. `outils/a_publier.py <choix|odyssey|equipe>`** (Gemini `precis`) : JSON des fichiers du site changés depuis la dernière publication (sha256 dans `outils/publies.json`), `--fait` pour noter la publication ; essai `outils/essai_a_publier.py`. Au 15/12 15 h 21, tout est publié, sauf peut-être des images du site Odyssey refaites par les captures.
+    - **4. `outils/captures_changees.py`** (Gemini `precis`) : compare `captures/` à `captures/.reference/`, planches avant | après des seules photos changées (seuil 2 % de pixels), `--accepter` ; essai `outils/essai_captures_changees.py`.
+    - **1. Fin d'étape** (Claude) : une commande range l'étape finie dans « ÉTAPES TERMINÉES », renumérote, passe les tickets en 🔍, note la reprise (réutiliser `decouper` / `recoller` de `appliquer_projet.py`).
+    - **2. Enregistrement** (Claude) : une commande = sites, `verifier_pages.py`, `essai_discussion.py`, commit, push, version stable ; s'arrête à la première erreur. Puis citer les 4 dans `/fin-etape`.
+  **Ensuite** : étape 5 = agrandir Valcreux (ne dépend PAS des maquettes ; Issouf veut que des étapes avancent en même temps) ; dès que ses 4 choix sont faits : route du jeu (2), sac (4), combat.
   **Attend Issouf** : vérifier #12, #31, #23 ; ses choix sur les 4 pages ; relire les 6 rêves (`docs/brouillons/reves_prologue.md`) ; #16 (A ou B) ; vérifier #14, #35, #11 ; liste des versions.
 
 - **14/12 nuit (étape 1 : maquettes PUBLIÉES, zones retirées)** : Gemini PRINCIPAL 99 % (remise 21/12 vers 16 h). Aucun nouveau rapport, Drive inchangé depuis le 09/12 10:30. 6 pages nouvelles sur le site des choix : route du jeu (A + B réunis), combat, points de force, style des menus, plan de Valcreux, ponts. Toutes les zones des testeurs sont libres.
