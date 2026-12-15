@@ -1,6 +1,7 @@
 # barre_vie.gd : la petite fiche d'un combattant, comme dans Pokémon :
 #   NOM          Nv 5
 #   [██████████░░░░]        (rouge vif, puis rouge sombre à 25 % ou moins pour le danger)
+#   [██████████] PM         (le héros : barre bleue, maquette du 15/12)
 #   PV 45 / 60              (seulement pour les alliés ; plus de cœurs depuis le 08/12 : la barre suffit)
 #   ☠ (icônes des effets : poison...)
 # La barre DESCEND EN DOUCEUR : elle glisse vers la nouvelle valeur au lieu de sauter.
@@ -8,8 +9,10 @@
 class_name BarreVie  # Utilisable partout sous le nom « BarreVie ».
 extends Control      # Un élément d'interface.
 
-const LARGEUR_MINI := 64.0         # Largeur minimum de la barre, en pixels (plus large si le nom est long).
-const HAUTEUR_BARRE := 5.0         # Sa hauteur.
+const LARGEUR_MINI := 124.0        # Largeur minimum de la barre, en pixels (plus large si le nom est long).
+const HAUTEUR_BARRE := 6.0         # Sa hauteur.
+const HAUTEUR_PM := 4.0            # La barre des PM, plus fine.
+const BLEU_PM := Color("4682dc")   # Sa couleur.
 const DUREE_DESCENTE := 0.7        # Secondes pour que la barre parcoure TOUTE sa longueur (moins pour un petit coup).
 const ICONES := "res://assets/graphismes/lpc/objets/icones/rpg/"
 const ICONE_EFFET := {"poison": ICONES + "S_Poison01.png", "defense": ICONES + "S_Buff01.png"}   # Icône de chaque effet.
@@ -26,6 +29,9 @@ var etiquette_niveau: Label        # « Nv 5 ».
 var etiquette_valeur: Label        # « PV 45 / 80 ».
 var ligne_effets: HBoxContainer    # Les icônes des effets.
 var etiquette_pm: Label = null     # « PM 6 / 10 » (le héros seulement : les sorts coûtent des PM).
+var pm := 0                        # Les PM actuels.
+var effets_a_gauche := false       # Vrai : les icônes d'effets à gauche de la fiche (ennemis, au bord droit de l'écran).
+var choisie := false               # Vrai : c'est la cible visée (bord brillant).
 var pm_max := 0                    # Les PM maximum (0 = pas de PM : rien d'affiché).
 var armure := 0                    # Les points d'armure (écrits à gauche de la ligne « PV », s'il y en a).
 var place_fixe := Vector2.ZERO     # La place de la fiche (elle y revient après avoir tremblé).
@@ -63,14 +69,14 @@ func preparer(c: Combattant, avec_valeur: bool) -> void:
 		size = custom_minimum_size
 		etiquette_niveau.size.x = largeur_barre + 2
 		etiquette_valeur.size.x = largeur_barre + 2
-	if avec_valeur and c.pm_max > 0:                          # Les PM, sous les PV (encre dorée, pas de bleu).
+	if avec_valeur and c.pm_max > 0:                          # Les PM, sous les PV, avec leur barre bleue.
 		pm_max = c.pm_max
-		etiquette_pm = _etiquette("", 9, Color(1.0, 0.85, 0.45))
+		etiquette_pm = _etiquette("", 9, Color(0.9, 0.9, 0.9))
 		etiquette_pm.name = "PM"
-		etiquette_pm.position = Vector2(5, 35)
+		etiquette_pm.position = Vector2(5, 42)
 		etiquette_pm.size.x = largeur_barre + 2
 		etiquette_pm.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		custom_minimum_size.y += 11                           # (La fiche grandit d'une ligne.)
+		custom_minimum_size.y += 18                           # (La fiche grandit d'une barre et d'une ligne.)
 		size = custom_minimum_size
 		definir_pm(c.pm)
 	ligne_effets = HBoxContainer.new()                        # Les icônes d'effets : à droite de la fiche.
@@ -100,6 +106,8 @@ func definir_pv(nouveaux_pv: int) -> void:
 
 # Nouveaux PM : le texte « PM 6 / 10 » change tout de suite.
 func definir_pm(nouveaux_pm: int) -> void:
+	pm = nouveaux_pm
+	queue_redraw()                                            # (La barre bleue suit.)
 	if etiquette_pm:
 		etiquette_pm.text = "PM %d / %d" % [nouveaux_pm, pm_max]
 
@@ -133,6 +141,13 @@ func maj_effets(effets: Dictionary, defense := false) -> void:
 		icone.tooltip_text = nom_effet                        # (Survol à la souris : son nom.)
 		icone.name = nom_effet                                # (Pour les tests.)
 		ligne_effets.add_child(icone)
+	ligne_effets.position.x = -4.0 - 12.0 * noms.size() if effets_a_gauche else largeur_barre + 15.0
+
+
+# Allume ou éteint le bord de la fiche (la cible visée).
+func choisir(oui: bool) -> void:
+	choisie = oui
+	queue_redraw()
 
 
 # À chaque image : la barre glisse vers sa valeur cible.
@@ -169,7 +184,7 @@ func trembler() -> void:
 # Dessine le fond de la fiche et la barre.
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.06, 0.05, 0.82))              # Le fond sombre...
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.85, 0.7, 0.45, 0.9), false, 1.0)    # ... et son bord doré.
+	draw_rect(Rect2(Vector2.ZERO, size), Color(1, 0.92, 0.55) if choisie else Color(0.85, 0.7, 0.45, 0.9), false, 2.0 if choisie else 1.0)    # ... et son bord doré (plus vif si elle est visée).
 	var fond_barre := Rect2(6, 17, largeur_barre, HAUTEUR_BARRE)
 	draw_rect(fond_barre.grow(1), Color(0.02, 0.02, 0.02))                            # Le creux noir de la barre.
 	draw_rect(fond_barre, Color(0.25, 0.2, 0.18))
@@ -178,3 +193,7 @@ func _draw() -> void:
 		var plein := Rect2(fond_barre.position, Vector2(maxf(1.0, largeur_barre * part), HAUTEUR_BARRE))
 		draw_rect(plein, couleur(part))                                               # La vie en rouge (plus sombre sous 25 %).
 		draw_rect(Rect2(plein.position, Vector2(plein.size.x, 1)), Color(1, 1, 1, 0.35))   # Un reflet clair en haut.
+	if pm_max > 0:                                                                    # La barre des PM, en bleu.
+		var fond_pm := Rect2(6, 38, largeur_barre, HAUTEUR_PM)
+		draw_rect(fond_pm.grow(1), Color(0.02, 0.02, 0.02))
+		draw_rect(Rect2(fond_pm.position, Vector2(largeur_barre * pm / pm_max, HAUTEUR_PM)), BLEU_PM)

@@ -451,8 +451,8 @@ func test_annonce_et_rate() -> void:
 	var e := _ecran(equipe, adversaires, _frapper)
 	await e._attaquer(loup, loup.attaques[0], heros)
 	verifier("Le loup attaque !" in e.journal, "Le tour du loup doit être annoncé : « Le loup attaque ! » (%s)" % [e.journal])
-	var annonce_loup: bool = e.message.text.begins_with("Le loup : ") or e.message.text == "Coup critique !"   # (un coup critique, au hasard, remplace la ligne)
-	verifier(annonce_loup, "Le message de l'attaque du loup doit commencer par « Le loup : » (%s)" % e.message.text)
+	var annonce_loup: bool = e.bandeau.message.text.begins_with("Le loup : ") or e.bandeau.message.text == "Coup critique !"   # (un coup critique, au hasard, remplace la ligne)
+	verifier(annonce_loup, "Le message de l'attaque du loup doit commencer par « Le loup : » (%s)" % e.bandeau.message.text)
 	e._encaisser(heros, {"rate": true, "degats": 0, "multiplicateur": 1.0, "critique": false}, loup.attaques[0])
 	var textes := e.interface.get_children().filter(func(n): return n is Label).map(func(n): return n.text)
 	verifier("Raté !" in textes, "Un coup raté doit écrire « Raté ! » au-dessus de la cible")
@@ -513,26 +513,26 @@ func _touche(ecran: EcranCombat, physique: Key) -> void:
 	ecran._input(ev)
 
 
-# Choix du 08/12 : le menu en CROIX (comme Sea of Stars). D'abord les TYPES (Z Sorts, D Arme, S Défense, Q Spéciale),
-# E ouvre le type (ses attaques dans la même croix), A revient, Tab = potion, Échap ×2 = fuir.
-func test_menu_en_croix() -> void:
+# Bandeau du bas : les TYPES en losange à gauche (Z Sorts, D Arme, S Défense, Q Spéciale),
+# E ouvre le type (ses attaques en liste au milieu), A revient, Tab = potion, Échap ×2 = fuir.
+func test_menu_losange_et_liste() -> void:
 	var heros := Combattant.heros_de_test()
 	var e := _ecran([heros] as Array[Combattant], [Combattant.ennemi("loup")] as Array[Combattant], Callable())
 	var recu := []                                                       # Les actions envoyées par le menu.
 	e.action_choisie.connect(func(a): recu.append(a))
 	e._menu_principal(heros)
-	egal(e.boutons.size(), 4, "La croix a 4 cases")
-	egal(e.boutons[e.choix].text, "Arme", "La croix commence sur « Arme »")
+	egal(e.boutons.size(), 4, "Le losange a 4 cases")
+	egal(e.boutons[e.choix].text, "Arme", "Le losange commence sur « Arme »")
 	egal(e.boutons.map(func(b): return b.text), ["Sorts", "Arme", "Défense", "Spéciale"], "Les types : haut Sorts, droite Arme, bas Défense, gauche Spéciale")
-	verifier(e.bulle.visible and e.bulle_titre.text == "Arme", "La bulle de détails montre le type choisi")
+	verifier(e.bandeau.detail.visible and e.bandeau.detail_titre.text == "Arme", "Le détail montre le type choisi")
 	verifier(e.boutons[3].disabled, "Spéciale est grisée (aucune attaque spéciale pour l'instant)")
-	verifier(e.boutons[1].position.x > e.boutons[3].position.x and e.boutons[0].position.y < e.boutons[2].position.y, "Les cases sont bien en croix")
+	verifier(e.boutons[1].position.x > e.boutons[3].position.x and e.boutons[0].position.y < e.boutons[2].position.y, "Les cases sont bien en losange")
 	_touche(e, KEY_W)                                                    # Z (AZERTY) = haut : Sorts.
 	egal(e.boutons[e.choix].text, "Sorts", "Z choisit la case du haut")
 	verifier(recu.is_empty(), "Choisir une case ne lance rien (on ne lance pas en un appui)")
 	_touche(e, KEY_E)                                                    # E : ouvre les Sorts.
 	egal(e.type_ouvert, "Sorts", "E ouvre le type choisi")
-	egal(e.boutons[0].text, "Lame ardente", "Les sorts prennent la place des types")
+	egal(e.boutons[0].text, "Lame ardente", "Les sorts s'affichent dans la liste")
 	_touche(e, KEY_Q)                                                    # A (AZERTY) : retour aux types.
 	egal(e.type_ouvert, "", "A revient aux types")
 	_touche(e, KEY_D)                                                    # D = droite : Arme...
@@ -546,7 +546,7 @@ func test_menu_en_croix() -> void:
 	e._menu_principal(heros)
 	_touche(e, KEY_ESCAPE)                                               # Échap une fois : on demande.
 	egal(recu.size(), 1, "Un seul Échap ne fuit pas (confirmation)")
-	verifier(e.bulle_titre.text == "Fuir ?", "La bulle demande « Fuir ? »")
+	verifier(e.bandeau.detail_titre.text == "Fuir ?", "Le détail demande « Fuir ? »")
 	_touche(e, KEY_ESCAPE)                                               # Échap encore : on fuit.
 	verifier(recu.size() == 2 and recu[1]["type"] == "fuir", "Deux Échap : fuir")
 	e.actif = heros                                                      # Le bandeau des tours, en haut (choix du 08/12) :
@@ -624,3 +624,103 @@ func test_heros_regarde_l_ennemi_en_combat() -> void:
 			for calque in vh.corps.calques:
 				egal(calque.frame_coords.y, 3, "En combat (%s, look=%s), le héros doit regarder à droite (ligne 3), pas vers le joueur (ligne 2)" % [anim, avec_look])
 		e.free()
+
+
+# Aperçu des attaques au survol/choix d'un type, et navigation à la souris dans le bandeau.
+func test_bandeau_apercu_et_souris() -> void:
+	var heros := Combattant.heros_de_test()                               # Héros de test avec épée et Lame ardente.
+	var e := _ecran([heros] as Array[Combattant], [Combattant.ennemi("loup")] as Array[Combattant], Callable())   # Écran 1 contre 1.
+	var recu := []                                                        # Actions émises par le menu.
+	e.action_choisie.connect(func(a): recu.append(a))                     # Enregistre chaque action choisie.
+	e._menu_principal(heros)                                              # Ouvre le 1er menu (losange des types).
+	_touche(e, KEY_W)                                                     # Z (AZERTY) : met le focus sur Sorts.
+	egal(e.type_ouvert, "", "Choisir Sorts en aperçu n'ouvre pas le type")
+	var attaques := e.bandeau.cases.get_children().filter(func(b): return b.get_meta("groupe") == "attaque")   # Cases d'attaque affichées en aperçu.
+	var lame := attaques.filter(func(b): return b.text == "Lame ardente")   # Cherche la case « Lame ardente ».
+	verifier(not lame.is_empty(), "L'aperçu de Sorts affiche « Lame ardente »")
+	if not lame.is_empty():
+		lame[0].pressed.emit()                                            # Clic sur la case d'attaque en aperçu.
+	egal(e.type_ouvert, "Sorts", "Cliquer sur une attaque en aperçu ouvre son type")
+	egal(recu.size(), 1, "Cliquer sur la case d'attaque lance l'attaque")
+	if recu.size() == 1:
+		egal(recu[0]["attaque"].nom, "Lame ardente", "C'est bien Lame ardente qui part")
+	e._menu_attaques(heros, "Arme")                                       # Ouvre le menu Arme.
+	var sorts := e.bandeau.cases.get_children().filter(func(b): return b.get_meta("groupe") == "type" and b.text == "Sorts")   # Case du type Sorts.
+	verifier(not sorts.is_empty(), "La case du type Sorts est présente dans le bandeau")
+	if not sorts.is_empty():
+		sorts[0].pressed.emit()                                           # Clic sur le type Sorts depuis Arme.
+	egal(e.type_ouvert, "Sorts", "Cliquer sur le type Sorts depuis Arme ouvre Sorts")
+	e.free()
+
+
+# La liste montre la même puissance contre tous les ennemis (elle ne dévoile pas une faiblesse) ; les dégâts prévus, eux, suivent la cible.
+func test_puissance_fixe_dans_la_liste() -> void:
+	var heros := Combattant.heros_de_test()                               # Son 2e sort, Éclat d'aube, est de Lumière.
+	var loup := Combattant.ennemi("loup")                                 # Ténèbres : il craint la Lumière.
+	var sanglier := Combattant.ennemi("sanglier")                         # Terre : il ne la craint pas.
+	var textes := []                                                      # Ce qu'écrit la liste contre chacun.
+	for adv in [loup, sanglier]:
+		var e := _ecran([heros] as Array[Combattant], [adv] as Array[Combattant], Callable())
+		textes.append(e.entrees_du_type(heros, "Sorts")[1]["puissance"])
+		e.free()
+	egal(textes[0], textes[1], "La puissance affichée ne change pas selon l'ennemi")
+	var les_deux := _ecran([heros] as Array[Combattant], [loup, sanglier] as Array[Combattant], Callable())
+	var aube: Attaque = heros.attaques[2]                                 # Éclat d'aube.
+	verifier(les_deux.degats_prevus(heros, aube, loup) > les_deux.degats_prevus(heros, aube, sanglier), "Les dégâts prévus suivent la cible visée")
+	les_deux.free()
+
+
+# Flèches et lettres dans la liste des attaques : haut/bas défilent, gauche revient aux types, S va à la case 3.
+func test_fleches_dans_la_liste() -> void:
+	var heros := Combattant.heros_de_test()                               # Héros de test.
+	var e := _ecran([heros] as Array[Combattant], [Combattant.ennemi("loup")] as Array[Combattant], Callable())   # Écran 1 contre 1.
+	e._menu_attaques(heros, "Sorts")                                      # Ouvre directement le type Sorts.
+	egal(e.choix, 0, "La liste commence sur la case 0")
+	_touche(e, KEY_DOWN)                                                  # Flèche bas : 0 -> 1.
+	egal(e.choix, 1, "Flèche bas passe de la case 0 à 1")
+	_touche(e, KEY_UP)                                                    # Flèche haut : 1 -> 0.
+	egal(e.choix, 0, "Flèche haut revient à la case 0")
+	_touche(e, KEY_UP)                                                    # Flèche haut depuis 0 : boucle à 3.
+	egal(e.choix, 3, "Flèche haut encore va à la case 3")
+	_touche(e, KEY_LEFT)                                                  # Flèche gauche : retour aux types.
+	egal(e.type_ouvert, "", "Flèche gauche revient aux types")
+	e._menu_attaques(heros, "Sorts")                                      # Rouvre Sorts pour tester la lettre S.
+	_touche(e, KEY_S)                                                     # Lettre S : va directement à la case 3.
+	egal(e.choix, 3, "La lettre S va directement à la case 3")
+	e.free()
+
+
+# Annuler la visée (A / KEY_Q) ramène dans le même type d'attaques que celui qui était ouvert.
+func test_retour_de_la_visee() -> void:
+	var heros := Combattant.heros_de_test()                               # Héros de test.
+	var l1 := Combattant.ennemi("loup")                                   # Premier loup.
+	var l2 := Combattant.ennemi("loup")                                   # Deuxième loup (déclenche la visée).
+	var e := _ecran([heros] as Array[Combattant], [l1, l2] as Array[Combattant], Callable())   # Écran 1 contre 2.
+	e._menu_attaques(heros, "Sorts")                                      # Ouvre le type Sorts.
+	egal(e.boutons[0].text, "Lame ardente", "La 1re case de Sorts est Lame ardente")
+	_touche(e, KEY_E)                                                     # Valide Lame ardente : ouvre la visée.
+	verifier(e.visee, "Avec 2 loups, valider une attaque active la visée")
+	var cible_courante: Combattant = e.cibles[e.cible]                    # La cible actuellement visée.
+	verifier(e.fiches[cible_courante].choisie, "La fiche de la cible visée a choisie = true")
+	_touche(e, KEY_Q)                                                     # A (AZERTY) : annule la visée.
+	verifier(not e.visee, "A quitte la visée")
+	egal(e.type_ouvert, "Sorts", "A depuis la visée revient dans le type Sorts")
+	e.free()
+
+
+# Tous les placements gardent les pieds des combattants au-dessus du bandeau du bas.
+func test_pieds_au_dessus_du_bandeau() -> void:
+	for nom_p in EcranCombat.PLACEMENTS:                                  # Parcourt chaque configuration de placement.
+		var p: Dictionary = EcranCombat.PLACEMENTS[nom_p]                 # Données du placement.
+		for pos in p["allies"]:                                           # Chaque position d'allié.
+			verifier(pos.y < BandeauCombat.HAUT, "Allié %s au-dessus du bandeau (y=%.1f)" % [nom_p, pos.y])
+		for nb in p["ennemis"]:                                           # Chaque effectif d'ennemis.
+			for pos in p["ennemis"][nb]:                                  # Chaque position d'ennemi.
+				verifier(pos.y < BandeauCombat.HAUT, "Ennemi %s (%d) au-dessus du bandeau (y=%.1f)" % [nom_p, nb, pos.y])
+	var heros := Combattant.heros_de_test()                               # Héros de test pour mesurer le sprite.
+	var e := _ecran([heros] as Array[Combattant], [Combattant.ennemi("loup")] as Array[Combattant], Callable())   # Écran 1 contre 1.
+	var vh: CombattantVisuel = e.visuels[heros]                           # Visuel du héros.
+	vh.jouer("attente", true)                                             # Animation d'attente.
+	var rect := vh.rectangle()                                            # Rectangle visible du corps.
+	verifier(rect.end.y >= vh.place.y - 6.0 and rect.end.y <= vh.place.y + 4.0, "Le bas du rectangle (%.1f) est entre place.y - 6 et + 4 (%.1f)" % [rect.end.y, vh.place.y])
+	e.free()

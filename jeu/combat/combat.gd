@@ -7,8 +7,8 @@
 #   1. Transition : la caméra de la carte zoome sur le héros, flash blanc, l'écran de combat apparaît
 #      (fond de prairie, le héros à gauche en bas, les ennemis à droite en haut).
 #   2. Chaque tour, tout le monde joue dans l'ordre de sa VITESSE (le plus rapide d'abord).
-#      Le héros choisit dans la CROIX à côté de lui (choix du 08/12, comme Sea of Stars) : d'abord un TYPE
-#      (Z Sorts, D Arme, S Défense, Q Spéciale), E l'ouvre, ses attaques prennent la même croix, E attaque, A revient.
+#      Le héros choisit dans le BANDEAU du bas (maquette B du 15/12, voir bandeau_combat.gd) : d'abord un TYPE en losange
+#      (Z Sorts, D Arme, S Défense, Q Spéciale), E l'ouvre, puis une attaque dans les cases du milieu, E attaque, A revient.
 #      Tab = Objets (potion), Échap = Fuir (Échap une 2e fois pour confirmer). La souris marche aussi (clic, ennemis).
 #   3. Fin : victoire (écran de BUTIN : XP, pièces, objets, « Niveau supérieur ! »), défaite (réveil au point de retour,
 #      10 % des pièces perdues, jamais d'objet), ou fuite.
@@ -35,35 +35,32 @@ const LARGEUR := 640.0                                        # Taille de l'écr
 const HAUTEUR := 360.0
 # PLACEMENT (décision du 10/12) : toujours FACE À FACE (même hauteur : le héros regarde ses ennemis). Le placement façon
 # Pokémon (en diagonale) est retiré : le héros ne pouvait pas regarder les ennemis, et c'était mauvais en groupe.
-# « groupe » (deux colonnes, comme Final Fantasy) reste seulement pour les essais du bac à sable. Pieds de chacun :
+# « groupe » (deux colonnes, comme Final Fantasy) reste seulement pour les essais du bac à sable.
+# Les pieds de chacun (toujours au-dessus du bandeau du bas, BandeauCombat.HAUT) :
 const PLACEMENTS := {
-	"face_a_face": {"allies": [Vector2(180, 236), Vector2(100, 220), Vector2(100, 262)],
-		"ennemis": {1: [Vector2(470, 236)], 2: [Vector2(450, 222), Vector2(545, 252)], 3: [Vector2(425, 212), Vector2(505, 254), Vector2(585, 212)]},
-		"estrades": [[Vector2(150, 244), Vector2(110, 26)], [Vector2(500, 240), Vector2(130, 28)]]},
-	"groupe": {"allies": [Vector2(190, 240), Vector2(120, 202), Vector2(120, 284)],
-		"ennemis": {1: [Vector2(470, 240)], 2: [Vector2(460, 205), Vector2(520, 272)], 3: [Vector2(440, 195), Vector2(560, 245), Vector2(440, 295)]},
-		"estrades": [[Vector2(150, 248), Vector2(100, 56)], [Vector2(490, 245), Vector2(110, 60)]]},
+	"face_a_face": {"allies": [Vector2(180, 240), Vector2(100, 222), Vector2(96, 250)],
+		"ennemis": {1: [Vector2(470, 240)], 2: [Vector2(450, 226), Vector2(545, 250)], 3: [Vector2(425, 216), Vector2(505, 250), Vector2(585, 216)]},
+		"estrades": [[Vector2(150, 230), Vector2(110, 24)], [Vector2(500, 230), Vector2(130, 24)]]},
+	"groupe": {"allies": [Vector2(190, 232), Vector2(120, 202), Vector2(110, 250)],
+		"ennemis": {1: [Vector2(470, 236)], 2: [Vector2(460, 205), Vector2(520, 250)], 3: [Vector2(440, 198), Vector2(560, 225), Vector2(450, 250)]},
+		"estrades": [[Vector2(150, 224), Vector2(100, 30)], [Vector2(490, 224), Vector2(120, 30)]]},
 }
 const DECORS := ["prairie", "foret", "marais", "crypte"]     # Le fond change selon le lieu (décision du 08/12).
 static var essai_decor := ""                                  # (bac à sable combat) un décor imposé ("" = selon le lieu).
 static var essai_placement := ""                              # (bac à sable combat) un placement imposé ("" = selon la situation).
-const CENTRE_CROIX := Vector2(166, -62)                       # Le centre de la croix, par rapport aux pieds du héros.
-const ECART_CASES := 3.0                                      # L'espace entre deux cases de la croix.
-# Les 4 cases de la croix : [place (en largeurs / hauteurs de case), touche montrée (AZERTY), action]. Ordre : haut, droite, bas, gauche.
-const CASES_CROIX := [
-	[Vector2(-0.5, -1.5), "Z", "haut"],
-	[Vector2(0.0, -0.5), "D", "droite"],
-	[Vector2(-0.5, 0.5), "S", "bas"],
-	[Vector2(-1.0, -0.5), "Q", "gauche"],
-]
-# Les TYPES d'attaques, à leur place dans la croix (la liste grandira avec le jeu) : [nom, icône, phrase].
+# Les touches (AZERTY) et leurs actions : le losange des types (haut, droite, bas, gauche), puis les cases des attaques (de haut en bas).
+const CASES_LOSANGE := [["Z", "haut"], ["D", "droite"], ["S", "bas"], ["Q", "gauche"]]
+const CASES_LISTE := [["Z", "haut"], ["Q", "gauche"], ["D", "droite"], ["S", "bas"]]
+const FLECHES := [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]      # Les flèches (et la manette) font défiler la liste des attaques.
+const MARGE_FICHES := 9.0                                     # L'espace entre les fiches et le bord de l'écran.
+# Les TYPES d'attaques, à leur place dans le losange (la liste grandira avec le jeu) : [nom, icône, phrase].
 const TYPES := [
 	["Sorts", "res://assets/graphismes/lpc/objets/icones/rpg/S_Fire01.png", "Les sorts : ils coûtent des PM."],
 	["Arme", "res://assets/graphismes/lpc/objets/icones/rpg/W_Sword001.png", "Les attaques de ton arme. Gratuites."],
 	["Défense", "res://assets/graphismes/lpc/objets/icones/rpg/S_Buff01.png", "Se protéger pour encaisser moins."],
 	["Spéciale", "res://assets/graphismes/lpc/objets/icones/rpg/S_Light01.png", "Les attaques spéciales (bientôt)."],
 ]
-const TYPE_PAR_DEFAUT := 1                                    # À chaque tour, la croix commence sur « Arme ».
+const TYPE_PAR_DEFAUT := 1                                    # À chaque tour, le losange commence sur « Arme ».
 const SOIN_POTION := 20                                       # PV rendus par une potion de soin (comme dans le sac : un cœur).
 const POTION := "potion_soin"                                 # L'objet du sac utilisé par le bouton « Objet ».
 const MULTIPLICATEUR_CRITIQUE := 1.5                          # Coup critique : dégâts × 1,5.
@@ -93,16 +90,12 @@ var hasard_butin: RandomNumberGenerator = null   # Tests : un hasard fixé pour 
 # Ce qu'on voit.
 var plateau: Node2D                    # Le décor et les combattants (c'est lui qui tremble).
 var interface: Control                 # Les fiches, le panneau du bas, les textes flottants.
-var message: Label                     # Le message du panneau du bas (« Que doit faire Héros ? »).
-var aide: Label                        # La petite aide sous le message (description de l'attaque survolée).
-var croix: Control                     # Les 4 cases de la croix (haut, droite, bas, gauche), à côté du héros.
-var bulle: PanelContainer              # La bulle de détails sous la croix (nom + chiffres de l'attaque choisie).
-var bulle_titre: Label                 # Le nom dans la bulle.
-var bulle_texte: Label                 # Les détails dans la bulle.
-var type_ouvert := ""                  # "" = la croix montre les TYPES ; sinon le type ouvert (ses attaques).
+var bandeau: BandeauCombat             # Le bandeau du bas (message, losange, attaques, détails).
+var combattant_menu: Combattant = null # Celui qui choisit en ce moment.
+var type_montre := ""                  # Le type dont les attaques sont affichées au milieu.
+var type_ouvert := ""                  # "" = on choisit un TYPE dans le losange ; sinon le type ouvert (on choisit une attaque).
 var fuite_demandee := false            # Vrai après un 1er Échap : un 2e Échap fuit vraiment.
 var bandeau_tours: HBoxContainer       # L'ordre des tours, en haut au centre (choix du 08/12 : toujours là).
-var taille_case := Vector2(118, 20)    # La taille d'une case (suit la taille du texte choisie dans les réglages).
 var curseur: Label                     # La flèche ▼ au-dessus de l'ennemi visé.
 var voile: ColorRect                   # Pour le flash blanc et les fondus au noir.
 var texte_voile: Label                 # Le texte sur l'écran noir (« Vous vous réveillez... »).
@@ -448,7 +441,7 @@ func _ajouter_visuel(c: Combattant, ou: Vector2, dossier := "", look: ApparenceH
 	visuels[c] = v
 
 
-# Le message (en haut, au centre), la croix à côté du héros, sa bulle de détails et l'aide des touches (en bas).
+# L'ordre des tours (en haut, au centre) et le bandeau du bas (voir bandeau_combat.gd).
 # (Le grand panneau du bas a été refusé le 08/12 : on garde la vue dégagée, comme la maquette choisie.)
 func _construire_panneau() -> void:
 	var cadre_tours := PanelContainer.new()                # L'ordre des tours, tout en haut (choix du 08/12).
@@ -463,48 +456,8 @@ func _construire_panneau() -> void:
 	bandeau_tours = HBoxContainer.new()
 	bandeau_tours.add_theme_constant_override("separation", 4)
 	cadre_tours.add_child(bandeau_tours)
-	message = _etiquette("", Reglages.police(11), Color.WHITE)   # Le texte du combat, juste dessous.
-	message.position = Vector2(0, Reglages.police(9) + 12)
-	message.size = Vector2(LARGEUR, 20)
-	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	interface.add_child(message)
-	aide = _etiquette("", Reglages.police(9), Color(0.85, 0.82, 0.74))   # Les touches, en bas au centre.
-	aide.position = Vector2(0, HAUTEUR - 18)
-	aide.size = Vector2(LARGEUR, 16)
-	aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	interface.add_child(aide)
-	taille_case = Vector2(Reglages.police(9) * 8.0 + 26, Reglages.police(9) + 9)   # Assez large pour « Lame ardente » (suit la taille du texte).
-	croix = Control.new()                                  # La croix, à côté du héros.
-	croix.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	croix.position = places_allies()[0] + CENTRE_CROIX
-	croix.visible = false
-	interface.add_child(croix)
-	bulle = PanelContainer.new()                           # La bulle de détails, sous la croix.
-	bulle.add_theme_stylebox_override("panel", _style_bulle())
-	bulle.position = croix.position + Vector2(-taille_case.x, taille_case.y * 1.5 + ECART_CASES * 3)   # Sous la croix.
-	bulle.custom_minimum_size = Vector2(taille_case.x * 2, 0)
-	bulle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bulle.visible = false
-	interface.add_child(bulle)
-	var colonne := VBoxContainer.new()
-	colonne.add_theme_constant_override("separation", 1)
-	bulle.add_child(colonne)
-	bulle_titre = _etiquette("", Reglages.police(10), Color.WHITE)
-	colonne.add_child(bulle_titre)
-	bulle_texte = _etiquette("", Reglages.police(8), Color(0.85, 0.82, 0.76))
-	bulle_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	bulle_texte.custom_minimum_size = Vector2(taille_case.x * 2 - 12, 0)
-	colonne.add_child(bulle_texte)
-
-
-# Le style de la bulle : fond sombre, bord clair (comme la maquette).
-func _style_bulle() -> StyleBoxFlat:
-	var st := _style(Color(0.07, 0.06, 0.1, 0.94), Color(0.93, 0.88, 0.72))
-	st.content_margin_left = 6
-	st.content_margin_right = 6
-	st.content_margin_top = 3
-	st.content_margin_bottom = 4
-	return st
+	bandeau = BandeauCombat.new()                          # Le bandeau du bas.
+	interface.add_child(bandeau)
 
 
 # Une étiquette de texte avec contour sombre.
@@ -519,6 +472,19 @@ func _etiquette(texte: String, taille: int, couleur: Color) -> Label:
 	return e
 
 
+# Place les fiches dans les coins du haut, les unes sous les autres : l'équipe à gauche, les ennemis à droite (dans leur ordre à l'écran).
+func _placer_fiches() -> void:
+	var adversaires := ennemis.duplicate()
+	adversaires.sort_custom(func(a, b): return visuels[a].place.x < visuels[b].place.x)
+	for camp in [allies, adversaires]:
+		var y := MARGE_FICHES
+		for c in camp:
+			var f: BarreVie = fiches[c]
+			f.effets_a_gauche = not c.est_allie            # (Au bord droit, les icônes d'effets passent à gauche de la fiche.)
+			f.position = Vector2(MARGE_FICHES if c.est_allie else LARGEUR - MARGE_FICHES - f.size.x, y)
+			y += f.size.y + 4.0
+
+
 # Un style de cadre : fond + bordure.
 func _style(fond: Color, bord: Color) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -531,55 +497,6 @@ func _style(fond: Color, bord: Color) -> StyleBoxFlat:
 	s.content_margin_top = 2
 	s.content_margin_bottom = 2
 	return s
-
-
-# Place chaque fiche : celle du héros à sa gauche, celles des ennemis au-dessus de leur tête (ou dessous s'il y a foule).
-func _placer_fiches() -> void:
-	for c in fiches:                                       # D'abord les alliés (place fixe à gauche).
-		if not c.est_allie:
-			continue
-		var f: BarreVie = fiches[c]
-		var v: CombattantVisuel = visuels[c]
-		# À GAUCHE du héros, à hauteur de sa poitrine (à droite, elle cachait l'ennemi qui vient le frapper).
-		f.position = Vector2(maxf(4.0, v.place.x - 44.0 - f.size.x), v.place.y - 60.0)
-	var occupees: Array[Rect2] = [Rect2(120, 0, 400, 26)]  # Zones à éviter : bandeau des tours en haut...
-	var boites_ennemis := {}                               # ... et le corps de chaque ennemi.
-	for c in ennemis:
-		var v: CombattantVisuel = visuels[c]
-		var boite := Rect2(v.place.x - 24.0, v.place.y - v.hauteur(), 48.0, v.hauteur())
-		boites_ennemis[c] = boite
-		occupees.append(boite)
-	var tries := ennemis.duplicate()                       # On place du fond vers le devant (celui de devant passe dessous si besoin).
-	tries.sort_custom(func(a, b): return visuels[a].place.y < visuels[b].place.y)
-	for c in tries:
-		var f: BarreVie = fiches[c]
-		var v: CombattantVisuel = visuels[c]
-		var x := clampf(v.place.x - f.size.x / 2.0, 4.0, LARGEUR - f.size.x - 18.0)   # Centré sur le monstre (jamais hors écran).
-		var y_haut := maxf(28.0, v.place.y - v.hauteur() - f.size.y - 6.0)            # Place normale : au-dessus de la tête.
-		var y_bas := minf(HAUTEUR - f.size.y - 22.0, v.place.y + 6.0)                 # Place de secours : juste sous les pieds.
-		var rect_choisi := Rect2(Vector2(x, y_haut), f.size)
-		if _touche_une_zone(rect_choisi, occupees, boites_ennemis[c]):                # Chevauche un voisin ou une autre fiche ?
-			var rect_bas := Rect2(Vector2(x, y_bas), f.size)
-			if not _touche_une_zone(rect_bas, occupees, boites_ennemis[c]):
-				rect_choisi = rect_bas                                                # Sous les pieds, c'est tout dégagé.
-			else:
-				for dy in [-(f.size.y + 4), f.size.y + 4, -(f.size.y * 2 + 8)]:      # Sinon décale verticalement...
-					var test := Rect2(Vector2(x, clampf(y_haut + dy, 28.0, HAUTEUR - f.size.y - 22.0)), f.size)
-					if not _touche_une_zone(test, occupees, boites_ennemis[c]):
-						rect_choisi = test
-						break
-		f.position = rect_choisi.position
-		occupees.append(rect_choisi)                       # Réserve cette place pour les fiches suivantes.
-
-
-# Vrai si "rect" touche l'une des zones occupées (en ignorant le corps de son propre monstre).
-func _touche_une_zone(rect: Rect2, zones: Array[Rect2], propre_corps: Rect2) -> bool:
-	for z in zones:
-		if z == propre_corps:
-			continue
-		if rect.grow(2.0).intersects(z):                   # Petite marge de 2 px entre cadres et sprites.
-			return true
-	return false
 
 
 # Cache tout sauf le voile (pour le fondu de sortie).
@@ -870,7 +787,7 @@ func position_d_attaque(v: CombattantVisuel, vc: CombattantVisuel) -> Vector2:
 	v.jouer(anim_avant, boucle_avant, 4.0)                 # (Rien ne s'est vu : l'image n'a pas encore été dessinée.)
 	var r_cible := vc.rectangle()
 	var decalage_cible := vc.place.x - vc.position.x       # (Si la cible recule encore, on vise sa vraie place.)
-	var y := vc.place.y + (6.0 if v.donnees.est_allie else 0.0)   # Le héros un peu plus bas (devant l'ennemi à l'écran).
+	var y := minf(vc.place.y + (6.0 if v.donnees.est_allie else 0.0), BandeauCombat.HAUT - 4.0)   # Le héros un peu plus bas (devant l'ennemi), sans passer sous le bandeau.
 	if v.donnees.est_allie:                                # Le héros : son bord DROIT contre le bord GAUCHE de la cible.
 		var bord_gauche_cible := r_cible.position.x + decalage_cible
 		var droite_attaquant := r_attaquant.end.x - v.position.x   # Du centre de ses pieds à son bord droit.
@@ -983,7 +900,6 @@ func _fin(r: String) -> String:
 			if donner_gains:                               # Venu de la carte : le héros reçoit tout.
 				donner_les_gains()
 			_message("Victoire !")
-			aide.text = ""
 			for c in allies:
 				if c.est_vivant():
 					visuels[c].jouer("attente", true, 4.0)
@@ -1116,24 +1032,34 @@ func _choisir_action(c: Combattant) -> Dictionary:
 	return action
 
 
-# Le 1er niveau de la croix : les TYPES d'attaques (Arme, Sorts, Défense, Spéciale).
+# Le 1er menu : les TYPES d'action en losange. Les attaques du type choisi se voient déjà au milieu.
 func _menu_principal(c: Combattant) -> void:
 	_message("Que doit faire %s ?" % c.nom)
 	_vider_menu()
+	combattant_menu = c
 	type_ouvert = ""
 	fuite_demandee = false
 	retour_menu = Callable()                               # (A ne fait rien ici : on est déjà au début.)
-	for i in TYPES.size():
-		var t: Array = TYPES[i]
-		var n := entrees_du_type(c, t[0]).size()           # Combien d'attaques dans ce type...
-		var detail := "%s\n%s" % [t[2], ("%d attaque%s. E pour les voir." % [n, "s" if n > 1 else ""]) if n > 0 else "Rien ici pour l'instant."]
-		var b := _bouton(t[0], t[1], detail, _ouvrir_type.bind(c, t[0]))
-		b.disabled = n == 0                                # ... aucune : la case est grisée.
-	aide.text = "ZQSD : choisir · E : ouvrir · Tab : Objets (%d potion%s) · Échap : Fuir" % [potions, "s" if potions > 1 else ""]
+	boutons = _cases_des_types(c)
+	bandeau.touches.text = "E : ouvrir · Tab : potion (%d)\nÉchap : fuir" % potions
 	_focus(TYPE_PAR_DEFAUT)
 
 
-# Ce que contient un type, pour ce combattant : des entrées {nom, icone, aide, quoi, actif, couleur} (4 au plus).
+# Les 4 cases du losange. Un clic sur un type l'ouvre (même si un autre est déjà ouvert).
+func _cases_des_types(c: Combattant) -> Array[Button]:
+	var liste: Array[Button] = []
+	for i in TYPES.size():
+		var t: Array = TYPES[i]
+		var n := entrees_du_type(c, t[0]).size()           # Combien d'attaques dans ce type...
+		var b := bandeau.case_type(i, CASES_LOSANGE[i][0], t[0], t[1])
+		b.disabled = n == 0                                # ... aucune : la case est grisée.
+		b.set_meta("aide", t[2] if n > 0 else "Rien ici pour l'instant.")
+		_brancher(b, _ouvrir_type.bind(c, t[0]))
+		liste.append(b)
+	return liste
+
+
+# Ce que contient un type, pour ce combattant : des entrées {nom, puissance, cout, aide, quoi, actif, couleur} (4 au plus).
 func entrees_du_type(c: Combattant, type: String) -> Array:
 	var liste := []
 	match type:
@@ -1141,45 +1067,64 @@ func entrees_du_type(c: Combattant, type: String) -> Array:
 			for a in c.attaques:
 				if (a.cout_pm > 0) != (type == "Sorts"):
 					continue
-				var cout := " · %d PM" % a.cout_pm if a.cout_pm > 0 else ""
-				liste.append({"nom": a.nom, "icone": Elements.ICONE.get(a.element, ""),
-					"aide": "%s · Puiss. %d · Préc. %d %%%s\n%s" % [a.element, a.puissance, a.precision, cout, a.description],
+				var puissance := a.puissance + (c.force if a.element == Elements.NEUTRE else c.esprit)   # La même contre tous : la liste ne dévoile pas les faiblesses.
+				liste.append({"nom": a.nom, "puissance": "Puiss. %d" % puissance, "cout": "%d PM" % a.cout_pm,
+					"aide": "%s\nPuissance %d · Précision %d %%" % [a.description, puissance, a.precision],
 					"quoi": _choisir_cible.bind(c, a), "actif": c.peut_lancer(a), "couleur": Elements.COULEUR.get(a.element, Color.WHITE)})
 		"Défense":
-			liste.append({"nom": "Se protéger", "icone": TYPES[2][1], "aide": "Dégâts reçus divisés par 2 jusqu'à ton prochain tour.",
+			liste.append({"nom": "Se protéger", "puissance": "", "cout": "0 PM", "aide": "Dégâts reçus divisés par 2 jusqu'à ton prochain tour.",
 				"quoi": func(): action_choisie.emit({"type": "defendre"}), "actif": true, "couleur": Color.WHITE})
-	return liste.slice(0, CASES_CROIX.size())
+	return liste.slice(0, CASES_LISTE.size())
 
 
-# E sur un type : ses attaques prennent la place des types dans la même croix.
+# Les dégâts à attendre (sans critique ni hasard) sur la cible visée.
+func degats_prevus(c: Combattant, a: Attaque, sur: Combattant) -> int:
+	return calculer_degats(c, sur, a, {"precision": -100, "critique": 1000, "variation": 1.0})["degats"]
+
+
+# Les 4 cases du milieu : les attaques d'un type (les places libres sont grisées).
+func _cases_des_attaques(c: Combattant, type: String) -> Array[Button]:
+	bandeau.vider_cases("attaque")
+	type_montre = type
+	var liste: Array[Button] = []
+	var entrees := entrees_du_type(c, type)
+	for i in CASES_LISTE.size():
+		var e: Dictionary = entrees[i] if i < entrees.size() else {"nom": "(vide)", "puissance": "", "cout": "",
+			"aide": "Case libre : une attaque apprise plus tard viendra ici.", "quoi": Callable(), "actif": false, "couleur": Color.WHITE}
+		var b := bandeau.case_attaque(i, CASES_LISTE[i][0], e["nom"], e["puissance"], e["cout"], e["couleur"])
+		b.disabled = not e["actif"]                        # Vide, ou pas assez de PM : grisée.
+		b.set_meta("aide", e["aide"])
+		_brancher(b, e["quoi"], i)
+		bandeau.styliser(b, false)
+		liste.append(b)
+	return liste
+
+
+# E (ou clic) sur un type : on passe au choix de l'attaque.
 func _ouvrir_type(c: Combattant, type: String) -> void:
 	_menu_attaques(c, type)
 
 
-# Le 2e niveau de la croix : les attaques du type ouvert (A = retour aux types).
+# Le 2e menu : les attaques du type ouvert, au milieu (A = retour aux types).
 func _menu_attaques(c: Combattant, type := "Arme") -> void:
 	_message("%s : quelle attaque ?" % type)
 	_vider_menu()
+	combattant_menu = c
 	type_ouvert = type
 	fuite_demandee = false
 	retour_menu = _menu_principal.bind(c)                  # A : retour aux types.
-	var entrees := entrees_du_type(c, type)
-	for i in CASES_CROIX.size():
-		if i < entrees.size():
-			var e: Dictionary = entrees[i]
-			var b := _bouton(e["nom"], e["icone"], e["aide"], e["quoi"], e["couleur"])
-			b.disabled = not e["actif"]                    # Pas assez de PM : grisé.
-		else:
-			var vide := _bouton("(vide)", "", "Case libre : une attaque apprise plus tard viendra ici.", Callable())
-			vide.disabled = true
-	aide.text = "ZQSD : choisir · E : attaquer · A : retour · Tab : Objets · Échap : Fuir"
+	for b in _cases_des_types(c):                          # Le losange reste visible : le type ouvert allumé, les autres éteints.
+		bandeau.styliser(b, b.text == type)
+		b.modulate.a = 1.0 if b.text == type else 0.5
+	boutons = _cases_des_attaques(c, type)
+	bandeau.touches.text = "E : attaquer · A : retour\nTab : potion (%d) · Échap : fuir" % potions
 	_focus(0)
 
 
 # Tab : les objets (pour l'instant la potion de soin du sac).
 func _objets() -> void:
 	if potions <= 0:
-		_montrer_bulle("Objets", "Plus de potion dans le sac.")
+		bandeau.montrer_detail("Objets", "Plus de potion dans le sac.")
 		return
 	action_choisie.emit({"type": "objet"})
 
@@ -1191,7 +1136,7 @@ func _demander_fuite() -> void:
 		action_choisie.emit({"type": "fuir"})
 		return
 	fuite_demandee = true
-	_montrer_bulle("Fuir ?", "%d %% de chances. Échap encore : fuir · une autre touche : rester." % chance_de_fuite(allies, ennemis))
+	bandeau.montrer_detail("Fuir ?", "%d %% de chances. Échap encore : fuir. Une autre touche : rester." % chance_de_fuite(allies, ennemis))
 
 
 # Après le choix de l'attaque : choisir la cible (s'il y a plusieurs ennemis debout).
@@ -1208,7 +1153,7 @@ func _choisir_cible(c: Combattant, a: Attaque) -> void:
 	cibles.sort_custom(func(x, y): return visuels[x].place.x < visuels[y].place.x)   # De gauche à droite, comme à l'écran.
 	cible = 0
 	_vider_menu()
-	retour_menu = _menu_attaques.bind(c)                   # Échap : retour aux attaques.
+	retour_menu = _menu_attaques.bind(c, type_ouvert)      # A : retour aux attaques du même type.
 	visee = true
 	_afficher_visee()
 
@@ -1220,11 +1165,14 @@ func _afficher_visee() -> void:
 		visuels[e].self_modulate = Color.WHITE if e == visee_c or not visee else Color(0.5, 0.5, 0.55)
 	var mult := Elements.multiplicateur(action_en_attente["attaque"].element, visee_c.element)
 	var indice := "   (%s)" % Elements.texte_efficacite(mult) if mult != 1.0 else ""
-	_message("Cible : %s%s" % [visee_c.nom, indice])
-	aide.text = "◀ ▶ : changer de cible · E ou clic : frapper · A : retour"
-	var f: BarreVie = fiches[visee_c]
+	var a: Attaque = action_en_attente["attaque"]
+	_message("%s sur %s : environ %d dégâts%s" % [a.nom, visee_c.nom, degats_prevus(combattant_menu, a, visee_c), indice])
+	bandeau.dire(bandeau.message.text, "◀ ▶ : changer de cible · E ou clic : frapper · A : retour")
+	for e in ennemis:
+		fiches[e].choisir(e == visee_c)                    # Sa fiche s'allume aussi.
+	var v: CombattantVisuel = visuels[visee_c]
 	curseur.visible = true
-	curseur.position = f.position + Vector2(f.size.x / 2 - 6, -20)   # Juste au-dessus de sa fiche.
+	curseur.position = v.place + Vector2(-6, -v.hauteur() - 24)   # Juste au-dessus de sa tête.
 
 
 # Fin de la visée : tout le monde reprend ses couleurs.
@@ -1233,82 +1181,37 @@ func _arreter_visee() -> void:
 	curseur.visible = false
 	for e in ennemis:
 		visuels[e].self_modulate = Color.WHITE
+		fiches[e].choisir(false)
 
 
-# Ajoute une case à la croix (dans l'ordre : haut, droite, bas, gauche). "quoi" : ce qui se passe quand on la valide.
-func _bouton(texte: String, icone: String, texte_aide: String, quoi: Callable, couleur := Color.WHITE) -> Button:
-	var place: Array = CASES_CROIX[boutons.size()]         # Sa place dans la croix et sa touche.
-	var b := Button.new()
-	b.text = texte
-	var decale: Vector2 = place[0]                         # Sa place, en tailles de case (+ l'écart entre les cases).
-	b.position = decale * taille_case + Vector2(signf(decale.x + 0.5) * ECART_CASES / 2, signf(decale.y + 0.5) * ECART_CASES)
-	b.custom_minimum_size = taille_case
-	b.size = taille_case
-	b.focus_mode = Control.FOCUS_NONE                      # (La croix gère elle-même la case choisie.)
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.clip_text = true
-	b.add_theme_font_size_override("font_size", Reglages.police(9))
-	b.add_theme_color_override("font_color", couleur.lerp(Color(0.85, 0.82, 0.74), 0.3))
-	b.add_theme_color_override("font_hover_color", couleur)
-	b.add_theme_color_override("font_disabled_color", Color(0.42, 0.4, 0.38))
-	for etat in ["normal", "hover", "pressed", "disabled"]:
-		b.add_theme_stylebox_override(etat, _style_case(false, etat == "disabled"))
-	if icone != "":                                        # Une petite icône après la touche.
-		b.icon = load(icone)
-		b.expand_icon = false
-		b.add_theme_constant_override("icon_max_width", 12)
-	var touche := _etiquette(place[1], Reglages.police(8), Color(0.07, 0.06, 0.1))   # La touche (Z, D, S, Q) dans un carré clair.
-	touche.add_theme_constant_override("outline_size", 0)
-	var carre := StyleBoxFlat.new()
-	carre.bg_color = Color(0.93, 0.9, 0.84)
-	carre.set_corner_radius_all(2)
-	touche.add_theme_stylebox_override("normal", carre)
-	touche.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	touche.position = Vector2(3, 3)
-	touche.size = Vector2(11, 12)
-	b.add_child(touche)
-	b.set_meta("aide", texte_aide)
+# Relie une case à la souris. "quoi" : ce qui se passe quand on la valide ; "rang" : sa place dans la liste des attaques (-1 = un type).
+func _brancher(b: Button, quoi: Callable, rang := -1) -> void:
 	b.set_meta("quoi", quoi)
-	b.pressed.connect(func():                              # Clic : on valide cette case.
-		_focus(boutons.find(b))
+	b.mouse_entered.connect(func():                        # Survol : elle devient le choix (si c'est son menu).
+		if b in boutons:
+			_focus(boutons.find(b)))
+	b.pressed.connect(func():                              # Clic :
+		if b in boutons:
+			_focus(boutons.find(b))
+		elif rang < 0:                                     # ... un autre type pendant le choix de l'attaque : on l'ouvre ;
+			quoi.call()
+			return
+		else:                                              # ... une attaque pendant le choix du type : on ouvre, puis on la prend.
+			_ouvrir_type(combattant_menu, type_montre)
+			_focus(rang)
 		_valider_case())
-	b.mouse_entered.connect(func(): _focus(boutons.find(b)))   # Survol : elle devient le choix.
-	croix.add_child(b)
-	croix.visible = true
-	boutons.append(b)
-	return b
 
 
-# Le cadre d'une case : sombre, bord doré pour la case choisie (et une lueur), éteint si grisée.
-func _style_case(choisie: bool, grisee := false) -> StyleBoxFlat:
-	var bord := Color(1, 0.85, 0.45) if choisie else (Color(0.3, 0.27, 0.22) if grisee else Color(0.55, 0.47, 0.33))
-	var st := _style(Color(0.07, 0.06, 0.1, 0.92 if not grisee else 0.75), bord)
-	st.set_corner_radius_all(4)
-	st.content_margin_left = 17                            # (la place de la touche, à gauche)
-	if choisie:
-		st.shadow_color = Color(1, 0.85, 0.45, 0.45)
-		st.shadow_size = 3
-	return st
-
-
-# Met le choix sur une case : bord doré, et sa bulle de détails.
+# Met le choix sur une case, et montre ses détails. Sur un type : ses attaques s'affichent au milieu.
 func _focus(i: int) -> void:
 	if boutons.is_empty():
 		return
 	choix = clampi(i, 0, boutons.size() - 1)
 	for k in boutons.size():
-		var b := boutons[k]
-		for etat in ["normal", "hover", "pressed", "disabled"]:
-			b.add_theme_stylebox_override(etat, _style_case(k == choix, etat == "disabled"))
-	_montrer_bulle(boutons[choix].text, boutons[choix].get_meta("aide", ""))
-
-
-# Montre la bulle de détails.
-func _montrer_bulle(titre: String, texte: String) -> void:
-	bulle_titre.text = titre
-	bulle_texte.text = texte
-	bulle.visible = true
-	bulle.reset_size()                                     # (elle reprend la hauteur de son texte)
+		bandeau.styliser(boutons[k], k == choix)
+	if type_ouvert == "" and type_montre != boutons[choix].text:
+		_cases_des_attaques(combattant_menu, boutons[choix].text)
+	bandeau.montrer_detail(boutons[choix].text, boutons[choix].get_meta("aide", ""))
 
 
 # E (ou clic) : on valide la case choisie, si elle n'est pas grisée.
@@ -1322,14 +1225,12 @@ func _valider_case() -> void:
 		quoi.call()
 
 
-# Enlève toutes les cases (et la bulle).
+# Enlève toutes les cases (le message du combat reprend la place).
 func _vider_menu() -> void:
-	for b in boutons:
-		b.queue_free()
-	boutons.clear()
-	if croix:
-		croix.visible = false
-		bulle.visible = false
+	boutons = []
+	type_montre = ""
+	if bandeau:
+		bandeau.vider()
 
 
 # Les touches et la souris. On passe AVANT l'interface de Godot (_input) pour que « Entrée » ne valide pas deux fois.
@@ -1355,8 +1256,21 @@ func _input(event: InputEvent) -> void:
 	if fuite_demandee:                                     # Une autre touche après le 1er Échap : on reste.
 		fuite_demandee = false
 		_focus(choix)
-	for i in CASES_CROIX.size():                           # Z, D, S, Q (ou les flèches) : choisir directement une case.
-		if event.is_action_pressed(CASES_CROIX[i][2]) and i < boutons.size():
+	if type_ouvert != "" and _est_une_fleche(event):       # Flèches ou manette dans la liste : monter, descendre, revenir.
+		var pas := int(event.is_action_pressed("bas")) - int(event.is_action_pressed("haut"))
+		if pas != 0:
+			get_viewport().set_input_as_handled()
+			Sons.jouer_effet("menu_deplacer")
+			_focus(posmod(choix + pas, boutons.size()))
+			return
+		if event.is_action_pressed("gauche"):
+			get_viewport().set_input_as_handled()
+			Sons.jouer_effet("menu_retour")
+			retour_menu.call()
+			return
+	var touches: Array = CASES_LOSANGE if type_ouvert == "" else CASES_LISTE
+	for i in touches.size():                               # Z, Q, S, D : choisir directement une case.
+		if event.is_action_pressed(touches[i][1]) and i < boutons.size():
 			get_viewport().set_input_as_handled()
 			if i != choix:
 				Sons.jouer_effet("menu_deplacer")
@@ -1373,6 +1287,11 @@ func _input(event: InputEvent) -> void:
 		if retour_menu.is_valid():
 			Sons.jouer_effet("menu_retour")
 			retour_menu.call()
+
+
+# Vrai pour une flèche du clavier ou la manette (pas pour les lettres Z, Q, S, D, écrites sur les cases).
+func _est_une_fleche(event: InputEvent) -> bool:
+	return not event is InputEventKey or event.keycode in FLECHES or event.physical_keycode in FLECHES
 
 
 # Les touches et la souris pendant le choix de la cible.
@@ -1432,9 +1351,8 @@ func _ennemi_sous(point: Vector2) -> int:
 
 # Écrit un message dans le panneau du bas.
 func _message(texte: String) -> void:
-	message.text = texte
+	bandeau.dire(texte)
 	journal.append(texte)                                  # (On garde la liste des messages : les tests la relisent.)
-	aide.text = ""
 
 
 # Écrit un message et attend un moment pour qu'on puisse le lire.

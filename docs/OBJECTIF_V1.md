@@ -152,16 +152,16 @@
 > Numéros toujours de 1 à N, dans l'ordre où on les fait : ce sont les MÊMES sur le site et dans le chat. Une étape finie part dans « ÉTAPES TERMINÉES » et les autres avancent d'une place. Claude range seul, selon la priorité et ce qu'il recommande ; un déplacement d'Issouf passe toujours avant (14/12).
 > 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).
 
-1. ⬜ **Nouvel écran de combat** (#9, choix B du 15/12) : 1er menu en losange avec une couleur par sorte d'action, puis les attaques en cases. Maquette : `outils/choix_maquettes_1512.py`, `combat("B")`.
-    - **Priorité haute** : dernière maquette choisie, il ne reste qu'à coder. [Jeu] [accord 15/12]
-2. ⬜ **Lysa qui suit le héros : pas naturel** (note d'Issouf, 08/12) : chercher comment font les jeux du genre (distance, petits arrêts, regards) avant de changer.
+1. ⬜ **Lysa qui suit le héros : pas naturel** (note d'Issouf, 08/12) : chercher comment font les jeux du genre (distance, petits arrêts, regards) avant de changer.
     - **Priorité haute** : à régler avant le combat à deux (ordre d'Issouf, 15/12). [Jeu] [accord 15/12]
-3. ⬜ **Combat à deux avec Lysa** : elle se bat à côté du héros, au bac à sable d'abord (compagnons), avec le nouvel écran de combat.
+2. ⬜ **Combat à deux avec Lysa** : elle se bat à côté du héros, au bac à sable d'abord (compagnons), avec le nouvel écran de combat. Sa fiche de vie est beaucoup plus petite que celle du héros. Avec : faiblesses à découvrir en jouant, garde à briser, gros coup annoncé par une icône (DECISIONS, 15/12 22 h 30).
     - **Priorité haute** : demande d'Issouf du 15/12, à essayer dès que Lysa suit bien le héros. [Jeu] [ajoutée 15/12] [accord 15/12]
-4. ⬜ **Nouveau sac et coffres** (choix A : trois colonnes, fiche toujours à droite) : #33, #34, #29, #10. Points de force : quatre plaques, icônes A à retoucher (bouclier sans croix, Armure et Esprit à changer) : petite maquette d'abord.
+3. ⬜ **Nouveau sac et coffres** (choix A : trois colonnes, fiche toujours à droite) : #33, #34, #29, #10. Points de force : quatre plaques, icônes A à retoucher (bouclier sans croix, Armure et Esprit à changer) : petite maquette d'abord.
     - **Priorité haute** : deux tickets 🟠 (#33, #34) en dépendent. [Jeu]
-5. ⬜ **Agrandir Valcreux** (plan A, choisi le 15/12) : 84 cases sur 64, rues larges ; sortie vers la forêt du début, à gauche de la maison du maître (autre carte) ; pont du village décalé d'un pixel vers le haut (#36).
+4. ⬜ **Agrandir Valcreux** (plan A, choisi le 15/12) : 84 cases sur 64, rues larges ; sortie vers la forêt du début, à gauche de la maison du maître (autre carte) ; pont du village décalé d'un pixel vers le haut (#36).
     - **Priorité haute** : ton choix est fait, et le reste du prologue se place dans ce village. [Jeu] [ajoutée 15/12]
+5. ⬜ **Combat stratégique, la suite** : combos d'éléments (Eau puis Foudre...), attaque à deux selon le lien avec Lysa, un rôle pour chaque personnage. Une idée à la fois, au bac à sable.
+    - **Priorité moyenne** : tu aimes ces idées, mais elles ont besoin du combat à deux. [Jeu] [ajoutée 15/12]
 6. ⬜ **Fenêtre du Système améliorée** (choix B + C du 15/12) : deux parties, lumière bleue, totaux en barres qui se remplissent, nouvelle couleur tous les 25 niveaux (confirmé le 15/12), le total garde le nom « Éléments ». Version provisoire, à revoir avant la v1.
     - **Priorité moyenne** : choisie, mais elle changera encore. [Jeu] [ajoutée 15/12]
 7. ⬜ **Mini-jeu avec « pousser »** (labyrinthe, puzzle), avec des portes et coffres à clé : au bac à sable d'abord. Pousser et porter marchent, donc il se fait avant la v0.2 (Issouf, 15/12). Claude prépare d'abord des propositions.
@@ -195,6 +195,7 @@
 
 ## ✅ ÉTAPES TERMINÉES (la plus récente en haut)
 
+- ✅ **Nouvel écran de combat** (15/12) : bandeau en bas : losange des actions en couleurs, attaques en cases, détails à droite ; fiches de vie dans les coins du haut ; les pieds du héros à la bonne hauteur [à tester]
 - ✅ **Petites corrections du 15/12** (15/12) : #39 : plus que deux mains en poussant (tous les corps, manches longues) ; le tas de caisses est retiré du jeu, remplacé par des objets posés au sol, différents selon l'endroit ; #40 : la barre rapide passe en haut quand le héros est tout en bas. [à tester] [à tester]
 - ✅ **La route du jeu** (15/12) : la carte des versions, puis le tableau de bord (accord d'avance, ordre, version, pause, mot, idées, « Ça marche / Pas réglé ») ; tout part en un seul envoi. « Où en est Claude » est en haut de la page. [à tester]
 - ✅ **Nouvelles maquettes à choisir** (15/12) : les 10 pages du 14 et du 15/12 sont choisies (combat, fenêtre du Système, icônes du sac, route du jeu, plan de Valcreux, ponts). Reste une retouche des icônes du sac, faite avec l'étape du sac.

@@ -2,6 +2,12 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **15/12 (22 h 30) — combat stratégique (Issouf, chat : « toutes les idées me plaisent, c'est à tester »)**, une par une, au bac à sable d'abord :
+  - **Faiblesses à découvrir** : le menu montre une puissance fixe ; quand on a touché un monstre avec l'élément qu'il craint, le jeu s'en souvient et l'affiche aux combats suivants.
+  - **1. Briser la garde** (2 ou 3 boucliers par ennemi ; à zéro, il perd son tour et prend plus de dégâts). **2. Combos d'éléments** (Eau puis Foudre, Plante puis Feu...). **3. Attaque à deux** (jauge, plus forte selon le lien, case « Spéciale »). **4. Voir ce que l'ennemi prépare** (icône avant un gros coup). **5. Un rôle par personnage** (héros protège, Lysa révèle les faiblesses et vise de loin, le 3e soigne ou affaiblit).
+  - Ordre proposé par Claude : faiblesses, 1 et 4 avec le combat à deux ; puis 2 et 3.
+  - **Fiche de vie du héros** : bien placée en haut à gauche. Celle d'un 2e personnage doit être beaucoup plus petite (forme à confirmer : petite ligne sous celle du héros, recommandé).
+- **15/12 (22 h) — écran de combat (#9, Issouf, chat)** : pas de portraits dans l'ordre des tours (ajoutés par Claude sur la maquette, jamais demandés) : le bandeau reste celui d'avant, avec les noms (« Tours : Héros, Loup »).
 - **15/12 (21 h) — route du jeu (Issouf, site Odyssey)** : « Nouveau sac et coffres » passe avant « Agrandir Valcreux ».
 - **15/12 (21 h 15) — barre rapide (#40, Issouf, chat)** : A, elle passe en haut quand le héros est tout en bas de l'écran, **à l'essai** (il dira si ça lui plaît).
 - **15/12 (21 h 10) — ordre donné par Issouf (chat)** : petites corrections, écran de combat, suivi de Lysa corrigé, puis combat à deux avec Lysa (accord pour les 4). Le mini-jeu « pousser » n'est plus en pause : à faire avant la v0.2.

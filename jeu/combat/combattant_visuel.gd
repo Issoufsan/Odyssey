@@ -14,6 +14,7 @@ signal anim_finie            # Envoyé quand une animation qui ne se répète pa
 
 const ECHELLE_HEROS := 2.0       # Le héros est dessiné deux fois plus grand que sur la carte.
 const ECHELLE_MONSTRE := 1.6     # Les monstres un peu moins (ils peuvent être plusieurs).
+const PIEDS_HEROS := Vector2(0, -14)   # Remonte les calques LPC : ses pieds sont pile sur sa place, comme ceux des monstres.
 const DECALAGE_OMBRE_Y := -1.0   # L'ombre au sol reste sous les pieds (en y = 0), comme sur la carte.
 const DOSSIER_EPEE := "res://assets/graphismes/lpc/armes/epee/grand_slash/"                # L'épée du héros (images de 192 × 192).
 # Nombre d'images des animations du héros (ligne « vers la droite » des planches LPC).
@@ -49,6 +50,7 @@ func preparer(c: Combattant, dossier := "", look: ApparenceHeros = null) -> void
 		scale = Vector2.ONE * ECHELLE_HEROS
 		epee_derriere = _sprite_epee("bg.png")                 # L'épée derrière (dessinée avant le corps)...
 		corps = Apparence.new()
+		corps.position = PIEDS_HEROS
 		corps.set_process(false)                               # (C'est nous qui choisissons les images.)
 		add_child(corps)
 		epee_devant = _sprite_epee("fg.png")                   # ... puis l'épée devant.
@@ -68,6 +70,7 @@ func _sprite_epee(fichier: String) -> Sprite2D:
 	s.texture = load(DOSSIER_EPEE + fichier)
 	s.hframes = s.texture.get_width() / 192                    # 6 colonnes...
 	s.vframes = s.texture.get_height() / 192                   # ... et 4 lignes (une par direction).
+	s.position = PIEDS_HEROS
 	s.offset = Vector2(0, -16)                                 # Même décalage que les calques du corps.
 	s.visible = false
 	add_child(s)
@@ -229,7 +232,7 @@ func attendre_fin() -> void:
 
 # La hauteur du dessin au-dessus des pieds, en pixels de l'écran (pour poser la fiche au-dessus de la tête).
 func hauteur() -> float:
-	var haut := 34.0                          # Le héros (calques LPC).
+	var haut := 48.0                          # Le héros (calques LPC).
 	if image:
 		haut = image.hauteur_visible()        # Un monstre : mesuré sur son image (tête → pieds).
 	return haut * absf(scale.y)
