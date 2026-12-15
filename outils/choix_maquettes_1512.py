@@ -43,6 +43,7 @@ def tas_de_caisses() -> None:
     base = Image.open(decors / "decors/Atlas/base_out_atlas.png").convert("RGBA")
     bac, tonneaux, tonneau = ferme.crop((160, 262, 192, 298)), base.crop((608, 514, 656, 575)), base.crop((578, 458, 606, 496))   # Les découpes du jeu.
     heros = Image.open(f.NOUVEAU / "heros_face.png").convert("RGBA")
+    heros = heros.resize((heros.width // 2, heros.height // 2), Image.NEAREST)   # L'image du site est agrandie 2 fois : vraie taille.
     heros = heros.crop(heros.getbbox())
     SOL = 84                                   # La ligne du sol, en pixels.
     for nom, objets in {"A": [(bac, 70), (bac, 101)], "B": [(tonneaux, 78)], "C": [(bac, 62), (bac, 93), (tonneau, 127)]}.items():
