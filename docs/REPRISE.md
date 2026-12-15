@@ -1,5 +1,9 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **15/12 21 h 45 (/demarrer fait)** : Gemini PRINCIPAL 98 % (remise 21/12 vers 16 h). Drive inchangé depuis le 09/12 10:30, aucun rapport de testeur, sites Choix et Équipe : rien de nouveau. Issouf a monté « Nouveau sac et coffres » avant « Agrandir Valcreux » : sac = étape 4, Valcreux = étape 5.
+  **Ensuite** : étape 1 = nouvel écran de combat (#9, choix B), accord donné le 15/12 : la commencer sans redemander. Puis 2 (suivi de Lysa) et 3 (combat à deux), accords donnés. Gemini au maximum.
+  **Attend Issouf** : vérifier #39, #40, #31, #23, #14, #18 ; relire les 6 rêves ; liste des versions.
+
 - **15/12 21 h 30** : ✅ **Petites corrections du 15/12** : #39 : plus que deux mains en poussant (tous les corps, manches longues) ; le tas de caisses est retiré du jeu, remplacé par des objets posés au sol, différents selon l'endroit ; #40 : la barre rapide passe en haut quand le héros est tout en bas. [à tester] (en 🔍 : #39 #40)
   **Ensuite** : étape 1 = nouvel écran de combat (#9, choix B, accord donné le 15/12) ; puis étape 2 = suivi de Lysa, étape 3 = combat à deux avec Lysa (accords donnés). Issouf fait /clear avant de commencer le combat. Utiliser Gemini au maximum (99 %, demande d'Issouf).
 

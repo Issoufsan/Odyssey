@@ -158,10 +158,10 @@
     - **Priorité haute** : à régler avant le combat à deux (ordre d'Issouf, 15/12). [Jeu] [accord 15/12]
 3. ⬜ **Combat à deux avec Lysa** : elle se bat à côté du héros, au bac à sable d'abord (compagnons), avec le nouvel écran de combat.
     - **Priorité haute** : demande d'Issouf du 15/12, à essayer dès que Lysa suit bien le héros. [Jeu] [ajoutée 15/12] [accord 15/12]
-4. ⬜ **Agrandir Valcreux** (plan A, choisi le 15/12) : 84 cases sur 64, rues larges ; sortie vers la forêt du début, à gauche de la maison du maître (autre carte) ; pont du village décalé d'un pixel vers le haut (#36).
-    - **Priorité haute** : ton choix est fait, et le reste du prologue se place dans ce village. [Jeu] [ajoutée 15/12]
-5. ⬜ **Nouveau sac et coffres** (choix A : trois colonnes, fiche toujours à droite) : #33, #34, #29, #10. Points de force : quatre plaques, icônes A à retoucher (bouclier sans croix, Armure et Esprit à changer) : petite maquette d'abord.
+4. ⬜ **Nouveau sac et coffres** (choix A : trois colonnes, fiche toujours à droite) : #33, #34, #29, #10. Points de force : quatre plaques, icônes A à retoucher (bouclier sans croix, Armure et Esprit à changer) : petite maquette d'abord.
     - **Priorité haute** : deux tickets 🟠 (#33, #34) en dépendent. [Jeu]
+5. ⬜ **Agrandir Valcreux** (plan A, choisi le 15/12) : 84 cases sur 64, rues larges ; sortie vers la forêt du début, à gauche de la maison du maître (autre carte) ; pont du village décalé d'un pixel vers le haut (#36).
+    - **Priorité haute** : ton choix est fait, et le reste du prologue se place dans ce village. [Jeu] [ajoutée 15/12]
 6. ⬜ **Fenêtre du Système améliorée** (choix B + C du 15/12) : deux parties, lumière bleue, totaux en barres qui se remplissent, nouvelle couleur tous les 25 niveaux (confirmé le 15/12), le total garde le nom « Éléments ». Version provisoire, à revoir avant la v1.
     - **Priorité moyenne** : choisie, mais elle changera encore. [Jeu] [ajoutée 15/12]
 7. ⬜ **Mini-jeu avec « pousser »** (labyrinthe, puzzle), avec des portes et coffres à clé : au bac à sable d'abord. Pousser et porter marchent, donc il se fait avant la v0.2 (Issouf, 15/12). Claude prépare d'abord des propositions.

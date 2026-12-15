@@ -2,6 +2,7 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **15/12 (21 h) — route du jeu (Issouf, site Odyssey)** : « Nouveau sac et coffres » passe avant « Agrandir Valcreux ».
 - **15/12 (21 h 15) — barre rapide (#40, Issouf, chat)** : A, elle passe en haut quand le héros est tout en bas de l'écran, **à l'essai** (il dira si ça lui plaît).
 - **15/12 (21 h 10) — ordre donné par Issouf (chat)** : petites corrections, écran de combat, suivi de Lysa corrigé, puis combat à deux avec Lysa (accord pour les 4). Le mini-jeu « pousser » n'est plus en pause : à faire avant la v0.2.
 - **15/12 (21 h) — notes d'Issouf sur les 3 sites** :
