@@ -103,6 +103,8 @@ def fabriquer_miniatures() -> dict:
     IMAGES.mkdir(parents=True, exist_ok=True)
     familles: dict = {}
     for png in sorted((RACINE / "captures").rglob("*.png")):
+        if ".reference" in png.parts or ".planches" in png.parts:     # Photos de référence et comparaisons (captures_changees.py) : pas la galerie.
+            continue
         if png.parent.name == "villages":                              # Des maquettes (site des choix), pas des images du jeu.
             continue
         if png.parent.name in ("bac_a_sable", "valcreux", "photos") or "_porte_" in png.name or "_sortie_" in png.name:

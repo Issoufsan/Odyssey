@@ -45,5 +45,6 @@ case "$NOUVEAU" in *"⚠️"* | *"⏸️"*) echo "❌ version stable : à regard
 
 # 4) Les sites montrent le nouveau numéro de version ; puis ce qu'il reste à publier.
 sites
+git checkout -q -- TABLEAU_EQUIPE.html docs/SUIVI_TEMPS.md   # Déjà enregistrés : seuls des compteurs viennent de bouger.
 echo "--- À PUBLIER (publish_files), puis : python outils/a_publier.py <site> --fait"
 for s in choix odyssey equipe; do python outils/a_publier.py "$s" || exit 1; done
