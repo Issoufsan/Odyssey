@@ -231,6 +231,8 @@ class CompagneSept:
 		var accroche := _phrase_accueil()
 		monde.dialogue.ouvrir([accroche], nom_affiche, ["Donner à manger", "Parler", "Au revoir"])
 		monde.dialogue.choisi.connect(_sur_choix_principal.bind(monde), CONNECT_ONE_SHOT)
+		set_deferred("nom_affiche", nom_affiche)                       # Son nom lui revient juste après :
+		nom_affiche = ""                                               #   heros.gd ne lance pas ses dialogues de route à la place (comme Compagnon).
 
 	# Renvoie une liste vide pour que heros.gd n'écrase pas le dialogue à choix ouvert dans parler().
 	func repliques_pour(_heros: Personnage) -> Array:

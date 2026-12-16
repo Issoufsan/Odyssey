@@ -153,7 +153,7 @@
 > 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).
 
 1. ⬜ **L'atelier : qualité, remarques et objets proposés** : un champ « remarque pour Claude » sur chaque fiche (objet, attaque, personnage) ; la qualité des armes et équipements (Commun, Rare, Épique, Légendaire), avec sa couleur dans le sac ; la flèche et d'autres armes et objets proposés par Claude, à accepter ou non.
-    - **Priorité haute** : tu écris aujourd'hui tes remarques dans la description des objets, faute de place. [Sites] [ajoutée 16/12]
+    - **Priorité haute** : tu écris aujourd'hui tes remarques dans la description des objets, faute de place. [Sites] [accord 17/12] [ajoutée 16/12]
 2. ⬜ **Page « Qui fait quoi »** (site Odyssey, demande du 14/12) : un tableau où Issouf choisit qui fait chaque sorte de tâche (Gemini, Haiku, Sonnet, Opus), avec un remplaçant si Gemini n'a plus de quota, et ce que chaque tâche a coûté. Claude suit ce tableau sans qu'on le lui redise. Exemple : le document de l'histoire sur le Drive = Gemini écrit, l'agent secrétaire (Haiku) le met dans le Drive. Maquettes d'abord.
     - **Priorité haute** : tu sais toujours quel modèle travaille, et les petites demandes n'utilisent pas Opus pour rien. [Sites] [ajoutée 14/12]
 3. ⬜ **Terminal : « dieu » devient « god »**, avec des options (ex. immortel, mais sans la force infinie) ; demande d'Issouf du 14/12 (#8). Le héros d'essai des bacs à sable de combat reprend alors la force de son vrai niveau (aujourd'hui : niveau 5, pour tester vite).

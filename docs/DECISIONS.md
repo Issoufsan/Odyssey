@@ -10,7 +10,7 @@
   - **Qui** : un compagnon a son arme de base et pourra en apprendre UNE deuxième (complète « un compagnon ne porte que son genre d'arme » du 16/12) ; le héros peut toutes les apprendre.
   - **La deuxième arme ne se voit pas** : aucun « ? » dans les menus, pour personne (celle de Lysa ne doit pas attirer l'attention). Quand et comment on la débloque : à définir (niveau du héros, histoire, ou plusieurs conditions).
   - **Lysa, indice caché** : elle est seulement débutante à l'arc alors que les autres maîtrisent bien leur arme ; le jeu ne l'explique jamais.
-  - **Sept** : que des sorts au début, puis un objet qui renforce ses sorts, donné plus tard par l'histoire. Bâton ou autre objet : Issouf demande « pourquoi un bâton ? », à choisir.
+  - **Sept** : que des sorts au début, puis un objet qui renforce ses sorts, donné plus tard par l'histoire. Lequel : à décider plus tard (Issouf).
 - **16/12 (22 h 38, site Odyssey) — route du jeu (Issouf)** :
   - **Compagnons, v0.1** : seulement développer et tester les compagnons qui suivent le héros. Le troisième personnage en combat et les interactions passent en v0.2. « Combat stratégique, la suite » aussi.
   - **Valcreux, v0.2** : l'agrandir, y mettre toutes les fonctions déjà testées (pousser et porter…), puis le polir avant de continuer : il sert de modèle aux autres villages, surtout aux grandes villes en deux ou trois cartes (quartier nord, quartier sud).
