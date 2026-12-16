@@ -1,6 +1,6 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
-- **APRÈS LE /clear D'ISSOUF** : étape 1 « Compagnons » (accord 16/12) : Sept et Jin au bac à sable Compagnons, 2 compagnons au plus en combat ; lire la décision du 16/12 21 h 30 dans DECISIONS. **Ses réponses du 16/12 sont dans DECISIONS** (2 suivent, équipe changée aux points de repos et rendez-vous, XP pour tous). **Encore attendu** : permanents et invités (proposé) ; monter le camp dans un endroit calme (proposé) ; quelles idées de Baldur's Gate 3 essayer en premier (OBJECTIF_V1, IDÉES) ; les niveaux de Lysa ne changent pas encore ses forces : automatique ou à répartir ? Idées proposées : rendez-vous sur place, point de repos, duos qui se parlent (puis petites missions).
+- **APRÈS LE /clear D'ISSOUF** : étape 1 « Compagnons » (accord 16/12) : d'abord Sept et Jin au bac à sable Compagnons et 2 compagnons au plus en combat. **Toutes ses réponses sont dans DECISIONS (16/12, 21 h 30) : ne rien lui redemander là-dessus** ; campement, statues, rendez-vous et choix de réponses = IDÉES d'OBJECTIF_V1, pas dans cette étape. Attend Issouf : tester la 0.1.21 (#55 et les nouveaux écrans).
 
 - **16/12 21 h 33** : ✅ **La carte du monde en parchemin** : touche M et onglet Carte : un parchemin où les lieux se dessinent quand on les découvre
 

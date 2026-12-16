@@ -152,7 +152,7 @@
 > Numéros toujours de 1 à N, dans l'ordre où on les fait : ce sont les MÊMES sur le site et dans le chat. Une étape finie part dans « ÉTAPES TERMINÉES » et les autres avancent d'une place. Claude range seul, selon la priorité et ce qu'il recommande ; un déplacement d'Issouf passe toujours avant (14/12).
 > 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).
 
-1. ⬜ **Compagnons** : ✅ bac à sable (Lysa suit, parle, cadeau, attendre) → ⬜ **Sept et Jin au bac à sable Compagnons**, comme Lysa (demande d'Issouf, 16/12 : c'est là qu'on teste tout ce qu'on peut faire avec un compagnon) ; ⬜ **2 compagnons au plus en combat** (3 avec le héros) ; ⬜ qui nous suit sur la carte, et le rendez-vous « on se retrouve là-bas » pour les autres (idées de Claude données dans le chat, réponse d'Issouf attendue) ; **chef d'équipe** (l'onglet « Équipe » est passé dans l'étape « Nouveaux menus », 16/12). À prévoir aussi (chasse de Gemini, 16/12) : garder la vie de Lysa et « Attends ici » quand on change de carte ou qu'on recharge.
+1. ⬜ **Compagnons** : ✅ bac à sable (Lysa suit, parle, cadeau, attendre) → ⬜ **Sept et Jin au bac à sable Compagnons**, comme Lysa (demande d'Issouf, 16/12 : c'est là qu'on teste tout ce qu'on peut faire avec un compagnon) ; ⬜ **2 compagnons au plus en combat** (3 avec le héros) ; ⬜ qui nous suit sur la carte, et le rendez-vous « on se retrouve là-bas » pour les autres (décidé, voir DECISIONS du 16/12) ; ⬜ permanents et invités, points automatiques réglables ; **chef d'équipe** (l'onglet « Équipe » est passé dans l'étape « Nouveaux menus », 16/12). À prévoir aussi (chasse de Gemini, 16/12) : garder la vie de Lysa et « Attends ici » quand on change de carte ou qu'on recharge.
     - **Priorité haute** : demandée pour juste après les écrans ; Lysa marche déjà, Sept et Jin ont leurs images. [Jeu] [accord 16/12]
 2. ⬜ **Combat stratégique, la suite** : combos d'éléments (Eau puis Foudre...), attaque à deux selon le lien avec Lysa, un rôle pour chaque personnage. Une idée à la fois, au bac à sable.
     - **Priorité moyenne** : tu aimes ces idées, mais elles ont besoin du combat à deux. [Jeu] [ajoutée 15/12]
@@ -258,7 +258,11 @@
 
 
 ## 💡 IDÉES (pas encore décidées)
-- 💡 **S'inspirer de Baldur's Gate 3** (Issouf, 16/12 ; surtout développer les choix de réponses). Proposé par Claude : réponses qui dépendent du héros (force, esprit, objet, ce qu'il sait) ; compagnon présent qui réagit ou prend la parole ; conséquences dont les gens se souviennent ; soirées au camp ; essai avec un jet de dé, où rater fait aussi avancer l'histoire ; quête personnelle par compagnon ; décor utile en combat (eau, feu, pousser) ; parler aux animaux. D'abord un essai au bac à sable dialogues (F5). [Jeu]
+- 💡 **Choix de réponses enrichis, d'après Baldur's Gate 3** (Issouf, 16/12, choisi) : réponses selon le héros (force, objet, secret), compagnons présents qui réagissent, gens qui se souviennent ; convaincre sans hasard ; essai d'un dé animé. D'abord UNE conversation au bac à sable dialogues (F5). [Jeu]
+- 💡 **Statues de voyage et campement** (Issouf, 16/12, choisi) : statues cachées dehors, voyage de l'une à l'autre, objet rare de retour, campement où l'on change d'équipe, rendez-vous choisis depuis la carte. Détails dans DECISIONS. [Jeu]
+- 💡 **Vie des compagnons** (Issouf, 16/12, choisi) : soirées au camp, quête personnelle, permanent seulement après son arc dans l'histoire (façon shonen). [Jeu]
+- 💡 **Parler aux animaux**, qui peuvent devenir compagnons ou mascottes (Issouf, 16/12), après la v0.1. [Jeu]
+- 💡 **Décor en combat** (pousser à l'eau, herbe en feu) : à tester, si les images suffisent (Issouf, 16/12). [Jeu]
 - 💡 **Évolution des compagnons** (Issouf, 16/12) : à un moment de l'histoire, un compagnon évolue pour une cause (un peu comme dans Pokémon) : il devient plus fort, sans forcément changer d'aspect. Claude ou Gemini proposera des idées. [Jeu]
 - **[Sites] Étapes à décider** : un bouton pour séparer celles du jeu et celles du site (Issouf, 16/12).
 - **[Sites] « Changements enregistrés »** (route du jeu) : la liste prend trop de place et ne se plie pas quand il y en a beaucoup (Issouf, 16/12).
