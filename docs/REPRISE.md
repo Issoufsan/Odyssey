@@ -1,5 +1,9 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **16/12 (/demarrer fait)** : Gemini PRINCIPAL 98 % (remise 21/12 vers 16 h). Drive inchangé depuis le 09/12 10:30, aucun rapport de testeur, sites Choix et Équipe : rien de nouveau. Issouf a validé « La route du jeu » et changé l'ordre : combat stratégique = 4, fenêtre du Système = 5, mini-jeu pousser = 6, Agrandir Valcreux = 7, Terminal « god » = 8, « Qui fait quoi » = 9.
+  **Ensuite** : étape 1 = combat à deux avec Lysa (accord donné 15/12), au bac à sable compagnons, Gemini au maximum ; étape 2 = objets en combat (#42), dès le choix d'Issouf.
+  **Attend Issouf** : #42 (site des choix) ; vérifier #39, #41, #31, #23, #14, #18 ; les 6 rêves ; la liste des versions.
+
 - **16/12 11 h 02** : ✅ **Lysa qui suit le héros, plus naturelle** : elle marche librement à 2 ou 3 cases, un peu de côté, laisse passer le héros, et à l'arrêt vient à côté de lui, regarde autour, réagit et s'assoit (bac à sable compagnons) [à tester]
   **Ensuite** : étape 1 = combat à deux avec Lysa (accord donné 15/12), au bac à sable compagnons. Étape 2 = objets en combat (#42), dès qu'Issouf a choisi sur le site. **Gemini travaille plus sur cette étape (demande d'Issouf)** : recherche dans le code, données et textes de Lysa en combat, tests, captures, code répétitif ; Claude garde la structure du combat et la relecture ; `agy usage` avant et après. Suivi de Lysa validé pour la v0.1. S'asseoir : étape 16 (v0.2), Issouf développera. Attend Issouf : #42 ; vérifier #39, #41, #31, #23, #14, #18 ; les 6 rêves ; la liste des versions
 

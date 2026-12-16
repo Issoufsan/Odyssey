@@ -2,6 +2,7 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **16/12 (11 h 09) — Issouf (site Odyssey)** : « La route du jeu » validée ; nouvel ordre : combat stratégique (4), fenêtre du Système (5), mini-jeu « pousser » (6), Agrandir Valcreux (7), Terminal « god » (8), « Qui fait quoi » (9).
 - **16/12 — Issouf (chat)** :
   - **Suivi de Lysa** : testé, suffisant pour la v0.1 (il peut être mieux plus tard) ; on n'y revient que s'il voit un bug.
   - **S'asseoir** : après la v0.1 (étape de la v0.2), touche Ctrl ; assis, des touches et des options se débloquent ; il développera l'idée.
