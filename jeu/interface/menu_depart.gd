@@ -27,11 +27,11 @@ signal choisi(id: String)   # Le joueur a choisi : "continuer", "nouvelle:2", "c
 const MODE_DEVELOPPEUR := true                 # VERSION DE DÉVELOPPEMENT : entrées de test visibles, « Village d'essai » choisi d'avance.
 const SCENE := "res://jeu/interface/menu_depart.tscn"   # (pour ouvrir le menu pause)
 
-const OR := Color(0.78, 0.64, 0.38)            # Le doré des bordures (comme la boîte de dialogue et le créateur).
-const OR_CLAIR := Color(0.95, 0.8, 0.45)       # Le doré des titres et du choix en cours.
-const FOND := Color(0.07, 0.06, 0.1, 0.92)     # Le fond sombre du cadre.
-const TEXTE := Color(0.98, 0.93, 0.8)          # Le texte normal (crème).
-const TEXTE_PALE := Color(0.7, 0.66, 0.6)      # Le texte secondaire (aide, « bientôt »).
+const OR := StyleMenu.BORD_OR            # Le doré des bordures (comme la boîte de dialogue et le créateur).
+const OR_CLAIR := StyleMenu.OR       # Le doré des titres et du choix en cours.
+const FOND := StyleMenu.FOND     # Le fond sombre du cadre.
+const TEXTE := StyleMenu.TEXTE          # Le texte normal (crème).
+const TEXTE_PALE := StyleMenu.TEXTE_PALE      # Le texte secondaire (aide, « bientôt »).
 const IMAGE_FOND := preload("res://assets/graphismes/menu/fond_menu_valcreux.png")   # Valcreux vu de haut, en miniature (le plan des captures, réduit de moitié).
 const VITESSE_FOND := 0.035                    # La vitesse du lent va-et-vient de l'image de fond.
 
@@ -449,7 +449,7 @@ func _maj_selection() -> void:
 		var choisi_ici := i == choix                    # ... est-il le choix en cours ?
 		var reglage := _est_reglage(entrees[i]["id"])   # (Un réglage a déjà ses flèches ◄ ►.)
 		b.text = ("►  %s  ◄" if choisi_ici and not reglage else "%s") % _texte_entree(entrees[i])   # (des flèches autour du choix en cours)
-		var style := _style_cadre(Color(0.3, 0.22, 0.1, 0.75), OR, 1, marge_x, marge_y) if choisi_ici else _style_cadre(transparent, transparent, 0, marge_x, marge_y)   # Choix en cours : fond brun et bord doré.
+		var style := _style_cadre(StyleMenu.CASE_VIVE, OR, 1, marge_x, marge_y) if choisi_ici else _style_cadre(transparent, transparent, 0, marge_x, marge_y)   # Choix en cours : fond brun et bord doré.
 		for etat in ["normal", "hover", "pressed", "disabled"]:   # Le même style dans tous les états (c'est nous qui gérons la surbrillance).
 			b.add_theme_stylebox_override(etat, style)
 		var couleur := OR_CLAIR if choisi_ici else TEXTE        # Le texte : doré pour le choix en cours, crème sinon.

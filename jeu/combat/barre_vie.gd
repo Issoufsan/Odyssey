@@ -56,7 +56,7 @@ func preparer(c: Combattant, avec_valeur: bool) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE                # La fiche ne gêne pas la souris.
 	etiquette_nom = _etiquette(c.nom, 10, Color(1, 0.95, 0.85))           # Le nom, en haut à gauche...
 	etiquette_nom.position = Vector2(5, 0)
-	etiquette_niveau = _etiquette("Nv %d" % c.niveau, 9, Color(0.95, 0.8, 0.45))   # ... le niveau, en haut à droite.
+	etiquette_niveau = _etiquette("Nv %d" % c.niveau, 9, StyleMenu.OR)   # ... le niveau, en haut à droite.
 	etiquette_niveau.position = Vector2(5, 1)
 	var police := etiquette_nom.get_theme_font("font")                   # La largeur des deux textes...
 	var largeur_textes := police.get_string_size(c.nom, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + police.get_string_size(etiquette_niveau.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
@@ -120,7 +120,7 @@ func reduire(oui: bool) -> void:
 # La garde d'un ennemi (petits boucliers) et ses faiblesses déjà découvertes (aucune = « ? »). La 1re fois, la fiche s'agrandit d'une ligne.
 func definir_garde(reste: int, au_depart: int, faiblesses: Array) -> void:
 	if etiquette_faible == null:
-		etiquette_faible = _etiquette("", 9, Color(0.95, 0.8, 0.45))
+		etiquette_faible = _etiquette("", 9, StyleMenu.OR)
 		etiquette_faible.position = Vector2(5, 23)
 		etiquette_faible.size.x = largeur_barre + 2
 		etiquette_faible.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -228,8 +228,7 @@ func trembler() -> void:
 
 # Dessine le fond de la fiche et la barre.
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.06, 0.05, 0.82))              # Le fond sombre...
-	draw_rect(Rect2(Vector2.ZERO, size), Color(1, 0.92, 0.55) if choisie else Color(0.85, 0.7, 0.45, 0.9), false, 2.0 if choisie else 1.0)    # ... et son bord doré (plus vif si elle est visée).
+	draw_style_box(StyleMenu.boite(Color(StyleMenu.NOIR, 0.92), StyleMenu.OR_VIF if choisie else StyleMenu.BORD_OR, 2 if choisie else 1), Rect2(Vector2.ZERO, size))   # Le fond sombre arrondi et son bord doré (plus vif si elle est visée).
 	var fond_barre := BARRE_REDUITE if reduite else Rect2(6, 17, largeur_barre, HAUTEUR_BARRE)
 	draw_rect(fond_barre.grow(1), Color(0.02, 0.02, 0.02))                            # Le creux noir de la barre.
 	draw_rect(fond_barre, Color(0.25, 0.2, 0.18))

@@ -2,6 +2,7 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **16/12 (soir, dans le chat) — tous les écrans (Issouf)** : tous les menus du jeu prennent les couleurs du sac, menu principal compris (bloc `jeu/interface/style_menu.gd`). Tous les écrans qui ne suivent pas leur maquette sont à faire maintenant, carte du monde comprise, avec Gemini. Compris par Claude : le Système garde sa lumière bleue (son choix B + C), mais sur les mêmes fonds et les mêmes cases que le sac.
 - **16/12 (20 h 30, dans le chat) — comparer avec la maquette (Issouf)** : à la fin de chaque étape qui se voit, une capture du jeu est comparée à la maquette choisie, côte à côte (`outils/comparer_maquette.py`), et les écarts sont corrigés avant de lui dire de tester.
 - **16/12 (20 h 15, dans le chat) — menus et atelier (Issouf)** :
   - **Étape 1 « Menus comme la maquette » : accord donné.** Coffre : le coffre EN HAUT, le sac DESSOUS, la fiche à droite (#54, remplace le coffre à gauche).

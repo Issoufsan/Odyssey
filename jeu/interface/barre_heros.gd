@@ -24,7 +24,7 @@ func _init() -> void:
 	barre.size_flags_vertical = Control.SIZE_SHRINK_CENTER  # Centrée en hauteur sur les chiffres.
 	barre.draw.connect(_dessiner)
 	add_child(barre)
-	chiffres = _texte(Color(0.95, 0.93, 0.88))               # Les chiffres, à droite de la barre.
+	chiffres = _texte(StyleMenu.TEXTE)               # Les chiffres, à droite de la barre.
 	add_child(chiffres)
 	changer_taille(11.0)
 

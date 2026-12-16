@@ -31,7 +31,7 @@ func _ready() -> void:
 		n.text = str(i + 1)
 		n.position = Vector2(2, -3)
 		n.add_theme_font_size_override("font_size", 9)
-		n.add_theme_color_override("font_color", Color(0.98, 0.82, 0.4))
+		n.add_theme_color_override("font_color", StyleMenu.OR_VIF)
 		n.add_theme_color_override("font_outline_color", Color.BLACK)
 		n.add_theme_constant_override("outline_size", 3)
 		n.mouse_filter = Control.MOUSE_FILTER_IGNORE

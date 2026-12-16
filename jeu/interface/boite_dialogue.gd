@@ -29,9 +29,9 @@ const LONGUEUR_COURTE := 16         # Une réponse de plus de 16 lettres = une p
 const ECART_LISTE := 1              # Pixels entre deux lignes de la liste.
 const ECART_PORTRAIT := 8           # Pixels entre le portrait et le texte.
 const TAILLE_PORTRAIT := 48         # La taille prévue du portrait (en pixels du jeu, en taille « petit »).
-const COULEUR_CHOIX := Color(0.9, 0.87, 0.8)        # Une réponse (pas encore choisie).
-const COULEUR_CHOIX_VU := Color(0.58, 0.56, 0.52)   # Une réponse déjà vue : plus pâle.
-const COULEUR_OR := Color(0.95, 0.8, 0.45)          # La réponse sous le curseur : dorée.
+const COULEUR_CHOIX := StyleMenu.TEXTE        # Une réponse (pas encore choisie).
+const COULEUR_CHOIX_VU := StyleMenu.PALE   # Une réponse déjà vue : plus pâle.
+const COULEUR_OR := StyleMenu.OR          # La réponse sous le curseur : dorée.
 const COULEUR_OR_VU := Color(0.78, 0.68, 0.48)      # La réponse sous le curseur, déjà vue : un or plus pâle.
 
 var repliques: Array = []           # Les répliques à afficher, une par une.
@@ -68,8 +68,8 @@ func _ready() -> void:
 	cadre.anchor_bottom = 0.96                                # (réglage « taille du texte ») : elle grandit vers le haut.
 	cadre.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var style := StyleBoxFlat.new()                           # Fond sombre, bord doré, coins un peu arrondis.
-	style.bg_color = Color(0.07, 0.06, 0.1, 0.92)
-	style.border_color = Color(0.78, 0.64, 0.38)
+	style.bg_color = StyleMenu.FOND
+	style.border_color = StyleMenu.BORD_OR
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(4)
 	style.content_margin_left = MARGE_COTES
@@ -91,13 +91,13 @@ func _ready() -> void:
 	colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL  # Le texte prend toute la place qui reste.
 	rangee.add_child(colonne)
 	nom = Label.new()
-	nom.add_theme_color_override("font_color", Color(0.95, 0.8, 0.45))   # Couleur dorée du titre.
+	nom.add_theme_color_override("font_color", StyleMenu.OR)   # Couleur dorée du titre.
 	nom.add_theme_constant_override("outline_size", 2)                   # Contour sombre pour détacher le titre.
 	nom.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.08, 0.95))
 	colonne.add_child(nom)
 	separateur_nom = ColorRect.new()                                     # Ligne dorée discrète sous le nom.
 	separateur_nom.custom_minimum_size.y = 1.0
-	separateur_nom.color = Color(0.78, 0.64, 0.38, 0.45)
+	separateur_nom.color = Color(StyleMenu.BORD_OR, 0.45)
 	separateur_nom.visible = false
 	colonne.add_child(separateur_nom)
 	texte = RichTextLabel.new()

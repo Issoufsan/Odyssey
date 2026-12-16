@@ -23,12 +23,12 @@ extends CanvasLayer       # Une couche d'interface, au-dessus du jeu.
 
 signal ferme  # Envoyé quand le journal se ferme.
 
-const FOND := Color(0.07, 0.06, 0.1, 0.95)        # Le fond sombre (comme le sac).
-const FOND_FICHE := Color(0.12, 0.1, 0.15, 0.95)  # Le fond d'une fiche de quête (un peu plus clair).
-const OR := Color(0.95, 0.8, 0.45)                # L'or des titres, onglet choisi et cadre choisi (comme le sac).
-const BORD_DISCRET := Color(0.36, 0.3, 0.24)      # Le bord discret d'une fiche non choisie.
-const TEXTE := Color(0.92, 0.9, 0.85)             # Le texte clair principal.
-const TEXTE_PALE := Color(0.75, 0.72, 0.66)       # Le texte clair atténué (aide, onglet pas choisi).
+const FOND := StyleMenu.FOND        # Le fond sombre (comme le sac).
+const FOND_FICHE := StyleMenu.CASE  # Le fond d'une fiche de quête (un peu plus clair).
+const OR := StyleMenu.OR                # L'or des titres, onglet choisi et cadre choisi (comme le sac).
+const BORD_DISCRET := StyleMenu.BORD      # Le bord discret d'une fiche non choisie.
+const TEXTE := StyleMenu.TEXTE             # Le texte clair principal.
+const TEXTE_PALE := StyleMenu.TEXTE_PALE       # Le texte clair atténué (aide, onglet pas choisi).
 const EN_COURS := "en_cours"                      # Les trois onglets.
 const TERMINEES := "terminees"
 const LIENS := "liens"                            # (les personnages rencontrés et vos liens)

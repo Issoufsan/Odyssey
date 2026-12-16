@@ -11,8 +11,8 @@ extends CanvasLayer      # Une couche d'affichage, au-dessus du voile noir.
 signal heure_choisie(heure: int)   # L'heure du réveil (-1 = on ne dort pas).
 signal suite                       # E : étape suivante.
 
-const OR := Color(0.95, 0.8, 0.45)                 # Le doré des menus.
-const TEXTE := Color(0.95, 0.93, 0.88)             # Le texte clair.
+const OR := StyleMenu.OR                 # Le doré des menus.
+const TEXTE := StyleMenu.TEXTE             # Le texte clair.
 const REVEIL := 7                                  # L'heure proposée au départ.
 const DUREE_CIEL := 2.6                            # Secondes pour voir la nuit passer.
 const DUREE_PHRASE := 3.2                          # Secondes pour lire une phrase de rêve.

@@ -22,13 +22,13 @@ extends CanvasLayer      # Une couche d'interface, au-dessus du jeu.
 
 signal ferme             # Envoyé quand la fenêtre se ferme.
 
-const FOND := Color(0.07, 0.06, 0.1, 0.95)        # Le fond sombre (comme le sac).
-const FOND_LIGNE := Color(0.12, 0.1, 0.15, 0.95)  # Le fond d'une ligne de stat.
-const OR := Color(0.95, 0.8, 0.45)                # L'or des titres, noms de stats et onglet choisi (comme le sac).
-const BORD_DISCRET := Color(0.36, 0.3, 0.24)      # Le bord discret (lignes non choisies, boutons, barre d'XP).
-const TEXTE := Color(0.92, 0.9, 0.85)             # Le texte clair principal.
-const TEXTE_PALE := Color(0.75, 0.72, 0.66)       # Le texte clair atténué (effets, aides).
-const VERT_GAIN := Color(0.62, 0.92, 0.55)        # Les points en attente (« (+1) ») : vert lisible sur fond sombre.
+const FOND := StyleMenu.FOND        # Le fond sombre (comme le sac).
+const FOND_LIGNE := StyleMenu.CASE  # Le fond d'une ligne de stat.
+const OR := StyleMenu.OR                # L'or des titres, noms de stats et onglet choisi (comme le sac).
+const BORD_DISCRET := StyleMenu.BORD      # Le bord discret (lignes non choisies, boutons, barre d'XP).
+const TEXTE := StyleMenu.TEXTE             # Le texte clair principal.
+const TEXTE_PALE := StyleMenu.TEXTE_PALE       # Le texte clair atténué (effets, aides).
+const VERT_GAIN := StyleMenu.VERT        # Les points en attente (« (+1) ») : vert lisible sur fond sombre.
 
 var niveau_superieur := false      # Vrai : ouverte après une montée de niveau (titre « Niveau supérieur ! »).
 var en_attente := {"force": 0, "agilite": 0, "endurance": 0, "esprit": 0}   # Les points ajoutés, pas encore validés.
@@ -101,7 +101,7 @@ func _ready() -> void:
 	barre_xp.show_percentage = false
 	barre_xp.custom_minimum_size = Vector2(110, 7)
 	barre_xp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	barre_xp.add_theme_stylebox_override("background", _style(Color(0.16, 0.13, 0.11), BORD_DISCRET, 1, 0))   # Fond sombre de la jauge.
+	barre_xp.add_theme_stylebox_override("background", _style(StyleMenu.CASE, BORD_DISCRET, 1, 0))   # Fond sombre de la jauge.
 	barre_xp.add_theme_stylebox_override("fill", _style(OR, OR.darkened(0.2), 1, 0))   # Remplissage doré.
 	barre_xp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	haut.add_child(barre_xp)
@@ -186,11 +186,11 @@ func _bouton(texte: String, quoi: Callable) -> Button:
 	b.add_theme_font_size_override("font_size", Reglages.police(9))
 	for etat in ["font_color", "font_hover_color", "font_pressed_color"]:   # Texte clair dans les états actifs.
 		b.add_theme_color_override(etat, TEXTE)
-	b.add_theme_color_override("font_disabled_color", Color(0.45, 0.42, 0.38))   # Texte gris quand le bouton est inactif.
-	b.add_theme_stylebox_override("normal", _style(Color(0.16, 0.13, 0.11), BORD_DISCRET, 1, 3))   # Bouton sombre au repos.
-	b.add_theme_stylebox_override("hover", _style(Color(0.22, 0.18, 0.16), OR, 2, 3))              # Survol : fond éclairci, bord doré.
-	b.add_theme_stylebox_override("pressed", _style(Color(0.1, 0.08, 0.12), OR.darkened(0.15), 2, 3))   # Appui : fond creusé, bord doré.
-	b.add_theme_stylebox_override("disabled", _style(Color(0.1, 0.09, 0.12, 0.7), Color(0.24, 0.2, 0.18), 1, 3))   # Inactif : plus discret.
+	b.add_theme_color_override("font_disabled_color", StyleMenu.ETEINT)   # Texte gris quand le bouton est inactif.
+	b.add_theme_stylebox_override("normal", _style(StyleMenu.CASE, BORD_DISCRET, 1, 3))   # Bouton sombre au repos.
+	b.add_theme_stylebox_override("hover", _style(StyleMenu.CASE_VIVE, OR, 2, 3))              # Survol : fond éclairci, bord doré.
+	b.add_theme_stylebox_override("pressed", _style(StyleMenu.NOIR, OR.darkened(0.15), 2, 3))   # Appui : fond creusé, bord doré.
+	b.add_theme_stylebox_override("disabled", _style(StyleMenu.NOIR, StyleMenu.BORD, 1, 3))   # Inactif : plus discret.
 	b.pressed.connect(quoi)
 	return b
 

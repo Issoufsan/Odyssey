@@ -32,12 +32,12 @@ const LARGEUR_FICHE := 206             # La largeur de la fiche de l'objet : cel
 const LARGEUR_EMPLACEMENT := 48        # La largeur d'un emplacement (Tête, Arme...) : plus large que les cases du sac.
 const LARGEUR_PLACE := 186             # La place du personnage, entre ses emplacements.
 const ECART := 4                       # L'espace entre deux cases.
-const OR := Color(0.95, 0.8, 0.45)     # La couleur dorée des titres.
-const NOIR := Color("120f1a")          # Les couleurs de la maquette (16/12) : le fond du menu,
-const CASE := Color("1c1726")          #   le fond des cases, des cartes et des plaques (violet sombre),
-const BORD := Color("3d3350")          #   leur bord,
-const CASE_VIVE := Color("251d33")     #   le fond de la personne montrée,
-const PALE := Color("9a90ac")          #   et le texte pâle (emplacements vides, place libre).
+const OR := StyleMenu.OR     # La couleur dorée des titres.
+const NOIR := StyleMenu.NOIR          # Les couleurs de la maquette (16/12) : le fond du menu,
+const CASE := StyleMenu.CASE          #   le fond des cases, des cartes et des plaques (violet sombre),
+const BORD := StyleMenu.BORD          #   leur bord,
+const CASE_VIVE := StyleMenu.CASE_VIVE     #   le fond de la personne montrée,
+const PALE := StyleMenu.PALE          #   et le texte pâle (emplacements vides, place libre).
 const HAUT := "haut"                   # La grille du haut (coffre, bibliothèque).
 const BAS := "sac"                     # La grille du bas (le sac).
 const EQUIP := "equip"                 # Les 8 emplacements de la personne choisie (onglet Héros) : 0-3 à gauche, 4-7 à droite.
@@ -45,8 +45,8 @@ const EQUIPE := "equipe"               # Les personnes de l'équipe, dans la col
 const POINTS := "points"               # Les 3 plaques : Force, Défense, Esprit.
 const CENTRE_CORPS := 13               # Du milieu du corps dessiné au point d'ancrage du personnage, en pixels.
 const ECHELLE_HEROS := 3               # La personne dessinée entre ses emplacements : 3 fois sa taille.
-const VERT := Color(0.62, 0.92, 0.55)  # Ce qui monte, les effets.
-const ROUGE := Color(1.0, 0.55, 0.45)  # Ce qui baisse.
+const VERT := StyleMenu.VERT  # Ce qui monte, les effets.
+const ROUGE := StyleMenu.ROUGE  # Ce qui baisse.
 const PLAQUES := [                     # Les points de force : [nom du bonus, nom affiché, icône, explication, stat du Système].
 	["force", "Force", "res://assets/graphismes/lpc/objets/icones/rpg/W_Sword001.png", "Rend les coups physiques plus forts : +1 dégât par point.", "force"],
 	["defense", "Défense", "res://assets/graphismes/menu/bouclier_etoile.png", "Réduit les coups physiques : griffes, épées, flèches. Elle ne protège pas des attaques d'élément.", "endurance"],
@@ -193,7 +193,7 @@ func _ready() -> void:
 	titre_sac = _label(OR)
 	titre_sac.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ligne.add_child(titre_sac)
-	bouton_trier = _label(Color(0.85, 0.82, 0.75))               # (un clic dessus trie aussi)
+	bouton_trier = _label(StyleMenu.TEXTE_PALE)               # (un clic dessus trie aussi)
 	bouton_trier.text = "T : trier"
 	ligne.add_child(bouton_trier)
 	icone_pieces = TextureRect.new()                             # La petite pièce.
@@ -411,16 +411,7 @@ func _style(fond_couleur: Color, bord: Color, epaisseur: int, marge: int) -> Sty
 
 # Le cadre d'une carte ou d'une plaque : bord doré si elle est montrée, plus vif si le curseur est dessus.
 static func style_carte(montree: bool, choisie: bool) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = CASE_VIVE if montree else CASE
-	s.border_color = Color(0.98, 0.82, 0.4) if choisie else (OR.darkened(0.25) if montree else BORD)
-	if choisie:                                                  # Une petite lueur dorée autour.
-		s.shadow_color = Color(OR, 0.25)
-		s.shadow_size = 3
-	s.set_border_width_all(1)                                    # (toujours 1 : rien ne bouge quand on la choisit)
-	s.set_corner_radius_all(4)
-	s.set_content_margin_all(4)
-	return s
+	return StyleMenu.carte(montree, choisie)                     # (le style commun de tous les menus)
 
 
 # Un texte simple, de cette couleur, qui ne gêne pas la souris.
@@ -515,7 +506,7 @@ func _construire_bulle() -> void:
 	bulle_nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL   #   (il pousse le nombre tout à droite)
 	bulle_nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART     #   (un long nom passe à la ligne)
 	ligne_nom.add_child(bulle_nom)
-	bulle_pile = _label(Color(0.7, 0.68, 0.62))                  #   « 12/99 », en gris clair.
+	bulle_pile = _label(StyleMenu.TEXTE_PALE)                  #   « 12/99 », en gris clair.
 	ligne_nom.add_child(bulle_pile)
 	ligne_prix = HBoxContainer.new()                             # 2. Le prix (boutique) : la pièce, puis le nombre.
 	ligne_prix.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -526,7 +517,7 @@ func _construire_bulle() -> void:
 	ligne_prix.add_child(bulle_piece)
 	bulle_prix = _label(Color(1.0, 0.86, 0.4))                   #   ... et le prix, en doré (rouge si trop cher).
 	ligne_prix.add_child(bulle_prix)
-	bulle_texte = _label(Color(0.92, 0.9, 0.85))                 # La description, qui revient à la ligne.
+	bulle_texte = _label(StyleMenu.TEXTE)                 # La description, qui revient à la ligne.
 	bulle_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(bulle_texte)
 	bulle_effets = _label(VERT)                                  # 3. Les effets, en vert (« Rend 10 PV »).
@@ -1394,7 +1385,7 @@ class Plaque:
 		chiffre = Label.new()
 		nom = Label.new()
 		nom.text = texte
-		nom.add_theme_color_override("font_color", Color(0.72, 0.67, 0.55))
+		nom.add_theme_color_override("font_color", StyleMenu.TEXTE_PALE)
 		for l in [chiffre, nom]:
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			col.add_child(l)
@@ -1476,6 +1467,6 @@ class CarteMembre:
 	# Ses chiffres ; cadre doré si elle est montrée, plus vif si le curseur est dessus.
 	func montrer(niveau: int, pv: int, pv_max: int, montree: bool, choisie: bool) -> void:
 		textes[0].text = Equipe.nom(qui) + (" ★" if Equipe.chef == qui else "")
-		textes[0].add_theme_color_override("font_color", FenetreInventaire.OR if montree else Color(0.92, 0.9, 0.85))
+		textes[0].add_theme_color_override("font_color", FenetreInventaire.OR if montree else StyleMenu.TEXTE)
 		textes[1].text = "Nv %d\nVie %d / %d" % [niveau, pv, pv_max]
 		add_theme_stylebox_override("panel", FenetreInventaire.style_carte(montree, choisie))

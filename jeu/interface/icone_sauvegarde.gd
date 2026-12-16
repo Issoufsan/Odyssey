@@ -8,10 +8,10 @@
 class_name IconeSauvegarde   # Utilisable partout sous le nom « IconeSauvegarde ».
 extends CanvasLayer          # Une couche d'affichage, au-dessus du jeu.
 
-const OR := Color(0.95, 0.8, 0.45)          # Le doré des points qui tournent.
+const OR := StyleMenu.OR          # Le doré des points qui tournent.
 const VERT := Color(0.55, 0.9, 0.5)         # La coche (réussi).
 const ROUGE := Color(0.95, 0.4, 0.35)       # La croix (raté).
-const TEXTE := Color(0.98, 0.93, 0.8)       # Le texte (crème).
+const TEXTE := StyleMenu.TEXTE       # Le texte (crème).
 const NB_POINTS := 8                        # Le nombre de points du cercle qui tourne.
 
 var cadre: PanelContainer                   # Le petit cadre sombre.
@@ -27,8 +27,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS              # Elle tourne même quand le jeu est en pause.
 	cadre = PanelContainer.new()                         # Le cadre...
 	var style := StyleBoxFlat.new()                      # ... sombre, bord doré fin, coins arrondis.
-	style.bg_color = Color(0.07, 0.06, 0.1, 0.8)
-	style.border_color = Color(0.78, 0.64, 0.38, 0.8)
+	style.bg_color = Color(StyleMenu.NOIR, 0.8)
+	style.border_color = Color(StyleMenu.BORD_OR, 0.8)
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(3)
 	style.content_margin_left = 6                        # (un peu d'espace à l'intérieur)

@@ -24,8 +24,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS        # Il s'efface même si le jeu est en pause.
 	cadre = PanelContainer.new()                   # Le parchemin, bord doré.
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.93, 0.87, 0.72, 0.96)
-	s.border_color = Color(0.68, 0.48, 0.12)
+	s.bg_color = StyleMenu.FOND
+	s.border_color = StyleMenu.BORD_OR
 	s.set_border_width_all(2)
 	s.set_corner_radius_all(3)
 	s.content_margin_left = 12
@@ -41,11 +41,11 @@ func _ready() -> void:
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cadre.add_child(col)
 	titre = Label.new()                            # Le titre de la quête, à l'encre dorée.
-	titre.add_theme_color_override("font_color", Color(0.6, 0.4, 0.04))
+	titre.add_theme_color_override("font_color", StyleMenu.OR)
 	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(titre)
 	texte = Label.new()                            # L'objectif, à l'encre brune.
-	texte.add_theme_color_override("font_color", Color(0.24, 0.15, 0.06))
+	texte.add_theme_color_override("font_color", StyleMenu.TEXTE)
 	texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(texte)

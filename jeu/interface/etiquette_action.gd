@@ -20,8 +20,8 @@ func _ready() -> void:
 	cadre = PanelContainer.new()
 	cadre.use_parent_material = true
 	var style := StyleBoxFlat.new()                            # Bulle sombre, bord clair, coins arrondis.
-	style.bg_color = Color(0.1, 0.08, 0.14, 0.92)
-	style.border_color = Color(0.95, 0.88, 0.7)
+	style.bg_color = StyleMenu.FOND
+	style.border_color = StyleMenu.BORD_OR
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(6)
 	style.content_margin_left = 3

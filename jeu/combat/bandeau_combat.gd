@@ -11,10 +11,10 @@ extends Control           # Un élément d'interface.
 const HAUT := 256.0                                  # Le haut du bandeau, en pixels du jeu (rien d'important dessous).
 const TAILLE := Vector2(640, 104)                    # Toute la largeur, jusqu'en bas de l'écran.
 const SEPARATIONS: Array[float] = [223.0, 464.0]     # Les deux traits entre les 3 parties.
-const OR := Color("f0c96a")                          # L'or clair (case choisie, titres).
-const OR_SOMBRE := Color("c8a050")                   # L'or du bord.
-const NUIT := Color("15101e")                        # Le fond des cases.
-const PALE := Color("cfc6b2")                        # Le texte normal.
+const OR := StyleMenu.OR                          # L'or clair (case choisie, titres).
+const OR_SOMBRE := StyleMenu.BORD_OR                   # L'or du bord.
+const NUIT := StyleMenu.CASE                        # Le fond des cases.
+const PALE := StyleMenu.TEXTE                        # Le texte normal.
 const BLEU_PM := Color("9cc4ff")                     # Le coût en PM.
 const TEINTES: Array[Color] = [Color("e0703a"), Color("c9d3e6"), Color("6fb2ee"), Color("e6cf5a")]   # Une couleur par type : Sorts, Arme, Défense, Spéciale.
 const TAILLE_LOSANGE := Vector2(84, 27)              # Une case du losange.
@@ -213,7 +213,7 @@ func styliser(b: Button, choisie: bool) -> void:
 	var teinte: Color = b.get_meta("teinte")
 	var losange: bool = b.get_meta("groupe") == "type"
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color("3d301f") if choisie else NUIT
+	s.bg_color = StyleMenu.CASE_VIVE if choisie else NUIT
 	s.set_corner_radius_all(5 if losange else 3)
 	s.content_margin_left = 19 if losange else 9      # (La place de la touche, dans le losange.)
 	s.content_margin_top = 0
@@ -235,8 +235,8 @@ func styliser(b: Button, choisie: bool) -> void:
 
 # Le fond dégradé, le bord doré et les séparations (avec leur petit losange).
 func _draw() -> void:
-	var haut := Color("1d1628")
-	var bas := Color("0c0912")
+	var haut := StyleMenu.CASE
+	var bas := StyleMenu.NOIR
 	draw_polygon([Vector2.ZERO, Vector2(TAILLE.x, 0), TAILLE, Vector2(0, TAILLE.y)], [haut, haut, bas, bas])
 	draw_rect(Rect2(0, 0, TAILLE.x, 2), OR_SOMBRE)                     # Le bord doré...
 	draw_rect(Rect2(0, 2, TAILLE.x, 1), Color("3a2a12"))               # ... et son ombre.

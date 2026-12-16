@@ -8,9 +8,9 @@ extends CanvasLayer        # Une couche d'affichage, au-dessus du jeu.
 
 const CadreListe := preload("res://jeu/interface/cadre_liste.gd")   # Largeur fixe commune avec le juke-box.
 
-const OR := Color(0.78, 0.64, 0.38)                                                # Le doré des bordures (comme le juke-box).
-const OR_CLAIR := Color(0.95, 0.8, 0.45)                                           # Le doré du titre et du choix.
-const TEXTE_PALE := Color(0.7, 0.66, 0.6)                                          # Le texte secondaire.
+const OR := StyleMenu.BORD_OR                                                # Le doré des bordures (comme le juke-box).
+const OR_CLAIR := StyleMenu.OR                                           # Le doré du titre et du choix.
+const TEXTE_PALE := StyleMenu.TEXTE_PALE                                          # Le texte secondaire.
 const VISIBLES := 9                            # Combien de lignes de la liste on voit à la fois.
 const ICONE_CARTE := "res://assets/graphismes/lpc/objets/icones/rpg/I_Map.png"     # L'icône de carte médiévale du jeu.
 const LARGEUR_MAX := 600.0                                                         # Largeur maximum de la fenêtre (ne déborde jamais de l'écran).
@@ -72,7 +72,7 @@ func _construire() -> void:
 	cadre = PanelContainer.new()                                    # Le cadre.
 	var marge := Reglages.taille_interface(10)                      # La marge intérieure, selon la taille d'interface.
 	var style := StyleBoxFlat.new()                                 # Fond sombre, bord doré.
-	style.bg_color = Color(0.07, 0.06, 0.1, 0.94)                   # (fond)
+	style.bg_color = StyleMenu.FOND                   # (fond)
 	style.border_color = OR                                         # (bord)
 	style.set_border_width_all(2)                                   # (épaisseur du bord)
 	style.set_corner_radius_all(4)                                  # (coins arrondis)

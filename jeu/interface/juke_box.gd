@@ -9,10 +9,10 @@ extends CanvasLayer   # Une couche d'affichage, au-dessus du jeu.
 
 const CadreListe := preload("res://jeu/interface/cadre_liste.gd")   # Largeur fixe commune avec « Se rendre ».
 
-const OR := Color(0.78, 0.64, 0.38)            # Le doré des bordures (comme les autres fenêtres).
-const OR_CLAIR := Color(0.95, 0.8, 0.45)       # Le doré du titre et du morceau choisi.
-const TEXTE := Color(0.98, 0.93, 0.8)          # Le texte normal (crème).
-const TEXTE_PALE := Color(0.7, 0.66, 0.6)      # Le texte secondaire.
+const OR := StyleMenu.BORD_OR            # Le doré des bordures (comme les autres fenêtres).
+const OR_CLAIR := StyleMenu.OR       # Le doré du titre et du morceau choisi.
+const TEXTE := StyleMenu.TEXTE          # Le texte normal (crème).
+const TEXTE_PALE := StyleMenu.TEXTE_PALE      # Le texte secondaire.
 const VISIBLES := 9                            # Combien de lignes de la liste on voit à la fois.
 const LARGEUR_MAX := 600.0                     # Largeur maximum de la fenêtre (reste toujours dans l'écran).
 
@@ -60,7 +60,7 @@ func _construire() -> void:
 	cadre = PanelContainer.new()                        # Le cadre.
 	var marge := Reglages.taille_interface(10)          # La marge intérieure, à la taille du texte.
 	var style := StyleBoxFlat.new()                     # Fond sombre, bord doré.
-	style.bg_color = Color(0.07, 0.06, 0.1, 0.94)       # (fond)
+	style.bg_color = StyleMenu.FOND       # (fond)
 	style.border_color = OR                             # (bord)
 	style.set_border_width_all(2)                       # (épaisseur du bord)
 	style.set_corner_radius_all(4)                      # (coins arrondis)

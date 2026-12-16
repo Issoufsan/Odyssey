@@ -15,11 +15,11 @@ extends CanvasLayer             # Une couche d'affichage au-dessus du jeu.
 signal fini(look: ApparenceHeros)   # « Commencer » : le look choisi.
 signal annule                       # « Retour » (touche Retour arrière / bouton B) : on garde l'ancien look.
 
-const OR := Color(0.78, 0.64, 0.38)            # Le doré des bordures (comme la boîte de dialogue).
-const OR_CLAIR := Color(0.95, 0.8, 0.45)       # Le doré des titres.
-const FOND := Color(0.07, 0.06, 0.1, 0.95)     # Le fond sombre des cadres.
-const TEXTE := Color(0.98, 0.93, 0.8)          # Le texte normal (crème).
-const TEXTE_PALE := Color(0.7, 0.66, 0.6)      # Le texte secondaire.
+const OR := StyleMenu.BORD_OR            # Le doré des bordures (comme la boîte de dialogue).
+const OR_CLAIR := StyleMenu.OR       # Le doré des titres.
+const FOND := StyleMenu.FOND     # Le fond sombre des cadres.
+const TEXTE := StyleMenu.TEXTE          # Le texte normal (crème).
+const TEXTE_PALE := StyleMenu.TEXTE_PALE      # Le texte secondaire.
 const ECHELLE_APERCU := 3                       # Le héros est dessiné 3 fois plus grand (64 px → 192 px).
 const DIRECTIONS := [Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT]   # L'ordre où il tourne (0 = de face).
 const BOUTONS_BAS := ["Aléatoire", "Annuler", "Marcher", "Commencer"]   # Les boutons du bas, de gauche à droite.
@@ -93,15 +93,15 @@ func _bouton(contenu: String, taille := 11, marge := 6) -> Button:
 	bouton.add_theme_color_override("font_color", TEXTE)
 	bouton.add_theme_color_override("font_hover_color", OR_CLAIR)
 	bouton.add_theme_color_override("font_pressed_color", OR_CLAIR)
-	bouton.add_theme_stylebox_override("normal", _style_cadre(1, Color(0.12, 0.1, 0.15), marge))
-	bouton.add_theme_stylebox_override("hover", _style_cadre(1, Color(0.2, 0.16, 0.12), marge))
-	bouton.add_theme_stylebox_override("pressed", _style_cadre(1, Color(0.3, 0.24, 0.14), marge))
+	bouton.add_theme_stylebox_override("normal", _style_cadre(1, StyleMenu.CASE, marge))
+	bouton.add_theme_stylebox_override("hover", _style_cadre(1, StyleMenu.CASE_VIVE, marge))
+	bouton.add_theme_stylebox_override("pressed", _style_cadre(1, StyleMenu.CASE_VIVE, marge))
 	return bouton
 
 
 func _construire_ecran() -> void:
 	var fond := ColorRect.new()                          # Le fond de tout l'écran : très sombre.
-	fond.color = Color(0.035, 0.03, 0.05)
+	fond.color = StyleMenu.NOIR
 	fond.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(fond)
 	var titre := _texte("Création du héros", 18, OR_CLAIR)   # Le titre, en haut au centre.
@@ -125,8 +125,8 @@ func _construire_apercu() -> void:
 	add_child(cadre)
 	var socle := Panel.new()                             # Un socle ovale sous ses pieds.
 	var style_socle := StyleBoxFlat.new()
-	style_socle.bg_color = Color(0.16, 0.13, 0.12)
-	style_socle.border_color = Color(0.45, 0.36, 0.22)
+	style_socle.bg_color = StyleMenu.CASE
+	style_socle.border_color = StyleMenu.BORD
 	style_socle.set_border_width_all(1)
 	style_socle.set_corner_radius_all(30)
 	socle.add_theme_stylebox_override("panel", style_socle)
@@ -273,7 +273,7 @@ func _maj_textes() -> void:
 func _maj_selection() -> void:
 	for i in boutons_onglets.size():                     # L'onglet affiché est doré ; souligné si on est sur la ligne des onglets.
 		var actif := i == onglet
-		var style := _style_cadre(2 if (actif and ligne == 0) else 1, Color(0.32, 0.25, 0.13) if actif else Color(0.12, 0.1, 0.15))
+		var style := _style_cadre(2 if (actif and ligne == 0) else 1, StyleMenu.CASE_VIVE if actif else StyleMenu.CASE)
 		boutons_onglets[i].add_theme_stylebox_override("normal", style)
 		boutons_onglets[i].add_theme_color_override("font_color", OR_CLAIR if actif else TEXTE_PALE)
 	for i in lignes_categories.size():
@@ -289,7 +289,7 @@ func _maj_selection() -> void:
 	var sur_le_bas := ligne == _nombre_lignes() + 1
 	for i in boutons_du_bas.size():                      # Le bouton choisi en bas : bord épais et texte doré.
 		var choisi := sur_le_bas and i == bouton_bas
-		boutons_du_bas[i].add_theme_stylebox_override("normal", _style_cadre(2 if choisi else 1, Color(0.3, 0.24, 0.14) if choisi else Color(0.12, 0.1, 0.15)))
+		boutons_du_bas[i].add_theme_stylebox_override("normal", _style_cadre(2 if choisi else 1, StyleMenu.CASE_VIVE if choisi else StyleMenu.CASE))
 		boutons_du_bas[i].add_theme_color_override("font_color", OR_CLAIR if choisi else TEXTE)
 	boutons_du_bas[BOUTON_MARCHER].text = "S'arrêter" if marche else "Marcher"
 	var rien_a_annuler := historique.is_empty()               # « Annuler » est pâle quand il n'y a rien à annuler.
