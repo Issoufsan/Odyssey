@@ -538,6 +538,16 @@ func test_menu_losange_et_liste() -> void:
 	_touche(e, KEY_D)                                                    # D = droite : Arme...
 	_touche(e, KEY_E)                                                    # ... E : ses attaques...
 	egal(e.boutons[0].text, "Coup d'épée", "Arme contient le coup d'épée")
+	_touche(e, KEY_S)                                                    # #41 : dans la liste, S descend...
+	egal(e.choix, 1, "S descend d'une ligne dans la liste des attaques")
+	_touche(e, KEY_S)
+	_touche(e, KEY_W)                                                    # ... et Z (AZERTY) remonte, d'une ligne à la fois.
+	egal(e.choix, 1, "Z remonte d'une ligne dans la liste des attaques")
+	_touche(e, KEY_D)                                                    # D ne choisit plus une attaque.
+	egal(e.choix, 1, "D ne doit plus choisir une attaque dans la liste")
+	_touche(e, KEY_W)
+	egal(e.choix, 0, "Z revient sur la première attaque")
+	egal(e.boutons[0].get_meta("lettre").text, "", "Une attaque n'a plus de touche écrite devant elle")
 	verifier(e.boutons[1].disabled and e.boutons[1].text == "(vide)", "Les cases sans attaque sont vides et grisées")
 	_touche(e, KEY_E)                                                    # ... E : attaque (un seul ennemi : pas de visée).
 	egal(recu.size(), 1, "E sur une attaque la lance")
@@ -670,7 +680,7 @@ func test_puissance_fixe_dans_la_liste() -> void:
 	les_deux.free()
 
 
-# Flèches et lettres dans la liste des attaques : haut/bas défilent, gauche revient aux types, S va à la case 3.
+# Flèches et lettres dans la liste des attaques : haut/bas défilent, gauche (ou Q) revient aux types, S descend (#41).
 func test_fleches_dans_la_liste() -> void:
 	var heros := Combattant.heros_de_test()                               # Héros de test.
 	var e := _ecran([heros] as Array[Combattant], [Combattant.ennemi("loup")] as Array[Combattant], Callable())   # Écran 1 contre 1.
@@ -684,9 +694,9 @@ func test_fleches_dans_la_liste() -> void:
 	egal(e.choix, 3, "Flèche haut encore va à la case 3")
 	_touche(e, KEY_LEFT)                                                  # Flèche gauche : retour aux types.
 	egal(e.type_ouvert, "", "Flèche gauche revient aux types")
-	e._menu_attaques(heros, "Sorts")                                      # Rouvre Sorts pour tester la lettre S.
-	_touche(e, KEY_S)                                                     # Lettre S : va directement à la case 3.
-	egal(e.choix, 3, "La lettre S va directement à la case 3")
+	e._menu_attaques(heros, "Sorts")                                      # Rouvre Sorts pour tester les lettres.
+	_touche(e, KEY_S)                                                     # Lettre S : descend d'une ligne.
+	egal(e.choix, 1, "La lettre S descend d'une ligne")
 	e.free()
 
 

@@ -152,12 +152,12 @@
 > Numéros toujours de 1 à N, dans l'ordre où on les fait : ce sont les MÊMES sur le site et dans le chat. Une étape finie part dans « ÉTAPES TERMINÉES » et les autres avancent d'une place. Claude range seul, selon la priorité et ce qu'il recommande ; un déplacement d'Issouf passe toujours avant (14/12).
 > 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).
 
-1. ⬜ **Petites corrections du 16/12** : #39 (un bout de peau sur la hanche en poussant, comme un bras), #41 (liste des attaques avec Z et S), #42 (objets en combat avec Tab : une image d'abord).
-    - **Priorité haute** : tes retours sur ce qui vient d'être fait, et le combat à deux utilisera ce menu. [Jeu] [ajoutée 16/12]
-2. ⬜ **Lysa qui suit le héros : pas naturel** (note d'Issouf, 08/12) : chercher comment font les jeux du genre (distance, petits arrêts, regards) avant de changer.
+1. ⬜ **Lysa qui suit le héros : pas naturel** (note d'Issouf, 08/12) : chercher comment font les jeux du genre (distance, petits arrêts, regards) avant de changer.
     - **Priorité haute** : à régler avant le combat à deux (ordre d'Issouf, 15/12). [Jeu] [accord 15/12]
-3. ⬜ **Combat à deux avec Lysa** : elle se bat à côté du héros, au bac à sable d'abord (compagnons), avec le nouvel écran de combat. Fiches de vie : grande pour celui qui joue, petite ligne pour les autres, ordre toujours le même (`docs/brouillons/maquette_fiches_combat.png`). Avec : faiblesses à découvrir en jouant, garde à briser, gros coup annoncé par une icône (DECISIONS, 15/12 22 h 30).
+2. ⬜ **Combat à deux avec Lysa** : elle se bat à côté du héros, au bac à sable d'abord (compagnons), avec le nouvel écran de combat. Fiches de vie : grande pour celui qui joue, petite ligne pour les autres, ordre toujours le même (`docs/brouillons/maquette_fiches_combat.png`). Avec : faiblesses à découvrir en jouant, garde à briser, gros coup annoncé par une icône (DECISIONS, 15/12 22 h 30).
     - **Priorité haute** : demande d'Issouf du 15/12, à essayer dès que Lysa suit bien le héros. [Jeu] [ajoutée 15/12] [accord 15/12]
+3. ⬜ **Objets en combat, touche Tab** (#42) : liste à gauche, bénéfices au milieu, détails à droite, même sans potion. Images sur le site des choix, page « Combat : les objets (Tab) ».
+    - **Priorité haute** : petit travail, dès que ton choix est fait. [Jeu] [ajoutée 16/12]
 4. ⬜ **Nouveau sac et coffres** (choix A : trois colonnes, fiche toujours à droite) : #33, #34, #29, #10. Points de force : quatre plaques, icônes A à retoucher (bouclier sans croix, Armure et Esprit à changer) : petite maquette d'abord.
     - **Priorité haute** : deux tickets 🟠 (#33, #34) en dépendent. [Jeu]
 5. ⬜ **Agrandir Valcreux** (plan A, choisi le 15/12) : 84 cases sur 64, rues larges ; sortie vers la forêt du début, à gauche de la maison du maître (autre carte) ; pont du village décalé d'un pixel vers le haut (#36).
@@ -197,6 +197,7 @@
 
 ## ✅ ÉTAPES TERMINÉES (la plus récente en haut)
 
+- ✅ **Petites corrections du 16/12** (16/12) : #39 : plus de peau visible à travers les habits en poussant ou en portant ; #41 : la liste des attaques se parcourt avec Z et S ; #42 : images à choisir sur le site des choix [à tester] [à tester]
 - ✅ **Nouvel écran de combat** (15/12) : bandeau en bas : losange des actions en couleurs, attaques en cases, détails à droite ; fiches de vie dans les coins du haut ; les pieds du héros à la bonne hauteur [à tester]
 - ✅ **Petites corrections du 15/12** (15/12) : #39 : plus que deux mains en poussant (tous les corps, manches longues) ; le tas de caisses est retiré du jeu, remplacé par des objets posés au sol, différents selon l'endroit ; #40 : la barre rapide passe en haut quand le héros est tout en bas. [à tester] [à tester]
 - ✅ **La route du jeu** (15/12) : la carte des versions, puis le tableau de bord (accord d'avance, ordre, version, pause, mot, idées, « Ça marche / Pas réglé ») ; tout part en un seul envoi. « Où en est Claude » est en haut de la page. [à tester]

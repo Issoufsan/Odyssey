@@ -1,6 +1,6 @@
 # bandeau_combat.gd : le BANDEAU en bas de l'écran de combat (maquette B choisie le 15/12), en 3 parties :
 #   à gauche : les 4 TYPES d'action en losange, une couleur chacun (Z Sorts, D Arme, S Défense, Q Spéciale) ;
-#   au milieu : les attaques du type, en 4 cases (Z, Q, D, S) ; à droite : les détails et les touches.
+#   au milieu : les attaques du type, en 4 lignes (Z monte, S descend) ; à droite : les détails et les touches.
 # Quand personne ne choisit, le bandeau montre le message du combat (« Le loup attaque ! »).
 # Il ne fait que DESSINER : c'est combat.gd qui décide ce que font les cases.
 
@@ -119,9 +119,9 @@ func case_type(i: int, touche: String, nom: String, icone: String) -> Button:
 	return b
 
 
-# Une case d'ATTAQUE (i : 0 en haut à 3 en bas) : touche, nom, puissance et coût.
-func case_attaque(i: int, touche: String, nom: String, puissance: String, cout: String, couleur: Color) -> Button:
-	var b := _case("attaque", nom, Rect2(COIN_LISTE + Vector2(0, PAS_LISTE * i), TAILLE_LIGNE), touche, OR, police(9, 13))
+# Une case d'ATTAQUE (i : 0 en haut à 3 en bas) : nom, puissance et coût (pas de touche : on parcourt la liste).
+func case_attaque(i: int, nom: String, puissance: String, cout: String, couleur: Color) -> Button:
+	var b := _case("attaque", nom, Rect2(COIN_LISTE + Vector2(0, PAS_LISTE * i), TAILLE_LIGNE), "", OR, police(9, 13))
 	b.add_theme_color_override("font_color", couleur.lerp(PALE, 0.4))   # (Un peu de la couleur de son élément.)
 	_colonne(b, puissance, Rect2(108, 0, 62, TAILLE_LIGNE.y), PALE)     # La puissance...
 	_colonne(b, cout, Rect2(170, 0, 45, TAILLE_LIGNE.y), BLEU_PM)       # ... et le coût, alignés à droite.
@@ -168,7 +168,7 @@ func styliser(b: Button, choisie: bool) -> void:
 	var s := StyleBoxFlat.new()
 	s.bg_color = Color("3d301f") if choisie else NUIT
 	s.set_corner_radius_all(5 if losange else 3)
-	s.content_margin_left = 19                        # (La place de la touche.)
+	s.content_margin_left = 19 if losange else 9      # (La place de la touche, dans le losange.)
 	s.content_margin_top = 0
 	s.content_margin_bottom = 0
 	if losange:                                       # Le losange : un bord de la couleur du type.

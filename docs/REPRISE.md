@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **16/12 10 h 44** : ✅ **Petites corrections du 16/12** : #39 : plus de peau visible à travers les habits en poussant ou en portant ; #41 : la liste des attaques se parcourt avec Z et S ; #42 : images à choisir sur le site des choix [à tester] (en 🔍 : #39 #41)
+  **Ensuite** : étape 1 = Lysa qui suit le héros (accord donné), puis étape 2 = combat à deux (accord donné). #42 (étape 3) : codé dès qu'Issouf a choisi (site des choix, objets_combat). Attend Issouf : #42 ; vérifier #39, #41, #31, #23, #14, #18 ; les 6 rêves ; la liste des versions
+
 - **16/12 10 h 25 (/demarrer fait)** : Gemini PRINCIPAL 98 % (remise 21/12 vers 16 h). Drive inchangé depuis le 09/12 10:30, aucun rapport de testeur, sites Choix et Odyssey : rien de nouveau. Issouf a fermé #9 et #40 ; #39 rouvert (vidéo : `apparence.gd`, les habits ont sans doute un trou à la place du bras, la peau du corps sans bras se voit, de profil, sur 2 pas environ) ; nouveaux : #41 (`combat.gd`, `CASES_LISTE` : Z/S pour parcourir, E valide), #42 (Tab : `_objets()`, image d'abord). RIEN de codé.
   **Ensuite** : étape 1 = petites corrections du 16/12 (accord à demander), puis étape 2 = Lysa qui suit le héros et étape 3 = combat à deux (accords donnés).
   **Attend Issouf** : accord pour l'étape 1 ; vérifier #31, #23, #14, #18 ; les 6 rêves ; la liste des versions.

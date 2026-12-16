@@ -291,6 +291,7 @@ static func _materiau_tissu(nom_couleur: String) -> Material:
 # (dans ces animations LPC, les jambes, la tête et les habits bougent comme pour marcher ; seuls les BRAS changent),
 # et on AJOUTE seulement les bras du pack, recolorés avec la peau du héros (même shader de palette que son corps) :
 #   - pour les deux poses, les bras pendants d'origine (corps masculin/féminin et manches longues) sont retirés ;
+#   - les habits ont un trou à la place du bras qui balance : il est rebouché (sinon on voit la peau, #39) ;
 #   - « porter »  : ajoute les bras de côté sous le corps et les mains levées par-dessus tout ;
 #   - « pousser » : ajoute les avant-bras tendus vers l'avant, par-dessus tout.
 const DOSSIER_POSES := "res://assets/graphismes/lpc/packs_personnages/pousser_porter/body/male/"   # Les bras du pack.
@@ -305,6 +306,9 @@ var _materiau_corps_origine: Material = null   # Le matériau d'origine du corps
 var _textures_caches: Array = []         # Calques à manches longues cachés pendant « porter » : [[calque, texture], ...].
 var colonne_affichee := 0                # L'image (colonne) affichée en ce moment.
 static var _masques_sans_bras := {}      # Mémoire : Texture2D d'origine → planche sans les bras pendants.
+const COLONNE_BRAS_ECARTE := 5           # De profil, l'image de marche où le bras est le plus loin du corps (l'habit y est entier).
+static var _bras_devant: Array[Vector2i] = []   # Mémoire : les pixels du bras devant le corps (de profil).
+static var _habits_rebouches := {}       # Mémoire : habit d'origine → habit sans le trou du bras.
 static var _materiaux_peau := {}         # Mémoire : chemin du corps sans shader → ShaderMaterial de sa peau.
 
 
@@ -327,10 +331,13 @@ func changer_pose(nouvelle: String) -> void:
 				calque_corps.material = mat_peau             # Applique la peau d'origine (ex : olive pour hero1).
 			else:                                            # Corps féminin : efface les bras pendants de l'image.
 				calque_corps.texture = _texture_sans_bras(_texture_corps)
-		for calque in calques:                               # Cache aussi les manches longues qui feraient double bras.
-			if calque != calque_corps and calque.texture and _a_des_manches_longues(calque.texture.resource_path):
+		for calque in calques:                               # Cache aussi les manches qui feraient double bras.
+			if calque != calque_corps and calque.texture and _a_des_manches(calque.texture.resource_path):
 				_textures_caches.append([calque, calque.texture])   # Retient le calque et son image...
-				calque.texture = _texture_sans_bras(calque.texture) # ... et retire les manches pendantes.
+				calque.texture = _habit_rebouche(_texture_sans_bras(calque.texture), true)   # ... et retire les manches pendantes.
+			elif calque.texture and _a_un_trou_de_bras(calque.texture):    # Les autres habits ont un trou à la place du bras :
+				_textures_caches.append([calque, calque.texture])
+				calque.texture = _habit_rebouche(calque.texture, false)        # ... on le rebouche, sinon la peau se voit (#39).
 		if nouvelle == "porter":                             # Pose « porter » : bras de côté dessous + mains levées dessus.
 			if calque_corps:                                 # Les bras de côté passent sous le corps sans bras.
 				_ajouter_calque_pose("carry arms behind.png", true, mat_peau)
@@ -364,9 +371,9 @@ func _ajouter_calque_pose(fichier: String, sous_le_corps: bool, matiere: Materia
 	calques_pose.append(calque)                              # (pour l'enlever plus tard)
 
 
-# Vrai si ce calque de vêtement dessine des manches longues pendantes le long des bras.
-static func _a_des_manches_longues(chemin: String) -> bool:
-	return "longsleeve" in chemin or "chainmail" in chemin
+# Vrai si ce calque de vêtement dessine des manches (longues ou courtes) le long des bras.
+static func _a_des_manches(chemin: String) -> bool:
+	return "longsleeve" in chemin or "shortsleeve" in chemin or "tshirt" in chemin or "chainmail" in chemin
 
 
 # Renvoie une copie de la texture dont les bras pendants ont été effacés (pour le corps féminin et les manches longues).
@@ -378,6 +385,8 @@ static func _texture_sans_bras(tex_orig: Texture2D) -> Texture2D:
 	var img := tex_orig.get_image().duplicate() as Image     # Copie modifiable de l'image d'origine.
 	if img.get_format() != Image.FORMAT_RGBA8:
 		img.convert(Image.FORMAT_RGBA8)                      # Format RGBA pour pouvoir effacer au pixel près.
+	if "/body/bodies/" in tex_orig.resource_path:            # Un corps plus fin que le modèle : on retire d'abord ses bras (le contour est encore entier).
+		_effacer_bras_fins(img, sans)
 	var largeur := mini(img.get_width(), sans.get_width())   # Zone couverte par la planche de marche (9 colonnes).
 	var hauteur := mini(img.get_height(), sans.get_height())
 	for y in hauteur:
@@ -405,6 +414,100 @@ static func _texture_sans_bras(tex_orig: Texture2D) -> Texture2D:
 				img.set_pixel(x, y, Color(0, 0, 0, 0))
 	var resultat := ImageTexture.create_from_image(img)      # Nouvelle texture prête pour le Sprite2D.
 	_masques_sans_bras[tex_orig] = resultat                  # Mise en cache pour la prochaine fois.
+	return resultat
+
+
+# Efface les bras d'un corps plus fin que le modèle masculin (corps féminin) : de chaque côté, on suit la ligne
+# depuis l'extérieur (contour, peau du bras) et on s'arrête au contour sombre du buste.
+static func _effacer_bras_fins(img: Image, sans: Image) -> void:
+	for y in mini(img.get_height(), sans.get_height()):
+		if y % TAILLE_IMAGE < 40 or y % TAILLE_IMAGE > 52:   # Seulement de l'avant-bras à la main.
+			continue
+		for colonne in mini(img.get_width(), sans.get_width()) / TAILLE_IMAGE:
+			for sens in [1, -1]:                             # Depuis la gauche, puis depuis la droite.
+				var x: int = colonne * TAILLE_IMAGE + (0 if sens == 1 else TAILLE_IMAGE - 1)
+				var pas := 0
+				while pas < TAILLE_IMAGE and img.get_pixel(x, y).a < 0.1:   # Avance jusqu'au premier pixel du corps.
+					x += sens
+					pas += 1
+				if pas >= TAILLE_IMAGE or sans.get_pixel(x, y).a >= 0.1:   # Ligne vide, ou bord du buste : pas de bras ici.
+					continue
+				var bras: Array[int] = []                    # Les pixels du bras sur cette ligne.
+				var peau := false                            # Vrai une fois le contour du bras passé.
+				while pas < TAILLE_IMAGE and bras.size() <= 8:
+					var c := img.get_pixel(x, y)
+					var sombre := c.r + c.g + c.b < 0.8      # Un pixel de contour.
+					if c.a < 0.1 or (peau and sombre):       # Le vide, ou le contour du buste : le bras est fini.
+						break
+					peau = peau or not sombre
+					bras.append(x)
+					x += sens
+					pas += 1
+				if bras.size() > 8:                          # Trop large : on est arrivé au buste ou à une jambe ; seul le bas de la main, dehors, s'en va.
+					bras = bras.filter(func(bx: int) -> bool: return y % TAILLE_IMAGE >= 50 and sans.get_pixel(bx, y).a < 0.1)
+				for bx in bras:
+					img.set_pixel(bx, y, Color(0, 0, 0, 0))
+
+
+# Vrai pour un habit du haut ou du bas (dessin du créateur, équipement porté, ou dossier fixe comme hero1) à la taille normale.
+static func _a_un_trou_de_bras(tex: Texture2D) -> bool:
+	var chemin := tex.resource_path
+	if tex.get_width() < 9 * TAILLE_IMAGE or tex.get_height() != 4 * TAILLE_IMAGE:   # (Seulement une planche de marche normale.)
+		return false
+	for mot in ["/torso/", "/legs/", "pantaloons", "tshirt"]:          # (Les deux derniers : les fichiers de hero1.)
+		if mot in chemin:
+			return true
+	return false
+
+
+# Les pixels où le bras passe DEVANT le corps, de profil (là où les habits LPC ont un trou). Calculés une seule fois.
+static func _pixels_du_bras() -> Array[Vector2i]:
+	if not _bras_devant.is_empty():
+		return _bras_devant
+	var avec := (load("res://assets/graphismes/lpc/personnages/createur/body/bodies/male/walk.png") as Texture2D).get_image()
+	var sans := (load(DOSSIER_POSES + "walk without arms.png") as Texture2D).get_image()
+	var vus := {}                                            # (Un dictionnaire : pas deux fois le même pixel.)
+	for ligne_planche in [1, 3]:                             # Seulement les profils (gauche, droite).
+		for y in range(ligne_planche * TAILLE_IMAGE + 30, ligne_planche * TAILLE_IMAGE + 53):   # De l'épaule au haut des cuisses.
+			for x in mini(avec.get_width(), sans.get_width()):
+				if sans.get_pixel(x, y).a < 0.1 or avec.get_pixel(x, y).is_equal_approx(sans.get_pixel(x, y)):
+					continue                                 # Hors du corps, ou pas de bras ici.
+				for v: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:   # Le bras et son contour.
+					var p := Vector2i(x, y) + v
+					if p.x / TAILLE_IMAGE == x / TAILLE_IMAGE and sans.get_pixelv(p).a >= 0.1:
+						vus[p] = true
+	_bras_devant.assign(vus.keys())
+	return _bras_devant
+
+
+# Copie d'un habit dont le trou du bras est rebouché avec le même habit, pris sur l'image où le bras est écarté.
+# « tout » : pour les manches longues, remplace aussi la manche dessinée devant le buste.
+static func _habit_rebouche(tex: Texture2D, tout: bool) -> Texture2D:
+	if _habits_rebouches.has(tex):                           # Déjà calculé : on le réutilise.
+		return _habits_rebouches[tex]
+	var origine := tex.get_image()
+	if origine.is_compressed():
+		origine.decompress()
+	origine.convert(Image.FORMAT_RGBA8)
+	var img := origine.duplicate() as Image                  # La copie à compléter.
+	for p in _pixels_du_bras():
+		if not tout and img.get_pixelv(p).a > 0.1:           # L'habit est déjà là : on ne touche à rien.
+			continue
+		var debout := Vector2i(COLONNE_BRAS_ECARTE * TAILLE_IMAGE + p.x % TAILLE_IMAGE, p.y)   # Le même endroit, bras écarté.
+		var couleur := origine.get_pixelv(debout)
+		if couleur.a > 0.1:
+			img.set_pixelv(p, couleur)
+	var complet := img.duplicate() as Image                  # (Lu pendant qu'on écrit dans l'autre.)
+	for p in _pixels_du_bras():                              # Au bord de la taille, le corps n'a pas toujours la même largeur :
+		if complet.get_pixelv(p).a > 0.1 or p.y % TAILLE_IMAGE < 40:
+			continue
+		for dx: int in [1, -1, 2, -2, 3, -3]:                # ... on prolonge l'habit avec son pixel le plus proche.
+			var voisin := complet.get_pixel(clampi(p.x + dx, 0, complet.get_width() - 1), p.y)
+			if voisin.a > 0.1:
+				img.set_pixelv(p, voisin)
+				break
+	var resultat := ImageTexture.create_from_image(img)
+	_habits_rebouches[tex] = resultat
 	return resultat
 
 

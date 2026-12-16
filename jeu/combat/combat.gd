@@ -48,10 +48,9 @@ const PLACEMENTS := {
 const DECORS := ["prairie", "foret", "marais", "crypte"]     # Le fond change selon le lieu (décision du 08/12).
 static var essai_decor := ""                                  # (bac à sable combat) un décor imposé ("" = selon le lieu).
 static var essai_placement := ""                              # (bac à sable combat) un placement imposé ("" = selon la situation).
-# Les touches (AZERTY) et leurs actions : le losange des types (haut, droite, bas, gauche), puis les cases des attaques (de haut en bas).
+# Les touches (AZERTY) et leurs actions : le losange des types (haut, droite, bas, gauche).
 const CASES_LOSANGE := [["Z", "haut"], ["D", "droite"], ["S", "bas"], ["Q", "gauche"]]
-const CASES_LISTE := [["Z", "haut"], ["Q", "gauche"], ["D", "droite"], ["S", "bas"]]
-const FLECHES := [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]      # Les flèches (et la manette) font défiler la liste des attaques.
+const LIGNES_LISTE := 4                                       # La liste des attaques : 4 lignes, parcourues avec Z et S (#41).
 const MARGE_FICHES := 9.0                                     # L'espace entre les fiches et le bord de l'écran.
 # Les TYPES d'attaques, à leur place dans le losange (la liste grandira avec le jeu) : [nom, icône, phrase].
 const TYPES := [
@@ -1074,7 +1073,7 @@ func entrees_du_type(c: Combattant, type: String) -> Array:
 		"Défense":
 			liste.append({"nom": "Se protéger", "puissance": "", "cout": "0 PM", "aide": "Dégâts reçus divisés par 2 jusqu'à ton prochain tour.",
 				"quoi": func(): action_choisie.emit({"type": "defendre"}), "actif": true, "couleur": Color.WHITE})
-	return liste.slice(0, CASES_LISTE.size())
+	return liste.slice(0, LIGNES_LISTE)
 
 
 # Les dégâts à attendre (sans critique ni hasard) sur la cible visée.
@@ -1088,10 +1087,10 @@ func _cases_des_attaques(c: Combattant, type: String) -> Array[Button]:
 	type_montre = type
 	var liste: Array[Button] = []
 	var entrees := entrees_du_type(c, type)
-	for i in CASES_LISTE.size():
+	for i in LIGNES_LISTE:
 		var e: Dictionary = entrees[i] if i < entrees.size() else {"nom": "(vide)", "puissance": "", "cout": "",
 			"aide": "Case libre : une attaque apprise plus tard viendra ici.", "quoi": Callable(), "actif": false, "couleur": Color.WHITE}
-		var b := bandeau.case_attaque(i, CASES_LISTE[i][0], e["nom"], e["puissance"], e["cout"], e["couleur"])
+		var b := bandeau.case_attaque(i, e["nom"], e["puissance"], e["cout"], e["couleur"])
 		b.disabled = not e["actif"]                        # Vide, ou pas assez de PM : grisée.
 		b.set_meta("aide", e["aide"])
 		_brancher(b, e["quoi"], i)
@@ -1117,7 +1116,7 @@ func _menu_attaques(c: Combattant, type := "Arme") -> void:
 		bandeau.styliser(b, b.text == type)
 		b.modulate.a = 1.0 if b.text == type else 0.5
 	boutons = _cases_des_attaques(c, type)
-	bandeau.touches.text = "E : attaquer · A : retour\nTab : potion (%d) · Échap : fuir" % potions
+	bandeau.touches.text = "Z S : choisir · E : attaquer · A : retour\nTab : potion (%d) · Échap : fuir" % potions
 	_focus(0)
 
 
@@ -1256,7 +1255,7 @@ func _input(event: InputEvent) -> void:
 	if fuite_demandee:                                     # Une autre touche après le 1er Échap : on reste.
 		fuite_demandee = false
 		_focus(choix)
-	if type_ouvert != "" and _est_une_fleche(event):       # Flèches ou manette dans la liste : monter, descendre, revenir.
+	if type_ouvert != "":                                  # Dans la liste (Z / S, flèches ou manette) : monter, descendre ; gauche : revenir.
 		var pas := int(event.is_action_pressed("bas")) - int(event.is_action_pressed("haut"))
 		if pas != 0:
 			get_viewport().set_input_as_handled()
@@ -1268,9 +1267,8 @@ func _input(event: InputEvent) -> void:
 			Sons.jouer_effet("menu_retour")
 			retour_menu.call()
 			return
-	var touches: Array = CASES_LOSANGE if type_ouvert == "" else CASES_LISTE
-	for i in touches.size():                               # Z, Q, S, D : choisir directement une case.
-		if event.is_action_pressed(touches[i][1]) and i < boutons.size():
+	for i in CASES_LOSANGE.size():                         # Dans le losange : Z, Q, S, D choisissent directement une case.
+		if type_ouvert == "" and event.is_action_pressed(CASES_LOSANGE[i][1]) and i < boutons.size():
 			get_viewport().set_input_as_handled()
 			if i != choix:
 				Sons.jouer_effet("menu_deplacer")
@@ -1287,11 +1285,6 @@ func _input(event: InputEvent) -> void:
 		if retour_menu.is_valid():
 			Sons.jouer_effet("menu_retour")
 			retour_menu.call()
-
-
-# Vrai pour une flèche du clavier ou la manette (pas pour les lettres Z, Q, S, D, écrites sur les cases).
-func _est_une_fleche(event: InputEvent) -> bool:
-	return not event is InputEventKey or event.keycode in FLECHES or event.physical_keycode in FLECHES
 
 
 # Les touches et la souris pendant le choix de la cible.

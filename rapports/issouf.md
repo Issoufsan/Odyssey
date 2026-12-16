@@ -6,14 +6,17 @@
   - *Texte* : Main toujours visible ?
   - [🎬 20261216-0919-09.5513269.mp4](/_blob/4796d5b17f3109ecfe6de70a0e54deb3)
   → #39 rouvert : vu sur ta vidéo, image par image. Les bras tendus sont bons, mais à certains pas un bout de peau apparaît sur la hanche et ressemble à un bras qui pend. Sans doute un trou dans les habits, à la place du bras enlevé. À corriger.
+  → 16/12 : corrigé. Les habits avaient bien un trou à la place du bras ; il est rebouché, en poussant et en portant. Le bout de manche qui dépassait dans le dos est enlevé aussi. À vérifier.
 
 - 💡 Idée **combat** (🟢, v0.1.11 (mise à jour 105)) *(ton rapport du site, 16/12 10:18)* <!-- site:mon-rapport-1797412703070 -->
   - *Texte* : Quand on appuie sur Tab pour voir les objets, le choix d'objets doit s'afficher dans la case tout à gauche, au milieu les bénéfices, et à droite les détails. Même quand on n'a pas de potion. Montre-moi une image avant de réaliser.
   → #42 : noté. Je prépare d'abord une image de l'écran : objets à gauche, ce qu'ils apportent au milieu, détails à droite, et le cas « aucune potion ». Rien n'est codé avant ton choix.
+  → 16/12 : les images t'attendent sur le site des choix, page « Combat : les objets (Tab) ». Une question avec : peut-on manger pendant un combat (A : non, B : oui) ?
 
 - 💬 Ressenti **Combat : la liste des attaques** (🟢, v0.1.11 (mise à jour 105)) *(ton rapport du site, 16/12 10:15)* <!-- site:mon-rapport-1797412552398 -->
   - *Texte* : Le choix des attaques doit être parcouru avec Z et S (monter / descendre), et pas avec des touches assignées : ce n'est pas intuitif pour une liste.
   → #41 : d'accord. Dans la liste, Z monte, S descend et E valide ; les lettres devant les attaques disparaissent. Le losange de gauche garde ses touches.
+  → 16/12 : fait. À vérifier.
 
 - 🐞 Bug **pousser** (🟠, v0.1.9 (mise à jour 103)) *(ton rapport du site, 15/12 20:45)* <!-- site:mon-rapport-1797363947213 -->
   - *Ce que j'ai vu* : 4 mains

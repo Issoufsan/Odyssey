@@ -1993,7 +1993,7 @@ EN_PREPARATION = ["Sac : les icônes de la Défense, de l'Armure et de l'Esprit"
 # Les pages rangées par thème (14/12 : « le site des choix doit être mieux organisé »). Une page oubliée ici va dans « Autres ».
 THEMES = [
     ("🌐 Les sites", ("route_v3", "route_v2", "route")),
-    ("⚔️ Combat et ennemis", ("combat_v4", "combat_v3", "combat_v2", "ennemis", "combat_ecran", "combat_fond", "combat")),
+    ("⚔️ Combat et ennemis", ("objets_combat", "combat_v4", "combat_v3", "combat_v2", "ennemis", "combat_ecran", "combat_fond", "combat")),
     ("🎒 Menus et écrans", ("menus_style3", "sac_icones", "sac_force", "menus_style2", "sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
     ("🏘️ Monde et villages", ("tas_caisses", "valcreux_plan", "ponts", "place_village", "villages", "dormir")),
     ("🎭 Personnages et histoire", ("ouverture", "compagnon", "personnages", "icones_jeu")),

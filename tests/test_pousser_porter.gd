@@ -730,3 +730,37 @@ func test_porter_sans_quatre_mains_tous_looks() -> void:
 			a_chemise.changer_pose("")                            # Retour à la normale.
 			egal(calque_chemise.texture, tex_chemise, "Après %s, la chemise retrouve ses manches" % nom_pose)
 	zone.free()                                                   # Libère la carte de test.
+
+
+# #39 (vidéo du 16/12) : les habits ont un trou à la place du bras qui balance. En poussant ou en portant, de profil,
+# la peau ne doit pas se voir à travers : à la hanche, chaque pixel du bras enlevé est couvert par un habit.
+func test_habits_sans_trou_en_poussant() -> void:
+	var a := Apparence.new()
+	lanceur.add_child(a)
+	a.charger_heros(ApparenceHeros.par_defaut())                  # T-shirt et pantalon.
+	var trous_avant := _trous_a_la_hanche(a)
+	verifier(trous_avant > 0, "Sans la pose, les habits ont bien des trous (sinon ce test ne prouve rien)")
+	for nom_pose in ["pousser", "porter"]:
+		a.changer_pose(nom_pose)
+		egal(_trous_a_la_hanche(a), 0, "En %s, la peau se voit à travers les habits" % nom_pose)
+		a.changer_pose("")
+		egal(_trous_a_la_hanche(a), trous_avant, "Après %s, les habits retrouvent leur image" % nom_pose)
+	a.queue_free()
+
+
+# Combien de pixels du bras (de profil, à la taille) ne sont couverts par aucun habit.
+func _trous_a_la_hanche(a: Apparence) -> int:
+	var images: Array[Image] = []                                 # Les images des habits affichés.
+	for c in a.calques:
+		if c.visible and c != a.calque_corps and not c in a.calques_pose and c.texture.get_height() == 256:
+			var img := c.texture.get_image()
+			if img.is_compressed():
+				img.decompress()
+			images.append(img)
+	var trous := 0
+	for p in Apparence._pixels_du_bras():
+		if p.y % 64 < 41 or p.y % 64 > 46:                        # Seulement la taille et la hanche.
+			continue
+		if not images.any(func(i: Image): return p.x < i.get_width() and i.get_pixelv(p).a > 0.1):
+			trous += 1
+	return trous

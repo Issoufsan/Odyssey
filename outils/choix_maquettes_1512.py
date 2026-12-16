@@ -143,7 +143,14 @@ def pages() -> list:
     p = lambda lettre, titre, texte, maquette: f.proposition(lettre, titre, texte, lisible(maquette))
     ic = lambda s: "".join(reversed(icones(s)))                          # Les icônes en grand, puis le sac.
     tas = lambda l, titre, texte: dict(f.proposition(l, titre, texte, f'<img src="images/nouveau/tas_{l}.png" alt="{titre}" style="width:100%;max-width:704px;image-rendering:pixelated;border-radius:8px">'), libre=True)
+    photo = lambda n, alt: f'<img src="images/nouveau/objets_combat_{n}.png" alt="{alt}" style="width:100%;max-width:960px;border-radius:8px;margin-bottom:10px">'
+    sans = '<p>Quand tu n\'as plus de potion, le menu s\'ouvre quand même :</p>' + photo("vide", "Aucune potion : la ligne est grisée")
     return [
+        {"id": "objets_combat", "nom": "Combat : les objets (Tab)", "titre": "Les objets en combat, avec la touche Tab (#42)",
+         "intro": "Images faites sur le vrai écran de combat ; rien n'est encore codé. À gauche, la liste des objets (Z et S pour choisir) ; au milieu, ce que l'objet apporte, avec la vie gagnée en vert ; à droite, les détails. "
+                  "Une seule chose change entre A et B : peut-on manger pendant un combat ?",
+         "choisir": [dict(f.proposition("A", "Seulement les potions", "Comme aujourd'hui : en combat, on ne peut que boire une potion.", photo("A", "Liste avec la potion seule") + sans), libre=True),
+                     dict(f.proposition("B", "Les potions et la nourriture", "Idée ajoutée par Claude : le pain, le gâteau ou la pomme du sac servent aussi en combat (un objet = un tour). Au-delà de 4 objets, la liste défile.", photo("B", "Liste avec potion, gâteau, pain et pomme") + sans), libre=True)]},
         {"id": "tas_caisses", "nom": "Le tas de caisses", "titre": "Le tas de caisses (#38)",
          "intro": "Tu as raison : la caisse du haut n'a pas l'air posée sur les autres. C'est un bac ouvert, avec des pieds, donc il ne s'empile pas bien. Je propose de ne plus l'empiler. "
                   "Ce tas est à Valcreux, à l'échoppe, au moulin et au bac à sable de la boutique.",
