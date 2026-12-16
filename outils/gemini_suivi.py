@@ -110,6 +110,9 @@ for ligne in sys.stdin:  # chaque événement du flux
             if any(m in erreur.lower() for m in MOTS_QUOTA):  # quota épuisé
                 code_sortie = 2
                 ecrire("🛑 QUOTA GEMINI ÉPUISÉ : " + erreur[:200])
+            elif res.get("status") == "SUCCESS" and not reponse.strip():  # « réussi » mais sans compte rendu : une commande refusée l'a arrêté net (vu le 16/12)
+                ecrire("❌ Gemini s'est arrêté sans compte rendu (commande refusée ?) : travail à vérifier, tâche à relancer.")
+                print("GEMINI_ARRETE : aucun compte rendu, vérifier git diff et relancer.")  # pour Claude (le code reste 1)
             elif res.get("status") == "SUCCESS":  # tout va bien
                 code_sortie = 0
             else:  # autre erreur

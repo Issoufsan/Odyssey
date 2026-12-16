@@ -37,7 +37,7 @@ const PORTEE_AUTEL := 2                                # « Près d'un autel » 
 const MAISON_ALDREN := "res://jeu/cartes/valcreux/interieurs/maison_aldren.tscn"   # Le refuge par défaut (après une défaite).
 # Les systèmes (classes « static ») qui exposent vers_donnees() / depuis_donnees() / reinitialiser() :
 # leurs données sont enregistrées telles quelles. Pour en ajouter un : écrire son nom ici.
-const SYSTEMES_EXPOSES := ["Progression", "EtatHeros"]
+const SYSTEMES_EXPOSES := ["Progression", "EtatHeros", "Decouvertes"]
 
 var dossier := DOSSIER                                 # Le dossier utilisé (les tests le changent).
 var emplacement_actif := 0                             # La partie en cours (1 à 3), 0 = aucune (village d'essai, Valcreux libre).

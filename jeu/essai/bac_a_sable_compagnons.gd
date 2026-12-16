@@ -240,9 +240,9 @@ class CadreCompagnon:
 		compagne = cible
 		layer = 50                                                     # Même couche que aide_essai.gd (pas assombri la nuit).
 		fond = PanelContainer.new()
-		var style := StyleBoxFlat.new()                                # Même style parchemin que aide_essai.gd.
-		style.bg_color = Color(0.93, 0.86, 0.70, 0.78)
-		style.border_color = Color(0.55, 0.40, 0.20, 0.9)
+		var style := StyleBoxFlat.new()                                # Même style que aide_essai.gd.
+		style.bg_color = Color(StyleMenu.NOIR, 0.8)
+		style.border_color = StyleMenu.BORD
 		style.set_border_width_all(1)
 		style.set_content_margin_all(5)
 		style.set_corner_radius_all(4)
@@ -264,7 +264,7 @@ class CadreCompagnon:
 	func _creer_label(texte_initial: String) -> Label:
 		var l := Label.new()
 		l.text = texte_initial
-		l.add_theme_color_override("font_color", Color(0.25, 0.15, 0.07))   # Encre brune.
+		l.add_theme_color_override("font_color", StyleMenu.TEXTE)   # Texte clair (style des menus).
 		return l
 
 	func _appliquer_taille() -> void:
@@ -281,5 +281,5 @@ class CadreCompagnon:
 	func _maj() -> void:
 		if compagne and is_instance_valid(compagne):
 			etat.text = "État : Attend ici" if compagne.en_attente else "État : Suit"
-			etat.add_theme_color_override("font_color", Color(0.65, 0.28, 0.08) if compagne.en_attente else Color(0.18, 0.45, 0.18))
+			etat.add_theme_color_override("font_color", StyleMenu.OR if compagne.en_attente else StyleMenu.VERT)
 			lien.text = "Lien : %s" % Amitie.palier(compagne.nom_compagnon)

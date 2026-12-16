@@ -326,3 +326,21 @@ func test_equipement_du_heros_pas_sur_lysa() -> void:
 	verifier(not e.visuels[lysa].corps._est_heros(), "Lysa ne doit pas porter l'équipement du héros")
 	e.visuels[lysa].jouer("attaque", false)                               # Elle tire...
 	verifier(e.visuels[lysa].epee_devant.visible and "arc" in e.visuels[lysa].epee_devant.texture.resource_path, "Lysa doit tirer avec son arc")
+
+
+# Les compagnons gagnent la même XP que le héros (16/12), et leur progression est sauvegardée.
+func test_lysa_gagne_de_l_xp() -> void:
+	var avant := Progression.vers_donnees()                               # La vraie progression, remise à la fin.
+	Progression.reinitialiser()
+	Progression.gagner_xp(20)                                             # Le héros est au niveau 2.
+	egal(DonneesCompagnons.creer("Lysa").niveau, 2, "Lysa arrive au niveau du héros")
+	var p := Progression.progres("Lysa", 60)                              # La marche 2 → 3 coûte 50 XP.
+	egal([p["niveau_avant"], p["xp_avant"], p["niveau"], p["xp"]], [2, 0, 3, 10], "L'XP de Lysa est fausse")
+	egal([Progression.niveau, Progression.xp], [2, 0], "L'XP de Lysa ne doit pas aller au héros")
+	var sauve := Progression.vers_donnees()
+	Progression.reinitialiser()
+	Progression.depuis_donnees(sauve)
+	egal(Progression.compagnon("Lysa"), {"niveau": 3, "xp": 10}, "La progression de Lysa n'est pas sauvegardée")
+	var h := Progression.progres("", 50)                                  # Le héros : même calcul, et ses 3 points.
+	egal([h["niveau_avant"], h["niveau"], Progression.points], [2, 3, 6], "La progression du héros est fausse")
+	Progression.depuis_donnees(avant)

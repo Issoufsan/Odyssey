@@ -103,6 +103,7 @@ var boss := false                      # Vrai : combat de boss (le gestionnaire 
 var objets_gagnes := {}                # Le butin des ennemis vaincus : objet → nombre.
 var donner_gains := false              # Vrai (combat venu de la carte) : l'XP, les pièces et le butin vont au héros à la victoire.
 var niveaux_gagnes := 0                # Les niveaux gagnés à la fin du combat (pour « Niveau supérieur ! »).
+var progres: Array = []                # Ce que chacun a gagné (pour la fenêtre de victoire).
 var objets_perdus := {}                # Le butin qui n'a pas trouvé de place dans le sac (plein).
 var releves := 0                       # Les potions de relève.
 var releves_bues := 0                  # Celles utilisées pendant le combat (retirées du sac à la fin).
@@ -1162,7 +1163,10 @@ func _fin(r: String) -> String:
 
 # La victoire venue de la carte : le héros reçoit l'XP (et peut-être un niveau), les pièces et le butin.
 func donner_les_gains() -> void:
-	niveaux_gagnes = Progression.gagner_xp(xp_gagnee)      # L'XP (et les niveaux gagnés : 3 points chacun).
+	for c in allies:                                       # L'XP, la même pour chacun (Lysa aussi, 16/12)...
+		progres.append(Progression.progres(_personne(c), xp_gagnee))
+		if _personne(c) == "":                             # ... et les niveaux du héros (3 points chacun).
+			niveaux_gagnes = progres[-1]["niveau"] - progres[-1]["niveau_avant"]
 	EtatHeros.pieces += pieces_gagnees                     # Les pièces.
 	for objet in objets_gagnes:                            # Le butin, dans le sac...
 		var reste := Sac.ajouter(objet, int(objets_gagnes[objet]))
@@ -1172,84 +1176,20 @@ func donner_les_gains() -> void:
 		Sons.jouer_effet("niveau_superieur")               # La fanfare du niveau.
 
 
-# L'ÉCRAN DE BUTIN, au milieu de l'écran : un parchemin du Système (encre dorée, jamais de bleu).
-#   ᛟ VICTOIRE ! ᛟ
-#   +32 XP      +11 pièces
-#   [barre d'XP] Niveau 3 · XP 40 / 90   (et « NIVEAU SUPÉRIEUR ! Nv 3 → 4 · +3 points (touche C) »)
-#   [icône] Croc de loup ×1   [icône] Gelée verte ×1
-#   E ou clic : continuer
+# La personne de l'équipe derrière ce combattant : "Lysa", ou "" pour le héros.
+static func _personne(c: Combattant) -> String:
+	return c.nom if DonneesCompagnons.FICHES.has(c.nom) else ""
+
+
+# LA FENÊTRE DE VICTOIRE (fenetre_victoire.gd) : une fiche par personnage, et le butin dessous.
 func _panneau_victoire() -> void:
-	var parchemin := Color(0.93, 0.87, 0.72)               # Les couleurs du Système (comme la fenêtre des stats).
-	var encre_or := Color(0.6, 0.4, 0.04)                  # L'encre dorée.
-	var encre := Color(0.24, 0.15, 0.06)                   # L'encre brune.
-	var p := PanelContainer.new()                          # Le parchemin...
-	p.name = "Victoire"
-	var style := StyleBoxFlat.new()                        # ... bord doré épais.
-	style.bg_color = parchemin
-	style.border_color = Color(0.85, 0.65, 0.2).darkened(0.25)
-	style.set_border_width_all(3)
-	style.set_corner_radius_all(3)
-	style.set_content_margin_all(8)
-	p.add_theme_stylebox_override("panel", style)
-	var colonne := VBoxContainer.new()                     # Tout, de haut en bas.
-	colonne.alignment = BoxContainer.ALIGNMENT_CENTER
-	colonne.add_theme_constant_override("separation", 3)
-	p.add_child(colonne)
-	colonne.add_child(_texte_parchemin("ᛟ  VICTOIRE !  ᛟ", Reglages.police(16), encre_or))   # Le titre.
-	var gains := _texte_parchemin("+%d XP      +%d pièces" % [xp_gagnee, pieces_gagnees], Reglages.police(11), encre)
-	gains.name = "Gains"                                   # (Pour les tests.)
-	colonne.add_child(gains)
-	if donner_gains:                                       # La barre d'XP du héros (après les gains).
-		var barre := ProgressBar.new()
-		barre.name = "BarreXP"
-		barre.show_percentage = false
-		barre.custom_minimum_size = Vector2(160, 6)
-		barre.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		var fond := StyleBoxFlat.new()                     # Fond de parchemin foncé...
-		fond.bg_color = parchemin.darkened(0.2)
-		var plein := StyleBoxFlat.new()                    # ... remplissage doré.
-		plein.bg_color = Color(0.85, 0.65, 0.2)
-		barre.add_theme_stylebox_override("background", fond)
-		barre.add_theme_stylebox_override("fill", plein)
-		barre.max_value = Progression.xp_pour_niveau(Progression.niveau)
-		barre.value = Progression.xp
-		colonne.add_child(barre)
-		colonne.add_child(_texte_parchemin("Niveau %d · XP %d / %d" % [Progression.niveau, Progression.xp, Progression.xp_pour_niveau(Progression.niveau)], Reglages.police(8), encre))
-	if niveaux_gagnes > 0:                                 # Un niveau de plus : le Système l'annonce.
-		var monte := _texte_parchemin("NIVEAU SUPÉRIEUR !  Nv %d → %d  ·  +%d points (touche C)" % [Progression.niveau - niveaux_gagnes, Progression.niveau, niveaux_gagnes * Progression.POINTS_PAR_NIVEAU], Reglages.police(11), encre_or)
-		monte.name = "NiveauSuperieur"
-		colonne.add_child(monte)
-	if not objets_gagnes.is_empty():                       # Les objets, chacun avec son icône.
-		var ligne := HBoxContainer.new()
-		ligne.name = "Objets"
-		ligne.alignment = BoxContainer.ALIGNMENT_CENTER
-		ligne.add_theme_constant_override("separation", 6)
-		for objet in objets_gagnes:
-			var icone := TextureRect.new()                 # L'icône...
-			icone.texture = CatalogueObjets.icone(objet)
-			icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			icone.custom_minimum_size = Vector2(16, 16)
-			icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			ligne.add_child(icone)
-			ligne.add_child(_texte_parchemin("%s ×%d" % [CatalogueObjets.nom(objet), objets_gagnes[objet]], Reglages.police(9), encre))   # ... et le nom.
-		colonne.add_child(ligne)
-	if not objets_perdus.is_empty():                       # Sac plein : on le dit.
-		colonne.add_child(_texte_parchemin("Sac plein : une partie du butin est restée au sol.", Reglages.police(8), Color(0.55, 0.2, 0.1)))
-	colonne.add_child(_texte_parchemin("E ou clic : continuer", Reglages.police(8), Color(0.45, 0.35, 0.22)))
-	interface.add_child(p)
-	p.reset_size()
-	p.position = Vector2(floorf((LARGEUR - p.size.x) / 2), 56)   # Au milieu, en haut (au-dessus des combattants).
-
-
-# Un texte d'encre pour le parchemin (sans contour, centré).
-func _texte_parchemin(texte: String, taille: int, couleur: Color) -> Label:
-	var e := Label.new()
-	e.text = texte
-	e.add_theme_font_size_override("font_size", taille)
-	e.add_theme_color_override("font_color", couleur)
-	e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	e.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return e
+	var gains := progres                                   # Les progrès de chacun...
+	if gains.is_empty():                                   # ... ou, sans gains (combat d'essai), leur état d'aujourd'hui.
+		gains = allies.map(func(c): return Progression.progres(_personne(c), 0))
+	var f := FenetreVictoire.creer(gains, xp_gagnee, pieces_gagnees, objets_gagnes, objets_perdus)
+	interface.add_child(f)
+	f.reset_size()
+	f.position = ((Vector2(LARGEUR, HAUTEUR) - f.size) / 2.0).floor()   # Au milieu de l'écran.
 
 
 # ===========================================================================

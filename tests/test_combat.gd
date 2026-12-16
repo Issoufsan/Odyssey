@@ -788,3 +788,33 @@ func test_pieds_au_dessus_du_bandeau() -> void:
 	var rect := vh.rectangle()                                            # Rectangle visible du corps.
 	verifier(rect.end.y >= vh.place.y - 6.0 and rect.end.y <= vh.place.y + 4.0, "Le bas du rectangle (%.1f) est entre place.y - 6 et + 4 (%.1f)" % [rect.end.y, vh.place.y])
 	e.free()
+
+
+# La fenêtre de victoire : deux fiches (une montée de niveau), du butin, et tout tient dans 640x360 même en Très grand.
+func test_fenetre_victoire_fiches_et_tres_grand() -> void:
+	var ancienne := Reglages.taille_texte                                 # Mémorise la taille de texte d'origine.
+	Reglages.changer_taille_texte("tres_grand")                           # Passe en « Très grand » pour vérifier l'encombrement.
+	var progres := [
+		{"qui": "", "niveau_avant": 2, "xp_avant": 42, "niveau": 3, "xp": 20},
+		{"qui": "Lysa", "niveau_avant": 2, "xp_avant": 18, "niveau": 2, "xp": 46},
+	]                                                                     # Deux fiches : le héros monte, Lysa non.
+	var f := FenetreVictoire.creer(progres, 28, 14, {"potion_soin": 1, "pain": 1})   # Construit la fenêtre.
+	lanceur.add_child(f)                                                  # L'ajoute à l'arbre pour calculer la mise en page.
+	await lanceur.get_tree().process_frame                                # Laisse Godot calculer les tailles.
+	f.reset_size()                                                        # Ajuste à sa taille minimale réelle.
+	verifier(f.size.x <= EcranCombat.LARGEUR, "Largeur %.0f <= 640 en Très grand" % f.size.x)
+	verifier(f.size.y <= EcranCombat.HAUTEUR, "Hauteur %.0f <= 360 en Très grand" % f.size.y)
+	var gains: Label = f.find_child("Gains", true, false)                 # Le label des gains.
+	verifier(gains != null and "28 XP" in gains.text, "Le label Gains affiche +28 XP")
+	var barres := f.find_children("BarreXP", "", true, false)             # Les deux barres d'XP.
+	egal(barres.size(), 2, "Une BarreXP par personnage")
+	var textes := f.find_children("", "Label", true, false).map(func(l): return l.text)   # Tous les textes affichés.
+	var tout := "\n".join(textes)                                         # Rassemblés pour vérifier leur présence.
+	verifier("Niveau supérieur ! +3 points (touche C)" in tout, "Pastille du héros affichée")
+	verifier("Nv 2 → 3" in tout, "Progression du héros affichée")
+	verifier("+14 pièces" in tout, "Pièces affichées dans le butin")
+	verifier("Quantité : x1" in tout, "Quantité d'objet affichée")
+	verifier("E : continuer" in tout, "Indication de sortie affichée")
+	f.free()                                                              # Nettoie la fenêtre.
+	Reglages.changer_taille_texte(ancienne)                               # Restaure le réglage de texte.
+

@@ -1,34 +1,31 @@
-# fenetre_stats.gd : la FENÊTRE DU SYSTÈME (touche C ; elle s'ouvre aussi toute seule après « Niveau supérieur ! »).
-# Style sombre à l'encre dorée, comme le sac (fond sombre, bord doré, texte clair).
-#
-#   ┌──────────── ᛟ  Niveau supérieur !  ᛟ ────────────┐   <- (ou « Fenêtre du Système » avec la touche C)
-#   │ Niveau 3        XP 12 / 90  [████░░░░░░]         │
-#   │ Points à répartir : 3                            │
-#   │ ┌──────────────────────────────────────────────┐ │
-#   │ │ Force       7  (+1)   [−] [+]  Dégâts ...    │ │   <- les 4 stats, la choisie au cadre doré
-#   │ │ Agilité     5         [−] [+]  Agir plus...  │ │
-#   │ │ Endurance   6         [−] [+]  Défense ...   │ │
-#   │ │ Esprit      5         [−] [+]  Dégâts ...    │ │
-#   │ └──────────────────────────────────────────────┘ │
-#   │ Vie 60 PV · PM 10 · Attaque 7 · Défense 6 ...    │   <- ce que donnent les stats (avec les points en attente)
-#   │        [ Valider ]   [ Fermer ]                  │
-#   │ ↑ ↓ : choisir · → : + · ← : − · E : valider ...  │
-#   └──────────────────────────────────────────────────┘
-# Les points ajoutés restent « en attente » (on peut les retirer) jusqu'à « Valider ». Fermer sans valider : rien ne change.
-# Le jeu est EN PAUSE pendant que la fenêtre est ouverte. Souris : boutons [−] [+], Valider, Fermer.
+# fenetre_stats.gd : la FENÊTRE DU SYSTÈME (touche C ; aussi ouverte après « Niveau supérieur ! »).
+# Disposition en deux colonnes (stats à gauche, totaux à droite), couleur du Système selon le niveau.
 
 class_name FenetreStats  # Utilisable partout sous le nom « FenetreStats ».
 extends CanvasLayer      # Une couche d'interface, au-dessus du jeu.
 
 signal ferme             # Envoyé quand la fenêtre se ferme.
 
-const FOND := StyleMenu.FOND        # Le fond sombre (comme le sac).
-const FOND_LIGNE := StyleMenu.CASE  # Le fond d'une ligne de stat.
-const OR := StyleMenu.OR                # L'or des titres, noms de stats et onglet choisi (comme le sac).
-const BORD_DISCRET := StyleMenu.BORD      # Le bord discret (lignes non choisies, boutons, barre d'XP).
-const TEXTE := StyleMenu.TEXTE             # Le texte clair principal.
-const TEXTE_PALE := StyleMenu.TEXTE_PALE       # Le texte clair atténué (effets, aides).
-const VERT_GAIN := StyleMenu.VERT        # Les points en attente (« (+1) ») : vert lisible sur fond sombre.
+const OR := StyleMenu.OR           # (Gardé pour GrandMenu.)
+const BORD_DISCRET := StyleMenu.BORD   # (Gardé pour GrandMenu.)
+const TEXTE := StyleMenu.TEXTE     # (Gardé pour GrandMenu.)
+const COULEURS := [                # La couleur du Système, qui change tous les 25 niveaux.
+	Color("7fb8ff"),               # Niveaux 1 à 24 : bleu.
+	Color("5fe0c8"),               # Niveaux 25 à 49 : turquoise.
+	Color("b58cff"),               # Niveaux 50 à 74 : violet.
+	StyleMenu.OR,                  # Niveaux 75 et plus : or.
+]
+const ICONES := {                  # Les icônes des 4 stats (plaques de l'inventaire, bottes du catalogue, cœur).
+	"force": "res://assets/graphismes/lpc/objets/icones/rpg/W_Sword001.png",
+	"agilite": "res://assets/graphismes/lpc/objets/icones/rpg/A_Shoes01.png",
+	"endurance": "res://assets/graphismes/lpc/objets/icones/rpg/S_Holy01.png",
+	"esprit": "res://assets/graphismes/lpc/objets/icones/rpg/S_Buff03.png",
+}
+const REGION_ICONE := Rect2(1, 1, 32, 32)   # Le carré de 32 px au milieu d'une icône RPG (34 x 34).
+const MAX_VIE := 300               # Maximum de la barre de Vie.
+const MAX_PM := 100                # Maximum de la barre de PM.
+const MAX_AUTRES := 50             # Maximum des autres barres (Coups, Sorts, Défense, Éléments, Vitesse).
+const MAX_CRITIQUE := 50           # Maximum de la barre de Critique (50 %).
 
 var niveau_superieur := false      # Vrai : ouverte après une montée de niveau (titre « Niveau supérieur ! »).
 var en_attente := {"force": 0, "agilite": 0, "endurance": 0, "esprit": 0}   # Les points ajoutés, pas encore validés.
@@ -37,16 +34,28 @@ var _pause_avant := false          # Le jeu était-il déjà en pause avant l'ou
 
 var cadre: PanelContainer          # La fenêtre sombre.
 var titre: Label                   # Le titre.
-var ligne_niveau: Label            # « Niveau 3 ».
-var texte_xp: Label                # « XP 12 / 90 ».
-var barre_xp: ProgressBar          # La barre d'XP (dorée).
-var texte_points: Label            # « Points à répartir : 3 ».
-var lignes: Array = []             # Les 4 lignes de stats (PanelContainer).
-var valeurs: Array = []            # Les 4 valeurs (Label).
-var effets_texte: Label            # Ce que donnent les stats (vie, PM, attaque...).
+var _traits_titre: Array = []      # Les deux traits fins de part et d'autre du titre.
+var ligne_niveau: Label            # « Niveau 1 ».
+var barre_xp: ProgressBar          # La longue barre d'XP.
+var texte_xp: Label                # « XP 12 / 20 ».
+var _pastille: PanelContainer      # La pastille pleine des points à répartir.
+var texte_points: Label            # « 2 points à répartir ».
+var lignes: Array = []             # Les 4 cartes de stats (PanelContainer).
+var _noms_stats: Array = []        # Les 4 noms de stats (Label).
+var valeurs: Array = []            # Les 4 valeurs actuelles (Label).
+var _gains: Array = []             # Les 4 textes « (+1) » en vert (Label).
+var _totaux: Array = []            # Les 8 lignes de totaux : {barre_gain, barre_base, valeur}.
+var _explication: RichTextLabel    # L'explication du point choisi, sur 2 lignes fixes.
 var bouton_valider: Button         # « Valider ».
 var bouton_fermer: Button          # « Fermer ».
-var pied: Label                    # L'aide en bas.
+var pied: Label                    # L'aide à gauche en bas.
+var _pied_droite: Label            # L'aide à droite en bas.
+
+
+# La couleur du Système pour un niveau donné (change tous les 25 niveaux).
+static func couleur_du_niveau(n: int) -> Color:
+	var palier := clampi(maxi(n, 0) / 25, 0, COULEURS.size() - 1)   # Un palier tous les 25 niveaux (0 à 3).
+	return COULEURS[palier]                                        # La couleur correspondante.
 
 
 # Ouvre la fenêtre (une seule à la fois). "monte" : après une montée de niveau.
@@ -69,128 +78,218 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS                      # Elle marche pendant la pause.
 	_pause_avant = get_tree().paused                             # Le jeu se met en pause derrière.
 	get_tree().paused = true
-	GrandMenu.ajouter_bande.call_deferred(self, GrandMenu.SYSTEME)   # L'onglet « Système » du grand menu (Tab) : la bande en haut.
-	var fond := ColorRect.new()                                  # Un voile sombre derrière.
-	fond.color = Color(0, 0, 0, 0.45)                            # Même opacité que le sac.
+	GrandMenu.ajouter_bande.call_deferred(self, GrandMenu.SYSTEME)   # L'onglet « Système » du grand menu (Tab).
+	var fond := ColorRect.new()                                  # Le voile sombre derrière.
+	fond.color = StyleMenu.VOILE                                 # Même voile que les autres écrans.
 	fond.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(fond)
-	cadre = PanelContainer.new()                                 # La fenêtre : fond sombre, bord doré (comme le sac).
-	cadre.add_theme_stylebox_override("panel", _style(FOND, OR.darkened(0.15), 2, 10))
+	cadre = PanelContainer.new()                                 # La fenêtre principale.
 	add_child(cadre)
 	var colonne := VBoxContainer.new()                           # Tout, de haut en bas.
-	colonne.add_theme_constant_override("separation", 4)
+	colonne.add_theme_constant_override("separation", 3)
 	cadre.add_child(colonne)
-	titre = _label(OR, 13)                                       # Le titre doré, entre deux runes.
-	titre.text = "ᛟ  Niveau supérieur !  ᛟ" if niveau_superieur else "ᛟ  Fenêtre du Système  ᛟ"
-	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	colonne.add_child(titre)
-	var trait_dore := ColorRect.new()                                 # Un trait doré sous le titre.
-	trait_dore.color = OR.darkened(0.25)                         # Doré adouci, assorti au cadre.
-	trait_dore.custom_minimum_size.y = 1
-	colonne.add_child(trait_dore)
-	var haut := HBoxContainer.new()                              # Le niveau, l'XP et sa barre.
-	haut.add_theme_constant_override("separation", 10)
-	colonne.add_child(haut)
-	ligne_niveau = _label(OR, 11)                                # Niveau en doré.
-	haut.add_child(ligne_niveau)
-	texte_xp = _label(TEXTE, 9)                                  # XP en texte clair.
-	texte_xp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	texte_xp.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	haut.add_child(texte_xp)
-	barre_xp = ProgressBar.new()                                 # La barre d'XP : fond sombre, remplissage doré.
-	barre_xp.show_percentage = false
-	barre_xp.custom_minimum_size = Vector2(110, 7)
-	barre_xp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	barre_xp.add_theme_stylebox_override("background", _style(StyleMenu.CASE, BORD_DISCRET, 1, 0))   # Fond sombre de la jauge.
-	barre_xp.add_theme_stylebox_override("fill", _style(OR, OR.darkened(0.2), 1, 0))   # Remplissage doré.
-	barre_xp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	haut.add_child(barre_xp)
-	texte_points = _label(TEXTE, 10)                             # « Points à répartir : 3 ».
-	colonne.add_child(texte_points)
-	for i in Progression.STATS.size():                           # Les 4 lignes de stats.
-		colonne.add_child(_ligne_stat(i))
-	effets_texte = _label(TEXTE, 8)                              # Ce que donnent les stats.
-	effets_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	effets_texte.custom_minimum_size.x = 520
-	colonne.add_child(effets_texte)
-	var boutons := HBoxContainer.new()                           # Valider et Fermer, au centre.
-	boutons.alignment = BoxContainer.ALIGNMENT_CENTER
-	boutons.add_theme_constant_override("separation", 16)
-	colonne.add_child(boutons)
-	bouton_valider = _bouton("Valider", valider)
-	boutons.add_child(bouton_valider)
-	bouton_fermer = _bouton("Fermer", fermer)
-	boutons.add_child(bouton_fermer)
-	pied = _label(TEXTE_PALE, 8)                                 # L'aide en texte atténué.
-	pied.text = "↑ ↓ : choisir  ·  → : +1  ·  ← : −1  ·  E : valider  ·  C ou Échap : fermer"
-	pied.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	colonne.add_child(pied)
+	_construire_titre(colonne)                                   # Le titre entre deux traits fins.
+	_construire_entete_xp(colonne)                               # Niveau, longue barre d'XP, texte XP et pastille.
+	_construire_corps(colonne)                                   # Les 4 cartes à gauche, les 8 totaux à droite.
+	_construire_bas(colonne)                                     # Explication, boutons et aides clavier.
 	remplir()
 
 
-# Une ligne de stat : nom, valeur (+ en attente), boutons − et +, effet.
+# Le titre « ᛟ  Système  ᛟ » (ou « ᛟ  Niveau supérieur !  ᛟ ») avec un trait fin de chaque côté.
+func _construire_titre(parent: VBoxContainer) -> void:
+	var ligne := HBoxContainer.new()                             # Trait gauche, titre, trait droit.
+	ligne.add_theme_constant_override("separation", 10)
+	parent.add_child(ligne)
+	for cote in 2:                                               # Deux côtés symétriques...
+		if cote == 1:                                            # ... le titre au milieu.
+			titre = StyleMenu.texte("ᛟ  Niveau supérieur !  ᛟ" if niveau_superieur else "ᛟ  Système  ᛟ", 10)
+			titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			ligne.add_child(titre)
+		var ligne_trait := ColorRect.new()                             # Un trait fin de chaque côté.
+		ligne_trait.custom_minimum_size.y = 1
+		ligne_trait.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ligne_trait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ligne.add_child(ligne_trait)
+		_traits_titre.append(ligne_trait)
+
+
+# La ligne sous le titre : « Niveau 1 », une longue barre d'XP, « XP 12 / 20 », et la pastille.
+func _construire_entete_xp(parent: VBoxContainer) -> void:
+	var haut := HBoxContainer.new()                              # Tous les éléments sur une ligne.
+	haut.add_theme_constant_override("separation", 8)
+	parent.add_child(haut)
+	ligne_niveau = StyleMenu.texte("Niveau 1", 8)                # Le niveau actuel.
+	haut.add_child(ligne_niveau)
+	barre_xp = ProgressBar.new()                                 # La longue barre d'XP.
+	barre_xp.show_percentage = false
+	barre_xp.custom_minimum_size = Vector2(80, 9)                # 14 px * 2/3 ≈ 9 px de haut.
+	barre_xp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	barre_xp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	barre_xp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	haut.add_child(barre_xp)
+	texte_xp = StyleMenu.texte("XP 0 / 20", 8)                   # Le texte d'XP.
+	haut.add_child(texte_xp)
+	_pastille = PanelContainer.new()                             # La pastille pleine des points à répartir.
+	_pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	haut.add_child(_pastille)
+	texte_points = StyleMenu.texte("2 points à répartir", 8, StyleMenu.NOIR)   # Texte sombre sur pastille claire.
+	_pastille.add_child(texte_points)
+
+
+# Les deux colonnes : les 4 cartes de stats à gauche, la carte des 8 totaux à droite.
+func _construire_corps(parent: VBoxContainer) -> void:
+	var corps := HBoxContainer.new()                             # Côte à côte.
+	corps.add_theme_constant_override("separation", 12)          # 22 px * 2/3 ≈ 14 px.
+	corps.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	parent.add_child(corps)
+	var gauche := VBoxContainer.new()                            # Les 4 stats à gauche.
+	gauche.add_theme_constant_override("separation", 4)
+	gauche.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gauche.size_flags_stretch_ratio = 1.15
+	corps.add_child(gauche)
+	for i in Progression.STATS.size():                           # Une carte par stat.
+		gauche.add_child(_ligne_stat(i))
+	var droite := PanelContainer.new()                           # Une carte unique à droite pour les 8 totaux.
+	droite.add_theme_stylebox_override("panel", StyleMenu.boite(StyleMenu.CASE, StyleMenu.BORD, 1, 5.0))
+	droite.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	droite.size_flags_stretch_ratio = 1.0
+	corps.add_child(droite)
+	var liste_totaux := VBoxContainer.new()                      # Les 8 totaux, un par ligne.
+	liste_totaux.add_theme_constant_override("separation", 1)
+	liste_totaux.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	droite.add_child(liste_totaux)
+	for nom in ["Vie", "PM", "Coups", "Sorts", "Défense", "Éléments", "Vitesse", "Critique"]:
+		liste_totaux.add_child(_ligne_total(nom))
+
+
+# Une carte de stat à gauche : icône, nom, valeur, « (+1) » en vert, boutons − et + carrés.
 func _ligne_stat(i: int) -> PanelContainer:
 	var stat: String = Progression.STATS[i]
-	var p := PanelContainer.new()                                # Le cadre de la ligne (doré quand elle est choisie).
+	var p := PanelContainer.new()                                # Le cadre de la carte.
 	p.name = "Ligne_" + stat                                     # (Pour les tests.)
+	p.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	p.mouse_filter = Control.MOUSE_FILTER_STOP
-	p.mouse_entered.connect(func(): choix = i; remplir())        # Survol : la ligne devient le choix.
-	var rang := HBoxContainer.new()
-	rang.add_theme_constant_override("separation", 6)
+	p.mouse_entered.connect(func(): choix = i; remplir())        # Survol : cette carte devient le choix.
+	var rang := HBoxContainer.new()                              # Contenu aligné sur une ligne.
+	rang.add_theme_constant_override("separation", 5)
 	p.add_child(rang)
-	var nom := _label(OR, 10)                                    # Le nom de la stat en doré.
-	nom.text = Progression.NOMS[stat]
-	nom.custom_minimum_size.x = 66
+	var icone := TextureRect.new()                               # L'icône de la stat (20 x 20 px).
+	var atlas := AtlasTexture.new()
+	atlas.atlas = load(ICONES[stat])
+	atlas.region = REGION_ICONE
+	icone.texture = atlas
+	icone.custom_minimum_size = Vector2(20, 20)
+	icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icone.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icone.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rang.add_child(icone)
+	var nom := StyleMenu.texte(Progression.NOMS[stat], 8)        # Le nom de la stat (prend la place libre).
+	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rang.add_child(nom)
-	var v := _label(TEXTE, 10)                                   # Sa valeur en clair.
-	v.custom_minimum_size.x = 50
+	_noms_stats.append(nom)
+	var v := StyleMenu.texte("5", 9)                             # La valeur actuelle.
+	v.custom_minimum_size.x = 20
+	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	rang.add_child(v)
 	valeurs.append(v)
-	rang.add_child(_bouton("−", func(): choix = i; retirer_point()))   # Retirer un point en attente.
-	rang.add_child(_bouton("+", func(): choix = i; ajouter_point()))   # Ajouter un point.
-	var e := _label(TEXTE_PALE, 8)                               # Son effet, en texte clair atténué.
-	e.text = Progression.EFFETS[stat]
-	e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	e.custom_minimum_size.x = 330                                # (large : chaque effet tient sur une ou deux lignes, la fenêtre tient dans l'écran)
-	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rang.add_child(e)
+	var g := StyleMenu.texte("", 8, StyleMenu.VERT)              # Le « (+1) » en vert (largeur fixe pour ne rien bouger).
+	g.custom_minimum_size.x = 34
+	rang.add_child(g)
+	_gains.append(g)
+	rang.add_child(_bouton_carre("−", func(): choix = i; retirer_point()))   # Retirer un point.
+	rang.add_child(_bouton_carre("+", func(): choix = i; ajouter_point()))   # Ajouter un point.
 	lignes.append(p)
 	return p
 
 
-# Un style de cadre (fond, bord, coins, marges).
-func _style(fond_couleur: Color, bord: Color, epaisseur: int, marge: int) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = fond_couleur                                    # Le fond,
-	s.border_color = bord                                        # le bord,
-	s.set_border_width_all(epaisseur)
-	s.set_corner_radius_all(4)                                   # les coins un peu arrondis (comme le sac),
-	s.set_content_margin_all(marge)                              # les marges.
-	return s
+# Une ligne des 8 totaux à droite : nom à gauche, petite barre, valeur à droite.
+func _ligne_total(nom_total: String) -> HBoxContainer:
+	var rang := HBoxContainer.new()                              # Nom, barre, valeur.
+	rang.add_theme_constant_override("separation", 6)
+	rang.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var nom := StyleMenu.texte(nom_total, 7, StyleMenu.TEXTE_PALE)   # Le nom à gauche.
+	nom.custom_minimum_size.x = 64
+	rang.add_child(nom)
+	var support := Control.new()                                 # Le support des deux barres superposées.
+	support.custom_minimum_size = Vector2(56, 6)
+	support.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	support.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	support.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rang.add_child(support)
+	var barre_gain := _creer_barre(StyleMenu.barre(StyleMenu.NOIR, false), StyleMenu.barre(StyleMenu.VERT, true))   # Part gagnée en vert.
+	support.add_child(barre_gain)
+	var barre_base := _creer_barre(StyleBoxEmpty.new(), StyleMenu.barre(StyleMenu.OR, true))   # Valeur actuelle par-dessus.
+	support.add_child(barre_base)
+	var val := StyleMenu.texte("0", 7)                           # La valeur à droite.
+	val.custom_minimum_size.x = 36
+	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	rang.add_child(val)
+	_totaux.append({"barre_gain": barre_gain, "barre_base": barre_base, "valeur": val})
+	return rang
 
 
-# Un texte de cette couleur et de cette taille (suit le réglage « taille du texte »).
-func _label(couleur: Color, taille: int) -> Label:
-	var l := Label.new()
-	l.add_theme_color_override("font_color", couleur)
-	l.add_theme_font_size_override("font_size", Reglages.police(taille))
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return l
+# Une petite barre sans pourcentage, qui remplit tout son support.
+func _creer_barre(fond_style: StyleBox, remplissage: StyleBox) -> ProgressBar:
+	var b := ProgressBar.new()
+	b.show_percentage = false
+	b.set_anchors_preset(Control.PRESET_FULL_RECT)
+	b.add_theme_stylebox_override("background", fond_style)
+	b.add_theme_stylebox_override("fill", remplissage)
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return b
 
 
-# Un petit bouton sombre (bord doré au survol).
+# Le bas : explication sur 2 lignes fixes, boutons Valider/Fermer, et touches à gauche et à droite.
+func _construire_bas(parent: VBoxContainer) -> void:
+	_explication = RichTextLabel.new()                           # L'explication de la stat choisie.
+	_explication.bbcode_enabled = true
+	_explication.fit_content = false
+	_explication.scroll_active = false
+	_explication.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_explication.add_theme_font_size_override("normal_font_size", Reglages.police(8))
+	_explication.add_theme_font_size_override("bold_font_size", Reglages.police(8))
+	_explication.custom_minimum_size.y = roundi(Reglages.police(8) * 2.5)   # Place fixe de 2 lignes.
+	parent.add_child(_explication)
+	var boutons := HBoxContainer.new()                           # Valider et Fermer, au centre.
+	boutons.alignment = BoxContainer.ALIGNMENT_CENTER
+	boutons.add_theme_constant_override("separation", 16)
+	parent.add_child(boutons)
+	bouton_valider = _bouton("Valider", valider)
+	boutons.add_child(bouton_valider)
+	bouton_fermer = _bouton("Fermer", fermer)
+	boutons.add_child(bouton_fermer)
+	var touches := HBoxContainer.new()                           # Les aides clavier en bas.
+	parent.add_child(touches)
+	pied = StyleMenu.texte("↑ ↓ : choisir · ← → : enlever, ajouter", 7, StyleMenu.TEXTE_PALE)
+	touches.add_child(pied)
+	_pied_droite = StyleMenu.texte("E : valider · Tab : fermer", 7, StyleMenu.TEXTE_PALE)
+	_pied_droite.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_pied_droite.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	touches.add_child(_pied_droite)
+
+
+# Un bouton carré − ou + de la colonne des stats.
+func _bouton_carre(texte: String, quoi: Callable) -> Button:
+	var b := Button.new()
+	b.text = texte
+	b.focus_mode = Control.FOCUS_NONE                            # (Le clavier est géré par la fenêtre.)
+	b.custom_minimum_size = Vector2(21, 21)                      # 32 px * 2/3 ≈ 21 px, carré.
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.add_theme_font_size_override("font_size", Reglages.police(8))
+	StyleMenu.habiller_bouton(b, 1.0)
+	b.pressed.connect(quoi)
+	return b
+
+
+# Un bouton d'action (Valider, Fermer).
 func _bouton(texte: String, quoi: Callable) -> Button:
 	var b := Button.new()
 	b.text = texte
-	b.focus_mode = Control.FOCUS_NONE                            # (Le clavier est géré par la fenêtre elle-même.)
-	b.add_theme_font_size_override("font_size", Reglages.police(9))
-	for etat in ["font_color", "font_hover_color", "font_pressed_color"]:   # Texte clair dans les états actifs.
-		b.add_theme_color_override(etat, TEXTE)
-	b.add_theme_color_override("font_disabled_color", StyleMenu.ETEINT)   # Texte gris quand le bouton est inactif.
-	b.add_theme_stylebox_override("normal", _style(StyleMenu.CASE, BORD_DISCRET, 1, 3))   # Bouton sombre au repos.
-	b.add_theme_stylebox_override("hover", _style(StyleMenu.CASE_VIVE, OR, 2, 3))              # Survol : fond éclairci, bord doré.
-	b.add_theme_stylebox_override("pressed", _style(StyleMenu.NOIR, OR.darkened(0.15), 2, 3))   # Appui : fond creusé, bord doré.
-	b.add_theme_stylebox_override("disabled", _style(StyleMenu.NOIR, StyleMenu.BORD, 1, 3))   # Inactif : plus discret.
+	b.focus_mode = Control.FOCUS_NONE                            # (Le clavier est géré par la fenêtre.)
+	b.add_theme_font_size_override("font_size", Reglages.police(8))
+	StyleMenu.habiller_bouton(b, 4.0)
 	b.pressed.connect(quoi)
 	return b
 
@@ -210,25 +309,81 @@ func valeur_prevue(stat: String) -> int:
 	return Progression.valeur(stat) + int(en_attente[stat])
 
 
-# Met à jour tous les textes (niveau, XP, points, stats, effets, boutons).
+# Met à jour la fenêtre : couleurs du palier, XP, pastille, 4 stats, 8 totaux, explication, boutons.
 func remplir() -> void:
-	ligne_niveau.text = "Niveau %d" % Progression.niveau
-	var marche := Progression.xp_pour_niveau(Progression.niveau)  # L'XP du niveau suivant.
+	var c_sys := couleur_du_niveau(Progression.niveau)           # La couleur du Système pour ce niveau.
+	var style_cadre := StyleMenu.fenetre(11.0)                   # Le cadre : fond StyleMenu, bord + lueur du Système.
+	style_cadre.border_color = c_sys.darkened(0.1)
+	style_cadre.shadow_color = Color(c_sys, 0.35)
+	style_cadre.shadow_size = 6
+	cadre.add_theme_stylebox_override("panel", style_cadre)
+	titre.add_theme_color_override("font_color", c_sys)          # Titre et traits assortis.
+	for ligne_trait in _traits_titre:
+		ligne_trait.color = c_sys.darkened(0.2)
+	ligne_niveau.text = "Niveau %d" % Progression.niveau         # Niveau et XP.
+	ligne_niveau.add_theme_color_override("font_color", c_sys)
+	var marche := Progression.xp_pour_niveau(Progression.niveau)
 	texte_xp.text = "XP %d / %d" % [Progression.xp, marche]
 	barre_xp.max_value = marche
 	barre_xp.value = Progression.xp
-	texte_points.text = "Points à répartir : %d" % points_restants()
-	for i in Progression.STATS.size():                           # Chaque stat...
+	barre_xp.add_theme_stylebox_override("background", StyleMenu.barre(StyleMenu.NOIR, false))
+	barre_xp.add_theme_stylebox_override("fill", StyleMenu.barre(c_sys, true))
+	var restants := points_restants()                            # La pastille : cachée à 0 sans déplacer le reste.
+	_pastille.add_theme_stylebox_override("panel", StyleMenu.boite(c_sys, c_sys, 1, 3.0))
+	texte_points.text = "%d point à répartir" % restants if restants == 1 else "%d points à répartir" % restants
+	_pastille.modulate.a = 1.0 if restants > 0 else 0.0
+	for i in Progression.STATS.size():                           # Les 4 cartes de stats.
 		var stat: String = Progression.STATS[i]
 		var plus := int(en_attente[stat])
-		valeurs[i].text = "%d%s" % [valeur_prevue(stat), "  (+%d)" % plus if plus > 0 else ""]
-		valeurs[i].add_theme_color_override("font_color", VERT_GAIN if plus > 0 else TEXTE)   # Vert lisible si des points sont en attente.
-		var choisie := i == choix                                # ... la choisie a un cadre doré.
-		lignes[i].add_theme_stylebox_override("panel", _style(FOND_LIGNE, OR if choisie else BORD_DISCRET, 2 if choisie else 1, 3))   # Fond sombre, bord doré si choisie.
-	effets_texte.text = texte_effets()
-	var attente := points_restants() < Progression.points        # Des points en attente ?
-	bouton_valider.disabled = not attente
-	texte_points.add_theme_color_override("font_color", VERT_GAIN if points_restants() > 0 else TEXTE)   # Vert lisible s'il reste des points.
+		_noms_stats[i].add_theme_color_override("font_color", c_sys)
+		valeurs[i].text = str(Progression.valeur(stat))
+		_gains[i].text = "(+%d)" % plus if plus > 0 else ""      # En vert si en attente.
+		var choisie := i == choix
+		var s_carte := StyleMenu.boite(StyleMenu.CASE_VIVE if choisie else StyleMenu.CASE, c_sys if choisie else StyleMenu.BORD, 1, 4.0)
+		if choisie:
+			s_carte.shadow_color = Color(c_sys, 0.25)
+			s_carte.shadow_size = 3
+		lignes[i].add_theme_stylebox_override("panel", s_carte)
+	_remplir_totaux(c_sys)                                       # Les 8 totaux et leurs barres.
+	var stat_choisie: String = Progression.STATS[choix]          # Explication de la stat choisie.
+	_explication.text = "[color=#%s]%s :[/color] %s" % [c_sys.to_html(false), Progression.NOMS[stat_choisie], Progression.EFFETS[stat_choisie]]
+	bouton_valider.disabled = restants == Progression.points     # Actif seulement s'il y a des points en attente.
+
+
+# Met à jour les 8 lignes de totaux (barres et valeurs, part gagnée en vert).
+func _remplir_totaux(c_sys: Color) -> void:
+	var f0 := Progression.valeur("force")                        # Valeurs actuelles.
+	var a0 := Progression.valeur("agilite")
+	var e0 := Progression.valeur("endurance")
+	var s0 := Progression.valeur("esprit")
+	var f1 := valeur_prevue("force")                             # Valeurs avec les points en attente.
+	var a1 := valeur_prevue("agilite")
+	var e1 := valeur_prevue("endurance")
+	var s1 := valeur_prevue("esprit")
+	var pv_base := EtatHeros.coeurs_max * EtatHeros.PV_PAR_COEUR
+	var donnees := [
+		[pv_base + Progression.bonus_pv_pour(e0), pv_base + Progression.bonus_pv_pour(e1), MAX_VIE, "%d"],
+		[Progression.pm_max_pour(s0), Progression.pm_max_pour(s1), MAX_PM, "%d"],
+		[f0, f1, MAX_AUTRES, "+%d"],
+		[s0, s1, MAX_AUTRES, "+%d"],
+		[e0, e1, MAX_AUTRES, "%d"],
+		[s0, s1, MAX_AUTRES, "%d"],
+		[a0, a1, MAX_AUTRES, "%d"],
+		[Progression.bonus_critique_pour(a0), Progression.bonus_critique_pour(a1), MAX_CRITIQUE, "%d %%"],
+	]
+	for i in _totaux.size():
+		var d: Array = donnees[i]
+		var ligne: Dictionary = _totaux[i]
+		var actuel: int = d[0]
+		var prevu: int = d[1]
+		var maxi: int = d[2]
+		ligne["barre_gain"].max_value = maxi
+		ligne["barre_gain"].value = mini(prevu, maxi)
+		ligne["barre_base"].max_value = maxi
+		ligne["barre_base"].value = mini(actuel, maxi)
+		ligne["barre_base"].add_theme_stylebox_override("fill", StyleMenu.barre(c_sys, true))
+		ligne["valeur"].text = d[3] % prevu
+		ligne["valeur"].add_theme_color_override("font_color", StyleMenu.VERT if prevu > actuel else StyleMenu.TEXTE)
 
 
 # Ce que donnent les stats (avec les points en attente) : vie, PM, attaque, défense, vitesse, critique.
@@ -286,13 +441,13 @@ func fermer() -> void:
 
 
 func _process(_delta: float) -> void:
-	var ecran := get_viewport().get_visible_rect().size          # L'écran du jeu.
-	cadre.reset_size()                                           # (La taille suit le contenu.)
-	cadre.position = ((ecran - cadre.size) / 2.0).floor()        # Au centre...
-	GrandMenu.placer(self, cadre)                                # ... sous la bande d'onglets, réduite seulement si elle ne tient pas.
+	var zone := GrandMenu.zone_libre(self)                       # L'écran, moins la bande d'onglets du grand menu.
+	cadre.size = (zone.size - Vector2(8, 8)).floor()             # Prend tout l'écran sous la bande d'onglets.
+	cadre.position = (zone.position + (zone.size - cadre.size) / 2.0).floor()   # Centrée dans la place libre.
+	GrandMenu.coller_bande(self, cadre)                          # Les onglets collés sur son bord haut.
 
 
-# Les touches : ↑ ↓ choisir, → +1, ← −1, E valider, C / Échap fermer.
+# Les touches : ↑ ↓ choisir, → +1, ← −1, E valider, C / Échap / Tab fermer.
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey or event is InputEventJoypadButton) or not event.is_pressed() or event.is_echo():
 		return
@@ -311,8 +466,8 @@ func _input(event: InputEvent) -> void:
 	elif GrandMenu.touche(self, event, GrandMenu.SYSTEME):         # Tab : fermer ; I, J : les autres onglets.
 		return
 	elif event.is_action_pressed("stats") or event.is_action_pressed("menu") or event.is_action_pressed("annuler"):
-		get_viewport().set_input_as_handled()                    # D'ABORD dire « touche utilisée » (sinon Échap ouvrait AUSSI la pause)...
-		fermer()                                                 # ... PUIS fermer (après, la fenêtre n'est plus à l'écran).
+		get_viewport().set_input_as_handled()                    # D'ABORD dire « touche utilisée »...
+		fermer()                                                 # ... PUIS fermer.
 		return
 	else:
 		return

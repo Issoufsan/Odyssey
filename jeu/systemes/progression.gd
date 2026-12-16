@@ -57,6 +57,7 @@ const RETOUR_PAR_DEFAUT := ["res://jeu/cartes/valcreux/interieurs/maison_aldren.
 static var niveau := 1                     # Le niveau actuel.
 static var xp := 0                         # L'XP gagnée DEPUIS le début du niveau actuel.
 static var stats := {"force": STAT_DEPART, "agilite": STAT_DEPART, "endurance": STAT_DEPART, "esprit": STAT_DEPART}   # Les 4 stats.
+static var compagnons := {}                # Les compagnons : nom → {"niveau", "xp"} (ils gagnent de l'XP comme le héros, 16/12).
 static var points := 0                     # Les points pas encore répartis.
 static var pm := 10                        # Les PM actuels (points de magie).
 static var point_de_retour: Array = RETOUR_PAR_DEFAUT.duplicate()   # Où l'on se réveille après une défaite : [scène, case, regard].
@@ -70,6 +71,7 @@ static func reinitialiser() -> void:
 	xp = 0
 	for s in STATS:                         # Chaque stat revient à 5.
 		stats[s] = STAT_DEPART
+	compagnons.clear()
 	points = 0
 	pm = pm_max()
 	point_de_retour = RETOUR_PAR_DEFAUT.duplicate()
@@ -95,18 +97,47 @@ static func xp_totale_pour(n: int) -> int:
 
 # Gagne de l'XP. Renvoie le nombre de niveaux gagnés (0, 1, parfois 2...). Chaque niveau donne 3 points.
 static func gagner_xp(quantite: int) -> int:
-	if quantite <= 0 or niveau >= NIVEAU_MAX:
-		return 0
-	xp += quantite
-	var gagnes := 0
-	while niveau < NIVEAU_MAX and xp >= xp_pour_niveau(niveau):   # Assez pour monter :
-		xp -= xp_pour_niveau(niveau)        #   on « paie » la marche,
-		niveau += 1                         #   un niveau de plus,
-		points += POINTS_PAR_NIVEAU         #   3 points à répartir,
-		gagnes += 1
-	if niveau >= NIVEAU_MAX:
-		xp = 0                              # (Au niveau maximum, la barre reste vide.)
+	var apres := _monter(niveau, xp, quantite)
+	var gagnes: int = apres[0] - niveau
+	niveau = apres[0]
+	xp = apres[1]
+	points += gagnes * POINTS_PAR_NIVEAU    # 3 points à répartir par niveau.
 	return gagnes
+
+
+# Le niveau et l'XP après un gain : [niveau, xp]. (Le même calcul pour le héros et ses compagnons.)
+static func _monter(n: int, x: int, quantite: int) -> Array:
+	if quantite <= 0 or n >= NIVEAU_MAX:
+		return [n, x]
+	x += quantite
+	while n < NIVEAU_MAX and x >= xp_pour_niveau(n):   # Assez pour monter :
+		x -= xp_pour_niveau(n)              #   on « paie » la marche,
+		n += 1                              #   un niveau de plus.
+	return [n, 0 if n >= NIVEAU_MAX else x] # (Au niveau maximum, la barre reste vide.)
+
+
+# La progression d'un compagnon. La 1re fois, il a le niveau du héros (il arrive prêt à se battre).
+static func compagnon(nom: String) -> Dictionary:
+	if not compagnons.has(nom):
+		compagnons[nom] = {"niveau": niveau, "xp": 0}
+	return compagnons[nom]
+
+
+# Donne de l'XP à une personne ("" = le héros) et dit ce qui a changé (pour la fenêtre de victoire).
+static func progres(qui: String, quantite: int) -> Dictionary:
+	var r := {"qui": qui, "niveau_avant": niveau, "xp_avant": xp}
+	if qui == "":
+		gagner_xp(quantite)
+		r.merge({"niveau": niveau, "xp": xp})
+		return r
+	var c := compagnon(qui)
+	r["niveau_avant"] = c["niveau"]
+	r["xp_avant"] = c["xp"]
+	var apres := _monter(c["niveau"], c["xp"], quantite)
+	c["niveau"] = apres[0]
+	c["xp"] = apres[1]
+	r.merge({"niveau": apres[0], "xp": apres[1]})
+	return r
 
 
 # ------------------------------------------------------------------ LES STATS ET LEURS EFFETS
@@ -242,6 +273,7 @@ static func perte_defaite(pieces: int) -> int:
 static func vers_donnees() -> Dictionary:
 	var retour: Array = [point_de_retour[0], [point_de_retour[1].x, point_de_retour[1].y], [point_de_retour[2].x, point_de_retour[2].y]]
 	return {"niveau": niveau, "xp": xp, "stats": stats.duplicate(), "points": points, "pm": pm,
+		"compagnons": compagnons.duplicate(true),
 		"point_de_retour": retour, "monstres_vaincus": monstres_vaincus.duplicate(),
 		"bestiaire": Bestiaire.vers_donnees()}   # Sauve les faiblesses découvertes.
 
@@ -255,6 +287,9 @@ static func depuis_donnees(d: Dictionary) -> void:
 	for nom in STATS:
 		stats[nom] = int(s.get(nom, STAT_DEPART))
 	points = int(d.get("points", 0))
+	var amis: Dictionary = d.get("compagnons", {})      # (vide sur une vieille sauvegarde)
+	for nom in amis:
+		compagnons[nom] = {"niveau": int(amis[nom].get("niveau", 1)), "xp": int(amis[nom].get("xp", 0))}
 	pm = clampi(int(d.get("pm", pm_max())), 0, pm_max())
 	var r: Array = d.get("point_de_retour", [])
 	if r.size() == 3:                                   # [scène, [x, y], [x, y]]

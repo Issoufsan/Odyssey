@@ -97,7 +97,7 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 
 | N° | Signalé le | Version | Zone | Par | Gravité | Ce qui a été signalé | Pris en compte par | Le | État |
 |---|---|---|---|---|---|---|---|---|---|
-| #55 | 16/12 | v0.1.18 | Menus | Issouf | 🟠 | La fenêtre du Système n'est pas comme la maquette choisie (B + C) | Claude | 16/12 | ⬜ à faire (étape « Fenêtre du Système améliorée ») |
+| #55 | 16/12 | v0.1.18 | Menus | Issouf | 🟠 | La fenêtre du Système n'est pas comme la maquette choisie (B + C) | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (Tab, onglet Système) |
 | #54 | 16/12 | v0.1.18 | Menus | Issouf | 🟠 | L'ordre d'affichage du coffre et du sac a changé | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (ouvrir un coffre) |
 | #53 | 16/12 | v0.1.18 | Menus | Issouf | 🟠 | Impossible de jeter un objet, ou d'agrandir | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (onglet Héros, touche X) |
 | #52 | 16/12 | v0.1.18 | Menus | Issouf | 🔴 | L'onglet Héros ne ressemble pas à la maquette choisie : tailles, cases, couleurs, portraits | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (onglet Héros) |

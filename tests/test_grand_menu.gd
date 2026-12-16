@@ -17,16 +17,17 @@ func _images(n := 3) -> void:
 		await arbre().process_frame
 
 
-# Le nombre de fenêtres de chaque sorte à l'écran : [sac, héros, journal].
+# Le nombre de fenêtres de chaque sorte à l'écran : [héros, système, journal, carte].
 func _ouvertes() -> Array:
 	return [arbre().get_nodes_in_group("fenetre_inventaire").size(),
 		arbre().get_nodes_in_group("fenetre_stats").size(),
-		arbre().get_nodes_in_group("journal_quetes").size()]
+		arbre().get_nodes_in_group("journal_quetes").size(),
+		arbre().get_nodes_in_group("fenetre_carte").size()]
 
 
 # L'onglet doré de la bande affichée ("" = pas de bande).
 func _onglet_choisi() -> String:
-	for groupe in ["fenetre_inventaire", "fenetre_stats", "journal_quetes"]:
+	for groupe in ["fenetre_inventaire", "fenetre_stats", "journal_quetes", "fenetre_carte"]:
 		for f in arbre().get_nodes_in_group(groupe):
 			var bande: Node = f.get_node_or_null("BandeOnglets")
 			if bande == null:
@@ -43,23 +44,23 @@ func test_onglets_et_tab_ferme() -> void:
 	lanceur.add_child(monde)
 	GrandMenu.ouvrir_onglet(monde, GrandMenu.HEROS)                # Tab dehors ouvre l'onglet Héros.
 	await _images()
-	egal(_ouvertes(), [1, 0, 0], "Le grand menu ne s'ouvre pas sur l'onglet Héros")
+	egal(_ouvertes(), [1, 0, 0, 0], "Le grand menu ne s'ouvre pas sur l'onglet Héros")
 	egal(_onglet_choisi(), "Héros", "La bande d'onglets ne montre pas « Héros »")
-	var attendus := [[[0, 1, 0], "Système"], [[0, 0, 1], "Journal"], [[1, 0, 0], "Héros"]]
-	for k in 3:                                                  # Le tour complet, avec C, J puis I.
+	var attendus := [[[0, 1, 0, 0], "Système"], [[0, 0, 1, 0], "Journal"], [[0, 0, 0, 1], "Carte"], [[1, 0, 0, 0], "Héros"]]
+	for k in 4:                                                  # Le tour complet, avec C, J, M puis I.
 		var a = attendus[k]
-		_touche([KEY_C, KEY_J, KEY_I][k])
+		_touche([KEY_C, KEY_J, KEY_M, KEY_I][k])
 		await _images()
 		egal(_ouvertes(), a[0], "La touche ne mène pas à l'onglet « %s »" % a[1])
 		egal(_onglet_choisi(), a[1], "La bande ne montre pas « %s »" % a[1])
 		verifier(arbre().paused, "Le jeu sort de pause en changeant d'onglet (%s)" % a[1])
-	for i in 3:                                                  # Tab : tout se ferme, depuis chaque onglet.
+	for i in 4:                                                  # Tab : tout se ferme, depuis chaque onglet.
 		if i > 0:
 			GrandMenu.ouvrir_onglet(monde, i)
 			await _images()
 		_touche(KEY_TAB)
 		await _images()
-		egal(_ouvertes(), [0, 0, 0], "Tab ne ferme pas le grand menu (onglet %d)" % i)
+		egal(_ouvertes(), [0, 0, 0, 0], "Tab ne ferme pas le grand menu (onglet %d)" % i)
 	verifier(not arbre().paused, "Le jeu reste en pause après le grand menu")
 	verifier(not GrandMenu.changement, "Le grand menu reste « en changement » (les sons resteraient coupés)")
 	arbre().paused = false
@@ -76,7 +77,7 @@ func test_clic_sur_un_onglet() -> void:
 	if bande:
 		(bande.get_node("Onglet2") as Button).pressed.emit()     # Clic sur « Journal ».
 		await _images()
-		egal(_ouvertes(), [0, 0, 1], "Un clic sur « Journal » n'ouvre pas le journal")
+		egal(_ouvertes(), [0, 0, 1, 0], "Un clic sur « Journal » n'ouvre pas le journal")
 	for f in arbre().get_nodes_in_group("journal_quetes"):      # (ménage)
 		f.fermer()
 	arbre().paused = false
@@ -99,7 +100,7 @@ func test_vrai_clic_sur_un_onglet() -> void:
 			_souris(centre, true)                                # ... appuie...
 			_souris(centre, false, true)                         # ... et relâche.
 			await _images()
-			var attendu := [0, 0, 0]
+			var attendu := [0, 0, 0, 0]
 			attendu[cible] = 1
 			egal(_ouvertes(), attendu, "Un vrai clic sur l'onglet %d (depuis %d) ne change pas d'onglet" % [cible, depart])
 			_touche(KEY_TAB)                                     # (ménage : Tab ferme)
@@ -134,7 +135,7 @@ func test_sac_pour_donner_sans_onglets() -> void:
 	egal(_onglet_choisi(), "", "Le sac « donner à » montre la bande du grand menu")
 	_touche(KEY_TAB)
 	await _images()
-	egal(_ouvertes(), [0, 0, 0], "Tab dans le sac « donner à » n'a pas simplement fermé le sac")
+	egal(_ouvertes(), [0, 0, 0, 0], "Tab dans le sac « donner à » n'a pas simplement fermé le sac")
 	arbre().paused = false
 
 
@@ -201,3 +202,60 @@ func test_onglets_en_grand_ecran() -> void:
 		f.fermer()
 		await _images()
 	arbre().paused = false
+
+
+# Couleur du Système selon le niveau (paliers de 25 : bleu, turquoise, violet, or).
+func test_couleur_du_niveau() -> void:
+	egal(FenetreStats.couleur_du_niveau(1), Color("7fb8ff"), "Niveau 1 : bleu attendu")
+	egal(FenetreStats.couleur_du_niveau(24), Color("7fb8ff"), "Niveau 24 : bleu attendu")
+	egal(FenetreStats.couleur_du_niveau(25), Color("5fe0c8"), "Niveau 25 : turquoise attendu")
+	egal(FenetreStats.couleur_du_niveau(50), Color("b58cff"), "Niveau 50 : violet attendu")
+	egal(FenetreStats.couleur_du_niveau(75), StyleMenu.OR, "Niveau 75 : or attendu")
+	egal(FenetreStats.couleur_du_niveau(100), StyleMenu.OR, "Niveau 100 : or attendu")
+
+
+# Fenêtre du Système : tient dans l'écran même en texte « très grand », rien ne bouge au changement de choix,
+# et la pastille se cache à 0 sans déplacer la barre d'XP.
+func test_fenetre_systeme_maquette() -> void:
+	var taille_avant := Reglages.taille_texte
+	var points_avant := Progression.points
+	Reglages.changer_taille_texte("tres_grand")
+	Progression.points = 2
+	var monde := Node.new()
+	lanceur.add_child(monde)
+	var f: FenetreStats = GrandMenu.ouvrir_onglet(monde, GrandMenu.SYSTEME)
+	await _images()
+	var ecran := lanceur.get_viewport().get_visible_rect().size
+	verifier(f.cadre.size.x <= ecran.x and f.cadre.size.y <= ecran.y, "Système déborde en texte très grand (%s > %s)" % [f.cadre.size, ecran])
+	verifier(f.cadre.get_combined_minimum_size().y <= f.cadre.size.y + 1, "Le contenu du Système dépasse du cadre en très grand (%d > %d)" % [f.cadre.get_combined_minimum_size().y, f.cadre.size.y])
+	var pos_xp := f.barre_xp.global_position
+	var pos_lignes: Array = f.lignes.map(func(l): return l.global_position)
+	f.choix = 2
+	f.remplir()
+	await _images(1)
+	egal(f.lignes.map(func(l): return l.global_position), pos_lignes, "Déplacer le choix fait bouger les cartes")
+	f.ajouter_point()
+	f.ajouter_point()
+	await _images(1)
+	egal(f.barre_xp.global_position, pos_xp, "Cacher la pastille à 0 déplace la barre d'XP")
+	f.fermer()
+	await _images(1)
+	Progression.points = points_avant
+	Reglages.changer_taille_texte(taille_avant)
+	arbre().paused = false
+
+
+# La carte : un lieu est découvert quand on y arrive, une maison ou un bac à sable ne compte pas, et tout est sauvegardé.
+func test_lieux_decouverts() -> void:
+	var avant := Decouvertes.vers_donnees()
+	Decouvertes.reinitialiser()
+	egal(Decouvertes.connus.keys(), ["valcreux"], "Au début, seul Valcreux est connu")
+	Decouvertes.arriver("res://jeu/cartes/valcreux/lisiere.tscn")
+	verifier(Decouvertes.est_connu("lisiere") and not Decouvertes.est_connu("champs"), "Arriver à la Lisière doit la découvrir, elle seule")
+	Decouvertes.arriver("res://jeu/cartes/valcreux/interieurs/forge.tscn")
+	egal(Decouvertes.ici, "lisiere", "Entrer dans une maison ne change pas de lieu")
+	var sauve := Decouvertes.vers_donnees()
+	Decouvertes.reinitialiser()
+	Decouvertes.depuis_donnees(sauve)
+	egal([Decouvertes.est_connu("lisiere"), Decouvertes.ici], [true, "lisiere"], "Les lieux découverts ne sont pas sauvegardés")
+	Decouvertes.depuis_donnees(avant)

@@ -93,6 +93,10 @@ func _process(delta: float) -> void:
 	texte.custom_minimum_size.x = minf(ceilf(largeur) + 2, ecran.x * 0.8 - 24)   # ... au plus 80 % de l'écran (sinon : à la ligne).
 	cadre.reset_size()
 	cadre.position = Vector2(floorf((ecran.x - cadre.size.x) / 2.0), HAUT)
+	var monde := get_tree().get_first_node_in_group("monde") as Monde   # La vie est affichée en haut à gauche :
+	if monde != null and monde.hud != null and monde.hud.vie.modulate.a > 0.0:   # ... le bandeau se pousse à droite pour ne pas la couvrir.
+		var fin_vie := monde.hud.vie.get_global_rect().end.x + 8.0
+		cadre.position.x = clampf(fin_vie, cadre.position.x, maxf(cadre.position.x, ecran.x - cadre.size.x - 4.0))
 
 
 # Vrai si le bandeau se voit en ce moment (pour les tests).

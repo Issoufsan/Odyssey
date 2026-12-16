@@ -70,10 +70,10 @@ static func texte_pour(zone: Node) -> String:
 
 func _init() -> void:
 	layer = 50                                                # Au-dessus du jeu (pas assombri la nuit), sous les menus.
-	fond = PanelContainer.new()                               # Un fond en parchemin, un peu transparent (comme les fenêtres du Système).
+	fond = PanelContainer.new()                               # Un fond sombre, un peu transparent (le style des menus).
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.93, 0.86, 0.70, 0.78)            # (Parchemin clair, un peu transparent.)
-	style.border_color = Color(0.55, 0.40, 0.20, 0.9)         # (Un liseré brun doré.)
+	style.bg_color = Color(StyleMenu.NOIR, 0.8)            # (Le fond des menus, un peu transparent.)
+	style.border_color = StyleMenu.BORD         # (Le bord discret des menus.)
 	style.set_border_width_all(1)
 	style.set_content_margin_all(4)                           # (Un peu d'espace autour du texte.)
 	style.set_corner_radius_all(4)                            # (Coins arrondis.)
@@ -82,7 +82,7 @@ func _init() -> void:
 	texte = Label.new()                                       # Le texte, aligné à gauche (comme les cœurs au-dessus).
 	texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	texte.add_theme_font_size_override("font_size", Reglages.police(8))    # Petit, pour ne pas cacher le jeu (l'agent l'a trouvé trop grand).
-	texte.add_theme_color_override("font_color", Color(0.25, 0.15, 0.07))  # Encre brune.
+	texte.add_theme_color_override("font_color", StyleMenu.TEXTE)  # Texte clair, comme dans les menus.
 	fond.add_child(texte)
 	Reglages.taille_texte_changee.connect(_appliquer_taille)  # La taille suit le réglage « Taille du texte ».
 
@@ -100,9 +100,8 @@ func _maj_texte() -> void:
 # H : plier / déplier le cadre (seulement quand il est affiché).
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event is InputEventKey and event.pressed and not event.echo and event.keycode == TOUCHE_PLIER:
-		plie = not plie                                       # Plié <-> déplié.
+		plie = not plie                                       # Plié <-> déplié (laisse passer H pour le cadre des tâches).
 		_maj_texte()
-		get_viewport().set_input_as_handled()
 
 
 # Toujours en haut à gauche, juste sous les cœurs et les pièces (même si leur taille change).

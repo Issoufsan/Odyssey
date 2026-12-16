@@ -1,7 +1,7 @@
 # bac_a_sable_faim.gd : le BAC À SABLE « FAIM » (essai seulement, F2 = village d'essai, sortie nord).
 # On y essaie :
 #   - la jauge de faim du héros (0 à 100), qui baisse lentement avec le temps du jeu ;
-#   - manger un aliment du sac (pain, pomme, fromage, gâteau...) avec M (ou via le sac I si blessé) ;
+#   - manger un aliment du sac (pain, pomme, fromage, gâteau...) avec N (ou via le sac I si blessé) ;
 #   - l'effet quand la faim du héros atteint 0 : perte d'endurance progressive jusqu'à l'épuisement ;
 #   - la jauge de faim de Sept (la compagne) : E sur elle → choix « Donner à manger » ;
 #   - un petit cadre parchemin (en haut à droite) affichant les deux jauges.
@@ -19,7 +19,7 @@ const CASE_SEPT := Vector2i(15, 9)                                     # Place d
 const APPARENCE_SEPT := "res://assets/graphismes/lpc/personnages/pnj/sept/standard"   # Apparence choisie pour Sept (AB1).
 
 # Commandes et touches de ce bac à sable (affichées par aide_essai.gd sous les cœurs).
-const AIDE_ESSAI := "M : manger · E sur Sept : nourrir · ² puis essai 1 : faim −25 · essai 2 : faim à 0 · R : réinitialiser"
+const AIDE_ESSAI := "N : manger · E sur Sept : nourrir · ² puis essai 1 : faim −25 · essai 2 : faim à 0 · R : réinitialiser"
 
 var sept: Pnj                                                          # La compagne Sept (classe interne CompagneSept).
 var cadre_faim: CadreFaim                                              # Le petit cadre parchemin des deux jauges.
@@ -84,7 +84,7 @@ func _poser_camp() -> void:
 	ObjetAuSol.poser_objet(self, "champignon", Vector2i(14, 13), "faim_champignon")
 	var panneau := Decor.poser(self, "panneau", Vector2i(5, 13), 1)    # Panneau d'explication.
 	panneau.name = "PanneauFaim"
-	panneau.texte_perso = "FAIM (essai) : ta jauge et celle de Sept baissent avec le temps (F12 = +2 h).\nRamasse des vivres ou ouvre le coffre. Touche M : manger depuis le sac. Parle à Sept (E) pour la nourrir.\nÀ 0 de faim : le héros s'épuise (perte d'endurance jusqu'à la marche forcée)."
+	panneau.texte_perso = "FAIM (essai) : ta jauge et celle de Sept baissent avec le temps (F12 = +2 h).\nRamasse des vivres ou ouvre le coffre. Touche N : manger depuis le sac. Parle à Sept (E) pour la nourrir.\nÀ 0 de faim : le héros s'épuise (perte d'endurance jusqu'à la marche forcée)."
 
 
 # Pose Sept près du feu de camp.
@@ -127,7 +127,7 @@ func essai(n: int) -> String:
 			return "Essai %d inconnu ici (1 ou 2)." % n                # Indique les essais disponibles.
 
 
-# Touches propres au bac à sable : M = manger depuis le sac ; R = réinitialiser.
+# Touches propres au bac à sable : N = manger depuis le sac ; R = réinitialiser.
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
@@ -135,7 +135,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if monde == null or monde.heros_bloque() or get_tree().paused:     # Rien pendant un dialogue, un menu ou un voyage.
 		return
 	match event.keycode:
-		KEY_M:                                                         # M : choisir un aliment du sac à manger.
+		KEY_N:                                                         # N : choisir un aliment du sac à manger.
 			ouvrir_repas_heros(monde)
 		KEY_R:                                                         # R : tout remettre plein (faim + endurance).
 			Faim.reinitialiser()
@@ -305,9 +305,9 @@ class CadreFaim:
 	func _init() -> void:
 		layer = 50                                                     # Même couche que aide_essai.gd (pas assombri la nuit).
 		fond = PanelContainer.new()
-		var style := StyleBoxFlat.new()                                # Même style parchemin que aide_essai.gd.
-		style.bg_color = Color(0.93, 0.86, 0.70, 0.78)
-		style.border_color = Color(0.55, 0.40, 0.20, 0.9)
+		var style := StyleBoxFlat.new()                                # Même style que aide_essai.gd.
+		style.bg_color = Color(StyleMenu.NOIR, 0.8)
+		style.border_color = StyleMenu.BORD
 		style.set_border_width_all(1)
 		style.set_content_margin_all(5)
 		style.set_corner_radius_all(4)
@@ -329,7 +329,7 @@ class CadreFaim:
 		valeur_sept = ligne_s[3]
 		col.add_child(ligne_s[0])
 		alerte = _creer_label("Faim à 0 : épuisement !")
-		alerte.add_theme_color_override("font_color", Color(0.65, 0.12, 0.08))
+		alerte.add_theme_color_override("font_color", StyleMenu.ROUGE)
 		alerte.visible = false
 		col.add_child(alerte)
 		Reglages.taille_texte_changee.connect(_appliquer_taille)
@@ -353,7 +353,7 @@ class CadreFaim:
 	func _creer_label(texte_initial: String) -> Label:
 		var l := Label.new()
 		l.text = texte_initial
-		l.add_theme_color_override("font_color", Color(0.25, 0.15, 0.07))   # Encre brune (comme aide_essai.gd).
+		l.add_theme_color_override("font_color", StyleMenu.TEXTE)   # Encre brune (comme aide_essai.gd).
 		return l
 
 	func _appliquer_taille() -> void:

@@ -2,6 +2,7 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **16/12 (21 h 30, dans le chat) — compagnons (Issouf)** : Sept et Jin rejoignent Lysa au bac à sable Compagnons ; **2 compagnons au plus en combat** ; pas plus de 2 derrière le héros sur la carte (pas de file de personnages) ; les autres disent « on se retrouve là-bas » et on les retrouve sur place. ❓ À répondre : les 2 nous suivent-ils, ou un seul ? où change-t-on d'équipe ? les absents gagnent-ils de l'XP ?
 - **16/12 (soir, dans le chat) — tous les écrans (Issouf)** : tous les menus du jeu prennent les couleurs du sac, menu principal compris (bloc `jeu/interface/style_menu.gd`). Tous les écrans qui ne suivent pas leur maquette sont à faire maintenant, carte du monde comprise, avec Gemini. Compris par Claude : le Système garde sa lumière bleue (son choix B + C), mais sur les mêmes fonds et les mêmes cases que le sac.
 - **16/12 (20 h 30, dans le chat) — comparer avec la maquette (Issouf)** : à la fin de chaque étape qui se voit, une capture du jeu est comparée à la maquette choisie, côte à côte (`outils/comparer_maquette.py`), et les écarts sont corrigés avant de lui dire de tester.
 - **16/12 (20 h 15, dans le chat) — menus et atelier (Issouf)** :

@@ -106,6 +106,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			pousser_porter.lacher_prise()                         # Un menu s'ouvre : il lâche la caisse.
 			FenetreStats.ouvrir(monde_stats)                      # (le jeu se met en pause)
 			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("carte") and not bloque():     # M : la carte du monde.
+		var monde_carte := _monde()
+		if monde_carte:
+			pousser_porter.lacher_prise()                         # Un menu s'ouvre : il lâche la caisse.
+			FenetreCarte.ouvrir(monde_carte)                      # (le jeu se met en pause)
+			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("journal") and not bloque():   # J (manette : Select) : le journal de quêtes.
 		var monde := _monde()
 		if monde:

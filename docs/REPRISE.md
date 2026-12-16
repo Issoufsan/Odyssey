@@ -1,5 +1,19 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **APRÈS LE /clear D'ISSOUF** : étape 1 « Compagnons » (accord 16/12) : Sept et Jin au bac à sable Compagnons, 2 compagnons au plus en combat ; lire la décision du 16/12 21 h 30 dans DECISIONS. **Réponses attendues d'Issouf** : les 2 suivent-ils (conseillé) ou un seul ; changer d'équipe aux points de repos et rendez-vous (conseillé) ou partout ; XP des absents : la moitié (conseillé), tout ou rien ; les niveaux de Lysa ne changent pas encore ses forces : automatique ou à répartir ? Idées proposées : rendez-vous sur place, point de repos, duos qui se parlent (puis petites missions).
+
+- **16/12 21 h 33** : ✅ **La carte du monde en parchemin** : touche M et onglet Carte : un parchemin où les lieux se dessinent quand on les découvre
+
+- **16/12 21 h 33** : ✅ **Les grandes cartes du choix de la partie** : une grande carte par partie : lieu, équipe, jour ou nuit, date
+
+- **16/12 21 h 33** : ✅ **L'écran de marche et le cadre des tâches** : vie, pièces et accès rapide seulement quand c'est utile (réglable, Alt montre tout) ; cadre des tâches, replié avec H
+
+- **16/12 21 h 33** : ✅ **Nouvelle fenêtre de victoire des combats** : une fiche par personnage avec sa barre d'XP, le butin dessous ; Lysa gagne de l'XP
+
+- **16/12 21 h 33** : ✅ **Fenêtre du Système améliorée et Journal comme sa maquette** : fenêtre du Système en deux parties (points à gauche, totaux en barres à droite) et journal en deux colonnes ; tous les menus ont les couleurs du sac (en 🔍 : #55)
+  **Ensuite** : étape « Compagnons » : Sept et Jin au bac à sable
+
+
 - **16/12 20 h 26** : ✅ **La page des éléments** : onglet Histoire du site Odyssey : les 7 éléments, leurs forces, leurs faiblesses, qui les a, et les éléments sans personnage jouable ; dans l'atelier, un menu « Groupe » pour passer quelqu'un en Jouables ; Sept et Jin sont jouables
   **Ensuite** : étape 1 = fenêtre du Système (#55, choix B + C du 15/12, accord à demander) ; étape 2 = fenêtre de victoire B. Style des menus : couleurs NOIR, CASE, BORD... de fenetre_inventaire.gd ; comparer la photo du jeu et la maquette côte à côte
 

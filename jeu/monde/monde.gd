@@ -24,6 +24,7 @@ var bandeau: PanelContainer        # Le bandeau en bas : « → Hautegarde [E] �
 var texte_du_bandeau: Label
 var hud: Hud                       # Le petit affichage en haut à gauche (cœurs, pièces).
 var bandeau_objectif: BandeauObjectif   # L'objectif d'une quête qui change, affiché quelques secondes en haut.
+var cadre_taches: CadreTaches           # Le petit cadre de la tâche en cours, en haut à gauche.
 var _dernier_nom := ""             # Le dernier nom affiché (on ne le répète pas en revenant dans la même zone).
 
 
@@ -85,6 +86,8 @@ func _ready() -> void:
 	add_child(dialogue)
 	bandeau_objectif = BandeauObjectif.new()               # Le bandeau « nouvel objectif » des quêtes, en haut de l'écran.
 	add_child(bandeau_objectif)
+	cadre_taches = CadreTaches.new()                       # Le petit cadre des tâches, en haut à gauche sous la vie et les pièces.
+	add_child(cadre_taches)
 	Horloge.nuit_changee.connect(_allumer_eclairages)      # À la tombée de la nuit : lanternes et fenêtres.
 	zone_changee.connect(Sauvegarde.sur_zone_changee)      # Chaque nouvelle zone : sauvegarde automatique (s'il y a une partie en cours).
 	_appliquer_taille_texte()                             # Les polices du réglage « taille du texte »...
@@ -146,6 +149,7 @@ func _installer(cible: Variant, case: Vector2i, regard: Vector2i) -> void:
 	_maj_lumiere()
 	_allumer_eclairages(Horloge.est_nuit())
 	_annoncer_lieu(zone.nom_de_la_zone)
+	Decouvertes.arriver(scene.resource_path)               # Un lieu de plus sur la carte du monde (touche M).
 	AideEssai.montrer(self, zone)                          # Dans un bac à sable : le nom du lieu et ses touches, toujours affichés.
 	zone_changee.emit(zone)
 

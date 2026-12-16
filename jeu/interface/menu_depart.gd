@@ -26,6 +26,7 @@ signal choisi(id: String)   # Le joueur a choisi : "continuer", "nouvelle:2", "c
 
 const MODE_DEVELOPPEUR := true                 # VERSION DE DÉVELOPPEMENT : entrées de test visibles, « Village d'essai » choisi d'avance.
 const SCENE := "res://jeu/interface/menu_depart.tscn"   # (pour ouvrir le menu pause)
+const CartePartie := preload("res://jeu/interface/carte_partie.gd")   # (évite d'attendre le scan de l'éditeur)
 
 const OR := StyleMenu.BORD_OR            # Le doré des bordures (comme la boîte de dialogue et le créateur).
 const OR_CLAIR := StyleMenu.OR       # Le doré des titres et du choix en cours.
@@ -52,11 +53,12 @@ const CHOIX_PAUSE := [
 # Les étapes de l'histoire où l'on pourra sauter directement : [nom du choix, texte affiché].
 # Vide pour l'instant : on y mettra les étapes du prologue quand elles seront écrites.
 const ETAPES_HISTOIRE := []
+const PAGES_CARTES := ["nouvelle", "charger", "effacer", "sauvegarder"]   # Pages qui montrent les 3 parties en grandes cartes.
 const ORDRE_ZOOMS := ["proche", "normal", "large"]   # Les zooms, dans l'ordre (voir Reglages.ZOOMS).
 const NOMS_ZOOMS := {"proche": "Proche", "normal": "Normal", "large": "Large"}   # Leurs noms affichés.
 
 var mode := "depart"        # "depart" (menu principal, au lancement) ou "pause" (Échap en jeu).
-var page := "principal"     # La page affichée : "principal", "etapes", "reglages", "son", "nouvelle", "charger",
+var page := "principal"     # La page affichée : "principal", "etapes", "reglages", "son", "affichage", "nouvelle", "charger",
                             # "effacer", "sauvegarder" ou "confirmer".
 var page_avant := ""        # La page d'où vient la question « confirmer » (on y revient avec « Non »).
 var question := ""          # La question de la page « confirmer » (ex : « Effacer la partie 2 ? »).
@@ -68,6 +70,7 @@ var choix := 0              # Le numéro du choix en cours (en surbrillance) dan
 var entrees: Array = []     # Les choix de la page affichée : [{id, texte, actif}, ...].
 var boutons: Array[Button] = []   # Un bouton par choix (même ordre que "entrees").
 var temps := 0.0            # Le temps qui passe (pour faire glisser l'image de fond).
+var echelle_cartes := 1.0    # La taille des grandes cartes des parties (moins de 1 seulement si la page ne tient pas).
 var ajustement := 1.0       # Moins de 1 si le menu a dû être réduit pour tenir dans l'écran.
 
 var image_fond: TextureRect       # Valcreux en miniature, derrière tout.
@@ -75,6 +78,7 @@ var titre: Label                  # « ODYSSEY ».
 var sous_titre: Label             # « Menu de développement » (ou le nom de la page).
 var cadre: PanelContainer         # Le cadre sombre à bord doré, autour de la liste.
 var liste: VBoxContainer          # La liste des choix (dans le cadre).
+var rangee_cartes: HBoxContainer  # Les 3 grandes cartes côte à côte (sur les pages de parties).
 var colonne: VBoxContainer        # Titre + sous-titre + cadre, de haut en bas.
 var centre: CenterContainer       # La boîte qui centre la colonne (au-dessus de l'aide).
 var aide: Label                   # L'aide en bas de l'écran (les touches).
@@ -116,7 +120,7 @@ func _ready() -> void:
 # Fabrique tout l'écran (une seule fois) : image de fond, voile, titre, cadre, aide.
 func _construire_ecran() -> void:
 	var noir := ColorRect.new()                         # Du noir partout, sous l'image (si elle ne couvre pas tout).
-	noir.color = Color(0.02, 0.02, 0.03)                # (presque noir)
+	noir.color = StyleMenu.NOIR                         # (presque noir)
 	noir.set_anchors_preset(Control.PRESET_FULL_RECT)   # (tout l'écran)
 	noir.visible = mode == "depart"                     # (En pause : on voit le jeu derrière.)
 	add_child(noir)                                     # (ajouté à l'écran)
@@ -128,7 +132,7 @@ func _construire_ecran() -> void:
 	image_fond.visible = mode == "depart"               # (En pause : pas d'image de fond.)
 	add_child(image_fond)                               # (ajoutée à l'écran)
 	var voile := ColorRect.new()                        # Un voile sombre par-dessus : le texte reste lisible.
-	voile.color = Color(0.03, 0.02, 0.06, 0.72 if mode == "pause" else 0.62)   # (bleu nuit, transparent : le jeu reste visible, assombri, en pause)
+	voile.color = StyleMenu.VOILE                       # (bleu nuit, transparent : le jeu reste visible, assombri, en pause)
 	voile.mouse_filter = Control.MOUSE_FILTER_STOP if mode == "pause" else Control.MOUSE_FILTER_IGNORE   # (en pause : la souris ne touche pas le jeu)
 	voile.set_anchors_preset(Control.PRESET_FULL_RECT)  # (tout l'écran)
 	add_child(voile)                                    # (ajouté à l'écran)
@@ -141,7 +145,7 @@ func _construire_ecran() -> void:
 	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE  # (la souris passe à travers)
 	centre.add_child(colonne)                           # (dans la boîte qui centre)
 	titre = _texte("PAUSE" if mode == "pause" else "ODYSSEY", OR_CLAIR)   # Le titre (le jeu, ou « PAUSE »), en doré...
-	titre.add_theme_color_override("font_outline_color", Color(0.12, 0.07, 0.02, 1.0))   # ... avec un contour brun très sombre.
+	titre.add_theme_color_override("font_outline_color", StyleMenu.NOIR)   # ... avec un contour très sombre.
 	colonne.add_child(titre)                            # (dans la colonne)
 	sous_titre = _texte("", TEXTE_PALE)                 # Le sous-titre (le nom de la page).
 	colonne.add_child(sous_titre)                       # (dans la colonne)
@@ -178,23 +182,14 @@ func _texte(contenu: String, couleur: Color) -> Label:
 	etiquette.text = contenu                            # (son contenu)
 	etiquette.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER   # (centré)
 	etiquette.add_theme_color_override("font_color", couleur)      # (sa couleur)
-	etiquette.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))   # (un contour presque noir)
+	etiquette.add_theme_color_override("font_outline_color", StyleMenu.NOIR)   # (un contour presque noir)
 	etiquette.mouse_filter = Control.MOUSE_FILTER_IGNORE   # (la souris passe à travers)
 	return etiquette
 
 
-# Un cadre sombre à bordure dorée (le style du jeu). "epaisseur" : la bordure ; "marge" : l'espace intérieur.
-func _style_cadre(fond: Color, bord: Color, epaisseur: float, marge_x: float, marge_y: float) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()                     # Un rectangle dessiné...
-	style.bg_color = fond                               # (son fond)
-	style.border_color = bord                           # (sa bordure)
-	style.set_border_width_all(int(epaisseur))          # (épaisseur de la bordure)
-	style.set_corner_radius_all(3)                      # (coins un peu arrondis)
-	style.content_margin_left = marge_x                 # (espace à gauche...
-	style.content_margin_right = marge_x                #  ... à droite...
-	style.content_margin_top = marge_y                  #  ... en haut...
-	style.content_margin_bottom = marge_y               #  ... et en bas du contenu)
-	return style
+# Vrai si la page affichée montre les 3 parties en grandes cartes côte à côte.
+func _est_page_cartes() -> bool:
+	return page in PAGES_CARTES
 
 
 # ------------------------------------------------------------------ LES PAGES
@@ -206,18 +201,46 @@ func afficher_page(nom: String) -> void:
 	message = ""                                        # (plus de message)
 	entrees = _entrees_de_la_page()                     # Ses choix.
 	for b in boutons:                                   # Les anciens boutons s'en vont...
-		liste.remove_child(b)                           # (tout de suite hors de la liste : sinon ils compteraient dans la mesure de la taille)
+		if b.get_parent():                              # (tout de suite hors de son conteneur : sinon il compterait dans la mesure)
+			b.get_parent().remove_child(b)
 		b.queue_free()                                  # ... et sont rangés.
 	boutons.clear()                                     # (liste vide)
-	for i in entrees.size():                            # Un bouton par choix :
-		var b := Button.new()                           # un bouton...
-		b.focus_mode = Control.FOCUS_NONE               # (pas de « focus » de Godot : c'est nous qui gérons le choix en cours)
-		b.alignment = HORIZONTAL_ALIGNMENT_CENTER       # (texte centré)
-		b.disabled = not entrees[i]["actif"]            # (grisé si on ne peut pas le choisir, ex : « (bientôt) »)
-		b.mouse_entered.connect(_survol.bind(i))        # La souris passe dessus : il devient le choix en cours.
-		b.pressed.connect(activer.bind(i))              # Clic : on le valide.
-		liste.add_child(b)                              # (dans la liste)
-		boutons.append(b)                               # (gardé)
+	if is_instance_valid(rangee_cartes):                # L'ancienne rangée de cartes s'en va aussi.
+		liste.remove_child(rangee_cartes)
+		rangee_cartes.queue_free()
+		rangee_cartes = null
+	if _est_page_cartes():                              # Page de parties : 3 grandes cartes côte à côte, puis petits boutons dessous.
+		rangee_cartes = HBoxContainer.new()
+		rangee_cartes.alignment = BoxContainer.ALIGNMENT_CENTER
+		liste.add_child(rangee_cartes)
+		for i in entrees.size():
+			var b: Button
+			if i < Sauvegarde.NB_EMPLACEMENTS:          # Les 3 emplacements : des grandes cartes.
+				var c := CartePartie.new()
+				var num := i + 1
+				c.preparer(num, Sauvegarde.infos(num), page)
+				b = c
+				rangee_cartes.add_child(b)
+			else:                                       # « Effacer une partie… », « Retour » : petits boutons centrés dessous.
+				b = Button.new()
+				b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+				b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+				liste.add_child(b)
+			b.focus_mode = Control.FOCUS_NONE
+			b.disabled = not entrees[i]["actif"]
+			b.mouse_entered.connect(_survol.bind(i))
+			b.pressed.connect(activer.bind(i))
+			boutons.append(b)
+	else:                                               # Autres pages : une liste de boutons.
+		for i in entrees.size():
+			var b := Button.new()                       # un bouton...
+			b.focus_mode = Control.FOCUS_NONE           # (pas de « focus » de Godot : c'est nous qui gérons le choix en cours)
+			b.alignment = HORIZONTAL_ALIGNMENT_CENTER   # (texte centré)
+			b.disabled = not entrees[i]["actif"]        # (grisé si on ne peut pas le choisir, ex : « (bientôt) »)
+			b.mouse_entered.connect(_survol.bind(i))    # La souris passe dessus : il devient le choix en cours.
+			b.pressed.connect(activer.bind(i))          # Clic : on le valide.
+			liste.add_child(b)                          # (dans la liste)
+			boutons.append(b)                           # (gardé)
 	choix = _choix_par_defaut()                         # Le choix d'avance (« Village d'essai » en développement).
 	_maj_sous_titre()                                   # Le sous-titre (le nom de la page).
 	_appliquer_tailles()                                # Polices et cadres à la bonne taille, textes et surbrillance à jour.
@@ -251,6 +274,7 @@ func _maj_sous_titre() -> void:
 	if mode == "pause":                                 # ... en pause : le lieu, le jour et l'heure.
 		principal = _lieu_et_heure()
 	sous_titre.text = {"principal": principal, "etapes": "Aller à une étape de l'histoire", "reglages": "Réglages", "son": "Réglages : son",
+		"affichage": "Réglages : affichage à l'écran",
 		"nouvelle": "Nouvelle partie : choisis un emplacement", "charger": "Charger une partie", "effacer": "Effacer une partie",
 		"sauvegarder": "Sauvegarder : choisis un emplacement"}.get(page, "")
 
@@ -313,8 +337,13 @@ func _entrees_de_la_page() -> Array:
 			resultat.append({"id": "zoom", "texte": "", "actif": true})          # le zoom,
 			resultat.append({"id": "plein_ecran", "texte": "", "actif": true})   # fenêtre ou plein écran (10/12 : pas de moyen avant),
 			resultat.append({"id": "jauge_endurance", "texte": "", "actif": true})   # où voir l'endurance (rond / barre),
+			resultat.append({"id": "affichage", "texte": "Affichage à l'écran", "actif": true})   # la page d'affichage à l'écran,
 			resultat.append({"id": "son", "texte": "Son (volumes)", "actif": true})   # la page du son,
 			resultat.append({"id": "retour", "texte": "Retour", "actif": true})  # et « Retour ».
+		"affichage":                                    # Page d'affichage à l'écran (ouverte depuis les réglages) :
+			for quoi in Reglages.ELEMENTS_AFFICHAGE:    # les 4 éléments (vie, pièces, accès rapide, tâches),
+				resultat.append({"id": "affichage:" + quoi, "texte": "", "actif": true})
+			resultat.append({"id": "retour", "texte": "Retour", "actif": true})  # et « Retour » (vers les réglages).
 		"son":                                          # Page du son (ouverte depuis les réglages) :
 			for nom_bus in Reglages.BUS_SON:            # les 4 volumes (Musique, Ambiance, Effets, Voix),
 				resultat.append({"id": "volume:" + nom_bus, "texte": "", "actif": true})
@@ -336,6 +365,11 @@ func _texte_entree(e: Dictionary) -> String:
 	if e["id"].begins_with("volume:"):                  # Un volume et sa valeur : « Musique :  ◄ 80 % ► ».
 		var nom_bus: String = e["id"].trim_prefix("volume:")
 		return "%s :  ◄ %d %% ►" % [nom_bus, roundi(Reglages.volumes[nom_bus] * 100.0)]
+	if e["id"].begins_with("affichage:"):               # Un élément d'affichage : « Vie :  ◄ Auto ► ».
+		var quoi: String = e["id"].trim_prefix("affichage:")
+		var noms := {"vie": "Vie", "pieces": "Pièces", "acces_rapide": "Accès rapide", "taches": "Tâches"}
+		var valeur_texte := "Auto" if Reglages.affichage.get(quoi, "auto") == "auto" else "Toujours"
+		return "%s :  ◄ %s ►" % [noms.get(quoi, quoi), valeur_texte]
 	return e["texte"]                                   # Les autres : leur texte fixe.
 
 
@@ -386,6 +420,7 @@ func _appliquer_tailles() -> void:
 	var cle := "%s|%s" % [Reglages.taille_texte, ecran] # (une mesure par taille de texte et par taille d'écran)
 	ajustement = _ajustements_communs.get(cle, 1.0)     # D'abord : la taille déjà utilisée par les autres pages (rapport du 08/12 :
 	                                                    #   chaque page avait SA taille, le texte changeait d'une page à l'autre).
+	echelle_cartes = 1.0                                # Les grandes cartes : leur vraie taille, si elle tient.
 	for _essai in 4:                                    # Au plus 4 essais pour trouver une taille qui tient.
 		_poser_tailles(ecran)                           # On pose les tailles...
 		_maj_selection()                                # (et les textes, pour bien mesurer)
@@ -394,6 +429,9 @@ func _appliquer_tailles() -> void:
 		var rapport := minf(place.x / besoin.x, place.y / besoin.y)   # (Moins de 1 : ça ne tient pas.)
 		if rapport >= 1.0:                              # Ça tient : c'est bon.
 			break
+		if _est_page_cartes() and echelle_cartes > 0.6: # Page des parties : seules les cartes rapetissent, juste de ce qui dépasse.
+			echelle_cartes = maxf(0.6, echelle_cartes - maxf(besoin.y - place.y, 0.0) / CartePartie.TAILLE_BASE.y - 0.02)
+			continue
 		ajustement *= rapport * 0.97                    # Sinon : un peu plus petit, et on recommence.
 	_ajustements_communs[cle] = ajustement              # Retenue : toutes les pages gardent cette taille (jamais plus grande).
 
@@ -415,11 +453,17 @@ func _poser_tailles(ecran: Vector2) -> void:
 	sous_titre.add_theme_font_size_override("font_size", _taille(10))  # Le sous-titre : petit.
 	sous_titre.add_theme_constant_override("outline_size", _taille(3)) # (son contour)
 	colonne.add_theme_constant_override("separation", _taille(4))      # L'espace entre titre, sous-titre et cadre.
-	liste.add_theme_constant_override("separation", _taille(2))        # L'espace entre deux choix.
-	cadre.add_theme_stylebox_override("panel", _style_cadre(FOND, OR, 2, _taille(8), _taille(6)))   # Le cadre doré.
+	liste.add_theme_constant_override("separation", _taille(4 if _est_page_cartes() else 2))   # L'espace entre deux choix.
+	if is_instance_valid(rangee_cartes):                # Espace entre les 3 grandes cartes.
+		rangee_cartes.add_theme_constant_override("separation", maxi(6, roundi(12.0 * ajustement)))
+	if _est_page_cartes():                              # Pages de cartes : pas de cadre autour, les cartes flottent sur le fond sombre.
+		cadre.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	else:                                               # Pages de liste : le cadre du sac (fond sombre, bord doré).
+		cadre.add_theme_stylebox_override("panel", StyleMenu.fenetre(_taille(8)))
 	for b in boutons:                                   # Chaque bouton :
 		b.add_theme_font_size_override("font_size", _taille(12))       # sa police (15 en « normal »),
-		b.custom_minimum_size.x = _taille(150)                         # une largeur commune (la liste reste bien rangée).
+		if not b is CartePartie:                        # (les cartes ont leur propre taille fixe)
+			b.custom_minimum_size.x = _taille(150)                     # une largeur commune (la liste reste bien rangée).
 	var police_aide := aide.get_theme_font("font")      # L'aide : la plus grande taille qui tient sur une ligne.
 	var taille_aide := maxi(6, Reglages.police(8))      # (sa taille demandée)
 	while taille_aide > 6 and police_aide.get_string_size(aide.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille_aide).x > ecran.x - 8.0:
@@ -431,31 +475,36 @@ func _poser_tailles(ecran: Vector2) -> void:
 
 # Met à jour les textes des boutons et la surbrillance du choix en cours.
 func _maj_selection() -> void:
-	var marge_x := Reglages.taille_interface(8) * ajustement   # L'espace intérieur des boutons (suit la taille du texte)...
-	var marge_y := Reglages.taille_interface(2) * ajustement   # ... en largeur et en hauteur.
+	var marge := Reglages.taille_interface(4) * ajustement   # L'espace intérieur des boutons (suit la taille du texte).
 	var transparent := Color(0, 0, 0, 0)                # (pas de fond, pas de bordure)
 	# LARGEUR FIXE (bug signalé le 2026-12-07 : le cadre s'agrandissait sur « Aller à une étape de l'histoire ») :
 	# tous les boutons prennent la largeur du plus long texte AVEC ses flèches, donc rien ne bouge quand on change de choix.
 	var largeur := float(_taille(150))                  # (au moins la largeur commune)
-	for i in boutons.size():                            # Chaque choix...
+	for i in boutons.size():                            # Chaque choix (sauf les grandes cartes)...
+		if boutons[i] is CartePartie:
+			continue
 		var police := boutons[i].get_theme_font("font")                 # ... sa police,
 		var taille := boutons[i].get_theme_font_size("font_size")       # ... sa taille,
 		var avec_fleches := "►  %s  ◄" % _texte_entree(entrees[i])      # ... son texte le plus long (choisi),
-		largeur = maxf(largeur, police.get_string_size(avec_fleches, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x + 2.0 * marge_x + 4.0)   # la plus grande.
-	for b in boutons:                                   # La même largeur pour tous.
-		b.custom_minimum_size.x = largeur
+		largeur = maxf(largeur, police.get_string_size(avec_fleches, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x + 2.0 * marge + 4.0)   # la plus grande.
+	for b in boutons:                                   # La même largeur pour tous les boutons de texte.
+		if not b is CartePartie:
+			b.custom_minimum_size.x = largeur
 	for i in boutons.size():                            # Chaque bouton...
 		var b := boutons[i]
 		var choisi_ici := i == choix                    # ... est-il le choix en cours ?
+		if b is CartePartie:                            # Grande carte de partie :
+			(b as CartePartie).appliquer_style(choisi_ici, echelle_cartes)
+			continue
 		var reglage := _est_reglage(entrees[i]["id"])   # (Un réglage a déjà ses flèches ◄ ►.)
 		b.text = ("►  %s  ◄" if choisi_ici and not reglage else "%s") % _texte_entree(entrees[i])   # (des flèches autour du choix en cours)
-		var style := _style_cadre(StyleMenu.CASE_VIVE, OR, 1, marge_x, marge_y) if choisi_ici else _style_cadre(transparent, transparent, 0, marge_x, marge_y)   # Choix en cours : fond brun et bord doré.
+		var style := StyleMenu.carte(true, true, marge) if choisi_ici else StyleMenu.boite(transparent, transparent, 1, marge)   # Choix en cours : style du sac (lueur dorée).
 		for etat in ["normal", "hover", "pressed", "disabled"]:   # Le même style dans tous les états (c'est nous qui gérons la surbrillance).
 			b.add_theme_stylebox_override(etat, style)
-		var couleur := OR_CLAIR if choisi_ici else TEXTE        # Le texte : doré pour le choix en cours, crème sinon.
+		var couleur := StyleMenu.OR if choisi_ici else StyleMenu.TEXTE   # Le texte : doré pour le choix en cours, crème sinon.
 		for nom in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:   # (la même couleur dans tous les états)
 			b.add_theme_color_override(nom, couleur)
-		b.add_theme_color_override("font_disabled_color", TEXTE_PALE)   # Un choix grisé : texte pâle.
+		b.add_theme_color_override("font_disabled_color", StyleMenu.ETEINT)   # Un choix grisé : texte éteint.
 
 
 # ------------------------------------------------------------------ CHOISIR
@@ -491,14 +540,16 @@ func activer(i: int) -> void:
 	var action := id.get_slice(":", 0)                  # Le genre de choix (« effacer » pour « effacer:2 »)...
 	var n := int(id.get_slice(":", 1)) if id.contains(":") else 0   # ... et son emplacement (2).
 	match action:
-		"etapes", "reglages", "son", "nouvelle", "charger", "effacer", "sauvegarder":   # Une page : on l'ouvre.
-			if n == 0:
+		"etapes", "reglages", "son", "affichage", "nouvelle", "charger", "effacer", "sauvegarder":   # Une page : on l'ouvre.
+			if not id.contains(":"):                    # (Pas un choix « affichage:vie » qui a un sous-nom.)
 				afficher_page(id)
 				return
 	match action:
 		"retour", "non":                                # « Retour » ou « Non » : la page d'avant.
 			revenir()
 		"taille_texte", "zoom", "plein_ecran", "jauge_endurance":   # Un réglage : la valeur suivante.
+			changer_reglage(id, 1)
+		"affichage":                                    # Un élément d'affichage (« affichage:vie ») : Auto <-> Toujours.
 			changer_reglage(id, 1)
 		"oui":                                          # « Oui » à une question : on le fait.
 			_executer(a_confirmer)
@@ -588,7 +639,7 @@ func revenir() -> void:
 		return
 	Sons.jouer_effet("menu_retour")                     # (petit son de retour)
 	var ancienne := page                                # La page qu'on quitte...
-	var avant := {"son": "reglages", "effacer": "charger"}.get(ancienne, "principal") as String   # ... la page d'avant...
+	var avant := {"son": "reglages", "affichage": "reglages", "effacer": "charger"}.get(ancienne, "principal") as String   # ... la page d'avant...
 	if ancienne == "confirmer":                         # (une question : la page d'où elle venait)
 		avant = page_avant
 		ancienne = page_avant
@@ -620,12 +671,16 @@ func changer_reglage(id: String, pas: int) -> void:
 		var dixiemes := posmod(roundi(Reglages.volumes[nom_bus] * 10.0) + pas, 11)   # Le cran voisin (0 à 10)...
 		Reglages.changer_volume(nom_bus, dixiemes / 10.0)   # ... appliqué au bus et enregistré.
 		Sons.jouer_effet("menu_deplacer")               # (on entend le nouveau volume des effets)
+	elif id.begins_with("affichage:"):                  # Un élément d'affichage : Auto <-> Toujours.
+		var quoi := id.trim_prefix("affichage:")        # ("vie", "pieces", "acces_rapide" ou "taches")
+		var i := Reglages.AFFICHAGES_POSSIBLES.find(Reglages.affichage.get(quoi, "auto"))
+		Reglages.changer_affichage(quoi, Reglages.AFFICHAGES_POSSIBLES[posmod(i + pas, Reglages.AFFICHAGES_POSSIBLES.size())])
 	_maj_selection()                                    # (le texte montre la nouvelle valeur)
 
 
 # Vrai si ce choix est un réglage qui se change avec ◄ ► (taille du texte, zoom, volumes).
 func _est_reglage(id: String) -> bool:
-	return id in ["taille_texte", "zoom", "plein_ecran", "jauge_endurance"] or id.begins_with("volume:")
+	return id in ["taille_texte", "zoom", "plein_ecran", "jauge_endurance"] or id.begins_with("volume:") or id.begins_with("affichage:")
 
 
 # ------------------------------------------------------------------ COMMANDES ET ANIMATION
@@ -635,10 +690,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		deplacer(-1)
 	elif event.is_action_pressed("bas", true) or event.is_action_pressed("ui_down", true):      # Bas.
 		deplacer(1)
-	elif event.is_action_pressed("gauche") or event.is_action_pressed("droite"):             # Gauche / droite : un réglage change.
-		var id: String = entrees[choix]["id"]           # Le choix en cours...
-		if _est_reglage(id):                            # ... si c'est un réglage :
-			changer_reglage(id, -1 if event.is_action_pressed("gauche") else 1)   # valeur précédente ou suivante.
+	elif event.is_action_pressed("gauche", true) or event.is_action_pressed("ui_left", true):   # Gauche : réglage ou carte précédente.
+		var id: String = entrees[choix]["id"]
+		if _est_reglage(id):
+			changer_reglage(id, -1)
+		elif _est_page_cartes():
+			deplacer(-1)
+	elif event.is_action_pressed("droite", true) or event.is_action_pressed("ui_right", true):   # Droite : réglage ou carte suivante.
+		var id: String = entrees[choix]["id"]
+		if _est_reglage(id):
+			changer_reglage(id, 1)
+		elif _est_page_cartes():
+			deplacer(1)
 	elif (event.is_action_pressed("interagir") or event.is_action_pressed("ui_accept")) and not event is InputEventMouseButton:   # Entrée, E, Espace, bouton A.
 		activer(choix)                                  # On valide le choix en cours.
 	elif event.is_action_pressed("annuler") or event.is_action_pressed("menu") or event.is_action_pressed("ui_cancel"):   # Retour, Échap, bouton B.

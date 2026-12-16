@@ -9,6 +9,8 @@ extends Control  # Un élément d'interface.
 
 const ICONE_PIECE := "res://assets/graphismes/lpc/objets/icones/rpg/I_GoldCoin.png"   # La pièce d'or.
 const MARGE := Vector2(6, 5)       # La distance au coin haut gauche de l'écran.
+const DUREE_RESTE := 3.0           # Secondes où un élément reste visible après un changement.
+const DUREE_FONDU := 0.25          # Secondes pour apparaître ou disparaître en fondu.
 # Tailles : règle commune de l'interface (Reglages.taille_interface) → cœurs et pièce ont la hauteur du texte
 # de l'étiquette « [E] Parler », et grandissent avec le réglage « taille du texte » (demande du 2026-12-05).
 
@@ -19,6 +21,9 @@ var ligne_pieces: HBoxContainer    # La pièce et son nombre, côte à côte.
 var icone_piece: TextureRect       # La petite pièce.
 var texte_pieces: Label            # Le nombre de pièces.
 var modes_test: Label              # Les modes du terminal allumés (« course infinie »...) : sinon on croit à un bug (#18).
+var _temps_vie := 0.0              # Secondes restantes avant que la vie pleine ne s'efface.
+var _temps_pieces := 0.0           # Secondes restantes avant que les pièces ne s'effacent.
+var _dernieres_pieces := -1        # Dernier nombre de pièces vu (pour détecter un changement).
 
 
 func _ready() -> void:
@@ -56,7 +61,10 @@ func _ready() -> void:
 	appliquer_taille()                                        # Les tailles du réglage...
 	Reglages.taille_texte_changee.connect(appliquer_taille)   # ... à chaque changement de taille du texte...
 	Reglages.zoom_change.connect(appliquer_taille)            # ... et de zoom (les pixels d'écran changent).
+	_dernieres_pieces = EtatHeros.pieces                      # Mémorise les pièces de départ (pas de fondu au lancement).
 	_maj()
+	vie.modulate.a = 1.0 if (Reglages.affichage.get("vie", "auto") == "toujours" or EtatHeros.pv < EtatHeros.pv_max()) else 0.0   # État initial de la vie.
+	ligne_pieces.modulate.a = 1.0 if Reglages.affichage.get("pieces", "auto") == "toujours" else 0.0   # État initial des pièces.
 
 
 # Règle la taille des cœurs, de la pièce et du nombre (règle commune de l'interface, voir Reglages).
@@ -83,6 +91,7 @@ func _process(delta: float) -> void:
 	if not en_scene:
 		EtatHeros.regenerer(delta)                            # (Pas de vie qui remonte pendant un combat.)
 	_maj()
+	_maj_discret(delta)                                       # Fait apparaître ou disparaître vie et pièces en douceur.
 
 
 # Vrai si la boîte de dialogue ouverte passe sur le petit affichage (très longue réplique en gros texte) :
@@ -99,3 +108,22 @@ func _maj() -> void:
 	modes_test.visible = modes_test.text != ""
 	vie.definir(EtatHeros.pv, EtatHeros.pv_max())
 	texte_pieces.text = str(EtatHeros.pieces)
+
+
+# Gère l'apparition et le fondu discret de la vie et des pièces (modulate.a, sans changer les places).
+func _maj_discret(delta: float) -> void:
+	var alt := Input.is_key_pressed(KEY_ALT)                  # Tenir Alt montre tout l'écran de marche.
+	if EtatHeros.pv < EtatHeros.pv_max():                     # Vie pas pleine :
+		_temps_vie = DUREE_RESTE                              #   elle reste 3 s une fois redevenue pleine.
+	else:                                                     # Vie pleine :
+		_temps_vie = maxf(0.0, _temps_vie - delta)            #   on décompte les 3 s.
+	if EtatHeros.pieces != _dernieres_pieces:                 # Nombre de pièces changé :
+		if _dernieres_pieces != -1:                           #   (pas au tout premier passage)
+			_temps_pieces = DUREE_RESTE                       #   les pièces s'affichent 3 s.
+		_dernieres_pieces = EtatHeros.pieces
+	_temps_pieces = maxf(0.0, _temps_pieces - delta)          # Décompte les 3 s des pièces.
+	var montrer_vie: bool = str(Reglages.affichage.get("vie", "auto")) == "toujours" or alt or EtatHeros.pv < EtatHeros.pv_max() or _temps_vie > 0.0   # Faut-il montrer la vie ?
+	var montrer_pieces: bool = str(Reglages.affichage.get("pieces", "auto")) == "toujours" or alt or _temps_pieces > 0.0   # Faut-il montrer les pièces ?
+	var pas := delta / DUREE_FONDU                            # Vitesse du fondu de 0,25 s.
+	vie.modulate.a = move_toward(vie.modulate.a, 1.0 if montrer_vie else 0.0, pas)            # Fondu de la vie.
+	ligne_pieces.modulate.a = move_toward(ligne_pieces.modulate.a, 1.0 if montrer_pieces else 0.0, pas)   # Fondu des pièces.

@@ -7,6 +7,7 @@ signal zoom_change  # Envoyé quand le zoom change (la caméra et l'interface s'
 signal taille_texte_changee  # Envoyé quand la taille du texte change (dialogues, bandeau, étiquettes s'adaptent).
 signal volume_change  # Envoyé quand un volume change (le gestionnaire audio Sons règle ses bus).
 signal jauge_endurance_changee  # Envoyé quand on choisit une autre façon de voir l'endurance (rond / barre).
+signal affichage_change         # Envoyé quand un réglage d'affichage à l'écran change (auto / toujours).
 
 const FICHIER := "user://reglages.cfg"  # Où on enregistre les réglages (dossier du joueur, géré par Godot).
 
@@ -30,6 +31,9 @@ var echelle_forcee := 0.0     # Utilisé SEULEMENT par les tests (qui tournent s
 var plein_ecran := false      # Vrai = le jeu prend tout l'écran.
 const JAUGES_ENDURANCE := ["rond", "barre"]   # Où voir l'endurance : un rond près du héros, ou une barre sous les cœurs (décision du 08/12).
 var jauge_endurance := "rond" # Le choix du joueur (réglage).
+const AFFICHAGES_POSSIBLES := ["auto", "toujours"]   # Les 2 façons d'afficher un élément à l'écran : discret (auto) ou permanent (toujours).
+const ELEMENTS_AFFICHAGE := ["vie", "pieces", "acces_rapide", "taches"]   # Les 4 éléments réglables de l'écran de marche.
+var affichage := {"vie": "auto", "pieces": "auto", "acces_rapide": "auto", "taches": "toujours"}   # Le mode choisi pour chaque élément.
 const BUS_SON := ["Musique", "Ambiance", "Effets", "Voix"]   # Les 4 volumes du son (un bus audio chacun, voir sons.gd).
 var volumes := {"Musique": 0.8, "Ambiance": 0.8, "Effets": 0.8, "Voix": 0.8}   # Leur volume, de 0 (muet) à 1 (plein).
 
@@ -46,6 +50,10 @@ func _ready() -> void:
 		jauge_endurance = fichier.get_value("interface", "jauge_endurance", jauge_endurance)   # Et la jauge d'endurance.
 		if not jauge_endurance in JAUGES_ENDURANCE:          # (Valeur inconnue : le rond.)
 			jauge_endurance = "rond"
+		for quoi in ELEMENTS_AFFICHAGE:                      # Les réglages d'affichage à l'écran, un par un.
+			var val: String = str(fichier.get_value("interface", "affichage_" + quoi, affichage[quoi]))
+			if val in AFFICHAGES_POSSIBLES:                  # (Valeur inconnue : on garde le choix par défaut.)
+				affichage[quoi] = val
 		if not taille_texte in TAILLES_TEXTE:                # (Valeur inconnue : taille normale.)
 			taille_texte = "normal"
 	elif DisplayServer.get_name() != "headless":             # Tout premier lancement (pas de réglages) :
@@ -127,6 +135,15 @@ func changer_jauge_endurance(nouvelle: String) -> void:
 	enregistrer()
 
 
+# Change l'affichage d'un élément ("vie", "pieces", "acces_rapide" ou "taches") en "auto" ou "toujours".
+func changer_affichage(quoi: String, valeur: String) -> void:
+	if not affichage.has(quoi) or not valeur in AFFICHAGES_POSSIBLES:   # (Élément ou valeur inconnue : rien.)
+		return
+	affichage[quoi] = valeur                                 # Enregistre le nouveau choix.
+	affichage_change.emit()                                  # L'écran de marche s'adapte tout de suite.
+	enregistrer()
+
+
 # Écrit les réglages dans le fichier.
 func enregistrer() -> void:
 	var fichier := ConfigFile.new()
@@ -134,6 +151,8 @@ func enregistrer() -> void:
 	fichier.set_value("ecran", "plein_ecran", plein_ecran)
 	fichier.set_value("interface", "taille_texte", taille_texte)
 	fichier.set_value("interface", "jauge_endurance", jauge_endurance)
+	for quoi in ELEMENTS_AFFICHAGE:                          # Les réglages d'affichage à l'écran.
+		fichier.set_value("interface", "affichage_" + quoi, affichage[quoi])
 	for nom_bus in BUS_SON:                                  # Les volumes du son.
 		fichier.set_value("son", nom_bus, volumes[nom_bus])
 	fichier.save(FICHIER)

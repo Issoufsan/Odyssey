@@ -71,7 +71,7 @@ static func creer(nom: String, pv := -1) -> Combattant:
 	c.nom = fiche["nom"]                                                                    # Nom affiché.
 	c.est_allie = true                                                                      # Dans le camp des alliés (à gauche).
 	c.dessin = "heros"                                                                      # Dessiné avec des calques LPC.
-	c.niveau = Progression.niveau                                                           # Même niveau que le héros.
+	c.niveau = Progression.compagnon(nom)["niveau"]                                                           # Son propre niveau.
 	Progression.appliquer_stats(c, fiche["force"], fiche["agilite"], fiche["endurance"], fiche["esprit"])   # Applique les 4 stats.
 	Progression.appliquer_equipement(c, nom)                                                 # Les bonus de ce qu'il porte (16/12).
 	c.pv_max = fiche["pv"]                                                                  # PV max fixés par la fiche.

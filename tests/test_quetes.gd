@@ -217,14 +217,14 @@ func test_journal() -> void:
 		return
 	verifier(arbre().paused, "Le jeu doit être en pause derrière le journal")
 	egal(j.fiches.size(), 1, "Onglet « en cours » : une quête")
-	var texte := _textes(j.fiches[0])
+	var texte := _textes(j.fiche_detail)
 	for attendu in ["Le chapeau de Léna", "Maître Aldren", "Va voir Léna"]:
 		verifier(attendu in texte, "La fiche doit montrer « %s » (%s)" % [attendu, texte])
 	verifier(not ("Récompense" in texte), "Pas de récompense annoncée pour Léna : rien d'écrit")
 	verifier("1 / 2" in j.compteur.text, "Le compteur des quêtes terminées (%s)" % j.compteur.text)
 	j.changer_onglet(JournalQuetes.TERMINEES)
 	egal(j.fiches.size(), 1, "Onglet « terminées » : une quête")
-	texte = _textes(j.fiches[0])
+	texte = _textes(j.fiche_detail)
 	for attendu in ["Un gâteau pour Maëlle", "Maëlle", "10 pièces", "Récompense"]:
 		verifier(attendu in texte, "La fiche terminée doit montrer « %s » (%s)" % [attendu, texte])
 	j._input(appui)                                            # J de nouveau : fermé.
@@ -269,6 +269,49 @@ func test_journal_par_lieu() -> void:
 	verifier(not j.lieux_replies.get("Bac à sable", false), "E déplie le lieu")
 	egal(j.fiches.size(), 1, "Lieu déplié : sa quête revient")
 	verifier("▾ Bac à sable" in _textes(j.entetes_lieux[1]), "Flèche ▾ devant le lieu déplié")
+	j.fermer()
+	_remettre()
+
+
+# Deux colonnes fixes, la fiche de droite suit le choix, aucune étape future montrée, et tout tient en « tres_grand ».
+func test_journal_deux_colonnes_et_etapes() -> void:
+	_remettre()
+	var taille_avant := Reglages.taille_texte
+	Quetes.ajouter("chapeau_lena")
+	Quetes.ajouter("essai_gateau")
+	var j := JournalQuetes.ouvrir(lanceur)
+	j._process(0.0)
+	await arbre().process_frame
+	await arbre().process_frame
+	var rect_gauche := Rect2(j.defile.position, j.defile.size)
+	var rect_droite := Rect2(j.fiche_detail.position, j.fiche_detail.size)
+	verifier(rect_gauche.size.x > 0 and rect_droite.size.x > rect_gauche.size.x, "Deux colonnes (gauche < droite)")
+	# Étape 0 de chapeau_lena : seule l'étape actuelle est montrée, pas les étapes futures.
+	var texte_0 := _textes(j.fiche_detail)
+	verifier("▸ | Va voir Léna" in texte_0, "Étape actuelle montrée avec ▸ (%s)" % texte_0)
+	verifier(not ("Cherche le chapeau rouge" in texte_0), "Étape future 1 cachée")
+	verifier(not ("Retourne voir Léna" in texte_0), "Étape future 2 cachée")
+	# Avancer à l'étape 1 : l'étape 0 passe en ✓, l'étape 1 en ▸, l'étape 2 reste cachée.
+	Quetes.avancer("chapeau_lena")
+	await arbre().process_frame
+	var texte_1 := _textes(j.fiche_detail)
+	verifier("✓ | Va voir Léna" in texte_1, "Étape finie montrée avec ✓ (%s)" % texte_1)
+	verifier("▸ | Cherche le chapeau rouge" in texte_1, "Nouvelle étape actuelle avec ▸")
+	verifier(not ("Retourne voir Léna" in texte_1), "Étape future 2 toujours cachée")
+	# Déplacer le choix vers la 2e quête : la fiche de droite suit, les deux colonnes ne bougent pas.
+	await j.choisir(1)
+	await arbre().process_frame
+	var texte_2 := _textes(j.fiche_detail)
+	verifier("Un gâteau pour Maëlle" in texte_2 and "10 pièces" in texte_2, "La fiche suit la 2e quête (%s)" % texte_2)
+	egal(Rect2(j.defile.position, j.defile.size), rect_gauche, "Colonne gauche immobile au changement de choix")
+	egal(Rect2(j.fiche_detail.position, j.fiche_detail.size), rect_droite, "Colonne droite immobile au changement de choix")
+	# En taille « tres_grand », la fenêtre tient dans 640 x 360.
+	Reglages.changer_taille_texte("tres_grand")
+	j._process(0.0)
+	await arbre().process_frame
+	verifier(j.cadre.position.x >= 0 and j.cadre.position.y >= 0, "Fenêtre dans l'écran en très grand")
+	verifier(j.cadre.position.x + j.cadre.size.x <= 640.0 and j.cadre.position.y + j.cadre.size.y <= 360.0, "Fenêtre tient dans 640 x 360 en très grand")
+	Reglages.changer_taille_texte(taille_avant)
 	j.fermer()
 	_remettre()
 

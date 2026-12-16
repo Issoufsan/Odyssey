@@ -13,6 +13,7 @@ const VALCREUX := "res://jeu/cartes/valcreux/valcreux.tscn"             # Le vra
 const VILLAGE := VillageEssai.CHEMIN                                     # Le village d'essai.
 const FICHIER_TEST := "user://test_menu_apparence.tres"                  # Un look enregistré, rien que pour ces tests.
 const FICHIER_ABSENT := "user://test_menu_aucun_look.tres"               # Un fichier qui n'existe pas (aucun look enregistré).
+const CartePartie := preload("res://jeu/interface/carte_partie.gd")     # Les cartes de partie.
 
 var _sauve_horloge := []                                                 # L'horloge d'avant le test (rendue à la fin).
 var quitte := false                                                      # Vrai si « Quitter » a été demandé.
@@ -349,4 +350,59 @@ func test_meme_taille_sur_toutes_les_pages() -> void:
 		await arbre().process_frame
 		egal(menu.titre.get_theme_font_size("font_size"), titre, "Page « %s » : le titre n'a pas la même taille" % p)
 		egal(menu.boutons[0].get_theme_font_size("font_size"), choix, "Page « %s » : les choix n'ont pas la même taille" % p)
+	_remettre()
+
+
+# Grandes cartes de parties : image du lieu, équipe, pastille Jour/Nuit, emplacement vide, navigation ← → et très grand texte.
+func test_cartes_parties() -> void:
+	var sauve_texte := Reglages.taille_texte                             # Réglage du texte d'avant.
+	var jeu := _jeu()                                                     # Lance le menu (dans le dossier de test).
+	await arbre().process_frame
+	var look := _look_enregistre()                                        # Un look de héros enregistré.
+	var d1 := Sauvegarde.donnees_actuelles("zone")                        # Partie 1 : de jour, auto, avec Lysa.
+	d1["emplacement"] = 1
+	d1["zone"] = {"chemin": VALCREUX, "nom": "Valcreux", "donjon": false}
+	d1["horloge"] = {"jour": 2, "heure": 15.584}
+	d1["duree_jeu"] = 0.0
+	d1["apparence"] = {"choix": look.choix.duplicate(true)}
+	d1["etat_heros"] = {"pv": 60, "coeurs_max": 3, "systemes": {"Progression": {"compagnons": {"Lysa": {"niveau": 1, "xp": 0}}}}}
+	Sauvegarde.ecrire(Sauvegarde.chemin(1), d1)
+	var d2 := Sauvegarde.donnees_actuelles("manuelle")                    # Partie 2 : de nuit, sans compagnon.
+	d2["emplacement"] = 2
+	d2["zone"] = {"chemin": VALCREUX, "nom": "Champs · le moulin", "donjon": false}
+	d2["horloge"] = {"jour": 1, "heure": 22.0}
+	d2["duree_jeu"] = 2880.0
+	Sauvegarde.ecrire(Sauvegarde.chemin(2), d2)
+	var menu: MenuDepart = jeu.menu
+	menu.afficher_page("nouvelle")                                        # Page « nouvelle » : 3 cartes + Retour.
+	await arbre().process_frame
+	verifier(menu.boutons[0] is CartePartie and menu.boutons[1] is CartePartie and menu.boutons[2] is CartePartie, "Les 3 emplacements ne sont pas des CartePartie")
+	verifier(not (menu.boutons[3] is CartePartie), "Le bouton Retour ne doit pas être une carte")
+	var c1 := menu.boutons[0] as CartePartie
+	var c2 := menu.boutons[1] as CartePartie
+	var c3 := menu.boutons[2] as CartePartie
+	egal(c1._label_pastille.text, "☀ Jour", "La partie de jour n'affiche pas « ☀ Jour »")
+	verifier(c1._label_lieu.text.contains("Valcreux") and c1._label_lieu.text.contains("(auto)"), "Le lieu ou « (auto) » manque sur la carte 1")
+	verifier(c1._label_details.text.contains("Jour 2, 15:35") and c1._label_details.text.contains("0 min de jeu"), "Les détails de la carte 1 sont faux")
+	egal(c1._equipe_noeud.get_child_count(), 2, "La carte 1 doit afficher le héros et Lysa")
+	egal(c2._label_pastille.text, "☾ Nuit", "La partie de nuit n'affiche pas « ☾ Nuit »")
+	verifier(c2._voile_nuit != null, "La carte de nuit n'est pas assombrie")
+	egal(c2._equipe_noeud.get_child_count(), 1, "La carte 2 ne doit afficher que le héros")
+	verifier(c3.est_vide and c3._label_vide.text == "+ Nouvelle partie", "L'emplacement vide sur « nouvelle » n'affiche pas « + Nouvelle partie »")
+	_touche(KEY_RIGHT)                                                    # Navigation ← → entre les cartes.
+	await arbre().process_frame
+	egal(menu.choix, 1, "Flèche droite ne passe pas à la carte suivante")
+	_touche(KEY_LEFT)
+	await arbre().process_frame
+	egal(menu.choix, 0, "Flèche gauche ne revient pas à la carte précédente")
+	menu.afficher_page("charger")                                         # Page « charger » : vide grisé.
+	await arbre().process_frame
+	var c3_charger := menu.boutons[2] as CartePartie
+	verifier(c3_charger.est_vide and c3_charger.disabled and c3_charger._label_vide.text == "Vide", "Sur « charger », l'emplacement vide doit être grisé et afficher « Vide »")
+	Reglages.changer_taille_texte("tres_grand")                           # Très grand texte : tout tient dans l'écran.
+	await arbre().process_frame
+	var besoin := menu.colonne.get_combined_minimum_size()
+	var ecran := menu.get_viewport().get_visible_rect().size
+	verifier(besoin.x <= ecran.x and besoin.y <= ecran.y + menu.centre.offset_bottom, "En très grand texte, la page des cartes dépasse de l'écran")
+	Reglages.changer_taille_texte(sauve_texte)
 	_remettre()
