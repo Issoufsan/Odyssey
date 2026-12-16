@@ -76,6 +76,23 @@ func test_sans_emojis_modernes_et_emotes_valides() -> void:
 	z.free()
 
 
+# Le gobelin ne flotte plus (#43) : à l'arrêt et en marche, chaque image a ses pieds sur la position et son corps au milieu.
+func test_gobelin_pose_au_sol() -> void:
+	var gobelin := ApparenceMonstre.new()
+	for dir in ["bas", "haut", "gauche", "droite"]:
+		gobelin.preparer("gobelin", dir)
+		for nom in ["attente", "marche"]:
+			gobelin.jouer(nom)
+			for i in gobelin.rects.size():
+				gobelin.montrer_image(i)
+				var morceau := gobelin.texture.get_image().get_region(Rect2i(gobelin.region_rect))
+				var pieds := morceau.get_used_rect().end.y + gobelin.offset.y          # 0 = posé ; négatif = il flotte.
+				var cote := gobelin._centre_de(gobelin.region_rect) + gobelin.offset.x  # 0 = centré sur son ombre.
+				egal(pieds, 0.0, "Gobelin %s, %s, image %d : pieds décollés du sol" % [nom, dir, i])
+				verifier(absf(cote) <= 0.5, "Gobelin %s, %s, image %d : à côté de son ombre (%.1f)" % [nom, dir, i, cote])
+	gobelin.free()
+
+
 # Vérifie l'alignement des sprites, des ombres et des fiches en combat (solo et trio).
 func test_combat_alignement_ombres_et_fiches() -> void:
 	verifier(CombattantVisuel.DECALAGE_OMBRE_Y <= 0.0, "L'ombre au sol ne doit pas flotter sous les pieds")

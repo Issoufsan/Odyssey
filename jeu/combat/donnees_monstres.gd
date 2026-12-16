@@ -89,6 +89,7 @@ const CHAPITRE_1 := ["slime", "chauve_souris", "araignee", "loup", "sanglier", "
 # LES APPARENCES : pour chaque dessin, ses planches et ses images.
 #   "lignes" : la ligne de la planche pour chaque direction (haut, gauche, bas, droite) ;
 #   "anims" : pour chaque animation, [planche, colonnes] (la planche "" = celle de base) ;
+#   "recale" : planche mal alignée, chaque image est posée d'après ses propres pieds (gobelin : il flottait, #43) ;
 #   "case" : la taille d'une image de la planche (64 × 64 pour la plupart).
 # Le loup est à part (images de tailles différentes, découpées à la main : voir rectangles_loup).
 # Les directions ont été VÉRIFIÉES sur les planches agrandies (scratchpad/combat/planches) :
@@ -117,7 +118,7 @@ const APPARENCES := {
 	"gobelin": {"planche": M + "gobelins/goblinsword_0.png", "case": Vector2i(64, 64),
 		"lignes": {"bas": 0, "droite": 1, "haut": 2, "gauche": 3},
 		"anims": {"attente": ["", [0, 0, 0, 1]], "marche": ["", [1, 2, 3, 4, 5, 6]], "attaque": ["", [7, 8, 9, 10, 10]], "touche": ["mort", [0, 0]], "mort": ["mort", [0, 1, 2, 3, 4]]},
-		"lignes_mort": 4, "coup": 3, "ombre": 15.0},
+		"lignes_mort": 4, "coup": 3, "ombre": 15.0, "recale": true},
 	"squelette": {"planche": M + "squelette/skeleton_3.png", "case": Vector2i(64, 64),
 		"lignes": {"haut": 8, "gauche": 9, "bas": 10, "droite": 11},
 		"lignes_attaque": {"haut": 12, "gauche": 13, "bas": 14, "droite": 15},

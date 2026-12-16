@@ -20,6 +20,8 @@ var vitesse_anim := 8.0      # Images par seconde.
 var en_boucle := true        # Vrai si l'animation se répète.
 var termine := false         # Vrai quand une animation non répétée est finie.
 var pied := 0.0              # La rangée des pieds dans l'image (pour poser les pieds sur la position).
+var recale := false          # Planche mal alignée (gobelin, #43) : chaque image est posée d'après SES pieds...
+var recale_x := false        # ... et centrée d'après SON corps (sinon il glisse à côté de son ombre).
 var centre_x := 32.0         # Le milieu horizontal du corps (au repos), pour centrer même avec une arme sur le côté.
 static var _bas_visibles := {}       # Mémoire : [planche, rectangle] → la partie non transparente (calculée une fois).
 static var _centres_visibles := {}   # Mémoire : [dessin, direction] → le milieu horizontal du corps.
@@ -64,10 +66,12 @@ func _charger() -> void:
 		texture = load(r[0])                                   #   on la charge.
 	rects = r[1]
 	index_image = mini(index_image, rects.size() - 1)          # (On garde l'image si elle existe encore.)
+	recale = DonneesMonstres.APPARENCES.get(dessin, {}).get("recale", false) and anim != "attaque"   # (À l'attaque, le pied avance exprès.)
 	pied = 0.0
 	for rect in rects:                                         # Les pieds : le bas des pixels visibles, le plus bas de toutes les images
 		pied = maxf(pied, _bas_visible(rect))                  # (même rangée pour toute l'animation : rien ne saute).
 	centre_x = _centre_pose(dessin, direction)                 # Milieu horizontal fixe d'après la pose au repos.
+	recale_x = recale and anim in ["attente", "marche"]         # (Une chute part exprès sur le côté.)
 
 
 # Calcule le centre de masse horizontal de la pose au repos pour cette direction (évite qu'une lance/épée décale le corps).
@@ -79,13 +83,24 @@ func _centre_pose(nom_dessin: String, dir: String) -> float:
 	var liste: Array = r[1]
 	if liste.is_empty():
 		return 32.0
-	var tex := load(r[0]) as Texture2D
-	var rect: Rect2 = liste[0]
+	_centres_visibles[cle] = _centre_image(load(r[0]), liste[0])
+	return _centres_visibles[cle]
+
+
+# Le milieu du corps d'une image de la planche en cours (calculé une seule fois par image).
+func _centre_de(rect: Rect2) -> float:
+	var cle := [texture.resource_path, rect]
+	if not _centres_visibles.has(cle):
+		_centres_visibles[cle] = _centre_image(texture, rect)
+	return _centres_visibles[cle]
+
+
+# Le centre de masse horizontal des pixels visibles d'un morceau de planche.
+func _centre_image(tex: Texture2D, rect: Rect2) -> float:
 	var img := tex.get_image().get_region(Rect2i(rect))
 	var utile := img.get_used_rect()
 	if utile.size.x <= 0:
-		_centres_visibles[cle] = rect.size.x / 2.0
-		return _centres_visibles[cle]
+		return rect.size.x / 2.0
 	var somme_x := 0.0                                         # Centre de gravité horizontal des pixels visibles...
 	var compte := 0                                            # ... insensible à la pointe fine d'une arme sur le côté.
 	for py in range(utile.position.y, utile.end.y):
@@ -93,8 +108,7 @@ func _centre_pose(nom_dessin: String, dir: String) -> float:
 			if img.get_pixel(px, py).a > 0.05:
 				somme_x += float(px) + 0.5
 				compte += 1
-	_centres_visibles[cle] = somme_x / float(compte) if compte > 0 else rect.size.x / 2.0
-	return _centres_visibles[cle]
+	return somme_x / float(compte) if compte > 0 else rect.size.x / 2.0
 
 
 # La rangée la plus basse des pixels non transparents d'un rectangle de la planche (dans le rectangle).
@@ -114,7 +128,9 @@ func _afficher() -> void:
 	var rect: Rect2 = rects[index_image]                       # Le morceau de planche...
 	region_rect = rect                                         # ... affiché,
 	var vol: float = DonneesMonstres.APPARENCES.get(dessin, {}).get("vole", 0.0)   # (hauteur de vol)
-	offset = Vector2(-centre_x, -pied - vol)                   # ... corps centré en largeur, les pieds sur la position.
+	var x := roundf(_centre_de(rect)) if recale_x else centre_x   # Le milieu du corps et les pieds : ceux de l'animation,
+	var y := _bas_visible(rect) if recale else pied            #   ou ceux de cette image si la planche est mal alignée.
+	offset = Vector2(-x, -y - vol)                             # ... corps centré en largeur, les pieds sur la position.
 
 
 # L'image de l'animation « attaque » où le coup porte.

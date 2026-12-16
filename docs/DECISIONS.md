@@ -2,6 +2,7 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **16/12 (12 h 40) — Issouf (chat)** : le sac, l'onglet Héros et l'onglet Équipe sont réunis en une seule étape, « Nouveaux menus », avec l'onglet Équipe avancé à la v0.1. Gemini reçoit le plus de travail possible : s'il n'a rien sur l'étape en cours, il prépare les suivantes.
 - **16/12 (12 h 25) — notes d'Issouf (sites Équipe et Odyssey, v0.1.14)** :
   - **Rien à montrer = la fenêtre s'ouvre vide**, jamais un message à la place (#46 : sac vide en offrant à Lysa). Règle pour tout le jeu.
   - **Combat** : Tab ouvre et referme les objets (#44) ; dans la liste des attaques, seul A revient en arrière, pas Q (#45) ; cases de vie dans l'ordre des personnages à l'écran (#47) ; image de chaque soin dans le menu (#48).

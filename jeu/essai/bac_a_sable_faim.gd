@@ -153,10 +153,7 @@ func ouvrir_repas_heros(monde: Monde) -> void:
 		monde.dialogue.ouvrir(["Tu es déjà rassasié (100/100). Attends un peu, utilise « essai 1 » (²) ou F12."], "Faim")   # Texte mis à jour sans touche 1.
 		return
 	var aliments := Faim.aliments_dans_sac()                           # Ce qu'il y a de mangeable dans le sac.
-	if aliments.is_empty():                                            # Sac vide de nourriture :
-		monde.dialogue.ouvrir(["Ton sac ne contient aucun aliment. Ramasse des vivres par terre ou ouvre le coffre !"], "Faim")
-		return
-	var choix: Array = []                                              # Les choix affichés dans la boîte.
+	var choix: Array = []                                              # Les choix affichés dans la boîte (rien à manger : la liste est vide, #46).
 	for a in aliments:
 		choix.append("%s (×%d) : +%d faim" % [a["nom"], a["n"], int(a["faim"])])
 	choix.append("Annuler")
@@ -267,11 +264,7 @@ class CompagneSept:
 		if Faim.faim_sept >= Faim.MAXI:                                # Déjà rassasiée :
 			monde.dialogue.ouvrir(["Je suis déjà rassasiée (100/100) ! Garde tes vivres pour plus tard."], nom_affiche)
 			return
-		var aliments := Faim.aliments_dans_sac()
-		if aliments.is_empty():                                        # Rien dans le sac :
-			monde.dialogue.ouvrir(["Tu n'as rien à manger dans ton sac... Il y a des pommes au sol et un coffre juste à droite !"], nom_affiche)
-			return
-		var pas_nourriture: Array = []                                 # Le sac s'ouvre (images + fiches, rapport du 08/12) ;
+		var pas_nourriture: Array = []                                 # Le sac s'ouvre, même vide (images + fiches, #46) ;
 		for k in Sac.contenu.taille():                                 #   seuls les aliments peuvent être donnés.
 			var p = Sac.contenu.pile_a(k)
 			if p != null and not Faim.est_nourriture(str(p["id"])):

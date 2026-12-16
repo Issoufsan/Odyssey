@@ -343,6 +343,27 @@ func test_donner_objet() -> void:
 	_raz()
 
 
+# 6 bis. Rien à offrir (#46) : le sac s'ouvre quand même, vide, sans message à la place ; Échap finit la discussion.
+func test_donner_sac_vide() -> void:
+	_raz()
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(BAC, Vector2i(2, 11), Vector2i.UP, HEROS)
+	verifier(monde.heros.interagir(), "E ouvre le menu de Lysa")
+	monde.dialogue.texte.visible_characters = -1
+	monde.dialogue._montrer_choix()
+	monde.dialogue._choisir(1)                                         # « Donner un objet », sans rien dans le sac.
+	var sac := arbre().get_first_node_in_group("fenetre_inventaire") as FenetreInventaire
+	verifier(sac != null and sac.mode_cadeau(), "Le sac vide doit s'ouvrir")
+	verifier(not monde.dialogue.ouverte, "Aucun message ne doit remplacer le sac vide")
+	if sac:
+		sac.fermer()
+	await arbre().process_frame                                         # (L'annulation arrive à l'image suivante.)
+	verifier(not (monde.zone.get("lysa") as Compagnon).en_discussion, "Lysa reste bloquée en discussion après le sac vide")
+	monde.free()
+	_raz()
+
+
 # 7. Le bac à sable est relié au village d'essai (aller + retour à gauche + météo + ombres + arrivées libres).
 func test_relie_au_village_essai() -> void:
 	var village := load(VillageEssai.CHEMIN).instantiate() as VillageEssai

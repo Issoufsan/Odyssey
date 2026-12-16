@@ -49,7 +49,7 @@ func test_donnees_lysa() -> void:
 	egal(DonneesCompagnons.creer("Inconnu"), null, "Un compagnon inconnu doit renvoyer null")
 
 
-# 2. Fiches (_montrer_equipe) : grande pour le joueur actif, réduite pour l'autre, héros au-dessus sans se toucher.
+# 2. Fiches (_montrer_equipe) : grande pour le joueur actif, réduite pour l'autre, dans l'ordre des personnages à l'écran (#47), sans se toucher.
 func test_fiches_equipe() -> void:
 	Bestiaire.reinitialiser()                                             # Remet le bestiaire à zéro.
 	var heros := Combattant.heros_de_test()                               # Crée le héros.
@@ -57,13 +57,14 @@ func test_fiches_equipe() -> void:
 	var e := _ecran([heros, lysa] as Array[Combattant], [Combattant.ennemi("gobelin")] as Array[Combattant], Callable())
 	verifier(not e.fiches[heros].reduite, "Au début la fiche du héros est grande")
 	verifier(e.fiches[lysa].reduite, "Au début la fiche de Lysa est réduite")
-	var bas_heros_1: float = e.fiches[heros].position.y + e.fiches[heros].size.y   # Bas de la fiche du héros.
-	verifier(bas_heros_1 < e.fiches[lysa].position.y, "Le héros doit être au-dessus de Lysa sans se toucher (début)")
+	verifier(e.visuels[lysa].place.y < e.visuels[heros].place.y, "Lysa est plus haut que le héros à l'écran")
+	var bas_lysa_1: float = e.fiches[lysa].position.y + e.fiches[lysa].size.y   # Bas de la fiche de Lysa.
+	verifier(bas_lysa_1 < e.fiches[heros].position.y, "La fiche de Lysa doit être au-dessus de celle du héros, sans se toucher (début)")
 	e._montrer_equipe(lysa)                                               # Passe le tour visuel à Lysa.
 	verifier(e.fiches[heros].reduite, "Après _montrer_equipe(lysa), la fiche du héros est réduite")
 	verifier(not e.fiches[lysa].reduite, "Après _montrer_equipe(lysa), la fiche de Lysa est grande")
-	var bas_heros_2: float = e.fiches[heros].position.y + e.fiches[heros].size.y   # Bas de la fiche du héros.
-	verifier(bas_heros_2 < e.fiches[lysa].position.y, "Le héros doit rester au-dessus de Lysa sans se toucher (tour de Lysa)")
+	var bas_lysa_2: float = e.fiches[lysa].position.y + e.fiches[lysa].size.y   # Bas de la fiche de Lysa.
+	verifier(bas_lysa_2 < e.fiches[heros].position.y, "La fiche de Lysa reste au-dessus, sans se toucher (tour de Lysa)")
 
 
 # 3. Seul contre un loup : pas de mode stratégie ni de garde.

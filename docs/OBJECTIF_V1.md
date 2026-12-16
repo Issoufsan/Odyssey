@@ -152,55 +152,52 @@
 > Numéros toujours de 1 à N, dans l'ordre où on les fait : ce sont les MÊMES sur le site et dans le chat. Une étape finie part dans « ÉTAPES TERMINÉES » et les autres avancent d'une place. Claude range seul, selon la priorité et ce qu'il recommande ; un déplacement d'Issouf passe toujours avant (14/12).
 > 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).
 
-1. ⬜ **Petites corrections du combat** : #43 (le gobelin flotte, partout), #45 (Q ne revient plus en arrière dans la liste des attaques, seulement A), #46 (rien à offrir : le sac s'ouvre vide, et la même règle partout), #47 (cases de vie dans l'ordre des personnages à l'écran).
-    - **Priorité haute** : tes retours sur le combat à deux, petits et sans maquette. [Jeu] [ajoutée 16/12]
-2. ⬜ **Objets en combat, touche Tab** (#42, #44, #48) : liste à gauche, bénéfices au milieu, détails à droite, même sans potion ; Tab ouvre et referme ; l'image de chaque soin à côté de son nom. Images sur le site des choix, page « Combat : les objets (Tab) ».
+1. ⬜ **Objets en combat, touche Tab** (#42, #44, #48) : liste à gauche, bénéfices au milieu, détails à droite, même sans potion ; Tab ouvre et referme ; l'image de chaque soin à côté de son nom. Images sur le site des choix, page « Combat : les objets (Tab) ».
     - **Priorité haute** : petit travail, dès que ton choix est fait. [Jeu] [ajoutée 16/12]
-3. ⬜ **L'atelier du jeu : créer les objets et les attaques** (site, demande d'Issouf du 16/12) : une page où Issouf crée et modifie lui-même les objets, les attaques et d'autres contenus (nom, effet, puissance, élément, image), pour que Claude n'invente plus à sa place. Aussi (Issouf, 16/12) : voir tous les personnages jouables et non jouables, et modifier leurs attributs, attaques et histoire. Idée de Claude, à confirmer : fiches reliées (Personnages : jouables, non jouables, monstres ; Attaques ; Objets), envoi en une fois, contenu inventé marqué « proposé par Claude ». Planifier d'abord : questions, puis maquettes, puis son choix ; rien n'est créé avant. **Décidé** : dans le site Odyssey, page « Histoire et PNJ » renommée « Histoire », Atelier en haut, résumé de l'histoire replié tout en bas ; commencer par Personnages + attaques ; 3 maquettes à essayer sur le site des choix, page « L'atelier du jeu » (16/12) : attend le choix d'Issouf.
+2. ⬜ **L'atelier du jeu : créer les objets et les attaques** (site, demande d'Issouf du 16/12) : une page où Issouf crée et modifie lui-même les objets, les attaques et d'autres contenus (nom, effet, puissance, élément, image), pour que Claude n'invente plus à sa place. Aussi (Issouf, 16/12) : voir tous les personnages jouables et non jouables, et modifier leurs attributs, attaques et histoire. Idée de Claude, à confirmer : fiches reliées (Personnages : jouables, non jouables, monstres ; Attaques ; Objets), envoi en une fois, contenu inventé marqué « proposé par Claude ». Planifier d'abord : questions, puis maquettes, puis son choix ; rien n'est créé avant. **Décidé** : dans le site Odyssey, page « Histoire et PNJ » renommée « Histoire », Atelier en haut, résumé de l'histoire replié tout en bas ; commencer par Personnages + attaques ; 3 maquettes à essayer sur le site des choix, page « L'atelier du jeu » (16/12) : attend le choix d'Issouf.
     - **Priorité haute** : tu décides toi-même du contenu du jeu, et les étapes de combat suivantes s'en servent. [Sites] [ajoutée 16/12]
+3. ⬜ **Nouveaux menus : sac, héros et équipe** (réunis à la demande d'Issouf, 16/12 ; les trois écrans ont le même style), dans cet ordre : **1) sac et coffres** (choix A : trois colonnes, fiche toujours à droite ; #33, #34, #29, #10 ; points de force : quatre plaques, icônes A à retoucher, bouclier sans croix, Armure et Esprit à changer : petite maquette d'abord) ; **2) onglet Héros** : le héros au milieu et ses 8 emplacements, la bulle, F = porter / poser (maquettes d'abord) ; **3) onglet Équipe** : gérer Lysa comme le héros, choisir le chef (maquettes d'abord). Déjà fait : Tab fait le tour des onglets, l'équipement porté se voit, barre rapide.
+    - **Priorité haute** : deux tickets 🟠 (#33, #34) en dépendent, et tu gères le héros et Lysa au même endroit. [Jeu] [v0.1] [ajoutée 16/12] [accord 16/12]
 4. ⬜ **Nouvelle fenêtre de victoire des combats** (idée d'Issouf, 16/12) : des maquettes d'abord, sur le site des choix.
     - **Priorité moyenne** : tu la vois à chaque combat gagné ; seules les maquettes sont à faire avant ton choix. [Jeu] [ajoutée 16/12]
-5. ⬜ **Nouveau sac et coffres** (choix A : trois colonnes, fiche toujours à droite) : #33, #34, #29, #10. Points de force : quatre plaques, icônes A à retoucher (bouclier sans croix, Armure et Esprit à changer) : petite maquette d'abord.
-    - **Priorité haute** : deux tickets 🟠 (#33, #34) en dépendent. [Jeu]
-6. ⬜ **Combat stratégique, la suite** : combos d'éléments (Eau puis Foudre...), attaque à deux selon le lien avec Lysa, un rôle pour chaque personnage. Une idée à la fois, au bac à sable.
+5. ⬜ **Combat stratégique, la suite** : combos d'éléments (Eau puis Foudre...), attaque à deux selon le lien avec Lysa, un rôle pour chaque personnage. Une idée à la fois, au bac à sable.
     - **Priorité moyenne** : tu aimes ces idées, mais elles ont besoin du combat à deux. [Jeu] [ajoutée 15/12]
-7. ⬜ **Fenêtre du Système améliorée** (choix B + C du 15/12) : deux parties, lumière bleue, totaux en barres qui se remplissent, nouvelle couleur tous les 25 niveaux (confirmé le 15/12), le total garde le nom « Éléments ». Version provisoire, à revoir avant la v1.
+6. ⬜ **Fenêtre du Système améliorée** (choix B + C du 15/12) : deux parties, lumière bleue, totaux en barres qui se remplissent, nouvelle couleur tous les 25 niveaux (confirmé le 15/12), le total garde le nom « Éléments ». Version provisoire, à revoir avant la v1.
     - **Priorité moyenne** : choisie, mais elle changera encore. [Jeu] [ajoutée 15/12]
-8. ⬜ **Mini-jeu avec « pousser »** (labyrinthe, puzzle), avec des portes et coffres à clé : au bac à sable d'abord. Pousser et porter marchent, donc il se fait avant la v0.2 (Issouf, 15/12). Claude prépare d'abord des propositions.
+7. ⬜ **Mini-jeu avec « pousser »** (labyrinthe, puzzle), avec des portes et coffres à clé : au bac à sable d'abord. Pousser et porter marchent, donc il se fait avant la v0.2 (Issouf, 15/12). Claude prépare d'abord des propositions.
     - **Priorité moyenne** : à finir avant la version 0.2. [Jeu] [v0.1]
-9. ⬜ **Agrandir Valcreux** (plan A, choisi le 15/12) : 84 cases sur 64, rues larges ; sortie vers la forêt du début, à gauche de la maison du maître (autre carte) ; pont du village décalé d'un pixel vers le haut (#36).
+8. ⬜ **Agrandir Valcreux** (plan A, choisi le 15/12) : 84 cases sur 64, rues larges ; sortie vers la forêt du début, à gauche de la maison du maître (autre carte) ; pont du village décalé d'un pixel vers le haut (#36).
     - **Priorité haute** : ton choix est fait, et le reste du prologue se place dans ce village. [Jeu] [ajoutée 15/12]
-10. ⬜ **Terminal : « dieu » devient « god »**, avec des options (ex. immortel, mais sans la force infinie) ; demande d'Issouf du 14/12 (#8). Le héros d'essai des bacs à sable de combat reprend alors la force de son vrai niveau (aujourd'hui : niveau 5, pour tester vite).
+9. ⬜ **Terminal : « dieu » devient « god »**, avec des options (ex. immortel, mais sans la force infinie) ; demande d'Issouf du 14/12 (#8). Le héros d'essai des bacs à sable de combat reprend alors la force de son vrai niveau (aujourd'hui : niveau 5, pour tester vite).
     - **Priorité moyenne** : petit travail, et il rend tes tests de combat plus justes. [Jeu] [ajoutée 14/12]
-11. ⬜ **Page « Qui fait quoi »** (site Odyssey, demande du 14/12) : un tableau où Issouf choisit qui fait chaque sorte de tâche (Gemini, Haiku, Sonnet, Opus), avec un remplaçant si Gemini n'a plus de quota, et ce que chaque tâche a coûté. Claude suit ce tableau sans qu'on le lui redise. Exemple : le document de l'histoire sur le Drive = Gemini écrit, l'agent secrétaire (Haiku) le met dans le Drive. Maquettes d'abord.
+10. ⬜ **Page « Qui fait quoi »** (site Odyssey, demande du 14/12) : un tableau où Issouf choisit qui fait chaque sorte de tâche (Gemini, Haiku, Sonnet, Opus), avec un remplaçant si Gemini n'a plus de quota, et ce que chaque tâche a coûté. Claude suit ce tableau sans qu'on le lui redise. Exemple : le document de l'histoire sur le Drive = Gemini écrit, l'agent secrétaire (Haiku) le met dans le Drive. Maquettes d'abord.
     - **Priorité haute** : tu sais toujours quel modèle travaille, et les petites demandes n'utilisent pas Opus pour rien. [Sites] [ajoutée 14/12]
-12. ⬜ **Barre de recherche dans les longues listes des sites** : une recherche dans toutes les listes déroulantes longues, des boutons à la place pour les courtes ; « Citer » : plusieurs choses à la fois, avec une recherche.
+11. ⬜ **Barre de recherche dans les longues listes des sites** : une recherche dans toutes les listes déroulantes longues, des boutons à la place pour les courtes ; « Citer » : plusieurs choses à la fois, avec une recherche.
     - **Priorité moyenne** : tu t'en sers à chaque note ; travail léger, plutôt à partir de jeudi. [Sites]
-13. ⬜ **« Mes rapports » : choisir le titre avec des boutons** (Jeu ou Site, puis une précision) ; les mêmes mots servent de filtres.
+12. ⬜ **« Mes rapports » : choisir le titre avec des boutons** (Jeu ou Site, puis une précision) ; les mêmes mots servent de filtres.
     - **Priorité moyenne** : des rapports plus rapides à écrire et à retrouver. [Sites]
-14. ⬜ **Trier les réponses de Claude par importance** (3 sites).
+13. ⬜ **Trier les réponses de Claude par importance** (3 sites).
     - **Priorité basse** : petit confort, la plus récente remonte déjà en haut. [Sites]
-15. ⬜ **Réunir les onglets Décisions et Archives** (site Odyssey). « Où en est Claude » est fait : en haut de la route du jeu (15/12).
+14. ⬜ **Réunir les onglets Décisions et Archives** (site Odyssey). « Où en est Claude » est fait : en haut de la route du jeu (15/12).
     - **Priorité basse** : un peu moins d'onglets, mais rien n'en dépend. [Sites]
-16. ⬜ **Compagnons** : ✅ bac à sable (Lysa suit, parle, cadeau, attendre) → ⬜ combat à plus de deux, **chef d'équipe**, onglet **« Équipe »** dans le grand menu (à confirmer).
+15. ⬜ **Compagnons** : ✅ bac à sable (Lysa suit, parle, cadeau, attendre) → ⬜ combat à plus de deux, **chef d'équipe** (l'onglet « Équipe » est passé dans l'étape « Nouveaux menus », 16/12).
     - **Priorité moyenne** : gros morceau ; dépend de Lysa et de l'écran de combat. [Jeu] [v0.5]
-17. ⬜ **Personnages choisis** (Jin A, Lysa C, Sept AB1) posés au village d'essai ; puis d'autres propositions plus « manga » (Gemini).
+16. ⬜ **Personnages choisis** (Jin A, Lysa C, Sept AB1) posés au village d'essai ; puis d'autres propositions plus « manga » (Gemini).
     - **Priorité moyenne** : les images sont choisies, il reste à les poser. [Jeu] [v0.2]
-18. ⬜ **Le héros peut s'asseoir** (touche Ctrl) : une fois assis, des touches et des options se débloquent (Issouf les détaillera, il développe l'idée plus tard). Lysa s'assoit avec lui ; sièges avec E : idée de Claude, à confirmer. Images : 139 habits sur 154 existent assis (manquent capes, ceintures, écharpe de taille, collier, les deux gilets, la jupe droite ; épée en main à vérifier).
+17. ⬜ **Le héros peut s'asseoir** (touche Ctrl) : une fois assis, des touches et des options se débloquent (Issouf les détaillera, il développe l'idée plus tard). Lysa s'assoit avec lui ; sièges avec E : idée de Claude, à confirmer. Images : 139 habits sur 154 existent assis (manquent capes, ceintures, écharpe de taille, collier, les deux gilets, la jupe droite ; épée en main à vérifier).
     - **Priorité moyenne** : demandé pour après la v0.1 ; presque toutes les images existent. [Jeu] [v0.2] [ajoutée 16/12]
-19. 🔨 **Grand menu (Tab)** : ✅ 1re étape (Tab fait le tour Sac → Héros → Journal, bande d'onglets, captures sur le site : style à choisir) ; ⬜ le héros et ses 8 emplacements, la bulle ; ✅ **l'équipement porté se voit sur le héros** (carte + menu, 08/12) ; ✅ **barre rapide** (toujours visible, 1 à 4) ; **F = porter / poser**.
-    - **Priorité moyenne** : à finir une fois le nouveau sac en place. [Jeu]
-20. ⬜ **Ouvrir le site des testeurs à tous** : Issouf l'essaie d'abord avec son compte testeur (`EQUIPE.bat`), puis annonce (NOUVEAUTES.txt + version stable).
+18. ⬜ **Ouvrir le site des testeurs à tous** : Issouf l'essaie d'abord avec son compte testeur (`EQUIPE.bat`), puis annonce (NOUVEAUTES.txt + version stable).
     - **Priorité moyenne** : attend ton essai avec le compte testeur. [Orga]
-21. ⬜ **Sons à choisir sur le site** (approche d'un PNJ, fatigue) ; ✅ sons de ramassage selon l'objet (Gemini) ; endurance : ✅ décidé (objets et repas) ⬜ à faire.
+19. ⬜ **Sons à choisir sur le site** (approche d'un PNJ, fatigue) ; ✅ sons de ramassage selon l'objet (Gemini) ; endurance : ✅ décidé (objets et repas) ⬜ à faire.
     - **Priorité basse** : du confort, rien n'en dépend. [Jeu]
-22. ⬜ **Forêts denses du CH1** : maquettes sur le site des choix (zones et objets, légendes CH1 / H1).
+20. ⬜ **Forêts denses du CH1** : maquettes sur le site des choix (zones et objets, légendes CH1 / H1).
     - **Priorité basse** : sert au chapitre 1, donc à une version suivante. [Jeu] [v0.3]
-23. ⬜ **Réunir la branche de travail et la branche principale** (fusion dans `main`).
+21. ⬜ **Réunir la branche de travail et la branche principale** (fusion dans `main`).
     - **Priorité basse** : à faire quand la version 0.1 est validée. [Orga]
 
 ## ✅ ÉTAPES TERMINÉES (la plus récente en haut)
 
+- ✅ **Petites corrections du combat** (16/12) : #43 : le gobelin est posé au sol et centré sur son ombre ; #45 : dans la liste des attaques, seul A revient en arrière ; #46 : rien à offrir ou à manger : le sac s'ouvre vide, sans message ; #47 : les cases de vie suivent l'ordre des personnages à l'écran [à tester] [à tester]
 - ✅ **Combat à deux avec Lysa** (16/12) : Lysa se bat à côté du héros (bac à sable compagnons) : tu choisis ses actions, son arc, sa Spéciale qui touche tous les ennemis ; grande fiche pour celui qui joue ; faiblesses à découvrir, garde à briser, gros coup annoncé ; potion de relève [à tester]
 - ✅ **Lysa qui suit le héros, plus naturelle** (16/12) : elle marche librement à 2 ou 3 cases, un peu de côté, laisse passer le héros, et à l'arrêt vient à côté de lui, regarde autour, réagit et s'assoit (bac à sable compagnons) [à tester] [à tester]
 - ✅ **Petites corrections du 16/12** (16/12) : #39 : plus de peau visible à travers les habits en poussant ou en portant ; #41 : la liste des attaques se parcourt avec Z et S ; #42 : images à choisir sur le site des choix [à tester] [à tester]

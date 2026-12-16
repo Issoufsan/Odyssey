@@ -3,7 +3,7 @@
 Calculé automatiquement depuis l'historique des conversations (`outils/suivi_temps.py`).
 Une pause de plus de 30 minutes coupe une séance. Le temps où tu testes le jeu seul n'est pas compté.
 
-**Temps total : 68 h 41** (sur 13 jours)
+**Temps total : 69 h 10** (sur 13 jours)
 
 ## Estimation : jusqu'au prologue jouable (version 0.4)
 
@@ -26,4 +26,4 @@ Une pause de plus de 30 minutes coupe une séance. Le temps où tu testes le jeu
 | 12/12/2026 | 01:28–01:47, 02:46–02:47 | 0 h 20 |
 | 14/12/2026 | 18:06–18:18, 19:07–19:11, 19:49–20:31, 21:32–23:26 | 2 h 52 |
 | 15/12/2026 | 14:48–16:56, 20:58–22:28 | 3 h 37 |
-| 16/12/2026 | 10:24–12:21 | 1 h 57 |
+| 16/12/2026 | 10:24–12:50 | 2 h 26 |

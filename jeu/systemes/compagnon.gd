@@ -195,26 +195,6 @@ func repliques_pour(_heros: Personnage) -> Array:
 	return []                                  # Vide : heros.gd n'ouvre rien par-dessus le menu.
 
 
-# Liste les objets du sac qu'on peut offrir (sans doublon, hors objets exclus).
-func objets_a_donner() -> Array[Dictionary]:
-	var vus := {}                              # Identifiants déjà listés.
-	var liste: Array[Dictionary] = []          # Liste renvoyée au menu.
-	for i in Sac.contenu.taille():             # Parcourt chaque emplacement du sac.
-		var p: Variant = Sac.contenu.pile_a(i) # La pile dans la case (ou null).
-		if p == null:                          # Case vide :
-			continue                           #   on passe.
-		var id := str(p["id"])                 # Identifiant de l'objet.
-		if id in OBJETS_EXCLUS or vus.has(id): # Exclu ou déjà listé :
-			continue                           #   on passe.
-		vus[id] = true                         # Marque cet objet comme déjà vu.
-		liste.append({                         # Ajoute les infos utiles pour le menu.
-			"id": id,
-			"nom": CatalogueObjets.nom(id),
-			"n": Sac.compter(id),
-		})
-	return liste                               # Retourne les cadeaux possibles.
-
-
 # Fait réagir le compagnon à un objet offert depuis le sac (affinité + ♥/💢 + réplique).
 func recevoir_cadeau(id_objet: String) -> Dictionary:
 	if id_objet in OBJETS_EXCLUS or Sac.compter(id_objet) <= 0:
@@ -574,12 +554,8 @@ func _sur_choix_menu(index: int, monde: Monde, heros: Personnage) -> void:
 			monde.dialogue.ouvrir(["Entendu. Je garde la position ici."], nom_compagnon)
 
 
-# Ouvre le SAC en mode « donner » (rapport du 08/12 : on voit l'image et la fiche de chaque objet, pas une liste de mots).
+# Ouvre le SAC en mode « donner », même vide : jamais un message à la place (#46) (rapport du 08/12 : on voit l'image et la fiche de chaque objet, pas une liste de mots).
 func _ouvrir_menu_cadeau(monde: Monde, heros: Personnage) -> void:
-	if objets_a_donner().is_empty():           # Aucun objet à offrir :
-		monde.dialogue.fini.connect(fin_de_discussion, CONNECT_ONE_SHOT)
-		monde.dialogue.ouvrir(["Ton sac ne contient rien à m'offrir. Ouvre le coffre ou ramasse un objet par terre."], nom_compagnon)
-		return
 	FenetreInventaire.choisir_cadeau(monde, nom_compagnon, _sur_cadeau_choisi.bind(monde, heros), OBJETS_EXCLUS)
 
 

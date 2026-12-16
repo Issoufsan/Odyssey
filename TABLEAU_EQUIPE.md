@@ -98,11 +98,11 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 | N° | Signalé le | Version | Zone | Par | Gravité | Ce qui a été signalé | Pris en compte par | Le | État |
 |---|---|---|---|---|---|---|---|---|---|
 | 💡#48 | 16/12 | v0.1.14 | Combat | Issouf | 🟢 | Menu des soins : montrer l'image, pas seulement le nom | Claude | 16/12 | ⬜ validé, à faire |
-| 💡#47 | 16/12 | v0.1.14 | Combat | Issouf | 🟢 | Les cases de vie ne sont pas dans le même ordre que les personnages à l'écran | Claude | 16/12 | ⬜ validé, à faire |
-| 💡#46 | 16/12 | v0.1.14 | Tout le jeu | Issouf | 🟢 | Rien à offrir : ouvrir le sac vide au lieu d'un message (règle pour tout le jeu) | Claude | 16/12 | ⬜ validé, à faire |
-| #45 | 16/12 | v0.1.14 | Combat | Issouf | 🟢 | Dans la liste des attaques, Q ne doit pas revenir en arrière, seulement A | Claude | 16/12 | ⬜ validé, à faire |
+| 💡#47 | 16/12 | v0.1.14 | Combat | Issouf | 🟢 | Les cases de vie ne sont pas dans le même ordre que les personnages à l'écran | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (bac à sable compagnons) |
+| 💡#46 | 16/12 | v0.1.14 | Tout le jeu | Issouf | 🟢 | Rien à offrir : ouvrir le sac vide au lieu d'un message (règle pour tout le jeu) | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (bac à sable compagnons) |
+| #45 | 16/12 | v0.1.14 | Combat | Issouf | 🟢 | Dans la liste des attaques, Q ne doit pas revenir en arrière, seulement A | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (bac à sable combat (F4)) |
 | 💡#44 | 16/12 | v0.1.14 | Combat | Issouf | 🟢 | Tab ouvre les objets en combat : Tab doit aussi les refermer | Claude | 16/12 | ⬜ validé, à faire |
-| #43 | 16/12 | v0.1.14 | Ennemis | Issouf | 🟠 | Le gobelin flotte : ses pieds ne touchent pas son ombre | Claude | 16/12 | ⬜ validé, à faire |
+| #43 | 16/12 | v0.1.14 | Ennemis | Issouf | 🟠 | Le gobelin flotte : ses pieds ne touchent pas son ombre | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (bac à sable combat (F4)) |
 | 💡#42 | 16/12 | v0.1.11 | Combat | Issouf | 🟢 | Tab en combat : objets à gauche, bénéfices au milieu, détails à droite, même sans potion | Claude | 16/12 | ⬜ validé, à faire (images à choisir : site des choix) |
 | #41 | 16/12 | v0.1.11 | Combat | Issouf | 🟢 | La liste des attaques doit se parcourir avec Z et S, pas avec une touche par attaque | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (bac à sable combat (F4)) |
 | #40 | 15/12 | v0.1.9 | Tout le jeu | Issouf | 🟢 | En bas d'une carte, la barre rapide cache le héros | Claude | 15/12 | ✅ fermé par l'équipe |

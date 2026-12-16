@@ -526,11 +526,14 @@ func _etiquette(texte: String, taille: int, couleur: Color) -> Label:
 	return e
 
 
-# Place les fiches dans les coins du haut, les unes sous les autres : l'équipe à gauche, les ennemis à droite (dans leur ordre à l'écran).
+# Place les fiches dans les coins du haut, les unes sous les autres, dans leur ordre à l'écran : l'équipe à gauche
+# (le plus haut à l'écran a la fiche du haut, #47), les ennemis à droite (de gauche à droite).
 func _placer_fiches() -> void:
+	var equipe := allies.duplicate()
+	equipe.sort_custom(func(a, b): return visuels[a].place.y < visuels[b].place.y)
 	var adversaires := ennemis.duplicate()
 	adversaires.sort_custom(func(a, b): return visuels[a].place.x < visuels[b].place.x)
-	for camp in [allies, adversaires]:
+	for camp in [equipe, adversaires]:
 		var y := MARGE_FICHES
 		for c in camp:
 			var f: BarreVie = fiches[c]
@@ -1529,17 +1532,12 @@ func _input(event: InputEvent) -> void:
 	if fuite_demandee:                                     # Une autre touche après le 1er Échap : on reste.
 		fuite_demandee = false
 		_focus(choix)
-	if type_ouvert != "":                                  # Dans la liste (Z / S, flèches ou manette) : monter, descendre ; gauche : revenir.
+	if type_ouvert != "":                                  # Dans la liste (Z / S, flèches ou manette) : monter, descendre (seul A revient, #45).
 		var pas := int(event.is_action_pressed("bas")) - int(event.is_action_pressed("haut"))
 		if pas != 0:
 			get_viewport().set_input_as_handled()
 			Sons.jouer_effet("menu_deplacer")
 			_focus(posmod(choix + pas, boutons.size()))
-			return
-		if event.is_action_pressed("gauche"):
-			get_viewport().set_input_as_handled()
-			Sons.jouer_effet("menu_retour")
-			retour_menu.call()
 			return
 	for i in CASES_LOSANGE.size():                         # Dans le losange : Z, Q, S, D choisissent directement une case.
 		if type_ouvert == "" and event.is_action_pressed(CASES_LOSANGE[i][1]) and i < boutons.size():

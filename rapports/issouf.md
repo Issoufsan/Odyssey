@@ -10,15 +10,18 @@
   - *Texte* : La position des cases de vie ne correspond pas à la position des héros : Lysa est tout en haut, mais sa case est en dessous de celle du héros.
   - ![capture_1797420172602.png](/_blob/ae76a8bebcb7ba3303303716433747e0)
   → #47 : vu sur ta photo. Les cases de vie suivront la place des personnages : celui qui est en haut à l'écran aura sa case en haut.
+  → 16/12 : fait. À vérifier.
 
 - 💡 Idée **Message** (v0.1.14 (mise à jour 110)) *(ton rapport du site, 16/12 12:21)* <!-- site:mon-rapport-1797420105903 -->
   - *Texte* : Ne pas afficher ce texte, montrer le sac vide quand même. Appliquer cette règle à toutes les autres fonctionnalités.
   - ![capture_1797420072042.png](/_blob/6323bed988f212826e32bc92724d6615)
   → #46 : d'accord. Quand tu veux offrir un objet à Lysa sans rien avoir, le sac s'ouvrira vide. La règle vaut partout : on ouvre la fenêtre vide, pas un message à la place.
+  → 16/12 : fait, pour Lysa et pour Sept (bac à sable de la faim). À vérifier.
 
 - 💬 Ressenti **Combat** (v0.1.14 (mise à jour 110)) *(ton rapport du site, 16/12 12:19)* <!-- site:mon-rapport-1797419970198 -->
   - *Texte* : Quand on a sélectionné le type d'attaque et qu'on est dans la deuxième case, Q ne devrait pas revenir en arrière, mais seulement A.
   → #45 : d'accord. Dans la liste des attaques, Q ne fera plus rien ; seul A reviendra en arrière.
+  → 16/12 : fait. À vérifier.
 
 - 💬 Ressenti **Combat** (v0.1.14 (mise à jour 110)) *(ton rapport du site, 16/12 12:18)* <!-- site:mon-rapport-1797419895447 -->
   - *Texte* : En combat, quand on tape Tab pour voir les objets, revenir en arrière avec Tab aussi.
@@ -28,6 +31,7 @@
   - *Ce que j'ai vu* : Le gobelin flotte toujours, et partout.
   - ![capture_1797419665219.png](/_blob/cf210e848efffcc9df1a817aa7f241ce)
   → #43 : vu sur ta photo : ses pieds sont au-dessus de son ombre, alors que le loup et le slime touchent la leur. Je corrige dans le dessin commun des monstres, donc partout à la fois.
+  → 16/12 : corrigé. Dans son dessin, ses pieds n'étaient pas à la même hauteur d'une image à l'autre, et il glissait sur le côté. À vérifier.
 
 - 💬 Ressenti **pousser** (v0.1.11 (mise à jour 105)) *(ton rapport du site, 16/12 10:19)* <!-- site:mon-rapport-1797412779079 -->
   - *Texte* : Main toujours visible ?

@@ -680,7 +680,7 @@ func test_puissance_fixe_dans_la_liste() -> void:
 	les_deux.free()
 
 
-# Flèches et lettres dans la liste des attaques : haut/bas défilent, gauche (ou Q) revient aux types, S descend (#41).
+# Flèches et lettres dans la liste des attaques : haut/bas défilent, S descend (#41), gauche et Q ne font rien, seul A revient aux types (#45).
 func test_fleches_dans_la_liste() -> void:
 	var heros := Combattant.heros_de_test()                               # Héros de test.
 	var e := _ecran([heros] as Array[Combattant], [Combattant.ennemi("loup")] as Array[Combattant], Callable())   # Écran 1 contre 1.
@@ -692,8 +692,12 @@ func test_fleches_dans_la_liste() -> void:
 	egal(e.choix, 0, "Flèche haut revient à la case 0")
 	_touche(e, KEY_UP)                                                    # Flèche haut depuis 0 : boucle à 3.
 	egal(e.choix, 3, "Flèche haut encore va à la case 3")
-	_touche(e, KEY_LEFT)                                                  # Flèche gauche : retour aux types.
-	egal(e.type_ouvert, "", "Flèche gauche revient aux types")
+	_touche(e, KEY_LEFT)                                                  # Flèche gauche, puis Q (la touche physique « A » des claviers QWERTY) : rien ne change.
+	_touche(e, KEY_A)
+	egal(e.type_ouvert, "Sorts", "Flèche gauche et Q restent dans la liste")
+	egal(e.choix, 3, "Flèche gauche et Q ne changent pas le choix")
+	_touche(e, KEY_Q)                                                     # A (touche physique « Q ») : retour aux types.
+	egal(e.type_ouvert, "", "A revient aux types")
 	e._menu_attaques(heros, "Sorts")                                      # Rouvre Sorts pour tester les lettres.
 	_touche(e, KEY_S)                                                     # Lettre S : descend d'une ligne.
 	egal(e.choix, 1, "La lettre S descend d'une ligne")
