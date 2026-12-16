@@ -258,6 +258,7 @@
 
 
 ## 💡 IDÉES (pas encore décidées)
+- 💡 **S'inspirer de Baldur's Gate 3** (Issouf, 16/12 ; surtout développer les choix de réponses). Proposé par Claude : réponses qui dépendent du héros (force, esprit, objet, ce qu'il sait) ; compagnon présent qui réagit ou prend la parole ; conséquences dont les gens se souviennent ; soirées au camp ; essai avec un jet de dé, où rater fait aussi avancer l'histoire ; quête personnelle par compagnon ; décor utile en combat (eau, feu, pousser) ; parler aux animaux. D'abord un essai au bac à sable dialogues (F5). [Jeu]
 - 💡 **Évolution des compagnons** (Issouf, 16/12) : à un moment de l'histoire, un compagnon évolue pour une cause (un peu comme dans Pokémon) : il devient plus fort, sans forcément changer d'aspect. Claude ou Gemini proposera des idées. [Jeu]
 - **[Sites] Étapes à décider** : un bouton pour séparer celles du jeu et celles du site (Issouf, 16/12).
 - **[Sites] « Changements enregistrés »** (route du jeu) : la liste prend trop de place et ne se plie pas quand il y en a beaucoup (Issouf, 16/12).
