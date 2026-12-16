@@ -21,11 +21,11 @@ HAUT_ECRAN = "\x1b[H"  # Replace le curseur en haut à gauche sans effacer tout 
 EFFACE_LIGNE = "\x1b[K"  # Efface le reste de la ligne courante jusqu'au bord droit
 EFFACE_BAS = "\x1b[J"  # Efface tout ce qui reste sous la dernière ligne affichée
 
-FOND_BLEU = "\x1b[44;97;1m"  # Fond bleu vif avec texte blanc gras pour le travail en cours
-FOND_VERT = "\x1b[42;30;1m"  # Fond vert avec texte noir gras pour une étape ou tâche réussie
-FOND_ROUGE = "\x1b[41;97;1m"  # Fond rouge avec texte blanc gras pour un arrêt ou une erreur
-FOND_JAUNE = "\x1b[43;30;1m"  # Fond jaune avec texte noir gras pour l'étape en cours
-FOND_GRIS = "\x1b[100;97m"  # Fond gris avec texte blanc pour l'attente ou une étape à venir
+FOND_BLEU = "\x1b[48;2;0;70;170;38;2;255;255;255;1m"  # Fond bleu foncé, texte blanc : travail en cours (couleurs fixes : la console ne les change pas)
+FOND_VERT = "\x1b[48;2;0;105;50;38;2;255;255;255;1m"  # Fond vert foncé, texte blanc : étape ou tâche réussie (couleurs fixes : la console ne les change pas)
+FOND_ROUGE = "\x1b[48;2;170;20;20;38;2;255;255;255;1m"  # Fond rouge foncé, texte blanc : arrêt ou erreur (couleurs fixes : la console ne les change pas)
+FOND_JAUNE = "\x1b[48;2;255;205;40;38;2;0;0;0;1m"  # Fond jaune vif, texte noir : étape en cours (couleurs fixes : la console ne les change pas)
+FOND_GRIS = "\x1b[48;2;65;65;65;38;2;235;235;235;1m"  # Fond gris foncé, texte clair : attente ou étape à venir (couleurs fixes : la console ne les change pas)
 
 TEXTE_BLEU = "\x1b[94m"  # Couleur bleue pour les lectures et recherches
 TEXTE_JAUNE = "\x1b[93m"  # Couleur jaune pour les écritures et modifications
@@ -380,9 +380,10 @@ def construire_etapes(tache):  # Construit la ligne des quatre étapes reliées 
 			etats = ["encours", "avenir", "avenir", "avenir"]  # LIRE est en cours
 	noms = ("LIRE", "ÉCRIRE", "TESTER", "FINI")  # Libellés des quatre étapes dans l'ordre
 	couleurs = {"fait": FOND_VERT, "encours": FOND_JAUNE, "avenir": FOND_GRIS}  # Associe chaque état à son fond coloré
+	signes = {"fait": "✓ ", "encours": "● ", "avenir": ""}  # Un signe devant le nom : compris aussi sans la couleur
 	blocs = []  # Liste des pastilles d'étapes prêtes à être reliées
 	for nom, etat in zip(noms, etats):  # Parcourt chaque étape et son état
-		blocs.append(f"{couleurs[etat]} {nom} {RESET}")  # Formate la pastille colorée de l'étape
+		blocs.append(f"{couleurs[etat]} {signes[etat]}{nom} {RESET}")  # Formate la pastille colorée de l'étape
 	lien = f" {TEXTE_GRIS}━━{RESET} "  # Trait de liaison gris entre les étapes
 	return "Étapes : " + lien.join(blocs)  # Assemble les quatre étapes reliées
 
