@@ -14,7 +14,7 @@
 | Boutique | F7, F2 puis sud-est | 🧪 En essai | Boutique, journal de quêtes |
 | Pousser et porter | F2 puis ouest | 🧪 En essai | Caisses, objets portés, énigme |
 | Faim | F2 puis nord | 🧪 En essai | Faim du héros et de Sept (en attente : pas développée pour l'instant, 14/12) |
-| Compagnons | F2 puis est-nord-est | 🧪 En essai | Lysa suit librement, laisse passer, vit à l'arrêt (regarde, réagit, s'assoit), parle, cadeau, attendre |
+| Compagnons | F2 puis est-nord-est | 🧪 En essai | Lysa suit librement (validé pour la v0.1, 16/12), laisse passer, vit à l'arrêt (regarde, réagit, s'assoit), parle, cadeau, attendre |
 | Dialogues | F5 | ✅ Fini | Dialogues à choix, affinités |
 | Météo et saisons | F6 | ✅ Fini | Pluie, brouillard, orage, saisons |
 | Sauvegarde | F8 | ✅ Fini | Autel, coffre, crypte « donjon » |
