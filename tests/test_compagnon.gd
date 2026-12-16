@@ -31,7 +31,7 @@ func _bulle(p: Node) -> String:
 	return ""
 
 
-# 1. Lysa suit le héros à 1-2 cases, s'arrête quand il s'arrête, et ne fuit pas quand il se tourne vers elle.
+# 1. Lysa suit le héros, vient à côté de lui quand il s'arrête (choix C), et ne fuit pas quand il se tourne vers elle.
 func test_suivi_et_arret() -> void:
 	_raz()
 	var z := creer_zone(16, 10)                                        # Carte libre de 16 x 10.
@@ -41,15 +41,24 @@ func test_suivi_et_arret() -> void:
 	for c in [Vector2i(3, 5), Vector2i(4, 5), Vector2i(5, 5), Vector2i(6, 5), Vector2i(7, 5)]:
 		verifier(h.tenter_pas(Vector2i.RIGHT), "Le héros avance vers " + str(c))
 		_simuler_pas([h, lysa], 0.35)                                  # Laisse le pas finir et Lysa suivre.
-	_simuler_pas([h, lysa], 1.5)                                       # Laisse Lysa finir de se placer.
+	_simuler_pas([h, lysa], 2.5)                                       # Laisse Lysa venir à côté du héros.
 	egal(h.case, Vector2i(7, 5), "Le héros est arrivé en (7, 5)")
 	var dist := Compagnon._distance_cases(lysa.case, h.case)
-	verifier(dist >= 1 and dist <= 2, "Lysa s'arrête à 1 ou 2 cases du héros (dist = %d, case = %s)" % [dist, lysa.case])
-	egal(lysa.case, Vector2i(6, 5), "Lysa s'arrête juste derrière le héros")
+	egal(dist, 1, "Lysa vient juste à côté du héros (case = %s)" % lysa.case)
+	egal(lysa.case.y, h.case.y, "À sa gauche ou à sa droite sur l'écran : elle ne cache pas le héros")
+	egal(lysa.regard, h.case - lysa.case, "Lysa regarde le héros en arrivant")
+	var sa_place := lysa.case                                          # Sa place à côté du héros.
 	verifier(not lysa.en_mouvement, "Lysa s'arrête quand le héros s'arrête")
 	h.regard = Vector2i.LEFT                                           # Le héros se tourne vers elle pour parler.
 	_simuler_pas([h, lysa], 0.5)
-	egal(lysa.case, Vector2i(6, 5), "Lysa reste devant le héros quand il se tourne vers elle")
+	egal(lysa.case, sa_place, "Lysa ne bouge pas quand le héros se tourne")
+	z.liberer(h.case, h)                                               # Le héros change de place d'un coup (6 cases plus loin).
+	h.case = h.case + Vector2i(6, 0)
+	h.case_visee = h.case
+	h.position = Personnage.centre(h.case)
+	z.occuper(h.case, h)
+	_simuler_pas([h, lysa], 4.0)
+	egal(Compagnon._distance_cases(lysa.case, h.case), 1, "Elle le rejoint même sans l'avoir vu marcher")
 	z.free()
 	_raz()
 
@@ -82,7 +91,7 @@ func test_revient_si_trop_loin_ou_bloquee() -> void:
 	var lysa := ajouter(z, Compagnon.new(), Vector2i(2, 5), LYSA) as Compagnon   # 16 cases d'écart.
 	_simuler_pas([h, lysa], 0.2)
 	var dist := Compagnon._distance_cases(lysa.case, h.case)
-	verifier(dist <= 2, "Trop loin : Lysa revient aussitôt près du héros (dist = %d)" % dist)
+	verifier(dist <= Compagnon.DISTANCE_LIBRE, "Trop loin : Lysa revient aussitôt près du héros (dist = %d)" % dist)
 	z.free()
 
 	# Cas B : complètement bloquée par un mur sur toute la hauteur.
@@ -97,6 +106,94 @@ func test_revient_si_trop_loin_ou_bloquee() -> void:
 	var dist2 := Compagnon._distance_cases(lysa2.case, h2.case)
 	verifier(dist2 <= 2 and lysa2.case.x > 6, "Bloquée sans chemin : Lysa rejoint le héros (case = %s)" % lysa2.case)
 	z2.free()
+	_raz()
+
+
+# Le joueur garde une direction appuyée pendant « duree » secondes. Renvoie ce que Lysa a fait pendant ce temps.
+func _marcher(h: Heros, lysa: Compagnon, action: String, duree: float) -> Dictionary:
+	var vu := {"departs": 0, "images": 0, "en_file": 0, "loin": 0, "blocages": 0}   # Ce qu'on compte.
+	var bougeait := lysa.en_mouvement                                  # Lysa marchait-elle à l'image d'avant ?
+	Input.action_press(action)
+	for _i in int(duree / 0.02):
+		_simuler_pas([h, lysa], 0.02, 0.02)
+		var ecart := lysa.case - h.case
+		vu["images"] += 1
+		vu["departs"] += int(lysa.en_mouvement and not bougeait)       # Elle repart.
+		vu["en_file"] += int(ecart.x == 0 or ecart.y == 0)             # Elle est sur la même ligne que lui.
+		vu["loin"] = maxi(vu["loin"], Compagnon._distance_cases(lysa.case, h.case))
+		vu["blocages"] += int(not h.en_mouvement)                      # Le héros est arrêté malgré la touche.
+		bougeait = lysa.en_mouvement
+	Input.action_release(action)
+	return vu
+
+
+# 3 bis. Choix B : elle marche librement, un peu de côté, sans « petit train » et sans trembler (départs et arrêts à chaque pas).
+func test_marche_libre_sans_petit_train() -> void:
+	_raz()
+	var z := creer_zone(40, 14)
+	var h := ajouter(z, Heros.new(), Vector2i(3, 7), HEROS) as Heros
+	var lysa := ajouter(z, Compagnon.new(), Vector2i(2, 7), LYSA) as Compagnon
+	var vu := _marcher(h, lysa, "droite", 2.0)                         # Le départ : elle réagit avec un petit retard.
+	verifier(vu["loin"] <= 6, "Au départ, elle le rattrape (%d cases au plus)" % vu["loin"])
+	vu = _marcher(h, lysa, "droite", 5.0)                              # Puis une longue ligne droite.
+	verifier(h.case.x > 25, "Le héros a bien avancé (case = %s)" % h.case)
+	verifier(vu["en_file"] < vu["images"] * 0.4, "Elle ne reste pas en file derrière lui (%d images sur %d)" % [vu["en_file"], vu["images"]])
+	verifier(vu["loin"] <= 4, "Elle reste à 2 ou 3 cases derrière, une de côté (%d cases au plus)" % vu["loin"])
+	verifier(vu["departs"] <= 2, "Elle ne s'arrête pas à chaque pas (%d départs)" % vu["departs"])
+	vu = _marcher(h, lysa, "haut", 1.0)                                # Un virage, puis demi-tour vers elle.
+	vu = _marcher(h, lysa, "gauche", 5.0)
+	verifier(vu["loin"] <= 6, "Après un demi-tour, elle reste avec lui (%d cases au plus)" % vu["loin"])
+	z.free()
+	_raz()
+
+
+# 3 ter. Elle laisse passer le héros : il marche vers elle, ou il la pousse au fond d'un couloir sans issue.
+func test_laisse_passer_le_heros() -> void:
+	_raz()
+	for essai in 10:                                                   # (Plusieurs fois : elle choisit son côté au hasard.)
+		var z := creer_zone(20, 9)
+		var h := ajouter(z, Heros.new(), Vector2i(3, 4), HEROS) as Heros
+		var lysa := ajouter(z, Compagnon.new(), Vector2i(6, 4), LYSA) as Compagnon   # Elle est sur sa route.
+		_marcher(h, lysa, "droite", 2.0)
+		verifier(h.case.x >= 9, "Le héros passe sans être arrêté (case = %s)" % h.case)
+		z.free()
+	var murs: Array[Vector2i] = []                                     # Un couloir d'une case, fermé à droite.
+	for x in range(0, 9):
+		murs.append_array([Vector2i(x, 3), Vector2i(x, 5)])
+	murs.append(Vector2i(8, 4))
+	var z2 := creer_zone(12, 9, murs)
+	var h2 := ajouter(z2, Heros.new(), Vector2i(5, 4), HEROS) as Heros
+	var lysa2 := ajouter(z2, Compagnon.new(), Vector2i(6, 4), LYSA) as Compagnon
+	_marcher(h2, lysa2, "droite", 3.0)
+	egal(h2.case, Vector2i(7, 4), "Le héros arrive au fond du couloir")
+	verifier(lysa2.case.x < 7, "Lysa est passée derrière lui (case = %s)" % lysa2.case)
+	z2.free()
+	_raz()
+
+
+# 3 quater. Choix C : à l'arrêt, elle réagit à des fleurs, puis s'assoit ; elle se lève dès que le héros repart.
+func test_vie_a_l_arret() -> void:
+	_raz()
+	var z := creer_zone(20, 10)
+	var h := ajouter(z, Heros.new(), Vector2i(6, 5), HEROS) as Heros
+	var lysa := ajouter(z, Compagnon.new(), Vector2i(5, 5), LYSA) as Compagnon
+	Decor.poser(z, "fleurs_rouges", Vector2i(6, 7), 0)                 # Des fleurs tout près.
+	var bulle := ""                                                    # La bulle qu'elle a montrée.
+	for _i in 120:
+		_simuler_pas([h, lysa], 0.05)
+		if bulle == "":
+			bulle = _bulle(lysa)
+	egal(bulle, "♪", "Elle réagit aux fleurs")
+	verifier(not lysa.assis, "Elle ne s'assoit pas tout de suite")
+	_simuler_pas([h, lysa], 10.0)
+	verifier(lysa.assis, "Elle s'assoit quand le héros ne bouge plus")
+	egal(lysa.apparence._animation, "sit", "Le dessin assis est affiché")
+	egal(lysa.apparence.colonne_affichee, Compagnon.COLONNE_ASSIS, "La bonne image de la planche")
+	_marcher(h, lysa, "droite", 2.0)
+	verifier(not lysa.assis, "Elle se lève quand le héros repart")
+	egal(lysa.apparence._animation, "walk", "Le dessin de marche revient")
+	verifier(Compagnon._distance_cases(lysa.case, h.case) <= 5, "Elle le suit de nouveau")
+	z.free()
 	_raz()
 
 

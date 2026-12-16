@@ -1,6 +1,7 @@
 # bac_a_sable_compagnons.gd : le BAC À SABLE « COMPAGNONS » (F2 = village d'essai, sortie nord-est).
 # On y essaie :
-#   - Lysa qui suit le héros (1 à 2 cases derrière lui), contourne les obstacles, s'arrête avec lui ;
+#   - Lysa qui suit le héros librement (2 à 3 cases, un peu de côté), contourne les obstacles, le laisse passer ;
+#   - à l'arrêt : elle vient à côté de lui, regarde autour d'elle, réagit aux animaux et aux fleurs, puis s'assoit ;
 #   - Lysa qui revient près du héros si elle est trop loin ou bloquée ;
 #   - E sur Lysa : « Parler » (dialogues à choix + affinité), « Donner un objet » (♥ / 💢), « Attends ici » / « Suis-moi » ;
 #   - un petit cadre parchemin en haut à droite affichant son état (Suit / Attend ici) et son palier de lien.
@@ -59,6 +60,8 @@ func _poser_decors_et_cadeaux() -> void:
 	Decor.poser(self, "rocher", Vector2i(19, 8), 0)                    # Quelques rochers sur le parcours.
 	Decor.poser(self, "rocher", Vector2i(19, 14), 1)
 	Decor.poser(self, "banc", Vector2i(7, 8), 0)                       # Un banc près du coffre.
+	Decor.poser(self, "fleurs_rouges", Vector2i(23, 9), 0)             # Des fleurs et une poule : Lysa y réagit à l'arrêt.
+	Animal.placer(self, "poule", Vector2i(24, 15), Rect2i(23, 14, 3, 2))
 	Decor.poser(self, "lampadaire", Vector2i(11, 8), 0)                # Un lampadaire pour la nuit.
 	for c in [Vector2i(4, 4), Vector2i(26, 4), Vector2i(4, 17), Vector2i(26, 17)]:   # Quelques chênes au bord...
 		Decor.poser(self, "chene", c, 0)
@@ -75,7 +78,7 @@ func _poser_decors_et_cadeaux() -> void:
 	ObjetAuSol.poser_objet(self, "potion_soin", Vector2i(17, 13), "comp_potion")   # Aimé (♥).
 	var panneau := Decor.poser(self, "panneau", Vector2i(5, 13), 1)    # Panneau explicatif.
 	panneau.name = "PanneauCompagnons"
-	panneau.texte_perso = "COMPAGNONS (essai) : Lysa te suit à 1-2 cases et contourne les obstacles.\nAppuie sur E devant elle : Parler, Donner un objet (♥ ou 💢), Attends ici / Suis-moi.\n² puis essai 1 : éloigne Lysa · essai 2 : cadeaux dans le sac · essai 3 : blesser/soigner · R : réinitialiser."   # Texte mis à jour avec la commande essai.
+	panneau.texte_perso = "COMPAGNONS (essai) : Lysa te suit à 2-3 cases et te laisse passer. Arrête-toi : elle vient près de toi, regarde autour, puis s'assoit.\nAppuie sur E devant elle : Parler, Donner un objet (♥ ou 💢), Attends ici / Suis-moi.\n² puis essai 1 : éloigne Lysa · essai 2 : cadeaux dans le sac · essai 3 : blesser/soigner · R : réinitialiser."   # Texte mis à jour avec la commande essai.
 
 
 # Pose Lysa dans la carte.

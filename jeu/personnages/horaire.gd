@@ -59,9 +59,12 @@ static func entre_dedans(action: String) -> bool:
 # On utilise AStarGrid2D : l'outil de Godot qui trouve le plus court chemin sur une grille.
 #   - qui            : celui qui marche (sa propre case ne le bloque pas) ;
 #   - eviter_les_gens : faux = on ne compte que les murs et objets (les gens finiront par bouger).
-static func chemin(zone: Zone, depart: Vector2i, arrivee: Vector2i, qui: Node, eviter_les_gens := true) -> Array[Vector2i]:
+# « autour » : ne chercher que dans ce rectangle (vide = toute la carte).
+static func chemin(zone: Zone, depart: Vector2i, arrivee: Vector2i, qui: Node, eviter_les_gens := true, autour := Rect2i()) -> Array[Vector2i]:
 	var directions: Array[Vector2i] = []                   # Le résultat.
 	var bords := zone.bords_en_cases()                     # La carte, en cases.
+	if autour.has_area():                                  # Une partie de la carte seulement.
+		bords = bords.intersection(autour)
 	if depart == arrivee or not bords.has_point(arrivee) or not bords.has_point(depart):
 		return directions                                  # Déjà arrivé, ou hors de la carte.
 	var grille := AStarGrid2D.new()                        # L'outil de recherche de chemin.

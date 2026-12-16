@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **16/12 11 h 02** : ✅ **Lysa qui suit le héros, plus naturelle** : elle marche librement à 2 ou 3 cases, un peu de côté, laisse passer le héros, et à l'arrêt vient à côté de lui, regarde autour, réagit et s'assoit (bac à sable compagnons) [à tester]
+  **Ensuite** : étape 1 = combat à deux avec Lysa (accord donné 15/12), au bac à sable compagnons. Étape 2 = objets en combat (#42), dès qu'Issouf a choisi sur le site. Attend Issouf : essayer Lysa ; #42 ; vérifier #39, #41, #31, #23, #14, #18 ; les 6 rêves ; la liste des versions
+
 - **16/12 10 h 44** : ✅ **Petites corrections du 16/12** : #39 : plus de peau visible à travers les habits en poussant ou en portant ; #41 : la liste des attaques se parcourt avec Z et S ; #42 : images à choisir sur le site des choix [à tester] (en 🔍 : #39 #41)
   **Ensuite** : étape 1 = Lysa qui suit le héros (accord donné), puis étape 2 = combat à deux (accord donné). #42 (étape 3) : codé dès qu'Issouf a choisi (site des choix, objets_combat). Attend Issouf : #42 ; vérifier #39, #41, #31, #23, #14, #18 ; les 6 rêves ; la liste des versions
 

@@ -1,4 +1,4 @@
-# fabriquer_planches_pnj.gd : fabrique les planches de marche complètes (walk/) de Jin A et Lysa C.
+# fabriquer_planches_pnj.gd : fabrique les planches complètes de Jin A et Lysa C : marcher (walk/) et, si elle existe, assis (sit/).
 # Reprend la même recoloration que fabriquer_sept_ab.gd et fabriquer_personnages.gd sur toute la planche 9x4.
 # Lancer en headless : godot --headless --path . --script outils/choix_personnages/fabriquer_planches_pnj.gd
 
@@ -8,6 +8,7 @@ const Catalogue := preload("res://jeu/personnages/catalogue_apparence.gd")		# Pa
 const DOSSIER_CREATEUR := "res://assets/graphismes/lpc/personnages/createur/"	# Calques du créateur de personnage.
 const DOSSIER_COMPLEMENTS := "res://assets/graphismes/lpc/packs_personnages/ulpc_complements/"	# Calques complémentaires.
 const DOSSIER_PNJ := "res://assets/graphismes/lpc/personnages/pnj/"				# Racine des dossiers d'apparence PNJ.
+const ANIMATIONS: Array[String] = ["walk", "sit"]								# Marcher, et assis par terre.
 const TOLERANCE := 0.035														# Même tolérance que palette.gdshader.
 
 
@@ -17,20 +18,25 @@ func _init() -> void:
 	var recettes: Dictionary = _recettes()										# Recettes des PNJ à fabriquer.
 	for nom_pnj: String in recettes:											# Pour chaque personnage (jin, lysa) :
 		var calques: Array = recettes[nom_pnj]									# Liste des calques de ce personnage.
-		if not _fabriquer_pnj(nom_pnj, calques):								# Génère les planches dans pnj/<nom>/standard/walk/.
-			succes = false														# Enregistre un échec éventuel.
+		for animation: String in ANIMATIONS:									# Une planche par animation.
+			if not _fabriquer_pnj(nom_pnj, calques, animation):					# Génère les planches dans pnj/<nom>/standard/<animation>/.
+				succes = false													# Enregistre un échec éventuel.
 	quit(0 if succes else 1)													# Quitte avec le code de retour adapté.
 
 
-# Fabrique et enregistre toutes les planches de marche d'un PNJ dans standard/walk/.
-func _fabriquer_pnj(nom_pnj: String, calques: Array) -> bool:
-	var dossier_sortie: String = ProjectSettings.globalize_path(DOSSIER_PNJ + nom_pnj + "/standard/walk/")	# Dossier disque cible.
+# Fabrique et enregistre toutes les planches d'une animation d'un PNJ dans standard/<animation>/.
+func _fabriquer_pnj(nom_pnj: String, calques: Array, animation: String) -> bool:
+	if animation != "walk" and not _a_l_animation(calques, animation):			# Son corps n'a pas cette animation :
+		return true																# rien à fabriquer.
+	var dossier_sortie: String = ProjectSettings.globalize_path(DOSSIER_PNJ + nom_pnj + "/standard/" + animation + "/")	# Dossier disque cible.
 	var err_dir: Error = DirAccess.make_dir_recursive_absolute(dossier_sortie)	# Crée l'arborescence si elle manque.
 	if err_dir != OK:															# Échec de création du dossier :
 		push_error("Impossible de créer le dossier : " + dossier_sortie)		# signale l'erreur clairement.
 		return false															# interrompt ce PNJ.
 	for entree: Dictionary in calques:											# Pour chaque calque de la recette :
-		var chemin_res: String = entree["chemin"]								# Chemin res:// du fichier walk.png source.
+		var chemin_res: String = entree["chemin"].replace("/walk.png", "/" + animation + ".png")	# Chemin res:// de la planche source.
+		if animation != "walk" and not FileAccess.file_exists(chemin_res):		# Habit sans cette animation (cape et carquois, assis) :
+			continue															# il n'est pas dessiné.
 		var reglage: Dictionary = entree.get("couleurs", {})					# Réglage couleur optionnel du calque.
 		var nom_sortie: String = entree["sortie"]								# Nom du fichier PNG numéroté en sortie.
 		var planche: Image = _charger_et_recolorer(chemin_res, reglage)			# Charge et recolore la planche complète.
@@ -41,11 +47,19 @@ func _fabriquer_pnj(nom_pnj: String, calques: Array) -> bool:
 		if err_save != OK:														# Si l'écriture a échoué :
 			push_error("Impossible d'écrire " + sortie)							# signale l'erreur.
 			return false														# retourne un échec.
-	print("OK : " + nom_pnj + "/standard/walk/ (" + str(calques.size()) + " calques)")	# Confirme la génération.
+	print("OK : " + nom_pnj + "/standard/" + animation + "/ (" + str(calques.size()) + " calques)")	# Confirme la génération.
 	return true																	# Tout s'est bien passé.
 
 
-# Charge une planche walk.png complète et applique sa recoloration sur tous les pixels.
+# Vrai si le corps de ce PNJ existe dans cette animation.
+func _a_l_animation(calques: Array, animation: String) -> bool:
+	for entree: Dictionary in calques:											# Cherche son calque « body ».
+		if "body" in entree["sortie"]:											# Trouvé :
+			return FileAccess.file_exists(entree["chemin"].replace("/walk.png", "/" + animation + ".png"))	# a-t-il la planche ?
+	return false																# Pas de corps : non.
+
+
+# Charge une planche complète et applique sa recoloration sur tous les pixels.
 func _charger_et_recolorer(chemin_res: String, reglage: Dictionary) -> Image:
 	var chemin_reel: String = ProjectSettings.globalize_path(chemin_res)		# Convertit res:// en chemin disque.
 	var planche: Image = Image.load_from_file(chemin_reel)						# Charge la planche LPC complète.

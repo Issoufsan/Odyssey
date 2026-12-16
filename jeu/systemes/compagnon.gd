@@ -1,18 +1,30 @@
 # compagnon.gd : un COMPAGNON qui accompagne le héros sur la carte (essai : Lysa).
 # Ce qu'il sait faire :
-#   1. SUIVRE le héros (1 à 2 cases derrière lui), contourner les obstacles (AStarGrid2D) et s'arrêter avec lui ;
-#   2. REVENIR près du héros s'il est trop loin ou bloqué sans chemin ;
-#   3. MENU [E] : « Parler » (dialogues à choix + affinité), « Donner un objet » (réaction ♥ / 💢), « Attends ici » / « Suis-moi ».
+#   1. SUIVRE le héros LIBREMENT (choix B, 11/12) : à 2 ou 3 cases, un peu de côté, par son propre chemin. Il part avec un
+#      petit retard, marche à la vitesse du héros, court s'il est loin, et s'écarte quand le héros vient vers lui.
+#      (Idées prises à The Last of Us et Uncharted 4 : ne repartir que si le héros s'est VRAIMENT éloigné, sinon il tremble.)
+#   2. VIVRE à l'arrêt (choix C) : il vient à côté du héros, regarde autour de lui, réagit (animal, fleurs), puis s'assoit ;
+#   3. REVENIR près du héros s'il est trop loin ou bloqué sans chemin ;
+#   4. MENU [E] : « Parler » (dialogues à choix + affinité), « Donner un objet » (réaction ♥ / 💢), « Attends ici » / « Suis-moi ».
 
 class_name Compagnon
 extends Pnj
 
-const DISTANCE_SUIVI_MIN := 1                  # Distance voulue derrière le héros (en cases).
-const DISTANCE_SUIVI_MAX := 2                  # Distance maximale acceptable avant de se rapprocher.
+const DISTANCE_PROCHE := 2                     # Arrivé à cette distance du héros (en cases), il s'arrête.
+const DISTANCE_LIBRE := 3                      # Il ne repart que si le héros est PLUS loin que ça (sinon il tremblerait à chaque pas).
+const DISTANCE_COURSE := 5                     # À partir de cette distance, il court pour rattraper.
+const DELAI_DEPART := 0.15                     # Secondes avant de réagir quand le héros s'éloigne (on ne part pas au même instant).
+const DELAI_A_COTE := 0.8                      # Le héros est arrêté depuis ce temps : il vient à côté de lui.
+const DELAI_ASSIS := 14.0                      # Le héros est arrêté depuis ce temps : il s'assoit.
+const DELAI_POUSSE := 0.25                     # Le héros pousse contre lui depuis ce temps : il s'écarte.
+const REPOS_REACTION := 20.0                   # Secondes au moins entre deux réactions (animal, fleurs).
+const COLONNE_ASSIS := 1                       # L'image « assis par terre » de la planche LPC « sit ».
 const DISTANCE_TROP_LOIN := 10                 # Au-delà de cette distance (cases), le compagnon rejoint le héros.
+const MARGE_CHEMIN := 8                        # Cases fouillées autour de lui pour trouver un chemin.
 const DELAI_BLOQUE := 1.0                      # Secondes bloqué sans passage avant de rejoindre le héros.
 const VITESSE_SUIVI := Heros.VITESSE_MARCHE    # Vitesse normale (égale à la marche du héros).
 const VITESSE_RATTRAPAGE := Heros.VITESSE_COURSE   # Vitesse de rattrapage quand il est loin ou que le héros court.
+const VITESSE_PRESSEE := VITESSE_SUIVI * 1.35  # Le pas pressé, entre les deux.
 const PV_DEPART := 60                          # Points de vie de départ du compagnon (3 cœurs = 60 PV).
 
 # Objets du catalogue que Lysa apprécie (♥, +1 affinité) et sa réplique de remerciement.
@@ -55,8 +67,15 @@ const OBJETS_EXCLUS := ["pieces", "gourde", "tunique", "carnet_arpenteur", "insi
 var pv := PV_DEPART                            # Points de vie actuels du compagnon sur la carte.
 var barre_vie: BarreVieCarte = null            # Petite barre de vie au-dessus de la tête (visible seulement si blessé).
 var en_attente := false                        # Vrai quand le compagnon garde sa position (« Attends ici »).
-var _veut_suivre := false                      # Vrai quand il doit se rapprocher ou se replacer derrière le héros.
-var _derniere_case_heros := Vector2i(-999, -999)   # Dernière case connue du héros (pour repérer ses déplacements).
+var assis := false                             # Vrai quand il est assis (le héros ne bouge plus depuis un moment).
+var _en_route := false                         # Vrai quand il marche vers sa place.
+var _a_cote := false                           # Vrai quand il a rejoint sa place à côté du héros, pendant cet arrêt.
+var _reaction := 0.0                           # Temps depuis que le héros est trop loin (voir DELAI_DEPART).
+var _repos := 0.0                              # Temps depuis que le héros est arrêté.
+var _pousse := 0.0                             # Temps depuis que le héros pousse contre lui.
+var _avant_regard := 1.5                       # Secondes avant de regarder ailleurs, à l'arrêt.
+var _avant_reaction := 3.0                     # Secondes avant de pouvoir réagir à ce qui est près.
+var _direction_heros := Vector2i.DOWN          # La direction du dernier vrai pas du héros.
 var _dernier_but := Vector2i(-999, -999)       # Dernière case visée par la recherche de chemin.
 var _temps_bloque := 0.0                       # Temps passé bloqué sans chemin libre.
 var _heros_interlocuteur: Personnage = null    # Le héros en cours de discussion.
@@ -98,23 +117,20 @@ func _continuer() -> bool:
 	var heros := _heros_ici()                  # Le héros sur la même carte.
 	if heros == null:                          # Pas de héros :
 		return false                           #   on s'arrête.
-	var dist := _distance_cases(case, heros.case)   # Distance actuelle en cases.
-	if dist > DISTANCE_TROP_LOIN:              # Trop loin :
+	if _distance_cases(case, heros.case) > DISTANCE_TROP_LOIN:   # Trop loin :
 		_rejoindre_heros(heros)                #   revient tout de suite près de lui.
 		return false                           #   (pas de pas supplémentaire).
-	var cible := _case_cible(heros)            # La case voulue derrière le héros.
-	if case == cible or (not _veut_suivre and dist <= DISTANCE_SUIVI_MAX):
-		_veut_suivre = false                   # Arrivé à bonne distance :
-		chemin.clear()                         #   vide le chemin restant,
-		_se_tourner_vers(heros)                #   regarde le héros,
-		return false                           #   et s'arrête.
-	return _avancer_vers_cible(heros, cible)   # Enchaîne le pas suivant sans pause.
+	var cible := _destination(heros)           # Où veut-il être, maintenant ?
+	if case == cible:                          # Il y est :
+		_arriver(heros)                        #   il s'arrête.
+		return false
+	return _avancer_vers_cible(heros, cible)   # Sinon, il enchaîne le pas suivant sans pause.
 
 
 # Met le compagnon en attente sur place.
 func attendre() -> void:
 	en_attente = true                          # Passe en mode attente.
-	_veut_suivre = false                       # Ne cherche plus à suivre.
+	_en_route = false                          # Ne cherche plus à suivre.
 	_temps_bloque = 0.0                        # Réinitialise le compteur de blocage.
 	chemin.clear()                             # Oublie le chemin en cours.
 
@@ -122,7 +138,7 @@ func attendre() -> void:
 # Demande au compagnon de reprendre le suivi du héros.
 func suivre() -> void:
 	en_attente = false                         # Quitte le mode attente.
-	_veut_suivre = true                        # Reprend la marche vers le héros.
+	_a_cote = false                            # Il reviendra à côté du héros.
 	_temps_bloque = 0.0                        # Réinitialise le compteur de blocage.
 
 
@@ -159,6 +175,7 @@ func _maj_barre_vie() -> void:
 # Ouvre le menu du compagnon quand le héros appuie sur E devant lui.
 func parler(heros: Personnage) -> void:
 	nom_affiche = nom_compagnon                # Assure le bon nom avant l'ouverture du menu.
+	_se_lever()                                # On ne parle pas assis par terre.
 	super.parler(heros)                        # Arrête le compagnon et le tourne vers le héros.
 	_heros_interlocuteur = heros               # Mémorise l'interlocuteur pour les sous-menus.
 	var monde := _monde()                      # Le monde (pour la boîte de dialogue).
@@ -218,54 +235,88 @@ func recevoir_cadeau(id_objet: String) -> Dictionary:
 # ------------------------------------------------------------------ LOGIQUE DE SUIVI
 
 
-# Pilote le suivi du héros : avance, contourne, s'arrête ou téléporte si trop loin / bloqué.
+# Pilote le suivi : partir, marcher, s'arrêter, s'écarter, ou vivre à l'arrêt.
 func _suivre_heros(delta: float, heros: Personnage) -> void:
-	var dist := _distance_cases(case, heros.case)   # Distance en cases jusqu'au héros.
-	if _derniere_case_heros == Vector2i(-999, -999):
-		_derniere_case_heros = heros.case      # Première mesure : retient la case de départ.
-		_veut_suivre = dist > DISTANCE_SUIVI_MAX
-	elif heros.case != _derniere_case_heros:   # Le héros vient de changer de case :
-		_derniere_case_heros = heros.case      #   mémorise sa nouvelle case,
-		_veut_suivre = true                    #   et active le suivi.
-	if dist > DISTANCE_SUIVI_MAX:              # Trop écartée (même si le héros est immobile) :
-		_veut_suivre = true                    #   se rapproche de lui.
-	if dist > DISTANCE_TROP_LOIN and not en_mouvement:
-		_rejoindre_heros(heros)                # Distance excessive : revient aussitôt près de lui.
-		return
-	if en_mouvement:                           # Un pas est déjà en cours :
-		_temps_bloque = 0.0                    #   pas bloquée, on laisse le pas finir.
-		return
-	if not _veut_suivre and dist <= DISTANCE_SUIVI_MAX:
-		_temps_bloque = 0.0                    # Déjà à portée et héros immobile :
-		if not heros.en_mouvement:             #   reste tranquille et regarde le héros.
-			_se_tourner_vers(heros)
-		return
-	var cible := _case_cible(heros)            # La meilleure case derrière le héros.
-	if case == cible:                          # Déjà sur la bonne case :
-		_veut_suivre = false                   #   suivi terminé pour l'instant,
+	if heros.en_mouvement:                     # Le héros marche :
+		_repos = 0.0                           #   l'arrêt est fini,
+		_a_cote = false
+		_direction_heros = heros.case_visee - heros.case
+		_se_lever()                            #   il se lève s'il était assis.
+	else:
+		_repos += delta                        # Le héros est arrêté depuis un peu plus longtemps.
+	var dist := _distance_cases(case, heros.case)
+	if en_mouvement:                           # Un pas est déjà en cours : on le laisse finir.
 		_temps_bloque = 0.0
-		chemin.clear()
-		_se_tourner_vers(heros)                #   regarde le héros.
 		return
-	if _avancer_vers_cible(heros, cible):      # Un pas a commencé :
-		_temps_bloque = 0.0                    #   tout va bien.
+	if dist > DISTANCE_TROP_LOIN:              # Beaucoup trop loin : il revient aussitôt près du héros.
+		_rejoindre_heros(heros)
 		return
-	_temps_bloque += delta                     # Impossible d'avancer (obstacle ou mur complet) :
-	if _temps_bloque >= DELAI_BLOQUE:          # Bloquée trop longtemps :
-		_rejoindre_heros(heros)                #   revient directement sur une case libre près de lui.
+	if _gene_le_heros(delta, heros) and _s_ecarter(heros):   # Le héros arrive sur lui : il laisse le passage.
+		return
+	if not _en_route:
+		_reaction = _reaction + delta if _distance_cases(case, heros.case_visee if heros.en_mouvement else heros.case) > DISTANCE_LIBRE else 0.0
+		if _reaction < DELAI_DEPART and (_repos < DELAI_A_COTE or _a_cote):   # Assez près : il reste là.
+			if _a_cote:
+				_vivre_a_l_arret(delta, heros)
+			return
+		_en_route = true                       # Il se met en marche.
+		_a_cote = false                        # (Le héros a pu changer de place d'un coup : il le rejoint.)
+	var cible := _destination(heros)
+	if case == cible:                          # Arrivé.
+		_arriver(heros)
+		return
+	if _avancer_vers_cible(heros, cible):      # Un pas a commencé : tout va bien.
+		_temps_bloque = 0.0
+		return
+	if dist <= DISTANCE_LIBRE:                 # Pas de chemin, mais déjà tout près : cette place ira très bien.
+		_arriver(heros)
+		return
+	_temps_bloque += delta                     # Vraiment bloqué (mur complet) :
+	if _temps_bloque >= DELAI_BLOQUE:          #   après un moment, il revient directement près du héros.
+		_rejoindre_heros(heros)
+
+
+# Il s'arrête à sa place. À côté du héros arrêté, il le regarde ; en chemin, il garde sa direction.
+func _arriver(heros: Personnage) -> void:
+	_en_route = false
+	_reaction = 0.0
+	_temps_bloque = 0.0
+	chemin.clear()
+	if _repos >= DELAI_A_COTE:
+		_a_cote = true
+		_se_tourner_vers(heros)
+		_avant_regard = randf_range(1.5, 3.0)
+
+
+# La case où il veut être maintenant (sa propre case s'il est bien placé).
+func _destination(heros: Personnage) -> Vector2i:
+	if _repos >= DELAI_A_COTE:                 # Le héros s'est arrêté : à côté de lui.
+		return case if _a_cote else _case_a_cote(heros)
+	var assez_pres := DISTANCE_PROCHE - 1 if heros.en_mouvement else DISTANCE_PROCHE   # (Il marche encore : on ne s'arrête que tout près.)
+	if _distance_cases(case, heros.case) <= assez_pres:
+		return case
+	return _case_cible(heros)                  # En marche : 2 ou 3 cases derrière, un peu de côté.
 
 
 # Calcule le chemin si besoin et tente le prochain pas vers « cible ».
 func _avancer_vers_cible(heros: Personnage, cible: Vector2i) -> bool:
-	var dist := _distance_cases(case, heros.case)   # Distance au héros pour ajuster la vitesse.
-	vitesse = VITESSE_RATTRAPAGE if (dist > DISTANCE_SUIVI_MAX or heros_court(heros)) else VITESSE_SUIVI
+	var dist := _distance_cases(case, heros.case)   # Sa vitesse suit celle du héros ; il court s'il est loin.
+	vitesse = VITESSE_RATTRAPAGE if dist >= DISTANCE_COURSE or heros_court(heros) else VITESSE_SUIVI
+	if dist == DISTANCE_COURSE - 1 and vitesse == VITESSE_SUIVI:   # Un peu loin : il presse le pas, sans courir.
+		vitesse = VITESSE_PRESSEE
+	if dist >= DISTANCE_COURSE and heros_court(heros):   # Le héros court et il est déjà loin : un peu plus vite que lui.
+		vitesse = VITESSE_RATTRAPAGE * 1.15
 	if chemin.is_empty() or cible != _dernier_but:
 		_dernier_but = cible                   # Mémorise la destination demandée.
-		chemin = Horaire.chemin(zone, case, cible, self, true)   # Contourne obstacles et gens.
+		chemin = _chemin_vers(case, cible, true)   # Contourne obstacles et gens.
 		if chemin.is_empty():                  # Chemin barré par quelqu'un :
-			chemin = Horaire.chemin(zone, case, cible, self, false)  #   essaie en comptant sur le passage.
+			chemin = _chemin_vers(case, cible, false)  #   essaie en comptant sur le passage.
 	if chemin.is_empty():                      # Aucun chemin disponible :
-		return false                           #   bloquée.
+		return false                           #   bloqué.
+	var cote := _pas_de_cote(heros, cible)     # En file derrière le héros : il se décale d'abord (sinon, « petit train »).
+	if cote != Vector2i.ZERO and tenter_pas(cote):
+		chemin.clear()                         # (Le chemin repart de sa nouvelle case.)
+		return true
 	var dir: Vector2i = chemin.pop_front()     # Prochaine direction à prendre.
 	if tenter_pas(dir):                        # Tente ce pas :
 		return true                            #   réussi.
@@ -273,30 +324,201 @@ func _avancer_vers_cible(heros: Personnage, cible: Vector2i) -> bool:
 	return false
 
 
-# Choisit la meilleure case libre autour du héros : 1 case derrière, puis 2 cases derrière, puis à côté.
+# Le chemin de « depart » à « cible », cherché seulement autour d'eux : sur une grande carte, tout fouiller à chaque pas
+# ferait ralentir le jeu. (Un détour plus long que ça : il rejoint le héros, voir DELAI_BLOQUE.)
+func _chemin_vers(depart: Vector2i, cible: Vector2i, eviter_les_gens: bool) -> Array[Vector2i]:
+	var autour := Rect2i(depart, Vector2i.ONE).merge(Rect2i(cible, Vector2i.ONE)).grow(MARGE_CHEMIN)
+	return Horaire.chemin(zone, depart, cible, self, eviter_les_gens, autour)
+
+
+# Le pas de côté à faire tout de suite pour aller vers « cible » (ZERO s'il n'y en a pas, ou s'il rallonge le chemin).
+func _pas_de_cote(heros: Personnage, cible: Vector2i) -> Vector2i:
+	if not heros.en_mouvement:                 # Seulement pendant que le héros marche.
+		return Vector2i.ZERO
+	var vers := cible - case
+	var cote := Vector2i(signi(vers.x), 0) if _direction_heros.x == 0 else Vector2i(0, signi(vers.y))   # En travers de la marche du héros.
+	if cote == Vector2i.ZERO or not zone.est_libre(case + cote, self):
+		return Vector2i.ZERO
+	if case + cote != cible and _chemin_vers(case + cote, cible, true).size() != chemin.size() - 1:
+		return Vector2i.ZERO                   # Ce pas ferait un détour.
+	return cote
+
+
+# En marche : la case libre la plus proche de LUI, à 2 ou 3 cases du héros, jamais devant.
+# Il coupe donc les virages, et évite la file bien droite (« petit train »).
 func _case_cible(heros: Personnage) -> Vector2i:
+	var base := heros.case                     # D'où l'on compte : le héros...
+	if heros.en_mouvement:
+		base = heros.case_visee + _direction_heros   # ... ou là où il va : il marche avec lui au lieu de s'arrêter à chaque pas.
+	var mieux := Vector2i(-999, -999)          # La meilleure case trouvée...
+	var cout_mieux := INF                      # ... et son coût.
+	for y in range(-DISTANCE_LIBRE, DISTANCE_LIBRE + 1):
+		for x in range(-DISTANCE_LIBRE, DISTANCE_LIBRE + 1):
+			var ecart := Vector2i(x, y)        # La place par rapport au héros.
+			var loin := absi(x) + absi(y)
+			var devant := ecart.x * _direction_heros.x + ecart.y * _direction_heros.y   # Plus de 0 : devant lui.
+			if loin < DISTANCE_PROCHE or loin > DISTANCE_LIBRE or devant > 0 or not _place_possible(base + ecart):
+				continue
+			var cout := float(_distance_cases(case, base + ecart))
+			if loin == -devant:                # Juste derrière, en file : moins naturel.
+				cout += 2.5
+			if cout < cout_mieux:
+				cout_mieux = cout
+				mieux = base + ecart
+	return mieux if cout_mieux < INF else Horaire.case_libre_pres_de(zone, heros.case - _direction_heros, self)
+
+
+# À l'arrêt : à gauche ou à droite du héros SUR L'ÉCRAN (au-dessus ou au-dessous, l'un cacherait l'autre), jamais devant lui
+# si possible ; sinon en biais, puis les places qui restent.
+func _case_a_cote(heros: Personnage) -> Vector2i:
 	var dir := heros.regard if heros.regard != Vector2i.ZERO else Vector2i.DOWN
-	var perp := Vector2i(-dir.y, dir.x)        # Direction perpendiculaire (droite/gauche du héros).
-	var candidates: Array[Vector2i] = [        # Ordre de préférence des places :
-		heros.case - dir,                      #   1. juste 1 case derrière le héros,
-		heros.case - dir * 2,                  #   2. 2 cases derrière le héros,
-		heros.case + perp,                     #   3. sur un flanc (1 case),
-		heros.case - perp,                     #   4. sur l'autre flanc (1 case),
-		heros.case - dir + perp,               #   5. en diagonale arrière (1),
-		heros.case - dir - perp,               #   6. en diagonale arrière (2),
-		heros.case + dir,                      #   7. devant lui en dernier recours.
-	]
-	for c in candidates:                       # Retient la première case praticable.
-		if zone.est_libre(c, self):
-			return c
-	return Horaire.case_libre_pres_de(zone, heros.case - dir, self)   # Secours plus large.
+	var cote := Vector2i(-dir.y, dir.x)        # Un des deux côtés du héros...
+	if _distance_cases(case, heros.case - cote) < _distance_cases(case, heros.case + cote):
+		cote = -cote                           # ... le plus proche de lui.
+	var places := [cote, -cote, cote - dir, -cote - dir, -dir, dir]   # Il regarde en haut ou en bas : ses deux côtés d'abord.
+	if dir.x != 0:                             # Il regarde à gauche ou à droite : son dos d'abord.
+		places = [-dir, cote - dir, -cote - dir, cote, -cote, dir]
+	for ecart: Vector2i in places:
+		if _place_possible(heros.case + ecart):
+			return heros.case + ecart
+	return case                                # Aucune place : il reste où il est.
 
 
-# Téléporte proprement le compagnon sur une case libre près du héros (trop loin ou bloqué).
+# Une place où il peut s'arrêter : libre, et pas sur une sortie de la carte.
+func _place_possible(c: Vector2i) -> bool:
+	return zone.est_libre(c, self) and zone.sortie_a(c) == null
+
+
+# Vrai si le héros arrive sur lui en marchant, ou s'il pousse contre lui depuis un petit moment.
+func _gene_le_heros(delta: float, heros: Personnage) -> bool:
+	if heros.en_mouvement:                     # En marche : une ou deux cases devant le héros.
+		_pousse = 0.0
+		return case == heros.case_visee + _direction_heros or case == heros.case_visee + _direction_heros * 2
+	var pousse := heros.case + heros.regard == case and _touche_vers(heros.regard)
+	_pousse = _pousse + delta if pousse else 0.0
+	return _pousse >= DELAI_POUSSE
+
+
+# Vrai si le joueur appuie vers cette direction.
+static func _touche_vers(direction: Vector2i) -> bool:
+	var actions := {Vector2i.UP: "haut", Vector2i.DOWN: "bas", Vector2i.LEFT: "gauche", Vector2i.RIGHT: "droite"}
+	return actions.has(direction) and Input.is_action_pressed(actions[direction])
+
+
+# Fait un pas de côté (ou recule) pour laisser passer le héros. Dans un cul-de-sac, il passe derrière lui.
+func _s_ecarter(heros: Personnage) -> bool:
+	var dir := _direction_heros if heros.en_mouvement else heros.regard
+	var cote := Vector2i(-dir.y, dir.x)        # D'abord sur un côté, au hasard, puis l'autre, puis tout droit.
+	if randf() < 0.5:
+		cote = -cote
+	_se_lever()
+	_pousse = 0.0
+	vitesse = VITESSE_RATTRAPAGE               # Vite : le héros ne doit pas attendre.
+	for pas: Vector2i in [cote, -cote, dir]:
+		if zone.est_libre(case + pas, self) and tenter_pas(pas):
+			_en_route = false
+			chemin.clear()
+			return true
+	if not heros.en_mouvement and zone.est_libre(heros.case - dir, self):   # Coincé au fond d'un couloir :
+		_placer(heros.case - dir)              #   il se retrouve derrière le héros, qui peut avancer.
+		return true
+	return false
+
+
+# ------------------------------------------------------------------ LA VIE À L'ARRÊT
+
+
+# À côté du héros : il regarde autour de lui, réagit à ce qui est près, puis s'assoit.
+func _vivre_a_l_arret(delta: float, heros: Personnage) -> void:
+	if assis:                                  # Assis : il se repose.
+		return
+	if _repos >= DELAI_ASSIS and _peut_s_asseoir():
+		_s_asseoir()
+		return
+	_avant_reaction -= delta
+	if _avant_reaction <= 0.0:                 # Quelque chose d'intéressant tout près ?
+		_avant_reaction = 2.0                  # (Rien trouvé : il cherchera encore dans 2 secondes.)
+		if _reagir():
+			_avant_reaction = REPOS_REACTION
+			_avant_regard = 3.0                # Il regarde ça un moment.
+			return
+	_avant_regard -= delta
+	if _avant_regard > 0.0:
+		return
+	_avant_regard = randf_range(1.5, 3.5)
+	if randf() < 0.35:                         # De temps en temps, il regarde le héros...
+		_se_tourner_vers(heros)
+	else:                                      # ... sinon ailleurs.
+		_regarder([Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT].pick_random())
+
+
+# Réagit à un animal (« ! ») ou à des fleurs (« ♪ ») tout près : il se tourne vers eux, avec une petite bulle.
+func _reagir() -> bool:
+	if not Emotes.place_libre(self):           # Déjà trop de bulles à l'écran.
+		return false
+	for d in zone.get_children():
+		var fleurs: bool = d is Decor and str(d.type).begins_with("fleurs")
+		if not (d is Animal or fleurs) or not d.visible:
+			continue
+		var vers: Vector2 = d.position - position + (Vector2(16, -16) if fleurs else Vector2.ZERO)   # (Un décor est posé par le coin de sa case.)
+		if vers.length() > (3.5 if fleurs else 4.0) * TAILLE_CASE or vers.length() < 4.0:
+			continue
+		_regarder(Vector2i(signi(int(vers.x)), 0) if absf(vers.x) >= absf(vers.y) else Vector2i(0, signi(int(vers.y))))
+		emote("♪" if fleurs else "!")
+		return true
+	return false
+
+
+# Se tourne dans une direction, sans bouger.
+func _regarder(direction: Vector2i) -> void:
+	if direction == Vector2i.ZERO:
+		return
+	regard = direction
+	apparence.arreter(regard)
+
+
+# Vrai si ce personnage a sa planche « assis ».
+func _peut_s_asseoir() -> bool:
+	return dossier_apparence != "" and look == null and ResourceLoader.exists(dossier_apparence + "/sit/010 body.png")
+
+
+# S'assoit par terre (de face s'il tournait le dos).
+func _s_asseoir() -> void:
+	assis = true
+	if regard == Vector2i.UP:
+		regard = Vector2i.DOWN
+	apparence.charger(dossier_apparence, "sit")
+	apparence.arreter(regard)
+	apparence._afficher(COLONNE_ASSIS)
+
+
+# Se relève (sans effet s'il est debout).
+func _se_lever() -> void:
+	if not assis:
+		return
+	assis = false
+	apparence.charger(dossier_apparence)
+	apparence.arreter(regard)
+
+
+# Tout pas commence debout (même imposé par une scène).
+func tenter_pas(direction: Vector2i) -> bool:
+	_se_lever()
+	return super(direction)
+
+
+# Ramène le compagnon près du héros (trop loin ou bloqué) : il apparaît en fondu.
 func _rejoindre_heros(heros: Personnage) -> void:
-	var dest := _case_cible(heros)             # Cherche une case libre juste à côté du héros.
+	var dest := _case_cible(heros)             # Une place libre, 2 ou 3 cases derrière le héros.
 	if not zone.est_libre(dest, self):         # Aucune case libre trouvée :
 		return                                 #   on évite d'écraser un obstacle.
+	_placer(dest)
+	_se_tourner_vers(heros)
+
+
+# Le pose directement sur une case libre, en fondu.
+func _placer(dest: Vector2i) -> void:
+	_se_lever()
 	zone.liberer(case, self)                   # Libère l'ancienne case...
 	zone.liberer(case_visee, self)             # ... et la case éventuellement réservée.
 	en_mouvement = false                       # Interrompt un éventuel pas en cours.
@@ -306,9 +528,11 @@ func _rejoindre_heros(heros: Personnage) -> void:
 	case_visee = dest
 	position = centre(dest)
 	zone.occuper(dest, self)                   # Réserve la case d'arrivée.
-	_veut_suivre = false                       # Il est revenu près du héros.
-	_temps_bloque = 0.0                        # Réinitialise le compteur de blocage.
-	_se_tourner_vers(heros)                    # Se tourne vers le héros.
+	_en_route = false
+	_reaction = 0.0
+	_temps_bloque = 0.0
+	modulate.a = 0.0                           # Il apparaît doucement (pas d'un coup).
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.3)
 
 
 # Distance de grille (Manhattan) entre deux cases.

@@ -19,6 +19,10 @@ DEPOT = "https://raw.githubusercontent.com/LiberatedPixelCup/Universal-LPC-Sprit
 RACINE = os.path.join(os.path.dirname(__file__), "..")                     # La racine du projet.
 DESTINATION = os.path.join(RACINE, "assets/graphismes/lpc/personnages/createur")   # Où ranger les images.
 ANIMATIONS = ["walk", "slash", "hurt"]   # Les animations à télécharger : marche (carte), coup d'épée et blessure (combat).
+# La pose « assis par terre » (sit), seulement pour les habits de Lysa (16/12 ; sa cape et son carquois n'existent pas assis).
+ASSIS = ["shadow/adult", "body/bodies/female", "legs/leggings/thin", "feet/boots/rimmed/thin",
+         "torso/clothes/longsleeve/longsleeve/female", "torso/armour/leather/female", "head/heads/human/female",
+         "head/faces/female/neutral", "eyes/eyebrows/thin/adult", "hat/cloth/hood/adult"]
 CORPS = ["male", "female"]       # Les deux corps proposés (masculin, féminin).
 
 # Les fiches à télécharger : (chemin de la fiche dans sheet_definitions/, variante de couleur ou None).
@@ -112,6 +116,8 @@ def main():
                 a_telecharger.append((adresse, local))
         for c in fiche.get("credits", []):                    # Les crédits de cette fiche.
             credits[c["file"]] = c
+    for dossier in ASSIS:                                     # Les planches « assis » de Lysa.
+        a_telecharger.append(("spritesheets/" + dossier + "/sit.png", os.path.join(DESTINATION, dossier, "sit.png")))
     # Téléchargement (8 à la fois).
     def telecharger(paire):
         adresse, local = paire
