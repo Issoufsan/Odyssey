@@ -1,5 +1,9 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **17/12 00 h 35** : ✅ **Compagnons : ils suivent le héros** : Sept et Jin rejoignent Lysa au bac à sable Compagnons, avec leurs dialogues ; 2 compagnons suivent en même temps, le troisième attend ; leur vie et « Attends ici » sont gardés en changeant de carte ou en rechargeant
+  **Ensuite** : étape 1 = « L'atelier : qualité, remarques et objets proposés » (demander l'accord, maquettes d'abord). Maîtrise des armes décidée pour la v0.2 (DECISIONS du 17/12).
+  **Attend Issouf** : l'insigne de maîtrise A, B ou C (site des choix) ; l'objet de Sept ; essayer le bac à sable Compagnons ; vérifier #52 à #61 ; renommer « projects » en « Projects » ; les 6 rêves ; la liste des versions.
+
 - **16/12 22 h 53** : ✅ **Corrections du sac** : comparer un objet : « Défense 5 → 9 » en vert ou en rouge ; la fiche dit pourquoi un compagnon refuse une arme ; vraies images du pantalon et de l'épée en bois ; seule l'arme portée se voit, avec le réglage « Arme en marchant » ; M ouvre la carte sur un clavier français ; plus de carré jaune sur la carte (en 🔍 : #56 #57 #58 #59 #60 #61)
   **Ensuite** : étape 1 = « Compagnons : ils suivent le héros » (accord donné 16/12) : Sept et Jin au bac à sable Compagnons, deux compagnons qui suivent en même temps, vie et « Attends ici » gardés. Combat à trois, interactions et attaques de Lysa (Flèches jumelles, Flèches ardentes) = v0.2
 

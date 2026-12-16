@@ -2011,7 +2011,7 @@ EN_PREPARATION = []
 THEMES = [
     ("🌐 Les sites", ("atelier", "route_v3", "route_v2", "route")),
     ("⚔️ Combat et ennemis", ("objets_combat2", "objets_combat", "victoire", "combat_v4", "combat_v3", "combat_v2", "ennemis", "combat_ecran", "combat_fond", "combat")),
-    ("🎒 Menus et écrans", ("onglet_heros", "esprit_icone", "sac_icones2", "menu_heros", "menu_equipe", "menus_style3", "sac_icones", "sac_force", "menus_style2", "sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
+    ("🎒 Menus et écrans", ("insigne_maitrise", "onglet_heros", "esprit_icone", "sac_icones2", "menu_heros", "menu_equipe", "menus_style3", "sac_icones", "sac_force", "menus_style2", "sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
     ("🏘️ Monde et villages", ("tas_caisses", "valcreux_plan", "ponts", "place_village", "villages", "dormir")),
     ("🎭 Personnages et histoire", ("ouverture", "compagnon", "personnages", "icones_jeu")),
     ("🔊 Sons et idées pour plus tard", ("sons_pnj", "sons_fatigue", "plus_tard")),
@@ -2037,7 +2037,8 @@ def pages() -> list:
     import choix_victoire_1612                                           # La fenêtre de victoire (16/12, 3 maquettes).
     import choix_menus_1612                                              # Les onglets Héros et Équipe du grand menu (16/12).
     import choix_menus_1612b                                             # L'onglet Héros réuni, l'Esprit, les objets en combat (16/12, soir).
-    liste = choix_menus_1612b.pages() + choix_atelier_1612.pages() + choix_victoire_1612.pages() + choix_menus_1612.pages() + choix_route_1412.pages() + choix_maquettes_1512.pages() + choix_maquettes_1412b.pages() + choix_maquettes_1412.pages() + _pages_brut()
+    import choix_insigne_1612                                            # L'insigne de maîtrise d'une arme (16/12, A/B/C).
+    liste = choix_insigne_1612.pages() + choix_menus_1612b.pages() + choix_atelier_1612.pages() + choix_victoire_1612.pages() + choix_menus_1612.pages() + choix_route_1412.pages() + choix_maquettes_1512.pages() + choix_maquettes_1412b.pages() + choix_maquettes_1412.pages() + _pages_brut()
     for p in liste:
         if p["id"] in CHOISIS_10_12 and p.get("choisir"):
             lettres, phrase = CHOISIS_10_12[p["id"]]
@@ -2336,6 +2337,8 @@ def fabriquer() -> None:
     choix_menus_1612.images()                                            # Les onglets Héros et Équipe.
     import choix_menus_1612b
     choix_menus_1612b.images()                                           # L'onglet Héros réuni et l'icône de l'Esprit.
+    import choix_insigne_1612
+    choix_insigne_1612.images()                                          # L'épée et les médailles de maîtrise.
     choix_maquettes_1412b.images()                                       # Les plans du village et les ponts (2e série).
     (IMAGES / "combats").mkdir(exist_ok=True)
     for f in (RACINE / "captures" / "combats").glob("*.png"):   # Les vraies captures des combats (outils/captures/combats.tscn).

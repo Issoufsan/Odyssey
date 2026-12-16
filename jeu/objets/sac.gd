@@ -136,7 +136,8 @@ static func vers_donnees() -> Dictionary:
 		coffres[cle] = (rangements[cle] as Inventaire).vers_donnees()
 	return {"sac": contenu.vers_donnees(), "pieces": EtatHeros.pieces, "ramasses": ramasses.duplicate(), "rangements": coffres,
 		"equipement": Equipement.vers_donnees(), "barre": BarreRapide.vers_donnees(),   # Ce que le héros porte, sa barre rapide,
-		"equipement_autres": Equipement.autres_vers_donnees(), "chef": Equipe.chef}                  # ce que portent les compagnons, et le chef.
+		"equipement_autres": Equipement.autres_vers_donnees(), "chef": Equipe.chef,   # ce que portent les compagnons, le chef,
+		"compagnons": Equipe.etats.duplicate(true)}                  # et la vie des compagnons (avec ceux qui attendent).
 
 
 # Recharge tout depuis des données simples.
@@ -145,6 +146,7 @@ static func depuis_donnees(d: Dictionary) -> void:
 	Equipement.depuis_donnees(d.get("equipement", []))          # Ce que le héros porte (rien dans une vieille partie).
 	Equipement.autres_depuis_donnees(d.get("equipement_autres", {}))   # Ce que portent les compagnons.
 	Equipe.chef = str(d.get("chef", ""))                         # Le chef (le héros dans une vieille partie).
+	Equipe.etats = (d.get("compagnons", {}) as Dictionary).duplicate(true)   # La vie des compagnons, et ceux qui attendent.
 	BarreRapide.depuis_donnees(d.get("barre", []))               # La barre rapide (vide dans une vieille partie).
 	EtatHeros.pieces = int(d.get("pieces", 0))                   # Les pièces.
 	ramasses = (d.get("ramasses", {}) as Dictionary).duplicate()  # Ce qui a été ramassé.

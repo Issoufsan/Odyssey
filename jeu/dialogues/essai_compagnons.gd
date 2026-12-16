@@ -67,4 +67,54 @@ const PERSONNAGES := {
 		# 8. Réplique par défaut (palier Connaissance).
 		{"dire": ["... Tu as besoin de quelque chose ?", "Les routes ne se surveillent pas toutes seules. Allons-y."]},
 	],
+	# ------------------------------------------------------------ SEPT (compagne amnésique, douce et curieuse)
+	"Sept": [
+		# 1. Première discussion de route : elle découvre le monde (une fois, grâce au drapeau sept_route).
+		{"id": "sept_route", "si": {"pas_drapeau": "sept_route"},
+			"dire": ["Tout est si grand dehors...", "Le vent bouge les feuilles tout seul. C'est toujours comme ça ?"],
+			"choix": [
+				{"dire": "Oui, je vais te montrer.", "drapeau": "sept_route", "affinite": 1,
+					"reponse": ["Merci ! J'ai hâte de tout voir avec toi."]},
+				{"dire": "On avance, reste près de moi.", "drapeau": "sept_route",
+					"reponse": ["D'accord. Je te suis."]},
+				{"dire": "Tu te souviens de rien ?", "drapeau": "sept_route", "affinite": -1,
+					"reponse": ["Non... Juste du noir et des racines.", "Mais je n'ai pas peur tant que tu es là."]},
+			]},
+		# 2. Affinité basse : elle reste timide et un peu en retrait.
+		{"si": {"affinite_max": 2},
+			"dire": ["Je... je fais de mon mieux pour suivre.", "Dis-moi si je te gêne."]},
+		# 3. Réplique selon la météo (pluie).
+		{"si": {"meteo": "pluie"},
+			"dire": ["L'eau tombe du ciel ! C'est froid, mais ça sent bon la terre."]},
+		# 4. Réplique du soir ou de la nuit.
+		{"si": {"moment": ["soir", "nuit"]},
+			"dire": ["Il fait sombre...", "Les étoiles brillent comme des lucioles tout là-haut."]},
+		# 5. Réplique par défaut (normale).
+		{"dire": ["Je regarde autour de nous. Il y a tellement de choses à apprendre."]},
+	],
+	# ------------------------------------------------------------ JIN (routard bourru, franc, têtu, ami et rival)
+	"Jin": [
+		# 1. Première discussion de route : rivalité amicale (une fois, grâce au drapeau jin_route).
+		{"id": "jin_route", "si": {"pas_drapeau": "jin_route"},
+			"dire": ["Hé, traîne pas les pieds !", "Je te préviens : je serai rang S avant toi. Autant prendre de l'avance."],
+			"choix": [
+				{"dire": "On verra bien qui gagne !", "drapeau": "jin_route", "affinite": 1,
+					"reponse": ["Haha ! Voilà une réponse qui me plaît.", "Allez, montre-moi ce que tu vaux !"]},
+				{"dire": "Avançons ensemble d'abord.", "drapeau": "jin_route",
+					"reponse": ["Mouais, pas faux. Même les meilleurs ont besoin d'un coup de main."]},
+				{"dire": "Tu parles beaucoup, Jin.", "drapeau": "jin_route", "affinite": -1,
+					"reponse": ["Quoi ?! Répète un peu pour voir !", "Bah, garde ton souffle pour la route."]},
+			]},
+		# 2. Affinité basse : il grogne un peu.
+		{"si": {"affinite_max": 2},
+			"dire": ["Fais ton boulot, je fais le mien. Pas besoin de faire ami-ami."]},
+		# 3. Réplique selon la météo (pluie).
+		{"si": {"meteo": "pluie"},
+			"dire": ["Super, de la pluie... Mon sac va peser trois tonnes.", "Allez, on fonce avant d'être trempés jusqu'aux os."]},
+		# 4. Réplique du soir ou de la nuit.
+		{"si": {"moment": ["soir", "nuit"]},
+			"dire": ["La nuit tombe déjà. On monte le camp bientôt ?", "J'ai la dalle, moi."]},
+		# 5. Réplique par défaut (normale).
+		{"dire": ["Toujours prêt ! On reprend la route quand tu veux."]},
+	],
 }

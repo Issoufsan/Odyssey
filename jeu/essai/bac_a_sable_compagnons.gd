@@ -16,12 +16,18 @@ const LARGEUR := 30                                                    # Largeur
 const HAUTEUR := 20                                                    # Hauteur en cases.
 const DEPART := Vector2i(1, 11)                                        # Case d'arrivée depuis le village d'essai.
 const CASE_LYSA := Vector2i(2, 10)                                     # Place de départ de Lysa (près de l'entrée).
+const CASE_SEPT := Vector2i(4, 10)                                     # Place de départ souhaitée pour Sept.
+const CASE_JIN := Vector2i(2, 13)                                      # Place de départ souhaitée pour Jin.
 const APPARENCE_LYSA := "res://assets/graphismes/lpc/personnages/pnj/lysa/standard"   # Planches de Lysa C.
+const APPARENCE_SEPT := "res://assets/graphismes/lpc/personnages/pnj/sept/standard"   # Planches de Sept.
+const APPARENCE_JIN := "res://assets/graphismes/lpc/personnages/pnj/jin/standard"     # Planches de Jin.
 
 # Commandes et touches de ce bac à sable (affichées par aide_essai.gd sous les cœurs).
-const AIDE_ESSAI := "E sur Lysa : parler, donner, attendre · E sur un monstre : combat avec elle · R : réinitialiser"
+const AIDE_ESSAI := "E : parler à un compagnon ou à un monstre · R : tout remettre"
 
 var lysa: Compagnon                                                    # La compagne Lysa.
+var sept: Compagnon                                                    # La compagne Sept.
+var jin: Compagnon                                                     # Le compagnon Jin.
 var cadre_compagnon: CadreCompagnon                                    # Le petit cadre parchemin d'état.
 
 
@@ -48,9 +54,13 @@ func _ready() -> void:
 	Terrain.peindre(_couche("Terre"), terre, Terrain.TERRE)            # Terre peinte sous les personnages.
 	super()                                                            # Calques, ombres, météo.
 	_poser_decors_et_cadeaux()                                         # Clôture à contourner, arbres, rochers, coffre, objets.
-	_poser_lysa()                                                      # Pose la compagne Lysa.
+	lysa = _poser_compagnon("Lysa", APPARENCE_LYSA, CASE_LYSA)         # Pose Lysa (suit au départ).
+	sept = _poser_compagnon("Sept", APPARENCE_SEPT, CASE_SEPT)         # Pose Sept sur une case libre près de (4, 10).
+	jin = _poser_compagnon("Jin", APPARENCE_JIN, CASE_JIN)             # Pose Jin sur une case libre près de (2, 13).
+	if not Equipe.etats.has("Jin"):                                    # Lysa et Sept suivent ; Jin attend, sauf si on l'a déjà appelé.
+		jin.attendre()
 	BAC_A_SABLE.ajouter_retour_village(self, VillageEssai.RETOUR_COMPAGNONS, Vector2i.LEFT, Rect2i(0, 10, 1, 3))
-	cadre_compagnon = CadreCompagnon.new(lysa)                         # Petit cadre parchemin d'état en haut à droite.
+	cadre_compagnon = CadreCompagnon.new([lysa, sept, jin], lysa)      # Petit cadre parchemin d'état en haut à droite.
 	cadre_compagnon.name = "CadreCompagnon"
 	add_child(cadre_compagnon)
 
@@ -85,7 +95,7 @@ func _poser_decors_et_cadeaux() -> void:
 	ObjetAuSol.poser_objet(self, "potion_soin", Vector2i(17, 13), "comp_potion")   # Aimé (♥).
 	var panneau := Decor.poser(self, "panneau", Vector2i(5, 13), 1)    # Panneau explicatif.
 	panneau.name = "PanneauCompagnons"
-	panneau.texte_perso = "COMPAGNONS (essai) : Lysa te suit à 2-3 cases et te laisse passer. Arrête-toi : elle vient près de toi, regarde autour, puis s'assoit.\nAppuie sur E devant elle : Parler, Donner un objet (♥ ou 💢), Attends ici / Suis-moi.\nParle aux monstres pour te battre avec Lysa.\n² puis essai 1 : éloigne Lysa · essai 2 : cadeaux dans le sac · essai 3 : blesser/soigner · R : réinitialiser."   # Texte mis à jour avec la commande essai et les combats.
+	panneau.texte_perso = "COMPAGNONS (essai) : Lysa et Sept te suivent (2 suiveurs max), Jin attend. Arrête-toi : ils viennent près de toi (seule Lysa s'assoit).\nAppuie sur E devant un compagnon : Parler, Attends ici / Suis-moi (+ Donner un objet pour Lysa).\nParle aux monstres pour te battre avec Lysa.\n² puis essai 1 : éloigne Lysa · essai 2 : cadeaux dans le sac · essai 3 : blesser/soigner · R : réinitialiser."   # Texte mis à jour avec les trois compagnons.
 
 
 # Pose un mannequin de combat : on lui parle, il présente l'ennemi puis propose de se battre avec Lysa.
@@ -103,16 +113,18 @@ func _mannequin(nom: String, c: Vector2i, liste: Array, dessin: String, texte: S
 	return m                                                           # Renvoie le mannequin créé.
 
 
-# Pose Lysa dans la carte.
-func _poser_lysa() -> void:
-	lysa = Compagnon.new()                                             # Crée la compagne.
-	lysa.name = "Lysa"
-	lysa.nom_compagnon = "Lysa"
-	lysa.nom_affiche = "Lysa"
-	lysa.dossier_apparence = APPARENCE_LYSA
-	lysa.regard = Vector2i.DOWN
-	lysa.position = Vector2(CASE_LYSA) * Personnage.TAILLE_CASE
-	add_child(lysa)
+# Pose un compagnon dans la carte sur une case libre près de « case_voulue ».
+func _poser_compagnon(nom: String, dossier: String, case_voulue: Vector2i) -> Compagnon:
+	var c := Compagnon.new()                                           # Crée le compagnon.
+	c.name = nom                                                       # Nom du nœud dans la scène.
+	c.nom_compagnon = nom                                              # Nom utilisé pour les dialogues et le menu.
+	c.nom_affiche = nom                                                # Nom affiché dans la bulle.
+	c.dossier_apparence = dossier                                      # Dossier des planches LPC.
+	c.regard = Vector2i.DOWN                                           # Regarde vers le bas au départ.
+	var libre := Horaire.case_libre_pres_de(self, case_voulue, c)      # Cherche une case libre près de la place souhaitée.
+	c.position = Vector2(libre) * Personnage.TAILLE_CASE               # Place le compagnon sur la case trouvée.
+	add_child(c)                                                       # Ajoute le compagnon à la carte.
+	return c                                                           # Renvoie le compagnon créé.
 
 
 # Cache le cadre parchemin pendant une scène animée (même règle que hud.gd).
@@ -171,21 +183,30 @@ func _eloigner_lysa(monde: Monde) -> String:
 	return "Lysa était trop loin : elle te rejoint !"                 # Message affiché dans le terminal.
 
 
-# Remet Lysa en mode suivi près du héros et réinitialise son lien / ses drapeaux de test.
+# Remet les trois compagnons dans leur état et leur place de départ, et oublie leurs liens et leurs conversations.
 func _reinitialiser_essai(monde: Monde) -> void:
-	Amitie.valeurs.erase("Lysa")
-	Amitie.rencontres.erase("Lysa")
-	for cle in Dialogues.vus.keys():
-		if cle.begins_with("Lysa|"):
-			Dialogues.vus.erase(cle)
-	for d in ["lysa_route", "lysa_garde", "lysa_arc"]:
+	for nom in ["Lysa", "Sept", "Jin"]:                                # Oublie le lien et les conversations des trois.
+		Amitie.valeurs.erase(nom)
+		Amitie.rencontres.erase(nom)
+		for cle in Dialogues.vus.keys():
+			if cle.begins_with(nom + "|"):
+				Dialogues.vus.erase(cle)
+	for d in ["lysa_route", "lysa_garde", "lysa_arc", "sept_route", "jin_route"]:
 		Dialogues.drapeaux.erase(d)
-	if lysa:
-		lysa.soigner(lysa.pv_max)                                      # Remet Lysa en pleine forme (cache la barre de vie).
-		lysa.suivre()
-		if monde.heros:
-			lysa._rejoindre_heros(monde.heros)
-	_message_heros(monde, "Compagne réinitialisée")
+	for entree in [[lysa, CASE_LYSA, true], [sept, CASE_SEPT, true], [jin, CASE_JIN, false]]:
+		var c := entree[0] as Compagnon                                # Le compagnon à réinitialiser.
+		var case_depart: Vector2i = entree[1]                          # Sa case de départ souhaitée.
+		var doit_suivre: bool = entree[2]                              # Vrai pour Lysa et Sept, faux pour Jin.
+		if c == null:
+			continue
+		c.soigner(c.pv_max)                                            # Remet ses PV au maximum.
+		c._placer(Horaire.case_libre_pres_de(self, case_depart, c))    # Replace sur une case libre près de son départ.
+		c._regarder(Vector2i.DOWN)                                     # Remet le regard vers le bas.
+		if doit_suivre:
+			c.suivre()                                                 # Lysa et Sept suivent au départ.
+		else:
+			c.attendre()                                               # Jin attend au départ.
+	_message_heros(monde, "Compagnons réinitialisés")
 
 
 # Fait tourner les PV de Lysa (70 % vert -> 40 % jaune -> 20 % rouge -> 100 % cachée) pour essayer la barre.
@@ -226,18 +247,21 @@ func _couche(nom: String) -> TileMapLayer:
 
 # ------------------------------------------------------------------ PETIT CADRE PARCHEMIN D'ÉTAT
 
-# Cadre parchemin discret en haut à droite (même style que aide_essai.gd), montrant si Lysa suit ou attend.
+# Cadre parchemin discret en haut à droite (même style que aide_essai.gd), montrant l'état de chaque compagnon et le lien de Lysa.
 class CadreCompagnon:
 	extends CanvasLayer
 
-	var compagne: Compagnon
+	var compagnons: Array[Compagnon] = []                              # Liste des compagnons affichés.
+	var avec_lien: Compagnon = null                                    # Compagnon dont on affiche le palier de lien (Lysa).
+	var lignes_etat: Dictionary = {}                                   # Associe chaque compagnon à son Label d'état.
 	var fond: PanelContainer
 	var titre: Label
-	var etat: Label
+	var etat: Label                                                    # Raccourci vers la ligne de Lysa (utilisé par les tests).
 	var lien: Label
 
-	func _init(cible: Compagnon) -> void:
-		compagne = cible
+	func _init(liste: Array[Compagnon], cible_lien: Compagnon = null) -> void:
+		compagnons = liste
+		avec_lien = cible_lien
 		layer = 50                                                     # Même couche que aide_essai.gd (pas assombri la nuit).
 		fond = PanelContainer.new()
 		var style := StyleBoxFlat.new()                                # Même style que aide_essai.gd.
@@ -251,11 +275,15 @@ class CadreCompagnon:
 		var col := VBoxContainer.new()
 		col.add_theme_constant_override("separation", 2)
 		fond.add_child(col)
-		titre = _creer_label("Compagne : Lysa")
-		etat = _creer_label("État : Suit")
-		lien = _creer_label("Lien : Inconnu")
+		titre = _creer_label("Compagnons")
 		col.add_child(titre)
-		col.add_child(etat)
+		for c in compagnons:                                           # Une ligne d'état par compagnon.
+			var l := _creer_label("%s : suit" % c.nom_compagnon)
+			lignes_etat[c] = l
+			col.add_child(l)
+			if c == avec_lien or etat == null:                         # Garde un accès direct à la ligne de Lysa.
+				etat = l
+		lien = _creer_label("Lien : Inconnu")
 		col.add_child(lien)
 		Reglages.taille_texte_changee.connect(_appliquer_taille)
 		_appliquer_taille()
@@ -269,8 +297,10 @@ class CadreCompagnon:
 
 	func _appliquer_taille() -> void:
 		var taille := Reglages.police(8)
-		for l in [titre, etat, lien]:
+		titre.add_theme_font_size_override("font_size", taille)
+		for l: Label in lignes_etat.values():
 			l.add_theme_font_size_override("font_size", taille)
+		lien.add_theme_font_size_override("font_size", taille)
 
 	func _process(_delta: float) -> void:
 		_maj()
@@ -279,7 +309,11 @@ class CadreCompagnon:
 		fond.position = Vector2(ecran.x - fond.size.x - 6.0, 5.0)    # En haut à droite.
 
 	func _maj() -> void:
-		if compagne and is_instance_valid(compagne):
-			etat.text = "État : Attend ici" if compagne.en_attente else "État : Suit"
-			etat.add_theme_color_override("font_color", StyleMenu.OR if compagne.en_attente else StyleMenu.VERT)
-			lien.text = "Lien : %s" % Amitie.palier(compagne.nom_compagnon)
+		for c in compagnons:                                           # Met à jour la ligne de chaque compagnon valide.
+			if not is_instance_valid(c):
+				continue
+			var l: Label = lignes_etat[c]
+			l.text = "%s : %s" % [c.nom_compagnon, "attend" if c.en_attente else "suit"]
+			l.add_theme_color_override("font_color", StyleMenu.OR if c.en_attente else StyleMenu.VERT)
+		if avec_lien and is_instance_valid(avec_lien):                 # Affiche le lien uniquement pour Lysa.
+			lien.text = "Lien (%s) : %s" % [avec_lien.nom_compagnon, Amitie.palier(avec_lien.nom_compagnon)]

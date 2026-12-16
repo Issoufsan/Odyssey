@@ -26,6 +26,14 @@ const VITESSE_SUIVI := Heros.VITESSE_MARCHE    # Vitesse normale (égale à la m
 const VITESSE_RATTRAPAGE := Heros.VITESSE_COURSE   # Vitesse de rattrapage quand il est loin ou que le héros court.
 const VITESSE_PRESSEE := VITESSE_SUIVI * 1.35  # Le pas pressé, entre les deux.
 const PV_DEPART := 60                          # Points de vie de départ du compagnon (3 cœurs = 60 PV).
+const SUIVEURS_MAX := 2                        # Nombre maximal de compagnons qui suivent en même temps.
+
+# Les petites phrases de chacun : en attente, lien faible, accueil, « Suis-moi », « Attends ici ».
+const PHRASES := {
+	"Lysa": ["Je garde la position. On repart quand tu veux.", "Quoi encore ? Fais vite.", "Tu as besoin de quelque chose ?", "Bien. Passe devant, je te couvre.", "Entendu. Je garde la position ici."],
+	"Sept": ["Je t'attends ici, comme promis.", "Oui... ?", "Tu veux me montrer quelque chose ?", "Je viens avec toi !", "D'accord. Je ne bouge pas."],
+	"Jin": ["Enfin ! Je prends racine, moi.", "Quoi ?", "Un souci ? Je règle ça.", "Ah, quand même ! On y va.", "Ça va, j'attends. Mais pas trois heures."],
+}
 
 # Objets du catalogue que Lysa apprécie (♥, +1 affinité) et sa réplique de remerciement.
 const CADEAUX_AIMES := {
@@ -86,6 +94,8 @@ func _ready() -> void:
 	se_promene = false                         # Un compagnon ne flâne pas au hasard.
 	surpris_si_on_court = false                # Il ne s'étonne pas quand le héros court près de lui.
 	nom_affiche = nom_compagnon                # Le nom affiché dans les dialogues et le journal.
+	zone = _zone_parente()                     # Sa carte (il la faut pour retrouver sa place).
+	_retrouver_etat()                          # La vie qu'il lui restait ; là où il attendait.
 	super()                                    # Initialisation commune du PNJ et de son apparence.
 	vitesse = VITESSE_SUIVI                    # Vitesse de marche alignée sur celle du héros.
 	pv_max = maxi(1, pv_max)                   # Garantit un maximum d'au moins 1 PV.
@@ -127,12 +137,25 @@ func _continuer() -> bool:
 	return _avancer_vers_cible(heros, cible)   # Sinon, il enchaîne le pas suivant sans pause.
 
 
+# Reprend ce que l'équipe a retenu de lui (voir equipe.gd) : sa vie, et sa place s'il attendait sur CETTE carte.
+func _retrouver_etat() -> void:
+	var d: Dictionary = Equipe.etats.get(nom_compagnon, {})
+	if d.is_empty():                           # Première rencontre : rien à reprendre.
+		return
+	pv = int(d["pv"])                          # Sa vie d'avant.
+	en_attente = d["attend"] and zone != null and d["carte"] == zone.scene_file_path   # (Sur une autre carte, il suit.)
+	if en_attente:                             # Il attendait ici : il est toujours à la même place.
+		position = Vector2(Horaire.case_libre_pres_de(zone, Vector2i(int(d["case"][0]), int(d["case"][1])), self)) * TAILLE_CASE
+
+
 # Met le compagnon en attente sur place.
 func attendre() -> void:
 	en_attente = true                          # Passe en mode attente.
 	_en_route = false                          # Ne cherche plus à suivre.
 	_temps_bloque = 0.0                        # Réinitialise le compteur de blocage.
+	_dernier_but = Vector2i(-999, -999)        # Oublie l'ancienne case visée.
 	chemin.clear()                             # Oublie le chemin en cours.
+	Equipe.retenir(self)                       # Il attendra encore après un changement de carte.
 
 
 # Demande au compagnon de reprendre le suivi du héros.
@@ -140,6 +163,18 @@ func suivre() -> void:
 	en_attente = false                         # Quitte le mode attente.
 	_a_cote = false                            # Il reviendra à côté du héros.
 	_temps_bloque = 0.0                        # Réinitialise le compteur de blocage.
+	Equipe.retenir(self)                       # Il n'attend plus nulle part.
+
+
+# Vrai s'il reste une place pour suivre (compte les autres compagnons actifs sur la même carte).
+func peut_suivre() -> bool:
+	if zone == null:                           # Sans carte : aucune limite à vérifier.
+		return true
+	var autres := 0                            # Nombre d'autres compagnons qui suivent déjà.
+	for enfant in zone.get_children():         # Parcourt les nœuds de la carte.
+		if enfant != self and enfant is Compagnon and not enfant.en_attente:
+			autres += 1                        # Compte chaque autre compagnon actif.
+	return autres < SUIVEURS_MAX               # Autorisé s'il y a moins de SUIVEURS_MAX autres suiveurs.
 
 
 # Règle directement les PV du compagnon (et son maximum si donné) puis met sa barre à jour.
@@ -148,6 +183,7 @@ func definir_pv(nouveaux_pv: int, nouveau_max := -1) -> void:
 		pv_max = nouveau_max                   #   met à jour le maximum.
 	pv = clampi(nouveaux_pv, 0, pv_max)        # Borne les PV entre 0 et le maximum.
 	_maj_barre_vie()                           # Actualise la barre de vie sur la carte.
+	Equipe.retenir(self)                       # Il gardera cette vie en changeant de carte.
 
 
 # Retire des PV au compagnon (jamais sous 0) et renvoie les PV perdus.
@@ -181,10 +217,11 @@ func parler(heros: Personnage) -> void:
 	var monde := _monde()                      # Le monde (pour la boîte de dialogue).
 	if monde == null:                          # Sans monde (test isolé) :
 		return                                 #   on s'arrête là.
-	var libelle_suivi := "Suis-moi" if en_attente else "Attends ici"   # Troisième choix selon l'état.
+	var libelle_suivi := "Suis-moi" if en_attente else "Attends ici"   # Choix de suivi selon l'état.
 	var accroche := _phrase_accueil()          # Petite phrase d'accueil selon son état et son lien.
-	monde.dialogue.ouvrir([accroche], nom_compagnon, ["Parler", "Donner un objet", libelle_suivi, "Au revoir"])
-	monde.dialogue.choisi.connect(_sur_choix_menu.bind(monde, heros), CONNECT_ONE_SHOT)
+	var choix := ["Parler", "Donner un objet", libelle_suivi, "Au revoir"] if nom_compagnon == "Lysa" else ["Parler", libelle_suivi, "Au revoir"]   # Don réservé à Lysa.
+	monde.dialogue.ouvrir([accroche], nom_compagnon, choix)
+	monde.dialogue.choisi.connect(_sur_choix_menu.bind(monde, heros, choix), CONNECT_ONE_SHOT)
 	nom_affiche = ""                           # Empêche heros.gd d'écraser le menu via Dialogues.lancer().
 	set_deferred("nom_affiche", nom_compagnon) # Restaure le nom même si repliques_pour() n'est pas appelé.
 
@@ -261,6 +298,7 @@ func _arriver(heros: Personnage) -> void:
 	_en_route = false
 	_reaction = 0.0
 	_temps_bloque = 0.0
+	_dernier_but = Vector2i(-999, -999)        # Ne réserve plus une ancienne case cible à l'arrêt.
 	chemin.clear()
 	if _repos >= DELAI_A_COTE:
 		_a_cote = true
@@ -339,6 +377,8 @@ func _case_cible(heros: Personnage) -> Vector2i:
 			var devant := ecart.x * _direction_heros.x + ecart.y * _direction_heros.y   # Plus de 0 : devant lui.
 			if loin < DISTANCE_PROCHE or loin > DISTANCE_LIBRE or devant > 0 or not _place_possible(base + ecart):
 				continue
+			if _prise_par_autre_compagnon(base + ecart):   # Évite la case occupée ou déjà visée par un autre compagnon.
+				continue
 			var cout := float(_distance_cases(case, base + ecart))
 			if loin == -devant:                # Juste derrière, en file : moins naturel.
 				cout += 2.5
@@ -358,15 +398,36 @@ func _case_a_cote(heros: Personnage) -> Vector2i:
 	var places := [cote, -cote, cote - dir, -cote - dir, -dir, dir]   # Il regarde en haut ou en bas : ses deux côtés d'abord.
 	if dir.x != 0:                             # Il regarde à gauche ou à droite : son dos d'abord.
 		places = [-dir, cote - dir, -cote - dir, cote, -cote, dir]
+		if _cache_un_compagnon(heros.case + cote - dir):   # L'autre compagnon est dans son dos : en biais, un pas plus loin.
+			places = [-dir, cote - 2 * dir, -cote - 2 * dir, cote, -cote, cote - dir, -cote - dir, dir]
 	for ecart: Vector2i in places:
-		if _place_possible(heros.case + ecart):
-			return heros.case + ecart
+		var c := heros.case + ecart            # Case candidate à côté du héros.
+		if _place_possible(c) and not _prise_par_autre_compagnon(c):
+			return c
 	return case                                # Aucune place : il reste où il est.
+
+
+# Vrai si un autre compagnon est juste au-dessus ou au-dessous de cette case (à l'écran, l'un cacherait l'autre).
+func _cache_un_compagnon(c: Vector2i) -> bool:
+	return _prise_par_autre_compagnon(c + Vector2i.UP) or _prise_par_autre_compagnon(c + Vector2i.DOWN)
 
 
 # Une place où il peut s'arrêter : libre, et pas sur une sortie de la carte.
 func _place_possible(c: Vector2i) -> bool:
 	return zone.est_libre(c, self) and zone.sortie_a(c) == null
+
+
+# Vrai si un autre compagnon de la même carte occupe ou vise déjà cette case.
+func _prise_par_autre_compagnon(c: Vector2i) -> bool:
+	if zone == null:                           # Sans carte : personne d'autre.
+		return false
+	for enfant in zone.get_children():         # Parcourt les nœuds de la carte.
+		if enfant == self or not (enfant is Compagnon):
+			continue                           # Ignore soi-même et les non-compagnons.
+		var autre := enfant as Compagnon       # Autre compagnon présent sur la carte.
+		if autre.case == c or autre.case_visee == c or autre._dernier_but == c:
+			return true                        # Case déjà occupée, en cours d'entrée ou visée.
+	return false
 
 
 # Vrai si le héros arrive sur lui en marchant, ou s'il pousse contre lui depuis un petit moment.
@@ -395,11 +456,12 @@ func _s_ecarter(heros: Personnage) -> bool:
 	_pousse = 0.0
 	vitesse = VITESSE_RATTRAPAGE               # Vite : le héros ne doit pas attendre.
 	for pas: Vector2i in [cote, -cote, dir]:
-		if zone.est_libre(case + pas, self) and tenter_pas(pas):
+		var cible := case + pas                # Case où le compagnon souhaite s'écarter.
+		if zone.est_libre(cible, self) and not _prise_par_autre_compagnon(cible) and tenter_pas(pas):
 			_en_route = false
 			chemin.clear()
 			return true
-	if not heros.en_mouvement and zone.est_libre(heros.case - dir, self):   # Coincé au fond d'un couloir :
+	if not heros.en_mouvement and zone.est_libre(heros.case - dir, self) and not _prise_par_autre_compagnon(heros.case - dir):   # Coincé au fond d'un couloir :
 		_placer(heros.case - dir)              #   il se retrouve derrière le héros, qui peut avancer.
 		return true
 	return false
@@ -511,6 +573,7 @@ func _placer(dest: Vector2i) -> void:
 	_en_route = false
 	_reaction = 0.0
 	_temps_bloque = 0.0
+	_dernier_but = Vector2i(-999, -999)        # Oublie l'ancienne case visée après placement.
 	modulate.a = 0.0                           # Il apparaît doucement (pas d'un coup).
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.3)
 
@@ -526,32 +589,41 @@ static func _distance_cases(a: Vector2i, b: Vector2i) -> int:
 # Phrase d'accueil courte affichée au-dessus des choix du menu.
 func _phrase_accueil() -> String:
 	if en_attente:
-		return "Je garde la position. On repart quand tu veux."
+		return _phrase(0)
 	if Amitie.de(nom_compagnon) <= 2:
-		return "Quoi encore ? Fais vite."
-	return "Tu as besoin de quelque chose ?"
+		return _phrase(1)
+	return _phrase(2)
 
 
-# Traite le choix principal : « Parler », « Donner un objet », « Attends ici » / « Suis-moi », « Au revoir ».
-func _sur_choix_menu(index: int, monde: Monde, heros: Personnage) -> void:
+# Une phrase de ce compagnon (voir PHRASES) ; un nouveau compagnon sans phrases parle comme Lysa.
+func _phrase(i: int) -> String:
+	return PHRASES.get(nom_compagnon, PHRASES["Lysa"])[i]
+
+
+# Traite le choix principal : « Parler », « Donner un objet » (Lysa), « Attends ici » / « Suis-moi », « Au revoir ».
+func _sur_choix_menu(index: int, monde: Monde, heros: Personnage, choix: Array = []) -> void:
 	nom_affiche = nom_compagnon                # Garantit le bon nom pour la suite.
-	if index == 0:                             # « Parler » :
+	var option := str(choix[index]) if index >= 0 and index < choix.size() else ""   # Libellé du bouton choisi.
+	if option == "Parler" or (choix.is_empty() and index == 0):   # « Parler » :
 		super.parler(heros)                    #   maintient le compagnon en discussion face au héros.
 		if not Dialogues.lancer(monde.dialogue, self):
 			monde.dialogue.ouvrir(repliques, nom_compagnon)
 			monde.dialogue.fini.connect(fin_de_discussion, CONNECT_ONE_SHOT)
-	elif index == 1:                           # « Donner un objet » :
+	elif option == "Donner un objet" or (choix.is_empty() and index == 1):   # « Donner un objet » (Lysa uniquement) :
 		super.parler(heros)                    #   maintient le compagnon en discussion face au héros.
 		_ouvrir_menu_cadeau(monde, heros)
-	elif index == 2:                           # « Attends ici » / « Suis-moi » :
+	elif option in ["Attends ici", "Suis-moi"] or (choix.is_empty() and index == 2):   # « Attends ici » / « Suis-moi » :
 		super.parler(heros)                    #   maintient le compagnon en discussion le temps de répondre.
 		monde.dialogue.fini.connect(fin_de_discussion, CONNECT_ONE_SHOT)
 		if en_attente:
-			suivre()                           #   Reprend le suivi.
-			monde.dialogue.ouvrir(["Bien. Passe devant, je te couvre."], nom_compagnon)
+			if not peut_suivre():              #   Déjà SUIVEURS_MAX compagnons actifs :
+				monde.dialogue.ouvrir(["Vous êtes déjà assez nombreux. Dis à quelqu'un d'attendre."], nom_compagnon)
+			else:
+				suivre()                       #   Reprend le suivi.
+				monde.dialogue.ouvrir([_phrase(3)], nom_compagnon)
 		else:
 			attendre()                         #   Reste sur place.
-			monde.dialogue.ouvrir(["Entendu. Je garde la position ici."], nom_compagnon)
+			monde.dialogue.ouvrir([_phrase(4)], nom_compagnon)
 
 
 # Ouvre le SAC en mode « donner », même vide : jamais un message à la place (#46) (rapport du 08/12 : on voit l'image et la fiche de chaque objet, pas une liste de mots).

@@ -6,6 +6,8 @@ extends TestBase
 const BAC := "res://jeu/essai/bac_a_sable_compagnons.tscn"
 const HEROS := "res://assets/graphismes/lpc/personnages/hero1/standard"
 const LYSA := "res://assets/graphismes/lpc/personnages/pnj/lysa/standard"
+const SEPT := "res://assets/graphismes/lpc/personnages/pnj/sept/standard"
+const JIN := "res://assets/graphismes/lpc/personnages/pnj/jin/standard"
 
 
 # Remet à neuf l'état global partagé avant/après chaque test.
@@ -228,7 +230,7 @@ func test_attends_ici_et_suis_moi() -> void:
 	verifier(cadre != null, "Le cadre parchemin d'état est présent")
 	if cadre:
 		cadre._maj()
-		verifier("Attend ici" in cadre.etat.text, "Le cadre indique « Attend ici »")
+		verifier("Lysa : attend" in cadre.etat.text, "Le cadre indique « Lysa : attend »")
 	var case_attente := lysa.case
 	monde.heros.quitter_zone()                                         # Le héros s'éloigne à droite.
 	monde.heros.entrer_dans(bac, Vector2i(10, 11), Vector2i.RIGHT)
@@ -248,7 +250,7 @@ func test_attends_ici_et_suis_moi() -> void:
 	monde.dialogue.fermer()
 	if cadre:
 		cadre._maj()
-		verifier("Suit" in cadre.etat.text, "Le cadre indique « Suit »")
+		verifier("Lysa : suit" in cadre.etat.text, "Le cadre indique « Lysa : suit »")
 	monde.heros.quitter_zone()
 	monde.heros.entrer_dans(bac, Vector2i(8, 11), Vector2i.RIGHT)
 	for _i in 30:
@@ -389,3 +391,172 @@ func test_relie_au_village_essai() -> void:
 	verifier(bac.meteo == "village" and bac.get_node_or_null("Meteo") != null, "La météo est active dans le bac à sable")
 	verifier(bac.get_node_or_null("Ombres") != null, "Les ombres sont actives dans le bac à sable")
 	bac.free()
+
+
+# Simule un déplacement du héros avec deux compagnons et vérifie qu'aucun ne partage la même case.
+func _marcher_deux(h: Heros, c1: Compagnon, c2: Compagnon, action: String, duree: float) -> bool:
+	var collision := false                                             # Vrai si deux personnages partagent une case.
+	Input.action_press(action)                                         # Maintient la direction appuyée.
+	for _i in int(duree / 0.02):
+		_simuler_pas([h, c1, c2], 0.02, 0.02)                          # Avance héros et compagnons ensemble.
+		if c1.case == c2.case or c1.case == h.case or c2.case == h.case:
+			collision = true                                           # Collision détectée.
+	Input.action_release(action)                                       # Relâche la direction.
+	return not collision                                               # Vrai si aucune collision sur tout le trajet.
+
+
+# 8. Sept et Lysa suivent ensemble pendant un long trajet et ne sont jamais sur la même case ni sur celle du héros.
+func test_deux_compagnons_suivent_sans_collision() -> void:
+	_raz()
+	var z := creer_zone(40, 14)                                        # Grande carte libre pour un long trajet.
+	var h := ajouter(z, Heros.new(), Vector2i(4, 7), HEROS) as Heros   # Héros au départ.
+	var lysa := ajouter(z, Compagnon.new(), Vector2i(2, 6), LYSA) as Compagnon   # Lysa derrière lui.
+	lysa.nom_compagnon = "Lysa"
+	var sept := ajouter(z, Compagnon.new(), Vector2i(2, 8), SEPT) as Compagnon   # Sept à côté de Lysa.
+	sept.nom_compagnon = "Sept"
+	verifier(_marcher_deux(h, lysa, sept, "droite", 5.0), "Long trajet à droite : aucune case partagée")
+	verifier(_marcher_deux(h, lysa, sept, "haut", 1.5), "Virage en haut : aucune case partagée")
+	verifier(_marcher_deux(h, lysa, sept, "gauche", 4.0), "Retour à gauche : aucune case partagée")
+	for _i in 60:                                                      # Laisse les deux se placer à côté à l'arrêt.
+		_simuler_pas([h, lysa, sept], 0.05)
+		verifier(lysa.case != sept.case and lysa.case != h.case and sept.case != h.case, "À l'arrêt : aucune case partagée")
+	verifier(Compagnon._distance_cases(lysa.case, h.case) <= 3, "Lysa a suivi le héros jusqu'à l'arrivée")
+	verifier(Compagnon._distance_cases(sept.case, h.case) <= 3, "Sept a suivi le héros jusqu'à l'arrivée")
+	verifier(not sept._peut_s_asseoir(), "Sept (marche seulement) ne s'assoit pas")
+	_simuler_pas([h, lysa, sept], 15.0)                                # Longue attente : Sept reste debout.
+	verifier(not sept.assis, "Sept reste debout même après un long arrêt")
+	z.free()
+	_raz()
+
+
+# 9. Limite de 2 suiveurs : le 3e est refusé ; après « Attends ici » à Lysa, Jin peut suivre.
+func test_limite_suiveurs_et_remplacement() -> void:
+	_raz()
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(BAC, Vector2i(2, 11), Vector2i.UP, HEROS)
+	var bac := monde.zone
+	var lysa := bac.get("lysa") as Compagnon                           # Lysa (suit au départ).
+	var sept := bac.get("sept") as Compagnon                           # Sept (suit au départ).
+	var jin := bac.get("jin") as Compagnon                             # Jin (attend au départ).
+	verifier(lysa != null and sept != null and jin != null, "Lysa, Sept et Jin sont présents dans le bac à sable")
+	if lysa == null or sept == null or jin == null:
+		monde.free()
+		_raz()
+		return
+	verifier(not lysa.en_attente and not sept.en_attente, "Lysa et Sept suivent au départ")
+	verifier(jin.en_attente, "Jin attend au départ")
+	verifier(not jin.peut_suivre(), "Avec 2 suiveurs, Jin ne peut pas encore suivre")
+	verifier(not sept._peut_s_asseoir() and not jin._peut_s_asseoir(), "Sept et Jin ne s'assoient pas")
+
+	# Menu [E] de Sept : pas d'option « Donner un objet ».
+	monde.heros.quitter_zone()
+	monde.heros.entrer_dans(bac, sept.case + Vector2i.DOWN, Vector2i.UP)
+	verifier(monde.heros.interagir(), "E sur Sept ouvre son menu")
+	verifier(not ("Donner un objet" in monde.dialogue.choix), "Sept n'a pas l'option Donner un objet")
+	monde.dialogue.texte.visible_characters = -1
+	monde.dialogue._montrer_choix()
+	monde.dialogue._choisir(2)                                         # Choix 2 : « Au revoir » (ferme proprement le menu).
+	monde.dialogue.fermer()
+
+	# Menu [E] de Jin : « Suis-moi » refusé tant que Lysa et Sept suivent.
+	monde.heros.quitter_zone()
+	monde.heros.entrer_dans(bac, jin.case + Vector2i.DOWN, Vector2i.UP)
+	verifier(monde.heros.interagir(), "E sur Jin ouvre son menu")
+	verifier(not ("Donner un objet" in monde.dialogue.choix), "Jin n'a pas l'option Donner un objet")
+	verifier("Suis-moi" in monde.dialogue.choix, "Jin propose Suis-moi")
+	monde.dialogue.texte.visible_characters = -1
+	monde.dialogue._montrer_choix()
+	monde.dialogue._choisir(1)                                         # Choix 1 : « Suis-moi » (sans « Donner un objet »).
+	verifier(jin.en_attente, "Le 3e compagnon reste en attente")
+	verifier("Vous êtes déjà assez nombreux" in monde.dialogue.texte.text, "Jin explique la limite de 2 compagnons")
+	monde.dialogue.fermer()
+
+	# On demande à Lysa d'attendre, puis Jin peut suivre.
+	monde.heros.quitter_zone()
+	monde.heros.entrer_dans(bac, lysa.case + Vector2i.DOWN, Vector2i.UP)
+	verifier(monde.heros.interagir(), "E sur Lysa ouvre son menu")
+	monde.dialogue.texte.visible_characters = -1
+	monde.dialogue._montrer_choix()
+	monde.dialogue._choisir(2)                                         # Choix 2 : « Attends ici » pour Lysa.
+	verifier(lysa.en_attente, "Lysa passe en attente")
+	monde.dialogue.fermer()
+	verifier(jin.peut_suivre(), "Une place s'est libérée : Jin peut maintenant suivre")
+
+	monde.heros.quitter_zone()
+	monde.heros.entrer_dans(bac, jin.case + Vector2i.DOWN, Vector2i.UP)
+	verifier(monde.heros.interagir(), "E sur Jin rouvre son menu")
+	monde.dialogue.texte.visible_characters = -1
+	monde.dialogue._montrer_choix()
+	monde.dialogue._choisir(1)                                         # Choix 1 : « Suis-moi » pour Jin.
+	verifier(not jin.en_attente, "Jin suit maintenant le héros")
+	monde.dialogue.fermer()
+
+	var cadre = bac.get("cadre_compagnon")
+	if cadre:
+		cadre._maj()
+		verifier("Lysa : attend" in cadre.lignes_etat[lysa].text, "Le cadre affiche Lysa : attend")
+		verifier("Sept : suit" in cadre.lignes_etat[sept].text, "Le cadre affiche Sept : suit")
+		verifier("Jin : suit" in cadre.lignes_etat[jin].text, "Le cadre affiche Jin : suit")
+	monde.free()
+	_raz()
+
+
+# La vie, « Attends ici » et « Suis-moi » sont gardés en changeant de carte, et en rechargeant la partie.
+func test_etat_garde_carte_et_sauvegarde() -> void:
+	_raz()
+	var bac: Zone = load(BAC).instantiate()                            # Premier passage au bac à sable.
+	arbre().root.add_child(bac)
+	bac.sept.definir_pv(20)                                            # Sept est blessée (elle suit).
+	bac.lysa._placer(Vector2i(13, 14))                                 # Lysa attend plus loin.
+	bac.lysa.attendre()
+	bac.jin.suivre()                                                   # Jin a été appelé.
+	var donnees: Dictionary = JSON.parse_string(JSON.stringify(Sac.vers_donnees()))   # La sauvegarde, comme dans le fichier.
+	bac.free()                                                         # On quitte la carte...
+	for passage in ["en revenant sur la carte", "en rechargeant la partie"]:
+		if passage == "en rechargeant la partie":                      # ... et la deuxième fois, on recharge la partie.
+			_raz()
+			Sac.depuis_donnees(donnees)
+		var retour: Zone = load(BAC).instantiate()
+		arbre().root.add_child(retour)
+		egal(retour.sept.pv, 20, "Sept garde sa vie " + passage)
+		verifier(not retour.sept.en_attente, "Sept suit toujours " + passage)
+		verifier(retour.lysa.en_attente, "Lysa attend toujours " + passage)
+		egal(retour.lysa.case, Vector2i(13, 14), "Lysa attend au même endroit " + passage)
+		verifier(not retour.jin.en_attente, "Jin suit toujours " + passage)
+		retour.free()
+	_raz()
+	Sac.depuis_donnees({})                                             # Une vieille partie, sans compagnons :
+	egal(Equipe.etats, {}, "Une vieille partie ne reprend pas l'état de la précédente")
+	_raz()
+
+
+# À l'arrêt, deux compagnons ne se mettent pas l'un au-dessus de l'autre (l'un cacherait l'autre).
+func test_deux_compagnons_a_l_arret_visibles() -> void:
+	_raz()
+	var zone := creer_zone()                                           # Un terrain vide.
+	var heros := Heros.new()
+	heros.dossier_apparence = HEROS
+	heros.position = Vector2(10, 7) * Personnage.TAILLE_CASE
+	for regard in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
+		var gens := []                                                 # Lysa et Sept, à gauche du héros.
+		if heros.get_parent() == null:
+			zone.add_child(heros)
+		heros.regard = regard
+		for nom in ["Lysa", "Sept"]:
+			var c := Compagnon.new()
+			c.nom_compagnon = nom
+			c.dossier_apparence = LYSA
+			c.position = Vector2(5, 6 + gens.size()) * Personnage.TAILLE_CASE
+			zone.add_child(c)
+			c.set_process(false)
+			gens.append(c)
+		for c in gens:                                                 # Chacun choisit sa place, l'un après l'autre.
+			c._placer(c._case_a_cote(heros))
+		var ecart: Vector2i = gens[0].case - gens[1].case
+		verifier(ecart != Vector2i.ZERO and not (ecart.x == 0 and absi(ecart.y) == 1), "Lysa et Sept se cachent (regard %s, écart %s)" % [regard, ecart])
+		for c in gens:
+			zone.liberer(c.case, c)
+			c.free()
+	zone.free()
+	_raz()
