@@ -83,7 +83,7 @@ func _poser_decors_et_cadeaux() -> void:
 		[["pomme", 3], ["pain", 2], ["potion_soin", 2], ["potion_releve", 3], ["couteau", 1], ["croc_loup", 2], ["fromage", 2], ["trefle", 1], ["dague_rouillee", 1]],
 		"Coffre aux cadeaux")
 	_mannequin("Loup solitaire", Vector2i(18, 6), ["loup"], "loup",              # Un loup seul au nord de la rue.
-		"Un loup solitaire (Ténèbres). Parle-lui pour te battre avec Lysa !")
+		"Un loup solitaire (Ombre). Parle-lui pour te battre avec Lysa !")
 	_mannequin("Duo de gelées vertes", Vector2i(20, 6), ["slime", "slime"], "slime",   # Deux gelées vertes au nord de la rue.
 		"Deux gelées vertes (Plante). Parle-leur pour te battre avec Lysa !")
 	_mannequin("Bande de gobelins", Vector2i(22, 6), ["gobelin", "gobelin", "gobelin"], "gobelin",   # Trois gobelins au nord de la rue.

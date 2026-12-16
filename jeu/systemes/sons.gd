@@ -115,7 +115,7 @@ const EFFETS := {
 	"sort_Terre": [-5.0, ["combat/tommusic_combat/Rock Meteor Throw 1.ogg", "combat/tommusic_combat/Rock Meteor Throw 2.ogg"]],
 	"sort_Foudre": [-5.0, ["combat/sorts_divers/qubodupElectricityDamage01.ogg", "combat/sorts_divers/qubodupElectricityDamage02.ogg"]],
 	"sort_Lumière": [-5.0, [C + "8_Buffs_Heals_SFX/02_Heal_02.wav"]],
-	"sort_Ténèbres": [-5.0, [C + "8_Buffs_Heals_SFX/21_Debuff_01.wav"]],
+	"sort_Ombre": [-5.0, [C + "8_Buffs_Heals_SFX/21_Debuff_01.wav"]],
 	# Animaux (quand on passe près d'eux).
 	"poule": [-12.0, ["animaux/poule_imadeit/Chicken Sound Effect.ogg"]],
 	"coq": [-12.0, ["animaux/poule_imadeit/Chicken Sound Effect.ogg"]],

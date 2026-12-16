@@ -143,10 +143,10 @@ Une attaque **forte** contre l'élément de la cible fait **×2** (« Super effi
 | **Plante** | Eau, Terre | Feu, Plante |
 | **Terre** | Feu, Foudre | Plante |
 | **Foudre** | Eau | Terre, Foudre |
-| **Lumière** | Ténèbres | Lumière |
-| **Ténèbres** | Lumière | Ténèbres |
+| **Lumière** | Ombre | Lumière |
+| **Ombre** | Lumière | Ombre |
 
-- Exemples du Val d'Aube : les **gobelins** sont de type **Plante** (faibles au Feu) ; les **loups** et la **Reine des Rats** sont de **Ténèbres** (faibles à la Lumière) ; le **Gardien des Chants** est de **Terre** (faible à Plante et Eau).
+- Exemples du Val d'Aube : les **gobelins** sont de type **Plante** (faibles au Feu) ; les **loups** et la **Reine des Rats** sont d'**Ombre** (faibles à la Lumière) ; le **Gardien des Chants** est de **Terre** (faible à Plante et Eau).
 - Plus tard, d'autres éléments pourront s'ajouter (Glace, Poison, Vent, Métal, Esprit...).
 - **Combien d'éléments un personnage maîtrise (Issouf, 16/12) :** un seul = commun ; deux = rare, en général de haut rang ; trois = très rare, réservé au rang S ou Nation.
 - **Éléments = enchantements :** sans enchantement, une arme ordinaire n'a **ni élément ni effet** (Neutre). Certaines armes spéciales sont déjà enchantées ; pour les autres, on ajoute ou change l'enchantement d'une arme avec des ressources récoltées, chez le PNJ spécialisé.
@@ -208,9 +208,9 @@ Une attaque **forte** contre l'élément de la cible fait **×2** (« Super effi
 | Peuple | Description |
 |---|---|
 | **Humains** | Les plus nombreux ; royaumes, Église de l'Aube, Guilde des Arpenteurs. |
-| **Sylvans** | Peuple des forêts, à longue vie. |
-| **Korrish** | Peuple des montagnes, forgerons et mineurs sous la roche. |
-| **Vargs** | Peuple à tête de bête (loup, lion, hyène), nomade des déserts, organisé en clans. |
+| **Elfes** | Peuple des forêts, à longue vie. |
+| **Nains** | Peuple des montagnes, forgerons et mineurs sous la roche. |
+| **Bêtes** | Peuple à tête de bête (loup, lion, hyène), nomade des déserts, organisé en clans. |
 
 ### Le Val d'Aube (Prologue & Chapitre 1)
 

@@ -13,15 +13,15 @@ const PLANTE := "Plante"     # Sylve : vie, croissance, forêts.
 const TERRE := "Terre"       # Korrun : pierre, forge, endurance.
 const FOUDRE := "Foudre"     # Zéphyrine : vents, orages, liberté.
 const LUMIERE := "Lumière"   # Aurel : lumière, ordre, loi.
-const TENEBRES := "Ténèbres" # Nyxa : nuit, rêves, mort douce.
+const OMBRE := "Ombre" # Nyxa : nuit, rêves, mort douce.
 # Décision de l'utilisateur (2026-12-06) : des noms SIMPLES comme Pokémon ; on commence avec ces 7, on en ajoutera d'autres plus tard.
 
-const LISTE := [FEU, EAU, PLANTE, TERRE, FOUDRE, LUMIERE, TENEBRES]   # Les 7 éléments, dans l'ordre.
+const LISTE := [FEU, EAU, PLANTE, TERRE, FOUDRE, LUMIERE, OMBRE]   # Les 7 éléments, dans l'ordre.
 
 # Le Primordial de chaque élément (pour la bible et les textes).
 const PRIMORDIAL := {
 	FEU: "Ishkar", EAU: "Vaëlis", PLANTE: "Sylve", TERRE: "Korrun",
-	FOUDRE: "Zéphyrine", LUMIERE: "Aurel", TENEBRES: "Nyxa",
+	FOUDRE: "Zéphyrine", LUMIERE: "Aurel", OMBRE: "Nyxa",
 }
 
 # La couleur de chaque élément (celle de son Primordial, dans la bible).
@@ -33,7 +33,7 @@ const COULEUR := {
 	TERRE: Color(0.75, 0.45, 0.3),      # Brun-rouge.
 	FOUDRE: Color(1.0, 0.9, 0.3),       # Jaune éclair.
 	LUMIERE: Color(1.0, 0.95, 0.75),    # Blanc-or.
-	TENEBRES: Color(0.7, 0.45, 0.95),   # Violet.
+	OMBRE: Color(0.7, 0.45, 0.95),   # Violet.
 }
 
 # L'icône de chaque élément (petites images 34 × 34 déjà dans le projet).
@@ -46,7 +46,7 @@ const ICONE := {
 	TERRE: ICONES + "S_Earth01.png",       # Un rocher.
 	FOUDRE: ICONES + "S_Thunder01.png",    # Un éclair.
 	LUMIERE: ICONES + "S_Holy01.png",      # Un éclat sacré.
-	TENEBRES: ICONES + "S_Shadow01.png",   # Une ombre.
+	OMBRE: ICONES + "S_Shadow01.png",   # Une ombre.
 }
 
 # Le TABLEAU : pour chaque élément qui ATTAQUE, les éléments contre lesquels il fait ×2...
@@ -56,8 +56,8 @@ const FORT_CONTRE := {
 	PLANTE: [EAU, TERRE],        # Les plantes boivent l'eau et poussent dans la terre.
 	TERRE: [FEU, FOUDRE],        # La terre étouffe le feu et absorbe la foudre.
 	FOUDRE: [EAU],               # La foudre traverse l'eau.
-	LUMIERE: [TENEBRES],         # La lumière chasse les ténèbres...
-	TENEBRES: [LUMIERE],         # ... et les ténèbres avalent la lumière (fortes l'une contre l'autre).
+	LUMIERE: [OMBRE],         # La lumière chasse les ténèbres...
+	OMBRE: [LUMIERE],         # ... et les ténèbres avalent la lumière (fortes l'une contre l'autre).
 }
 
 # ... et ceux contre lesquels il ne fait que ×0,5.
@@ -68,7 +68,7 @@ const FAIBLE_CONTRE := {
 	TERRE: [PLANTE],                    # Les racines tiennent la terre.
 	FOUDRE: [TERRE, FOUDRE],            # La terre absorbe la foudre ; foudre contre foudre.
 	LUMIERE: [LUMIERE],                 # Lumière contre lumière.
-	TENEBRES: [TENEBRES],               # Ténèbres contre ténèbres.
+	OMBRE: [OMBRE],               # Ombre contre ombre.
 }
 
 const FORT := 2.0     # Multiplicateur « super efficace ».

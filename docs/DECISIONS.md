@@ -2,6 +2,13 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **17/12 (dans le chat) — races, éléments, règles (Issouf)** :
+  - **Races, noms simples** : Humains, Elfes (forêts), Nains (montagnes), Bêtes (à tête de loup, lion ou hyène) ; remplacent Sylvans, Korrish, Vargs.
+  - **Effet** : un avantage ET un défaut par race (les personnages ont déjà des attributs différents : la race doit apporter autre chose). Claude propose, Issouf modifie sur le site.
+  - **Sept** : sa race est un mystère et une fausse piste : les gens la prennent pour une Elfe, mais sa fiche montre toujours « Inconnu ».
+  - **Élément « Ténèbres » → « Ombre »** partout (fait).
+  - **Toutes les règles du jeu modifiables sur une même page** du site (races, éléments, maîtrise, qualité, XP…), avec les personnages classés par race : étape juste après l'atelier, maquettes d'abord.
+  - À confirmer : gobelins, golems, guerriers, assassins d'un culte (proposition de Claude : race, famille de monstres et groupe sont trois choses séparées).
 - **17/12 (dans le chat) — maîtrise des armes (Issouf), pour la v0.2, juste après le combat à trois** :
   - **3 niveaux** par arme : Débutant, Confirmé, Maître. On commence par l'épée et l'arc.
   - **Elle monte en se battant** avec l'arme. Quand c'est assez, le jeu le dit après le combat ; il faut ensuite aller voir le **maître de cette arme** (un maître différent par arme, à rencontrer) pour passer au niveau suivant.

@@ -10,12 +10,12 @@
 		"Foudre": "#ffe066", // Couleur jaune vif pour l'élément Foudre //
 		"Terre": "#d3a06a", // Couleur ocre pour l'élément Terre //
 		"Lumière": "#fff0b0", // Couleur dorée claire pour l'élément Lumière //
-		"Ténèbres": "#b99aff", // Couleur violette pour l'élément Ténèbres //
+		"Ombre": "#b99aff", // Couleur violette pour l'élément Ombre //
 		"Neutre": "#c4bba9" // Couleur beige neutre pour l'élément Neutre //
 	}; // Fin de la table des couleurs //
 
 	// Liste ordonnée des éléments disponibles dans les menus //
-	var LISTE_ELEMENTS = ["Neutre", "Feu", "Eau", "Plante", "Terre", "Foudre", "Lumière", "Ténèbres"]; // Ordre d'affichage des éléments //
+	var LISTE_ELEMENTS = ["Neutre", "Feu", "Eau", "Plante", "Terre", "Foudre", "Lumière", "Ombre"]; // Ordre d'affichage des éléments //
 
 	// Définition des trois groupes de personnages pour les onglets de filtre //
 	var GROUPES = [ // Liste des filtres disponibles en haut de l'Atelier //

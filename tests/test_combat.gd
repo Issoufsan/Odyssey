@@ -34,8 +34,8 @@ func test_multiplicateurs_des_elements() -> void:
 	egal(Elements.multiplicateur(Elements.FEU, Elements.PLANTE), 2.0, "Feu contre Plante doit faire ×2")
 	egal(Elements.multiplicateur(Elements.PLANTE, Elements.FEU), 0.5, "Plante contre Feu doit faire ×0,5")
 	egal(Elements.multiplicateur(Elements.EAU, Elements.FEU), 2.0, "Eau contre Feu doit faire ×2")
-	egal(Elements.multiplicateur(Elements.LUMIERE, Elements.TENEBRES), 2.0, "Lumière contre Ténèbres doit faire ×2")
-	egal(Elements.multiplicateur(Elements.TENEBRES, Elements.LUMIERE), 2.0, "Ténèbres contre Lumière doit faire ×2")
+	egal(Elements.multiplicateur(Elements.LUMIERE, Elements.OMBRE), 2.0, "Lumière contre Ombre doit faire ×2")
+	egal(Elements.multiplicateur(Elements.OMBRE, Elements.LUMIERE), 2.0, "Ombre contre Lumière doit faire ×2")
 	egal(Elements.multiplicateur(Elements.FEU, Elements.FOUDRE), 1.0, "Feu contre Foudre doit faire ×1")
 	egal(Elements.multiplicateur(Elements.NEUTRE, Elements.PLANTE), 1.0, "Une attaque Neutre fait toujours ×1")
 	for e in Elements.LISTE:                                  # Chaque élément a au moins une force et une faiblesse.
@@ -50,7 +50,7 @@ func test_multiplicateurs_des_elements() -> void:
 func test_degats_et_elements() -> void:
 	var heros := Combattant.heros_de_test()
 	var gobelin := Combattant.ennemi("gobelin")              # Plante, défense 4, esprit 4, résistance 3.
-	var loup := Combattant.ennemi("loup")                    # Ténèbres, défense 3, résistance 3.
+	var loup := Combattant.ennemi("loup")                    # Ombre, défense 3, résistance 3.
 	var epee: Attaque = heros.attaques[0]                    # Neutre, puissance 8.
 	var flamme: Attaque = heros.attaques[1]                  # Feu, puissance 8.
 	var aube: Attaque = heros.attaques[2]                    # Lumière, puissance 8.
@@ -59,7 +59,7 @@ func test_degats_et_elements() -> void:
 	var r := EcranCombat.calculer_degats(heros, gobelin, flamme, TIRAGE_NORMAL)
 	egal(r["multiplicateur"], 2.0, "Lame ardente sur un gobelin (Plante) : multiplicateur")
 	egal(r["degats"], 29, "Lame ardente sur le gobelin : (8 + 8 - 1,5) × 2")   # Feu ×2 sur Plante : (8 + 8 - 3/2) × 2 = 29.
-	egal(EcranCombat.calculer_degats(heros, loup, aube, TIRAGE_NORMAL)["degats"], 29, "Éclat d'aube sur le loup (Ténèbres) : (8 + 8 - 1,5) × 2")   # Lumière ×2 sur Ténèbres : (8 + 8 - 3/2) × 2 = 29.
+	egal(EcranCombat.calculer_degats(heros, loup, aube, TIRAGE_NORMAL)["degats"], 29, "Éclat d'aube sur le loup (Ombre) : (8 + 8 - 1,5) × 2")   # Lumière ×2 sur Ombre : (8 + 8 - 3/2) × 2 = 29.
 	var faible := EcranCombat.calculer_degats(gobelin, heros, Attaque.creer("Test", Elements.PLANTE, 10, 100), TIRAGE_NORMAL)
 	egal(faible["degats"], 10, "Une attaque ×1 sur le héros (Neutre) : 10 + 4 - 4")   # Plante sur Neutre : 10 + 4 - 8/2 = 10.
 	var contre_flamme := Combattant.heros_de_test()
@@ -699,7 +699,7 @@ func test_bandeau_apercu_et_souris() -> void:
 # La liste montre la même puissance contre tous les ennemis (elle ne dévoile pas une faiblesse) ; les dégâts prévus, eux, suivent la cible.
 func test_puissance_fixe_dans_la_liste() -> void:
 	var heros := Combattant.heros_de_test()                               # Son 2e sort, Éclat d'aube, est de Lumière.
-	var loup := Combattant.ennemi("loup")                                 # Ténèbres : il craint la Lumière.
+	var loup := Combattant.ennemi("loup")                                 # Ombre : il craint la Lumière.
 	var sanglier := Combattant.ennemi("sanglier")                         # Terre : il ne la craint pas.
 	var textes := []                                                      # Ce qu'écrit la liste contre chacun.
 	for adv in [loup, sanglier]:

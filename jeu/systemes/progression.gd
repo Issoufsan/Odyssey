@@ -250,7 +250,7 @@ static func ajouter_attaques(c: Combattant) -> void:
 	var flamme := Attaque.creer("Lame ardente", Elements.FEU, 8, 90, 10, "", 0, "La lame s'enflamme (Esprit). Forte contre Plante.")
 	flamme.cout_pm = COUT_SORT                          # Un sort : 4 PM.
 	c.attaques.append(flamme)
-	var aube := Attaque.creer("Éclat d'aube", Elements.LUMIERE, 8, 90, 10, "", 0, "Un éclair de lumière (Esprit). Fort contre Ténèbres.")
+	var aube := Attaque.creer("Éclat d'aube", Elements.LUMIERE, 8, 90, 10, "", 0, "Un éclair de lumière (Esprit). Fort contre Ombre.")
 	aube.cout_pm = COUT_SORT
 	c.attaques.append(aube)
 

@@ -503,7 +503,7 @@ Format d'une ligne : `fichier` — durée — ambiance | utile pour. 🔁 = rég
 - `gutteral_beast/mnstr*` (15 variantes) — 0,4 s à 1,1 s — bête gutturale | loup, monstre
 - `misc/wolfman.wav` — 0,4 s — armes et monstres (sous-dossiers battle, beetle, giant, gutteral beast, ogre, shade, slime)
 - `ogre/ogre*` (5 variantes) — 0,3 s à 0,6 s — ogre | ogre
-- `shade/shade*` (15 variantes) — 0,5 s à 1,6 s — **À ÉCOUTER** ombre | **ennemi Ténèbres**, spectre de la Crypte
+- `shade/shade*` (15 variantes) — 0,5 s à 1,6 s — **À ÉCOUTER** ombre | **ennemi Ombre**, spectre de la Crypte
 - `slime/slime*` (10 variantes) — 0,2 s à 0,6 s — slime | slime
 
 ### `combat/gobelins_artisticdude` (15 fichiers)
@@ -533,10 +533,10 @@ Format d'une ligne : `fichier` — durée — ambiance | utile pour. 🔁 = rég
 - `8_Buffs_Heals_SFX/02_Heal_02.wav` — 2,0 s — **À ÉCOUTER** soin | sort **Lumière** (soin)
 - `8_Buffs_Heals_SFX/16_Atk_buff_04.wav` — 3,3 s — bonus attaque | buff
 - `8_Buffs_Heals_SFX/17_Def_buff_01.ogg` — 4,0 s — bonus défense | buff
-- `8_Buffs_Heals_SFX/21_Debuff_01.wav` — 3,3 s — malus | sort Ténèbres (affaiblir)
+- `8_Buffs_Heals_SFX/21_Debuff_01.wav` — 3,3 s — malus | sort Ombre (affaiblir)
 - `8_Buffs_Heals_SFX/30_Revive_03.ogg` — 6,7 s — résurrection | Lumière
-- `8_Buffs_Heals_SFX/39_Absorb_04.ogg` — 4,0 s — absorption | Ténèbres (vol de vie)
-- `8_Buffs_Heals_SFX/44_Sleep_01.wav` — 3,3 s — sommeil | Ténèbres (Nyxa)
+- `8_Buffs_Heals_SFX/39_Absorb_04.ogg` — 4,0 s — absorption | Ombre (vol de vie)
+- `8_Buffs_Heals_SFX/44_Sleep_01.wav` — 3,3 s — sommeil | Ombre (Nyxa)
 - `8_Buffs_Heals_SFX/48_Speed_up_02.ogg` — 4,0 s — vitesse | buff
 
 ### `combat/lrsf_creatures_sorts` (15 fichiers)
@@ -575,7 +575,7 @@ Format d'une ligne : `fichier` — durée — ambiance | utile pour. 🔁 = rég
 - `Misc 02.wav` — 1,2 s — magie | divers
 - `qubodupElectricityDamage*` (2 variantes) — 0,7 s — **À ÉCOUTER** électricité | sort **Foudre**
 - `qubodupIceDamage*` (8 variantes) — 0,5 s à 1,3 s — glace | Eau/glace
-- `Spell1.ogg` — 0,7 s — sort maléfique | **Ténèbres**
+- `Spell1.ogg` — 0,7 s — sort maléfique | **Ombre**
 - `Wind effects 5.wav` — 1,7 s — vent | vent
 
 ### `combat/sorts_p0ss` (75 fichiers)
@@ -584,7 +584,7 @@ Format d'une ligne : `fichier` — durée — ambiance | utile pour. 🔁 = rég
 - `cheer-crowd.ogg` — 5,1 s — acclamations | victoire, fête
 - `cheer.ogg` — 3,4 s — acclamations | victoire, fête
 - `confusion.ogg` — 3,4 s — confusion | malus
-- `curse*` (5 variantes) — 3,4 s à 5,1 s — malédiction | sort **Ténèbres**
+- `curse*` (5 variantes) — 3,4 s à 5,1 s — malédiction | sort **Ombre**
 - `disenchant.ogg` — 6,9 s — désenchantement | malus
 - `enchant*` (2 variantes) — 3,4 s — enchantement | buff
 - `entrance.ogg` — 3,4 s — entrée | apparition
@@ -602,7 +602,7 @@ Format d'une ligne : `fichier` — durée — ambiance | utile pour. 🔁 = rég
 - `magicfail*` (2 variantes) — 3,4 s — sort raté | échec
 - `magicshield.ogg` — 5,1 s — bouclier magique | défense
 - `moving.ogg` — 5,1 s — mouvement | apparition
-- `pestilence.ogg` — 6,9 s — pestilence | Plante/poison, Ténèbres
+- `pestilence.ogg` — 6,9 s — pestilence | Plante/poison, Ombre
 - `sand.ogg` — 3,4 s — sable | **Terre**
 - `shot*` (2 variantes) — 3,4 s à 5,1 s — tir | projectile
 - `spell.ogg` — 3,4 s — sorts variés

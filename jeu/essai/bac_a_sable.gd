@@ -151,7 +151,7 @@ func _arene() -> void:
 	_mannequin("Chef gobelin (boss)", Vector2i(26, 6), ["chef_gobelin"], "gobelin", 1.15, Color(1.0, 0.75, 0.65),
 		"Le « boss » de l'arène : un chef gobelin, élément Plante. Sa faiblesse : le FEU (Lame ardente, ×2).")
 	_mannequin("Meute d'entraînement", Vector2i(28, 6), ["loup", "gobelin", "loup"], "loup", 1.0, Color.WHITE,
-		"Un GROUPE de 3 : deux loups (Ténèbres, faibles à la Lumière) et un gobelin. Les loups sont rapides !")
+		"Un GROUPE de 3 : deux loups (Ombre, faibles à la Lumière) et un gobelin. Les loups sont rapides !")
 
 
 # Pose un mannequin d'entraînement : on lui parle, il présente le combat, puis demande « Combattre ? ».

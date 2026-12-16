@@ -10,12 +10,12 @@
 		"Terre": "#d3a06a", // Couleur de l'élément Terre //
 		"Foudre": "#ffe066", // Couleur de l'élément Foudre //
 		"Lumière": "#fff0b0", // Couleur de l'élément Lumière //
-		"Ténèbres": "#b99aff", // Couleur de l'élément Ténèbres //
+		"Ombre": "#b99aff", // Couleur de l'élément Ombre //
 		"Neutre": "#c4bba9" // Couleur de l'élément Neutre //
 	}; // Fin de la table des couleurs //
 
 	// Ordre exact d'affichage demandé pour les cartes et le tableau //
-	var ORDRE_ELEMENTS = ["Feu", "Eau", "Plante", "Terre", "Foudre", "Lumière", "Ténèbres", "Neutre"]; // Ordre fixe des 8 éléments //
+	var ORDRE_ELEMENTS = ["Feu", "Eau", "Plante", "Terre", "Foudre", "Lumière", "Ombre", "Neutre"]; // Ordre fixe des 8 éléments //
 
 	// Règle de répartition des éléments en 4 lignes simples //
 	var LIGNES_REGLE = [ // Textes exacts de la règle affichée en haut du bloc //

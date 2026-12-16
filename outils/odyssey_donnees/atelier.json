@@ -61,19 +61,19 @@
     {
       "nom": "Lumière",
       "fort_contre": [
-        "Ténèbres"
+        "Ombre"
       ],
       "faible_contre": [
         "Lumière"
       ]
     },
     {
-      "nom": "Ténèbres",
+      "nom": "Ombre",
       "fort_contre": [
         "Lumière"
       ],
       "faible_contre": [
-        "Ténèbres"
+        "Ombre"
       ]
     }
   ],
@@ -129,7 +129,7 @@
       "a_tous": false,
       "speciale": false,
       "brise_garde": 0,
-      "description": "Un éclair de lumière (Esprit). Fort contre Ténèbres.",
+      "description": "Un éclair de lumière (Esprit). Fort contre Ombre.",
       "utilisee_par": [
         "heros"
       ],
@@ -271,7 +271,7 @@
     {
       "cle": "cri_strident",
       "nom": "Cri strident",
-      "element": "Ténèbres",
+      "element": "Ombre",
       "puissance": 4,
       "precision": 90,
       "critique": 5,
@@ -347,7 +347,7 @@
     {
       "cle": "croc_d_ombre",
       "nom": "Croc d'ombre",
-      "element": "Ténèbres",
+      "element": "Ombre",
       "puissance": 5,
       "precision": 85,
       "critique": 10,
@@ -461,7 +461,7 @@
     {
       "cle": "souffle_de_la_tombe",
       "nom": "Souffle de la tombe",
-      "element": "Ténèbres",
+      "element": "Ombre",
       "puissance": 6,
       "precision": 85,
       "critique": 5,
@@ -1671,7 +1671,7 @@
       "esprit": 4,
       "resistance": 3,
       "vitesse": 11,
-      "element": "Ténèbres",
+      "element": "Ombre",
       "arme": null,
       "attaques": [
         "morsure_chauve_souris",
@@ -1715,7 +1715,7 @@
       "esprit": 4,
       "resistance": 3,
       "vitesse": 9,
-      "element": "Ténèbres",
+      "element": "Ombre",
       "arme": null,
       "attaques": [
         "morsure_loup",
@@ -1781,7 +1781,7 @@
       "esprit": 5,
       "resistance": 6,
       "vitesse": 5,
-      "element": "Ténèbres",
+      "element": "Ombre",
       "arme": null,
       "attaques": [
         "griffes_d_os",
