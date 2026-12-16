@@ -253,20 +253,6 @@ func test_sac_ne_saute_pas() -> void:
 	arbre().paused = false
 
 
-# Ce qu'on équipe se VOIT, même si le look du créateur a déjà une veste, un bas et des chaussures au même endroit.
-func test_equipement_remplace_le_look() -> void:
-	var look := ApparenceHeros.par_defaut()
-	var veste := "res://assets/graphismes/lpc/personnages/createur/torso/armour/leather/male/walk.png"
-	var chemise := "res://assets/graphismes/lpc/personnages/createur/torso/clothes/shortsleeve/tshirt/male/walk.png"
-	Equipement.reinitialiser()
-	verifier(look != null and not Apparence._est_remplace(veste), "Rien de porté : la veste du look reste visible")
-	Equipement.cases.mettre(Equipement.case_de("corps"), Inventaire.pile("tunique", 1))
-	verifier(Apparence._est_remplace(veste) and Apparence._est_remplace(chemise), "La tunique équipée remplace la veste et la chemise du look")
-	Equipement.cases.mettre(Equipement.case_de("corps"), Inventaire.pile("armure_cuir", 1))
-	verifier(Apparence._est_remplace(veste) and not Apparence._est_remplace(chemise), "L'armure remplace la veste, la chemise reste dessous")
-	Equipement.reinitialiser()
-
-
 # « Certaines bibliothèques ne sont pas accessibles » : dans chaque carte, le héros peut se mettre devant chaque rangement.
 func test_rangements_accessibles() -> void:
 	for dossier in ["res://jeu/cartes/valcreux/", "res://jeu/cartes/valcreux/interieurs/", "res://jeu/essai/"]:

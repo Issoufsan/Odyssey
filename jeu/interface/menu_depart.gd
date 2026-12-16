@@ -341,7 +341,7 @@ func _entrees_de_la_page() -> Array:
 			resultat.append({"id": "son", "texte": "Son (volumes)", "actif": true})   # la page du son,
 			resultat.append({"id": "retour", "texte": "Retour", "actif": true})  # et « Retour ».
 		"affichage":                                    # Page d'affichage à l'écran (ouverte depuis les réglages) :
-			for quoi in Reglages.ELEMENTS_AFFICHAGE:    # les 4 éléments (vie, pièces, accès rapide, tâches),
+			for quoi in Reglages.ELEMENTS_AFFICHAGE:    # les 5 éléments (vie, pièces, accès rapide, tâches, arme),
 				resultat.append({"id": "affichage:" + quoi, "texte": "", "actif": true})
 			resultat.append({"id": "retour", "texte": "Retour", "actif": true})  # et « Retour » (vers les réglages).
 		"son":                                          # Page du son (ouverte depuis les réglages) :
@@ -368,6 +368,8 @@ func _texte_entree(e: Dictionary) -> String:
 	if e["id"].begins_with("affichage:"):               # Un élément d'affichage : « Vie :  ◄ Auto ► ».
 		var quoi: String = e["id"].trim_prefix("affichage:")
 		var noms := {"vie": "Vie", "pieces": "Pièces", "acces_rapide": "Accès rapide", "taches": "Tâches"}
+		if quoi == "arme":                              # L'arme du héros sur la carte (dans les menus et en combat, elle se voit toujours).
+			return "Arme en marchant :  ◄ %s ►" % ("Visible" if Reglages.affichage["arme"] == "toujours" else "Cachée")
 		var valeur_texte := "Auto" if Reglages.affichage.get(quoi, "auto") == "auto" else "Toujours"
 		return "%s :  ◄ %s ►" % [noms.get(quoi, quoi), valeur_texte]
 	return e["texte"]                                   # Les autres : leur texte fixe.

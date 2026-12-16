@@ -16,7 +16,7 @@ const ECHELLE_HEROS := 2.0       # Le héros est dessiné deux fois plus grand q
 const ECHELLE_MONSTRE := 1.6     # Les monstres un peu moins (ils peuvent être plusieurs).
 const PIEDS_HEROS := Vector2(0, -14)   # Remonte les calques LPC : ses pieds sont pile sur sa place, comme ceux des monstres.
 const DECALAGE_OMBRE_Y := -1.0   # L'ombre au sol reste sous les pieds (en y = 0), comme sur la carte.
-const DOSSIER_EPEE := "res://assets/graphismes/lpc/armes/epee/grand_slash/"                # L'épée du héros (images de 192 × 192).
+const DOSSIER_EPEE := "res://assets/graphismes/lpc/armes/epee/grand_slash/"                # L'épée habituelle (images de 192 × 192).
 const DOSSIER_ARC := "res://assets/graphismes/lpc/armes/arc/shoot/"                       # L'arc de Lysa (images de 64 × 64).
 const IMAGE_DU_TIR := 9          # Lysa : l'image où la flèche quitte l'arc.
 # Nombre d'images des animations du héros (ligne « vers la droite » des planches LPC).
@@ -71,7 +71,9 @@ func _sprite_arme(fichier: String) -> Sprite2D:
 	var s := Sprite2D.new()
 	var arc := donnees.arme == "arc"
 	var cote := 64 if arc else 192                             # La taille d'une image de la planche.
-	s.texture = load((DOSSIER_ARC if arc else DOSSIER_EPEE) + fichier)
+	var portee := Equipement.dossier_arme() + "/grand_slash/"  # L'épée qu'il porte (16/12)...
+	var epee := portee if donnees.dossier == "" and ResourceLoader.exists(portee + fichier) else DOSSIER_EPEE   # ... sinon l'épée habituelle.
+	s.texture = load((DOSSIER_ARC if arc else epee) + fichier)
 	s.hframes = s.texture.get_width() / cote                   # 6 colonnes (13 pour l'arc)...
 	s.vframes = s.texture.get_height() / cote                  # ... et 4 lignes (une par direction).
 	s.position = PIEDS_HEROS

@@ -97,6 +97,12 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 
 | N° | Signalé le | Version | Zone | Par | Gravité | Ce qui a été signalé | Pris en compte par | Le | État |
 |---|---|---|---|---|---|---|---|---|---|
+| #61 | 16/12 | v0.1.21 | Menus | Issouf | 🟢 | Sur la carte du monde, un carré jaune entoure le village où l'on est | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (touche M) |
+| #60 | 16/12 | v0.1.21 | Menus | Issouf | 🟠 | La touche M n'ouvre pas la carte | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (touche M) |
+| #59 | 16/12 | v0.1.20 | Menus | Issouf | 🟢 | L'image de l'épée en bois n'est pas en bois | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (onglet Héros) |
+| #58 | 16/12 | v0.1.20 | Menus | Issouf | 🟢 | L'image du pantalon ressemble à une chemise | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (onglet Héros) |
+| #57 | 16/12 | v0.1.20 | Menus | Issouf | 🟢 | Sur la fiche de Lysa, Espace n'équipe pas l'épée et le jeu n'explique pas pourquoi | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (fiche de Lysa, choisir l'épée) |
+| #56 | 16/12 | v0.1.20 | Menus | Issouf | 🟢 | Comparer un objet : montrer le total en vert (Défense 6 → 10), pour toutes les stats | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (onglet Héros, choisir l'armure) |
 | #55 | 16/12 | v0.1.18 | Menus | Issouf | 🟠 | La fenêtre du Système n'est pas comme la maquette choisie (B + C) | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (Tab, onglet Système) |
 | #54 | 16/12 | v0.1.18 | Menus | Issouf | 🟠 | L'ordre d'affichage du coffre et du sac a changé | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (ouvrir un coffre) |
 | #53 | 16/12 | v0.1.18 | Menus | Issouf | 🟠 | Impossible de jeter un objet, ou d'agrandir | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (onglet Héros, touche X) |

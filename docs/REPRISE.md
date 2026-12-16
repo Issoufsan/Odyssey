@@ -1,6 +1,10 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
-- **APRÈS LE /clear D'ISSOUF** : étape 1 « Compagnons » (accord 16/12) : d'abord Sept et Jin au bac à sable Compagnons et 2 compagnons au plus en combat. **Toutes ses réponses sont dans DECISIONS (16/12, 21 h 30) : ne rien lui redemander là-dessus** ; campement, statues, rendez-vous, vie des compagnons et choix de réponses = leurs propres étapes, plus loin dans la liste. Attend Issouf : tester la 0.1.21 (#55 et les nouveaux écrans).
+- **16/12 22 h 53** : ✅ **Corrections du sac** : comparer un objet : « Défense 5 → 9 » en vert ou en rouge ; la fiche dit pourquoi un compagnon refuse une arme ; vraies images du pantalon et de l'épée en bois ; seule l'arme portée se voit, avec le réglage « Arme en marchant » ; M ouvre la carte sur un clavier français ; plus de carré jaune sur la carte (en 🔍 : #56 #57 #58 #59 #60 #61)
+  **Ensuite** : étape 1 = « Compagnons : ils suivent le héros » (accord donné 16/12) : Sept et Jin au bac à sable Compagnons, deux compagnons qui suivent en même temps, vie et « Attends ici » gardés. Combat à trois, interactions et attaques de Lysa (Flèches jumelles, Flèches ardentes) = v0.2
+
+- **16/12 22 h 55 (/demarrer fait)** : Gemini PRINCIPAL 91 % (remise 21/12 vers 16 h). Drive inchangé depuis le 09/12 10:30, aucun rapport de testeur. 15 notes d'Issouf lues, rangées et répondues ; décisions en haut de DECISIONS. **Prochaine étape : « Compagnons : ils suivent le héros », accord déjà donné**, rien à lui redemander.
+  **Attend Issouf** : vérifier #52 à #61 et les écrans de la 0.1.21 ; renommer son dossier « projects » en « Projects » (Godot et Claude fermés ; les fichiers du projet sont prêts) ; les 6 rêves ; la liste des versions.
 
 - **16/12 21 h 33** : ✅ **La carte du monde en parchemin** : touche M et onglet Carte : un parchemin où les lieux se dessinent quand on les découvre
 

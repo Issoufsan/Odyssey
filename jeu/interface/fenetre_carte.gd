@@ -345,10 +345,7 @@ func _dessiner_lieu(id: String, taille: Vector2, rng: RandomNumberGenerator) -> 
 	var t_police := Reglages.police(8)                                   # Taille texte courant (8).
 	var nom := str(Decouvertes.LIEUX[id]["nom"])                         # Nom du lieu.
 	var pos_nom := pos + Vector2(24.0, -6.0)                  # À droite, au-dessus de la route, à l'encre.
-	dessin.draw_string(police, pos_nom, nom, HORIZONTAL_ALIGNMENT_LEFT, -1, t_police, ENCRE)   # Écrit le nom à l'encre.
-	if id == lieu_choisi:                                                # Lieu actuellement sélectionné : cadre doré.
-		var boite_cadre := Rect2(pos - Vector2(22.0, 18.0), Vector2(44.0, 36.0))   # Cadre autour de l'icône.
-		dessin.draw_rect(boite_cadre, StyleMenu.OR_VIF, false, 2.0)      # Contour doré net.
+	dessin.draw_string(police, pos_nom, nom, HORIZONTAL_ALIGNMENT_LEFT, -1, t_police, TOITS if id == lieu_choisi else ENCRE)   # Écrit le nom à l'encre, en rouge pour le lieu choisi (plus de carré jaune : #61).
 	if id == Decouvertes.ici:                                            # Lieu où se trouve le héros.
 		_dessiner_repere_heros(pos + Vector2(-14.0, 0.0))                # Repère rond rouge et blanc qui bat.
 

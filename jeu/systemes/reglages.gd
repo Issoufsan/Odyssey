@@ -32,8 +32,8 @@ var plein_ecran := false      # Vrai = le jeu prend tout l'écran.
 const JAUGES_ENDURANCE := ["rond", "barre"]   # Où voir l'endurance : un rond près du héros, ou une barre sous les cœurs (décision du 08/12).
 var jauge_endurance := "rond" # Le choix du joueur (réglage).
 const AFFICHAGES_POSSIBLES := ["auto", "toujours"]   # Les 2 façons d'afficher un élément à l'écran : discret (auto) ou permanent (toujours).
-const ELEMENTS_AFFICHAGE := ["vie", "pieces", "acces_rapide", "taches"]   # Les 4 éléments réglables de l'écran de marche.
-var affichage := {"vie": "auto", "pieces": "auto", "acces_rapide": "auto", "taches": "toujours"}   # Le mode choisi pour chaque élément.
+const ELEMENTS_AFFICHAGE := ["vie", "pieces", "acces_rapide", "taches", "arme"]   # Les éléments réglables de l'écran de marche (« arme » : auto = cachée en marchant).
+var affichage := {"vie": "auto", "pieces": "auto", "acces_rapide": "auto", "taches": "toujours", "arme": "toujours"}   # Le mode choisi pour chaque élément.
 const BUS_SON := ["Musique", "Ambiance", "Effets", "Voix"]   # Les 4 volumes du son (un bus audio chacun, voir sons.gd).
 var volumes := {"Musique": 0.8, "Ambiance": 0.8, "Effets": 0.8, "Voix": 0.8}   # Leur volume, de 0 (muet) à 1 (plein).
 
@@ -135,7 +135,7 @@ func changer_jauge_endurance(nouvelle: String) -> void:
 	enregistrer()
 
 
-# Change l'affichage d'un élément ("vie", "pieces", "acces_rapide" ou "taches") en "auto" ou "toujours".
+# Change l'affichage d'un élément ("vie", "pieces", "acces_rapide", "taches" ou "arme") en "auto" ou "toujours".
 func changer_affichage(quoi: String, valeur: String) -> void:
 	if not affichage.has(quoi) or not valeur in AFFICHAGES_POSSIBLES:   # (Élément ou valeur inconnue : rien.)
 		return

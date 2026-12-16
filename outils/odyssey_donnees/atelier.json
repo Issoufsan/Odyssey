@@ -811,6 +811,36 @@
       ],
       "source": "proposé par Claude",
       "propose": true
+    },
+    {
+      "a_tous": false,
+      "cle": "fleches_jumelles",
+      "cout_pm": 0,
+      "description": "Deux flèches : tu choisis deux ennemis, un par un (A : revenir en arrière).",
+      "effet": null,
+      "element": "Neutre",
+      "nom": "Flèches jumelles",
+      "precision": 92,
+      "puissance": 4,
+      "critique": 8,
+      "utilisee_par": [
+        "lysa"
+      ]
+    },
+    {
+      "a_tous": false,
+      "cle": "fleches_ardentes",
+      "cout_pm": 6,
+      "description": "Comme les Flèches jumelles, mais enflammées : deux ennemis, plus de dégâts (Esprit).",
+      "effet": null,
+      "element": "Feu",
+      "nom": "Flèches ardentes",
+      "precision": 90,
+      "puissance": 7,
+      "critique": 8,
+      "utilisee_par": [
+        "lysa"
+      ]
     }
   ],
   "personnages": [
@@ -857,7 +887,9 @@
         "tir",
         "fleche_percante",
         "fleche_de_feu",
-        "pluie_de_feu"
+        "pluie_de_feu",
+        "fleches_jumelles",
+        "fleches_ardentes"
       ],
       "source": "jeu/combat/donnees_compagnons.gd:9"
     },
@@ -1815,7 +1847,7 @@
       "nom": "Pomme",
       "releve": false,
       "soin": 5,
-      "source": "jeu/objets/catalogue_objets.gd:37",
+      "source": "jeu/objets/catalogue_objets.gd:36",
       "taille_sac": 0
     },
     {
@@ -1829,7 +1861,7 @@
       "nom": "Miche de pain",
       "releve": false,
       "soin": 10,
-      "source": "jeu/objets/catalogue_objets.gd:40",
+      "source": "jeu/objets/catalogue_objets.gd:39",
       "taille_sac": 0
     },
     {
@@ -1843,7 +1875,7 @@
       "nom": "Cèpe",
       "releve": false,
       "soin": 3,
-      "source": "jeu/objets/catalogue_objets.gd:43",
+      "source": "jeu/objets/catalogue_objets.gd:42",
       "taille_sac": 0
     },
     {
@@ -1857,7 +1889,7 @@
       "nom": "Fromage",
       "releve": false,
       "soin": 8,
-      "source": "jeu/objets/catalogue_objets.gd:46",
+      "source": "jeu/objets/catalogue_objets.gd:45",
       "taille_sac": 0
     },
     {
@@ -1871,7 +1903,7 @@
       "nom": "Gâteau au miel",
       "releve": false,
       "soin": 25,
-      "source": "jeu/objets/catalogue_objets.gd:49",
+      "source": "jeu/objets/catalogue_objets.gd:48",
       "taille_sac": 0
     },
     {
@@ -1885,7 +1917,7 @@
       "nom": "Potion de soin",
       "releve": false,
       "soin": 20,
-      "source": "jeu/objets/catalogue_objets.gd:53",
+      "source": "jeu/objets/catalogue_objets.gd:52",
       "taille_sac": 0
     },
     {
@@ -1899,7 +1931,7 @@
       "nom": "Potion de relève",
       "releve": 20,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:56",
+      "source": "jeu/objets/catalogue_objets.gd:55",
       "taille_sac": 0
     },
     {
@@ -1913,7 +1945,7 @@
       "nom": "Feuille de sauge",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:59",
+      "source": "jeu/objets/catalogue_objets.gd:58",
       "taille_sac": 0
     },
     {
@@ -1927,7 +1959,7 @@
       "nom": "Trèfle à quatre feuilles",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:62",
+      "source": "jeu/objets/catalogue_objets.gd:61",
       "taille_sac": 0
     },
     {
@@ -1941,7 +1973,7 @@
       "nom": "Plume",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:66",
+      "source": "jeu/objets/catalogue_objets.gd:65",
       "taille_sac": 0
     },
     {
@@ -1955,7 +1987,7 @@
       "nom": "Vieille clé",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:69",
+      "source": "jeu/objets/catalogue_objets.gd:68",
       "taille_sac": 0
     },
     {
@@ -1969,7 +2001,7 @@
       "nom": "Gourde",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:72",
+      "source": "jeu/objets/catalogue_objets.gd:71",
       "taille_sac": 0
     },
     {
@@ -1983,7 +2015,7 @@
       "nom": "Tunique de rechange",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:75",
+      "source": "jeu/objets/catalogue_objets.gd:74",
       "taille_sac": 0
     },
     {
@@ -1994,12 +2026,12 @@
       "cle": "epee_bois",
       "description": "L'épée d'entraînement qu'Aldren a taillée pour toi. Elle ne coupe pas, mais elle cogne.",
       "emplacement": "arme",
-      "icone": "W_Sword001",
+      "icone": "W_Epee_Bois",
       "max": 1,
       "nom": "Épée en bois",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:81",
+      "source": "jeu/objets/catalogue_objets.gd:79",
       "taille_sac": 0
     },
     {
@@ -2008,12 +2040,12 @@
       "cle": "pantalon",
       "description": "Un pantalon de toile solide, fait pour les chemins.",
       "emplacement": "jambes",
-      "icone": "A_Clothing02",
+      "icone": "A_Pantalon",
       "max": 1,
       "nom": "Pantalon de toile",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:85",
+      "source": "jeu/objets/catalogue_objets.gd:83",
       "taille_sac": 0
     },
     {
@@ -2027,7 +2059,7 @@
       "nom": "Bottes de marche",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:89",
+      "source": "jeu/objets/catalogue_objets.gd:86",
       "taille_sac": 0
     },
     {
@@ -2043,7 +2075,7 @@
       "nom": "Casque de cuir",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:93",
+      "source": "jeu/objets/catalogue_objets.gd:89",
       "taille_sac": 0
     },
     {
@@ -2059,7 +2091,7 @@
       "nom": "Armure de cuir",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:97",
+      "source": "jeu/objets/catalogue_objets.gd:92",
       "taille_sac": 0
     },
     {
@@ -2073,7 +2105,7 @@
       "nom": "Sacoche",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:102",
+      "source": "jeu/objets/catalogue_objets.gd:96",
       "taille_sac": 20
     },
     {
@@ -2087,7 +2119,7 @@
       "nom": "Sac de voyage",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:105",
+      "source": "jeu/objets/catalogue_objets.gd:99",
       "taille_sac": 25
     },
     {
@@ -2101,7 +2133,7 @@
       "nom": "Grand sac d'aventurier",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:108",
+      "source": "jeu/objets/catalogue_objets.gd:102",
       "taille_sac": 30
     },
     {
@@ -2115,7 +2147,7 @@
       "nom": "Torche",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:111",
+      "source": "jeu/objets/catalogue_objets.gd:105",
       "taille_sac": 0
     },
     {
@@ -2129,7 +2161,7 @@
       "nom": "Couteau",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:114",
+      "source": "jeu/objets/catalogue_objets.gd:108",
       "taille_sac": 0
     },
     {
@@ -2143,7 +2175,7 @@
       "nom": "Hachette",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:117",
+      "source": "jeu/objets/catalogue_objets.gd:111",
       "taille_sac": 0
     },
     {
@@ -2157,7 +2189,7 @@
       "nom": "Pièces",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:120",
+      "source": "jeu/objets/catalogue_objets.gd:114",
       "taille_sac": 0
     },
     {
@@ -2171,7 +2203,7 @@
       "nom": "Les Sept Primordiaux",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:124",
+      "source": "jeu/objets/catalogue_objets.gd:118",
       "taille_sac": 0
     },
     {
@@ -2185,7 +2217,7 @@
       "nom": "La Guilde des Arpenteurs",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:128",
+      "source": "jeu/objets/catalogue_objets.gd:122",
       "taille_sac": 0
     },
     {
@@ -2199,7 +2231,7 @@
       "nom": "Petit traité des Brèches",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:132",
+      "source": "jeu/objets/catalogue_objets.gd:126",
       "taille_sac": 0
     },
     {
@@ -2213,7 +2245,7 @@
       "nom": "Histoire du Val d'Aube",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:136",
+      "source": "jeu/objets/catalogue_objets.gd:130",
       "taille_sac": 0
     },
     {
@@ -2227,7 +2259,7 @@
       "nom": "Carnet d'un Arpenteur",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:140",
+      "source": "jeu/objets/catalogue_objets.gd:134",
       "taille_sac": 0
     },
     {
@@ -2241,7 +2273,7 @@
       "nom": "Contes de la Lisière",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:144",
+      "source": "jeu/objets/catalogue_objets.gd:138",
       "taille_sac": 0
     },
     {
@@ -2255,7 +2287,7 @@
       "nom": "Herbier de la Lisière",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:148",
+      "source": "jeu/objets/catalogue_objets.gd:142",
       "taille_sac": 0
     },
     {
@@ -2269,7 +2301,7 @@
       "nom": "Remèdes de grand-mère",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:152",
+      "source": "jeu/objets/catalogue_objets.gd:146",
       "taille_sac": 0
     },
     {
@@ -2283,7 +2315,7 @@
       "nom": "Gelée verte",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:157",
+      "source": "jeu/objets/catalogue_objets.gd:151",
       "taille_sac": 0
     },
     {
@@ -2297,7 +2329,7 @@
       "nom": "Aile de chauve-souris",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:160",
+      "source": "jeu/objets/catalogue_objets.gd:154",
       "taille_sac": 0
     },
     {
@@ -2311,7 +2343,7 @@
       "nom": "Soie d'araignée",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:163",
+      "source": "jeu/objets/catalogue_objets.gd:157",
       "taille_sac": 0
     },
     {
@@ -2325,7 +2357,7 @@
       "nom": "Croc de loup",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:166",
+      "source": "jeu/objets/catalogue_objets.gd:160",
       "taille_sac": 0
     },
     {
@@ -2339,7 +2371,7 @@
       "nom": "Fourrure de loup",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:169",
+      "source": "jeu/objets/catalogue_objets.gd:163",
       "taille_sac": 0
     },
     {
@@ -2353,7 +2385,7 @@
       "nom": "Viande crue",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:172",
+      "source": "jeu/objets/catalogue_objets.gd:166",
       "taille_sac": 0
     },
     {
@@ -2367,7 +2399,7 @@
       "nom": "Défense de sanglier",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:175",
+      "source": "jeu/objets/catalogue_objets.gd:169",
       "taille_sac": 0
     },
     {
@@ -2381,7 +2413,7 @@
       "nom": "Dague rouillée",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:178",
+      "source": "jeu/objets/catalogue_objets.gd:172",
       "taille_sac": 0
     },
     {
@@ -2395,7 +2427,7 @@
       "nom": "Os",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:181",
+      "source": "jeu/objets/catalogue_objets.gd:175",
       "taille_sac": 0
     },
     {
@@ -2409,7 +2441,7 @@
       "nom": "Insigne de Gorn",
       "releve": false,
       "soin": 0,
-      "source": "jeu/objets/catalogue_objets.gd:184",
+      "source": "jeu/objets/catalogue_objets.gd:178",
       "taille_sac": 0
     }
   ],
@@ -2425,6 +2457,7 @@
       "A_Armour03",
       "A_Clothing01",
       "A_Clothing02",
+      "A_Pantalon",
       "A_Shoes01",
       "A_Shoes02",
       "A_Shoes03",
@@ -2835,6 +2868,7 @@
       "W_Dagger019",
       "W_Dagger020",
       "W_Dagger021",
+      "W_Epee_Bois",
       "W_Fist001",
       "W_Fist002",
       "W_Fist003",

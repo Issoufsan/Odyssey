@@ -1,7 +1,7 @@
 # equipement.gd : ce que le HÉROS PORTE (grand menu, onglet Sac : le héros au milieu, ses 8 emplacements autour).
 # Décisions du 08/12 : 8 emplacements façon Minecraft ; « Main gauche » à la place de « Bouclier » (un bouclier y rend
-# la Parade plus forte, d'autres objets pourront y aller) ; le dessin du héros change si le calque LPC existe
-# (bague et collier : seulement des stats).
+# la Parade plus forte, d'autres objets pourront y aller) ; seule l'ARME portée se voit
+# sur le héros (16/12), le reste change seulement ses chiffres.
 # Un objet s'équipe s'il a un « emplacement » dans sa fiche (catalogue_objets.gd), et ses « bonus » comptent en combat.
 # Les emplacements sont rangés dans un Inventaire de 8 cases (une par emplacement, dans l'ordre d'EMPLACEMENTS) :
 # la fenêtre du sac peut donc les afficher comme une grille de plus.
@@ -16,8 +16,7 @@ const NOMS := {"tete": "Tête", "corps": "Corps", "jambes": "Jambes", "pieds": "
 const BONUS_NOMS := {"force": "Force", "defense": "Défense", "esprit": "Esprit",
 	"vitesse": "Vitesse", "parade": "Parade"}                                                             # Les bonus affichés.
 const PROFONDEUR_ARME_DERRIERE := 4                                                                       # L'arme derrière le dos (au-dessus de l'ombre).
-const PROFONDEURS := {"tete": 130, "corps": 60, "jambes": 21, "pieds": 26, "arme": 150,
-	"main_gauche": 145, "collier": 82}                                                                    # Ordre d'empilement LPC par emplacement.
+const PROFONDEUR_ARME := 150                                                                              # L'arme devant le corps (au-dessus de tout).
 
 static var cases := Inventaire.new(EMPLACEMENTS.size())   # Ce qui est porté (case i = EMPLACEMENTS[i]) ; « change » prévient l'affichage.
 static var autres := {}                                    # Ce que portent les compagnons : nom → Inventaire de 8 cases.
@@ -109,30 +108,10 @@ static func texte_bonus(id: String) -> String:
 	return " · ".join(morceaux)
 
 
-# Les calques LPC à afficher sur le héros d'après ce qu'il porte (dans l'ordre des emplacements).
-static func calques_portes(corps_masculin: bool) -> Array[Dictionary]:
-	var liste: Array[Dictionary] = []                            # Chaque entrée : dossier, profondeur, couleur, arme.
-	var haut := "male" if corps_masculin else "female"           # Forme du haut du corps.
-	var jambes := "male" if corps_masculin else "thin"           # Forme des jambes et des pieds.
-	for place in EMPLACEMENTS:
-		var id := porte(place)                                   # L'objet porté à cet emplacement.
-		if id == "":
-			continue
-		var f := CatalogueObjets.fiche(id)                       # Sa fiche du catalogue.
-		var chemin := str(f.get("lpc", ""))                      # Le dossier de sa planche LPC.
-		if chemin == "":
-			continue
-		var dossier := chemin.replace("<c>", haut).replace("<j>", jambes)   # Chemin adapté au corps du héros.
-		var prof := int(PROFONDEURS.get(place, 60))              # Profondeur d'empilement de l'emplacement.
-		if place == "corps" and "/clothes/" in dossier:          # Une tunique va sous l'armure / le gilet (36, juste sur le haut).
-			prof = 36
-		liste.append({
-			"dossier": dossier,                                  # Dossier LPC résolu.
-			"profondeur": prof,                                  # Profondeur devant le corps.
-			"couleur": str(f.get("lpc_couleur", "")),            # Couleur de tissu éventuelle.
-			"arme": place == "arme",                             # Vrai si c'est une arme (peut avoir bg + fg).
-		})
-	return liste
+# Le dossier LPC de l'arme portée ("" = rien à dessiner). SEULE L'ARME SE VOIT sur les personnages (décision du 16/12) :
+# les habits et les armures changent les chiffres, jamais l'image.
+static func dossier_arme(qui := "") -> String:
+	return CatalogueObjets.lpc(porte("arme", qui))
 
 
 # ------------------------------------------------------------------ SAUVEGARDE

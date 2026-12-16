@@ -78,7 +78,7 @@ var bulle: PanelContainer              # La fiche de l'objet choisi (toujours à
 var defile_fiche: ScrollContainer      # La fiche défile (molette) si son texte est trop long : elle ne change jamais de taille.
 var bulle_contenu: VBoxContainer       # Tout ce qu'elle dit (caché quand la case est vide).
 var bulle_icone: TextureRect           # L'image de l'objet.
-var bulle_compare: Label               # « Défense +4 ▲ ».
+var bulle_compare: Label               # « Défense 6 → 10 (+4) ».
 var titre_compare: Label               # « Si tu l'équipes ».
 var bulle_nom: Label                   # Son nom.
 var bulle_pile: Label                  # Combien dans la case, sur le maximum (« 12/99 »), à droite du nom.
@@ -101,6 +101,7 @@ var cases_equip: Array = []            # Les 8 cases des emplacements du héros 
 var cases_points: Array = []           # Les 3 plaques (Force, Défense, Esprit).
 var cartes_equipe: Array = []          # Les cartes des personnes de l'équipe.
 var personne := ""                     # La personne montrée : "" = le héros, sinon le nom du compagnon.
+var ecarts := {}                       # Ce que l'objet choisi changerait : {"defense": 4} (vide = rien à comparer).
 var valeurs := {}                      # Ses points : {"force": 7, "defense": 5, "esprit": 5}.
 var bouton_trier: Label                # « T : trier » (seulement si le sac est plus grand que la besace du début).
 var defile_haut: ScrollContainer       # Le coffre, qui défile s'il est grand.
@@ -662,8 +663,6 @@ func _maj() -> void:
 	if panneau_heros:                                            # L'onglet Héros : la personne, ses points, l'équipe.
 		var c := Equipe.combattant(personne)
 		valeurs = {"force": c.force, "defense": c.defense, "esprit": c.esprit}
-		for i in PLAQUES.size():
-			cases_points[i].montrer(valeurs[PLAQUES[i][0]], [POINTS, i] == curseur)
 		for i in cartes_equipe.size():
 			var carte: CarteMembre = cartes_equipe[i]
 			var ami := _compagnon(carte.qui)
@@ -771,6 +770,10 @@ func case_sous(point: Vector2) -> Array:
 
 # La fiche : l'objet sous le curseur, ou l'explication d'un point de force. Vide si la case est vide.
 func _maj_bulle() -> void:
+	_calculer_ecarts()                                           # Ce que l'objet choisi changerait, montré aussi sur les plaques (#56).
+	if panneau_heros:
+		for i in PLAQUES.size():
+			cases_points[i].montrer(valeurs[PLAQUES[i][0]], [POINTS, i] == curseur, int(ecarts.get(PLAQUES[i][0], 0)))
 	if curseur[0] == POINTS:                                     # Une plaque : le jeu explique ce point.
 		bulle_contenu.visible = true
 		_expliquer_point(PLAQUES[curseur[1]])
@@ -802,11 +805,14 @@ func remplir_bulle(g: String, p: Dictionary) -> void:
 	bulle_pile.text = "%d/%d" % [int(p["n"]), CatalogueObjets.max_pile(id)]   #    ... et « 12/99 ».
 	remplir_prix(g, id)                                          # 2. Le prix (seulement en boutique).
 	bulle_effets.text = CatalogueObjets.effets(id)               # 3. Les effets (« Rend 10 PV »)...
+	bulle_effets.add_theme_color_override("font_color", VERT)
 	bulle_effets.visible = bulle_effets.text != ""               #    ... cachés s'il n'y en a pas.
-	_comparer(g, id)                                             # 4. Ce que ça change de le porter.
+	_comparer(g)                                             # 4. Ce que ça change de le porter.
 	bulle_texte.text = CatalogueObjets.description(id)           # 5. La description.
 	if g == BAS and avec_equipement() and not Equipement.arme_permise(id, personne):
-		bulle_texte.text += "\n(%s a déjà son arme)" % Equipe.nom(personne)
+		bulle_effets.visible = true                              # Pourquoi Espace ne l'équipe pas (#57), bien visible.
+		bulle_effets.text = _refus_arme()
+		bulle_effets.add_theme_color_override("font_color", ROUGE)
 
 
 func _cacher_comparaison() -> void:
@@ -814,23 +820,34 @@ func _cacher_comparaison() -> void:
 	bulle_compare.visible = false
 
 
-# La comparaison avec ce qui est porté : « Défense +4 ▲ » (vert si ça monte, rouge si ça baisse). Cachée si rien ne change.
-func _comparer(g: String, id: String) -> void:
-	_cacher_comparaison()
+# Ce que l'objet choisi dans le sac changerait s'il était porté : {"defense": 4}. Vide si rien à comparer.
+func _calculer_ecarts() -> void:
+	ecarts = {}
+	var p = Sac.contenu.pile_a(curseur[1]) if curseur[0] == BAS and avec_equipement() else null
+	var id := str(p["id"]) if p != null else ""
 	var place := Equipement.emplacement_de(id)
-	if g != BAS or not avec_equipement() or place == "" or not Equipement.arme_permise(id, personne):
+	if place == "" or not Equipement.arme_permise(id, personne):
 		return
 	var nouveau: Dictionary = CatalogueObjets.fiche(id).get("bonus", {})
 	var ancien: Dictionary = CatalogueObjets.fiche(Equipement.porte(place, personne)).get("bonus", {})
-	var morceaux: Array = []
-	var somme := 0                                               # (monte ou baisse, en tout)
 	for plaque in PLAQUES:
 		var ecart := int(nouveau.get(plaque[0], 0)) - int(ancien.get(plaque[0], 0))
 		if ecart != 0:
-			morceaux.append("%s %+d %s" % [plaque[1], ecart, "▲" if ecart > 0 else "▼"])
-			somme += ecart
-	if morceaux.is_empty():
+			ecarts[plaque[0]] = ecart
+
+
+# La comparaison avec ce qui est porté : « Défense 6 → 10 (+4) » (vert si ça monte, rouge si ça baisse). Cachée si rien ne change.
+func _comparer(g: String) -> void:
+	_cacher_comparaison()
+	if g != BAS or ecarts.is_empty():
 		return
+	var morceaux: Array = []
+	var somme := 0                                               # (monte ou baisse, en tout)
+	for plaque in PLAQUES:
+		if ecarts.has(plaque[0]):
+			var avant := int(valeurs.get(plaque[0], 0))
+			morceaux.append("%s %d → %d (%+d)" % [plaque[1], avant, avant + ecarts[plaque[0]], ecarts[plaque[0]]])
+			somme += ecarts[plaque[0]]
 	bulle_effets.visible = false                                 # (elle dit déjà ce que donne l'objet)
 	titre_compare.visible = true
 	bulle_compare.visible = true
@@ -1026,7 +1043,8 @@ func _utiliser_du_sac(id: String) -> String:
 
 # Pourquoi un compagnon refuse une arme.
 func _refus_arme() -> String:
-	return "%s garde son arme : %s." % [personne, {"arc": "l'arc", "epee": "l'épée"}.get(DonneesCompagnons.FICHES[personne]["arme"], "la sienne")]
+	return "%s ne porte que %s." % [personne, {"arc": "des arcs", "epee": "des épées"}.get(DonneesCompagnons.FICHES[personne]["arme"], "son genre d'arme")]
+
 
 
 # Ouvre un livre : une page de parchemin avec son texte.
@@ -1395,9 +1413,10 @@ class Plaque:
 		chiffre.add_theme_font_size_override("font_size", Reglages.police(10))
 		nom.add_theme_font_size_override("font_size", Reglages.police(6))
 
-	# Le chiffre, et le cadre doré si elle est choisie.
-	func montrer(valeur: int, choisie: bool) -> void:
-		chiffre.text = str(valeur)
+	# Le chiffre (« 6 → 10 » en vert ou en rouge si l'objet choisi le change), et le cadre doré si elle est choisie.
+	func montrer(valeur: int, choisie: bool, ecart := 0) -> void:
+		chiffre.text = str(valeur) if ecart == 0 else "%d → %d" % [valeur, valeur + ecart]
+		chiffre.add_theme_color_override("font_color", StyleMenu.TEXTE if ecart == 0 else FenetreInventaire.VERT if ecart > 0 else FenetreInventaire.ROUGE)
 		add_theme_stylebox_override("panel", FenetreInventaire.style_carte(choisie, choisie))
 
 

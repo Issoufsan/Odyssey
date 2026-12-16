@@ -2,6 +2,7 @@
 # surveille que Gemini travaille encore (chien de garde), et affiche à la fin sa réponse (pour Claude).
 # Utilisation : agy ... | python outils/gemini_suivi.py <journal> <modèle>
 # Code de sortie : 0 = fini ; 2 = quota épuisé ; 3 = Gemini bloqué (aucun signe de vie) ; 1 = autre erreur.
+import re  # pour raccourcir les chemins
 import json  # pour lire chaque ligne du flux (une ligne = un événement JSON)
 import os  # pour quitter tout de suite si Gemini est bloqué
 import sys  # pour lire l'entrée et les arguments
@@ -53,7 +54,7 @@ def ecrire(texte):
 
 def court(chemin):
     """Raccourcit un chemin du projet pour l'affichage."""
-    return str(chemin).replace("C:\\Users\\Sanogo\\Desktop\\Workspace\\projects\\Odyssey\\", "").replace("C:/Users/Sanogo/Desktop/Workspace/projects/Odyssey/", "")
+    return re.sub(r"C:[\\/]Users[\\/]Sanogo[\\/]Desktop[\\/]Workspace[\\/]projects[\\/]Odyssey[\\/]", "", str(chemin), flags=re.I)  # (projects ou Projects : pareil)
 
 
 def resume_parametres(params):

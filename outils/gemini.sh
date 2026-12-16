@@ -12,7 +12,7 @@
 # Les règles permanentes de Gemini (son « system prompt ») sont dans GEMINI.md, chargé automatiquement :
 # la tâche ne contient donc que BUT / FICHIERS / INTERDIT / FINI QUAND.
 cd "$(dirname "$0")/.."                                  # on se place à la racine du projet
-PROJET="C:/Users/Sanogo/Desktop/Workspace/projects/Odyssey"   # dossier autorisé
+PROJET="$(python -c "import pathlib; print(pathlib.Path('.').resolve().as_posix())" | tr -d '\r')"   # dossier autorisé (son vrai nom sur le disque : projects ou Projects)
 TACHE="$1"                                               # la tâche donnée par Claude
 # DÉLAIS (décidés le 08/12 : ne pas attendre Gemini pour rien) : durée maximum selon le niveau.
 case "${2:-rapide}" in                                   # niveau -> vrai nom du modèle et durée maximum (minutes)

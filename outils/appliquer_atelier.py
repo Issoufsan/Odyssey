@@ -254,7 +254,8 @@ def appliquer_notes(donnees: dict, notes: list) -> dict:
     bilan = {"fait": [], "a_verifier": [], "refuses": [], "a_faire": [], "ids": []}  # Initialise les listes de suivi.
     for n in notes:                                                      # Parcourt chaque note dans l'ordre chronologique.
         bilan["ids"].append(n.get("id", "?"))                            # Mémorise l'identifiant de la note traitée.
-        for op in n.get("data", {}).get("ops") or []:                    # Parcourt chaque opération de la note.
+        ops = n.get("data", {}).get("ops") or []                         # Les opérations de la note.
+        for op in sorted(ops, key=lambda o: o.get("type") != "attaque_neuve"):  # Les attaques neuves d'abord : sinon « donner_attaque » ne les trouve pas (16/12).
             appliquer_op(donnees, op, bilan)                             # Applique l'opération sur les données.
     return bilan                                                         # Retourne le bilan complet.
 

@@ -75,3 +75,17 @@ func test_plaque_tient_en_tres_grand() -> void:
 	Decouvertes.depuis_donnees(avant)                                    # Restaure les découvertes.
 	Reglages.changer_taille_texte(taille_avant)                          # Restaure la taille de texte.
 	arbre().paused = false                                               # Rétablit la pause.
+
+
+# La touche M d'un clavier FRANÇAIS ouvre la carte : elle est à la place du « ; » américain, donc c'est la LETTRE qui compte (#60).
+func test_touche_m_clavier_francais() -> void:
+	var appui := InputEventKey.new()                                     # L'appui sur M, comme Windows l'envoie en France...
+	appui.keycode = KEY_M                                                # ... la lettre M...
+	appui.physical_keycode = KEY_SEMICOLON                               # ... à la place du « ; » américain.
+	appui.pressed = true                                                 # Touche enfoncée.
+	verifier(appui.is_action_pressed("carte"), "M ne marche pas sur un clavier français")
+	var virgule := InputEventKey.new()                                   # La touche « , » française est à la place du M américain...
+	virgule.keycode = KEY_COMMA
+	virgule.physical_keycode = KEY_M
+	virgule.pressed = true
+	verifier(not virgule.is_action_pressed("carte"), "La touche « , » ouvre la carte")   # ... elle ne doit rien ouvrir.

@@ -2,6 +2,17 @@
 
 > Écris ici tes ressentis et bugs (images dans `rapports_medias/issouf/`). Claude répond dessous (→).
 
+- 💬 Ressenti **SAC** (🟢, v0.1.20 (mise à jour 116)) *(ton rapport du site, 16/12 20:51)* <!-- site:mon-rapport-1797450671165 -->
+  - *Texte* : Pourquoi on ne peut pas équiper une arme avec Espace ?
+    L'image du pantalon ne ressemble pas du tout à un pantalon.
+  - ![capture_1797450655977.png](/_blob/219245ddd38d799698265285e81a4707)
+  → #57 (arme) : tu étais sur la fiche de Lysa, qui garde son arc ; le jeu ne l'expliquait pas assez. La fiche le dira clairement. #58 (pantalon) : tu as raison, c'est l'image d'une chemise. Une vraie image de pantalon arrive.
+
+- 💬 Ressenti **sac** (🟢, v0.1.20 (mise à jour 116)) *(ton rapport du site, 16/12 20:49)* <!-- site:mon-rapport-1797450563538 -->
+  - *Texte* : On devrait voir le chiffre de défense en vert, avec le total que l'armure ajoute aussi : plus facile et rapide à comparer. Pour les autres stats aussi.
+  - ![capture_1797450508334.png](/_blob/f37009fd4084be496f6cd42066957cc6)
+  → #56 : oui. La plaque montrera « 6 → 10 » en vert (en rouge si ça baisse), pour la Force, la Défense et l'Esprit.
+
 - 💬 Ressenti **menu** (🔴, v0.1.18 (mise à jour 114)) *(ton rapport du site, 16/12 20:04)* <!-- site:mon-rapport-1797447880945 -->
   - *Texte* : Ne ressemble pas du tout aux maquettes, sur tout le jeu. Je ne peux pas agrandir, jeter d'objets. 
     Tu as changé l'ordre d'affichage des coffres et du sac. 

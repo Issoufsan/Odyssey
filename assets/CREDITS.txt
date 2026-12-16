@@ -213,6 +213,7 @@ Auteurs : Henrique Lazarini (7Soul1) (Submitted by gnola14 )
 Licence : CC0
 Lien : https://opengameart.org/content/496-pixel-art-icons-for-medievalfantasy-rpg
 Dossier : assets/graphismes/lpc/objets/icones
+Modifié par nous (16/12) : W_Epee_Bois.png (W_Sword001 recolorée en bois), A_Pantalon.png (dessiné pour Odyssey, couleurs du pack)
 ----------------------------------------------------------------------
 ------------------------------------------------------------
 Pack : Armes du héros (dague, épée longue, lance, hache, masse, arc)
@@ -221,4 +222,5 @@ Lien : https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-
 Licences : CC-BY-SA 3.0 / OGA-BY 3.0 / GPL 3.0
 Auteurs : voir assets/graphismes/lpc/armes/CREDITS_armes.csv
 Dossier : assets/graphismes/lpc/armes/
+Modifié par nous (16/12) : epee_bois = les planches de « epee » recolorées en bois (mêmes licences)
 ------------------------------------------------------------

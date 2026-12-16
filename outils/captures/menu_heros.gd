@@ -35,6 +35,10 @@ func _ready() -> void:
 	Equipement.equiper("casque_cuir", "Lysa")
 	f.choisir_chef("Lysa")
 	await _photo("3_lysa")
+	Sac.ajouter("epee_bois")                                    # Une épée : Lysa la refuse, et la fiche dit pourquoi (#57).
+	f.curseur = [f.BAS, Sac.contenu.cases.find_custom(func(p): return p != null and p["id"] == "epee_bois")]
+	f._maj()
+	await _photo("3b_lysa_refuse")
 	f.fermer()
 	Sac.agrandir(30)                                            # Un grand sac, plein : il défile et se trie.
 	for id in ["livre_guilde", "os", "bottes", "pantalon", "croc_loup", "plume", "sauge", "couteau", "gateau", "fromage", "gourde", "torche"]:

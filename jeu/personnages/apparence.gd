@@ -38,6 +38,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if Equipement.cases.change.is_connected(mettre_a_jour_equipement):
 		Equipement.cases.change.disconnect(mettre_a_jour_equipement)   # Libère la connexion à la destruction.
+		Reglages.affichage_change.disconnect(mettre_a_jour_equipement)
 
 
 # Charge les calques d'une animation (ex : "walk") depuis le dossier d'un personnage.
@@ -149,7 +150,6 @@ func _afficher(colonne: int) -> void:
 
 
 # ------------------------------------------------------------------ ÉQUIPEMENT PORTÉ (2026-12-08)
-static var _materiaux_tissu := {}                        # Mémoire : nom de couleur de tissu → ShaderMaterial.
 
 
 # Vrai si cette apparence représente le héros (sur la carte, dans l'aperçu du sac, ou en combat).
@@ -168,29 +168,15 @@ func _est_heros() -> bool:
 func _suivre_equipement() -> void:
 	if _est_heros() and not Equipement.cases.change.is_connected(mettre_a_jour_equipement):
 		Equipement.cases.change.connect(mettre_a_jour_equipement)
+		Reglages.affichage_change.connect(mettre_a_jour_equipement)   # (le réglage « Arme en marchant »)
 
 
-# Vrai si cette image est un habit du créateur que l'équipement peut remplacer (chapeau, haut, dessus, bas, chaussures).
-static func _est_un_habit(chemin: String) -> bool:
-	return "/hat/" in chemin or "/legs/" in chemin or "/feet/" in chemin or ("/torso/" in chemin and not "/waist/" in chemin)
+# Vrai si l'arme portée doit se voir ici : toujours dans les menus et en combat ; sur la carte, selon le réglage (16/12).
+func _arme_visible() -> bool:
+	return _est_heros() and (avec_equipement or get_parent() is CombattantVisuel or Reglages.affichage["arme"] == "toujours")
 
 
-# Vrai si l'équipement porté remplace cet habit (avant, la tunique équipée restait cachée SOUS la veste du look : rapport du 14/12).
-static func _est_remplace(chemin: String) -> bool:
-	if "/hat/" in chemin:                                    # Un casque remplace le chapeau,
-		return Equipement.porte("tete") != ""
-	if "/legs/" in chemin:                                   # un pantalon remplace le bas,
-		return Equipement.porte("jambes") != ""
-	if "/feet/" in chemin:                                   # des bottes remplacent les chaussures.
-		return Equipement.porte("pieds") != ""
-	var id := Equipement.porte("corps")                      # Le corps :
-	if id == "":
-		return false
-	var chemise := "sleeve/" in chemin                       # (la chemise du look : manches courtes ou longues)
-	return not chemise or "/clothes/" in str(CatalogueObjets.fiche(id).get("lpc", ""))   # une armure laisse voir la chemise ; une tunique remplace tout.
-
-
-# Met à jour les calques LPC de l'équipement porté sur le héros (et garde la pose et l'animation alignées).
+# Met à jour les calques LPC de l'arme portée sur le héros (et garde la pose et l'animation alignées).
 func mettre_a_jour_equipement() -> void:
 	_suivre_equipement()                                     # S'assure que les prochains Equipement.equiper/retirer préviendront ce nœud.
 	var pose_avant := pose                                   # Retient la pose (porter / pousser) pour la réappliquer proprement.
@@ -202,43 +188,27 @@ func mettre_a_jour_equipement() -> void:
 			remove_child(calque)
 		calque.queue_free()
 	calques_equipement.clear()
-	if _est_heros():                                         # Ajoute chaque pièce d'équipement équipée qui a une image LPC.
-		for infos in Equipement.calques_portes(corps_masculin):
-			_ajouter_calques_equipement(infos)
-	if look != null:                                         # Pour un look du créateur : ce qu'on équipe REMPLACE l'habit du même endroit.
-		for calque in calques:                               # Parcourt tous les calques affichés...
-			if calque in calques_equipement:                 # ... sans jamais cacher les calques de l'équipement porté.
-				continue                                     # Passe aux calques suivants.
-			if calque.texture and _est_un_habit(calque.texture.resource_path):   # Un habit choisi à la création :
-				calque.visible = not (_est_heros() and _est_remplace(calque.texture.resource_path))   # caché par l'équipement, remontré sans lui.
+	if _arme_visible():                                      # L'arme portée (les habits et armures ne se voient pas).
+		_ajouter_calques_arme(Equipement.dossier_arme())
 	if pose_avant != "":                                     # Réapplique la pose (ex : masque les manches longues en portant).
 		changer_pose(pose_avant)
 	else:
 		_afficher(colonne_affichee)                          # Réaligne tous les calques sur l'image actuelle.
 
 
-# Ajoute le ou les Sprite2D LPC d'un équipement pour l'animation en cours.
-func _ajouter_calques_equipement(infos: Dictionary) -> void:
-	var dossier: String = infos["dossier"]
-	var couleur: String = infos["couleur"]
-	var prof: int = int(infos["profondeur"])
-	if bool(infos.get("arme", false)):                       # Une arme peut avoir un calque derrière (bg) et un devant (fg).
-		if _animation == "slash" and get_parent() is CombattantVisuel:
-			return                                           # En combat, CombattantVisuel dessine déjà l'arme en 192x192.
-		var sous := "grand_slash" if _animation == "slash" and ResourceLoader.exists(dossier + "/grand_slash/fg.png") else _animation
-		for paire in [["bg.png", Equipement.PROFONDEUR_ARME_DERRIERE], ["fg.png", prof]]:
-			var chemin_arme := dossier + "/" + sous + "/" + str(paire[0])
-			if ResourceLoader.exists(chemin_arme):
-				var c := _creer_calque_equipement(chemin_arme, int(paire[1]), couleur)
-				c.set_meta("arme", true)                     # (caché pendant « porter » ou « pousser »)
-		return
-	var fichier := dossier + "/" + _animation + ".png"       # Vêtement / armure / casque : un fichier par animation.
-	if ResourceLoader.exists(fichier):
-		_creer_calque_equipement(fichier, prof, couleur)
+# Ajoute les 2 calques LPC de l'arme pour l'animation en cours : un derrière le corps (bg), un devant (fg).
+func _ajouter_calques_arme(dossier: String) -> void:
+	if dossier == "" or (_animation == "slash" and get_parent() is CombattantVisuel):
+		return                                               # Rien de porté ; ou en combat : CombattantVisuel dessine déjà l'arme en 192x192.
+	var sous := "grand_slash" if _animation == "slash" and ResourceLoader.exists(dossier + "/grand_slash/fg.png") else _animation
+	for paire in [["bg.png", Equipement.PROFONDEUR_ARME_DERRIERE], ["fg.png", Equipement.PROFONDEUR_ARME]]:
+		var chemin := dossier + "/" + sous + "/" + str(paire[0])
+		if ResourceLoader.exists(chemin):
+			_creer_calque_equipement(chemin, int(paire[1])).set_meta("arme", true)   # (caché pendant « porter » ou « pousser »)
 
 
 # Crée un Sprite2D d'équipement, le découpe d'après sa taille et l'insère à sa profondeur.
-func _creer_calque_equipement(chemin: String, prof: int, couleur: String) -> Sprite2D:
+func _creer_calque_equipement(chemin: String, prof: int) -> Sprite2D:
 	var calque := Sprite2D.new()
 	var tex := load(chemin) as Texture2D                     # La planche LPC de l'équipement.
 	var taille_vignette := TAILLE_GRANDE if tex.get_height() >= TAILLE_GRANDE * 4 else TAILLE_IMAGE
@@ -246,7 +216,6 @@ func _creer_calque_equipement(chemin: String, prof: int, couleur: String) -> Spr
 	calque.hframes = tex.get_width() / taille_vignette       # Colonnes d'après sa largeur...
 	calque.vframes = tex.get_height() / taille_vignette      # ... et lignes.
 	calque.offset = DECALAGE                                 # Aligné sur les pieds.
-	calque.material = _materiau_tissu(couleur)               # Teinte du tissu si demandée par le catalogue.
 	_inserer_calque(calque, prof)                            # Placé dans l'ordre d'empilement.
 	calques_equipement.append(calque)
 	return calque
@@ -264,24 +233,6 @@ func _inserer_calque(calque: Sprite2D, prof: int) -> void:
 	if index < calques.size():
 		move_child(calque, calques[index].get_index())
 	calques.insert(index, calque)
-
-
-# Renvoie le matériau de recoloration d'une couleur de tissu de CatalogueApparence.TISSUS (ou null).
-static func _materiau_tissu(nom_couleur: String) -> Material:
-	if nom_couleur == "":
-		return null
-	if _materiaux_tissu.has(nom_couleur):                    # Déjà créé : on réutilise.
-		return _materiaux_tissu[nom_couleur]
-	for option: Dictionary in CatalogueApparence.TISSUS:     # Cherche la palette par son nom.
-		if str(option["nom"]) == nom_couleur:
-			var mat := ShaderMaterial.new()
-			mat.shader = SHADER_PALETTE
-			mat.set_shader_parameter("nombre", CatalogueApparence.BASE_TISSU.size())
-			mat.set_shader_parameter("sources", _en_vecteurs(CatalogueApparence.BASE_TISSU))
-			mat.set_shader_parameter("cibles", _en_vecteurs(option["couleurs"]))
-			_materiaux_tissu[nom_couleur] = mat
-			return mat
-	return null
 
 
 # ------------------------------------------------------------------ POSES : POUSSER et PORTER (2026-12-08)

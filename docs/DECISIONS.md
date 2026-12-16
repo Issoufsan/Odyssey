@@ -2,6 +2,18 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **16/12 (22 h 38, site Odyssey) — route du jeu (Issouf)** :
+  - **Compagnons, v0.1** : seulement développer et tester les compagnons qui suivent le héros. Le troisième personnage en combat et les interactions passent en v0.2. « Combat stratégique, la suite » aussi.
+  - **Valcreux, v0.2** : l'agrandir, y mettre toutes les fonctions déjà testées (pousser et porter…), puis le polir avant de continuer : il sert de modèle aux autres villages, surtout aux grandes villes en deux ou trois cartes (quartier nord, quartier sud).
+  - **Carte du monde** : pas de carré jaune autour du village où l'on se trouve.
+- **16/12 (22 h 50, dans le chat et sur les sites) — sac, armes, Lysa (Issouf)** :
+  - **Seule l'arme portée se voit** sur les personnages (les habits et armures changent les chiffres, pas l'image ; remplace #29). Un réglage choisit si elle se voit aussi **en marchant** ; dans le menu Héros (et en combat, ajout de Claude), elle se voit toujours.
+  - **Un compagnon ne porte que son genre d'arme** (Lysa : des arcs), et la fiche l'explique clairement. L'arc n'est pas la vraie arme de Lysa : elle sera révélée par l'histoire.
+  - **Lysa, secret** : on ne le sait pas au début. Elle maîtrise la **lumière** et l'**eau**, et un peu le **feu** (avec des niveaux de maîtrise, à développer) ; une vraie prodige, plutôt connue par l'Église. Elle cache ses éléments car on pourrait la reconnaître : elle était assez proche du méchant (Issouf développera). **Au chapitre 1, le jeu ne montre que le Feu.**
+  - **Deux attaques de plus pour Lysa** : deux ennemis choisis un par un, avec retour en arrière ; la même en feu, avec des PM et plus de dégâts. Noms et chiffres choisis par Claude, modifiables dans l'atelier : Flèches jumelles, Flèches ardentes.
+  - **Qualité des objets** : Commun, Rare, Épique, Légendaire ; une couleur de case, et des bonus qui augmentent tout seuls (modifiables à la main). Chaque objet a UNE qualité, réglée dans l'atelier ; elle ne change pas en jouant. L'épée en bois est commune.
+  - **Dossier du PC** : « projects » devient « Projects » (même nom pour Windows).
+  - **Accord** : « Corrections du sac » d'abord (#56 à #59), puis « Compagnons ».
 - **16/12 (21 h 30, dans le chat) — compagnons (Issouf)** : Sept et Jin rejoignent Lysa au bac à sable Compagnons ; **2 compagnons au plus en combat** ; pas plus de 2 derrière le héros sur la carte (pas de file de personnages) ; les autres disent « on se retrouve là-bas » et on les retrouve sur place. **Réponses d'Issouf (21 h 50), les avis de Claude sont acceptés** : les 2 nous suivent (2 au plus) et un compagnon absent n'apparaît pas au combat ; changement d'équipe aux points de repos et aux rendez-vous ; tous les compagnons gagnent de l'XP (la moitié pour les absents) ; rendez-vous sur place, point de repos et duos qui se parlent : oui. **Lysa reste jusqu'à la fin** ; d'autres se débloquent à certains moments, parfois pour un temps. Pokémon (se battre avec n'importe qui, partout) : gardé pour les animaux accompagnants, après la v0.1.
   - **Permanents et invités** (choix d'Issouf) : permanents = XP, équipement, points ; invités = niveau donné par l'histoire, pas d'XP, gardent leurs affaires, prennent une des 2 places. **Façon shonen (One Piece)** : on rencontre le personnage, on vit son arc avec lui, et il ne devient permanent qu'APRÈS ce moment de l'histoire.
   - **Niveaux des permanents** : points automatiques selon leur style, avec un réglage pour les répartir soi-même.
