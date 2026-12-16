@@ -2,7 +2,7 @@
 // Mis dans la page par fabriquer_suivi.py, à la place de « /*ROUTE*/ » de suivi_modele.html.
 // Chaque changement est une « opération » {a, el, titre, dit, …}. La page les rejoue sur les vraies étapes pour montrer le résultat ;
 // « Envoyer » les met toutes dans UNE note (cle « route », champ « ops »), et outils/appliquer_projet.py les rejoue de la même façon.
-const R = {vue: D.version, type: 'tout', ouverts: new Set(), ops: [], docs: null, message: ''};   // Version montrée, filtre, lignes ouvertes, changements pas envoyés, notes de la base.
+const R = {vue: D.version, type: 'tout', ouverts: new Set(), plis: new Map(), ops: [], docs: null, message: ''};   // Version montrée, filtre, lignes ouvertes, listes pliées ou non, changements pas envoyés, notes de la base.
 try { const garde = JSON.parse(localStorage.getItem('odyssey-route') || '[]'); if (Array.isArray(garde)) R.ops = garde; } catch (e) {}   // Pas envoyés la dernière fois : on les retrouve.
 const garderOps = () => { try { localStorage.setItem('odyssey-route', JSON.stringify(R.ops)); } catch (e) {} };   // Gardés dans le navigateur.
 const enAttente = () => (R.docs || []).filter(n => n.cle === 'route' && !n.lu && Array.isArray(n.ops)).sort((a, b) => (a.quand || 0) - (b.quand || 0));   // Envoyés, pas encore appliqués par Claude.
@@ -75,15 +75,20 @@ const dessinerCarte = L => {   // La carte : un lieu par version, reliés par un
     ${D.carte.heros ? `<img class="heros-carte" src="${esc(D.carte.heros)}" alt="Tu es ici" style="left:${P[ici][0]}%;top:${P[ici][1] - 42}px">` : ''}</div>`;
 };
 
+const pliable = (cle, titre, nombre, contenu) => {   // Une liste qui se plie : repliée d'office au-delà de 4 lignes (demande du 16/12).
+  const ouvert = R.plis.has(cle) ? R.plis.get(cle) : nombre <= 4;   // Le choix d'Issouf passe avant.
+  return `<details class="pli" data-pli="${esc(cle)}" ${ouvert ? 'open' : ''}><summary><h4>${titre} (${nombre})</h4></summary>${contenu}</details>`;
+};
+
 const dessinerVersion = (v, S) => {   // Le tableau de bord d'une version : En cours, Accord donné, puis À décider en bas.
   const de = S.L.filter(e => e.version === v.num);   // Ses étapes.
   const cours = de.filter(e => S.L[0] === e && e.accord && !e.pause), ok = de.filter(e => e.accord && !e.pause && !cours.includes(e));
   const reste = de.filter(e => !cours.includes(e) && !ok.includes(e));   // Sans accord, ou en pause.
-  const bloc = (titre, liste, vide, plus = '') => `<section class="${plus}"><h4>${titre} (${liste.length})</h4>${liste.map(e => ligneRoute(e, S.L)).join('') || `<p class="doux">${vide}</p>`}</section>`;
+  const bloc = (titre, liste, vide, plus = '') => `<section class="${plus}">${pliable(v.num + '|' + titre, titre, liste.length, liste.map(e => ligneRoute(e, S.L)).join('') || `<p class="doux">${vide}</p>`)}</section>`;
   const prevu = (D.route.prevu || []).filter(p => p.version === v.num && !S.vus.has(p.version + '|' + p.texte));   // Ce que Claude recommande, pas encore pris ni laissé.
   return `<div data-version="${esc(v.num)}" ${R.vue === v.num ? '' : 'hidden'}><div class="rangee" style="margin:18px 0 6px"><h3 style="flex:1;margin:0">${esc(v.num)} · ${esc(v.nom)}</h3><span class="doux">${v.num === D.version ? `Tu es ici · ${O.liste.filter(o => o.etat === '✅').length} objectif(s) validé(s) sur ${O.liste.length}` : 'plus tard'}</span></div><p class="doux">${esc(v.quoi)}</p>
     <div class="tableau">${bloc('En cours', cours, 'Rien en cours dans cette version.')}${bloc('Accord donné', ok, 'Ouvre une étape et donne ton accord : elle vient ici.')}${bloc('À décider', reste, 'Plus rien à décider.', 'large')}</div>
-    ${prevu.length ? `<h4 style="margin:18px 0 8px">Prévu ou recommandé pour la ${esc(v.num)}</h4><div style="display:grid;gap:8px">${prevu.map(p => `<div class="rangee conseil"><span>${esc(p.texte)}</span>${bt('prendre', p.texte, '+ En faire une étape', `data-val="${esc(v.num)}"`)}${bt('refuser', p.texte, 'Pas maintenant', `data-val="${esc(v.num)}"`)}</div>`).join('')}</div>` : ''}
+    ${prevu.length ? `<div style="margin:18px 0 8px">${pliable(v.num + '|prevu', 'Prévu ou recommandé pour la ' + esc(v.num), prevu.length, `<div style="display:grid;gap:8px">${prevu.map(p => `<div class="rangee conseil"><span>${esc(p.texte)}</span>${bt('prendre', p.texte, '+ En faire une étape', `data-val="${esc(v.num)}"`)}${bt('refuser', p.texte, 'Pas maintenant', `data-val="${esc(v.num)}"`)}</div>`).join('')}</div>`)}</div>` : ''}
     <h4 style="margin:18px 0 8px">Tes idées pour la ${esc(v.num)}</h4><div class="rangee"><input data-neuf="${esc(v.num)}" maxlength="300" aria-label="Ton idée pour la version ${esc(v.num)}" placeholder="Écris une idée ou une étape">${bt('idee', '', '💡 Noter l\'idée', `data-val="${esc(v.num)}"`)}${bt('neuf', '', '+ En faire une étape', `data-val="${esc(v.num)}"`)}</div></div>`;
 };
 
@@ -95,7 +100,7 @@ const dessinerRoute = () => {   // Redessine toute la route, sans perdre ce qui 
   const suite = S.L.filter(e => e.accord && !e.pause);   // Ce que Claude fera ensuite.
   const changesOuverts = !!zone.querySelector('.barre-route details[open]');
   zone.innerHTML = dessinerCarte(S.L)
-    + (S.finies.length ? `<section class="boite" style="margin-top:14px"><h4>À tester par toi (${S.finies.length})</h4>${S.finies.map(e => `<div class="rangee" style="margin-top:8px"><details style="flex:1 1 260px"><summary style="cursor:pointer;min-height:44px;padding-top:10px">${esc(e.t)}</summary>${e.html}</details>${boutonsAvis(e)}</div>`).join('')}</section>` : '')
+    + (S.finies.length ? `<section class="boite" style="margin-top:14px">${pliable('finies', 'À tester par toi', S.finies.length, S.finies.map(e => `<div class="rangee" style="margin-top:8px"><details style="flex:1 1 260px"><summary style="cursor:pointer;min-height:44px;padding-top:10px">${esc(e.t)}</summary>${e.html}</details>${boutonsAvis(e)}</div>`).join(''))}</section>` : '')
     + D.versions.map(v => dessinerVersion(v, S)).join('')
     + `<div class="barre-route"><p><b>Prochaine séance :</b> ${suite.length ? suite.slice(0, 3).map(e => (S.L.indexOf(e) + 1) + '. ' + esc(e.t)).join(' → ') + (suite.length > 3 ? ' → et ' + (suite.length - 3) + ' autre(s)' : '') : 'aucune étape avec ton accord'}</p>
       ${enAttente().map(d => `<p class="doux">⏳ ${d.ops.length} changement(s) envoyé(s) le ${esc(d.date || '?')} : Claude les applique à sa prochaine séance. <button type="button" class="suppr-doc" data-suppr-doc="notes/${esc(d.id)}">🗑️ Supprimer</button></p>`).join('')}
@@ -119,7 +124,8 @@ const envoyerRoute = () => {   // Tous les changements dans une seule note ; ils
 };
 
 document.getElementById('etapes').addEventListener('toggle', ev => {   // Une ligne ouverte le reste au redessin.
-  const d = ev.target; if (!d.matches('details.el')) return;
+  const d = ev.target; if (d.matches('details.pli')) { R.plis.set(d.dataset.pli, d.open); return; }   // Une liste pliée ou dépliée le reste aussi.
+  if (!d.matches('details.el')) return;
   if (d.open) R.ouverts.add(d.dataset.cle); else R.ouverts.delete(d.dataset.cle);
 }, true);
 document.getElementById('etapes').addEventListener('click', ev => {

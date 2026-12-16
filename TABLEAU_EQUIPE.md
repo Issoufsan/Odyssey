@@ -100,15 +100,15 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 | #50 | 16/12 | v0.1.15 | Combat | Gemini | 🟢 | Contre un chef, le jeu propose de fuir alors que c'est impossible | Claude | 16/12 | ✅ corrigé et vérifié par un test |
 | #49 | 16/12 | v0.1.15 | Combat | Gemini | 🟠 | Un monstre battu reste debout sans vie si on fuit ensuite, et revient en pleine forme | Claude | 16/12 | ✅ corrigé et vérifié par un test |
 | 💡#48 | 16/12 | v0.1.14 | Combat | Issouf | 🟢 | Menu des soins : montrer l'image, pas seulement le nom | Claude | 16/12 | ⬜ validé, à faire |
-| 💡#47 | 16/12 | v0.1.14 | Combat | Issouf | 🟢 | Les cases de vie ne sont pas dans le même ordre que les personnages à l'écran | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (bac à sable compagnons) |
-| 💡#46 | 16/12 | v0.1.14 | Tout le jeu | Issouf | 🟢 | Rien à offrir : ouvrir le sac vide au lieu d'un message (règle pour tout le jeu) | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (bac à sable compagnons) |
-| #45 | 16/12 | v0.1.14 | Combat | Issouf | 🟢 | Dans la liste des attaques, Q ne doit pas revenir en arrière, seulement A | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (bac à sable combat (F4)) |
+| 💡#47 | 16/12 | v0.1.14 | Combat | Issouf | 🟢 | Les cases de vie ne sont pas dans le même ordre que les personnages à l'écran | Claude | 16/12 | ✅ fermé par l'équipe |
+| 💡#46 | 16/12 | v0.1.14 | Tout le jeu | Issouf | 🟢 | Rien à offrir : ouvrir le sac vide au lieu d'un message (règle pour tout le jeu) | Claude | 16/12 | ✅ fermé par l'équipe |
+| #45 | 16/12 | v0.1.14 | Combat | Issouf | 🟢 | Dans la liste des attaques, Q ne doit pas revenir en arrière, seulement A | Claude | 16/12 | ✅ fermé par l'équipe |
 | 💡#44 | 16/12 | v0.1.14 | Combat | Issouf | 🟢 | Tab ouvre les objets en combat : Tab doit aussi les refermer | Claude | 16/12 | ⬜ validé, à faire |
 | #43 | 16/12 | v0.1.14 | Ennemis | Issouf | 🟠 | Le gobelin flotte : ses pieds ne touchent pas son ombre | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (bac à sable combat (F4)) |
-| 💡#42 | 16/12 | v0.1.11 | Combat | Issouf | 🟢 | Tab en combat : objets à gauche, bénéfices au milieu, détails à droite, même sans potion | Claude | 16/12 | ⬜ validé, à faire (images à choisir : site des choix) |
-| #41 | 16/12 | v0.1.11 | Combat | Issouf | 🟢 | La liste des attaques doit se parcourir avec Z et S, pas avec une touche par attaque | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (bac à sable combat (F4)) |
+| 💡#42 | 16/12 | v0.1.11 | Combat | Issouf | 🟢 | Tab en combat : objets à gauche, bénéfices au milieu, détails à droite, même sans potion | Claude | 16/12 | ⬜ validé, à faire (nouvelle maquette en préparation) |
+| #41 | 16/12 | v0.1.11 | Combat | Issouf | 🟢 | La liste des attaques doit se parcourir avec Z et S, pas avec une touche par attaque | Claude | 16/12 | ✅ fermé par l'équipe |
 | #40 | 15/12 | v0.1.9 | Tout le jeu | Issouf | 🟢 | En bas d'une carte, la barre rapide cache le héros | Claude | 15/12 | ✅ fermé par l'équipe |
-| #39 | 15/12 | v0.1.9 | Pousser / porter | Issouf | 🟠 | En poussant un objet, le héros a 4 mains | Claude | 15/12 | 🔍 corrigé, à vérifier par Issouf (bac à sable pousser et porter) |
+| #39 | 15/12 | v0.1.9 | Pousser / porter | Issouf | 🟠 | En poussant un objet, le héros a 4 mains | Claude | 15/12 | ✅ fermé par l'équipe |
 | #38 | 15/12 | v0.1.8 | Tout le jeu | Issouf | 🟢 | Tas de caisses : celle du haut n'a pas l'air posée sur les autres (et on la traversait) | Claude | 15/12 | ✅ fermé par l'équipe |
 | #37 | 15/12 | v0.1.8 | Tout le jeu | Issouf | 🟢 | Le héros marche sur l'eau, au bord de la mare | Claude | 15/12 | ✅ fermé par l'équipe |
 | 💡#36 | 14/12 | v0.1.5 | Tout le jeu | Issouf | 🟢 | Comparer nos ponts à ceux des autres jeux, changer leur style s'il le faut | Claude | 14/12 | ⬜ validé, à faire (pont A au village, un pixel plus haut ; les autres modèles ailleurs) |

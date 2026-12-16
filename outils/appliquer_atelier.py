@@ -1,0 +1,238 @@
+# appliquer_atelier.py : applique les changements envoyés depuis l'Atelier du jeu (onglet Histoire).
+# Utilisation :
+#   python outils/appliquer_atelier.py [--essai] notes.json
+#   --essai montre ce qui changerait sans rien écrire dans outils/odyssey_donnees/atelier.json.
+import copy                                                              # Pour copier les éléments ajoutés sans partager de référence.
+import json                                                              # Pour lire les notes et lire/écrire atelier.json.
+import sys                                                               # Pour lire les arguments et configurer la sortie UTF-8.
+from pathlib import Path                                                 # Pour manipuler les chemins de fichiers.
+
+RACINE = Path(__file__).resolve().parent.parent                          # Dossier racine du projet Odyssey.
+ATELIER = RACINE / "outils" / "odyssey_donnees" / "atelier.json"         # Fichier officiel des données de l'Atelier.
+CHAMPS_PERSO = {                                                         # Champs modifiables autorisés sur un personnage.
+    "nom", "histoire", "element", "pv", "pm",
+    "force", "defense", "esprit", "resistance", "vitesse",
+}
+CHIFFRES_HEROS = {                                                       # Statistiques chiffrées du héros, interdites à la modification.
+    "niveau", "pv", "pm", "force", "defense",
+    "esprit", "resistance", "vitesse",
+}
+CHAMPS_ATTAQUE = {                                                       # Champs autorisés sur une attaque.
+    "nom", "element", "puissance", "precision", "critique",
+    "effet", "chance_effet", "cout_pm", "a_tous", "speciale",
+    "brise_garde", "description",
+}
+
+
+# Lit les notes depuis un fichier JSON (liste de {id, data} ou une note par ligne) et garde les notes « atelier » non lues.
+def lire_notes_atelier(chemin: Path) -> list:
+    brut = chemin.read_text(encoding="utf-8-sig")                        # Lit le fichier en acceptant un éventuel BOM UTF-8.
+    try:                                                                 # Essaie de lire une liste JSON classique.
+        notes = json.loads(brut)                                         # Analyse le tableau JSON complet.
+    except json.JSONDecodeError:                                         # Sinon, lit une note JSON par ligne.
+        notes = [json.loads(l) for l in brut.splitlines() if l.strip().startswith("{")]  # Parse chaque ligne non vide.
+    normalisees = [n if "data" in n else {"id": n.get("id", "?"), "data": n} for n in notes]  # Uniformise au format {id, data}.
+    a_traiter = [n for n in normalisees if not n["data"].get("lu") and n["data"].get("cle") == "atelier"]  # Garde seulement « atelier » non lues.
+    return sorted(a_traiter, key=lambda n: n["data"].get("quand", 0))    # Trie dans l'ordre chronologique d'envoi.
+
+
+# Cherche un élément par sa clé dans une liste de dictionnaires.
+def trouver_par_cle(liste: list, cle: str):
+    for el in liste:                                                     # Parcourt chaque élément de la liste.
+        if el.get("cle") == cle:                                         # Compare la clé de l'élément.
+            return el                                                    # Retourne l'élément trouvé.
+    return None                                                          # Retourne None si la clé est absente.
+
+
+# Retire la marque « propose: true » d'un élément lorsqu'il est modifié.
+def retirer_propose(element: dict) -> None:
+    if element.get("propose") is True:                                   # Vérifie si l'élément portait la marque propose: true.
+        element.pop("propose", None)                                     # Supprime la clé propose de l'élément.
+
+
+# Applique une opération unique sur les données de l'Atelier et remplit les listes de bilan.
+def appliquer_op(donnees: dict, op: dict, bilan: dict) -> None:
+    type_op = op.get("type")                                             # Récupère le type de l'opération.
+    cle = op.get("cle")                                                  # Récupère la clé de l'élément visé.
+    dit = op.get("dit") or f"{type_op} {cle or ''}".strip()              # Prépare un libellé lisible pour le rapport.
+
+    if type_op == "perso":                                               # Cas d'une modification de champ sur un personnage.
+        champ = op.get("champ")                                          # Récupère le nom du champ modifié.
+        perso = trouver_par_cle(donnees.get("personnages", []), cle)     # Cherche le personnage par sa clé.
+        if not perso:                                                    # Refuse si la clé de personnage n'existe pas.
+            bilan["refuses"].append(f"{dit} → refusé : clé inconnue « {cle} »")  # Signale la clé inconnue.
+            return                                                       # Arrête le traitement de cette opération.
+        if cle == "heros" and champ in CHIFFRES_HEROS:                   # Refuse toute modification des chiffres du héros.
+            bilan["refuses"].append(f"{dit} → refusé : chiffres du héros protégés (« {champ} »)")  # Signale le refus.
+            return                                                       # Arrête le traitement de cette opération.
+        if champ not in CHAMPS_PERSO:                                    # Refuse si le champ n'est pas autorisé.
+            bilan["refuses"].append(f"{dit} → refusé : champ inconnu « {champ} »")  # Signale le champ inconnu.
+            return                                                       # Arrête le traitement de cette opération.
+        actuel = perso.get(champ)                                        # Lit la valeur actuelle dans le JSON.
+        if actuel != op.get("avant"):                                    # Vérifie si la valeur actuelle diffère de « avant ».
+            bilan["a_verifier"].append(f"{dit} (attendu « {op.get('avant')} », trouvé « {actuel} »)")  # Ajoute à « À VÉRIFIER ».
+        perso[champ] = op.get("apres")                                   # Applique la nouvelle valeur sur le personnage.
+        retirer_propose(perso)                                           # Retire « propose: true » sur l'élément modifié.
+        source = perso.get("source") or "source inconnue"                # Récupère la source fichier:ligne du personnage.
+        bilan["fait"].append(dit)                                        # Enregistre le succès.
+        bilan["a_faire"].append(f"{dit} ({source})")                     # Ajoute la ligne pour Claude avec la source.
+
+    elif type_op == "perso_neuf":                                        # Cas d'un nouveau personnage ajouté.
+        apres = op.get("apres")                                          # Récupère l'objet personnage complet.
+        cle_neuve = (apres or {}).get("cle") or cle                      # Détermine la clé du nouveau personnage.
+        if not isinstance(apres, dict) or not cle_neuve:                 # Vérifie que les données du personnage sont valides.
+            bilan["refuses"].append(f"{dit} → refusé : personnage neuf invalide")  # Signale l'erreur de format.
+            return                                                       # Arrête le traitement.
+        if trouver_par_cle(donnees.get("personnages", []), cle_neuve):   # Refuse si la clé existe déjà.
+            bilan["refuses"].append(f"{dit} → refusé : clé déjà existante « {cle_neuve} »")  # Signale le doublon.
+            return                                                       # Arrête le traitement.
+        nouveau = copy.deepcopy(apres)                                   # Copie le dictionnaire du nouveau personnage.
+        retirer_propose(nouveau)                                         # S'assure qu'il ne porte pas « propose: true ».
+        donnees.setdefault("personnages", []).append(nouveau)            # Ajoute le personnage à la liste.
+        for cle_att in nouveau.get("attaques") or []:                    # Parcourt les attaques éventuelles du nouveau personnage.
+            att = trouver_par_cle(donnees.get("attaques", []), cle_att)  # Cherche l'attaque correspondante.
+            if att and cle_neuve not in att.setdefault("utilisee_par", []):  # Vérifie si le personnage manque dans utilisee_par.
+                att["utilisee_par"].append(cle_neuve)                    # Ajoute le nouveau personnage à utilisee_par.
+        source = nouveau.get("source") or "nouveau personnage"           # Récupère la source ou indique une création.
+        bilan["fait"].append(dit)                                        # Enregistre le succès.
+        bilan["a_faire"].append(f"{dit} ({source})")                     # Ajoute la ligne pour Claude.
+
+    elif type_op == "attaque":                                           # Cas d'une modification de champ sur une attaque.
+        champ = op.get("champ")                                          # Récupère le nom du champ modifié.
+        att = trouver_par_cle(donnees.get("attaques", []), cle)          # Cherche l'attaque par sa clé.
+        if not att:                                                      # Refuse si la clé d'attaque n'existe pas.
+            bilan["refuses"].append(f"{dit} → refusé : clé inconnue « {cle} »")  # Signale la clé inconnue.
+            return                                                       # Arrête le traitement.
+        if champ not in CHAMPS_ATTAQUE:                                  # Refuse si le champ n'est pas autorisé.
+            bilan["refuses"].append(f"{dit} → refusé : champ inconnu « {champ} »")  # Signale le champ inconnu.
+            return                                                       # Arrête le traitement.
+        actuel = att.get(champ)                                          # Lit la valeur actuelle de l'attaque.
+        if actuel != op.get("avant"):                                    # Vérifie si la valeur actuelle diffère de « avant ».
+            bilan["a_verifier"].append(f"{dit} (attendu « {op.get('avant')} », trouvé « {actuel} »)")  # Ajoute à « À VÉRIFIER ».
+        att[champ] = op.get("apres")                                     # Applique la nouvelle valeur sur l'attaque.
+        retirer_propose(att)                                             # Retire « propose: true » sur l'attaque modifiée.
+        source = att.get("source") or "source inconnue"                  # Récupère la source fichier:ligne de l'attaque.
+        bilan["fait"].append(dit)                                        # Enregistre le succès.
+        bilan["a_faire"].append(f"{dit} ({source})")                     # Ajoute la ligne pour Claude avec la source.
+
+    elif type_op == "attaque_neuve":                                     # Cas d'une nouvelle attaque ajoutée.
+        apres = op.get("apres")                                          # Récupère l'objet attaque complet.
+        cle_neuve = (apres or {}).get("cle") or cle                      # Détermine la clé de la nouvelle attaque.
+        if not isinstance(apres, dict) or not cle_neuve:                 # Vérifie que les données de l'attaque sont valides.
+            bilan["refuses"].append(f"{dit} → refusé : attaque neuve invalide")  # Signale l'erreur de format.
+            return                                                       # Arrête le traitement.
+        if trouver_par_cle(donnees.get("attaques", []), cle_neuve):      # Refuse si la clé existe déjà.
+            bilan["refuses"].append(f"{dit} → refusé : clé déjà existante « {cle_neuve} »")  # Signale le doublon.
+            return                                                       # Arrête le traitement.
+        nouvelle = copy.deepcopy(apres)                                  # Copie le dictionnaire de la nouvelle attaque.
+        retirer_propose(nouvelle)                                        # S'assure qu'elle ne porte pas « propose: true ».
+        donnees.setdefault("attaques", []).append(nouvelle)              # Ajoute l'attaque à la liste.
+        source = nouvelle.get("source") or "nouvelle attaque"            # Récupère la source ou indique une création.
+        bilan["fait"].append(dit)                                        # Enregistre le succès.
+        bilan["a_faire"].append(f"{dit} ({source})")                     # Ajoute la ligne pour Claude.
+
+    elif type_op == "donner_attaque":                                    # Cas d'une attaque donnée à un personnage.
+        cle_att = op.get("apres")                                        # Récupère la clé de l'attaque à donner.
+        perso = trouver_par_cle(donnees.get("personnages", []), cle)     # Cherche le personnage ciblé.
+        if not perso:                                                    # Refuse si le personnage n'existe pas.
+            bilan["refuses"].append(f"{dit} → refusé : clé inconnue « {cle} »")  # Signale la clé de personnage inconnue.
+            return                                                       # Arrête le traitement.
+        att = trouver_par_cle(donnees.get("attaques", []), cle_att)      # Cherche l'attaque à donner.
+        if not att:                                                      # Refuse si l'attaque n'existe pas.
+            bilan["refuses"].append(f"{dit} → refusé : clé inconnue « {cle_att} »")  # Signale la clé d'attaque inconnue.
+            return                                                       # Arrête le traitement.
+        liste_att = perso.setdefault("attaques", [])                     # Récupère la liste des attaques du personnage.
+        if cle_att in liste_att:                                         # Vérifie si le personnage possède déjà l'attaque.
+            bilan["a_verifier"].append(f"{dit} (le personnage avait déjà « {cle_att} »)")  # Signale la divergence dans À VÉRIFIER.
+        else:                                                            # Sinon ajoute l'attaque au personnage.
+            liste_att.append(cle_att)                                    # Ajoute la clé d'attaque.
+        utilisee = att.setdefault("utilisee_par", [])                    # Récupère la liste utilisee_par de l'attaque.
+        if cle not in utilisee:                                          # Évite les doublons dans utilisee_par.
+            utilisee.append(cle)                                         # Ajoute la clé du personnage à utilisee_par.
+        retirer_propose(perso)                                           # Retire « propose: true » sur le personnage modifié.
+        source = perso.get("source") or "source inconnue"                # Récupère la source du personnage.
+        bilan["fait"].append(dit)                                        # Enregistre le succès.
+        bilan["a_faire"].append(f"{dit} ({source})")                     # Ajoute la ligne pour Claude avec la source.
+
+    elif type_op == "retirer_attaque":                                   # Cas d'une attaque retirée d'un personnage.
+        cle_att = op.get("avant")                                        # Récupère la clé de l'attaque à retirer.
+        perso = trouver_par_cle(donnees.get("personnages", []), cle)     # Cherche le personnage ciblé.
+        if not perso:                                                    # Refuse si le personnage n'existe pas.
+            bilan["refuses"].append(f"{dit} → refusé : clé inconnue « {cle} »")  # Signale la clé de personnage inconnue.
+            return                                                       # Arrête le traitement.
+        att = trouver_par_cle(donnees.get("attaques", []), cle_att)      # Cherche l'attaque à retirer.
+        if not att:                                                      # Refuse si l'attaque n'existe pas.
+            bilan["refuses"].append(f"{dit} → refusé : clé inconnue « {cle_att} »")  # Signale la clé d'attaque inconnue.
+            return                                                       # Arrête le traitement.
+        liste_att = perso.setdefault("attaques", [])                     # Récupère la liste des attaques du personnage.
+        if cle_att not in liste_att:                                     # Vérifie si le personnage possédait bien l'attaque.
+            bilan["a_verifier"].append(f"{dit} (le personnage n'avait pas « {cle_att} »)")  # Signale la divergence dans À VÉRIFIER.
+        else:                                                            # Retire l'attaque du personnage.
+            perso["attaques"] = [k for k in liste_att if k != cle_att]   # Filtre la clé retirée.
+        if isinstance(att.get("utilisee_par"), list):                    # Vérifie que utilisee_par est une liste.
+            att["utilisee_par"] = [p for p in att["utilisee_par"] if p != cle]  # Retire le personnage de utilisee_par.
+        retirer_propose(perso)                                           # Retire « propose: true » sur le personnage modifié.
+        source = perso.get("source") or "source inconnue"                # Récupère la source du personnage.
+        bilan["fait"].append(dit)                                        # Enregistre le succès.
+        bilan["a_faire"].append(f"{dit} ({source})")                     # Ajoute la ligne pour Claude avec la source.
+
+    else:                                                                # Cas d'un type d'opération non reconnu.
+        bilan["refuses"].append(f"{dit} → refusé : type inconnu « {type_op} »")  # Signale le type inconnu.
+
+
+# Applique toutes les notes « atelier » sur les données en mémoire et retourne le bilan.
+def appliquer_notes(donnees: dict, notes: list) -> dict:
+    bilan = {"fait": [], "a_verifier": [], "refuses": [], "a_faire": [], "ids": []}  # Initialise les listes de suivi.
+    for n in notes:                                                      # Parcourt chaque note dans l'ordre chronologique.
+        bilan["ids"].append(n.get("id", "?"))                            # Mémorise l'identifiant de la note traitée.
+        for op in n.get("data", {}).get("ops") or []:                    # Parcourt chaque opération de la note.
+            appliquer_op(donnees, op, bilan)                             # Applique l'opération sur les données.
+    return bilan                                                         # Retourne le bilan complet.
+
+
+# Lit les fichiers, applique les changements et écrit le JSON sauf si essai=True.
+def appliquer_fichier(chemin_notes: Path, chemin_atelier: Path = ATELIER, essai: bool = False) -> dict:
+    notes = lire_notes_atelier(chemin_notes)                             # Charge les notes « atelier » non lues.
+    brut = chemin_atelier.read_bytes().decode("utf-8")                   # Lit atelier.json en conservant les fins de ligne.
+    fin_ligne = "\r\n" if "\r\n" in brut else "\n"                       # Détecte le format de fin de ligne existant.
+    donnees = json.loads(brut)                                           # Parse le JSON de l'Atelier.
+    bilan = appliquer_notes(donnees, notes)                              # Applique toutes les opérations sur les données.
+    if not essai and bilan["fait"]:                                      # Écrit le fichier seulement hors mode --essai s'il y a des changements.
+        texte = json.dumps(donnees, ensure_ascii=False, indent=2)        # Sérialise le JSON proprement en UTF-8.
+        if brut.endswith(("\n", "\r\n")):                                # Conserve un saut de ligne final s'il était présent.
+            texte += "\n"                                                # Ajoute le saut de ligne final.
+        texte = texte.replace("\n", fin_ligne)                           # Restaure les fins de ligne d'origine.
+        chemin_atelier.write_bytes(texte.encode("utf-8"))                # Écrit le fichier atelier.json mis à jour.
+    return bilan                                                         # Retourne le bilan pour l'affichage ou les tests.
+
+
+# Point d'entrée en ligne de commande : affiche le bilan en UTF-8.
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")                             # Force la sortie UTF-8 sous Windows.
+    mots = sys.argv[1:]                                                  # Récupère les arguments passés au script.
+    essai = "--essai" in mots                                            # Active le mode simulation si --essai est présent.
+    fichiers = [m for m in mots if not m.startswith("--")]               # Récupère le chemin du fichier de notes.
+    if not fichiers:                                                     # Vérifie qu'un fichier de notes a été fourni.
+        sys.exit("Utilisation : python outils/appliquer_atelier.py [--essai] fichier.json")  # Affiche l'aide et quitte.
+    bilan = appliquer_fichier(Path(fichiers[0]), ATELIER, essai=essai)   # Exécute l'application des notes.
+    print("=== ESSAI : rien n'est écrit ===" if essai else f"=== {ATELIER} mis à jour ===")  # Affiche l'en-tête.
+    print(f"{len(bilan['ids'])} note(s) « atelier » non lue(s).")        # Indique le nombre de notes traitées.
+    print("\nAPPLIQUÉ :" if bilan["fait"] else "\nRien appliqué.")       # Titre des changements appliqués.
+    for ligne in bilan["fait"]:                                          # Parcourt chaque changement appliqué.
+        print("  -", ligne)                                              # Affiche le changement.
+    if bilan["a_verifier"]:                                              # Affiche la section À VÉRIFIER si nécessaire.
+        print("\nÀ VÉRIFIER :")                                          # Titre de la section.
+        for ligne in bilan["a_verifier"]:                                # Parcourt chaque divergence détectée.
+            print("  -", ligne)                                          # Affiche la divergence.
+    if bilan["refuses"]:                                                 # Affiche la section des refus si nécessaire.
+        print("\nREFUSÉ :")                                              # Titre de la section.
+        for ligne in bilan["refuses"]:                                   # Parcourt chaque opération refusée.
+            print("  -", ligne)                                          # Affiche la raison du refus.
+    print("\nÀ FAIRE PAR CLAUDE (dans le jeu) :")                        # Section finale demandée pour Claude.
+    for ligne in bilan["a_faire"]:                                       # Parcourt chaque changement à reporter dans le jeu.
+        print("  -", ligne)                                              # Affiche la ligne avec sa source fichier:ligne.
+    print("\nNotes traitées :", ", ".join(bilan["ids"]) or "aucune")     # Affiche les identifiants des notes traitées.
+
+
+if __name__ == "__main__":                                               # Lance main() uniquement en exécution directe.
+    main()                                                               # Appelle la fonction principale.

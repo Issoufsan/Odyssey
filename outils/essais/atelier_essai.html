@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Essai Atelier Odyssey</title>
+	<link rel="stylesheet" href="../suivi_atelier.css">
+	<style>
+		/* Styles minimaux de la page d'essai */
+		body {
+			margin: 0;
+			padding: 16px;
+			background: #100e0c;
+			color: #f4efe6;
+			font-family: system-ui, sans-serif;
+		}
+		#journal-essai {
+			margin-bottom: 16px;
+			padding: 12px;
+			border-radius: 8px;
+			background: #201c18;
+			border: 1px solid #3a332c;
+		}
+	</style>
+</head>
+<body>
+	<div id="journal-essai">Tests en cours...</div>
+	<div id="atelier-racine"></div>
+
+	<script src="../suivi_atelier.js"></script>
+	<script>
+		// Script d'auto-vérification de l'Atelier Odyssey //
+		(function () { // Isole le script d'essai //
+			"use strict"; // Mode strict //
+
+			// Jeu de données d'essai reprenant la structure exacte d'atelier.json //
+			var DONNEES_ESSAI = { // Données de départ //
+				elements: [ // Liste des éléments //
+					{ nom: "Neutre", fort_contre: [], faible_contre: [] }, // Neutre //
+					{ nom: "Feu", fort_contre: ["Plante"], faible_contre: ["Eau", "Terre", "Feu"] }, // Feu //
+					{ nom: "Eau", fort_contre: ["Feu", "Terre"], faible_contre: ["Plante", "Eau"] }, // Eau //
+					{ nom: "Plante", fort_contre: ["Eau", "Terre"], faible_contre: ["Feu", "Plante"] }, // Plante //
+					{ nom: "Terre", fort_contre: ["Feu", "Foudre"], faible_contre: ["Plante"] }, // Terre //
+					{ nom: "Foudre", fort_contre: ["Eau"], faible_contre: ["Terre", "Foudre"] }, // Foudre //
+					{ nom: "Lumière", fort_contre: ["Ténèbres"], faible_contre: ["Lumière"] }, // Lumière //
+					{ nom: "Ténèbres", fort_contre: ["Lumière"], faible_contre: ["Ténèbres"] } // Ténèbres //
+				], // Fin des éléments //
+				attaques: [ // Liste des attaques //
+					{ cle: "coup_d_epee", nom: "Coup d'épée", element: "Neutre", puissance: 8, precision: 95, cout_pm: 0, effet: null, a_tous: false, description: "Un coup simple." }, // Attaque héros //
+					{ cle: "tir", nom: "Tir", element: "Neutre", puissance: 7, precision: 97, cout_pm: 0, effet: null, a_tous: false, description: "Un tir simple." }, // Attaque Lysa //
+					{ cle: "bond_visqueux", nom: "Bond visqueux", element: "Neutre", puissance: 5, precision: 90, cout_pm: 0, effet: null, a_tous: false, description: null, propose: true } // Attaque Slime //
+				], // Fin des attaques //
+				personnages: [ // Liste des personnages //
+					{ cle: "heros", nom: "Héros", groupe: "jouable", histoire: "Unique Réceptacle.", niveau: 5, pv: 60, pm: 16, force: 8, defense: 8, esprit: 8, resistance: 8, vitesse: 8, element: "Neutre", attaques: ["coup_d_epee"] }, // Héros //
+					{ cle: "lysa", nom: "Lysa Corvain", groupe: "jouable", histoire: "Éclaireuse.", niveau: null, pv: 60, pm: 16, force: 7, defense: 6, esprit: 8, resistance: 8, vitesse: 10, element: null, attaques: ["tir"], propose: true }, // Lysa //
+					{ cle: "slime", nom: "Gelée slime", groupe: "monstre", histoire: null, niveau: 1, pv: 18, pm: 0, force: 5, defense: 3, esprit: 2, resistance: 2, vitesse: 4, element: "Plante", attaques: ["bond_visqueux"] } // Slime //
+				] // Fin des personnages //
+			}; // Fin des données d'essai //
+
+			var CLE_BROUILLON = "odyssey_essai_atelier_brouillon"; // Clé dédiée aux tests //
+			try { window.localStorage.removeItem(CLE_BROUILLON); } catch (e) {} // Nettoie avant de commencer //
+
+			// Fonction utilitaire pour vérifier une condition //
+			function verifier(cond, msg) { // Lève une erreur explicite si faux //
+				if (!cond) { // Teste la condition //
+					throw new Error(msg); // Stoppe le test avec le détail //
+				} // Fin du test //
+			} // Fin de verifier //
+
+			// Attend quelques millisecondes pour laisser les promesses se résoudre //
+			function attendre(ms) { // Retourne une promesse temporisée //
+				return new Promise(function (resolve) { setTimeout(resolve, ms); }); // Résout après ms //
+			} // Fin de attendre //
+
+			// Exécute la suite de tests automatiques //
+			async function lancerVerification() { // Scénario complet //
+				var racine = document.getElementById("atelier-racine"); // Conteneur principal //
+				var journal = document.getElementById("journal-essai"); // Zone de rapport //
+				var modeEnvoi = "ok"; // Contrôle si le connecteur simulé réussit ou échoue //
+				var dernierEnvoi = null; // Mémorise les ops reçues //
+
+				var api = window.monterAtelier(racine, DONNEES_ESSAI, { // Monte l'Atelier //
+					cleBrouillon: CLE_BROUILLON, // Clé de brouillon //
+					envoyer: function (ops) { // Simule l'envoi à Claude //
+						dernierEnvoi = ops; // Enregistre les opérations envoyées //
+						if (modeEnvoi === "ok") { // Cas réussi //
+							return Promise.resolve(); // Succès //
+						} // Fin du cas réussi //
+						return Promise.reject(new Error("Panne simulée")); // Échec simulé //
+					} // Fin de envoyer //
+				}); // Fin du montage //
+
+				verifier(api && typeof api.montrerEnAttente === "function", "L'API retournée doit exposer montrerEnAttente"); // Vérifie le retour //
+
+				// 1. Vérifie les chiffres du héros non modifiables et la phrase explicative //
+				var carteHeros = racine.querySelector('[data-carte-perso="heros"]'); // Trouve la carte du héros //
+				verifier(carteHeros, "Carte du héros introuvable"); // Vérifie sa présence //
+				carteHeros.click(); // Ouvre la fiche du héros //
+				verifier(racine.textContent.indexOf("Les chiffres du héros viennent de sa progression dans le jeu.") !== -1, "Message héros manquant"); // Vérifie le texte //
+				var champForceHeros = racine.querySelector('[data-stat-champ="force"]'); // Champ force du héros //
+				verifier(champForceHeros && champForceHeros.disabled === true, "La Force du héros doit être désactivée"); // Vérifie disabled //
+				var champNiveauHeros = racine.querySelector('[data-stat-champ="niveau"]'); // Champ niveau du héros //
+				verifier(champNiveauHeros && champNiveauHeros.disabled === true, "Le Niveau du héros doit être désactivé"); // Vérifie disabled //
+
+				// 2. Ouvre Lysa, vérifie l'étiquette proposé par Claude, puis modifie sa Force //
+				var carteLysa = racine.querySelector('[data-carte-perso="lysa"]'); // Trouve la carte de Lysa //
+				verifier(carteLysa && carteLysa.textContent.indexOf("proposé par Claude") !== -1, "Étiquette proposé par Claude manquante sur Lysa"); // Vérifie badge //
+				carteLysa.click(); // Ouvre la fiche de Lysa //
+				var champForceLysa = racine.querySelector('[data-stat-champ="force"]'); // Champ force de Lysa //
+				verifier(champForceLysa && !champForceLysa.disabled, "La Force de Lysa doit être modifiable"); // Vérifie modifiable //
+				champForceLysa.value = "9"; // Change la Force de 7 à 9 //
+				champForceLysa.dispatchEvent(new Event("input", { bubbles: true })); // Déclenche la saisie //
+
+				// 3. Vérifie la liste des ops dans la barre du bas et l'état partagé dans L'arène //
+				var btnToggle = racine.querySelector(".at-barre-gauche button"); // Bouton compteur //
+				verifier(btnToggle && btnToggle.textContent.indexOf("1 changement") !== -1, "Compteur doit afficher 1 changement"); // Vérifie compteur //
+				btnToggle.click(); // Déplie la liste des ops //
+				verifier(racine.querySelector(".at-changements-liste").textContent.indexOf("Lysa Corvain : Force 7 → 9") !== -1, "Phrase de changement attendue pour Lysa"); // Vérifie libellé //
+
+				// Vérifie que le changement est visible dans L'arène //
+				var onglets = racine.querySelectorAll('[role="tab"]'); // Récupère les deux onglets //
+				verifier(onglets.length === 2, "Il doit y avoir 2 sous-onglets"); // Vérifie le nombre d'onglets //
+				onglets[1].click(); // Passe à L'arène //
+				var champForceArene = racine.querySelector('[data-stat-champ="force"]'); // Champ force dans L'arène //
+				verifier(champForceArene && champForceArene.value === "9", "La modification doit être partagée dans L'arène"); // Vérifie partage //
+				onglets[0].click(); // Revient sur Les cartes //
+
+				// 4. Vérifie le bouton Annuler //
+				var btnAnnuler = racine.querySelector(".at-changement-ligne button"); // Bouton Annuler //
+				verifier(btnAnnuler, "Bouton Annuler introuvable"); // Vérifie présence //
+				btnAnnuler.click(); // Annule le changement //
+				verifier(racine.querySelector(".at-barre-gauche button").textContent.indexOf("0 changement") !== -1, "Après Annuler, compteur doit être à 0"); // Vérifie retour à 0 //
+
+				// 5. Remodifie Force à 10, puis teste Envoyer réussi //
+				champForceLysa = racine.querySelector('[data-stat-champ="force"]'); // Récupère le champ //
+				champForceLysa.value = "10"; // Change Force à 10 //
+				champForceLysa.dispatchEvent(new Event("input", { bubbles: true })); // Déclenche //
+				var boutonsDroite = racine.querySelectorAll(".at-barre-droite button"); // Bouton Envoyer //
+				var btnEnvoyer = boutonsDroite[boutonsDroite.length - 1]; // Dernier bouton à droite //
+				modeEnvoi = "ok"; // Simule succès //
+				btnEnvoyer.click(); // Clique sur Envoyer à Claude //
+				await attendre(20); // Attend la résolution de la promesse //
+				verifier(dernierEnvoi && dernierEnvoi.length === 1 && dernierEnvoi[0].type === "perso" && dernierEnvoi[0].apres === 10, "L'op envoyée doit correspondre"); // Vérifie l'op //
+				verifier(racine.querySelector(".at-barre-gauche button").textContent.indexOf("0 changement") !== -1, "Après envoi réussi, la liste doit être vide"); // Vérifie vide //
+				verifier(racine.querySelector(".at-barre-bas").textContent.indexOf("✓ Envoyé") !== -1, "Message ✓ Envoyé manquant"); // Vérifie message //
+
+				// 6. Remodifie Force à 11, puis teste Envoyer raté //
+				champForceLysa = racine.querySelector('[data-stat-champ="force"]'); // Récupère le champ //
+				champForceLysa.value = "11"; // Change Force à 11 //
+				champForceLysa.dispatchEvent(new Event("input", { bubbles: true })); // Déclenche //
+				modeEnvoi = "echec"; // Simule échec //
+				btnEnvoyer = racine.querySelector(".at-barre-droite button"); // Bouton Envoyer //
+				btnEnvoyer.click(); // Clique sur Envoyer //
+				await attendre(20); // Attend le rejet //
+				verifier(racine.querySelector(".at-barre-bas").textContent.indexOf("Envoi impossible : tes changements sont gardés ici.") !== -1, "Message d'échec manquant"); // Vérifie message erreur //
+				verifier(racine.querySelector(".at-barre-gauche button").textContent.indexOf("1 changement") !== -1, "Après échec, le changement doit être gardé"); // Vérifie conservation //
+
+				// 7. Vérifie le brouillon retrouvé au remontage //
+				var racine2 = document.createElement("div"); // Nouveau conteneur simulant un rechargement //
+				racine.parentNode.appendChild(racine2); // L'ajoute au DOM //
+				var api2 = window.monterAtelier(racine2, DONNEES_ESSAI, { cleBrouillon: CLE_BROUILLON }); // Remonte avec la même clé //
+				verifier(racine2.querySelector(".at-barre-gauche button").textContent.indexOf("1 changement") !== -1, "Le brouillon doit être retrouvé au rechargement"); // Vérifie brouillon //
+
+				// 8. Vérifie montrerEnAttente sans nouveau changement compté //
+				try { window.localStorage.removeItem(CLE_BROUILLON); } catch (e) {} // Nettoie pour tester montrerEnAttente proprement //
+				var racine3 = document.createElement("div"); // Troisième conteneur //
+				racine.parentNode.appendChild(racine3); // L'ajoute au DOM //
+				var api3 = window.monterAtelier(racine3, DONNEES_ESSAI, { cleBrouillon: CLE_BROUILLON + "_3" }); // Monte sans brouillon //
+				api3.montrerEnAttente([{ type: "perso", cle: "lysa", champ: "force", avant: 7, apres: 12, dit: "Lysa Corvain : Force 7 → 12" }]); // Applique en attente //
+				verifier(racine3.querySelector(".at-barre-gauche button").textContent.indexOf("0 changement") !== -1, "montrerEnAttente ne doit compter aucun nouveau changement"); // Vérifie 0 //
+				var carteLysa3 = racine3.querySelector('[data-carte-perso="lysa"]'); // Carte Lysa //
+				verifier(carteLysa3 && carteLysa3.textContent.indexOf("⏳ envoyé") !== -1, "La carte doit afficher ⏳ envoyé"); // Vérifie étiquette //
+				verifier(carteLysa3.textContent.indexOf("Force : 12") !== -1, "La carte doit afficher la valeur en attente (12)"); // Vérifie valeur //
+
+				// Nettoie les conteneurs temporaires pour garder la page propre //
+				racine2.remove(); // Retire le conteneur 2 //
+				racine3.remove(); // Retire le conteneur 3 //
+				try { window.localStorage.removeItem(CLE_BROUILLON); } catch (e) {} // Nettoie le stockage //
+				try { window.localStorage.removeItem(CLE_BROUILLON + "_3"); } catch (e) {} // Nettoie le stockage //
+
+				journal.textContent = "ESSAI OK : tous les tests automatiques ont réussi."; // Affiche le succès //
+				document.title = "ESSAI OK"; // Écrit ESSAI OK dans le titre //
+			} // Fin de lancerVerification //
+
+			lancerVerification().catch(function (err) { // Capture toute erreur //
+				var journal = document.getElementById("journal-essai"); // Zone de rapport //
+				journal.textContent = "ESSAI ECHEC : " + err.message; // Affiche l'erreur //
+				document.title = "ESSAI ECHEC: " + err.message; // Indique l'échec dans le titre //
+			}); // Fin de la gestion d'erreur //
+		})(); // Fin du script d'essai //
+	</script>
+</body>
+</html>

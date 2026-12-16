@@ -1,0 +1,145 @@
+# essai_appliquer_atelier.py : vérifie appliquer_atelier.py sur une copie temporaire d'atelier.json.
+# Affiche « OK » et quitte avec le code 0 si tout passe, sinon affiche l'erreur et quitte avec le code 1.
+import json                                                              # Pour lire et écrire les fichiers JSON de test.
+import shutil                                                            # Pour copier atelier.json vers le dossier temporaire.
+import sys                                                               # Pour ajouter outils/ au chemin et quitter avec 0 ou 1.
+import tempfile                                                          # Pour créer un dossier temporaire isolé.
+from pathlib import Path                                                 # Pour manipuler les chemins de fichiers.
+
+RACINE = Path(__file__).resolve().parent.parent.parent                   # Dossier racine du projet Odyssey.
+sys.path.insert(0, str(RACINE / "outils"))                               # Permet d'importer appliquer_atelier.py.
+
+import appliquer_atelier as aa                                           # Module testé.
+
+
+# Cherche un élément par sa clé dans un dictionnaire Atelier chargé.
+def _trouver(liste: list, cle: str) -> dict:
+    for el in liste:                                                     # Parcourt chaque élément de la liste.
+        if el.get("cle") == cle:                                         # Compare la clé.
+            return el                                                    # Retourne l'élément trouvé.
+    raise AssertionError(f"Élément introuvable : {cle}")                 # Échoue clairement si absent.
+
+
+# Exécute tous les scénarios de test sur une copie temporaire.
+def executer_essais() -> None:
+    source_atelier = RACINE / "outils" / "odyssey_donnees" / "atelier.json"  # Chemin du vrai fichier atelier.json.
+    with tempfile.TemporaryDirectory() as tmp:                           # Crée un dossier temporaire nettoyé automatiquement.
+        dossier = Path(tmp)                                              # Chemin du dossier temporaire.
+        copie_atelier = dossier / "atelier.json"                         # Copie temporaire d'atelier.json.
+        shutil.copy2(source_atelier, copie_atelier)                      # Copie le vrai fichier sans jamais le modifier.
+
+        donnees_init = json.loads(copie_atelier.read_text(encoding="utf-8"))  # Lit les données initiales pour préparer les ops.
+        slime_init = _trouver(donnees_init["personnages"], "slime")      # Récupère le slime initial.
+        heros_init = _trouver(donnees_init["personnages"], "heros")      # Récupère le héros initial.
+        coup_init = _trouver(donnees_init["attaques"], "coup_d_epee")    # Récupère l'attaque Coup d'épée initiale.
+        pv_heros_avant = heros_init["pv"]                                # Mémorise les PV initiaux du héros.
+
+        notes_essai = [                                                  # Liste de notes au format {id, data} envoyé par le site.
+            {
+                "id": "atelier-1000",                                    # Identifiant de la note de test.
+                "data": {
+                    "cle": "atelier",                                    # Clé attendue par appliquer_atelier.py.
+                    "lu": False,                                         # Note non encore traitée.
+                    "quand": 1000,                                       # Horodatage d'envoi.
+                    "ops": [
+                        {
+                            "type": "perso",                             # Test 1 : modification d'un personnage.
+                            "cle": "slime",                              # Cible le slime.
+                            "champ": "pv",                               # Modifie sa Vie.
+                            "avant": slime_init.get("pv"),               # Valeur d'origine.
+                            "apres": 99,                                 # Nouvelle valeur.
+                            "dit": "Slime : Vie → 99",                   # Libellé lisible.
+                        },
+                        {
+                            "type": "attaque",                           # Test 2 : modification d'une attaque.
+                            "cle": "coup_d_epee",                        # Cible Coup d'épée.
+                            "champ": "puissance",                        # Modifie la puissance.
+                            "avant": coup_init.get("puissance"),         # Valeur d'origine.
+                            "apres": 12,                                 # Nouvelle valeur.
+                            "dit": "Coup d'épée : Puissance → 12",       # Libellé lisible.
+                        },
+                        {
+                            "type": "attaque_neuve",                     # Test 3 : création d'une nouvelle attaque.
+                            "cle": "frappe_essai",                       # Clé de la nouvelle attaque.
+                            "avant": None,                               # Rien avant.
+                            "apres": {                                   # Objet complet de la nouvelle attaque.
+                                "cle": "frappe_essai",                   # Clé unique.
+                                "nom": "Frappe d'essai",                 # Nom lisible.
+                                "element": "Neutre",                     # Élément.
+                                "puissance": 10,                         # Puissance.
+                                "precision": 95,                         # Précision.
+                                "critique": 10,                          # Critique.
+                                "effet": None,                           # Aucun effet.
+                                "chance_effet": None,                    # Aucune chance d'effet.
+                                "cout_pm": 0,                            # Coût en PM.
+                                "a_tous": False,                         # Cible unique.
+                                "speciale": False,                       # Attaque normale.
+                                "brise_garde": 0,                        # Pas de brise-garde.
+                                "description": "Attaque de test.",       # Description.
+                                "utilisee_par": [],                      # Liste vide au départ.
+                            },
+                            "dit": "Frappe d'essai : ajoutée",           # Libellé lisible.
+                        },
+                        {
+                            "type": "donner_attaque",                    # Test 4 : donner l'attaque neuve à Lysa.
+                            "cle": "lysa",                               # Cible Lysa.
+                            "champ": "attaques",                         # Champ concerné.
+                            "avant": None,                               # Rien avant.
+                            "apres": "frappe_essai",                     # Clé de l'attaque donnée.
+                            "dit": "Lysa : attaque ajoutée (Frappe d'essai)",  # Libellé lisible.
+                        },
+                        {
+                            "type": "perso",                             # Test 5 : refus de modifier les chiffres du héros.
+                            "cle": "heros",                              # Cible le héros.
+                            "champ": "pv",                               # Champ chiffré interdit.
+                            "avant": pv_heros_avant,                     # Valeur d'origine.
+                            "apres": 999,                                # Valeur interdite.
+                            "dit": "Héros : Vie → 999",                  # Libellé lisible.
+                        },
+                    ],
+                },
+            }
+        ]
+
+        chemin_notes = dossier / "notes.json"                            # Fichier JSON des notes de test.
+        chemin_notes.write_text(json.dumps(notes_essai, ensure_ascii=False, indent=2), encoding="utf-8")  # Écrit les notes.
+
+        avant_essai_octets = copie_atelier.read_bytes()                  # Capture le contenu exact avant --essai.
+        bilan_essai = aa.appliquer_fichier(chemin_notes, copie_atelier, essai=True)  # Test 6 : mode --essai.
+        assert copie_atelier.read_bytes() == avant_essai_octets, "Le mode --essai a modifié le fichier"  # Vérifie aucune écriture.
+        assert len(bilan_essai["refuses"]) == 1, "Le refus du héros devait être signalé en mode --essai"  # Vérifie le refus.
+
+        bilan_reel = aa.appliquer_fichier(chemin_notes, copie_atelier, essai=False)  # Applique réellement sur la copie.
+        donnees_apres = json.loads(copie_atelier.read_text(encoding="utf-8"))  # Relit la copie mise à jour.
+
+        slime_apres = _trouver(donnees_apres["personnages"], "slime")    # Relit le slime.
+        assert slime_apres["pv"] == 99, "Les PV du slime n'ont pas été mis à jour"  # Vérifie la modif perso.
+        assert "propose" not in slime_apres, "La marque propose: true devait être retirée"  # Vérifie retrait propose.
+
+        coup_apres = _trouver(donnees_apres["attaques"], "coup_d_epee")  # Relit Coup d'épée.
+        assert coup_apres["puissance"] == 12, "La puissance de Coup d'épée n'a pas été mise à jour"  # Vérifie la modif attaque.
+
+        frappe_apres = _trouver(donnees_apres["attaques"], "frappe_essai")  # Relit la nouvelle attaque.
+        assert "lysa" in frappe_apres["utilisee_par"], "utilisee_par n'a pas été mis à jour"  # Vérifie utilisee_par.
+
+        lysa_apres = _trouver(donnees_apres["personnages"], "lysa")      # Relit Lysa.
+        assert "frappe_essai" in lysa_apres["attaques"], "L'attaque n'a pas été ajoutée à Lysa"  # Vérifie donner_attaque.
+
+        heros_apres = _trouver(donnees_apres["personnages"], "heros")    # Relit le héros.
+        assert heros_apres["pv"] == pv_heros_avant, "Les chiffres du héros ont été modifiés"  # Vérifie protection du héros.
+        assert any("héros" in r.lower() for r in bilan_reel["refuses"]), "Le refus du héros n'a pas été signalé"  # Vérifie le message.
+
+
+# Lance les essais et gère le code de sortie 0 ou 1.
+def main() -> None:
+    try:                                                                 # Protège l'exécution pour renvoyer un code propre.
+        executer_essais()                                                # Exécute tous les tests.
+    except Exception as err:                                             # Capture toute erreur ou assertion échouée.
+        print(f"ÉCHEC : {err}")                                          # Affiche la raison de l'échec.
+        sys.exit(1)                                                      # Quitte avec le code d'erreur 1.
+    print("OK")                                                          # Affiche OK quand tous les tests réussissent.
+    sys.exit(0)                                                          # Quitte avec le code de succès 0.
+
+
+if __name__ == "__main__":                                               # Lance main() uniquement en exécution directe.
+    main()                                                               # Appelle la fonction principale.

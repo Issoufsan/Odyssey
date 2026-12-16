@@ -7,6 +7,7 @@
 # Lancer : python outils/fabriquer_suivi.py   (la mise en page est dans outils/suivi_modele.html)
 import sys as _sys; _sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))   # (Pour trouver animations.py.)
 from animations import animer       # Les animations communes aux 3 sites.
+import choix_atelier_1612           # Les images de l'Atelier (16/12).
 import datetime                     # La date de fabrication.
 import html                         # Pour protéger le texte dans la page (< > &).
 import json                         # Pour écrire les données dans la page.
@@ -430,6 +431,19 @@ def lire_personnages() -> list:
     return groupes
 
 
+# Prépare les données de l'Atelier et copie ses images depuis choix_atelier_1612 (16/12).
+def lire_atelier() -> dict:
+    choix_atelier_1612.images()                                                        # Fabrique les images dans choix_site.
+    dossier_images = IMAGES / "atelier"                                                # Dossier des images de l'Atelier dans le site.
+    dossier_images.mkdir(parents=True, exist_ok=True)                                  # Crée le dossier s'il n'existe pas encore.
+    for png in choix_atelier_1612.SORTIE.glob("*.png"):                                # Parcourt chaque image fabriquée.
+        (dossier_images / png.name).write_bytes(png.read_bytes())                      # Copie l'image dans outils/suivi_site/images/atelier/.
+    donnees_atelier = json.loads(lire(RACINE / "outils" / "odyssey_donnees" / "atelier.json") or "{}")   # Lit les données JSON de l'Atelier.
+    for p in donnees_atelier.get("personnages", []):                                   # Parcourt chaque personnage de l'Atelier.
+        p["img"] = f"images/atelier/{p['cle']}.png" if (dossier_images / f"{p['cle']}.png").exists() else None   # Chemin relatif si le dessin existe.
+    return donnees_atelier
+
+
 # Assemble toutes les données et écrit la page.
 def fabriquer() -> None:
     SORTIE.mkdir(parents=True, exist_ok=True)
@@ -452,6 +466,7 @@ def fabriquer() -> None:
         "details": lire_details_versions(),
         "persos": lire_personnages(),
         "resume": en_html(lire(RACINE / "outils" / "odyssey_donnees" / "resume_histoire.md")),
+        "atelier": lire_atelier(),                                 # Onglet Histoire : données et images de l'Atelier.
         "objectifs": objectifs,                                    # Onglet État du jeu : objectifs de la version en cours.
         "attend": ce_qui_attend(objectifs),                        # « Ce qui t'attend » en haut de l'accueil.
         "decisions": lignes_repliables(lire(RACINE / "docs" / "DECISIONS.md")),   # Onglet Décisions (11/12).
@@ -463,6 +478,8 @@ def fabriquer() -> None:
     }
     modele = lire(Path(__file__).resolve().parent / "suivi_modele.html")          # La mise en page.
     modele = modele.replace("/*ROUTE*/", lire(Path(__file__).resolve().parent / "suivi_route.js"))   # Le script de la route du jeu.
+    modele = modele.replace("/*ATELIER_CSS*/", lire(Path(__file__).resolve().parent / "suivi_atelier.css"))   # Les styles de l'Atelier.
+    modele = modele.replace("/*ATELIER_JS*/", lire(Path(__file__).resolve().parent / "suivi_atelier.js"))     # Le script de l'Atelier.
     page = modele.replace("/*DONNEES*/null", json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/"))
     (SORTIE / "index.html").write_text(animer(page), encoding="utf-8")   # (Avec les animations communes.)
     print("Site fabriqué :", SORTIE, "|", sum(len(v) for v in donnees["images"].values()), "images")

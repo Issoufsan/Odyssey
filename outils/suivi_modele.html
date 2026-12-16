@@ -154,6 +154,7 @@ details.anciennes{margin-top:8px}details.anciennes>summary{cursor:pointer;color:
 .bacs{display:flex;flex-direction:column;gap:6px;max-width:900px}   /* ③ Bacs à sable. */
 details.pli>summary{cursor:pointer;list-style:none}details.pli>summary::-webkit-details-marker{display:none}
 details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]>summary h2::after{content:' ▾'}
+[data-pli]>summary{min-height:44px;display:flex;align-items:center}[data-pli]>summary h4{margin:0}[data-pli]>summary h4::after{content:' ▸';color:var(--doux)}[data-pli][open]>summary h4::after{content:' ▾'}[data-pli]>.el{margin-top:8px}:is(#r-idees,#r-bacs,#h-persos,#h-resume)>summary{min-height:44px;display:flex;align-items:center}:is(#r-idees,#r-bacs,#h-persos,#h-resume)>summary h3{margin:0}:is(#r-idees,#r-bacs,#h-persos,#h-resume)>summary h3::after{content:' ▸';color:var(--doux)}:is(#r-idees,#r-bacs,#h-persos,#h-resume)[open]>summary h3::after{content:' ▾'}   /* Les listes de la route et de l'histoire, pliables (16/12). */
 /* La route du jeu (15/12, maquette A + C choisie) : la carte des versions, puis le tableau de bord. */
 .rt{max-width:1100px;container-type:inline-size}.rt p{margin:0}.rt .doux{color:var(--doux);font-size:14px}
 .rangee{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -183,13 +184,14 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 @media(max-width:700px){.ou-claude{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:800px){.deux{grid-template-columns:minmax(0,1fr)}.echelle{grid-template-columns:repeat(2,minmax(0,1fr))}.marche{border-radius:8px;border-bottom:1px solid var(--bord);min-height:0!important}.detail{border-radius:10px;margin-top:10px}}
 @media(max-width:600px){body{font-size:17px}.haut{padding:10px 12px}nav{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px}nav a{flex:none}.persos{grid-template-columns:minmax(0,1fr)}.journal li{grid-template-columns:minmax(0,1fr);gap:0}}
+/*ATELIER_CSS*/
 </style>
 </head>
 <body>
 <header class="band haut">
 <div><h1>Odyssey</h1><p id="fabrique">Le site du jeu.</p></div>
 <nav aria-label="Rubriques">
-<a href="#jeu">État du jeu</a><a href="#route">La route du jeu</a><a href="#histoire">Histoire et PNJ</a><a href="#decisions">Décisions</a><a href="#archives">Archives</a><a class="lien" id="lien-choix" href="#">Choix →</a><a class="lien" id="lien-equipe" href="#" hidden>Équipe →</a>
+<a href="#jeu">État du jeu</a><a href="#route">La route du jeu</a><a href="#histoire">Histoire</a><a href="#decisions">Décisions</a><a href="#archives">Archives</a><a class="lien" id="lien-choix" href="#">Choix →</a><a class="lien" id="lien-equipe" href="#" hidden>Équipe →</a>
 </nav>
 </header>
 <main>
@@ -238,11 +240,12 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 <div class="rang"><button class="bouton or" type="submit">Envoyer</button><span class="etat"></span></div>
 <div class="notes"></div>
 </form>
-<div class="tete-liste" id="r-idees" style="margin-top:28px"><h3>Idées</h3><button type="button" class="bouton" data-tout="idees">Tout ouvrir</button></div>
-<div class="liste" id="idees"></div>
-<div class="tete-liste" id="r-bacs" style="margin-top:28px"><h3>Bacs à sable</h3></div>
+<details class="pli" id="r-idees" style="margin-top:28px"><summary><h3>Idées</h3></summary>
+<div class="tete-liste" style="justify-content:flex-end"><button type="button" class="bouton" data-tout="idees">Tout ouvrir</button></div>
+<div class="liste" id="idees"></div></details>
+<details class="pli" id="r-bacs" style="margin-top:12px"><summary><h3>Bacs à sable</h3></summary>
 <p class="lecture">🧪 En essai = relié au village d'essai (F2). ✅ Fini = la fonction est dans le vrai jeu : le bac sort du village d'essai mais reste ouvrable (touche F ou terminal « aller ») pour revérifier un bug ; ses tests restent. 🗑️ Retiré = effacé, quand le vrai jeu et ses tests couvrent tout. La zone de test des testeurs suit son bac.</p>
-<div class="bacs liste" id="bacs"></div>
+<div class="bacs liste" id="bacs"></div></details>
 <h3 style="margin-top:28px">Décisions en un clic</h3>
 <p class="lecture">Chaque bouton envoie ta décision : Claude l'applique à sa prochaine séance (rien à écrire dans le chat).</p>
 <div class="panneau" id="panneau">
@@ -256,10 +259,16 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 </div>
 </section>
 <section class="vue band" id="v-histoire">
-<h2>Histoire et PNJ</h2>
-<p class="lecture">Un résumé de l'histoire, puis chaque personnage de la bible. Commente ce que tu veux : Claude le lit à la séance suivante.</p>
-<div class="resume" id="resume"></div>
-<div id="persos"></div>
+<h2>Histoire</h2>
+<h3>L'atelier du jeu</h3>
+<p class="lecture">Change ce que tu veux, puis envoie tout en une fois : Claude l'applique à sa prochaine séance.</p>
+<div id="atelier"></div>
+<div class="notes" data-notes="atelier"></div>
+<details class="pli" id="h-persos" style="margin-top:28px"><summary><h3>Personnages de la bible</h3></summary>
+<p class="lecture">Chaque personnage de la bible. Commente ce que tu veux : Claude le lit à la séance suivante.</p>
+<div id="persos"></div></details>
+<details class="pli" id="h-resume" style="margin-top:12px"><summary><h3>Résumé de l'histoire</h3></summary>
+<div class="resume" id="resume"></div></details>
 </section>
 <section class="vue band" id="v-decisions">
 <h2>Décisions</h2>
@@ -388,9 +397,23 @@ dessinerListe('terminees', 'finie', D.route.terminees);   // Les étapes termin�
 document.getElementById('titre-terminees').textContent = '✅ Étapes terminées (' + D.route.terminees.length + ')';   // Leur nombre.
 document.getElementById('importants').innerHTML = (D.route.importants || []).length ? `<div class="ajout" style="border-color:var(--or2)"><h3>⭐ Tes notes importantes (#*)</h3><ul>${D.route.importants.map(t => `<li>${t}</li>`).join('')}</ul></div>` : '';   // Les « #* » en tête.
 dessinerListe('idees', 'idee', D.route.idees);   // Les idées.
+document.querySelector('#r-idees h3').textContent += ` (${D.route.idees.length})`;   // Leur nombre, visible même repliées.
+document.querySelector('#r-bacs h3').textContent += ` (${D.bacs.length})`;   // Pareil pour les bacs à sable.
+document.querySelectorAll('a[href="#r-idees"], a[href="#r-bacs"]').forEach(a => a.addEventListener('click', () => { document.querySelector(a.getAttribute('href')).open = true; }));   // Un lien vers une liste l'ouvre.
 let base = null;   // La base du site (elle arrive après).
 const indispo = 'Enregistrement indisponible ici : écris-le dans la feuille de route.';
 /*ROUTE*/
+/*ATELIER_JS*/
+// Montage de l'Atelier du jeu et branchement de son envoi vers la base.
+const apiAtelier = typeof monterAtelier === 'function' ? monterAtelier(document.getElementById('atelier'), D.atelier, {
+  envoyer: ops => {
+    if (!base) return Promise.reject(new Error('pas de base'));   // Sans base : l'envoi échoue proprement et garde le brouillon.
+    const quand = Date.now(), date = new Date().toLocaleString('fr-FR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});   // Heure d'envoi.
+    const doc = base.doc('notes/atelier-' + quand);   // Document unique pour cet envoi.
+    return doc.set({page: 'histoire', cle: 'atelier', action: 'atelier', titre: 'L\'atelier : ' + ops.length + ' changement(s)', texte: ops.map(o => o.dit).join(' · '), ops, date, quand, lu: false})
+      .then(() => doc.get()).then(d => { if (!d.exists || (d.data().ops || []).length !== ops.length) throw new Error('incomplet'); });   // Relecture de vérification.
+  }
+}) : null;
 // Filtre par type (11/12) : cache les lignes des autres types, dans les étapes et les idées.
 const filtreType = document.getElementById('filtre-type');
 const dessinerFiltreType = choisi => {
@@ -436,7 +459,7 @@ document.querySelectorAll('[data-citer]').forEach(z => {
 // « Tout ouvrir » / « Tout fermer » une liste.
 document.querySelectorAll('[data-tout]').forEach(b => b.addEventListener('click', () => {   // Chaque bouton « Tout ouvrir ».
   const ouvrir = b.textContent === 'Tout ouvrir';   // Ouvrir ou fermer ?
-  document.querySelectorAll('#' + b.dataset.tout + ' > details, #' + b.dataset.tout + ' > li > details, #' + b.dataset.tout + ' > [data-version]:not([hidden]) details.el').forEach(d => { d.open = ouvrir; });   // Toutes les lignes de sa liste.
+  document.querySelectorAll('#' + b.dataset.tout + ' > details, #' + b.dataset.tout + ' > li > details, #' + b.dataset.tout + ' > [data-version]:not([hidden]) details:is(.el, .pli)').forEach(d => { d.open = ouvrir; });   // Toutes les lignes de sa liste.
   b.textContent = ouvrir ? 'Tout fermer' : 'Tout ouvrir';   // Le bouton change de nom.
 }));
 // Le panneau des décisions rapides : les prénoms des testeurs.
@@ -446,6 +469,7 @@ document.querySelectorAll('#panneau > div').forEach(c => { const z = document.cr
 document.getElementById('resume').innerHTML = D.resume || '<p class="vide">Le résumé arrive bientôt.</p>';
 document.getElementById('persos').innerHTML = D.persos.map(g => `<h3>${esc(g.titre)}</h3><div class="persos">${g.persos.map(p =>
   `<article class="perso"><h3>${esc(p.nom)}</h3><div class="role">${p.role}</div><details><summary>Description</summary>${p.texte}</details>${zoneCommentaire(p.cle, p.nom)}</article>`).join('')}</div>`).join('');
+document.querySelector('#h-persos h3').textContent += ` (${D.persos.reduce((s, g) => s + g.persos.length, 0)})`;   // Nombre de personnages, visible même replié.
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-ouvre]'); if (!b) return;
   const f = document.querySelector(`form.ecrire[data-cle="${CSS.escape(b.dataset.ouvre)}"]`);
@@ -578,7 +602,7 @@ const montrerNotes = docs => {
   if (!db) { formulaires().forEach(f => { f.querySelector('.etat').textContent = indispo; }); return; }
   base = db;
   const temps = setTimeout(() => formulaires().forEach(f => { f.querySelector('.etat').textContent = 'Lecture lente : tes anciens messages arrivent…'; }), 10000);
-  const arret = db.collection('notes').onSnapshot(s => { clearTimeout(temps); formulaires().forEach(f => { f.querySelector('.etat').textContent = ''; }); R.docs = s.docs.map(d => ({...d.data(), id: d.id || (d.data().cle + '-' + d.data().quand)})); dessinerRoute(); },
+  const arret = db.collection('notes').onSnapshot(s => { clearTimeout(temps); formulaires().forEach(f => { f.querySelector('.etat').textContent = ''; }); R.docs = s.docs.map(d => ({...d.data(), id: d.id || (d.data().cle + '-' + d.data().quand)})); if (apiAtelier) apiAtelier.montrerEnAttente(R.docs.filter(n => n.cle === 'atelier' && !n.lu).sort((a, b) => (a.quand || 0) - (b.quand || 0)).flatMap(n => n.ops || [])); dessinerRoute(); },
     () => { clearTimeout(temps); });
   window.addEventListener('pagehide', () => { if (typeof arret === 'function') arret(); });
 });

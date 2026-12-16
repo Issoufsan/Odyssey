@@ -1681,6 +1681,10 @@ def fabriquer_contraste() -> None:
 # Les choix passés, par sujet : (nom, date, ce qui est décidé, ta remarque).
 CHOIX_PASSES = [
     ("Menus et interface", [
+        ("L'atelier du jeu", "16/12", "B : les cartes ; l'arène (C) dans un menu à part.", "Les chiffres du héros changent avec la progression ; pour les autres, Claude propose et je modifie."),
+        ("Fenêtre de victoire", "16/12", "B : une fiche par personnage.", ""),
+        ("Onglet Équipe", "16/12", "A, réuni avec le sac dans l'onglet Héros.", "Il pourrait être intégré au sac, où l'équipement du héros est affiché."),
+        ("Icônes du sac, retouchées", "16/12", "Défense de la A ; Défense et Armure restent séparées ; Esprit à changer.", "Le système en place est bien ; le jeu doit l'expliquer quand on passe sur l'icône."),
         ("Fenêtre du Système", "15/12", "B + C : deux parties, lumière bleue, totaux en barres qui se remplissent.", "La fenêtre changera de couleur selon le niveau ; on garde ça pour le moment."),
         ("Icônes du sac", "15/12", "A, à retoucher : le bouclier sans croix, nouvelles icônes pour l'Armure et l'Esprit.", "Défense : changer la croix au milieu ; Armure, Esprit à changer."),
         ("La route du jeu, validée", "15/12", "A + C, « À décider » en bas et les nouvelles étapes marquées.", "Je vois directement que mes dernières demandes ont été ajoutées."),
@@ -1983,6 +1987,13 @@ CHOISIS_10_12 = {
     "route_v3": ("AC", "Validée le 15/12, avec deux changements : « À décider » passe en bas, et les étapes ajoutées récemment sont marquées « Nouveau »."),
     "sac_icones": ("A", "Choisi le 15/12 : A, à retoucher. Le bouclier perd sa croix ; l'Armure et l'Esprit auront de nouvelles icônes."),
     "tas_caisses": ("", "Décidé le 15/12 : aucune des 3. On ne pose plus un objet sur un autre qui n'est pas prévu pour ça, et les objets changent selon l'endroit."),
+    # Les choix du 16/12.
+    "atelier": ("BC", "Choisi le 16/12 : B, les cartes, et l'arène (C) dans un menu à part. Les chiffres du héros viennent de sa progression : on ne les règle pas là."),
+    "menu_equipe": ("A", "Choisi le 16/12 : A, mais réuni avec le sac dans l'onglet Héros : voir la page « Menu : Héros, sac et équipe »."),
+    "menu_heros": ("", "À revoir (16/12) : cet onglet faisait double emploi. Le menu a maintenant trois onglets, Héros (avec le sac et l'équipe), Système et Journal : voir la page « Menu : Héros, sac et équipe ». Les stats de base restent dans la fenêtre du Système."),
+    "objets_combat": ("", "À revoir (16/12) : la case du milieu prend trop de place et la barre de PM doit rester. Voir la page « Combat : les objets, corrigés »."),
+    "sac_icones2": ("A", "Choisi le 16/12 : la Défense de la A ; Défense et Armure restent séparées, et le jeu expliquera chaque icône. Pour l'Esprit, voir la page « Sac : l'icône de l'Esprit »."),
+    "victoire": ("B", "Choisi le 16/12 : B, une fiche par personnage, avec le butin dessous."),
     "plus_tard": ("A", "Choisi le 14/12 : A, l'ambiance dehors d'abord (vent, sol mouillé et traces de pas, saisons)."),
 }
 
@@ -1993,8 +2004,8 @@ EN_PREPARATION = []
 # Les pages rangées par thème (14/12 : « le site des choix doit être mieux organisé »). Une page oubliée ici va dans « Autres ».
 THEMES = [
     ("🌐 Les sites", ("atelier", "route_v3", "route_v2", "route")),
-    ("⚔️ Combat et ennemis", ("objets_combat", "victoire", "combat_v4", "combat_v3", "combat_v2", "ennemis", "combat_ecran", "combat_fond", "combat")),
-    ("🎒 Menus et écrans", ("sac_icones2", "menu_heros", "menu_equipe", "menus_style3", "sac_icones", "sac_force", "menus_style2", "sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
+    ("⚔️ Combat et ennemis", ("objets_combat2", "objets_combat", "victoire", "combat_v4", "combat_v3", "combat_v2", "ennemis", "combat_ecran", "combat_fond", "combat")),
+    ("🎒 Menus et écrans", ("onglet_heros", "esprit_icone", "sac_icones2", "menu_heros", "menu_equipe", "menus_style3", "sac_icones", "sac_force", "menus_style2", "sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
     ("🏘️ Monde et villages", ("tas_caisses", "valcreux_plan", "ponts", "place_village", "villages", "dormir")),
     ("🎭 Personnages et histoire", ("ouverture", "compagnon", "personnages", "icones_jeu")),
     ("🔊 Sons et idées pour plus tard", ("sons_pnj", "sons_fatigue", "plus_tard")),
@@ -2019,7 +2030,8 @@ def pages() -> list:
     import choix_atelier_1612                                            # L'atelier du jeu (16/12, 3 maquettes à essayer).
     import choix_victoire_1612                                           # La fenêtre de victoire (16/12, 3 maquettes).
     import choix_menus_1612                                              # Les onglets Héros et Équipe du grand menu (16/12).
-    liste = choix_atelier_1612.pages() + choix_victoire_1612.pages() + choix_menus_1612.pages() + choix_route_1412.pages() + choix_maquettes_1512.pages() + choix_maquettes_1412b.pages() + choix_maquettes_1412.pages() + _pages_brut()
+    import choix_menus_1612b                                             # L'onglet Héros réuni, l'Esprit, les objets en combat (16/12, soir).
+    liste = choix_menus_1612b.pages() + choix_atelier_1612.pages() + choix_victoire_1612.pages() + choix_menus_1612.pages() + choix_route_1412.pages() + choix_maquettes_1512.pages() + choix_maquettes_1412b.pages() + choix_maquettes_1412.pages() + _pages_brut()
     for p in liste:
         if p["id"] in CHOISIS_10_12 and p.get("choisir"):
             lettres, phrase = CHOISIS_10_12[p["id"]]
@@ -2316,6 +2328,8 @@ def fabriquer() -> None:
     choix_victoire_1612.images()                                         # La fenêtre de victoire.
     import choix_menus_1612
     choix_menus_1612.images()                                            # Les onglets Héros et Équipe.
+    import choix_menus_1612b
+    choix_menus_1612b.images()                                           # L'onglet Héros réuni et l'icône de l'Esprit.
     choix_maquettes_1412b.images()                                       # Les plans du village et les ponts (2e série).
     (IMAGES / "combats").mkdir(exist_ok=True)
     for f in (RACINE / "captures" / "combats").glob("*.png"):   # Les vraies captures des combats (outils/captures/combats.tscn).

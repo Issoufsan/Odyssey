@@ -11,17 +11,20 @@
   - ![capture_1797420172602.png](/_blob/ae76a8bebcb7ba3303303716433747e0)
   → #47 : vu sur ta photo. Les cases de vie suivront la place des personnages : celui qui est en haut à l'écran aura sa case en haut.
   → 16/12 : fait. À vérifier.
+  → 16/12 : tu l'as fermé : c'est réglé, merci.
 
 - 💡 Idée **Message** (v0.1.14 (mise à jour 110)) *(ton rapport du site, 16/12 12:21)* <!-- site:mon-rapport-1797420105903 -->
   - *Texte* : Ne pas afficher ce texte, montrer le sac vide quand même. Appliquer cette règle à toutes les autres fonctionnalités.
   - ![capture_1797420072042.png](/_blob/6323bed988f212826e32bc92724d6615)
   → #46 : d'accord. Quand tu veux offrir un objet à Lysa sans rien avoir, le sac s'ouvrira vide. La règle vaut partout : on ouvre la fenêtre vide, pas un message à la place.
   → 16/12 : fait, pour Lysa et pour Sept (bac à sable de la faim). À vérifier.
+  → 16/12 : tu l'as fermé : c'est réglé, merci.
 
 - 💬 Ressenti **Combat** (v0.1.14 (mise à jour 110)) *(ton rapport du site, 16/12 12:19)* <!-- site:mon-rapport-1797419970198 -->
   - *Texte* : Quand on a sélectionné le type d'attaque et qu'on est dans la deuxième case, Q ne devrait pas revenir en arrière, mais seulement A.
   → #45 : d'accord. Dans la liste des attaques, Q ne fera plus rien ; seul A reviendra en arrière.
   → 16/12 : fait. À vérifier.
+  → 16/12 : tu l'as fermé : c'est réglé, merci.
 
 - 💬 Ressenti **Combat** (v0.1.14 (mise à jour 110)) *(ton rapport du site, 16/12 12:18)* <!-- site:mon-rapport-1797419895447 -->
   - *Texte* : En combat, quand on tape Tab pour voir les objets, revenir en arrière avec Tab aussi.
@@ -38,16 +41,19 @@
   - [🎬 20261216-0919-09.5513269.mp4](/_blob/4796d5b17f3109ecfe6de70a0e54deb3)
   → #39 rouvert : vu sur ta vidéo, image par image. Les bras tendus sont bons, mais à certains pas un bout de peau apparaît sur la hanche et ressemble à un bras qui pend. Sans doute un trou dans les habits, à la place du bras enlevé. À corriger.
   → 16/12 : corrigé. Les habits avaient bien un trou à la place du bras ; il est rebouché, en poussant et en portant. Le bout de manche qui dépassait dans le dos est enlevé aussi. À vérifier.
+  → 16/12 : tu l'as fermé : c'est réglé, merci.
 
 - 💡 Idée **combat** (🟢, v0.1.11 (mise à jour 105)) *(ton rapport du site, 16/12 10:18)* <!-- site:mon-rapport-1797412703070 -->
   - *Texte* : Quand on appuie sur Tab pour voir les objets, le choix d'objets doit s'afficher dans la case tout à gauche, au milieu les bénéfices, et à droite les détails. Même quand on n'a pas de potion. Montre-moi une image avant de réaliser.
   → #42 : noté. Je prépare d'abord une image de l'écran : objets à gauche, ce qu'ils apportent au milieu, détails à droite, et le cas « aucune potion ». Rien n'est codé avant ton choix.
   → 16/12 : les images t'attendent sur le site des choix, page « Combat : les objets (Tab) ». Une question avec : peut-on manger pendant un combat (A : non, B : oui) ?
+  → 16/12 : réponse lue. La case du milieu sera plus petite et la barre de PM gardera sa place : une nouvelle maquette arrive.
 
 - 💬 Ressenti **Combat : la liste des attaques** (🟢, v0.1.11 (mise à jour 105)) *(ton rapport du site, 16/12 10:15)* <!-- site:mon-rapport-1797412552398 -->
   - *Texte* : Le choix des attaques doit être parcouru avec Z et S (monter / descendre), et pas avec des touches assignées : ce n'est pas intuitif pour une liste.
   → #41 : d'accord. Dans la liste, Z monte, S descend et E valide ; les lettres devant les attaques disparaissent. Le losange de gauche garde ses touches.
   → 16/12 : fait. À vérifier.
+  → 16/12 : tu l'as fermé : c'est réglé, merci.
 
 - 🐞 Bug **pousser** (🟠, v0.1.9 (mise à jour 103)) *(ton rapport du site, 15/12 20:45)* <!-- site:mon-rapport-1797363947213 -->
   - *Ce que j'ai vu* : 4 mains

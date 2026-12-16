@@ -2,6 +2,21 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **16/12 (18 h 15, dans le chat) — Gemini fait les maquettes et toutes les demandes sur les sites**, avec les consignes de Claude ; Claude vérifie une photo, Haiku met en ligne. But : garder la réserve de Claude pour le jeu (40 % utilisés le mercredi 16/12).
+- **16/12 (16 h 37, dans le chat) — remplace deux points des « 6 choix » plus bas** :
+  - **Défense et Armure restent SÉPARÉES** (quatre plaques, calcul actuel gardé) : Issouf ne connaissait pas la différence, car le jeu ne l'explique pas. Donc **le jeu explique chaque point de force quand on passe sur sa plaque**.
+  - **Trois onglets : Héros (avec le sac et l'équipe), Système, Journal.**
+- **16/12 (18 h) — 2 notes d'Issouf (site Odyssey)** :
+  - **Toutes les listes longues des sites sont pliables** (exemples : « À tester par toi », « À décider »). Fait sur la route du jeu : repliées d'office au-delà de 4 lignes.
+  - **Les modifications des sites avancent en même temps que celles du jeu, avec Gemini** : Gemini fait les sites (`outils/`), Claude le jeu (`jeu/`), jamais les mêmes fichiers ; Claude relit et Haiku publie.
+- **16/12 (16 h 30) — 6 choix d'Issouf (site des choix)** :
+  - **L'atelier du jeu : B** (les cartes), et **l'arène (C) dans un menu à part**. Les chiffres du héros ne s'y règlent pas : ils viennent de sa progression. Pour les autres personnages, Claude propose attributs et attaques, Issouf les modifie ; toutes les attaques et améliorations sont définies d'avance, même si le personnage commence faible (ex. Sept : élément Plante).
+  - **Onglet Équipe : A** (liste à gauche), mais **intégré à l'onglet Sac**, là où l'équipement du héros est affiché. Maquette demandée avant de coder.
+  - *(Remplacé à 16 h 37, voir plus haut.)* **Onglet Héros : pas de choix** : Issouf ne voyait plus la différence avec la fenêtre du Système (stats de base). Proposition de Claude, à confirmer sur la maquette : pas d'onglet Héros ; Sac = objets et équipement de chacun, Système = stats de base.
+  - **Objets en combat : pas de choix.** Il craint que la nourriture gâche l'intérêt des combats (à confirmer : potions seulement). La case du milieu prend trop de place : la réduire et garder la barre de PM. Nouvelle maquette.
+  - *(Remplacé à 16 h 37 : elles restent séparées.)* **Points de force : Défense et Armure réunies sous le nom « Défense »**, donc trois plaques ; icône de la Défense = celle de la A ; icône de l'Esprit à changer encore. (Aujourd'hui : Défense = coups physiques seulement ; Armure = -4 % par point sur tous les coups ; Esprit = attaques d'élément. Le calcul est à régler en codant.)
+  - **Fenêtre de victoire : B** (une fiche par personnage). Reste à savoir si Lysa gagne aussi de l'XP.
+  - Tickets #39, #41, #45, #46, #47 fermés par Issouf.
 - **16/12 (12 h 40) — Issouf (chat)** : le sac, l'onglet Héros et l'onglet Équipe sont réunis en une seule étape, « Nouveaux menus », avec l'onglet Équipe avancé à la v0.1. Gemini reçoit le plus de travail possible : s'il n'a rien sur l'étape en cours, il prépare les suivantes.
 - **16/12 (12 h 25) — notes d'Issouf (sites Équipe et Odyssey, v0.1.14)** :
   - **Rien à montrer = la fenêtre s'ouvre vide**, jamais un message à la place (#46 : sac vide en offrant à Lysa). Règle pour tout le jeu.
