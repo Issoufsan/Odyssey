@@ -185,6 +185,12 @@
 
 16. ⬜ **Sons à choisir sur le site** (approche d'un PNJ, fatigue) ; ✅ sons de ramassage selon l'objet (Gemini) ; endurance : ✅ décidé (objets et repas) ⬜ à faire.
     - **Priorité basse** : du confort, rien n'en dépend. [Jeu] [v0.2]
+17. ⬜ **Choix de réponses enrichis** (d'après Baldur's Gate 3, choisi par Issouf le 16/12) : réponses selon le héros (force, objet, secret), compagnons présents qui réagissent, gens qui se souviennent ; convaincre sans hasard, et un essai du dé animé. D'abord UNE conversation au bac à sable dialogues (F5).
+    - **Priorité moyenne** : le jeu gère déjà les choix et les liens, et les conversations du prologue en profiteront. [Jeu] [v0.2] [ajoutée 16/12]
+18. ⬜ **Statues de voyage, campement et auberge** (choisi par Issouf le 16/12) : statues cachées dehors (indices, certaines à réveiller), voyage d'une statue trouvée à une autre, objet rare de retour ; campement et auberge où l'on change d'équipe ; rendez-vous de l'histoire, ou choisis depuis la carte.
+    - **Priorité moyenne** : utile quand il y aura plusieurs compagnons et plusieurs régions. [Jeu] [v0.5] [ajoutée 16/12]
+19. ⬜ **Vie des compagnons** (choisi par Issouf le 16/12) : soirées au camp, duos qui se parlent, quête personnelle ; un invité devient permanent seulement après son moment dans l'histoire (façon shonen).
+    - **Priorité moyenne** : vient après le campement, dont elle a besoin. [Jeu] [v0.5] [ajoutée 16/12]
 
 ## ✅ ÉTAPES TERMINÉES (la plus récente en haut)
 
@@ -258,9 +264,6 @@
 
 
 ## 💡 IDÉES (pas encore décidées)
-- 💡 **Choix de réponses enrichis, d'après Baldur's Gate 3** (Issouf, 16/12, choisi) : réponses selon le héros (force, objet, secret), compagnons présents qui réagissent, gens qui se souviennent ; convaincre sans hasard ; essai d'un dé animé. D'abord UNE conversation au bac à sable dialogues (F5). [Jeu]
-- 💡 **Statues de voyage et campement** (Issouf, 16/12, choisi) : statues cachées dehors, voyage de l'une à l'autre, objet rare de retour, campement où l'on change d'équipe, rendez-vous choisis depuis la carte. Détails dans DECISIONS. [Jeu]
-- 💡 **Vie des compagnons** (Issouf, 16/12, choisi) : soirées au camp, quête personnelle, permanent seulement après son arc dans l'histoire (façon shonen). [Jeu]
 - 💡 **Parler aux animaux**, qui peuvent devenir compagnons ou mascottes (Issouf, 16/12), après la v0.1. [Jeu]
 - 💡 **Décor en combat** (pousser à l'eau, herbe en feu) : à tester, si les images suffisent (Issouf, 16/12). [Jeu]
 - 💡 **Évolution des compagnons** (Issouf, 16/12) : à un moment de l'histoire, un compagnon évolue pour une cause (un peu comme dans Pokémon) : il devient plus fort, sans forcément changer d'aspect. Claude ou Gemini proposera des idées. [Jeu]

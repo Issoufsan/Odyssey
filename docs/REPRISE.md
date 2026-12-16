@@ -1,6 +1,6 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
-- **APRÈS LE /clear D'ISSOUF** : étape 1 « Compagnons » (accord 16/12) : d'abord Sept et Jin au bac à sable Compagnons et 2 compagnons au plus en combat. **Toutes ses réponses sont dans DECISIONS (16/12, 21 h 30) : ne rien lui redemander là-dessus** ; campement, statues, rendez-vous et choix de réponses = IDÉES d'OBJECTIF_V1, pas dans cette étape. Attend Issouf : tester la 0.1.21 (#55 et les nouveaux écrans).
+- **APRÈS LE /clear D'ISSOUF** : étape 1 « Compagnons » (accord 16/12) : d'abord Sept et Jin au bac à sable Compagnons et 2 compagnons au plus en combat. **Toutes ses réponses sont dans DECISIONS (16/12, 21 h 30) : ne rien lui redemander là-dessus** ; campement, statues, rendez-vous, vie des compagnons et choix de réponses = leurs propres étapes, plus loin dans la liste. Attend Issouf : tester la 0.1.21 (#55 et les nouveaux écrans).
 
 - **16/12 21 h 33** : ✅ **La carte du monde en parchemin** : touche M et onglet Carte : un parchemin où les lieux se dessinent quand on les découvre
 
