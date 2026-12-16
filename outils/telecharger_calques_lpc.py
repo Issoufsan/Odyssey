@@ -23,6 +23,8 @@ ANIMATIONS = ["walk", "slash", "hurt"]   # Les animations à télécharger : mar
 ASSIS = ["shadow/adult", "body/bodies/female", "legs/leggings/thin", "feet/boots/rimmed/thin",
          "torso/clothes/longsleeve/longsleeve/female", "torso/armour/leather/female", "head/heads/human/female",
          "head/faces/female/neutral", "eyes/eyebrows/thin/adult", "hat/cloth/hood/adult"]
+# Les planches de COMBAT de Lysa (tir à l'arc et chute) : ses habits, plus sa cape et son carquois (16/12).
+COMBAT_LYSA = ["cape/solid/bg", "cape/solid/fg", "cape/tattered/bg", "cape/tattered/fg"] + ASSIS
 CORPS = ["male", "female"]       # Les deux corps proposés (masculin, féminin).
 
 # Les fiches à télécharger : (chemin de la fiche dans sheet_definitions/, variante de couleur ou None).
@@ -118,6 +120,10 @@ def main():
             credits[c["file"]] = c
     for dossier in ASSIS:                                     # Les planches « assis » de Lysa.
         a_telecharger.append(("spritesheets/" + dossier + "/sit.png", os.path.join(DESTINATION, dossier, "sit.png")))
+    for animation in ["shoot", "hurt"]:                       # Les planches de combat de Lysa (le visage n'a pas de « hurt » : MANQUE normal).
+        for dossier in COMBAT_LYSA:
+            a_telecharger.append(("spritesheets/" + dossier + "/" + animation + ".png", os.path.join(DESTINATION, dossier, animation + ".png")))
+        a_telecharger.append(("spritesheets/quiver/" + animation + "/quiver.png", os.path.join(DESTINATION, "quiver", animation + ".png")))
     # Téléchargement (8 à la fois).
     def telecharger(paire):
         adresse, local = paire

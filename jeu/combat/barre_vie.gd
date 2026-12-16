@@ -4,6 +4,8 @@
 #   [██████████] PM         (le héros : barre bleue, maquette du 15/12)
 #   PV 45 / 60              (seulement pour les alliés ; plus de cœurs depuis le 08/12 : la barre suffit)
 #   ☠ (icônes des effets : poison...)
+# À DEUX (16/12) : la fiche de celui dont ce n'est pas le tour se réduit à une LIGNE (nom, barre fine, PV) : voir reduire().
+# Celle d'un ennemi montre alors sa GARDE (petits boucliers) et ses faiblesses découvertes : voir definir_garde().
 # La barre DESCEND EN DOUCEUR : elle glisse vers la nouvelle valeur au lieu de sauter.
 
 class_name BarreVie  # Utilisable partout sous le nom « BarreVie ».
@@ -15,7 +17,9 @@ const HAUTEUR_PM := 4.0            # La barre des PM, plus fine.
 const BLEU_PM := Color("4682dc")   # Sa couleur.
 const DUREE_DESCENTE := 0.7        # Secondes pour que la barre parcoure TOUTE sa longueur (moins pour un petit coup).
 const ICONES := "res://assets/graphismes/lpc/objets/icones/rpg/"
-const ICONE_EFFET := {"poison": ICONES + "S_Poison01.png", "defense": ICONES + "S_Buff01.png"}   # Icône de chaque effet.
+const HAUTEUR_REDUITE := 15.0      # La hauteur de la petite ligne.
+const BARRE_REDUITE := Rect2(46, 5, 58, 4)   # Sa barre fine.
+const ICONE_EFFET := {"poison": ICONES + "S_Poison01.png", "brulure": ICONES + "S_Fire01.png", "defense": ICONES + "S_Buff01.png"}   # Icône de chaque effet.
 const ROUGE_NORMAL := Color(0.9, 0.22, 0.2)     # Rouge vif de la vie (partout : carte, combat, monstres).
 const ROUGE_DANGER := Color(0.55, 0.08, 0.08)   # Rouge plus sombre à 25 % ou moins (signale le danger).
 
@@ -34,6 +38,12 @@ var effets_a_gauche := false       # Vrai : les icônes d'effets à gauche de la
 var choisie := false               # Vrai : c'est la cible visée (bord brillant).
 var pm_max := 0                    # Les PM maximum (0 = pas de PM : rien d'affiché).
 var armure := 0                    # Les points d'armure (écrits à gauche de la ligne « PV », s'il y en a).
+var grande_taille := Vector2.ZERO  # Sa taille normale (elle y revient quand elle n'est plus réduite).
+var reduite := false               # Vrai : une seule petite ligne (nom, barre fine, PV).
+var etiquette_petite: Label        # Les PV de la petite ligne.
+var garde := 0                     # Les boucliers qui restent (ennemis, combat à deux).
+var garde_max := 0                 # Les boucliers au départ (0 = rien d'affiché).
+var etiquette_faible: Label = null # « Faible : ? » ou « Faible : Feu ».
 var place_fixe := Vector2.ZERO     # La place de la fiche (elle y revient après avoir tremblé).
 var tremble := false               # Vrai pendant qu'elle tremble (après un gros coup).
 
@@ -83,7 +93,45 @@ func preparer(c: Combattant, avec_valeur: bool) -> void:
 	ligne_effets.position = Vector2(largeur_barre + 15, 4)
 	ligne_effets.add_theme_constant_override("separation", 1)
 	add_child(ligne_effets)
+	etiquette_petite = _etiquette("", 9, Color(0.9, 0.9, 0.9))            # Les PV de la petite ligne, à droite (cachés pour l'instant).
+	etiquette_petite.position = Vector2(5, 0)
+	etiquette_petite.size.x = largeur_barre + 2
+	etiquette_petite.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	etiquette_petite.visible = false
 	_maj_texte()
+
+
+# Réduit la fiche à une petite ligne (vrai), ou lui rend sa grande taille (faux).
+func reduire(oui: bool) -> void:
+	if not reduite:
+		grande_taille = custom_minimum_size                   # (Retenue avant de la réduire.)
+	reduite = oui
+	etiquette_petite.visible = oui
+	etiquette_niveau.visible = not oui
+	etiquette_valeur.visible = montrer_valeur and not oui
+	if etiquette_pm:
+		etiquette_pm.visible = not oui
+	etiquette_nom.position.y = -1.0 if oui else 0.0
+	etiquette_nom.add_theme_font_size_override("font_size", 9 if oui else 10)
+	custom_minimum_size = Vector2(grande_taille.x, HAUTEUR_REDUITE) if oui else grande_taille
+	size = custom_minimum_size
+	ligne_effets.position.y = 2.0 if oui else 4.0
+	queue_redraw()
+
+
+# La garde d'un ennemi (petits boucliers) et ses faiblesses déjà découvertes (aucune = « ? »). La 1re fois, la fiche s'agrandit d'une ligne.
+func definir_garde(reste: int, au_depart: int, faiblesses: Array) -> void:
+	if etiquette_faible == null:
+		etiquette_faible = _etiquette("", 9, Color(0.95, 0.8, 0.45))
+		etiquette_faible.position = Vector2(5, 23)
+		etiquette_faible.size.x = largeur_barre + 2
+		etiquette_faible.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		custom_minimum_size.y += 12
+		size = custom_minimum_size
+	garde = reste
+	garde_max = au_depart
+	etiquette_faible.text = "Faible : %s" % (", ".join(faiblesses) if not faiblesses.is_empty() else "?")
+	queue_redraw()
 
 
 # Une étiquette de texte (avec un contour sombre pour bien se lire).
@@ -164,6 +212,7 @@ func _process(delta: float) -> void:
 
 func _maj_texte() -> void:
 	etiquette_valeur.text = "PV %d / %d" % [roundi(pv_affiche), pv_max]
+	etiquette_petite.text = str(roundi(pv_affiche))           # (La petite ligne : les PV seuls.)
 	if montrer_valeur and armure > 0:                         # L'armure, à gauche de la ligne (gris acier).
 		etiquette_valeur.text = "Armure %d    PV %d / %d" % [armure, roundi(pv_affiche), pv_max]
 
@@ -185,15 +234,20 @@ func trembler() -> void:
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.06, 0.05, 0.82))              # Le fond sombre...
 	draw_rect(Rect2(Vector2.ZERO, size), Color(1, 0.92, 0.55) if choisie else Color(0.85, 0.7, 0.45, 0.9), false, 2.0 if choisie else 1.0)    # ... et son bord doré (plus vif si elle est visée).
-	var fond_barre := Rect2(6, 17, largeur_barre, HAUTEUR_BARRE)
+	var fond_barre := BARRE_REDUITE if reduite else Rect2(6, 17, largeur_barre, HAUTEUR_BARRE)
 	draw_rect(fond_barre.grow(1), Color(0.02, 0.02, 0.02))                            # Le creux noir de la barre.
 	draw_rect(fond_barre, Color(0.25, 0.2, 0.18))
 	var part := pv_affiche / maxf(1.0, pv_max)                                        # La part de vie (0 à 1).
 	if part > 0.0:
-		var plein := Rect2(fond_barre.position, Vector2(maxf(1.0, largeur_barre * part), HAUTEUR_BARRE))
+		var plein := Rect2(fond_barre.position, Vector2(maxf(1.0, fond_barre.size.x * part), fond_barre.size.y))
 		draw_rect(plein, couleur(part))                                               # La vie en rouge (plus sombre sous 25 %).
 		draw_rect(Rect2(plein.position, Vector2(plein.size.x, 1)), Color(1, 1, 1, 0.35))   # Un reflet clair en haut.
-	if pm_max > 0:                                                                    # La barre des PM, en bleu.
+	for k in garde_max:                                                               # La garde : un petit bouclier par point (gris = perdu).
+		var b := Vector2(8 + 11 * k, 27)
+		var plein_b := k < garde
+		draw_colored_polygon([b, b + Vector2(8, 0), b + Vector2(8, 5), b + Vector2(4, 9), b + Vector2(0, 5)], Color("8fc4ff") if plein_b else Color(0.3, 0.3, 0.34))
+		draw_line(b + Vector2(4, 1), b + Vector2(4, 7), Color(1, 1, 1, 0.55 if plein_b else 0.12), 1.0)
+	if pm_max > 0 and not reduite:                                                    # La barre des PM, en bleu.
 		var fond_pm := Rect2(6, 38, largeur_barre, HAUTEUR_PM)
 		draw_rect(fond_pm.grow(1), Color(0.02, 0.02, 0.02))
 		draw_rect(Rect2(fond_pm.position, Vector2(largeur_barre * pm / pm_max, HAUTEUR_PM)), BLEU_PM)

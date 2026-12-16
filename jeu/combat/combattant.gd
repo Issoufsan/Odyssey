@@ -26,6 +26,14 @@ var attaques: Array[Attaque] = []  # Ses attaques (le héros choisit, les ennemi
 var effets := {}                   # Effets en cours : nom → tours restants (ex : {"poison": 3}).
 var en_defense := false            # Vrai s'il se défend : dégâts reçus divisés par 2 jusqu'à son prochain tour.
 var parade := 0                    # Bonus de Parade en % (un bouclier en main gauche) : la défense bloque plus (50 % + parade, 90 % au plus).
+var arme := "epee"                 # L'arme d'un allié : "epee" (il court frapper) ou "arc" (il tire de sa place).
+var dossier := ""                  # Le dossier de calques LPC d'un compagnon ("" = celui du héros, donné par la carte).
+# La STRATÉGIE du combat à deux (16/12) : la garde et le gros coup annoncé (voir combat.gd, partie 4 bis).
+var garde := 0                     # Les boucliers de garde qui restent (ennemis).
+var garde_max := 0                 # Les boucliers au départ (0 = pas de garde : combat en solitaire).
+var sonne := false                 # Vrai quand sa garde est brisée : il perd son prochain tour et prend plus de dégâts.
+var prepare: Attaque = null        # Le gros coup qu'il prépare (null = aucun) : il part à son tour suivant.
+var tours_joues := 0               # Combien de tours il a joués (un gros coup de temps en temps).
 var est_allie := false             # Vrai pour le héros et ses compagnons (à gauche de l'écran).
 var dessin := "heros"              # Son dessin : "heros", ou un dessin de monstre (voir DonneesMonstres.APPARENCES).
 var taille := 1.0                  # Taille du dessin (les chefs sont plus grands).

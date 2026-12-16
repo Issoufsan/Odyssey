@@ -17,6 +17,8 @@ const ECHELLE_MONSTRE := 1.6     # Les monstres un peu moins (ils peuvent être 
 const PIEDS_HEROS := Vector2(0, -14)   # Remonte les calques LPC : ses pieds sont pile sur sa place, comme ceux des monstres.
 const DECALAGE_OMBRE_Y := -1.0   # L'ombre au sol reste sous les pieds (en y = 0), comme sur la carte.
 const DOSSIER_EPEE := "res://assets/graphismes/lpc/armes/epee/grand_slash/"                # L'épée du héros (images de 192 × 192).
+const DOSSIER_ARC := "res://assets/graphismes/lpc/armes/arc/shoot/"                       # L'arc de Lysa (images de 64 × 64).
+const IMAGE_DU_TIR := 9          # Lysa : l'image où la flèche quitte l'arc.
 # Nombre d'images des animations du héros (ligne « vers la droite » des planches LPC).
 const IMAGES_HEROS := {"combat": 2, "slash": 6, "hurt": 6, "walk": 8}
 const IMAGE_DU_COUP_HEROS := 4   # Pour le héros : l'image 4, quand l'épée passe DEVANT lui (avant : elle est encore dans son dos).
@@ -45,15 +47,15 @@ static var _zones_visibles := {}     # Mémoire : [image, rectangle découpé] �
 func preparer(c: Combattant, dossier := "", look: ApparenceHeros = null) -> void:
 	donnees = c
 	if c.dessin == "heros":                                    # LE HÉROS (calques LPC, regard vers la droite).
-		dossier_heros = dossier
-		look_heros = look
+		dossier_heros = dossier if c.dossier == "" else c.dossier   # (Un compagnon a ses propres planches...)
+		look_heros = look if c.dossier == "" else null         # ... et jamais le look du héros.
 		scale = Vector2.ONE * ECHELLE_HEROS
-		epee_derriere = _sprite_epee("bg.png")                 # L'épée derrière (dessinée avant le corps)...
+		epee_derriere = _sprite_arme("bg.png")                 # L'épée derrière (dessinée avant le corps)...
 		corps = Apparence.new()
 		corps.position = PIEDS_HEROS
 		corps.set_process(false)                               # (C'est nous qui choisissons les images.)
 		add_child(corps)
-		epee_devant = _sprite_epee("fg.png")                   # ... puis l'épée devant.
+		epee_devant = _sprite_arme("fg.png")                   # ... puis l'épée devant.
 	else:                                                      # UN MONSTRE (une seule planche, regard vers la gauche).
 		scale = Vector2.ONE * ECHELLE_MONSTRE * c.taille
 		image = ApparenceMonstre.new()                         # Son dessin, tourné vers la gauche (vers le héros).
@@ -64,12 +66,14 @@ func preparer(c: Combattant, dossier := "", look: ApparenceHeros = null) -> void
 	jouer("attente", true)
 
 
-# Un calque d'épée (caché tant que le héros ne frappe pas).
-func _sprite_epee(fichier: String) -> Sprite2D:
+# Un calque de l'arme, épée ou arc (caché tant que le combattant ne frappe pas).
+func _sprite_arme(fichier: String) -> Sprite2D:
 	var s := Sprite2D.new()
-	s.texture = load(DOSSIER_EPEE + fichier)
-	s.hframes = s.texture.get_width() / 192                    # 6 colonnes...
-	s.vframes = s.texture.get_height() / 192                   # ... et 4 lignes (une par direction).
+	var arc := donnees.arme == "arc"
+	var cote := 64 if arc else 192                             # La taille d'une image de la planche.
+	s.texture = load((DOSSIER_ARC if arc else DOSSIER_EPEE) + fichier)
+	s.hframes = s.texture.get_width() / cote                   # 6 colonnes (13 pour l'arc)...
+	s.vframes = s.texture.get_height() / cote                  # ... et 4 lignes (une par direction).
 	s.position = PIEDS_HEROS
 	s.offset = Vector2(0, -16)                                 # Même décalage que les calques du corps.
 	s.visible = false
@@ -97,17 +101,20 @@ func jouer(nom_anim: String, boucle := false, images_par_seconde := 10.0) -> voi
 # Les images du héros. Chaque image = [animation LPC, colonne, ligne].
 func _images_heros(nom_anim: String) -> Array:
 	# Le look du créateur a la marche, le coup d'épée et la blessure (pas la « garde ») : il attend debout.
-	var repos := ["walk", 0, 3] if look_heros != null else ["combat", 0, 3]
+	var arc := donnees.arme == "arc"                          # Lysa non plus.
+	var repos := ["walk", 0, 3] if look_heros != null or arc else ["combat", 0, 3]
 	match nom_anim:
 		"marche":
 			return range(1, 9).map(func(i): return ["walk", i, 3])       # Marche vers la droite (colonnes 1 à 8).
+		"attaque" when arc:
+			return range(13).map(func(i): return ["shoot", i, 3])        # Tir à l'arc vers la droite.
 		"attaque":
 			return range(6).map(func(i): return ["slash", i, 3])         # Coup d'épée vers la droite.
 		"touche":
 			return [["hurt", 0, 0], ["hurt", 1, 0], repos]               # Il plie sous le coup, puis se redresse.
 		"mort":
 			return range(6).map(func(i): return ["hurt", i, 0])          # Il tombe (la planche « hurt » n'a qu'une ligne).
-	if look_heros != null:
+	if look_heros != null or arc:
 		return [repos]                                                   # Attente (créateur) : debout, vers la droite.
 	return [["combat", 0, 3], ["combat", 1, 3]]                          # Attente : en garde, vers la droite.
 
@@ -156,7 +163,7 @@ func _afficher_image() -> void:
 				corps.charger(dossier_heros, nom_corps)
 		for calque in corps.calques:                           # Chaque calque (ligne bornée à sa planche).
 			calque.frame_coords = Vector2i(mini(i[1], calque.hframes - 1), mini(i[2], calque.vframes - 1))
-		var avec_epee: bool = nom_corps == "slash"            # L'épée ne se voit que pendant la frappe.
+		var avec_epee: bool = nom_corps in ["slash", "shoot"]   # L'arme ne se voit que pendant la frappe (ou le tir).
 		for e in [epee_derriere, epee_devant]:
 			e.visible = avec_epee
 			if avec_epee:
@@ -167,6 +174,8 @@ func _afficher_image() -> void:
 
 # L'image de l'animation « attaque » où le coup porte (le héros et les monstres n'ont pas la même).
 func image_du_coup() -> int:
+	if donnees.arme == "arc" and donnees.dessin == "heros":
+		return IMAGE_DU_TIR
 	return IMAGE_DU_COUP_HEROS if donnees.dessin == "heros" else image.image_du_coup()
 
 

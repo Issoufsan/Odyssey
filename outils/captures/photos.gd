@@ -13,6 +13,7 @@ const PHOTOS := [
 	["linge", VILLAGE, Vector2i(2, 12), ""],                  # La corde à linge.
 	["caisses", VILLAGE, Vector2i(41, 30), ""],               # Les caisses au bord de la ruelle (elles ne la barrent pas).
 	["barre_haut", ESSAI + "bac_a_sable_pousser.tscn", Vector2i(12, 19), ""],   # #40 : héros tout en bas, la barre rapide passe en haut.
+	["combat_lysa", ESSAI + "bac_a_sable_compagnons.tscn", Vector2i(19, 8), ""],   # Les monstres du combat à deux.
 	["faim", ESSAI + "bac_a_sable_faim.tscn", Vector2i(15, 12), ""],          # Le panneau de la faim et l'aide.
 	["boutique", ESSAI + "bac_a_sable_boutique.tscn", Vector2i(12, 10), ""],  # Les tables et les bancs.
 	["sac", VILLAGE, Vector2i(26, 24), "sac"],                # Le grand menu : les 3 onglets.

@@ -10,9 +10,12 @@ var element := Elements.NEUTRE     # Son élément (Feu, Plante... ou Neutre).
 var puissance := 10                # Sa force de base (ajoutée à la force de l'attaquant).
 var precision := 95                # Chance de toucher, en % (100 = touche toujours).
 var chance_critique := 10          # Chance de coup critique, en % (dégâts × 1,5).
-var effet := ""                    # Un effet en plus : "" (aucun) ou "poison".
+var effet := ""                    # Un effet en plus : "" (aucun) "poison" ou "brulure".
 var chance_effet := 0              # Chance de poser l'effet, en %.
 var description := ""              # Une phrase d'aide affichée dans le menu.
+var brise_garde := 0               # Combat à deux : boucliers de garde retirés, même sans toucher la faiblesse (Flèche perçante : 1).
+var a_tous := false                # Vrai : elle touche tous les ennemis debout à la fois.
+var speciale := false              # Vrai : elle va dans la case « Spéciale » du losange.
 var cout_pm := 0                   # Les PM qu'elle coûte (0 = gratuite ; les sorts du héros : 4, voir progression.gd).
 
 
@@ -27,4 +30,11 @@ static func creer(n: String, e: String, p: int, prec := 95, crit := 10, eff := "
 	a.effet = eff              # ... son effet,
 	a.chance_effet = chance_eff
 	a.description = desc       # ... et sa phrase d'aide.
+	return a
+
+
+# La même attaque, plus puissante (le « gros coup » qu'un ennemi prépare : voir combat.gd).
+func renforcee(fois: float) -> Attaque:
+	var a := creer(nom, element, roundi(puissance * fois), precision, chance_critique, effet, chance_effet, description)
+	a.cout_pm = cout_pm        # (Elle garde son coût.)
 	return a

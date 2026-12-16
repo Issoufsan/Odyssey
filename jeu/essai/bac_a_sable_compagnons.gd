@@ -4,6 +4,7 @@
 #   - à l'arrêt : elle vient à côté de lui, regarde autour d'elle, réagit aux animaux et aux fleurs, puis s'assoit ;
 #   - Lysa qui revient près du héros si elle est trop loin ou bloquée ;
 #   - E sur Lysa : « Parler » (dialogues à choix + affinité), « Donner un objet » (♥ / 💢), « Attends ici » / « Suis-moi » ;
+#   - le COMBAT À DEUX : parler à un monstre au nord de la rue (loup, gelées, gobelins), potions de relève dans le coffre ;
 #   - un petit cadre parchemin en haut à droite affichant son état (Suit / Attend ici) et son palier de lien.
 
 extends Zone
@@ -18,7 +19,7 @@ const CASE_LYSA := Vector2i(2, 10)                                     # Place d
 const APPARENCE_LYSA := "res://assets/graphismes/lpc/personnages/pnj/lysa/standard"   # Planches de Lysa C.
 
 # Commandes et touches de ce bac à sable (affichées par aide_essai.gd sous les cœurs).
-const AIDE_ESSAI := "E sur Lysa : Parler / Donner / Attends ici · ² puis essai 1 : rappel · essai 2 : cadeaux · essai 3 : blesser/soigner · R : réinitialiser"
+const AIDE_ESSAI := "E sur Lysa : parler, donner, attendre · E sur un monstre : combat avec elle · R : réinitialiser"
 
 var lysa: Compagnon                                                    # La compagne Lysa.
 var cadre_compagnon: CadreCompagnon                                    # Le petit cadre parchemin d'état.
@@ -69,8 +70,14 @@ func _poser_decors_et_cadeaux() -> void:
 		Decor.poser(self, "pommier", c, 0)
 	Decor.poser_enclos(self, Rect2i(22, 13, 5, 4), 1)                  # Petit enclos d'essai en bas à droite.
 	Rangement.poser_coffre(self, Vector2i(9, 8), "coffre_compagnons",  # Coffre garni de cadeaux (aimés et refusés).
-		[["pomme", 3], ["pain", 2], ["potion_soin", 2], ["couteau", 1], ["croc_loup", 2], ["fromage", 2], ["trefle", 1], ["dague_rouillee", 1]],
+		[["pomme", 3], ["pain", 2], ["potion_soin", 2], ["potion_releve", 3], ["couteau", 1], ["croc_loup", 2], ["fromage", 2], ["trefle", 1], ["dague_rouillee", 1]],
 		"Coffre aux cadeaux")
+	_mannequin("Loup solitaire", Vector2i(18, 6), ["loup"], "loup",              # Un loup seul au nord de la rue.
+		"Un loup solitaire (Ténèbres). Parle-lui pour te battre avec Lysa !")
+	_mannequin("Duo de gelées vertes", Vector2i(20, 6), ["slime", "slime"], "slime",   # Deux gelées vertes au nord de la rue.
+		"Deux gelées vertes (Plante). Parle-leur pour te battre avec Lysa !")
+	_mannequin("Bande de gobelins", Vector2i(22, 6), ["gobelin", "gobelin", "gobelin"], "gobelin",   # Trois gobelins au nord de la rue.
+		"Trois gobelins (Plante). Parle-leur pour te battre avec Lysa !")
 	ObjetAuSol.poser_objet(self, "pomme", Vector2i(6, 13), "comp_pomme")           # Aimé (♥).
 	ObjetAuSol.poser_objet(self, "couteau", Vector2i(8, 13), "comp_couteau")       # Aimé (♥).
 	ObjetAuSol.poser_objet(self, "fromage", Vector2i(10, 13), "comp_fromage")      # Refusé (💢).
@@ -78,7 +85,22 @@ func _poser_decors_et_cadeaux() -> void:
 	ObjetAuSol.poser_objet(self, "potion_soin", Vector2i(17, 13), "comp_potion")   # Aimé (♥).
 	var panneau := Decor.poser(self, "panneau", Vector2i(5, 13), 1)    # Panneau explicatif.
 	panneau.name = "PanneauCompagnons"
-	panneau.texte_perso = "COMPAGNONS (essai) : Lysa te suit à 2-3 cases et te laisse passer. Arrête-toi : elle vient près de toi, regarde autour, puis s'assoit.\nAppuie sur E devant elle : Parler, Donner un objet (♥ ou 💢), Attends ici / Suis-moi.\n² puis essai 1 : éloigne Lysa · essai 2 : cadeaux dans le sac · essai 3 : blesser/soigner · R : réinitialiser."   # Texte mis à jour avec la commande essai.
+	panneau.texte_perso = "COMPAGNONS (essai) : Lysa te suit à 2-3 cases et te laisse passer. Arrête-toi : elle vient près de toi, regarde autour, puis s'assoit.\nAppuie sur E devant elle : Parler, Donner un objet (♥ ou 💢), Attends ici / Suis-moi.\nParle aux monstres pour te battre avec Lysa.\n² puis essai 1 : éloigne Lysa · essai 2 : cadeaux dans le sac · essai 3 : blesser/soigner · R : réinitialiser."   # Texte mis à jour avec la commande essai et les combats.
+
+
+# Pose un mannequin de combat : on lui parle, il présente l'ennemi puis propose de se battre avec Lysa.
+func _mannequin(nom: String, c: Vector2i, liste: Array, dessin: String, texte: String) -> Mannequin:
+	var m := Mannequin.new()                                           # Crée le mannequin.
+	m.name = nom                                                       # Nom du nœud.
+	m.nom_affiche = nom                                                # Nom affiché dans la bulle.
+	m.ennemis = liste                                                  # Liste des ennemis du combat.
+	m.dessin = dessin                                                  # Apparence du mannequin sur la carte.
+	m.repliques.assign([texte])                                        # Phrase d'introduction avant le combat.
+	m.retour_defaite = [CHEMIN, DEPART, Vector2i.RIGHT]                # Défaite : réveil à l'entrée du bac.
+	m.regard = Vector2i.DOWN                                           # Regarde vers la rue.
+	m.position = Vector2(c) * Personnage.TAILLE_CASE                   # Place le mannequin sur sa case d'herbe.
+	add_child(m)                                                       # Ajoute le mannequin à la carte.
+	return m                                                           # Renvoie le mannequin créé.
 
 
 # Pose Lysa dans la carte.

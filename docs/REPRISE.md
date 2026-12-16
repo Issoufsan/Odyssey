@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **16/12 12 h 07** : ✅ **Combat à deux avec Lysa** : Lysa se bat à côté du héros (bac à sable compagnons) : tu choisis ses actions, son arc, sa Spéciale qui touche tous les ennemis ; grande fiche pour celui qui joue ; faiblesses à découvrir, garde à briser, gros coup annoncé ; potion de relève
+  **Ensuite** : étape 1 = objets en combat (#42), dès le choix d'Issouf ; étape 2 = L'atelier du jeu (décidé : page Histoire du site Odyssey, Atelier en haut, résumé replié en bas, commencer par Personnages + attaques ; maquettes d'abord). Gemini au maximum ; son suivi est maintenant un tableau de bord (outils/gemini_tableau.py). Attend Issouf : #42 ; essayer le combat à deux ; vérifier #39, #41, #31, #23, #14, #18 ; les 6 rêves ; la liste des versions
+
 - **16/12 (/demarrer fait)** : Gemini PRINCIPAL 98 % (remise 21/12 vers 16 h). Drive inchangé depuis le 09/12 10:30, aucun rapport de testeur, sites Choix et Équipe : rien de nouveau. Issouf a validé « La route du jeu » et changé l'ordre : combat stratégique = 4, fenêtre du Système = 5, mini-jeu pousser = 6, Agrandir Valcreux = 7, Terminal « god » = 8, « Qui fait quoi » = 9.
   **Ensuite** : étape 1 = combat à deux avec Lysa (accord donné 15/12), au bac à sable compagnons, Gemini au maximum ; étape 2 = objets en combat (#42), dès le choix d'Issouf.
   **Attend Issouf** : #42 (site des choix) ; vérifier #39, #41, #31, #23, #14, #18 ; les 6 rêves ; la liste des versions.

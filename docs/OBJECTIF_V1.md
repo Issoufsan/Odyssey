@@ -152,10 +152,10 @@
 > Numéros toujours de 1 à N, dans l'ordre où on les fait : ce sont les MÊMES sur le site et dans le chat. Une étape finie part dans « ÉTAPES TERMINÉES » et les autres avancent d'une place. Claude range seul, selon la priorité et ce qu'il recommande ; un déplacement d'Issouf passe toujours avant (14/12).
 > 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).
 
-1. ⬜ **Combat à deux avec Lysa** : elle se bat à côté du héros, au bac à sable d'abord (compagnons), avec le nouvel écran de combat. Fiches de vie : grande pour celui qui joue, petite ligne pour les autres, ordre toujours le même (`docs/brouillons/maquette_fiches_combat.png`). Avec : faiblesses à découvrir en jouant, garde à briser, gros coup annoncé par une icône (DECISIONS, 15/12 22 h 30).
-    - **Priorité haute** : demande d'Issouf du 15/12, à essayer dès que Lysa suit bien le héros. [Jeu] [ajoutée 15/12] [accord 15/12]
-2. ⬜ **Objets en combat, touche Tab** (#42) : liste à gauche, bénéfices au milieu, détails à droite, même sans potion. Images sur le site des choix, page « Combat : les objets (Tab) ».
+1. ⬜ **Objets en combat, touche Tab** (#42) : liste à gauche, bénéfices au milieu, détails à droite, même sans potion. Images sur le site des choix, page « Combat : les objets (Tab) ».
     - **Priorité haute** : petit travail, dès que ton choix est fait. [Jeu] [ajoutée 16/12]
+2. ⬜ **L'atelier du jeu : créer les objets et les attaques** (site, demande d'Issouf du 16/12) : une page où Issouf crée et modifie lui-même les objets, les attaques et d'autres contenus (nom, effet, puissance, élément, image), pour que Claude n'invente plus à sa place. Aussi (Issouf, 16/12) : voir tous les personnages jouables et non jouables, et modifier leurs attributs, attaques et histoire. Idée de Claude, à confirmer : fiches reliées (Personnages : jouables, non jouables, monstres ; Attaques ; Objets), envoi en une fois, contenu inventé marqué « proposé par Claude ». Planifier d'abord : questions, puis maquettes, puis son choix ; rien n'est créé avant. **Décidé** : dans le site Odyssey, page « Histoire et PNJ » renommée « Histoire », Atelier en haut, résumé de l'histoire replié tout en bas ; commencer par Personnages + attaques ; maquettes après le combat à deux.
+    - **Priorité haute** : tu décides toi-même du contenu du jeu, et les étapes de combat suivantes s'en servent. [Sites] [ajoutée 16/12]
 3. ⬜ **Nouveau sac et coffres** (choix A : trois colonnes, fiche toujours à droite) : #33, #34, #29, #10. Points de force : quatre plaques, icônes A à retoucher (bouclier sans croix, Armure et Esprit à changer) : petite maquette d'abord.
     - **Priorité haute** : deux tickets 🟠 (#33, #34) en dépendent. [Jeu]
 4. ⬜ **Combat stratégique, la suite** : combos d'éléments (Eau puis Foudre...), attaque à deux selon le lien avec Lysa, un rôle pour chaque personnage. Une idée à la fois, au bac à sable.
@@ -197,6 +197,7 @@
 
 ## ✅ ÉTAPES TERMINÉES (la plus récente en haut)
 
+- ✅ **Combat à deux avec Lysa** (16/12) : Lysa se bat à côté du héros (bac à sable compagnons) : tu choisis ses actions, son arc, sa Spéciale qui touche tous les ennemis ; grande fiche pour celui qui joue ; faiblesses à découvrir, garde à briser, gros coup annoncé ; potion de relève [à tester]
 - ✅ **Lysa qui suit le héros, plus naturelle** (16/12) : elle marche librement à 2 ou 3 cases, un peu de côté, laisse passer le héros, et à l'arrêt vient à côté de lui, regarde autour, réagit et s'assoit (bac à sable compagnons) [à tester] [à tester]
 - ✅ **Petites corrections du 16/12** (16/12) : #39 : plus de peau visible à travers les habits en poussant ou en portant ; #41 : la liste des attaques se parcourt avec Z et S ; #42 : images à choisir sur le site des choix [à tester] [à tester]
 - ✅ **Nouvel écran de combat** (15/12) : bandeau en bas : losange des actions en couleurs, attaques en cases, détails à droite ; fiches de vie dans les coins du haut ; les pieds du héros à la bonne hauteur [à tester]

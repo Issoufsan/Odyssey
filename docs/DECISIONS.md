@@ -2,6 +2,13 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **16/12 — combat à deux (Issouf, chat)** :
+  - **Contrôle** : c'est le joueur qui choisit les actions de Lysa, avec le même bandeau.
+  - **À terre** : l'autre continue ; perdu seulement si les deux sont à terre. On relève pendant le combat avec une potion SPÉCIALE (pas la potion de soin) ; à mettre au bac à sable pour l'essayer.
+  - **Attaques de Lysa** (arc, l'idée lui plaît) : Tir, Flèche perçante, Flèche de feu, toutes disponibles au bac à sable ; **Spéciale** : une pluie de flèches enflammées qui touche TOUS les ennemis et les brûle pendant 2 tours. Au bac à sable, tout est accessible : les limites du vrai jeu ne sont pas encore décidées, ne pas se limiter pour ça.
+  - **Garde** : seule la faiblesse (ou une attaque qui brise la garde) retire un bouclier.
+  - **Réglages choisis par Claude, à ajuster après l'essai d'Issouf** : ennemis × 2 PV à deux (sinon combats finis en 2 tours ; simulé) ; 2 boucliers, 3 pour un chef ; garde brisée = perd son tour et prend × 1,5 ; gros coup = un tour sur trois, annoncé par un « ! », deux fois plus fort ; brûlure = 1/10 de la vie par tour ; après une victoire, celui qui était à terre se relève avec 20 PV. Ces règles ne valent qu'avec un compagnon. Noms provisoires : « Pluie de feu », « Potion de relève ». Réglages en haut de `jeu/combat/combat.gd`, fiche de Lysa dans `jeu/combat/donnees_compagnons.gd`.
+  - **Contenu du jeu** : Issouf veut créer lui-même les objets et les attaques (étape « L'atelier du jeu »). Ne pas inventer de contenu sans le lui dire.
 - **16/12 (11 h 09) — Issouf (site Odyssey)** : « La route du jeu » validée ; nouvel ordre : combat stratégique (4), fenêtre du Système (5), mini-jeu « pousser » (6), Agrandir Valcreux (7), Terminal « god » (8), « Qui fait quoi » (9).
 - **16/12 — Issouf (chat)** :
   - **Suivi de Lysa** : testé, suffisant pour la v0.1 (il peut être mieux plus tard) ; on n'y revient que s'il voit un bug.

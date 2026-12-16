@@ -707,9 +707,9 @@ func test_tab_arguments_des_commandes() -> void:
 	t._input(_touche(KEY_TAB))
 	egal(t.saisie.text, "aller bac pousser", "aller bac pou + Tab doit compléter en « aller bac pousser »")
 	# objet : identifiants du catalogue
-	t.saisie.text = "objet pot"
+	t.saisie.text = "objet potion_s"
 	t._input(_touche(KEY_TAB))
-	egal(t.saisie.text, "objet potion_soin", "objet pot + Tab doit compléter en « objet potion_soin »")
+	egal(t.saisie.text, "objet potion_soin", "objet potion_s + Tab doit compléter en « objet potion_soin »")
 	# affinite : PNJ (y compris noms composés et sans accent)
 	t.saisie.text = "affinite Maître Al"
 	t._input(_touche(KEY_TAB))

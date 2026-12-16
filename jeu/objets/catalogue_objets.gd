@@ -53,6 +53,9 @@ const OBJETS := {
 	"potion_soin": {"nom": "Potion de soin", "pluriel": "Potions de soin", "categorie": "potion", "genre": "verre", "max": POTION, "soin": 20,
 		"icone": RPG + "P_Red01.png", "region": CARRE_RPG,
 		"description": "Une fiole rouge préparée par Ysolde. Rend 20 PV."},
+	"potion_releve": {"nom": "Potion de relève", "pluriel": "Potions de relève", "categorie": "potion", "genre": "verre", "max": POTION, "releve": 20,   # Relève un allié à terre en combat.
+		"icone": RPG + "P_Green01.png", "region": CARRE_RPG,                                                                                                    # Fiole verte distincte de la potion de soin.
+		"description": "Une fiole rare. En combat, relève un compagnon à terre avec 20 PV."},
 	"sauge": {"nom": "Feuille de sauge", "pluriel": "Feuilles de sauge", "categorie": "materiau", "genre": "plante", "max": PETIT,
 		"icone": RPG + "I_Leaf.png", "region": CARRE_RPG,
 		"description": "Une feuille de sauge du jardin d'Ysolde. Elle entre dans les remèdes."},

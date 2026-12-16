@@ -15,6 +15,13 @@
 # Options d'un combat venu de la carte (monstre_carte.gd) : "avantage" = "avantage" (le héros joue seul au 1er tour),
 # "desavantage" (les monstres jouent seuls au 1er tour) ou "" (normal).
 #
+# À DEUX (16/12) : un compagnon qui suit le héros (Lysa) se bat avec lui ; le joueur choisit aussi ses actions.
+#   - Fiches : grande pour celui dont c'est le tour, petite ligne pour l'autre, l'ordre ne change jamais.
+#   - FAIBLESSES à découvrir (Bestiaire), GARDE à briser (seule la faiblesse, ou « brise_garde », retire un bouclier ;
+#     à zéro : sonné, il perd son tour et prend × 1,5), GROS COUP annoncé par un « ! » un tour avant.
+#   - À terre : l'autre continue ; la potion de relève le remet debout. Perdu seulement si les deux sont à terre.
+#   Ces règles ne valent que dans un combat avec un compagnon (« strategie ») : seul, rien ne change.
+#
 # Repris de l'ancienne version (archives/version_1/jeu/combat/combat.gd) : le zoom + flash d'entrée, l'arrivée
 # des combattants en glissant, les estrades ovales, la course vers la cible puis le retour, les chiffres de dégâts
 # qui montent, « CRITIQUE ! » avec tremblement, le choix de la cible avec la flèche ▼ et les autres ennemis assombris.
@@ -62,8 +69,23 @@ const TYPES := [
 const TYPE_PAR_DEFAUT := 1                                    # À chaque tour, le losange commence sur « Arme ».
 const SOIN_POTION := 20                                       # PV rendus par une potion de soin (comme dans le sac : un cœur).
 const POTION := "potion_soin"                                 # L'objet du sac utilisé par le bouton « Objet ».
+const RELEVE := "potion_releve"                               # La potion qui relève un compagnon à terre.
+const PV_RELEVE := 20                                         # Les PV de celui qu'on relève (un cœur).
+const MULTIPLICATEUR_SONNE := 1.5                             # Garde brisée : il prend × 1,5 jusqu'à son tour.
+const PV_A_DEUX := 2.0                                        # À deux, les ennemis de la carte ont × 2 PV (leurs fiches sont réglées pour un héros seul ; simulé le 16/12).
+const GARDE_NORMALE := 2                                      # Les boucliers d'un ennemi normal...
+const GARDE_CHEF := 3                                         # ... et d'un chef.
+const TOURS_GROS_COUP := 3                                    # Un ennemi prépare un gros coup un tour sur trois...
+const MULTIPLICATEUR_GROS_COUP := 2.0                         # ... deux fois plus puissant.
+const FLECHE := "res://assets/graphismes/lpc/armes/arc/fleche.png"   # La flèche de Lysa...
+const DECOUPE_FLECHE := Rect2(414, 218, 36, 8)                # ... et sa place dans la planche.
+const VITESSE_FLECHE := 900.0                                 # Pixels par seconde.
+# Les effets qui font perdre des PV à chaque tour : durée, phrase quand on le reçoit, phrase à chaque tour, lueur, couleur du chiffre.
+const EFFETS_CONTINUS := {
+	"poison": [3, "%s est empoisonné !", "Le poison fait souffrir %s !", Color(1.2, 0.6, 1.6), Color(0.8, 0.5, 1.0)],
+	"brulure": [2, "%s brûle !", "Les flammes brûlent %s !", Color(1.8, 1.0, 0.5), Color(1.0, 0.6, 0.25)],
+}
 const MULTIPLICATEUR_CRITIQUE := 1.5                          # Coup critique : dégâts × 1,5.
-const TOURS_POISON := 3                                       # Le poison dure 3 tours.
 const ECART_DEVANT := 2.0                                     # En attaquant : l'espace (pixels) entre l'attaquant et sa cible.
 
 var allies: Array[Combattant] = []     # Le héros (et plus tard ses compagnons).
@@ -83,6 +105,10 @@ var objets_gagnes := {}                # Le butin des ennemis vaincus : objet �
 var donner_gains := false              # Vrai (combat venu de la carte) : l'XP, les pièces et le butin vont au héros à la victoire.
 var niveaux_gagnes := 0                # Les niveaux gagnés à la fin du combat (pour « Niveau supérieur ! »).
 var objets_perdus := {}                # Le butin qui n'a pas trouvé de place dans le sac (plein).
+var releves := 0                       # Les potions de relève.
+var releves_bues := 0                  # Celles utilisées pendant le combat (retirées du sac à la fin).
+var strategie := false                 # Vrai avec un compagnon : faiblesses à découvrir, garde, gros coups annoncés.
+var signes := {}                       # Combattant → le signe au-dessus de sa tête (« ! » gros coup, « Sonné »).
 var potions_bues := 0                  # Les potions bues pendant le combat (retirées du sac à la fin).
 var hasard_butin: RandomNumberGenerator = null   # Tests : un hasard fixé pour les pièces et le butin.
 
@@ -132,6 +158,10 @@ static func lancer(monde: Monde, ids_ennemis: Array, opts := {}) -> String:
 	ecran.donner_gains = true                              # L'XP, les pièces et le butin iront au héros.
 	var heros_combat := Progression.combattant()           # Le VRAI héros : niveau, stats, cœurs, PM, armure.
 	var equipe: Array[Combattant] = [heros_combat]
+	var compagnons := compagnons_presents(monde.zone)      # Ceux qui suivent le héros se battent avec lui.
+	for compagnon in compagnons:
+		equipe.append(DonneesCompagnons.creer(compagnon.nom_compagnon, compagnon.pv))
+	var fois_pv := 1.0 if compagnons.is_empty() else PV_A_DEUX   # À deux : des ennemis plus solides.
 	var liste_ids := ids_ennemis.slice(0, 3)               # 3 ennemis au plus.
 	var pv_depart: Array = opts.get("pv_ennemis", [])      # PV conservés d'un combat précédent (si déjà blessés).
 	var adversaires: Array[Combattant] = []                # Ennemis réellement présents au début du combat.
@@ -143,6 +173,8 @@ static func lancer(monde: Monde, ids_ennemis: Array, opts := {}) -> String:
 			if pv_restant <= 0:                            # Déjà vaincu dans un combat précédent :
 				continue                                   #   on ne le remet pas debout.
 			adv.pv = pv_restant                            # Repart avec ses PV restants.
+		adv.pv_max = roundi(adv.pv_max * fois_pv)
+		adv.pv = roundi(adv.pv * fois_pv)
 		adversaires.append(adv)                            # Ajoute l'ennemi vivant à l'écran de combat.
 		indices_vivants.append(i)                          # Retient son index d'origine.
 	if adversaires.is_empty() and not liste_ids.is_empty():   # Sécurité si tous les PV fournis étaient à 0 :
@@ -154,6 +186,7 @@ static func lancer(monde: Monde, ids_ennemis: Array, opts := {}) -> String:
 		opts["boss"] = Sons.est_boss(ids_ennemis)
 	ecran.preparer(equipe, adversaires, opts, heros.dossier_apparence, heros.look)
 	ecran.potions = Sac.compter(POTION)                    # Les potions : celles du sac.
+	ecran.releves = Sac.compter(RELEVE)
 	monde.add_child(ecran)
 	Sons.jouer_effet("rencontre")                          # Le son de rencontre (la musique de combat arrive en fondu).
 	await ecran.entree(heros.camera)                       # Zoom + flash.
@@ -162,12 +195,17 @@ static func lancer(monde: Monde, ids_ennemis: Array, opts := {}) -> String:
 	for _i in liste_ids.size():                            # Prépare une case par ennemi du groupe.
 		pv_fin.append(0)                                   # Par défaut 0 pour ceux déjà vaincus.
 	for k in adversaires.size():                           # Recopie les PV finaux de chaque ennemi engagé.
-		pv_fin[indices_vivants[k]] = adversaires[k].pv     # Range à son index d'origine.
+		pv_fin[indices_vivants[k]] = ceili(adversaires[k].pv / fois_pv)     # (Remis à l'échelle de la carte.) Range à son index d'origine.
 	opts["pv_fin_ennemis"] = pv_fin                        # Transmet les PV de fin à l'appelant (ex. MonstreCarte).
-	EtatHeros.pv = heros_combat.pv                         # Le héros garde la vie qui lui reste (ses cœurs sur la carte)...
+	for k in compagnons.size():                            # Les compagnons gardent aussi leurs PV (à terre : relevés avec un cœur ; défaite : soignés).
+		if is_instance_valid(compagnons[k]):
+			compagnons[k].definir_pv(compagnons[k].pv_max if fin == "defaite" else pv_apres_combat(equipe[k + 1]))
+	EtatHeros.pv = heros_combat.pv if fin == "defaite" else pv_apres_combat(heros_combat)   # Le héros garde la vie qui lui reste (ses cœurs sur la carte)...
 	Progression.pm = heros_combat.pm                       # ... ses PM...
 	if ecran.potions_bues > 0:                             # ... et les potions bues sont retirées du sac.
 		Sac.retirer(POTION, ecran.potions_bues)
+	if ecran.releves_bues > 0:
+		Sac.retirer(RELEVE, ecran.releves_bues)
 	await ecran.fondu(1.0)                                 # Noir.
 	heros.camera.zoom = Vector2.ONE                        # La caméra de la carte redevient normale.
 	if fin == "defaite":                                   # DÉFAITE : réveil au point de retour (ou celui du combat).
@@ -192,6 +230,18 @@ static func lancer(monde: Monde, ids_ennemis: Array, opts := {}) -> String:
 	if fin == "victoire" and ecran.niveaux_gagnes > 0 and not ecran.rapide:   # Un niveau de plus : la fenêtre du Système s'ouvre.
 		FenetreStats.ouvrir(monde, true)
 	return fin
+
+
+# Les compagnons de la carte qui se battent avec le héros : ceux qui le suivent, debout et connus de DonneesCompagnons (2 au plus).
+static func compagnons_presents(zone: Node) -> Array:
+	if zone == null:
+		return []
+	return zone.get_children().filter(func(n): return n is Compagnon and not n.en_attente and n.pv > 0 and DonneesCompagnons.FICHES.has(n.nom_compagnon)).slice(0, 2)
+
+
+# Les PV gardés après un combat gagné (ou fui) : celui qui était à terre se relève avec un cœur.
+static func pv_apres_combat(c: Combattant) -> int:
+	return c.pv if c.est_vivant() else PV_RELEVE
 
 
 # Le décor du combat d'après la carte : elle le dit (« decor_combat », zone.gd), sinon d'après son lieu de météo.
@@ -242,6 +292,7 @@ func preparer(equipe: Array[Combattant], adversaires: Array[Combattant], opts :=
 	allies = equipe
 	ennemis = adversaires
 	options = opts
+	strategie = opts.get("strategie", allies.size() > 1)   # À deux : les règles de stratégie.
 	add_to_group("ecran_combat")                           # (Le gestionnaire audio joue la musique de combat tant qu'il est là.)
 	layer = 50                                             # Au-dessus de la carte et de son interface.
 	plateau = Node2D.new()
@@ -268,6 +319,10 @@ func preparer(equipe: Array[Combattant], adversaires: Array[Combattant], opts :=
 		interface.add_child(f)
 		f.preparer(c, c.est_allie)                         # (« PV 45 / 80 » seulement pour les alliés.)
 		fiches[c] = f
+		if strategie and not c.est_allie:                  # Les boucliers de garde, et ce qu'on sait de ses faiblesses.
+			c.garde_max = GARDE_CHEF if DonneesMonstres.FICHES.get(c.id, {}).get("boss", false) else GARDE_NORMALE
+			c.garde = c.garde_max
+			_maj_garde(c)
 	_construire_panneau()
 	curseur = _etiquette("▼", 16, Color(1, 0.9, 0.4))      # La flèche de visée.
 	curseur.visible = false
@@ -284,7 +339,7 @@ func preparer(equipe: Array[Combattant], adversaires: Array[Combattant], opts :=
 	texte_voile.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	texte_voile.z_index = 2001
 	add_child(texte_voile)
-	_placer_fiches()
+	_montrer_equipe(allies[0])
 
 
 # Le fond selon le DÉCOR (prairie, forêt, marais, crypte), puis les estrades ovales sous chaque camp (comme les vieux Pokémon).
@@ -484,6 +539,48 @@ func _placer_fiches() -> void:
 			y += f.size.y + 4.0
 
 
+# L'équipe : la grande fiche pour celui qui joue, une petite ligne pour les autres (l'ordre ne change jamais).
+func _montrer_equipe(joueur: Combattant) -> void:
+	if allies.size() > 1:
+		for c in allies:
+			fiches[c].reduire(c != joueur)
+	_placer_fiches()
+
+
+# La garde d'un ennemi et ses faiblesses DÉCOUVERTES, sur sa fiche.
+func _maj_garde(c: Combattant) -> void:
+	fiches[c].definir_garde(c.garde, c.garde_max, Bestiaire.connues(c.id).filter(func(e): return Elements.multiplicateur(e, c.element) > 1.0))
+
+
+# Le signe à côté de la tête d'un ennemi : « ! » (il prépare un gros coup) ou « Sonné » (garde brisée).
+func _maj_signe(c: Combattant) -> void:
+	if not signes.has(c):
+		var s := _etiquette("", 12, Color.WHITE)
+		s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		interface.add_child(s)
+		signes[c] = s
+	var signe: Label = signes[c]
+	signe.visible = c.est_vivant() and (c.prepare != null or c.sonne)
+	if not signe.visible:
+		return
+	signe.text = "Sonné" if c.sonne else "!"
+	var pastille := StyleBoxFlat.new()                     # Une pastille : rouge pour le danger, sombre pour « Sonné ».
+	pastille.bg_color = Color(0.2, 0.17, 0.3, 0.9) if c.sonne else Color(0.85, 0.12, 0.1)
+	pastille.border_color = Color(1, 0.9, 0.5)
+	pastille.set_border_width_all(1)
+	pastille.set_corner_radius_all(8)
+	pastille.content_margin_left = 7
+	pastille.content_margin_right = 7
+	signe.add_theme_stylebox_override("normal", pastille)
+	signe.reset_size()
+	var v: CombattantVisuel = visuels[c]
+	signe.position = v.place + Vector2(-signe.size.x / 2, -v.hauteur() - signe.size.y - 4)   # Au-dessus de sa tête...
+	for e in ennemis:
+		if Rect2(fiches[e].position, fiches[e].size).intersects(Rect2(signe.position, signe.size)):
+			signe.position = v.place + Vector2(-signe.size.x - 14, -v.hauteur())   # ... ou à gauche, s'il cachait une fiche.
+			break
+
+
 # Un style de cadre : fond + bordure.
 func _style(fond: Color, bord: Color) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -578,6 +675,8 @@ static func calculer_degats(attaquant: Combattant, defenseur: Combattant, attaqu
 	var degats := base * mult * variation
 	if critique:
 		degats *= MULTIPLICATEUR_CRITIQUE                  # Critique : × 1,5.
+	if defenseur.sonne:
+		degats *= MULTIPLICATEUR_SONNE                     # Garde brisée : × 1,5.
 	if defenseur.en_defense:
 		degats *= 1.0 - minf(0.9, 0.5 + defenseur.parade / 100.0)   # Il se défend : ÷ 2 (plus avec un bouclier : voir « parade »).
 	degats *= EtatHeros.part_apres_armure(defenseur.armure)   # L'armure : -4 % par point (comme Minecraft).
@@ -637,6 +736,8 @@ func deroulement() -> String:
 			if tour == 1 and not joue_au_premier_tour(c, options.get("avantage", "")):   # Surprise : un camp ne joue pas au 1er tour.
 				continue
 			actif = c
+			if c.est_allie:
+				_montrer_equipe(c)                         # Sa fiche grandit, l'autre se réduit.
 			maj_ordre_des_tours(tour)                      # Le bandeau du haut : qui joue, et qui suit.
 			c.en_defense = false                           # La défense ne dure que jusqu'à son tour suivant.
 			_maj_fiche(c)
@@ -696,8 +797,20 @@ func _intro_par_defaut() -> String:
 
 
 # L'action d'un ennemi : une de ses attaques au hasard, sur un allié encore debout.
+# À deux : sonné, il perd son tour ; un tour sur trois, il PRÉPARE son attaque la plus forte, qui part au tour suivant.
 func _action_ennemie(c: Combattant) -> Dictionary:
 	var vivants := allies.filter(func(a): return a.est_vivant())
+	if strategie:
+		if c.sonne:
+			return {"type": "sonne"}
+		c.tours_joues += 1
+		if c.prepare != null:                              # Le gros coup part.
+			var gros := c.prepare
+			c.prepare = null
+			_maj_signe(c)
+			return {"type": "attaque", "attaque": gros, "cible": vivants.pick_random()}
+		if (c.tours_joues + ennemis.find(c)) % TOURS_GROS_COUP == 0:   # (Décalé : ils ne préparent pas tous en même temps.)
+			return {"type": "preparer"}
 	return {"type": "attaque", "attaque": c.attaques.pick_random(), "cible": vivants.pick_random()}
 
 
@@ -709,7 +822,25 @@ func _executer(c: Combattant, action: Dictionary) -> String:
 			if a.cout_pm > 0:                              # Un sort : il coûte des PM.
 				c.pm = maxi(0, c.pm - a.cout_pm)
 				fiches[c].definir_pm(c.pm)
-			await _attaquer(c, a, action["cible"])
+			if a.a_tous:
+				await _attaquer_tous(c, a)
+			else:
+				await _attaquer(c, a, action["cible"])
+		"preparer":                                        # Un ennemi annonce son gros coup.
+			var forte: Attaque = c.attaques[0]
+			for a in c.attaques:
+				if a.puissance > forte.puissance:
+					forte = a
+			c.prepare = forte.renforcee(MULTIPLICATEUR_GROS_COUP)
+			visuels[c].clignoter(Color(1.8, 0.7, 0.6), 0.4)
+			_maj_signe(c)
+			await _dire("%s prépare un gros coup !" % nom_avec_article(c), 1.1)
+		"sonne":                                           # Garde brisée : il perd son tour, puis se remet en garde.
+			await _dire("%s est sonné : il perd son tour !" % nom_avec_article(c), 1.0)
+			c.sonne = false
+			c.garde = c.garde_max
+			_maj_garde(c)
+			_maj_signe(c)
 		"defendre":
 			c.en_defense = true
 			Sons.jouer_effet("defendre")                   # Bruit de garde.
@@ -717,14 +848,26 @@ func _executer(c: Combattant, action: Dictionary) -> String:
 			visuels[c].clignoter(Color(0.6, 0.8, 1.6), 0.4)  # Lueur bleue : il se met en garde.
 			await _dire("%s se met en garde !" % c.nom, 0.9)
 		"objet":
-			potions -= 1
-			potions_bues += 1                              # (Retirée du sac à la fin du combat.)
+			var sur: Combattant = action.get("cible", c)   # Pour lui-même, sauf s'il le donne à l'autre.
+			var releve: bool = action.get("objet", POTION) == RELEVE
+			if releve:
+				releves -= 1
+				releves_bues += 1
+			else:
+				potions -= 1
+				potions_bues += 1                          # (Retirée du sac à la fin du combat.)
 			Sons.jouer_effet("potion")                     # Glouglou de la potion.
-			var soin := c.soigner(SOIN_POTION)
-			fiches[c].definir_pv(c.pv)
-			visuels[c].clignoter(Color(0.6, 1.6, 0.7), 0.5) # Lueur verte : soigné.
-			_texte_flottant(visuels[c], "+%d" % soin, Color(0.45, 1.0, 0.5), 14)
-			await _dire("%s boit une potion : +%d PV." % [c.nom, soin], 1.0)
+			var soin := sur.soigner(PV_RELEVE if releve else SOIN_POTION)
+			fiches[sur].definir_pv(sur.pv)
+			visuels[sur].clignoter(Color(0.6, 1.6, 0.7), 0.5) # Lueur verte : soigné.
+			_texte_flottant(visuels[sur], "+%d" % soin, Color(0.45, 1.0, 0.5), 14)
+			if releve:
+				visuels[sur].jouer("attente", true, 4.0)   # Il se remet debout.
+				await _dire("%s se relève avec %d PV !" % [sur.nom, soin], 1.0)
+			elif sur != c:
+				await _dire("%s donne une potion à %s : +%d PV." % [c.nom, sur.nom, soin], 1.0)
+			else:
+				await _dire("%s boit une potion : +%d PV." % [c.nom, soin], 1.0)
 		"fuir":
 			var chance := chance_de_fuite(allies, ennemis)
 			if options.get("fuite_possible", true) and (action.get("reussite", randi_range(1, 100) <= chance)):
@@ -750,6 +893,12 @@ func _attaquer(c: Combattant, attaque: Attaque, visee_cible: Combattant) -> void
 	else:                                                  # Le tour d'un ennemi est annoncé : « Le loup attaque ! »
 		await _dire("%s attaque !" % nom_avec_article(c), 0.6)
 		_message("%s : %s !" % [nom_avec_article(c), attaque.nom])
+	if c.arme == "arc":                                    # À l'arc : il tire de sa place, la flèche vole jusqu'à la cible.
+		await _tirer(v, [vc], attaque)
+		coup_porte.emit(c, visee_cible)
+		await _encaisser(visee_cible, calculer_degats(c, visee_cible, attaque), attaque)
+		await _fin_du_tir(v)
+		return
 	var arrivee := position_d_attaque(v, vc)               # Juste DEVANT la cible (selon sa vraie largeur).
 	if not rapide:                                         # Il court vers sa cible...
 		v.jouer("marche", true, 16.0)
@@ -770,6 +919,58 @@ func _attaquer(c: Combattant, attaque: Attaque, visee_cible: Combattant) -> void
 		retour.tween_property(v, "position", v.place, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		await retour.finished
 		v.z_index = int(v.place.y)
+		v.jouer("attente", true, 4.0)
+	await _attendre(0.25)
+
+
+# Une attaque qui touche TOUS les ennemis debout (la pluie de flèches de Lysa) : chacun encaisse à son tour.
+func _attaquer_tous(c: Combattant, attaque: Attaque) -> void:
+	var touches := (ennemis if c.est_allie else allies).filter(func(x): return x.est_vivant())
+	_message("%s : %s !" % [c.nom, attaque.nom])
+	await _tirer(visuels[c], touches.map(func(x): return visuels[x]), attaque)
+	for x in touches:
+		coup_porte.emit(c, x)
+		await _encaisser(x, calculer_degats(c, x, attaque), attaque)
+	await _fin_du_tir(visuels[c])
+
+
+# Le tir : il bande son arc, puis une flèche part vers chaque cible (enflammée si l'attaque est de Feu).
+func _tirer(v: CombattantVisuel, vers: Array, attaque: Attaque) -> void:
+	if rapide:
+		return
+	v.jouer("attaque", false, 14.0)
+	await _attendre(v.image_du_coup() / 14.0)              # (Le temps de bander l'arc.)
+	v.montrer_image(v.image_du_coup())
+	var plus_long := 0.0                                   # On attend la flèche la plus lointaine.
+	for vc in vers:
+		var f := Sprite2D.new()
+		f.texture = load(FLECHE)
+		f.region_enabled = true
+		f.region_rect = DECOUPE_FLECHE
+		f.scale = Vector2.ONE * CombattantVisuel.ECHELLE_HEROS
+		f.z_index = v.z_index + 1                          # (Devant Lysa, mais derrière le héros : pas sur son visage.)
+		f.position = v.position + Vector2(30, -64)         # Elle part de l'arc...
+		if attaque.element == Elements.FEU:                # ... avec une flamme à la pointe.
+			var flamme := Sprite2D.new()
+			flamme.texture = load(Elements.ICONE[Elements.FEU])
+			flamme.scale = Vector2.ONE * 0.4
+			flamme.position = Vector2(15, 0)
+			f.add_child(flamme)
+		plateau.add_child(f)
+		var but: Vector2 = vc.rectangle().get_center()     # ... vers le milieu de la cible.
+		f.rotation = (but - f.position).angle()
+		var duree := f.position.distance_to(but) / VITESSE_FLECHE
+		plus_long = maxf(plus_long, duree)
+		var vol := create_tween()
+		vol.tween_property(f, "position", but, duree)
+		vol.tween_callback(f.queue_free)
+	await _attendre(plus_long)
+
+
+# Après le tir : il finit son geste et se remet en attente.
+func _fin_du_tir(v: CombattantVisuel) -> void:
+	if not rapide:
+		await v.attendre_fin()
 		v.jouer("attente", true, 4.0)
 	await _attendre(0.25)
 
@@ -840,10 +1041,12 @@ func _encaisser(c: Combattant, r: Dictionary, attaque: Attaque) -> void:
 		var couleur_eff := Color(1, 0.6, 0.25) if r["multiplicateur"] > 1.0 else Color(0.65, 0.7, 0.85)
 		_texte_flottant(v, efficacite, couleur_eff, 12, 30 if r["critique"] else 16)
 		lignes.append(efficacite)
-	if attaque.effet == "poison" and c.est_vivant() and not c.effets.has("poison") and randi_range(1, 100) <= attaque.chance_effet:
-		c.effets["poison"] = TOURS_POISON                  # Empoisonné !
-		lignes.append("%s est empoisonné !" % c.nom)
+	if attaque.effet in EFFETS_CONTINUS and c.est_vivant() and not c.effets.has(attaque.effet) and randi_range(1, 100) <= attaque.chance_effet:
+		c.effets[attaque.effet] = EFFETS_CONTINUS[attaque.effet][0]   # Empoisonné, ou en feu !
+		lignes.append(EFFETS_CONTINUS[attaque.effet][1] % c.nom)
 		_maj_fiche(c)
+	if strategie and not c.est_allie:                      # À deux : la faiblesse découverte, et la garde.
+		lignes.append_array(_toucher_la_garde(c, r, attaque))
 	if not lignes.is_empty():
 		await _dire(" ".join(lignes), 0.9)
 	else:
@@ -852,11 +1055,32 @@ func _encaisser(c: Combattant, r: Dictionary, attaque: Attaque) -> void:
 		await _mettre_a_terre(c)
 
 
+# Un ennemi touché : on retient l'élément essayé, et sa garde perd un bouclier (faiblesse, ou attaque qui brise la garde). Renvoie ce qu'il faut dire.
+func _toucher_la_garde(c: Combattant, r: Dictionary, attaque: Attaque) -> Array:
+	var lignes := []
+	if attaque.element != Elements.NEUTRE and Bestiaire.noter(c.id, attaque.element) and r["multiplicateur"] > 1.0:
+		lignes.append("Faiblesse découverte : %s !" % attaque.element)
+	var retire := maxi(attaque.brise_garde, 1 if r["multiplicateur"] > 1.0 else 0)
+	if retire > 0 and c.garde > 0 and c.est_vivant():
+		c.garde = maxi(0, c.garde - retire)
+		if c.garde == 0:                                   # Garde brisée : sonné, et son gros coup est annulé.
+			c.sonne = true
+			c.prepare = null
+			_secouer(6.0)
+			_maj_signe(c)
+			lignes.append("Garde brisée !")
+	_maj_garde(c)
+	return lignes
+
+
 # Un combattant tombe : animation de chute, il s'efface, sa fiche disparaît.
 func _mettre_a_terre(c: Combattant) -> void:
 	var v: CombattantVisuel = visuels[c]
 	v.jouer("mort", false, 9.0)
 	c.effets.clear()
+	c.prepare = null
+	if signes.has(c):                                      # (Plus de signe au-dessus de lui.)
+		_maj_signe(c)
 	if not c.est_allie:
 		Sons.jouer_effet("ennemi_vaincu")                  # L'ennemi tombe.
 		xp_gagnee += c.xp                                  # Son butin (donné à la fin, si on gagne) : XP...
@@ -871,20 +1095,26 @@ func _mettre_a_terre(c: Combattant) -> void:
 	await _dire("%s est vaincu !" % c.nom if not c.est_allie else "%s est à terre..." % c.nom, 1.0)
 
 
-# Fin du tour d'un combattant : le poison lui retire 1/10 de sa vie.
+# Fin du tour d'un combattant : le poison et les flammes lui retirent chacun 1/10 de sa vie.
 func _effets_fin_de_tour(c: Combattant) -> void:
-	if not c.est_vivant() or not c.effets.has("poison"):
-		return
+	for effet in EFFETS_CONTINUS:
+		if c.est_vivant() and c.effets.has(effet):
+			await _souffrir(c, effet)
+
+
+# Un effet qui dure (poison, brûlure) : il perd des PV, et l'effet perd un tour.
+func _souffrir(c: Combattant, effet: String) -> void:
+	var infos: Array = EFFETS_CONTINUS[effet]
 	var perte := 0 if (TerminalDev.invincible and c.est_allie) else maxi(1, c.pv_max / 10)   # Invincibilité : le poison ne retire pas de PV au héros.
 	c.perdre_pv(perte)
 	fiches[c].definir_pv(c.pv)
-	visuels[c].clignoter(Color(1.2, 0.6, 1.6), 0.4)       # Lueur violette.
-	_texte_flottant(visuels[c], str(perte), Color(0.8, 0.5, 1.0), 14)
-	c.effets["poison"] -= 1
-	if c.effets["poison"] <= 0:
-		c.effets.erase("poison")                           # Le poison s'en va.
+	visuels[c].clignoter(infos[3], 0.4)                   # Lueur violette (poison) ou orange (flammes).
+	_texte_flottant(visuels[c], str(perte), infos[4], 14)
+	c.effets[effet] -= 1
+	if c.effets[effet] <= 0:
+		c.effets.erase(effet)                              # L'effet s'en va.
 	_maj_fiche(c)
-	await _dire("Le poison fait souffrir %s !" % c.nom, 0.9)
+	await _dire(infos[2] % c.nom, 0.9)
 	if not c.est_vivant():
 		await _mettre_a_terre(c)
 
@@ -1040,7 +1270,7 @@ func _menu_principal(c: Combattant) -> void:
 	fuite_demandee = false
 	retour_menu = Callable()                               # (A ne fait rien ici : on est déjà au début.)
 	boutons = _cases_des_types(c)
-	bandeau.touches.text = "E : ouvrir · Tab : potion (%d)\nÉchap : fuir" % potions
+	bandeau.touches.text = "E : ouvrir · %s\nÉchap : fuir" % _aide_objets()
 	_focus(TYPE_PAR_DEFAUT)
 
 
@@ -1062,18 +1292,32 @@ func _cases_des_types(c: Combattant) -> Array[Button]:
 func entrees_du_type(c: Combattant, type: String) -> Array:
 	var liste := []
 	match type:
-		"Arme", "Sorts":                                   # Arme = attaques gratuites ; Sorts = celles qui coûtent des PM.
+		"Arme", "Sorts", "Spéciale":                       # Arme = attaques gratuites ; Sorts = celles qui coûtent des PM ; Spéciale à part.
 			for a in c.attaques:
-				if (a.cout_pm > 0) != (type == "Sorts"):
+				if type != ("Spéciale" if a.speciale else ("Sorts" if a.cout_pm > 0 else "Arme")):
 					continue
 				var puissance := a.puissance + (c.force if a.element == Elements.NEUTRE else c.esprit)   # La même contre tous : la liste ne dévoile pas les faiblesses.
 				liste.append({"nom": a.nom, "puissance": "Puiss. %d" % puissance, "cout": "%d PM" % a.cout_pm,
-					"aide": "%s\nPuissance %d · Précision %d %%" % [a.description, puissance, a.precision],
+					"aide": "%s\nPuiss. %d · Précision %d %%" % [a.description, puissance, a.precision],
 					"quoi": _choisir_cible.bind(c, a), "actif": c.peut_lancer(a), "couleur": Elements.COULEUR.get(a.element, Color.WHITE)})
 		"Défense":
 			liste.append({"nom": "Se protéger", "puissance": "", "cout": "0 PM", "aide": "Dégâts reçus divisés par 2 jusqu'à ton prochain tour.",
 				"quoi": func(): action_choisie.emit({"type": "defendre"}), "actif": true, "couleur": Color.WHITE})
+		"Objets":                                          # Tab, à deux : à qui donner la potion ? (Images à venir : #42.)
+			for o in [[POTION, potions, "Rend %d PV à celui que tu choisis." % SOIN_POTION], [RELEVE, releves, "Relève un compagnon à terre avec %d PV." % PV_RELEVE]]:
+				liste.append({"nom": CatalogueObjets.nom(o[0]), "puissance": "", "cout": "× %d" % o[1], "aide": o[2],
+					"quoi": _choisir_allie.bind(o[0]), "actif": o[1] > 0 and not _allies_pour(o[0]).is_empty(), "couleur": Color.WHITE})
 	return liste.slice(0, LIGNES_LISTE)
+
+
+# Ceux qui peuvent recevoir cet objet : à terre pour la potion de relève, debout pour les autres.
+func _allies_pour(objet: String) -> Array[Combattant]:
+	return allies.filter(func(a): return a.est_vivant() == (objet != RELEVE))
+
+
+# Le texte de la touche Tab, dans l'aide.
+func _aide_objets() -> String:
+	return "Tab : potion (%d)" % potions if allies.size() == 1 else "Tab : objets"
 
 
 # Les dégâts à attendre (sans critique ni hasard) sur la cible visée.
@@ -1116,12 +1360,15 @@ func _menu_attaques(c: Combattant, type := "Arme") -> void:
 		bandeau.styliser(b, b.text == type)
 		b.modulate.a = 1.0 if b.text == type else 0.5
 	boutons = _cases_des_attaques(c, type)
-	bandeau.touches.text = "Z S : choisir · E : attaquer · A : retour\nTab : potion (%d) · Échap : fuir" % potions
+	bandeau.touches.text = "Z S : choisir · E : %s · A : retour\n%s · Échap : fuir" % ["utiliser" if type == "Objets" else "attaquer", _aide_objets()]
 	_focus(0)
 
 
 # Tab : les objets (pour l'instant la potion de soin du sac).
 func _objets() -> void:
+	if allies.size() > 1:                                  # À deux : la liste des objets, puis à qui le donner.
+		_menu_attaques(combattant_menu, "Objets")
+		return
 	if potions <= 0:
 		bandeau.montrer_detail("Objets", "Plus de potion dans le sac.")
 		return
@@ -1144,15 +1391,32 @@ func _choisir_cible(c: Combattant, a: Attaque) -> void:
 	for e in ennemis:
 		if e.est_vivant():
 			vivants.append(e)
-	if vivants.size() == 1:                                # Un seul ennemi : pas besoin de viser.
+	if vivants.size() == 1 or a.a_tous:                    # Un seul ennemi, ou tous à la fois : pas besoin de viser.
 		action_choisie.emit({"type": "attaque", "attaque": a, "cible": vivants[0]})
 		return
 	action_en_attente = {"type": "attaque", "attaque": a}
 	cibles = vivants
 	cibles.sort_custom(func(x, y): return visuels[x].place.x < visuels[y].place.x)   # De gauche à droite, comme à l'écran.
+	_commencer_visee(c)
+
+
+# À qui donner l'objet (un seul possible : tout de suite).
+func _choisir_allie(objet: String) -> void:
+	action_en_attente = {"type": "objet", "objet": objet}
+	cibles = _allies_pour(objet)
+	if cibles.size() == 1:
+		cible = 0
+		_valider_visee()
+		return
+	_commencer_visee(combattant_menu)
+
+
+# On choisit parmi « cibles » ; A revient à la liste d'où l'on vient.
+func _commencer_visee(c: Combattant) -> void:
 	cible = 0
+	var type := type_ouvert
 	_vider_menu()
-	retour_menu = _menu_attaques.bind(c, type_ouvert)      # A : retour aux attaques du même type.
+	retour_menu = _menu_attaques.bind(c, type)             # A : retour aux attaques du même type.
 	visee = true
 	_afficher_visee()
 
@@ -1160,25 +1424,35 @@ func _choisir_cible(c: Combattant, a: Attaque) -> void:
 # Montre clairement la cible visée : la flèche au-dessus, les autres assombris (repris de l'ancienne version).
 func _afficher_visee() -> void:
 	var visee_c: Combattant = cibles[cible]
-	for e in ennemis:
+	for e in cibles:
 		visuels[e].self_modulate = Color.WHITE if e == visee_c or not visee else Color(0.5, 0.5, 0.55)
-	var mult := Elements.multiplicateur(action_en_attente["attaque"].element, visee_c.element)
-	var indice := "   (%s)" % Elements.texte_efficacite(mult) if mult != 1.0 else ""
-	var a: Attaque = action_en_attente["attaque"]
-	_message("%s sur %s : environ %d dégâts%s" % [a.nom, visee_c.nom, degats_prevus(combattant_menu, a, visee_c), indice])
-	bandeau.dire(bandeau.message.text, "◀ ▶ : changer de cible · E ou clic : frapper · A : retour")
-	for e in ennemis:
 		fiches[e].choisir(e == visee_c)                    # Sa fiche s'allume aussi.
+	if action_en_attente["type"] == "objet":               # Un objet, pour un allié.
+		_message("%s pour %s (%d / %d PV)" % [CatalogueObjets.nom(action_en_attente["objet"]), visee_c.nom, visee_c.pv, visee_c.pv_max])
+		bandeau.dire(bandeau.message.text, "◀ ▶ : changer · E ou clic : donner · A : retour")
+	else:
+		var a: Attaque = action_en_attente["attaque"]
+		var mult := Elements.multiplicateur(a.element, visee_c.element)
+		var prevus := degats_prevus(combattant_menu, a, visee_c)
+		if strategie and mult != 1.0 and not Bestiaire.connait(visee_c.id, a.element):   # Pas encore essayé : on ne dévoile rien.
+			prevus = maxi(1, roundi(prevus / mult))
+			mult = 1.0
+		var indice := "   (%s)" % Elements.texte_efficacite(mult) if mult != 1.0 else ""
+		_message("%s sur %s : environ %d dégâts%s" % [a.nom, visee_c.nom, prevus, indice])
+		bandeau.dire(bandeau.message.text, "◀ ▶ : changer de cible · E ou clic : frapper · A : retour")
 	var v: CombattantVisuel = visuels[visee_c]
 	curseur.visible = true
-	curseur.position = v.place + Vector2(-6, -v.hauteur() - 24)   # Juste au-dessus de sa tête.
+	curseur.position = v.place + Vector2(-6, -v.hauteur() - 24)   # Juste au-dessus de sa tête...
+	var signe: Control = signes.get(visee_c)
+	if signe and signe.visible and signe.position.y < v.place.y - v.hauteur() - 4:
+		curseur.position.y -= signe.size.y + 2             # ... et au-dessus de son signe, s'il en a un là.
 
 
 # Fin de la visée : tout le monde reprend ses couleurs.
 func _arreter_visee() -> void:
 	visee = false
 	curseur.visible = false
-	for e in ennemis:
+	for e in allies + ennemis:
 		visuels[e].self_modulate = Color.WHITE
 		fiches[e].choisir(false)
 

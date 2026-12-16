@@ -161,7 +161,7 @@ func _est_heros() -> bool:
 		return false
 	if parent is Heros or parent.is_in_group("heros"):       # Le héros sur la carte.
 		return true
-	return parent is CombattantVisuel and (parent as CombattantVisuel).donnees != null and (parent as CombattantVisuel).donnees.dessin == "heros"
+	return parent is CombattantVisuel and (parent as CombattantVisuel).donnees != null and (parent as CombattantVisuel).donnees.dessin == "heros" and (parent as CombattantVisuel).donnees.dossier == ""   # (Un compagnon a son propre dossier : il ne porte pas l'équipement du héros.)
 
 
 # Connecte l'apparence au signal de changement d'équipement (une seule fois, seulement pour le héros).

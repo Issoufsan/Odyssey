@@ -74,6 +74,7 @@ static func reinitialiser() -> void:
 	pm = pm_max()
 	point_de_retour = RETOUR_PAR_DEFAUT.duplicate()
 	monstres_vaincus.clear()                # Tous les monstres de la carte sont là.
+	Bestiaire.reinitialiser()               # Oublie les faiblesses découvertes.
 	_temps_pm = 0.0
 
 
@@ -237,7 +238,8 @@ static func perte_defaite(pieces: int) -> int:
 static func vers_donnees() -> Dictionary:
 	var retour: Array = [point_de_retour[0], [point_de_retour[1].x, point_de_retour[1].y], [point_de_retour[2].x, point_de_retour[2].y]]
 	return {"niveau": niveau, "xp": xp, "stats": stats.duplicate(), "points": points, "pm": pm,
-		"point_de_retour": retour, "monstres_vaincus": monstres_vaincus.duplicate()}
+		"point_de_retour": retour, "monstres_vaincus": monstres_vaincus.duplicate(),
+		"bestiaire": Bestiaire.vers_donnees()}   # Sauve les faiblesses découvertes.
 
 
 # Recharge tout depuis des données simples (ce qui manque garde sa valeur de départ).
@@ -254,3 +256,4 @@ static func depuis_donnees(d: Dictionary) -> void:
 	if r.size() == 3:                                   # [scène, [x, y], [x, y]]
 		point_de_retour = [str(r[0]), Vector2i(int(r[1][0]), int(r[1][1])), Vector2i(int(r[2][0]), int(r[2][1]))]
 	monstres_vaincus = (d.get("monstres_vaincus", {}) as Dictionary).duplicate()
+	Bestiaire.depuis_donnees(d.get("bestiaire", {}))   # Recharge le bestiaire (vide sur vieille sauvegarde).
