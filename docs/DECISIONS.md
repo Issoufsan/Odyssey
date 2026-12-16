@@ -2,6 +2,7 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **16/12 (11 h 10) — vérifier selon ce qui a changé (accord d'Issouf)** : une seule partie touchée = ses tests et ses images, puis tous les tests une seule fois avec la version stable ; bloc commun ou carte = vérification complète. Détail : CLAUDE.md, « Règles d'efficacité ».
 - **16/12 (11 h) — Lysa suit le héros (choix B + C du 11/12, codé)** : 2 ou 3 cases derrière, une de côté ; pas pressé à 4 cases, course à 5 ; elle s'écarte si le héros vient vers elle ; à l'arrêt : à sa gauche ou à sa droite sur l'écran, regarde autour, réagit (animal « ! », fleurs « ♪ »), s'assoit après 14 s. Réglages en haut de `jeu/systemes/compagnon.gd`.
   - Assise : pas de cape ni de carquois (la pose n'existe pas dans la banque LPC). Inspiration : The Last of Us, Uncharted 4 (ne repartir que si le héros s'est vraiment éloigné) ; aucun code repris.
 - **16/12 (10 h 20) — notes d'Issouf (site Équipe, v0.1.11)** :

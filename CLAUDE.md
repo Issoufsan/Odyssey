@@ -83,15 +83,18 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `d
 - **Tout essai se fait D'ABORD dans un bac à sable** (F2 = village d'essai, d'où l'on marche vers chacun). Décision de l'utilisateur (2026-12-05, « Travail en autonomie ») : une fonction testée (tests + images regardées) au bac à sable va ensuite dans le jeu SANS attendre sa validation ; le dire dans le rapport.
 - **Un bug visuel signalé** : d'abord regarder sa vidéo agrandie AVEC la grille des cases, écrire ce qu'on voit, et vérifier que c'est bien CE problème avant de coder (le pont a été « corrigé » 3 fois à côté).
 - **Avancer sur plusieurs fonctions** : ne pas rester des heures sur un seul point. Des agents en parallèle sur des fonctions séparées, chacune dans son bac à sable.
-- Captures et tests complets : seulement à la fin d'une étape, pas après chaque petite retouche.
+- **Vérifier selon ce qui a changé (16/12, accord d'Issouf)** :
+  - pendant le travail : seulement les tests de la partie modifiée (`outils\tests_court.bat test_xxx`) et ses images ;
+  - fin d'étape, UNE partie touchée (combat, un menu, un bac à sable) : pas de `verifier.sh` ; ses tests et ses images, puis `enregistrer.sh` (la version stable lance TOUS les tests, une seule fois, et refuse au moindre échec ou `SCRIPT ERROR`) ;
+  - fin d'étape, un BLOC COMMUN (`personnage.gd`, `apparence.gd`, `horaire.gd`, `Decor`, `zone.gd`, interface partagée...) ou une carte touchés : `sh outils/verifier.sh`, puis `captures_changees.py` ; n'ouvrir que les planches des vraies différences (pas l'eau, les lumières, les titres qui s'effacent).
 
 ## LISTE DE VÉRIFICATION AVANT DE DIRE « TESTE »
 1. **Bac à sable d'abord** : chaque nouvelle fonction va dans un bac à sable de `jeu/essai/` (le sien, petit et séparé), relié au village d'essai (`village_essai.gd` : une sortie vers lui, et une sortie de retour à gauche du bac à sable), puis dans le jeu.
-2. **Tests** : `outils/verifier.sh` lance les tests et les captures.
+2. **Tests** : `outils/verifier.sh` lance les tests et les captures (seulement si un bloc commun ou une carte a changé : voir « Vérifier selon ce qui a changé »).
    - Il faut 0 échec et 0 `SCRIPT ERROR`.
    - Chaque bug ou nouvelle fonction a son test. On vérifie le test en remettant le bug exprès : le test doit échouer.
 3. **Captures** : `captures/` contient toutes les cartes, portes, ponts, sorties et intérieurs, de jour et de nuit.
-   - Un agent relit toutes les images. Moi, je regarde au moins celles qui touchent au changement.
+   - Regarder seulement celles qui touchent au changement.
    - Pour un mouvement (pont, porte...), filmer image par image : une photo fixe ne suffit pas.
 4. **Tout ce qui est visible doit marcher** : portes, PNJ, objets, chaque sortie (aller ET retour), le rendu héros/décor (devant, derrière).
 5. **Aucun objet dans un autre.** C'est vérifié par `test_valcreux` : objets superposés, ou caché derrière un toit.

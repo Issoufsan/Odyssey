@@ -9,8 +9,8 @@ Faire CHAQUE point qui concerne l'étape. Dans le message final, dire en une lig
 
 1. **Le jeu a changé ?** (sinon passer au point 2)
    - Bac à sable d'abord ; chaque bug corrigé ou nouvelle fonction a son test, qui ÉCHOUE si on remet le bug exprès.
-   - `sh outils/verifier.sh` : 0 échec, 0 `SCRIPT ERROR`. Un bloc commun touché (personnage, Decor, BarreVie…) : chercher qui l'utilise et lancer TOUS les tests.
-   - Captures (`captures/`) : `python outils/captures_changees.py` → regarder SEULEMENT les planches avant | après (`captures/.planches/`) des photos changées ou nouvelles ; tout est bon → `--accepter` (elles deviennent la référence) ; un mouvement = filmer image par image.
+   - **Une seule partie touchée** (combat, un menu, un bac à sable) : ses tests et ses images suffisent ; `enregistrer.sh` lancera tous les tests une seule fois. **Bloc commun ou carte touchés** : `sh outils/verifier.sh` : 0 échec, 0 `SCRIPT ERROR`. Un bloc commun touché (personnage, Decor, BarreVie…) : chercher aussi qui l'utilise.
+   - Captures (`captures/`), seulement après `verifier.sh` : `python outils/captures_changees.py` → regarder SEULEMENT les planches avant | après (`captures/.planches/`) des photos changées ou nouvelles ; tout est bon → `--accepter` (elles deviennent la référence) ; un mouvement = filmer image par image.
    - Gros morceau de code : skill `simplify` sur le diff, puis les tests encore.
 2. **Les testeurs** (⏸️ EN PAUSE depuis le 15/12 : sauter ce point, sauf les états des tickets dans le journal) :
    - `TABLEAU_EQUIPE.md` : la partie « À TESTER » pour chacun (court) ; le journal à jour (états, gravité) ; un nouveau bac à sable = l'attribuer à quelqu'un.
