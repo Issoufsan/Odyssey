@@ -78,6 +78,16 @@
 		return v || "Ne se porte pas"; // Retourne la valeur brute ou le texte par défaut //
 	} // Fin de libelleEmplacement //
 
+	// Retourne le libellé lisible d'un groupe de personnage //
+	function libelleGroupe(val) { // Convertit la clé de groupe en libellé français //
+		for (var i = 0; i < GROUPES.length; i++) { // Parcourt les trois groupes définis //
+			if (GROUPES[i].cle === val) { // Vérifie la correspondance //
+				return GROUPES[i].label; // Retourne le libellé trouvé //
+			} // Fin de la comparaison //
+		} // Fin de la boucle //
+		return formaterValeur(val); // Retourne la valeur formatée par défaut //
+	} // Fin de libelleGroupe //
+
 	// Crée une copie profonde et indépendante d'un objet ou tableau JSON //
 	function copierProfond(objet) { // Duplique les données sans partager de référence //
 		return JSON.parse(JSON.stringify(objet === undefined ? null : objet)); // Sérialise puis désérialise proprement //
@@ -370,6 +380,7 @@
 		var liste = []; // Prépare le tableau des changements //
 		var champsPerso = [ // Champs simples surveillés sur chaque personnage //
 			{ cle: "nom", label: "Nom" }, // Nom du personnage //
+			{ cle: "groupe", label: "Groupe" }, // Groupe du personnage //
 			{ cle: "histoire", label: "Histoire" }, // Histoire du personnage //
 			{ cle: "element", label: "Élément" }, // Élément du personnage //
 			{ cle: "pv", label: "Vie" }, // Points de vie //
@@ -409,7 +420,9 @@
 				var vBase = pBase[ch.cle] === undefined ? null : pBase[ch.cle]; // Normalise la valeur de base //
 				var vAct = pAct[ch.cle] === undefined ? null : pAct[ch.cle]; // Normalise la valeur actuelle //
 				if (vBase !== vAct) { // Vérifie si la valeur a changé par rapport à la base //
-					var ditPerso = nomAffiche + " : " + ch.label + " " + formaterValeur(vBase) + " → " + formaterValeur(vAct); // Phrase lisible //
+					var txtAv = ch.cle === "groupe" ? libelleGroupe(vBase) : formaterValeur(vBase); // Formate la valeur avant //
+					var txtAp = ch.cle === "groupe" ? libelleGroupe(vAct) : formaterValeur(vAct); // Formate la valeur après //
+					var ditPerso = nomAffiche + " : " + ch.label + " " + txtAv + " → " + txtAp; // Phrase lisible //
 					liste.push({ // Ajoute ce changement à la liste //
 						op: { // Objet simple destiné au JSON //
 							type: "perso", // Type modification de personnage //
@@ -1292,7 +1305,39 @@
 			grpElem.appendChild(selElem); // Ajoute le menu //
 			grilleChamps.appendChild(grpElem); // Ajoute le groupe à la grille //
 
-			fiche.appendChild(grilleChamps); // Ajoute la grille Nom / Élément à la fiche //
+			var grpGroupe = creerEl("div", "at-groupe-champ"); // Groupe du menu Groupe //
+			var idGroupe = "at-groupe-" + ui.vue + "-" + perso.cle; // Identifiant unique pour le label //
+			var lblGroupe = creerEl("label", "at-label", "Groupe"); // Libellé du menu Groupe //
+			lblGroupe.setAttribute("for", idGroupe); // Lie le label au menu //
+			var selGroupe = creerEl("select", "at-select"); // Liste déroulante des groupes //
+			selGroupe.id = idGroupe; // Assigne l'identifiant //
+			selGroupe.disabled = estHeros; // Le héros ne change pas de groupe //
+			for (var gIdx = 0; gIdx < GROUPES.length; gIdx++) { // Parcourt les trois groupes définis //
+				var optG = creerEl("option", "", GROUPES[gIdx].label); // Crée une option par groupe //
+				optG.value = GROUPES[gIdx].cle; // Assigne la clé du groupe //
+				selGroupe.appendChild(optG); // Ajoute l'option au menu //
+			} // Fin de la boucle sur les groupes //
+			selGroupe.value = perso.groupe || "non jouable"; // Sélectionne le groupe actuel du personnage //
+			selGroupe.addEventListener("change", function () { // Réagit au changement de groupe //
+				if (estHeros) { // Empêche toute modification du groupe du héros //
+					selGroupe.value = perso.groupe || "jouable"; // Restaure la valeur d'origine //
+					return; // Sort sans rien modifier //
+				} // Fin de la protection du héros //
+				perso.groupe = selGroupe.value; // Enregistre le nouveau groupe //
+				ui.filtre = perso.groupe; // Bascule sur l'onglet du nouveau groupe //
+				ui.persoCle = perso.cle; // Garde le personnage sélectionné dans son nouvel onglet //
+				if (ui.vue === "arene") { // Adapte l'adversaire par défaut en vue arène //
+					ajusterAdversaireParDefaut(perso); // Met à jour l'adversaire si nécessaire //
+				} // Fin du cas arène //
+				majOutils(false); // Met à jour les compteurs des onglets //
+				dessinerContenu(); // Affiche le personnage dans son nouvel onglet //
+				majBarreBas(); // Met à jour la barre des changements //
+			}); // Fin de l'écouteur //
+			grpGroupe.appendChild(lblGroupe); // Ajoute le label //
+			grpGroupe.appendChild(selGroupe); // Ajoute le menu //
+			grilleChamps.appendChild(grpGroupe); // Ajoute le groupe à la grille //
+
+			fiche.appendChild(grilleChamps); // Ajoute la grille Nom / Élément / Groupe à la fiche //
 
 			var grpHist = creerEl("div", "at-groupe-champ"); // Groupe de la zone Histoire //
 			var idHist = "at-hist-" + ui.vue + "-" + perso.cle; // Identifiant unique pour le label //

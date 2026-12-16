@@ -16,6 +16,18 @@ Issouf :
 
 ---
 
+### #54 — 💬 ressenti : ordre du coffre et du sac — par Issouf, le 16/12
+Ce qu'il dit : l'ordre d'affichage des coffres et du sac a changé.
+Ce que Claude a vérifié : avant, le coffre était en haut et le sac dessous. Maintenant, le coffre est à gauche, le sac au milieu et la fiche à droite (trois colonnes, ticket #33).
+Ce que Claude propose : **A.** le sac à gauche, le coffre au milieu, la fiche à droite ; **B.** le coffre en haut et le sac dessous, comme avant, avec la fiche à droite ; **C.** garder comme maintenant.
+Issouf : **B, le coffre en haut et le sac dessous** (chat, 16/12)
+
+### #53 — 💡 idée : jeter un objet, agrandir — par Issouf, le 16/12
+Ce qu'il dit : je ne peux pas agrandir, jeter d'objets.
+Ce que Claude a vérifié : jeter un objet n'a jamais existé dans le jeu. Le sac s'agrandit en utilisant une sacoche ou un sac plus grand. À préciser : que veut dire « agrandir » ?
+Ce que Claude propose : **A.** une touche pour jeter, avec une confirmation, et l'objet tombe au sol où on peut le reprendre ; **B.** pareil, mais l'objet est détruit. Les objets de quête ne se jettent pas.
+Issouf : **B, détruit pour le moment** (chat, 16/12)
+
 ### #7 — 💡 ressenti des déplacements — par Abd, le 09/12
 Ce qu'il dit : quand il relâche la touche pour avancer, le héros met une fraction de seconde avant de s'arrêter.
 Ce que Claude a vérifié : ce n'est pas un bug. Le héros avance **case par case** (32 px, comme Pokémon) : en relâchant, il finit la case commencée (0 à 0,27 s à la marche).

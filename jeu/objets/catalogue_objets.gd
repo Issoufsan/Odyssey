@@ -259,6 +259,11 @@ static func est_livre(id: String) -> bool:
 	return categorie(id) == "livre" and fiche(id).has("texte")   # Un livre, avec du texte.
 
 
+# Vrai si c'est un objet important : il sert à l'histoire, il ne se jette pas.
+static func important(id: String) -> bool:
+	return id in ["pieces", "cle_rouillee", "carnet_arpenteur", "insigne_gorn"]
+
+
 # Le texte d'un livre ("" si ce n'est pas un livre).
 static func texte_livre(id: String) -> String:
 	return fiche(id).get("texte", "")                            # Son texte.

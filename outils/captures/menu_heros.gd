@@ -60,6 +60,10 @@ func _ready() -> void:
 	f = FenetreInventaire.choisir_cadeau(monde, "Lysa", func(_id): pass)
 	await _photo("8_cadeau")
 	f.fermer()
+	for o in [[GrandMenu.SYSTEME, "9_systeme"], [GrandMenu.JOURNAL, "9_journal"]]:   # Les deux autres onglets : la même bande en haut.
+		var fenetre := GrandMenu.ouvrir_onglet(monde, o[0])
+		await _photo(o[1])
+		fenetre.fermer()
 	get_tree().paused = false
 	get_tree().quit()
 

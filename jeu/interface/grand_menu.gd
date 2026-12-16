@@ -75,27 +75,29 @@ static func suivant(fenetre: Node, actuel: int) -> void:
 static func ajouter_bande(fenetre: CanvasLayer, actuel: int) -> HBoxContainer:
 	var bande := HBoxContainer.new()                             # Les onglets côte à côte.
 	bande.name = "BandeOnglets"
-	bande.add_theme_constant_override("separation", 3)
-	bande.alignment = BoxContainer.ALIGNMENT_END                 # (les onglets se posent sur le bas : contre le cadre)
+	bande.add_theme_constant_override("separation", 4)
 	for i in ONGLETS.size():
 		var b := Button.new()                                    # Un onglet = un petit bouton.
 		b.name = "Onglet" + str(i)
 		b.text = ONGLETS[i]
 		b.focus_mode = Control.FOCUS_NONE                        # (le clavier reste à la fenêtre)
-		b.add_theme_font_size_override("font_size", Reglages.police(10))
+		b.add_theme_font_size_override("font_size", Reglages.police(9))
+		b.size_flags_vertical = Control.SIZE_FILL if i == actuel else Control.SIZE_SHRINK_CENTER   # (l'onglet affiché est plus haut : il touche la fenêtre)
 		var choisi := i == actuel                                # L'onglet affiché : fond sombre du cadre, bord doré.
-		var fond := FenetreStats.FOND if choisi else FenetreStats.FOND_LIGNE   # Actif : même fond que la fenêtre ; inactif : légèrement différent.
+		var fond := FenetreInventaire.NOIR if choisi else FenetreInventaire.CASE   # Actif : même fond que la fenêtre ; inactif : plus clair.
 		var bord := FenetreStats.OR if choisi else FenetreStats.BORD_DISCRET   # Actif : bord doré ; inactif : bord discret.
 		for etat in ["normal", "hover", "pressed", "focus"]:     # Même dessin dans tous les états (survol : bord doré).
 			var s := StyleBoxFlat.new()
 			s.bg_color = fond
 			s.border_color = FenetreStats.OR if etat == "hover" else bord   # Bord doré au survol.
 			s.set_border_width_all(2 if choisi else 1)
-			s.set_corner_radius_all(4)                           # Coins arrondis comme les fenêtres.
-			s.content_margin_left = 8                            # Un peu d'air autour du mot.
-			s.content_margin_right = 8
-			s.content_margin_top = 1
-			s.content_margin_bottom = 1
+			s.border_width_bottom = 0                            # Ouvert en bas, comme un onglet de classeur (maquette B).
+			s.corner_radius_top_left = 5
+			s.corner_radius_top_right = 5
+			s.content_margin_left = 12                           # Un peu d'air autour du mot.
+			s.content_margin_right = 12
+			s.content_margin_top = 3 if choisi else 1
+			s.content_margin_bottom = 3 if choisi else 1
 			b.add_theme_stylebox_override(etat, s)
 		var encre := FenetreStats.OR if choisi else FenetreStats.TEXTE   # Texte doré sur l'onglet actif, clair sur les autres.
 		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
@@ -103,14 +105,6 @@ static func ajouter_bande(fenetre: CanvasLayer, actuel: int) -> HBoxContainer:
 		if not choisi:                                           # Clic sur un autre onglet : on y va.
 			b.pressed.connect(func(): GrandMenu.aller(fenetre, i))
 		bande.add_child(b)
-	var aide := Label.new()                                      # Le rappel des touches, à droite.
-	aide.text = "I · C · J      Tab : fermer"
-	aide.add_theme_font_size_override("font_size", Reglages.police(8))
-	aide.add_theme_color_override("font_color", FenetreStats.TEXTE)   # Rappel en texte clair.
-	aide.add_theme_color_override("font_outline_color", Color(0.07, 0.06, 0.1))   # Contour sombre : lisible sur tous les fonds.
-	aide.add_theme_constant_override("outline_size", 4)
-	aide.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bande.add_child(aide)
 	fenetre.add_child(bande)                                     # Par-dessus le voile sombre de la fenêtre.
 	return bande
 

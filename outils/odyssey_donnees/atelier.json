@@ -864,7 +864,7 @@
     {
       "cle": "sept",
       "nom": "Sept",
-      "groupe": "non jouable",
+      "groupe": "jouable",
       "role": "Compagne permanente (Mystérieuse amnésique)",
       "histoire": "Jeune fille énigmatique trouvée endormie dans un cocon de feuilles luminescentes et de racines anciennes au cœur du sanctuaire sous la Crypte des Racines. À son réveil, elle choisit le nom « Sept » d'après le chiffre VII gravé près d'elle.",
       "niveau": 1,
@@ -1221,7 +1221,7 @@
     {
       "cle": "jin",
       "nom": "Jin",
-      "groupe": "non jouable",
+      "groupe": "jouable",
       "role": "Routard & compagnon temporaire (Acte I)",
       "histoire": "Routard bourru, franc et têtu rencontré au Relais du Vieux Pont pendant un combat contre les gobelins de Gorn. Il s'inscrit à la Guilde avec le héros au rang E et devient son ami et rival amical.",
       "niveau": 1,

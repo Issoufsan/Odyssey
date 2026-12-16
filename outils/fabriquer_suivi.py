@@ -480,6 +480,8 @@ def fabriquer() -> None:
     modele = modele.replace("/*ROUTE*/", lire(Path(__file__).resolve().parent / "suivi_route.js"))   # Le script de la route du jeu.
     modele = modele.replace("/*ATELIER_CSS*/", lire(Path(__file__).resolve().parent / "suivi_atelier.css"))   # Les styles de l'Atelier.
     modele = modele.replace("/*ATELIER_JS*/", lire(Path(__file__).resolve().parent / "suivi_atelier.js"))     # Le script de l'Atelier.
+    modele = modele.replace("/*ELEMENTS_CSS*/", lire(Path(__file__).resolve().parent / "suivi_elements.css")) # Les styles des éléments.
+    modele = modele.replace("/*ELEMENTS_JS*/", lire(Path(__file__).resolve().parent / "suivi_elements.js"))   # Le script des éléments.
     page = modele.replace("/*DONNEES*/null", json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/"))
     (SORTIE / "index.html").write_text(animer(page), encoding="utf-8")   # (Avec les animations communes.)
     print("Site fabriqué :", SORTIE, "|", sum(len(v) for v in donnees["images"].values()), "images")

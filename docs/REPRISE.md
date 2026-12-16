@@ -1,5 +1,14 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **16/12 20 h 26** : ✅ **La page des éléments** : onglet Histoire du site Odyssey : les 7 éléments, leurs forces, leurs faiblesses, qui les a, et les éléments sans personnage jouable ; dans l'atelier, un menu « Groupe » pour passer quelqu'un en Jouables ; Sept et Jin sont jouables
+  **Ensuite** : étape 1 = fenêtre du Système (#55, choix B + C du 15/12, accord à demander) ; étape 2 = fenêtre de victoire B. Style des menus : couleurs NOIR, CASE, BORD... de fenetre_inventaire.gd ; comparer la photo du jeu et la maquette côte à côte
+
+- **16/12 20 h 26** : ✅ **Menus comme la maquette** : l'onglet Héros suit la maquette B (personnages entiers, cases arrondies, onglets au milieu, textes plus petits, touches en bas de la fiche) ; coffre et boutique dans le même style, le coffre en haut et le sac dessous ; X jette un objet (deux appuis, il est détruit) (en 🔍 : #52 #53 #54)
+  **Ensuite** : étape 1 = page des éléments (faite, à ranger)
+
+- **16/12 (/demarrer du soir)** : Gemini PRINCIPAL 94 % au début (remise 21/12 vers 16 h). Drive inchangé depuis le 09/12 10:30, aucun rapport de testeur. Rapport d'Issouf #52 à #55 ; ses 4 réponses dans DECISIONS.
+  **Attend Issouf** : accord pour la fenêtre du Système ; vérifier #52, #53, #54 ; ce qu'« agrandir » voulait dire ; l'élément de Lysa ; les 6 rêves ; la liste des versions.
+
 - **16/12 19 h 40** : ✅ **L'atelier : les objets, puis les autres personnages** : l'atelier du site a un onglet Objets : les 43 objets du jeu, leurs effets, leur image à choisir parmi 496 icônes, créer un nouvel objet ; tout part en une fois
 
 - **16/12 19 h 40** : ✅ **Nouveaux menus : sac, héros et équipe** : un seul onglet Héros (équipe, équipement de chacun, sac, fiche toujours à la même place) ; Lysa s'équipe ; F choisit le chef ; Force, Défense et Esprit expliquées ; l'Armure est retirée ; besace de 5 x 2 cases, les grands sacs défilent et se trient (T) ; numéro d'accès rapide dans la case ; coffres et boutiques en trois colonnes (en 🔍 : #33 #34 #29 #10)

@@ -2,6 +2,14 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **16/12 (20 h 15, dans le chat) — menus et atelier (Issouf)** :
+  - **Étape 1 « Menus comme la maquette » : accord donné.** Coffre : le coffre EN HAUT, le sac DESSOUS, la fiche à droite (#54, remplace le coffre à gauche).
+  - **Jeter un objet** (#53) : il est détruit pour le moment, avec une confirmation ; jamais un objet de quête.
+  - **Sept et Jin sont des compagnons jouables** : rangés dans « Jouables » de l'atelier, où l'on pourra changer quelqu'un de groupe.
+- **16/12 (19 h 22) — éléments (Issouf, site Odyssey)** :
+  - **Chapitre 1 : un seul élément par personnage.** Si un personnage en a plus, le jeu ne le montre pas : avoir plusieurs éléments est présenté au chapitre 2.
+  - **La page des éléments est à faire maintenant** (il en a besoin pour définir le jeu).
+  - Idée rangée : l'évolution des compagnons.
 - **16/12 (19 h 25, dans le chat) — réponses d'Issouf** :
   - **Nouveaux menus** : à coder directement, sans autre maquette.
   - **Lysa gagne de l'XP** (fenêtre de victoire).

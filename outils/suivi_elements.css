@@ -1,0 +1,231 @@
+/* Styles du bloc « Les éléments » dans l'onglet Histoire : préfixés par .elem pour isoler le module */
+.elem,
+.elem *,
+.elem *::before,
+.elem *::after {
+	box-sizing: border-box;
+	min-width: 0;
+}
+
+/* Conteneur principal en police lisible (jamais de police pixel pour les textes) */
+.elem {
+	container-type: inline-size;
+	font-family: "Inter", system-ui, -apple-system, sans-serif;
+	font-size: 16px;
+	line-height: 1.5;
+	color: var(--ink, #ece6d8);
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	margin-top: 8px;
+}
+
+/* Encadré des 4 lignes de règle */
+.elem-regle {
+	background: var(--case, #1c1726);
+	border: 1px solid var(--bord, #3d3350);
+	border-left: 4px solid var(--or, #d9b45c);
+	border-radius: 10px;
+	padding: 12px 16px;
+}
+
+.elem-regle-titre {
+	font-weight: 700;
+	color: var(--or2, #f2cc73);
+	margin: 0 0 6px;
+	font-size: 15px;
+}
+
+.elem-regle-liste {
+	margin: 0;
+	padding-left: 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	font-size: 15px;
+}
+
+/* Grille des cartes d'éléments, adaptative sur ordinateur et téléphone */
+.elem-grille {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 12px;
+}
+
+/* Carte individuelle d'un élément */
+.elem-carte {
+	background: var(--case, #1c1726);
+	border: 1px solid var(--bord, #3d3350);
+	border-radius: 10px;
+	padding: 14px 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+/* En-tête de carte avec pastille de couleur et nom de l'élément */
+.elem-carte-tete {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid var(--bord, #3d3350);
+}
+
+.elem-carte-nom {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 700;
+	color: #fff;
+}
+
+/* Pastille ronde colorée d'un élément */
+.elem-pastille {
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	flex: none;
+	border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.elem-pastille-petite {
+	width: 10px;
+	height: 10px;
+}
+
+/* Ligne d'information à l'intérieur d'une carte */
+.elem-ligne {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	font-size: 14px;
+}
+
+.elem-label {
+	color: var(--doux, #b9b0a0);
+	font-weight: 600;
+	font-size: 13px;
+}
+
+.elem-valeur {
+	color: var(--ink, #ece6d8);
+	overflow-wrap: anywhere;
+}
+
+.elem-vide {
+	color: var(--doux, #b9b0a0);
+	font-style: italic;
+}
+
+/* Liste de petits badges d'éléments (fort contre, faible contre, craint) */
+.elem-badges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.elem-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 9px;
+	border-radius: 999px;
+	background: var(--case2, #2a2036);
+	border: 1px solid var(--bord, #3d3350);
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--ink, #ece6d8);
+}
+
+/* Section du tableau récapitulatif des personnages jouables */
+.elem-bilan {
+	background: var(--case, #1c1726);
+	border: 1px solid var(--bord, #3d3350);
+	border-radius: 10px;
+	padding: 14px 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.elem-bilan-titre {
+	margin: 0;
+	font-size: 17px;
+	font-weight: 700;
+	color: var(--or2, #f2cc73);
+}
+
+.elem-tableau-wrap {
+	overflow-x: auto;
+}
+
+.elem-tableau {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 15px;
+	font-variant-numeric: tabular-nums;
+}
+
+.elem-tableau th,
+.elem-tableau td {
+	text-align: left;
+	padding: 8px 10px;
+	border-bottom: 1px solid var(--bord, #3d3350);
+	vertical-align: top;
+}
+
+.elem-tableau th {
+	color: var(--doux, #b9b0a0);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.elem-tableau tr:last-child td {
+	border-bottom: 0;
+}
+
+.elem-cell-elem {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.elem-compte {
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+/* Mise en évidence d'un trou (0 personnage jouable sur cet élément) */
+.elem-trou {
+	background: rgba(217, 180, 92, 0.08);
+}
+
+.elem-trou .elem-compte {
+	color: var(--or2, #f2cc73);
+}
+
+.elem-note-sans {
+	margin: 0;
+	font-size: 14px;
+	color: var(--doux, #b9b0a0);
+}
+
+/* Ajustements pour petits écrans (téléphone) */
+@container (max-width: 560px) {
+	.elem-grille {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.elem-carte {
+		padding: 12px 14px;
+	}
+	.elem-bilan {
+		padding: 12px 14px;
+	}
+	.elem-tableau th,
+	.elem-tableau td {
+		padding: 7px 6px;
+		font-size: 14px;
+	}
+}

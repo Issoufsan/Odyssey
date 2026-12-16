@@ -152,12 +152,12 @@
 > Numéros toujours de 1 à N, dans l'ordre où on les fait : ce sont les MÊMES sur le site et dans le chat. Une étape finie part dans « ÉTAPES TERMINÉES » et les autres avancent d'une place. Claude range seul, selon la priorité et ce qu'il recommande ; un déplacement d'Issouf passe toujours avant (14/12).
 > 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).
 
-1. ⬜ **Nouvelle fenêtre de victoire des combats** (idée d'Issouf, 16/12) : **choix B (16/12)**, une fiche par personnage avec portrait et barre d'XP, le butin en cases dessous. Décidé le 16/12 : Lysa gagne aussi de l'XP.
+1. ⬜ **Fenêtre du Système améliorée** (choix B + C du 15/12) : deux parties, lumière bleue, totaux en barres qui se remplissent, nouvelle couleur tous les 25 niveaux (confirmé le 15/12), le total garde le nom « Éléments ». Version provisoire, à revoir avant la v1.
+    - **Priorité haute** : ton rapport du 16/12 (#55) : elle ne ressemble pas encore à ton choix. [Jeu] [ajoutée 15/12]
+2. ⬜ **Nouvelle fenêtre de victoire des combats** (idée d'Issouf, 16/12) : **choix B (16/12)**, une fiche par personnage avec portrait et barre d'XP, le butin en cases dessous. Décidé le 16/12 : Lysa gagne aussi de l'XP.
     - **Priorité moyenne** : tu la vois à chaque combat gagné ; ton choix est fait, il reste à la coder. [Jeu] [ajoutée 16/12]
-2. ⬜ **Combat stratégique, la suite** : combos d'éléments (Eau puis Foudre...), attaque à deux selon le lien avec Lysa, un rôle pour chaque personnage. Une idée à la fois, au bac à sable.
+3. ⬜ **Combat stratégique, la suite** : combos d'éléments (Eau puis Foudre...), attaque à deux selon le lien avec Lysa, un rôle pour chaque personnage. Une idée à la fois, au bac à sable.
     - **Priorité moyenne** : tu aimes ces idées, mais elles ont besoin du combat à deux. [Jeu] [ajoutée 15/12]
-3. ⬜ **Fenêtre du Système améliorée** (choix B + C du 15/12) : deux parties, lumière bleue, totaux en barres qui se remplissent, nouvelle couleur tous les 25 niveaux (confirmé le 15/12), le total garde le nom « Éléments ». Version provisoire, à revoir avant la v1.
-    - **Priorité moyenne** : choisie, mais elle changera encore. [Jeu] [ajoutée 15/12]
 4. ⬜ **Page « Qui fait quoi »** (site Odyssey, demande du 14/12) : un tableau où Issouf choisit qui fait chaque sorte de tâche (Gemini, Haiku, Sonnet, Opus), avec un remplaçant si Gemini n'a plus de quota, et ce que chaque tâche a coûté. Claude suit ce tableau sans qu'on le lui redise. Exemple : le document de l'histoire sur le Drive = Gemini écrit, l'agent secrétaire (Haiku) le met dans le Drive. Maquettes d'abord.
     - **Priorité haute** : tu sais toujours quel modèle travaille, et les petites demandes n'utilisent pas Opus pour rien. [Sites] [ajoutée 14/12]
 5. ⬜ **Terminal : « dieu » devient « god »**, avec des options (ex. immortel, mais sans la force infinie) ; demande d'Issouf du 14/12 (#8). Le héros d'essai des bacs à sable de combat reprend alors la force de son vrai niveau (aujourd'hui : niveau 5, pour tester vite).
@@ -180,8 +180,8 @@
     - **Priorité moyenne** : les images sont choisies, il reste à les poser. [Jeu] [v0.2]
 14. ⬜ **Le héros peut s'asseoir** (touche Ctrl) : une fois assis, des touches et des options se débloquent (Issouf les détaillera, il développe l'idée plus tard). Lysa s'assoit avec lui ; sièges avec E : idée de Claude, à confirmer. Images : 139 habits sur 154 existent assis (manquent capes, ceintures, écharpe de taille, collier, les deux gilets, la jupe droite ; épée en main à vérifier).
     - **Priorité moyenne** : demandé pour après la v0.1 ; presque toutes les images existent. [Jeu] [v0.2] [ajoutée 16/12]
-15. ⬜ **Ouvrir le site des testeurs à tous** : Issouf l'essaie d'abord avec son compte testeur (`EQUIPE.bat`), puis annonce (NOUVEAUTES.txt + version stable). Essai fait par Issouf (dit le 16/12) ; le site est déjà chez tous les testeurs, il ne manque que l'annonce, à faire à la fin de leur pause.
-    - **Priorité moyenne** : attend ton essai avec le compte testeur. [Orga]
+15. ⬜ **Ouvrir le site des testeurs à tous** : écrire aux testeurs que leur page (`EQUIPE.bat` : leurs tâches, leurs rapports, les réponses) existe et comment l'ouvrir. La page marche et elle est déjà chez eux ; il ne reste que ce message, à envoyer à la fin de leur pause. Rien à faire pour Issouf.
+    - **Priorité basse** : attend la fin de la pause des testeurs. [Orga]
 16. ⬜ **Forêts denses du CH1** : maquettes sur le site des choix (zones et objets, légendes CH1 / H1).
     - **Priorité basse** : sert au chapitre 1, donc à une version suivante. [Jeu] [v0.3]
 17. ⬜ **Réunir la branche de travail et la branche principale** (fusion dans `main`).
@@ -192,6 +192,8 @@
 
 ## ✅ ÉTAPES TERMINÉES (la plus récente en haut)
 
+- ✅ **La page des éléments** (16/12) : onglet Histoire du site Odyssey : les 7 éléments, leurs forces, leurs faiblesses, qui les a, et les éléments sans personnage jouable ; dans l'atelier, un menu « Groupe » pour passer quelqu'un en Jouables ; Sept et Jin sont jouables [à tester]
+- ✅ **Menus comme la maquette** (16/12) : l'onglet Héros suit la maquette B (personnages entiers, cases arrondies, onglets au milieu, textes plus petits, touches en bas de la fiche) ; coffre et boutique dans le même style, le coffre en haut et le sac dessous ; X jette un objet (deux appuis, il est détruit) [à tester]
 - ✅ **L'atelier : les objets, puis les autres personnages** (16/12) : l'atelier du site a un onglet Objets : les 43 objets du jeu, leurs effets, leur image à choisir parmi 496 icônes, créer un nouvel objet ; tout part en une fois [à tester]
 - ✅ **Nouveaux menus : sac, héros et équipe** (16/12) : un seul onglet Héros (équipe, équipement de chacun, sac, fiche toujours à la même place) ; Lysa s'équipe ; F choisit le chef ; Force, Défense et Esprit expliquées ; l'Armure est retirée ; besace de 5 x 2 cases, les grands sacs défilent et se trient (T) ; numéro d'accès rapide dans la case ; coffres et boutiques en trois colonnes [à tester]
 - ✅ **Objets en combat, touche Tab** (16/12) : Tab ouvre et referme les objets ; l'image de chaque potion, la vie gagnée en vert et les PM ; à deux, Q et D changent qui reçoit la potion ; la liste s'ouvre même sans potion ; le gobelin et l'araignée ne marchent plus sur place à l'arrêt [à tester]
@@ -255,7 +257,7 @@
 
 
 ## 💡 IDÉES (pas encore décidées)
-- 💡 **Les éléments sur la page Histoire du site** (Issouf, 16/12) : les 7 éléments classés et expliqués (forces, faiblesses, qui les maîtrise), pour décider de leur répartition. Règle : un élément = commun, deux = rare (haut rang), trois = très rare (rang S ou Nation). [Sites]
+- 💡 **Évolution des compagnons** (Issouf, 16/12) : à un moment de l'histoire, un compagnon évolue pour une cause (un peu comme dans Pokémon) : il devient plus fort, sans forcément changer d'aspect. Claude ou Gemini proposera des idées. [Jeu]
 - **[Sites] Étapes à décider** : un bouton pour séparer celles du jeu et celles du site (Issouf, 16/12).
 - **[Sites] « Changements enregistrés »** (route du jeu) : la liste prend trop de place et ne se plie pas quand il y en a beaucoup (Issouf, 16/12).
 - **Une compétence débloquée tous les 25 niveaux** (Issouf, 15/12, idée vague, pour plus tard) : à chaque nouvelle couleur de la fenêtre du Système, le héros gagne une compétence. [Jeu] [ajoutée 15/12]

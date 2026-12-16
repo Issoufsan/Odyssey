@@ -212,6 +212,11 @@ static func _etape_actuelle(id: String) -> Dictionary:
 	return liste[i] if i >= 0 and i < liste.size() else {}
 
 
+# Vrai si une quête en cours attend cet objet (il ne se jette pas).
+static func demande(objet: String) -> bool:
+	return DonneesQuetes.QUETES.keys().any(func(id): return _etape_actuelle(id).get("donner", "") == objet)
+
+
 # Ce que dit un villageois à cause d'une quête (commencer, finir une étape...), ou un tableau vide.
 static func paroles(nom: String) -> Array:
 	for id in DonneesQuetes.QUETES:                              # Chaque quête...

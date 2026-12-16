@@ -194,3 +194,49 @@ func test_grand_sac_defile_et_se_trie() -> void:
 	_action(f, "trier")
 	egal([0, 1, 2, 3].map(func(i): return Sac.contenu.pile_a(i)), [{"id": "potion_soin", "n": 2}, {"id": "pomme", "n": 99}, {"id": "pomme", "n": 21}, {"id": "livre_guilde", "n": 1}], "T ne trie pas le sac")
 	_finir(f)
+
+
+# #53 : X jette la pile choisie, seulement au 2e appui ; jamais un objet important, ni celui qu'une quête attend.
+func test_jeter() -> void:
+	var f: FenetreInventaire = await _ouvrir(["pomme", "insigne_gorn", "gateau"])
+	f.curseur = [B, _case("pomme")]
+	_action(f, "jeter")
+	egal(Sac.compter("pomme"), 1, "Un seul appui sur X jette déjà l'objet")
+	verifier("détruit" in f.message.text, "Le jeu ne prévient pas que l'objet sera détruit")
+	f._dire("")                                                  # Le message est passé : il faut redemander.
+	_action(f, "jeter")
+	egal(Sac.compter("pomme"), 1, "Une vieille demande suffit pour jeter")
+	_action(f, "jeter")
+	egal(Sac.compter("pomme"), 0, "Deux appuis sur X ne jettent pas l'objet")
+	f.curseur = [B, _case("insigne_gorn")]
+	for i in 2:
+		_action(f, "jeter")
+	egal(Sac.compter("insigne_gorn"), 1, "Un objet important a été jeté")
+	var quetes: Dictionary = Quetes.etats.duplicate(true)        # Une quête attend le gâteau.
+	for id in DonneesQuetes.QUETES:
+		for k in DonneesQuetes.QUETES[id]["etapes"].size():
+			if DonneesQuetes.QUETES[id]["etapes"][k].get("donner", "") == "gateau":
+				Quetes.etats[id] = {"etape": k, "terminee": false}
+	verifier(Quetes.demande("gateau"), "La quête du gâteau ne le demande pas")
+	f.curseur = [B, _case("gateau")]
+	for i in 2:
+		_action(f, "jeter")
+	egal(Sac.compter("gateau"), 1, "Le gâteau de la quête a été jeté")
+	Quetes.etats = quetes
+	_finir(f)
+
+
+# #52 : comme la maquette B : onglets au milieu, les 5 cases aussi larges que la fiche, les emplacements plus hauts que les cases du sac.
+func test_comme_la_maquette() -> void:
+	var f: FenetreInventaire = await _ouvrir(["armure_cuir"])
+	var bande: Control = f.get_node("BandeOnglets")
+	proche(bande.get_global_rect().get_center().x, f.cadre.get_global_rect().get_center().x, "Les onglets ne sont pas au milieu")
+	proche(f.cases_sac[4].get_global_rect().end.x, f.bulle.get_global_rect().end.x, "La fiche n'est pas aussi large que les 5 cases")
+	proche(f.cases_sac[0].get_global_rect().position.x, f.bulle.get_global_rect().position.x, "La fiche n'est pas alignée avec les cases")
+	verifier(f.cases_equip[0].size.y > f.cases_sac[0].size.y, "Les emplacements ne remplissent pas la hauteur")
+	_finir(f)
+
+
+# Vrai à 1 pixel près.
+func proche(a: float, b: float, texte: String) -> void:
+	verifier(absf(a - b) <= 1.0, "%s (%s et %s)" % [texte, a, b])

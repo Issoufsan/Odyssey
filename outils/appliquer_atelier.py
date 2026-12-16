@@ -10,9 +10,10 @@ from pathlib import Path                                                 # Pour 
 RACINE = Path(__file__).resolve().parent.parent                          # Dossier racine du projet Odyssey.
 ATELIER = RACINE / "outils" / "odyssey_donnees" / "atelier.json"         # Fichier officiel des données de l'Atelier.
 CHAMPS_PERSO = {                                                         # Champs modifiables autorisés sur un personnage.
-    "nom", "histoire", "element", "pv", "pm",
+    "nom", "groupe", "histoire", "element", "pv", "pm",
     "force", "defense", "esprit", "resistance", "vitesse",
 }
+GROUPES_PERSO = {"jouable", "non jouable", "monstre"}                    # Valeurs autorisées pour le champ groupe.
 CHIFFRES_HEROS = {                                                       # Statistiques chiffrées du héros, interdites à la modification.
     "niveau", "pv", "pm", "force", "defense",
     "esprit", "resistance", "vitesse",
@@ -68,11 +69,14 @@ def appliquer_op(donnees: dict, op: dict, bilan: dict) -> None:
         if not perso:                                                    # Refuse si la clé de personnage n'existe pas.
             bilan["refuses"].append(f"{dit} → refusé : clé inconnue « {cle} »")  # Signale la clé inconnue.
             return                                                       # Arrête le traitement de cette opération.
-        if cle == "heros" and champ in CHIFFRES_HEROS:                   # Refuse toute modification des chiffres du héros.
-            bilan["refuses"].append(f"{dit} → refusé : chiffres du héros protégés (« {champ} »)")  # Signale le refus.
+        if cle == "heros" and (champ in CHIFFRES_HEROS or champ == "groupe"):  # Refuse toute modification des chiffres ou du groupe du héros.
+            bilan["refuses"].append(f"{dit} → refusé : champ du héros protégé (« {champ} »)")  # Signale le refus.
             return                                                       # Arrête le traitement de cette opération.
         if champ not in CHAMPS_PERSO:                                    # Refuse si le champ n'est pas autorisé.
             bilan["refuses"].append(f"{dit} → refusé : champ inconnu « {champ} »")  # Signale le champ inconnu.
+            return                                                       # Arrête le traitement de cette opération.
+        if champ == "groupe" and op.get("apres") not in GROUPES_PERSO:    # Refuse toute valeur de groupe hors des trois permises.
+            bilan["refuses"].append(f"{dit} → refusé : groupe invalide « {op.get('apres')} »")  # Signale la valeur interdite.
             return                                                       # Arrête le traitement de cette opération.
         actuel = perso.get(champ)                                        # Lit la valeur actuelle dans le JSON.
         if actuel != op.get("avant"):                                    # Vérifie si la valeur actuelle diffère de « avant ».

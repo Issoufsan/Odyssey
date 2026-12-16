@@ -185,6 +185,7 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 @media(max-width:800px){.deux{grid-template-columns:minmax(0,1fr)}.echelle{grid-template-columns:repeat(2,minmax(0,1fr))}.marche{border-radius:8px;border-bottom:1px solid var(--bord);min-height:0!important}.detail{border-radius:10px;margin-top:10px}}
 @media(max-width:600px){body{font-size:17px}.haut{padding:10px 12px}nav{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px}nav a{flex:none}.persos{grid-template-columns:minmax(0,1fr)}.journal li{grid-template-columns:minmax(0,1fr);gap:0}}
 /*ATELIER_CSS*/
+/*ELEMENTS_CSS*/
 </style>
 </head>
 <body>
@@ -264,6 +265,7 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 <p class="lecture">Change ce que tu veux, puis envoie tout en une fois : Claude l'applique à sa prochaine séance.</p>
 <div id="atelier"></div>
 <div class="notes" data-notes="atelier"></div>
+<details class="pli" id="h-elements" open style="margin-top:28px"><summary><h3>Les éléments</h3></summary><div id="elements"></div></details>
 <details class="pli" id="h-persos" style="margin-top:28px"><summary><h3>Personnages de la bible</h3></summary>
 <p class="lecture">Chaque personnage de la bible. Commente ce que tu veux : Claude le lit à la séance suivante.</p>
 <div id="persos"></div></details>
@@ -404,6 +406,9 @@ let base = null;   // La base du site (elle arrive après).
 const indispo = 'Enregistrement indisponible ici : écris-le dans la feuille de route.';
 /*ROUTE*/
 /*ATELIER_JS*/
+/*ELEMENTS_JS*/
+// Montage du bloc « Les éléments » dans l'onglet Histoire.
+if (typeof monterElements === 'function') monterElements(document.getElementById('elements'), D.atelier);
 // Montage de l'Atelier du jeu et branchement de son envoi vers la base.
 const apiAtelier = typeof monterAtelier === 'function' ? monterAtelier(document.getElementById('atelier'), D.atelier, {
   envoyer: ops => {

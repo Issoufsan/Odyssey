@@ -169,11 +169,12 @@ func test_clavier_curseur() -> void:
 	egal(f.curseur, [H, 0], "Le curseur commence en haut à gauche du coffre")
 	f.deplacer_curseur(Vector2i.DOWN)
 	egal(f.curseur, [H, 5], "Bas : la rangée suivante du coffre (5 cases par rangée)")
-	for i in 5:
-		f.deplacer_curseur(Vector2i.RIGHT)
-	egal(f.curseur, [B, 5], "5 fois droite : on arrive dans le sac, à la même hauteur")
-	f.deplacer_curseur(Vector2i.LEFT)
-	egal(f.curseur, [H, 9], "Gauche : on revient au bord droit du coffre")
+	f.curseur = [H, f.inv(H).taille() - 3]
+	f.deplacer_curseur(Vector2i.DOWN)
+	egal(f.curseur, [B, 2], "Bas depuis la dernière rangée du coffre : le sac, même colonne")
+	f.deplacer_curseur(Vector2i.UP)
+	egal(f.curseur, [H, f.inv(H).taille() - 3], "Haut depuis le sac : on revient dans le coffre")
+	verifier(f.titre_haut.get_global_rect().end.y < f.titre_sac.get_global_rect().position.y, "Le coffre doit être au-dessus du sac (#54)")
 	f.curseur = [H, 0]
 	var e := InputEventAction.new()
 	e.action = "interagir"
@@ -243,7 +244,7 @@ func test_utiliser_une_potion() -> void:
 	f.utiliser(B, 0)
 	egal(Sac.compter("potion_soin"), 2, "En pleine forme, la potion ne doit pas être bue")
 	await arbre().process_frame
-	verifier(not f.bulle.get_global_rect().intersects(f.message.get_global_rect()), "Rapport du 08/12 : la fiche de l'objet cache le message « pleine forme »")
+	verifier(f.message.is_visible_in_tree() and not f.defile_fiche.get_global_rect().intersects(f.message.get_global_rect()), "Rapport du 08/12 : la fiche de l'objet cache le message « pleine forme »")
 	EtatHeros.pv = 30
 	f.utiliser(B, 0)
 	egal(EtatHeros.pv, 50, "La potion doit rendre 20 PV")
@@ -275,7 +276,7 @@ func test_taille_du_texte() -> void:
 	Reglages.changer_taille_texte("tres_grand")
 	await arbre().process_frame
 	await arbre().process_frame
-	egal(f.message.get_theme_font_size("font_size"), Reglages.police(8), "L'aide ne suit pas la taille du texte")
+	egal(f.message.get_theme_font_size("font_size"), Reglages.police(7), "L'aide ne suit pas la taille du texte")
 	var ecran := f.get_viewport().get_visible_rect()
 	var r := f.cadre.get_global_transform() * Rect2(Vector2.ZERO, f.cadre.size)
 	verifier(ecran.encloses(r), "En « très grand », la fenêtre dépasse de l'écran : %s" % r)

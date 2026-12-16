@@ -2,6 +2,14 @@
 
 > Écris ici tes ressentis et bugs (images dans `rapports_medias/issouf/`). Claude répond dessous (→).
 
+- 💬 Ressenti **menu** (🔴, v0.1.18 (mise à jour 114)) *(ton rapport du site, 16/12 20:04)* <!-- site:mon-rapport-1797447880945 -->
+  - *Texte* : Ne ressemble pas du tout aux maquettes, sur tout le jeu. Je ne peux pas agrandir, jeter d'objets. 
+    Tu as changé l'ordre d'affichage des coffres et du sac. 
+    La fenêtre du Système n'est pas faite comme demandé.
+  - ![capture_1797447400369.png](/_blob/eebbab577c7470beef9236411d552e58)
+  - ![capture_1797447715455.png](/_blob/9cf16813f31bbc9dc686687b4efef81a)
+  → #52 (onglet Héros différent de la maquette B), #53 (jeter ou agrandir), #54 (ordre coffre et sac), #55 (fenêtre du Système). Tu as raison pour #52 : la disposition est la bonne, mais pas les tailles, les cases ni les couleurs. #55 n'était pas encore commencée. **Fait le 16/12 au soir** : #52 (comme la maquette B), #53 (X jette, deux appuis, l'objet est détruit), #54 (coffre en haut, sac dessous). À vérifier par toi. #55 est l'étape 1.
+
 - 💬 Ressenti **GOBELIN** (🟢, v0.1.16 (mise à jour 112)) *(ton rapport du site, 16/12 18:07)* <!-- site:mon-rapport-1797440843349 -->
   - *Ce que j'ai vu* : Pourquoi le gobelin fait-il des mouvements à l'arrêt ? On dirait qu'il marche dans le vide.
   → #51. Cause trouvée : à l'arrêt, le jeu montre une image de sa marche (jambes écartées) une fois sur quatre. Il restera immobile. Correction prévue avec l'étape 1.

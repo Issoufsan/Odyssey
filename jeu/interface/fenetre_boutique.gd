@@ -126,7 +126,7 @@ func _maj() -> void:
 func _dire(texte: String) -> void:
 	super(texte)                                                 # Comme le sac...
 	if texte == "":                                              # ... mais l'aide de la boutique.
-		message.text = "Clic / E : acheter (à gauche) ou vendre (ton sac) · Maj : toute une pile · Échap : fermer"
+		message.text = "E : %s · Maj+E : toute la pile\nÉchap : fermer" % ("acheter" if curseur[0] == HAUT else "vendre")
 
 
 # Un refus : le message en rouge clair, et un petit son.

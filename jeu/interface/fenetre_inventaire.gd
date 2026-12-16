@@ -8,12 +8,13 @@
 #   │ libre  │ [ ]            [ ] │ ┌ la fiche ────┐ │   <- la fiche de l'objet choisi : toujours à la même place
 #   │        │ Force Défense Espr.│ └──────────────┘ │
 #   └────────┴────────────────────┴──────────────────┘
-# UN COFFRE (ou « donner à », ou une boutique) : le coffre à gauche, le sac au milieu, la fiche à droite. Rien n'est jamais caché.
+# UN COFFRE (ou « donner à », ou une boutique) : le coffre EN HAUT, le sac DESSOUS, la fiche à droite (#54). Rien n'est jamais caché.
+# Les touches (et les petits messages) sont en bas de la fiche, comme sur la maquette.
 #
 # SOURIS : clic = prendre / poser TOUTE la pile (elle suit la souris) ; on peut aussi la GLISSER-DÉPOSER ;
 #          Maj+clic = la ranger d'un coup dans l'autre grille ; clic droit = lire un livre / utiliser ; molette = défiler.
 # CLAVIER / MANETTE : flèches = le curseur (cadre doré) ; E (A) = prendre / poser ; Maj+E (X+A) = ranger d'un coup ;
-#          Espace (Y) = lire / utiliser / équiper ; 1 à 4 = accès rapide ; T = trier ; F = choisir le chef ; Échap, Retour ou I (B) = fermer.
+#          Espace (Y) = lire / utiliser / équiper ; 1 à 4 = accès rapide ; T = trier ; X = jeter (deux fois) ; F = choisir le chef ; Échap, Retour ou I (B) = fermer.
 # La fiche, dans cet ordre : NOM (et « 12/99 »), PRIX (en boutique), EFFETS, COMPARAISON, DESCRIPTION. Le jeu est EN PAUSE pendant que la fenêtre est ouverte.
 
 class_name FenetreInventaire  # Utilisable partout sous le nom « FenetreInventaire ».
@@ -21,20 +22,28 @@ extends CanvasLayer           # Une couche d'interface, au-dessus du jeu.
 
 signal ferme  # Envoyé quand la fenêtre se ferme.
 
+const LIGNES_AIDE := 2                 # Les lignes gardées en bas de la fiche pour les touches et les messages.
 const COLONNES := 5                    # 5 cases par rangée (choix du 16/12).
 const TAILLE_CASE := 38                # Une case : 38 x 38 pixels (l'icône fait 32).
-const RANGEES_VUES := 3                # Onglet Héros : 3 rangées du sac visibles au plus, le reste défile.
-const RANGEES_VUES_COFFRE := 6         # Coffre, boutique, cadeau : 6 rangées visibles au plus.
+const RANGEES_VUES := 3                # 3 rangées du sac visibles au plus, le reste défile.
+const RANGEES_VUES_COFFRE := 6         # Coffre et sac ensemble : 6 rangées visibles au plus.
 const HAUTEUR_HEROS := 290             # La hauteur des trois colonnes de l'onglet Héros (tout l'écran, sans la bande).
-const LARGEUR_FICHE := 240             # La largeur de la fiche de l'objet (toujours la même).
-const LARGEUR_PLACE := 146             # La place du personnage, entre ses emplacements.
-const ECART := 3                       # L'espace entre deux cases.
+const LARGEUR_FICHE := 206             # La largeur de la fiche de l'objet : celle des 5 cases (onglet Héros).
+const LARGEUR_EMPLACEMENT := 48        # La largeur d'un emplacement (Tête, Arme...) : plus large que les cases du sac.
+const LARGEUR_PLACE := 176             # La place du personnage, entre ses emplacements.
+const ECART := 4                       # L'espace entre deux cases.
 const OR := Color(0.95, 0.8, 0.45)     # La couleur dorée des titres.
+const NOIR := Color("120f1a")          # Les couleurs de la maquette (16/12) : le fond du menu,
+const CASE := Color("1c1726")          #   le fond des cases, des cartes et des plaques (violet sombre),
+const BORD := Color("3d3350")          #   leur bord,
+const CASE_VIVE := Color("251d33")     #   le fond de la personne montrée,
+const PALE := Color("9a90ac")          #   et le texte pâle (emplacements vides, place libre).
 const HAUT := "haut"                   # La grille du haut (coffre, bibliothèque).
 const BAS := "sac"                     # La grille du bas (le sac).
 const EQUIP := "equip"                 # Les 8 emplacements de la personne choisie (onglet Héros) : 0-3 à gauche, 4-7 à droite.
 const EQUIPE := "equipe"               # Les personnes de l'équipe, dans la colonne de gauche.
 const POINTS := "points"               # Les 3 plaques : Force, Défense, Esprit.
+const CENTRE_CORPS := 13               # Du milieu du corps dessiné au point d'ancrage du personnage, en pixels.
 const ECHELLE_HEROS := 3               # La personne dessinée entre ses emplacements : 3 fois sa taille.
 const VERT := Color(0.62, 0.92, 0.55)  # Ce qui monte, les effets.
 const ROUGE := Color(1.0, 0.55, 0.45)  # Ce qui baisse.
@@ -53,6 +62,7 @@ var case_appui := ["", -1]             # La case où le bouton a été appuyé.
 var lecture_ouverte := false           # Vrai pendant qu'on lit un livre.
 var _souris := false                   # Vrai si la souris a bougé en dernier (sinon : clavier).
 var _pause_avant := false              # Le jeu était-il déjà en pause avant l'ouverture ?
+var _a_jeter := ["", -1, ""]           # La pile qu'on a demandé de jeter (grille, case, objet) : il faut appuyer une 2e fois.
 var _message_restant := 0.0            # Secondes avant que le petit message redevienne l'aide.
 
 var fond: ColorRect                    # Le voile sombre derrière la fenêtre.
@@ -63,7 +73,7 @@ var titre_sac: Label                   # « Sac ».
 var texte_pieces: Label                # Le nombre de pièces.
 var icone_pieces: TextureRect          # La petite pièce.
 var grille_sac: GridContainer          # Les cases du sac.
-var message: Label                     # L'aide, ou un petit message (« Tu es déjà en pleine forme »).
+var message: Label                     # En bas de la fiche : les touches, ou un petit message (« Tu es déjà en pleine forme »).
 var bulle: PanelContainer              # La fiche de l'objet choisi (toujours à la même place, 16/12 : elle ne cache plus rien).
 var defile_fiche: ScrollContainer      # La fiche défile (molette) si son texte est trop long : elle ne change jamais de taille.
 var bulle_contenu: VBoxContainer       # Tout ce qu'elle dit (caché quand la case est vide).
@@ -101,7 +111,6 @@ var ligne_points: HBoxContainer        # Les 3 plaques, sous elle.
 var colonne_gauche: VBoxContainer      # Tête, Corps, Jambes, Pieds.
 var colonne_droite: VBoxContainer      # Arme, Main gauche, Bague, Collier.
 var apercu: Apparence                  # Le héros dessiné (le même dessin qu'en jeu).
-var titre_heros: Label                 # « Héros · Niveau 1 ».
 # MODE « DONNER » (rapport du 08/12 : pour offrir un objet, on doit voir son image et sa fiche, pas une liste de mots) :
 var sur_cadeau := Callable()           # Appelée avec l'identifiant de l'objet choisi ("" = annulé). Vide = fenêtre normale.
 var pour_qui := ""                     # À qui on donne (« Lysa »), pour le titre.
@@ -154,31 +163,29 @@ func _ready() -> void:
 	fond.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(fond)
 	cadre = PanelContainer.new()                                 # La fenêtre : fond sombre, bord doré (comme les dialogues).
-	cadre.add_theme_stylebox_override("panel", _style(Color(0.07, 0.06, 0.1, 0.95), OR.darkened(0.15), 2, 10))
+	cadre.add_theme_stylebox_override("panel", _style(Color(NOIR, 0.97), OR.darkened(0.1), 2, 9))
 	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(cadre)
-	var tout := VBoxContainer.new()                              # Les colonnes, puis la ligne d'aide dessous.
-	tout.add_theme_constant_override("separation", 2)
-	tout.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cadre.add_child(tout)
 	var rangee := HBoxContainer.new()                            # Les colonnes, côte à côte.
 	rangee.add_theme_constant_override("separation", 10)
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tout.add_child(rangee)
+	cadre.add_child(rangee)
 	if avec_equipement():                                        # Onglet Héros : l'équipe, puis la personne et ses 8 emplacements.
 		_construire_equipe()
 		rangee.add_child(colonne_equipe)
 		_construire_panneau_heros()
 		rangee.add_child(panneau_heros)
-	var colonne_haut := _colonne()                               # Le coffre (ou le stock d'une boutique).
-	rangee.add_child(colonne_haut)
+	var colonne := _colonne()                                    # Le coffre en haut, le sac dessous.
+	rangee.add_child(colonne)
+	var colonne_haut := VBoxContainer.new()                      # Le coffre (ou le stock d'une boutique).
+	colonne_haut.add_theme_constant_override("separation", 5)
+	colonne_haut.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	colonne.add_child(colonne_haut)
 	titre_haut = _label(OR)                                      # Son titre...
 	colonne_haut.add_child(titre_haut)
 	grille_haut = _grille()                                      # ... et ses cases.
 	defile_haut = _defilement(grille_haut)
 	colonne_haut.add_child(defile_haut)
-	var colonne := _colonne()                                    # Le sac.
-	rangee.add_child(colonne)
 	var ligne := HBoxContainer.new()                             # « Sac » ... « T : trier » et les pièces à droite.
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	colonne.add_child(ligne)
@@ -204,9 +211,6 @@ func _ready() -> void:
 		colonne.add_child(bulle)
 	else:                                                        #   ou à droite (coffre, boutique, cadeau).
 		rangee.add_child(bulle)
-	message = _label(Color(0.85, 0.82, 0.75))                    # L'aide (tout en bas, sur toute la largeur).
-	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tout.add_child(message)
 	_construire_main()                                           # La pile tenue.
 	_construire_page()                                           # Le livre ouvert.
 	_creer_cases()                                               # Les cases des deux grilles.
@@ -253,7 +257,7 @@ func _construire_equipe() -> void:
 	colonne_equipe = _colonne()
 	var titre := _label(OR)
 	titre.text = "Équipe"
-	titre.add_theme_font_size_override("font_size", Reglages.police(11))
+	titre.add_theme_font_size_override("font_size", Reglages.police(8))
 	colonne_equipe.add_child(titre)
 	for qui in _personnes():                                     # Le héros, puis ses compagnons.
 		var carte := CarteMembre.new(qui)
@@ -262,9 +266,9 @@ func _construire_equipe() -> void:
 		cartes_equipe.append(carte)
 	for i in range(cartes_equipe.size(), Equipe.TAILLE):         # Les places encore libres.
 		colonne_equipe.add_child(CarteMembre.new("", true))
-	var aide := _label(Color(0.7, 0.66, 0.6))
-	aide.text = "★ : le chef\nF : choisir le chef"
-	aide.add_theme_font_size_override("font_size", Reglages.police(7))
+	var aide := _label(PALE)
+	aide.text = "★ : le chef\nF : choisir le chef\nTab : fermer"
+	aide.add_theme_font_size_override("font_size", Reglages.police(6))
 	aide.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END   # (tout en bas)
 	colonne_equipe.add_child(aide)
 
@@ -272,8 +276,6 @@ func _construire_equipe() -> void:
 # Le panneau de la personne : 4 emplacements à gauche, elle au milieu, 4 à droite, les 3 plaques dessous.
 func _construire_panneau_heros() -> void:
 	panneau_heros = _colonne()
-	titre_heros = _label(OR)                                     # « Héros · Niveau 1 ».
-	panneau_heros.add_child(titre_heros)
 	var ligne := HBoxContainer.new()                             # [4 cases] [la personne] [4 cases]
 	ligne.add_theme_constant_override("separation", 5)
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -283,7 +285,7 @@ func _construire_panneau_heros() -> void:
 	ligne.add_child(colonne_gauche)
 	place_heros = Panel.new()                                    # La place de la personne : un fond sombre.
 	place_heros.custom_minimum_size.x = LARGEUR_PLACE
-	place_heros.add_theme_stylebox_override("panel", _style(Color(0.12, 0.1, 0.14), Color(0.3, 0.25, 0.2), 1, 0))
+	place_heros.add_theme_stylebox_override("panel", _style(CASE, BORD, 1, 0))
 	place_heros.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	place_heros.clip_contents = true                             # (le dessin ne déborde pas)
 	place_heros.resized.connect(_placer_apercu)
@@ -311,10 +313,10 @@ func _dessiner_personne() -> void:
 	_placer_apercu()
 
 
-# Les pieds en bas de la place, au milieu.
+# La personne au milieu de sa place (son corps va de 46 pixels au-dessus de son centre à 16 dessous).
 func _placer_apercu() -> void:
 	if apercu:
-		apercu.position = Vector2(place_heros.size.x / 2.0, place_heros.size.y - 14 - 16 * ECHELLE_HEROS).floor()
+		apercu.position = Vector2(place_heros.size.x / 2.0, place_heros.size.y / 2.0 + CENTRE_CORPS * ECHELLE_HEROS).floor()
 
 
 # Le dessin d'une personne de l'équipe, immobile, de face ("" = le héros, avec ce qu'il porte).
@@ -384,8 +386,7 @@ func _regler_defilement(d: ScrollContainer, nombre: int, vues: int) -> void:
 # Une colonne vide de 4 emplacements (les cases sont créées par _creer_cases).
 func _colonne_emplacements() -> VBoxContainer:
 	var c := VBoxContainer.new()
-	c.alignment = BoxContainer.ALIGNMENT_CENTER
-	c.add_theme_constant_override("separation", 9)
+	c.add_theme_constant_override("separation", 5)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return c
 
@@ -410,9 +411,12 @@ func _style(fond_couleur: Color, bord: Color, epaisseur: int, marge: int) -> Sty
 # Le cadre d'une carte ou d'une plaque : bord doré si elle est montrée, plus vif si le curseur est dessus.
 static func style_carte(montree: bool, choisie: bool) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.2, 0.16, 0.24) if montree else Color(0.12, 0.1, 0.14)
-	s.border_color = Color(0.98, 0.82, 0.4) if choisie else (OR.darkened(0.35) if montree else Color(0.36, 0.3, 0.24))
-	s.set_border_width_all(2)                                    # (toujours 2 : rien ne bouge quand on la choisit)
+	s.bg_color = CASE_VIVE if montree else CASE
+	s.border_color = Color(0.98, 0.82, 0.4) if choisie else (OR.darkened(0.25) if montree else BORD)
+	if choisie:                                                  # Une petite lueur dorée autour.
+		s.shadow_color = Color(OR, 0.25)
+		s.shadow_size = 3
+	s.set_border_width_all(1)                                    # (toujours 1 : rien ne bouge quand on la choisit)
 	s.set_corner_radius_all(4)
 	s.set_content_margin_all(4)
 	return s
@@ -447,6 +451,8 @@ func _creer_cases() -> void:
 		for i in Equipement.EMPLACEMENTS.size():
 			var c := CaseDessinee.new()
 			c.nom_vide = Equipement.NOMS[Equipement.EMPLACEMENTS[i]]
+			c.custom_minimum_size.x = LARGEUR_EMPLACEMENT        #   (plus grands que les cases du sac : ils remplissent la hauteur)
+			c.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			(colonne_gauche if i < 4 else colonne_droite).add_child(c)
 			cases_equip.append(c)
 	_montrer_grille_haut(rangement != null)                      # Pas de coffre : pas de grille du haut.
@@ -471,7 +477,7 @@ func _montrer_grille_haut(montree: bool) -> void:
 # La fiche de l'objet choisi.
 func _construire_bulle() -> void:
 	bulle = PanelContainer.new()                                 # Un cadre sombre, de taille fixe.
-	bulle.add_theme_stylebox_override("panel", _style(Color(0.12, 0.09, 0.15, 0.97), Color(0.36, 0.3, 0.24), 1, 4))
+	bulle.add_theme_stylebox_override("panel", _style(CASE, OR.darkened(0.1), 1, 6))
 	bulle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bulle.size_flags_vertical = Control.SIZE_EXPAND_FILL         # Elle prend toute la hauteur libre.
 	var col := VBoxContainer.new()
@@ -481,7 +487,18 @@ func _construire_bulle() -> void:
 	defile_fiche = ScrollContainer.new()                         # (un long texte défile : la fenêtre ne bouge pas, #34)
 	defile_fiche.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	defile_fiche.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bulle.add_child(defile_fiche)
+	defile_fiche.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var pile := VBoxContainer.new()                              # Le texte, puis les touches tout en bas.
+	pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pile.add_theme_constant_override("separation", 2)
+	bulle.add_child(pile)
+	pile.add_child(defile_fiche)
+	message = _label(OR)
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	message.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	message.max_lines_visible = 3                                # (un message trop long est coupé : la fenêtre ne bouge jamais)
+	message.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	pile.add_child(message)
 	defile_fiche.add_child(col)
 	bulle_contenu = col
 	var ligne_nom := HBoxContainer.new()                         # 1. Le nom, et à droite « 12/99 ».
@@ -489,11 +506,11 @@ func _construire_bulle() -> void:
 	ligne_nom.add_theme_constant_override("separation", 6)
 	col.add_child(ligne_nom)
 	bulle_icone = TextureRect.new()                              #   Son image.
-	bulle_icone.custom_minimum_size = Vector2(32, 32)
+	bulle_icone.custom_minimum_size = Vector2(24, 24)
 	bulle_icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bulle_icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne_nom.add_child(bulle_icone)
-	bulle_nom = _label(OR)                                       #   Le nom, en doré.
+	bulle_nom = _label(Color.WHITE)                                    #   Le nom, en blanc.
 	bulle_nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL   #   (il pousse le nombre tout à droite)
 	bulle_nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART     #   (un long nom passe à la ligne)
 	ligne_nom.add_child(bulle_nom)
@@ -563,15 +580,15 @@ func _construire_page() -> void:
 # Règle les polices selon le réglage « taille du texte ».
 func appliquer_taille() -> void:
 	for l in [titre_haut, titre_sac, texte_pieces]:              # Les titres.
-		l.add_theme_font_size_override("font_size", Reglages.police(11))
-	message.add_theme_font_size_override("font_size", Reglages.police(8))   # L'aide.
+		l.add_theme_font_size_override("font_size", Reglages.police(8))
+	message.add_theme_font_size_override("font_size", Reglages.police(7))   # Les touches.
 	bulle_nom.add_theme_font_size_override("font_size", Reglages.police(10))   # La bulle.
-	bulle_texte.add_theme_font_size_override("font_size", Reglages.police(9))
-	bulle_pile.add_theme_font_size_override("font_size", Reglages.police(9))     # « 12/99 ».
+	bulle_texte.add_theme_font_size_override("font_size", Reglages.police(8))
+	bulle_pile.add_theme_font_size_override("font_size", Reglages.police(8))     # « 12/99 ».
 	bulle_prix.add_theme_font_size_override("font_size", Reglages.police(10))    # Le prix.
-	bulle_effets.add_theme_font_size_override("font_size", Reglages.police(9))   # Les effets.
-	bulle_compare.add_theme_font_size_override("font_size", Reglages.police(9))  # La comparaison.
-	bouton_trier.add_theme_font_size_override("font_size", Reglages.police(8))
+	bulle_effets.add_theme_font_size_override("font_size", Reglages.police(8))   # Les effets.
+	bulle_compare.add_theme_font_size_override("font_size", Reglages.police(8))  # La comparaison.
+	bouton_trier.add_theme_font_size_override("font_size", Reglages.police(7))
 	bulle_piece.regler_hauteur(Reglages.police(10))              # La pièce : la hauteur du texte du prix.
 	nombre_main.add_theme_font_size_override("font_size", Reglages.police(8))
 	page_titre.add_theme_font_size_override("font_size", Reglages.police(13))   # Le livre.
@@ -580,19 +597,18 @@ func appliquer_taille() -> void:
 	var cote := float(Reglages.police(10))                       # La petite pièce suit la taille du texte.
 	icone_pieces.custom_minimum_size = Vector2(cote, cote)
 	for c in cases_haut + cases_sac + cases_equip:               # Le nombre dans chaque case.
-		c.nombre.add_theme_font_size_override("font_size", Reglages.police(8))
-	if panneau_heros:                                            # Le panneau de la personne.
-		titre_heros.add_theme_font_size_override("font_size", Reglages.police(11))
+		c.nombre.add_theme_font_size_override("font_size", Reglages.police(7))
 	for c in cartes_equipe + cases_points:                       # Les cartes de l'équipe et les plaques.
 		c.appliquer_taille()
-	var vues := RANGEES_VUES if avec_equipement() else RANGEES_VUES_COFFRE
-	_regler_defilement(defile_haut, cases_haut.size(), vues)     # Les grilles : leur hauteur visible.
-	_regler_defilement(defile_sac, cases_sac.size(), vues)
-	message.custom_minimum_size.y = (1.0 if avec_equipement() else 2.0) * message.get_line_height()   # L'aide et les messages : leur place gardée d'avance (1 ligne dans l'onglet Héros, 2 ailleurs).
-	for l in [bulle_nom, bulle_effets, bulle_compare, bulle_texte]:   # Des lignes serrées : tout tient dans la fiche.
+	var vues_sac := mini(_rangees(BAS), RANGEES_VUES if avec_equipement() or a_une_grille_haut() else RANGEES_VUES_COFFRE)   # Les rangées du sac visibles.
+	_regler_defilement(defile_haut, cases_haut.size(), RANGEES_VUES_COFFRE - vues_sac)   # Le coffre prend les autres (6 en tout).
+	_regler_defilement(defile_sac, cases_sac.size(), vues_sac)
+	for l in [bulle_nom, bulle_effets, bulle_compare, bulle_texte, message]:   # Des lignes serrées : tout tient dans la fiche.
 		l.add_theme_constant_override("line_spacing", -3)
+	message.custom_minimum_size.x = LARGEUR_FICHE - 14          # (sa largeur est connue d'avance : sinon, à la 1re image, il se replie mot par mot)
+	message.custom_minimum_size.y = LIGNES_AIDE * message.get_line_height()   # Les touches et les messages : leur place est gardée d'avance.
 	var agrandi := maxf(0.0, Reglages.police(10) - 15)          # La fiche est plus grande si le texte est grand (15 = la taille normale).
-	bulle.custom_minimum_size = Vector2(LARGEUR_FICHE, 120 + 10 * agrandi) if avec_equipement() else Vector2(190 + 6 * agrandi, 210)
+	bulle.custom_minimum_size = Vector2(LARGEUR_FICHE, 120 + 10 * agrandi) if avec_equipement() else Vector2(LARGEUR_FICHE + 24 + 6 * agrandi, 210)
 
 
 # ------------------------------------------------------------------ AFFICHAGE
@@ -648,7 +664,6 @@ func _maj() -> void:
 	if panneau_heros:                                            # L'onglet Héros : la personne, ses points, l'équipe.
 		var c := Equipe.combattant(personne)
 		valeurs = {"force": c.force, "defense": c.defense, "esprit": c.esprit}
-		titre_heros.text = "%s · Niveau %d" % [Equipe.nom(personne), c.niveau]
 		for i in PLAQUES.size():
 			cases_points[i].montrer(valeurs[PLAQUES[i][0]], [POINTS, i] == curseur)
 		for i in cartes_equipe.size():
@@ -665,30 +680,55 @@ func _maj() -> void:
 	_maj_bulle()
 
 
-# Montre un petit message à la place de l'aide ("" = l'aide).
+# Montre un petit message à la place des touches ("" = les touches).
 func _dire(texte: String) -> void:
-	if texte == "":                                              # L'aide :
-		if mode_cadeau():
-			message.text = "E ou clic : donner cet objet · Échap : annuler"
-		elif rangement:
-			message.text = "E ou clic : prendre, poser · Maj+E ou Maj+clic : envoyer de l'autre côté · Espace ou clic droit : lire, utiliser · Échap : fermer"
-		else:
-			message.text = "E ou clic : prendre, poser · Espace ou clic droit : utiliser, équiper · 1 à 4 : accès rapide"
-		message.add_theme_color_override("font_color", Color(0.78, 0.75, 0.68))
-		_message_restant = 0.0
-	else:                                                        # Un message, pour 3 secondes.
-		message.text = texte
-		message.add_theme_color_override("font_color", Color(1.0, 0.9, 0.6))
-		_message_restant = 3.0
+	_a_jeter = ["", -1, ""]                                      # (un autre message : on ne jette plus rien)
+	message.text = texte if texte != "" else _touches()
+	message.add_theme_color_override("font_color", Color(1.0, 0.95, 0.8) if texte != "" else OR)
+	_message_restant = 3.0 if texte != "" else 0.0               # Un message reste 3 secondes.
+
+
+# Les touches utiles pour ce qui est choisi (en bas de la fiche, comme sur la maquette).
+func _touches() -> String:
+	if mode_cadeau():
+		return "E ou clic : donner cet objet\nÉchap : annuler"
+	if curseur[0] == POINTS:
+		return "Passe sur une autre plaque pour la lire"
+	if curseur[0] == EQUIPE:
+		return "F : choisir le chef"
+	var p = inv(curseur[0]).pile_a(curseur[1]) if inv(curseur[0]) else null
+	if p == null:                                                # Une case vide :
+		return "E : poser" if main != null else "" if avec_equipement() else "Échap : fermer"
+	var action := _action_de(curseur[0], str(p["id"]))           # « Espace : équiper · ».
+	var debut := "Espace : %s · " % action if action != "" else ""
+	if a_une_grille_haut():                                      # Un coffre :
+		if curseur[0] == HAUT:
+			return "E : prendre · Maj+E : vers le sac\nÉchap : fermer"
+		return debut + "E : prendre · X : jeter\nMaj+E : vers le coffre · Échap : fermer"
+	if curseur[0] == BAS:                                        # Le sac :
+		return debut + "E : déplacer\n1 à 4 : accès rapide · X : jeter"
+	return debut + "E : déplacer"                                # Un objet porté.
+
+
+# Ce que fait Espace sur cet objet ("" = rien).
+func _action_de(g: String, id: String) -> String:
+	if CatalogueObjets.est_livre(id):
+		return "lire"
+	if g == EQUIP:
+		return "retirer"
+	if Equipement.emplacement_de(id) != "":
+		return "équiper" if g == BAS and Equipement.arme_permise(id, personne) else ""
+	if int(CatalogueObjets.fiche(id).get("taille_sac", 0)) > 0:
+		return "prendre ce sac" if g == BAS else ""
+	return "utiliser" if CatalogueObjets.soin(id) > 0 else ""
 
 
 func _process(delta: float) -> void:
 	_placer()                                                    # La fenêtre reste centrée (et tient dans l'écran).
 	_maj_bulle()                                                 # La bulle suit la case choisie (même après un déplacement).
-	if _message_restant > 0.0:                                   # Le petit message finit par laisser la place à l'aide.
-		_message_restant -= delta
-		if _message_restant <= 0.0:
-			_dire("")
+	_message_restant -= delta
+	if _message_restant <= 0.0:                                  # Pas de message (ou il est fini) : les touches de la case choisie.
+		_dire("")
 	if main != null:                                             # La pile tenue suit la souris (ou le curseur).
 		var ou := get_viewport().get_mouse_position() - Vector2(16, 16) if _souris else _rect_case(curseur).position + Vector2(8, -10)
 		dessin_main.position = ou
@@ -697,8 +737,6 @@ func _process(delta: float) -> void:
 # Centre la fenêtre (et la page du livre) ; la réduit si l'écran est trop petit (zoom « proche »).
 func _placer() -> void:
 	var ecran := get_viewport().get_visible_rect().size          # La taille de l'écran du jeu.
-	if message.get_line_count() > 0:                             # L'aide change de longueur : sa place ne rétrécit jamais...
-		message.custom_minimum_size.y = maxf(message.custom_minimum_size.y, message.get_minimum_size().y)   # ... (sinon toute la fenêtre saute, rapport du 12/12).
 	cadre.reset_size()                                           # La taille de son contenu.
 	var taille := cadre.size
 	var echelle := minf(1.0, minf((ecran.x - 8) / taille.x, (ecran.y - 8) / taille.y))   # Réduite seulement si besoin.
@@ -758,7 +796,7 @@ func _expliquer_point(plaque: Array) -> void:
 	bulle_texte.text = plaque[3]
 
 
-# Remplit la fiche pour cette pile, dans l'ordre : NOM (« 12/99 »), PRIX, EFFETS, COMPARAISON, DESCRIPTION (et l'aide).
+# Remplit la fiche pour cette pile, dans l'ordre : NOM (« 12/99 »), PRIX, EFFETS, COMPARAISON, DESCRIPTION.
 func remplir_bulle(g: String, p: Dictionary) -> void:
 	var id: String = p["id"]                                     # L'objet.
 	bulle_icone.texture = CatalogueObjets.icone(id)
@@ -768,19 +806,9 @@ func remplir_bulle(g: String, p: Dictionary) -> void:
 	bulle_effets.text = CatalogueObjets.effets(id)               # 3. Les effets (« Rend 10 PV »)...
 	bulle_effets.visible = bulle_effets.text != ""               #    ... cachés s'il n'y en a pas.
 	_comparer(g, id)                                             # 4. Ce que ça change de le porter.
-	var texte := CatalogueObjets.description(id)                 # 5. La description.
-	if not a_des_prix() and not mode_cadeau():                   # (Dans le sac : l'aide pour lire ou utiliser.)
-		if CatalogueObjets.est_livre(id):                        #   Un livre : on rappelle qu'on peut le lire.
-			texte += "\n(Espace : lire)"
-		elif g == EQUIP:                                         #   Un objet porté : on peut le retirer.
-			texte += "\n(Espace : retirer)"
-		elif avec_equipement() and Equipement.emplacement_de(id) != "":   #   Un équipement dans le sac : on peut le porter.
-			texte += "\n(Espace : équiper)" if Equipement.arme_permise(id, personne) else "\n(%s a déjà son arme)" % Equipe.nom(personne)
-		elif int(CatalogueObjets.fiche(id).get("taille_sac", 0)) > 0:   #   Un sac : on peut l'utiliser.
-			texte += "\n(Espace : prendre ce sac)"
-		elif CatalogueObjets.soin(id) > 0:                       #   Nourriture, potion : on peut l'utiliser.
-			texte += "\n(Espace : utiliser)"
-	bulle_texte.text = texte if not avec_equipement() or g == BAS and not Equipement.arme_permise(id, personne) else CatalogueObjets.description(id)   # (onglet Héros : l'aide est déjà en bas)
+	bulle_texte.text = CatalogueObjets.description(id)           # 5. La description.
+	if g == BAS and avec_equipement() and not Equipement.arme_permise(id, personne):
+		bulle_texte.text += "\n(%s a déjà son arme)" % Equipe.nom(personne)
 
 
 # La comparaison : « Une fois porté : Défense 5 → 9 » (vert si ça monte, rouge si ça baisse). Cachée si rien ne change.
@@ -899,6 +927,26 @@ func transfert_rapide(g: String, i: int) -> void:
 	inv(g).mettre(i, la)
 	if reste > 0:
 		_dire("Plus de place !")
+	_maj()
+
+
+# X : jette TOUTE la pile du sac. Elle est détruite (choix d'Issouf, 16/12) : il faut donc appuyer deux fois.
+func jeter(g: String, i: int) -> void:
+	var p = Sac.contenu.pile_a(i) if g == BAS else null
+	if p == null or main != null or mode_cadeau() or a_des_prix():
+		return
+	var id: String = p["id"]
+	var nom := CatalogueObjets.nom(id)
+	if CatalogueObjets.important(id) or Quetes.demande(id):      # Un objet important ou demandé par une quête : jamais.
+		_dire("%s : objet important, il ne se jette pas." % nom)
+		return
+	if _a_jeter != [g, i, id]:                                   # 1re fois : on demande.
+		_dire("Jeter %s%s ? Ce sera détruit.\nX encore une fois : oui" % [nom, " x%d" % int(p["n"]) if int(p["n"]) > 1 else ""])
+		_a_jeter = [g, i, id]
+		return
+	Sac.contenu.vider(i)                                         # 2e fois : c'est jeté.
+	Sons.jouer_effet("sac_fermer")
+	_dire("Jeté : %s." % nom)
 	_maj()
 
 
@@ -1027,7 +1075,7 @@ func _rendre_main() -> void:
 	main = null
 
 
-# Déplace le curseur du clavier. De gauche à droite : l'équipe, les emplacements (les plaques dessous), le sac ; ou le coffre, puis le sac.
+# Déplace le curseur du clavier. De gauche à droite : l'équipe, les emplacements (les plaques dessous), le sac. Un coffre : le coffre en haut, le sac dessous.
 func deplacer_curseur(direction: Vector2i) -> void:
 	Sons.jouer_effet("menu_deplacer")                            # Petit « tic » du curseur.
 	var g: String = curseur[0]
@@ -1044,18 +1092,18 @@ func deplacer_curseur(direction: Vector2i) -> void:
 	_maj()
 
 
-# Dans le sac ou le coffre. Au bord gauche du sac : le coffre ou les emplacements ; au bord droit du coffre : le sac.
+# Dans le sac ou le coffre. En bas du coffre : le sac ; en haut du sac : le coffre ; au bord gauche du sac : les emplacements.
 func _curseur_grille(g: String, direction: Vector2i) -> void:
 	var x: int = curseur[1] % COLONNES
 	var y: int = curseur[1] / COLONNES
-	if direction.x < 0 and x == 0 and g == BAS:
-		if a_une_grille_haut():                                  # Vers le coffre, même rangée, dernière colonne.
-			curseur = [HAUT, mini(mini(y, _rangees(HAUT) - 1) * COLONNES + COLONNES - 1, inv(HAUT).taille() - 1)]
-		elif not cases_equip.is_empty():                         # Vers la colonne droite des emplacements.
-			curseur = [EQUIP, 4 + mini(3, y)]
+	if direction.x < 0 and x == 0 and g == BAS and not cases_equip.is_empty():   # Vers la colonne droite des emplacements.
+		curseur = [EQUIP, 4 + mini(3, y)]
 		return
-	if direction.x > 0 and g == HAUT and (x == COLONNES - 1 or curseur[1] == inv(HAUT).taille() - 1):
-		curseur = [BAS, mini(y, _rangees(BAS) - 1) * COLONNES]   # Du coffre vers le sac, même rangée.
+	if direction.y > 0 and g == HAUT and y == _rangees(HAUT) - 1:   # Du coffre vers le sac, même colonne.
+		curseur = [BAS, x]
+		return
+	if direction.y < 0 and g == BAS and y == 0 and a_une_grille_haut():   # Du sac vers le coffre, même colonne.
+		curseur = [HAUT, mini((_rangees(HAUT) - 1) * COLONNES + x, inv(HAUT).taille() - 1)]
 		return
 	x = clampi(x + direction.x, 0, COLONNES - 1)
 	y = clampi(y + direction.y, 0, _rangees(g) - 1)
@@ -1178,6 +1226,8 @@ func _input(event: InputEvent) -> void:
 			cliquer(curseur[0], curseur[1])
 	elif event.is_action_pressed("utiliser"):                    # Espace : lire / utiliser.
 		utiliser(curseur[0], curseur[1])
+	elif event.is_action_pressed("jeter"):                       # X : jeter (deux fois).
+		jeter(curseur[0], curseur[1])
 	elif event.is_action_pressed("trier"):                       # T : trier le sac.
 		trier()
 	elif event.is_action_pressed("agripper") and avec_equipement():   # F : la personne choisie devient le chef.
@@ -1227,7 +1277,7 @@ func _exit_tree() -> void:
 
 # ------------------------------------------------------------------ UNE CASE DESSINÉE
 
-# Une case de la grille : un carré sombre, l'icône de l'objet, son nombre en bas à droite, un cadre doré si choisie.
+# Une case de la grille : un carré aux coins arrondis, l'icône de l'objet, son nombre en bas à droite, un cadre doré si choisie.
 class CaseDessinee:
 	extends Control
 
@@ -1243,7 +1293,6 @@ class CaseDessinee:
 		custom_minimum_size = Vector2(FenetreInventaire.TAILLE_CASE, FenetreInventaire.TAILLE_CASE)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE               # (la fenêtre trouve elle-même la case sous la souris)
 		icone = TextureRect.new()                                # L'icône, 32 x 32 au milieu.
-		icone.position = (custom_minimum_size - Vector2(32, 32)) / 2.0
 		icone.size = Vector2(32, 32)
 		icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1267,6 +1316,14 @@ class CaseDessinee:
 		marque.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		marque.visible = false
 		add_child(marque)
+		resized.connect(_ranger)                                 # L'icône reste au milieu, le nombre dans son coin.
+		_ranger()
+
+	# Place l'icône au milieu et le nombre en bas à droite.
+	func _ranger() -> void:
+		var taille := size.max(custom_minimum_size)
+		icone.position = ((taille - Vector2(32, 32)) / 2.0).floor()
+		nombre.position = taille - nombre.size + Vector2(-2, 2)
 
 	# Montre une pile (ou rien), et le cadre doré si la case est choisie.
 	func montrer(p: Variant, est_choisie: bool) -> void:
@@ -1277,14 +1334,13 @@ class CaseDessinee:
 		marque.text = str(raccourci)
 		nombre.text = str(p["n"]) if p != null and int(p["n"]) > 1 else ""
 		nombre.reset_size()
-		nombre.position = custom_minimum_size - nombre.size + Vector2(0, 3)   # Collé en bas à droite.
+		_ranger()
 		queue_redraw()
 
 	# Le fond de la case et son cadre.
 	func _draw() -> void:
 		var r := Rect2(Vector2.ZERO, size)
-		draw_rect(r, Color(0.16, 0.13, 0.11, 0.95))                              # Fond brun sombre.
-		draw_rect(r, Color(0.36, 0.3, 0.24), false, 1.0)                         # Bord discret.
+		draw_style_box(FenetreInventaire.style_carte(false, choisie), r)         # Violet sombre, coins arrondis ; bord doré si elle est choisie.
 		if vide and nom_vide != "":                                              # Un emplacement vide : son nom, en pâle, au milieu.
 			var police := get_theme_default_font()
 			var t := Reglages.police(6)
@@ -1294,9 +1350,7 @@ class CaseDessinee:
 			for k in lignes.size():                                              # Chaque ligne, centrée.
 				var largeur := police.get_string_size(lignes[k], HORIZONTAL_ALIGNMENT_LEFT, -1, t).x
 				var y := size.y / 2.0 + t / 3.0 + (k - (lignes.size() - 1) / 2.0) * t
-				draw_string(police, Vector2((size.x - largeur) / 2.0, y), lignes[k], HORIZONTAL_ALIGNMENT_LEFT, -1, t, Color(0.6, 0.55, 0.48, 0.7))
-		if choisie:                                                              # Choisie : cadre doré épais.
-			draw_rect(r.grow(-1), Color(0.98, 0.82, 0.4), false, 2.0)
+				draw_string(police, Vector2((size.x - largeur) / 2.0, y), lignes[k], HORIZONTAL_ALIGNMENT_LEFT, -1, t, FenetreInventaire.PALE)
 
 
 # ------------------------------------------------------------------ UNE PLAQUE (Force, Défense, Esprit)
@@ -1311,34 +1365,30 @@ class Plaque:
 	func _init(texte: String, image: Texture2D) -> void:
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL         # (les 3 ont la même largeur)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var ligne := HBoxContainer.new()                         # [icône] [chiffre / nom]
-		ligne.alignment = BoxContainer.ALIGNMENT_CENTER
-		ligne.add_theme_constant_override("separation", 3)
-		ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(ligne)
+		var col := VBoxContainer.new()                           # L'icône, le chiffre dessous, puis le nom (maquette B).
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		col.add_theme_constant_override("separation", -4)
+		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(col)
 		var icone := TextureRect.new()
 		icone.texture = image
-		icone.custom_minimum_size = Vector2(32, 32)
+		icone.custom_minimum_size = Vector2(20, 20)
 		icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ligne.add_child(icone)
-		var col := VBoxContainer.new()
-		col.add_theme_constant_override("separation", -3)
-		col.alignment = BoxContainer.ALIGNMENT_CENTER
-		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ligne.add_child(col)
+		col.add_child(icone)
 		chiffre = Label.new()
 		nom = Label.new()
 		nom.text = texte
-		nom.add_theme_color_override("font_color", Color(0.78, 0.73, 0.64))
-		col.add_child(chiffre)
-		col.add_child(nom)
+		nom.add_theme_color_override("font_color", Color(0.72, 0.67, 0.55))
+		for l in [chiffre, nom]:
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			col.add_child(l)
 
 	# Les polices (taille du texte).
 	func appliquer_taille() -> void:
-		chiffre.add_theme_font_size_override("font_size", Reglages.police(12))
-		nom.add_theme_font_size_override("font_size", Reglages.police(8))
+		chiffre.add_theme_font_size_override("font_size", Reglages.police(10))
+		nom.add_theme_font_size_override("font_size", Reglages.police(6))
 
 	# Le chiffre, et le cadre doré si elle est choisie.
 	func montrer(valeur: int, choisie: bool) -> void:
@@ -1352,16 +1402,18 @@ class Plaque:
 class CarteMembre:
 	extends PanelContainer
 
-	const HAUTEUR_DESSIN := 47    # La hauteur du portrait (la tête et les épaules).
+	const HAUTEUR_DESSIN := 52    # La hauteur du portrait (la personne entière).
 
 	var qui := ""                 # "" = le héros, sinon le nom du compagnon.
 	var portrait: Control         # La fenêtre du portrait.
 	var textes: Array[Label] = [] # Le nom, puis le niveau et la vie.
+	var place_libre := false      # Vrai = une place encore libre : bord en pointillés.
 
 	func _init(nom_personne: String, libre := false) -> void:
 		qui = nom_personne
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		custom_minimum_size.x = 92
+		place_libre = libre
+		custom_minimum_size.x = 87
 		add_theme_stylebox_override("panel", FenetreInventaire.style_carte(false, false))
 		var col := VBoxContainer.new()
 		col.add_theme_constant_override("separation", -4)
@@ -1382,26 +1434,34 @@ class CarteMembre:
 			textes.append(l)
 		if libre:
 			textes[0].text = "Place libre"
-			textes[0].add_theme_color_override("font_color", Color(0.55, 0.5, 0.45))
-			custom_minimum_size.y = 34
+			textes[0].add_theme_color_override("font_color", FenetreInventaire.PALE)
+			custom_minimum_size.y = 33
+			add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 		appliquer_taille()
 
-	# Pose le dessin de la personne dans le portrait (la tête et les épaules, 2 fois leur taille).
+	# Une place libre : un bord en pointillés.
+	func _draw() -> void:
+		if place_libre:
+			var coins := [Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y), Vector2.ZERO]
+			for k in 4:
+				draw_dashed_line(coins[k], coins[k + 1], FenetreInventaire.BORD, 1.0, 4.0)
+
+	# Pose le dessin de la personne entière dans le portrait (sa taille dans le jeu).
 	func dessiner_personne(fenetre: FenetreInventaire) -> void:
 		var a := fenetre.nouvelle_apparence(qui)
-		a.scale = Vector2(2, 2)
 		portrait.add_child(a)
-		portrait.resized.connect(func(): a.position = Vector2(floorf(portrait.size.x / 2.0), 58))
+		portrait.resized.connect(func(): a.position = Vector2(floorf(portrait.size.x / 2.0), HAUTEUR_DESSIN - 14))
 
 	# Les polices (taille du texte).
 	func appliquer_taille() -> void:
-		textes[0].add_theme_font_size_override("font_size", Reglages.police(9))
+		textes[0].add_theme_font_size_override("font_size", Reglages.police(8))
 		if textes.size() > 1:
-			textes[1].add_theme_font_size_override("font_size", Reglages.police(7))
+			textes[1].add_theme_font_size_override("font_size", Reglages.police(6))
+			textes[1].add_theme_constant_override("line_spacing", -3)
 
 	# Ses chiffres ; cadre doré si elle est montrée, plus vif si le curseur est dessus.
 	func montrer(niveau: int, pv: int, pv_max: int, montree: bool, choisie: bool) -> void:
 		textes[0].text = Equipe.nom(qui) + (" ★" if Equipe.chef == qui else "")
 		textes[0].add_theme_color_override("font_color", FenetreInventaire.OR if montree else Color(0.92, 0.9, 0.85))
-		textes[1].text = "Nv %d · Vie %d / %d" % [niveau, pv, pv_max]
+		textes[1].text = "Nv %d\nVie %d / %d" % [niveau, pv, pv_max]
 		add_theme_stylebox_override("panel", FenetreInventaire.style_carte(montree, choisie))

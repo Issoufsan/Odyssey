@@ -30,9 +30,12 @@ def executer_essais() -> None:
 
         donnees_init = json.loads(copie_atelier.read_text(encoding="utf-8"))  # Lit les données initiales pour préparer les ops.
         slime_init = _trouver(donnees_init["personnages"], "slime")      # Récupère le slime initial.
+        lysa_init = _trouver(donnees_init["personnages"], "lysa")        # Récupère Lysa initiale.
         heros_init = _trouver(donnees_init["personnages"], "heros")      # Récupère le héros initial.
         coup_init = _trouver(donnees_init["attaques"], "coup_d_epee")    # Récupère l'attaque Coup d'épée initiale.
         pv_heros_avant = heros_init["pv"]                                # Mémorise les PV initiaux du héros.
+        groupe_heros_avant = heros_init.get("groupe")                    # Mémorise le groupe initial du héros.
+        groupe_slime_avant = slime_init.get("groupe")                    # Mémorise le groupe initial du slime.
 
         notes_essai = [                                                  # Liste de notes au format {id, data} envoyé par le site.
             {
@@ -154,6 +157,30 @@ def executer_essais() -> None:
                             "apres": None,                               # Rien après.
                             "dit": "Retirer l'objet : Objet à retirer",  # Libellé lisible.
                         },
+                        {
+                            "type": "perso",                             # Test 10 : changement de groupe valide sur un personnage.
+                            "cle": "lysa",                               # Cible Lysa.
+                            "champ": "groupe",                           # Modifie son groupe.
+                            "avant": lysa_init.get("groupe"),            # Groupe d'origine.
+                            "apres": "non jouable",                      # Nouveau groupe autorisé.
+                            "dit": "Lysa : Groupe Jouables → Non jouables",  # Libellé lisible.
+                        },
+                        {
+                            "type": "perso",                             # Test 11 : refus d'un groupe invalide.
+                            "cle": "slime",                              # Cible le slime.
+                            "champ": "groupe",                           # Modifie son groupe.
+                            "avant": groupe_slime_avant,                 # Groupe d'origine.
+                            "apres": "boss",                             # Valeur non autorisée.
+                            "dit": "Slime : Groupe → boss",              # Libellé lisible.
+                        },
+                        {
+                            "type": "perso",                             # Test 12 : refus de changer le groupe du héros.
+                            "cle": "heros",                              # Cible le héros.
+                            "champ": "groupe",                           # Champ protégé sur le héros.
+                            "avant": groupe_heros_avant,                 # Groupe d'origine.
+                            "apres": "monstre",                          # Valeur interdite pour le héros.
+                            "dit": "Héros : Groupe → Monstres",          # Libellé lisible.
+                        },
                     ],
                 },
             }
@@ -165,13 +192,15 @@ def executer_essais() -> None:
         avant_essai_octets = copie_atelier.read_bytes()                  # Capture le contenu exact avant --essai.
         bilan_essai = aa.appliquer_fichier(chemin_notes, copie_atelier, essai=True)  # Test 6 : mode --essai.
         assert copie_atelier.read_bytes() == avant_essai_octets, "Le mode --essai a modifié le fichier"  # Vérifie aucune écriture.
-        assert len(bilan_essai["refuses"]) == 1, "Le refus du héros devait être signalé en mode --essai"  # Vérifie le refus.
+        assert len(bilan_essai["refuses"]) == 3, "Les trois refus (héros PV, héros groupe, groupe invalide) devaient être signalés en mode --essai"  # Vérifie les refus.
 
         bilan_reel = aa.appliquer_fichier(chemin_notes, copie_atelier, essai=False)  # Applique réellement sur la copie.
         donnees_apres = json.loads(copie_atelier.read_text(encoding="utf-8"))  # Relit la copie mise à jour.
 
         slime_apres = _trouver(donnees_apres["personnages"], "slime")    # Relit le slime.
         assert slime_apres["pv"] == 99, "Les PV du slime n'ont pas été mis à jour"  # Vérifie la modif perso.
+        assert slime_apres.get("groupe") == groupe_slime_avant, "Un groupe invalide ne devait pas modifier le slime"  # Vérifie refus groupe invalide.
+        assert any("groupe invalide" in r.lower() for r in bilan_reel["refuses"]), "Le refus de groupe invalide n'a pas été signalé"  # Vérifie le message.
         assert "propose" not in slime_apres, "La marque propose: true devait être retirée"  # Vérifie retrait propose.
 
         coup_apres = _trouver(donnees_apres["attaques"], "coup_d_epee")  # Relit Coup d'épée.
@@ -182,9 +211,11 @@ def executer_essais() -> None:
 
         lysa_apres = _trouver(donnees_apres["personnages"], "lysa")      # Relit Lysa.
         assert "frappe_essai" in lysa_apres["attaques"], "L'attaque n'a pas été ajoutée à Lysa"  # Vérifie donner_attaque.
+        assert lysa_apres.get("groupe") == "non jouable", "Le groupe de Lysa n'a pas été mis à jour"  # Vérifie le changement de groupe.
 
         heros_apres = _trouver(donnees_apres["personnages"], "heros")    # Relit le héros.
         assert heros_apres["pv"] == pv_heros_avant, "Les chiffres du héros ont été modifiés"  # Vérifie protection du héros.
+        assert heros_apres.get("groupe") == groupe_heros_avant, "Le groupe du héros ne doit pas changer"  # Vérifie protection groupe héros.
         assert any("héros" in r.lower() for r in bilan_reel["refuses"]), "Le refus du héros n'a pas été signalé"  # Vérifie le message.
 
         potion_apres = _trouver(donnees_apres["objets"], "potion_essai")  # Relit la potion d'essai.
