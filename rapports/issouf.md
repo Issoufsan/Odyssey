@@ -2,6 +2,33 @@
 
 > Écris ici tes ressentis et bugs (images dans `rapports_medias/issouf/`). Claude répond dessous (→).
 
+- 💡 Idée **Combat** (🟢, v0.1.14 (mise à jour 110)) *(ton rapport du site, 16/12 12:25)* <!-- site:mon-rapport-1797420319737 -->
+  - *Texte* : Le menu des soins doit afficher l'image des soins, pas seulement le nom : c'est plus intuitif, et on n'est pas obligé de lire le nom.
+  → #48 : d'accord. Chaque soin aura son image à côté de son nom. Fait avec le nouveau menu des objets (#42).
+
+- 💡 Idée **Combat** (🟢, v0.1.14 (mise à jour 110)) *(ton rapport du site, 16/12 12:23)* <!-- site:mon-rapport-1797420230423 -->
+  - *Texte* : La position des cases de vie ne correspond pas à la position des héros : Lysa est tout en haut, mais sa case est en dessous de celle du héros.
+  - ![capture_1797420172602.png](/_blob/ae76a8bebcb7ba3303303716433747e0)
+  → #47 : vu sur ta photo. Les cases de vie suivront la place des personnages : celui qui est en haut à l'écran aura sa case en haut.
+
+- 💡 Idée **Message** (v0.1.14 (mise à jour 110)) *(ton rapport du site, 16/12 12:21)* <!-- site:mon-rapport-1797420105903 -->
+  - *Texte* : Ne pas afficher ce texte, montrer le sac vide quand même. Appliquer cette règle à toutes les autres fonctionnalités.
+  - ![capture_1797420072042.png](/_blob/6323bed988f212826e32bc92724d6615)
+  → #46 : d'accord. Quand tu veux offrir un objet à Lysa sans rien avoir, le sac s'ouvrira vide. La règle vaut partout : on ouvre la fenêtre vide, pas un message à la place.
+
+- 💬 Ressenti **Combat** (v0.1.14 (mise à jour 110)) *(ton rapport du site, 16/12 12:19)* <!-- site:mon-rapport-1797419970198 -->
+  - *Texte* : Quand on a sélectionné le type d'attaque et qu'on est dans la deuxième case, Q ne devrait pas revenir en arrière, mais seulement A.
+  → #45 : d'accord. Dans la liste des attaques, Q ne fera plus rien ; seul A reviendra en arrière.
+
+- 💬 Ressenti **Combat** (v0.1.14 (mise à jour 110)) *(ton rapport du site, 16/12 12:18)* <!-- site:mon-rapport-1797419895447 -->
+  - *Texte* : En combat, quand on tape Tab pour voir les objets, revenir en arrière avec Tab aussi.
+  → #44 : d'accord. Tab ouvrira les objets et Tab les refermera (A marche aussi). Fait avec le nouveau menu des objets (#42).
+
+- 🐞 Bug **Ennemis** (🟠, v0.1.14 (mise à jour 110)) *(ton rapport du site, 16/12 12:14)* <!-- site:mon-rapport-1797419667698 -->
+  - *Ce que j'ai vu* : Le gobelin flotte toujours, et partout.
+  - ![capture_1797419665219.png](/_blob/cf210e848efffcc9df1a817aa7f241ce)
+  → #43 : vu sur ta photo : ses pieds sont au-dessus de son ombre, alors que le loup et le slime touchent la leur. Je corrige dans le dessin commun des monstres, donc partout à la fois.
+
 - 💬 Ressenti **pousser** (v0.1.11 (mise à jour 105)) *(ton rapport du site, 16/12 10:19)* <!-- site:mon-rapport-1797412779079 -->
   - *Texte* : Main toujours visible ?
   - [🎬 20261216-0919-09.5513269.mp4](/_blob/4796d5b17f3109ecfe6de70a0e54deb3)

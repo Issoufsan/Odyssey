@@ -2,6 +2,11 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **16/12 (12 h 25) — notes d'Issouf (sites Équipe et Odyssey, v0.1.14)** :
+  - **Rien à montrer = la fenêtre s'ouvre vide**, jamais un message à la place (#46 : sac vide en offrant à Lysa). Règle pour tout le jeu.
+  - **Combat** : Tab ouvre et referme les objets (#44) ; dans la liste des attaques, seul A revient en arrière, pas Q (#45) ; cases de vie dans l'ordre des personnages à l'écran (#47) ; image de chaque soin dans le menu (#48).
+  - **Barre rapide en haut quand le héros est tout en bas (#40)** : gardée pour le moment, à revoir dans les prochaines versions.
+  - **Fenêtre de victoire** : à changer, maquettes d'abord.
 - **16/12 — combat à deux (Issouf, chat)** :
   - **Contrôle** : c'est le joueur qui choisit les actions de Lysa, avec le même bandeau.
   - **À terre** : l'autre continue ; perdu seulement si les deux sont à terre. On relève pendant le combat avec une potion SPÉCIALE (pas la potion de soin) ; à mettre au bac à sable pour l'essayer.

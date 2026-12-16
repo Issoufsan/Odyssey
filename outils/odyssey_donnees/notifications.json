@@ -2,11 +2,12 @@
   {
     "site": "choix",
     "urgence": 6,
-    "nombre": 1,
-    "texte": "choix à faire : les objets en combat (#42)",
+    "nombre": 2,
+    "texte": "choix à faire : les objets en combat (#42) et l'atelier du jeu",
     "lien": "https://claude.ai/artifact/4feq7MSCFqXJjTCBcxVCqP",
     "details": [
-      "Combat : les objets (Tab), A ou B"
+      "Combat : les objets (Tab), A ou B",
+      "L'atelier du jeu : A, B ou C (à essayer)"
     ]
   },
   {
