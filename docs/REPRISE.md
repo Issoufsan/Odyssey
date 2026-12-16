@@ -1,5 +1,7 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **16/12 15 h 45 (avant /clear)** : tout est enregistré, rien en cours. La coupure de 13 h 05 à 13 h 43 venait sans doute de la veille du PC. **Ensuite** : étape 1 = objets en combat (#42, #44, #48), dès le choix d'Issouf (page `objets_combat`) ; sinon étape 3, partie sac (accord donné), dès le choix des icônes (page `sac_icones2`). Aucune étape à commencer sans ces choix : lire d'abord le site des choix. Gemini au maximum (il prépare les étapes suivantes s'il n'a rien) ; outil de photo d'une page de maquettes : Chrome sans écran, comme `verifier_pages.py`.
+
 - **16/12 13 h 05** : chasse de Gemini (combat et compagnons, `rapports_gemini/chasse_*_2026-12-16.md`) : #49 et #50 corrigés. Non corrigé, à décider plus tard : les répliques de Lysa sur la pluie et la nuit sont cachées tant que le lien est faible (4 ou moins) ; R ne remet pas les objets du bac à sable compagnons. Icônes du sac retouchées : page `sac_icones2` (A, B, C), en ligne. Idées du mini-jeu pousser : `docs/brouillons/minijeu_pousser.md` (solutions à vérifier avant de les montrer).
   **Attend Issouf** : 6 pages sur le site des choix (objets_combat débloque l'étape 1, sac_icones2 débloque le sac).
 
