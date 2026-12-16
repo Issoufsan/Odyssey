@@ -15,7 +15,7 @@
 #          Maj+clic = la ranger d'un coup dans l'autre grille ; clic droit = lire un livre / utiliser ; molette = défiler.
 # CLAVIER / MANETTE : flèches = le curseur (cadre doré) ; E (A) = prendre / poser ; Maj+E (X+A) = ranger d'un coup ;
 #          Espace (Y) = lire / utiliser / équiper ; 1 à 4 = accès rapide ; T = trier ; X = jeter (deux fois) ; F = choisir le chef ; Échap, Retour ou I (B) = fermer.
-# La fiche, dans cet ordre : NOM (et « 12/99 »), PRIX (en boutique), EFFETS, COMPARAISON, DESCRIPTION. Le jeu est EN PAUSE pendant que la fenêtre est ouverte.
+# La fiche, dans cet ordre : NOM (et « 12/99 »), PRIX (en boutique), DESCRIPTION, EFFETS, COMPARAISON. Le jeu est EN PAUSE pendant que la fenêtre est ouverte.
 
 class_name FenetreInventaire  # Utilisable partout sous le nom « FenetreInventaire ».
 extends CanvasLayer           # Une couche d'interface, au-dessus du jeu.
@@ -27,10 +27,10 @@ const COLONNES := 5                    # 5 cases par rangée (choix du 16/12).
 const TAILLE_CASE := 38                # Une case : 38 x 38 pixels (l'icône fait 32).
 const RANGEES_VUES := 3                # 3 rangées du sac visibles au plus, le reste défile.
 const RANGEES_VUES_COFFRE := 6         # Coffre et sac ensemble : 6 rangées visibles au plus.
-const HAUTEUR_HEROS := 290             # La hauteur des trois colonnes de l'onglet Héros (tout l'écran, sans la bande).
+const HAUTEUR_HEROS := 302             # La hauteur des trois colonnes de l'onglet Héros (tout l'écran, sans la bande).
 const LARGEUR_FICHE := 206             # La largeur de la fiche de l'objet : celle des 5 cases (onglet Héros).
 const LARGEUR_EMPLACEMENT := 48        # La largeur d'un emplacement (Tête, Arme...) : plus large que les cases du sac.
-const LARGEUR_PLACE := 176             # La place du personnage, entre ses emplacements.
+const LARGEUR_PLACE := 186             # La place du personnage, entre ses emplacements.
 const ECART := 4                       # L'espace entre deux cases.
 const OR := Color(0.95, 0.8, 0.45)     # La couleur dorée des titres.
 const NOIR := Color("120f1a")          # Les couleurs de la maquette (16/12) : le fond du menu,
@@ -78,7 +78,8 @@ var bulle: PanelContainer              # La fiche de l'objet choisi (toujours à
 var defile_fiche: ScrollContainer      # La fiche défile (molette) si son texte est trop long : elle ne change jamais de taille.
 var bulle_contenu: VBoxContainer       # Tout ce qu'elle dit (caché quand la case est vide).
 var bulle_icone: TextureRect           # L'image de l'objet.
-var bulle_compare: Label               # « Une fois porté : Défense 5 → 9 ».
+var bulle_compare: Label               # « Défense +4 ▲ ».
+var titre_compare: Label               # « Si tu l'équipes ».
 var bulle_nom: Label                   # Son nom.
 var bulle_pile: Label                  # Combien dans la case, sur le maximum (« 12/99 »), à droite du nom.
 var ligne_prix: HBoxContainer          # La ligne du prix (seulement en boutique) : la pièce et le prix.
@@ -525,15 +526,18 @@ func _construire_bulle() -> void:
 	ligne_prix.add_child(bulle_piece)
 	bulle_prix = _label(Color(1.0, 0.86, 0.4))                   #   ... et le prix, en doré (rouge si trop cher).
 	ligne_prix.add_child(bulle_prix)
-	bulle_effets = _label(VERT)                                  # 3. Les effets, en vert (« Rend 10 PV »).
-	bulle_effets.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(bulle_effets)
-	bulle_compare = _label(VERT)                                 # 4. La comparaison avec ce qui est porté.
-	bulle_compare.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(bulle_compare)
 	bulle_texte = _label(Color(0.92, 0.9, 0.85))                 # La description, qui revient à la ligne.
 	bulle_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(bulle_texte)
+	bulle_effets = _label(VERT)                                  # 3. Les effets, en vert (« Rend 10 PV »).
+	bulle_effets.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(bulle_effets)
+	titre_compare = _label(OR)                                   # 4. « Si tu l'équipes », puis ce qui change (maquette B).
+	titre_compare.text = "Si tu l'équipes"
+	col.add_child(titre_compare)
+	bulle_compare = _label(VERT)                                 # 4. La comparaison avec ce qui est porté.
+	bulle_compare.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(bulle_compare)
 
 
 func _construire_main() -> void:
@@ -587,6 +591,7 @@ func appliquer_taille() -> void:
 	bulle_pile.add_theme_font_size_override("font_size", Reglages.police(8))     # « 12/99 ».
 	bulle_prix.add_theme_font_size_override("font_size", Reglages.police(10))    # Le prix.
 	bulle_effets.add_theme_font_size_override("font_size", Reglages.police(8))   # Les effets.
+	titre_compare.add_theme_font_size_override("font_size", Reglages.police(8))
 	bulle_compare.add_theme_font_size_override("font_size", Reglages.police(8))  # La comparaison.
 	bouton_trier.add_theme_font_size_override("font_size", Reglages.police(7))
 	bulle_piece.regler_hauteur(Reglages.police(10))              # La pièce : la hauteur du texte du prix.
@@ -603,7 +608,9 @@ func appliquer_taille() -> void:
 	var vues_sac := mini(_rangees(BAS), RANGEES_VUES if avec_equipement() or a_une_grille_haut() else RANGEES_VUES_COFFRE)   # Les rangées du sac visibles.
 	_regler_defilement(defile_haut, cases_haut.size(), RANGEES_VUES_COFFRE - vues_sac)   # Le coffre prend les autres (6 en tout).
 	_regler_defilement(defile_sac, cases_sac.size(), vues_sac)
-	for l in [bulle_nom, bulle_effets, bulle_compare, bulle_texte, message]:   # Des lignes serrées : tout tient dans la fiche.
+	if panneau_heros:                                            # Un sac qui défile : sa barre prend 10 pixels sur la place de la personne.
+		place_heros.custom_minimum_size.x = LARGEUR_PLACE - (10 if _rangees(BAS) > vues_sac else 0)
+	for l in [bulle_nom, bulle_effets, titre_compare, bulle_compare, bulle_texte, message]:   # Des lignes serrées : tout tient dans la fiche.
 		l.add_theme_constant_override("line_spacing", -3)
 	message.custom_minimum_size.x = LARGEUR_FICHE - 14          # (sa largeur est connue d'avance : sinon, à la 1re image, il se replie mot par mot)
 	message.custom_minimum_size.y = LIGNES_AIDE * message.get_line_height()   # Les touches et les messages : leur place est gardée d'avance.
@@ -792,11 +799,11 @@ func _expliquer_point(plaque: Array) -> void:
 	ligne_prix.visible = false
 	bulle_effets.visible = true
 	bulle_effets.text = "%s : %d · Équipement : %+d" % [Progression.NOMS[plaque[4]], int(valeurs.get(plaque[0], 0)) - porte, porte]
-	bulle_compare.visible = false
+	_cacher_comparaison()
 	bulle_texte.text = plaque[3]
 
 
-# Remplit la fiche pour cette pile, dans l'ordre : NOM (« 12/99 »), PRIX, EFFETS, COMPARAISON, DESCRIPTION.
+# Remplit la fiche pour cette pile, dans l'ordre : NOM (« 12/99 »), PRIX, DESCRIPTION, EFFETS, COMPARAISON.
 func remplir_bulle(g: String, p: Dictionary) -> void:
 	var id: String = p["id"]                                     # L'objet.
 	bulle_icone.texture = CatalogueObjets.icone(id)
@@ -811,9 +818,14 @@ func remplir_bulle(g: String, p: Dictionary) -> void:
 		bulle_texte.text += "\n(%s a déjà son arme)" % Equipe.nom(personne)
 
 
-# La comparaison : « Une fois porté : Défense 5 → 9 » (vert si ça monte, rouge si ça baisse). Cachée si rien ne change.
-func _comparer(g: String, id: String) -> void:
+func _cacher_comparaison() -> void:
+	titre_compare.visible = false
 	bulle_compare.visible = false
+
+
+# La comparaison avec ce qui est porté : « Défense +4 ▲ » (vert si ça monte, rouge si ça baisse). Cachée si rien ne change.
+func _comparer(g: String, id: String) -> void:
+	_cacher_comparaison()
 	var place := Equipement.emplacement_de(id)
 	if g != BAS or not avec_equipement() or place == "" or not Equipement.arme_permise(id, personne):
 		return
@@ -824,12 +836,14 @@ func _comparer(g: String, id: String) -> void:
 	for plaque in PLAQUES:
 		var ecart := int(nouveau.get(plaque[0], 0)) - int(ancien.get(plaque[0], 0))
 		if ecart != 0:
-			morceaux.append("%s %d → %d" % [plaque[1], valeurs[plaque[0]], valeurs[plaque[0]] + ecart])
+			morceaux.append("%s %+d %s" % [plaque[1], ecart, "▲" if ecart > 0 else "▼"])
 			somme += ecart
 	if morceaux.is_empty():
 		return
+	bulle_effets.visible = false                                 # (elle dit déjà ce que donne l'objet)
+	titre_compare.visible = true
 	bulle_compare.visible = true
-	bulle_compare.text = "Une fois porté : " + ", ".join(morceaux)
+	bulle_compare.text = "\n".join(morceaux)
 	bulle_compare.add_theme_color_override("font_color", VERT if somme >= 0 else ROUGE)
 
 
@@ -1454,7 +1468,7 @@ class CarteMembre:
 
 	# Les polices (taille du texte).
 	func appliquer_taille() -> void:
-		textes[0].add_theme_font_size_override("font_size", Reglages.police(8))
+		textes[0].add_theme_font_size_override("font_size", Reglages.police(6 if place_libre else 8))
 		if textes.size() > 1:
 			textes[1].add_theme_font_size_override("font_size", Reglages.police(6))
 			textes[1].add_theme_constant_override("line_spacing", -3)

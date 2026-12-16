@@ -97,6 +97,7 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `d
 3. **Captures** : `captures/` contient toutes les cartes, portes, ponts, sorties et intérieurs, de jour et de nuit.
    - Regarder seulement celles qui touchent au changement.
    - Pour un mouvement (pont, porte...), filmer image par image : une photo fixe ne suffit pas.
+   - **Comparer avec la maquette choisie, à la fin de CHAQUE étape qui se voit (16/12, demande d'Issouf)** : `python outils/comparer_maquette.py <page> <lettre> <photo du jeu>` les met côte à côte ; corriger les écarts avant de dire « teste », et dire ceux qui restent. (Le 16/12, l'onglet Héros avait la bonne disposition mais pas le style choisi : #52.)
 4. **Tout ce qui est visible doit marcher** : portes, PNJ, objets, chaque sortie (aller ET retour), le rendu héros/décor (devant, derrière).
 5. **Aucun objet dans un autre.** C'est vérifié par `test_valcreux` : objets superposés, ou caché derrière un toit.
 6. Mettre à jour `FEUILLE_DE_ROUTE.md` et lancer `python outils/suivi_temps.py`.

@@ -134,9 +134,9 @@ func test_curseur_partout() -> void:
 	verifier("griffes" in f.bulle_texte.text and not "Esprit" in f.bulle_texte.text, "L'explication de la Défense n'est pas la bonne")
 	f.curseur = [B, 0]                                           # L'armure de cuir : ce qu'elle changerait.
 	f._maj()
-	var d := Progression.combattant().defense
-	egal(f.bulle_compare.text, "Une fois porté : Défense %d → %d" % [d, d + 4], "La comparaison est fausse")
-	verifier(f.bulle_compare.visible, "La comparaison est cachée")
+	egal(f.bulle_compare.text, "Défense +4 ▲", "La comparaison est fausse")
+	verifier(f.titre_compare.visible and f.bulle_compare.visible, "La comparaison est cachée")
+	verifier(f.bulle_texte.get_index() < f.bulle_compare.get_index(), "La description doit être avant « Si tu l'équipes » (maquette B)")
 	_finir(f)
 
 
