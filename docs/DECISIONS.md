@@ -2,6 +2,16 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **16/12 (19 h 25, dans le chat) — réponses d'Issouf** :
+  - **Nouveaux menus** : à coder directement, sans autre maquette.
+  - **Lysa gagne de l'XP** (fenêtre de victoire).
+  - **L'atelier des objets** : à faire maintenant.
+  - *Choix de Claude en codant (à confirmer par Issouf)* : sacoche 20 cases, sac de voyage 25, grand sac 30 ; coffre 20, boutique 15, bibliothèque 10 (des rangées pleines de 5) ; un compagnon garde son genre d'arme (Lysa : l'arc) ; une potion soigne la personne affichée ; le chef agit en premier au 1er tour d'un combat (il marchera devant avec l'étape des compagnons) ; T trie le sac ; casque de cuir Défense +2, armure de cuir Défense +4.
+- **16/12 (18 h 46 à 19 h 11) — notes d'Issouf (sites)** :
+  - **Onglet Héros : la B** (équipe en colonne à gauche, grande et bien visible), **avec les cases du sac de la A** (même grande taille), 5 par ligne. Au début du jeu, le sac a 5 x 2 cases ; plus tard, plus de lignes : le sac défile, et les objets peuvent alors être triés.
+  - **Accès rapide** : pas de cases à part ; l'objet est marqué directement dans sa case du sac.
+  - **Éléments des personnages** : un seul élément = commun ; deux = rare, en général de haut rang ; trois = très rare, réservé au rang S ou Nation. Il veut voir les éléments classés et expliqués sur la page Histoire du site, pour décider de leur répartition.
+  - **Route** : « L'atelier : les objets » ne passe plus en v0.2 (« annuler »).
 - **16/12 (soir, dans le chat) — 4 réponses d'Issouf** :
   - **Étape 1 (objets en combat) : accord donné**, potions seulement ; la nourriture se mange hors des combats. Avec #51 (gobelin).
   - **L'Armure est RETIRÉE** (remplace « séparées » de 16 h 37) : trois plaques, Force, Défense, Esprit ; les objets qui donnaient de l'Armure donnent de la Défense. À coder avec l'étape 2.

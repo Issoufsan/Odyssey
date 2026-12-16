@@ -657,6 +657,86 @@
 	padding: 8px 10px;
 }
 
+/* --- OBJETS ET SÉLECTEUR D'ICÔNES --- */
+.at-carte-effet {
+	color: var(--doux, #b8aea0);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.at-icone-sprite {
+	background-repeat: no-repeat;
+	image-rendering: pixelated;
+	flex: 0 0 auto;
+	transform: scale(2);
+}
+
+.at-icones-bloc {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.at-icones-entete {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+
+.at-icones-panneau {
+	background: var(--bg, #161412);
+	border: 1px solid var(--bord, #3a332c);
+	border-radius: 10px;
+	padding: 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.at-icones-grille {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+	gap: 6px;
+	max-height: 240px;
+	overflow-y: auto;
+	padding: 4px;
+}
+
+.at-icone-choix {
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border-radius: 8px;
+	border: 1px solid var(--bord, #3a332c);
+	background: var(--case2, #2b2520);
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.at-icone-choix:hover {
+	border-color: var(--or, #f0b84d);
+}
+
+.at-icone-choix.at-actif {
+	border-color: var(--or, #f0b84d);
+	box-shadow: 0 0 0 2px var(--or, #f0b84d);
+}
+
+.at-icone-choix .at-icone-sprite {
+	transform: scale(1);
+}
+
+.at-objet-pied {
+	display: flex;
+	justify-content: flex-end;
+	padding-top: 8px;
+	border-top: 1px solid var(--bord, #3a332c);
+}
+
 /* --- TÉLÉPHONE : CONTAINER QUERY SOUS 640 PX --- */
 @container (max-width: 639px) {
 	.at {
@@ -664,7 +744,8 @@
 	}
 
 	.at-grille-b {
-		grid-template-columns: 1fr;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 10px;
 	}
 
 	.at-arene-duel {

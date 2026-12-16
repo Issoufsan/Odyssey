@@ -57,30 +57,28 @@ func test_sauvegarde() -> void:
 	_remettre()
 
 
-# Dans le sac (grand menu) : la touche 2 sur un objet lui donne la case 2 ; le glisser sur la barre aussi (il reste dans
-# le sac) ; clic sur un raccourci le retire. Les touches 1 à 4 sont bien les chiffres du clavier.
+# Dans le sac (grand menu) : la touche 2 sur un objet lui donne l'accès rapide 2, écrit dans sa case ; la même touche
+# encore une fois le retire. Les touches 1 à 4 sont bien les chiffres du clavier.
 func test_remplir_depuis_le_sac() -> void:
 	_preparer()
 	Sac.ajouter("pain", 3)
 	Sac.ajouter("pomme", 1)
 	var monde := Node.new()
 	lanceur.add_child(monde)
-	var f: FenetreInventaire = GrandMenu.ouvrir_onglet(monde, GrandMenu.SAC)
+	var f: FenetreInventaire = GrandMenu.ouvrir_onglet(monde, GrandMenu.HEROS)
 	await _images()
-	egal(f.cases_barre.size(), 4, "Le sac ne montre pas les 4 cases de la barre")
 	f.curseur = [FenetreInventaire.BAS, 0]                        # Sur le pain, touche 2 :
 	var touche := InputEventAction.new()
 	touche.action = "raccourci_2"
 	touche.pressed = true
 	f._input(touche)
 	egal(BarreRapide.id_a(1), "pain", "La touche 2 sur le pain ne le met pas en case 2")
-	f.appuyer(FenetreInventaire.BAS, 1)                           # On prend la pomme... et on la lâche sur la case 4.
-	f.relacher(FenetreInventaire.BARRE, 3)
-	egal(BarreRapide.id_a(3), "pomme", "Glisser la pomme sur la barre ne fait pas de raccourci")
-	egal(Sac.compter("pomme"), 1, "La pomme glissée sur la barre a quitté le sac")
-	verifier(f.main == null, "La pomme reste dans la main après le glisser")
-	f.cliquer(FenetreInventaire.BARRE, 3)                         # Clic sur le raccourci (main vide) : retiré.
-	egal(BarreRapide.id_a(3), "", "Un clic sur un raccourci ne le retire pas")
+	verifier(f.cases_sac[0].marque.visible and f.cases_sac[0].marque.text == "2", "La case du pain ne montre pas son numéro 2")
+	verifier(not f.cases_sac[1].marque.visible, "La pomme montre un numéro sans en avoir")
+	egal(Sac.compter("pain"), 3, "Le pain a quitté le sac")
+	f._input(touche)                                              # La même touche : retiré.
+	egal(BarreRapide.id_a(1), "", "La même touche ne retire pas l'accès rapide")
+	verifier(not f.cases_sac[0].marque.visible, "Le numéro reste dans la case")
 	f.fermer()
 	arbre().paused = false
 	for k in 4:                                                   # Les touches : 1, 2, 3, 4 (rangée des chiffres).

@@ -3,7 +3,7 @@
 # la défense qui divise les dégâts, la victoire / la défaite / la fuite, la barre de vie qui glisse jusqu'à
 # la bonne valeur, le poison, et le retour du héros à la même place sur la carte.
 # Polissage : l'attaquant s'arrête DEVANT sa cible (sans la recouvrir), le vrai coup d'épée du héros créé,
-# les cœurs (1 cœur = 20 PV) sur la fiche et sur la carte, l'armure, la fiche qui tremble, « Le loup attaque ! ».
+# les cœurs (1 cœur = 20 PV) sur la fiche et sur la carte, la fiche qui tremble, « Le loup attaque ! ».
 
 extends TestBase
 
@@ -113,6 +113,12 @@ func test_ordre_des_tours_selon_la_vitesse() -> void:
 	egal(EcranCombat.ordre_des_tours([egalite, heros])[0], heros, "À vitesse égale, l'allié joue d'abord")
 	loup.pv = 0
 	verifier(not loup in EcranCombat.ordre_des_tours([heros, loup, gobelin]), "Un combattant à terre ne doit pas jouer")
+	gobelin.vitesse = heros.vitesse + 20                      # Le chef de l'équipe passe devant les plus rapides...
+	heros.chef = true
+	egal(EcranCombat.ordre_des_tours([gobelin, heros], 1)[0], heros, "1er tour : le chef doit agir en premier")
+	egal(EcranCombat.ordre_des_tours([gobelin, heros], 2)[0], gobelin, "Ensuite, l'Agilité décide")
+	gobelin.vitesse = heros.vitesse - 2                       # (comme avant, pour la suite)
+	heros.chef = false
 	egal(EcranCombat.chance_de_fuite([heros], [gobelin]), 70, "Fuite : 60 % + 5 % par point de vitesse d'avance")
 	egal(EcranCombat.chance_de_fuite([heros], [Combattant.ennemi("loup")]), 55, "Fuite contre un plus rapide : moins de chances")   # 60 + (8 - 9) × 5 = 55 %.
 
@@ -394,19 +400,8 @@ func test_regle_des_coeurs() -> void:
 	egal(EtatHeros.demi_coeurs(0), 0, "0 PV : aucun cœur")
 	var b := BarreHeros.new()                                 # La barre de la carte (plus de rangée de cœurs, 08/12).
 	lanceur.add_child(b)
-	b.definir(60, 80, 5)
-	verifier(b.icone_armure.visible and b.texte_armure.text == "5", "L'armure se voit à côté de la barre")
-	b.definir(60, 80, 0)
-	verifier(not b.icone_armure.visible, "Sans armure : pas d'icône")
+	b.definir(60, 80)
 	b.free()
-	# L'armure retire 4 % des dégâts par point (comme Minecraft).
-	var gobelin := Combattant.ennemi("gobelin")
-	var heros := Combattant.heros_de_test()
-	var lance: Attaque = gobelin.attaques[0]
-	var sans: int = EcranCombat.calculer_degats(gobelin, heros, lance, TIRAGE_NORMAL)["degats"]
-	heros.armure = 10
-	var avec: int = EcranCombat.calculer_degats(gobelin, heros, lance, TIRAGE_NORMAL)["degats"]
-	egal(avec, roundi(sans * 0.6), "10 points d'armure : 40 % de dégâts en moins")
 	# La vie remonte doucement hors combat : 1 PV toutes les 3 secondes.
 	EtatHeros.pv = 30
 	EtatHeros.regenerer(9.5)

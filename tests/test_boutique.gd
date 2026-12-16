@@ -187,9 +187,9 @@ func test_bulle_et_prix_rouge() -> void:
 	f.curseur = [H, i_pain]
 	f._maj_bulle()
 	var col := f.bulle_nom.get_parent().get_parent()           # La colonne de la bulle.
-	var ordre := [f.bulle_nom.get_parent(), f.ligne_prix, f.bulle_effets, f.bulle_texte].map(func(n): return n.get_index())
-	egal(ordre, [0, 1, 2, 3], "Ordre de la bulle : nom, prix, effets, description")
-	egal(col.get_child_count(), 4, "La bulle a 4 lignes")
+	var ordre := [f.bulle_nom.get_parent(), f.ligne_prix, f.bulle_effets, f.bulle_compare, f.bulle_texte].map(func(n): return n.get_index())
+	egal(ordre, [0, 1, 2, 3, 4], "Ordre de la fiche : nom, prix, effets, comparaison, description")
+	egal(col.get_child_count(), 5, "La fiche a 5 lignes")
 	egal(f.bulle_nom.text, "Miche de pain", "1. Le nom")
 	egal(f.bulle_pile.text, "8/99", "À côté du nom : combien dans la case, sur le maximum")
 	verifier(f.ligne_prix.visible and f.bulle_piece.visible, "2. Le prix, avec sa pièce dessinée")

@@ -148,6 +148,7 @@ Une attaque **forte** contre l'élément de la cible fait **×2** (« Super effi
 
 - Exemples du Val d'Aube : les **gobelins** sont de type **Plante** (faibles au Feu) ; les **loups** et la **Reine des Rats** sont de **Ténèbres** (faibles à la Lumière) ; le **Gardien des Chants** est de **Terre** (faible à Plante et Eau).
 - Plus tard, d'autres éléments pourront s'ajouter (Glace, Poison, Vent, Métal, Esprit...).
+- **Combien d'éléments un personnage maîtrise (Issouf, 16/12) :** un seul = commun ; deux = rare, en général de haut rang ; trois = très rare, réservé au rang S ou Nation.
 - **Éléments = enchantements :** sans enchantement, une arme ordinaire n'a **ni élément ni effet** (Neutre). Certaines armes spéciales sont déjà enchantées ; pour les autres, on ajoute ou change l'enchantement d'une arme avec des ressources récoltées, chez le PNJ spécialisé.
 - Tableau dans le code : `jeu/combat/elements.gd`.
 
@@ -166,7 +167,7 @@ Une attaque **forte** contre l'élément de la cible fait **×2** (« Super effi
 
 - **Barre de vie (cœurs retirés partout) :** une **barre de vie façon Pokémon** (verte, jaune sous 50 %, rouge sous 25 %) remplace les cœurs pour **tout le monde** (héros, alliés, ennemis), **tout le temps** (en combat et dehors). Dehors, le héros voit aussi ses PV en chiffres et son armure. Les textes du jeu parlent en **PV** (« 20 PV » au lieu de « un cœur »).
 - **PV de départ et montée :** le héros commence avec **60 PV**. La vie maximale monte avec les **niveaux** et de **rares objets cachés** (+20 PV chacun), pour que la vie ne grimpe pas trop vite.
-- **Armures :** plusieurs classes d'armures existent avec des bonus. Chaque point d'armure réduit les dégâts de **4 %** (20 points maximum = 80 % de dégâts en moins).
+- **Armures :** plusieurs classes d'armures existent avec des bonus. Une armure donne de la **Défense** (il n'y a plus de points d'Armure à part, 16/12) : la Défense réduit les coups physiques, pas les attaques d'élément.
 - **Récupération :** la vie reste perdue après un combat ; elle remonte doucement hors combat (1 PV toutes les 3 secondes), en dormant ou avec une potion. Après une défaite, le héros se réveille avec toute sa vie.
 - **Endurance :** courir (des ennemis peuvent poursuivre le héros), pousser ou porter des objets lourds (et plus tard nager ou grimper) consomment une **jauge d'endurance**, qui remonte en marchant ou à l'arrêt. Vide, elle impose une **marche forcée** (plus de course ni de poussée jusqu'à un tiers de jauge). Elle s'améliore temporairement par les **repas et objets**, et définitivement grâce à de **rares objets** (comme les réceptacles de Zelda).
 - Dans le code : `jeu/systemes/etat_heros.gd`.

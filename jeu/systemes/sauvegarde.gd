@@ -158,7 +158,7 @@ func donnees_actuelles(raison := "manuelle") -> Dictionary:
 		"zone": zone_info,                             # Où est le héros...
 		"heros": heros_info,                           # ... sur quelle case, tourné vers où.
 		"horloge": {"heure": Horloge.heure, "jour": Horloge.jour},   # L'heure et le jour.
-		"etat_heros": _etat_heros_vers_donnees(),      # PV, cœurs, armure (+ ce que le combat expose).
+		"etat_heros": _etat_heros_vers_donnees(),      # PV, cœurs (+ ce que le combat expose).
 		"objets": Sac.vers_donnees(),                  # Sac, pièces, objets ramassés, coffres.
 		"boutiques": stocks,                           # Les stocks des marchands.
 		"quetes": Quetes.vers_donnees(),               # Les quêtes et les marqueurs (« ! », « ? »).
@@ -170,9 +170,9 @@ func donnees_actuelles(raison := "manuelle") -> Dictionary:
 	}
 
 
-# L'état du héros : les PV, les cœurs, l'armure, et ce qu'exposent les systèmes du combat (voir SYSTEMES_EXPOSES).
+# L'état du héros : les PV, les cœurs, et ce qu'exposent les systèmes du combat (voir SYSTEMES_EXPOSES).
 func _etat_heros_vers_donnees() -> Dictionary:
-	var d := {"pv": EtatHeros.pv, "coeurs_max": EtatHeros.coeurs_max, "armure": EtatHeros.armure, "systemes": {}}
+	var d := {"pv": EtatHeros.pv, "coeurs_max": EtatHeros.coeurs_max, "systemes": {}}
 	for nom in SYSTEMES_EXPOSES:                       # Chaque système (niveau, XP, stats, monstres vaincus...)...
 		var s := classe(nom)
 		if s and s.has_method("vers_donnees"):         # ... qui sait se décrire :
@@ -203,7 +203,6 @@ func appliquer(d: Dictionary) -> void:
 		if s and s.has_method("depuis_donnees"):       #   ... chacun reprend ses données.
 			s.call("depuis_donnees", systemes[nom])
 	EtatHeros.coeurs_max = int(e.get("coeurs_max", EtatHeros.COEURS_DEPART))   # ... puis les cœurs...
-	EtatHeros.armure = int(e.get("armure", 0))         # ... l'armure...
 	EtatHeros.pv = int(e.get("pv", EtatHeros.pv_max()))   # ... et les PV.
 	Sac.depuis_donnees(d.get("objets", {}))            # Sac, pièces, objets ramassés, coffres.
 	Boutique.stocks.clear()                            # Les stocks des marchands.

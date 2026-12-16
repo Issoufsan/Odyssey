@@ -155,11 +155,14 @@ static func lancer(monde: Monde, ids_ennemis: Array, opts := {}) -> String:
 	ecran.choix_auto = opts.get("choix_auto", Callable())
 	ecran.hasard_butin = opts.get("hasard", null)          # (Tests : un hasard fixé pour le butin.)
 	ecran.donner_gains = true                              # L'XP, les pièces et le butin iront au héros.
-	var heros_combat := Progression.combattant()           # Le VRAI héros : niveau, stats, cœurs, PM, armure.
+	var heros_combat := Progression.combattant()           # Le VRAI héros : niveau, stats, cœurs, PM, équipement.
 	var equipe: Array[Combattant] = [heros_combat]
 	var compagnons := compagnons_presents(monde.zone)      # Ceux qui suivent le héros se battent avec lui.
 	for compagnon in compagnons:
 		equipe.append(DonneesCompagnons.creer(compagnon.nom_compagnon, compagnon.pv))
+	if not compagnons.is_empty():                          # À plusieurs : le chef agit en premier au 1er tour (le héros, si le chef n'est pas là).
+		var noms := equipe.map(func(c): return "" if c == heros_combat else c.nom)
+		equipe[maxi(0, noms.find(Equipe.chef))].chef = true
 	var fois_pv := 1.0 if compagnons.is_empty() else PV_A_DEUX   # À deux : des ennemis plus solides.
 	var liste_ids := ids_ennemis.slice(0, 3)               # 3 ennemis au plus.
 	var pv_depart: Array = opts.get("pv_ennemis", [])      # PV conservés d'un combat précédent (si déjà blessés).
@@ -233,9 +236,7 @@ static func lancer(monde: Monde, ids_ennemis: Array, opts := {}) -> String:
 
 # Les compagnons de la carte qui se battent avec le héros : ceux qui le suivent, debout et connus de DonneesCompagnons (2 au plus).
 static func compagnons_presents(zone: Node) -> Array:
-	if zone == null:
-		return []
-	return zone.get_children().filter(func(n): return n is Compagnon and not n.en_attente and n.pv > 0 and DonneesCompagnons.FICHES.has(n.nom_compagnon)).slice(0, 2)
+	return Equipe.compagnons(zone).filter(func(n): return not n.en_attente and n.pv > 0)
 
 
 # Les PV gardés après un combat gagné (ou fui) : celui qui était à terre se relève avec un cœur.
@@ -681,18 +682,20 @@ static func calculer_degats(attaquant: Combattant, defenseur: Combattant, attaqu
 		degats *= MULTIPLICATEUR_SONNE                     # Garde brisée : × 1,5.
 	if defenseur.en_defense:
 		degats *= 1.0 - minf(0.9, 0.5 + defenseur.parade / 100.0)   # Il se défend : ÷ 2 (plus avec un bouclier : voir « parade »).
-	degats *= EtatHeros.part_apres_armure(defenseur.armure)   # L'armure : -4 % par point (comme Minecraft).
 	return {"rate": false, "degats": maxi(1, roundi(degats)), "multiplicateur": mult, "critique": critique}
 
 
 # L'ordre de jeu d'un tour : du plus RAPIDE au plus lent (à vitesse égale : les alliés d'abord).
 # Les combattants à terre ne jouent pas.
-static func ordre_des_tours(tous: Array) -> Array:
+# Au 1er tour, le chef de l'équipe passe devant tout le monde (décision du 08/12).
+static func ordre_des_tours(tous: Array, tour := 2) -> Array:
 	var vivants := []
 	for i in tous.size():
 		if tous[i].est_vivant():
 			vivants.append([tous[i], i])                   # (On garde la place d'origine pour départager.)
 	vivants.sort_custom(func(a, b):
+		if tour == 1 and a[0].chef != b[0].chef:
+			return a[0].chef                               # 1er tour : le chef d'abord.
 		if a[0].vitesse != b[0].vitesse:
 			return a[0].vitesse > b[0].vitesse             # Le plus rapide d'abord.
 		if a[0].est_allie != b[0].est_allie:
@@ -732,7 +735,7 @@ func deroulement() -> String:
 	var tour := 0                                          # Le numéro du tour.
 	while true:
 		tour += 1
-		for c in ordre_des_tours(allies + ennemis):        # Chacun son tour, selon la vitesse.
+		for c in ordre_des_tours(allies + ennemis, tour):      # Chacun son tour, selon la vitesse.
 			if not c.est_vivant():                         # (Tombé pendant ce tour : il ne joue plus.)
 				continue
 			if tour == 1 and not joue_au_premier_tour(c, options.get("avantage", "")):   # Surprise : un camp ne joue pas au 1er tour.
@@ -760,7 +763,7 @@ func maj_ordre_des_tours(tour := 2) -> void:
 		bandeau_tours.remove_child(n)                      # (retiré tout de suite : la taille du cadre suit)
 		n.queue_free()
 	bandeau_tours.add_child(_etiquette("Tours :", Reglages.police(8), Color(0.66, 0.61, 0.5)))
-	var ordre := ordre_des_tours(allies + ennemis)
+	var ordre := ordre_des_tours(allies + ennemis, tour)
 	var debut := maxi(ordre.find(actif), 0)              # On commence à celui qui joue...
 	for k in ordre.size():                                 # ... puis les suivants (et le tour d'après, en boucle).
 		var c: Combattant = ordre[(debut + k) % ordre.size()]

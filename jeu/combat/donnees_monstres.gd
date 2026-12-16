@@ -12,7 +12,7 @@
 # LES DÉGÂTS (combat.gd, calculer_degats) :
 #   coup physique (Neutre) : puissance + force de l'attaquant − défense de la cible × 0,5
 #   coup d'élément         : puissance + esprit de l'attaquant − résistance de la cible × 0,5
-#   puis × élément (2 ou 0,5), × 1,5 si critique, ÷ 2 si la cible se défend, − 4 % par point d'armure.
+#   puis × élément (2 ou 0,5), × 1,5 si critique, ÷ 2 si la cible se défend.
 #
 # ============================================================================================
 # LE CALIBRAGE (difficulté FIXE et EXIGEANTE, décision du 2026-12-06)

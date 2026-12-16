@@ -13,7 +13,7 @@ const MARGE := Vector2(6, 5)       # La distance au coin haut gauche de l'écran
 # de l'étiquette « [E] Parler », et grandissent avec le réglage « taille du texte » (demande du 2026-12-05).
 
 var colonne: VBoxContainer         # La vie, puis la ligne des pièces, l'une sous l'autre.
-var vie: BarreHeros                # La barre de vie (et l'armure).
+var vie: BarreHeros                # La barre de vie.
 var barre_endurance: Control       # La barre d'endurance sous la vie (seulement si le réglage dit « barre »).
 var ligne_pieces: HBoxContainer    # La pièce et son nombre, côte à côte.
 var icone_piece: TextureRect       # La petite pièce.
@@ -93,9 +93,9 @@ func _sous_le_dialogue(monde: Monde) -> bool:
 	return monde.dialogue.cadre.get_global_rect().intersects(Rect2(global_position, size))
 
 
-# Recopie les valeurs du héros (vie, armure, pièces).
+# Recopie les valeurs du héros (vie, pièces).
 func _maj() -> void:
 	modes_test.text = TerminalDev.modes_allumes()
 	modes_test.visible = modes_test.text != ""
-	vie.definir(EtatHeros.pv, EtatHeros.pv_max(), EtatHeros.armure)
+	vie.definir(EtatHeros.pv, EtatHeros.pv_max())
 	texte_pieces.text = str(EtatHeros.pieces)

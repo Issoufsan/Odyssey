@@ -68,8 +68,7 @@ func test_bonus_en_combat() -> void:
 	Equipement.equiper("armure_cuir")
 	var equipe := Progression.combattant()
 	egal(equipe.force, nu.force + 2, "L'épée en bois ne donne pas Force +2")
-	egal(equipe.defense, nu.defense + 2, "L'armure de cuir ne donne pas Défense +2")
-	egal(equipe.armure, nu.armure + 2, "L'armure de cuir ne donne pas Armure +2")
+	egal(equipe.defense, nu.defense + 4, "L'armure de cuir ne donne pas Défense +4")
 	verifier("Force +2" in CatalogueObjets.effets("epee_bois"), "La fiche de l'épée ne montre pas son bonus")
 	_remettre()
 	var loup := Combattant.ennemi("loup")                       # La Parade : 50 % de base, plus avec un bouclier.
@@ -98,17 +97,17 @@ func test_sauvegarde() -> void:
 	_remettre()
 
 
-# Le sac grandit (décision du 08/12) : une sacoche donne 18 cases, un grand sac 30 ; jamais plus petit ; gardé à la sauvegarde.
+# Le sac grandit (décision du 08/12) : une sacoche donne 20 cases, un grand sac 30 ; jamais plus petit ; gardé à la sauvegarde.
 func test_sac_qui_grandit() -> void:
 	_preparer()
-	egal(Sac.contenu.taille(), Sac.TAILLE_BESACE, "La besace du début n'a pas 12 cases")
+	egal(Sac.contenu.taille(), Sac.TAILLE_BESACE, "La besace du début n'a pas 10 cases")
 	Sac.ajouter("grand_sac")
 	Sac.ajouter("sacoche")
 	Sac.utiliser_sac("grand_sac")
 	egal(Sac.contenu.taille(), 30, "Le grand sac ne donne pas 30 cases")
 	egal(Sac.compter("grand_sac"), 0, "Le grand sac utilisé est encore dans le sac")
 	Sac.utiliser_sac("sacoche")
-	egal(Sac.contenu.taille(), 30, "Une sacoche (18) a rapetissé le sac")
+	egal(Sac.contenu.taille(), 30, "Une sacoche (20) a rapetissé le sac")
 	egal(Sac.compter("sacoche"), 1, "La sacoche inutile a disparu")
 	var d := Sac.vers_donnees()
 	Sac.reinitialiser()

@@ -27,7 +27,7 @@ func _objet(monde: Monde, identifiant: String) -> ObjetAuSol:
 # Les objets pareils s'empilent jusqu'à leur maximum (99 pommes), puis prennent une nouvelle case.
 func test_piles_et_maximum() -> void:
 	Sac.reinitialiser()
-	egal(Sac.contenu.taille(), 12, "La besace du début doit avoir 12 cases")
+	egal(Sac.contenu.taille(), 10, "La besace du début doit avoir 10 cases (2 rangées de 5)")
 	egal(Sac.ajouter("pomme", 103), 0, "103 pommes doivent rentrer")
 	egal(Sac.contenu.pile_a(0), {"id": "pomme", "n": 99}, "La 1re pile doit être pleine (99)")
 	egal(Sac.contenu.pile_a(1), {"id": "pomme", "n": 4}, "Le reste dans la 2e case")
@@ -77,16 +77,16 @@ func test_maximum_selon_l_objet() -> void:
 # Sac plein : ce qui ne rentre pas est rendu (rien ne disparaît).
 func test_sac_plein() -> void:
 	Sac.reinitialiser()
-	egal(Sac.ajouter("pomme", 12 * 99), 0, "12 piles de 99 pommes doivent rentrer")
+	egal(Sac.ajouter("pomme", 10 * 99), 0, "10 piles de 99 pommes doivent rentrer")
 	verifier(Sac.contenu.est_plein(), "Le sac doit être plein")
 	egal(Sac.ajouter("pomme", 3), 3, "Sac plein : les 3 pommes de trop doivent être rendues")
 	egal(Sac.ajouter("pain", 1), 1, "Sac plein : le pain doit être rendu")
-	egal(Sac.compter("pomme"), 12 * 99, "Le contenu ne change pas")
+	egal(Sac.compter("pomme"), 10 * 99, "Le contenu ne change pas")
 	Sac.agrandir(18)                                          # Le sac grandit (prévu pour plus tard).
 	egal(Sac.contenu.taille(), 18, "Le sac doit pouvoir grandir")
 	egal(Sac.ajouter("pain", 1), 0, "Après agrandissement, le pain rentre")
 	Sac.reinitialiser()
-	egal(Sac.contenu.taille(), 12, "Une nouvelle partie revient à la besace")
+	egal(Sac.contenu.taille(), 10, "Une nouvelle partie revient à la besace")
 
 
 # Les pièces vont dans un compteur à part (elles ne prennent pas de case).
@@ -151,7 +151,7 @@ func test_ramasser_une_seule_fois() -> void:
 # Sac plein : l'objet reste par terre, un message prévient.
 func test_ramasser_sac_plein() -> void:
 	var monde: Monde = await _monde(Vector2i(10, 13), Vector2i.UP)
-	Sac.ajouter("pain", 12 * CatalogueObjets.max_pile("pain"))   # Le sac est plein de pain.
+	Sac.ajouter("pain", Sac.TAILLE_BESACE * CatalogueObjets.max_pile("pain"))   # Le sac est plein de pain.
 	monde.heros.interagir()
 	verifier(_objet(monde, "pomme") != null, "Sac plein : la pomme ne doit pas disparaître")
 	verifier(monde.dialogue.ouverte and "plein" in monde.dialogue.texte.text, "Pas de message « sac plein »")

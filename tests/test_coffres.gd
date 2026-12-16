@@ -68,8 +68,8 @@ func test_ouvrir_et_fermer() -> void:
 	egal(f.rangement, coffre, "La fenêtre ne montre pas le bon coffre")
 	verifier(arbre().paused, "Le jeu doit être en pause pendant la fenêtre")
 	verifier(coffre.ouvert and coffre.dessin.region_rect == Rangement.COFFRE_OUVERT, "Le couvercle ne se lève pas")
-	egal(f.cases_haut.size(), 18, "Le coffre doit avoir 18 cases")
-	egal(f.cases_sac.size(), 12, "Le sac doit avoir 12 cases")
+	egal(f.cases_haut.size(), 20, "Le coffre doit avoir 20 cases")
+	egal(f.cases_sac.size(), 10, "Le sac doit avoir 10 cases")
 	var echap := InputEventAction.new()                       # Échap (l'action « menu ») ferme.
 	echap.action = "menu"
 	echap.pressed = true
@@ -167,11 +167,13 @@ func test_clavier_curseur() -> void:
 	var monde: Monde = await _monde(14)
 	var f: FenetreInventaire = await _ouvrir(monde)
 	egal(f.curseur, [H, 0], "Le curseur commence en haut à gauche du coffre")
-	for i in 3:
-		f.deplacer_curseur(Vector2i.DOWN)
-	egal(f.curseur, [B, 0], "3 fois bas : on arrive dans le sac")
-	f.deplacer_curseur(Vector2i.UP)
-	egal(f.curseur, [H, 12], "Haut : on revient dans la dernière rangée du coffre")
+	f.deplacer_curseur(Vector2i.DOWN)
+	egal(f.curseur, [H, 5], "Bas : la rangée suivante du coffre (5 cases par rangée)")
+	for i in 5:
+		f.deplacer_curseur(Vector2i.RIGHT)
+	egal(f.curseur, [B, 5], "5 fois droite : on arrive dans le sac, à la même hauteur")
+	f.deplacer_curseur(Vector2i.LEFT)
+	egal(f.curseur, [H, 9], "Gauche : on revient au bord droit du coffre")
 	f.curseur = [H, 0]
 	var e := InputEventAction.new()
 	e.action = "interagir"
@@ -213,7 +215,7 @@ func test_lire_un_livre() -> void:
 	var monde: Monde = await _monde(15)
 	var f: FenetreInventaire = await _ouvrir(monde)
 	egal(f.rangement.genre, "bibliotheque", "On doit fouiller la bibliothèque")
-	egal(f.cases_haut.size(), 6, "Une bibliothèque a 6 cases")
+	egal(f.cases_haut.size(), 10, "Une bibliothèque a 10 cases")
 	egal(f.inv(H).compter("livre_primordiaux"), 1, "La bibliothèque doit contenir « Les Sept Primordiaux »")
 	f.transfert_rapide(H, _case_de(f.inv(H), "livre_primordiaux"))
 	f.fermer()
@@ -240,8 +242,8 @@ func test_utiliser_une_potion() -> void:
 	f.curseur = [B, 0]                                         # (le curseur sur la potion : sa bulle d'info s'affiche)
 	f.utiliser(B, 0)
 	egal(Sac.compter("potion_soin"), 2, "En pleine forme, la potion ne doit pas être bue")
-	f._maj_bulle()
-	verifier(not f.bulle.visible, "Rapport du 08/12 : la bulle de l'objet cache le message « pleine forme »")
+	await arbre().process_frame
+	verifier(not f.bulle.get_global_rect().intersects(f.message.get_global_rect()), "Rapport du 08/12 : la fiche de l'objet cache le message « pleine forme »")
 	EtatHeros.pv = 30
 	f.utiliser(B, 0)
 	egal(EtatHeros.pv, 50, "La potion doit rendre 20 PV")

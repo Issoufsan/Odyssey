@@ -96,6 +96,64 @@ def executer_essais() -> None:
                             "apres": 999,                                # Valeur interdite.
                             "dit": "Héros : Vie → 999",                  # Libellé lisible.
                         },
+                        {
+                            "type": "objet_neuf",                        # Test 6 : création d'un nouvel objet.
+                            "cle": "potion_essai",                       # Clé du nouvel objet.
+                            "avant": None,                               # Rien avant.
+                            "apres": {                                   # Objet complet.
+                                "cle": "potion_essai",                   # Clé unique.
+                                "nom": "Potion d'essai",                 # Nom lisible.
+                                "categorie": "consommable",              # Catégorie.
+                                "description": "Objet de test.",         # Description.
+                                "icone": "P_Red01",                      # Icône.
+                                "soin": 20,                              # PV rendus.
+                                "releve": False,                         # Ne relève pas.
+                                "taille_sac": 5,                         # Taille dans le sac.
+                                "emplacement": "",                       # Ne se porte pas.
+                                "bonus": {"force": 0, "defense": 0, "esprit": 0, "vitesse": 0, "parade": 0},  # Bonus initiaux.
+                                "max": 10,                               # Maximum dans le sac.
+                            },
+                            "dit": "Nouvel objet : Potion d'essai",      # Libellé lisible.
+                        },
+                        {
+                            "type": "objet",                             # Test 7 : modification d'un champ simple d'objet.
+                            "cle": "potion_essai",                       # Cible la potion d'essai.
+                            "champ": "soin",                             # Modifie le soin.
+                            "avant": 20,                                 # Valeur d'origine.
+                            "apres": 35,                                 # Nouvelle valeur.
+                            "dit": "Potion d'essai : Soin (PV) 20 → 35",  # Libellé lisible.
+                        },
+                        {
+                            "type": "objet",                             # Test 8 : modification d'un bonus d'objet.
+                            "cle": "potion_essai",                       # Cible la potion d'essai.
+                            "champ": "bonus.force",                      # Modifie le bonus Force.
+                            "avant": 0,                                  # Valeur d'origine.
+                            "apres": 3,                                  # Nouvelle valeur.
+                            "dit": "Potion d'essai : Bonus Force 0 → 3",  # Libellé lisible.
+                        },
+                        {
+                            "type": "objet_neuf",                        # Prépare un second objet pour tester retirer_objet.
+                            "cle": "objet_a_retirer",                    # Clé de l'objet temporaire.
+                            "avant": None,                               # Rien avant.
+                            "apres": {                                   # Objet minimal.
+                                "cle": "objet_a_retirer",                # Clé unique.
+                                "nom": "Objet à retirer",                # Nom lisible.
+                                "categorie": "divers",                   # Catégorie.
+                                "description": "",                       # Description vide.
+                                "icone": "",                             # Pas d'icône.
+                                "soin": 0,                               # Pas de soin.
+                                "emplacement": "",                       # Ne se porte pas.
+                                "bonus": {},                             # Aucun bonus.
+                            },
+                            "dit": "Nouvel objet : Objet à retirer",     # Libellé lisible.
+                        },
+                        {
+                            "type": "retirer_objet",                     # Test 9 : retrait d'un objet.
+                            "cle": "objet_a_retirer",                    # Cible l'objet temporaire.
+                            "avant": None,                               # Ancienne fiche éventuelle.
+                            "apres": None,                               # Rien après.
+                            "dit": "Retirer l'objet : Objet à retirer",  # Libellé lisible.
+                        },
                     ],
                 },
             }
@@ -128,6 +186,13 @@ def executer_essais() -> None:
         heros_apres = _trouver(donnees_apres["personnages"], "heros")    # Relit le héros.
         assert heros_apres["pv"] == pv_heros_avant, "Les chiffres du héros ont été modifiés"  # Vérifie protection du héros.
         assert any("héros" in r.lower() for r in bilan_reel["refuses"]), "Le refus du héros n'a pas été signalé"  # Vérifie le message.
+
+        potion_apres = _trouver(donnees_apres["objets"], "potion_essai")  # Relit la potion d'essai.
+        assert potion_apres["soin"] == 35, "Le soin de la potion d'essai n'a pas été mis à jour"  # Vérifie op objet simple.
+        assert potion_apres["bonus"]["force"] == 3, "Le bonus Force de la potion n'a pas été mis à jour"  # Vérifie op objet bonus.
+        assert all(o.get("cle") != "objet_a_retirer" for o in donnees_apres["objets"]), "L'objet retiré est encore présent"  # Vérifie retirer_objet.
+        assert any("Potion d'essai : Soin (PV) 20 → 35" in f for f in bilan_reel["a_faire"]), "L'op objet doit être dans À FAIRE"  # Vérifie À FAIRE.
+        assert any("Retirer l'objet : Objet à retirer" in f for f in bilan_reel["a_faire"]), "retirer_objet doit être dans À FAIRE"  # Vérifie À FAIRE.
 
 
 # Lance les essais et gère le code de sortie 0 ou 1.

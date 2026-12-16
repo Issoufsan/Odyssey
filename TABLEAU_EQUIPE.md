@@ -114,12 +114,12 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 | #37 | 15/12 | v0.1.8 | Tout le jeu | Issouf | 🟢 | Le héros marche sur l'eau, au bord de la mare | Claude | 15/12 | ✅ fermé par l'équipe |
 | 💡#36 | 14/12 | v0.1.5 | Tout le jeu | Issouf | 🟢 | Comparer nos ponts à ceux des autres jeux, changer leur style s'il le faut | Claude | 14/12 | ⬜ validé, à faire (pont A au village, un pixel plus haut ; les autres modèles ailleurs) |
 | #35 | 14/12 | v0.1.5 | Tout le jeu | Issouf | 🟢 | Des caisses sont mal posées sur d'autres caisses | Claude | 14/12 | ✅ fermé par l'équipe |
-| #34 | 14/12 | v0.1.5 | Menus | Issouf | 🟠 | Le menu du sac se déplace encore quand on change d'objet ou d'équipement | Claude | 14/12 | ⬜ validé, à faire (avec le nouveau menu du sac) |
-| #33 | 14/12 | v0.1.5 | Menus | Issouf | 🟠 | Dans un coffre, les détails d'un objet cachent les autres objets | Claude | 14/12 | ⬜ validé, à faire (fiche toujours à droite, comme le sac A) |
+| #34 | 14/12 | v0.1.5 | Menus | Issouf | 🟠 | Le menu du sac se déplace encore quand on change d'objet ou d'équipement | Claude | 14/12 | 🔍 corrigé, à vérifier par Issouf (onglet Héros, changer d'objet) |
+| #33 | 14/12 | v0.1.5 | Menus | Issouf | 🟠 | Dans un coffre, les détails d'un objet cachent les autres objets | Claude | 14/12 | 🔍 corrigé, à vérifier par Issouf (ouvrir un coffre) |
 | 💡#32 | 12/12 | v0.1.4 | Menus | Issouf | 🟠 | Revoir le sac et le style de tous les menus | Claude | 14/12 | ⬜ validé, à faire (sac : quatre plaques ; style des menus : nouvelle maquette à venir) |
 | 💡#31 | 12/12 | v0.1.4 | Combat | Issouf | 🟠 | Revoir le comportement des ennemis sur la carte | Claude | 14/12 | 🔍 corrigé, à vérifier par Issouf (F4 : meute, guetteur, fuite, chef la nuit, herbes pour se cacher) |
 | #30 | 12/12 | v0.1.4 | Tout le jeu | Issouf | 🟠 | Q puis D, ou Z puis S : le héros ne change pas de direction | Claude | 14/12 | ✅ fermé par l'équipe |
-| #29 | 12/12 | v0.1.4 | Menus | Issouf | 🟠 | L'équipement porté ne se voit pas sur le héros | Claude | 14/12 | ⬜ validé, à faire (avec le nouveau menu du sac) |
+| #29 | 12/12 | v0.1.4 | Menus | Issouf | 🟠 | L'équipement porté ne se voit pas sur le héros | Claude | 14/12 | 🔍 corrigé, à vérifier par Issouf (onglet Héros, équiper l'épée) |
 | #28 | 12/12 | v0.1.4 | Valcreux | Issouf | 🟢 | On traverse la corde à linge | Claude | 14/12 | ✅ fermé par l'équipe |
 | #27 | 12/12 | v0.1.4 | Valcreux | Issouf | 🟠 | La route est barrée par des objets mal placés | Claude | 14/12 | ✅ fermé par l'équipe |
 | #26 | 12/12 | v0.1.4 | Faim | Issouf | 🟠 | Le panneau de la faim cache d'autres informations | Claude | 14/12 | ✅ fermé par l'équipe |
@@ -138,7 +138,7 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 | #13 | 10/12 | v0.1.4 | Tout le jeu | Issouf | 🟠 | La touche pour courir semble rester enfoncée : le héros court tout seul et vide son endurance | Claude | 11/12 | ✅ fermé par l'équipe |
 | 💡#12 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Journal vide : retirer le texte après « Aucune » et mieux placer « aucune quête pour le moment » (maquettes) | Claude | 11/12 | ✅ fermé par l'équipe |
 | 💡#11 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Fermer le menu Tab au deuxième appui | Claude | 11/12 | ✅ fermé par l'équipe |
-| #10 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Le menu Tab n'utilise pas toute la place libre de l'écran | Claude | 11/12 | ⬜ validé, à faire (avec le nouveau menu du sac, A) |
+| #10 | 10/12 | v0.1.4 | Menus | Issouf | 🟢 | Le menu Tab n'utilise pas toute la place libre de l'écran | Claude | 11/12 | 🔍 corrigé, à vérifier par Issouf (onglet Héros) |
 | 💡#9 | 10/12 | v0.1.4 | Combat | Issouf | 🟠 | L'écran de combat est à revoir : style, position, taille, détails trop grands, animations (le menu des attaques est bien) | Claude | 10/12 | ✅ fermé par l'équipe |
 | 💡#8 | 09/12 | avant 0.1 | Combat | Abd | 🟢 (points 🟠) | Système de puissance : au niveau 1, il bat un monstre de niveau 2 en quelques coups | Claude | 10/12 | ✅ fermé par l'équipe |
 | 💡#7 | 09/12 | avant 0.1 | Tout le jeu | Abd | 🟢 | Le héros met une fraction de seconde à s'arrêter quand on relâche la touche | Claude | 10/12 | ✅ fermé par l'équipe (décidé : la marche actuelle est gardée) |

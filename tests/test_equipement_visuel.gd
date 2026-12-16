@@ -80,7 +80,7 @@ func test_apercu_menu_tab() -> void:
 	Equipement.equiper("casque_cuir")
 	var monde := Node.new()
 	lanceur.add_child(monde)
-	var f: FenetreInventaire = GrandMenu.ouvrir_onglet(monde, GrandMenu.SAC)
+	var f: FenetreInventaire = GrandMenu.ouvrir_onglet(monde, GrandMenu.HEROS)
 	await arbre().process_frame
 	verifier(f.apercu != null, "L'aperçu du héros doit exister dans le menu Tab")
 	egal(f.apercu.calques_equipement.size(), 1, "À l'ouverture du menu Tab, le casque déjà porté doit être affiché")

@@ -15,8 +15,8 @@ extends Decor         # Un décor (il bloque sa case, se trie devant/derrière).
 const IMAGE_COFFRE := "res://assets/graphismes/lpc/decors/Atlas/base_out_atlas.png"   # La planche LPC du coffre.
 const COFFRE_FERME := Rect2(672, 544, 32, 32)   # Le coffre fermé.
 const COFFRE_OUVERT := Rect2(672, 576, 32, 32)  # Le coffre ouvert (couvercle levé).
-const TAILLE_COFFRE := 18                       # Un coffre : 18 cases (3 rangées de 6).
-const TAILLE_BIBLIOTHEQUE := 6                  # Une bibliothèque : 6 cases (une étagère), comme celle de Minecraft.
+const TAILLE_COFFRE := 20                       # Un coffre : 20 cases (4 rangées de 5).
+const TAILLE_BIBLIOTHEQUE := 10                 # Une bibliothèque : 10 cases (2 étagères de 5).
 
 var genre := "coffre"            # "coffre" ou "bibliotheque".
 var cle := ""                    # « carte/identifiant » : où le Sac garde son contenu.

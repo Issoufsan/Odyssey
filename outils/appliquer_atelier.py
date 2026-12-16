@@ -22,6 +22,12 @@ CHAMPS_ATTAQUE = {                                                       # Champ
     "effet", "chance_effet", "cout_pm", "a_tous", "speciale",
     "brise_garde", "description",
 }
+CHAMPS_OBJET = {                                                         # Champs simples autorisés sur un objet.
+    "nom", "description", "categorie", "icone", "soin", "emplacement",
+}
+CHAMPS_BONUS_OBJET = {                                                   # Champs de bonus autorisés sur un objet.
+    "force", "defense", "esprit", "vitesse", "parade",
+}
 
 
 # Lit les notes depuis un fichier JSON (liste de {id, data} ou une note par ligne) et garde les notes « atelier » non lues.
@@ -173,6 +179,65 @@ def appliquer_op(donnees: dict, op: dict, bilan: dict) -> None:
             att["utilisee_par"] = [p for p in att["utilisee_par"] if p != cle]  # Retire le personnage de utilisee_par.
         retirer_propose(perso)                                           # Retire « propose: true » sur le personnage modifié.
         source = perso.get("source") or "source inconnue"                # Récupère la source du personnage.
+        bilan["fait"].append(dit)                                        # Enregistre le succès.
+        bilan["a_faire"].append(f"{dit} ({source})")                     # Ajoute la ligne pour Claude avec la source.
+
+    elif type_op == "objet":                                             # Cas d'une modification de champ sur un objet.
+        champ = op.get("champ")                                          # Récupère le nom du champ modifié.
+        obj = trouver_par_cle(donnees.get("objets", []), cle)            # Cherche l'objet par sa clé.
+        if not obj:                                                      # Refuse si la clé d'objet n'existe pas.
+            bilan["refuses"].append(f"{dit} → refusé : clé inconnue « {cle} »")  # Signale la clé inconnue.
+            return                                                       # Arrête le traitement.
+        if isinstance(champ, str) and champ.startswith("bonus."):        # Cas d'un champ de bonus (ex. bonus.force).
+            cle_bonus = champ.split(".", 1)[1]                           # Extrait le nom du bonus.
+            if cle_bonus not in CHAMPS_BONUS_OBJET:                      # Refuse si le bonus n'est pas autorisé.
+                bilan["refuses"].append(f"{dit} → refusé : champ inconnu « {champ} »")  # Signale le champ inconnu.
+                return                                                   # Arrête le traitement.
+            bonus = obj.setdefault("bonus", {})                          # Récupère ou crée le dictionnaire des bonus.
+            actuel = bonus.get(cle_bonus, 0)                             # Lit la valeur actuelle du bonus.
+            avant = 0 if op.get("avant") is None else op.get("avant")    # Normalise la valeur attendue.
+            if actuel != avant:                                          # Vérifie si la valeur actuelle diffère de « avant ».
+                bilan["a_verifier"].append(f"{dit} (attendu « {avant} », trouvé « {actuel} »)")  # Ajoute à « À VÉRIFIER ».
+            bonus[cle_bonus] = op.get("apres")                           # Applique la nouvelle valeur du bonus.
+        else:                                                            # Cas d'un champ simple de l'objet.
+            if champ not in CHAMPS_OBJET:                                # Refuse si le champ n'est pas autorisé.
+                bilan["refuses"].append(f"{dit} → refusé : champ inconnu « {champ} »")  # Signale le champ inconnu.
+                return                                                   # Arrête le traitement.
+            defaut = 0 if champ == "soin" else ""                        # Valeur par défaut si le champ est absent.
+            actuel = defaut if obj.get(champ) is None else obj.get(champ)  # Lit la valeur actuelle normalisée.
+            avant = defaut if op.get("avant") is None else op.get("avant")  # Normalise la valeur attendue.
+            if actuel != avant:                                          # Vérifie si la valeur actuelle diffère de « avant ».
+                bilan["a_verifier"].append(f"{dit} (attendu « {avant} », trouvé « {actuel} »)")  # Ajoute à « À VÉRIFIER ».
+            obj[champ] = op.get("apres")                                 # Applique la nouvelle valeur sur l'objet.
+        retirer_propose(obj)                                             # Retire « propose: true » sur l'objet modifié.
+        source = obj.get("source") or "source inconnue"                  # Récupère la source fichier:ligne de l'objet.
+        bilan["fait"].append(dit)                                        # Enregistre le succès.
+        bilan["a_faire"].append(f"{dit} ({source})")                     # Ajoute la ligne pour Claude avec la source.
+
+    elif type_op == "objet_neuf":                                        # Cas d'un nouvel objet ajouté.
+        apres = op.get("apres")                                          # Récupère l'objet complet.
+        cle_neuve = (apres or {}).get("cle") or cle                      # Détermine la clé du nouvel objet.
+        if not isinstance(apres, dict) or not cle_neuve:                 # Vérifie que les données de l'objet sont valides.
+            bilan["refuses"].append(f"{dit} → refusé : objet neuf invalide")  # Signale l'erreur de format.
+            return                                                       # Arrête le traitement.
+        if trouver_par_cle(donnees.get("objets", []), cle_neuve):        # Refuse si la clé existe déjà.
+            bilan["refuses"].append(f"{dit} → refusé : clé déjà existante « {cle_neuve} »")  # Signale le doublon.
+            return                                                       # Arrête le traitement.
+        nouveau = copy.deepcopy(apres)                                   # Copie le dictionnaire du nouvel objet.
+        retirer_propose(nouveau)                                         # S'assure qu'il ne porte pas « propose: true ».
+        donnees.setdefault("objets", []).append(nouveau)                 # Ajoute l'objet à la liste.
+        source = nouveau.get("source") or "nouvel objet"                 # Récupère la source ou indique une création.
+        bilan["fait"].append(dit)                                        # Enregistre le succès.
+        bilan["a_faire"].append(f"{dit} ({source})")                     # Ajoute la ligne pour Claude.
+
+    elif type_op == "retirer_objet":                                     # Cas d'un objet proposé au retrait.
+        objets = donnees.get("objets", [])                               # Récupère la liste des objets.
+        obj = trouver_par_cle(objets, cle)                               # Cherche l'objet par sa clé.
+        if not obj:                                                      # Refuse si l'objet n'existe pas.
+            bilan["refuses"].append(f"{dit} → refusé : clé inconnue « {cle} »")  # Signale la clé inconnue.
+            return                                                       # Arrête le traitement.
+        donnees["objets"] = [o for o in objets if o.get("cle") != cle]   # Retire l'objet de la liste.
+        source = obj.get("source") or "source inconnue"                  # Récupère la source de l'objet.
         bilan["fait"].append(dit)                                        # Enregistre le succès.
         bilan["a_faire"].append(f"{dit} ({source})")                     # Ajoute la ligne pour Claude avec la source.
 

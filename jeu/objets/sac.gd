@@ -1,5 +1,5 @@
 # sac.gd : le SAC du héros, et ce que la partie doit retenir sur les objets.
-#   - le sac : au début, la BESACE de 12 cases (elle grandira : sacs, puis le stockage du Système) ;
+#   - le sac : au début, la BESACE de 10 cases (elle grandira : sacs, puis le stockage du Système) ;
 #   - les PIÈCES : à part, dans un compteur (EtatHeros.pieces, montré en haut à gauche) ;
 #   - les objets déjà RAMASSÉS (par carte + identifiant) : ils ne reviennent pas ;
 #   - le contenu de chaque COFFRE et BIBLIOTHÈQUE : gardé même quand on change de carte.
@@ -9,7 +9,7 @@
 class_name Sac       # Utilisable partout sous le nom « Sac ».
 extends RefCounted   # De simples données.
 
-const TAILLE_BESACE := 12                       # La besace du début : 12 cases (2 rangées de 6).
+const TAILLE_BESACE := 10                       # La besace du début : 10 cases (2 rangées de 5, choix du 16/12).
 const PIECES := CatalogueObjets.PIECES          # L'identifiant des pièces.
 
 static var contenu := Inventaire.new(TAILLE_BESACE)   # Les cases du sac (son signal « change » prévient l'affichage).
@@ -25,6 +25,7 @@ static func reinitialiser() -> void:
 	rangements.clear()                                           # Les coffres retrouvent leur contenu de départ.
 	Equipement.reinitialiser()                                   # Le héros ne porte rien.
 	BarreRapide.reinitialiser()                                  # La barre rapide est vide.
+	Equipe.reinitialiser()                                       # Le héros est le chef.
 
 
 # Ajoute des objets au sac (les pièces vont dans le compteur). Renvoie ce qui n'a pas trouvé de place.
@@ -134,13 +135,16 @@ static func vers_donnees() -> Dictionary:
 	for cle in rangements:
 		coffres[cle] = (rangements[cle] as Inventaire).vers_donnees()
 	return {"sac": contenu.vers_donnees(), "pieces": EtatHeros.pieces, "ramasses": ramasses.duplicate(), "rangements": coffres,
-		"equipement": Equipement.vers_donnees(), "barre": BarreRapide.vers_donnees()}   # Ce que le héros porte, sa barre rapide.
+		"equipement": Equipement.vers_donnees(), "barre": BarreRapide.vers_donnees(),   # Ce que le héros porte, sa barre rapide,
+		"equipement_autres": Equipement.autres_vers_donnees(), "chef": Equipe.chef}                  # ce que portent les compagnons, et le chef.
 
 
 # Recharge tout depuis des données simples.
 static func depuis_donnees(d: Dictionary) -> void:
 	contenu.depuis_donnees(d.get("sac", []))                     # Le sac.
 	Equipement.depuis_donnees(d.get("equipement", []))          # Ce que le héros porte (rien dans une vieille partie).
+	Equipement.autres_depuis_donnees(d.get("equipement_autres", {}))   # Ce que portent les compagnons.
+	Equipe.chef = str(d.get("chef", ""))                         # Le chef (le héros dans une vieille partie).
 	BarreRapide.depuis_donnees(d.get("barre", []))               # La barre rapide (vide dans une vieille partie).
 	EtatHeros.pieces = int(d.get("pieces", 0))                   # Les pièces.
 	ramasses = (d.get("ramasses", {}) as Dictionary).duplicate()  # Ce qui a été ramassé.

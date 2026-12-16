@@ -7,6 +7,8 @@ extends RefCounted     # De simples données (l'affichage est dans fenetre_inven
 
 signal change  # Envoyé à chaque changement du contenu (l'affichage se met à jour).
 
+const ORDRE_TRI := ["potion", "nourriture", "arme", "armure", "habit", "outil", "materiau", "livre", "tresor"]   # L'ordre du tri (les catégories du catalogue).
+
 var cases: Array = []  # Les cases, dans l'ordre (de gauche à droite, puis ligne suivante).
 
 
@@ -126,6 +128,29 @@ func retirer(id: String, n := 1) -> bool:
 				cases[i] = null
 	change.emit()                                                # On prévient.
 	return true                                                  # C'est fait.
+
+
+# TRIE la grille : réunit les piles pareilles, puis range par genre d'objet (ordre de ORDRE_TRI) et par nom.
+func trier() -> void:
+	var total := {}                                              # Combien de chaque objet.
+	for p in cases:
+		if p != null:
+			total[p["id"]] = int(total.get(p["id"], 0)) + int(p["n"])
+	var ids := total.keys()
+	ids.sort_custom(func(a: String, b: String) -> bool:
+		var ra := _rang_tri(a)
+		var rb := _rang_tri(b)
+		return ra < rb if ra != rb else CatalogueObjets.nom(a).naturalnocasecmp_to(CatalogueObjets.nom(b)) < 0)
+	cases.fill(null)                                             # On vide, puis on remet dans l'ordre.
+	for id: String in ids:
+		ajouter(id, total[id])
+	change.emit()                                                # (même si la grille était vide)
+
+
+# La place d'un objet dans le tri : d'abord ce qui sert en route, puis l'équipement, puis le reste.
+static func _rang_tri(id: String) -> int:
+	var rang := ORDRE_TRI.find(CatalogueObjets.categorie(id))
+	return ORDRE_TRI.size() if rang < 0 else rang
 
 
 # Le contenu sous forme de données simples (pour la sauvegarde).

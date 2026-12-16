@@ -1,5 +1,13 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **16/12 19 h 40** : ✅ **L'atelier : les objets, puis les autres personnages** : l'atelier du site a un onglet Objets : les 43 objets du jeu, leurs effets, leur image à choisir parmi 496 icônes, créer un nouvel objet ; tout part en une fois
+
+- **16/12 19 h 40** : ✅ **Nouveaux menus : sac, héros et équipe** : un seul onglet Héros (équipe, équipement de chacun, sac, fiche toujours à la même place) ; Lysa s'équipe ; F choisit le chef ; Force, Défense et Esprit expliquées ; l'Armure est retirée ; besace de 5 x 2 cases, les grands sacs défilent et se trient (T) ; numéro d'accès rapide dans la case ; coffres et boutiques en trois colonnes (en 🔍 : #33 #34 #29 #10)
+  **Ensuite** : étape 1 = fenêtre de victoire B (Lysa gagne de l'XP ; accord à demander)
+  **Attend Issouf** : essayer l'onglet Héros (#33, #34, #29, #10) et l'atelier des objets ; confirmer les choix de Claude (haut de DECISIONS) ; vérifier #42, #44, #48, #51, #43, #31, #23, #18, #14 ; les 6 rêves ; la liste des versions.
+
+- **16/12 19 h 15 (/demarrer fait)** : Gemini PRINCIPAL 94 % (remise 21/12 vers 16 h). Drive inchangé depuis le 09/12 10:30, aucun rapport de testeur, site Équipe : rien. 3 notes d'Issouf rangées (onglet Héros : B avec les grandes cases de la A ; règle des éléments ; atelier des objets remis hors v0.2). RIEN de codé.
+
 - **16/12 18 h 53** : ✅ **Objets en combat, touche Tab** : Tab ouvre et referme les objets ; l'image de chaque potion, la vie gagnée en vert et les PM ; à deux, Q et D changent qui reçoit la potion ; la liste s'ouvre même sans potion ; le gobelin et l'araignée ne marchent plus sur place à l'arrêt (en 🔍 : #42 #44 #48 #51)
   **Ensuite** : étape 1 = nouveaux menus (accord donné), dès la disposition A ou B de l'onglet Héros, en retirant l'Armure partout (bloc commun : Progression, Equipement, EtatHeros, sauvegarde) ; étape 2 = fenêtre de victoire B (accord et XP de Lysa à demander). Mises à jour : le script décide seul (➖ si rien de nouveau pour le joueur)
 

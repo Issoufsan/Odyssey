@@ -45,6 +45,39 @@
 		{ valeur: "brulure", label: "Brûlure" } // Effet de brûlure //
 	]; // Fin de la liste des effets //
 
+	// Liste des emplacements d'équipement possibles pour un objet //
+	var EMPLACEMENTS_OBJET = [ // Associe chaque clé JSON à son libellé en français //
+		{ valeur: "", label: "Ne se porte pas" }, // Objet non équipable //
+		{ valeur: "tete", label: "Tête" }, // Emplacement de la tête //
+		{ valeur: "corps", label: "Corps" }, // Emplacement du torse //
+		{ valeur: "jambes", label: "Jambes" }, // Emplacement des jambes //
+		{ valeur: "pieds", label: "Pieds" }, // Emplacement des pieds //
+		{ valeur: "arme", label: "Arme" }, // Emplacement de l'arme principale //
+		{ valeur: "main_gauche", label: "Main gauche" }, // Emplacement du bouclier ou main gauche //
+		{ valeur: "bague", label: "Bague" }, // Emplacement de la bague //
+		{ valeur: "collier", label: "Collier" } // Emplacement du collier //
+	]; // Fin de la liste des emplacements //
+
+	// Liste des bonus chiffrés modifiables sur un objet //
+	var BONUS_OBJET = [ // Associe chaque clé de bonus à son libellé en français //
+		{ cle: "force", label: "Force" }, // Bonus de Force //
+		{ cle: "defense", label: "Défense" }, // Bonus de Défense //
+		{ cle: "esprit", label: "Esprit" }, // Bonus d'Esprit //
+		{ cle: "vitesse", label: "Vitesse" }, // Bonus de Vitesse //
+		{ cle: "parade", label: "Parade" } // Bonus de Parade //
+	]; // Fin de la liste des bonus //
+
+	// Retourne le libellé lisible d'un emplacement d'objet //
+	function libelleEmplacement(val) { // Convertit la clé d'emplacement en texte français //
+		var v = val || ""; // Normalise une valeur absente en chaîne vide //
+		for (var i = 0; i < EMPLACEMENTS_OBJET.length; i++) { // Parcourt la liste des emplacements //
+			if (EMPLACEMENTS_OBJET[i].valeur === v) { // Vérifie la correspondance //
+				return EMPLACEMENTS_OBJET[i].label; // Retourne le libellé trouvé //
+			} // Fin de la comparaison //
+		} // Fin de la boucle //
+		return v || "Ne se porte pas"; // Retourne la valeur brute ou le texte par défaut //
+	} // Fin de libelleEmplacement //
+
 	// Crée une copie profonde et indépendante d'un objet ou tableau JSON //
 	function copierProfond(objet) { // Duplique les données sans partager de référence //
 		return JSON.parse(JSON.stringify(objet === undefined ? null : objet)); // Sérialise puis désérialise proprement //
@@ -89,6 +122,73 @@
 		} // Fin de la condition sur l'image //
 		return boite; // Retourne le cadre prêt //
 	} // Fin de creerBoiteImage //
+
+	// Crée le visuel d'une icône depuis la planche ou une image de repli //
+	function creerVisuelIcone(nomIcone, cleObjet, nomObjet, iconesConfig) { // Retourne un nœud DOM représentant l'icône //
+		var noms = iconesConfig && Array.isArray(iconesConfig.noms) ? iconesConfig.noms : null; // Liste des noms de la planche //
+		var index = (noms && nomIcone) ? noms.indexOf(nomIcone) : -1; // Cherche la position de l'icône dans la planche //
+		if (index !== -1 && iconesConfig.image) { // Cas où l'icône existe dans la planche //
+			var colonnes = iconesConfig.colonnes || 32; // Nombre de colonnes de la planche //
+			var taille = iconesConfig.taille || 32; // Taille d'une case carrée en pixels //
+			var col = index % colonnes; // Calcule la colonne de l'icône //
+			var lig = Math.floor(index / colonnes); // Calcule la ligne de l'icône //
+			var sprite = creerEl("div", "at-icone-sprite"); // Crée le carré découpé dans la planche //
+			sprite.style.width = taille + "px"; // Fixe la largeur de la case //
+			sprite.style.height = taille + "px"; // Fixe la hauteur de la case //
+			sprite.style.backgroundImage = 'url("' + iconesConfig.image + '")'; // Applique l'image de la planche //
+			sprite.style.backgroundPosition = (-col * taille) + "px " + (-lig * taille) + "px"; // Positionne sur la bonne case //
+			sprite.setAttribute("role", "img"); // Rôle accessible d'image //
+			sprite.setAttribute("aria-label", nomObjet || nomIcone); // Texte alternatif accessible //
+			return sprite; // Retourne le sprite prêt //
+		} // Fin du cas planche //
+		var img = document.createElement("img"); // Crée une balise image de repli //
+		img.src = "images/atelier/objet_" + (cleObjet || "inconnu") + ".png"; // Chemin de repli demandé //
+		img.alt = nomObjet || ""; // Texte alternatif sûr //
+		img.addEventListener("error", function () { // Remplace par l'initiale si le fichier n'existe pas //
+			var parent = img.parentNode; // Récupère le conteneur parent //
+			if (parent) { // Vérifie que le parent existe encore //
+				var initiale = nomObjet ? nomObjet.charAt(0).toUpperCase() : "?"; // Prend la première lettre du nom //
+				parent.textContent = initiale; // Affiche l'initiale en remplacement //
+			} // Fin de la vérification du parent //
+		}); // Fin de l'écouteur d'erreur //
+		return img; // Retourne la balise image //
+	} // Fin de creerVisuelIcone //
+
+	// Crée un conteneur d'image pour un objet //
+	function creerBoiteIcone(obj, classeBoite, iconesConfig) { // Construit le cadre d'image d'un objet //
+		var boite = creerEl("div", classeBoite); // Crée le conteneur de l'image //
+		if (obj) { // Vérifie que l'objet est défini //
+			boite.appendChild(creerVisuelIcone(obj.icone, obj.cle, obj.nom, iconesConfig)); // Insère le visuel de l'icône //
+		} else { // Cas où l'objet est absent //
+			boite.textContent = "?"; // Affiche un point d'interrogation //
+		} // Fin de la vérification //
+		return boite; // Retourne le cadre prêt //
+	} // Fin de creerBoiteIcone //
+
+	// Résume l'effet d'un objet en une seule ligne lisible //
+	function resumerEffetObjet(obj) { // Construit la phrase courte affichée sur la carte d'objet //
+		var morceaux = []; // Liste des morceaux de texte à assembler //
+		if (obj.soin && Number(obj.soin) > 0) { // Vérifie si l'objet rend des PV //
+			morceaux.push("Rend " + obj.soin + " PV"); // Ajoute le soin en PV //
+		} // Fin du test de soin //
+		if (obj.releve) { // Vérifie si l'objet relève un allié KO //
+			morceaux.push("Relève"); // Ajoute l'effet de réanimation //
+		} // Fin du test de réanimation //
+		var bonus = obj.bonus || {}; // Récupère les bonus de l'objet //
+		for (var i = 0; i < BONUS_OBJET.length; i++) { // Parcourt les cinq bonus possibles //
+			var val = Number(bonus[BONUS_OBJET[i].cle] || 0); // Lit la valeur numérique du bonus //
+			if (val !== 0) { // Garde seulement les bonus non nuls //
+				morceaux.push((val > 0 ? "+" : "") + val + " " + BONUS_OBJET[i].label); // Ajoute le bonus formaté //
+			} // Fin du test non nul //
+		} // Fin de la boucle des bonus //
+		if (morceaux.length > 0) { // Si au moins un effet chiffré existe //
+			return morceaux.join(" · "); // Assemble les effets sur une ligne //
+		} // Fin de la vérification //
+		if (obj.emplacement) { // Si l'objet se porte sans bonus chiffré //
+			return "Équipement : " + libelleEmplacement(obj.emplacement); // Affiche l'emplacement //
+		} // Fin du test d'emplacement //
+		return obj.description || "Aucun effet"; // Sinon affiche la description ou un texte simple //
+	} // Fin de resumerEffetObjet //
 
 	// Cherche un objet dans un tableau par sa propriété cle //
 	function trouverParCle(tableau, cle) { // Recherche un personnage ou une attaque par son identifiant //
@@ -176,6 +276,24 @@
 		return prefixe + "_" + index; // Retourne la clé disponible //
 	} // Fin de genererCleUnique //
 
+	// Fabrique une clé unique sans accent ni espace à partir d'un nom d'objet //
+	function fabriquerCleObjet(nom, tableau) { // Crée une clé propre et unique pour un nouvel objet //
+		var baseCle = String(nom || "objet") // Convertit le nom en chaîne //
+			.normalize("NFD") // Décompose les lettres accentuées //
+			.replace(/[\u0300-\u036f]/g, "") // Supprime les accents //
+			.toLowerCase() // Passe tout en minuscules //
+			.replace(/[^a-z0-9]+/g, "_") // Remplace les caractères spéciaux par des underscores //
+			.replace(/^_+|_+$/g, "") || "objet"; // Retire les underscores aux extrémités //
+		if (!trouverParCle(tableau, baseCle)) { // Vérifie si la clé de base est libre //
+			return baseCle; // Retourne la clé directe si disponible //
+		} // Fin du test d'unicité //
+		var index = 2; // Commence le suffixe numérique à 2 //
+		while (trouverParCle(tableau, baseCle + "_" + index)) { // Cherche le premier numéro libre //
+			index++; // Passe au numéro suivant //
+		} // Fin de la boucle //
+		return baseCle + "_" + index; // Retourne la clé unique //
+	} // Fin de fabriquerCleObjet //
+
 	// Applique une liste d'opérations JSON sur un objet de données cible //
 	function appliquerOps(cible, ops) { // Rejoue des changements enregistrés sur une copie de données //
 		if (!cible || !Array.isArray(ops)) { // Vérifie que la cible et la liste sont valides //
@@ -219,6 +337,30 @@
 				if (pRet && Array.isArray(pRet.attaques)) { // Vérifie qu'il possède des attaques //
 					pRet.attaques = pRet.attaques.filter(function (k) { return k !== op.avant; }); // Retire la clé d'attaque //
 				} // Fin du test d'existence //
+			} else if (op.type === "objet_neuf" && op.apres) { // Cas d'un nouvel objet ajouté //
+				if (!Array.isArray(cible.objets)) { // Initialise le tableau d'objets si absent //
+					cible.objets = []; // Crée la liste vide //
+				} // Fin de l'initialisation //
+				if (!trouverParCle(cible.objets, op.apres.cle)) { // Évite les doublons //
+					cible.objets.push(copierProfond(op.apres)); // Ajoute l'objet complet //
+				} // Fin du test de doublon //
+			} else if (op.type === "objet" && op.champ) { // Cas d'un champ modifié sur un objet //
+				var oMod = trouverParCle(cible.objets, op.cle); // Cherche l'objet ciblé //
+				if (oMod) { // Vérifie qu'il existe //
+					if (op.champ.indexOf("bonus.") === 0) { // Cas d'un bonus chiffré //
+						var cleBonus = op.champ.slice(6); // Extrait le nom du bonus //
+						if (!oMod.bonus || typeof oMod.bonus !== "object") { // Initialise l'objet bonus si absent //
+							oMod.bonus = {}; // Crée le dictionnaire des bonus //
+						} // Fin de l'initialisation //
+						oMod.bonus[cleBonus] = op.apres; // Applique le nouveau bonus //
+					} else { // Cas d'un champ simple de l'objet //
+						oMod[op.champ] = op.apres; // Applique la nouvelle valeur //
+					} // Fin de l'aiguillage bonus / champ simple //
+				} // Fin du test d'existence //
+			} else if (op.type === "retirer_objet") { // Cas d'un objet retiré //
+				if (Array.isArray(cible.objets)) { // Vérifie que la liste d'objets existe //
+					cible.objets = cible.objets.filter(function (o) { return o.cle !== op.cle; }); // Retire l'objet ciblé //
+				} // Fin de la vérification //
 			} // Fin de l'aiguillage par type //
 		} // Fin de la boucle sur les opérations //
 	} // Fin de appliquerOps //
@@ -399,6 +541,117 @@
 			} // Fin de la boucle sur les champs d'attaque //
 		} // Fin de la boucle sur les attaques //
 
+		if (Array.isArray(base.objets) && Array.isArray(etat.objets)) { // Compare les objets seulement s'ils sont présents //
+			var champsObjet = [ // Champs simples surveillés sur chaque objet //
+				{ cle: "nom", label: "Nom", defaut: "" }, // Nom de l'objet //
+				{ cle: "description", label: "Description", defaut: "" }, // Description de l'objet //
+				{ cle: "categorie", label: "Catégorie", defaut: "" }, // Catégorie de l'objet //
+				{ cle: "icone", label: "Image", defaut: "" }, // Nom de l'icône //
+				{ cle: "soin", label: "Soin (PV)", defaut: 0 }, // Points de vie rendus //
+				{ cle: "emplacement", label: "Emplacement", defaut: "" } // Emplacement d'équipement //
+			]; // Fin de la liste des champs d'objet //
+
+			for (var o = 0; o < etat.objets.length; o++) { // Parcourt chaque objet actuel //
+				var objAct = etat.objets[o]; // Objet dans l'état modifié //
+				var objBase = trouverParCle(base.objets, objAct.cle); // Objet correspondant dans la base //
+				if (!objBase) { // Cas d'un nouvel objet créé par l'utilisateur //
+					liste.push({ // Ajoute une opération objet_neuf //
+						op: { // Objet simple destiné au JSON //
+							type: "objet_neuf", // Type création d'objet //
+							cle: objAct.cle, // Clé du nouvel objet //
+							champ: null, // Aucun champ unique //
+							avant: null, // Rien avant //
+							apres: copierProfond(objAct), // Objet complet //
+							dit: "Nouvel objet : " + (objAct.nom || objAct.cle) // Libellé lisible //
+						}, // Fin de l'objet op //
+						annuler: (function (cleObj) { // Capture la clé pour le bouton Annuler //
+							return function () { // Fonction exécutée au clic sur Annuler //
+								etat.objets = etat.objets.filter(function (item) { return item.cle !== cleObj; }); // Retire l'objet créé //
+							}; // Fin de la fonction d'annulation //
+						})(objAct.cle) // Passe la clé courante //
+					}); // Fin de l'ajout à la liste //
+					continue; // Passe à l'objet suivant //
+				} // Fin du cas nouvel objet //
+
+				var nomObj = objAct.nom || objBase.nom || objAct.cle; // Nom lisible de l'objet //
+				for (var co = 0; co < champsObjet.length; co++) { // Parcourt chaque champ simple de l'objet //
+					var cho = champsObjet[co]; // Descripteur du champ courant //
+					var voBase = (objBase[cho.cle] === undefined || objBase[cho.cle] === null) ? cho.defaut : objBase[cho.cle]; // Normalise la valeur de base //
+					var voAct = (objAct[cho.cle] === undefined || objAct[cho.cle] === null) ? cho.defaut : objAct[cho.cle]; // Normalise la valeur actuelle //
+					if (voBase !== voAct) { // Vérifie si la valeur a changé //
+						var txtAv = cho.cle === "emplacement" ? libelleEmplacement(voBase) : formaterValeur(voBase); // Formate la valeur avant //
+						var txtAp = cho.cle === "emplacement" ? libelleEmplacement(voAct) : formaterValeur(voAct); // Formate la valeur après //
+						liste.push({ // Ajoute le changement de champ d'objet //
+							op: { // Objet simple destiné au JSON //
+								type: "objet", // Type modification d'objet //
+								cle: objAct.cle, // Clé de l'objet //
+								champ: cho.cle, // Nom du champ modifié //
+								avant: voBase, // Valeur avant //
+								apres: voAct, // Valeur après //
+								dit: nomObj + " : " + cho.label + " " + txtAv + " → " + txtAp // Phrase courte en français //
+							}, // Fin de l'objet op //
+							annuler: (function (objetRef, cleChamp, valOrig) { // Capture les références pour Annuler //
+								return function () { // Fonction exécutée au clic sur Annuler //
+									objetRef[cleChamp] = valOrig; // Restaure la valeur d'origine //
+								}; // Fin de la fonction d'annulation //
+							})(objAct, cho.cle, voBase) // Passe les arguments capturés //
+						}); // Fin de l'ajout //
+					} // Fin de la comparaison //
+				} // Fin de la boucle sur les champs simples //
+
+				var bonusBase = objBase.bonus || {}; // Bonus d'origine de l'objet //
+				var bonusAct = objAct.bonus || {}; // Bonus actuels de l'objet //
+				for (var bo = 0; bo < BONUS_OBJET.length; bo++) { // Parcourt les cinq bonus //
+					var statB = BONUS_OBJET[bo]; // Descripteur du bonus courant //
+					var vbBase = (bonusBase[statB.cle] === undefined || bonusBase[statB.cle] === null) ? 0 : Number(bonusBase[statB.cle]); // Valeur de base normalisée //
+					var vbAct = (bonusAct[statB.cle] === undefined || bonusAct[statB.cle] === null) ? 0 : Number(bonusAct[statB.cle]); // Valeur actuelle normalisée //
+					if (vbBase !== vbAct) { // Vérifie si le bonus a changé //
+						liste.push({ // Ajoute le changement de bonus //
+							op: { // Objet simple destiné au JSON //
+								type: "objet", // Type modification d'objet //
+								cle: objAct.cle, // Clé de l'objet //
+								champ: "bonus." + statB.cle, // Champ bonus ciblé //
+								avant: vbBase, // Valeur avant //
+								apres: vbAct, // Valeur après //
+								dit: nomObj + " : Bonus " + statB.label + " " + vbBase + " → " + vbAct // Phrase courte en français //
+							}, // Fin de l'objet op //
+							annuler: (function (objetRef, cleStat, valOrig) { // Capture les références pour Annuler //
+								return function () { // Fonction exécutée au clic sur Annuler //
+									if (!objetRef.bonus || typeof objetRef.bonus !== "object") { // Initialise si absent //
+										objetRef.bonus = {}; // Crée l'objet bonus //
+									} // Fin de la vérification //
+									objetRef.bonus[cleStat] = valOrig; // Restaure le bonus d'origine //
+								}; // Fin de la fonction d'annulation //
+							})(objAct, statB.cle, vbBase) // Passe les arguments capturés //
+						}); // Fin de l'ajout //
+					} // Fin de la comparaison //
+				} // Fin de la boucle sur les bonus //
+			} // Fin de la boucle sur les objets actuels //
+
+			for (var ob = 0; ob < base.objets.length; ob++) { // Cherche les objets retirés de l'état //
+				var objB = base.objets[ob]; // Objet présent dans la base //
+				if (!trouverParCle(etat.objets, objB.cle)) { // Vérifie s'il a été retiré //
+					liste.push({ // Ajoute une opération retirer_objet //
+						op: { // Objet simple destiné au JSON //
+							type: "retirer_objet", // Type retrait d'objet //
+							cle: objB.cle, // Clé de l'objet retiré //
+							champ: null, // Aucun champ unique //
+							avant: copierProfond(objB), // Copie de l'objet avant retrait //
+							apres: null, // Rien après //
+							dit: "Retirer l'objet : " + (objB.nom || objB.cle) // Phrase descriptive //
+						}, // Fin de l'objet op //
+						annuler: (function (copieObj) { // Capture la copie de l'objet //
+							return function () { // Fonction exécutée au clic sur Annuler //
+								if (!trouverParCle(etat.objets, copieObj.cle)) { // Évite les doublons //
+									etat.objets.push(copierProfond(copieObj)); // Remet l'objet dans la liste //
+								} // Fin de la vérification //
+							}; // Fin de la fonction d'annulation //
+						})(objB) // Passe l'objet d'origine //
+					}); // Fin de l'ajout //
+				} // Fin de la vérification de retrait //
+			} // Fin de la boucle des retraits //
+		} // Fin de la gestion des objets //
+
 		return liste; // Retourne la liste complète des changements actifs //
 	} // Fin de calculerChangements //
 
@@ -417,6 +670,7 @@
 
 		var opts = options || {}; // Options par défaut si absentes //
 		var cleBrouillon = opts.cleBrouillon || "odyssey_atelier_brouillon"; // Clé utilisée dans localStorage //
+		var aObjets = Array.isArray(donnees.objets); // Indique si la section Objets est active dans les données //
 
 		var source = copierProfond(donnees); // Conserve les données brutes d'origine intactes //
 		var opsEnAttente = []; // Changements déjà envoyés à Claude mais pas encore appliqués //
@@ -450,9 +704,9 @@
 
 		chargerBrouillon(); // Restaure le brouillon éventuel dès le montage //
 
-		// État local partagé entre les sous-onglets Les cartes et L'arène //
+		// État local partagé entre les sous-onglets Les cartes, L'arène et Objets //
 		var ui = { // Regroupe les choix visuels en cours //
-			vue: "cartes", // Sous-onglet actif : "cartes" ou "arene" //
+			vue: "cartes", // Sous-onglet actif : "cartes", "arene" ou "objets" //
 			filtre: "jouable", // Onglet de groupe actif au démarrage //
 			recherche: "", // Texte tapé dans la barre de recherche //
 			persoCle: null, // Clé du personnage actuellement sélectionné //
@@ -460,6 +714,14 @@
 			adversaireManuel: false, // Indique si l'utilisateur a choisi lui-même l'adversaire //
 			attaqueOuverte: null, // Clé de l'attaque dont l'éditeur est déplié //
 			ficheOuverteB: false, // Indique si la fiche est ouverte sous une rangée dans Les cartes //
+			filtreObjet: "toutes", // Catégorie d'objet sélectionnée //
+			rechercheObjet: "", // Texte tapé dans la recherche d'objets //
+			objetCle: null, // Clé de l'objet actuellement ouvert //
+			ficheObjetOuverte: false, // Indique si la fiche d'un objet est ouverte //
+			selecteurIconeOuvert: false, // Indique si la planche d'icônes est dépliée //
+			rechercheIcone: "", // Filtre texte dans la planche d'icônes //
+			confirmRetirerObjet: null, // Clé de l'objet en attente de deuxième clic pour retrait //
+			timerRetirerObjet: null, // Minuteur de 5 secondes pour confirmer le retrait d'objet //
 			changementsOuverts: false, // Indique si la liste des changements est dépliée //
 			envoiEnCours: false, // Indique si une promesse d'envoi est en attente //
 			messageEnvoi: "", // Message affiché près du bouton Envoyer à Claude //
@@ -467,6 +729,59 @@
 			confirmToutAnnuler: false, // Indique le premier appui sur Tout annuler //
 			timerToutAnnuler: null // Identifiant du minuteur de 5 secondes //
 		}; // Fin de l'objet ui //
+
+		// Vérifie si un objet a au moins un changement en attente chez Claude //
+		function objetEnAttente(cleObjet) { // Sert à afficher l'étiquette ⏳ envoyé sur la carte d'objet //
+			for (var i = 0; i < opsEnAttente.length; i++) { // Parcourt les opérations en attente //
+				var op = opsEnAttente[i]; // Opération courante //
+				if (op && (op.type === "objet" || op.type === "objet_neuf" || op.type === "retirer_objet") && op.cle === cleObjet) { // Teste la correspondance //
+					return true; // L'objet est en attente //
+				} // Fin du test //
+			} // Fin de la boucle //
+			return false; // Aucun changement en attente pour cet objet //
+		} // Fin de objetEnAttente //
+
+		// Formate un nom de catégorie d'objet pour l'affichage //
+		function libelleCategorie(cat) { // Retourne le libellé lisible d'une catégorie //
+			var table = { // Correspondances connues avec accents et majuscule //
+				materiau: "Matériau", tresor: "Trésor", nourriture: "Nourriture", potion: "Potion", // Catégories courantes //
+				outil: "Outil", habit: "Habit", arme: "Arme", armure: "Armure", monnaie: "Monnaie", livre: "Livre" // Autres catégories //
+			}; // Fin de la table //
+			if (!cat) { return ""; } // Retourne vide si aucune catégorie //
+			if (table[cat]) { return table[cat]; } // Retourne le libellé exact si connu //
+			return cat.charAt(0).toUpperCase() + cat.slice(1); // Sinon met une majuscule au début //
+		} // Fin de libelleCategorie //
+
+		// Retourne la liste des catégories d'objets présentes avec leurs compteurs //
+		function categoriesObjets() { // Construit les boutons de filtre de la partie Objets //
+			var listeObj = Array.isArray(etat.objets) ? etat.objets : []; // Sécurise la liste des objets //
+			var vues = {}; // Mémorise les catégories déjà rencontrées //
+			var resultat = [{ cle: "toutes", label: "Toutes", nb: listeObj.length }]; // Commence par le bouton Toutes //
+			for (var i = 0; i < listeObj.length; i++) { // Parcourt tous les objets //
+				var cat = listeObj[i].categorie || ""; // Récupère la catégorie de l'objet //
+				if (cat && !vues[cat]) { // Ajoute chaque catégorie non vide une seule fois //
+					vues[cat] = true; // Marque la catégorie comme vue //
+					var nbCat = listeObj.filter(function (o) { return (o.categorie || "") === cat; }).length; // Compte les objets de cette catégorie //
+					resultat.push({ cle: cat, label: libelleCategorie(cat), nb: nbCat }); // Ajoute l'entrée de catégorie //
+				} // Fin du test d'unicité //
+			} // Fin de la boucle //
+			return resultat; // Retourne la liste des filtres //
+		} // Fin de categoriesObjets //
+
+		// Retourne les objets correspondant au filtre de catégorie et à la recherche //
+		function objetsFiltres() { // Filtre les objets par catégorie puis par nom //
+			var listeObj = Array.isArray(etat.objets) ? etat.objets : []; // Sécurise la liste des objets //
+			var terme = ui.rechercheObjet.trim().toLowerCase(); // Nettoie le texte de recherche //
+			return listeObj.filter(function (o) { // Parcourt tous les objets //
+				if (ui.filtreObjet !== "toutes" && (o.categorie || "") !== ui.filtreObjet) { // Filtre par catégorie si ce n'est pas Toutes //
+					return false; // Exclut les autres catégories //
+				} // Fin du filtre de catégorie //
+				if (terme && (!o.nom || o.nom.toLowerCase().indexOf(terme) === -1)) { // Teste la correspondance du nom //
+					return false; // Exclut les noms qui ne contiennent pas le texte //
+				} // Fin du filtre de recherche //
+				return true; // Conserve l'objet //
+			}); // Fin du filtrage //
+		} // Fin de objetsFiltres //
 
 		// Vérifie si un personnage a au moins un changement en attente chez Claude //
 		function persoEnAttente(clePerso) { // Sert à afficher l'étiquette ⏳ envoyé sur la carte //
@@ -535,14 +850,17 @@
 		var refAreneCalculs = null; // Conteneur des calculs de l'arène //
 		var observerGrilleB = null; // Observateur de taille pour replacer la fiche en vue cartes //
 
-		// Met à jour la barre des deux sous-onglets en haut //
-		function majOnglets() { // Dessine « Les cartes » et « L'arène » //
-			var onglets = [ // Définition des deux vues //
+		// Met à jour la barre des sous-onglets en haut //
+		function majOnglets() { // Dessine « Les cartes », « L'arène » et éventuellement « Objets » //
+			var onglets = [ // Définition des vues de base //
 				{ cle: "cartes", label: "Les cartes" }, // Vue en grille de cartes //
 				{ cle: "arene", label: "L'arène" } // Vue duel face à face //
-			]; // Fin de la liste des onglets //
+			]; // Fin des vues de base //
+			if (aObjets) { // Ajoute la partie Objets seulement si D.atelier.objets est présent //
+				onglets.push({ cle: "objets", label: "Objets" }); // Troisième onglet pour les objets //
+			} // Fin de la condition sur les objets //
 			var boutons = []; // Liste des boutons à insérer //
-			for (var i = 0; i < onglets.length; i++) { // Parcourt les deux onglets //
+			for (var i = 0; i < onglets.length; i++) { // Parcourt les onglets disponibles //
 				(function (ong) { // Capture l'onglet courant //
 					var actif = (ui.vue === ong.cle); // Teste si cet onglet est actif //
 					var btn = creerEl("button", "at-btn" + (actif ? " at-actif" : ""), ong.label); // Crée le bouton d'onglet //
@@ -553,14 +871,18 @@
 						if (ui.vue === ong.cle) { // Ne fait rien si déjà actif //
 							return; // Sort de l'écouteur //
 						} // Fin de la vérification //
+						var etaitObjets = (ui.vue === "objets"); // Mémorise si on quitte l'onglet Objets //
 						ui.vue = ong.cle; // Change la vue active en gardant le même état //
 						majOnglets(); // Met à jour l'état visuel des onglets //
+						if (etaitObjets !== (ui.vue === "objets")) { // Recrée la barre d'outils si on passe vers ou depuis Objets //
+							majOutils(true); // Adapte les filtres et le bouton de création //
+						} // Fin de la mise à jour d'outils //
 						dessinerContenu(); // Affiche la nouvelle vue avec l'état partagé //
 					}); // Fin de l'écouteur //
 					boutons.push(btn); // Ajoute le bouton //
 				})(onglets[i]); // Passe l'onglet courant //
 			} // Fin de la boucle //
-			zoneOnglets.replaceChildren.apply(zoneOnglets, boutons); // Insère les deux onglets //
+			zoneOnglets.replaceChildren.apply(zoneOnglets, boutons); // Insère les onglets //
 		} // Fin de majOnglets //
 
 		// Annule la confirmation en deux touches du bouton Tout annuler //
@@ -705,9 +1027,95 @@
 			zoneBarreBas.replaceChildren.apply(zoneBarreBas, enfants); // Remplace le contenu de la barre du bas //
 		} // Fin de majBarreBas //
 
-		// Met à jour la barre d'outils supérieure (compteurs et bouton Nouveau personnage) //
+		// Met à jour la barre d'outils supérieure (filtres et bouton Nouveau personnage ou Nouvel objet) //
 		function majOutils(recreerRecherche) { // Construit ou met à jour les filtres en haut //
-			if (!recreerRecherche && zoneOutils.firstChild) { // Si seuls les compteurs changent, met à jour les libellés //
+			if (ui.vue === "objets" && aObjets) { // Cas de la vue Objets //
+				var cats = categoriesObjets(); // Récupère toutes les catégories et leurs compteurs //
+				if (!recreerRecherche && zoneOutils.querySelector("[data-cat-objet]")) { // Met à jour les boutons sans casser le focus de recherche //
+					var filtresExistants = zoneOutils.querySelector(".at-filtres"); // Conteneur des filtres //
+					if (filtresExistants) { // Vérifie que le conteneur existe //
+						var btnsCat = []; // Prépare les boutons mis à jour //
+						for (var c0 = 0; c0 < cats.length; c0++) { // Parcourt chaque catégorie //
+							var cat0 = cats[c0]; // Catégorie courante //
+							var btnC0 = creerEl("button", "at-btn" + (ui.filtreObjet === cat0.cle ? " at-actif" : ""), cat0.label + " (" + cat0.nb + ")"); // Bouton de catégorie //
+							btnC0.type = "button"; // Type bouton standard //
+							btnC0.setAttribute("data-cat-objet", cat0.cle); // Mémorise la catégorie //
+							btnC0.addEventListener("click", (function (cleCat) { // Capture la catégorie //
+								return function () { // Gère le clic sur un filtre de catégorie //
+									ui.filtreObjet = cleCat; // Active la catégorie choisie //
+									ui.ficheObjetOuverte = false; // Referme la fiche ouverte //
+									majOutils(false); // Met à jour l'état actif des boutons //
+									dessinerContenu(); // Redessine la grille d'objets //
+								}; // Fin du gestionnaire //
+							})(cat0.cle)); // Passe la clé de catégorie //
+							btnsCat.push(btnC0); // Ajoute le bouton //
+						} // Fin de la boucle //
+						filtresExistants.replaceChildren.apply(filtresExistants, btnsCat); // Remplace uniquement les boutons de filtre //
+						return; // Garde le champ de recherche intact //
+					} // Fin de la vérification //
+				} // Fin de la mise à jour légère //
+
+				var filtresObjEl = creerEl("div", "at-filtres"); // Conteneur des boutons de catégorie //
+				for (var c1 = 0; c1 < cats.length; c1++) { // Parcourt chaque catégorie //
+					var cat1 = cats[c1]; // Catégorie courante //
+					var btnC1 = creerEl("button", "at-btn" + (ui.filtreObjet === cat1.cle ? " at-actif" : ""), cat1.label + " (" + cat1.nb + ")"); // Bouton de filtre //
+					btnC1.type = "button"; // Type bouton standard //
+					btnC1.setAttribute("data-cat-objet", cat1.cle); // Mémorise la catégorie //
+					btnC1.addEventListener("click", (function (cleCat) { // Capture la catégorie //
+						return function () { // Gère le changement de catégorie //
+							ui.filtreObjet = cleCat; // Active la catégorie //
+							ui.ficheObjetOuverte = false; // Referme la fiche éventuelle //
+							majOutils(false); // Met à jour les boutons actifs //
+							dessinerContenu(); // Redessine la grille d'objets //
+						}; // Fin du gestionnaire //
+					})(cat1.cle)); // Passe la clé de catégorie //
+					filtresObjEl.appendChild(btnC1); // Ajoute le bouton //
+				} // Fin de la boucle //
+
+				var champRechObj = creerEl("input", "at-champ at-recherche"); // Champ de recherche par nom d'objet //
+				champRechObj.type = "search"; // Type recherche //
+				champRechObj.placeholder = "Chercher un objet..."; // Texte indicatif //
+				champRechObj.setAttribute("aria-label", "Chercher un objet par nom"); // Libellé accessible //
+				champRechObj.value = ui.rechercheObjet; // Valeur initiale //
+				champRechObj.addEventListener("input", function () { // Filtre en direct pendant la frappe //
+					ui.rechercheObjet = champRechObj.value; // Enregistre la saisie //
+					dessinerContenu(); // Redessine la grille sans toucher au champ //
+				}); // Fin de l'écouteur //
+
+				var btnNouvObj = creerEl("button", "at-btn at-btn-vert", "+ Nouvel objet"); // Bouton pour créer un objet //
+				btnNouvObj.type = "button"; // Type bouton standard //
+				btnNouvObj.addEventListener("click", function () { // Gère la création d'un nouvel objet //
+					var nomDefaut = "Nouvel objet"; // Nom de départ de l'objet //
+					var cleObj = fabriquerCleObjet(nomDefaut, etat.objets); // Fabrique une clé unique sans accent //
+					var nouvObj = { // Construit la fiche vierge de l'objet //
+						cle: cleObj, // Clé unique //
+						nom: nomDefaut, // Nom modifiable //
+						categorie: ui.filtreObjet !== "toutes" ? ui.filtreObjet : "", // Catégorie du filtre actif ou vide //
+						description: "", // Description vide //
+						icone: "", // Aucune icône au départ //
+						soin: 0, // Aucun soin au départ //
+						releve: false, // Ne relève pas par défaut //
+						taille_sac: 0, // Taille de sac par défaut //
+						emplacement: "", // Ne se porte pas par défaut //
+						bonus: { force: 0, defense: 0, esprit: 0, vitesse: 0, parade: 0 }, // Tous les bonus à 0 //
+						max: 0 // Quantité max par défaut //
+					}; // Fin de l'objet //
+					etat.objets.push(nouvObj); // Ajoute l'objet à l'état modifiable //
+					ui.rechercheObjet = ""; // Vide la recherche pour le voir apparaître //
+					champRechObj.value = ""; // Vide aussi le champ visuel //
+					ui.objetCle = cleObj; // Sélectionne le nouvel objet //
+					ui.ficheObjetOuverte = true; // Ouvre sa fiche automatiquement //
+					ui.selecteurIconeOuvert = false; // Garde la planche d'icônes repliée par défaut //
+					majOutils(false); // Met à jour les compteurs de catégories //
+					dessinerContenu(); // Affiche le nouvel objet et sa fiche //
+					majBarreBas(); // Met à jour la barre des changements //
+				}); // Fin de l'écouteur //
+
+				zoneOutils.replaceChildren(filtresObjEl, champRechObj, btnNouvObj); // Insère les trois éléments dans la barre d'outils //
+				return; // Termine le rendu de la barre d'outils Objets //
+			} // Fin du cas vue Objets //
+
+			if (!recreerRecherche && zoneOutils.firstChild && zoneOutils.querySelector("[data-groupe]")) { // Si seuls les compteurs changent, met à jour les libellés //
 				var boutons = zoneOutils.querySelectorAll("[data-groupe]"); // Récupère les boutons de groupe //
 				for (var b = 0; b < boutons.length; b++) { // Parcourt les trois boutons //
 					var gCle = boutons[b].getAttribute("data-groupe"); // Lit la clé du groupe //
@@ -1223,6 +1631,117 @@
 						secAtt.appendChild(blocAtt); // Ajoute le bloc attaque à la section //
 					})(perso.attaques[a]); // Passe la clé de l'attaque //
 				} // Fin de la boucle sur les attaques //
+
+		if (Array.isArray(base.objets) && Array.isArray(etat.objets)) { // Compare les objets seulement s'ils sont présents //
+			var champsObjet = [ // Champs simples surveillés sur chaque objet //
+				{ cle: "nom", label: "Nom", defaut: "" }, // Nom de l'objet //
+				{ cle: "description", label: "Description", defaut: "" }, // Description de l'objet //
+				{ cle: "categorie", label: "Catégorie", defaut: "" }, // Catégorie de l'objet //
+				{ cle: "icone", label: "Image", defaut: "" }, // Nom de l'icône //
+				{ cle: "soin", label: "Soin (PV)", defaut: 0 }, // Points de vie rendus //
+				{ cle: "emplacement", label: "Emplacement", defaut: "" } // Emplacement d'équipement //
+			]; // Fin de la liste des champs d'objet //
+
+			for (var o = 0; o < etat.objets.length; o++) { // Parcourt chaque objet actuel //
+				var objAct = etat.objets[o]; // Objet dans l'état modifié //
+				var objBase = trouverParCle(base.objets, objAct.cle); // Objet correspondant dans la base //
+				if (!objBase) { // Cas d'un nouvel objet créé par l'utilisateur //
+					liste.push({ // Ajoute une opération objet_neuf //
+						op: { // Objet simple destiné au JSON //
+							type: "objet_neuf", // Type création d'objet //
+							cle: objAct.cle, // Clé du nouvel objet //
+							champ: null, // Aucun champ unique //
+							avant: null, // Rien avant //
+							apres: copierProfond(objAct), // Objet complet //
+							dit: "Nouvel objet : " + (objAct.nom || objAct.cle) // Libellé lisible //
+						}, // Fin de l'objet op //
+						annuler: (function (cleObj) { // Capture la clé pour le bouton Annuler //
+							return function () { // Fonction exécutée au clic sur Annuler //
+								etat.objets = etat.objets.filter(function (item) { return item.cle !== cleObj; }); // Retire l'objet créé //
+							}; // Fin de la fonction d'annulation //
+						})(objAct.cle) // Passe la clé courante //
+					}); // Fin de l'ajout à la liste //
+					continue; // Passe à l'objet suivant //
+				} // Fin du cas nouvel objet //
+
+				var nomObj = objAct.nom || objBase.nom || objAct.cle; // Nom lisible de l'objet //
+				for (var co = 0; co < champsObjet.length; co++) { // Parcourt chaque champ simple de l'objet //
+					var cho = champsObjet[co]; // Descripteur du champ courant //
+					var voBase = (objBase[cho.cle] === undefined || objBase[cho.cle] === null) ? cho.defaut : objBase[cho.cle]; // Normalise la valeur de base //
+					var voAct = (objAct[cho.cle] === undefined || objAct[cho.cle] === null) ? cho.defaut : objAct[cho.cle]; // Normalise la valeur actuelle //
+					if (voBase !== voAct) { // Vérifie si la valeur a changé //
+						var txtAv = cho.cle === "emplacement" ? libelleEmplacement(voBase) : formaterValeur(voBase); // Formate la valeur avant //
+						var txtAp = cho.cle === "emplacement" ? libelleEmplacement(voAct) : formaterValeur(voAct); // Formate la valeur après //
+						liste.push({ // Ajoute le changement de champ d'objet //
+							op: { // Objet simple destiné au JSON //
+								type: "objet", // Type modification d'objet //
+								cle: objAct.cle, // Clé de l'objet //
+								champ: cho.cle, // Nom du champ modifié //
+								avant: voBase, // Valeur avant //
+								apres: voAct, // Valeur après //
+								dit: nomObj + " : " + cho.label + " " + txtAv + " → " + txtAp // Phrase courte en français //
+							}, // Fin de l'objet op //
+							annuler: (function (objetRef, cleChamp, valOrig) { // Capture les références pour Annuler //
+								return function () { // Fonction exécutée au clic sur Annuler //
+									objetRef[cleChamp] = valOrig; // Restaure la valeur d'origine //
+								}; // Fin de la fonction d'annulation //
+							})(objAct, cho.cle, voBase) // Passe les arguments capturés //
+						}); // Fin de l'ajout //
+					} // Fin de la comparaison //
+				} // Fin de la boucle sur les champs simples //
+
+				var bonusBase = objBase.bonus || {}; // Bonus d'origine de l'objet //
+				var bonusAct = objAct.bonus || {}; // Bonus actuels de l'objet //
+				for (var bo = 0; bo < BONUS_OBJET.length; bo++) { // Parcourt les cinq bonus //
+					var statB = BONUS_OBJET[bo]; // Descripteur du bonus courant //
+					var vbBase = (bonusBase[statB.cle] === undefined || bonusBase[statB.cle] === null) ? 0 : Number(bonusBase[statB.cle]); // Valeur de base normalisée //
+					var vbAct = (bonusAct[statB.cle] === undefined || bonusAct[statB.cle] === null) ? 0 : Number(bonusAct[statB.cle]); // Valeur actuelle normalisée //
+					if (vbBase !== vbAct) { // Vérifie si le bonus a changé //
+						liste.push({ // Ajoute le changement de bonus //
+							op: { // Objet simple destiné au JSON //
+								type: "objet", // Type modification d'objet //
+								cle: objAct.cle, // Clé de l'objet //
+								champ: "bonus." + statB.cle, // Champ bonus ciblé //
+								avant: vbBase, // Valeur avant //
+								apres: vbAct, // Valeur après //
+								dit: nomObj + " : Bonus " + statB.label + " " + vbBase + " → " + vbAct // Phrase courte en français //
+							}, // Fin de l'objet op //
+							annuler: (function (objetRef, cleStat, valOrig) { // Capture les références pour Annuler //
+								return function () { // Fonction exécutée au clic sur Annuler //
+									if (!objetRef.bonus || typeof objetRef.bonus !== "object") { // Initialise si absent //
+										objetRef.bonus = {}; // Crée l'objet bonus //
+									} // Fin de la vérification //
+									objetRef.bonus[cleStat] = valOrig; // Restaure le bonus d'origine //
+								}; // Fin de la fonction d'annulation //
+							})(objAct, statB.cle, vbBase) // Passe les arguments capturés //
+						}); // Fin de l'ajout //
+					} // Fin de la comparaison //
+				} // Fin de la boucle sur les bonus //
+			} // Fin de la boucle sur les objets actuels //
+
+			for (var ob = 0; ob < base.objets.length; ob++) { // Cherche les objets retirés de l'état //
+				var objB = base.objets[ob]; // Objet présent dans la base //
+				if (!trouverParCle(etat.objets, objB.cle)) { // Vérifie s'il a été retiré //
+					liste.push({ // Ajoute une opération retirer_objet //
+						op: { // Objet simple destiné au JSON //
+							type: "retirer_objet", // Type retrait d'objet //
+							cle: objB.cle, // Clé de l'objet retiré //
+							champ: null, // Aucun champ unique //
+							avant: copierProfond(objB), // Copie de l'objet avant retrait //
+							apres: null, // Rien après //
+							dit: "Retirer l'objet : " + (objB.nom || objB.cle) // Phrase descriptive //
+						}, // Fin de l'objet op //
+						annuler: (function (copieObj) { // Capture la copie de l'objet //
+							return function () { // Fonction exécutée au clic sur Annuler //
+								if (!trouverParCle(etat.objets, copieObj.cle)) { // Évite les doublons //
+									etat.objets.push(copierProfond(copieObj)); // Remet l'objet dans la liste //
+								} // Fin de la vérification //
+							}; // Fin de la fonction d'annulation //
+						})(objB) // Passe l'objet d'origine //
+					}); // Fin de l'ajout //
+				} // Fin de la vérification de retrait //
+			} // Fin de la boucle des retraits //
+		} // Fin de la gestion des objets //
 			} // Fin du cas avec attaques //
 			fiche.appendChild(secAtt); // Insère la section attaques dans la fiche //
 
@@ -1468,10 +1987,430 @@
 			zoneContenu.replaceChildren(selecteur, arene, ficheC); // Assemble la vue arène //
 		} // Fin de dessinerArene //
 
-		// Aiguille le dessin central vers Les cartes ou L'arène //
+		// Met à jour les éléments visuels d'un objet pendant la frappe sans redessiner les champs //
+		function apresFrappeObjet(obj) { // Rafraîchit les aperçus de carte et la barre du bas //
+			majBarreBas(); // Met à jour le compteur et la liste des changements //
+			var titres = zoneContenu.querySelectorAll('[data-nom-objet="' + obj.cle + '"]'); // Trouve les titres affichant ce nom //
+			for (var i = 0; i < titres.length; i++) { // Parcourt chaque occurrence du nom //
+				titres[i].textContent = obj.nom || "Sans nom"; // Met à jour le texte en direct //
+			} // Fin de la boucle //
+			var cats = zoneContenu.querySelectorAll('[data-cat-carte-objet="' + obj.cle + '"]'); // Trouve le badge catégorie sur la carte //
+			for (var c = 0; c < cats.length; c++) { // Parcourt les occurrences //
+				cats[c].textContent = obj.categorie ? libelleCategorie(obj.categorie) : "sans catégorie"; // Met à jour la catégorie //
+			} // Fin de la boucle //
+			var effets = zoneContenu.querySelectorAll('[data-effet-objet="' + obj.cle + '"]'); // Trouve le résumé d'effet sur la carte //
+			for (var e = 0; e < effets.length; e++) { // Parcourt les occurrences //
+				effets[e].textContent = resumerEffetObjet(obj); // Met à jour la ligne d'effet //
+			} // Fin de la boucle //
+		} // Fin de apresFrappeObjet //
+
+		// Réinitialise la confirmation en deux clics du bouton Retirer l'objet //
+		function reinitialiserConfirmRetirerObjet() { // Annule l'attente de deuxième clic pour retirer un objet //
+			if (ui.timerRetirerObjet) { // Vérifie si un minuteur est actif //
+				clearTimeout(ui.timerRetirerObjet); // Coupe le minuteur //
+				ui.timerRetirerObjet = null; // Efface la référence //
+			} // Fin du nettoyage //
+			ui.confirmRetirerObjet = null; // Remet la clé de confirmation à zéro //
+		} // Fin de reinitialiserConfirmRetirerObjet //
+
+		// Construit la fiche complète modifiable pour un objet //
+		function creerFicheObjet(obj) { // Retourne le bloc DOM de la fiche de l'objet //
+			var fiche = creerEl("div", "at-fiche"); // Conteneur principal de la fiche //
+			if (!obj) { // Cas où aucun objet n'est sélectionné //
+				fiche.appendChild(creerEl("p", "at-doux", "Aucun objet sélectionné.")); // Message simple //
+				return fiche; // Retourne la fiche vide //
+			} // Fin de la vérification //
+
+			var iconesCfg = etat.icones || source.icones || null; // Configuration de la planche d'icônes //
+			var entete = creerEl("div", "at-fiche-entete"); // En-tête avec icône, nom et étiquettes //
+			var boiteImgFiche = creerBoiteIcone(obj, "at-fiche-img", iconesCfg); // Cadre de l'icône //
+			boiteImgFiche.setAttribute("data-icone-objet", obj.cle); // Permet la mise à jour en direct //
+			entete.appendChild(boiteImgFiche); // Ajoute l'icône à l'en-tête //
+			var titre = creerEl("h2", "at-fiche-titre", obj.nom || "Sans nom"); // Titre avec le nom actuel //
+			titre.setAttribute("data-nom-objet", obj.cle); // Permet la mise à jour en direct //
+			entete.appendChild(titre); // Ajoute le titre //
+			if (obj.propose === true) { // Affiche l'étiquette si proposé par Claude //
+				entete.appendChild(creerEl("span", "at-badge-propose", "proposé par Claude")); // Badge de proposition //
+			} // Fin de l'étiquette proposé //
+			if (objetEnAttente(obj.cle)) { // Affiche l'étiquette si des changements sont en attente //
+				entete.appendChild(creerEl("span", "at-badge-attente", "⏳ envoyé")); // Badge en attente //
+			} // Fin de l'étiquette en attente //
+			fiche.appendChild(entete); // Insère l'en-tête dans la fiche //
+
+			var grilleChamps = creerEl("div", "at-grille-champs"); // Grille pour Nom, Catégorie, Emplacement et Soin //
+
+			// Champ Nom de l'objet //
+			var grpNom = creerEl("div", "at-groupe-champ"); // Groupe du champ Nom //
+			var idNom = "at-obj-nom-" + obj.cle; // Identifiant unique pour le label //
+			var lblNom = creerEl("label", "at-label", "Nom"); // Libellé //
+			lblNom.setAttribute("for", idNom); // Lie le label au champ //
+			var inpNom = creerEl("input", "at-champ"); // Champ texte du nom //
+			inpNom.id = idNom; // Assigne l'identifiant //
+			inpNom.type = "text"; // Type texte //
+			inpNom.value = obj.nom || ""; // Valeur initiale //
+			inpNom.setAttribute("data-objet-champ", "nom"); // Attribut pour le ciblage //
+			inpNom.addEventListener("input", function () { // Met à jour sans redessiner //
+				obj.nom = inpNom.value; // Enregistre le nouveau nom //
+				apresFrappeObjet(obj); // Rafraîchit les affichages liés //
+			}); // Fin de l'écouteur //
+			grpNom.appendChild(lblNom); // Ajoute le label //
+			grpNom.appendChild(inpNom); // Ajoute le champ //
+			grilleChamps.appendChild(grpNom); // Ajoute le groupe à la grille //
+
+			// Champ Catégorie avec suggestions des catégories existantes //
+			var grpCat = creerEl("div", "at-groupe-champ"); // Groupe du champ Catégorie //
+			var idCat = "at-obj-cat-" + obj.cle; // Identifiant unique //
+			var idDatalist = "at-obj-cats-liste-" + obj.cle; // Identifiant de la liste de suggestions //
+			var lblCat = creerEl("label", "at-label", "Catégorie"); // Libellé //
+			lblCat.setAttribute("for", idCat); // Lie le label au champ //
+			var inpCat = creerEl("input", "at-champ"); // Champ texte de catégorie //
+			inpCat.id = idCat; // Assigne l'identifiant //
+			inpCat.type = "text"; // Type texte //
+			inpCat.setAttribute("list", idDatalist); // Associe la liste des catégories existantes //
+			inpCat.placeholder = "ex. consommable, arme..."; // Texte indicatif //
+			inpCat.value = obj.categorie || ""; // Valeur initiale //
+			inpCat.setAttribute("data-objet-champ", "categorie"); // Attribut pour le ciblage //
+			inpCat.addEventListener("input", function () { // Met à jour en direct //
+				obj.categorie = inpCat.value; // Enregistre la catégorie //
+				majOutils(false); // Met à jour les boutons de filtre //
+				apresFrappeObjet(obj); // Rafraîchit la carte et la barre du bas //
+			}); // Fin de l'écouteur //
+			var datalistCat = creerEl("datalist"); // Liste des suggestions de catégories //
+			datalistCat.id = idDatalist; // Assigne l'identifiant //
+			var catsDispo = categoriesObjets(); // Récupère les catégories connues //
+			for (var dc = 1; dc < catsDispo.length; dc++) { // Ignore "Toutes" à l'index 0 //
+				var optDc = creerEl("option"); // Crée une option de suggestion //
+				optDc.value = catsDispo[dc].cle; // Assigne le nom de la catégorie //
+				datalistCat.appendChild(optDc); // Ajoute à la datalist //
+			} // Fin de la boucle //
+			grpCat.appendChild(lblCat); // Ajoute le label //
+			grpCat.appendChild(inpCat); // Ajoute le champ //
+			grpCat.appendChild(datalistCat); // Ajoute la datalist //
+			grilleChamps.appendChild(grpCat); // Ajoute le groupe à la grille //
+
+			// Menu Emplacement //
+			var grpEmp = creerEl("div", "at-groupe-champ"); // Groupe du menu Emplacement //
+			var idEmp = "at-obj-emp-" + obj.cle; // Identifiant unique //
+			var lblEmp = creerEl("label", "at-label", "Emplacement"); // Libellé //
+			lblEmp.setAttribute("for", idEmp); // Lie le label au menu //
+			var selEmp = creerEl("select", "at-select"); // Liste déroulante des emplacements //
+			selEmp.id = idEmp; // Assigne l'identifiant //
+			selEmp.setAttribute("data-objet-champ", "emplacement"); // Attribut pour le ciblage //
+			for (var em = 0; em < EMPLACEMENTS_OBJET.length; em++) { // Parcourt tous les emplacements //
+				var optEm = creerEl("option", "", EMPLACEMENTS_OBJET[em].label); // Option lisible //
+				optEm.value = EMPLACEMENTS_OBJET[em].valeur; // Clé exacte //
+				selEmp.appendChild(optEm); // Ajoute l'option //
+			} // Fin de la boucle //
+			selEmp.value = obj.emplacement || ""; // Sélectionne l'emplacement actuel //
+			selEmp.addEventListener("change", function () { // Met à jour au changement //
+				obj.emplacement = selEmp.value; // Enregistre l'emplacement choisi //
+				apresFrappeObjet(obj); // Rafraîchit la carte et la barre du bas //
+			}); // Fin de l'écouteur //
+			grpEmp.appendChild(lblEmp); // Ajoute le label //
+			grpEmp.appendChild(selEmp); // Ajoute le menu //
+			grilleChamps.appendChild(grpEmp); // Ajoute le groupe à la grille //
+
+			// Champ Soin (PV rendus) avec boutons − et + //
+			var grpSoin = creerEl("div", "at-groupe-champ"); // Groupe du champ Soin //
+			var idSoin = "at-obj-soin-" + obj.cle; // Identifiant unique //
+			var lblSoin = creerEl("label", "at-label", "Soin (PV rendus)"); // Libellé //
+			lblSoin.setAttribute("for", idSoin); // Lie le label au champ //
+			var stepperSoin = creerEl("div", "at-stepper"); // Boîte avec boutons − et + //
+			var btnSoinM = creerEl("button", "at-btn", "−"); // Bouton pour diminuer //
+			btnSoinM.type = "button"; // Type bouton standard //
+			btnSoinM.setAttribute("aria-label", "Diminuer le soin"); // Libellé accessible //
+			var inpSoin = creerEl("input", "at-champ"); // Champ numérique du soin //
+			inpSoin.id = idSoin; // Assigne l'identifiant //
+			inpSoin.type = "number"; // Type numérique //
+			inpSoin.min = "0"; // Minimum 0 //
+			inpSoin.value = String(obj.soin || 0); // Valeur initiale //
+			inpSoin.setAttribute("data-objet-champ", "soin"); // Attribut pour le ciblage //
+			var btnSoinP = creerEl("button", "at-btn", "+"); // Bouton pour augmenter //
+			btnSoinP.type = "button"; // Type bouton standard //
+			btnSoinP.setAttribute("aria-label", "Augmenter le soin"); // Libellé accessible //
+			btnSoinM.addEventListener("click", function () { // Diminue de 1 jusqu'à 0 //
+				obj.soin = Math.max(0, Number(obj.soin || 0) - 1); // Calcule la nouvelle valeur //
+				inpSoin.value = String(obj.soin); // Met à jour le champ //
+				apresFrappeObjet(obj); // Met à jour la carte et la barre du bas //
+			}); // Fin de l'écouteur − //
+			btnSoinP.addEventListener("click", function () { // Augmente de 1 //
+				obj.soin = Math.max(0, Number(obj.soin || 0) + 1); // Calcule la nouvelle valeur //
+				inpSoin.value = String(obj.soin); // Met à jour le champ //
+				apresFrappeObjet(obj); // Met à jour la carte et la barre du bas //
+			}); // Fin de l'écouteur + //
+			inpSoin.addEventListener("input", function () { // Gère la saisie directe //
+				var num = Number(inpSoin.value); // Convertit en nombre //
+				obj.soin = (inpSoin.value === "" || isNaN(num)) ? 0 : Math.max(0, Math.round(num)); // Enregistre l'entier positif //
+				apresFrappeObjet(obj); // Met à jour la carte et la barre du bas //
+			}); // Fin de l'écouteur de saisie //
+			stepperSoin.appendChild(btnSoinM); // Ajoute le bouton − //
+			stepperSoin.appendChild(inpSoin); // Ajoute le champ //
+			stepperSoin.appendChild(btnSoinP); // Ajoute le bouton + //
+			grpSoin.appendChild(lblSoin); // Ajoute le label //
+			grpSoin.appendChild(stepperSoin); // Ajoute le stepper //
+			grilleChamps.appendChild(grpSoin); // Ajoute le groupe à la grille //
+
+			fiche.appendChild(grilleChamps); // Insère la grille des champs dans la fiche //
+
+			// Zone Description //
+			var grpDesc = creerEl("div", "at-groupe-champ"); // Groupe de la description //
+			var idDesc = "at-obj-desc-" + obj.cle; // Identifiant unique //
+			var lblDesc = creerEl("label", "at-label", "Description"); // Libellé //
+			lblDesc.setAttribute("for", idDesc); // Lie le label à la zone //
+			var txtDesc = creerEl("textarea", "at-zone"); // Zone de texte multi-lignes //
+			txtDesc.id = idDesc; // Assigne l'identifiant //
+			txtDesc.placeholder = "Description de l'objet..."; // Texte indicatif //
+			txtDesc.value = obj.description || ""; // Valeur initiale //
+			txtDesc.setAttribute("data-objet-champ", "description"); // Attribut pour le ciblage //
+			txtDesc.addEventListener("input", function () { // Met à jour en direct //
+				obj.description = txtDesc.value; // Enregistre la description //
+				apresFrappeObjet(obj); // Met à jour la carte et la barre du bas //
+			}); // Fin de l'écouteur //
+			grpDesc.appendChild(lblDesc); // Ajoute le label //
+			grpDesc.appendChild(txtDesc); // Ajoute la zone //
+			fiche.appendChild(grpDesc); // Insère la description dans la fiche //
+
+			// Sélecteur repliable et filtré de la planche d'icônes //
+			var blocIcones = creerEl("div", "at-icones-bloc"); // Conteneur du sélecteur d'icône //
+			var enteteIcones = creerEl("div", "at-icones-entete"); // Ligne bouton + nom actuel //
+			var btnChoisirIcone = creerEl("button", "at-btn", (ui.selecteurIconeOuvert ? "Fermer la planche d'icônes" : "Choisir une icône")); // Bouton pour déplier ou replier //
+			btnChoisirIcone.type = "button"; // Type bouton standard //
+			btnChoisirIcone.setAttribute("aria-expanded", ui.selecteurIconeOuvert ? "true" : "false"); // État accessible //
+			btnChoisirIcone.addEventListener("click", function () { // Bascule l'ouverture du sélecteur //
+				ui.selecteurIconeOuvert = !ui.selecteurIconeOuvert; // Inverse l'état //
+				dessinerContenu(); // Redessine pour afficher ou masquer la planche //
+			}); // Fin de l'écouteur //
+			var spanNomIcone = creerEl("span", "at-doux", "Icône : " + (obj.icone || "aucune")); // Affiche le nom de l'icône choisie //
+			enteteIcones.appendChild(btnChoisirIcone); // Ajoute le bouton //
+			enteteIcones.appendChild(spanNomIcone); // Ajoute le texte de l'icône //
+			blocIcones.appendChild(enteteIcones); // Ajoute l'en-tête //
+
+			if (ui.selecteurIconeOuvert) { // Affiche la planche filtrée seulement quand elle est dépliée //
+				var panneauIcones = creerEl("div", "at-icones-panneau"); // Panneau repliable //
+				if (!iconesCfg || !Array.isArray(iconesCfg.noms) || iconesCfg.noms.length === 0) { // Cas sans planche d'icônes //
+					panneauIcones.appendChild(creerEl("p", "at-doux", "Aucune planche d'icônes disponible.")); // Message informatif //
+				} else { // Cas normal avec planche d'icônes //
+					var inpFiltreIcone = creerEl("input", "at-champ"); // Champ de filtre des icônes //
+					inpFiltreIcone.type = "search"; // Type recherche //
+					inpFiltreIcone.placeholder = "Filtrer les icônes par nom..."; // Texte indicatif //
+					inpFiltreIcone.setAttribute("aria-label", "Filtrer les icônes par nom"); // Libellé accessible //
+					inpFiltreIcone.value = ui.rechercheIcone; // Valeur actuelle du filtre //
+					var grilleIcones = creerEl("div", "at-icones-grille"); // Grille défilante des icônes //
+
+					var remplirGrilleIcones = function () { // Remplit la grille selon le filtre texte //
+						var termeIc = ui.rechercheIcone.trim().toLowerCase(); // Texte recherché //
+						var boutonsIc = []; // Liste des boutons d'icône //
+						for (var ni = 0; ni < iconesCfg.noms.length; ni++) { // Parcourt tous les noms de la planche //
+							var nomIc = iconesCfg.noms[ni]; // Nom courant //
+							if (termeIc && nomIc.toLowerCase().indexOf(termeIc) === -1) { // Filtre par nom //
+								continue; // Passe à l'icône suivante //
+							} // Fin du filtre //
+							var btnIc = creerEl("button", "at-icone-choix" + (obj.icone === nomIc ? " at-actif" : "")); // Bouton d'une icône //
+							btnIc.type = "button"; // Type bouton standard //
+							btnIc.title = nomIc; // Info-bulle avec le nom //
+							btnIc.setAttribute("aria-label", nomIc); // Libellé accessible //
+							btnIc.setAttribute("data-icone-nom", nomIc); // Attribut utile pour le ciblage //
+							btnIc.appendChild(creerVisuelIcone(nomIc, obj.cle, nomIc, iconesCfg)); // Découpe l'icône dans la planche //
+							btnIc.addEventListener("click", (function (icChoisie) { // Capture le nom de l'icône //
+								return function () { // Sélectionne l'icône au clic //
+									obj.icone = icChoisie; // Enregistre l'icône choisie //
+									ui.selecteurIconeOuvert = false; // Referme la planche après le choix //
+									dessinerContenu(); // Met à jour les icônes sur la carte et la fiche //
+									majBarreBas(); // Met à jour les changements //
+								}; // Fin du gestionnaire //
+							})(nomIc)); // Passe le nom d'icône //
+							boutonsIc.push(btnIc); // Ajoute le bouton à la liste //
+						} // Fin de la boucle //
+						if (boutonsIc.length === 0) { // Cas où aucune icône ne correspond au filtre //
+							grilleIcones.replaceChildren(creerEl("span", "at-doux", "Aucune icône trouvée.")); // Message discret //
+						} else { // Sinon affiche les icônes trouvées //
+							grilleIcones.replaceChildren.apply(grilleIcones, boutonsIc); // Insère les boutons //
+						} // Fin du test de résultat //
+					}; // Fin de remplirGrilleIcones //
+
+					inpFiltreIcone.addEventListener("input", function () { // Filtre en direct pendant la frappe //
+						ui.rechercheIcone = inpFiltreIcone.value; // Sauvegarde le texte saisi //
+						remplirGrilleIcones(); // Met à jour la grille sans perdre le focus //
+					}); // Fin de l'écouteur //
+
+					remplirGrilleIcones(); // Remplit la grille à l'ouverture //
+					panneauIcones.appendChild(inpFiltreIcone); // Ajoute le champ de filtre //
+					panneauIcones.appendChild(grilleIcones); // Ajoute la grille //
+				} // Fin du cas avec planche //
+				blocIcones.appendChild(panneauIcones); // Insère le panneau dans le bloc //
+			} // Fin du cas ouvert //
+			fiche.appendChild(blocIcones); // Insère le sélecteur d'icônes dans la fiche //
+
+			// Grille des 5 bonus : Force, Défense, Esprit, Vitesse, Parade //
+			var grilleBonus = creerEl("div", "at-stats-grille"); // Grille des bonus //
+			if (!obj.bonus || typeof obj.bonus !== "object") { // Initialise l'objet bonus si absent //
+				obj.bonus = {}; // Crée le dictionnaire des bonus //
+			} // Fin de l'initialisation //
+			for (var b = 0; b < BONUS_OBJET.length; b++) { // Parcourt les cinq bonus //
+				(function (statB) { // Capture le bonus courant //
+					var blocB = creerEl("div", "at-groupe-champ"); // Conteneur du bonus //
+					var idB = "at-obj-bonus-" + obj.cle + "-" + statB.cle; // Identifiant unique //
+					var lblB = creerEl("label", "at-label", "Bonus " + statB.label); // Libellé //
+					lblB.setAttribute("for", idB); // Lie le label au champ //
+					var stepperB = creerEl("div", "at-stepper"); // Boîte avec boutons − et + //
+					var btnBM = creerEl("button", "at-btn", "−"); // Bouton pour diminuer //
+					btnBM.type = "button"; // Type bouton standard //
+					btnBM.setAttribute("aria-label", "Diminuer Bonus " + statB.label); // Libellé accessible //
+					var inpB = creerEl("input", "at-champ"); // Champ numérique du bonus //
+					inpB.id = idB; // Assigne l'identifiant //
+					inpB.type = "number"; // Type numérique //
+					inpB.min = "0"; // Minimum 0 //
+					inpB.value = String(obj.bonus[statB.cle] || 0); // Valeur initiale //
+					inpB.setAttribute("data-objet-bonus", statB.cle); // Attribut pour le ciblage //
+					var btnBP = creerEl("button", "at-btn", "+"); // Bouton pour augmenter //
+					btnBP.type = "button"; // Type bouton standard //
+					btnBP.setAttribute("aria-label", "Augmenter Bonus " + statB.label); // Libellé accessible //
+					btnBM.addEventListener("click", function () { // Diminue de 1 jusqu'à 0 //
+						obj.bonus[statB.cle] = Math.max(0, Number(obj.bonus[statB.cle] || 0) - 1); // Calcule la nouvelle valeur //
+						inpB.value = String(obj.bonus[statB.cle]); // Met à jour le champ //
+						apresFrappeObjet(obj); // Met à jour la carte et la barre du bas //
+					}); // Fin de l'écouteur − //
+					btnBP.addEventListener("click", function () { // Augmente de 1 //
+						obj.bonus[statB.cle] = Math.max(0, Number(obj.bonus[statB.cle] || 0) + 1); // Calcule la nouvelle valeur //
+						inpB.value = String(obj.bonus[statB.cle]); // Met à jour le champ //
+						apresFrappeObjet(obj); // Met à jour la carte et la barre du bas //
+					}); // Fin de l'écouteur + //
+					inpB.addEventListener("input", function () { // Gère la saisie directe //
+						var num = Number(inpB.value); // Convertit en nombre //
+						obj.bonus[statB.cle] = (inpB.value === "" || isNaN(num)) ? 0 : Math.max(0, Math.round(num)); // Enregistre l'entier positif //
+						apresFrappeObjet(obj); // Met à jour la carte et la barre du bas //
+					}); // Fin de l'écouteur de saisie //
+					stepperB.appendChild(btnBM); // Ajoute le bouton − //
+					stepperB.appendChild(inpB); // Ajoute le champ //
+					stepperB.appendChild(btnBP); // Ajoute le bouton + //
+					blocB.appendChild(lblB); // Ajoute le label //
+					blocB.appendChild(stepperB); // Ajoute le stepper //
+					grilleBonus.appendChild(blocB); // Ajoute le bloc à la grille //
+				})(BONUS_OBJET[b]); // Passe le bonus courant //
+			} // Fin de la boucle sur les bonus //
+			fiche.appendChild(grilleBonus); // Insère les bonus dans la fiche //
+
+			// Pied de fiche avec bouton de retrait en deux clics (jamais confirm()) //
+			var piedObj = creerEl("div", "at-objet-pied"); // Conteneur aligné à droite //
+			var enConfirm = (ui.confirmRetirerObjet === obj.cle); // Teste si le premier clic a déjà eu lieu //
+			var btnRetirerObj = creerEl("button", "at-btn at-btn-danger", enConfirm ? "Sûr ? Cliquer encore" : "Retirer l'objet"); // Bouton de retrait //
+			btnRetirerObj.type = "button"; // Type bouton standard //
+			btnRetirerObj.setAttribute("data-retirer-objet", obj.cle); // Attribut pour le ciblage //
+			btnRetirerObj.addEventListener("click", function () { // Gère les deux clics successifs //
+				if (ui.confirmRetirerObjet !== obj.cle) { // Premier clic : demande confirmation //
+					reinitialiserConfirmRetirerObjet(); // Nettoie un éventuel ancien minuteur //
+					ui.confirmRetirerObjet = obj.cle; // Mémorise l'objet en attente de confirmation //
+					ui.timerRetirerObjet = setTimeout(function () { // Annule après 5 secondes //
+						ui.confirmRetirerObjet = null; // Réinitialise la confirmation //
+						ui.timerRetirerObjet = null; // Efface la référence //
+						dessinerContenu(); // Remet le libellé normal //
+					}, 5000); // Délai de 5 secondes //
+					dessinerContenu(); // Affiche « Sûr ? Cliquer encore » //
+				} else { // Deuxième clic : retire l'objet //
+					reinitialiserConfirmRetirerObjet(); // Coupe le minuteur //
+					etat.objets = etat.objets.filter(function (item) { return item.cle !== obj.cle; }); // Retire l'objet de l'état //
+					ui.objetCle = null; // Désélectionne l'objet //
+					ui.ficheObjetOuverte = false; // Referme la fiche //
+					ui.selecteurIconeOuvert = false; // Referme la planche d'icônes //
+					majOutils(false); // Met à jour les compteurs de catégories //
+					dessinerContenu(); // Met à jour la grille d'objets //
+					majBarreBas(); // Met à jour la barre des changements //
+				} // Fin du test de confirmation //
+			}); // Fin de l'écouteur //
+			piedObj.appendChild(btnRetirerObj); // Ajoute le bouton au pied //
+			fiche.appendChild(piedObj); // Insère le pied dans la fiche //
+
+			return fiche; // Retourne la fiche complète //
+		} // Fin de creerFicheObjet //
+
+		// Remplit la zone centrale selon la vue « Objets » //
+		function dessinerObjets() { // Construit la grille des cartes d'objets //
+			if (observerGrilleB) { // Déconnecte l'ancien observateur si présent //
+				observerGrilleB.disconnect(); // Libère l'observateur //
+				observerGrilleB = null; // Réinitialise la référence //
+			} // Fin du nettoyage //
+
+			var liste = objetsFiltres(); // Récupère les objets filtrés //
+			var grille = creerEl("div", "at-grille-b"); // Grille responsive des cartes //
+
+			if (liste.length === 0) { // Cas où aucun objet ne correspond //
+				zoneContenu.replaceChildren(creerEl("p", "at-doux", "Aucun objet trouvé.")); // Message simple //
+				return; // Arrête le rendu //
+			} // Fin de la vérification //
+
+			var iconesCfg = etat.icones || source.icones || null; // Configuration de la planche d'icônes //
+			var carteSelectionneeEl = null; // Référence vers la carte ouverte //
+			for (var i = 0; i < liste.length; i++) { // Parcourt chaque objet //
+				(function (obj) { // Capture l'objet //
+					var estActive = ui.ficheObjetOuverte && ui.objetCle === obj.cle; // Teste si sa fiche est ouverte //
+					var carte = creerEl("button", "at-carte" + (estActive ? " at-actif" : "")); // Bouton carte //
+					carte.type = "button"; // Type bouton standard //
+					carte.setAttribute("data-carte-objet", obj.cle); // Identifiant pratique sur la carte //
+
+					carte.appendChild(creerBoiteIcone(obj, "at-carte-img", iconesCfg)); // Image de l'objet //
+
+					var titreC = creerEl("div", "at-carte-titre", obj.nom || "Sans nom"); // Nom sur la carte //
+					titreC.setAttribute("data-nom-objet", obj.cle); // Mise à jour en direct //
+					carte.appendChild(titreC); // Ajoute le nom //
+
+					var badgesC = creerEl("div", "at-carte-badges"); // Conteneur des badges catégorie, attente et proposition //
+					var badgeCat = creerEl("span", "at-carte-tag", obj.categorie ? libelleCategorie(obj.categorie) : "sans catégorie"); // Badge de catégorie //
+					badgeCat.setAttribute("data-cat-carte-objet", obj.cle); // Mise à jour en direct //
+					badgesC.appendChild(badgeCat); // Ajoute le badge de catégorie //
+					if (objetEnAttente(obj.cle)) { // Affiche l'étiquette si envoyé et en attente //
+						badgesC.appendChild(creerEl("span", "at-badge-attente", "⏳ envoyé")); // Étiquette d'attente //
+					} // Fin de l'étiquette d'attente //
+					if (obj.propose === true) { // Affiche l'étiquette si proposé par Claude //
+						badgesC.appendChild(creerEl("span", "at-badge-propose", "proposé par Claude")); // Étiquette proposé //
+					} // Fin de l'étiquette proposé //
+					carte.appendChild(badgesC); // Ajoute les badges à la carte //
+
+					var effetC = creerEl("div", "at-carte-effet", resumerEffetObjet(obj)); // Résumé de l'effet en une ligne //
+					effetC.setAttribute("data-effet-objet", obj.cle); // Mise à jour en direct //
+					carte.appendChild(effetC); // Ajoute la ligne d'effet //
+
+					carte.addEventListener("click", function () { // Ouvre ou referme la fiche sous la rangée //
+						reinitialiserConfirmRetirerObjet(); // Annule une confirmation en cours ailleurs //
+						if (ui.ficheObjetOuverte && ui.objetCle === obj.cle) { // Si déjà ouverte sur cette carte //
+							ui.ficheObjetOuverte = false; // Referme la fiche //
+						} else { // Sinon ouvre la fiche de cette carte //
+							ui.objetCle = obj.cle; // Sélectionne cet objet //
+							ui.ficheObjetOuverte = true; // Active l'ouverture //
+							ui.selecteurIconeOuvert = false; // Replie la planche d'icônes à l'ouverture //
+						} // Fin de la bascule //
+						dessinerObjets(); // Redessine la grille et place la fiche //
+					}); // Fin de l'écouteur //
+
+					if (estActive) { // Mémorise la carte active pour y accrocher la fiche //
+						carteSelectionneeEl = carte; // Garde la référence DOM //
+					} // Fin de la mémorisation //
+					grille.appendChild(carte); // Ajoute la carte à la grille //
+				})(liste[i]); // Passe l'objet courant //
+			} // Fin de la boucle sur les cartes //
+
+			zoneContenu.replaceChildren(grille); // Place la grille dans la page pour calculer les rangées //
+
+			if (ui.ficheObjetOuverte && carteSelectionneeEl) { // Si une fiche doit être affichée sous sa rangée //
+				var objActif = trouverParCle(etat.objets, ui.objetCle); // Cherche l'objet actif //
+				var blocFiche = creerEl("div", "at-fiche-rangee"); // Conteneur pleine largeur dans la grille //
+				blocFiche.appendChild(creerFicheObjet(objActif)); // Ajoute la fiche dedans //
+				grille.appendChild(blocFiche); // Ajoute temporairement à la grille //
+				placerFicheSousRangee(grille, carteSelectionneeEl, blocFiche); // Déplace juste après la fin de la rangée //
+				if (typeof ResizeObserver === "function") { // Observe les changements de largeur pour garder la bonne rangée //
+					observerGrilleB = new ResizeObserver(function () { // Recalcule la position si le nombre de colonnes change //
+						placerFicheSousRangee(grille, carteSelectionneeEl, blocFiche); // Replace la fiche sous la rangée //
+					}); // Fin de l'observateur //
+					observerGrilleB.observe(grille); // Lance l'observation sur la grille //
+				} // Fin de la vérification ResizeObserver //
+			} // Fin de l'affichage de la fiche //
+		} // Fin de dessinerObjets //
+
+		// Aiguille le dessin central vers Les cartes, L'arène ou Objets //
 		function dessinerContenu() { // Appelle la fonction de rendu correspondant à ui.vue //
 			if (ui.vue === "arene") { // Cas du sous-onglet L'arène //
 				dessinerArene(); // Dessine l'arène et la fiche //
+			} else if (ui.vue === "objets" && aObjets) { // Cas du sous-onglet Objets //
+				dessinerObjets(); // Dessine la grille d'objets //
 			} else { // Par défaut sous-onglet Les cartes //
 				dessinerCartes(); // Dessine la grille de cartes //
 			} // Fin du choix de vue //
@@ -1485,7 +2424,11 @@
 			} else if (liste.length === 0) { // Si la liste est vide //
 				ui.persoCle = null; // Aucun personnage sélectionné //
 			} // Fin de la vérification //
-			majOnglets(); // Met à jour les deux sous-onglets //
+			if (aObjets && ui.objetCle && !trouverParCle(etat.objets, ui.objetCle)) { // Si l'objet ouvert a été supprimé ou annulé //
+				ui.objetCle = null; // Désélectionne l'objet //
+				ui.ficheObjetOuverte = false; // Referme la fiche //
+			} // Fin de la vérification objet //
+			majOnglets(); // Met à jour les sous-onglets //
 			majOutils(false); // Met à jour les compteurs //
 			dessinerContenu(); // Redessine la vue centrale //
 			majBarreBas(); // Met à jour la barre du bas //

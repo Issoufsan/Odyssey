@@ -37,7 +37,6 @@ var pm := 0                        # Les PM actuels.
 var effets_a_gauche := false       # Vrai : les icônes d'effets à gauche de la fiche (ennemis, au bord droit de l'écran).
 var choisie := false               # Vrai : c'est la cible visée (bord brillant).
 var pm_max := 0                    # Les PM maximum (0 = pas de PM : rien d'affiché).
-var armure := 0                    # Les points d'armure (écrits à gauche de la ligne « PV », s'il y en a).
 var grande_taille := Vector2.ZERO  # Sa taille normale (elle y revient quand elle n'est plus réduite).
 var reduite := false               # Vrai : une seule petite ligne (nom, barre fine, PV).
 var etiquette_petite: Label        # Les PV de la petite ligne.
@@ -51,7 +50,6 @@ var tremble := false               # Vrai pendant qu'elle tremble (après un gro
 # Prépare la fiche pour un combattant.
 func preparer(c: Combattant, avec_valeur: bool) -> void:
 	montrer_valeur = avec_valeur
-	armure = c.armure
 	pv_max = c.pv_max
 	pv_cible = c.pv                                           # Au départ, la barre est déjà à la bonne valeur.
 	pv_affiche = c.pv
@@ -73,8 +71,8 @@ func preparer(c: Combattant, avec_valeur: bool) -> void:
 	etiquette_valeur.size.x = largeur_barre + 2
 	etiquette_valeur.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	etiquette_valeur.visible = avec_valeur
-	if avec_valeur:                                           # Assez de place pour « Armure 5 » ET « PV 60 / 60 ».
-		largeur_barre = maxf(largeur_barre, 96.0 if armure > 0 else 58.0)
+	if avec_valeur:                                           # Assez de place pour « PV 60 / 60 ».
+		largeur_barre = maxf(largeur_barre, 58.0)
 		custom_minimum_size.x = largeur_barre + 12
 		size = custom_minimum_size
 		etiquette_niveau.size.x = largeur_barre + 2
@@ -213,8 +211,6 @@ func _process(delta: float) -> void:
 func _maj_texte() -> void:
 	etiquette_valeur.text = "PV %d / %d" % [roundi(pv_affiche), pv_max]
 	etiquette_petite.text = str(roundi(pv_affiche))           # (La petite ligne : les PV seuls.)
-	if montrer_valeur and armure > 0:                         # L'armure, à gauche de la ligne (gris acier).
-		etiquette_valeur.text = "Armure %d    PV %d / %d" % [armure, roundi(pv_affiche), pv_max]
 
 
 # Un gros coup : la fiche tremble un instant (puis revient à sa place).

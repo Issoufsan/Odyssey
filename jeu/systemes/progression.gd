@@ -1,6 +1,6 @@
 # progression.gd : la PROGRESSION du héros (le Système) : niveau, expérience (XP), points de stats, PM,
 # et le POINT DE RETOUR après une défaite. Toutes les valeurs sont « static » : une seule copie, lue partout
-# avec « Progression. ». (EtatHeros garde la vie, l'armure et les pièces ; il demande ici le bonus de PV.)
+# avec « Progression. ». (EtatHeros garde la vie et les pièces ; il demande ici le bonus de PV.)
 #
 # ============================================================================================
 # 1. LA COURBE D'EXPÉRIENCE (décidée le 2026-12-06)
@@ -176,7 +176,7 @@ static func regenerer_pm(delta: float) -> void:
 
 # ------------------------------------------------------------------ LE HÉROS DE COMBAT
 
-# Le héros pour un combat, avec ses VRAIS chiffres : niveau, stats, vie (cœurs + Endurance), PM, armure.
+# Le héros pour un combat, avec ses VRAIS chiffres : niveau, stats, vie (cœurs + Endurance), PM, équipement.
 static func combattant() -> Combattant:
 	var c := Combattant.new()
 	c.nom = "Héros"
@@ -187,14 +187,18 @@ static func combattant() -> Combattant:
 	c.pv_max = EtatHeros.pv_max()                       # Les cœurs + le bonus d'Endurance.
 	c.pv = clampi(EtatHeros.pv, 1, c.pv_max)            # La vie qui lui reste.
 	c.pm = clampi(pm, 0, c.pm_max)                      # Les PM qui lui restent.
-	c.armure = EtatHeros.armure + Equipement.bonus("armure")   # L'armure, plus celle de l'équipement porté...
-	c.force += Equipement.bonus("force")                # ... et les bonus de l'équipement (épée, casque...).
-	c.defense += Equipement.bonus("defense")
-	c.esprit += Equipement.bonus("esprit")
-	c.vitesse += Equipement.bonus("vitesse")
-	c.parade = Equipement.bonus("parade")               # Un bouclier en main gauche : la Parade bloque plus.
+	appliquer_equipement(c)                             # Les bonus de ce qu'il porte.
 	ajouter_attaques(c)
 	return c
+
+
+# Ajoute les bonus de l'équipement porté par cette personne ("" = le héros, sinon le nom du compagnon).
+static func appliquer_equipement(c: Combattant, qui := "") -> void:
+	c.force += Equipement.bonus("force", qui)           # L'épée, les gants...
+	c.defense += Equipement.bonus("defense", qui)       # ... le casque, l'armure de cuir...
+	c.esprit += Equipement.bonus("esprit", qui)
+	c.vitesse += Equipement.bonus("vitesse", qui)
+	c.parade = Equipement.bonus("parade", qui)          # Un bouclier en main gauche : la Parade bloque plus.
 
 
 # Traduit les 4 stats en chiffres de combat (voir la partie 2 en haut).

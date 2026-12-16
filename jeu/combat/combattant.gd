@@ -18,7 +18,6 @@ var force := 5                     # Ajoutée à la puissance de ses coups PHYSI
 var defense := 3                   # Contre les coups physiques : retire la moitié de sa valeur aux dégâts.
 var esprit := 3                    # Ajouté à la puissance de ses attaques d'ÉLÉMENT (Feu, Lumière...).
 var resistance := 2                # Contre les attaques d'élément : retire la moitié de sa valeur.
-var armure := 0                    # Points d'armure : chacun retire 4 % des dégâts (voir EtatHeros, comme Minecraft).
 var vitesse := 5                   # Le plus rapide joue en premier ; l'avance de vitesse donne aussi de l'esquive.
 var bonus_critique := 0            # Chance de critique en plus, en % (le héros : selon son Agilité).
 var element := Elements.NEUTRE     # Son élément (ses faiblesses en dépendent).
@@ -34,6 +33,7 @@ var garde_max := 0                 # Les boucliers au départ (0 = pas de garde 
 var sonne := false                 # Vrai quand sa garde est brisée : il perd son prochain tour et prend plus de dégâts.
 var prepare: Attaque = null        # Le gros coup qu'il prépare (null = aucun) : il part à son tour suivant.
 var tours_joues := 0               # Combien de tours il a joués (un gros coup de temps en temps).
+var chef := false                  # Vrai pour le chef de l'équipe : il agit en premier au 1er tour (seulement à plusieurs).
 var est_allie := false             # Vrai pour le héros et ses compagnons (à gauche de l'écran).
 var dessin := "heros"              # Son dessin : "heros", ou un dessin de monstre (voir DonneesMonstres.APPARENCES).
 var taille := 1.0                  # Taille du dessin (les chefs sont plus grands).

@@ -69,7 +69,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS                      # Elle marche pendant la pause.
 	_pause_avant = get_tree().paused                             # Le jeu se met en pause derrière.
 	get_tree().paused = true
-	GrandMenu.ajouter_bande.call_deferred(self, GrandMenu.HEROS)   # L'onglet « Héros » du grand menu (Tab) : la bande en haut.
+	GrandMenu.ajouter_bande.call_deferred(self, GrandMenu.SYSTEME)   # L'onglet « Système » du grand menu (Tab) : la bande en haut.
 	var fond := ColorRect.new()                                  # Un voile sombre derrière.
 	fond.color = Color(0, 0, 0, 0.45)                            # Même opacité que le sac.
 	fond.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -308,7 +308,7 @@ func _input(event: InputEvent) -> void:
 		retirer_point()
 	elif event.is_action_pressed("interagir"):
 		valider()
-	elif GrandMenu.touche(self, event, GrandMenu.HEROS):         # Tab : fermer ; I, J : les autres onglets.
+	elif GrandMenu.touche(self, event, GrandMenu.SYSTEME):         # Tab : fermer ; I, J : les autres onglets.
 		return
 	elif event.is_action_pressed("stats") or event.is_action_pressed("menu") or event.is_action_pressed("annuler"):
 		get_viewport().set_input_as_handled()                    # D'ABORD dire « touche utilisée » (sinon Échap ouvrait AUSSI la pause)...

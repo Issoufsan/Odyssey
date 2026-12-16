@@ -13,7 +13,7 @@ class_name DonneesBoutiques  # Utilisable partout sous le nom « DonneesBoutique
 extends RefCounted           # De simples données.
 
 const PART_VENTE := 0.4      # Le marchand rachète à 40 % du prix de base.
-const TAILLE_STOCK := 12     # La grille du marchand : 12 cases (2 rangées de 6), comme la besace.
+const TAILLE_STOCK := 15     # La grille du marchand : 15 cases (3 rangées de 5).
 
 # Le prix de base de chaque objet (en pièces).
 const PRIX := {

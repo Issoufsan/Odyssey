@@ -85,9 +85,9 @@ func _photo(p: Array) -> void:
 	await _attendre(20)
 	match p[3]:
 		"sac":
-			GrandMenu.ouvrir_onglet(monde, GrandMenu.SAC)
-		"heros":
 			GrandMenu.ouvrir_onglet(monde, GrandMenu.HEROS)
+		"heros":
+			GrandMenu.ouvrir_onglet(monde, GrandMenu.SYSTEME)
 		"journal":
 			GrandMenu.ouvrir_onglet(monde, GrandMenu.JOURNAL)
 		"propre":
@@ -101,7 +101,7 @@ func _photo(p: Array) -> void:
 			for id in ["tunique", "epee_bois", "pantalon", "bottes", "casque_cuir", "armure_cuir"]:
 				Sac.contenu.ajouter(id, 1)
 				Equipement.equiper(id)
-			GrandMenu.ouvrir_onglet(monde, GrandMenu.SAC)
+			GrandMenu.ouvrir_onglet(monde, GrandMenu.HEROS)
 	await _attendre(20)
 	get_viewport().get_texture().get_image().save_png(DOSSIER + p[0] + ".png")
 	get_tree().paused = false

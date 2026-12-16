@@ -1,8 +1,8 @@
 # fenetre_boutique.gd : la FENÊTRE D'UNE BOUTIQUE, façon Minecraft. C'est la fenêtre du sac (fenetre_inventaire.gd)
 # avec trois différences :
-#   - en HAUT : le STOCK du marchand (et non un coffre), avec le PRIX D'ACHAT sur chaque case (une petite pièce
+#   - à GAUCHE : le STOCK du marchand (et non un coffre), avec le PRIX D'ACHAT sur chaque case (une petite pièce
 #     dessinée devant, et le prix en ROUGE quand on n'a pas assez de pièces) ;
-#   - en BAS : le sac du héros, avec le PRIX DE VENTE sur chaque case (rien = le marchand n'en veut pas) ;
+#   - au MILIEU : le sac du héros, avec le PRIX DE VENTE sur chaque case (rien = le marchand n'en veut pas) ;
 #   - un clic (ou E) n'attrape pas la pile : il ACHÈTE (en haut) ou VEND (en bas) UN objet.
 #     Maj+clic (ou Maj+E, X+A à la manette) : toute une pile d'un coup.
 # Au survol : la bulle d'info, dans l'ordre : NOM (« 4/99 »), PRIX (pièce + nombre, rouge si trop cher ; remise d'amitié),
@@ -63,8 +63,7 @@ func _creer_cases() -> void:
 	prix_haut.clear()
 	prix_sac.clear()
 	pieces_cases.clear()
-	titre_haut.visible = true                                    # Le stock est toujours là.
-	grille_haut.visible = true
+	_montrer_grille_haut(true)                                   # Le stock est toujours là.
 	for i in inv(HAUT).taille():                                 # Une case par place du stock...
 		prix_haut.append(_nouvelle_case(grille_haut, cases_haut, COULEUR_ACHAT))
 	for i in Sac.contenu.taille():                               # ... et par place du sac.
@@ -127,7 +126,7 @@ func _maj() -> void:
 func _dire(texte: String) -> void:
 	super(texte)                                                 # Comme le sac...
 	if texte == "":                                              # ... mais l'aide de la boutique.
-		message.text = "Clic / E : acheter (en haut) ou vendre (en bas) · Maj : toute une pile · Échap : fermer"
+		message.text = "Clic / E : acheter (à gauche) ou vendre (ton sac) · Maj : toute une pile · Échap : fermer"
 
 
 # Un refus : le message en rouge clair, et un petit son.

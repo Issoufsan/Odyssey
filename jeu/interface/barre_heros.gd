@@ -1,23 +1,19 @@
 # barre_heros.gd : la BARRE DE VIE du héros sur la carte (en haut à gauche), à la place des cœurs.
 # Décision du 08/12 : une barre façon Pokémon pour tout le monde, tout le temps (en combat ET dehors) ;
 # rouge partout, plus sombre à 25 % ou moins (mêmes couleurs que les fiches du combat : BarreVie.couleur) ;
-# les chiffres seulement pour le héros (« 45 / 60 »). L'armure : une petite icône et son nombre, s'il y en a.
+# les chiffres seulement pour le héros (« 45 / 60 »).
 # La barre GLISSE vers la nouvelle valeur (comme en combat) au lieu de sauter.
 
 class_name BarreHeros   # Utilisable partout sous le nom « BarreHeros ».
-extends HBoxContainer   # La barre, les chiffres, puis l'armure, côte à côte.
+extends HBoxContainer   # La barre puis les chiffres, côte à côte.
 
-const ICONE_ARMURE := "res://assets/graphismes/lpc/objets/icones/rpg/A_Armour01.png"   # La petite armure.
 const DUREE_DESCENTE := 0.7        # Secondes pour que la barre parcoure TOUTE sa longueur.
 
 var pv := 60                       # La vie du héros (la valeur à atteindre).
 var pv_max := 60                   # Sa vie maximum.
 var pv_affiche := 60.0             # La valeur dessinée en ce moment (elle glisse vers pv).
-var armure := 0                    # Ses points d'armure.
 var barre: Control                 # Le dessin de la barre.
 var chiffres: Label                # « 45 / 60 ».
-var icone_armure: TextureRect      # L'icône d'armure (cachée sans armure).
-var texte_armure: Label            # Le nombre de points d'armure.
 var _premiere := true              # Vrai jusqu'au 1er « definir » : la barre se place d'un coup (pas de glissade au lancement).
 
 
@@ -30,15 +26,6 @@ func _init() -> void:
 	add_child(barre)
 	chiffres = _texte(Color(0.95, 0.93, 0.88))               # Les chiffres, à droite de la barre.
 	add_child(chiffres)
-	icone_armure = TextureRect.new()                         # L'armure, au bout.
-	icone_armure.texture = load(ICONE_ARMURE)
-	icone_armure.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icone_armure.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icone_armure.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	icone_armure.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(icone_armure)
-	texte_armure = _texte(Color(0.78, 0.8, 0.85))            # (gris, comme l'acier)
-	add_child(texte_armure)
 	changer_taille(11.0)
 
 
@@ -55,26 +42,20 @@ func _texte(couleur: Color) -> Label:
 # Règle les tailles d'après la hauteur voulue (la hauteur des icônes de l'interface, voir Hud.appliquer_taille).
 func changer_taille(hauteur: float) -> void:
 	barre.custom_minimum_size = Vector2(roundf(hauteur * 5.5), maxf(4.0, roundf(hauteur * 0.55)))   # Longue et fine.
-	for t in [chiffres, texte_armure]:
-		t.add_theme_font_size_override("font_size", Reglages.police(9))
-		t.add_theme_constant_override("outline_size", maxi(3, Reglages.police(3)))
-	icone_armure.custom_minimum_size = Vector2(hauteur, hauteur)
+	chiffres.add_theme_font_size_override("font_size", Reglages.police(9))
+	chiffres.add_theme_constant_override("outline_size", maxi(3, Reglages.police(3)))
 	add_theme_constant_override("separation", roundi(hauteur * 0.3))
 	barre.queue_redraw()
 
 
 # Donne les valeurs du héros (appelé à chaque image par le Hud).
-func definir(nouveau_pv: int, nouveau_max: int, nouvelle_armure := 0) -> void:
+func definir(nouveau_pv: int, nouveau_max: int) -> void:
 	pv = nouveau_pv
 	pv_max = maxi(1, nouveau_max)
-	armure = nouvelle_armure
 	if _premiere:                                            # Au lancement : déjà à la bonne valeur.
 		pv_affiche = pv
 		_premiere = false
 	chiffres.text = "%d / %d" % [pv, pv_max]                 # Les chiffres disent la vraie valeur tout de suite.
-	icone_armure.visible = armure > 0
-	texte_armure.visible = armure > 0
-	texte_armure.text = str(armure)
 	barre.queue_redraw()
 
 

@@ -1,7 +1,7 @@
 # barre_rapide.gd : la BARRE RAPIDE du héros (décisions du 08/12) : 4 cases fixes, touches 1 à 4, toujours visible
 # en bas au centre de l'écran. Chaque case est un RACCOURCI vers un objet du sac (l'objet reste dans le sac) :
 # appuyer sur sa touche l'utilise (nourriture, potion, équipement, sac...), comme Espace dans le sac.
-# On la remplit dans le sac : touche 1 à 4 sur l'objet survolé, ou en le glissant sur la barre (sous le sac).
+# On la remplit dans le sac : touche 1 à 4 sur l'objet choisi (encore une fois : retiré) ; son numéro se voit dans sa case.
 # Tout est « static », comme le Sac. Sauvegarde : vers_donnees() / depuis_donnees() (appelées par sac.gd).
 class_name BarreRapide  # Utilisable partout sous le nom « BarreRapide ».
 extends RefCounted      # De simples données.
@@ -21,6 +21,14 @@ static func reinitialiser() -> void:
 static func id_a(i: int) -> String:
 	var p = cases.pile_a(i)
 	return "" if p == null else str(p["id"])
+
+
+# La case de cet objet (-1 = pas d'accès rapide).
+static func case_de(id: String) -> int:
+	for k in TAILLE:
+		if id != "" and id_a(k) == id:
+			return k
+	return -1
 
 
 # Met un objet dans la case i (il quitte les autres cases : un objet n'a qu'un raccourci).

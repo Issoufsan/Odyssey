@@ -1,15 +1,15 @@
 # grand_menu.gd : le GRAND MENU (touche Tab), étape 7.
-# Il relie les trois fenêtres qui existent déjà : Sac (I), Héros (C, le Système) et Journal (J).
-# - Tab ouvre le Sac ; dans le menu, Tab passe à l'onglet suivant : Sac → Héros → Journal → Sac (choix du 08/12).
+# Il relie les trois fenêtres qui existent déjà : Héros (I : équipe, équipement, sac), Système (C) et Journal (J).
+# - Tab ouvre le Sac ; dans le menu, Tab passe à l'onglet suivant : Héros → Système → Journal → Héros (choix du 16/12).
 # - I, C et J ouvrent toujours directement leur onglet (gardés, choix du 08/12).
 # - Une bande d'onglets en haut de l'écran montre où l'on est ; on peut aussi cliquer dessus.
 # - Changer d'onglet fait un petit « tic » ; les sons d'ouverture / fermeture seulement à l'entrée et à la sortie.
 class_name GrandMenu
 extends RefCounted   # (aucun nœud à garder : seulement des fonctions)
 
-const ONGLETS := ["Sac", "Héros", "Journal"]   # Les noms affichés, dans l'ordre de Tab.
-const SAC := 0                                 # Le numéro de chaque onglet.
-const HEROS := 1
+const ONGLETS := ["Héros", "Système", "Journal"]   # Les noms affichés, dans l'ordre de Tab.
+const HEROS := 0                               # Le numéro de chaque onglet : Héros = l'équipe, l'équipement et le sac (16/12).
+const SYSTEME := 1
 const JOURNAL := 2
 
 static var changement := false   # Vrai pendant un changement d'onglet : les fenêtres ne jouent pas leurs sons.
@@ -18,9 +18,9 @@ static var changement := false   # Vrai pendant un changement d'onglet : les fen
 # Ouvre l'onglet numéro i (dans le monde « parent »).
 static func ouvrir_onglet(parent: Node, i: int) -> Node:
 	match i:
-		SAC:
-			return FenetreInventaire.ouvrir(parent)              # Le sac seul (pas un coffre).
 		HEROS:
+			return FenetreInventaire.ouvrir(parent)              # Le sac seul (pas un coffre).
+		SYSTEME:
 			return FenetreStats.ouvrir(parent)                   # La fenêtre du Système (niveau, stats).
 		_:
 			return JournalQuetes.ouvrir(parent)                  # Le journal de quêtes.
@@ -39,7 +39,7 @@ static func aller(fenetre: Node, vers: int) -> void:
 
 
 # Les touches communes aux 3 fenêtres (#11) : Tab FERME (comme elle ouvre) ; Maj+Tab : l'onglet suivant ;
-# I, C, J : directement le Sac, le Héros, le Journal. Renvoie vrai si la touche a servi.
+# I, C, J : directement le Héros, le Système, le Journal. Renvoie vrai si la touche a servi.
 static func touche(fenetre: CanvasLayer, event: InputEvent, actuel: int) -> bool:
 	var vers := -1                                               # L'onglet demandé (-1 = aucun).
 	if event.is_action_pressed("grand_menu"):                    # Tab :
@@ -49,7 +49,7 @@ static func touche(fenetre: CanvasLayer, event: InputEvent, actuel: int) -> bool
 		else:
 			fenetre.fermer()
 		return true
-	for paire in [["sac", SAC], ["stats", HEROS], ["journal", JOURNAL]]:
+	for paire in [["sac", HEROS], ["stats", SYSTEME], ["journal", JOURNAL]]:
 		if event.is_action_pressed(paire[0]):
 			vers = paire[1]
 	if vers == -1 or vers == actuel:                             # Pas une touche d'onglet, ou celle de cette fenêtre (elle se ferme).

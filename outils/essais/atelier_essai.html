@@ -54,7 +54,19 @@
 					{ cle: "heros", nom: "Héros", groupe: "jouable", histoire: "Unique Réceptacle.", niveau: 5, pv: 60, pm: 16, force: 8, defense: 8, esprit: 8, resistance: 8, vitesse: 8, element: "Neutre", attaques: ["coup_d_epee"] }, // Héros //
 					{ cle: "lysa", nom: "Lysa Corvain", groupe: "jouable", histoire: "Éclaireuse.", niveau: null, pv: 60, pm: 16, force: 7, defense: 6, esprit: 8, resistance: 8, vitesse: 10, element: null, attaques: ["tir"], propose: true }, // Lysa //
 					{ cle: "slime", nom: "Gelée slime", groupe: "monstre", histoire: null, niveau: 1, pv: 18, pm: 0, force: 5, defense: 3, esprit: 2, resistance: 2, vitesse: 4, element: "Plante", attaques: ["bond_visqueux"] } // Slime //
-				] // Fin des personnages //
+				], // Fin des personnages //
+				icones: { // Planche d'icônes d'exemple //
+					image: "images/atelier/icones.png", // Chemin de la planche //
+					colonnes: 32, // Nombre de colonnes //
+					taille: 32, // Taille d'une icône en pixels //
+					noms: ["Ac_Ring01", "P_Red01", "W_Sword01", "A_Armor01", "P_Blue01"] // Noms d'icônes disponibles //
+				}, // Fin de la planche d'icônes //
+				objets: [ // Liste des 4 objets d'exemple //
+					{ cle: "potion_soin", nom: "Potion de soin", categorie: "consommable", description: "Rend 20 PV à un allié.", icone: "P_Red01", soin: 20, releve: false, taille_sac: 5, emplacement: "", bonus: {}, max: 10 }, // Objet 1 //
+					{ cle: "epee_fer", nom: "Épée en fer", categorie: "arme", description: "Une lame solide.", icone: "W_Sword01", soin: 0, releve: false, taille_sac: 1, emplacement: "arme", bonus: { force: 3, vitesse: 1 }, max: 1, propose: true }, // Objet 2 //
+					{ cle: "tunique_lin", nom: "Tunique en lin", categorie: "armure", description: "Protège le torse.", icone: "A_Armor01", soin: 0, releve: false, taille_sac: 1, emplacement: "corps", bonus: { defense: 2, parade: 1 }, max: 1 }, // Objet 3 //
+					{ cle: "anneau_esprit", nom: "Anneau d'esprit", categorie: "accessoire", description: "Augmente la magie.", icone: "Ac_Ring01", soin: 0, releve: false, taille_sac: 1, emplacement: "bague", bonus: { esprit: 3 }, max: 1 } // Objet 4 //
+				] // Fin des objets //
 			}; // Fin des données d'essai //
 
 			var CLE_BROUILLON = "odyssey_essai_atelier_brouillon"; // Clé dédiée aux tests //
@@ -118,8 +130,8 @@
 				verifier(racine.querySelector(".at-changements-liste").textContent.indexOf("Lysa Corvain : Force 7 → 9") !== -1, "Phrase de changement attendue pour Lysa"); // Vérifie libellé //
 
 				// Vérifie que le changement est visible dans L'arène //
-				var onglets = racine.querySelectorAll('[role="tab"]'); // Récupère les deux onglets //
-				verifier(onglets.length === 2, "Il doit y avoir 2 sous-onglets"); // Vérifie le nombre d'onglets //
+				var onglets = racine.querySelectorAll('[role="tab"]'); // Récupère les trois onglets //
+				verifier(onglets.length === 3, "Il doit y avoir 3 sous-onglets"); // Vérifie le nombre d'onglets //
 				onglets[1].click(); // Passe à L'arène //
 				var champForceArene = racine.querySelector('[data-stat-champ="force"]'); // Champ force dans L'arène //
 				verifier(champForceArene && champForceArene.value === "9", "La modification doit être partagée dans L'arène"); // Vérifie partage //
@@ -171,6 +183,52 @@
 				var carteLysa3 = racine3.querySelector('[data-carte-perso="lysa"]'); // Carte Lysa //
 				verifier(carteLysa3 && carteLysa3.textContent.indexOf("⏳ envoyé") !== -1, "La carte doit afficher ⏳ envoyé"); // Vérifie étiquette //
 				verifier(carteLysa3.textContent.indexOf("Force : 12") !== -1, "La carte doit afficher la valeur en attente (12)"); // Vérifie valeur //
+
+				// 9. Vérifie la partie Objets (cartes, filtres, édition, icône, création, retrait en 2 clics) //
+				onglets = racine.querySelectorAll('[role="tab"]'); // Recharge les onglets //
+				onglets[2].click(); // Passe à l'onglet Objets //
+				var cartesObj = racine.querySelectorAll("[data-carte-objet]"); // Récupère les cartes d'objets //
+				verifier(cartesObj.length === 4, "Il doit y avoir 4 cartes d'objets"); // Vérifie le nombre d'objets //
+
+				var btnArme = racine.querySelector('[data-cat-objet="arme"]'); // Bouton filtre arme //
+				verifier(btnArme, "Bouton filtre catégorie arme manquant"); // Vérifie sa présence //
+				btnArme.click(); // Filtre par arme //
+				verifier(racine.querySelectorAll("[data-carte-objet]").length === 1, "Le filtre arme doit afficher 1 objet"); // Vérifie le filtre //
+				racine.querySelector('[data-cat-objet="toutes"]').click(); // Revient sur Toutes //
+
+				var carteEpee = racine.querySelector('[data-carte-objet="epee_fer"]'); // Carte Épée en fer //
+				verifier(carteEpee, "Carte Épée en fer introuvable"); // Vérifie présence //
+				carteEpee.click(); // Ouvre la fiche de l'épée //
+				var inpBonusForce = racine.querySelector('[data-objet-bonus="force"]'); // Champ bonus Force //
+				verifier(inpBonusForce && inpBonusForce.value === "3", "Bonus Force initial attendu à 3"); // Vérifie la valeur //
+				inpBonusForce.value = "5"; // Modifie le bonus Force à 5 //
+				inpBonusForce.dispatchEvent(new Event("input", { bubbles: true })); // Déclenche la saisie //
+				verifier(racine.querySelector(".at-barre-gauche button").textContent.indexOf("2 changements") !== -1, "Le changement d'objet doit s'ajouter aux changements"); // Vérifie le compteur //
+
+				var btnNouvObj = racine.querySelector(".at-outils .at-btn-vert"); // Bouton + Nouvel objet //
+				verifier(btnNouvObj, "Bouton + Nouvel objet introuvable"); // Vérifie présence //
+				btnNouvObj.click(); // Crée un premier nouvel objet //
+				verifier(racine.querySelector('[data-carte-objet="nouvel_objet"]'), "La clé nouvel_objet doit être fabriquée"); // Vérifie la clé //
+				btnNouvObj = racine.querySelector(".at-outils .at-btn-vert"); // Recharge le bouton //
+				btnNouvObj.click(); // Crée un deuxième nouvel objet //
+				verifier(racine.querySelector('[data-carte-objet="nouvel_objet_2"]'), "La clé unique nouvel_objet_2 doit être fabriquée"); // Vérifie l'unicité //
+
+				var btnRetirerObj = racine.querySelector('[data-retirer-objet="nouvel_objet_2"]'); // Bouton Retirer l'objet //
+				verifier(btnRetirerObj, "Bouton Retirer l'objet introuvable"); // Vérifie présence //
+				btnRetirerObj.click(); // Premier clic //
+				btnRetirerObj = racine.querySelector('[data-retirer-objet="nouvel_objet_2"]'); // Recharge après rendu //
+				verifier(btnRetirerObj && btnRetirerObj.textContent.indexOf("Sûr") !== -1, "Le 1er clic doit demander confirmation"); // Vérifie 1er clic //
+				btnRetirerObj.click(); // Deuxième clic //
+				verifier(!racine.querySelector('[data-carte-objet="nouvel_objet_2"]'), "Le 2e clic doit retirer l'objet"); // Vérifie retrait //
+
+				// 10. Vérifie que sans D.atelier.objets, l'onglet Objets n'apparaît pas //
+				var racineSansObjets = document.createElement("div"); // Conteneur de test sans objets //
+				racine.parentNode.appendChild(racineSansObjets); // Ajoute au DOM //
+				var donneesSansObjets = JSON.parse(JSON.stringify(DONNEES_ESSAI)); // Copie les données //
+				delete donneesSansObjets.objets; // Supprime la liste d'objets //
+				window.monterAtelier(racineSansObjets, donneesSansObjets, { cleBrouillon: CLE_BROUILLON + "_sans" }); // Monte l'Atelier sans objets //
+				verifier(racineSansObjets.querySelectorAll('[role="tab"]').length === 2, "Sans objets, il ne doit y avoir que 2 onglets"); // Vérifie l'absence d'onglet //
+				racineSansObjets.remove(); // Nettoie le conteneur //
 
 				// Nettoie les conteneurs temporaires pour garder la page propre //
 				racine2.remove(); // Retire le conteneur 2 //

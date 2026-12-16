@@ -1,4 +1,4 @@
-# test_grand_menu.gd : le grand menu (Tab) relie Sac, Héros et Journal (étape 7).
+# test_grand_menu.gd : le grand menu (Tab) relie Héros (avec le sac), Système et Journal.
 extends TestBase
 
 
@@ -41,11 +41,11 @@ func _onglet_choisi() -> String:
 func test_onglets_et_tab_ferme() -> void:
 	var monde := Node.new()                                      # (un parent tout simple à la place du monde)
 	lanceur.add_child(monde)
-	GrandMenu.ouvrir_onglet(monde, GrandMenu.SAC)                # Tab dehors ouvre le Sac.
+	GrandMenu.ouvrir_onglet(monde, GrandMenu.HEROS)                # Tab dehors ouvre l'onglet Héros.
 	await _images()
-	egal(_ouvertes(), [1, 0, 0], "Le grand menu ne s'ouvre pas sur le Sac")
-	egal(_onglet_choisi(), "Sac", "La bande d'onglets ne montre pas « Sac »")
-	var attendus := [[[0, 1, 0], "Héros"], [[0, 0, 1], "Journal"], [[1, 0, 0], "Sac"]]
+	egal(_ouvertes(), [1, 0, 0], "Le grand menu ne s'ouvre pas sur l'onglet Héros")
+	egal(_onglet_choisi(), "Héros", "La bande d'onglets ne montre pas « Héros »")
+	var attendus := [[[0, 1, 0], "Système"], [[0, 0, 1], "Journal"], [[1, 0, 0], "Héros"]]
 	for k in 3:                                                  # Le tour complet, avec C, J puis I.
 		var a = attendus[k]
 		_touche([KEY_C, KEY_J, KEY_I][k])
@@ -69,7 +69,7 @@ func test_onglets_et_tab_ferme() -> void:
 func test_clic_sur_un_onglet() -> void:
 	var monde := Node.new()
 	lanceur.add_child(monde)
-	var sac: Node = GrandMenu.ouvrir_onglet(monde, GrandMenu.SAC)
+	var sac: Node = GrandMenu.ouvrir_onglet(monde, GrandMenu.HEROS)
 	await _images()
 	var bande: Node = sac.get_node_or_null("BandeOnglets")
 	verifier(bande != null, "Le sac n'a pas de bande d'onglets")
@@ -87,8 +87,8 @@ func test_clic_sur_un_onglet() -> void:
 func test_vrai_clic_sur_un_onglet() -> void:
 	var monde := Node.new()
 	lanceur.add_child(monde)
-	for depart in [GrandMenu.SAC, GrandMenu.HEROS, GrandMenu.JOURNAL]:
-		for cible in [GrandMenu.SAC, GrandMenu.HEROS, GrandMenu.JOURNAL]:
+	for depart in [GrandMenu.HEROS, GrandMenu.SYSTEME, GrandMenu.JOURNAL]:
+		for cible in [GrandMenu.HEROS, GrandMenu.SYSTEME, GrandMenu.JOURNAL]:
 			if cible == depart:
 				continue
 			var fenetre: Node = GrandMenu.ouvrir_onglet(monde, depart)
@@ -159,7 +159,7 @@ func test_emplacements_du_heros() -> void:
 	Sac.ajouter("pomme", 2)
 	var monde := Node.new()
 	lanceur.add_child(monde)
-	var f: FenetreInventaire = GrandMenu.ouvrir_onglet(monde, GrandMenu.SAC)
+	var f: FenetreInventaire = GrandMenu.ouvrir_onglet(monde, GrandMenu.HEROS)
 	await _images()
 	egal(f.cases_equip.size(), 8, "Le grand menu ne montre pas les 8 emplacements du héros")
 	var i_casque := Sac.contenu.cases.find(Sac.contenu.cases.filter(func(p): return p != null and p["id"] == "casque_cuir")[0])

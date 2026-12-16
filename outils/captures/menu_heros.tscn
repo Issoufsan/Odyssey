@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://outils/captures/menu_heros.gd" id="1"]
+
+[node name="MenuHeros" type="Node"]
+script = ExtResource("1")

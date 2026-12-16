@@ -73,6 +73,7 @@ static func creer(nom: String, pv := -1) -> Combattant:
 	c.dessin = "heros"                                                                      # Dessiné avec des calques LPC.
 	c.niveau = Progression.niveau                                                           # Même niveau que le héros.
 	Progression.appliquer_stats(c, fiche["force"], fiche["agilite"], fiche["endurance"], fiche["esprit"])   # Applique les 4 stats.
+	Progression.appliquer_equipement(c, nom)                                                 # Les bonus de ce qu'il porte (16/12).
 	c.pv_max = fiche["pv"]                                                                  # PV max fixés par la fiche.
 	c.pv = c.pv_max if pv == -1 else clampi(pv, 0, c.pv_max)                                # PV pleins si -1, sinon bornés.
 	c.pm = c.pm_max                                                                         # PM pleins au départ.
