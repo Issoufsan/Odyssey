@@ -2,6 +2,10 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **16/12 (10 h 20) — notes d'Issouf (site Équipe, v0.1.11)** :
+  - **Barre rapide en haut quand le héros est tout en bas (#40)** et **nouvel écran de combat (#9)** : fermés par Issouf.
+  - **Liste des attaques (#41)** : on la parcourt avec Z (monter) et S (descendre), plus de touche par attaque.
+  - **Objets en combat, touche Tab (#42)** : choix à gauche, bénéfices au milieu, détails à droite, même sans potion. Une image à lui montrer avant de coder.
 - **15/12 (22 h 30) — combat stratégique (Issouf, chat : « toutes les idées me plaisent, c'est à tester »)**, une par une, au bac à sable d'abord :
   - **Faiblesses à découvrir** : le menu montre une puissance fixe ; quand on a touché un monstre avec l'élément qu'il craint, le jeu s'en souvient et l'affiche aux combats suivants.
   - **1. Briser la garde** (2 ou 3 boucliers par ennemi ; à zéro, il perd son tour et prend plus de dégâts). **2. Combos d'éléments** (Eau puis Foudre, Plante puis Feu...). **3. Attaque à deux** (jauge, plus forte selon le lien, case « Spéciale »). **4. Voir ce que l'ennemi prépare** (icône avant un gros coup). **5. Un rôle par personnage** (héros protège, Lysa révèle les faiblesses et vise de loin, le 3e soigne ou affaiblit).

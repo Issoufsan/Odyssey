@@ -2,11 +2,11 @@
   {
     "site": "equipe",
     "urgence": 4,
-    "nombre": 6,
+    "nombre": 4,
     "texte": "ticket(s) : correction à vérifier",
     "lien": "https://claude.ai/artifact/E5tYeLGVPT1y38VLJR1Vzs#mesrapports",
     "details": [
-      "À vérifier : 4 mains en poussant (#39), barre rapide (#40), ennemis (#31), dormir (#23), endurance après un combat (#18), pierre (#14)"
+      "À vérifier : ennemis (#31), dormir (#23), endurance après un combat (#18), pierre (#14)"
     ]
   }
 ]

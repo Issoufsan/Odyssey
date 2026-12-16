@@ -2,6 +2,35 @@
 
 Les décisions sont dans `docs/DECISIONS.md`.
 
+## Rangé le 2026-12-16 : points fermés
+
+- 💬 Ressenti **barre rapide** (v0.1.9 (mise à jour 103)) *(ton rapport du site, 15/12 20:46)* <!-- site:mon-rapport-1797363972245 -->
+  - *Texte* : cache le hero
+  - ![capture_1797363954599.png](/_blob/c3f0d23d62b5347a28fb1791f2bf0d26)
+  → #40 : vu sur ta photo. Au bord du bas d'une carte, la caméra s'arrête et le héros descend derrière la barre. 3 idées t'attendent dans le journal du site Équipe (#40).
+  → 15/12 (soir) : ton choix est A, à l'essai. La barre passe en haut quand tu es tout en bas, puis redescend. À vérifier.
+
+- 🐞 Bug **Ponts** (v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 17:09)* <!-- site:mon-rapport-1797091745175 -->
+  - *Ce que j'ai vu* : À revoir, les ponts : ils devraient être décalés vers le haut pour être bien alignés sur la route. Là, ils sont un peu décalés.
+  - ![capture](/_blob/2319d03eb6983fe1d998712b3101573c)
+  → #22, corrigé : les ponts sont remontés et alignés sur la route (vérifié sur une image du jeu).
+  → 14/12 : fermé ; le style des ponts passe en maquettes (#36).
+
+- 🐞 Bug **Menus** (🟠, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 16:47)* <!-- site:mon-rapport-1797090469810 -->
+  - *Ce que j'ai vu* : Je ne sais plus.
+  - [🎬 vidéo](/_blob/2adc3961a984319e1f53e64dc7541b1c)
+  → #21, corrigé : ta vidéo montre le menu du sac qui change de taille quand on passe d'un objet à l'autre. Il garde maintenant la même taille.
+  → 14/12 : fermé ; ce menu sera refait (#32, #34).
+
+- 💬 Ressenti **Ombre des bancs** (🛒 Boutique, v0.1.4 (mise à jour 89)) *(ton rapport du site, 12/12 11:45)* <!-- site:mon-rapport-1797072333296 -->
+  - *Texte* : L'ombre des bancs est à revoir.
+  - ![capture](/_blob/cdeb7143d6e2eeeec971bd600ae2fbb8)
+  → #19, corrigé : l'ombre part maintenant du pied du banc. La même correction règle les objets qui avaient l'air de flotter (#14).
+
+- ![combat](../rapports_medias/issouf/combat_2026-12-10.png) Le combat est totalement à revoir : les animations ; le format du menu des attaques est bien, mais tout ce qui est style, position, taille, et l'affichage des détails qui prennent trop de place. Faire des propositions sur le site. *(ta note du 10/12)*
+  → 🔨 **#9** au tableau. Sur ta capture : le menu en losange recouvre le nom du loup, le cadre « Défense » cache la moitié de l'écran et le loup, tout est très gros. Des maquettes A/B/C arrivent sur le site des choix (page « L'écran de combat ») : disposition, taille, détails plus discrets, animations.
+  → 15/12 : maquette choisie, le losange puis les cases, avec une couleur par action (B). Il reste à le coder.
+
 ## Rangé le 2026-12-15 : points fermés
 
 - 🐞 Bug **objets** (🟢, v0.1.8 (mise à jour 98)) *(ton rapport du site, 15/12 16:05)* <!-- site:mon-rapport-1797347151522 -->
