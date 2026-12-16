@@ -90,6 +90,19 @@ func test_guetteur_rattrape() -> void:
 	egal(MonstreCarte.type_de_contact("heros", Vector2i(5, 5), Vector2i.LEFT, true, Vector2i(6, 5), Vector2i.LEFT), "avantage", "Rattrapé par derrière")
 
 
+# Battu dans un combat à plusieurs, puis le héros fuit : il a disparu ; l'autre, blessé, reste là.
+func test_battu_avant_la_fuite() -> void:
+	_debut()
+	var z := creer_zone(30, 15)
+	var battu := _monstre(z, "loup", Vector2i(12, 7))
+	var blesse := _monstre(z, "loup", Vector2i(14, 7))
+	battu.apres_combat("fuite", [0])
+	blesse.apres_combat("fuite", [3])
+	verifier(not battu.visible and Progression.monstres_vaincus.has(battu.cle), "Un monstre sans vie reste debout après la fuite")
+	verifier(blesse.visible and blesse.pv == 3, "Le monstre blessé doit rester, avec ses 3 PV")
+	egal(blesse.etat, "etourdi", "Le monstre blessé est étourdi")
+
+
 # Héros bien plus fort : le faible s'enfuit et s'éloigne ; un boss, jamais.
 func test_fuite_des_faibles() -> void:
 	_debut()

@@ -680,6 +680,23 @@ func test_puissance_fixe_dans_la_liste() -> void:
 	les_deux.free()
 
 
+# Contre un chef : « fuir » n'est pas proposé, et Échap le dit sans faire perdre le tour. Sinon, il est proposé.
+func test_pas_de_fuite_contre_un_chef() -> void:
+	for possible in [true, false]:
+		var heros := Combattant.heros_de_test()
+		var e := _ecran([heros] as Array[Combattant], [Combattant.ennemi("gorn")] as Array[Combattant], Callable(), {"fuite_possible": possible})
+		var fuites := []
+		e.action_choisie.connect(func(a): fuites.append(a["type"]))
+		e._menu_principal(heros)
+		egal(e.bandeau.touches.text.contains("fuir"), possible, "Aide du 1er menu (fuite possible : %s)" % possible)
+		_touche(e, KEY_ESCAPE)
+		_touche(e, KEY_ESCAPE)
+		egal(fuites, ["fuir"] if possible else [], "Échap deux fois (fuite possible : %s)" % possible)
+		e._menu_attaques(heros, "Sorts")
+		egal(e.bandeau.touches.text.contains("fuir"), possible, "Aide de la liste (fuite possible : %s)" % possible)
+		e.free()
+
+
 # Flèches et lettres dans la liste des attaques : haut/bas défilent, S descend (#41), gauche et Q ne font rien, seul A revient aux types (#45).
 func test_fleches_dans_la_liste() -> void:
 	var heros := Combattant.heros_de_test()                               # Héros de test.

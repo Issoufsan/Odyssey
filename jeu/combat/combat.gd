@@ -873,7 +873,7 @@ func _executer(c: Combattant, action: Dictionary) -> String:
 				await _dire("%s boit une potion : +%d PV." % [c.nom, soin], 1.0)
 		"fuir":
 			var chance := chance_de_fuite(allies, ennemis)
-			if options.get("fuite_possible", true) and (action.get("reussite", randi_range(1, 100) <= chance)):
+			if _peut_fuir() and (action.get("reussite", randi_range(1, 100) <= chance)):
 				Sons.jouer_effet("fuite")                  # Bruit de fuite.
 				await _dire("Vous prenez la fuite !", 0.9)
 				return "fuite"
@@ -1273,7 +1273,7 @@ func _menu_principal(c: Combattant) -> void:
 	fuite_demandee = false
 	retour_menu = Callable()                               # (A ne fait rien ici : on est déjà au début.)
 	boutons = _cases_des_types(c)
-	bandeau.touches.text = "E : ouvrir · %s\nÉchap : fuir" % _aide_objets()
+	bandeau.touches.text = "E : ouvrir · %s%s" % [_aide_objets(), "\nÉchap : fuir" if _peut_fuir() else ""]
 	_focus(TYPE_PAR_DEFAUT)
 
 
@@ -1363,7 +1363,7 @@ func _menu_attaques(c: Combattant, type := "Arme") -> void:
 		bandeau.styliser(b, b.text == type)
 		b.modulate.a = 1.0 if b.text == type else 0.5
 	boutons = _cases_des_attaques(c, type)
-	bandeau.touches.text = "Z S : choisir · E : %s · A : retour\n%s · Échap : fuir" % ["utiliser" if type == "Objets" else "attaquer", _aide_objets()]
+	bandeau.touches.text = "Z S : choisir · E : %s · A : retour\n%s%s" % ["utiliser" if type == "Objets" else "attaquer", _aide_objets(), " · Échap : fuir" if _peut_fuir() else ""]
 	_focus(0)
 
 
@@ -1378,8 +1378,17 @@ func _objets() -> void:
 	action_choisie.emit({"type": "objet"})
 
 
+# Vrai si ce combat permet la fuite (pas contre un chef).
+func _peut_fuir() -> bool:
+	return options.get("fuite_possible", true)
+
+
 # Échap : fuir. Un 1er appui demande, le 2e fuit (pour ne pas fuir par erreur).
 func _demander_fuite() -> void:
+	if not _peut_fuir():                                   # Un chef : on le dit tout de suite, sans perdre le tour.
+		Sons.jouer_effet("menu_retour")
+		bandeau.montrer_detail("Fuir ?", "Impossible de fuir ce combat.")
+		return
 	if fuite_demandee:
 		fuite_demandee = false
 		action_choisie.emit({"type": "fuir"})

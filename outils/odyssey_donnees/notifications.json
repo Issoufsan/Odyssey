@@ -2,12 +2,13 @@
   {
     "site": "choix",
     "urgence": 6,
-    "nombre": 5,
+    "nombre": 6,
     "texte": "choix à faire : objets en combat, atelier, menus Héros et Équipe, fenêtre de victoire",
     "lien": "https://claude.ai/artifact/4feq7MSCFqXJjTCBcxVCqP",
     "details": [
       "Combat : les objets (Tab), A ou B",
       "L'atelier du jeu : A, B ou C (à essayer)",
+      "Sac : les icônes retouchées, A, B ou C",
       "Menu : le héros, A ou B",
       "Menu : l'équipe, A ou B",
       "Combat : la victoire, A, B ou C"

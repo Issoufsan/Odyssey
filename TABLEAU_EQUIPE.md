@@ -97,6 +97,8 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 
 | N° | Signalé le | Version | Zone | Par | Gravité | Ce qui a été signalé | Pris en compte par | Le | État |
 |---|---|---|---|---|---|---|---|---|---|
+| #50 | 16/12 | v0.1.15 | Combat | Gemini | 🟢 | Contre un chef, le jeu propose de fuir alors que c'est impossible | Claude | 16/12 | ✅ corrigé et vérifié par un test |
+| #49 | 16/12 | v0.1.15 | Combat | Gemini | 🟠 | Un monstre battu reste debout sans vie si on fuit ensuite, et revient en pleine forme | Claude | 16/12 | ✅ corrigé et vérifié par un test |
 | 💡#48 | 16/12 | v0.1.14 | Combat | Issouf | 🟢 | Menu des soins : montrer l'image, pas seulement le nom | Claude | 16/12 | ⬜ validé, à faire |
 | 💡#47 | 16/12 | v0.1.14 | Combat | Issouf | 🟢 | Les cases de vie ne sont pas dans le même ordre que les personnages à l'écran | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (bac à sable compagnons) |
 | 💡#46 | 16/12 | v0.1.14 | Tout le jeu | Issouf | 🟢 | Rien à offrir : ouvrir le sac vide au lieu d'un message (règle pour tout le jeu) | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (bac à sable compagnons) |

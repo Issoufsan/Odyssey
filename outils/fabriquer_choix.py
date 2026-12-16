@@ -1987,14 +1987,14 @@ CHOISIS_10_12 = {
 }
 
 # Les maquettes que Claude prépare : montrées sur l'accueil quand il n'y a rien à choisir. À vider quand elles sont publiées.
-EN_PREPARATION = ["Sac : les icônes de la Défense, de l'Armure et de l'Esprit"]
+EN_PREPARATION = []
 
 
 # Les pages rangées par thème (14/12 : « le site des choix doit être mieux organisé »). Une page oubliée ici va dans « Autres ».
 THEMES = [
     ("🌐 Les sites", ("atelier", "route_v3", "route_v2", "route")),
     ("⚔️ Combat et ennemis", ("objets_combat", "victoire", "combat_v4", "combat_v3", "combat_v2", "ennemis", "combat_ecran", "combat_fond", "combat")),
-    ("🎒 Menus et écrans", ("menu_heros", "menu_equipe", "menus_style3", "sac_icones", "sac_force", "menus_style2", "sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
+    ("🎒 Menus et écrans", ("sac_icones2", "menu_heros", "menu_equipe", "menus_style3", "sac_icones", "sac_force", "menus_style2", "sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
     ("🏘️ Monde et villages", ("tas_caisses", "valcreux_plan", "ponts", "place_village", "villages", "dormir")),
     ("🎭 Personnages et histoire", ("ouverture", "compagnon", "personnages", "icones_jeu")),
     ("🔊 Sons et idées pour plus tard", ("sons_pnj", "sons_fatigue", "plus_tard")),

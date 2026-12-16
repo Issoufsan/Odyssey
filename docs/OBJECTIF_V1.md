@@ -180,7 +180,7 @@
     - **Priorité basse** : petit confort, la plus récente remonte déjà en haut. [Sites]
 14. ⬜ **Réunir les onglets Décisions et Archives** (site Odyssey). « Où en est Claude » est fait : en haut de la route du jeu (15/12).
     - **Priorité basse** : un peu moins d'onglets, mais rien n'en dépend. [Sites]
-15. ⬜ **Compagnons** : ✅ bac à sable (Lysa suit, parle, cadeau, attendre) → ⬜ combat à plus de deux, **chef d'équipe** (l'onglet « Équipe » est passé dans l'étape « Nouveaux menus », 16/12).
+15. ⬜ **Compagnons** : ✅ bac à sable (Lysa suit, parle, cadeau, attendre) → ⬜ combat à plus de deux, **chef d'équipe** (l'onglet « Équipe » est passé dans l'étape « Nouveaux menus », 16/12). À prévoir aussi (chasse de Gemini, 16/12) : garder la vie de Lysa et « Attends ici » quand on change de carte ou qu'on recharge.
     - **Priorité moyenne** : gros morceau ; dépend de Lysa et de l'écran de combat. [Jeu] [v0.5]
 16. ⬜ **Personnages choisis** (Jin A, Lysa C, Sept AB1) posés au village d'essai ; puis d'autres propositions plus « manga » (Gemini).
     - **Priorité moyenne** : les images sont choisies, il reste à les poser. [Jeu] [v0.2]

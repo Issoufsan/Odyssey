@@ -464,19 +464,21 @@ func renforts() -> Array:
 	return liste
 
 
-# Après le combat : victoire → il disparaît ; fuite → étourdi ; défaite → il rentre chez lui.
+# Après le combat : victoire (ou plus de vie, même si le héros a fui) → il disparaît ; fuite → étourdi ; défaite → il rentre chez lui.
 func apres_combat(fin: String, pv_fin: Array = []) -> void:
+	if fin != "victoire":
+		_appliquer_pv_fin(pv_fin)                          # Garde les PV de la fin du dernier combat.
+		if pv <= 0:                                        # Battu avant la fuite : il ne revient pas debout.
+			fin = "victoire"
 	match fin:
 		"victoire":
 			Progression.monstres_vaincus[cle] = heure_absolue()                 # On retient l'heure de sa défaite...
 			_cacher()                                      # ... et il disparaît.
 		"fuite":
-			_appliquer_pv_fin(pv_fin)                      # Garde les PV de la fin du dernier combat.
 			etat = "etourdi"
 			_etourdi = SECONDES_ETOURDI
 			Emotes.bulle_sur(self, "...", 1.5)             # Il cherche le héros, un peu perdu.
 		_:
-			_appliquer_pv_fin(pv_fin)                      # Garde les PV de la fin du dernier combat si encore sur la carte.
 			etat = "retour"
 
 

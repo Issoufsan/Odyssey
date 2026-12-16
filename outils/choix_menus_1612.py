@@ -298,7 +298,7 @@ def pages() -> list:
 			"id": "menu_heros",
 			"nom": "Menu : le héros",
 			"titre": "L'onglet Héros",
-			"intro": "Deux propositions pour l'onglet Héros en trois colonnes, dans le style sombre et doré du sac, avec la bande d'onglets en haut. Les icônes des quatre points de force ne sont pas les bonnes : les nouvelles arrivent.",
+			"intro": "Deux propositions pour l'onglet Héros en trois colonnes, dans le style sombre et doré du sac, avec la bande d'onglets en haut. Les icônes des quatre points de force ne sont pas les bonnes : elles se choisissent sur la page « Sac : les icônes retouchées ».",
 			"choisir": [
 				p("A", "Héros au milieu, fiche à droite",
 				  "Le héros en grand au milieu avec 4 emplacements à gauche et 4 à droite, les quatre plaques de points de force dessous, la fiche de l'objet choisi toujours à droite, et le niveau à gauche.",

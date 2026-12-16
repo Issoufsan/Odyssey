@@ -9,12 +9,13 @@ from PIL import Image, ImageDraw
 
 OR, OR2, CASE, BORD, NOIR, VERT = m.OR, m.OR2, m.CASE, m.BORD, m.NOIR, m.VERT
 PALE = "#cfc6b2"                          # Le texte secondaire, assez clair pour être lu.
-ICONES = ("A_Armour02", "A_Armor04", "C_Elm04", "S_Magic02", "S_Holy01", "S_Buff11", "I_Book", "W_Staff05")   # Icônes du jeu en plus.
+ICONES = ("A_Armour02", "A_Armor04", "C_Elm04", "S_Magic02", "S_Holy01", "S_Buff11", "I_Book", "W_Staff05",
+          "C_Elm03", "I_Amethist", "A_Armour03", "S_Shadow15", "E_Metal03", "I_Crystal01")   # Icônes du jeu en plus.
 
 
 # ------------------------------------------------------------------ LES IMAGES
 # Un bouclier dessiné pixel par pixel (34 x 34, comme les autres icônes : le jeu n'en a pas).
-def _bouclier(fond: str, clair: str, motif: str) -> Image.Image:
+def _bouclier(fond: str, clair: str, motif: str, dessin: str = "croix") -> Image.Image:
     im = Image.new("RGBA", (34, 34), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     forme = lambda r: [(5 + r, 4 + r), (28 - r, 4 + r), (28 - r, 17), (25 - r, 23 - r // 2), (17, 30 - r), (16, 30 - r), (8 + r, 23 - r // 2), (5 + r, 17)]
@@ -22,8 +23,18 @@ def _bouclier(fond: str, clair: str, motif: str) -> Image.Image:
     d.polygon(forme(1), fill="#e8c46a")                                  # Le bord doré.
     d.polygon(forme(4), fill=fond)                                       # Le champ.
     d.polygon([(9, 8), (16, 8), (16, 25), (11, 20), (9, 16)], fill=clair)   # La moitié éclairée.
-    d.rectangle((15, 8, 18, 25), fill=motif)                             # La croix.
-    d.rectangle((9, 13, 24, 16), fill=motif)
+    if dessin == "croix":
+        d.rectangle((15, 8, 18, 25), fill=motif)                         # La croix.
+        d.rectangle((9, 13, 24, 16), fill=motif)
+    elif dessin == "etoile":                                             # Une étoile à 4 branches (16/12).
+        d.polygon([(16, 9), (18, 14), (23, 16), (18, 18), (16, 23), (14, 18), (9, 16), (14, 14)], fill=motif)
+    elif dessin == "chevron":                                            # Deux chevrons.
+        for y in (10, 16):
+            d.polygon([(10, y + 4), (16, y), (17, y), (23, y + 4), (23, y + 7), (17, y + 3), (16, y + 3), (10, y + 7)], fill=motif)
+    elif dessin == "clou":                                               # Un bouton de métal au milieu.
+        d.ellipse((12, 11, 21, 20), fill="#1a1210")
+        d.ellipse((13, 12, 20, 19), fill=motif)
+        d.rectangle((14, 13, 16, 14), fill="#ffffff")
     return im
 
 
@@ -32,6 +43,8 @@ def images() -> None:
         Image.open(f.ICONES_JEU / f"{n}.png").save(f.NOUVEAU / f"{n}.png")
     _bouclier("#2f5da8", "#4a7fd0", "#f4e6b8").save(f.NOUVEAU / "bouclier_bleu.png")
     _bouclier("#7a4a26", "#9c6636", "#d9dde6").save(f.NOUVEAU / "bouclier_bois.png")
+    for dessin in ("etoile", "chevron", "clou"):                         # La retouche du 16/12 : sans la croix.
+        _bouclier("#2f5da8", "#4a7fd0", "#f4e6b8", dessin).save(f.NOUVEAU / f"bouclier_{dessin}.png")
     tas_de_caisses()
     f._capture(f.RACINE / "captures" / "photos" / "heros.png", "photo_systeme.png")   # La fenêtre d'aujourd'hui, pour comparer.
 
@@ -122,7 +135,8 @@ def systeme(style: str) -> str:
 
 
 # ------------------------------------------------------------------ 3. LES ICÔNES DES POINTS DE FORCE (la plaque A du sac, 3 séries)
-SERIES = {"A": ("bouclier_bleu", "A_Armour02", "S_Magic02"), "B": ("bouclier_bois", "A_Armor04", "I_Book"), "C": ("C_Elm04", "A_Armour01", "W_Staff05")}
+SERIES = {"A": ("bouclier_bleu", "A_Armour02", "S_Magic02"), "B": ("bouclier_bois", "A_Armor04", "I_Book"), "C": ("C_Elm04", "A_Armour01", "W_Staff05"),
+          "A2": ("bouclier_etoile", "C_Elm03", "I_Amethist"), "B2": ("bouclier_chevron", "A_Armour03", "S_Shadow15"), "C2": ("bouclier_clou", "E_Metal03", "I_Crystal01")}   # La retouche du 16/12.
 
 
 def icones(serie: str) -> tuple:
@@ -142,10 +156,18 @@ def pages() -> list:
     lisible = lambda h: h.replace('<div class="jeu">', '<div class="jeu" style="font-family:Inter,system-ui,sans-serif">')   # Chiffres lisibles : la police du texte.
     p = lambda lettre, titre, texte, maquette: f.proposition(lettre, titre, texte, lisible(maquette))
     ic = lambda s: "".join(reversed(icones(s)))                          # Les icônes en grand, puis le sac.
+    def entier(lettre, titre, texte, serie):                             # Les icônes en grand AU-DESSUS du cadre : l'écran du sac reste entier.
+        ecran, gros = icones(serie)
+        return dict(f.proposition(lettre, titre, texte, gros + '<div class="cadre" style="margin-top:12px"><div class="echelle">' + lisible(ecran) + '</div></div>'), libre=True)
     tas = lambda l, titre, texte: dict(f.proposition(l, titre, texte, f'<img src="images/nouveau/tas_{l}.png" alt="{titre}" style="width:100%;max-width:704px;image-rendering:pixelated;border-radius:8px">'), libre=True)
     photo = lambda n, alt: f'<img src="images/nouveau/objets_combat_{n}.png" alt="{alt}" style="width:100%;max-width:960px;border-radius:8px;margin-bottom:10px">'
     sans = '<p>Quand tu n\'as plus de potion, le menu s\'ouvre quand même :</p>' + photo("vide", "Aucune potion : la ligne est grisée")
     return [
+        {"id": "sac_icones2", "nom": "Sac : les icônes retouchées", "titre": "Les icônes des points de force, retouchées",
+         "intro": "Ton choix A, corrigé : le bouclier n'a plus de croix, et l'Armure et l'Esprit ont de nouvelles images. Tu peux mélanger, par exemple : « Défense A, Armure B, Esprit C ».",
+         "choisir": [entier("A", "Étoile, casque d'acier, améthyste", "Trois formes très différentes : on les reconnaît vite, même en petit.", "A2"),
+                     entier("B", "Chevrons, cuirasse dorée, livre magique", "Plus « chevalier et mage ».", "B2"),
+                     entier("C", "Bouton de métal, plaques d'acier, cristaux", "Le plus sobre.", "C2")]},
         {"id": "objets_combat", "nom": "Combat : les objets (Tab)", "titre": "Les objets en combat, avec la touche Tab (#42)",
          "intro": "Images faites sur le vrai écran de combat ; rien n'est encore codé. À gauche, la liste des objets (Z et S pour choisir) ; au milieu, ce que l'objet apporte, avec la vie gagnée en vert ; à droite, les détails. "
                   "Une seule chose change entre A et B : peut-on manger pendant un combat ?",

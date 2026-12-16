@@ -91,7 +91,7 @@ Dans les bacs à sable, appuie sur `H` pour plier ou déplier l'aide en haut à 
 4. Tape `²` puis `essai 1` pour éloigner Lysa et vérifier son rappel, puis `²` puis `essai 3` pour voir sa barre de vie changer.
 5. Appuie sur `R` pour tout réinitialiser.
 
-**Tu dois voir :** Lysa te suit à 1 ou 2 cases et contourne la clôture ; le cadre en haut à droite affiche « Suit » ou « Attend ici » et son palier de lien ; elle réagit avec ♥ ou 💢 selon le cadeau.
+**Tu dois voir :** Lysa te suit à 2 ou 3 cases et contourne la clôture ; le cadre en haut à droite affiche « Suit » ou « Attend ici » et son palier de lien ; elle réagit avec ♥ ou 💢 selon le cadeau.
 
 **C'est un bug si :** Lysa reste coincée derrière la clôture ; elle continue de te suivre en mode « Attends ici » ; son cadre en haut à droite disparaît sans raison.
 

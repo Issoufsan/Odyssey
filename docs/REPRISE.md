@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **16/12 13 h 05** : chasse de Gemini (combat et compagnons, `rapports_gemini/chasse_*_2026-12-16.md`) : #49 et #50 corrigés. Non corrigé, à décider plus tard : les répliques de Lysa sur la pluie et la nuit sont cachées tant que le lien est faible (4 ou moins) ; R ne remet pas les objets du bac à sable compagnons. Icônes du sac retouchées : page `sac_icones2` (A, B, C), en ligne. Idées du mini-jeu pousser : `docs/brouillons/minijeu_pousser.md` (solutions à vérifier avant de les montrer).
+  **Attend Issouf** : 6 pages sur le site des choix (objets_combat débloque l'étape 1, sac_icones2 débloque le sac).
+
 - **16/12 12 h 49** : ✅ **Petites corrections du combat** : #43 : le gobelin est posé au sol et centré sur son ombre ; #45 : dans la liste des attaques, seul A revient en arrière ; #46 : rien à offrir ou à manger : le sac s'ouvre vide, sans message ; #47 : les cases de vie suivent l'ordre des personnages à l'écran [à tester] (en 🔍 : #43 #45 #46 #47)
   **Ensuite** : étape 1 = objets en combat (#42, #44, #48), dès le choix d'Issouf (page objets_combat) ; étape 2 = L'atelier du jeu ; étape 3 = Nouveaux menus (accord donné 16/12 ; sac déjà choisi, il manque les icônes ; onglets Héros et Équipe : pages menu_heros et menu_equipe du site des choix) ; étape 4 = fenêtre de victoire (page victoire). Gemini au maximum : s'il n'y a rien sur l'étape en cours, il prépare les suivantes (demande d'Issouf, 16/12). Attend Issouf : 5 pages sur le site des choix ; vérifier les tickets en 🔍 ; les 6 rêves ; la liste des versions
 
