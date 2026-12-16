@@ -2,6 +2,16 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **16/12 (soir, dans le chat) — 4 réponses d'Issouf** :
+  - **Étape 1 (objets en combat) : accord donné**, potions seulement ; la nourriture se mange hors des combats. Avec #51 (gobelin).
+  - **L'Armure est RETIRÉE** (remplace « séparées » de 16 h 37) : trois plaques, Force, Défense, Esprit ; les objets qui donnaient de l'Armure donnent de la Défense. À coder avec l'étape 2.
+  - **Un seul onglet Héros** (équipe et sac dedans) : Héros, Système, Journal. Disposition A ou B de la maquette : à lui demander avant de coder.
+  - **Une mise à jour ne part que si quelque chose change pour celui qui joue** (jeu, boutons, nouveautés, réponse à un rapport).
+- **16/12 (18 h 20 à 18 h 36) — notes et choix d'Issouf (sites)** :
+  - **Icône de l'Esprit : A** (personne qui médite).
+  - **Objets en combat : A** (la vie et les PM en deux lignes). « Héros » n'est qu'un nom de test : dans le jeu, afficher le nom choisi par le joueur. Q D change la personne qui reçoit la potion, pas seulement Lysa : le texte ne doit pas citer Lysa en dur.
+  - **Onglet Héros** (tranché plus haut : un seul). Dans l'explication de la Défense, retirer « pour ça, il y a l'Esprit. ».
+  - **Route** : « Qui fait quoi » (6) et « Terminal » (7) passent avant le mini-jeu (8) et Valcreux (9) ; mini-jeu, atelier des objets et sons passent en v0.2.
 - **16/12 (18 h 15, dans le chat) — Gemini fait les maquettes et toutes les demandes sur les sites**, avec les consignes de Claude ; Claude vérifie une photo, Haiku met en ligne. But : garder la réserve de Claude pour le jeu (40 % utilisés le mercredi 16/12).
 - **16/12 (16 h 37, dans le chat) — remplace deux points des « 6 choix » plus bas** :
   - **Défense et Armure restent SÉPARÉES** (quatre plaques, calcul actuel gardé) : Issouf ne connaissait pas la différence, car le jeu ne l'explique pas. Donc **le jeu explique chaque point de force quand on passe sur sa plaque**.

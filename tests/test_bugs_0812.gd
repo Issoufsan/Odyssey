@@ -76,6 +76,13 @@ func test_sans_emojis_modernes_et_emotes_valides() -> void:
 	z.free()
 
 
+# Le gobelin et l'araignée ne marchent pas sur place à l'arrêt (#51) : leur attente contenait un pas de leur marche.
+func test_monstres_immobiles_a_l_arret() -> void:
+	for monstre in ["gobelin", "araignee"]:
+		for dir in ["haut", "gauche", "bas", "droite"]:
+			egal(DonneesMonstres.images(monstre, "attente", dir)[1].size(), 1, "À l'arrêt (%s), %s ne doit pas bouger les pattes" % [dir, monstre])
+
+
 # Le gobelin ne flotte plus (#43) : à l'arrêt et en marche, chaque image a ses pieds sur la position et son corps au milieu.
 func test_gobelin_pose_au_sol() -> void:
 	var gobelin := ApparenceMonstre.new()

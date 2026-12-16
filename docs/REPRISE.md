@@ -1,5 +1,10 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **16/12 18 h 53** : ✅ **Objets en combat, touche Tab** : Tab ouvre et referme les objets ; l'image de chaque potion, la vie gagnée en vert et les PM ; à deux, Q et D changent qui reçoit la potion ; la liste s'ouvre même sans potion ; le gobelin et l'araignée ne marchent plus sur place à l'arrêt (en 🔍 : #42 #44 #48 #51)
+  **Ensuite** : étape 1 = nouveaux menus (accord donné), dès la disposition A ou B de l'onglet Héros, en retirant l'Armure partout (bloc commun : Progression, Equipement, EtatHeros, sauvegarde) ; étape 2 = fenêtre de victoire B (accord et XP de Lysa à demander). Mises à jour : le script décide seul (➖ si rien de nouveau pour le joueur)
+
+- **16/12 soir (/demarrer)** : Gemini PRINCIPAL 94 % (remise 21/12 vers 16 h). Drive inchangé depuis le 09/12 10:30, aucun rapport de testeur. 11 notes d'Issouf lues et rangées dans les fichiers (#51, 2 idées, route DÉJÀ appliquée : ne pas relancer `appliquer_projet.py` dessus). Réponses écrites dans les bases ; 4 réponses d'Issouf dans le chat (DECISIONS). **Attend Issouf** : disposition A ou B de l'onglet Héros ; vérifier #42, #44, #48, #51, #43, #31, #23, #18, #14 ; essayer l'atelier ; les 6 rêves ; la liste des versions.
+
 - **16/12 18 h 22** : ✅ **L'atelier du jeu : créer les objets et les attaques** : L'atelier est dans l'onglet Histoire du site Odyssey : les cartes et l'arène, les changements envoyés en une fois, les chiffres du héros bloqués ; propositions pour Sept, Jin, Brenna et Tomas ; aussi : longues listes de la route pliables, trois nouvelles pages de choix [à tester]
   **Ensuite** : étape 1 = objets en combat, dès la réponse d'Issouf (page objets_combat2 : choix, potions seulement ?, accord) ; étape 2 = nouveaux menus (accord donné 16/12), dès ses choix (pages onglet_heros et esprit_icone) ; étape 3 = fenêtre de victoire (choix B ; accord et XP de Lysa à demander). Gemini fait sites et maquettes. Attend Issouf : ces 3 pages ; essayer l'atelier ; vérifier #43, #31, #23, #18, #14 ; les 6 rêves ; la liste des versions
 

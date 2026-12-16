@@ -1,6 +1,7 @@
 # bandeau_combat.gd : le BANDEAU en bas de l'écran de combat (maquette B choisie le 15/12), en 3 parties :
 #   à gauche : les 4 TYPES d'action en losange, une couleur chacun (Z Sorts, D Arme, S Défense, Q Spéciale) ;
 #   au milieu : les attaques du type, en 4 lignes (Z monte, S descend) ; à droite : les détails et les touches.
+# Tab (choix A du 16/12, #42) : à gauche les objets avec leur image, au milieu celui qui le reçoit (PV, gain, PM).
 # Quand personne ne choisit, le bandeau montre le message du combat (« Le loup attaque ! »).
 # Il ne fait que DESSINER : c'est combat.gd qui décide ce que font les cases.
 
@@ -92,7 +93,7 @@ func vider() -> void:
 	queue_redraw()                                    # (Les traits de séparation s'en vont.)
 
 
-# Enlève les cases d'un groupe ("type" = le losange, "attaque" = la liste, "" = tout).
+# Enlève les cases d'un groupe ("type" = le losange, "attaque" = la liste, "objet", "receveur", "" = tout).
 func vider_cases(groupe := "") -> void:
 	for b in cases.get_children():
 		if groupe == "" or b.get_meta("groupe") == groupe:
@@ -126,6 +127,52 @@ func case_attaque(i: int, nom: String, puissance: String, cout: String, couleur:
 	_colonne(b, puissance, Rect2(108, 0, 62, TAILLE_LIGNE.y), PALE)     # La puissance...
 	_colonne(b, cout, Rect2(170, 0, 45, TAILLE_LIGNE.y), BLEU_PM)       # ... et le coût, alignés à droite.
 	return b
+
+
+# Une case d'OBJET, dans la partie de gauche : son image, son nom, combien il en reste.
+func case_objet(i: int, nom: String, icone: Texture2D, reste: int) -> Button:
+	var b := _case("objet", nom, Rect2(Vector2(8, COIN_LISTE.y + PAS_LISTE * i), Vector2(206, TAILLE_LIGNE.y)), "", OR, police(9, 13))
+	b.icon = icone
+	b.add_theme_constant_override("icon_max_width", 16)
+	_colonne(b, "×%d" % reste, Rect2(150, 0, 50, TAILLE_LIGNE.y), PALE)
+	return b
+
+
+# Au MILIEU : celui qui reçoit l'objet (son nom, une petite aide), sa vie avec ce qu'il gagne en vert, et ses PM.
+func montrer_receveur(nom: String, petite_aide: String, c: Combattant = null, gain := 0) -> void:
+	var zone := Control.new()
+	zone.position = Vector2(COIN_LISTE.x, COIN_LISTE.y)
+	zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	zone.set_meta("groupe", "receveur")                # (Pour l'enlever comme les cases.)
+	cases.add_child(zone)
+	var titre := _texte(zone, Rect2(0, 0, 128, 18), police(9, 13), OR)
+	titre.text = nom
+	titre.clip_text = petite_aide != ""                # (Un nom très long ne passe pas sous l'aide.)
+	var a := _texte(zone, Rect2(130, 0, 90, 18), police(8, 12), PALE)
+	a.text = petite_aide
+	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	if c == null:
+		return
+	_jauge(zone, 24, "PV", c.pv, c.pv_max, gain, Color("e23b35"))
+	_jauge(zone, 46, "PM", c.pm, c.pm_max, 0, Color("4682dc"))
+
+
+# Une ligne du milieu : le nom, une barre fine (le gain en vert), les chiffres APRÈS l'objet, puis le gain.
+func _jauge(zone: Control, y: float, nom: String, valeur: int, maximum: int, gain: int, couleur: Color) -> void:
+	_texte(zone, Rect2(0, y, 24, 16), police(8, 12), PALE).text = nom
+	var barre := Control.new()                         # La barre, dessinée à la main.
+	barre.position = Vector2(25, y + 5)
+	barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	zone.add_child(barre)
+	var part := 90.0 / maxi(1, maximum)                # La largeur d'un point.
+	barre.draw.connect(func():
+		barre.draw_rect(Rect2(0, 0, 92, 8), Color.BLACK)
+		barre.draw_rect(Rect2(1, 1, 90, 6), Color("2a2230"))
+		barre.draw_rect(Rect2(1, 1, part * valeur, 6), couleur)
+		barre.draw_rect(Rect2(1 + part * valeur, 1, part * gain, 6), Color("6fd07a")))
+	_texte(zone, Rect2(124, y, 62, 16), police(8, 12), Color.WHITE).text = "%d / %d" % [valeur + gain, maximum]
+	if gain > 0:
+		_texte(zone, Rect2(188, y, 38, 16), police(8, 12), Color("7fe08a")).text = "+%d" % gain
 
 
 # Un texte aligné à droite, dans une case d'attaque.

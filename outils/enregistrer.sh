@@ -42,7 +42,7 @@ AVANT=$(wc -l < outils/stable_journal.txt 2>/dev/null || echo 0)
 faire "script de la version stable" sh outils/mettre_a_jour_stable.sh
 NOUVEAU=$(tail -n "+$((AVANT + 1))" outils/stable_journal.txt)
 echo "$NOUVEAU"
-case "$NOUVEAU" in *"⚠️"* | *"⏸️"*) echo "❌ version stable : à regarder (voir ci-dessus)"; exit 1 ;; *"mise à jour "*) echo "✅ version stable" ;; *) echo "❌ version stable : rien de noté"; exit 1 ;; esac
+case "$NOUVEAU" in *"⚠️"* | *"⏸️"*) echo "❌ version stable : à regarder (voir ci-dessus)"; exit 1 ;; *"➖"*) echo "✅ version stable : rien à changer" ;; *"mise à jour "*) echo "✅ version stable" ;; *) echo "❌ version stable : rien de noté"; exit 1 ;; esac
 
 # 4) Les sites montrent le nouveau numéro de version ; puis ce qu'il reste à publier.
 sites

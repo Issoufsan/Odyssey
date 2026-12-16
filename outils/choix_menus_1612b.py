@@ -37,7 +37,7 @@ def _sac(colonnes: int, total: int, taille: int) -> str:
 # La fiche d'un objet (E l'équipe), ou l'explication d'un point de force.
 def _fiche(explique: bool, style: str = "") -> str:
 	if explique:                                                         # On passe sur « Défense » : le jeu explique.
-		icone, nom, texte = "bouclier_etoile", "Défense", "Réduit les coups physiques : griffes, épées, flèches. Elle ne protège pas des attaques d'élément : pour ça, il y a l'Esprit."
+		icone, nom, texte = "bouclier_etoile", "Défense", "Réduit les coups physiques : griffes, épées, flèches. Elle ne protège pas des attaques d'élément."
 		bas = f'<b style="color:{OR2}">D\'où elle vient</b><br>Endurance <b>5</b><br>Équipement <b>+0</b>'
 		touches = "Passe sur une autre plaque pour la lire"
 	else:
@@ -95,7 +95,8 @@ def pages() -> list:
 	esprit = lambda l, titre, texte: dict(p(l, titre, texte, f'<div style="margin:12px 0">{m._img(ESPRITS[l], 102)}</div>' + cadre(_heros_a(l))), libre=True)
 	return [
 		{"id": "onglet_heros", "nom": "Menu : Héros, sac et équipe", "titre": "Un seul onglet pour le héros, le sac et l'équipe",
-		 "intro": "Comme tu l'as demandé, il reste trois onglets : Héros, Système, Journal. Dans l'onglet Héros, tu choisis un personnage et tu vois son équipement, avec la même besace pour tous. "
+		 "intro": "Décidé le 16/12 : un seul onglet pour le héros, le sac et l'équipe ; la plaque Armure sera retirée. Il reste à choisir la disposition, A ou B. "
+		          "Il y a trois onglets : Héros, Système, Journal. Dans l'onglet Héros, tu choisis un personnage et tu vois son équipement, avec la même besace pour tous. "
 		          "Les stats de base restent dans Système. Sous la A, une 2e image montre l'explication quand on passe sur une plaque (ici la Défense) : elle vaut aussi pour la B. Idée de Claude : elle dit aussi d'où vient le chiffre.",
 		 "choisir": [dict(p("A", "L'équipe en petit, au-dessus", "Le sac que tu avais choisi, avec les portraits de l'équipe au-dessus du héros. Les cases du sac restent grandes.", deux), libre=True),
 		             p("B", "L'équipe en colonne, à gauche", "On voit la vie de chacun et le personnage est plus grand. Les cases du sac sont plus petites et la fiche est dessous.", _heros_b())]},

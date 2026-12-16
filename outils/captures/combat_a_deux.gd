@@ -21,6 +21,18 @@ func _ready() -> void:
 	await _photo("2_tour_de_lysa")
 	ecran._menu_attaques(lysa, "Spéciale")                          # 3. Sa Spéciale.
 	await _photo("3_speciale")
+	heros.pv = 25                                                   # Les objets (Tab, #42) : Lysa donne une potion au héros blessé.
+	ecran.fiches[heros].definir_pv(25)
+	ecran.releves = 1
+	ecran._menu_principal(lysa)
+	ecran._objets()
+	ecran.cible = ecran.cibles.find(heros)
+	ecran._montrer_receveur()
+	await _photo("3b_objets")
+	ecran.potions = 0                                               # ... puis sans potion.
+	ecran._objets()
+	ecran._objets()
+	await _photo("3c_objets_vide")
 	await _ouvrir(["gobelin", "gobelin", "gobelin"])                # 4. Garde entamée, gros coup annoncé, un ennemi sonné.
 	var g := ecran.ennemis
 	ecran._toucher_la_garde(g[0], {"multiplicateur": 2.0}, lysa.attaques[2])

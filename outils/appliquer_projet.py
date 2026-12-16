@@ -332,7 +332,7 @@ def main() -> None:
             a_la_main.append(f"Accès pour {qui.capitalize()} : python outils/acces.py fichier {qui} ; donner à Issouf le dossier outils/acces_fichiers/{qui}/{mot}")
         elif c == "maj-testeurs" and c not in vus:
             vus.add(c)
-            a_la_main.append(f"Mise à jour des testeurs : sh outils/mettre_a_jour_stable.sh (tests réussis d'abord){mot}")
+            a_la_main.append(f"Mise à jour des testeurs : sh outils/mettre_a_jour_stable.sh --forcer (tests réussis d'abord){mot}")
         elif c in vus:
             fait.append(f"{c} : en double (déjà compté)")
         else:

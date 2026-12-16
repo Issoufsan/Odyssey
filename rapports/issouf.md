@@ -2,9 +2,15 @@
 
 > Écris ici tes ressentis et bugs (images dans `rapports_medias/issouf/`). Claude répond dessous (→).
 
+- 💬 Ressenti **GOBELIN** (🟢, v0.1.16 (mise à jour 112)) *(ton rapport du site, 16/12 18:07)* <!-- site:mon-rapport-1797440843349 -->
+  - *Ce que j'ai vu* : Pourquoi le gobelin fait-il des mouvements à l'arrêt ? On dirait qu'il marche dans le vide.
+  → #51. Cause trouvée : à l'arrêt, le jeu montre une image de sa marche (jambes écartées) une fois sur quatre. Il restera immobile. Correction prévue avec l'étape 1.
+  → 16/12 (soir) : fait. À vérifier au bac à sable combat (F4).
+
 - 💡 Idée **Combat** (🟢, v0.1.14 (mise à jour 110)) *(ton rapport du site, 16/12 12:25)* <!-- site:mon-rapport-1797420319737 -->
   - *Texte* : Le menu des soins doit afficher l'image des soins, pas seulement le nom : c'est plus intuitif, et on n'est pas obligé de lire le nom.
   → #48 : d'accord. Chaque soin aura son image à côté de son nom. Fait avec le nouveau menu des objets (#42).
+  → 16/12 (soir) : fait. À vérifier au bac à sable combat (F4).
 
 - 💡 Idée **Combat** (🟢, v0.1.14 (mise à jour 110)) *(ton rapport du site, 16/12 12:23)* <!-- site:mon-rapport-1797420230423 -->
   - *Texte* : La position des cases de vie ne correspond pas à la position des héros : Lysa est tout en haut, mais sa case est en dessous de celle du héros.
@@ -29,6 +35,7 @@
 - 💬 Ressenti **Combat** (v0.1.14 (mise à jour 110)) *(ton rapport du site, 16/12 12:18)* <!-- site:mon-rapport-1797419895447 -->
   - *Texte* : En combat, quand on tape Tab pour voir les objets, revenir en arrière avec Tab aussi.
   → #44 : d'accord. Tab ouvrira les objets et Tab les refermera (A marche aussi). Fait avec le nouveau menu des objets (#42).
+  → 16/12 (soir) : fait. À vérifier au bac à sable combat (F4).
 
 - 🐞 Bug **Ennemis** (🟠, v0.1.14 (mise à jour 110)) *(ton rapport du site, 16/12 12:14)* <!-- site:mon-rapport-1797419667698 -->
   - *Ce que j'ai vu* : Le gobelin flotte toujours, et partout.
@@ -46,6 +53,7 @@
 - 💡 Idée **combat** (🟢, v0.1.11 (mise à jour 105)) *(ton rapport du site, 16/12 10:18)* <!-- site:mon-rapport-1797412703070 -->
   - *Texte* : Quand on appuie sur Tab pour voir les objets, le choix d'objets doit s'afficher dans la case tout à gauche, au milieu les bénéfices, et à droite les détails. Même quand on n'a pas de potion. Montre-moi une image avant de réaliser.
   → #42 : noté. Je prépare d'abord une image de l'écran : objets à gauche, ce qu'ils apportent au milieu, détails à droite, et le cas « aucune potion ». Rien n'est codé avant ton choix.
+  → 16/12 (soir) : fait. À vérifier au bac à sable combat (F4).
   → 16/12 : les images t'attendent sur le site des choix, page « Combat : les objets (Tab) ». Une question avec : peut-on manger pendant un combat (A : non, B : oui) ?
   → 16/12 : réponse lue. La case du milieu sera plus petite et la barre de PM gardera sa place : une nouvelle maquette arrive.
 

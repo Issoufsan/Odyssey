@@ -227,11 +227,50 @@ func test_menu_objets_potion_releve() -> void:
 	egal(trouves_1.size(), 1, "Le menu Objets doit afficher Potion de relève")
 	if not trouves_1.is_empty():
 		verifier(trouves_1[0].disabled, "Potion de relève doit être grisée si personne n'est à terre")
+	e._objets()                                                           # Referme le menu Objets (#44).
+	egal(e.type_ouvert, "", "Un 2e Tab doit refermer les objets")
 	lysa.pv = 0                                                           # Met Lysa à terre.
 	e._objets()                                                           # Réouvre le menu Objets.
 	var trouves_2 := e.boutons.filter(func(b): return "Potion de relève" in b.text)
 	if not trouves_2.is_empty():
 		verifier(not trouves_2[0].disabled, "Potion de relève doit être active si Lysa est à terre")
+
+
+# 10 bis. À deux (#42) : Q et D changent celui qui reçoit la potion ; la relève va à celui qui est à terre.
+func test_objets_receveur() -> void:
+	Bestiaire.reinitialiser()                                             # Remet le bestiaire à zéro.
+	var heros := Combattant.heros_de_test()                               # Crée le héros.
+	heros.nom = "Aya"                                                     # (Un nom choisi par le joueur.)
+	var lysa := DonneesCompagnons.creer("Lysa")                           # Crée Lysa.
+	var e := _ecran([heros, lysa] as Array[Combattant], [Combattant.ennemi("gobelin")] as Array[Combattant], Callable())
+	var recu := []                                                        # Les actions envoyées par le menu.
+	e.action_choisie.connect(func(a): recu.append(a))
+	e._menu_principal(lysa)                                               # C'est Lysa qui joue...
+	e._objets()
+	egal(e.cibles[e.cible], lysa, "La potion est d'abord pour celui qui joue")
+	e._input(_appui(KEY_D))                                               # ... D : pour l'autre.
+	egal(e.cibles[e.cible], heros, "D change celui qui reçoit la potion")
+	var textes: Array = e.bandeau.cases.find_children("*", "Label", true, false).map(func(l): return l.text)
+	verifier("Aya" in textes, "Le milieu montre le nom du héros : %s" % [textes])
+	verifier(e.curseur.visible, "La flèche montre qui reçoit la potion")
+	e._input(_appui(KEY_E))                                               # E : la potion part.
+	verifier(recu.size() == 1 and recu[0]["cible"] == heros and recu[0]["objet"] == EcranCombat.POTION, "La potion va à la personne montrée")
+	lysa.pv = 0                                                           # Lysa à terre :
+	e.releves = 1
+	e._menu_principal(heros)
+	e._objets()
+	e._focus(1)                                                           # ... la potion de relève est pour elle.
+	egal(e.cibles[e.cible], lysa, "La potion de relève va à celui qui est à terre")
+	e._objets()                                                           # On referme :
+	verifier(not e.curseur.visible, "La flèche disparaît quand on ferme les objets")
+
+
+# Un appui sur une touche.
+func _appui(touche: Key) -> InputEventKey:
+	var a := InputEventKey.new()
+	a.physical_keycode = touche
+	a.pressed = true
+	return a
 
 
 # 11. EcranCombat.pv_apres_combat : 20 si à 0 PV, sinon les PV actuels.

@@ -514,7 +514,7 @@ func _touche(ecran: EcranCombat, physique: Key) -> void:
 
 
 # Bandeau du bas : les TYPES en losange à gauche (Z Sorts, D Arme, S Défense, Q Spéciale),
-# E ouvre le type (ses attaques en liste au milieu), A revient, Tab = potion, Échap ×2 = fuir.
+# E ouvre le type (ses attaques en liste au milieu), A revient, Tab = objets, Échap ×2 = fuir.
 func test_menu_losange_et_liste() -> void:
 	var heros := Combattant.heros_de_test()
 	var e := _ecran([heros] as Array[Combattant], [Combattant.ennemi("loup")] as Array[Combattant], Callable())
@@ -565,9 +565,47 @@ func test_menu_losange_et_liste() -> void:
 	egal(noms, ["Tours :", heros.nom, "Loup"], "Le bandeau montre l'ordre des tours, à partir de celui qui joue")
 	e.potions = 1
 	e._menu_principal(heros)
-	_touche(e, KEY_TAB)                                                  # Tab : la potion.
-	verifier(recu.size() == 3 and recu[2]["type"] == "objet", "Tab : les objets (potion)")
+	_touche(e, KEY_TAB)                                                  # Tab : les objets s'ouvrent, sans rien utiliser.
+	verifier(recu.size() == 2 and e.type_ouvert == "Objets", "Tab ouvre les objets, sans boire la potion")
+	_touche(e, KEY_E)                                                    # E : la potion choisie.
+	verifier(recu.size() == 3 and recu[2]["type"] == "objet" and recu[2]["cible"] == heros, "E utilise la potion, pour le héros")
 	e.free()
+
+
+# Objets en combat, seul (#42, #44, #48) : Tab ouvre et referme, l'image de la potion, la vie gagnée ; sans potion, la liste s'ouvre quand même.
+func test_objets_en_combat() -> void:
+	var heros := Combattant.heros_de_test()
+	heros.pv = heros.pv_max - 5                                          # Presque guéri : il ne peut gagner que 5 PV.
+	var e := _ecran([heros] as Array[Combattant], [Combattant.ennemi("loup")] as Array[Combattant], Callable())
+	var recu := []
+	e.action_choisie.connect(func(a): recu.append(a))
+	e._menu_principal(heros)
+	_touche(e, KEY_TAB)
+	egal(e.boutons.map(func(b): return b.text), ["Potion de soin"], "Seul : la potion de soin, pas celle de relève")
+	verifier(e.boutons[0].icon != null, "La potion a son image (#48)")
+	var textes := _textes(e.bandeau.cases)
+	verifier("+5" in textes and "%d / %d" % [heros.pv_max, heros.pv_max] in textes, "Le milieu montre la vie vraiment gagnée : %s" % [textes])
+	verifier("PM" in textes, "Les PM restent visibles")
+	verifier(not "Q D : changer" in textes, "Seul : personne d'autre à choisir")
+	_touche(e, KEY_TAB)                                                  # #44 : Tab referme.
+	egal(e.type_ouvert, "", "Tab referme les objets et revient au losange")
+	egal(e.boutons.size(), 4, "Le losange est revenu")
+	_touche(e, KEY_E)                                                    # Depuis la liste des attaques...
+	_touche(e, KEY_TAB)
+	_touche(e, KEY_Q)                                                    # ... A referme, et on retrouve la liste.
+	egal(e.type_ouvert, "Arme", "A revient à la liste d'où l'on vient")
+	e.potions = 0                                                        # Plus de potion :
+	_touche(e, KEY_TAB)
+	egal(e.type_ouvert, "Objets", "Sans potion, les objets s'ouvrent quand même (#42)")
+	verifier(e.boutons[0].disabled, "La potion est grisée quand il n'y en a plus")
+	_touche(e, KEY_E)
+	verifier(recu.is_empty(), "E sur une potion grisée ne fait rien")
+	e.free()
+
+
+# Tous les textes affichés sous un nœud.
+func _textes(n: Node) -> Array:
+	return n.find_children("*", "Label", true, false).map(func(l): return l.text)
 
 
 # Placement et décor (10/12) : toujours face à face (plus de placement façon Pokémon) ;

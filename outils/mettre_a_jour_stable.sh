@@ -7,6 +7,9 @@
 #   Odyssey        = notre dossier de travail : c'est ICI qu'on lance le jeu et les tests (sauvegardes : %APPDATA%/Godot/app_userdata/Odyssey) ;
 #   ../Odyssey_Stable = la copie de l'utilisateur : on n'y lance JAMAIS de test (sauvegardes à part : %APPDATA%/Odyssey_Stable).
 # La copie stable n'est mise à jour que si les tests sont parfaits ET si l'utilisateur ne joue pas à ce moment-là.
+# Et seulement si quelque chose CHANGE pour celui qui joue (16/12, demande d'Issouf) : le jeu, les boutons et nouveautés
+# (outils/partage/), ou une réponse (→) à un rapport de testeur. Sites, maquettes, documents : enregistrés, sans mise à jour ni tests.
+# « sh outils/mettre_a_jour_stable.sh --forcer » : la mise à jour part quand même (bouton « maj-testeurs » du site).
 cd "$(dirname "$0")/.." || exit 1                              # Le dossier du projet.
 STABLE="../Odyssey_Stable"                                    # La copie que l'utilisateur joue.
 JOURNAL="outils/stable_journal.txt"                           # Ce qui s'est passé (date, version, raison).
@@ -36,6 +39,18 @@ fi
 # Le JEU a-t-il changé depuis la version stable ? Sinon (seulement des textes : rapports, tableau, documents),
 # les tests sont inutiles et la mise à jour prend quelques secondes au lieu de plusieurs minutes (09/12).
 DERNIERE=$(git -C "$STABLE" rev-parse -q --verify HEAD 2>/dev/null)                    # La version que joue l'équipe.
+# Rien de nouveau pour celui qui joue ? On s'arrête ici : pas de tests, pas de numéro de plus.
+nouveau_pour_le_joueur() {
+  [ -n "$DERNIERE" ] && git cat-file -e "$DERNIERE" 2>/dev/null || return 0            # On ne sait pas : on fait la mise à jour.
+  grep -q '^nouvelle=1' VERSION.txt && return 0                                        # Une nouvelle version vient d'être décidée (0.2…).
+  git diff --name-only "$DERNIERE" HEAD | grep -qE '^(jeu|assets|addons|outils/partage)/|^project\.godot$' && return 0
+  git diff "$DERNIERE" HEAD -- rapports/ ':!rapports/issouf.md' | grep -qE '^\+ *→' && return 0   # Une réponse à un testeur.
+  return 1
+}
+if [ "$1" != "--forcer" ] && ! nouveau_pour_le_joueur; then
+  git push -q 2>/dev/null                                                                # (Le tableau de l'étape 0, s'il vient d'être enregistré.)
+  noter "➖ $VERSION : rien de nouveau pour celui qui joue, pas de mise à jour"; exit 0
+fi
 # Les boutons des testeurs (Installer, Jouer…) : vérifiés À CHAQUE fois (bug du 09/12 : une parenthèse dans un message
 # fermait Installer.bat). Une erreur = la version ne part pas : sinon TOUS les testeurs pourraient être bloqués.
 BOUTONS=$(PYTHONIOENCODING=utf-8 python outils/verifier_boutons.py 2>&1) || { noter "⚠️ $VERSION PAS copiée : boutons des testeurs en erreur : $(echo "$BOUTONS" | head -3 | tr '\n' ' ')"; exit 1; }
@@ -44,7 +59,7 @@ BOUTONS=$(PYTHONIOENCODING=utf-8 python outils/verifier_boutons.py 2>&1) || { no
 PAGES=$(PYTHONIOENCODING=utf-8 python outils/verifier_pages.py 2>&1) || { noter "⚠️ $VERSION PAS copiée : pages de l'équipe en erreur : $(echo "$PAGES" | head -3 | tr '\n' ' ')"; exit 1; }
 JEU_CHANGE=1                                                                             # Par prudence : changé, si on ne sait pas.
 if [ -n "$DERNIERE" ] && git cat-file -e "$DERNIERE" 2>/dev/null; then
-  git diff --name-only "$DERNIERE" HEAD | grep -qE '^(jeu|assets|tests|addons)/|^project\.godot$|\.(gd|tscn|tres|gdshader)$' || JEU_CHANGE=0
+  git diff --name-only "$DERNIERE" HEAD | grep -qE '^(jeu|assets|addons)/|^project\.godot$' || JEU_CHANGE=0   # (Pas outils/*.gd : 16/12, une maquette avait lancé tous les tests.)
 fi
 if [ "$JEU_CHANGE" = "1" ]; then
 ERREURS=$("$GODOT" --headless --path . --quit-after 300 2>&1 | grep -c "SCRIPT ERROR")   # Le jeu démarre-t-il proprement ?

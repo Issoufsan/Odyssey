@@ -1681,6 +1681,8 @@ def fabriquer_contraste() -> None:
 # Les choix passés, par sujet : (nom, date, ce qui est décidé, ta remarque).
 CHOIX_PASSES = [
     ("Menus et interface", [
+        ("Objets en combat", "16/12", "A : la vie et les PM en deux lignes, potions seulement.", "Le nom « Héros » est pour les tests : sinon, le nom choisi par le joueur."),
+        ("Icône de l'Esprit", "16/12", "A : la personne qui médite. L'Armure est retirée : il reste Force, Défense et Esprit.", ""),
         ("L'atelier du jeu", "16/12", "B : les cartes ; l'arène (C) dans un menu à part.", "Les chiffres du héros changent avec la progression ; pour les autres, Claude propose et je modifie."),
         ("Fenêtre de victoire", "16/12", "B : une fiche par personnage.", ""),
         ("Onglet Équipe", "16/12", "A, réuni avec le sac dans l'onglet Héros.", "Il pourrait être intégré au sac, où l'équipement du héros est affiché."),
@@ -1994,6 +1996,8 @@ CHOISIS_10_12 = {
     "objets_combat": ("", "À revoir (16/12) : la case du milieu prend trop de place et la barre de PM doit rester. Voir la page « Combat : les objets, corrigés »."),
     "sac_icones2": ("A", "Choisi le 16/12 : la Défense de la A ; Défense et Armure restent séparées, et le jeu expliquera chaque icône. Pour l'Esprit, voir la page « Sac : l'icône de l'Esprit »."),
     "victoire": ("B", "Choisi le 16/12 : B, une fiche par personnage, avec le butin dessous."),
+    "objets_combat2": ("A", "Choisi le 16/12 : A, potions seulement. C'est dans le jeu."),
+    "esprit_icone": ("A", "Choisi le 16/12 : A, la personne qui médite. L'Armure est retirée : il reste Force, Défense et Esprit."),
     "plus_tard": ("A", "Choisi le 14/12 : A, l'ambiance dehors d'abord (vent, sol mouillé et traces de pas, saisons)."),
 }
 

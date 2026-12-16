@@ -9,7 +9,7 @@
 #   2. Chaque tour, tout le monde joue dans l'ordre de sa VITESSE (le plus rapide d'abord).
 #      Le héros choisit dans le BANDEAU du bas (maquette B du 15/12, voir bandeau_combat.gd) : d'abord un TYPE en losange
 #      (Z Sorts, D Arme, S Défense, Q Spéciale), E l'ouvre, puis une attaque dans les cases du milieu, E attaque, A revient.
-#      Tab = Objets (potion), Échap = Fuir (Échap une 2e fois pour confirmer). La souris marche aussi (clic, ennemis).
+#      Tab = Objets (ouvre et referme ; Z S : l'objet, Q D : pour qui, E : utiliser), Échap = Fuir (Échap une 2e fois pour confirmer). La souris marche aussi (clic, ennemis).
 #   3. Fin : victoire (écran de BUTIN : XP, pièces, objets, « Niveau supérieur ! »), défaite (réveil au point de retour,
 #      10 % des pièces perdues, jamais d'objet), ou fuite.
 # Options d'un combat venu de la carte (monstre_carte.gd) : "avantage" = "avantage" (le héros joue seul au 1er tour),
@@ -37,7 +37,6 @@ signal coup_porte(attaquant: Combattant, cible: Combattant)   # Envoyé à l'ins
 
 const SCENE := "res://jeu/combat/combat.tscn"                 # La scène de cet écran.
 const TUILES := preload("res://jeu/monde/tuiles_exterieur.tres")   # Les tuiles de la carte (pour l'herbe du fond).
-const ICONE_POTION := "res://assets/graphismes/lpc/objets/icones/rpg/P_Red01.png"
 const LARGEUR := 640.0                                        # Taille de l'écran du jeu.
 const HAUTEUR := 360.0
 # PLACEMENT (décision du 10/12) : toujours FACE À FACE (même hauteur : le héros regarde ses ennemis). Le placement façon
@@ -1273,7 +1272,7 @@ func _menu_principal(c: Combattant) -> void:
 	fuite_demandee = false
 	retour_menu = Callable()                               # (A ne fait rien ici : on est déjà au début.)
 	boutons = _cases_des_types(c)
-	bandeau.touches.text = "E : ouvrir · %s%s" % [_aide_objets(), "\nÉchap : fuir" if _peut_fuir() else ""]
+	bandeau.touches.text = "E : ouvrir · Tab : objets%s" % ("\nÉchap : fuir" if _peut_fuir() else "")
 	_focus(TYPE_PAR_DEFAUT)
 
 
@@ -1306,21 +1305,12 @@ func entrees_du_type(c: Combattant, type: String) -> Array:
 		"Défense":
 			liste.append({"nom": "Se protéger", "puissance": "", "cout": "0 PM", "aide": "Dégâts reçus divisés par 2 jusqu'à ton prochain tour.",
 				"quoi": func(): action_choisie.emit({"type": "defendre"}), "actif": true, "couleur": Color.WHITE})
-		"Objets":                                          # Tab, à deux : à qui donner la potion ? (Images à venir : #42.)
-			for o in [[POTION, potions, "Rend %d PV à celui que tu choisis." % SOIN_POTION], [RELEVE, releves, "Relève un compagnon à terre avec %d PV." % PV_RELEVE]]:
-				liste.append({"nom": CatalogueObjets.nom(o[0]), "puissance": "", "cout": "× %d" % o[1], "aide": o[2],
-					"quoi": _choisir_allie.bind(o[0]), "actif": o[1] > 0 and not _allies_pour(o[0]).is_empty(), "couleur": Color.WHITE})
 	return liste.slice(0, LIGNES_LISTE)
 
 
 # Ceux qui peuvent recevoir cet objet : à terre pour la potion de relève, debout pour les autres.
 func _allies_pour(objet: String) -> Array[Combattant]:
 	return allies.filter(func(a): return a.est_vivant() == (objet != RELEVE))
-
-
-# Le texte de la touche Tab, dans l'aide.
-func _aide_objets() -> String:
-	return "Tab : potion (%d)" % potions if allies.size() == 1 else "Tab : objets"
 
 
 # Les dégâts à attendre (sans critique ni hasard) sur la cible visée.
@@ -1363,19 +1353,62 @@ func _menu_attaques(c: Combattant, type := "Arme") -> void:
 		bandeau.styliser(b, b.text == type)
 		b.modulate.a = 1.0 if b.text == type else 0.5
 	boutons = _cases_des_attaques(c, type)
-	bandeau.touches.text = "Z S : choisir · E : %s · A : retour\n%s%s" % ["utiliser" if type == "Objets" else "attaquer", _aide_objets(), " · Échap : fuir" if _peut_fuir() else ""]
+	bandeau.touches.text = "Z S : choisir · E : attaquer · A : retour\nTab : objets%s" % (" · Échap : fuir" if _peut_fuir() else "")
 	_focus(0)
 
 
-# Tab : les objets (pour l'instant la potion de soin du sac).
+# Tab : ouvre les OBJETS (#42, #44, #48) ; Tab encore (ou A) : les referme et revient où on était.
+#   À gauche les potions (grisées quand il n'y en a plus), au milieu celui qui la reçoit, à droite les détails.
 func _objets() -> void:
-	if allies.size() > 1:                                  # À deux : la liste des objets, puis à qui le donner.
-		_menu_attaques(combattant_menu, "Objets")
+	if type_ouvert == "Objets":                            # Déjà ouverts : on referme.
+		Sons.jouer_effet("menu_retour")
+		retour_menu.call()
 		return
-	if potions <= 0:
-		bandeau.montrer_detail("Objets", "Plus de potion dans le sac.")
+	var c := combattant_menu
+	var retour := _menu_principal.bind(c) if type_ouvert == "" else _menu_attaques.bind(c, type_ouvert)   # (Le losange, ou la liste d'attaques.)
+	_vider_menu()
+	type_ouvert = "Objets"
+	fuite_demandee = false
+	retour_menu = retour
+	for id in ([POTION] if allies.size() == 1 else [POTION, RELEVE]):   # (Seul, personne à relever.)
+		var reste: int = releves if id == RELEVE else potions
+		var b := bandeau.case_objet(boutons.size(), CatalogueObjets.nom(id), CatalogueObjets.icone(id), reste)
+		b.disabled = reste <= 0 or _allies_pour(id).is_empty()
+		b.set_meta("objet", id)
+		b.set_meta("aide", CatalogueObjets.fiche(id)["description"] if reste > 0 else "Tu n'en as plus.")
+		_brancher(b, _utiliser_objet.bind(id), boutons.size())
+		boutons.append(b)
+	_focus(0)
+
+
+# L'objet choisi : qui peut le recevoir ? (Celui qui joue d'abord ; on garde la même personne d'un objet à l'autre si possible.)
+func _choisir_receveur() -> void:
+	var avant: Combattant = cibles[cible] if cible < cibles.size() else combattant_menu
+	cibles = _allies_pour(boutons[choix].get_meta("objet"))
+	cible = maxi(0, cibles.find(avant))
+	_montrer_receveur()
+
+
+# Au milieu : le nom de celui qui reçoit l'objet, sa vie avec ce qu'il gagne, ses PM. Sa fiche s'allume, avec la flèche au-dessus de lui.
+func _montrer_receveur() -> void:
+	_arreter_visee()                                       # (La flèche et la fiche d'avant s'éteignent.)
+	bandeau.vider_cases("receveur")
+	var b := boutons[choix]
+	bandeau.touches.text = "A ou Tab : retour" if b.disabled else "Z S : choisir · E : utiliser\nA ou Tab : retour"
+	if cibles.is_empty():                                  # La potion de relève, quand tout le monde est debout.
+		bandeau.montrer_receveur("Personne à relever", "")
 		return
-	action_choisie.emit({"type": "objet"})
+	var c := cibles[cible]
+	var gain := 0 if b.disabled else mini(PV_RELEVE if b.get_meta("objet") == RELEVE else SOIN_POTION, c.pv_max - c.pv)
+	bandeau.montrer_receveur(c.nom, "Q D : changer" if cibles.size() > 1 else "", c, gain)
+	if allies.size() > 1:                                  # (Seul, pas besoin de montrer qui c'est.)
+		fiches[c].choisir(true)
+		_poser_curseur(c)
+
+
+# E : celui qui joue utilise l'objet, pour la personne montrée au milieu.
+func _utiliser_objet(id: String) -> void:
+	action_choisie.emit({"type": "objet", "objet": id, "cible": cibles[cible]})
 
 
 # Vrai si ce combat permet la fuite (pas contre un chef).
@@ -1412,17 +1445,6 @@ func _choisir_cible(c: Combattant, a: Attaque) -> void:
 	_commencer_visee(c)
 
 
-# À qui donner l'objet (un seul possible : tout de suite).
-func _choisir_allie(objet: String) -> void:
-	action_en_attente = {"type": "objet", "objet": objet}
-	cibles = _allies_pour(objet)
-	if cibles.size() == 1:
-		cible = 0
-		_valider_visee()
-		return
-	_commencer_visee(combattant_menu)
-
-
 # On choisit parmi « cibles » ; A revient à la liste d'où l'on vient.
 func _commencer_visee(c: Combattant) -> void:
 	cible = 0
@@ -1439,19 +1461,20 @@ func _afficher_visee() -> void:
 	for e in cibles:
 		visuels[e].self_modulate = Color.WHITE if e == visee_c or not visee else Color(0.5, 0.5, 0.55)
 		fiches[e].choisir(e == visee_c)                    # Sa fiche s'allume aussi.
-	if action_en_attente["type"] == "objet":               # Un objet, pour un allié.
-		_message("%s pour %s (%d / %d PV)" % [CatalogueObjets.nom(action_en_attente["objet"]), visee_c.nom, visee_c.pv, visee_c.pv_max])
-		bandeau.dire(bandeau.message.text, "◀ ▶ : changer · E ou clic : donner · A : retour")
-	else:
-		var a: Attaque = action_en_attente["attaque"]
-		var mult := Elements.multiplicateur(a.element, visee_c.element)
-		var prevus := degats_prevus(combattant_menu, a, visee_c)
-		if strategie and mult != 1.0 and not Bestiaire.connait(visee_c.id, a.element):   # Pas encore essayé : on ne dévoile rien.
-			prevus = maxi(1, roundi(prevus / mult))
-			mult = 1.0
-		var indice := "   (%s)" % Elements.texte_efficacite(mult) if mult != 1.0 else ""
-		_message("%s sur %s : environ %d dégâts%s" % [a.nom, visee_c.nom, prevus, indice])
-		bandeau.dire(bandeau.message.text, "◀ ▶ : changer de cible · E ou clic : frapper · A : retour")
+	var a: Attaque = action_en_attente["attaque"]
+	var mult := Elements.multiplicateur(a.element, visee_c.element)
+	var prevus := degats_prevus(combattant_menu, a, visee_c)
+	if strategie and mult != 1.0 and not Bestiaire.connait(visee_c.id, a.element):   # Pas encore essayé : on ne dévoile rien.
+		prevus = maxi(1, roundi(prevus / mult))
+		mult = 1.0
+	var indice := "   (%s)" % Elements.texte_efficacite(mult) if mult != 1.0 else ""
+	_message("%s sur %s : environ %d dégâts%s" % [a.nom, visee_c.nom, prevus, indice])
+	bandeau.dire(bandeau.message.text, "◀ ▶ : changer de cible · E ou clic : frapper · A : retour")
+	_poser_curseur(visee_c)
+
+
+# La flèche ▼ au-dessus d'un combattant.
+func _poser_curseur(visee_c: Combattant) -> void:
 	var v: CombattantVisuel = visuels[visee_c]
 	curseur.visible = true
 	curseur.position = v.place + Vector2(-6, -v.hauteur() - 24)   # Juste au-dessus de sa tête...
@@ -1496,6 +1519,8 @@ func _focus(i: int) -> void:
 		bandeau.styliser(boutons[k], k == choix)
 	if type_ouvert == "" and type_montre != boutons[choix].text:
 		_cases_des_attaques(combattant_menu, boutons[choix].text)
+	if type_ouvert == "Objets":                            # Un objet : qui le reçoit, au milieu.
+		_choisir_receveur()
 	bandeau.montrer_detail(boutons[choix].text, boutons[choix].get_meta("aide", ""))
 
 
@@ -1512,6 +1537,8 @@ func _valider_case() -> void:
 
 # Enlève toutes les cases (le message du combat reprend la place).
 func _vider_menu() -> void:
+	if type_ouvert == "Objets":                            # Les objets se ferment : plus de flèche ni de fiche allumée.
+		_arreter_visee()
 	boutons = []
 	type_montre = ""
 	if bandeau:
@@ -1530,6 +1557,12 @@ func _input(event: InputEvent) -> void:
 	if visee:
 		_touches_visee(event)
 		return
+	if type_ouvert == "Objets" and not boutons.is_empty() and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var sous := _ennemi_sous(event.position)           # Objets ouverts : un clic sur le héros ou Lysa choisit qui reçoit la potion.
+		if sous >= 0:
+			cible = sous
+			_montrer_receveur()
+		return
 	if boutons.is_empty() or event is InputEventMouse:     # (La souris est gérée par les cases elles-mêmes.)
 		return
 	if not (event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion) or not event.is_pressed():
@@ -1547,6 +1580,14 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			Sons.jouer_effet("menu_deplacer")
 			_focus(posmod(choix + pas, boutons.size()))
+			return
+		var cote := int(event.is_action_pressed("droite")) - int(event.is_action_pressed("gauche"))
+		if type_ouvert == "Objets" and cote != 0:          # Objets : Q et D changent celui qui reçoit la potion.
+			get_viewport().set_input_as_handled()
+			if cibles.size() > 1:
+				Sons.jouer_effet("menu_deplacer")
+				cible = posmod(cible + cote, cibles.size())
+				_montrer_receveur()
 			return
 	for i in CASES_LOSANGE.size():                         # Dans le losange : Z, Q, S, D choisissent directement une case.
 		if type_ouvert == "" and event.is_action_pressed(CASES_LOSANGE[i][1]) and i < boutons.size():
@@ -1608,7 +1649,7 @@ func _valider_visee() -> void:
 	action_choisie.emit(action)
 
 
-# L'index (dans "cibles") de l'ennemi sous ce point de l'écran, ou -1.
+# L'index (dans "cibles") du combattant sous ce point de l'écran, ou -1.
 func _ennemi_sous(point: Vector2) -> int:
 	var p := point                                         # (Les événements arrivent déjà en pixels du jeu, 640 × 360.)
 	for i in cibles.size():
