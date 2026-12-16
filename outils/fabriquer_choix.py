@@ -1992,7 +1992,7 @@ EN_PREPARATION = ["Sac : les icônes de la Défense, de l'Armure et de l'Esprit"
 
 # Les pages rangées par thème (14/12 : « le site des choix doit être mieux organisé »). Une page oubliée ici va dans « Autres ».
 THEMES = [
-    ("🌐 Les sites", ("route_v3", "route_v2", "route")),
+    ("🌐 Les sites", ("atelier", "route_v3", "route_v2", "route")),
     ("⚔️ Combat et ennemis", ("objets_combat", "combat_v4", "combat_v3", "combat_v2", "ennemis", "combat_ecran", "combat_fond", "combat")),
     ("🎒 Menus et écrans", ("menus_style3", "sac_icones", "sac_force", "menus_style2", "sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
     ("🏘️ Monde et villages", ("tas_caisses", "valcreux_plan", "ponts", "place_village", "villages", "dormir")),
@@ -2016,7 +2016,8 @@ def pages() -> list:
     import choix_maquettes_1412b                                         # La 2e série du 14/12 (combat, points de force, menus, plan du village, ponts).
     import choix_maquettes_1512                                          # La 3e série, 15/12 (combat, fenêtre du Système, icônes du sac).
     import choix_route_1412                                              # La route du jeu (14/12, 3 maquettes à essayer).
-    liste = choix_route_1412.pages() + choix_maquettes_1512.pages() + choix_maquettes_1412b.pages() + choix_maquettes_1412.pages() + _pages_brut()
+    import choix_atelier_1612                                            # L'atelier du jeu (16/12, 3 maquettes à essayer).
+    liste = choix_atelier_1612.pages() + choix_route_1412.pages() + choix_maquettes_1512.pages() + choix_maquettes_1412b.pages() + choix_maquettes_1412.pages() + _pages_brut()
     for p in liste:
         if p["id"] in CHOISIS_10_12 and p.get("choisir"):
             lettres, phrase = CHOISIS_10_12[p["id"]]
@@ -2307,6 +2308,8 @@ def fabriquer() -> None:
     import choix_maquettes_1512
     choix_maquettes_1412.images()                                        # Les photos du jeu pour les maquettes du 14/12.
     choix_maquettes_1512.images()                                        # Les boucliers et la fenêtre du Système (3e série).
+    import choix_atelier_1612
+    choix_atelier_1612.images()                                          # Les personnages et monstres de l'atelier.
     choix_maquettes_1412b.images()                                       # Les plans du village et les ponts (2e série).
     (IMAGES / "combats").mkdir(exist_ok=True)
     for f in (RACINE / "captures" / "combats").glob("*.png"):   # Les vraies captures des combats (outils/captures/combats.tscn).

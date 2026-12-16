@@ -1,5 +1,6 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **16/12 12 h 25** : **L'atelier du jeu (étape 2)** : 3 maquettes à essayer en ligne (A liste et fiche, B cartes, C arène : idée de Claude), attend le choix d'Issouf. Données réelles : `outils/odyssey_donnees/atelier.json` ; page : `outils/atelier_maquette.js/.css` (Gemini), `outils/choix_atelier_1612.py`. Gemini : 97 % de sa semaine (remise à zéro le lundi 21/12), lui donner la 1re version de tout ce qui est délimité. Claude : Issouf annonce 35 % de la semaine.
 - **16/12 12 h 07** : ✅ **Combat à deux avec Lysa** : Lysa se bat à côté du héros (bac à sable compagnons) : tu choisis ses actions, son arc, sa Spéciale qui touche tous les ennemis ; grande fiche pour celui qui joue ; faiblesses à découvrir, garde à briser, gros coup annoncé ; potion de relève
   **Ensuite** : étape 1 = objets en combat (#42), dès le choix d'Issouf ; étape 2 = L'atelier du jeu (décidé : page Histoire du site Odyssey, Atelier en haut, résumé replié en bas, commencer par Personnages + attaques ; maquettes d'abord). Gemini au maximum ; son suivi est maintenant un tableau de bord (outils/gemini_tableau.py). Attend Issouf : #42 ; essayer le combat à deux ; vérifier #39, #41, #31, #23, #14, #18 ; les 6 rêves ; la liste des versions
 
