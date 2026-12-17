@@ -1994,6 +1994,7 @@ demarrer();                                                                 // C
 .liste-cherche{display:block;width:100%;max-width:320px;box-sizing:border-box;margin-bottom:6px;padding:7px 10px;background:#1d1a14;color:#eadfc8;border:1px solid #5a4a2a;border-radius:6px;font-size:15px;min-height:36px;font-family:inherit} /* Champ de recherche sombre et lisible sur mobile. */
 .liste-cherche::placeholder{color:#a89878}                                /* Couleur douce pour le texte indicatif. */
 .liste-cherche:focus{outline:none;border-color:#f2cc73}                   /* Bordure or quand le champ est actif. */
+.liste-vide{display:none;font-size:13px;color:#a89878;margin:-2px 0 6px 2px} /* Petit texte affiché quand aucun résultat. */
 .liste-boutons{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle} /* Rangée souple de boutons. */
 .liste-bouton{background:#1d1a14;color:#eadfc8;border:1px solid #5a4a2a;border-radius:6px;padding:7px 12px;font-size:14px;min-height:36px;line-height:1.2;cursor:pointer;font-family:inherit} /* Bouton sombre tactile. */
 .liste-bouton:hover:not(:disabled){border-color:#f2cc73}                  /* Survol discret en or. */
@@ -2004,22 +2005,61 @@ demarrer();                                                                 // C
 (() => {                                                                  // Isole le script pour éviter tout conflit.
   const norm = t => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); // Enlève accents et majuscules.
   function monterRecherche(select) {                                      // Ajoute un champ de recherche au-dessus du select.
+    const tailleInit = select.getAttribute("size");                       // Mémorise l'attribut size d'origine du select.
     const champ = document.createElement("input");                        // Crée le champ texte.
     champ.type = "search";                                                // Type recherche avec croix d'effacement.
     champ.className = "liste-cherche";                                    // Applique le style sombre.
     champ.placeholder = "🔍 Chercher…";                                   // Texte indicatif demandé.
     champ.setAttribute("aria-label", "Chercher dans la liste");           // Libellé pour l'accessibilité.
-    const filtrer = () => {                                               // Fonction qui filtre les options.
+    const vide = document.createElement("div");                           // Crée le message d'absence de résultat.
+    vide.className = "liste-vide";                                        // Applique le style discret sous le champ.
+    vide.textContent = "Aucun résultat";                                  // Texte affiché quand aucune option ne correspond.
+    let premiere = null;                                                  // Mémorise la première option trouvée.
+    const restaurerTaille = () => {                                       // Remet le select à sa taille d'avant.
+      if (tailleInit === null) select.removeAttribute("size");            // Supprime size s'il n'était pas défini.
+      else select.setAttribute("size", tailleInit);                       // Sinon remet l'attribut size d'origine.
+    };                                                                    // Fin de restaurerTaille.
+    const filtrer = () => {                                               // Fonction qui filtre et ouvre ou ferme la liste.
       const q = norm(champ.value.trim());                                 // Texte cherché normalisé.
+      let gardees = 0;                                                    // Compte les options gardées.
+      premiere = null;                                                    // Réinitialise la première option trouvée.
       for (const opt of select.options) {                                 // Parcourt chaque option du select.
-        const garder = !q || opt.selected || opt.value === "" || norm(opt.textContent).includes(q); // Garde si vide, choisie ou correspondante.
+        const garder = !q || (opt.value !== "" && norm(opt.textContent).includes(q)); // Garde tout si vide, sinon seulement les correspondances.
         opt.hidden = !garder;                                             // Cache l'option via l'attribut hidden.
         opt.style.display = garder ? "" : "none";                         // Cache aussi via CSS pour compatibilité.
+        if (q && garder) {                                                // Si on cherche et que l'option correspond.
+          gardees += 1;                                                   // Incrémente le compteur d'options gardées.
+          if (!premiere && !opt.disabled) premiere = opt;                 // Retient la première option active trouvée.
+        }                                                                 // Fin du comptage.
       }                                                                   // Fin de boucle sur les options.
+      if (q && gardees > 0) {                                             // Si la recherche donne au moins un résultat.
+        select.size = Math.min(8, Math.max(2, gardees));                  // Ouvre la liste entre 2 et 8 lignes visibles.
+        vide.style.display = "none";                                      // Cache le message aucun résultat.
+      } else {                                                            // Si le champ est vide ou sans résultat.
+        restaurerTaille();                                                // Referme la liste à sa taille d'origine.
+        vide.style.display = q ? "block" : "none";                        // Affiche « Aucun résultat » seulement si q est non vide.
+      }                                                                   // Fin de mise à jour de l'affichage.
     };                                                                    // Fin de filtrer.
-    champ.addEventListener("input", filtrer);                             // Filtre à chaque frappe au clavier.
-    select.addEventListener("change", filtrer);                           // Garde l'option choisie visible si elle change.
+    const fermer = () => {                                                // Vide le champ et referme la liste après un choix.
+      if (!champ.value) return;                                           // Ne fait rien si le champ est déjà vide.
+      champ.value = "";                                                   // Vide le champ de recherche.
+      filtrer();                                                          // Referme la liste et réaffiche toutes les options.
+    };                                                                    // Fin de fermer.
+    champ.addEventListener("input", filtrer);                             // Filtre et ouvre la liste à chaque frappe.
+    champ.addEventListener("keydown", e => {                              // Gère la touche Entrée dans le champ.
+      if (e.key !== "Enter" || !champ.value.trim() || !premiere) return;  // Ignore si pas Entrée, champ vide ou aucun résultat.
+      e.preventDefault();                                                 // Empêche la soumission d'un formulaire parent.
+      if (select.multiple) premiere.selected = true;                      // Ajoute la sélection sans effacer les autres si multiple.
+      else select.value = premiere.value;                                 // Sinon choisit la première option trouvée.
+      select.dispatchEvent(new Event("change", {bubbles: true}));         // Prévient la page du choix effectué.
+      fermer();                                                           // Referme la liste et vide le champ.
+    });                                                                   // Fin du keydown.
+    select.addEventListener("change", fermer);                            // Referme la liste quand une option est choisie.
+    select.addEventListener("click", e => {                               // Referme aussi au clic même sur l'option déjà choisie.
+      if (e.target && e.target.tagName === "OPTION") fermer();            // Referme si un clic vise une option de la liste ouverte.
+    });                                                                   // Fin du click.
     select.parentNode.insertBefore(champ, select);                        // Place le champ juste au-dessus du select.
+    select.parentNode.insertBefore(vide, select);                         // Place le message juste sous le champ.
   }                                                                       // Fin de monterRecherche.
   function monterBoutons(select) {                                        // Remplace le select (2-3 options) par des boutons.
     select.classList.add("liste-cachee");                                 // Cache le select d'origine.
