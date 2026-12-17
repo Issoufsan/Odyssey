@@ -497,7 +497,7 @@ const HABITANTS := [
 		["Je viens prier pour ceux qui reposent ici. Que l'Aube les garde.", "Les plus vieilles tombes datent d'avant la Fêlure du ciel..."],
 		[]],
 	["aldric", "Maître Aldren", HorairesValcreux.ALDREN,
-		["Je vais voir le doyen. Ne fais pas de bêtises, compris ?", "Et ne t'approche pas de la lisière !"],
+		["J'ai à faire chez le doyen aujourd'hui. Ne fais pas de bêtises, compris ?", "Et ne t'approche pas de la lisière !"],
 		["Il est tard. À la maison, et vite."]],
 ]
 

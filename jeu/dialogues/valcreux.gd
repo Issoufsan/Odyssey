@@ -98,7 +98,7 @@ const PERSONNAGES := {
 					"reponse": ["C'est gentil... Mais Maître Aldren te cherchait, tu sais. Va le voir d'abord !"]},
 			]},
 		{"si": {"quete_etape": ["chapeau_lena", 1]},                             # Pendant qu'on cherche le chapeau.
-			"dire": ["Tu l'as trouvé ? ... Non ?", "Le vent l'a emporté vers le sud, du côté des champs. Il est rouge, avec un ruban !"]},
+			"dire": ["Tu l'as trouvé ? ... Non ?", "Le vent l'a emporté vers le potager de Maître Aldren, à l'ouest après le pont. Il est rouge, avec un ruban !"]},
 		{"si": {"meteo": "pluie", "pas_moment": ["soir", "nuit"]},
 			"dire": ["Il pleut... Mon chapeau va être tout mouillé, où qu'il soit."]},
 	],

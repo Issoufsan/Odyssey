@@ -427,7 +427,9 @@ func test_valcreux_et_quete_de_lena() -> void:
 	Emotes.apres_discussion("Léna")
 	egal(Quetes.etape("chapeau_lena"), 1, "La quête avance comme avant")
 	verifier(Dialogues.lancer(boite, lena), "Pendant la recherche : Léna a une réplique de jeu/dialogues/")
-	verifier("sud" in str(boite.repliques), "Elle rappelle où chercher : " + str(boite.repliques))
+	verifier("potager" in str(boite.repliques) and not ("sud" in str(boite.repliques)) and not ("champs" in str(boite.repliques)), "Elle rappelle où chercher (potager, ni sud ni champs) : " + str(boite.repliques))
+	var obj_chapeau: String = DonneesQuetes.QUETES["chapeau_lena"]["etapes"][1]["objectif"]
+	verifier("potager" in obj_chapeau and not ("sud" in obj_chapeau) and not ("champs" in obj_chapeau), "L'objectif de quête indique le potager (ni sud ni champs) : " + obj_chapeau)
 	boite.fermer()
 	Emotes.souvenir_vu("chapeau")
 	egal(Emotes.marqueur_de("Léna"), "rendre", "Après l'épouvantail : « ? » doré")

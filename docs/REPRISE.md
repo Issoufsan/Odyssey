@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **17/12 23 h 19** : ✅ **** : Chasse aux bugs (Gemini), zone Valcreux : #65 la quête du chapeau de Léna indique le potager de Maître Aldren (ouest) ; #66 Aldren ne dit plus « je vais voir le doyen » le soir
+  **Ensuite** : chasse aux bugs, zone suivante : Dialogues (Gemini) ; page « Ranger les bacs à sable » publiée, attend les choix d'Issouf
+
 - **17/12 23 h 14** : ✅ **Étapes à décider** : Site Odyssey, route du jeu : 4 boutons au-dessus de chaque version (Tout, 🎮 Jeu, 🌐 Sites, 🧰 Orga) qui gardent seulement les étapes de ce type ; le choix est gardé d'une visite à l'autre (codé par Gemini)
   **Ensuite** : étape 2 (nouvelle numérotation) Ranger les bacs à sable et étape 3 chasse aux bugs : en cours chez Gemini, en parallèle
 

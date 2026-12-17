@@ -34,7 +34,7 @@ const QUETES := {
 		"etapes": [
 			{"objectif": "Va voir Léna dans la grand-rue, à l'est de la place.",
 				"marqueurs": {"Léna": "mission"}},                        # Léna : « ! » doré.
-			{"objectif": "Cherche le chapeau rouge de Léna : le vent l'a emporté vers les champs, au sud.",
+			{"objectif": "Cherche le chapeau rouge de Léna : vers le potager de Maître Aldren, à l'ouest après le pont.",
 				"marqueurs": {"Léna": ""}},                               # Plus de marqueur : on cherche.
 			{"objectif": "Retourne voir Léna et dis-lui où est son chapeau.",
 				"marqueurs": {"Léna": "rendre"}},                         # Léna : « ? » doré.
