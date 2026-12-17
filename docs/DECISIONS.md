@@ -3,12 +3,12 @@
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
 - **17/12 (dans le chat) — races, éléments, règles (Issouf)** :
-  - **Races, noms simples** : Humains, Elfes (forêts), Nains (montagnes), Bêtes (à tête de loup, lion ou hyène) ; remplacent Sylvans, Korrish, Vargs.
-  - **Effet** : un avantage ET un défaut par race (les personnages ont déjà des attributs différents : la race doit apporter autre chose). Claude propose, Issouf modifie sur le site.
+  - **Peu de races, les plus classiques** : Humains, Elfes, Gobelins. Pas de Nains (les forgerons des montagnes sont des Humains). Les Bêtes (gens à tête de loup, lion ou hyène, clans du désert) gardent leur nom ; proposition de Claude : pas avant la v1 finie, à confirmer. Remplacent Sylvans, Korrish, Vargs.
+  - **Effet** : un avantage ET un défaut par race (les personnages ont déjà des attributs différents : la race doit apporter autre chose). Départ accepté, modifiable sur le site : Humains, +10 % d'XP mais aucun élément renforcé ; Elfes, sorts plus forts mais craignent le Feu ; Gobelins, rapides et plus forts en groupe, mais moins de vie ; Bêtes, frappent plus fort mais sorts plus faibles.
   - **Sept** : sa race est un mystère et une fausse piste : les gens la prennent pour une Elfe, mais sa fiche montre toujours « Inconnu ».
   - **Élément « Ténèbres » → « Ombre »** partout (fait).
   - **Toutes les règles du jeu modifiables sur une même page** du site (races, éléments, maîtrise, qualité, XP…), avec les personnages classés par race : étape juste après l'atelier, maquettes d'abord.
-  - À confirmer : gobelins, golems, guerriers, assassins d'un culte (proposition de Claude : race, famille de monstres et groupe sont trois choses séparées).
+  - **Trois cases séparées** : la RACE (les gens ; les gobelins en font partie), la FAMILLE (les monstres : golems, loups, gelées…), le GROUPE (guerriers, Guilde, culte d'assassins…).
 - **17/12 (dans le chat) — maîtrise des armes (Issouf), pour la v0.2, juste après le combat à trois** :
   - **3 niveaux** par arme : Débutant, Confirmé, Maître. On commence par l'épée et l'arc.
   - **Elle monte en se battant** avec l'arme. Quand c'est assez, le jeu le dit après le combat ; il faut ensuite aller voir le **maître de cette arme** (un maître différent par arme, à rencontrer) pour passer au niveau suivant.

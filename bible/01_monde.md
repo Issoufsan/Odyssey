@@ -209,7 +209,7 @@ Une attaque **forte** contre l'élément de la cible fait **×2** (« Super effi
 |---|---|
 | **Humains** | Les plus nombreux ; royaumes, Église de l'Aube, Guilde des Arpenteurs. |
 | **Elfes** | Peuple des forêts, à longue vie. |
-| **Nains** | Peuple des montagnes, forgerons et mineurs sous la roche. |
+| **Gobelins** | Petits et malins, ils parlent et vivent en bandes ; rapides, plus forts en groupe, mais fragiles. |
 | **Bêtes** | Peuple à tête de bête (loup, lion, hyène), nomade des déserts, organisé en clans. |
 
 ### Le Val d'Aube (Prologue & Chapitre 1)
