@@ -45,6 +45,7 @@ const HAUTEUR := 360.0
 # Les pieds de chacun (toujours au-dessus du bandeau du bas, BandeauCombat.HAUT) :
 const PLACEMENTS := {
 	"face_a_face": {"allies": [Vector2(180, 240), Vector2(100, 222), Vector2(96, 250)],
+		"a_trois": [Vector2(212, 240), Vector2(134, 220), Vector2(62, 246)],   # À trois : plus écartés, personne n'en cache un autre.
 		"ennemis": {1: [Vector2(470, 240)], 2: [Vector2(450, 226), Vector2(545, 250)], 3: [Vector2(425, 216), Vector2(505, 250), Vector2(585, 216)]},
 		"estrades": [[Vector2(150, 230), Vector2(110, 24)], [Vector2(500, 230), Vector2(130, 24)]]},
 	"groupe": {"allies": [Vector2(190, 232), Vector2(120, 202), Vector2(110, 250)],
@@ -71,6 +72,7 @@ const POTION := "potion_soin"                                 # L'objet du sac u
 const RELEVE := "potion_releve"                               # La potion qui relève un compagnon à terre.
 const PV_RELEVE := 20                                         # Les PV de celui qu'on relève (un cœur).
 const MULTIPLICATEUR_SONNE := 1.5                             # Garde brisée : il prend × 1,5 jusqu'à son tour.
+const PV_A_TROIS := 3.0                                      # À trois : × 3 (même calcul, même idée).
 const PV_A_DEUX := 2.0                                        # À deux, les ennemis de la carte ont × 2 PV (leurs fiches sont réglées pour un héros seul ; simulé le 16/12).
 const GARDE_NORMALE := 2                                      # Les boucliers d'un ennemi normal...
 const GARDE_CHEF := 3                                         # ... et d'un chef.
@@ -78,6 +80,7 @@ const TOURS_GROS_COUP := 3                                    # Un ennemi prépa
 const MULTIPLICATEUR_GROS_COUP := 2.0                         # ... deux fois plus puissant.
 const FLECHE := "res://assets/graphismes/lpc/armes/arc/fleche.png"   # La flèche de Lysa...
 const DECOUPE_FLECHE := Rect2(414, 218, 36, 8)                # ... et sa place dans la planche.
+const A_DISTANCE := ["arc", "magie"]                         # Ceux qui attaquent de leur place : Lysa (arc) et Sept (sorts).
 const VITESSE_FLECHE := 900.0                                 # Pixels par seconde.
 # Les effets qui font perdre des PV à chaque tour : durée, phrase quand on le reçoit, phrase à chaque tour, lueur, couleur du chiffre.
 const EFFETS_CONTINUS := {
@@ -133,6 +136,7 @@ var visee := false                     # Vrai pendant le choix de la cible.
 var cibles: Array[Combattant] = []     # Les cibles possibles.
 var cible := 0                         # La cible choisie.
 var action_en_attente := {}            # L'attaque choisie, en attente de sa cible.
+var deja_visees: Array[Combattant] = []   # Les cibles déjà choisies (Flèches jumelles : deux, une par une).
 var attend_continuer := false          # Vrai sur l'écran de victoire (on attend un appui).
 var actif: Combattant = null           # Le combattant dont c'est le tour.
 var placement := "face_a_face"         # « face_a_face » (toujours dans le jeu) ou « groupe » (essais ; voir PLACEMENTS).
@@ -164,7 +168,7 @@ static func lancer(monde: Monde, ids_ennemis: Array, opts := {}) -> String:
 	if not compagnons.is_empty():                          # À plusieurs : le chef agit en premier au 1er tour (le héros, si le chef n'est pas là).
 		var noms := equipe.map(func(c): return "" if c == heros_combat else c.nom)
 		equipe[maxi(0, noms.find(Equipe.chef))].chef = true
-	var fois_pv := 1.0 if compagnons.is_empty() else PV_A_DEUX   # À deux : des ennemis plus solides.
+	var fois_pv: float = [1.0, PV_A_DEUX, PV_A_TROIS][mini(compagnons.size(), 2)]   # À deux, à trois : des ennemis plus solides.
 	var liste_ids := ids_ennemis.slice(0, 3)               # 3 ennemis au plus.
 	var pv_depart: Array = opts.get("pv_ennemis", [])      # PV conservés d'un combat précédent (si déjà blessés).
 	var adversaires: Array[Combattant] = []                # Ennemis réellement présents au début du combat.
@@ -273,7 +277,8 @@ static func placement_auto() -> String:
 
 # Les pieds des alliés pour le placement choisi.
 func places_allies() -> Array:
-	return PLACEMENTS[placement]["allies"]
+	var p: Dictionary = PLACEMENTS[placement]
+	return p.get("a_trois", p["allies"]) if allies.size() > 2 else p["allies"]
 
 
 # Le message du réveil après une défaite (entraînement ou vrai combat, avec les pièces perdues).
@@ -828,8 +833,11 @@ func _executer(c: Combattant, action: Dictionary) -> String:
 			if a.cout_pm > 0:                              # Un sort : il coûte des PM.
 				c.pm = maxi(0, c.pm - a.cout_pm)
 				fiches[c].definir_pm(c.pm)
+			var plusieurs: Array = action.get("cibles", [])   # (Flèches jumelles : les ennemis choisis.)
 			if a.a_tous:
-				await _attaquer_tous(c, a)
+				await _attaquer_plusieurs(c, a, ennemis if c.est_allie else allies)
+			elif plusieurs.size() > 1:
+				await _attaquer_plusieurs(c, a, plusieurs)
 			else:
 				await _attaquer(c, a, action["cible"])
 		"preparer":                                        # Un ennemi annonce son gros coup.
@@ -899,7 +907,7 @@ func _attaquer(c: Combattant, attaque: Attaque, visee_cible: Combattant) -> void
 	else:                                                  # Le tour d'un ennemi est annoncé : « Le loup attaque ! »
 		await _dire("%s attaque !" % nom_avec_article(c), 0.6)
 		_message("%s : %s !" % [nom_avec_article(c), attaque.nom])
-	if c.arme == "arc":                                    # À l'arc : il tire de sa place, la flèche vole jusqu'à la cible.
+	if c.arme in A_DISTANCE:                               # De loin : il tire (ou lance son sort) de sa place.
 		await _tirer(v, [vc], attaque)
 		coup_porte.emit(c, visee_cible)
 		await _encaisser(visee_cible, calculer_degats(c, visee_cible, attaque), attaque)
@@ -929,9 +937,9 @@ func _attaquer(c: Combattant, attaque: Attaque, visee_cible: Combattant) -> void
 	await _attendre(0.25)
 
 
-# Une attaque qui touche TOUS les ennemis debout (la pluie de flèches de Lysa) : chacun encaisse à son tour.
-func _attaquer_tous(c: Combattant, attaque: Attaque) -> void:
-	var touches := (ennemis if c.est_allie else allies).filter(func(x): return x.est_vivant())
+# Une attaque qui touche PLUSIEURS ennemis debout (tous, ou ceux qu'on a choisis) : chacun encaisse à son tour.
+func _attaquer_plusieurs(c: Combattant, attaque: Attaque, sur: Array) -> void:
+	var touches := sur.filter(func(x): return x.est_vivant())
 	_message("%s : %s !" % [c.nom, attaque.nom])
 	await _tirer(visuels[c], touches.map(func(x): return visuels[x]), attaque)
 	for x in touches:
@@ -950,13 +958,14 @@ func _tirer(v: CombattantVisuel, vers: Array, attaque: Attaque) -> void:
 	var plus_long := 0.0                                   # On attend la flèche la plus lointaine.
 	for vc in vers:
 		var f := Sprite2D.new()
-		f.texture = load(FLECHE)
-		f.region_enabled = true
+		var sort: bool = v.donnees.arme == "magie"         # Un sort : l'icône de son élément vole à la place de la flèche.
+		f.texture = load(Elements.ICONE.get(attaque.element, Elements.ICONE[Elements.NEUTRE]) if sort else FLECHE)
+		f.region_enabled = not sort
 		f.region_rect = DECOUPE_FLECHE
-		f.scale = Vector2.ONE * CombattantVisuel.ECHELLE_HEROS
+		f.scale = Vector2.ONE * (1.0 if sort else CombattantVisuel.ECHELLE_HEROS)
 		f.z_index = v.z_index + 1                          # (Devant Lysa, mais derrière le héros : pas sur son visage.)
 		f.position = v.position + Vector2(30, -64)         # Elle part de l'arc...
-		if attaque.element == Elements.FEU:                # ... avec une flamme à la pointe.
+		if attaque.element == Elements.FEU and not sort:   # ... avec une flamme à la pointe.
 			var flamme := Sprite2D.new()
 			flamme.texture = load(Elements.ICONE[Elements.FEU])
 			flamme.scale = Vector2.ONE * 0.4
@@ -1385,6 +1394,7 @@ func _choisir_cible(c: Combattant, a: Attaque) -> void:
 	action_en_attente = {"type": "attaque", "attaque": a}
 	cibles = vivants
 	cibles.sort_custom(func(x, y): return visuels[x].place.x < visuels[y].place.x)   # De gauche à droite, comme à l'écran.
+	deja_visees.clear()
 	_commencer_visee(c)
 
 
@@ -1402,8 +1412,9 @@ func _commencer_visee(c: Combattant) -> void:
 func _afficher_visee() -> void:
 	var visee_c: Combattant = cibles[cible]
 	for e in cibles:
-		visuels[e].self_modulate = Color.WHITE if e == visee_c or not visee else Color(0.5, 0.5, 0.55)
-		fiches[e].choisir(e == visee_c)                    # Sa fiche s'allume aussi.
+		var retenue: bool = e == visee_c or e in deja_visees   # (Une cible déjà choisie reste claire elle aussi.)
+		visuels[e].self_modulate = Color.WHITE if retenue or not visee else Color(0.5, 0.5, 0.55)
+		fiches[e].choisir(retenue)                         # Sa fiche s'allume aussi.
 	var a: Attaque = action_en_attente["attaque"]
 	var mult := Elements.multiplicateur(a.element, visee_c.element)
 	var prevus := degats_prevus(combattant_menu, a, visee_c)
@@ -1411,9 +1422,17 @@ func _afficher_visee() -> void:
 		prevus = maxi(1, roundi(prevus / mult))
 		mult = 1.0
 	var indice := "   (%s)" % Elements.texte_efficacite(mult) if mult != 1.0 else ""
-	_message("%s sur %s : environ %d dégâts%s" % [a.nom, visee_c.nom, prevus, indice])
-	bandeau.dire(bandeau.message.text, "◀ ▶ : changer de cible · E ou clic : frapper · A : retour")
+	var combien := _cibles_a_choisir(a)
+	var rang := " (cible %d sur %d)" % [deja_visees.size() + 1, combien] if combien > 1 else ""
+	_message("%s%s sur %s : environ %d dégâts%s" % [a.nom, rang, visee_c.nom, prevus, indice])
+	var derniere := deja_visees.size() + 1 >= combien      # Vrai : E fait partir l'attaque.
+	bandeau.dire(bandeau.message.text, "◀ ▶ : changer de cible · E ou clic : %s · A : %s" % ["frapper" if derniere else "choisir", "retour" if deja_visees.is_empty() else "cible d'avant"])
 	_poser_curseur(visee_c)
+
+
+# Combien de cibles choisir pour cette attaque (jamais plus que d'ennemis debout).
+func _cibles_a_choisir(a: Attaque) -> int:
+	return mini(a.cibles, deja_visees.size() + cibles.size())
 
 
 # La flèche ▼ au-dessus d'un combattant.
@@ -1571,8 +1590,15 @@ func _touches_visee(event: InputEvent) -> void:
 	elif event.is_action_pressed("interagir"):
 		_valider_visee()
 	elif _retour_appuye(event):
-		_arreter_visee()
-		retour_menu.call()
+		if deja_visees.is_empty():
+			_arreter_visee()
+			retour_menu.call()
+		else:                                              # Une cible déjà choisie : on revient dessus.
+			var derniere: Combattant = deja_visees.pop_back()
+			cibles.append(derniere)
+			cibles.sort_custom(func(x, y): return visuels[x].place.x < visuels[y].place.x)
+			cible = cibles.find(derniere)
+			_afficher_visee()
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -1586,9 +1612,18 @@ func _retour_appuye(event: InputEvent) -> bool:
 # La cible est choisie : l'attaque part.
 func _valider_visee() -> void:
 	var visee_c: Combattant = cibles[cible]
+	var combien := _cibles_a_choisir(action_en_attente["attaque"])
+	deja_visees.append(visee_c)
+	if deja_visees.size() < combien:                       # Il en manque : on choisit la suivante, parmi les autres.
+		cibles.erase(visee_c)
+		cible = mini(cible, cibles.size() - 1)
+		_afficher_visee()
+		return
 	_arreter_visee()
 	var action := action_en_attente.duplicate()
-	action["cible"] = visee_c
+	action["cible"] = deja_visees[0]
+	action["cibles"] = deja_visees.duplicate()             # (Toutes, dans l'ordre choisi.)
+	deja_visees.clear()
 	action_choisie.emit(action)
 
 

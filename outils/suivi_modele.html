@@ -176,8 +176,12 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 .rond.ici{background:var(--or);color:#120f1a}.rond.ok{box-shadow:0 0 0 3px var(--vert)}   /* Anneau vert = accord donné. */
 .rt .corps{display:flex;flex-direction:column;gap:12px}
 .conseil{background:var(--case);border:1px dashed var(--or);border-radius:8px;padding:8px 12px}.conseil>span{flex:1 1 220px}
-.barre-route{position:sticky;bottom:8px;z-index:5;margin-top:16px;background:#0d0b13;border:2px solid var(--or);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}   /* Toujours visible : la prochaine séance et l'envoi. */
-.barre-route summary{cursor:pointer;min-height:32px;font-size:14px}.barre-route ul{margin:0;padding-left:18px;max-height:130px;overflow:auto;font-size:14px;color:var(--doux)}
+.barre-route{position:sticky;bottom:8px;z-index:5;margin-top:16px;background:#0d0b13;border:2px solid var(--or);border-radius:10px;padding:8px 14px;display:flex;flex-direction:column;gap:8px}   /* Toujours visible : barre compacte en bas. */
+.barre-route-haut{display:flex;flex-wrap:wrap;align-items:center;gap:8px}   /* Une ligne à 1100 px, deux au plus à 390 px. */
+.barre-route-resume{flex:1 1 200px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}   /* Résumé tronqué proprement sur une ligne. */
+.barre-route-haut .bouton{min-height:44px}   /* Boutons Envoyer et Détails accessibles au doigt. */
+.barre-route-details{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--bord);padding-top:8px}   /* Zone dépliée sous la ligne compacte. */
+.barre-route ul{margin:0;padding-left:18px;max-height:30vh;overflow:auto;font-size:14px;color:var(--doux)}   /* Liste des changements avec défilement. */
 .ou-claude{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px;max-width:1100px}   /* « Où en est Claude ». */
 .ou-claude>div{background:var(--case);border:1px solid var(--bord);border-radius:10px;padding:12px 16px}.ou-claude small{display:block;color:var(--doux);font-size:13px}
 @container(max-width:640px){.tableau{grid-template-columns:minmax(0,1fr)}.lieu{width:118px}}

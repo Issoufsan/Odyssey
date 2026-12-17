@@ -2,6 +2,11 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **17/12 — combat à trois, réglages choisis par Claude (à ajuster après l'essai d'Issouf)** : ennemis × 3 PV à trois (simulé : aussi long qu'à deux) ; Sept lance ses sorts de sa place, Jin court frapper avec ses poings, tous deux sans arme ; leurs chiffres et attaques sont ceux de l'atelier ; Sept a 38 PV et Jin 56, en combat comme sur la carte.
+- **17/12 (15 h, site Odyssey) — notes d'Issouf** :
+  - **Lysa : élément Feu** dans l'atelier et en combat (c'est celui qu'elle montre ; la lumière et l'eau restent secrètes dans le jeu).
+  - **Rien n'est caché à Issouf sur le site Odyssey** : c'est son outil de développement. Les secrets de l'histoire s'écrivent dans la fiche du personnage ; on ne les cache que dans le jeu et aux testeurs.
+  - **Idée « Étapes à décider : séparer jeu et site »** : choisie, devient l'étape 19 (accord pour commencer pas encore donné).
 - **17/12 (site des choix) — quatre réponses d'Issouf** :
   - **Qui fait quoi** : A, le tableau par sujet. **La route de l'histoire** : A, la route qui se divise. « Gemini doit tout faire » : il code les deux pages, Claude vérifie ; accord donné.
   - **Les Nains** : B, petits et barbus (environ 75 % de la hauteur d'un humain, grande barbe, habits simples). À faire dans le jeu quand le premier Nain arrivera.

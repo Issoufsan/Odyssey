@@ -15,6 +15,7 @@ var chance_effet := 0              # Chance de poser l'effet, en %.
 var description := ""              # Une phrase d'aide affichée dans le menu.
 var brise_garde := 0               # Combat à deux : boucliers de garde retirés, même sans toucher la faiblesse (Flèche perçante : 1).
 var a_tous := false                # Vrai : elle touche tous les ennemis debout à la fois.
+var cibles := 1                    # Combien d'ennemis on choisit, un par un (Flèches jumelles : 2).
 var speciale := false              # Vrai : elle va dans la case « Spéciale » du losange.
 var cout_pm := 0                   # Les PM qu'elle coûte (0 = gratuite ; les sorts du héros : 4, voir progression.gd).
 

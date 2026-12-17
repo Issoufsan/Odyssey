@@ -152,7 +152,7 @@
       "utilisee_par": [
         "lysa"
       ],
-      "source": "jeu/combat/donnees_compagnons.gd:19"
+      "source": "jeu/combat/donnees_compagnons.gd:21"
     },
     {
       "cle": "fleche_percante",
@@ -171,7 +171,7 @@
       "utilisee_par": [
         "lysa"
       ],
-      "source": "jeu/combat/donnees_compagnons.gd:29"
+      "source": "jeu/combat/donnees_compagnons.gd:30"
     },
     {
       "cle": "fleche_de_feu",
@@ -190,7 +190,7 @@
       "utilisee_par": [
         "lysa"
       ],
-      "source": "jeu/combat/donnees_compagnons.gd:39"
+      "source": "jeu/combat/donnees_compagnons.gd:40"
     },
     {
       "cle": "pluie_de_feu",
@@ -209,7 +209,7 @@
       "utilisee_par": [
         "lysa"
       ],
-      "source": "jeu/combat/donnees_compagnons.gd:48"
+      "source": "jeu/combat/donnees_compagnons.gd:69"
     },
     {
       "cle": "bond_visqueux",
@@ -589,8 +589,7 @@
       "utilisee_par": [
         "sept"
       ],
-      "source": "proposé par Claude",
-      "propose": true
+      "source": "jeu/combat/donnees_compagnons.gd:95"
     },
     {
       "cle": "epines_nouees",
@@ -609,8 +608,7 @@
       "utilisee_par": [
         "sept"
       ],
-      "source": "proposé par Claude",
-      "propose": true
+      "source": "jeu/combat/donnees_compagnons.gd:104"
     },
     {
       "cle": "eveil_du_sanctuaire",
@@ -629,8 +627,7 @@
       "utilisee_par": [
         "sept"
       ],
-      "source": "proposé par Claude",
-      "propose": true
+      "source": "jeu/combat/donnees_compagnons.gd:115"
     },
     {
       "cle": "coup_de_poing_sec",
@@ -649,8 +646,7 @@
       "utilisee_par": [
         "jin"
       ],
-      "source": "proposé par Claude",
-      "propose": true
+      "source": "jeu/combat/donnees_compagnons.gd:141"
     },
     {
       "cle": "charge_ardente",
@@ -669,8 +665,7 @@
       "utilisee_par": [
         "jin"
       ],
-      "source": "proposé par Claude",
-      "propose": true
+      "source": "jeu/combat/donnees_compagnons.gd:150"
     },
     {
       "cle": "fureur_du_routard",
@@ -689,8 +684,7 @@
       "utilisee_par": [
         "jin"
       ],
-      "source": "proposé par Claude",
-      "propose": true
+      "source": "jeu/combat/donnees_compagnons.gd:161"
     },
     {
       "cle": "fleche_vive",
@@ -825,7 +819,8 @@
       "critique": 8,
       "utilisee_par": [
         "lysa"
-      ]
+      ],
+      "source": "jeu/combat/donnees_compagnons.gd:49"
     },
     {
       "a_tous": false,
@@ -840,7 +835,8 @@
       "critique": 8,
       "utilisee_par": [
         "lysa"
-      ]
+      ],
+      "source": "jeu/combat/donnees_compagnons.gd:59"
     },
     {
       "cle": "morsure_fievreuse",
@@ -1198,7 +1194,7 @@
       "famille": "",
       "clan": "",
       "role": "Éclaireuse d'élite (Compagne discrète)",
-      "histoire": "Éclaireuse redoutable, agile et vive d'esprit, rencontrée uniquement à Hautegarde lors de la mission « Puits aux Rats ». En équipe, elle assure un tir d'appui à distance avec ses propres attaques et ne parle jamais de son passé.",
+      "histoire": "Éclaireuse redoutable, agile et vive d'esprit, rencontrée uniquement à Hautegarde lors de la mission « Puits aux Rats ». En équipe, elle assure un tir d'appui à distance avec ses propres attaques et ne parle jamais de son passé.\n\nSecret (on ne le sait pas quand on la rencontre) : l'arc n'est pas son arme principale, et elle cache ses éléments, car on pourrait la reconnaître : elle était assez proche du méchant (à développer par Issouf). Elle maîtrise la lumière et l'eau, et un peu le feu. Une vraie prodige, plutôt connue par l'Église.\n\nIdée de Claude pour ses niveaux de maîtrise (à confirmer) : feu = débutante, eau = confirmée, lumière = prodige.",
       "niveau": null,
       "pv": 60,
       "pm": 16,
@@ -1207,7 +1203,7 @@
       "esprit": 8,
       "resistance": 8,
       "vitesse": 10,
-      "element": null,
+      "element": "Feu",
       "arme": "arc",
       "attaques": [
         "tir",
@@ -1243,8 +1239,7 @@
         "epines_nouees",
         "eveil_du_sanctuaire"
       ],
-      "source": "bible/02_personnages.md:12",
-      "propose": true
+      "source": "jeu/combat/donnees_compagnons.gd:84"
     },
     {
       "cle": "seraphin",
@@ -1641,11 +1636,11 @@
       "histoire": "Routard bourru, franc et têtu rencontré au Relais du Vieux Pont pendant un combat contre les gobelins de Gorn. Il s'inscrit à la Guilde avec le héros au rang E et devient son ami et rival amical.",
       "niveau": 1,
       "pv": 56,
-      "pm": 12,
+      "pm": 10,
       "force": 9,
       "defense": 6,
       "esprit": 5,
-      "resistance": 4,
+      "resistance": 5,
       "vitesse": 9,
       "element": "Feu",
       "arme": null,
@@ -1654,8 +1649,7 @@
         "charge_ardente",
         "fureur_du_routard"
       ],
-      "source": "bible/02_personnages.md:55",
-      "propose": true
+      "source": "jeu/combat/donnees_compagnons.gd:130"
     },
     {
       "cle": "garance",

@@ -4,7 +4,7 @@
 #   - à l'arrêt : elle vient à côté de lui, regarde autour d'elle, réagit aux animaux et aux fleurs, puis s'assoit ;
 #   - Lysa qui revient près du héros si elle est trop loin ou bloquée ;
 #   - E sur Lysa : « Parler » (dialogues à choix + affinité), « Donner un objet » (♥ / 💢), « Attends ici » / « Suis-moi » ;
-#   - le COMBAT À DEUX : parler à un monstre au nord de la rue (loup, gelées, gobelins), potions de relève dans le coffre ;
+#   - le COMBAT À DEUX OU À TROIS (ceux qui suivent se battent) : parler à un monstre au nord de la rue (loup, gelées, gobelins), potions de relève dans le coffre ;
 #   - un petit cadre parchemin en haut à droite affichant son état (Suit / Attend ici) et son palier de lien.
 
 extends Zone

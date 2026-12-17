@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **17/12 15 h 48** : ✅ **Compagnons : combat à trois** : Au bac à sable Compagnons, le héros se bat avec les deux compagnons qui le suivent ; Sept (sorts de plante) et Jin (poings et feu) ont leurs attaques et leurs images ; Flèches jumelles et Flèches ardentes : deux ennemis choisis un par un
+  **Ensuite** : étape 1 = « Compagnons : les laisser et les retrouver » (accord donné le 17/12 ; maquettes d'abord pour la fenêtre du choix du lieu). Gemini PRINCIPAL 84 % au début de séance (remise 21/12 vers 16 h). Drive inchangé, aucun rapport de testeur ; 4 notes du site Odyssey traitées. Attend Issouf : essayer le combat à trois ; accord pour l'étape 18 (séparer jeu et site)
+
 - **17/12 14 h 47** : ✅ **La route de l'histoire** : site Odyssey, onglet « Histoire » (maquette A) : les 44 missions sur une route qui se divise aux choix ; Issouf les modifie, les déplace, en ajoute ou en retire, puis envoie tout à Claude (codé par Gemini)
   **Ensuite** : étape 1 = « Compagnons : combat à trois et interactions » : **accord donné le 17/12, à commencer après son /clear et /demarrer** (chercher d'abord ses anciens choix, découper en petites tâches pour Gemini, bac à sable d'abord). Gemini PRINCIPAL 84 % (remise 21/12 vers 16 h). Attend Issouf : essayer « Qui fait quoi » et la route de l'histoire, avec un vrai envoi (lire les notes `qui-fait-quoi` et `histoire-route`)
 

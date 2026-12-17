@@ -32,6 +32,7 @@ try {
   await t(600); location.hash = "#route"; await t(200);
   const E = __ETAPES__, F = __FINIES__;
   dire(Z.querySelectorAll(".lieu").length === __NB_VERSIONS__, "un lieu de la carte manque");
+  dire(b("details", "").getAttribute("aria-expanded") === "false" && !Z.querySelector(".barre-route-details"), "la barre devrait être repliée au départ");   // Vérifie l'état replié initial.
   dire(!b("envoyer"), "« Envoyer » devrait être absent sans changement");
   await clic("accord", E[1]); await clic("accord", E[1]); dire(!b("envoyer"), "accord touché deux fois : il reste un changement");
   Z.querySelector(`details[data-cle="${CSS.escape(E[2])}"] summary`).click(); await t(60);
@@ -47,7 +48,7 @@ try {
   const C = [...Z.querySelectorAll('[data-version="0.2"] .conseil [data-a="prendre"]')].map(x => x.dataset.el);
   await clic("prendre", C[0], "0.2"); await clic("refuser", C[1], "0.2"); dire(!b("prendre", C[0], "0.2") && !b("prendre", C[1], "0.2"), "une recommandation traitée reste affichée");
   if (F.length) await clic("marche", F[0]);
-  await clic("pause", E[8]); await clic("annuler");                        // Annulé : ne doit pas partir.
+  await clic("pause", E[8]); await clic("details", ""); await clic("annuler");   // Déplie la barre puis annule : ne doit pas partir.
   const etapes = [...Z.querySelectorAll("details.el")].map(d => ({n: +d.querySelector(".rond").textContent, t: d.querySelector("summary > span:nth-child(2)").firstChild.textContent.trim(),
     ok: d.querySelector(".rond").classList.contains("ok"), v: d.closest("[data-version]").dataset.version})).sort((x, y) => x.n - y.n);
   const nb = JSON.parse(localStorage.getItem("odyssey-route")).length;
@@ -56,6 +57,7 @@ try {
   dire(notes.length === 1 && notes[0][1].ops.length === nb, "la note envoyée n'a pas tous les changements");
   dire(JSON.parse(localStorage.getItem("odyssey-route")).length === 0, "les changements restent après l'envoi");
   dire(Z.querySelector(".barre-route").textContent.includes("envoyé(s) le"), "rien ne dit que l'envoi attend Claude");
+  dire(Z.querySelector(".barre-route-resume").textContent.includes("envoi(s) en attente"), "le résumé replié ne montre pas l'envoi en attente");   // Vérifie le résumé même replié.
   const apres = [...Z.querySelectorAll("details.el")].find(d => d.querySelector(".rond").textContent === "1");
   dire(apres.dataset.cle === E[5], "après l'envoi, la page ne montre plus les changements");
   sortie = {etapes, note: notes[0] && notes[0][1]};

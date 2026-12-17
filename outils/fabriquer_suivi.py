@@ -175,7 +175,8 @@ RE_MARQUE = re.compile(r"^(?:" + "|".join(re.escape(m) for m in MARQUES.values()
 # la date où elle a été ajoutée, et « à tester » / « testée » pour une étape finie. Elles ne s'affichent jamais telles quelles.
 SORTES_ETIQUETTE = {"type": r"Jeu|Sites|Orga", "version": r"v(\d+\.\d+)", "accord": r"accord (\d\d/\d\d)",
                     "ajoutee": r"ajoutée (\d\d/\d\d)", "test": r"à tester|testée \d\d/\d\d", "refus": r"pas maintenant \d\d/\d\d"}
-RE_ETIQUETTE = re.compile(r"[ \t]*\[(?:" + "|".join(m.replace("(", "(?:") for m in SORTES_ETIQUETTE.values()) + r")\]")   # N'importe laquelle.
+_UNE_ETIQUETTE = r"\[(?:" + "|".join(m.replace("(", "(?:") for m in SORTES_ETIQUETTE.values()) + r")\]"   # N'importe laquelle.
+RE_ETIQUETTE = re.compile(r"(?<=\*\*)" + _UNE_ETIQUETTE + r"[ \t]*|[ \t]*" + _UNE_ETIQUETTE)   # Avec ses espaces (au début d'un titre en gras, ceux d'APRÈS : « ** Titre** » ne serait plus du gras).
 
 
 # Ce que dit une étiquette (« version » → « 0.2 »), ou "" si l'élément ne l'a pas.

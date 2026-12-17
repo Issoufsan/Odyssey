@@ -28,7 +28,9 @@ static func retenir(c: Compagnon) -> void:
 static func compagnons(zone: Node) -> Array:
 	if zone == null:
 		return []
-	return zone.get_children().filter(func(n): return n is Compagnon and DonneesCompagnons.FICHES.has(n.nom_compagnon)).slice(0, TAILLE - 1)
+	var tous := zone.get_children().filter(func(n): return n is Compagnon and DonneesCompagnons.FICHES.has(n.nom_compagnon))
+	var suivent := tous.filter(func(n): return not n.en_attente)   # Ceux qui suivent passent avant ceux qui attendent.
+	return (suivent + tous.filter(func(n): return n.en_attente)).slice(0, TAILLE - 1)
 
 
 # Le nom affiché d'une personne.

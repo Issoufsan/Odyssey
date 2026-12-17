@@ -153,8 +153,8 @@
 > Numéros toujours de 1 à N, dans l'ordre où on les fait : ce sont les MÊMES sur le site et dans le chat. Une étape finie part dans « ÉTAPES TERMINÉES » et les autres avancent d'une place. Claude range seul, selon la priorité et ce qu'il recommande ; un déplacement d'Issouf passe toujours avant (14/12).
 > 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).
 
-1. ⬜ **Compagnons : combat à trois et interactions** : le héros et 2 compagnons en combat (2 au plus) ; deux attaques de plus pour Lysa (Flèches jumelles et Flèches ardentes : deux ennemis choisis un par un) ; qui nous suit, « Attends-moi à… » et « Rentre » à tester, et le rendez-vous « on se retrouve là-bas » ; permanents et invités, points automatiques réglables ; chef d'équipe (voir DECISIONS du 16/12).
-    - **Priorité haute** : la suite directe de « Compagnons : ils suivent le héros ». [Jeu] [v0.2] [accord 17/12] [ajoutée 16/12]
+1. ⬜ **Compagnons : les laisser et les retrouver** : « Attends-moi à… » (un village déjà découvert) et « Rentre » (son lieu à lui) à tester au bac à sable ; le rendez-vous « on se retrouve là-bas » ; permanents et invités ; points automatiques réglables ; chef d'équipe (voir DECISIONS du 16/12 et du 17/12).
+    - **Priorité haute** : la suite directe du combat à trois ; les nouvelles fenêtres passent d'abord par une maquette. [Jeu] [v0.2] [accord 17/12] [ajoutée 17/12]
 2. ⬜ **Combat stratégique, la suite** : combos d'éléments (Eau puis Foudre...), attaque à deux selon le lien avec Lysa, un rôle pour chaque personnage. Une idée à la fois, au bac à sable.
     - **Priorité moyenne** : tu aimes ces idées, mais elles ont besoin du combat à deux. [Jeu] [ajoutée 15/12] [v0.2]
 3. ⬜ **Mini-jeu avec « pousser »** (labyrinthe, puzzle), avec des portes et coffres à clé : au bac à sable d'abord. Pousser et porter marchent, donc il se fait avant la v0.2 (Issouf, 15/12). Claude prépare d'abord des propositions.
@@ -190,9 +190,11 @@
     - **Priorité moyenne** : utile quand il y aura plusieurs compagnons et plusieurs régions. [Jeu] [v0.5] [ajoutée 16/12]
 18. ⬜ **Vie des compagnons** (choisi par Issouf le 16/12) : soirées au camp, duos qui se parlent, quête personnelle ; un invité devient permanent seulement après son moment dans l'histoire (façon shonen).
     - **Priorité moyenne** : vient après le campement, dont elle a besoin. [Jeu] [v0.5] [ajoutée 16/12]
+19. ⬜ (idée choisie le 17/12) **[Sites] Étapes à décider** : un bouton pour séparer celles du jeu et celles du site (Issouf, 16/12).
 
 ## ✅ ÉTAPES TERMINÉES (la plus récente en haut)
 
+- ✅ **Compagnons : combat à trois** (17/12) : Au bac à sable Compagnons, le héros se bat avec les deux compagnons qui le suivent ; Sept (sorts de plante) et Jin (poings et feu) ont leurs attaques et leurs images ; Flèches jumelles et Flèches ardentes : deux ennemis choisis un par un [à tester]
 - ✅ **La route de l'histoire** (17/12) : site Odyssey, onglet « Histoire » (maquette A) : les 44 missions sur une route qui se divise aux choix ; Issouf les modifie, les déplace, en ajoute ou en retire, puis envoie tout à Claude (codé par Gemini) [à tester]
 - ✅ **Page « Qui fait quoi »** (17/12) : site Odyssey, onglet « Qui fait quoi » (maquette A) : un tableau par sujet où Issouf choisit le modèle et le remplaçant de chaque sorte de tâche ; vrais coûts de Gemini ; envoi à Claude, qui suit ce tableau (codé par Gemini) [à tester]
 - ✅ **Terminal : « dieu » devient « god »** (17/12) : « god » allume ou éteint tout ; « god immortel », « god force » et « god sprint » changent un seul réglage ; les bacs à sable de combat utilisent déjà la force du vrai héros [à tester]
@@ -273,7 +275,6 @@
 - 💡 **Parler aux animaux**, qui peuvent devenir compagnons ou mascottes (Issouf, 16/12), après la v0.1. [Jeu]
 - 💡 **Décor en combat** (pousser à l'eau, herbe en feu) : à tester, si les images suffisent (Issouf, 16/12). [Jeu]
 - 💡 **Évolution des compagnons** (Issouf, 16/12) : à un moment de l'histoire, un compagnon évolue pour une cause (un peu comme dans Pokémon) : il devient plus fort, sans forcément changer d'aspect. Claude ou Gemini proposera des idées. [Jeu]
-- **[Sites] Étapes à décider** : un bouton pour séparer celles du jeu et celles du site (Issouf, 16/12).
 - **[Sites] « Changements enregistrés »** (route du jeu) : la liste prend trop de place et ne se plie pas quand il y en a beaucoup (Issouf, 16/12).
 - **Une compétence débloquée tous les 25 niveaux** (Issouf, 15/12, idée vague, pour plus tard) : à chaque nouvelle couleur de la fenêtre du Système, le héros gagne une compétence. [Jeu] [ajoutée 15/12]
 - **(10/12) Une 2e version de distribution, avec plus de droits** (ex. faire des suggestions), à côté de celle des testeurs. Le compte caché `testeur` d'Issouf garde ce nom en prévision.

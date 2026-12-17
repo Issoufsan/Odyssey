@@ -2,7 +2,7 @@
 // Mis dans la page par fabriquer_suivi.py, à la place de « /*ROUTE*/ » de suivi_modele.html.
 // Chaque changement est une « opération » {a, el, titre, dit, …}. La page les rejoue sur les vraies étapes pour montrer le résultat ;
 // « Envoyer » les met toutes dans UNE note (cle « route », champ « ops »), et outils/appliquer_projet.py les rejoue de la même façon.
-const R = {vue: D.version, type: 'tout', ouverts: new Set(), plis: new Map(), ops: [], docs: null, message: ''};   // Version montrée, filtre, lignes ouvertes, listes pliées ou non, changements pas envoyés, notes de la base.
+const R = {vue: D.version, type: 'tout', ouverts: new Set(), plis: new Map(), ops: [], docs: null, message: '', barreOuverte: false};   // Version montrée, filtre, lignes ouvertes, listes pliées ou non, changements pas envoyés, notes de la base, barre du bas repliée par défaut.
 try { const garde = JSON.parse(localStorage.getItem('odyssey-route') || '[]'); if (Array.isArray(garde)) R.ops = garde; } catch (e) {}   // Pas envoyés la dernière fois : on les retrouve.
 const garderOps = () => { try { localStorage.setItem('odyssey-route', JSON.stringify(R.ops)); } catch (e) {} };   // Gardés dans le navigateur.
 const enAttente = () => (R.docs || []).filter(n => n.cle === 'route' && !n.lu && Array.isArray(n.ops)).sort((a, b) => (a.quand || 0) - (b.quand || 0));   // Envoyés, pas encore appliqués par Claude.
@@ -98,14 +98,20 @@ const dessinerRoute = () => {   // Redessine toute la route, sans perdre ce qui 
   const chercher = d => Object.entries(d).filter(([k]) => ['vue', 'a', 'el', 'val'].includes(k)).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('');   // Comment retrouver un bouton.
   const retour = actif && actif.matches('button') ? chercher(actif.dataset) : '';   // Le bouton touché garde le clavier.
   const suite = S.L.filter(e => e.accord && !e.pause);   // Ce que Claude fera ensuite.
-  const changesOuverts = !!zone.querySelector('.barre-route details[open]');
+  const premiere = suite.length ? (S.L.indexOf(suite[0]) + 1) + '. ' + esc(suite[0].t) : 'aucune étape avec ton accord';   // Première étape prête pour la ligne compacte.
+  const attente = enAttente().length ? ` · ⏳ ${enAttente().length} envoi(s) en attente` : '';   // Indique les envois en attente même quand la barre est repliée.
+  const resume = (n ? `<b>${n} changement(s) à envoyer</b>` : `<b>Prochaine séance :</b> ${premiere}`) + attente;   // Résumé affiché quand la barre est repliée.
+  const btnEnvoyer = n ? `<button type="button" class="bouton or" data-a="envoyer" data-el="" ${R.envoi ? 'disabled' : ''}>${R.envoi ? 'Envoi…' : 'Envoyer (' + n + ')'}</button>` : '';   // Bouton d'envoi visible dès qu'il y a un changement.
+  const btnDetails = `<button type="button" class="bouton" data-a="details" data-el="" aria-expanded="${R.barreOuverte}">${R.barreOuverte ? '▼' : '▲'} Détails</button>`;   // Bouton pour déplier ou replier la barre.
+  const detailsHtml = R.barreOuverte ? `<div class="barre-route-details">`
+    + `<p><b>Prochaine séance :</b> ${suite.length ? suite.slice(0, 3).map(e => (S.L.indexOf(e) + 1) + '. ' + esc(e.t)).join(' → ') + (suite.length > 3 ? ' → et ' + (suite.length - 3) + ' autre(s)' : '') : 'aucune étape avec ton accord'}</p>`
+    + enAttente().map(d => `<p class="doux">⏳ ${d.ops.length} changement(s) envoyé(s) le ${esc(d.date || '?')} : Claude les applique à sa prochaine séance. <button type="button" class="suppr-doc" data-suppr-doc="notes/${esc(d.id)}">🗑️ Supprimer</button></p>`).join('')
+    + (n ? `<ul>${R.ops.map(o => `<li>${esc(o.dit)}</li>`).join('')}</ul><div class="rangee">${bt('annuler', '', '↩ Annuler le dernier')}${bt('zero', '', R.sur ? 'Sûr ? Touche encore' : 'Tout annuler')}</div>` : '')
+    + `</div>` : '';   // Contenu complet affiché uniquement quand la barre est dépliée.
   zone.innerHTML = dessinerCarte(S.L)
     + (S.finies.length ? `<section class="boite" style="margin-top:14px">${pliable('finies', 'À tester par toi', S.finies.length, S.finies.map(e => `<div class="rangee" style="margin-top:8px"><details style="flex:1 1 260px"><summary style="cursor:pointer;min-height:44px;padding-top:10px">${esc(e.t)}</summary>${e.html}</details>${boutonsAvis(e)}</div>`).join(''))}</section>` : '')
     + D.versions.map(v => dessinerVersion(v, S)).join('')
-    + `<div class="barre-route"><p><b>Prochaine séance :</b> ${suite.length ? suite.slice(0, 3).map(e => (S.L.indexOf(e) + 1) + '. ' + esc(e.t)).join(' → ') + (suite.length > 3 ? ' → et ' + (suite.length - 3) + ' autre(s)' : '') : 'aucune étape avec ton accord'}</p>
-      ${enAttente().map(d => `<p class="doux">⏳ ${d.ops.length} changement(s) envoyé(s) le ${esc(d.date || '?')} : Claude les applique à sa prochaine séance. <button type="button" class="suppr-doc" data-suppr-doc="notes/${esc(d.id)}">🗑️ Supprimer</button></p>`).join('')}
-      ${n ? `<details ${changesOuverts ? 'open' : ''}><summary>Voir mes changements (${n})</summary><ul>${R.ops.map(o => `<li>${esc(o.dit)}</li>`).join('')}</ul></details>` : ''}
-      <div class="rangee">${n ? `<button type="button" class="bouton or" data-a="envoyer" data-el="" ${R.envoi ? 'disabled' : ''}>${R.envoi ? 'Envoi…' : 'Envoyer mes changements (' + n + ')'}</button>${bt('annuler', '', '↩ Annuler le dernier')}${bt('zero', '', R.sur ? 'Sûr ? Touche encore' : 'Tout annuler')}` : ''}<span class="etat" role="status">${esc(R.message)}</span></div></div>`;
+    + `<div class="barre-route"><div class="barre-route-haut"><span class="barre-route-resume">${resume}</span>${btnEnvoyer}${btnDetails}<span class="etat" role="status">${esc(R.message)}</span></div>${detailsHtml}</div>`;   // Barre collée en bas : une ligne compacte par défaut, dépliable à la demande.
   ecrits.forEach(([s, v, ici]) => { const i = zone.querySelector('input' + s); if (i) { i.value = v; if (ici) i.focus({preventScroll: true}); } });   // Les textes reviennent.
   if (retour) zone.querySelector('button' + retour)?.focus({preventScroll: true});
   if (R.docs) montrerNotes(R.docs);   // Les notes et les réponses de Claude reviennent sous chaque étape.
@@ -135,6 +141,7 @@ document.getElementById('etapes').addEventListener('click', ev => {
   const {a, el, val} = c.dataset, S = etatRoute(), e = [...S.L, ...S.finies].find(x => x.cle === el), dernier = R.ops[R.ops.length - 1];
   const ajouter = (dit, champs = {}) => R.ops.push({a, el, titre: e ? e.t : '', dit, ...champs});   // Garde un changement.
   const lire = s => { const z = document.querySelector('#etapes ' + s), t = z.value.trim(); if (t) z.value = ''; else z.focus(); return t; };   // Le texte d'un champ, puis le vide.
+  if (a === 'details') { R.barreOuverte = !R.barreOuverte; dessinerRoute(); return; }   // Plie ou déplie la barre du bas.
   R.message = '';
   if (a === 'envoyer') { envoyerRoute(); return; }
   if (a === 'zero' && !R.sur) { R.sur = true; setTimeout(() => { if (R.sur) { R.sur = false; dessinerRoute(); } }, 5000); dessinerRoute(); return; }   // Deux touches (claude.ai bloque les fenêtres de confirmation).

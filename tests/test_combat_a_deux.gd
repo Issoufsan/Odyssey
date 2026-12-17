@@ -43,7 +43,7 @@ func test_donnees_lysa() -> void:
 	if lysa != null:
 		egal(lysa.pv, 60, "Lysa doit avoir 60 PV")                        # 60 PV au départ.
 		egal(lysa.arme, "arc", "Lysa doit avoir un arc")                  # Arme = arc.
-		egal(lysa.attaques.size(), 4, "Lysa doit avoir 4 attaques")       # 4 attaques au total.
+		egal(lysa.attaques.size(), 6, "Lysa doit avoir 6 attaques")       # 6 attaques au total.
 		var a_spec := lysa.attaques.any(func(a): return a.speciale and a.a_tous)   # Cherche l'attaque spéciale de zone.
 		verifier(a_spec, "Lysa doit avoir une attaque spéciale qui touche tous les ennemis")
 	egal(DonneesCompagnons.creer("Inconnu"), null, "Un compagnon inconnu doit renvoyer null")
@@ -184,7 +184,7 @@ func test_pluie_de_feu_et_brulure() -> void:
 	var gobelins := [g1, g2, g3]
 	var pv_avant := gobelins.map(func(g): return g.pv)                    # PV avant l'attaque.
 	var e := _ecran([heros, lysa] as Array[Combattant], [g1, g2, g3] as Array[Combattant], Callable())
-	await e._attaquer_tous(lysa, lysa.attaques[3])                        # Lance Pluie de feu.
+	await e._attaquer_plusieurs(lysa, lysa.attaques[5], e.ennemis)                      # Lance Pluie de feu.
 	for i in 3:
 		verifier(gobelins[i].pv < pv_avant[i], "Le gobelin %d doit perdre des PV" % i)
 		egal(gobelins[i].effets.get("brulure", 0), 2, "Le gobelin %d doit avoir brulure == 2" % i)
@@ -290,7 +290,9 @@ func test_combat_depuis_carte_avec_et_sans_lysa() -> void:
 	lanceur.add_child(monde)                                              # L'ajoute au lanceur.
 	monde.demarrer(BAC_COMPAGNONS, Vector2i(1, 11), Vector2i.RIGHT, HEROS)
 	await arbre().process_frame                                           # Laisse la scène s'initialiser.
-	egal(EcranCombat.compagnons_presents(monde.zone).size(), 1, "Lysa qui suit doit être présente pour le combat")
+	egal(EcranCombat.compagnons_presents(monde.zone).size(), 2, "Lysa et Sept qui suivent doivent être présentes pour le combat")
+	monde.zone.sept.attendre()                                            # Sept attend : on se bat à deux.
+	egal(EcranCombat.compagnons_presents(monde.zone).size(), 1, "Lysa seule doit rester pour le combat")
 	var pv_vus := [0, 0]                                                  # PV max du slime : à deux, puis seul.
 	var allies_vus_1 := [0]                                               # Capture le nombre d'alliés dans l'écran.
 	var gagner_1 := func(e: EcranCombat, c: Combattant):                  # Frappe fort et note la taille de l'équipe.

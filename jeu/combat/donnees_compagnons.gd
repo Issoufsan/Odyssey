@@ -1,4 +1,4 @@
-# donnees_compagnons.gd : les FICHES des compagnons jouables en combat (pour l'instant, Lysa).
+# donnees_compagnons.gd : les FICHES des compagnons jouables en combat (Lysa, Sept, Jin). Mêmes chiffres que l'atelier du site Odyssey.
 # Chaque fiche contient son nom, son dossier d'apparence, son arme, ses 4 stats, ses PV max et ses attaques.
 
 class_name DonneesCompagnons  # Utilisable partout sous le nom « DonneesCompagnons ».
@@ -10,6 +10,7 @@ const FICHES := {
 		"nom": "Lysa",                                                                      # Nom affiché en combat.
 		"dossier": "res://assets/graphismes/lpc/personnages/pnj/lysa/standard",             # Dossier des planches LPC de Lysa.
 		"arme": "arc",                                                                      # Elle tire à distance avec son arc.
+		"element": Elements.FEU,                                                            # L'élément qu'elle MONTRE (choix d'Issouf, 17/12 ; ses vrais éléments sont un secret).
 		"force": 7,                                                                         # Force : dégâts des tirs physiques.
 		"agilite": 10,                                                                      # Agilité : vitesse, esquive et critique.
 		"endurance": 6,                                                                     # Endurance : défense physique.
@@ -45,6 +46,26 @@ const FICHES := {
 				"description": "La pointe s'enflamme (Esprit). Forte contre Plante.",       # Texte d'aide dans le menu.
 			},
 			{
+				"nom": "Flèches jumelles",                                                  # Nom dans le menu.
+				"element": Elements.NEUTRE,                                                 # Élément.
+				"puissance": 4,                                                             # Puissance de base.
+				"precision": 92,                                                            # Chance de toucher (%).
+				"critique": 8,                                                              # Chance de critique (%).
+				"pm": 0,                                                                    # Coût en PM.
+				"cibles": 2,                                                                # On choisit deux ennemis, un par un.
+				"description": "Deux flèches : tu choisis deux ennemis, un par un (A : revenir en arrière).",# Texte d'aide.
+			},
+			{
+				"nom": "Flèches ardentes",                                                  # Nom dans le menu.
+				"element": Elements.FEU,                                                    # Élément.
+				"puissance": 7,                                                             # Puissance de base.
+				"precision": 90,                                                            # Chance de toucher (%).
+				"critique": 8,                                                              # Chance de critique (%).
+				"pm": 6,                                                                    # Coût en PM.
+				"cibles": 2,                                                                # On choisit deux ennemis, un par un.
+				"description": "Comme les Flèches jumelles, mais enflammées : deux ennemis, plus de dégâts (Esprit).",# Texte d'aide.
+			},
+			{
 				"nom": "Pluie de feu",                                                      # Attaque spéciale de zone.
 				"element": Elements.FEU,                                                    # Élément Feu.
 				"puissance": 2,                                                             # Dégâts modérés sur tout le groupe.
@@ -56,6 +77,98 @@ const FICHES := {
 				"a_tous": true,                                                             # Touche tous les ennemis debout.
 				"speciale": true,                                                           # Placée dans la case Spéciale.
 				"description": "Touche tous les ennemis et les brûle 2 tours.",             # Texte d'aide dans le menu.
+			},
+		],
+	},
+	"Sept": {
+		"nom": "Sept",                                                                      # Nom affiché en combat.
+		"dossier": "res://assets/graphismes/lpc/personnages/pnj/sept/standard",             # Ses planches LPC.
+		"arme": "magie",                                                                    # Sans arme : elle lance ses sorts de sa place.
+		"element": Elements.PLANTE,                                                         # Son élément (ses faiblesses en dépendent).
+		"force": 3,                                                                         # Force : dégâts physiques.
+		"agilite": 6,                                                                       # Agilité : vitesse, esquive et critique.
+		"endurance": 4,                                                                     # Endurance : défense physique.
+		"esprit": 7,                                                                        # Esprit : magie, résistance et PM max.
+		"pv": 38,                                                                           # Points de vie maximum.
+		"attaques": [
+			{
+				"nom": "Frappe de liane",                                                   # Nom dans le menu.
+				"element": Elements.PLANTE,                                                 # Élément.
+				"puissance": 4,                                                             # Puissance de base.
+				"precision": 95,                                                            # Chance de toucher (%).
+				"critique": 5,                                                              # Chance de critique (%).
+				"pm": 0,                                                                    # Coût en PM.
+				"description": "Une petite liane fouette l'ennemi sans grand danger.",      # Texte d'aide.
+			},
+			{
+				"nom": "Épines nouées",                                                     # Nom dans le menu.
+				"element": Elements.PLANTE,                                                 # Élément.
+				"puissance": 7,                                                             # Puissance de base.
+				"precision": 90,                                                            # Chance de toucher (%).
+				"critique": 5,                                                              # Chance de critique (%).
+				"pm": 4,                                                                    # Coût en PM.
+				"effet": "poison",                                                          # Effet posé.
+				"chance_effet": 35,                                                         # Chance de poser l'effet (%).
+				"description": "Des ronces surgissent sous la cible et peuvent l'empoisonner.",# Texte d'aide.
+			},
+			{
+				"nom": "Éveil du sanctuaire",                                               # Nom dans le menu.
+				"element": Elements.PLANTE,                                                 # Élément.
+				"puissance": 2,                                                             # Puissance de base.
+				"precision": 100,                                                           # Chance de toucher (%).
+				"critique": 0,                                                              # Chance de critique (%).
+				"pm": 8,                                                                    # Coût en PM.
+				"effet": "poison",                                                          # Effet posé.
+				"chance_effet": 60,                                                         # Chance de poser l'effet (%).
+				"a_tous": true,                                                             # Touche tous les ennemis debout.
+				"speciale": true,                                                           # Placée dans la case Spéciale.
+				"description": "Une vague de racines luminescentes balaie tous les ennemis.",# Texte d'aide.
+			},
+		],
+	},
+	"Jin": {
+		"nom": "Jin",                                                                       # Nom affiché en combat.
+		"dossier": "res://assets/graphismes/lpc/personnages/pnj/jin/standard",              # Ses planches LPC.
+		"arme": "poing",                                                                    # Sans arme : il court frapper avec ses poings.
+		"element": Elements.FEU,                                                            # Son élément (ses faiblesses en dépendent).
+		"force": 9,                                                                         # Force : dégâts physiques.
+		"agilite": 9,                                                                       # Agilité : vitesse, esquive et critique.
+		"endurance": 6,                                                                     # Endurance : défense physique.
+		"esprit": 5,                                                                        # Esprit : magie, résistance et PM max.
+		"pv": 56,                                                                           # Points de vie maximum.
+		"attaques": [
+			{
+				"nom": "Coup de poing sec",                                                 # Nom dans le menu.
+				"element": Elements.NEUTRE,                                                 # Élément.
+				"puissance": 7,                                                             # Puissance de base.
+				"precision": 95,                                                            # Chance de toucher (%).
+				"critique": 10,                                                             # Chance de critique (%).
+				"pm": 0,                                                                    # Coût en PM.
+				"description": "Un coup direct et franc, sans fioriture.",                  # Texte d'aide.
+			},
+			{
+				"nom": "Charge ardente",                                                    # Nom dans le menu.
+				"element": Elements.FEU,                                                    # Élément.
+				"puissance": 9,                                                             # Puissance de base.
+				"precision": 90,                                                            # Chance de toucher (%).
+				"critique": 10,                                                             # Chance de critique (%).
+				"pm": 4,                                                                    # Coût en PM.
+				"effet": "brulure",                                                         # Effet posé.
+				"chance_effet": 25,                                                         # Chance de poser l'effet (%).
+				"description": "Jin fonce sur l'ennemi avec une frappe brûlante.",          # Texte d'aide.
+			},
+			{
+				"nom": "Fureur du routard",                                                 # Nom dans le menu.
+				"element": Elements.FEU,                                                    # Élément.
+				"puissance": 11,                                                            # Puissance de base.
+				"precision": 90,                                                            # Chance de toucher (%).
+				"critique": 20,                                                             # Chance de critique (%).
+				"pm": 8,                                                                    # Coût en PM.
+				"effet": "brulure",                                                         # Effet posé.
+				"chance_effet": 50,                                                         # Chance de poser l'effet (%).
+				"speciale": true,                                                           # Placée dans la case Spéciale.
+				"brise_garde": 1,                                                           # Boucliers de garde retirés.
+				"description": "Un enchaînement fougueux qui perce la garde et brûle la cible.",# Texte d'aide.
 			},
 		],
 	},
@@ -77,7 +190,8 @@ static func creer(nom: String, pv := -1) -> Combattant:
 	c.pv_max = fiche["pv"]                                                                  # PV max fixés par la fiche.
 	c.pv = c.pv_max if pv == -1 else clampi(pv, 0, c.pv_max)                                # PV pleins si -1, sinon bornés.
 	c.pm = c.pm_max                                                                         # PM pleins au départ.
-	c.arme = fiche["arme"]                                                                  # Type d'arme (arc ou épée).
+	c.arme = fiche["arme"]                                                                  # "arc", "epee", "magie" (sorts de loin) ou "poing".
+	c.element = fiche.get("element", Elements.NEUTRE)# Son élément.
 	c.dossier = fiche["dossier"]                                                            # Dossier des planches LPC.
 	for ad: Dictionary in fiche["attaques"]:                                                # Construit chaque attaque du compagnon :
 		var a := Attaque.creer(
@@ -93,6 +207,7 @@ static func creer(nom: String, pv := -1) -> Combattant:
 		a.cout_pm = ad.get("pm", 0)                                                         # Coût en PM.
 		a.brise_garde = ad.get("brise_garde", 0)                                            # Nombre de boucliers retirés.
 		a.a_tous = ad.get("a_tous", false)                                                  # Vrai si attaque de zone.
+		a.cibles = ad.get("cibles", 1)                                                      # Combien d'ennemis on choisit.
 		a.speciale = ad.get("speciale", false)                                              # Vrai si attaque spéciale.
 		c.attaques.append(a)                                                                # Ajoute l'attaque au combattant.
 	return c                                                                                # Renvoie le compagnon prêt au combat.

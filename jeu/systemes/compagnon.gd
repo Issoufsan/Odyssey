@@ -94,6 +94,9 @@ func _ready() -> void:
 	se_promene = false                         # Un compagnon ne flâne pas au hasard.
 	surpris_si_on_court = false                # Il ne s'étonne pas quand le héros court près de lui.
 	nom_affiche = nom_compagnon                # Le nom affiché dans les dialogues et le journal.
+	if DonneesCompagnons.FICHES.has(nom_compagnon):   # Sa vie max : celle de sa fiche de combat (Sept 38, Jin 56).
+		pv_max = DonneesCompagnons.FICHES[nom_compagnon]["pv"]
+		pv = pv_max
 	zone = _zone_parente()                     # Sa carte (il la faut pour retrouver sa place).
 	_retrouver_etat()                          # La vie qu'il lui restait ; là où il attendait.
 	super()                                    # Initialisation commune du PNJ et de son apparence.

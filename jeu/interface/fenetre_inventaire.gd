@@ -652,7 +652,7 @@ func _maj() -> void:
 		_creer_cases()
 		appliquer_taille()
 	if not cases_equip.is_empty():                               # L'arme d'un compagnon est la sienne : son nom se lit dans la case.
-		cases_equip[Equipement.case_de("arme")].nom_vide = "Arme" if personne == "" else "Arc" if DonneesCompagnons.FICHES[personne]["arme"] == "arc" else "Épée"
+		cases_equip[Equipement.case_de("arme")].nom_vide = "Arme" if personne == "" else {"arc": "Arc", "epee": "Épée"}.get(DonneesCompagnons.FICHES[personne]["arme"], "Sans arme")
 	for g in [HAUT, BAS, EQUIP]:                                 # Chaque grille...
 		var inventaire := inv(g)
 		if inventaire == null:
@@ -1061,6 +1061,8 @@ func _utiliser_du_sac(id: String) -> String:
 
 # Pourquoi un compagnon refuse une arme.
 func _refus_arme() -> String:
+	if not DonneesCompagnons.FICHES[personne]["arme"] in ["arc", "epee"]:   # Sept et Jin : sorts ou poings.
+		return "%s ne se sert pas d'arme." % personne
 	return "%s ne porte que %s." % [personne, {"arc": "des arcs", "epee": "des épées"}.get(DonneesCompagnons.FICHES[personne]["arme"], "son genre d'arme")]
 
 
