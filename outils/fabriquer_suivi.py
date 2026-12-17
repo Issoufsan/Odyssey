@@ -573,6 +573,7 @@ def fabriquer() -> None:
         "details": lire_details_versions(),
         "persos": lire_personnages(),
         "resume": en_html(lire(RACINE / "outils" / "odyssey_donnees" / "resume_histoire.md")),
+        "histoire": json.loads(lire(RACINE / "outils" / "odyssey_donnees" / "histoire.json") or "{}"),   # Onglet Histoire : actes, lieux et missions.
         "atelier": lire_atelier(),                                 # Onglet Histoire : données et images de l'Atelier.
         "quifait": lire_quifait(),                                 # Onglet Qui fait quoi : modèles, tâches et coûts réels.
         "objectifs": objectifs,                                    # Onglet État du jeu : objectifs de la version en cours.
@@ -592,6 +593,8 @@ def fabriquer() -> None:
     modele = modele.replace("/*ELEMENTS_JS*/", lire(Path(__file__).resolve().parent / "suivi_elements.js"))   # Le script des éléments.
     modele = modele.replace("/*QUIFAIT_CSS*/", lire(Path(__file__).resolve().parent / "suivi_quifait.css"))   # Les styles de Qui fait quoi.
     modele = modele.replace("/*QUIFAIT_JS*/", lire(Path(__file__).resolve().parent / "suivi_quifait.js"))     # Le script de Qui fait quoi.
+    modele = modele.replace("/*HISTOIRE_CSS*/", lire(Path(__file__).resolve().parent / "suivi_histoire.css")) # Les styles de La route de l'histoire.
+    modele = modele.replace("/*HISTOIRE_JS*/", lire(Path(__file__).resolve().parent / "suivi_histoire.js"))   # Le script de La route de l'histoire.
     page = modele.replace("/*DONNEES*/null", json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/"))
     (SORTIE / "index.html").write_text(animer(page), encoding="utf-8")   # (Avec les animations communes.)
     print("Site fabriqué :", SORTIE, "|", sum(len(v) for v in donnees["images"].values()), "images")

@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **17/12 14 h 47** : ✅ **La route de l'histoire** : site Odyssey, onglet « Histoire » (maquette A) : les 44 missions sur une route qui se divise aux choix ; Issouf les modifie, les déplace, en ajoute ou en retire, puis envoie tout à Claude (codé par Gemini)
+  **Ensuite** : étape 1 = « Compagnons : combat à trois et interactions » : accord d'Issouf à demander. Attend Issouf : essayer les deux nouvelles pages et un vrai envoi
+
 - **17/12 14 h 40** : ✅ **Page « Qui fait quoi »** : site Odyssey, onglet « Qui fait quoi » (maquette A) : un tableau par sujet où Issouf choisit le modèle et le remplaçant de chaque sorte de tâche ; vrais coûts de Gemini ; envoi à Claude, qui suit ce tableau (codé par Gemini)
   **Ensuite** : étape 1 = « La route de l'histoire » (maquette A, accord donné) : Gemini la code
 

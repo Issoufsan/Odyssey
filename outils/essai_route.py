@@ -85,6 +85,7 @@ def main() -> None:
         sys.exit("Route : pas de navigateur pour l'essayer.")
     route = fs.lire_route()
     en_01 = [e["cle"] for e in route["etapes"] if e["version"] == fs.version_en_cours() and e["etat"] != "pause"]   # Celles de la version en cours.
+    en_01 += [e["cle"] for e in route["etapes"] if e["cle"] not in en_01 and e["etat"] != "pause"]   # Puis les autres : l'essai en touche 9, la version en cours peut en avoir moins (17/12).
     clics = (CLICS.replace("__ETAPES__", json.dumps(en_01)).replace("__NB_VERSIONS__", str(len(fs.lire_versions())))
              .replace("__FINIES__", json.dumps([e["cle"] for e in route["terminees"] if e["tester"]])))
     essai = SITE / "essai_route.html"              # À côté des images, effacé à la fin.

@@ -187,6 +187,7 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 /*ATELIER_CSS*/
 /*ELEMENTS_CSS*/
 /*QUIFAIT_CSS*/
+/*HISTOIRE_CSS*/
 </style>
 </head>
 <body>
@@ -268,8 +269,10 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 </section>
 <section class="vue band" id="v-histoire">
 <h2>Histoire</h2>
-<p class="lecture">L'histoire du jeu. La route des missions arrivera ici quand sa maquette sera choisie.</p>
-<details class="pli" id="h-resume" open style="margin-top:12px"><summary><h3>Résumé de l'histoire</h3></summary>
+<p class="lecture">Organise les missions, puis envoie tout en une fois : Claude l'applique à sa prochaine séance.</p>
+<div id="route-histoire"></div>
+<div class="notes" data-notes="histoire-route"></div>
+<details class="pli" id="h-resume" style="margin-top:12px"><summary><h3>Résumé de l'histoire</h3></summary>
 <div class="resume" id="resume"></div></details>
 <details class="pli" id="h-persos" style="margin-top:28px"><summary><h3>Personnages de la bible</h3></summary>
 <p class="lecture">Chaque personnage de la bible. Commente ce que tu veux : Claude le lit à la séance suivante.</p>
@@ -418,6 +421,7 @@ const indispo = 'Enregistrement indisponible ici : écris-le dans la feuille de 
 /*ATELIER_JS*/
 /*ELEMENTS_JS*/
 /*QUIFAIT_JS*/
+/*HISTOIRE_JS*/
 // Montage du bloc « Les éléments » dans l'onglet Atelier.
 if (typeof monterElements === 'function') monterElements(document.getElementById('elements'), D.atelier);
 // Montage de l'Atelier du jeu et branchement de son envoi vers la base.
@@ -437,6 +441,18 @@ const apiQuifait = typeof monterQuifait === 'function' ? monterQuifait(document.
     const quand = Date.now(), date = new Date().toLocaleString('fr-FR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});   // Heure d'envoi.
     const doc = base.doc('notes/qui-fait-quoi-' + quand);   // Document unique pour cet envoi.
     return doc.set({page: 'quifait', cle: 'qui-fait-quoi', titre: 'Qui fait quoi : ' + ops.length + ' changement(s)', texte: ops.map(o => o.dit).join(' · '), ops, date, quand, lu: false})
+      .then(() => doc.get()).then(d => { if (!d.exists || (d.data().ops || []).length !== ops.length) throw new Error('incomplet'); });   // Relecture de vérification.
+  }
+}) : null;
+// Montage de « La route de l'histoire » et branchement de son envoi vers la base (même forme que l'Atelier).
+const apiHistoire = typeof monterHistoire === 'function' ? monterHistoire(document.getElementById('route-histoire'), D.histoire, {
+  atelier: D.atelier,
+  envoyer: ops => {
+    if (!base) return Promise.reject(new Error('pas de base'));   // Sans base : l'envoi échoue proprement et garde le brouillon.
+    const quand = Date.now(), date = new Date().toLocaleString('fr-FR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});   // Heure d'envoi.
+    const doc = base.doc('notes/histoire-route-' + quand);   // Document unique pour cet envoi.
+    const texte = ops.map(o => o.dit).filter(Boolean).join(' · ');   // Phrases non vides jointes.
+    return doc.set({page: 'histoire', cle: 'histoire-route', titre: 'La route de l\'histoire : ' + ops.length + ' changement(s)', texte, ops, date, quand, lu: false})
       .then(() => doc.get()).then(d => { if (!d.exists || (d.data().ops || []).length !== ops.length) throw new Error('incomplet'); });   // Relecture de vérification.
   }
 }) : null;
@@ -628,7 +644,7 @@ const montrerNotes = docs => {
   if (!db) { formulaires().forEach(f => { f.querySelector('.etat').textContent = indispo; }); return; }
   base = db;
   const temps = setTimeout(() => formulaires().forEach(f => { f.querySelector('.etat').textContent = 'Lecture lente : tes anciens messages arrivent…'; }), 10000);
-  const arret = db.collection('notes').onSnapshot(s => { clearTimeout(temps); formulaires().forEach(f => { f.querySelector('.etat').textContent = ''; }); R.docs = s.docs.map(d => ({...d.data(), id: d.id || (d.data().cle + '-' + d.data().quand)})); if (apiAtelier) apiAtelier.montrerEnAttente(R.docs.filter(n => n.cle === 'atelier' && !n.lu).sort((a, b) => (a.quand || 0) - (b.quand || 0)).flatMap(n => n.ops || [])); if (apiQuifait) apiQuifait.montrerEnAttente(R.docs.filter(n => n.cle === 'qui-fait-quoi' && !n.lu).sort((a, b) => (a.quand || 0) - (b.quand || 0)).flatMap(n => n.ops || [])); dessinerRoute(); },
+  const arret = db.collection('notes').onSnapshot(s => { clearTimeout(temps); formulaires().forEach(f => { f.querySelector('.etat').textContent = ''; }); R.docs = s.docs.map(d => ({...d.data(), id: d.id || (d.data().cle + '-' + d.data().quand)})); if (apiAtelier) apiAtelier.montrerEnAttente(R.docs.filter(n => n.cle === 'atelier' && !n.lu).sort((a, b) => (a.quand || 0) - (b.quand || 0)).flatMap(n => n.ops || [])); if (apiQuifait) apiQuifait.montrerEnAttente(R.docs.filter(n => n.cle === 'qui-fait-quoi' && !n.lu).sort((a, b) => (a.quand || 0) - (b.quand || 0)).flatMap(n => n.ops || [])); if (apiHistoire) apiHistoire.montrerEnAttente(R.docs.filter(n => n.cle === 'histoire-route' && !n.lu).sort((a, b) => (a.quand || 0) - (b.quand || 0)).flatMap(n => n.ops || [])); dessinerRoute(); },
     () => { clearTimeout(temps); });
   window.addEventListener('pagehide', () => { if (typeof arret === 'function') arret(); });
 });
