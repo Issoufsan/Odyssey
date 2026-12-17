@@ -2,6 +2,7 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **17/12 (16 h, dans le chat) — ordre du travail (Issouf)** : finir les compagnons commencés (v0.2, étape 1 « les laisser et les retrouver »), PUIS revenir à la v0.1 et tout finir avant le reste de la v0.2. Un accord suffit pour une étape d'une version future, mais la question doit dire sa version (celle du 17/12 à 15 h 10 ne la disait pas).
 - **17/12 — combat à trois, réglages choisis par Claude (à ajuster après l'essai d'Issouf)** : ennemis × 3 PV à trois (simulé : aussi long qu'à deux) ; Sept lance ses sorts de sa place, Jin court frapper avec ses poings, tous deux sans arme ; leurs chiffres et attaques sont ceux de l'atelier ; Sept a 38 PV et Jin 56, en combat comme sur la carte.
 - **17/12 (15 h, site Odyssey) — notes d'Issouf** :
   - **Lysa : élément Feu** dans l'atelier et en combat (c'est celui qu'elle montre ; la lumière et l'eau restent secrètes dans le jeu).

@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **17/12 16 h** : version stable 0.1.28 (mise à jour 124, 570 tests réussis). **Ordre donné par Issouf** : 1) finir l'étape 1 « Compagnons : les laisser et les retrouver » (accord donné ; v0.2) ; 2) PUIS revenir à la v0.1 et la finir. Aucune étape de jeu n'est marquée v0.1 : lui proposer d'abord la liste de ce qui manque pour la valider (chasse aux bugs de Valcreux par Gemini, zone par zone ; tickets 🔍 #52 à #61 ; ce qui manque au tableau des versions d'OBJECTIF_V1).
+  **Pour commencer l'étape 1** : `python outils/anciens_choix.py rendez-vous attendre rentrer` ; maquettes par Gemini pour la fenêtre « Attends-moi à… » ; code déjà là : `compagnon.gd` (menu E, `attendre`, `suivre`), `equipe.gd` (`etats`), `Progression.compagnon`.
+
 - **17/12 15 h 48** : ✅ **Compagnons : combat à trois** : Au bac à sable Compagnons, le héros se bat avec les deux compagnons qui le suivent ; Sept (sorts de plante) et Jin (poings et feu) ont leurs attaques et leurs images ; Flèches jumelles et Flèches ardentes : deux ennemis choisis un par un
   **Ensuite** : étape 1 = « Compagnons : les laisser et les retrouver » (accord donné le 17/12 ; maquettes d'abord pour la fenêtre du choix du lieu). Gemini PRINCIPAL 84 % au début de séance (remise 21/12 vers 16 h). Drive inchangé, aucun rapport de testeur ; 4 notes du site Odyssey traitées. Attend Issouf : essayer le combat à trois ; accord pour l'étape 18 (séparer jeu et site)
 
