@@ -2,6 +2,7 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **17/12 (dans le chat) — travail (Issouf)** : Gemini fait presque tout ce qui est possible (tout le site, et le code borné) ; Claude vérifie.
 - **17/12 (dans le chat) — races, éléments, règles (Issouf)** :
   - **Peu de races, les plus classiques** : Humains, Elfes, Gobelins. Pas de Nains (les forgerons des montagnes sont des Humains). Les Bêtes (gens à tête de loup, lion ou hyène, clans du désert) gardent leur nom ; proposition de Claude : pas avant la v1 finie, à confirmer. Remplacent Sylvans, Korrish, Vargs.
   - **Effet** : un avantage ET un défaut par race (les personnages ont déjà des attributs différents : la race doit apporter autre chose). Départ accepté, modifiable sur le site : Humains, +10 % d'XP mais aucun élément renforcé ; Elfes, sorts plus forts mais craignent le Feu ; Gobelins, rapides et plus forts en groupe, mais moins de vie ; Bêtes, frappent plus fort mais sorts plus faibles.
