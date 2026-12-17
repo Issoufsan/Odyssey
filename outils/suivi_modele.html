@@ -158,7 +158,7 @@ details.anciennes{margin-top:8px}details.anciennes>summary{cursor:pointer;color:
 .bacs{display:flex;flex-direction:column;gap:6px;max-width:900px}   /* ③ Bacs à sable. */
 details.pli>summary{cursor:pointer;list-style:none}details.pli>summary::-webkit-details-marker{display:none}
 details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]>summary h2::after{content:' ▾'}
-[data-pli]>summary{min-height:44px;display:flex;align-items:center}[data-pli]>summary h4{margin:0}[data-pli]>summary h4::after{content:' ▸';color:var(--doux)}[data-pli][open]>summary h4::after{content:' ▾'}[data-pli]>.el{margin-top:8px}:is(#r-idees,#r-bacs,#h-persos,#h-resume)>summary{min-height:44px;display:flex;align-items:center}:is(#r-idees,#r-bacs,#h-persos,#h-resume)>summary h3{margin:0}:is(#r-idees,#r-bacs,#h-persos,#h-resume)>summary h3::after{content:' ▸';color:var(--doux)}:is(#r-idees,#r-bacs,#h-persos,#h-resume)[open]>summary h3::after{content:' ▾'}   /* Les listes de la route et de l'histoire, pliables (16/12). */
+[data-pli]>summary{min-height:44px;display:flex;align-items:center}[data-pli]>summary h4{margin:0}[data-pli]>summary h4::after{content:' ▸';color:var(--doux)}[data-pli][open]>summary h4::after{content:' ▾'}[data-pli]>.el{margin-top:8px}:is(#r-idees,#r-bacs,#h-persos,#h-resume,#pli-decisions,#pli-archives)>summary{min-height:44px;display:flex;align-items:center}:is(#r-idees,#r-bacs,#h-persos,#h-resume,#pli-decisions,#pli-archives)>summary h3{margin:0}:is(#r-idees,#r-bacs,#h-persos,#h-resume,#pli-decisions,#pli-archives)>summary h3::after{content:' ▸';color:var(--doux)}:is(#r-idees,#r-bacs,#h-persos,#h-resume,#pli-decisions,#pli-archives)[open]>summary h3::after{content:' ▾'}   /* Les listes pliables de la route, de l'histoire, des décisions et des archives. */
 /* La route du jeu (15/12, maquette A + C choisie) : la carte des versions, puis le tableau de bord. */
 .rt{max-width:1100px;container-type:inline-size}.rt p{margin:0}.rt .doux{color:var(--doux);font-size:14px}
 .rangee{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -207,8 +207,8 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 <body>
 <header class="band haut">
 <div><h1>Odyssey</h1><p id="fabrique">Le site du jeu.</p></div>
-<nav aria-label="Rubriques" title="Touches 1 à 7 ou flèches : changer d'onglet">   <!-- Info-bulle discrète pour les raccourcis clavier des onglets. -->
-<a href="#jeu">État du jeu</a><a href="#route">La route du jeu</a><a href="#quifait">Qui fait quoi</a><a href="#histoire">Histoire</a><a href="#atelier-jeu">Atelier</a><a href="#decisions">Décisions</a><a href="#archives">Archives</a><a class="lien" id="lien-choix" href="#">Choix →</a><a class="lien" id="lien-equipe" href="#" hidden>Équipe →</a>
+<nav aria-label="Rubriques" title="Touches 1 à 6 ou flèches : changer d'onglet">   <!-- Info-bulle discrète pour les raccourcis clavier des 6 onglets. -->
+<a href="#jeu">État du jeu</a><a href="#route">La route du jeu</a><a href="#quifait">Qui fait quoi</a><a href="#histoire">Histoire</a><a href="#atelier-jeu">Atelier</a><a href="#decisions">Décisions et archives</a><a class="lien" id="lien-choix" href="#">Choix →</a><a class="lien" id="lien-equipe" href="#" hidden>Équipe →</a>   <!-- Onglet unique Décisions et archives (sans lien #archives). -->
 </nav>
 </header>
 <main>
@@ -245,7 +245,6 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 <section class="vue band" id="v-route">
 <h2>La route du jeu</h2>
 <p class="lecture">Touche un lieu de la carte pour voir les étapes de cette version, puis une étape pour la régler. Tes changements restent ici jusqu'à « Envoyer » : tout part en une fois. <b>Une étape avec ton accord</b> (anneau vert) peut être faite par Claude sans te le redemander dans le chat. Plus bas : <a href="#r-idees">les idées</a> · <a href="#r-bacs">les bacs à sable</a> · <a href="#panneau">les décisions en un clic</a>.</p>
-<div class="mode-travail" id="mode-travail" aria-label="Mode de travail"></div>   <!-- Cadre des 3 boutons de mode de travail. -->
 <div class="ou-claude" id="ou-claude" aria-label="Où en est Claude"></div>
 <div id="importants"></div>
 <div class="tete-liste" id="r-etapes" style="max-width:1100px"><div class="filtres-site" id="filtre-type" style="margin:0"></div><button type="button" class="bouton" data-tout="etapes">Tout ouvrir</button></div>
@@ -277,6 +276,7 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 </div>
 </section>
 <section class="vue band" id="v-quifait">
+<div class="mode-travail" id="mode-travail" aria-label="Mode de travail"></div>   <!-- Cadre des 3 boutons de mode de travail, déplacé tout en haut de Qui fait quoi. -->
 <h2>Qui fait quoi</h2>
 <p class="lecture">Choisis quel modèle fait chaque sorte de tâche, puis envoie : Claude suit ce tableau à partir de sa prochaine séance.</p>
 <div id="quifait"></div>
@@ -300,20 +300,23 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 <div class="notes" data-notes="atelier"></div>
 <details class="pli" id="h-elements" open style="margin-top:28px"><summary><h3>Les éléments</h3></summary><div id="elements"></div></details>
 </section>
-<section class="vue band" id="v-decisions">
-<h2>Décisions</h2>
-<p class="lecture">Toutes les décisions prises sur le projet (docs/DECISIONS.md), la plus récente en haut. Les plus anciennes sont dans l'onglet Archives.</p>
-<input class="chercher" type="search" data-chercher="liste-decisions" placeholder="Chercher un mot…" aria-label="Chercher dans les décisions">
-<div class="tete-liste"><span></span><button type="button" class="bouton" data-tout="liste-decisions">Tout ouvrir</button></div>
-<div class="longue" id="liste-decisions"></div>
-</section>
-<section class="vue band" id="v-archives">
-<h2>Archives</h2>
-<p class="lecture">Les anciennes demandes, décisions et l'historique (archives/ARCHIVES.md), rangés par partie.</p>
-<input class="chercher" type="search" data-chercher="liste-archives" placeholder="Chercher un mot…" aria-label="Chercher dans les archives">
-<div class="tete-liste"><span></span><button type="button" class="bouton" data-tout="liste-archives">Tout ouvrir</button></div>
-<div class="longue" id="liste-archives"></div>
-</section>
+<section class="vue band" id="v-decisions">   <!-- Onglet unique réunissant Décisions et Archives. -->
+<h2>Décisions et archives</h2>   <!-- Titre commun de l'onglet. -->
+<details class="pli" id="pli-decisions" open>   <!-- Partie repliable des décisions, ouverte par défaut. -->
+<summary><h3>Décisions</h3></summary>   <!-- En-tête cliquable de la partie Décisions. -->
+<p class="lecture">Toutes les décisions prises sur le projet (docs/DECISIONS.md), la plus récente en haut. Les plus anciennes sont dans la partie Archives ci-dessous.</p>   <!-- Texte explicatif des décisions. -->
+<input class="chercher" type="search" data-chercher="liste-decisions" placeholder="Chercher un mot…" aria-label="Chercher dans les décisions">   <!-- Champ de recherche des décisions. -->
+<div class="tete-liste"><span></span><button type="button" class="bouton" data-tout="liste-decisions">Tout ouvrir</button></div>   <!-- Bouton Tout ouvrir pour les décisions. -->
+<div class="longue" id="liste-decisions"></div>   <!-- Liste des décisions. -->
+</details>   <!-- Fin de la partie Décisions. -->
+<details class="pli" id="pli-archives" style="margin-top:16px">   <!-- Partie repliable des archives, sous les décisions. -->
+<summary><h3>Archives</h3></summary>   <!-- En-tête cliquable de la partie Archives. -->
+<p class="lecture">Les anciennes demandes, décisions et l'historique (archives/ARCHIVES.md), rangés par partie.</p>   <!-- Texte explicatif des archives. -->
+<input class="chercher" type="search" data-chercher="liste-archives" placeholder="Chercher un mot…" aria-label="Chercher dans les archives">   <!-- Champ de recherche des archives. -->
+<div class="tete-liste"><span></span><button type="button" class="bouton" data-tout="liste-archives">Tout ouvrir</button></div>   <!-- Bouton Tout ouvrir pour les archives. -->
+<div class="longue" id="liste-archives"></div>   <!-- Liste des archives. -->
+</details>   <!-- Fin de la partie Archives. -->
+</section>   <!-- Fin de la section Décisions et archives. -->
 </main>
 <script>
 {
@@ -756,22 +759,26 @@ if (blocMode) {   // Vérifie que le cadre existe bien dans la page.
 }   // Fin du bloc Mode de travail.
 
 // --- Les onglets ---
-const vues = ['jeu', 'route', 'quifait', 'histoire', 'atelier-jeu', 'decisions', 'archives'];
-const montrer = () => {
-  const v = vues.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'jeu';
+const vues = ['jeu', 'route', 'quifait', 'histoire', 'atelier-jeu', 'decisions'];   // Liste des 6 onglets de la page (sans archives).
+const montrer = () => {   // Affiche l'onglet correspondant au hash de l'URL.
+  const brut = location.hash.slice(1);   // Lit le nom d'onglet après le #.
+  const cible = brut === 'archives' ? 'decisions' : brut;   // Un ancien lien #archives ouvre l'onglet decisions.
+  const v = vues.includes(cible) ? cible : 'jeu';   // Onglet actif (défaut : jeu).
+  if (brut === 'archives') document.getElementById('pli-archives').open = true;   // Ouvre la partie Archives si on arrive par #archives.
   vues.forEach(n => document.getElementById('v-' + n).classList.toggle('ici', n === v));
   document.querySelectorAll('nav a[href^="#"]').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + v));
 };
 window.addEventListener('hashchange', montrer);
-document.addEventListener('keydown', e => {   // Raccourcis clavier pour changer d'onglet (touches 1 à 7 et flèches).
+document.addEventListener('keydown', e => {   // Raccourcis clavier pour changer d'onglet (touches 1 à 6 et flèches).
   if (e.ctrlKey || e.altKey || e.metaKey) return;   // Ignore les raccourcis avec Ctrl, Alt ou Meta.
   const t = e.target;   // Élément qui reçoit la touche pressée.
   if (t && (t.closest?.('input, textarea, select') || t.isContentEditable)) return;   // Ne fait rien si on écrit dans un champ.
-  if (e.key >= '1' && e.key <= '7') {   // Touches 1 à 7 : ouvre l'onglet correspondant.
+  if (e.key >= '1' && e.key <= '6') {   // Touches 1 à 6 : ouvre l'onglet correspondant.
     location.hash = '#' + vues[Number(e.key) - 1];   // Change le hash vers la vue choisie (1 = premier onglet).
   } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {   // Flèches gauche/droite : onglet précédent ou suivant.
     e.preventDefault();   // Évite le défilement horizontal parasite au clavier.
-    const pos = vues.indexOf(location.hash.slice(1));   // Position de l'onglet actuel dans la liste des vues.
+    const brut = location.hash.slice(1);   // Lit le hash actuel pour repérer l'onglet affiché.
+    const pos = vues.indexOf(brut === 'archives' ? 'decisions' : brut);   // Position de l'onglet actuel dans la liste des vues.
     const i = pos === -1 ? 0 : pos;   // Si aucun hash valide, on part du premier onglet.
     const pas = e.key === 'ArrowRight' ? 1 : -1;   // Sens du déplacement : +1 à droite, -1 à gauche.
     location.hash = '#' + vues[(i + pas + vues.length) % vues.length];   // Passe à l'onglet voisin en bouclant.

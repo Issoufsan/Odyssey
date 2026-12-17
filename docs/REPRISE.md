@@ -1,5 +1,11 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **17/12 23 h 06** : ✅ **Réunir les onglets Décisions et Archives** : Site Odyssey : un seul onglet « Décisions et archives » (deux parties repliables, chacune avec sa recherche) ; les boutons Mode de travail (Éco, Normal, Plein régime) sont en haut de « Qui fait quoi » ; touches 1 à 6 pour les onglets (codé par Gemini)
+  **Ensuite** : étape 2 (nouvelle numérotation) : séparer les étapes du jeu et du site (Gemini) ; sites à publier plus tard (mode Éco)
+
+- **17/12 (/demarrer fait, mode 🔋 Éco)** : Gemini PRINCIPAL 81 % (remise 21/12 vers 16 h). Rien sur les 3 sites, aucun rapport, Drive inchangé (09/12). Sites encore à publier (mode Éco : plus tard).
+  **Ensuite** : étape 2 « Réunir les onglets Décisions et Archives » + boutons de mode dans « Qui fait quoi » (Gemini).
+
 - **17/12 23 h 02** : ✅ **Trier les réponses de Claude par importance** : Sur les 3 sites, chaque réponse de Claude porte une pastille (🔴 À décider, 🟠 Important, ⚪ Pour info) et les plus importantes passent en haut des listes (codé par Gemini)
   **Ensuite** : étape 2 (nouvelle numérotation) : Réunir les onglets Décisions et Archives (Gemini) ; sites à publier plus tard (mode Éco)
 
