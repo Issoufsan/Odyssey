@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **17/12 23 h 30 (/demarrer fait, mode 🔋 Éco)** : Gemini PRINCIPAL 82 % (remise 21/12 vers 16 h). Drive inchangé (09/12), aucun rapport de testeur. ✅ **3 boutons de mode** (Éco, Normal, Plein régime) enregistrés (essais OK). Note d'Issouf (caméra) : étape 12 v0.2 « Zoom réglable » [accord 17/12] ; **étape 8 v0.1 « Plein écran sous Linux (#64) »** : cause pas encore trouvée (rien dans les journaux ; `Reglages.appliquer` met `Window.MODE_FULLSCREEN`) : à essayer sur Ubuntu, demander son journal de jeu.
+  **Ensuite** : étape 2 « Mes rapports : choisir le titre avec des boutons » (Gemini), puis 3 à 7, 8 (#64), 9 valider la v0.1.
+
 - **17/12 23 h 10 — EN COURS (Gemini, lancé avant le /clear d'Issouf)** : **3 boutons de mode sur le site Odyssey** (🔋 Éco, ⚖️ Normal, 🚀 Plein régime) : note `cle: "mode"` → `appliquer_projet.py` écrit `outils/odyssey_donnees/mode.json` ; `demarrer.sh` affiche le mode. Claude : relire le `git diff`, lancer `fabriquer_suivi.py`, `verifier_pages.py`, `essai_route.py`, enregistrer. Conversation Gemini : `outils/gemini_derniere_conversation.txt`. **Puis continuer de donner le travail à Gemini** : étape 2 « Mes rapports » : choisir le titre avec des boutons, puis 3, 4… (Haiku publie une seule fois à la fin).
 
 - **17/12 22 h 29** : ✅ **Barre de recherche dans les longues listes des sites** : Sur les 3 sites, toute liste déroulante de 8 choix ou plus a un champ « 🔍 Chercher… » ; une liste de 2 ou 3 choix devient une rangée de boutons ; « 📎 Citer » (site Odyssey) garde plusieurs choses à la fois, en petites étiquettes avec une croix

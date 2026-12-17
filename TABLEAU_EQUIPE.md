@@ -97,6 +97,7 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 
 | N° | Signalé le | Version | Zone | Par | Gravité | Ce qui a été signalé | Pris en compte par | Le | État |
 |---|---|---|---|---|---|---|---|---|---|
+| #64 | 17/12 | v0.1.29 | Réglages | Issouf | 🟠 | Sous Linux (Ubuntu), impossible de mettre le jeu en plein écran | Claude | 17/12 | ⬜ à faire |
 | #63 | 17/12 | v0.1.28 | Tout le jeu | Issouf | 🟠 | Les moutons du village flottent | Claude | 17/12 | 🔍 corrigé, à vérifier par Issouf (moutons de Valcreux, à l'est) |
 | #62 | 17/12 | v0.1.28 | Tout le jeu | Issouf | 🔴 | Le jeu ne répond plus quand on donne trop d'XP au héros avec le terminal | Claude | 17/12 | 🔍 corrigé, à vérifier par Issouf (terminal ², xp 9999999) |
 | #61 | 16/12 | v0.1.21 | Menus | Issouf | 🟢 | Sur la carte du monde, un carré jaune entoure le village où l'on est | Claude | 16/12 | 🔍 corrigé, à vérifier par Issouf (touche M) |
