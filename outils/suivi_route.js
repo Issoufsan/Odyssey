@@ -5,6 +5,8 @@
 const R = {vue: D.version, type: 'tout', ouverts: new Set(), plis: new Map(), ops: [], docs: null, message: '', barreOuverte: false};   // Version montrée, filtre, lignes ouvertes, listes pliées ou non, changements pas envoyés, notes de la base, barre du bas repliée par défaut.
 try { const garde = JSON.parse(localStorage.getItem('odyssey-route') || '[]'); if (Array.isArray(garde)) R.ops = garde; } catch (e) {}   // Pas envoyés la dernière fois : on les retrouve.
 const garderOps = () => { try { localStorage.setItem('odyssey-route', JSON.stringify(R.ops)); } catch (e) {} };   // Gardés dans le navigateur.
+const FILTRES_TYPE = [['tout', 'Tout'], ['jeu', '🎮 Jeu'], ['sites', '🌐 Sites'], ['orga', '🧰 Orga']];   // Les 4 boutons de filtre par type d'étape.
+try { const t = localStorage.getItem('odyssey-route-type'); if (FILTRES_TYPE.some(([k]) => k === t)) R.type = t; } catch (e) {}   // Filtre choisi gardé d'une visite à l'autre.
 const enAttente = () => (R.docs || []).filter(n => n.cle === 'route' && !n.lu && Array.isArray(n.ops)).sort((a, b) => (a.quand || 0) - (b.quand || 0));   // Envoyés, pas encore appliqués par Claude.
 
 const rejouer = ops => {   // Les étapes telles qu'elles seront une fois les changements appliqués.
@@ -82,12 +84,14 @@ const pliable = (cle, titre, nombre, contenu) => {   // Une liste qui se plie : 
 };
 
 const dessinerVersion = (v, S) => {   // Le tableau de bord d'une version : En cours, Prêtes à faire, puis À décider en bas.
-  const de = S.L.filter(e => e.version === v.num);   // Ses étapes.
+  const de = S.L.filter(e => e.version === v.num && (R.type === 'tout' || e.type === R.type));   // Ses étapes, filtrées selon le type choisi.
   const cours = de.filter(e => S.L[0] === e && prete(e)), ok = de.filter(e => prete(e) && !cours.includes(e));   // En cours ou prêtes à faire (hors pause).
   const reste = de.filter(e => !cours.includes(e) && !ok.includes(e));   // Version future sans accord, ou en pause.
   const bloc = (titre, liste, vide, plus = '') => `<section class="${plus}">${pliable(v.num + '|' + titre, titre, liste.length, liste.map(e => ligneRoute(e, S.L)).join('') || `<p class="doux">${vide}</p>`)}</section>`;
+  const filtres = `<div class="rangee" role="group" aria-label="Filtrer par type" style="margin:10px 0 12px">${FILTRES_TYPE.map(([k, lib]) => `<button type="button" class="bouton" data-filtre="${k}" aria-pressed="${R.type === k}">${lib}</button>`).join('')}</div>`;   // Rangée des 4 boutons de filtre par type.
   const prevu = (D.route.prevu || []).filter(p => p.version === v.num && !S.vus.has(p.version + '|' + p.texte));   // Ce que Claude recommande, pas encore pris ni laissé.
   return `<div data-version="${esc(v.num)}" ${R.vue === v.num ? '' : 'hidden'}><div class="rangee" style="margin:18px 0 6px"><h3 style="flex:1;margin:0">${esc(v.num)} · ${esc(v.nom)}</h3><span class="doux">${v.num === D.version ? `Tu es ici · ${O.liste.filter(o => o.etat === '✅').length} objectif(s) validé(s) sur ${O.liste.length}` : 'plus tard'}</span></div><p class="doux">${esc(v.quoi)}</p>
+    ${filtres}
     <div class="tableau">${bloc('En cours', cours, 'Rien en cours dans cette version.')}${bloc('Prêtes à faire', ok, 'Aucune étape prête dans cette version.')}${bloc('À décider', reste, 'Plus rien à décider.', 'large')}</div>
     ${prevu.length ? `<div style="margin:18px 0 8px">${pliable(v.num + '|prevu', 'Prévu ou recommandé pour la ' + esc(v.num), prevu.length, `<div style="display:grid;gap:8px">${prevu.map(p => `<div class="rangee conseil"><span>${esc(p.texte)}</span>${bt('prendre', p.texte, '+ En faire une étape', `data-val="${esc(v.num)}"`)}${bt('refuser', p.texte, 'Pas maintenant', `data-val="${esc(v.num)}"`)}</div>`).join('')}</div>`)}</div>` : ''}
     <h4 style="margin:18px 0 8px">Tes idées pour la ${esc(v.num)}</h4><div class="rangee"><input data-neuf="${esc(v.num)}" maxlength="300" aria-label="Ton idée pour la version ${esc(v.num)}" placeholder="Écris une idée ou une étape">${bt('idee', '', '💡 Noter l\'idée', `data-val="${esc(v.num)}"`)}${bt('neuf', '', '+ En faire une étape', `data-val="${esc(v.num)}"`)}</div></div>`;
@@ -136,8 +140,9 @@ document.getElementById('etapes').addEventListener('toggle', ev => {   // Une li
   if (d.open) R.ouverts.add(d.dataset.cle); else R.ouverts.delete(d.dataset.cle);
 }, true);
 document.getElementById('etapes').addEventListener('click', ev => {
-  const c = ev.target.closest('button[data-vue], button[data-a]'); if (!c) return;
+  const c = ev.target.closest('button[data-vue], button[data-filtre], button[data-a]'); if (!c) return;   // Bouton de carte, de filtre ou d'action.
   if (c.dataset.vue) { R.vue = c.dataset.vue; dessinerRoute(); return; }   // Un lieu de la carte.
+  if (c.dataset.filtre) { R.type = c.dataset.filtre; try { localStorage.setItem('odyssey-route-type', R.type); } catch (e) {} dessinerRoute(); return; }   // Change le filtre par type et le garde.
   if (R.envoi) return;   // Pendant l'envoi, on ne change rien.
   const {a, el, val} = c.dataset, S = etatRoute(), e = [...S.L, ...S.finies].find(x => x.cle === el), dernier = R.ops[R.ops.length - 1];
   const ajouter = (dit, champs = {}) => R.ops.push({a, el, titre: e ? e.t : '', dit, ...champs});   // Garde un changement.

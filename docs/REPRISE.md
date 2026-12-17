@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **17/12 23 h 14** : ✅ **Étapes à décider** : Site Odyssey, route du jeu : 4 boutons au-dessus de chaque version (Tout, 🎮 Jeu, 🌐 Sites, 🧰 Orga) qui gardent seulement les étapes de ce type ; le choix est gardé d'une visite à l'autre (codé par Gemini)
+  **Ensuite** : étape 2 (nouvelle numérotation) Ranger les bacs à sable et étape 3 chasse aux bugs : en cours chez Gemini, en parallèle
+
 - **17/12 23 h 30 (/demarrer fait, mode 🔋 Éco)** : Gemini PRINCIPAL 81 % (remise 21/12 vers 16 h). Drive inchangé (09/12), aucun rapport. 1 note d'Issouf : la recherche de « 📎 Citer » ne montrait rien (elle cachait les options d'une liste fermée) → ✅ corrigé dans `outils/listes.py` par Gemini (la liste s'ouvre en tapant, Entrée ou clic choisit, « Aucun résultat »), vérifié dans Chrome sans écran ; note répondue. Sites encore à publier (mode Éco : plus tard).
   **Ensuite** : étape 2 « Étapes à décider : séparer jeu et site » (Gemini).
 
