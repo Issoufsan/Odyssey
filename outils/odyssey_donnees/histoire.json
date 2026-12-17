@@ -1,0 +1,1169 @@
+{
+	"actes": [
+		{
+			"cle": "prologue",
+			"nom": "Prologue — Valcreux & la Crypte des Racines"
+		},
+		{
+			"cle": "acte1",
+			"nom": "Acte I — De Valcreux à Hautegarde"
+		},
+		{
+			"cle": "acte2",
+			"nom": "Acte II — Pierrelune et la Brèche de la Carrière"
+		},
+		{
+			"cle": "acte3",
+			"nom": "Acte III — Le Roi des Routes & La Lettre d'Aldren"
+		},
+		{
+			"cle": "acte4",
+			"nom": "Acte IV — Mini-Final : La Brèche Rouge de Valcreux"
+		},
+		{
+			"cle": "apres",
+			"nom": "Après le chapitre 1"
+		}
+	],
+	"lieux": [
+		{
+			"cle": "valcreux",
+			"nom": "Valcreux",
+			"texte": "Le village de départ du héros, entouré de champs et de forêts, qui est ravagé par la Brèche Rouge à la fin du chapitre 1."
+		},
+		{
+			"cle": "foret_valcreux",
+			"nom": "La forêt de Valcreux",
+			"texte": "Les clairières boisées autour du village où le héros récolte des herbes médicinales au début du jeu."
+		},
+		{
+			"cle": "terres_basses",
+			"nom": "Les Terres Basses",
+			"texte": "Des marais brumeux sur le chemin de la crypte où le héros livre son premier combat."
+		},
+		{
+			"cle": "crypte_racines",
+			"nom": "La Crypte des Racines",
+			"texte": "D'anciennes catacombes où Kael abandonne le héros et où celui-ci éveille le Système et rencontre Sept."
+		},
+		{
+			"cle": "vieille_route",
+			"nom": "La Vieille Route",
+			"texte": "Le chemin vers Hautegarde où le héros et Sept croisent la bande du brigand Gorn."
+		},
+		{
+			"cle": "relais_vieux_pont",
+			"nom": "Le Relais du Vieux Pont",
+			"texte": "Une auberge tenue par Bertille sur la Vieille Route, où Sept se repose et où le héros rencontre Jin."
+		},
+		{
+			"cle": "hautegarde",
+			"nom": "Hautegarde",
+			"texte": "Une grande cité fortifiée en pente qui abrite la Guilde des Arpenteurs, la Basilique de l'Église et les quartiers pauvres."
+		},
+		{
+			"cle": "puits_aux_rats",
+			"nom": "Le Puits aux Rats",
+			"texte": "Des canaux sous Hautegarde où le héros et Lysa affrontent la Reine des Rats."
+		},
+		{
+			"cle": "pierrelune",
+			"nom": "Pierrelune",
+			"texte": "Un village minier dans les montagnes connu pour ses cristaux et ses carrières."
+		},
+		{
+			"cle": "mine_chantante",
+			"nom": "La Mine Chantante",
+			"texte": "Une mine de Pierrelune aux galeries remplies de cristaux luminescents qui résonnent d'échos."
+		},
+		{
+			"cle": "carriere_pierrelune",
+			"nom": "La Carrière de Pierrelune",
+			"texte": "Une carrière à ciel ouvert où s'ouvre une Brèche majeure contre un colosse de granit noir."
+		},
+		{
+			"cle": "camp_gorn",
+			"nom": "Le Camp de Gorn",
+			"texte": "Le repaire fortifié des brigands et des gobelins dans les collines."
+		}
+	],
+	"missions": [
+		{
+			"cle": "pro_1",
+			"type": "principale",
+			"genre": "",
+			"acte": "prologue",
+			"ordre": 1,
+			"titre": "La Forêt Calme de Valcreux",
+			"lieu": "foret_valcreux",
+			"resume": "Dans la forêt de Valcreux, le héros cueille des plantes médicinales pour son père adoptif, Maître Aldren. L'atmosphère de l'aube est paisible avant le départ.",
+			"texte": "Dans la lumière douce de l'aube, le héros parcourt les clairières boisées de Valcreux. Il cueille des herbes et des fleurs médicinales nécessaires à Maître Aldren avant son expédition. L'atmosphère est paisible et bucolique.",
+			"jeu": "Prise en main des déplacements (marche, course, accroupissement, franchissement de branchages). Dès la première fleur cueillie, le volet discret des tâches s'affiche à gauche.",
+			"personnages": [
+				"Héros",
+				"Maître Aldren"
+			],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [],
+			"choix": [],
+			"source": "bible/03_scenario.md:40"
+		},
+		{
+			"cle": "pro_2",
+			"type": "principale",
+			"genre": "",
+			"acte": "prologue",
+			"ordre": 2,
+			"titre": "Les Sentiers de Retour",
+			"lieu": "foret_valcreux",
+			"resume": "Sur le chemin du retour, le héros doit retrouver Valcreux sans aide magique. Le garde-chasse Corin lui rappelle de s'orienter grâce aux panneaux et au relief.",
+			"texte": "La récolte terminée, le héros doit retrouver seul le chemin vers Valcreux à travers les sentiers enchevêtrés. Il croise Corin le garde-chasse en train de consolider un poteau indicateur en bois. Corin lui rappelle l'importance de savoir lire les panneaux et d'observer le relief.",
+			"jeu": "Aucune balise GPS magique et carte à découverte progressive. Le joueur s'oriente avec les inscriptions « Valcreux » sur les panneaux, le relief et le moulin au loin.",
+			"personnages": [
+				"Héros",
+				"Corin"
+			],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"pro_1"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:41"
+		},
+		{
+			"cle": "pro_3",
+			"type": "principale",
+			"genre": "",
+			"acte": "prologue",
+			"ordre": 3,
+			"titre": "Le Village de Valcreux",
+			"lieu": "valcreux",
+			"resume": "De retour au village, le héros remet les remèdes à Maître Aldren. Il se prépare et visite Valcreux avant le départ.",
+			"texte": "Le héros regagne la maison familiale et remet les remèdes à Aldren. Son père adoptif le remercie chaleureusement. Il lui donne quelques conseils de prudence avant les préparatifs du village.",
+			"jeu": "Validation de la tâche de récolte sur le volet gauche. Exploration libre de Valcreux pour discuter avec les artisans et acheter des provisions.",
+			"personnages": [
+				"Héros",
+				"Aldren"
+			],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"pro_2"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:42"
+		},
+		{
+			"cle": "pro_4",
+			"type": "principale",
+			"genre": "",
+			"acte": "prologue",
+			"ordre": 4,
+			"titre": "Le Rassemblement de l'Expédition",
+			"lieu": "valcreux",
+			"resume": "Kael Dorran réunit l'expédition avec arrogance et méprise le héros. Le groupe prend la route avec Brenna, Tomas, Garin et Elen.",
+			"texte": "Kael Dorran, fils du chef du village et à la tête de la milice, réunit l'expédition avec arrogance et traite le héros de « Terne sans talent ». Ses coéquipiers Brenna l'archère et Tomas le porteur de bouclier l'accompagnent. Les jeunes porteurs Garin et Elen peinent sous leurs sacs et craignent ce lieu maudit.",
+			"jeu": "Dialogue à choix multiples avec les porteurs pour apaiser leur angoisse. Marche vers les contreforts rocheux.",
+			"personnages": [
+				"Héros",
+				"Kael Dorran",
+				"Brenna",
+				"Tomas",
+				"Garin",
+				"Elen"
+			],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"pro_3"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:43"
+		},
+		{
+			"cle": "pro_5",
+			"type": "principale",
+			"genre": "",
+			"acte": "prologue",
+			"ordre": 5,
+			"titre": "Les Terres Basses & Premier Combat",
+			"lieu": "terres_basses",
+			"resume": "Dans les marais des Terres Basses, des charognards corrompus attaquent le groupe. Kael s'enfuit et laisse le héros combattre seul.",
+			"texte": "Dans la brume des bas-fonds marécageux, une meute de charognards corrompus attaque le groupe. Kael se dérobe lâchement devant le danger. Il laisse le héros repousser les bêtes au corps à corps.",
+			"jeu": "Combat rude et physique sans aucune interface du Système (ni PM, ni aptitudes). Le joueur dispose de deux attaques simples sans élément, de la Parade et de la gestion du souffle.",
+			"personnages": [
+				"Héros",
+				"Kael Dorran"
+			],
+			"ennemis": [
+				"Charognards corrompus"
+			],
+			"recompense": "",
+			"apres": [
+				"pro_4"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:44"
+		},
+		{
+			"cle": "pro_6",
+			"type": "principale",
+			"genre": "",
+			"acte": "prologue",
+			"ordre": 6,
+			"titre": "La Crypte & la Trahison de Kael",
+			"lieu": "crypte_racines",
+			"resume": "Dans la Crypte des Racines, un effondrement libère des créatures obscures. Kael enferme le héros derrière la herse et le dallage cède sous ses pieds.",
+			"texte": "Dans les catacombes, un effondrement libère un nid de créatures obscures. Paniqué, Kael court vers le porche avec le reste de l'expédition, dont Brenna et Tomas. Il abaisse le levier de la lourde herse et enferme volontairement le héros à l'intérieur pour fuir. Le dallage fragilisé cède sous les assauts et précipite le héros dans les profondeurs.",
+			"jeu": "Séquence de survie intense contre des vagues d'ennemis. Elle mène à une chute scénarisée dans les abîmes souterrains.",
+			"personnages": [
+				"Héros",
+				"Kael Dorran",
+				"Brenna",
+				"Tomas"
+			],
+			"ennemis": [
+				"Créatures obscures"
+			],
+			"recompense": "",
+			"apres": [
+				"pro_5"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:45"
+		},
+		{
+			"cle": "pro_7",
+			"type": "principale",
+			"genre": "",
+			"acte": "prologue",
+			"ordre": 7,
+			"titre": "Le Sanctuaire & Réveil du Système",
+			"lieu": "crypte_racines",
+			"resume": "Au fond d'un sanctuaire ancien, le héros touche un autel qui réveille le Système en lui. Il doit ensuite vaincre un automate gardien.",
+			"texte": "Émergeant dans un sanctuaire ancestral orné de glyphes lumineux, le héros touche un autel sculpté. Une résonance magique ancienne issue de Séraphin débloque le Système en lui. Un automate de pierre et de métal, gardien du seuil, s'anime alors pour éprouver l'intrus.",
+			"jeu": "Déploiement de l'interface en parchemin ancien (PM, statistiques, aptitudes martiales). Combat de boss d'initiation avec esquives télégraphiées et fenêtres de contre-attaque.",
+			"personnages": [
+				"Héros"
+			],
+			"ennemis": [
+				"Automate gardien"
+			],
+			"recompense": "",
+			"apres": [
+				"pro_6"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:46"
+		},
+		{
+			"cle": "pro_8",
+			"type": "principale",
+			"genre": "",
+			"acte": "prologue",
+			"ordre": 8,
+			"titre": "Rencontre avec Sept & Retour",
+			"lieu": "crypte_racines",
+			"resume": "Derrière la salle du gardien, le héros réveille une jeune fille amnésique qui choisit le nom de Sept. Ils rentrent ensemble à Valcreux à la nuit tombée.",
+			"texte": "Derrière la salle du Gardien, une jeune fille aux longs cheveux blancs et aux yeux dorés dort sur un lit de feuilles luminescentes. Amnésique à son réveil, elle ne retient que le chiffre VII gravé près d'elle et choisit le nom de Sept. Elle demande son prénom au héros, qui ne peut la laisser seule et la ramène à Valcreux à la nuit tombée.",
+			"jeu": "Fenêtre de saisie pour nommer le héros, mémorisée pour tous les dialogues. Sortie progressive des ruines vers la surface sans ennemi majeur.",
+			"personnages": [
+				"Héros",
+				"Sept"
+			],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"pro_7"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:47"
+		},
+		{
+			"cle": "rev_1",
+			"type": "annexe",
+			"genre": "rêve",
+			"acte": "prologue",
+			"ordre": 9,
+			"titre": "Rêve : La clairière immobile",
+			"lieu": "valcreux",
+			"resume": "Premier rêve du héros après son retour au village avec les remèdes. Il fait écho à la forêt de Valcreux et annonce ce qui attend sous terre.",
+			"texte": "Tu marches dans une forêt sans bruit. Les feuilles sous tes pas sont froides. Au loin, une lumière pâle tremble. Tu tends la main, mais elle recule.",
+			"jeu": "Séquence nocturne affichée phrase par phrase sur fond noir.",
+			"personnages": [
+				"Héros"
+			],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"pro_3"
+			],
+			"choix": [],
+			"source": "docs/brouillons/reves_prologue.md:7"
+		},
+		{
+			"cle": "rev_2",
+			"type": "annexe",
+			"genre": "rêve",
+			"acte": "prologue",
+			"ordre": 10,
+			"titre": "Rêve : Le poids du chemin",
+			"lieu": "valcreux",
+			"resume": "Deuxième rêve du héros après le rassemblement de l'expédition. Il reflète le mépris de Kael et l'angoisse du départ vers la crypte.",
+			"texte": "Tu portes un sac trop lourd pour toi. Des voix rient derrière ton dos. Quand tu te retournes, il n'y a personne. Le sentier devant toi s'enfonce sous terre.",
+			"jeu": "Séquence nocturne affichée phrase par phrase sur fond noir.",
+			"personnages": [
+				"Héros"
+			],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"pro_4"
+			],
+			"choix": [],
+			"source": "docs/brouillons/reves_prologue.md:18"
+		},
+		{
+			"cle": "rev_3",
+			"type": "annexe",
+			"genre": "rêve",
+			"acte": "prologue",
+			"ordre": 11,
+			"titre": "Rêve : Seul dans la brume",
+			"lieu": "terres_basses",
+			"resume": "Troisième rêve du héros après le combat dans les Terres Basses. Il rappelle l'attaque des charognards et la fuite lâche de Kael.",
+			"texte": "Tu cours dans une brume épaisse. Des ombres grondent tout près de toi. Tu cherches un visage ami, en vain. Le sol devient mou sous tes bottes.",
+			"jeu": "Séquence nocturne affichée phrase par phrase sur fond noir.",
+			"personnages": [
+				"Héros"
+			],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"pro_5"
+			],
+			"choix": [],
+			"source": "docs/brouillons/reves_prologue.md:29"
+		},
+		{
+			"cle": "rev_4",
+			"type": "annexe",
+			"genre": "rêve",
+			"acte": "prologue",
+			"ordre": 12,
+			"titre": "Rêve : La herse et la chute",
+			"lieu": "crypte_racines",
+			"resume": "Quatrième rêve du héros après la trahison de Kael dans la Crypte des Racines. Il rejoue l'enfermement derrière la herse et la chute dans les abîmes.",
+			"texte": "Une grille de fer tombe devant toi. Tu frappes le métal sans faire de bruit. La pierre se fissure sous tes pieds. Tu tombes longtemps dans le noir.",
+			"jeu": "Séquence nocturne affichée phrase par phrase sur fond noir.",
+			"personnages": [
+				"Héros"
+			],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"pro_6"
+			],
+			"choix": [],
+			"source": "docs/brouillons/reves_prologue.md:40"
+		},
+		{
+			"cle": "rev_5",
+			"type": "annexe",
+			"genre": "rêve",
+			"acte": "prologue",
+			"ordre": 13,
+			"titre": "Rêve : L'éveil de pierre",
+			"lieu": "crypte_racines",
+			"resume": "Cinquième rêve du héros après le sanctuaire et le combat contre le Gardien. Il évoque l'autel lumineux, le réveil du Système et l'automate.",
+			"texte": "Des signes brillent sur un mur froid. Une main de pierre se lève dans l'ombre. Ton cœur bat au rythme des glyphes. Quelque chose s'éveille en toi.",
+			"jeu": "Séquence nocturne affichée phrase par phrase sur fond noir.",
+			"personnages": [
+				"Héros"
+			],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"pro_7"
+			],
+			"choix": [],
+			"source": "docs/brouillons/reves_prologue.md:51"
+		},
+		{
+			"cle": "rev_6",
+			"type": "annexe",
+			"genre": "rêve",
+			"acte": "prologue",
+			"ordre": 14,
+			"titre": "Rêve : Les yeux d'or",
+			"lieu": "valcreux",
+			"resume": "Sixième rêve du héros après la rencontre avec Sept et le retour nocturne à Valcreux. Il rappelle l'alcôve de feuilles, le chiffre VII et le retour sous les étoiles.",
+			"texte": "Tu vois des feuilles qui brillent doucement. Deux yeux d'or s'ouvrent dans la nuit. Un chiffre gravé luit sur la pierre. Tu rentres chez toi sous les étoiles.",
+			"jeu": "Séquence nocturne affichée phrase par phrase sur fond noir.",
+			"personnages": [
+				"Héros"
+			],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"pro_8"
+			],
+			"choix": [],
+			"source": "docs/brouillons/reves_prologue.md:62"
+		},
+		{
+			"cle": "det_roland",
+			"type": "annexe",
+			"genre": "détail",
+			"acte": "prologue",
+			"ordre": 15,
+			"titre": "Les plaintes du vieux Roland",
+			"lieu": "valcreux",
+			"resume": "Un détail vivant du village de Valcreux. Le vieux Roland critique sans cesse les prix de la capitale.",
+			"texte": "À Valcreux, le vieux Roland se plaint régulièrement des prix pratiqués à Hautegarde. Il commente la cherté de la cité avec assurance. Pourtant, il n'y est jamais allé de sa vie.",
+			"jeu": "Dialogue d'ambiance optionnel en parlant au vieux Roland au village.",
+			"personnages": [
+				"Roland"
+			],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"pro_3"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:123"
+		},
+		{
+			"cle": "ch1_1",
+			"type": "principale",
+			"genre": "",
+			"acte": "acte1",
+			"ordre": 1,
+			"titre": "Lendemain & Départ vers Hautegarde",
+			"lieu": "valcreux",
+			"resume": "Aldren accueille avec soulagement le retour du héros et de Sept. Il envoie le héros à Hautegarde pour s'inscrire à la Guilde des Arpenteurs.",
+			"texte": "Le lendemain matin à Valcreux, Aldren accueille le retour du héros et de Sept avec un immense soulagement. Kael, médusé de voir vivant celui qu'il avait déclaré mort, se terre chez lui. Aldren explique qu'avec ses dons éveillés, le héros doit officialiser son statut auprès de la Guilde des Arpenteurs à Hautegarde.",
+			"jeu": "Mise à jour de la quête principale sur le volet gauche. Préparation de l'équipement et départ par la porte du village.",
+			"personnages": [
+				"Héros",
+				"Sept",
+				"Aldren",
+				"Kael Dorran"
+			],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"pro_8"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:57"
+		},
+		{
+			"cle": "ch1_2",
+			"type": "principale",
+			"genre": "",
+			"acte": "acte1",
+			"ordre": 2,
+			"titre": "La Vieille Route & Gorn",
+			"lieu": "vieille_route",
+			"resume": "Sur la Vieille Route, le héros et Sept tombent sur un barrage du brigand Gorn. Le héros met ses gobelins en déroute et Gorn s'enfuit.",
+			"texte": "Sur la Vieille Route, le héros et Sept tombent sur un barrage improvisé mené par Gorn, l'autoproclamé « Roi des Routes », et ses gobelins maraudeurs. L'échange tourne au tragi-comique quand le héros met l'avant-garde en déroute. Gorn s'enfuit en hurlant des menaces théâtrales.",
+			"jeu": "Premier combat d'escarmouche en extérieur contre des gobelins de type Plante, faibles au Feu. Gestion des petits groupes et du décor.",
+			"personnages": [
+				"Héros",
+				"Sept"
+			],
+			"ennemis": [
+				"Gorn",
+				"Gobelins maraudeurs"
+			],
+			"recompense": "",
+			"apres": [
+				"ch1_1"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:58"
+		},
+		{
+			"cle": "ch1_3",
+			"type": "principale",
+			"genre": "",
+			"acte": "acte1",
+			"ordre": 3,
+			"titre": "Le Relais du Vieux Pont & Jin",
+			"lieu": "relais_vieux_pont",
+			"resume": "Sept reste se reposer chez l'aubergiste Bertille au Relais du Vieux Pont. Le héros y rencontre le routard Jin et fait route avec lui vers Hautegarde.",
+			"texte": "Au Relais du Vieux Pont, Sept est épuisée et Bertille propose de veiller sur elle pendant que le héros promet de revenir la chercher. Un voleur file avec la bourse de Bertille et le héros poursuit le fuyard jusqu'au pont, où il se heurte à Jin, un routard aux cheveux roux et foulard rouge. Après un duel à égalité né d'un malentendu, ils affrontent dos à dos les gobelins de Gorn qui avaient volé la bourse, puis partent ensemble pour Hautegarde.",
+			"jeu": "Ravitaillement auprès de Bertille et pause narrative. Combat d'escarmouche en duo avec Jin (compagnon temporaire, choix du chef d'équipe et tutoriel de combat avec allié).",
+			"personnages": [
+				"Héros",
+				"Sept",
+				"Bertille",
+				"Jin"
+			],
+			"ennemis": [
+				"Gobelins de Gorn"
+			],
+			"recompense": "",
+			"apres": [
+				"ch1_2"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:59"
+		},
+		{
+			"cle": "ch1_4",
+			"type": "principale",
+			"genre": "",
+			"acte": "acte1",
+			"ordre": 4,
+			"titre": "Hautegarde & Inscription à la Guilde",
+			"lieu": "hautegarde",
+			"resume": "Le héros entre dans Hautegarde et passe l'épreuve d'admission à la Guilde. Malgré un cristal d'Éveil éteint, il reçoit le rang E.",
+			"texte": "Le héros entre dans l'imposante cité fortifiée de Hautegarde. Au comptoir de la Guilde des Arpenteurs chez Garance, il passe l'épreuve d'admission, mais le cristal d'Éveil reste totalement éteint. Il reçoit tout de même son médaillon de novice de Rang E alors qu'une alerte signale une petite Brèche dans les canaux sous la cité.",
+			"jeu": "Obtention du Rang E et de la carte du monde en parchemin. Découverte de l'artisanat de guilde chez Ulric et du tableau de contrats.",
+			"personnages": [
+				"Héros",
+				"Garance",
+				"Ulric"
+			],
+			"ennemis": [],
+			"recompense": "Médaillon de novice (Rang E) et carte du monde en parchemin",
+			"apres": [
+				"ch1_3"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:60"
+		},
+		{
+			"cle": "ch1_5",
+			"type": "principale",
+			"genre": "",
+			"acte": "acte1",
+			"ordre": 5,
+			"titre": "Le Puits aux Rats & Lysa Corvain",
+			"lieu": "puits_aux_rats",
+			"resume": "Devant les canaux, le héros rencontre l'éclaireuse Lysa Corvain. Ils nettoient ensemble le Puits aux Rats et vainquent la Reine des Rats.",
+			"texte": "À la tombée de la nuit, devant l'entrée des canaux, Lysa Corvain aborde le héros avec pragmatisme. Vêtue de cuir avec sa cape usée, son carquois et sa capuche bleu marine, elle reste discrète sur elle-même. Ils font équipe pour nettoyer la Brèche des rats corrompus et abattre leur reine.",
+			"jeu": "Affichage cinématique du titre « PUITS AUX RATS ». Combat en binôme avec tir d'appui de Lysa, choix du chef d'équipe et boss Reine des Rats (Ombre, faible à la Lumière).",
+			"personnages": [
+				"Héros",
+				"Lysa Corvain"
+			],
+			"ennemis": [
+				"Rats corrompus",
+				"Reine des Rats"
+			],
+			"recompense": "",
+			"apres": [
+				"ch1_4"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:61"
+		},
+		{
+			"cle": "ch1_6",
+			"type": "principale",
+			"genre": "",
+			"acte": "acte1",
+			"ordre": 6,
+			"titre": "Séraphin & Disparition de Kael",
+			"lieu": "hautegarde",
+			"resume": "Sur la place de la Basilique, le regard de Séraphin provoque un spasme dans le Système. Kael aperçoit le héros vivant et s'enfuit.",
+			"texte": "Sur la grande place de la Basilique, Séraphin fait une rare apparition solennelle sous les vivats de la foule. Son regard perçant croise brièvement celui du héros, provoquant un spasme magique dans le Système. Dans la foule, Kael aperçoit le héros qu'il croyait mort sous terre et s'enfuit à toute allure dans les ruelles.",
+			"jeu": "Effet visuel d'éblouissement arcanique et bug bref dans l'interface marquant la proximité de Séraphin. Clôture de l'Acte I.",
+			"personnages": [
+				"Héros",
+				"Séraphin",
+				"Kael Dorran"
+			],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"ch1_5"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:62"
+		},
+		{
+			"cle": "sec_moutons",
+			"type": "secondaire",
+			"genre": "",
+			"acte": "acte1",
+			"ordre": 7,
+			"titre": "Les moutons qui comptent",
+			"lieu": "valcreux",
+			"resume": "Margot Gaudin s'inquiète de voir ses moutons disparaître dans les champs de Valcreux. Sept repère une minuscule Brèche qu'ils referment ensemble.",
+			"texte": "Dans les champs de Valcreux, Margot Gaudin constate avec désarroi que ses moutons disparaissent mystérieusement. Sept parvient à sentir la présence d'une Brèche minuscule dans les pâturages. Le héros et Sept unissent leurs efforts pour refermer cette anomalie comique.",
+			"jeu": "Quête secondaire disponible des Actes I à III. Exploration des champs avec Sept pour localiser et refermer la Brèche.",
+			"personnages": [
+				"Héros",
+				"Sept",
+				"Margot Gaudin"
+			],
+			"ennemis": [],
+			"recompense": "Amulette de laine (Atypique, verte) et matériau d'amélioration",
+			"apres": [
+				"ch1_1"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:97"
+		},
+		{
+			"cle": "sec_loup_blanc",
+			"type": "secondaire",
+			"genre": "",
+			"acte": "acte1",
+			"ordre": 8,
+			"titre": "Le loup blanc",
+			"lieu": "vieille_route",
+			"resume": "Osric signale une louve blanche dans les collines de la Vieille Route. Le héros découvre qu'elle protège ses petits et doit choisir son sort.",
+			"texte": "Sur les collines bordant la Vieille Route, Osric, un habitant de Valcreux, met le héros sur la piste d'une louve blanche. En l'approchant, le héros découvre que la bête protège simplement ses petits. Il doit alors décider s'il l'abat pour sa fourrure rare ou s'il l'épargne.",
+			"jeu": "Quête secondaire disponible dès l'Acte I avec un choix moral entre tuer ou épargner la louve.",
+			"personnages": [
+				"Héros",
+				"Osric"
+			],
+			"ennemis": [
+				"Louve blanche"
+			],
+			"recompense": "Tuer : cape de fourrure (Épique). Épargner : suite plus tard",
+			"apres": [
+				"ch1_2"
+			],
+			"choix": [
+				{
+					"nom": "Tuer la louve",
+					"suite": "Le héros abat la louve blanche et obtient la cape de fourrure de rareté Épique."
+				},
+				{
+					"nom": "Épargner la louve",
+					"suite": "Le héros laisse la louve blanche avec ses petits, et elle pourra réapparaître plus tard."
+				}
+			],
+			"source": "bible/03_scenario.md:98"
+		},
+		{
+			"cle": "sec_la_meche",
+			"type": "secondaire",
+			"genre": "",
+			"acte": "acte1",
+			"ordre": 9,
+			"titre": "La Mèche",
+			"lieu": "hautegarde",
+			"resume": "Dans le bas quartier de Hautegarde, la lavandière Nell confie un message clandestin des Ternes. Le héros doit le livrer au Relais ou la dénoncer.",
+			"texte": "Dans le bas quartier de Hautegarde, la lavandière Nell demande au héros de porter un message clandestin des Ternes jusqu'au Relais du Vieux Pont. Il faut éviter les fouilles des gardes de l'Église tout au long du trajet. Le héros peut accomplir la livraison ou dénoncer le complot.",
+			"jeu": "Quête secondaire disponible dès l'Acte I. Choix entre aider Nell clandestinement ou la dénoncer aux gardes de l'Église.",
+			"personnages": [
+				"Héros",
+				"Nell"
+			],
+			"ennemis": [],
+			"recompense": "Aider : prix réduits chez les Ternes et rumeurs. Dénoncer : 100 pièces et faveur de l'Église",
+			"apres": [
+				"ch1_4"
+			],
+			"choix": [
+				{
+					"nom": "Aider les Ternes",
+					"suite": "Le héros porte le message jusqu'au Relais sans se faire fouiller et gagne des prix réduits chez les Ternes ainsi que des rumeurs."
+				},
+				{
+					"nom": "Dénoncer aux gardes",
+					"suite": "Le héros livre l'information aux gardes de l'Église et reçoit 100 pièces ainsi que la faveur de l'Église."
+				}
+			],
+			"source": "bible/03_scenario.md:100"
+		},
+		{
+			"cle": "det_decouvertes_sept",
+			"type": "annexe",
+			"genre": "détail",
+			"acte": "acte1",
+			"ordre": 10,
+			"titre": "Les découvertes de Sept",
+			"lieu": "valcreux",
+			"resume": "Une page du journal rassemble les réactions de Sept face aux choses simples du monde. Chaque nouveauté enrichit son regard curieux.",
+			"texte": "Tout au long de l'aventure, une page du journal note les réactions de Sept devant les nouveautés qu'elle découvre. Elle s'émerveille devant la première pluie, le pain chaud ou un miroir. Elle réagit aussi au marché, au son d'une cloche ou à la vue d'un chat.",
+			"jeu": "Entrées progressives dans le journal liées aux moments vécus avec Sept.",
+			"personnages": [
+				"Sept"
+			],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"pro_8"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:121"
+		},
+		{
+			"cle": "det_fenouil",
+			"type": "annexe",
+			"genre": "détail",
+			"acte": "acte1",
+			"ordre": 11,
+			"titre": "Fenouil et la dent de dragon",
+			"lieu": "vieille_route",
+			"resume": "Fenouil le colporteur tente de vendre une fausse dent de dragon. Il accorde une réduction au héros après l'attaque de Gorn.",
+			"texte": "Sur les routes, le colporteur Fenouil vante les mérites de sa fausse « dent de dragon ». Après l'accrochage du héros contre la bande de Gorn, le marchand se montre reconnaissant. Il lui accorde alors une réduction sur ses marchandises.",
+			"jeu": "Rencontre marchande avec réduction débloquée après l'attaque de Gorn.",
+			"personnages": [
+				"Fenouil",
+				"Héros"
+			],
+			"ennemis": [],
+			"recompense": "Réduction chez Fenouil",
+			"apres": [
+				"ch1_2"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:124"
+		},
+		{
+			"cle": "det_bertille_soupe",
+			"type": "annexe",
+			"genre": "détail",
+			"acte": "acte1",
+			"ordre": 12,
+			"titre": "Le bol de soupe de Bertille",
+			"lieu": "relais_vieux_pont",
+			"resume": "Au Relais du Vieux Pont, Bertille garde toujours un repas prêt en plus. C'est sa façon d'accueillir les voyageurs attardés.",
+			"texte": "Dans son auberge du Relais du Vieux Pont, Bertille veille sur ses hôtes avec générosité. Elle laisse toujours un bol de soupe de plus sur le feu. Elle dit le préparer « pour celui qui arrive ».",
+			"jeu": "Détail d'ambiance observable à l'auberge du Relais du Vieux Pont.",
+			"personnages": [
+				"Bertille"
+			],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"ch1_3"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:128"
+		},
+		{
+			"cle": "det_chat_guilde",
+			"type": "annexe",
+			"genre": "détail",
+			"acte": "acte1",
+			"ordre": 13,
+			"titre": "Le chat de la Guilde",
+			"lieu": "hautegarde",
+			"resume": "À la Guilde des Arpenteurs, un chat dort paisiblement sur le tableau des missions. Les membres l'ont surnommé « Rang-E ».",
+			"texte": "Dans le hall de la Guilde des Arpenteurs à Hautegarde, un chat a pris l'habitude de dormir sur le tableau des missions. Les aventuriers l'ont affectueusement surnommé « Rang-E ». Il observe les allées et venues sans quitter son poste.",
+			"jeu": "Détail d'ambiance interactif devant le tableau de contrats de la Guilde.",
+			"personnages": [],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"ch1_4"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:125"
+		},
+		{
+			"cle": "det_crieur_hautegarde",
+			"type": "annexe",
+			"genre": "détail",
+			"acte": "acte1",
+			"ordre": 14,
+			"titre": "Le crieur de Hautegarde",
+			"lieu": "hautegarde",
+			"resume": "Dans les rues de Hautegarde, un crieur annonce la procession de Séraphin. Sa voix prépare l'apparition publique sur la place.",
+			"texte": "Dans les quartiers de Hautegarde, un crieur public parcourt les pavés pour informer les habitants. Il annonce à haute voix la procession solennelle de Séraphin. La foule commence ainsi à se rassembler vers la place de la Basilique.",
+			"jeu": "Détail sonore et narratif dans les rues de Hautegarde.",
+			"personnages": [
+				"Séraphin"
+			],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"ch1_4"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:126"
+		},
+		{
+			"cle": "ch1_7",
+			"type": "principale",
+			"genre": "",
+			"acte": "acte2",
+			"ordre": 1,
+			"titre": "Retrouvailles & Route de Pierrelune",
+			"lieu": "relais_vieux_pont",
+			"resume": "Le héros retrouve Sept au Relais du Vieux Pont et part avec elle vers Pierrelune. En chemin, les brigands de Gorn abandonnent des armes militaires suspectes.",
+			"texte": "Fidèle à sa promesse, le héros revient chercher Sept au Relais du Vieux Pont, où Bertille a pris grand soin d'elle. Ils prennent la route montueuse vers le comptoir minier de Pierrelune pendant que Lysa est sur ses propres contrats. En chemin, ils subissent une attaque des brigands de Gorn, qui abandonnent des pièces d'armure et des carreaux d'arbalète de facture militaire suspecte.",
+			"jeu": "Combat contre Gorn et ses gobelins, puis récupération d'indices matériels. Sept donne des avertissements acoustiques sur les embuscades grâce à sa sensibilité à l'éther.",
+			"personnages": [
+				"Héros",
+				"Sept",
+				"Bertille"
+			],
+			"ennemis": [
+				"Gorn",
+				"Brigands de Gorn",
+				"Gobelins"
+			],
+			"recompense": "",
+			"apres": [
+				"ch1_6"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:68"
+		},
+		{
+			"cle": "ch1_8",
+			"type": "principale",
+			"genre": "",
+			"acte": "acte2",
+			"ordre": 2,
+			"titre": "Pierrelune & La Mine Chantante",
+			"lieu": "mine_chantante",
+			"resume": "À Pierrelune, où ils recroisent Jin, le héros et Sept explorent la Mine Chantante. Ils récoltent des cristaux et affrontent le Gardien des Chants.",
+			"texte": "À Pierrelune, le héros recroise Jin avant de s'enfoncer dans les galeries de la Mine Chantante qui résonnent d'échos inquiétants. Il explore les veines de cristaux luminescents pour résoudre des énigmes d'alignement avec l'aide de Sept. Il récolte ainsi des composants nécessaires pour stabiliser les défenses du secteur et forger de l'équipement.",
+			"jeu": "Énigmes de résonance cristalline avec Sept et récolte de minerais et matériaux rares pour forger, améliorer et enchanter l'équipement. Boss : Gardien des Chants (Terre, faible à Plante et Eau).",
+			"personnages": [
+				"Héros",
+				"Sept",
+				"Jin"
+			],
+			"ennemis": [
+				"Gardien des Chants"
+			],
+			"recompense": "",
+			"apres": [
+				"ch1_7"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:69"
+		},
+		{
+			"cle": "ch1_9",
+			"type": "principale",
+			"genre": "",
+			"acte": "acte2",
+			"ordre": 3,
+			"titre": "La Brèche de la Carrière & Gojo",
+			"lieu": "carriere_pierrelune",
+			"resume": "Une Brèche majeure s'ouvre à la carrière contre un colosse de granit noir. Gojo, Arpenteur de Rang S, sauve l'équipe de Rang A d'un seul sortilège.",
+			"texte": "Une Brèche majeure explose dans la carrière à ciel ouvert de Pierrelune. L'Équipe d'élite de Rang A, composée de Kaelen, Kyo l'Éclair et Shiori la Voyante, combat bravement mais se retrouve acculée face à un colosse de granit noir. Gojo, l'Arpenteur de Rang S, arrive alors d'un pas nonchalant, désintègre le monstre d'un seul sortilège foudroyant et échange un regard amusé avec le héros avant de disparaître.",
+			"jeu": "Scène d'action spectaculaire montrant l'écart immense entre les rangs ordinaires et le Rang S.",
+			"personnages": [
+				"Héros",
+				"Kaelen",
+				"Kyo l'Éclair",
+				"Shiori la Voyante",
+				"Gojo"
+			],
+			"ennemis": [
+				"Colosse de granit noir"
+			],
+			"recompense": "",
+			"apres": [
+				"ch1_8"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:70"
+		},
+		{
+			"cle": "sec_lettre_mathurin",
+			"type": "secondaire",
+			"genre": "",
+			"acte": "acte2",
+			"ordre": 4,
+			"titre": "La lettre jamais envoyée",
+			"lieu": "pierrelune",
+			"resume": "À Pierrelune, le vieux Mathurin confie n'avoir jamais osé écrire à son fils parti à la Guilde. Ce fils est Tomas, le porteur de bouclier qui accompagnait Kael.",
+			"texte": "À Pierrelune, le vieux Mathurin, un ancien soldat, regrette de n'avoir jamais osé écrire à son fils qu'il n'a jamais revu. Parti rejoindre la Guilde, ce fils n'est autre que Tomas, le porteur de bouclier qui accompagnait Kael lors de l'expédition. Le héros s'occupe de cette histoire familiale touchante.",
+			"jeu": "Quête secondaire disponible dès l'Acte II à Pierrelune.",
+			"personnages": [
+				"Héros",
+				"Le vieux Mathurin",
+				"Tomas"
+			],
+			"ennemis": [],
+			"recompense": "Bouclier de Mathurin (Rare, bleu)",
+			"apres": [
+				"ch1_8"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:99"
+		},
+		{
+			"cle": "det_carriers",
+			"type": "annexe",
+			"genre": "détail",
+			"acte": "acte2",
+			"ordre": 5,
+			"titre": "Les chants des carriers",
+			"lieu": "carriere_pierrelune",
+			"resume": "Les carriers de Pierrelune ont l'habitude de chanter pendant leur travail. Après la Brèche de la Carrière, ils gardent le silence toute une journée.",
+			"texte": "Dans les montagnes de Pierrelune, les carriers travaillent habituellement en chantant ensemble. Leur chant rythme la vie du village minier. Mais après l'éruption de la Brèche de la Carrière, ils se taisent pendant tout un jour par respect et saisissement.",
+			"jeu": "Changement d'ambiance sonore à Pierrelune après la scène de la carrière.",
+			"personnages": [],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"ch1_9"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:127"
+		},
+		{
+			"cle": "ch1_10",
+			"type": "principale",
+			"genre": "",
+			"acte": "acte3",
+			"ordre": 1,
+			"titre": "Assaut du Camp de Gorn",
+			"lieu": "camp_gorn",
+			"resume": "En remontant la piste du matériel suspect, le héros attaque le camp fortifié de Gorn. Il le vainc et découvre que des intermédiaires secrets financent les brigands.",
+			"texte": "En remontant la piste du matériel militaire suspect, le héros donne l'assaut au repaire fortifié de Gorn. Au terme d'un duel acharné contre le chef maraudeur, il met fin à son règne sur les routes. Il trouve sur place des documents prouvant que des intermédiaires secrets financent les brigands pour semer le chaos.",
+			"jeu": "Combat de boss en plusieurs phases contre Gorn avec sbires et pièges à désarmer. Gros butin de guilde et récupération des indices.",
+			"personnages": [
+				"Héros"
+			],
+			"ennemis": [
+				"Gorn",
+				"Brigands",
+				"Gobelins"
+			],
+			"recompense": "Gros butin de guilde et documents d'enquête",
+			"apres": [
+				"ch1_9"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:76"
+		},
+		{
+			"cle": "ch1_11",
+			"type": "principale",
+			"genre": "",
+			"acte": "acte3",
+			"ordre": 2,
+			"titre": "Promotion Rang D & Lettre d'Aldren",
+			"lieu": "hautegarde",
+			"resume": "De retour à Hautegarde, le héros est promu au Rang D. Il reçoit une lettre urgente d'Aldren sur des fouilles suspectes de l'Église autour de Valcreux.",
+			"texte": "De retour à Hautegarde, le héros est promu avec les honneurs au Rang D. L'intendance lui remet une lettre cachetée envoyée par Maître Aldren. Son père adoptif l'avertit que des émissaires de l'Église mènent des fouilles suspectes autour de Valcreux et le supplie de rentrer d'urgence.",
+			"jeu": "Scène de promotion au Rang D. Lecture de la lettre dans l'inventaire et déclenchement de l'alerte d'urgence.",
+			"personnages": [
+				"Héros",
+				"Aldren"
+			],
+			"ennemis": [],
+			"recompense": "Promotion au Rang D",
+			"apres": [
+				"ch1_10"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:77"
+		},
+		{
+			"cle": "ch1_12",
+			"type": "principale",
+			"genre": "",
+			"acte": "acte3",
+			"ordre": 3,
+			"titre": "Le Départ vers Valcreux avec Lysa",
+			"lieu": "hautegarde",
+			"resume": "Au moment du départ, Lysa propose d'accompagner le héros et Sept jusqu'à Valcreux. Le trio se met en route sous un temps orageux.",
+			"texte": "Alors que le héros s'apprête à partir en urgence, Lysa se trouve à proximité pour ses propres affaires. Bien qu'elle dût se rendre dans un hameau voisin, elle s'est attachée au groupe après leurs échanges. Elle propose naturellement de les accompagner jusqu'à Valcreux.",
+			"jeu": "Formation de l'escouade de voyage réunissant le Héros, Sept et Lysa. Marche rapide sous une météo de plus en plus orageuse.",
+			"personnages": [
+				"Héros",
+				"Sept",
+				"Lysa Corvain"
+			],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"ch1_11"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:78"
+		},
+		{
+			"cle": "ch1_13",
+			"type": "principale",
+			"genre": "",
+			"acte": "acte4",
+			"ordre": 1,
+			"titre": "Éruption de la Brèche Rouge",
+			"lieu": "valcreux",
+			"resume": "De nuit, le héros, Sept et Lysa arrivent devant Valcreux en flammes. Un vortex écarlate, la Brèche Rouge, déverse des hordes corrompues sur le village.",
+			"texte": "Dans la nuit, le héros, Sept et Lysa atteignent les crêtes qui dominent Valcreux. Le ciel est fendu d'un vortex écarlate terrifiant appelé la Brèche Rouge. Des hordes corrompues envahissent les ruelles et le village brûle.",
+			"jeu": "Ambiance dramatique intense avec lueurs pourpres, braises dans le vent et musique d'urgence. Combats dans le village en flammes.",
+			"personnages": [
+				"Héros",
+				"Sept",
+				"Lysa Corvain"
+			],
+			"ennemis": [
+				"Hordes corrompues"
+			],
+			"recompense": "",
+			"apres": [
+				"ch1_12"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:84"
+		},
+		{
+			"cle": "ch1_14",
+			"type": "principale",
+			"genre": "",
+			"acte": "acte4",
+			"ordre": 2,
+			"titre": "Le Dilemme de Valcreux",
+			"lieu": "valcreux",
+			"resume": "Le héros doit choisir entre sauver les villageois ou poursuivre le chef ennemi. Dans les deux cas, il arrive trop tard pour sauver Aldren.",
+			"texte": "Face au chaos de la Brèche Rouge, le héros est confronté à un choix déchirant. S'il fonce sauver les villageois, la population survit avec peu de pertes mais le chef ennemi détruit la maison où Aldren était retourné chercher ses affaires et l'Épée. S'il poursuit et abat le général de la Brèche en duel, il gagne un objet Légendaire scellé, mais le village subit de lourdes pertes et Aldren est mortellement frappé en première ligne.",
+			"jeu": "Choix moral majeur à l'écran avec minuterie. Conséquences irréversibles sur l'état de Valcreux, l'attitude des habitants et les récompenses d'équipement.",
+			"personnages": [
+				"Héros",
+				"Aldren"
+			],
+			"ennemis": [
+				"Général de la Brèche"
+			],
+			"recompense": "Poursuivre : objet Légendaire scellé",
+			"apres": [
+				"ch1_13"
+			],
+			"choix": [
+				{
+					"nom": "Sauver",
+					"suite": "Le héros sauve les villageois acculés, mais le chef ennemi détruit la maison familiale où Aldren est mortellement blessé."
+				},
+				{
+					"nom": "Poursuivre",
+					"suite": "Le héros abat le général de la Brèche et gagne un objet Légendaire scellé, mais le village subit de lourdes pertes et Aldren est frappé à mort en première ligne."
+				}
+			],
+			"source": "bible/03_scenario.md:85"
+		},
+		{
+			"cle": "ch1_15",
+			"type": "principale",
+			"genre": "",
+			"acte": "acte4",
+			"ordre": 3,
+			"titre": "Les Derniers Mots d'Aldren",
+			"lieu": "valcreux",
+			"resume": "Avant de s'éteindre, Aldren confie au héros l'Épée Scellée de son grand ami. Il lui révèle le prénom de Maëlys et son passé à l'Église.",
+			"texte": "Le héros s'agenouille auprès d'Aldren mourant. Le vieil Arpenteur lui remet l'Épée Scellée de son grand ami mort jadis pour sauver le nourrisson, une lame ternie dont le sceau cache une qualité supérieure. Il révèle le prénom de Maëlys et son appartenance passée à l'Église, puis dit son amour de père avant de s'éteindre.",
+			"jeu": "Obtention de l'Épée Scellée dans l'inventaire, inutilisable tant que le sceau n'est pas brisé. Déblocage officiel du menu « Feuille d'Enquête / Traces de Maëlys ».",
+			"personnages": [
+				"Héros",
+				"Aldren"
+			],
+			"ennemis": [],
+			"recompense": "Épée Scellée",
+			"apres": [
+				"ch1_14"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:86"
+		},
+		{
+			"cle": "ch1_16",
+			"type": "principale",
+			"genre": "",
+			"acte": "acte4",
+			"ordre": 4,
+			"titre": "Clôture du Chapitre 1",
+			"lieu": "valcreux",
+			"resume": "Les survivants rendent hommage à Aldren au monticule des Arpenteurs. Sept soutient le héros et Sana survit à la Brèche, mais changée.",
+			"texte": "Les survivants rendent hommage à Aldren au monticule des Arpenteurs. Lysa reste un peu à l'écart par pudeur devant le deuil du héros, tandis que Sept le soutient avec tendresse. Sana, petite-fille de Mère Ysolde, survit à la Brèche Rouge mais en ressort changée, et le générique défile.",
+			"jeu": "Écran titre « FIN DU CHAPITRE 1 ». Déverrouillage de la libre exploration régionale pour terminer les activités et donjons annexes.",
+			"personnages": [
+				"Héros",
+				"Sept",
+				"Lysa Corvain",
+				"Sana",
+				"Mère Ysolde",
+				"Aldren"
+			],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"ch1_15"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:87"
+		},
+		{
+			"cle": "sec_disparus_valcreux",
+			"type": "secondaire",
+			"genre": "",
+			"acte": "apres",
+			"ordre": 1,
+			"titre": "Les disparus de Valcreux",
+			"lieu": "valcreux",
+			"resume": "Après la Brèche Rouge, Mère Ysolde demande de rechercher les villageois disparus. Les retrouvailles dépendent des conséquences du choix final.",
+			"texte": "Dans Valcreux marqué par la cicatrice de la Brèche, Mère Ysolde cherche les villageois qui manquent à l'appel. Le héros fouille les abords des cristaux rouges pour retrouver les disparus. Le nombre et l'état des personnes retrouvées dépendent du choix fait lors de la Brèche Rouge, tandis que Sana survit changée.",
+			"jeu": "Quête secondaire disponible après l'Acte IV dans les ruines de Valcreux.",
+			"personnages": [
+				"Héros",
+				"Mère Ysolde",
+				"Sana"
+			],
+			"ennemis": [],
+			"recompense": "Selon les personnes retrouvées",
+			"apres": [
+				"ch1_16"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:101"
+		},
+		{
+			"cle": "sec_epee_aldren",
+			"type": "secondaire",
+			"genre": "",
+			"acte": "apres",
+			"ordre": 2,
+			"titre": "L'épée d'Aldren",
+			"lieu": "valcreux",
+			"resume": "Le forgeron Brunn veut rebâtir la forge détruite de Valcreux. En rapportant bois et pierre de Pierrelune, il reforge la vieille épée d'Aldren.",
+			"texte": "Après l'attaque, la forge de Valcreux est détruite. Le forgeron Brunn demande au héros de lui rapporter du bois et de la pierre de Pierrelune pour la rebâtir. Une fois l'atelier relevé, il reforge la vieille épée de service d'Aldren.",
+			"jeu": "Quête secondaire disponible après l'Acte IV. Récolte de matériaux à Pierrelune pour rouvrir la forge de Valcreux.",
+			"personnages": [
+				"Héros",
+				"Brunn"
+			],
+			"ennemis": [],
+			"recompense": "Épée d'Aldren (Épique, violette) et réouverture de la forge de Valcreux",
+			"apres": [
+				"ch1_16"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:102"
+		},
+		{
+			"cle": "det_lena_pia",
+			"type": "annexe",
+			"genre": "détail",
+			"acte": "apres",
+			"ordre": 3,
+			"titre": "Le chapeau de Léna et Pia",
+			"lieu": "valcreux",
+			"resume": "Après la Brèche Rouge, la vie quotidienne à Valcreux porte la trace du drame. Léna et Pia montrent ce changement dans leurs habitudes et leurs paroles.",
+			"texte": "Après le passage de la Brèche Rouge à Valcreux, les habitants ne sont plus tout à fait les mêmes. Le chapeau de Léna change après la catastrophe. De son côté, Pia tient des remarques qui évoluent elles aussi au fil de l'après-crise.",
+			"jeu": "Détail visuel et dialogues modifiés à Valcreux après l'Acte IV.",
+			"personnages": [
+				"Léna",
+				"Pia"
+			],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"ch1_16"
+			],
+			"choix": [],
+			"source": "bible/03_scenario.md:122"
+		}
+	]
+}

@@ -2,6 +2,7 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **17/12 (14 h, dans le chat) — la route de l'histoire (Issouf)** : sur l'onglet Histoire du site Odyssey, une route des missions **principales, secondaires et annexes**, pour bien organiser l'histoire lui-même ; peut-être une route qui se divise : il veut d'abord voir des maquettes. Il veut aussi pouvoir y modifier les scènes et les lieux, les quêtes secondaires, les ennemis manquants et les 6 rêves. Maquettes tout de suite. (Répond à sa demande du 08/12 : « un arbre de l'histoire en page web ».)
 - **17/12 (matin, dans le chat) — ne jamais oublier un ancien choix (Issouf)** : avant chaque maquette, les anciens choix du sujet sont recherchés (`outils/anciens_choix.py`) et montrés sur la page ; le site des choix refuse de se fabriquer si l'un d'eux n'a pas été relu.
 - **17/12 (matin, dans le chat) — bonus et vie (Issouf)** : les bonus des objets étaient trop petits par rapport à la vie ; ils se calculent maintenant **par rapport à la vie** (chiffres laissés à Claude, modifiables sur la page des règles). Choix de Claude :
   - **Vie de référence** (un héros ordinaire) : 60 PV au niveau 1, +10 PV tous les 3 niveaux, donc 90 au niveau 10 et 157 au niveau 30. La vie maximum possible (tous les points en Endurance, niveau 30) est de 350 PV, plus les cœurs rares.

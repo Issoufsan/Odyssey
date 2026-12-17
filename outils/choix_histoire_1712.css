@@ -1,0 +1,52 @@
+/* Styles de la maquette « La route de l'histoire » (préfixés par .rh- pour ne pas gêner la page hôte) */
+.rh-boite { max-width: 960px; margin: 0 auto; font-size: 15px; } /* Conteneur principal de 960 px */
+.rh-legende { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; } /* Grille de la légende en haut */
+.rh-legende-item { background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; } /* Carte de légende */
+.rh-legende-tete { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; } /* Ligne titre de légende */
+.rh-barre-outils { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); border-radius: 10px; padding: 12px; } /* Barre d'outils en haut */
+.rh-tiroir-ajout { background: var(--case2, #2b2520); border: 2px solid var(--or, #f0b84d); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 12px; } /* Formulaire d'ajout de mission */
+.rh-grille-ajout { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; } /* Champs du formulaire d'ajout */
+.rh-sortes-btns { display: flex; flex-wrap: wrap; gap: 8px; } /* Groupe des 3 boutons de sorte */
+.rh-btn-sorte { min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 2px solid var(--bord, #3a332c); background: var(--bg, #161412); color: var(--ink, #f4efe6); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; } /* Bouton de choix de sorte */
+.rh-btn-sorte.rh-actif { background: var(--case2, #2b2520); border-color: currentColor; } /* Bouton de sorte sélectionné */
+.rh-split-ac { display: grid; grid-template-columns: 540px 1fr; gap: 14px; align-items: start; } /* Disposition 2 colonnes pour A et C */
+.rh-split-ac .rh-panneau-fiche { position: sticky; top: 14px; max-height: 90vh; overflow-y: auto; } /* Fiche visible au défilement dans A et C */
+@container (max-width: 760px) { .rh-split-ac { grid-template-columns: 1fr; } .rh-split-ac .rh-panneau-fiche { position: static; max-height: none; overflow-y: visible; } } /* Passage en 1 colonne sur petit écran */
+.rh-panneau-gauche { display: flex; flex-direction: column; gap: 10px; } /* Colonne gauche (plan SVG ou arbre) */
+.rh-acte-boite { background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); border-radius: 10px; overflow: hidden; } /* Panneau d'un acte */
+.rh-acte-btn { width: 100%; min-height: 48px; padding: 10px 14px; background: var(--case2, #2b2520); border: 0; border-bottom: 1px solid var(--bord, #3a332c); color: var(--ink, #f4efe6); font-family: inherit; font-size: 16px; font-weight: 700; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; } /* En-tête cliquable pour replier un acte */
+.rh-acte-corps { padding: 10px; display: flex; flex-direction: column; gap: 8px; } /* Contenu d'un acte */
+.rh-svg { width: 100%; height: auto; display: block; } /* Plan de métro SVG responsive */
+.rh-station { cursor: pointer; } /* Station cliquable dans le SVG */
+.rh-svg-boite-txt { width: 100%; height: 100%; box-sizing: border-box; padding: 5px 7px; display: flex; align-items: flex-start; gap: 5px; color: var(--ink, #f4efe6); font-family: inherit; font-size: 14px; line-height: 1.2; font-weight: 600; overflow: hidden; word-break: break-word; } /* Texte entier dans la boîte SVG */
+.rh-svg-ico { flex: 0 0 auto; margin-top: 2px; display: inline-flex; } /* Icône de sorte dans la boîte SVG */
+.rh-svg-sous-txt { font-family: inherit; font-size: 13px; fill: var(--or2, #ffd27a); font-weight: 700; } /* Libellé sous une secondaire à choix */
+.rh-svg-trait-txt { font-family: inherit; font-size: 13px; fill: var(--or, #f0b84d); font-weight: 700; } /* Libellé du trait d'entrée de l'acte */
+.rh-barre-actes { display: flex; justify-content: flex-end; } /* Barre du bouton Tout ouvrir / Tout fermer */
+.rh-frise-grille { display: grid; gap: 10px 12px; overflow-x: auto; padding-bottom: 10px; align-items: stretch; } /* Grille alignée des 3 rangées (B) */
+.rh-col-titre { font-size: 16px; font-weight: 700; color: var(--or, #f0b84d); background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); border-bottom: 2px solid var(--or, #f0b84d); border-radius: 10px; padding: 10px; } /* Titre d'acte dans la grille (B) */
+.rh-rangee { background: var(--bg, #161412); border: 1px solid var(--bord, #3a332c); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; height: 100%; box-sizing: border-box; } /* Rangée par sorte alignée dans B */
+.rh-rangee-titre { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; } /* Titre de rangée (B) */
+.rh-carte { width: 100%; min-height: 44px; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--bord, #3a332c); background: var(--case2, #2b2520); color: var(--ink, #f4efe6); font-family: inherit; font-size: 15px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 4px; } /* Carte cliquable dans B */
+.rh-carte.rh-sel { border: 2px solid var(--or, #f0b84d); background: #332a1e; } /* Carte sélectionnée dans B */
+.rh-filtres-c { background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; } /* Zone des filtres dans C */
+.rh-arbre-item { width: 100%; min-height: 44px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--bord, #3a332c); background: var(--bg, #161412); color: var(--ink, #f4efe6); font-family: inherit; font-size: 15px; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 8px; } /* Ligne de mission dans le plan C */
+.rh-arbre-item.rh-sel { border: 2px solid var(--or, #f0b84d); background: var(--case2, #2b2520); font-weight: 700; } /* Ligne sélectionnée dans C */
+.rh-arbre-decale { margin-left: 22px; border-left: 2px solid var(--bord, #3a332c); padding-left: 8px; display: flex; flex-direction: column; gap: 6px; } /* Décalage des secondaires et annexes sous leur scène (C) */
+.rh-fiche { background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; } /* Fiche détaillée commune */
+.rh-fiche-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--bord, #3a332c); padding-bottom: 10px; } /* En-tête de la fiche */
+.rh-champ-bloc { display: flex; flex-direction: column; gap: 4px; } /* Groupe label + champ */
+.rh-label { font-size: 15px; font-weight: 700; color: var(--doux, #b8aea0); } /* Libellé de champ lisible */
+.rh-grille-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } /* Grille 2 colonnes dans la fiche */
+@container (max-width: 520px) { .rh-grille-2 { grid-template-columns: 1fr; } } /* Passage en 1 colonne sur mobile */
+.rh-deplacer-bloc { background: var(--bg, #161412); border: 1px solid var(--bord, #3a332c); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; } /* Bloc des contrôles Déplacer */
+.rh-deplacer-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } /* Ligne des boutons Monter/Descendre et Mettre après */
+.rh-erreur { background: #4a1e1b; border: 1px solid #ff8a7a; color: #ffd4cf; border-radius: 8px; padding: 10px 12px; font-size: 15px; font-weight: 600; } /* Message simple en cas de boucle */
+.rh-choix-carte { background: var(--bg, #161412); border: 1px solid var(--bord, #3a332c); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; } /* Carte d'un choix dans la fiche */
+.rh-note-choix { background: rgba(240, 184, 77, 0.14); border: 1px solid var(--or, #f0b84d); color: var(--or2, #ffd27a); border-radius: 8px; padding: 8px 10px; font-size: 14px; font-weight: 600; } /* Aide quand un seul choix est saisi */
+.rh-retrait-zone { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--bord, #3a332c); } /* Zone du bouton Retirer */
+.rh-pied { background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; } /* Pied commun avec changements */
+.rh-pied-haut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; } /* Ligne compteur + boutons du pied */
+.rh-liste-changements { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; } /* Liste à puces des changements */
+.rh-envoi-ok { background: var(--bg, #161412); border: 1px solid var(--or, #f0b84d); border-radius: 8px; padding: 10px 12px; font-size: 15px; } /* Encadré maquette lors du clic sur Envoyer */
+.rh-input-15 { font-size: 15px !important; min-height: 44px; } /* Garantie 15px et 44px sur tous les champs */

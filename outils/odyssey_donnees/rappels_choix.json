@@ -1,4 +1,33 @@
 {
+	"route_histoire": {
+		"mots": [
+			"arbre de l'histoire",
+			"route de l'histoire",
+			"quêtes secondaires"
+		],
+		"gardes": [
+			{
+				"dit": "08/12 : un arbre de l'histoire en page web, pour modifier l'histoire toi-même.",
+				"preuve": "Un arbre de l'histoire en page web"
+			},
+			{
+				"dit": "16/12 : toutes les listes longues sont pliables.",
+				"preuve": "Toutes les listes longues des sites sont pliables"
+			},
+			{
+				"dit": "15/12 : la route du jeu (carte et tableau de bord), tout part en un seul envoi.",
+				"preuve": "La route du jeu** (15/12)"
+			},
+			{
+				"dit": "09/12 : seulement ce qui sert au chapitre 1, rien sur les chapitres futurs.",
+				"preuve": "seulement ce qui sert au chapitre 1"
+			}
+		],
+		"sans_rapport": [
+			"Après la catastrophe : maisons brûlées",
+			"18 étapes dans `bible/03_scenario.md`"
+		]
+	},
 	"qui_fait_quoi": {
 		"mots": [
 			"qui fait quoi"
