@@ -1,5 +1,7 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **17/12 23 h 10 — EN COURS (Gemini, lancé avant le /clear d'Issouf)** : **3 boutons de mode sur le site Odyssey** (🔋 Éco, ⚖️ Normal, 🚀 Plein régime) : note `cle: "mode"` → `appliquer_projet.py` écrit `outils/odyssey_donnees/mode.json` ; `demarrer.sh` affiche le mode. Claude : relire le `git diff`, lancer `fabriquer_suivi.py`, `verifier_pages.py`, `essai_route.py`, enregistrer. Conversation Gemini : `outils/gemini_derniere_conversation.txt`. **Puis continuer de donner le travail à Gemini** : étape 2 « Mes rapports » : choisir le titre avec des boutons, puis 3, 4… (Haiku publie une seule fois à la fin).
+
 - **17/12 22 h 29** : ✅ **Barre de recherche dans les longues listes des sites** : Sur les 3 sites, toute liste déroulante de 8 choix ou plus a un champ « 🔍 Chercher… » ; une liste de 2 ou 3 choix devient une rangée de boutons ; « 📎 Citer » (site Odyssey) garde plusieurs choses à la fois, en petites étiquettes avec une croix
   **Ensuite** : étape 2 « Mes rapports » : choisir le titre avec des boutons (Gemini)
 
