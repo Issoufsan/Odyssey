@@ -433,14 +433,22 @@ def lire_personnages() -> list:
 
 # Prépare les données de l'Atelier et copie ses images depuis choix_atelier_1612 (16/12).
 def lire_atelier() -> dict:
+    import suggestions_images                                                            # Pour fabriquer les images des suggestions de Claude.
     choix_atelier_1612.images()                                                        # Fabrique les images dans choix_site.
     dossier_images = IMAGES / "atelier"                                                # Dossier des images de l'Atelier dans le site.
     dossier_images.mkdir(parents=True, exist_ok=True)                                  # Crée le dossier s'il n'existe pas encore.
     for png in choix_atelier_1612.SORTIE.glob("*.png"):                                # Parcourt chaque image fabriquée.
         (dossier_images / png.name).write_bytes(png.read_bytes())                      # Copie l'image dans outils/suivi_site/images/atelier/.
+    dossier_suggestions = dossier_images / "suggestions"                               # Dossier des images proposées par Claude.
+    suggestions_images.images(dossier_suggestions)                                     # Fabrique les images de suggestions dans le site.
     donnees_atelier = json.loads(lire(RACINE / "outils" / "odyssey_donnees" / "atelier.json") or "{}")   # Lit les données JSON de l'Atelier.
     for p in donnees_atelier.get("personnages", []):                                   # Parcourt chaque personnage de l'Atelier.
         p["img"] = f"images/atelier/{p['cle']}.png" if (dossier_images / f"{p['cle']}.png").exists() else None   # Chemin relatif si le dessin existe.
+    suggestions = json.loads(lire(RACINE / "outils" / "odyssey_donnees" / "suggestions.json") or "[]")   # Lit la liste des suggestions de Claude.
+    for s in suggestions:                                                              # Parcourt chaque suggestion.
+        nom_img = s.get("image") or ""                                                 # Récupère le nom du fichier image proposé.
+        s["img"] = f"images/atelier/suggestions/{nom_img}" if nom_img and (dossier_suggestions / nom_img).exists() else None   # Chemin relatif de l'image.
+    donnees_atelier["suggestions"] = suggestions                                       # Ajoute les suggestions aux données de l'Atelier.
     return donnees_atelier
 
 

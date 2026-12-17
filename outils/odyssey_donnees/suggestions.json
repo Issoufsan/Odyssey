@@ -1,0 +1,164 @@
+[
+  {
+    "cle": "casque_cuir",
+    "genre": "objet",
+    "type": "image",
+    "titre": "Casque de cuir plus lisible",
+    "pourquoi": "Le casque actuel est peu reconnaissable à petite taille ; cette forme de casque recolorée en brun cuir avec une bande claire se distingue tout de suite.",
+    "image": "casque_cuir.png"
+  },
+  {
+    "cle": "tunique",
+    "genre": "objet",
+    "type": "image",
+    "titre": "Tunique bleue de voyage",
+    "pourquoi": "La tunique actuelle est beige comme le pantalon ; la recolorer en bleu doux la rend facile à repérer dans le sac.",
+    "image": "tunique.png"
+  },
+  {
+    "cle": "couteau",
+    "genre": "objet",
+    "type": "image",
+    "titre": "Couteau à lame nette",
+    "pourquoi": "Le couteau et la dague rouillée partagent aujourd'hui la même image ; cette lame propre sépare bien les deux objets.",
+    "image": "couteau.png"
+  },
+  {
+    "cle": "dague_rouillee",
+    "genre": "objet",
+    "type": "image",
+    "titre": "Dague tachée de rouille",
+    "pourquoi": "Recolorer la lame en rouille montre tout de suite que cette dague de gobelin est abîmée et différente du couteau.",
+    "image": "dague_rouillee.png"
+  },
+  {
+    "cle": "gelee_verte",
+    "genre": "objet",
+    "type": "image",
+    "titre": "Vraie gelée verte",
+    "pourquoi": "La gelée verte utilise aujourd'hui la même fiole que la potion de relève ; cette flaque verte montre bien de la gelée.",
+    "image": "gelee_verte.png"
+  },
+  {
+    "cle": "remedes_ysolde",
+    "genre": "objet",
+    "type": "image",
+    "titre": "Cahier de recettes ouvert",
+    "pourquoi": "Ce livre partage aujourd'hui la même image que Les Sept Primordiaux ; un cahier ouvert le distingue tout de suite.",
+    "image": "remedes_ysolde.png"
+  },
+  {
+    "cle": "insigne_gorn",
+    "genre": "objet",
+    "type": "image",
+    "titre": "Insigne cabossé de gobelin",
+    "pourquoi": "La médaille d'or actuelle fait trop noble pour un chef gobelin ; ce bronze terni correspond mieux à Gorn.",
+    "image": "insigne_gorn.png"
+  },
+  {
+    "cle": "arc_simple",
+    "genre": "objet",
+    "type": "nouveau",
+    "titre": "Nouvel objet : Arc simple",
+    "pourquoi": "Un premier arc en bois léger pour attaquer de loin dès le début de l'aventure.",
+    "image": "arc_simple.png",
+    "objet": {
+      "nom": "Arc simple",
+      "categorie": "arme",
+      "emplacement": "arme",
+      "description": "Un arc léger en bois simple, facile à tendre.",
+      "bonus": {
+        "force": 2
+      },
+      "qualite": "commun"
+    }
+  },
+  {
+    "cle": "arc_long",
+    "genre": "objet",
+    "type": "nouveau",
+    "titre": "Nouvel objet : Arc long",
+    "pourquoi": "Un arc puissant et rare pour récompenser la progression au tir à distance.",
+    "image": "arc_long.png",
+    "objet": {
+      "nom": "Arc long",
+      "categorie": "arme",
+      "emplacement": "arme",
+      "description": "Un grand arc renforcé qui tire loin et fort.",
+      "bonus": {
+        "force": 4
+      },
+      "qualite": "rare"
+    }
+  },
+  {
+    "cle": "fleche",
+    "genre": "objet",
+    "type": "nouveau",
+    "titre": "Nouvel objet : Flèche",
+    "pourquoi": "Des munitions simples et faciles à reconnaître pour accompagner les arcs dans le sac.",
+    "image": "fleche.png",
+    "objet": {
+      "nom": "Flèche",
+      "categorie": "outil",
+      "emplacement": "",
+      "description": "Une flèche de bois empennée, prête à être tirée.",
+      "bonus": {},
+      "qualite": "commun"
+    }
+  },
+  {
+    "cle": "epee_fer",
+    "genre": "objet",
+    "type": "nouveau",
+    "titre": "Nouvel objet : Épée en fer",
+    "pourquoi": "Une vraie lame forgée pour remplacer l'épée en bois d'entraînement.",
+    "image": "epee_fer.png",
+    "objet": {
+      "nom": "Épée en fer",
+      "categorie": "arme",
+      "emplacement": "arme",
+      "description": "Une lame solide en fer forgé, bien équilibrée.",
+      "bonus": {
+        "force": 4
+      },
+      "qualite": "commun"
+    }
+  },
+  {
+    "cle": "casque_fer",
+    "genre": "objet",
+    "type": "nouveau",
+    "titre": "Nouvel objet : Casque de fer",
+    "pourquoi": "Un heaume robuste qui offre une meilleure protection que le casque de cuir.",
+    "image": "casque_fer.png",
+    "objet": {
+      "nom": "Casque de fer",
+      "categorie": "armure",
+      "emplacement": "tete",
+      "description": "Un heaume de fer épais qui protège bien la tête.",
+      "bonus": {
+        "defense": 4
+      },
+      "qualite": "rare"
+    }
+  },
+  {
+    "cle": "armure_fer",
+    "genre": "objet",
+    "type": "nouveau",
+    "titre": "Nouvel objet : Armure de fer",
+    "pourquoi": "Un plastron en métal gris, bien différent de l'armure de cuir brune.",
+    "image": "armure_fer.png",
+    "objet": {
+      "nom": "Armure de fer",
+      "categorie": "armure",
+      "emplacement": "corps",
+      "description": "Un plastron en fer forgé, lourd mais très solide.",
+      "bonus": {
+        "defense": 7
+      },
+      "qualite": "rare"
+    }
+  }
+]

@@ -59,7 +59,7 @@ def retirer_propose(element: dict) -> None:
 
 # Applique une opération unique sur les données de l'Atelier et remplit les listes de bilan.
 def appliquer_op(donnees: dict, op: dict, bilan: dict) -> None:
-    type_op = op.get("type")                                             # Récupère le type de l'opération.
+    type_op = op.get("type") or op.get("op")                               # Récupère le type ou l'op de l'opération.
     cle = op.get("cle")                                                  # Récupère la clé de l'élément visé.
     dit = op.get("dit") or f"{type_op} {cle or ''}".strip()              # Prépare un libellé lisible pour le rapport.
 
@@ -244,6 +244,24 @@ def appliquer_op(donnees: dict, op: dict, bilan: dict) -> None:
         source = obj.get("source") or "source inconnue"                  # Récupère la source de l'objet.
         bilan["fait"].append(dit)                                        # Enregistre le succès.
         bilan["a_faire"].append(f"{dit} ({source})")                     # Ajoute la ligne pour Claude avec la source.
+
+    elif type_op == "suggestion":                                        # Cas d'une réponse à une suggestion de Claude.
+        if not cle:                                                      # Refuse si aucune clé n'est fournie.
+            bilan["refuses"].append(f"{dit} → refusé : clé manquante")   # Signale la clé absente.
+            return                                                       # Arrête le traitement.
+        genre = op.get("genre") or "objet"                               # Récupère le genre (objet ou personnage).
+        reponse = op.get("reponse") or ""                                # Récupère le choix (garder, changer, remplacer).
+        commentaire = (op.get("commentaire") or "").strip()              # Nettoie le commentaire éventuel.
+        if reponse not in {"garder", "changer", "remplacer"}:            # Vérifie que la réponse est l'une des trois permises.
+            bilan["refuses"].append(f"{dit} → refusé : réponse invalide « {reponse} »")  # Signale la réponse inconnue.
+            return                                                       # Arrête le traitement.
+        if reponse == "changer" and not commentaire:                     # Le commentaire est obligatoire pour « changer ».
+            bilan["refuses"].append(f"{dit} → refusé : commentaire obligatoire")  # Signale le commentaire manquant.
+            return                                                       # Arrête le traitement.
+        ligne = f"suggestion ({genre}) {cle} → {reponse}"                # Prépare la ligne pour Claude avec clé et réponse.
+        if commentaire:                                                  # Ajoute le commentaire s'il est renseigné.
+            ligne += f" | commentaire : {commentaire}"                   # Complète la ligne avec le commentaire.
+        bilan["a_faire"].append(ligne)                                   # Écrit dans « À FAIRE PAR CLAUDE » sans toucher à atelier.json.
 
     else:                                                                # Cas d'un type d'opération non reconnu.
         bilan["refuses"].append(f"{dit} → refusé : type inconnu « {type_op} »")  # Signale le type inconnu.

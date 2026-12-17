@@ -200,6 +200,19 @@
 		return obj.description || "Aucun effet"; // Sinon affiche la description ou un texte simple //
 	} // Fin de resumerEffetObjet //
 
+	// Fabrique la clé unique d'une réponse à une suggestion //
+	function cleSuggestion(genre, cle) { // Associe le genre et la clé de l'élément //
+		return String(genre || "objet") + ":" + String(cle || ""); // Retourne l'identifiant composé //
+	} // Fin de cleSuggestion //
+
+	// Traduit le code d'une réponse de suggestion en libellé français //
+	function libelleReponseSuggestion(rep) { // Convertit garder, changer ou remplacer en texte lisible //
+		if (rep === "garder") { return "Garder la suggestion"; } // Choix d'accepter tel quel //
+		if (rep === "changer") { return "Garder, mais changer"; } // Choix d'accepter avec précision //
+		if (rep === "remplacer") { return "Remplacer"; } // Choix de remplacer //
+		return String(rep || ""); // Repli sûr //
+	} // Fin de libelleReponseSuggestion //
+
 	// Cherche un objet dans un tableau par sa propriété cle //
 	function trouverParCle(tableau, cle) { // Recherche un personnage ou une attaque par son identifiant //
 		if (!tableau) { // Vérifie que le tableau existe //
@@ -371,6 +384,14 @@
 				if (Array.isArray(cible.objets)) { // Vérifie que la liste d'objets existe //
 					cible.objets = cible.objets.filter(function (o) { return o.cle !== op.cle; }); // Retire l'objet ciblé //
 				} // Fin de la vérification //
+			} else if ((op.type === "suggestion" || op.op === "suggestion") && op.cle && op.genre && op.reponse) { // Cas d'une réponse à une suggestion //
+				if (!cible.reponsesSuggestions || typeof cible.reponsesSuggestions !== "object") { // Initialise le dictionnaire des réponses //
+					cible.reponsesSuggestions = {}; // Crée l'objet vide //
+				} // Fin de l'initialisation //
+				cible.reponsesSuggestions[cleSuggestion(op.genre, op.cle)] = { // Enregistre la réponse sur l'état //
+					reponse: op.reponse, // Réponse choisie //
+					commentaire: op.commentaire || "" // Commentaire éventuel //
+				}; // Fin de la réponse //
 			} // Fin de l'aiguillage par type //
 		} // Fin de la boucle sur les opérations //
 	} // Fin de appliquerOps //
@@ -665,6 +686,56 @@
 			} // Fin de la boucle des retraits //
 		} // Fin de la gestion des objets //
 
+		var repBaseMap = (base && base.reponsesSuggestions) ? base.reponsesSuggestions : {}; // Réponses déjà enregistrées dans la base //
+		var repEtatMap = (etat && etat.reponsesSuggestions) ? etat.reponsesSuggestions : {}; // Réponses actuelles dans l'état modifiable //
+		var sugsListe = Array.isArray(etat.suggestions) ? etat.suggestions : (Array.isArray(base.suggestions) ? base.suggestions : []); // Liste des suggestions disponibles //
+		var idKeys = Object.keys(repEtatMap); // Identifiants des réponses saisies //
+		for (var rs = 0; rs < idKeys.length; rs++) { // Parcourt chaque réponse actuelle //
+			var idSug = idKeys[rs]; // Identifiant genre:cle //
+			var repAct = repEtatMap[idSug]; // Réponse actuelle //
+			var repBase = repBaseMap[idSug] || null; // Réponse de référence //
+			if (!repAct || !repAct.reponse) { continue; } // Ignore les entrées vides //
+			var comAct = repAct.commentaire || ""; // Commentaire actuel normalisé //
+			var comBase = repBase ? (repBase.commentaire || "") : ""; // Commentaire de base normalisé //
+			if (!repBase || repBase.reponse !== repAct.reponse || comBase !== comAct) { // Vérifie si la réponse a changé //
+				var sep = idSug.indexOf(":"); // Sépare genre et clé //
+				var genreSug = sep !== -1 ? idSug.slice(0, sep) : "objet"; // Genre de la suggestion //
+				var cleSug = sep !== -1 ? idSug.slice(sep + 1) : idSug; // Clé de l'élément //
+				var nomSug = cleSug; // Nom par défaut //
+				for (var sg = 0; sg < sugsListe.length; sg++) { // Cherche le titre lisible //
+					if (sugsListe[sg].genre === genreSug && sugsListe[sg].cle === cleSug) { // Correspondance trouvée //
+						nomSug = sugsListe[sg].titre || cleSug; // Utilise le titre de la suggestion //
+						break; // Sort de la boucle //
+					} // Fin du test //
+				} // Fin de la recherche //
+				var avTxt = repBase ? libelleReponseSuggestion(repBase.reponse) : "sans réponse"; // Libellé avant //
+				var apTxt = libelleReponseSuggestion(repAct.reponse) + (comAct ? " (« " + comAct + " »)" : ""); // Libellé après //
+				liste.push({ // Ajoute l'opération suggestion à la liste //
+					op: { // Objet simple destiné au JSON //
+						op: "suggestion", // Type d'opération demandé //
+						type: "suggestion", // Alias de type pour l'application et l'attente //
+						cle: cleSug, // Clé de l'élément //
+						genre: genreSug, // "objet" ou "personnage" //
+						reponse: repAct.reponse, // Réponse retenue //
+						commentaire: comAct, // Commentaire saisi //
+						dit: nomSug + " : " + avTxt + " → " + apTxt // Ligne avant → après //
+					}, // Fin de l'objet op //
+					annuler: (function (idCopie, valOrig) { // Capture l'identifiant et l'ancienne valeur //
+						return function () { // Fonction exécutée au clic sur Annuler //
+							if (!etat.reponsesSuggestions || typeof etat.reponsesSuggestions !== "object") { // Initialise si absent //
+								etat.reponsesSuggestions = {}; // Crée le dictionnaire //
+							} // Fin de la vérification //
+							if (valOrig) { // Restaure l'ancienne réponse si elle existait //
+								etat.reponsesSuggestions[idCopie] = copierProfond(valOrig); // Restaure la copie //
+							} else { // Sinon supprime la réponse ajoutée //
+								delete etat.reponsesSuggestions[idCopie]; // Retire la clé //
+							} // Fin du test //
+						}; // Fin de l'annulation //
+					})(idSug, repBase) // Passe les arguments capturés //
+				}); // Fin de l'ajout //
+			} // Fin de la comparaison //
+		} // Fin de la boucle sur les réponses //
+
 		return liste; // Retourne la liste complète des changements actifs //
 	} // Fin de calculerChangements //
 
@@ -686,6 +757,9 @@
 		var aObjets = Array.isArray(donnees.objets); // Indique si la section Objets est active dans les données //
 
 		var source = copierProfond(donnees); // Conserve les données brutes d'origine intactes //
+		if (!source.reponsesSuggestions || typeof source.reponsesSuggestions !== "object") { // Initialise les réponses aux suggestions //
+			source.reponsesSuggestions = {}; // Dictionnaire vide par défaut //
+		} // Fin de l'initialisation //
 		var opsEnAttente = []; // Changements déjà envoyés à Claude mais pas encore appliqués //
 		var base = copierProfond(source); // Base courante (source + en attente) //
 		var etat = copierProfond(base); // État modifiable affiché dans l'interface //
@@ -740,7 +814,8 @@
 			messageEnvoi: "", // Message affiché près du bouton Envoyer à Claude //
 			envoiErreur: false, // Indique si le message d'envoi est une erreur //
 			confirmToutAnnuler: false, // Indique le premier appui sur Tout annuler //
-			timerToutAnnuler: null // Identifiant du minuteur de 5 secondes //
+			timerToutAnnuler: null, // Identifiant du minuteur de 5 secondes //
+			sugOuverte: {} // Mémorise les suggestions dont la zone de commentaire est ouverte //
 		}; // Fin de l'objet ui //
 
 		// Vérifie si un objet a au moins un changement en attente chez Claude //
@@ -753,6 +828,216 @@
 			} // Fin de la boucle //
 			return false; // Aucun changement en attente pour cet objet //
 		} // Fin de objetEnAttente //
+
+		// Cherche une suggestion de Claude correspondant à un genre et une clé //
+		function trouverSuggestion(genre, cle) { // Retourne la suggestion ou null //
+			var listeSug = Array.isArray(etat.suggestions) ? etat.suggestions : (Array.isArray(source.suggestions) ? source.suggestions : []); // Liste des suggestions //
+			for (var i = 0; i < listeSug.length; i++) { // Parcourt chaque suggestion //
+				if (listeSug[i] && listeSug[i].genre === genre && listeSug[i].cle === cle) { // Vérifie genre et clé //
+					return listeSug[i]; // Retourne la suggestion trouvée //
+				} // Fin du test //
+			} // Fin de la boucle //
+			return null; // Aucune suggestion trouvée //
+		} // Fin de trouverSuggestion //
+
+		// Retourne la liste des nouveaux objets proposés par Claude //
+		function suggestionsNouveauxObjets() { // Filtre les suggestions d'objets de type nouveau //
+			var listeSug = Array.isArray(etat.suggestions) ? etat.suggestions : (Array.isArray(source.suggestions) ? source.suggestions : []); // Liste des suggestions //
+			return listeSug.filter(function (s) { // Ne garde que les nouveaux objets //
+				return s && s.genre === "objet" && s.type === "nouveau"; // Teste le genre et le type //
+			}); // Fin du filtrage //
+		} // Fin de suggestionsNouveauxObjets //
+
+		// Vérifie si une réponse à une suggestion a déjà été envoyée à Claude //
+		function suggestionEnAttente(genre, cle) { // Sert à afficher ⏳ envoyé sur une suggestion //
+			for (var i = 0; i < opsEnAttente.length; i++) { // Parcourt les opérations envoyées //
+				var op = opsEnAttente[i]; // Opération courante //
+				if (op && (op.type === "suggestion" || op.op === "suggestion") && op.genre === genre && op.cle === cle) { // Teste la correspondance //
+					return true; // Une réponse est déjà en attente //
+				} // Fin du test //
+			} // Fin de la boucle //
+			return false; // Aucune réponse en attente //
+		} // Fin de suggestionEnAttente //
+
+		// Construit le cadre d'image d'une suggestion de Claude //
+		function creerBoiteSuggestionImage(sug, classeBoite) { // Affiche la vignette proposée ou une initiale //
+			var boite = creerEl("div", classeBoite); // Conteneur de l'image //
+			if (sug && sug.img) { // Cas où l'image existe //
+				var img = document.createElement("img"); // Balise image //
+				img.src = sug.img; // Chemin relatif de l'image proposée //
+				img.alt = sug.titre || sug.cle || ""; // Texte alternatif //
+				img.loading = "lazy"; // Chargement paresseux //
+				boite.appendChild(img); // Insère l'image dans la boîte //
+			} else { // Repli sans image //
+				var texteIni = (sug && (sug.titre || sug.cle)) ? (sug.titre || sug.cle).charAt(0).toUpperCase() : "?"; // Initiale //
+				boite.appendChild(creerEl("span", "at-initiale", texteIni)); // Affiche l'initiale //
+			} // Fin du test d'image //
+			return boite; // Retourne le cadre prêt //
+		} // Fin de creerBoiteSuggestionImage //
+
+		// Construit le cadre « 💡 Suggestion de Claude » avec ses trois boutons de réponse //
+		function creerBlocSuggestion(sug, noeudActuel) { // Retourne le bloc DOM interactif de la suggestion //
+			var idSug = cleSuggestion(sug.genre, sug.cle); // Identifiant unique genre:cle //
+			var bloc = creerEl("div", "at-suggestion-bloc"); // Cadre principal de la suggestion //
+			var enteteS = creerEl("div", "at-suggestion-entete"); // Ligne de titre //
+			enteteS.appendChild(creerEl("span", "at-suggestion-titre-cadre", "💡 Suggestion de Claude")); // Titre du cadre //
+			if (suggestionEnAttente(sug.genre, sug.cle)) { // Badge si déjà envoyé //
+				enteteS.appendChild(creerEl("span", "at-badge-attente", "⏳ envoyé")); // Étiquette d'attente //
+			} // Fin du badge attente //
+			bloc.appendChild(enteteS); // Ajoute l'en-tête //
+
+			var corpsS = creerEl("div", "at-suggestion-corps"); // Zone visuelle + texte //
+			var visuelS = creerEl("div", "at-suggestion-visuel"); // Comparaison avant → après //
+			if (noeudActuel) { // Si l'élément existe déjà, montre son image actuelle //
+				visuelS.appendChild(noeudActuel); // Image d'aujourd'hui //
+				visuelS.appendChild(creerEl("span", "at-suggestion-fleche", "→")); // Flèche de transition //
+			} // Fin de l'image actuelle //
+			visuelS.appendChild(creerBoiteSuggestionImage(sug, "at-sug-img")); // Image proposée par Claude //
+			corpsS.appendChild(visuelS); // Ajoute le comparatif visuel //
+
+			var texteS = creerEl("div", "at-suggestion-texte"); // Colonne titre + pourquoi //
+			texteS.appendChild(creerEl("div", "at-suggestion-nom", sug.titre || sug.cle)); // Titre court de la suggestion //
+			if (sug.pourquoi) { // Explication de Claude //
+				texteS.appendChild(creerEl("p", "at-suggestion-pourquoi", sug.pourquoi)); // Texte explicatif //
+			} // Fin du pourquoi //
+			corpsS.appendChild(texteS); // Ajoute la colonne texte //
+			bloc.appendChild(corpsS); // Ajoute le corps au bloc //
+
+			var repCourante = (etat.reponsesSuggestions && etat.reponsesSuggestions[idSug]) ? etat.reponsesSuggestions[idSug] : null; // Réponse enregistrée //
+			var choixOuvert = ui.sugOuverte[idSug] || (repCourante && (repCourante.reponse === "changer" || repCourante.reponse === "remplacer") ? repCourante.reponse : null); // Mode commentaire ouvert //
+
+			var actionsS = creerEl("div", "at-suggestion-actions"); // Barre des trois boutons //
+			var boutons = [ // Liste des trois réponses possibles //
+				{ code: "garder", label: "Garder la suggestion" }, // Valide la proposition telle quelle //
+				{ code: "changer", label: "Garder, mais changer…" }, // Valide avec commentaire obligatoire //
+				{ code: "remplacer", label: "Remplacer" } // Demande autre chose avec commentaire optionnel //
+			]; // Fin des boutons //
+
+			var zoneCommentaire = creerEl("div", "at-suggestion-commentaire"); // Conteneur du champ commentaire //
+			var lblCom = creerEl("label", "at-label", ""); // Libellé adapté au bouton choisi //
+			var txtCom = creerEl("textarea", "at-zone"); // Zone de texte du commentaire //
+			txtCom.placeholder = "Écris ta précision pour Claude..."; // Texte indicatif //
+			var msgObligatoire = creerEl("div", "at-suggestion-alerte", "Commentaire obligatoire pour « Garder, mais changer… »."); // Rappel sans alert() //
+
+			// Met à jour les classes actives des boutons et l'affichage de la zone commentaire //
+			function rafraichirEtatSuggestion() { // Actualise le bloc sans perdre le focus //
+				var rep = (etat.reponsesSuggestions && etat.reponsesSuggestions[idSug]) ? etat.reponsesSuggestions[idSug] : null; // Lit la réponse actuelle //
+				var btnsDom = actionsS.querySelectorAll("button"); // Récupère les trois boutons //
+				for (var b = 0; b < btnsDom.length; b++) { // Parcourt chaque bouton //
+					var codeB = btnsDom[b].getAttribute("data-sug-rep"); // Code du bouton //
+					var estActif = (rep && rep.reponse === codeB) || (!rep && choixOuvert === codeB); // Actif si choisi ou en cours //
+					if (estActif) { btnsDom[b].classList.add("at-actif"); } // Met en évidence //
+					else { btnsDom[b].classList.remove("at-actif"); } // Retire la mise en évidence //
+				} // Fin de la boucle //
+				if (choixOuvert === "changer" || choixOuvert === "remplacer") { // Affiche le champ pour ces deux choix //
+					zoneCommentaire.style.display = "flex"; // Rend visible //
+					lblCom.textContent = choixOuvert === "changer" ? "Ce qu'il faut changer (obligatoire)" : "Précision ou idée de remplacement (optionnel)"; // Libellé clair //
+					var texteActuel = txtCom.value.trim(); // Texte saisi //
+					msgObligatoire.style.display = (choixOuvert === "changer" && !texteActuel) ? "block" : "none"; // Montre l'alerte si vide //
+				} else { // Cache le champ pour « Garder la suggestion » ou sans choix //
+					zoneCommentaire.style.display = "none"; // Masque la zone //
+					msgObligatoire.style.display = "none"; // Masque l'alerte //
+				} // Fin du test d'affichage //
+			} // Fin de rafraichirEtatSuggestion //
+
+			for (var i = 0; i < boutons.length; i++) { // Crée les trois boutons //
+				(function (bInfo) { // Capture les informations du bouton //
+					var btnS = creerEl("button", "at-btn", bInfo.label); // Bouton standard de l'Atelier //
+					btnS.type = "button"; // Type bouton standard //
+					btnS.setAttribute("data-sug-rep", bInfo.code); // Attribut utile pour le ciblage //
+					btnS.addEventListener("click", function () { // Gère le clic sur une réponse //
+						if (!etat.reponsesSuggestions || typeof etat.reponsesSuggestions !== "object") { // Initialise si absent //
+							etat.reponsesSuggestions = {}; // Crée le dictionnaire //
+						} // Fin de la vérification //
+						if (bInfo.code === "garder") { // Choix direct sans commentaire //
+							delete ui.sugOuverte[idSug]; // Ferme un éventuel champ ouvert //
+							choixOuvert = null; // Réinitialise le mode commentaire //
+							etat.reponsesSuggestions[idSug] = { reponse: "garder", commentaire: "" }; // Enregistre la réponse //
+							rafraichirEtatSuggestion(); // Met à jour les boutons //
+							majBarreBas(); // Met à jour la barre des changements //
+						} else if (bInfo.code === "changer") { // Ouvre le commentaire obligatoire //
+							ui.sugOuverte[idSug] = "changer"; // Mémorise l'ouverture //
+							choixOuvert = "changer"; // Passe en mode changer //
+							var valTxt = txtCom.value.trim(); // Lit le commentaire déjà saisi //
+							if (valTxt) { // Enregistre seulement si le commentaire est rempli //
+								etat.reponsesSuggestions[idSug] = { reponse: "changer", commentaire: valTxt }; // Enregistre la réponse //
+							} else if (etat.reponsesSuggestions[idSug] && etat.reponsesSuggestions[idSug].reponse !== "changer") { // Retire un autre choix précédent tant que vide //
+								delete etat.reponsesSuggestions[idSug]; // Attend le commentaire obligatoire //
+							} // Fin du test de saisie //
+							rafraichirEtatSuggestion(); // Met à jour la zone commentaire //
+							majBarreBas(); // Met à jour la barre des changements //
+							txtCom.focus(); // Place le curseur dans le champ //
+						} else { // Cas « Remplacer » avec commentaire optionnel //
+							ui.sugOuverte[idSug] = "remplacer"; // Mémorise l'ouverture //
+							choixOuvert = "remplacer"; // Passe en mode remplacer //
+							etat.reponsesSuggestions[idSug] = { reponse: "remplacer", commentaire: txtCom.value.trim() }; // Enregistre immédiatement //
+							rafraichirEtatSuggestion(); // Met à jour la zone commentaire //
+							majBarreBas(); // Met à jour la barre des changements //
+							txtCom.focus(); // Place le curseur dans le champ //
+						} // Fin des trois cas //
+					}); // Fin de l'écouteur //
+					actionsS.appendChild(btnS); // Ajoute le bouton à la barre //
+				})(boutons[i]); // Passe le descripteur du bouton //
+			} // Fin de la boucle sur les boutons //
+			bloc.appendChild(actionsS); // Ajoute les boutons au bloc //
+
+			txtCom.value = repCourante ? (repCourante.commentaire || "") : ""; // Restaure le commentaire existant //
+			txtCom.addEventListener("input", function () { // Enregistre le commentaire au fil de la frappe //
+				if (!etat.reponsesSuggestions || typeof etat.reponsesSuggestions !== "object") { // Initialise si absent //
+					etat.reponsesSuggestions = {}; // Crée le dictionnaire //
+				} // Fin de la vérification //
+				var texte = txtCom.value.trim(); // Texte nettoyé //
+				if (choixOuvert === "changer") { // Pour changer, le commentaire est obligatoire //
+					if (texte) { // Enregistre dès qu'il y a du texte //
+						etat.reponsesSuggestions[idSug] = { reponse: "changer", commentaire: texte }; // Enregistre la réponse //
+					} else { // Si l'utilisateur vide le champ, retire la réponse incomplète //
+						delete etat.reponsesSuggestions[idSug]; // Empêche un envoi sans commentaire //
+					} // Fin du test //
+				} else if (choixOuvert === "remplacer") { // Pour remplacer, le commentaire est optionnel //
+					etat.reponsesSuggestions[idSug] = { reponse: "remplacer", commentaire: texte }; // Met à jour le commentaire //
+				} // Fin des modes //
+				rafraichirEtatSuggestion(); // Met à jour l'alerte obligatoire //
+				majBarreBas(); // Met à jour la barre du bas //
+			}); // Fin de l'écouteur de frappe //
+
+			zoneCommentaire.appendChild(lblCom); // Ajoute le label //
+			zoneCommentaire.appendChild(txtCom); // Ajoute le champ texte //
+			zoneCommentaire.appendChild(msgObligatoire); // Ajoute le message d'obligation //
+			bloc.appendChild(zoneCommentaire); // Ajoute la zone commentaire au bloc //
+
+			rafraichirEtatSuggestion(); // Initialise l'affichage des boutons et du champ //
+			return bloc; // Retourne le bloc suggestion complet //
+		} // Fin de creerBlocSuggestion //
+
+		// Construit la fiche d'un nouvel objet proposé par Claude //
+		function creerFicheNouvelObjetPropose(sug) { // Affiche les caractéristiques prévues et les 3 réponses //
+			var fiche = creerEl("div", "at-fiche"); // Conteneur principal de la fiche //
+			var objProp = (sug && sug.objet) ? sug.objet : {}; // Données de l'objet proposé //
+			var entete = creerEl("div", "at-fiche-entete"); // En-tête avec image et titre //
+			entete.appendChild(creerBoiteSuggestionImage(sug, "at-fiche-img")); // Image proposée //
+			entete.appendChild(creerEl("h2", "at-fiche-titre", objProp.nom || sug.titre || sug.cle)); // Nom de l'objet proposé //
+			entete.appendChild(creerEl("span", "at-badge-propose", "nouvel objet proposé")); // Badge distinctif //
+			if (suggestionEnAttente("objet", sug.cle)) { // Badge si déjà envoyé //
+				entete.appendChild(creerEl("span", "at-badge-attente", "⏳ envoyé")); // Étiquette d'attente //
+			} // Fin du badge attente //
+			fiche.appendChild(entete); // Insère l'en-tête //
+
+			var details = []; // Liste des propriétés à résumer //
+			if (objProp.categorie) { details.push("Catégorie : " + libelleCategorie(objProp.categorie)); } // Catégorie prévue //
+			if (objProp.emplacement) { details.push("Emplacement : " + libelleEmplacement(objProp.emplacement)); } // Emplacement prévu //
+			if (objProp.qualite) { details.push("Qualité : " + objProp.qualite); } // Qualité prévue //
+			var effetTxt = resumerEffetObjet(objProp); // Résumé des bonus ou de l'effet //
+			if (effetTxt) { details.push("Effet : " + effetTxt); } // Ajoute le résumé d'effet //
+			if (details.length > 0) { // Affiche la ligne de résumé si non vide //
+				fiche.appendChild(creerEl("p", "at-doux", details.join(" · "))); // Texte de synthèse //
+			} // Fin du résumé //
+			if (objProp.description) { // Affiche la description prévue //
+				fiche.appendChild(creerEl("p", "", objProp.description)); // Description de l'objet //
+			} // Fin de la description //
+
+			fiche.appendChild(creerBlocSuggestion(sug, null)); // Ajoute le cadre Suggestion de Claude //
+			return fiche; // Retourne la fiche complète //
+		} // Fin de creerFicheNouvelObjetPropose //
 
 		// Formate un nom de catégorie d'objet pour l'affichage //
 		function libelleCategorie(cat) { // Retourne le libellé lisible d'une catégorie //
@@ -770,6 +1055,14 @@
 			var listeObj = Array.isArray(etat.objets) ? etat.objets : []; // Sécurise la liste des objets //
 			var vues = {}; // Mémorise les catégories déjà rencontrées //
 			var resultat = [{ cle: "toutes", label: "Toutes", nb: listeObj.length }]; // Commence par le bouton Toutes //
+			var nbSug = 0; // Compte les objets concernés par une suggestion et les nouveaux objets proposés //
+			for (var s0 = 0; s0 < listeObj.length; s0++) { // Compte les objets existants avec suggestion //
+				if (trouverSuggestion("objet", listeObj[s0].cle)) { nbSug++; } // Incrémente si une suggestion existe //
+			} // Fin du comptage existants //
+			nbSug += suggestionsNouveauxObjets().length; // Ajoute les nouveaux objets proposés //
+			if (nbSug > 0) { // Affiche le filtre seulement s'il y a au moins une suggestion //
+				resultat.push({ cle: "__suggestions__", label: "💡 Suggestions", nb: nbSug }); // Ajoute le filtre Suggestions //
+			} // Fin du test //
 			for (var i = 0; i < listeObj.length; i++) { // Parcourt tous les objets //
 				var cat = listeObj[i].categorie || ""; // Récupère la catégorie de l'objet //
 				if (cat && !vues[cat]) { // Ajoute chaque catégorie non vide une seule fois //
@@ -785,6 +1078,22 @@
 		function objetsFiltres() { // Filtre les objets par catégorie puis par nom //
 			var listeObj = Array.isArray(etat.objets) ? etat.objets : []; // Sécurise la liste des objets //
 			var terme = ui.rechercheObjet.trim().toLowerCase(); // Nettoie le texte de recherche //
+			if (ui.filtreObjet === "__suggestions__") { // Cas du filtre « 💡 Suggestions (N) » //
+				var resSug = listeObj.filter(function (o) { // Garde les objets existants ayant une suggestion //
+					if (!trouverSuggestion("objet", o.cle)) { return false; } // Exclut les objets sans suggestion //
+					if (terme && (!o.nom || o.nom.toLowerCase().indexOf(terme) === -1)) { return false; } // Applique la recherche //
+					return true; // Conserve l'objet //
+				}); // Fin du filtrage des existants //
+				var nouvSugs = suggestionsNouveauxObjets(); // Récupère les nouveaux objets proposés //
+				for (var ns = 0; ns < nouvSugs.length; ns++) { // Parcourt chaque suggestion nouveau //
+					var sNouv = nouvSugs[ns]; // Suggestion courante //
+					var nomNouv = (sNouv.objet && sNouv.objet.nom) ? sNouv.objet.nom : (sNouv.titre || sNouv.cle); // Nom affiché //
+					if (!terme || nomNouv.toLowerCase().indexOf(terme) !== -1) { // Applique la recherche texte //
+						resSug.push({ estNouvelleSuggestion: true, cle: sNouv.cle, nom: nomNouv, sug: sNouv }); // Ajoute la fiche proposée //
+					} // Fin du test de recherche //
+				} // Fin de la boucle //
+				return resSug; // Retourne la liste mixte pour le filtre Suggestions //
+			} // Fin du cas filtre Suggestions //
 			return listeObj.filter(function (o) { // Parcourt tous les objets //
 				if (ui.filtreObjet !== "toutes" && (o.categorie || "") !== ui.filtreObjet) { // Filtre par catégorie si ce n'est pas Toutes //
 					return false; // Exclut les autres catégories //
@@ -953,6 +1262,7 @@
 					} else { // Deuxième appui dans les 5 secondes //
 						reinitialiserConfirmToutAnnuler(); // Coupe le minuteur //
 						etat = copierProfond(base); // Restaure tout à l'état de base //
+						ui.sugOuverte = {}; // Referme les zones de commentaire ouvertes //
 						ui.messageEnvoi = ""; // Efface un éventuel ancien message //
 						ui.envoiErreur = false; // Réinitialise l'état d'erreur //
 						sauverBrouillon([]); // Vide le brouillon //
@@ -994,6 +1304,7 @@
 					base = copierProfond(source); // Repart des données brutes //
 					appliquerOps(base, opsEnAttente); // Applique les changements en attente //
 					etat = copierProfond(base); // Aligne l'état modifiable pour vider la liste //
+					ui.sugOuverte = {}; // Referme les zones de commentaire envoyées //
 					sauverBrouillon([]); // Vide le brouillon local //
 					ui.envoiEnCours = false; // Déverrouille l'interface //
 					ui.messageEnvoi = "✓ Envoyé"; // Affiche la confirmation //
@@ -1103,7 +1414,7 @@
 					var nouvObj = { // Construit la fiche vierge de l'objet //
 						cle: cleObj, // Clé unique //
 						nom: nomDefaut, // Nom modifiable //
-						categorie: ui.filtreObjet !== "toutes" ? ui.filtreObjet : "", // Catégorie du filtre actif ou vide //
+						categorie: (ui.filtreObjet !== "toutes" && ui.filtreObjet !== "__suggestions__") ? ui.filtreObjet : "", // Catégorie du filtre actif ou vide //
 						description: "", // Description vide //
 						icone: "", // Aucune icône au départ //
 						soin: 0, // Aucun soin au départ //
@@ -1790,6 +2101,11 @@
 			} // Fin du cas avec attaques //
 			fiche.appendChild(secAtt); // Insère la section attaques dans la fiche //
 
+			var sugPerso = trouverSuggestion("personnage", perso.cle); // Cherche une suggestion de Claude pour ce personnage //
+			if (sugPerso) { // Affiche le cadre si une suggestion existe //
+				fiche.appendChild(creerBlocSuggestion(sugPerso, creerBoiteImage(perso, "at-sug-img"))); // Ajoute le bloc suggestion //
+			} // Fin du bloc suggestion //
+
 			return fiche; // Retourne la fiche complète //
 		} // Fin de creerFiche //
 
@@ -2335,6 +2651,11 @@
 			} // Fin de la boucle sur les bonus //
 			fiche.appendChild(grilleBonus); // Insère les bonus dans la fiche //
 
+			var sugObj = trouverSuggestion("objet", obj.cle); // Cherche une suggestion de Claude pour cet objet //
+			if (sugObj) { // Affiche le cadre si une suggestion existe //
+				fiche.appendChild(creerBlocSuggestion(sugObj, creerBoiteIcone(obj, "at-sug-img", iconesCfg))); // Ajoute le bloc suggestion //
+			} // Fin du bloc suggestion //
+
 			// Pied de fiche avec bouton de retrait en deux clics (jamais confirm()) //
 			var piedObj = creerEl("div", "at-objet-pied"); // Conteneur aligné à droite //
 			var enConfirm = (ui.confirmRetirerObjet === obj.cle); // Teste si le premier clic a déjà eu lieu //
@@ -2387,31 +2708,44 @@
 			var carteSelectionneeEl = null; // Référence vers la carte ouverte //
 			for (var i = 0; i < liste.length; i++) { // Parcourt chaque objet //
 				(function (obj) { // Capture l'objet //
+					var estNouvSug = Boolean(obj.estNouvelleSuggestion); // Détecte une fiche « nouvel objet proposé » //
+					var sugLiee = estNouvSug ? obj.sug : trouverSuggestion("objet", obj.cle); // Cherche la suggestion associée //
 					var estActive = ui.ficheObjetOuverte && ui.objetCle === obj.cle; // Teste si sa fiche est ouverte //
 					var carte = creerEl("button", "at-carte" + (estActive ? " at-actif" : "")); // Bouton carte //
 					carte.type = "button"; // Type bouton standard //
 					carte.setAttribute("data-carte-objet", obj.cle); // Identifiant pratique sur la carte //
 
-					carte.appendChild(creerBoiteIcone(obj, "at-carte-img", iconesCfg)); // Image de l'objet //
+					carte.appendChild(estNouvSug ? creerBoiteSuggestionImage(sugLiee, "at-carte-img") : creerBoiteIcone(obj, "at-carte-img", iconesCfg)); // Image de l'objet //
 
 					var titreC = creerEl("div", "at-carte-titre", obj.nom || "Sans nom"); // Nom sur la carte //
-					titreC.setAttribute("data-nom-objet", obj.cle); // Mise à jour en direct //
+					if (!estNouvSug) { titreC.setAttribute("data-nom-objet", obj.cle); } // Mise à jour en direct //
 					carte.appendChild(titreC); // Ajoute le nom //
 
 					var badgesC = creerEl("div", "at-carte-badges"); // Conteneur des badges catégorie, attente et proposition //
-					var badgeCat = creerEl("span", "at-carte-tag", obj.categorie ? libelleCategorie(obj.categorie) : "sans catégorie"); // Badge de catégorie //
-					badgeCat.setAttribute("data-cat-carte-objet", obj.cle); // Mise à jour en direct //
-					badgesC.appendChild(badgeCat); // Ajoute le badge de catégorie //
-					if (objetEnAttente(obj.cle)) { // Affiche l'étiquette si envoyé et en attente //
-						badgesC.appendChild(creerEl("span", "at-badge-attente", "⏳ envoyé")); // Étiquette d'attente //
-					} // Fin de l'étiquette d'attente //
-					if (obj.propose === true) { // Affiche l'étiquette si proposé par Claude //
-						badgesC.appendChild(creerEl("span", "at-badge-propose", "proposé par Claude")); // Étiquette proposé //
-					} // Fin de l'étiquette proposé //
+					if (estNouvSug) { // Cas d'un nouvel objet proposé par Claude //
+						badgesC.appendChild(creerEl("span", "at-badge-suggestion", "💡")); // Indicateur de suggestion //
+						badgesC.appendChild(creerEl("span", "at-badge-propose", "nouvel objet proposé")); // Libellé demandé //
+						if (suggestionEnAttente("objet", obj.cle)) { // Badge si déjà envoyé //
+							badgesC.appendChild(creerEl("span", "at-badge-attente", "⏳ envoyé")); // Étiquette d'attente //
+						} // Fin du badge attente //
+					} else { // Cas d'un objet existant dans l'Atelier //
+						var badgeCat = creerEl("span", "at-carte-tag", obj.categorie ? libelleCategorie(obj.categorie) : "sans catégorie"); // Badge de catégorie //
+						badgeCat.setAttribute("data-cat-carte-objet", obj.cle); // Mise à jour en direct //
+						badgesC.appendChild(badgeCat); // Ajoute le badge de catégorie //
+						if (sugLiee) { // Ajoute le petit 💡 sur les objets concernés par une suggestion //
+							badgesC.appendChild(creerEl("span", "at-badge-suggestion", "💡")); // Petit badge 💡 //
+						} // Fin du badge suggestion //
+						if (objetEnAttente(obj.cle) || suggestionEnAttente("objet", obj.cle)) { // Affiche l'étiquette si envoyé et en attente //
+							badgesC.appendChild(creerEl("span", "at-badge-attente", "⏳ envoyé")); // Étiquette d'attente //
+						} // Fin de l'étiquette d'attente //
+						if (obj.propose === true) { // Affiche l'étiquette si proposé par Claude //
+							badgesC.appendChild(creerEl("span", "at-badge-propose", "proposé par Claude")); // Étiquette proposé //
+						} // Fin de l'étiquette proposé //
+					} // Fin des badges //
 					carte.appendChild(badgesC); // Ajoute les badges à la carte //
 
-					var effetC = creerEl("div", "at-carte-effet", resumerEffetObjet(obj)); // Résumé de l'effet en une ligne //
-					effetC.setAttribute("data-effet-objet", obj.cle); // Mise à jour en direct //
+					var effetC = creerEl("div", "at-carte-effet", resumerEffetObjet(estNouvSug ? (sugLiee.objet || {}) : obj)); // Résumé de l'effet en une ligne //
+					if (!estNouvSug) { effetC.setAttribute("data-effet-objet", obj.cle); } // Mise à jour en direct //
 					carte.appendChild(effetC); // Ajoute la ligne d'effet //
 
 					carte.addEventListener("click", function () { // Ouvre ou referme la fiche sous la rangée //
@@ -2437,8 +2771,9 @@
 
 			if (ui.ficheObjetOuverte && carteSelectionneeEl) { // Si une fiche doit être affichée sous sa rangée //
 				var objActif = trouverParCle(etat.objets, ui.objetCle); // Cherche l'objet actif //
+				var sugActif = !objActif ? trouverSuggestion("objet", ui.objetCle) : null; // Sinon cherche une suggestion nouveau //
 				var blocFiche = creerEl("div", "at-fiche-rangee"); // Conteneur pleine largeur dans la grille //
-				blocFiche.appendChild(creerFicheObjet(objActif)); // Ajoute la fiche dedans //
+				blocFiche.appendChild(objActif ? creerFicheObjet(objActif) : creerFicheNouvelObjetPropose(sugActif)); // Ajoute la fiche adaptée //
 				grille.appendChild(blocFiche); // Ajoute temporairement à la grille //
 				placerFicheSousRangee(grille, carteSelectionneeEl, blocFiche); // Déplace juste après la fin de la rangée //
 				if (typeof ResizeObserver === "function") { // Observe les changements de largeur pour garder la bonne rangée //

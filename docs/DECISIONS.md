@@ -2,9 +2,11 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **17/12 (dans le chat) — suggestions de Claude (Issouf)** : une par objet ou personnage, sur l'atelier du site Odyssey et non sur le site des choix ; Issouf commente, garde, garde en changeant un détail, ou demande de remplacer. Il n'aime pas l'image du casque de cuir : pas assez reconnaissable.
+- **17/12 (dans le chat) — compagnons qu'on laisse (Issouf), v0.2** : tester les TROIS au bac à sable : « Attends ici » (sur place, déjà fait), « Attends-moi à… » (un village déjà découvert, il y va seul) et « Rentre » (son lieu à lui).
 - **17/12 (dans le chat) — travail (Issouf)** : Gemini fait presque tout ce qui est possible (tout le site, et le code borné) ; Claude vérifie.
 - **17/12 (dans le chat) — races, éléments, règles (Issouf)** :
-  - **Peu de races, les plus classiques** : Humains, Elfes, Gobelins. Pas de Nains (les forgerons des montagnes sont des Humains). Les Bêtes (gens à tête de loup, lion ou hyène, clans du désert) gardent leur nom ; proposition de Claude : pas avant la v1 finie, à confirmer. Remplacent Sylvans, Korrish, Vargs.
+  - **Peu de races, les plus classiques** : Humains, Elfes, Gobelins, Nains (forgerons et mineurs des montagnes ; gardés finalement, leur allure est à choisir sur le site des choix, page `nains`). Aucun personnage jouable nain ou gobelin prévu : ces races servent à l'histoire et à la variété. Les Bêtes (gens à tête de loup, lion ou hyène, clans du désert) gardent leur nom et viendront plus tard, quand l'histoire ira dans le désert. Remplacent Sylvans, Korrish, Vargs.
   - **Effet** : un avantage ET un défaut par race (les personnages ont déjà des attributs différents : la race doit apporter autre chose). Départ accepté, modifiable sur le site : Humains, +10 % d'XP mais aucun élément renforcé ; Elfes, sorts plus forts mais craignent le Feu ; Gobelins, rapides et plus forts en groupe, mais moins de vie ; Bêtes, frappent plus fort mais sorts plus faibles.
   - **Sept** : sa race est un mystère et une fausse piste : les gens la prennent pour une Elfe, mais sa fiche montre toujours « Inconnu ».
   - **Élément « Ténèbres » → « Ombre »** partout (fait).
@@ -16,7 +18,7 @@
   - **Elle donne** : de nouvelles attaques à chaque niveau, des coups qui touchent plus souvent, plus de critiques. Les attaques débloquées et tous les attributs doivent se **modifier sur le site** (atelier).
   - **Pas de barre ni de trois étoiles** : un insigne sur l'image de l'arme ; le suivant apparaît éteint quand on est prêt. Maquettes A, B, C sur le site des choix (`insigne_maitrise`), à choisir.
   - **Qui** : un compagnon a son arme de base et pourra en apprendre UNE deuxième (complète « un compagnon ne porte que son genre d'arme » du 16/12) ; le héros peut toutes les apprendre.
-  - **La deuxième arme ne se voit pas** : aucun « ? » dans les menus, pour personne (celle de Lysa ne doit pas attirer l'attention). Quand et comment on la débloque : à définir (niveau du héros, histoire, ou plusieurs conditions).
+  - **La deuxième arme ne se voit pas** : aucun « ? » dans les menus, pour personne (celle de Lysa ne doit pas attirer l'attention). On la débloque **par l'histoire seulement**, à un moment précis pour chaque compagnon, sans condition de niveau ni de maîtrise.
   - **Lysa, indice caché** : elle est seulement débutante à l'arc alors que les autres maîtrisent bien leur arme ; le jeu ne l'explique jamais.
   - **Sept** : que des sorts au début, puis un objet qui renforce ses sorts, donné plus tard par l'histoire. Lequel : à décider plus tard (Issouf).
 - **16/12 (22 h 38, site Odyssey) — route du jeu (Issouf)** :

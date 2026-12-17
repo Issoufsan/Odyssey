@@ -737,6 +737,115 @@
 	border-top: 1px solid var(--bord, #3a332c);
 }
 
+/* --- SUGGESTIONS DE CLAUDE --- */
+.at-badge-suggestion {
+	display: inline-flex;
+	align-items: center;
+	padding: 2px 7px;
+	border-radius: 999px;
+	font-size: 13px;
+	background: rgba(240, 184, 77, 0.16);
+	border: 1px solid rgba(240, 184, 77, 0.5);
+	color: var(--or, #f0b84d);
+}
+
+.at-suggestion-bloc {
+	background: var(--case2, #2b2520);
+	border: 1px solid var(--or, #f0b84d);
+	border-radius: 12px;
+	padding: 14px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.at-suggestion-entete {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.at-suggestion-titre-cadre {
+	font-weight: 700;
+	font-size: 16px;
+	color: var(--or, #f0b84d);
+}
+
+.at-suggestion-corps {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 14px;
+}
+
+.at-suggestion-visuel {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.at-sug-img {
+	width: 64px;
+	height: 64px;
+	border-radius: 10px;
+	border: 1px solid var(--bord, #3a332c);
+	background: var(--bg, #161412);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	flex-shrink: 0;
+}
+
+.at-sug-img img {
+	width: 64px;
+	height: 64px;
+	object-fit: contain;
+	image-rendering: pixelated;
+}
+
+.at-suggestion-fleche {
+	font-size: 20px;
+	font-weight: 700;
+	color: var(--or, #f0b84d);
+}
+
+.at-suggestion-texte {
+	flex: 1 1 220px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.at-suggestion-nom {
+	font-weight: 700;
+	font-size: 16px;
+}
+
+.at-suggestion-pourquoi {
+	margin: 0;
+	color: var(--doux, #b8aea0);
+	line-height: 1.4;
+}
+
+.at-suggestion-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.at-suggestion-commentaire {
+	display: none;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.at-suggestion-alerte {
+	font-size: 13px;
+	color: var(--or, #f0b84d);
+}
+
 /* --- TÉLÉPHONE : CONTAINER QUERY SOUS 640 PX --- */
 @container (max-width: 639px) {
 	.at {
