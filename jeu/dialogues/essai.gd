@@ -1,7 +1,7 @@
 # essai.gd : les dialogues du BAC À SABLE DES DIALOGUES (jeu/essai/bac_a_sable_dialogues.gd).
 # Le format est expliqué en tête de jeu/dialogues/valcreux.gd. Trois personnages de démonstration :
 #   - Pell le bavard : un VRAI CHOIX (3 réponses), qui fait monter ou baisser l'affinité (♥ ou 💢) ;
-#   - Dame Horace : des répliques qui changent selon le MOMENT de la journée et la PLUIE (touches 1 et 2) ;
+#   - Dame Horace : des répliques qui changent selon le MOMENT de la journée et la PLUIE (² puis essai 1/2) ;
 #   - Nella : ce qu'elle dit dépend de l'AFFINITÉ (Inconnu → Lié), et un choix qui ne s'ouvre qu'entre amis.
 
 extends RefCounted  # Un simple rangement de données.
@@ -34,7 +34,7 @@ const PERSONNAGES := {
 		{"si": {"moment": "soir"}, "dire": ["Bonsoir ! Le soleil se couche déjà. (condition : moment = soir)"]},
 		{"dire": ["Il fait nuit noire... Rentre vite chez toi. (aucune condition : ce qu'elle dit sinon)"]},
 	],
-	# NELLA : selon l'affinité (touches 3 = +1, 5 = -1). Le choix « confidence » n'apparaît qu'au palier « Ami ».
+	# NELLA : selon l'affinité (² puis essai 3 = +1, essai 5 = -1). Le choix « confidence » n'apparaît qu'au palier « Ami ».
 	"Nella": [
 		{"si": {"affinite_max": 2}, "dire": ["... Je n'ai rien à te dire. (palier : Brouillé)"]},
 		{"si": {"affinite_max": 4}, "dire": ["Hmm. Qu'est-ce que tu veux ? (palier : Distant)"]},

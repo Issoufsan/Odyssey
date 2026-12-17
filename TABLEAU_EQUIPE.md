@@ -97,6 +97,9 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 
 | N° | Signalé le | Version | Zone | Par | Gravité | Ce qui a été signalé | Pris en compte par | Le | État |
 |---|---|---|---|---|---|---|---|---|---|
+| #69 | 17/12 | v0.1.30 | Dialogues | Gemini | 🟢 | Bac à sable des dialogues : commentaires des touches périmés (² puis essai 1/2/3/5) | Gemini | 17/12 | 🔍 corrigé, à vérifier |
+| #68 | 17/12 | v0.1.30 | Dialogues | Gemini | 🟢 | Bac à sable des dialogues : « essai 4 » n'oublie pas le lieu de 1re rencontre | Gemini | 17/12 | 🔍 corrigé, à vérifier |
+| #67 | 17/12 | v0.1.30 | Dialogues | Gemini | 🟢 | Bac à sable des dialogues : « essai 4 » annonce « Connaissance » mais remet à « Inconnu » | Gemini | 17/12 | 🔍 corrigé, à vérifier |
 | #66 | 17/12 | v0.1.29 | Valcreux | Gemini | 🟢 | Maître Aldren dit « Je vais voir le doyen » entre 17 h et 19 h, alors qu'il en revient | Claude | 17/12 | 🔍 corrigé, à vérifier |
 | #65 | 17/12 | v0.1.29 | Valcreux | Gemini | 🟠 | Quête du chapeau de Léna : on disait « vers le sud, les champs », mais l'épouvantail est dans le potager de Maître Aldren (ouest) | Gemini | 17/12 | 🔍 corrigé, à vérifier |
 | #64 | 17/12 | v0.1.29 | Réglages | Issouf | 🟠 | Sous Linux (Ubuntu), impossible de mettre le jeu en plein écran | Claude | 17/12 | ⬜ à faire |

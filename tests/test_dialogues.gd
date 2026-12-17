@@ -455,3 +455,19 @@ func test_valcreux_et_quete_de_lena() -> void:
 	verifier("Passe ton chemin" in str(Dialogues.repliques_de("Roland", "Valcreux")), "Roland « Brouillé » : il te renvoie")
 	z.free()
 	_finir()
+
+
+# Après « recommencer » dans le bac à sable des dialogues, Amitie.lieux n'a plus Pell, Dame Horace ni Nella.
+func test_bac_recommencer_efface_lieux() -> void:
+	_remettre()                                                # Remet l'état de départ propre.
+	var bac: Node = load(BAC).instantiate()                    # Charge le bac à sable des dialogues.
+	lanceur.add_child(bac)                                     # L'ajoute à l'arbre de scène.
+	for nom in ["Pell", "Dame Horace", "Nella"]:               # Enregistre un lieu de rencontre pour chacun.
+		Amitie.rencontrer(nom, "Bac à sable")
+		verifier(Amitie.lieux.has(nom), "%s a un lieu avant recommencer" % nom)
+	var msg: String = bac.essai(4)                             # Lance « essai 4 » (tout recommencer).
+	verifier("Inconnu" in msg, "Le message indique le retour à « Inconnu » : " + msg)
+	for nom in ["Pell", "Dame Horace", "Nella"]:               # Vérifie que les trois lieux ont été effacés.
+		verifier(not Amitie.lieux.has(nom), "%s n'a plus de lieu après recommencer" % nom)
+	bac.free()                                                 # Libère le bac à sable.
+	_finir()

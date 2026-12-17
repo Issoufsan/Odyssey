@@ -77,7 +77,7 @@ func essai(n: int) -> String:
 			return _changer_nella(-1)                  # Baisse l'affinité de Nella et renvoie son palier.
 		4:                                             # 4 : tout recommencer.
 			recommencer()                              # Réinitialise affinités, choix, heure et météo.
-			return "Tout recommence : affinités à « Connaissance », choix oubliés, heure et météo normales."
+			return "Tout recommence : affinités à « Inconnu », choix oubliés, heure et météo normales."
 		_:                                             # Tout autre numéro :
 			return "Essai %d inconnu ici (1 à 5)." % n   # Indique les numéros reconnus.
 
@@ -104,6 +104,7 @@ func recommencer() -> void:
 	for nom in [PELL, HORACE, NELLA]:
 		Amitie.valeurs.erase(nom)                      # Retour à 5...
 		Amitie.rencontres.erase(nom)                   # ... et « Inconnu ».
+		Amitie.lieux.erase(nom)                        # ... et lieu de rencontre oublié.
 		for cle in Dialogues.vus.keys():               # Leurs choix déjà vus sont oubliés.
 			if cle.begins_with(nom + "|"):
 				Dialogues.vus.erase(cle)
