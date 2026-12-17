@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **17/12 23 h 30 (/demarrer fait, mode 🔋 Éco)** : Gemini PRINCIPAL 81 % (remise 21/12 vers 16 h). Drive inchangé (09/12), aucun rapport. 1 note d'Issouf : la recherche de « 📎 Citer » ne montrait rien (elle cachait les options d'une liste fermée) → ✅ corrigé dans `outils/listes.py` par Gemini (la liste s'ouvre en tapant, Entrée ou clic choisit, « Aucun résultat »), vérifié dans Chrome sans écran ; note répondue. Sites encore à publier (mode Éco : plus tard).
+  **Ensuite** : étape 2 « Étapes à décider : séparer jeu et site » (Gemini).
+
 - **17/12 23 h 06** : ✅ **Réunir les onglets Décisions et Archives** : Site Odyssey : un seul onglet « Décisions et archives » (deux parties repliables, chacune avec sa recherche) ; les boutons Mode de travail (Éco, Normal, Plein régime) sont en haut de « Qui fait quoi » ; touches 1 à 6 pour les onglets (codé par Gemini)
   **Ensuite** : étape 2 (nouvelle numérotation) : séparer les étapes du jeu et du site (Gemini) ; sites à publier plus tard (mode Éco)
 
