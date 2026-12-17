@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **17/12 14 h 45** : ✅ site Odyssey : onglets « Histoire » et « Atelier » séparés. Choix d'Issouf : Qui fait quoi A, Route de l'histoire A, Nains B, insigne : d'autres modèles après la v0.2 (maîtrise des armes déplacée en étape 15). **« Gemini doit tout faire »** : accord pour les étapes 1 et 2.
+  **En cours** : Gemini code l'étape 1 (`outils/suivi_quifait.js`), puis l'étape 2 (`outils/suivi_histoire.js`, à partir de `choix_histoire_1712.js`). Claude vérifie, enregistre et met en ligne.
+
 - **17/12 après-midi** : ✅ maquettes **« La route de l'histoire »** en ligne sur le site des choix (page `route_histoire` : A route qui se divise, B trois rangées, C plan du livre ; essayées bouton par bouton). Données : `outils/odyssey_donnees/histoire.json` (44 missions : 24 principales, 6 secondaires, 14 annexes dont les 6 rêves), à réutiliser pour la vraie page. 7 ennemis de l'histoire ajoutés à l'atelier en « proposé » (chiffres et attaques = idées de Claude et Gemini). RIEN de codé dans le jeu.
   **Ensuite** : attend deux choix d'Issouf sur le site des choix : `qui_fait_quoi` (étape 1, accord donné) et `route_histoire` (étape 2, accord à demander après le choix). « Annexe » = petits moments ET petites missions faciles (confirmé par Issouf) : changer la phrase de la légende dans la vraie page ; aucune petite mission facile n'est encore écrite.
 

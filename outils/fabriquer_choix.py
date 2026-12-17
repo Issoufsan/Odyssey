@@ -1682,6 +1682,10 @@ def fabriquer_contraste() -> None:
 # Les choix passés, par sujet : (nom, date, ce qui est décidé, ta remarque).
 CHOIX_PASSES = [
     ("Menus et interface", [
+        ("La route de l'histoire", "17/12", "A : la route qui se divise.", "Annexe = petit moment ou petite mission facile."),
+        ("Qui fait quoi", "17/12", "A : le tableau par sujet.", ""),
+        ("Les Nains", "17/12", "B : petits et barbus.", ""),
+        ("Insigne de maîtrise", "17/12", "Aucun : d'autres modèles seront proposés après la v0.2.", "La maîtrise ne sera pas dans le chapitre 1."),
         ("L'atelier : qualité et remarques", "17/12", "B : la liste rangée par qualité, la fiche à droite.", "Les qualités du 10/12 : Commune, Atypique, Rare, Épique, avec le fond de la case teinté."),
         ("Les règles du jeu sur le site", "17/12", "B : le menu des sujets à gauche, les fiches à droite.", ""),
         ("Menu : Héros, sac et équipe", "16/12", "B, avec les grandes cases de sac de la A, 5 par ligne.", "5 x 2 au début du jeu ; menu déroulant et tri quand il y aura beaucoup d'objets ; l'accès rapide dans les cases des objets."),
@@ -1961,6 +1965,10 @@ def maquette_ecran_combat(style: str) -> str:
 
 # Les choix faits sur le site le 10/12 au soir : page -> (lettres gardées, phrase « Choisi le … »).
 CHOISIS_10_12 = {
+    "qui_fait_quoi": ("A", "Choisi le 17/12 : A, le tableau par sujet."),
+    "route_histoire": ("A", "Choisi le 17/12 : A, la route qui se divise."),
+    "nains": ("B", "Choisi le 17/12 : B, petits et barbus."),
+    "insigne_v2": ("", "Réponse du 17/12 : aucun de ces modèles. D'autres seront proposés plus tard, après la version 0.2."),
     "atelier_qualite": ("B", "Choisi le 17/12 : B, la liste rangée par qualité et la fiche à droite. Les qualités restent celles du 10/12 : Commune, Atypique, Rare, Épique, avec le fond de la case teinté."),
     "regles_jeu": ("B", "Choisi le 17/12 : B."),
     "insigne_maitrise": ("AC", "Choisi le 17/12 : la figure de la A (niveau Maître), en haut de l'arme comme la C, sans contour. Nouvelle maquette : « insigne de maîtrise (2) »."),
