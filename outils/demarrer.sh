@@ -19,6 +19,7 @@ git diff --stat "$AVANT" HEAD -- rapports/ rapports_medias/ | tail -15   # Les f
 
 echo "=== 3. GEMINI ==="
 sh outils/gemini_compte.sh                                       # Quel compte Gemini (PRINCIPAL ou secondaire), son quota et sa remise à zéro (UTC : ajouter 1 h).
+echo "Mode de travail : $(sed -n 's/.*"mode"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' outils/odyssey_donnees/mode.json 2>/dev/null)"   # Affiche le mode de travail actuel lu dans mode.json.
 
 echo "=== 4. NOTES #* EN ATTENTE ==="
 grep -rn "#\*" --include=*.md . 2>/dev/null \

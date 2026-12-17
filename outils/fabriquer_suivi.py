@@ -558,9 +558,11 @@ def fabriquer() -> None:
     reussis, total = lire_tests()
     nb_commits, premier_jour = compter_git()
     objectifs = lire_objectifs()                                   # Les objectifs de la version en cours et leur état.
+    mode_donnees = json.loads(lire(RACINE / "outils" / "odyssey_donnees" / "mode.json") or "{}")   # Lit le fichier du mode de travail.
     donnees = {
         "fabrique": datetime.datetime.now().strftime("%d/%m/%Y à %H:%M"),
         "version": version_en_cours(),
+        "mode": mode_donnees.get("mode") or "eco",                 # Mode de travail actuel (défaut : eco).
         "versions": lire_versions(),
         "tests": [reussis, total],
         "commits": nb_commits,

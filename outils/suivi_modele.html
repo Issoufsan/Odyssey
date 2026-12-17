@@ -188,6 +188,12 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 .barre-route ul{margin:0;padding-left:18px;max-height:30vh;overflow:auto;font-size:14px;color:var(--doux)}   /* Liste des changements avec défilement. */
 .ou-claude{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px;max-width:1100px}   /* « Où en est Claude ». */
 .ou-claude>div{background:var(--case);border:1px solid var(--bord);border-radius:10px;padding:12px 16px}.ou-claude small{display:block;color:var(--doux);font-size:13px}
+.mode-travail{background:var(--case);border:1px solid var(--bord);border-radius:10px;padding:12px 16px;margin:0 0 14px;max-width:1100px}   /* Cadre « Mode de travail » en haut de la route. */
+.mode-travail-tete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}   /* Titre et message d'état sur une ligne. */
+.mode-boutons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}   /* 3 gros boutons côte à côte sur grand écran. */
+.mode-boutons .bouton{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:12px 14px;min-height:48px}   /* Gros bouton cliquable avec texte dessous. */
+.mode-boutons .bouton small{display:block;font-weight:400;font-size:13px;line-height:1.35;margin-top:4px;opacity:0.9}   /* Description du mode sous le titre du bouton. */
+@media(max-width:700px){.mode-boutons{grid-template-columns:minmax(0,1fr)}}   /* Empile les 3 boutons sur téléphone. */
 @container(max-width:640px){.tableau{grid-template-columns:minmax(0,1fr)}.lieu{width:118px}}
 @media(max-width:700px){.ou-claude{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:800px){.deux{grid-template-columns:minmax(0,1fr)}.echelle{grid-template-columns:repeat(2,minmax(0,1fr))}.marche{border-radius:8px;border-bottom:1px solid var(--bord);min-height:0!important}.detail{border-radius:10px;margin-top:10px}}
@@ -239,6 +245,7 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 <section class="vue band" id="v-route">
 <h2>La route du jeu</h2>
 <p class="lecture">Touche un lieu de la carte pour voir les étapes de cette version, puis une étape pour la régler. Tes changements restent ici jusqu'à « Envoyer » : tout part en une fois. <b>Une étape avec ton accord</b> (anneau vert) peut être faite par Claude sans te le redemander dans le chat. Plus bas : <a href="#r-idees">les idées</a> · <a href="#r-bacs">les bacs à sable</a> · <a href="#panneau">les décisions en un clic</a>.</p>
+<div class="mode-travail" id="mode-travail" aria-label="Mode de travail"></div>   <!-- Cadre des 3 boutons de mode de travail. -->
 <div class="ou-claude" id="ou-claude" aria-label="Où en est Claude"></div>
 <div id="importants"></div>
 <div class="tete-liste" id="r-etapes" style="max-width:1100px"><div class="filtres-site" id="filtre-type" style="margin:0"></div><button type="button" class="bouton" data-tout="etapes">Tout ouvrir</button></div>
@@ -722,6 +729,27 @@ document.getElementById('panneau').addEventListener('click', e => {   // Les 3 b
     envoyerDecision('acces-' + p.toLowerCase(), {prenom: p, action: 'accorder', titre: 'Accorder l\'accès à ' + p}, etat, b);   // Clé « acces-<prénom> ».
   }
 });
+
+// --- Mode de travail (3 gros boutons tout en haut de la route) ---
+const MODES_TRAVAIL = [   // Les trois modes de partage entre Claude et Gemini.
+  ['eco', '🔋 Éco', 'Gemini écrit tout, code compris ; Claude donne les consignes et vérifie ; Haiku 2 fois par séance ; /clear à chaque étape'],   // Mode économique.
+  ['normal', '⚖️ Normal', 'Gemini : textes, sites, tests, code simple ; Claude : structure du jeu et blocs communs'],   // Mode équilibré.
+  ['plein', '🚀 Plein régime', 'Claude code aussi, avec ses agents, pour avancer vite (réserve de Claude haute, début de semaine)']   // Mode rapide.
+];   // Fin de la liste des modes.
+const blocMode = document.getElementById('mode-travail');   // Le cadre « Mode de travail ».
+if (blocMode) {   // Vérifie que le cadre existe bien dans la page.
+  const modeActuel = D.mode || 'eco';   // Lit le mode actuel depuis les données de la page (défaut : eco).
+  blocMode.innerHTML = `<div class="mode-travail-tete"><b>Mode de travail</b><span class="etat" id="mode-etat"></span></div>`   // En-tête avec zone d'état.
+    + `<div class="mode-boutons">${MODES_TRAVAIL.map(([val, nom, desc]) => `<button type="button" class="bouton${val === modeActuel ? ' or' : ''}" data-mode="${val}" data-nom="${esc(nom)}"><strong>${nom}</strong><small>${esc(desc)}</small></button>`).join('')}</div>`;   // Crée les 3 gros boutons.
+  const majMode = val => blocMode.querySelectorAll('button[data-mode]').forEach(b => b.classList.toggle('or', b.dataset.mode === val));   // Met en or le bouton du mode choisi.
+  blocMode.addEventListener('click', e => {   // Gère le clic sur un des 3 boutons sans confirm().
+    const b = e.target.closest('button[data-mode]'); if (!b) return;   // Ignore les clics hors des boutons.
+    const etat = document.getElementById('mode-etat'), val = b.dataset.mode;   // Récupère l'état et la valeur choisie.
+    envoyerDecision('mode', {val, titre: 'Mode de travail : ' + b.dataset.nom}, etat, b).then(ok => {   // Écrit la note dans la base via la fonction commune.
+      if (ok) { etat.textContent = '✓ Envoyé : Claude le lira'; majMode(val); }   // Confirme l'envoi et met le bouton en or.
+    });   // Fin de la suite d'envoi.
+  });   // Fin de l'écouteur de clic.
+}   // Fin du bloc Mode de travail.
 
 // --- Les onglets ---
 const vues = ['jeu', 'route', 'quifait', 'histoire', 'atelier-jeu', 'decisions', 'archives'];

@@ -25,6 +25,8 @@ from fabriquer_suivi import MARQUES, RE_MARQUE, SORTES_ETIQUETTE, cle, texte_pou
 
 RACINE = Path(__file__).resolve().parent.parent    # Le dossier du projet.
 OBJECTIF = RACINE / "docs" / "OBJECTIF_V1.md"      # Le fichier où sont les étapes et les idées.
+MODE_FICHIER = RACINE / "outils" / "odyssey_donnees" / "mode.json"   # Le fichier qui garde le mode de travail actuel.
+NOMS_MODE = {"eco": "Éco", "normal": "Normal", "plein": "Plein régime"}   # Noms lisibles des trois modes de travail.
 TITRE_ETAPES = "## ⏭️ PROCHAINES ÉTAPES"            # Le début de la partie des étapes.
 TITRE_IDEES = "## 💡 IDÉES"                         # Le début de la partie des idées.
 RE_ELEMENT = re.compile(r"^(?:- |(\d+)\. )")       # Une ligne d'élément : « - » ou « 12. » collé à gauche.
@@ -299,6 +301,7 @@ def main() -> None:
     fin_ligne = "\r\n" if "\r\n" in brut else "\n"                                  # Garder les fins de ligne du fichier.
     lignes = brut.replace("\r\n", "\n").split("\n")   # Coupe aussi les lignes écrites avec l'autre fin de ligne (17/12 : deux étapes collées en une).
     provisoires = {}                               # « neuve-… » → la vraie clé d'une étape ajoutée sur la route.
+    mode_a_ecrire = None                           # Nouveau mode de travail à écrire dans mode.json (si demandé).
     fait, a_la_main, autres, vus = [], [], [], set()   # Ce qui a été appliqué, ce que Claude doit faire, les autres notes, les doublons.
     for n in notes:
         d = n["data"]
@@ -333,6 +336,13 @@ def main() -> None:
         elif c == "maj-testeurs" and c not in vus:
             vus.add(c)
             a_la_main.append(f"Mise à jour des testeurs : sh outils/mettre_a_jour_stable.sh --forcer (tests réussis d'abord){mot}")
+        elif c == "mode":                          # Note de changement de mode de travail.
+            val = d.get("val", "")                 # Valeur choisie : eco, normal ou plein.
+            if val in NOMS_MODE:                   # Vérifie que le mode existe bien.
+                mode_a_ecrire = {"mode": val, "date": date}   # Prépare le contenu à écrire dans mode.json.
+                fait.append(f"Mode de travail : {NOMS_MODE[val]}{mot}")   # Ajoute le changement dans la liste « fait ».
+            else:                                  # Cas d'une valeur inattendue.
+                a_la_main.append(f"Mode de travail inconnu : {val}{mot}")   # Signale à Claude de vérifier.
         elif c in vus:
             fait.append(f"{c} : en double (déjà compté)")
         else:
@@ -368,6 +378,8 @@ def main() -> None:
             print("  ", l[:160])
     elif nouveau != brut:
         OBJECTIF.write_bytes(nouveau.encode("utf-8"))   # Même encodage et mêmes fins de ligne.
+    if not essai and mode_a_ecrire is not None:    # N'écrit mode.json qu'en mode réel (jamais avec --essai).
+        MODE_FICHIER.write_text(json.dumps(mode_a_ecrire, ensure_ascii=False), encoding="utf-8")   # Sauvegarde le mode et la date.
 
 
 if __name__ == "__main__":
