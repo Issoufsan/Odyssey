@@ -262,15 +262,20 @@ func _construire_equipe() -> void:
 	titre.text = "Équipe"
 	titre.add_theme_font_size_override("font_size", Reglages.police(8))
 	colonne_equipe.add_child(titre)
+	var complete := _personnes().size() >= Equipe.TAILLE         # À trois : cartes et rappel plus serrés, sinon tout le menu rapetisse.
 	for qui in _personnes():                                     # Le héros, puis ses compagnons.
 		var carte := CarteMembre.new(qui)
+		carte.serree = complete
 		colonne_equipe.add_child(carte)
 		carte.dessiner_personne(self)
 		cartes_equipe.append(carte)
 	for i in range(cartes_equipe.size(), Equipe.TAILLE):         # Les places encore libres.
 		colonne_equipe.add_child(CarteMembre.new("", true))
 	var aide := _label(PALE)
-	aide.text = "★ : le chef\nF : choisir le chef\nTab : fermer"
+	aide.text = "★ : chef (F)\nTab : fermer" if complete else "★ : le chef\nF : choisir le chef\nTab : fermer"
+	if complete:
+		aide.add_theme_constant_override("line_spacing", -3)
+		colonne_equipe.add_theme_constant_override("separation", 2)
 	aide.add_theme_font_size_override("font_size", Reglages.police(6))
 	aide.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END   # (tout en bas)
 	colonne_equipe.add_child(aide)
@@ -1478,6 +1483,7 @@ class CarteMembre:
 	var qui := ""                 # "" = le héros, sinon le nom du compagnon.
 	var portrait: Control         # La fenêtre du portrait.
 	var textes: Array[Label] = [] # Le nom, puis le niveau et la vie.
+	var serree := false           # Vrai = équipe complète : niveau et vie sur une seule ligne.
 	var place_libre := false      # Vrai = une place encore libre : bord en pointillés.
 
 	func _init(nom_personne: String, libre := false) -> void:
@@ -1534,5 +1540,5 @@ class CarteMembre:
 	func montrer(niveau: int, pv: int, pv_max: int, montree: bool, choisie: bool) -> void:
 		textes[0].text = Equipe.nom(qui) + (" ★" if Equipe.chef == qui else "")
 		textes[0].add_theme_color_override("font_color", FenetreInventaire.OR if montree else StyleMenu.TEXTE)
-		textes[1].text = "Nv %d\nVie %d / %d" % [niveau, pv, pv_max]
+		textes[1].text = ("Nv %d · %d / %d" if serree else "Nv %d\nVie %d / %d") % [niveau, pv, pv_max]
 		add_theme_stylebox_override("panel", FenetreInventaire.style_carte(montree, choisie))

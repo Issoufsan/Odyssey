@@ -56,7 +56,7 @@ func _case(id: String) -> int:
 # Lysa porte ses propres objets : ses points montent (au menu et en combat), pas ceux du héros ; la sauvegarde les garde.
 func test_equiper_lysa() -> void:
 	var f: FenetreInventaire = await _ouvrir(["casque_cuir", "epee_bois", "potion_soin"])
-	egal(f.cartes_equipe.size(), 2, "L'équipe doit montrer le héros et Lysa")
+	egal(f.cartes_equipe.map(func(c): return c.qui), ["", "Lysa", "Sept"], "L'équipe doit montrer le héros et les deux qui le suivent")
 	var avant := DonneesCompagnons.creer("Lysa").defense
 	var heros_avant := Progression.combattant().defense
 	f.curseur = [Q, 0]
