@@ -154,7 +154,7 @@
 > 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).
 
 1. ⬜ **Compagnons : combat à trois et interactions** : le héros et 2 compagnons en combat (2 au plus) ; deux attaques de plus pour Lysa (Flèches jumelles et Flèches ardentes : deux ennemis choisis un par un) ; qui nous suit, « Attends-moi à… » et « Rentre » à tester, et le rendez-vous « on se retrouve là-bas » ; permanents et invités, points automatiques réglables ; chef d'équipe (voir DECISIONS du 16/12).
-    - **Priorité haute** : la suite directe de « Compagnons : ils suivent le héros ». [Jeu] [v0.2] [ajoutée 16/12]
+    - **Priorité haute** : la suite directe de « Compagnons : ils suivent le héros ». [Jeu] [v0.2] [accord 17/12] [ajoutée 16/12]
 2. ⬜ **Combat stratégique, la suite** : combos d'éléments (Eau puis Foudre...), attaque à deux selon le lien avec Lysa, un rôle pour chaque personnage. Une idée à la fois, au bac à sable.
     - **Priorité moyenne** : tu aimes ces idées, mais elles ont besoin du combat à deux. [Jeu] [ajoutée 15/12] [v0.2]
 3. ⬜ **Mini-jeu avec « pousser »** (labyrinthe, puzzle), avec des portes et coffres à clé : au bac à sable d'abord. Pousser et porter marchent, donc il se fait avant la v0.2 (Issouf, 15/12). Claude prépare d'abord des propositions.
