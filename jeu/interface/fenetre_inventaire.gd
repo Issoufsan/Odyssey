@@ -509,10 +509,15 @@ func _construire_bulle() -> void:
 	bulle_nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART     #   (un long nom passe à la ligne)
 	ligne_nom.add_child(bulle_nom)
 	bulle_pile = _label(StyleMenu.TEXTE_PALE)                  #   « 12/99 », en gris clair.
-	ligne_nom.add_child(bulle_pile)
-	bulle_qualite = _label(Color.WHITE)                          #   La qualité de l'équipement, sur la ligne sous le nom.
+	bulle_pile.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var coin := VBoxContainer.new()                              #   À droite du nom : « 12/99 », ou la qualité d'un équipement.
+	coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	coin.add_theme_constant_override("separation", 0)
+	ligne_nom.add_child(coin)
+	coin.add_child(bulle_pile)
+	bulle_qualite = _label(Color.WHITE)                          #   La qualité de l'équipement, à la place de « 1/1 ».
 	bulle_qualite.visible = false                                #   (cachée pour les objets sans qualité)
-	col.add_child(bulle_qualite)
+	coin.add_child(bulle_qualite)
 	ligne_prix = HBoxContainer.new()                             # 2. Le prix (boutique) : la pièce, puis le nombre.
 	ligne_prix.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne_prix.add_theme_constant_override("separation", 3)
@@ -795,6 +800,7 @@ func _expliquer_point(plaque: Array) -> void:
 	bulle_icone.texture = load(plaque[2])
 	bulle_nom.text = plaque[1]
 	bulle_pile.text = str(valeurs.get(plaque[0], 0))
+	bulle_pile.visible = true                                    # (le chiffre de la plaque)
 	bulle_qualite.visible = false                                # (une plaque n'a pas de qualité)
 	ligne_prix.visible = false
 	bulle_effets.visible = true
@@ -810,6 +816,7 @@ func remplir_bulle(g: String, p: Dictionary) -> void:
 	bulle_nom.text = CatalogueObjets.nom(id)                     # 1. Le nom...
 	bulle_pile.text = "%d/%d" % [int(p["n"]), CatalogueObjets.max_pile(id)]   #    ... et « 12/99 ».
 	var q := CatalogueObjets.qualite(id)                         #    La qualité de l'équipement ("" si aucune).
+	bulle_pile.visible = q == ""                                 #    (un équipement est toujours seul dans sa case : sa qualité remplace « 1/1 »)
 	bulle_qualite.visible = q != ""                              #    Affichée seulement pour les équipements.
 	if q != "":
 		bulle_qualite.text = CatalogueObjets.QUALITES.get(q, {}).get("nom", q)   # « Commune », « Atypique »...
