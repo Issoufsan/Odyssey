@@ -1831,7 +1831,7 @@ async function supprimerPoint(id) {
 // ---------- Secours sans Chrome / Edge : copier le texte, télécharger les images ----------
 async function secours(d) {
   d.date = maintenant(); const id = Date.now().toString(36);                // Date et identifiant.
-  const liens = medias.map((m, i) => { const f = nomPropre(m.nom, i); const a = document.createElement("a"); a.href = m.url; a.download = f; a.click(); return lienMedia(f, m.type.startsWith("video")); });   // Chaque image téléchargée.
+  const liens = medias.map((m, i) => { const f = nomPropre(m.nom, i); if (location.protocol === "file:") { const a = document.createElement("a"); a.href = m.url; a.download = f; a.click(); } return lienMedia(f, m.type.startsWith("video")); });   // Chaque image téléchargée seulement en local (file:).
   const texte = texteDuPoint(d, id, liens).replace(" " + repere(id), "");   // Le texte du point (sans repère : il ne sera pas modifiable ici).
   try { await navigator.clipboard.writeText(texte); dire($("#ml-info"), "📋 Texte copié : colle-le (Ctrl+V) en bas de tes points dans rapports/<ton prénom>.md. Mets les images téléchargées dans rapports_medias/<ton prénom>/. Puis Envoyer_rapport.", "ok"); }
   catch (e) { dire($("#ml-info"), "Copie impossible : sélectionne le texte ci-dessous et copie-le.", "err"); $("#ml-points").innerHTML = `<div class="ml-point">${echapper(texte)}</div>`; $("#ml-fichier").hidden = false; }

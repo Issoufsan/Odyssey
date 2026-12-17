@@ -219,5 +219,83 @@
       }
     ],
     "sans_rapport": []
+  },
+  "forets_denses": {
+    "mots": [
+      "forêt dense"
+    ],
+    "gardes": [
+      {
+        "dit": "08/12 : les 3 forêts du CH1 sont validées et réutilisables.",
+        "preuve": "Forêt de Valcreux, Vieille Route, Pierrelune et camp de Gorn : validées"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "minijeu_pousser": {
+    "mots": [
+      "mini-jeu"
+    ],
+    "gardes": [
+      {
+        "dit": "08/12 : pousser = marcher contre l'objet, il glisse d'une case, comme dans Zelda.",
+        "preuve": "Marcher contre l'objet : il glisse d'une case, comme dans Zelda"
+      }
+    ],
+    "sans_rapport": [
+      "passent avant le mini-jeu (8) et Valcreux (9)",
+      "La route du jeu » validée ; nouvel ordre",
+      "petites corrections, écran de combat, suivi de Lysa",
+      "Trier les réponses de Claude par importance » monte avant",
+      "en pause, pour la prochaine version"
+    ]
+  },
+  "zoom_camera": {
+    "mots": [
+      "zoom"
+    ],
+    "gardes": [
+      {
+        "dit": "17/12 : caméra « proche » au départ, zoom réglable à la main (5-6 crans).",
+        "preuve": "zoom réglable à la main (5-6 crans)"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "objets_ch1": {
+    "mots": [
+      "objets du chapitre 1"
+    ],
+    "gardes": [
+      {
+        "dit": "07/12 : boutique façon Minecraft, icône de pièce, prix en rouge si trop cher.",
+        "preuve": "Fenêtre façon Minecraft, icône de pièce, prix en rouge si trop cher"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "son_approche": {
+    "mots": [
+      "son approche"
+    ],
+    "gardes": [
+      {
+        "dit": "08/12 : son de fatigue = aucun son (seulement la goutte).",
+        "preuve": "son de fatigue = C, aucun son"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "heros_assis": {
+    "mots": [
+      "s'asseoir"
+    ],
+    "gardes": [
+      {
+        "dit": "16/12 : touche Ctrl ; assis, des touches et des options se débloquent.",
+        "preuve": "touche Ctrl ; assis, des touches et des options se débloquent"
+      }
+    ],
+    "sans_rapport": []
   }
 }

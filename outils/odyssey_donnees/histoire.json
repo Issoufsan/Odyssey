@@ -85,6 +85,34 @@
 			"cle": "camp_gorn",
 			"nom": "Le Camp de Gorn",
 			"texte": "Le repaire fortifié des brigands et des gobelins dans les collines."
+		},
+		{
+			"cle": "clairiere_lucioles",
+			"nom": "La Clairière des Lucioles",
+			"texte": "Un refuge paisible caché derrière un mur de ronces dans la forêt de Valcreux, où des dizaines de lucioles dansent autour d'une souche moussue.",
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "autel_brise_gue",
+			"nom": "L'Autel Brisé du Gué",
+			"texte": "Une petite ruine de pierre blanche à moitié noyée dans la rivière, en aval du Relais du Vieux Pont, qui cache une énigme de caisses et des runes.",
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "source_chaude_hauts",
+			"nom": "La Source Chaude des Hauts",
+			"texte": "Un bassin naturel d'eau fumante niché entre deux parois de roche rouge près de la route de Pierrelune, offrant une pause chaleureuse au groupe.",
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "cachette_passeur",
+			"nom": "La Cachette du Passeur",
+			"texte": "Une petite grotte humide dissimulée sous une vieille arche murée au bord du canal du bas quartier de Hautegarde.",
+			"propose": true,
+			"source": "proposé par Claude"
 		}
 	],
 	"missions": [
@@ -1493,7 +1521,7 @@
 			"acte": "acte1",
 			"ordre": 24,
 			"titre": "Les raccourcis de Hana",
-			"lieu": "hautegarde",
+			"lieu": "cachette_passeur",
 			"resume": "La petite messagère Hana montre les passages étroits du bas quartier tout en faisant porter du linge propre.",
 			"texte": "Hana siffle son air à trois notes pour guider le héros entre les maisons serrées de la ville basse. En portant le panier de linge sans le salir dans les flaques, le héros apprend un raccourci utile.",
 			"jeu": "Petite mission d'accompagnement facile dans le bas quartier de Hautegarde.",
