@@ -1,5 +1,11 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **🔋 MODE ÉCO (17/12, demande d'Issouf), jusqu'au lundi 21/12 18 h** : Claude arrive à 70 % de sa réserve de la semaine, Gemini en a beaucoup (84 % ce matin).
+  - Gemini écrit TOUT : maquettes, code (même les compagnons, découpé en petites tâches), tests, textes. Claude : consigne courte, `git diff`, tests, UNE photo ; ce qui ne va pas retourne à Gemini.
+  - Pas d'agent Opus ni Sonnet. Haiku : une seule fois par séance pour les notes, une seule fois à la fin pour publier les 3 sites ensemble.
+  - /demarrer allégé : la reprise, le script, les notes. Ne pas relire de longs fichiers ni de longues listes d'anciens choix (couper la sortie).
+  - Une étape = une conversation, puis /clear. Site Odyssey : une petite publication en attente (`a_publier.py odyssey`), à faire avec la prochaine.
+
 - **17/12 16 h** : version stable 0.1.28 (mise à jour 124, 570 tests réussis). **Ordre donné par Issouf** : 1) finir l'étape 1 « Compagnons : les laisser et les retrouver » (accord donné ; v0.2) ; 2) PUIS revenir à la v0.1 et la finir. Aucune étape de jeu n'est marquée v0.1 : lui proposer d'abord la liste de ce qui manque pour la valider (chasse aux bugs de Valcreux par Gemini, zone par zone ; tickets 🔍 #52 à #61 ; ce qui manque au tableau des versions d'OBJECTIF_V1).
   **Pour commencer l'étape 1** : `python outils/anciens_choix.py rendez-vous attendre rentrer` ; maquettes par Gemini pour la fenêtre « Attends-moi à… » ; code déjà là : `compagnon.gd` (menu E, `attendre`, `suivre`), `equipe.gd` (`etats`), `Progression.compagnon`.
 
