@@ -76,7 +76,7 @@ Tenu par l'équipe. **Statut** : Nouveau (pas encore de rapport) → Testeur →
 - **Tous** : les monstres ont chacun leur caractère, et on peut dormir jusqu'à l'heure voulue. Dis ce qui te semble trop facile, trop dur ou bizarre.
 - **Issouf** : F2, porte un objet et marche → l'objet suit le héros et se tourne avec lui ; à bout de souffle, le héros s'arrête.
 - **Issouf** : tiens Q puis appuie sur D, tiens Z puis appuie sur S → le héros change de direction tout de suite ; un appui court le tourne seulement.
-- **Issouf** : F4, fais un combat, puis cours → la barre d'endurance baisse. Si elle ne baisse pas et que « Mode test : course infinie » est écrit à l'écran, c'était la cause de #18 : `²`, puis `dieu non`. Si rien n'est écrit, dis-le-moi.
+- **Issouf** : F4, fais un combat, puis cours → la barre d'endurance baisse. Si elle ne baisse pas et que « Mode test : course infinie » est écrit à l'écran, c'était la cause de #18 : `²`, puis `god non`. Si rien n'est écrit, dis-le-moi.
 - **Issouf** : F2, Tab, change d'équipement → il se voit sur le héros et le menu ne bouge plus ; Tab une 2e fois le ferme.
 - **Issouf** : F1, Valcreux → la route du sud est libre, le pont est aligné, les poules s'écartent, la corde à linge bloque.
 - **Yanis** : F4, lance un combat contre un seul monstre → le héros et le monstre sont **face à face**, à la même hauteur (ton point #1 : ton avis compte).

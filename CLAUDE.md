@@ -117,7 +117,7 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `d
 | **F3 à F10** | Un bac à sable directement : F3 principal, F4 combat, F5 dialogues, F6 météo, F7 boutique, F8 sauvegarde, F9 horaires, F10 scènes |
 | **F12** | Avance l'heure de 2 h |
 | **F11** | Force la météo suivante : hasard → clair → nuageux → pluie → brouillard → orage → hasard (le nom s'affiche au-dessus du héros). Bac à sable « Météo et saisons » : F6 (touches 1 à 5 et 0) |
-| **²** | Ouvre ou ferme le **terminal de développeur** (en bas de l'écran, met le jeu en pause ; `aide`, `meteo`, `heure`, `aller`, `soin`, `pieces`, `objet`, `drapeau`, `affinite`, `endurance`, `xp`, `sprint`, `force`, `invincible`, `dieu` (les trois d'un coup), `efface`) |
+| **²** | Ouvre ou ferme le **terminal de développeur** (en bas de l'écran, met le jeu en pause ; `aide`, `meteo`, `heure`, `aller`, `soin`, `pieces`, `objet`, `drapeau`, `affinite`, `endurance`, `xp`, `sprint`, `force`, `invincible`, `god` (les trois d'un coup ; `god immortel`, `god force` ou `god sprint` : un seul), `efface`) |
 
 ## Dialogues à choix et affinités
 - Les textes : `jeu/dialogues/<lieu>.gd` (format expliqué en tête de `jeu/dialogues/valcreux.gd`). Le moteur : `jeu/systemes/dialogues.gd`. Nouveau fichier de lieu : l'ajouter à `Dialogues.FICHIERS`.

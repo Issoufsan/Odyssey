@@ -1,5 +1,11 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **17/12 13 h 11** : ✅ **Terminal : « dieu » devient « god »** : « god » allume ou éteint tout ; « god immortel », « god force » et « god sprint » changent un seul réglage ; les bacs à sable de combat utilisent déjà la force du vrai héros
+  **Ensuite** : étape 1 = « Qui fait quoi » : maquettes en ligne (page qui_fait_quoi), à coder dès le choix d'Issouf (accord donné le 17/12) ; pour les vrais coûts, ajouter la sorte de tâche dans gemini_couts.csv. Attend Issouf : ce choix, et la même liste qu'avant
+
+- **17/12 13 h 04 (/demarrer fait)** : Gemini PRINCIPAL 86 % (remise 21/12 vers 16 h). Les 3 sites : rien de nouveau. Drive inchangé depuis le 09/12 10:30, aucun rapport de testeur ; l'erreur du journal « testeur » du 11/12 (menu_depart) est déjà corrigée. RIEN de codé.
+  **Ensuite** : étape 1 = « Qui fait quoi » (maquettes d'abord, accord à demander). **Attend Issouf** : comme les notes du dessous.
+
 - **17/12 7 h 40** : ✅ **Les règles du jeu sur le site** (atelier, onglet « Règles », maquette B ; données : `outils/odyssey_donnees/regles.json`, les chiffres avec une « source » sont relus dans le jeu). Une règle changée par Issouf = note `atelier`, type `regle` → `appliquer_atelier.py`, puis la constante du jeu et les tests. **Bonus et défense calculés par rapport à la vie** (`Progression.vie_reference`, `part_recue`).
   **Ensuite** : étape 1 = « Qui fait quoi » (site ; maquettes d'abord, accord à demander). Gemini PRINCIPAL : remise à zéro le 21/12 vers 16 h.
   **Attend Issouf** : la même liste que ci-dessous, et les avantages et défauts des races (ceux des Nains sont une idée de Claude).

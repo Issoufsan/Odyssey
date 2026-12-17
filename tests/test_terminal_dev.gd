@@ -1,6 +1,6 @@
 # test_terminal_dev.gd : tests du TERMINAL DE DÉVELOPPEUR (jeu/interface/terminal_dev.gd) et de la touche ² (jeu/jeu.gd).
 # Vérifie l'ouverture/fermeture (² et Échap), la mise en pause, les 8 lignes max, l'historique (Flèche haut)
-# et chaque commande : aide, meteo, heure, aller, soin, pieces, objet, drapeau, affinite, endurance, xp, essai, sprint, force, invincible, dieu, efface.
+# et chaque commande : aide, meteo, heure, aller, soin, pieces, objet, drapeau, affinite, endurance, xp, essai, sprint, force, invincible, god, efface.
 
 extends TestBase
 
@@ -153,7 +153,7 @@ func test_cmd_aide() -> void:
 	_sauver_etat()
 	var t := _creer_terminal()
 	var rep := t.executer("aide")                               # Exécute aide.
-	for mot: String in ["meteo", "heure", "aller", "soin", "pieces", "objet", "drapeau", "affinite", "endurance", "xp", "essai", "sprint", "vitesse", "force", "invincible", "dieu", "efface"]:
+	for mot: String in ["meteo", "heure", "aller", "soin", "pieces", "objet", "drapeau", "affinite", "endurance", "xp", "essai", "sprint", "vitesse", "force", "invincible", "god", "efface"]:
 		verifier(rep.contains(mot), "aide doit mentionner la commande « %s »" % mot)
 	verifier(t.lignes.size() <= 8, "La sortie d'aide doit tenir dans les 8 lignes (%d)" % t.lignes.size())
 	var err := t.executer("aide trop")                          # Argument en trop : message clair.
@@ -531,31 +531,65 @@ func test_cmd_invincible() -> void:
 	_restaurer_etat()
 
 
-# Commande « dieu » : allume ou éteint sprint, force et invincible d'un coup.
-func test_cmd_dieu() -> void:
-	_sauver_etat()
-	TDev.sprint_infini = false
+# Commande « god » : allume ou éteint sprint, force et invincible d'un coup.
+func test_cmd_god() -> void:
+	_sauver_etat()                                              # Sauvegarde l'état global avant le test.
+	TDev.sprint_infini = false                                  # Remet les trois modes à zéro.
 	TDev.force_infinie = false
 	TDev.invincible = false
-	var t := _creer_terminal()
-	var rep_on := t.executer("dieu")                            # Allume les trois d'un coup.
-	verifier(TDev.sprint_infini and TDev.force_infinie and TDev.invincible, "dieu doit allumer sprint, force et invincible")
-	verifier(rep_on.contains("sprint") and rep_on.contains("force") and rep_on.contains("invincib"), "dieu doit lister clairement les trois effets allumés")
-	var rep_off := t.executer("dieu")                           # Deuxième appel : éteint les trois d'un coup.
-	verifier(not TDev.sprint_infini and not TDev.force_infinie and not TDev.invincible, "Un second dieu doit tout éteindre")
-	verifier(rep_off.contains("éteint"), "dieu doit confirmer clairement l'extinction")
-	TDev.sprint_infini = true                                   # Un seul allumé : dieu complète et allume les trois.
-	t.executer("dieu")
-	verifier(TDev.sprint_infini and TDev.force_infinie and TDev.invincible, "dieu doit tout allumer si les trois n'étaient pas tous actifs")
-	t.executer("dieu non")                                      # Argument explicite non / oui.
-	verifier(not TDev.sprint_infini and not TDev.force_infinie and not TDev.invincible, "dieu non doit tout couper")
-	t.executer("dieu oui")
-	verifier(TDev.sprint_infini and TDev.force_infinie and TDev.invincible, "dieu oui doit tout allumer")
-	var err := t.executer("dieu peut_etre")
-	verifier(err.contains("oui ou non"), "Un argument invalide sur dieu doit prévenir clairement")
-	t.fermer()
+	var t := _creer_terminal()                                  # Ouvre un terminal isolé.
+	var rep_on := t.executer("god")                             # Allume les trois d'un coup.
+	verifier(TDev.sprint_infini and TDev.force_infinie and TDev.invincible, "god doit allumer sprint, force et invincible")
+	verifier(rep_on.contains("Mode god allumé") and rep_on.contains("sprint") and rep_on.contains("force") and rep_on.contains("invincib"), "god doit lister clairement les trois effets allumés")
+	var rep_off := t.executer("god")                            # Deuxième appel : éteint les trois d'un coup.
+	verifier(not TDev.sprint_infini and not TDev.force_infinie and not TDev.invincible, "Un second god doit tout éteindre")
+	verifier(rep_off.contains("Mode god éteint"), "god doit confirmer clairement l'extinction")
+	TDev.sprint_infini = true                                   # Un seul allumé : god complète et allume les trois.
+	t.executer("god")
+	verifier(TDev.sprint_infini and TDev.force_infinie and TDev.invincible, "god doit tout allumer si les trois n'étaient pas tous actifs")
+	t.executer("god non")                                       # Argument explicite non / oui.
+	verifier(not TDev.sprint_infini and not TDev.force_infinie and not TDev.invincible, "god non doit tout couper")
+	t.executer("god oui")
+	verifier(TDev.sprint_infini and TDev.force_infinie and TDev.invincible, "god oui doit tout allumer")
+	var err := t.executer("god peut_etre")                      # Argument invalide : affiche l'usage avec oui et non.
+	verifier(err.contains("oui") and err.contains("non"), "Un argument invalide sur god doit prévenir avec oui et non")
+	t.fermer()                                                  # Ferme le terminal de test.
 	await arbre().process_frame
-	_restaurer_etat()
+	_restaurer_etat()                                           # Restaure l'état global.
+
+
+# Options de « god » (immortel, force, sprint), suppression de « dieu » et complétion Tab des options.
+func test_god_options() -> void:
+	_sauver_etat()                                              # Sauvegarde l'état global avant le test.
+	TDev.sprint_infini = false                                  # Part de tous les modes éteints.
+	TDev.force_infinie = false
+	TDev.invincible = false
+	var t := _creer_terminal()                                  # Ouvre un terminal isolé.
+	t.executer("god immortel")                                  # Bascule uniquement invincible.
+	verifier(TDev.invincible and not TDev.force_infinie and not TDev.sprint_infini, "god immortel doit allumer invincible sans toucher à force ni sprint")
+	t.executer("god immortel non")                              # Éteint invincible avec non.
+	verifier(not TDev.invincible and not TDev.force_infinie and not TDev.sprint_infini, "god immortel non doit éteindre invincible")
+	t.executer("god force")                                     # Bascule uniquement force_infinie.
+	verifier(TDev.force_infinie and not TDev.invincible and not TDev.sprint_infini, "god force doit allumer force sans toucher aux autres")
+	t.executer("god force non")                                 # Éteint force_infinie avec non.
+	verifier(not TDev.force_infinie, "god force non doit éteindre force")
+	t.executer("god sprint")                                    # Bascule uniquement sprint_infini.
+	verifier(TDev.sprint_infini and not TDev.invincible and not TDev.force_infinie, "god sprint doit allumer sprint sans toucher aux autres")
+	t.executer("god sprint non")                                # Éteint sprint_infini avec non.
+	verifier(not TDev.sprint_infini, "god sprint non doit éteindre sprint")
+	var rep_dieu := t.executer("dieu")                          # L'ancienne commande dieu ne doit plus exister.
+	verifier(rep_dieu.contains("inconnue"), "dieu doit répondre commande inconnue")
+	t.saisie.text = "god im"                                    # Complétion Tab d'une option de god.
+	t._input(_touche(KEY_TAB))
+	egal(t.saisie.text, "god immortel", "Tab après « god im » doit compléter « immortel »")
+	t.saisie.text = "god immortel "                             # Complétion Tab de oui/non après une option de god.
+	t._input(_touche(KEY_TAB))
+	egal(t.saisie.text, "god immortel oui", "1er Tab après « god immortel  » doit proposer oui")
+	t._input(_touche(KEY_TAB))
+	egal(t.saisie.text, "god immortel non", "2e Tab après « god immortel  » doit proposer non")
+	t.fermer()                                                  # Ferme le terminal de test.
+	await arbre().process_frame
+	_restaurer_etat()                                           # Restaure l'état global.
 
 
 # Commande « essai <n> » : appelle essai(n) sur la zone active, sinon renvoie « Pas d'essai ici. ».
@@ -731,8 +765,8 @@ func test_tab_arguments_des_commandes() -> void:
 	t.saisie.text = "xp z"
 	t._input(_touche(KEY_TAB))
 	egal(t.saisie.text, "xp zero", "xp z + Tab doit compléter en « xp zero »")
-	# sprint, force, invincible, dieu : commande sans espace inutile, puis oui/non après espace
-	for cmd: String in ["sprint", "force", "invincible", "dieu"]:
+	# sprint, force, invincible, god : commande sans espace inutile, puis oui/non après espace
+	for cmd: String in ["sprint", "force", "invincible", "god"]:
 		t.saisie.text = cmd.substr(0, 2)
 		t._input(_touche(KEY_TAB))
 		egal(t.saisie.text, cmd, "Tab doit compléter « %s » sans espace inutile" % cmd)

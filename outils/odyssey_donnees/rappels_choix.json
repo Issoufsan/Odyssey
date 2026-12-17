@@ -1,4 +1,23 @@
 {
+	"qui_fait_quoi": {
+		"mots": [
+			"qui fait quoi"
+		],
+		"gardes": [
+			{
+				"dit": "17/12 : Gemini fait presque tout ce qui est possible, Claude vérifie.",
+				"preuve": "Gemini fait presque tout ce qui est possible"
+			},
+			{
+				"dit": "14/12 : le plus petit modèle qui suffit ; notes et publications par un modèle léger.",
+				"preuve": "Gemini Hydrogen d'abord, puis Haiku"
+			}
+		],
+		"sans_rapport": [
+			"passent avant le mini-jeu (8) et Valcreux (9)",
+			"Terminal « god » (8), « Qui fait quoi » (9)"
+		]
+	},
 	"nains": {
 		"mots": [
 			"nain"

@@ -1,6 +1,6 @@
 # terminal_dev.gd : le TERMINAL DE DÉVELOPPEUR, ouvert ou fermé par la touche ² (uniquement en version de développement).
 # Il apparaît en bas de l'écran, met le jeu en pause, affiche les 8 dernières lignes de réponse et un champ de saisie.
-# Commandes : aide, meteo, heure, aller, soin, pieces, objet, drapeau, affinite, endurance, xp, essai, sprint, vitesse, force, invincible, dieu, efface.
+# Commandes : aide, meteo, heure, aller, soin, pieces, objet, drapeau, affinite, endurance, xp, essai, sprint, vitesse, force, invincible, god, efface.
 
 class_name TerminalDev   # Utilisable partout sous le nom « TerminalDev ».
 extends CanvasLayer      # Une couche d'interface, au-dessus de toutes les autres fenêtres.
@@ -23,12 +23,12 @@ const COMMANDES: Array[String] = [
 	"affinite",
 	"aide",
 	"aller",
-	"dieu",
 	"drapeau",
 	"efface",
 	"endurance",
 	"essai",                                                    # Commande « essai <n> » pour les bacs à sable.
 	"force",
+	"god",                                                      # Commande « god » : sprint, force et invincible ensemble ou séparément.
 	"heure",
 	"invincible",
 	"meteo",
@@ -430,8 +430,8 @@ func _traiter_commande(cmd: String, args: Array[String]) -> String:
 			return _cmd_force(args)
 		"invincible":
 			return _cmd_invincible(args)
-		"dieu":
-			return _cmd_dieu(args)
+		"god":
+			return _cmd_god(args)
 		"efface":
 			return _cmd_efface(args)
 		_:
@@ -449,7 +449,8 @@ func _cmd_aide(args: Array[String]) -> String:
 		"  heure <0-23> | aller <village|valcreux|bac nom>",
 		"  pieces <n> | objet <id> [n] | xp <n|zero>",          # Garde l'aide complète en 7 lignes lisibles.
 		"  drapeau <nom> [oui|non] | affinite <pnj> <0-10>",
-		"  sprint | force | invincible | dieu  [oui|non]",
+		"  sprint | force | invincible [oui|non]",
+		"  god [oui|non|immortel|force|sprint] [oui|non]",
 	])
 
 
@@ -708,20 +709,31 @@ static func modes_allumes() -> String:
 		noms.append("force infinie")
 	if invincible:
 		noms.append("invincible")
-	return "" if noms.is_empty() else "Mode test : %s\n(² puis « dieu non » pour l'éteindre)" % ", ".join(noms)
+	return "" if noms.is_empty() else "Mode test : %s\n(² puis « god non » pour l'éteindre)" % ", ".join(noms)
 
 
-# Commande « dieu [oui|non] » : allume ou éteint sprint, force et invincible d'un coup.
-func _cmd_dieu(args: Array[String]) -> String:
+# Commande « god [oui|non|immortel|force|sprint] » : gère sprint, force et invincible ensemble ou séparément.
+func _cmd_god(args: Array[String]) -> String:
+	if not args.is_empty():                                     # Si un argument est donné, vérifie s'il cible une option.
+		var premier := args[0].to_lower()                       # Premier mot en minuscules.
+		var reste := args.slice(1)                              # Arguments suivants transmis à la sous-commande.
+		if premier == "immortel":                               # Option immortel : délègue à invincible.
+			return _cmd_invincible(reste)
+		if premier == "force":                                  # Option force : délègue à force.
+			return _cmd_force(reste)
+		if premier == "sprint":                                 # Option sprint : délègue à sprint.
+			return _cmd_sprint(reste)
+		if (premier != "oui" and premier != "non") or args.size() > 1:   # Mot inconnu ou arguments en trop.
+			return "Usage : god [oui|non|immortel|force|sprint]."
 	var tout_allume := sprint_infini and force_infinie and invincible   # Vrai seulement si les trois sont allumés.
-	var r := _calculer_bascule(args, tout_allume, "dieu")       # Lit oui/non ou inverse l'ensemble.
+	var r := _calculer_bascule(args, tout_allume, "god")        # Lit oui/non ou inverse l'ensemble.
 	if not bool(r["ok"]):                                       # Argument invalide : message d'erreur.
 		return str(r["erreur"])
 	var actif := bool(r["actif"])                               # Nouvel état appliqué aux trois réglages.
 	sprint_infini = actif
 	force_infinie = actif
 	invincible = actif
-	return "Mode dieu allumé : sprint infini, force infinie et invincibilité activés." if actif else "Mode dieu éteint : sprint infini, force infinie et invincibilité désactivés."
+	return "Mode god allumé : sprint infini, force infinie et invincibilité activés." if actif else "Mode god éteint : sprint infini, force infinie et invincibilité désactivés."
 
 
 # Calcule le nouvel état d'une commande à bascule [oui|non] sans dupliquer la logique.
@@ -868,9 +880,18 @@ func _analyser_completion(texte: String) -> Dictionary:
 		"vitesse":
 			if not apres_cmd.contains(" "):                       # 1er mot : le numéro de la vitesse.
 				return {"base": base_cmd, "candidats": _filtrer_prefixe(["1", "2", "3", "4"], apres_cmd), "espace_si_unique": false}
-		"sprint", "force", "invincible", "dieu":
+		"sprint", "force", "invincible":
 			if not apres_cmd.contains(" "):                       # 1er mot optionnel : oui ou non.
 				return {"base": base_cmd, "candidats": _filtrer_prefixe(["oui", "non"], apres_cmd), "espace_si_unique": false}
+		"god":
+			var espace_god := apres_cmd.find(" ")               # Cherche la fin du 1er argument après god.
+			if espace_god == -1:                                # 1er mot : oui, non, immortel, force ou sprint.
+				return {"base": base_cmd, "candidats": _filtrer_prefixe(["oui", "non", "immortel", "force", "sprint"], apres_cmd), "espace_si_unique": false}
+			var opt_god := apres_cmd.substr(0, espace_god).to_lower()   # L'option tapée en 1er mot.
+			var reste_god := apres_cmd.substr(espace_god + 1)   # Le texte qui suit l'option.
+			if opt_god in ["immortel", "force", "sprint"] and not reste_god.contains(" "):   # 2e mot après une option : oui ou non.
+				var base_god := base_cmd + apres_cmd.substr(0, espace_god + 1)   # Préfixe conservé avant oui/non.
+				return {"base": base_god, "candidats": _filtrer_prefixe(["oui", "non"], reste_god), "espace_si_unique": false}
 	return {"base": "", "candidats": [] as Array[String], "espace_si_unique": false}
 
 
