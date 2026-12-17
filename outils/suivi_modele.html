@@ -142,6 +142,10 @@ nav a .neuf{margin-left:6px}   /* Le nombre dans l'onglet. */
 details.anciennes{margin-top:8px}details.anciennes>summary{cursor:pointer;color:var(--doux);font-size:14px;min-height:36px;display:flex;align-items:center}   /* Notes déjà traitées, repliées. */
 .citer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 6px;font-size:14px;color:var(--doux)}   /* « 📎 Citer ». */
 .citer select{font:inherit;font-size:14px;min-height:36px;max-width:100%;background:var(--case);color:var(--ink);border:1px solid var(--bord);border-radius:8px}
+.ref-liste{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}   /* Conteneur des étiquettes citées sous le menu. */
+.ref-liste:empty{display:none}   /* Cache la liste tant qu'aucune référence n'est ajoutée. */
+.ref-etiquette{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;background:var(--case);color:var(--ink);border:1px solid var(--or);border-radius:16px;font-size:13px}   /* Étiquette sombre à bord or pour une référence citée. */
+.ref-etiquette button{background:none;border:0;color:var(--or2);cursor:pointer;padding:0 2px;font:inherit;line-height:1}   /* Bouton croix pour retirer une étiquette. */
 .ref{display:inline-block;margin:2px 0;font-size:13px;color:var(--or2)}   /* Ce qui est cité, sur la note. */
 .doublon{margin-top:6px;padding:8px 10px;border-radius:8px;background:#7fb8ff1a;font-size:14px}   /* « 🔁 Peut-être un doublon ». */
 .doublon button{margin:6px 6px 0 0}
@@ -500,7 +504,18 @@ const references = [
   ...D.route.idees.map(e => 'Idée : ' + titreCourt(e.html)),
   ...D.bacs.map(b => 'Bac à sable : ' + b.nom)];
 document.querySelectorAll('[data-citer]').forEach(z => {
-  z.innerHTML = `<label>📎 Citer (facultatif) : <select><option value="">rien</option>${references.map(r => `<option>${esc(r.slice(0, 110))}</option>`).join('')}</select></label>`;
+  z.innerHTML = `<label>📎 Citer (facultatif) : <select><option value="">rien</option>${references.map(r => `<option>${esc(r.slice(0, 110))}</option>`).join('')}</select></label><div class="ref-liste"></div>`;   // Menu de sélection et liste des étiquettes citées.
+  const sel = z.querySelector('select'), liste = z.querySelector('.ref-liste');   // Le menu déroulant et le conteneur d'étiquettes.
+  sel.addEventListener('change', () => {   // Ajoute une étiquette quand une option est choisie.
+    const val = sel.value; if (!val) return;   // Ignore le choix vide « rien ».
+    if (![...liste.children].some(e => e.dataset.val === val)) {   // Empêche d'ajouter deux fois la même référence.
+      const etiq = document.createElement('span'); etiq.className = 'ref-etiquette'; etiq.dataset.val = val;   // Crée l'étiquette sombre avec sa valeur.
+      const croix = document.createElement('button'); croix.type = 'button'; croix.textContent = '✕'; croix.setAttribute('aria-label', 'Retirer ' + val);   // Bouton croix pour retirer l'étiquette.
+      croix.addEventListener('click', () => etiq.remove());   // Supprime l'étiquette au clic sur la croix.
+      etiq.append(document.createTextNode(val), croix); liste.append(etiq);   // Place le texte et la croix dans la liste.
+    }   // Fin de l'ajout si non présente.
+    sel.value = '';   // Remet le menu déroulant sur « rien ».
+  });   // Fin de l'écouteur de sélection.
 });
 // « Tout ouvrir » / « Tout fermer » une liste.
 document.querySelectorAll('[data-tout]').forEach(b => b.addEventListener('click', () => {   // Chaque bouton « Tout ouvrir ».
@@ -661,9 +676,11 @@ document.addEventListener('submit', e => {
   const quand = Date.now(), date = new Date().toLocaleString('fr-FR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});   // L'heure de l'envoi.
   const page = f.closest('.vue').id.slice(2);
   bouton.disabled = true; etat.textContent = 'Envoi…';   // Pas deux envois à la fois.
-  const choixRef = f.querySelector('[data-citer] select'), ref = choixRef ? choixRef.value : '';   // Ce qui est cité (11/12).
+  const choixRef = f.querySelector('[data-citer] select');   // Le menu déroulant des références.
+  const etiqs = [...f.querySelectorAll('[data-citer] .ref-etiquette')].map(e => e.dataset.val);   // Les valeurs des étiquettes ajoutées.
+  const ref = etiqs.length ? etiqs.join(' ; ') : (choixRef ? choixRef.value : '');   // Joint les étiquettes ou prend l'option choisie (11/12).
   base.doc('notes/' + f.dataset.cle + '-' + quand).set({page, cle: f.dataset.cle, titre: f.dataset.titre, texte, date, quand, lu: false, ...(ref ? {ref} : {})})
-    .then(() => { zone.value = ''; if (choixRef) choixRef.value = ''; etat.textContent = '✓ Envoyé : Claude le lira.'; })
+    .then(() => { zone.value = ''; if (choixRef) choixRef.value = ''; f.querySelectorAll('[data-citer] .ref-etiquette').forEach(e => e.remove()); etat.textContent = '✓ Envoyé : Claude le lira.'; })   // Vide le texte, le menu et les étiquettes après l'envoi.
     .catch(() => { etat.textContent = 'Envoi impossible : réessaie plus tard.'; })   // Raté.
     .finally(() => { bouton.disabled = false; });   // Le bouton revient.
 });
