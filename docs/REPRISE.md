@@ -11,6 +11,7 @@
 
 - **🔋 MODE ÉCO (17/12, demande d'Issouf), jusqu'au lundi 21/12 18 h** : Claude arrive à 70 % de sa réserve de la semaine, Gemini en a beaucoup (84 % ce matin).
   - Gemini écrit TOUT : maquettes, code (même les compagnons, découpé en petites tâches), tests, textes. Claude : consigne courte, `git diff`, tests, UNE photo ; ce qui ne va pas retourne à Gemini.
+  - **17/12 23 h, Issouf : la réserve de Claude baisse trop vite.** Gemini bloque = Claude lui RENVOIE la sortie de l'essai, ne cherche pas lui-même. Haiku : collecter une fois, publier une fois à la toute fin. Peu d'actions, /clear juste après chaque étape.
   - Pas d'agent Opus ni Sonnet. Haiku : une seule fois par séance pour les notes, une seule fois à la fin pour publier les 3 sites ensemble.
   - /demarrer allégé : la reprise, le script, les notes. Ne pas relire de longs fichiers ni de longues listes d'anciens choix (couper la sortie).
   - Une étape = une conversation, puis /clear. Site Odyssey : une petite publication en attente (`a_publier.py odyssey`), à faire avec la prochaine.
