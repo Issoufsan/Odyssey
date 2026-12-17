@@ -207,7 +207,7 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 <body>
 <header class="band haut">
 <div><h1>Odyssey</h1><p id="fabrique">Le site du jeu.</p></div>
-<nav aria-label="Rubriques">
+<nav aria-label="Rubriques" title="Touches 1 à 7 ou flèches : changer d'onglet">   <!-- Info-bulle discrète pour les raccourcis clavier des onglets. -->
 <a href="#jeu">État du jeu</a><a href="#route">La route du jeu</a><a href="#quifait">Qui fait quoi</a><a href="#histoire">Histoire</a><a href="#atelier-jeu">Atelier</a><a href="#decisions">Décisions</a><a href="#archives">Archives</a><a class="lien" id="lien-choix" href="#">Choix →</a><a class="lien" id="lien-equipe" href="#" hidden>Équipe →</a>
 </nav>
 </header>
@@ -759,6 +759,20 @@ const montrer = () => {
   document.querySelectorAll('nav a[href^="#"]').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + v));
 };
 window.addEventListener('hashchange', montrer);
+document.addEventListener('keydown', e => {   // Raccourcis clavier pour changer d'onglet (touches 1 à 7 et flèches).
+  if (e.ctrlKey || e.altKey || e.metaKey) return;   // Ignore les raccourcis avec Ctrl, Alt ou Meta.
+  const t = e.target;   // Élément qui reçoit la touche pressée.
+  if (t && (t.closest?.('input, textarea, select') || t.isContentEditable)) return;   // Ne fait rien si on écrit dans un champ.
+  if (e.key >= '1' && e.key <= '7') {   // Touches 1 à 7 : ouvre l'onglet correspondant.
+    location.hash = '#' + vues[Number(e.key) - 1];   // Change le hash vers la vue choisie (1 = premier onglet).
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {   // Flèches gauche/droite : onglet précédent ou suivant.
+    e.preventDefault();   // Évite le défilement horizontal parasite au clavier.
+    const pos = vues.indexOf(location.hash.slice(1));   // Position de l'onglet actuel dans la liste des vues.
+    const i = pos === -1 ? 0 : pos;   // Si aucun hash valide, on part du premier onglet.
+    const pas = e.key === 'ArrowRight' ? 1 : -1;   // Sens du déplacement : +1 à droite, -1 à gauche.
+    location.hash = '#' + vues[(i + pas + vues.length) % vues.length];   // Passe à l'onglet voisin en bouclant.
+  }   // Fin du traitement des touches fléchées.
+});   // Fin de l'écouteur clavier des onglets.
 let routeLarge = null; new ResizeObserver(() => { const l = document.getElementById('etapes').clientWidth > 640; if (l !== routeLarge) { routeLarge = l; dessinerRoute(); } }).observe(document.getElementById('etapes'));   // Onglet ouvert ou téléphone tourné : la carte se replace.
 montrer();
 }

@@ -2,6 +2,7 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **17/12 (demande d'Issouf, chat)** : sur les 3 sites, plus d'apparition en glissant ni de nombres qui défilent : tout s'affiche tout de suite (remplace en partie le « dynamisme » du 09/12 ; survol et boutons gardés). Site Odyssey : touches 1 à 7 et flèches pour changer d'onglet (proposé par Claude).
 - **17/12 (note Équipe d'Issouf)** : caméra « proche » au départ + zoom réglable à la main (5-6 crans) → étape v0.2 « Zoom de la caméra réglable à la main » ; plein écran impossible sous Linux → ticket #64, étape v0.1 avant la validation.
 - **17/12 (22 h 13, site des choix) — « Où un compagnon t'attend » : C** : pour « Attends-moi à… », le lieu se choisit sur la carte du monde (villages découverts seulement, les autres gris), puis un petit cadre pour confirmer.
 - **17/12 (22 h 20, dans le chat) — finir la v0.1, dans cet ordre (Issouf)** : les étapes de site d'abord (faites directement, sans maquettes), puis ranger les bacs à sable (Issouf veut d'abord voir la liste sur une page, et choisir un par un), puis la chasse aux bugs ; ensuite il décide s'il passe à la version suivante (agrandir le village). Claude le prévient dans le chat avant chaque étape. Issouf fait /clear à chaque étape.

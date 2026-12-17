@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **17/12 (/demarrer fait, mode 🔋 Éco)** : Gemini 81 % (remise 21/12 vers 16 h). Rien sur les 3 sites, aucun rapport, Drive non relu (inchangé au dernier passage). ✅ **Sites sans délai** : animations d'entrée retirées (`animations.py`, 3 sites) ; site Odyssey : touches 1-7 et flèches pour les onglets (Gemini). 3 sites refaits, à publier par Haiku.
+  **Ensuite** : étape 2 « Trier les réponses de Claude par importance » (Gemini).
+
 - **17/12 22 h 50** : ✅ **« Mes rapports » : choisir le titre avec des boutons** : Site Équipe, onglet « Mes rapports » : dans un brouillon, deux boutons Jeu ou Site puis une précision (Combat, Menus… ou Odyssey, Choix, Équipe) ; le titre devient « Jeu · Combat : … » ; les mêmes boutons filtrent les rapports envoyés (boutons facultatifs ; codé par Gemini)
   **Ensuite** : étape 2 (nouvelle numérotation) « Trier les réponses de Claude par importance » (Gemini)
 
