@@ -80,6 +80,7 @@ var lignes: Array[String] = []                                  # Les dernières
 var historique: Array[String] = []                              # Les commandes déjà tapées (Flèche haut).
 var index_historique := 0                                       # La place courante dans l'historique.
 var _pause_avant := false                                       # Le jeu était-il déjà en pause avant l'ouverture ?
+var _niveau_gagne_en_attente := false                           # Vrai si un niveau a été gagné (fenêtre du Système à ouvrir à la fermeture).
 var _completions: Array[String] = []                            # Les propositions en cours lors d'appuis répétés sur Tab.
 var _completion_base := ""                                      # Le début de la ligne conservé avant le mot complété.
 var _completion_index := 0                                      # L'élément actuellement choisi dans _completions.
@@ -193,16 +194,21 @@ func completer_tab(pas := 1) -> void:
 	_afficher_suggestions()                                     # ... et on montre la liste sous la ligne.
 
 
-# Ferme le terminal et rend l'état de pause d'avant son ouverture.
+# Ferme le terminal, rend la pause d'avant, puis ouvre la fenêtre du Système si un niveau a été gagné.
 func fermer() -> void:
 	if is_queued_for_deletion():                                # Évite une double fermeture.
 		return
-	if is_inside_tree():                                        # Rend la pause d'avant (sauf si la fenêtre du Système reste ouverte).
-		var stats_ouvertes := not get_tree().get_nodes_in_group(&"fenetre_stats").is_empty()
+	var ouvrir_stats := _niveau_gagne_en_attente                # Retient s'il faut ouvrir la fenêtre du Système.
+	_niveau_gagne_en_attente = false                            # Évite toute réouverture en cas de double appel.
+	var arbre := get_tree() if is_inside_tree() else null       # L'arbre de scène courant (si encore attaché).
+	if arbre != null:                                           # Rend la pause d'avant (sauf si la fenêtre du Système est déjà ouverte).
+		var stats_ouvertes := not arbre.get_nodes_in_group(&"fenetre_stats").is_empty()
 		if not stats_ouvertes:
-			get_tree().paused = _pause_avant
+			arbre.paused = _pause_avant                         # Rend la pause d'avant AVANT d'ouvrir la fenêtre du Système.
 	ferme.emit()                                                # Prévient ceux qui écoutent la fermeture.
 	queue_free()                                                # Supprime la fenêtre proprement.
+	if ouvrir_stats and arbre != null:                          # Un niveau a été gagné : ouvre la fenêtre du Système après avoir rendu la pause.
+		_ouvrir_fenetre_stats_niveau(arbre)
 
 
 # Remplit le champ avec la commande précédente de l'historique.
@@ -294,6 +300,7 @@ func _construire_interface() -> void:
 	saisie.add_theme_stylebox_override(&"focus", _style_saisie())
 	saisie.text_submitted.connect(_sur_validation)              # Appui sur Entrée : exécute la commande.
 	saisie.text_changed.connect(_sur_texte_modifie)             # Retouche manuelle : réinitialise la liste Tab.
+	saisie.keep_editing_on_text_submit = true                   # Garde le champ en mode édition après Entrée.
 	ligne_saisie.add_child(saisie)
 	suggestions = Label.new()                                   # La liste des possibilités Tab, juste sous la ligne.
 	suggestions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Coupe proprement les longues listes sur 640 px.
@@ -610,7 +617,7 @@ func _cmd_endurance(args: Array[String]) -> String:
 	return "Endurance remise au maximum."
 
 
-# Commande « xp <n|zero> » : donne n points d'XP (ouvre la fenêtre du Système si niveau gagné) ou remet au niveau 1.
+# Commande « xp <n|zero> » : donne n points d'XP (ouvre la fenêtre du Système à la fermeture si niveau gagné) ou remet au niveau 1.
 func _cmd_xp(args: Array[String]) -> String:
 	if args.size() != 1:                                        # Un seul argument attendu.
 		return "Usage : xp <n|zero>."
@@ -618,16 +625,25 @@ func _cmd_xp(args: Array[String]) -> String:
 	if _normaliser(arg) == "zero":                              # Remet la progression au niveau 1.
 		Progression.reinitialiser()
 		EtatHeros.pv = mini(EtatHeros.pv, EtatHeros.pv_max())   # Garde les PV dans le maximum du niveau 1.
+		_niveau_gagne_en_attente = false                        # Annule l'ouverture en attente de la fenêtre du Système.
 		return "Progression remise au niveau 1 (0 XP)."
 	if not arg.is_valid_int():                                  # Vérifie que l'argument est bien un entier.
 		return "Quantité d'XP invalide « %s » : donne un entier positif ou « zero »." % arg
+	if arg.length() > 9:                                        # Refuse plus de 9 chiffres avant int() pour éviter un dépassement moteur.
+		return "Quantité d'XP trop grande « %s » : donne au maximum 9 chiffres." % arg
 	var n := int(arg)                                           # Convertit en entier.
 	if n <= 0:                                                  # Refuse zéro et les nombres négatifs.
 		return "Quantité d'XP invalide (%d) : donne un entier positif (au moins 1) ou « zero »." % n
+	if Progression.niveau >= Progression.NIVEAU_MAX:            # Au niveau maximum, l'XP ne compte plus.
+		return "Niveau maximum atteint (%d) : l'XP ne compte plus." % Progression.niveau
 	var avant := Progression.niveau                             # Retient le niveau avant le gain.
 	var gagnes := Progression.gagner_xp(n)                      # Ajoute l'XP via Progression.
 	if gagnes > 0:                                              # Si au moins un niveau est gagné :
-		_ouvrir_fenetre_stats_niveau()                          #   ouvre la fenêtre du Système.
+		var fenetres := get_tree().get_nodes_in_group(&"fenetre_stats") if is_inside_tree() else []
+		if not fenetres.is_empty():                             # Si la fenêtre du Système est déjà ouverte :
+			(fenetres[0] as FenetreStats).remplir()             #   rafraîchit seulement ses valeurs tout de suite.
+		else:                                                   # Sinon, retient l'ouverture pour la fermeture du terminal.
+			_niveau_gagne_en_attente = true
 		return "+%d XP — Niveau %d → %d ! (+%d points à répartir)." % [n, avant, Progression.niveau, gagnes * Progression.POINTS_PAR_NIVEAU]
 	return "+%d XP (Niveau %d · %d/%d XP)." % [n, Progression.niveau, Progression.xp, Progression.xp_pour_niveau(Progression.niveau)]
 
@@ -750,30 +766,14 @@ func _calculer_bascule(args: Array[String], actuel: bool, nom_cmd: String) -> Di
 	return {"ok": false, "actif": actuel, "erreur": "Valeur invalide « %s » : écris oui ou non." % args[0]}
 
 
-# Ouvre la fenêtre du Système après une montée de niveau (si un monde est actif) en préservant la pause.
-func _ouvrir_fenetre_stats_niveau() -> void:
-	var arbre := get_tree()                                     # L'arbre de scène courant.
-	if arbre == null:                                           # Sécurité hors de l'arbre.
-		return
+# Ouvre la fenêtre du Système après la fermeture du terminal (si un monde est actif).
+func _ouvrir_fenetre_stats_niveau(arbre: SceneTree) -> void:
 	var monde := arbre.get_first_node_in_group(&"monde")        # Le monde où afficher la fenêtre.
 	if monde == null:                                           # Pas de monde (ex : menu de départ ou test isolé).
 		return
-	var deja_ouverte := not arbre.get_nodes_in_group(&"fenetre_stats").is_empty()
-	var f := FenetreStats.ouvrir(monde, true)                   # Ouvre la fenêtre en mode « Niveau supérieur ».
-	if f == null:                                               # Sécurité si l'ouverture échoue.
+	if not arbre.get_nodes_in_group(&"fenetre_stats").is_empty():   # N'ouvre pas en double si déjà présente.
 		return
-	if deja_ouverte:                                            # Déjà ouverte : rafraîchit simplement les valeurs.
-		f.remplir()
-	else:                                                       # Nouvelle fenêtre : elle rendra la vraie pause d'avant.
-		f._pause_avant = _pause_avant
-		if not f.ferme.is_connected(_sur_fenetre_stats_fermee):
-			f.ferme.connect(_sur_fenetre_stats_fermee)
-
-
-# Garde le jeu en pause si la fenêtre du Système se ferme alors que le terminal est encore ouvert.
-func _sur_fenetre_stats_fermee() -> void:
-	if is_inside_tree() and not is_queued_for_deletion():       # Tant que le terminal reste affiché :
-		get_tree().paused = true                                #   le jeu reste en pause.
+	FenetreStats.ouvrir(monde, true)                            # Ouvre en mode « Niveau supérieur » (lit la vraie pause d'avant).
 
 
 # Commande « efface » : vide les lignes affichées dans le terminal.

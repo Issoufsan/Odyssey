@@ -181,3 +181,46 @@ func test_chat_dort_au_soleil() -> void:
 	var dodo := [0]                                                # Le temps passé à dormir (dans un tableau : modifiable).
 	_vivre(chat, 300.0, func(): if chat.etat == "dort": dodo[0] += 1)
 	verifier(dodo[0] * 0.05 > 120.0, "Le chat ne dort presque pas au soleil (%d s sur 300)" % int(dodo[0] * 0.05))
+
+
+# Chaque espèce au sol, dans ses 4 directions, debout (image 0) : les pattes doivent toucher le point PIED (à 2 px près).
+func test_pattes_au_sol_toutes_especes() -> void:
+	Horloge.regler(12.0)                                           # En plein jour (personne ne dort).
+	var z := creer_zone(12, 10)                                    # Une petite carte vide.
+	var directions := {                                            # Les 4 directions avec un nom lisible.
+		"HAUT": Animal.HAUT,
+		"BAS": Animal.BAS,
+		"GAUCHE": Animal.GAUCHE,
+		"DROITE": Animal.DROITE,
+	}
+	for nom in Animal.ESPECES:                                     # Pour chaque espèce...
+		var a := _animal(z, nom, Vector2i(5, 5), Rect2i(1, 1, 10, 8))   # ... posée au sol.
+		verifier(a != null, "%s : impossible à poser" % nom)
+		if a == null:
+			continue
+		for nom_dir in directions:                                 # Dans chacune des 4 directions...
+			a.etat = "pause"                                       # ... debout (image 0),
+			a.regard = directions[nom_dir]                         # ... tournée dans cette direction,
+			a._afficher()                                          # ... on met à jour l'image affichée.
+			var img: Image = a.dessin.texture.get_image()          # On lit les pixels de la planche.
+			var rect: Rect2 = a.dessin.region_rect                 # Le rectangle de l'image affichée.
+			var rx := int(rect.position.x)                         # Coin haut-gauche en X.
+			var ry := int(rect.position.y)                         # Coin haut-gauche en Y.
+			var rw := int(rect.size.x)                             # Largeur de l'image.
+			var rh := int(rect.size.y)                             # Hauteur de l'image.
+			var bas_local := -1                                    # Dernière ligne avec un pixel visible.
+			for py in range(rh - 1, -1, -1):                       # On part du bas de l'image vers le haut...
+				for px in range(rw):                               # ... sur toute la largeur.
+					if img.get_pixel(rx + px, ry + py).a > 0.5:    # Pixel visible trouvé :
+						bas_local = py                             #   c'est le bas des pattes.
+						break
+				if bas_local != -1:                                # On s'arrête dès qu'on a la ligne la plus basse.
+					break
+			verifier(bas_local != -1, "%s (%s) : image vide" % [nom, nom_dir])
+			if bas_local == -1:
+				continue
+			var y_pattes: float = a.corps.position.y + (a.dessin.position.y + float(bas_local)) * a.corps.scale.y   # Position Y des pattes.
+			var ecart: float = absf(y_pattes - float(Animal.PIED)) # Écart au point PIED.
+			verifier(ecart <= 2.0, "%s (%s) : pattes à %.1f px de PIED (bas=%d, dessin.y=%.1f)" % [nom, nom_dir, ecart, bas_local, a.dessin.position.y])
+		z.liberer(a.case, a)                                       # Libère la case pour l'espèce suivante.
+		a.queue_free()                                             # Nettoie l'animal de test.

@@ -350,9 +350,10 @@ func test_cmd_endurance() -> void:
 	_restaurer_etat()
 
 
-# Commande « xp » : donne des points d'XP, ouvre la fenêtre du Système au passage de niveau, et « xp zero » remet au niveau 1.
+# Commande « xp » : donne des points d'XP, ouvre la fenêtre du Système à la fermeture si niveau gagné, et « xp zero » remet au niveau 1.
 func test_cmd_xp() -> void:
 	_sauver_etat()
+	arbre().paused = false                                      # Démarre sans pause.
 	Progression.reinitialiser()                                 # Part proprement au niveau 1.
 	var j := _creer_jeu(false)                                  # Monde actif pour vérifier l'ouverture de FenetreStats.
 	var t := TDev.ouvrir(j) as TDev
@@ -366,27 +367,114 @@ func test_cmd_xp() -> void:
 	egal(Progression.xp, 5, "Le surplus d'XP (5) doit passer au niveau 2")
 	egal(Progression.points, 3, "Le niveau gagné doit donner 3 points à répartir")
 	verifier(rep_niveau.contains("Niveau 1 → 2"), "La réponse doit annoncer le passage de niveau")
-	var fenetres := arbre().get_nodes_in_group("fenetre_stats")
-	egal(fenetres.size(), 1, "Un niveau gagné via xp doit ouvrir la fenêtre du Système")
-	t.fermer()                                                  # Ferme le terminal avant la fenêtre : le jeu reste en pause.
+	verifier(arbre().get_nodes_in_group("fenetre_stats").is_empty(), "La fenêtre du Système ne doit pas s'ouvrir sous le terminal")
+	t.fermer()                                                  # Ferme le terminal : ouvre alors la fenêtre du Système.
 	await arbre().process_frame
+	var fenetres := arbre().get_nodes_in_group("fenetre_stats")
+	egal(fenetres.size(), 1, "La fermeture du terminal après un niveau gagné doit ouvrir la fenêtre du Système")
 	verifier(arbre().paused, "La pause doit rester active tant que la fenêtre du Système est ouverte")
 	if not fenetres.is_empty():
 		(fenetres[0] as FenetreStats).fermer()                  # Ferme la fenêtre du Système : le jeu reprend.
 		await arbre().process_frame
 	verifier(not arbre().paused, "La fermeture de la fenêtre du Système doit lever la pause")
 	t = TDev.ouvrir(j) as TDev
-	var rep_zero := t.executer("xp zero")                       # Remise au niveau 1.
+	t.executer("xp 50")                                         # Gagne un niveau, puis annule avec xp zero avant de fermer.
+	var rep_zero := t.executer("xp zero")                       # Remise au niveau 1 : annule aussi l'ouverture en attente.
 	egal(Progression.niveau, 1, "xp zero doit remettre au niveau 1")
 	egal(Progression.xp, 0, "xp zero doit remettre l'XP à 0")
 	egal(Progression.points, 0, "xp zero doit remettre les points à répartir à 0")
 	verifier(rep_zero.contains("niveau 1"), "xp zero doit confirmer la remise au niveau 1")
+	t.fermer()
+	await arbre().process_frame
+	verifier(arbre().get_nodes_in_group("fenetre_stats").is_empty(), "xp zero doit annuler l'ouverture de la fenêtre du Système")
+	verifier(not arbre().paused, "Après xp zero et fermeture, le jeu ne doit plus être en pause")
+	t = TDev.ouvrir(j) as TDev
+	var monde := arbre().get_first_node_in_group("monde")        # Ouvre d'abord une fenêtre du Système manuellement.
+	FenetreStats.ouvrir(monde, false)
+	t.executer("xp 20")                                         # Niveau gagné alors que la fenêtre est déjà ouverte : rafraîchit seulement.
+	egal(arbre().get_nodes_in_group("fenetre_stats").size(), 1, "Si la fenêtre du Système est déjà ouverte, xp ne doit pas en ouvrir une deuxième")
+	t.fermer()
+	await arbre().process_frame
+	for f: Node in arbre().get_nodes_in_group("fenetre_stats"): # Ferme la fenêtre du Système ouverte manuellement.
+		(f as FenetreStats).fermer()
+	await arbre().process_frame
+	t = TDev.ouvrir(j) as TDev
 	var err_nul := t.executer("xp 0")                           # 0 ou négatif refusé.
 	verifier(err_nul.contains("invalide"), "xp 0 doit renvoyer un message clair")
 	var err_texte := t.executer("xp beaucoup")                  # Texte inconnu refusé.
 	verifier(err_texte.contains("invalide"), "xp beaucoup doit renvoyer un message clair")
+	var err_grand := t.executer("xp 99999999999999999999")      # Trop grand (> 9 chiffres) : refusé sans erreur moteur.
+	verifier(err_grand.contains("trop grande"), "Un nombre de plus de 9 chiffres doit être refusé proprement")
+	t.executer("xp 2000000")                                    # Monte jusqu'au niveau maximum (99).
+	egal(Progression.niveau, Progression.NIVEAU_MAX, "xp 2000000 doit atteindre le niveau maximum")
+	var rep_max := t.executer("xp 5")                           # Au niveau max, l'XP ne compte plus.
+	egal(rep_max, "Niveau maximum atteint (%d) : l'XP ne compte plus." % Progression.NIVEAU_MAX, "Au niveau max, xp 5 doit afficher le message dédié")
 	t.fermer()
 	await arbre().process_frame
+	for f: Node in arbre().get_nodes_in_group("fenetre_stats"): # Nettoie la fenêtre ouverte après le passage au niveau max.
+		(f as FenetreStats).fermer()
+	await arbre().process_frame
+	j.free()
+	_restaurer_etat()
+
+
+# Envoie une vraie touche (appui + relâchement) au viewport courant avec son code Unicode éventuel.
+func _pousser_touche(vp: Viewport, code: Key, caractere: String = "") -> void:
+	var appui := InputEventKey.new()                            # Événement d'appui sur la touche.
+	appui.keycode = code                                        # Code logique de la touche.
+	appui.physical_keycode = code                               # Code physique identique.
+	appui.pressed = true                                        # Appui.
+	if not caractere.is_empty():                                # Caractère imprimable pour LineEdit.
+		appui.unicode = caractere.unicode_at(0)
+	vp.push_input(appui)                                        # Envoie l'appui dans le vrai pipeline d'entrée.
+	var relache := InputEventKey.new()                          # Événement de relâchement.
+	relache.keycode = code
+	relache.physical_keycode = code
+	relache.pressed = false
+	vp.push_input(relache)
+
+
+# Tape un texte caractère par caractère via push_input puis appuie sur Entrée.
+func _taper_commande_reelle(vp: Viewport, texte: String) -> void:
+	for i: int in texte.length():                               # Envoie chaque caractère au champ actif.
+		var ch := texte.substr(i, 1)                            # Caractère courant.
+		var code := KEY_SPACE if ch == " " else OS.find_keycode_from_string(ch.to_upper())
+		_pousser_touche(vp, code, ch)
+	_pousser_touche(vp, KEY_ENTER)                              # Valide avec Entrée.
+
+
+# Test avec de vraies touches : taper « xp 2000000 », Entrée, puis « xp 5 », Entrée, puis deux Échap.
+func test_touches_reelles_xp_puis_echap() -> void:
+	_sauver_etat()
+	arbre().paused = false                                      # Démarre sans pause.
+	Progression.reinitialiser()                                 # Part au niveau 1.
+	var j := _creer_jeu(false)                                  # Monde actif pour tester FenetreStats et la pause.
+	await arbre().process_frame                                 # Laisse le jeu s'initialiser.
+	var t := TDev.ouvrir(j) as TDev                             # Ouvre le terminal.
+	await arbre().process_frame                                 # Laisse grab_focus.call_deferred donner le focus à saisie.
+	await arbre().process_frame
+	var vp := lanceur.get_viewport()                            # Viewport qui distribue les vraies entrées.
+	_taper_commande_reelle(vp, "xp 2000000")                    # Tape « xp 2000000 » puis Entrée.
+	await arbre().process_frame
+	await arbre().process_frame
+	egal(Progression.niveau, Progression.NIVEAU_MAX, "La 1re commande réelle doit monter au niveau max")
+	verifier(t.saisie.is_editing(), "Le champ saisie doit rester en mode édition après Entrée")
+	verifier(arbre().get_nodes_in_group("fenetre_stats").is_empty(), "FenetreStats ne doit pas s'ouvrir sous le terminal")
+	_taper_commande_reelle(vp, "xp 5")                          # Tape « xp 5 » puis Entrée.
+	await arbre().process_frame
+	await arbre().process_frame
+	verifier(not t.lignes.is_empty() and t.lignes[-1].contains("Niveau maximum atteint"), "La 2e commande réelle « xp 5 » doit être reçue et exécutée")
+	_pousser_touche(vp, KEY_ESCAPE)                             # 1er Échap : ferme le terminal et ouvre FenetreStats.
+	await arbre().process_frame
+	await arbre().process_frame
+	verifier(TDev.ouvert(arbre()) == null, "Le 1er Échap doit fermer le terminal")
+	egal(arbre().get_nodes_in_group("fenetre_stats").size(), 1, "Le 1er Échap doit ouvrir la fenêtre du Système")
+	verifier(arbre().paused, "Le jeu doit rester en pause tant que la fenêtre du Système est ouverte")
+	_pousser_touche(vp, KEY_ESCAPE)                             # 2e Échap : ferme FenetreStats et rend la pause d'avant.
+	await arbre().process_frame
+	await arbre().process_frame
+	verifier(arbre().get_nodes_in_group("fenetre_stats").is_empty(), "Le 2e Échap doit fermer la fenêtre du Système")
+	verifier(not arbre().paused, "Après le 2e Échap, le jeu ne doit plus être en pause")
 	j.free()
 	_restaurer_etat()
 

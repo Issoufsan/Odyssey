@@ -22,10 +22,6 @@ const ICONES := {                  # Les icônes des 4 stats (plaques de l'inven
 	"esprit": "res://assets/graphismes/lpc/objets/icones/rpg/S_Buff03.png",
 }
 const REGION_ICONE := Rect2(1, 1, 32, 32)   # Le carré de 32 px au milieu d'une icône RPG (34 x 34).
-const MAX_VIE := 300               # Maximum de la barre de Vie.
-const MAX_PM := 100                # Maximum de la barre de PM.
-const MAX_AUTRES := 50             # Maximum des autres barres (Coups, Sorts, Défense, Éléments, Vitesse).
-const MAX_CRITIQUE := 50           # Maximum de la barre de Critique (50 %).
 
 var niveau_superieur := false      # Vrai : ouverte après une montée de niveau (titre « Niveau supérieur ! »).
 var en_attente := {"force": 0, "agilite": 0, "endurance": 0, "esprit": 0}   # Les points ajoutés, pas encore validés.
@@ -56,6 +52,19 @@ var _pied_droite: Label            # L'aide à droite en bas.
 static func couleur_du_niveau(n: int) -> Color:
 	var palier := clampi(maxi(n, 0) / 25, 0, COULEURS.size() - 1)   # Un palier tous les 25 niveaux (0 à 3).
 	return COULEURS[palier]                                        # La couleur correspondante.
+
+
+# Les maximums des barres de totaux selon le palier de 25 niveaux (24, 49, 74 ou 99).
+static func maximums_du_palier(n: int, pv_base: int) -> Dictionary:
+	var palier := clampi(maxi(n, 0) / 25, 0, COULEURS.size() - 1)   # Même palier de 25 niveaux que couleur_du_niveau.
+	var dernier_niveau := (palier + 1) * 25 - 1                    # Dernier niveau du palier : 24, 49, 74 ou 99.
+	var stat_max := Progression.STAT_DEPART + Progression.POINTS_PAR_NIVEAU * (dernier_niveau - 1)   # Stat max atteignable au palier.
+	return {
+		"vie": pv_base + Progression.bonus_pv_pour(stat_max),      # Cœurs actuels + bonus d'Endurance max du palier.
+		"pm": Progression.pm_max_pour(stat_max),                   # PM max pour l'Esprit max du palier.
+		"autres": stat_max,                                        # Force, Esprit, Endurance, Agilité max du palier.
+		"critique": Progression.CRITIQUE_MAX,                      # Critique toujours plafonné à 50 %.
+	}
 
 
 # Ouvre la fenêtre (une seule à la fois). "monte" : après une montée de niveau.
@@ -322,10 +331,15 @@ func remplir() -> void:
 		ligne_trait.color = c_sys.darkened(0.2)
 	ligne_niveau.text = "Niveau %d" % Progression.niveau         # Niveau et XP.
 	ligne_niveau.add_theme_color_override("font_color", c_sys)
-	var marche := Progression.xp_pour_niveau(Progression.niveau)
-	texte_xp.text = "XP %d / %d" % [Progression.xp, marche]
-	barre_xp.max_value = marche
-	barre_xp.value = Progression.xp
+	if Progression.niveau >= Progression.NIVEAU_MAX:               # Au niveau maximum : texte dédié et barre pleine.
+		texte_xp.text = "Niveau maximum"
+		barre_xp.max_value = 1
+		barre_xp.value = 1
+	else:
+		var marche := Progression.xp_pour_niveau(Progression.niveau)
+		texte_xp.text = "XP %d / %d" % [Progression.xp, marche]
+		barre_xp.max_value = marche
+		barre_xp.value = Progression.xp
 	barre_xp.add_theme_stylebox_override("background", StyleMenu.barre(StyleMenu.NOIR, false))
 	barre_xp.add_theme_stylebox_override("fill", StyleMenu.barre(c_sys, true))
 	var restants := points_restants()                            # La pastille : cachée à 0 sans déplacer le reste.
@@ -361,15 +375,16 @@ func _remplir_totaux(c_sys: Color) -> void:
 	var e1 := valeur_prevue("endurance")
 	var s1 := valeur_prevue("esprit")
 	var pv_base := EtatHeros.coeurs_max * EtatHeros.PV_PAR_COEUR
+	var maxs := maximums_du_palier(Progression.niveau, pv_base)    # Maximums adaptés au palier de 25 niveaux.
 	var donnees := [
-		[pv_base + Progression.bonus_pv_pour(e0), pv_base + Progression.bonus_pv_pour(e1), MAX_VIE, "%d"],
-		[Progression.pm_max_pour(s0), Progression.pm_max_pour(s1), MAX_PM, "%d"],
-		[f0, f1, MAX_AUTRES, "+%d"],
-		[s0, s1, MAX_AUTRES, "+%d"],
-		[e0, e1, MAX_AUTRES, "%d"],
-		[s0, s1, MAX_AUTRES, "%d"],
-		[a0, a1, MAX_AUTRES, "%d"],
-		[Progression.bonus_critique_pour(a0), Progression.bonus_critique_pour(a1), MAX_CRITIQUE, "%d %%"],
+		[pv_base + Progression.bonus_pv_pour(e0), pv_base + Progression.bonus_pv_pour(e1), maxs["vie"], "%d"],
+		[Progression.pm_max_pour(s0), Progression.pm_max_pour(s1), maxs["pm"], "%d"],
+		[f0, f1, maxs["autres"], "+%d"],
+		[s0, s1, maxs["autres"], "+%d"],
+		[e0, e1, maxs["autres"], "%d"],
+		[s0, s1, maxs["autres"], "%d"],
+		[a0, a1, maxs["autres"], "%d"],
+		[Progression.bonus_critique_pour(a0), Progression.bonus_critique_pour(a1), maxs["critique"], "%d %%"],
 	]
 	for i in _totaux.size():
 		var d: Array = donnees[i]

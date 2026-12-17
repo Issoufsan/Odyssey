@@ -176,11 +176,11 @@
           "cle": "niveau_max",
           "nom": "Niveau maximum",
           "type": "nombre",
-          "valeur": 30,
+          "valeur": 99,
           "unite": "niveaux",
           "min": 1,
-          "max": 99,
-          "aide": "Le niveau le plus haut atteignable pour l'instant.",
+          "max": 100,
+          "aide": "99 pour l'instant. Le niveau 100 se débloquera avec quelque chose de spécial, plus tard.",
           "source": {
             "fichier": "jeu/systemes/progression.gd",
             "const": "NIVEAU_MAX"

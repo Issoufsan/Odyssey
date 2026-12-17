@@ -20,7 +20,7 @@
 # 2. LES 4 STATS (5 points chacune au niveau 1 ; +3 POINTS À RÉPARTIR à chaque niveau, fenêtre du Système, touche C)
 #    - FORCE     : dégâts des coups PHYSIQUES (Coup d'épée) : +1 dégât par point (avant la défense de la cible).
 #    - AGILITÉ   : vitesse (le plus rapide agit d'abord dans le tour) ; ESQUIVE : +2 % par point d'avance
-#                  sur la vitesse de l'attaquant (20 % au plus) ; CRITIQUE : +1 % tous les 2 points.
+#                  sur la vitesse de l'attaquant (20 % au plus) ; CRITIQUE : +1 % tous les 2 points (50 % au plus).
 #    - ENDURANCE : défense PHYSIQUE (réduit les dégâts, voir la partie 4) ; PV max : +1 DEMI-CŒUR (10 PV)
 #                  tous les 3 points au-dessus de 5 (5 → 0, 8 → +10 PV, 11 → +20 PV...).
 #    - ESPRIT    : dégâts des attaques d'ÉLÉMENT (Lame ardente, Éclat d'aube) : +1 par point ;
@@ -33,7 +33,7 @@
 #    et 10 % des pièces perdues (arrondi en dessous).
 #
 # 4. LA VIE DE RÉFÉRENCE (17/12, demande d'Issouf : les bonus se calculent par rapport à la vie)
-#    La vie d'un héros ordinaire : 60 PV au niveau 1, puis 10 PV tous les 3 niveaux (90 au niveau 10, 157 au niveau 30).
+#    La vie d'un héros ordinaire : 60 PV au niveau 1, puis 10 PV tous les 3 niveaux (90 au niveau 10, 157 au niveau 30, 386 au niveau 99).
 #    - DÉFENSE : part des dégâts reçue = vie de référence / (vie de référence + 3 × défense). Jamais invincible.
 #      Niveau 1 : défense 5 → 80 %, défense 13 → 61 %, défense 28 → 42 %.
 #    - BONUS D'UN OBJET : une part de cette vie, selon sa qualité : Commune 5 %, Atypique 8 %, Rare 11 %, Épique 15 %
@@ -43,7 +43,8 @@
 class_name Progression  # Utilisable partout sous le nom « Progression ».
 extends RefCounted      # De simples données (rien à afficher).
 
-const NIVEAU_MAX := 30                     # Le niveau le plus haut (pour l'instant).
+const NIVEAU_MAX := 99                     # Le niveau 100 existera, à débloquer par quelque chose de spécial, plus tard.
+const CRITIQUE_MAX := 50                   # Critique plafonné à 50 % (sinon un héros niveau 99 ferait toujours un critique).
 const POINTS_PAR_NIVEAU := 3               # Points de stats gagnés à chaque niveau.
 const STAT_DEPART := 5                     # Chaque stat vaut 5 au niveau 1.
 const STATS := ["force", "agilite", "endurance", "esprit"]   # Les 4 stats, dans l'ordre de la fenêtre.
@@ -205,9 +206,9 @@ static func pm_max() -> int:
 	return pm_max_pour(valeur("esprit"))
 
 
-# Le bonus de coup critique (en %) : +1 % tous les 2 points d'Agilité.
+# Le bonus de coup critique (en %) : +1 % tous les 2 points d'Agilité, plafonné à 50 %.
 static func bonus_critique_pour(agilite: int) -> int:
-	return agilite / 2
+	return mini(CRITIQUE_MAX, maxi(0, agilite) / 2)   # Jamais au-dessus de 50 % (ni négatif).
 
 
 # La chance d'esquive (en %) d'un défenseur contre un attaquant : +2 % par point de vitesse d'avance (20 % au plus).

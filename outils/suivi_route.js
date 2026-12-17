@@ -36,6 +36,7 @@ const rejouer = ops => {   // Les étapes telles qu'elles seront une fois les ch
   return {L, finies, vus};
 };
 const etatRoute = () => rejouer([...enAttente().flatMap(n => n.ops), ...R.ops]);   // D'abord ce qui est envoyé, puis ce qui ne l'est pas.
+const prete = e => (e.accord || e.version === D.version || !e.version) && !(e.pause !== undefined ? e.pause : e.etat === 'pause');   // Prête : version en cours ou accord donné, et pas en pause.
 
 const bt = (a, el, texte, plus = '') => `<button type="button" class="bouton" data-a="${a}" data-el="${esc(el)}" ${plus}>${texte}</button>`;   // Un bouton d'action.
 const voisine = (L, e, sens) => {   // L'étape juste au-dessus ou au-dessous, dans la même version.
@@ -49,10 +50,10 @@ const boutonsAvis = e => bt('marche', e.cle, AVIS.marche, `aria-pressed="${e.avi
 const ligneRoute = (e, L) => {   // Une étape : sa ligne repliée, puis ses réglages.
   const rang = L.indexOf(e) + 1, petit = t => ` <span class="type">${t}</span>`;
   return `<details class="el ${e.pause ? 'pause' : e.etat}" data-cle="${esc(e.cle)}" ${R.type !== 'tout' && e.type !== R.type ? 'hidden' : ''} ${R.ouverts.has(e.cle) ? 'open' : ''}>
-    <summary><span class="rond ${rang === 1 ? 'ici' : ''} ${e.accord ? 'ok' : ''}">${rang}</span><span>${esc(e.t)}${petit(TYPES[e.type] || '')}${e.priorite ? petit(PRIORITES[e.priorite] || '') : ''}${e.nouveau ? ' <span class="badge">✨ Nouveau</span>' : ''}${e.etat === 'encours' && rang > 1 ? petit('🔨 commencée') : ''}${e.pause ? petit('⏸️ en pause') : ''}${e.avis ? petit(AVIS[e.avis]) : ''}</span></summary>
+    <summary><span class="rond ${rang === 1 ? 'ici' : ''} ${prete(e) ? 'ok' : ''}">${rang}</span><span>${esc(e.t)}${petit(TYPES[e.type] || '')}${e.priorite ? petit(PRIORITES[e.priorite] || '') : ''}${e.nouveau ? ' <span class="badge">✨ Nouveau</span>' : ''}${e.etat === 'encours' && rang > 1 ? petit('🔨 commencée') : ''}${e.pause ? petit('⏸️ en pause') : ''}${e.avis ? petit(AVIS[e.avis]) : ''}</span></summary>
     <div class="corps"><div>${e.html}</div>
-    <div class="rangee">${bt('accord', e.cle, e.accord ? '✅ Accord donné : Claude peut la faire' : 'Donner mon accord', `aria-pressed="${!!e.accord}"`)}</div>
-    <div class="rangee">${bt('haut', e.cle, '⬆ Monter', voisine(L, e, -1) ? '' : 'disabled')}${bt('bas', e.cle, '⬇ Descendre', voisine(L, e, 1) ? '' : 'disabled')}${bt('maintenant', e.cle, '▶ Faire maintenant', rang === 1 && e.accord ? 'disabled' : '')}${bt(e.pause ? 'reprendre' : 'pause', e.cle, e.pause ? 'Reprendre' : '⏸️ Pause')}</div>
+    <div class="rangee">${e.version === D.version || !e.version ? '<span class="doux">Version en cours : Claude la fait sans demander d\'accord</span>' : bt('accord', e.cle, e.accord ? '✅ Accord donné : Claude peut la faire' : 'Donner mon accord', `aria-pressed="${!!e.accord}"`)}</div>
+    <div class="rangee">${bt('haut', e.cle, '⬆ Monter', voisine(L, e, -1) ? '' : 'disabled')}${bt('bas', e.cle, '⬇ Descendre', voisine(L, e, 1) ? '' : 'disabled')}${bt('maintenant', e.cle, '▶ Faire maintenant', rang === 1 && prete(e) ? 'disabled' : '')}${bt(e.pause ? 'reprendre' : 'pause', e.cle, e.pause ? 'Reprendre' : '⏸️ Pause')}</div>
     <div><p class="doux">Version</p><div class="rangee">${D.versions.map(v => bt('version', e.cle, esc(v.num), `data-val="${esc(v.num)}" aria-pressed="${e.version === v.num}"`)).join('')}</div></div>
     ${rang === 1 || e.etat === 'encours' ? `<div><p class="doux">Quand tu l'as testée</p><div class="rangee">${boutonsAvis(e)}</div></div>` : ''}
     <div class="rangee"><input data-mot="${esc(e.cle)}" maxlength="500" aria-label="Un mot pour Claude sur cette étape" placeholder="Un mot pour Claude">${bt('mot', e.cle, 'Ajouter le mot')}</div>
@@ -80,14 +81,14 @@ const pliable = (cle, titre, nombre, contenu) => {   // Une liste qui se plie : 
   return `<details class="pli" data-pli="${esc(cle)}" ${ouvert ? 'open' : ''}><summary><h4>${titre} (${nombre})</h4></summary>${contenu}</details>`;
 };
 
-const dessinerVersion = (v, S) => {   // Le tableau de bord d'une version : En cours, Accord donné, puis À décider en bas.
+const dessinerVersion = (v, S) => {   // Le tableau de bord d'une version : En cours, Prêtes à faire, puis À décider en bas.
   const de = S.L.filter(e => e.version === v.num);   // Ses étapes.
-  const cours = de.filter(e => S.L[0] === e && e.accord && !e.pause), ok = de.filter(e => e.accord && !e.pause && !cours.includes(e));
-  const reste = de.filter(e => !cours.includes(e) && !ok.includes(e));   // Sans accord, ou en pause.
+  const cours = de.filter(e => S.L[0] === e && prete(e)), ok = de.filter(e => prete(e) && !cours.includes(e));   // En cours ou prêtes à faire (hors pause).
+  const reste = de.filter(e => !cours.includes(e) && !ok.includes(e));   // Version future sans accord, ou en pause.
   const bloc = (titre, liste, vide, plus = '') => `<section class="${plus}">${pliable(v.num + '|' + titre, titre, liste.length, liste.map(e => ligneRoute(e, S.L)).join('') || `<p class="doux">${vide}</p>`)}</section>`;
   const prevu = (D.route.prevu || []).filter(p => p.version === v.num && !S.vus.has(p.version + '|' + p.texte));   // Ce que Claude recommande, pas encore pris ni laissé.
   return `<div data-version="${esc(v.num)}" ${R.vue === v.num ? '' : 'hidden'}><div class="rangee" style="margin:18px 0 6px"><h3 style="flex:1;margin:0">${esc(v.num)} · ${esc(v.nom)}</h3><span class="doux">${v.num === D.version ? `Tu es ici · ${O.liste.filter(o => o.etat === '✅').length} objectif(s) validé(s) sur ${O.liste.length}` : 'plus tard'}</span></div><p class="doux">${esc(v.quoi)}</p>
-    <div class="tableau">${bloc('En cours', cours, 'Rien en cours dans cette version.')}${bloc('Accord donné', ok, 'Ouvre une étape et donne ton accord : elle vient ici.')}${bloc('À décider', reste, 'Plus rien à décider.', 'large')}</div>
+    <div class="tableau">${bloc('En cours', cours, 'Rien en cours dans cette version.')}${bloc('Prêtes à faire', ok, 'Aucune étape prête dans cette version.')}${bloc('À décider', reste, 'Plus rien à décider.', 'large')}</div>
     ${prevu.length ? `<div style="margin:18px 0 8px">${pliable(v.num + '|prevu', 'Prévu ou recommandé pour la ' + esc(v.num), prevu.length, `<div style="display:grid;gap:8px">${prevu.map(p => `<div class="rangee conseil"><span>${esc(p.texte)}</span>${bt('prendre', p.texte, '+ En faire une étape', `data-val="${esc(v.num)}"`)}${bt('refuser', p.texte, 'Pas maintenant', `data-val="${esc(v.num)}"`)}</div>`).join('')}</div>`)}</div>` : ''}
     <h4 style="margin:18px 0 8px">Tes idées pour la ${esc(v.num)}</h4><div class="rangee"><input data-neuf="${esc(v.num)}" maxlength="300" aria-label="Ton idée pour la version ${esc(v.num)}" placeholder="Écris une idée ou une étape">${bt('idee', '', '💡 Noter l\'idée', `data-val="${esc(v.num)}"`)}${bt('neuf', '', '+ En faire une étape', `data-val="${esc(v.num)}"`)}</div></div>`;
 };
@@ -97,14 +98,14 @@ const dessinerRoute = () => {   // Redessine toute la route, sans perdre ce qui 
   const ecrits = [...zone.querySelectorAll('input')].map(i => [i.dataset.mot !== undefined ? `[data-mot="${CSS.escape(i.dataset.mot)}"]` : `[data-neuf="${CSS.escape(i.dataset.neuf)}"]`, i.value, i === actif]);   // Les textes pas encore ajoutés.
   const chercher = d => Object.entries(d).filter(([k]) => ['vue', 'a', 'el', 'val'].includes(k)).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('');   // Comment retrouver un bouton.
   const retour = actif && actif.matches('button') ? chercher(actif.dataset) : '';   // Le bouton touché garde le clavier.
-  const suite = S.L.filter(e => e.accord && !e.pause);   // Ce que Claude fera ensuite.
-  const premiere = suite.length ? (S.L.indexOf(suite[0]) + 1) + '. ' + esc(suite[0].t) : 'aucune étape avec ton accord';   // Première étape prête pour la ligne compacte.
+  const suite = S.L.filter(prete);   // Ce que Claude fera ensuite (étapes prêtes).
+  const premiere = suite.length ? (S.L.indexOf(suite[0]) + 1) + '. ' + esc(suite[0].t) : 'aucune étape prête';   // Première étape prête pour la ligne compacte.
   const attente = enAttente().length ? ` · ⏳ ${enAttente().length} envoi(s) en attente` : '';   // Indique les envois en attente même quand la barre est repliée.
   const resume = (n ? `<b>${n} changement(s) à envoyer</b>` : `<b>Prochaine séance :</b> ${premiere}`) + attente;   // Résumé affiché quand la barre est repliée.
   const btnEnvoyer = n ? `<button type="button" class="bouton or" data-a="envoyer" data-el="" ${R.envoi ? 'disabled' : ''}>${R.envoi ? 'Envoi…' : 'Envoyer (' + n + ')'}</button>` : '';   // Bouton d'envoi visible dès qu'il y a un changement.
   const btnDetails = `<button type="button" class="bouton" data-a="details" data-el="" aria-expanded="${R.barreOuverte}">${R.barreOuverte ? '▼' : '▲'} Détails</button>`;   // Bouton pour déplier ou replier la barre.
   const detailsHtml = R.barreOuverte ? `<div class="barre-route-details">`
-    + `<p><b>Prochaine séance :</b> ${suite.length ? suite.slice(0, 3).map(e => (S.L.indexOf(e) + 1) + '. ' + esc(e.t)).join(' → ') + (suite.length > 3 ? ' → et ' + (suite.length - 3) + ' autre(s)' : '') : 'aucune étape avec ton accord'}</p>`
+    + `<p><b>Prochaine séance :</b> ${suite.length ? suite.slice(0, 3).map(e => (S.L.indexOf(e) + 1) + '. ' + esc(e.t)).join(' → ') + (suite.length > 3 ? ' → et ' + (suite.length - 3) + ' autre(s)' : '') : 'aucune étape prête'}</p>`   // Liste des prochaines étapes prêtes.
     + enAttente().map(d => `<p class="doux">⏳ ${d.ops.length} changement(s) envoyé(s) le ${esc(d.date || '?')} : Claude les applique à sa prochaine séance. <button type="button" class="suppr-doc" data-suppr-doc="notes/${esc(d.id)}">🗑️ Supprimer</button></p>`).join('')
     + (n ? `<ul>${R.ops.map(o => `<li>${esc(o.dit)}</li>`).join('')}</ul><div class="rangee">${bt('annuler', '', '↩ Annuler le dernier')}${bt('zero', '', R.sur ? 'Sûr ? Touche encore' : 'Tout annuler')}</div>` : '')
     + `</div>` : '';   // Contenu complet affiché uniquement quand la barre est dépliée.
@@ -165,8 +166,8 @@ document.getElementById('etapes').addEventListener('click', ev => {
 
 // « Où en est Claude » : la dernière étape finie, celle en cours, la suivante (d'après les fichiers du projet, à la date du site).
 {
-  const avec = D.route.etapes.filter(e => e.accord && e.etat !== 'pause'), finie = D.route.terminees[0], nom = e => e ? e.numero + '. ' + esc(titreCourt(e.html)) : '';
-  document.getElementById('ou-claude').innerHTML = [['✅ Finie en dernier', finie ? esc(titreCourt(finie.html)) : 'rien encore'],
-    ['🔨 Claude travaille sur', nom(avec[0]) || 'rien : il attend ton accord pour une étape'], ['⏭️ Ensuite', nom(avec[1]) || 'aucune autre étape avec ton accord']]
+  const avec = D.route.etapes.filter(prete), finie = D.route.terminees[0], nom = e => e ? e.numero + '. ' + esc(titreCourt(e.html)) : '';   // Étapes prêtes (version en cours ou avec accord, hors pause).
+  document.getElementById('ou-claude').innerHTML = [['✅ Finie en dernier', finie ? esc(titreCourt(finie.html)) : 'rien encore'],   // Dernière étape terminée.
+    ['🔨 Claude travaille sur', nom(avec[0]) || 'rien : aucune étape prête'], ['⏭️ Ensuite', nom(avec[1]) || 'aucune autre étape prête']]   // Prochaines étapes prêtes pour Claude.
     .map(([t, x]) => `<div><small>${t}</small>${x}</div>`).join('');
 }

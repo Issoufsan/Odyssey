@@ -155,45 +155,50 @@
 
 1. ⬜ **Compagnons : les laisser et les retrouver** : « Attends-moi à… » (un village déjà découvert) et « Rentre » (son lieu à lui) à tester au bac à sable ; le rendez-vous « on se retrouve là-bas » ; permanents et invités ; points automatiques réglables ; chef d'équipe (voir DECISIONS du 16/12 et du 17/12).
     - **Priorité haute** : la suite directe du combat à trois ; les nouvelles fenêtres passent d'abord par une maquette. [Jeu] [v0.2] [accord 17/12] [ajoutée 17/12]
-2. ⬜ **Combat stratégique, la suite** : combos d'éléments (Eau puis Foudre...), attaque à deux selon le lien avec Lysa, un rôle pour chaque personnage. Une idée à la fois, au bac à sable.
+2. ⬜ **Chasse aux bugs de la v0.1** : Gemini fouille une zone à la fois (Valcreux, horaires, dialogues, intérieurs, grand menu, sauvegarde), puis corrige ; Claude vérifie. Crédits des images à compléter.
+    - **Priorité haute** : le dernier contrôle avant de valider la version. [Jeu] [v0.1] [ajoutée 17/12]
+3. ⬜ **Valider la v0.1** : tu vérifies les tickets 🔍 du journal (site Équipe), puis tu valides la version.
+    - **Priorité haute** : sans ta validation, la v0.2 ne commence pas vraiment. [Orga] [v0.1] [ajoutée 17/12]
+4. ⬜ **Combat stratégique, la suite** : combos d'éléments (Eau puis Foudre...), attaque à deux selon le lien avec Lysa, un rôle pour chaque personnage. Une idée à la fois, au bac à sable.
     - **Priorité moyenne** : tu aimes ces idées, mais elles ont besoin du combat à deux. [Jeu] [ajoutée 15/12] [v0.2]
-3. ⬜ **Mini-jeu avec « pousser »** (labyrinthe, puzzle), avec des portes et coffres à clé : au bac à sable d'abord. Pousser et porter marchent, donc il se fait avant la v0.2 (Issouf, 15/12). Claude prépare d'abord des propositions.
+5. ⬜ **Mini-jeu avec « pousser »** (labyrinthe, puzzle), avec des portes et coffres à clé : au bac à sable d'abord. Pousser et porter marchent, donc il se fait avant la v0.2 (Issouf, 15/12). Claude prépare d'abord des propositions.
     - **Priorité moyenne** : à finir avant la version 0.2. [Jeu] [v0.2]
-4. ⬜ **Agrandir Valcreux** (plan A, choisi le 15/12) : 84 cases sur 64, rues larges ; sortie vers la forêt du début, à gauche de la maison du maître (autre carte) ; pont du village décalé d'un pixel vers le haut (#36). **Puis** (Issouf, 16/12) : mettre dans le village toutes les fonctions déjà testées (pousser et porter…), et polir le village avant de continuer. Il servira d'exemple aux prochains villages, surtout aux grandes villes en deux ou trois cartes (quartier nord, quartier sud).
+6. ⬜ **Agrandir Valcreux** (plan A, choisi le 15/12) : 84 cases sur 64, rues larges ; sortie vers la forêt du début, à gauche de la maison du maître (autre carte) ; pont du village décalé d'un pixel vers le haut (#36). **Puis** (Issouf, 16/12) : mettre dans le village toutes les fonctions déjà testées (pousser et porter…), et polir le village avant de continuer. Il servira d'exemple aux prochains villages, surtout aux grandes villes en deux ou trois cartes (quartier nord, quartier sud).
     - **Priorité haute** : ton choix est fait, et le reste du prologue se place dans ce village. [Jeu] [v0.2] [ajoutée 15/12]
-5. ⬜ **Barre de recherche dans les longues listes des sites** : une recherche dans toutes les listes déroulantes longues, des boutons à la place pour les courtes ; « Citer » : plusieurs choses à la fois, avec une recherche.
+7. ⬜ **Barre de recherche dans les longues listes des sites** : une recherche dans toutes les listes déroulantes longues, des boutons à la place pour les courtes ; « Citer » : plusieurs choses à la fois, avec une recherche.
     - **Priorité moyenne** : tu t'en sers à chaque note ; travail léger, plutôt à partir de jeudi. [Sites]
-6. ⬜ **« Mes rapports » : choisir le titre avec des boutons** (Jeu ou Site, puis une précision) ; les mêmes mots servent de filtres.
+8. ⬜ **« Mes rapports » : choisir le titre avec des boutons** (Jeu ou Site, puis une précision) ; les mêmes mots servent de filtres.
     - **Priorité moyenne** : des rapports plus rapides à écrire et à retrouver. [Sites]
-7. ⬜ **Trier les réponses de Claude par importance** (3 sites).
+9. ⬜ **Trier les réponses de Claude par importance** (3 sites).
     - **Priorité basse** : petit confort, la plus récente remonte déjà en haut. [Sites]
-8. ⬜ **Réunir les onglets Décisions et Archives** (site Odyssey). « Où en est Claude » est fait : en haut de la route du jeu (15/12).
+10. ⬜ **Réunir les onglets Décisions et Archives** (site Odyssey). « Où en est Claude » est fait : en haut de la route du jeu (15/12).
     - **Priorité basse** : un peu moins d'onglets, mais rien n'en dépend. [Sites]
-9. ⬜ **Personnages choisis** (Jin A, Lysa C, Sept AB1) posés au village d'essai ; puis d'autres propositions plus « manga » (Gemini).
+11. ⬜ **Personnages choisis** (Jin A, Lysa C, Sept AB1) posés au village d'essai ; puis d'autres propositions plus « manga » (Gemini).
     - **Priorité moyenne** : les images sont choisies, il reste à les poser. [Jeu] [v0.2]
-10. ⬜ **Le héros peut s'asseoir** (touche Ctrl) : une fois assis, des touches et des options se débloquent (Issouf les détaillera, il développe l'idée plus tard). Lysa s'assoit avec lui ; sièges avec E : idée de Claude, à confirmer. Images : 139 habits sur 154 existent assis (manquent capes, ceintures, écharpe de taille, collier, les deux gilets, la jupe droite ; épée en main à vérifier).
+12. ⬜ **Le héros peut s'asseoir** (touche Ctrl) : une fois assis, des touches et des options se débloquent (Issouf les détaillera, il développe l'idée plus tard). Lysa s'assoit avec lui ; sièges avec E : idée de Claude, à confirmer. Images : 139 habits sur 154 existent assis (manquent capes, ceintures, écharpe de taille, collier, les deux gilets, la jupe droite ; épée en main à vérifier).
     - **Priorité moyenne** : demandé pour après la v0.1 ; presque toutes les images existent. [Jeu] [v0.2] [ajoutée 16/12]
-11. ⬜ **Ouvrir le site des testeurs à tous** : écrire aux testeurs que leur page (`EQUIPE.bat` : leurs tâches, leurs rapports, les réponses) existe et comment l'ouvrir. La page marche et elle est déjà chez eux ; il ne reste que ce message, à envoyer à la fin de leur pause. Rien à faire pour Issouf.
+13. ⬜ **Ouvrir le site des testeurs à tous** : écrire aux testeurs que leur page (`EQUIPE.bat` : leurs tâches, leurs rapports, les réponses) existe et comment l'ouvrir. La page marche et elle est déjà chez eux ; il ne reste que ce message, à envoyer à la fin de leur pause. Rien à faire pour Issouf.
     - **Priorité basse** : attend la fin de la pause des testeurs. [Orga]
-12. ⬜ **Forêts denses du CH1** : maquettes sur le site des choix (zones et objets, légendes CH1 / H1).
+14. ⬜ **Forêts denses du CH1** : maquettes sur le site des choix (zones et objets, légendes CH1 / H1).
     - **Priorité basse** : sert au chapitre 1, donc à une version suivante. [Jeu] [v0.3]
-13. ⬜ **Maîtrise des armes** (d'après Baldur's Gate 3, décidé par Issouf le 17/12) : Débutant, Confirmé, Maître ; elle monte en se battant, puis un maître de l'arme fait passer au niveau suivant ; elle débloque des attaques, touche mieux, fait plus de critiques ; un insigne sur l'arme (maquettes à choisir) ; attaques et attributs modifiables dans l'atelier. On commence par l'épée et l'arc (voir DECISIONS du 17/12).
+15. ⬜ **Maîtrise des armes** (d'après Baldur's Gate 3, décidé par Issouf le 17/12) : Débutant, Confirmé, Maître ; le chemin se débloque chez un forgeron, en payant (17/12) ; elle monte en se battant, puis un maître de l'arme fait passer au niveau suivant ; elle débloque des attaques, touche mieux, fait plus de critiques ; un insigne sur l'arme (maquettes à choisir) ; attaques et attributs modifiables dans l'atelier. On commence par l'épée et l'arc (voir DECISIONS du 17/12).
     - **Priorité basse** : pas dans le chapitre 1, à faire après la v0.2 (Issouf, 17/12). L'insigne : de nouveaux modèles à proposer, ceux d'avant ne lui plaisent pas. [Jeu] [v0.3] [ajoutée 17/12]
-14. ⬜ **Réunir la branche de travail et la branche principale** (fusion dans `main`).
+16. ⬜ **Réunir la branche de travail et la branche principale** (fusion dans `main`).
     - **Priorité basse** : à faire quand la version 0.1 est validée. [Orga]
 
-15. ⬜ **Sons à choisir sur le site** (approche d'un PNJ, fatigue) ; ✅ sons de ramassage selon l'objet (Gemini) ; endurance : ✅ décidé (objets et repas) ⬜ à faire.
+17. ⬜ **Sons à choisir sur le site** (approche d'un PNJ, fatigue) ; ✅ sons de ramassage selon l'objet (Gemini) ; endurance : ✅ décidé (objets et repas) ⬜ à faire.
     - **Priorité basse** : du confort, rien n'en dépend. [Jeu] [v0.2]
-16. ⬜ **Choix de réponses enrichis** (d'après Baldur's Gate 3, choisi par Issouf le 16/12) : réponses selon le héros (force, objet, secret), compagnons présents qui réagissent, gens qui se souviennent ; convaincre sans hasard, et un essai du dé animé. D'abord UNE conversation au bac à sable dialogues (F5).
+18. ⬜ **Choix de réponses enrichis** (d'après Baldur's Gate 3, choisi par Issouf le 16/12) : réponses selon le héros (force, objet, secret), compagnons présents qui réagissent, gens qui se souviennent ; convaincre sans hasard, et un essai du dé animé. D'abord UNE conversation au bac à sable dialogues (F5).
     - **Priorité moyenne** : le jeu gère déjà les choix et les liens, et les conversations du prologue en profiteront. [Jeu] [v0.2] [ajoutée 16/12]
-17. ⬜ **Statues de voyage, campement et auberge** (choisi par Issouf le 16/12) : statues cachées dehors (indices, certaines à réveiller), voyage d'une statue trouvée à une autre, objet rare de retour ; campement et auberge où l'on change d'équipe ; rendez-vous de l'histoire, ou choisis depuis la carte.
+19. ⬜ **Statues de voyage, campement et auberge** (choisi par Issouf le 16/12) : statues cachées dehors (indices, certaines à réveiller), voyage d'une statue trouvée à une autre, objet rare de retour ; campement et auberge où l'on change d'équipe ; rendez-vous de l'histoire, ou choisis depuis la carte.
     - **Priorité moyenne** : utile quand il y aura plusieurs compagnons et plusieurs régions. [Jeu] [v0.5] [ajoutée 16/12]
-18. ⬜ **Vie des compagnons** (choisi par Issouf le 16/12) : soirées au camp, duos qui se parlent, quête personnelle ; un invité devient permanent seulement après son moment dans l'histoire (façon shonen).
+20. ⬜ **Vie des compagnons** (choisi par Issouf le 16/12) : soirées au camp, duos qui se parlent, quête personnelle ; un invité devient permanent seulement après son moment dans l'histoire (façon shonen).
     - **Priorité moyenne** : vient après le campement, dont elle a besoin. [Jeu] [v0.5] [ajoutée 16/12]
-19. ⬜ (idée choisie le 17/12) **[Sites] Étapes à décider** : un bouton pour séparer celles du jeu et celles du site (Issouf, 16/12).
+21. ⬜ (idée choisie le 17/12) **[Sites] Étapes à décider** : un bouton pour séparer celles du jeu et celles du site (Issouf, 16/12).
 
 ## ✅ ÉTAPES TERMINÉES (la plus récente en haut)
 
+- ✅ **Dernières corrections de la v0.1** (17/12) : Le terminal répond toujours après un gain d'XP ; les moutons, la poule et le coq touchent le sol ; niveau maximum 99, et les barres de la fenêtre du Système s'y adaptent [à tester]
 - ✅ **Compagnons : combat à trois** (17/12) : Au bac à sable Compagnons, le héros se bat avec les deux compagnons qui le suivent ; Sept (sorts de plante) et Jin (poings et feu) ont leurs attaques et leurs images ; Flèches jumelles et Flèches ardentes : deux ennemis choisis un par un [à tester]
 - ✅ **La route de l'histoire** (17/12) : site Odyssey, onglet « Histoire » (maquette A) : les 44 missions sur une route qui se divise aux choix ; Issouf les modifie, les déplace, en ajoute ou en retire, puis envoie tout à Claude (codé par Gemini) [à tester]
 - ✅ **Page « Qui fait quoi »** (17/12) : site Odyssey, onglet « Qui fait quoi » (maquette A) : un tableau par sujet où Issouf choisit le modèle et le remplaçant de chaque sorte de tâche ; vrais coûts de Gemini ; envoi à Claude, qui suit ce tableau (codé par Gemini) [à tester]
@@ -272,6 +277,7 @@
 
 
 ## 💡 IDÉES (pas encore décidées)
+- 💡 **Nouveaux éléments après le chapitre 1** (Issouf, 17/12) : Divin, Infini, Tyran, Prisme, Séculaire ; Claude propose une image pour chacun, montrée sur le site (voir DECISIONS du 17/12). [Jeu]
 - 💡 **Parler aux animaux**, qui peuvent devenir compagnons ou mascottes (Issouf, 16/12), après la v0.1. [Jeu]
 - 💡 **Décor en combat** (pousser à l'eau, herbe en feu) : à tester, si les images suffisent (Issouf, 16/12). [Jeu]
 - 💡 **Évolution des compagnons** (Issouf, 16/12) : à un moment de l'histoire, un compagnon évolue pour une cause (un peu comme dans Pokémon) : il devient plus fort, sans forcément changer d'aspect. Claude ou Gemini proposera des idées. [Jeu]

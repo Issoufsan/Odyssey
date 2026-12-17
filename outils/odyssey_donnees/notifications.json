@@ -4,19 +4,19 @@
     "urgence": 8,
     "nombre": 1,
     "texte": "page(s) à choisir",
-    "lien": "https://claude.ai/artifact/4feq7MSCFqXJjTCBcxVCqP",
+    "lien": "https://claude.ai/artifact/4feq7MSCFqXJjTCBcxVCqP#compagnon_lieu",
     "details": [
-      "Menu : Héros, sac et équipe : disposition A ou B (débloque l'étape 1)"
+      "Où un compagnon t'attend : A, B ou C (débloque l'étape 1)"
     ]
   },
   {
     "site": "equipe",
     "urgence": 4,
-    "nombre": 9,
+    "nombre": 15,
     "texte": "ticket(s) : correction à vérifier",
     "lien": "https://claude.ai/artifact/E5tYeLGVPT1y38VLJR1Vzs#mesrapports",
     "details": [
-      "À vérifier : objets en combat (#42, #44, #48), gobelin à l'arrêt (#51), gobelin et son ombre (#43), ennemis (#31), dormir (#23), endurance après un combat (#18), pierre (#14)"
+      "À vérifier : terminal et XP (#62), moutons (#63), menus et carte (#32, #56 à #61), gobelin (#43, #51), ennemis (#31), dormir (#23), endurance après un combat (#18), pierre (#14)"
     ]
   }
 ]

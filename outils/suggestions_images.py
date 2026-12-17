@@ -109,7 +109,7 @@ def images(dossier) -> None:
 		"arc_long.png": "W_Bow03",                                           # Grand arc renforcé.
 		"fleche.png": "W_Bow17",                                             # Flèche unique en bois.
 		"epee_fer.png": "W_Sword001",                                        # Épée classique en fer.
-		"casque_fer.png": "C_Elm04",                                         # Heaume de fer.
+		"casque_fer.png": "C_Elm03",                                         # Casque de fer ouvert (17/12 : le heaume fermé n'était pas reconnaissable).
 		"armure_fer.png": "A_Armour02",                                      # Plastron gris en métal.
 	}
 	for fichier, nom_icone in directes.items():                              # Parcourt chaque image directe.

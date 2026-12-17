@@ -2,6 +2,11 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **17/12 (21 h 30, atelier du site Odyssey) — notes d'Issouf** :
+  - **Niveau maximum : 99.** Un niveau 100 existera, à débloquer par quelque chose de spécial ; le site peut dire 100, le joueur voit 99. Tout le reste s'adapte (choix de Claude : critique plafonné à 50 %, barres de la fenêtre du Système selon le palier de 25 niveaux ; courbe d'XP et dégâts inchangés).
+  - **Maîtrise des armes** : le chemin se débloque chez un forgeron, en payant ; l'icône de maîtrise n'apparaît qu'après. Sinon chaque arme utilisée aurait « Débutant », pas génial. (Complète la décision du 17/12 ; après la v0.2.)
+  - **Éléments après le chapitre 1** (inspirés de Dragon Mania Legends et Jujutsu Kaisen) : Divin (être d'un autre monde, à développer), Infini (Gojo Satoru), Tyran (robots créés à partir de mana), Prisme (un cristal qui donne le pouvoir de tous les éléments ; bonne base pour faire évoluer l'histoire, après ou pendant Séraphin), Séculaire (élément de base des grands ennemis de l'autre côté de la grande Brèche, à développer). Montrer sur le site l'image de chaque élément utilisée dans le jeu ; Claude propose des images, l'Infini compris.
+  - **Objets** : armure de fer, image gardée ; casque de fer, image à remplacer (« non reconnaissable »).
 - **17/12 (soir, dans le chat) — enchaîner dans la même version (Issouf)** : il pensait que Claude passait tout seul à l'étape suivante. Nouvelle règle : dans la version en cours, Claude suit l'ordre de la route sans demander d'accord ; l'accord n'est demandé que pour une étape d'une version future. Maquettes et vraies questions : toujours avant de coder.
 - **17/12 (site Odyssey) — v0.1 : cinq objectifs validés par Issouf** : Valcreux complet, horaires et pauses, parler, entrer dans les bâtiments importants, taille du texte (avec jour/nuit, les six objectifs sont validés).
 - **17/12 (16 h, dans le chat) — ordre du travail (Issouf)** : finir les compagnons commencés (v0.2, étape 1 « les laisser et les retrouver »), PUIS revenir à la v0.1 et tout finir avant le reste de la v0.2. Un accord suffit pour une étape d'une version future, mais la question doit dire sa version (celle du 17/12 à 15 h 10 ne la disait pas).

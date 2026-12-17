@@ -1,10 +1,16 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **17/12 22 h 04** : ✅ **Dernières corrections de la v0.1** : Le terminal répond toujours après un gain d'XP ; les moutons, la poule et le coq touchent le sol ; niveau maximum 99, et les barres de la fenêtre du Système s'y adaptent (en 🔍 : #62 #63)
+  **Ensuite** : étape 2, la chasse aux bugs de la v0.1 par Gemini, zone par zone ; l'étape 1 attend le choix d'Issouf (page « Où un compagnon t'attend »)
+
 - **🔋 MODE ÉCO (17/12, demande d'Issouf), jusqu'au lundi 21/12 18 h** : Claude arrive à 70 % de sa réserve de la semaine, Gemini en a beaucoup (84 % ce matin).
   - Gemini écrit TOUT : maquettes, code (même les compagnons, découpé en petites tâches), tests, textes. Claude : consigne courte, `git diff`, tests, UNE photo ; ce qui ne va pas retourne à Gemini.
   - Pas d'agent Opus ni Sonnet. Haiku : une seule fois par séance pour les notes, une seule fois à la fin pour publier les 3 sites ensemble.
   - /demarrer allégé : la reprise, le script, les notes. Ne pas relire de longs fichiers ni de longues listes d'anciens choix (couper la sortie).
   - Une étape = une conversation, puis /clear. Site Odyssey : une petite publication en attente (`a_publier.py odyssey`), à faire avec la prochaine.
+
+- **17/12 21 h 45 (/demarrer fait)** : Gemini PRINCIPAL 82 % (remise 21/12 vers 16 h). Drive inchangé depuis le 09/12 10:30, aucun rapport de testeur. 16 notes d'Issouf rangées (11 tickets fermés, #62 et #63 ouverts, niveau 99, éléments d'après le chapitre 1, maîtrise chez le forgeron). La route du site montre la règle « version en cours = sans accord ». Image du casque de fer (proposé) changée dans l'atelier.
+  **Attend Issouf** : choix `compagnon_lieu` sur le site des choix ; vérifier les 🔍 du journal (#14 #18 #23 #31 #32 #43 #51 #56 à #63) ; puis valider la v0.1. Issouf a remarqué (17/12) que toutes les étapes restantes de la v0.1 étaient du site ; Claude recommande qu'elles n'empêchent pas de valider la v0.1, à lui demander.
 
 - **17/12 soir (/demarrer fait)** : Gemini PRINCIPAL 84 % (remise 21/12 vers 16 h). Drive inchangé, aucun rapport de testeur. Cinq objectifs de la v0.1 validés par Issouf sur le site (les six le sont). **Nouvelle règle : Claude enchaîne seul les étapes de la version en cours ; accord seulement pour une version future** (CLAUDE.md, point 00).
   **En cours** : étape 1 (v0.2, accord du 17/12), Gemini écrit les maquettes « Où un compagnon t'attend » (`outils/choix_compagnon_lieu_1712.py`, page `compagnon_lieu`), puis l'affichage de la nouvelle règle sur la route du jeu (`outils/suivi_route.js`). Claude vérifie, fabrique, Haiku publie Choix et Odyssey.

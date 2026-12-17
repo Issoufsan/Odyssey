@@ -40,7 +40,7 @@ const ESPECES := {
 	"poule": {
 		"image": DOSSIER + "ferme_daneeklu/poule_marche.png",            # La poule qui marche.
 		"image_action": DOSSIER + "ferme_daneeklu/poule_picore.png",     # La poule qui picore.
-		"cellule": 32, "colonne0": 0, "nb_images": 4, "pied": 30,        # Images de 32 px, 4 par direction.
+		"cellule": 32, "colonne0": 0, "nb_images": 4, "pied": 27,        # Images de 32 px, 4 par direction.
 		"lignes": {HAUT: 0, GAUCHE: 1, BAS: 2, DROITE: 3},               # Haut, gauche, bas, droite.
 		"action": [0, 1, 2, 1, 2, 1, 0], "vitesse_action": 6.0,          # Elle baisse la tête, picore deux fois, se relève.
 		"vitesse": 30.0,                                                 # Elle trottine (moins d'une case par seconde).
@@ -54,7 +54,7 @@ const ESPECES := {
 	"coq": {
 		"image": DOSSIER + "ferme_daneeklu/poule_marche.png",            # Le même dessin que la poule...
 		"image_action": DOSSIER + "ferme_daneeklu/poule_picore.png",
-		"cellule": 32, "colonne0": 0, "nb_images": 4, "pied": 30,
+		"cellule": 32, "colonne0": 0, "nb_images": 4, "pied": 27,
 		"lignes": {HAUT: 0, GAUCHE: 1, BAS: 2, DROITE: 3},
 		"action": [0, 1, 2, 1, 0], "vitesse_action": 6.0,
 		"vitesse": 34.0,
@@ -68,7 +68,7 @@ const ESPECES := {
 	"mouton": {
 		"image": DOSSIER + "ferme_daneeklu/mouton_marche.png",           # Le mouton qui marche.
 		"image_action": DOSSIER + "ferme_daneeklu/mouton_broute.png",    # Le mouton qui broute.
-		"cellule": 128, "colonne0": 0, "nb_images": 4, "pied": 87,       # Grandes images de 128 px (le mouton est au milieu).
+		"cellule": 128, "colonne0": 0, "nb_images": 4, "pied": 87, "pied_cote": 83,   # Grandes images de 128 px (pattes à 83 de profil).
 		"lignes": {HAUT: 0, GAUCHE: 1, BAS: 2, DROITE: 3},
 		"action": [0, 1, 2, 3, 3, 3, 3, 2, 3, 3, 2, 1, 0], "vitesse_action": 4.0,   # Il baisse la tête et mâchonne longtemps.
 		"vitesse": 18.0,                                                 # Il marche lentement.
@@ -96,7 +96,7 @@ const ESPECES := {
 	"oiseau": {
 		"image": DOSSIER + "oiseaux_bluecarrot/moineau.png",             # Le moineau (posé ET en vol, même planche).
 		"image_action": DOSSIER + "oiseaux_bluecarrot/moineau.png",
-		"cellule": 32, "colonne0": 0, "nb_images": 3, "pied": 25,
+		"cellule": 32, "colonne0": 0, "nb_images": 3, "pied": 25, "pied_haut": 28,   # Pattes à 25 (28 de dos).
 		"lignes": {GAUCHE: 4, HAUT: 5, BAS: 6, DROITE: 7},               # Posé : lignes 4 à 7.
 		"lignes_vol": {GAUCHE: 0, HAUT: 1, BAS: 2, DROITE: 3},           # En vol : lignes 0 à 3.
 		"action": [0, 1, 0, 1, 0], "vitesse_action": 8.0,                # Il sautille sur place (il picore).
@@ -512,6 +512,12 @@ func _afficher() -> void:
 			else:                                                      # La poule, blottie (un peu écrasée).
 				corps.scale.y = 0.82 * esp.get("echelle", 1.0)
 	var haut_cellule: int = esp.get("cellule_h", cellule)              # (le porcelet a des images plus hautes que larges)
+	var pied: float = float(esp["pied"])                               # Hauteur des pattes par défaut.
+	if ligne == esp["lignes"][GAUCHE] or ligne == esp["lignes"][DROITE]:   # Ligne de profil (gauche ou droite) :
+		pied = float(esp.get("pied_cote", pied))                       #   hauteur spécifique si définie.
+	elif ligne == esp["lignes"][HAUT]:                                 # Ligne de dos :
+		pied = float(esp.get("pied_haut", pied))                       #   hauteur spécifique si définie.
+	dessin.position.y = -pied                                          # Place le dessin pour que les pattes touchent le sol.
 	dessin.texture = Decor._texture(planche)                           # La bonne planche...
 	dessin.region_rect = Rect2(x0 + colonne * cellule, ligne * haut_cellule, cellule, haut_cellule)   # ... et la bonne image.
 	_placer_ombre(espece == "chat" and etat == "dort")                 # L'ombre suit la pose (chat couché : plus haute et plus large).

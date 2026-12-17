@@ -2,6 +2,10 @@
 
 > Écris ici tes ressentis et bugs (images dans `rapports_medias/issouf/`). Claude répond dessous (→).
 
+- 🐞 Bug **crash du jeu** (🔴, v0.1.28 (mise à jour 124)) *(ton rapport du site, 17/12 21:44)* <!-- site:mon-rapport-1797540250291 -->
+  - *Ce que j'ai vu* : Le jeu ne reagit plus lorsque je met plus de xp de ceux que le hero peux avoir avec le terminal.
+  → #62, 17/12 : cause trouvée. Après un niveau gagné, la fenêtre du Système s'ouvrait sous le terminal et prenait toutes ses touches. Maintenant elle s'ouvre seulement quand tu fermes le terminal, et celui-ci reste utilisable. À vérifier : `²`, `xp 9999999` (niveau 99, le nouveau maximum), puis `xp 5`, puis Échap deux fois.
+
 - 💬 Ressenti **SAC** (🟢, v0.1.20 (mise à jour 116)) *(ton rapport du site, 16/12 20:51)* <!-- site:mon-rapport-1797450671165 -->
   - *Texte* : Pourquoi on ne peut pas équiper une arme avec Espace ?
     L'image du pantalon ne ressemble pas du tout à un pantalon.

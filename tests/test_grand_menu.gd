@@ -259,3 +259,39 @@ func test_lieux_decouverts() -> void:
 	Decouvertes.depuis_donnees(sauve)
 	egal([Decouvertes.est_connu("lisiere"), Decouvertes.ici], [true, "lisiere"], "Les lieux découverts ne sont pas sauvegardés")
 	Decouvertes.depuis_donnees(avant)
+
+
+# Niveau 99 : 2 000 000 XP donnent 99 et 294 points, critique plafonné à 50 %, texte et barres du Système adaptés.
+func test_niveau_99_et_barres_systeme() -> void:
+	var sauve := Progression.vers_donnees()                        # Sauve la progression d'avant le test.
+	Progression.reinitialiser()                                    # Repart au niveau 1.
+	Progression.gagner_xp(2000000)                                 # 2 000 000 XP doivent mener au niveau 99.
+	egal(Progression.niveau, 99, "2 000 000 XP doivent donner le niveau 99")
+	egal(Progression.points, 294, "Le niveau 99 doit donner 294 points à répartir")
+	egal(Progression.bonus_critique_pour(299), 50, "Le critique doit être plafonné à 50 %")
+	egal(Progression.bonus_critique_pour(500), 50, "Le critique ne doit jamais dépasser 50 %")
+	var monde := Node.new()                                        # Parent temporaire pour la fenêtre du Système.
+	lanceur.add_child(monde)
+	var f: FenetreStats = GrandMenu.ouvrir_onglet(monde, GrandMenu.SYSTEME)
+	await _images()
+	egal(f.texte_xp.text, "Niveau maximum", "Au niveau 99, le texte d'XP doit indiquer Niveau maximum")
+	egal(f.barre_xp.value, f.barre_xp.max_value, "Au niveau 99, la barre d'XP doit être pleine")
+	var pv_base := EtatHeros.coeurs_max * EtatHeros.PV_PAR_COEUR   # Vie de base (cœurs seuls).
+	for stat in Progression.STATS:                                 # Teste les 294 points dans une seule stat à la fois.
+		for s in Progression.STATS:
+			f.en_attente[s] = 0
+		f.en_attente[stat] = 294
+		f.remplir()
+		var v := Progression.STAT_DEPART + 294                     # Valeur totale de la stat (299).
+		verifier(pv_base + Progression.bonus_pv_pour(v) <= f._totaux[0]["barre_gain"].max_value, "Barre Vie dépassée pour %s" % stat)
+		verifier(Progression.pm_max_pour(v) <= f._totaux[1]["barre_gain"].max_value, "Barre PM dépassée pour %s" % stat)
+		verifier(v <= f._totaux[2]["barre_gain"].max_value, "Barre Coups dépassée pour %s" % stat)
+		verifier(v <= f._totaux[3]["barre_gain"].max_value, "Barre Sorts dépassée pour %s" % stat)
+		verifier(v <= f._totaux[4]["barre_gain"].max_value, "Barre Défense dépassée pour %s" % stat)
+		verifier(v <= f._totaux[5]["barre_gain"].max_value, "Barre Éléments dépassée pour %s" % stat)
+		verifier(v <= f._totaux[6]["barre_gain"].max_value, "Barre Vitesse dépassée pour %s" % stat)
+		verifier(Progression.bonus_critique_pour(v) <= f._totaux[7]["barre_gain"].max_value, "Barre Critique dépassée pour %s" % stat)
+	f.fermer()
+	await _images(1)
+	Progression.depuis_donnees(sauve)                              # Restaure l'état initial.
+	arbre().paused = false
