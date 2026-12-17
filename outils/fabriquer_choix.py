@@ -6,6 +6,7 @@
 # Pour ajouter un choix : écrire ses maquettes (fonctions « maquette_... »), puis l'ajouter dans PAGES plus bas.
 import sys as _sys; _sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parent))   # (Pour trouver animations.py.)
 from animations import animer       # Les animations communes aux 3 sites.
+import anciens_choix                 # Vérifie que les anciens choix ont été relus avant chaque maquette (17/12).
 import glob                         # Pour trouver les calques du héros.
 import html                         # Pour protéger les textes (< > &).
 import math                         # Pour placer les boutons de la roue.
@@ -2388,6 +2389,9 @@ def fabriquer() -> None:
         contenu = f'<p class="grand">{e(p.get("intro", ""))}</p>' if p.get("intro") else ""
         if p.get("choisir") or p.get("faits"):                                       # Un bouton pour tout déplier d'un coup.
             contenu += '<button type="button" class="opt tout-props">Tout ouvrir</button>'
+        rappels = anciens_choix.rappels_de(p["id"]) if p.get("choisir") else []   # Tes anciens choix, relus avant de dessiner (17/12).
+        if rappels:
+            contenu += "<h2>Tes anciens choix, respectés ici</h2><ul class=\"liste\">" + "".join(f"<li>{e(x)}</li>" for x in rappels) + "</ul>"
         if p.get("choisir"):
             contenu += '<h2>À choisir</h2>' + "".join(bloc_proposition(x) for x in p["choisir"]) + cadre_reponse(p)
         if p.get("faits"):
@@ -2406,6 +2410,9 @@ def fabriquer() -> None:
     modele = (Path(__file__).resolve().parent / "choix_modele.html").read_text(encoding="utf-8")
     page = modele.replace("<!--NAV-->", nav).replace("<!--CORPS-->", corps).replace("<!--SUIVI-->", LIEN_SUIVI)
     page = page.replace("</body>", REPONSES_VISIBLES + "</body>", 1)    # Réponses de Claude, pastilles et priorité (10/12).
+    soucis = [s for p in liste if p.get("choisir") for s in anciens_choix.verifier_page(p["id"], CHOIX_PASSES)]   # Un ancien choix oublié...
+    if soucis:
+        raise SystemExit("ANCIENS CHOIX : site refusé.\n" + "\n".join(soucis))   # ... bloque la fabrication du site.
     (SORTIE / "index.html").write_text(animer(page), encoding="utf-8")   # (Avec les animations communes.)
     print("Site des choix fabriqué :", SORTIE)
 

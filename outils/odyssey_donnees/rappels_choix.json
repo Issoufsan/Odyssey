@@ -1,0 +1,68 @@
+{
+	"nains": {
+		"mots": [
+			"nain"
+		],
+		"gardes": [
+			{
+				"dit": "17/12 : peu de races, les plus classiques ; les Nains sont des forgerons et des mineurs des montagnes.",
+				"preuve": "Nains (forgerons et mineurs des montagnes"
+			},
+			{
+				"dit": "17/12 : un avantage ET un défaut par race.",
+				"preuve": "un avantage ET un défaut par race"
+			}
+		],
+		"sans_rapport": [
+			"sa race est un mystère",
+			"Toutes les règles du jeu modifiables",
+			"Trois cases séparées",
+			"Étape 1 (objets en combat)",
+			"un loup prévient ceux",
+			"tous les comportements (A, B, C)",
+			"remplace Maren"
+		]
+	},
+	"insigne_v2": {
+		"mots": [
+			"insigne",
+			"maîtrise",
+			"qualité"
+		],
+		"gardes": [
+			{
+				"dit": "10/12 : la qualité d'un objet se voit au fond teinté de la case.",
+				"preuve": "fond de la case teinté"
+			},
+			{
+				"dit": "17/12 : Commune gris, Atypique vert, Rare bleu, Épique violet.",
+				"preuve": "Commune gris, Atypique vert, Rare bleu, Épique violet"
+			},
+			{
+				"dit": "17/12 : ni barre ni trois étoiles ; l'insigne suivant apparaît éteint quand on est prêt.",
+				"preuve": "Pas de barre ni de trois étoiles"
+			},
+			{
+				"dit": "17/12 : la figure aux ailes de la A, en haut de l'arme, sans contour coloré ; elle change de forme et de couleur.",
+				"preuve": "la figure aux ailes du niveau Maître de la A"
+			},
+			{
+				"dit": "07/12 : chaque type d'arme a ses attaques, débloquées par la maîtrise.",
+				"preuve": "on en débloque"
+			}
+		],
+		"sans_rapport": [
+			"Bonus d'un objet",
+			"la liste rangée par qualité",
+			"Toutes les règles du jeu modifiables",
+			"La deuxième arme ne se voit pas",
+			"Lysa, secret",
+			"Chaque objet a UNE qualité",
+			"Raretés : B",
+			"Riposte",
+			"Légendaire scellé",
+			"modèle adapté",
+			"devient **fantôme**"
+		]
+	}
+}
