@@ -159,7 +159,7 @@
     - **Priorité moyenne** : des rapports plus rapides à écrire et à retrouver. [Sites] [v0.1]
 3. ⬜ **Trier les réponses de Claude par importance** (3 sites).
     - **Priorité basse** : petit confort, la plus récente remonte déjà en haut. [Sites] [v0.1]
-4. ⬜ **Réunir les onglets Décisions et Archives** (site Odyssey). « Où en est Claude » est fait : en haut de la route du jeu (15/12).
+4. ⬜ **Réunir les onglets Décisions et Archives** (site Odyssey). Aussi : déplacer les boutons « Mode de travail » (Éco, Normal, Plein régime) dans l'onglet « Qui fait quoi » (idée d'Issouf, 17/12). « Où en est Claude » est fait : en haut de la route du jeu (15/12).
     - **Priorité basse** : un peu moins d'onglets, mais rien n'en dépend. [Sites] [v0.1]
 5. ⬜ (idée choisie le 17/12) **Étapes à décider** : un bouton pour séparer celles du jeu et celles du site (Issouf, 16/12). [Sites] [v0.1]
 

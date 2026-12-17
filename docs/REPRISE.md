@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **17/12 23 h 50 (/demarrer fait, mode 🔋 Éco)** : Gemini PRINCIPAL 82 % (remise 21/12 vers 16 h). Drive inchangé (09/12), aucun rapport de testeur, Choix et Équipe : rien. 1 note d'Issouf : « le mode de travail doit être dans Qui fait quoi » → ajoutée à l'étape 4 (répondue).
+  **Ensuite** : étape 2 « Mes rapports : choisir le titre avec des boutons » (Gemini), puis 3 à 9.
+
 - **17/12 23 h 30 (/demarrer fait, mode 🔋 Éco)** : Gemini PRINCIPAL 82 % (remise 21/12 vers 16 h). Drive inchangé (09/12), aucun rapport de testeur. ✅ **3 boutons de mode** (Éco, Normal, Plein régime) enregistrés (essais OK). Note d'Issouf (caméra) : étape 12 v0.2 « Zoom réglable » [accord 17/12] ; **étape 8 v0.1 « Plein écran sous Linux (#64) »** : cause pas encore trouvée (rien dans les journaux ; `Reglages.appliquer` met `Window.MODE_FULLSCREEN`) : à essayer sur Ubuntu, demander son journal de jeu.
   **Ensuite** : étape 2 « Mes rapports : choisir le titre avec des boutons » (Gemini), puis 3 à 7, 8 (#64), 9 valider la v0.1.
 
