@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **17/12 23 h (/demarrer fait)** : Gemini PRINCIPAL 82 % (remise 21/12 vers 16 h). Drive inchangé (09/12), aucun rapport de testeur. Choix `compagnon_lieu` = **C, sur la carte du monde** (rangé, répondu). 5 notes d'objectifs déjà validés : répondues. **`essai_route.py` réparé** : deux étapes (7 et 8) avaient l'autre fin de ligne dans OBJECTIF_V1.md, l'outil les collait ; fichier remis en ordre et `appliquer_projet.py` coupe désormais les deux sortes de lignes.
+  **Ensuite** : étape 2 « Barre de recherche dans les longues listes des sites » (Gemini), puis 3 à 6 (sites), 7 ranger les bacs à sable, 8 chasse aux bugs, 9 valider la v0.1. L'étape 1 (compagnons, v0.2) n'attend plus rien : Issouf a demandé de finir la v0.1 d'abord.
+
 - **17/12 22 h 04** : ✅ **Dernières corrections de la v0.1** : Le terminal répond toujours après un gain d'XP ; les moutons, la poule et le coq touchent le sol ; niveau maximum 99, et les barres de la fenêtre du Système s'y adaptent (en 🔍 : #62 #63)
   **Ensuite** : étape 2, la chasse aux bugs de la v0.1 par Gemini, zone par zone ; l'étape 1 attend le choix d'Issouf (page « Où un compagnon t'attend »)
 

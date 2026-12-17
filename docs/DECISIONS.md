@@ -2,6 +2,7 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **17/12 (22 h 13, site des choix) — « Où un compagnon t'attend » : C** : pour « Attends-moi à… », le lieu se choisit sur la carte du monde (villages découverts seulement, les autres gris), puis un petit cadre pour confirmer.
 - **17/12 (22 h 20, dans le chat) — finir la v0.1, dans cet ordre (Issouf)** : les étapes de site d'abord (faites directement, sans maquettes), puis ranger les bacs à sable (Issouf veut d'abord voir la liste sur une page, et choisir un par un), puis la chasse aux bugs ; ensuite il décide s'il passe à la version suivante (agrandir le village). Claude le prévient dans le chat avant chaque étape. Issouf fait /clear à chaque étape.
 - **17/12 (21 h 30, atelier du site Odyssey) — notes d'Issouf** :
   - **Niveau maximum : 99.** Un niveau 100 existera, à débloquer par quelque chose de spécial ; le site peut dire 100, le joueur voit 99. Tout le reste s'adapte (choix de Claude : critique plafonné à 50 %, barres de la fenêtre du Système selon le palier de 25 niveaux ; courbe d'XP et dégâts inchangés).

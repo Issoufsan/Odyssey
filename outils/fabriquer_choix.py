@@ -1682,6 +1682,7 @@ def fabriquer_contraste() -> None:
 # Les choix passés, par sujet : (nom, date, ce qui est décidé, ta remarque).
 CHOIX_PASSES = [
     ("Menus et interface", [
+        ("Où un compagnon t'attend", "17/12", "C : sur la carte du monde.", ""),
         ("La route de l'histoire", "17/12", "A : la route qui se divise.", "Annexe = petit moment ou petite mission facile."),
         ("Qui fait quoi", "17/12", "A : le tableau par sujet.", ""),
         ("Les Nains", "17/12", "B : petits et barbus.", ""),
@@ -1965,6 +1966,7 @@ def maquette_ecran_combat(style: str) -> str:
 
 # Les choix faits sur le site le 10/12 au soir : page -> (lettres gardées, phrase « Choisi le … »).
 CHOISIS_10_12 = {
+    "compagnon_lieu": ("C", "Choisi le 17/12 : C, sur la carte du monde (seuls les villages découverts, puis un petit cadre pour confirmer)."),
     "qui_fait_quoi": ("A", "Choisi le 17/12 : A, le tableau par sujet."),
     "route_histoire": ("A", "Choisi le 17/12 : A, la route qui se divise."),
     "nains": ("B", "Choisi le 17/12 : B, petits et barbus."),

@@ -297,7 +297,7 @@ def main() -> None:
     suites = lire_suites(Path(fichiers[0]))         # Les réponses d'Issouf sous les réponses de Claude.
     brut = OBJECTIF.read_bytes().decode("utf-8")
     fin_ligne = "\r\n" if "\r\n" in brut else "\n"                                  # Garder les fins de ligne du fichier.
-    lignes = brut.split(fin_ligne)
+    lignes = brut.replace("\r\n", "\n").split("\n")   # Coupe aussi les lignes écrites avec l'autre fin de ligne (17/12 : deux étapes collées en une).
     provisoires = {}                               # « neuve-… » → la vraie clé d'une étape ajoutée sur la route.
     fait, a_la_main, autres, vus = [], [], [], set()   # Ce qui a été appliqué, ce que Claude doit faire, les autres notes, les doublons.
     for n in notes:
