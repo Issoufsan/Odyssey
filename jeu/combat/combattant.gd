@@ -15,9 +15,9 @@ var pv_max := 10                   # Points de vie maximum.
 var pm := 0                        # Points de magie actuels (les sorts en coûtent).
 var pm_max := 0                    # Points de magie maximum (0 = il n'en a pas : les monstres).
 var force := 5                     # Ajoutée à la puissance de ses coups PHYSIQUES (Neutre).
-var defense := 3                   # Contre les coups physiques : retire la moitié de sa valeur aux dégâts.
+var defense := 3                   # Contre les coups physiques : réduit les dégâts en pourcentage (Progression.part_recue).
 var esprit := 3                    # Ajouté à la puissance de ses attaques d'ÉLÉMENT (Feu, Lumière...).
-var resistance := 2                # Contre les attaques d'élément : retire la moitié de sa valeur.
+var resistance := 2                # Contre les attaques d'élément : réduit les dégâts comme la défense.
 var vitesse := 5                   # Le plus rapide joue en premier ; l'avance de vitesse donne aussi de l'esquive.
 var bonus_critique := 0            # Chance de critique en plus, en % (le héros : selon son Agilité).
 var element := Elements.NEUTRE     # Son élément (ses faiblesses en dépendent).

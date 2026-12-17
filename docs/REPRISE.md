@@ -1,5 +1,9 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **17/12 7 h 40** : ✅ **Les règles du jeu sur le site** (atelier, onglet « Règles », maquette B ; données : `outils/odyssey_donnees/regles.json`, les chiffres avec une « source » sont relus dans le jeu). Une règle changée par Issouf = note `atelier`, type `regle` → `appliquer_atelier.py`, puis la constante du jeu et les tests. **Bonus et défense calculés par rapport à la vie** (`Progression.vie_reference`, `part_recue`).
+  **Ensuite** : étape 1 = « Qui fait quoi » (site ; maquettes d'abord, accord à demander). Gemini PRINCIPAL : remise à zéro le 21/12 vers 16 h.
+  **Attend Issouf** : la même liste que ci-dessous, et les avantages et défauts des races (ceux des Nains sont une idée de Claude).
+
 - **17/12 2 h 15** : ✅ **L'atelier : qualité, remarques et objets proposés** (maquette B) : site et jeu (fond de la case teinté, choix du 10/12). Départ choisi par Claude : chaque rang de qualité ajoute +1 à chaque bonus existant.
   **Ensuite** : étape 1 = « Les règles du jeu sur le site », maquette B choisie ; son accord pour commencer est à demander. Gemini code, Claude vérifie.
   **Attend Issouf** : sur le site des choix, les Nains (`nains`) et l'insigne (`insigne_v2`) ; sur le site Odyssey, Histoire, atelier, Objets, « 💡 Suggestions » : 13 réponses (notes `atelier`, op `suggestion` ; changer ensuite l'image dans le jeu ; 2e série : les personnages) ; essayer le bac à sable Compagnons ; vérifier #52 à #61 ; renommer « projects » en « Projects » ; les 6 rêves ; la liste des versions.

@@ -116,7 +116,7 @@ func test_etat_sonne() -> void:
 	var normal: int = EcranCombat.calculer_degats(heros, gobelin, heros.attaques[0], TIRAGE_NORMAL)["degats"]
 	gobelin.sonne = true                                                  # Met le gobelin en état sonné.
 	var sonne_degats: int = EcranCombat.calculer_degats(heros, gobelin, heros.attaques[0], TIRAGE_NORMAL)["degats"]
-	egal(sonne_degats, roundi(normal * 1.5), "Sonné doit multiplier les dégâts par 1,5")
+	verifier(absi(sonne_degats - roundi(normal * 1.5)) <= 1, "Sonné doit multiplier les dégâts par 1,5 (%d → %d)" % [normal, sonne_degats])   # (à 1 près : l'arrondi se fait à la fin)
 	var act := e._action_ennemie(gobelin)                                 # Demande l'action ennemie.
 	egal(act.get("type", ""), "sonne", "_action_ennemie doit renvoyer sonne")
 	gobelin.garde = 0                                                     # Garde vide avant exécution.

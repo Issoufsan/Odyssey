@@ -87,7 +87,7 @@ const OBJETS := {
 	# Note : « epee_bois » = la planche LPC de l'épée et son icône, recolorées en bois (#59, 16/12). Seule l'ARME portée se voit (16/12).
 	"epee_bois": {"nom": "Épée en bois", "categorie": "arme", "genre": "bois", "max": UNIQUE, "emplacement": "arme", "type_arme": "epee", "qualite": "commune",
 		"lpc": "res://assets/graphismes/lpc/armes/epee_bois",
-		"bonus": {"force": 2}, "icone": RPG + "W_Epee_Bois.png", "region": CARRE_RPG,
+		"bonus": {"force": 3}, "icone": RPG + "W_Epee_Bois.png", "region": CARRE_RPG,
 		"description": "L'épée d'entraînement qu'Aldren a taillée pour toi. Elle ne coupe pas, mais elle cogne."},
 	"pantalon": {"nom": "Pantalon de toile", "categorie": "habit", "genre": "tissu", "max": UNIQUE, "emplacement": "jambes", "qualite": "commune",
 		"icone": RPG + "A_Pantalon.png", "region": CARRE_RPG,
@@ -96,10 +96,10 @@ const OBJETS := {
 		"icone": RPG + "A_Shoes01.png", "region": CARRE_RPG,
 		"description": "De vieilles bottes de cuir, faites à ton pied."},
 	"casque_cuir": {"nom": "Casque de cuir", "categorie": "armure", "genre": "tissu", "max": UNIQUE, "emplacement": "tete", "qualite": "commune",
-		"bonus": {"defense": 2}, "icone": RPG + "C_Elm01.png", "region": CARRE_RPG,
+		"bonus": {"defense": 3}, "icone": RPG + "C_Elm01.png", "region": CARRE_RPG,
 		"description": "Un casque de cuir bouilli. Il a déjà pris quelques coups."},
 	"armure_cuir": {"nom": "Armure de cuir", "categorie": "armure", "genre": "tissu", "max": UNIQUE, "emplacement": "corps", "qualite": "commune",
-		"bonus": {"defense": 4}, "icone": RPG + "A_Armour01.png", "region": CARRE_RPG,
+		"bonus": {"defense": 5}, "icone": RPG + "A_Armour01.png", "region": CARRE_RPG,
 		"description": "Une veste de cuir épais, cousue de rivets. Lourde, mais rassurante."},
 	# ============================================================ SACS (décision du 08/12 : le sac grandit ; on utilise un meilleur sac)
 	"sacoche": {"nom": "Sacoche", "categorie": "outil", "genre": "tissu", "max": UNIQUE, "taille_sac": 20,

@@ -67,9 +67,9 @@ func test_bonus_en_combat() -> void:
 	Equipement.equiper("epee_bois")
 	Equipement.equiper("armure_cuir")
 	var equipe := Progression.combattant()
-	egal(equipe.force, nu.force + 2, "L'épée en bois ne donne pas Force +2")
-	egal(equipe.defense, nu.defense + 4, "L'armure de cuir ne donne pas Défense +4")
-	verifier("Force +2" in CatalogueObjets.effets("epee_bois"), "La fiche de l'épée ne montre pas son bonus")
+	egal(equipe.force, nu.force + 3, "L'épée en bois ne donne pas Force +3")
+	egal(equipe.defense, nu.defense + 5, "L'armure de cuir ne donne pas Défense +5")
+	verifier("Force +3" in CatalogueObjets.effets("epee_bois"), "La fiche de l'épée ne montre pas son bonus")
 	_remettre()
 	var loup := Combattant.ennemi("loup")                       # La Parade : 50 % de base, plus avec un bouclier.
 	var a := loup.attaques[0]

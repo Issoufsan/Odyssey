@@ -54,24 +54,40 @@ func test_degats_et_elements() -> void:
 	var epee: Attaque = heros.attaques[0]                    # Neutre, puissance 8.
 	var flamme: Attaque = heros.attaques[1]                  # Feu, puissance 8.
 	var aube: Attaque = heros.attaques[2]                    # Lumière, puissance 8.
-	# Dégâts = (puissance + force ou esprit - défense ou résistance / 2) × élément.
-	egal(EcranCombat.calculer_degats(heros, gobelin, epee, TIRAGE_NORMAL)["degats"], 14, "Coup d'épée sur le gobelin : 8 + 8 - 2")   # Coup physique : 8 + 8 - 4/2 = 14.
+	# Dégâts = (puissance + force ou esprit) × part reçue × élément. Part reçue = vie / (vie + 3 × défense), vie de référence 70 au niveau 4.
+	egal(EcranCombat.calculer_degats(heros, gobelin, epee, TIRAGE_NORMAL)["degats"], 14, "Coup d'épée sur le gobelin : 16 × 70/82")   # Défense 4 : 16 × 70 / (70 + 12) = 13,7 → 14.
 	var r := EcranCombat.calculer_degats(heros, gobelin, flamme, TIRAGE_NORMAL)
 	egal(r["multiplicateur"], 2.0, "Lame ardente sur un gobelin (Plante) : multiplicateur")
-	egal(r["degats"], 29, "Lame ardente sur le gobelin : (8 + 8 - 1,5) × 2")   # Feu ×2 sur Plante : (8 + 8 - 3/2) × 2 = 29.
-	egal(EcranCombat.calculer_degats(heros, loup, aube, TIRAGE_NORMAL)["degats"], 29, "Éclat d'aube sur le loup (Ombre) : (8 + 8 - 1,5) × 2")   # Lumière ×2 sur Ombre : (8 + 8 - 3/2) × 2 = 29.
+	egal(r["degats"], 28, "Lame ardente sur le gobelin : 16 × 70/79 × 2")   # Feu ×2 sur Plante, résistance 3 : 28,4 → 28.
+	egal(EcranCombat.calculer_degats(heros, loup, aube, TIRAGE_NORMAL)["degats"], 28, "Éclat d'aube sur le loup (Ombre) : 16 × 66,7/75,7 × 2")   # Lumière ×2 sur Ombre, résistance 3 : 28,2 → 28.
 	var faible := EcranCombat.calculer_degats(gobelin, heros, Attaque.creer("Test", Elements.PLANTE, 10, 100), TIRAGE_NORMAL)
-	egal(faible["degats"], 10, "Une attaque ×1 sur le héros (Neutre) : 10 + 4 - 4")   # Plante sur Neutre : 10 + 4 - 8/2 = 10.
+	egal(faible["degats"], 11, "Une attaque ×1 sur le héros (Neutre) : 14 × 73/97")   # Plante sur Neutre, résistance 8 : 10,6 → 11.
 	var contre_flamme := Combattant.heros_de_test()
 	contre_flamme.element = Elements.FEU
 	egal(EcranCombat.calculer_degats(gobelin, contre_flamme, Attaque.creer("Ronces", Elements.PLANTE, 10, 100), TIRAGE_NORMAL)["degats"], 5, "Plante sur Feu : 10 × 0,5")   # Plante ×0,5 sur Feu : 10 × 0,5 = 5.
 	var critique := EcranCombat.calculer_degats(heros, gobelin, epee, {"precision": 1, "critique": 1, "variation": 1.0})
 	verifier(critique["critique"], "Le tirage de critique n'a pas donné de critique")
-	egal(critique["degats"], 21, "Critique : 14 × 1,5")        # Coup critique ×1,5 : 14 × 1,5 = 21.
+	egal(critique["degats"], 20, "Critique : 13,7 × 1,5")      # Coup critique ×1,5 : 13,66 × 1,5 = 20,5 → 20.
 	var rate := EcranCombat.calculer_degats(heros, gobelin, epee, {"precision": 100})
 	verifier(rate["rate"] and rate["degats"] == 0, "Un tirage au-dessus de la précision doit rater")
 	var minimum := EcranCombat.calculer_degats(gobelin, heros, Attaque.creer("Chatouille", Elements.NEUTRE, 0, 100), {"precision": 1, "critique": 100, "variation": 0.9})
 	verifier(minimum["degats"] >= 1, "Un coup qui touche fait toujours au moins 1")
+
+
+# La défense réduit en pourcentage, par rapport à la vie : même un héros couvert d'objets épiques reçoit de vrais coups (17/12).
+func test_defense_par_rapport_a_la_vie() -> void:
+	egal(Progression.vie_reference(1), 60.0, "La vie de référence au niveau 1")
+	egal(roundi(Progression.vie_reference(10)), 90, "La vie de référence au niveau 10")
+	egal(Progression.part_recue(0, 1), 1.0, "Sans défense, on reçoit tout")
+	egal(roundi(Progression.part_recue(5, 1) * 100), 80, "Défense 5 au niveau 1 : on reçoit 80 %")
+	var heros := Combattant.heros_de_test()
+	heros.niveau = 1
+	heros.defense = 28                                        # Endurance 5, casque épique 9, armure épique 14.
+	var lance: Attaque = Combattant.ennemi("gobelin").attaques[0]
+	var degats: int = EcranCombat.calculer_degats(Combattant.ennemi("gobelin"), heros, lance, TIRAGE_NORMAL)["degats"]
+	egal(degats, 6, "Coup de lance sur un héros en épique : 14 × 60/144 (l'ancienne règle donnait 1)")
+	for defense in [10, 20, 40]:                              # Plus de défense = moins de dégâts, sans jamais tomber à 0.
+		verifier(Progression.part_recue(defense * 2, 1) < Progression.part_recue(defense, 1), "Plus de défense doit mieux protéger")
 
 
 func test_defendre_divise_les_degats() -> void:
@@ -81,8 +97,8 @@ func test_defendre_divise_les_degats() -> void:
 	var normal: int = EcranCombat.calculer_degats(gobelin, heros, lance, TIRAGE_NORMAL)["degats"]
 	heros.en_defense = true
 	var garde: int = EcranCombat.calculer_degats(gobelin, heros, lance, TIRAGE_NORMAL)["degats"]
-	egal(normal, 10, "Coup de lance sur le héros : 7 + 7 - 4")   # Coup physique : 7 + 7 - 8/2 = 10.
-	egal(garde, 5, "En défense : 10 ÷ 2")                     # En garde, les dégâts sont divisés par 2 : 10 ÷ 2 = 5.
+	egal(normal, 11, "Coup de lance sur le héros : 14 × 73/97")  # Défense 8 : 10,6 → 11.
+	egal(garde, 5, "En défense : 10,6 ÷ 2")                   # En garde, les dégâts sont divisés par 2 : 5,3 → 5.
 	# Dans un vrai tour : la défense reste jusqu'au tour suivant du héros, puis s'en va.
 	var equipe: Array[Combattant] = [heros]
 	var adversaires: Array[Combattant] = [Combattant.ennemi("gobelin")]

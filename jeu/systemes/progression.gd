@@ -21,16 +21,23 @@
 #    - FORCE     : dégâts des coups PHYSIQUES (Coup d'épée) : +1 dégât par point (avant la défense de la cible).
 #    - AGILITÉ   : vitesse (le plus rapide agit d'abord dans le tour) ; ESQUIVE : +2 % par point d'avance
 #                  sur la vitesse de l'attaquant (20 % au plus) ; CRITIQUE : +1 % tous les 2 points.
-#    - ENDURANCE : défense PHYSIQUE (chaque point retire 0,5 dégât) ; PV max : +1 DEMI-CŒUR (10 PV)
+#    - ENDURANCE : défense PHYSIQUE (réduit les dégâts, voir la partie 4) ; PV max : +1 DEMI-CŒUR (10 PV)
 #                  tous les 3 points au-dessus de 5 (5 → 0, 8 → +10 PV, 11 → +20 PV...).
 #    - ESPRIT    : dégâts des attaques d'ÉLÉMENT (Lame ardente, Éclat d'aube) : +1 par point ;
-#                  défense contre les éléments (0,5 dégât retiré par point) ; PM max = 2 × Esprit.
+#                  défense contre les éléments (même calcul que la défense) ; PM max = 2 × Esprit.
 #    Les sorts coûtent des PM (4 PM chacun) ; le Coup d'épée est gratuit. Les PM remontent hors combat
 #    (1 PM toutes les 6 secondes) et d'un coup en dormant.
 #
 # 3. LA DÉFAITE (jamais de perte d'objet) : réveil au POINT DE RETOUR (la maison d'Aldren pour l'instant ;
 #    plus tard le dernier autel : la sauvegarde appelle definir_point_de_retour), tous les PV et PM rendus,
 #    et 10 % des pièces perdues (arrondi en dessous).
+#
+# 4. LA VIE DE RÉFÉRENCE (17/12, demande d'Issouf : les bonus se calculent par rapport à la vie)
+#    La vie d'un héros ordinaire : 60 PV au niveau 1, puis 10 PV tous les 3 niveaux (90 au niveau 10, 157 au niveau 30).
+#    - DÉFENSE : part des dégâts reçue = vie de référence / (vie de référence + 3 × défense). Jamais invincible.
+#      Niveau 1 : défense 5 → 80 %, défense 13 → 61 %, défense 28 → 42 %.
+#    - BONUS D'UN OBJET : une part de cette vie, selon sa qualité : Commune 5 %, Atypique 8 %, Rare 11 %, Épique 15 %
+#      (une fois et demie pour l'armure du corps). Niveau 1 : 3, 5, 7, 9 ; armure du corps : 5, 7, 10, 14.
 # ============================================================================================
 
 class_name Progression  # Utilisable partout sous le nom « Progression ».
@@ -48,6 +55,9 @@ const EFFETS := {                          # L'effet de chaque stat, en une phra
 	"esprit": "Dégâts et défense des éléments ; PM max = 2 × Esprit.",
 }
 const POINTS_PAR_DEMI_COEUR := 3           # Endurance : +1 demi-cœur (10 PV) tous les 3 points au-dessus de 5.
+const VIE_REFERENCE := 60.0                # La vie d'un héros ordinaire au niveau 1...
+const VIE_REFERENCE_PAR_NIVEAU := 10.0 / 3.0   # ... et ce qu'elle gagne à chaque niveau (10 PV tous les 3 niveaux).
+const POIDS_DEFENSE := 3.0                 # Le poids d'un point de défense face à cette vie.
 const PM_PAR_ESPRIT := 2                   # PM max = 2 × Esprit.
 const COUT_SORT := 4                       # Un sort (attaque d'élément) coûte 4 PM.
 const SECONDES_PAR_PM := 6.0               # Hors combat : 1 PM regagné toutes les 6 secondes.
@@ -173,6 +183,17 @@ static func bonus_pv_pour(endurance: int) -> int:
 
 static func bonus_pv() -> int:
 	return bonus_pv_pour(valeur("endurance"))
+
+
+# La vie d'un héros ordinaire de ce niveau : la mesure des bonus et de la défense (voir la partie 4 en haut).
+static func vie_reference(n: int) -> float:
+	return VIE_REFERENCE + VIE_REFERENCE_PAR_NIVEAU * (maxi(1, n) - 1)
+
+
+# La part des dégâts reçue avec cette protection (1 = tout), pour quelqu'un de ce niveau.
+static func part_recue(protection: float, n: int) -> float:
+	var vie := vie_reference(n)                 # La vie de référence de son niveau.
+	return vie / (vie + POIDS_DEFENSE * maxf(0.0, protection))   # Plus il est protégé, moins il reçoit (jamais 0).
 
 
 # Les PM maximum : 2 × Esprit.

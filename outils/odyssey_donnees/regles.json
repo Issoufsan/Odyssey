@@ -1,0 +1,474 @@
+{
+  "sujets": [
+    {
+      "cle": "races",
+      "nom": "Races, familles et groupes",
+      "etat": "prévue",
+      "intro": "La RACE (les gens), la FAMILLE (les monstres) et le GROUPE sont trois cases séparées.",
+      "regles": [
+        {
+          "cle": "humains_avantage",
+          "nom": "Humains — Avantage",
+          "type": "texte",
+          "valeur": "+10 % d'XP",
+          "unite": "",
+          "min": null,
+          "max": null,
+          "aide": "Ce que les Humains gagnent en plus."
+        },
+        {
+          "cle": "humains_defaut",
+          "nom": "Humains — Défaut",
+          "type": "texte",
+          "valeur": "aucun élément renforcé",
+          "unite": "",
+          "min": null,
+          "max": null,
+          "aide": "Le point faible des Humains."
+        },
+        {
+          "cle": "elfes_avantage",
+          "nom": "Elfes — Avantage",
+          "type": "texte",
+          "valeur": "sorts plus forts",
+          "unite": "",
+          "min": null,
+          "max": null,
+          "aide": "Ce que les Elfes font mieux que les autres."
+        },
+        {
+          "cle": "elfes_defaut",
+          "nom": "Elfes — Défaut",
+          "type": "texte",
+          "valeur": "craignent le Feu",
+          "unite": "",
+          "min": null,
+          "max": null,
+          "aide": "Ce qui blesse davantage les Elfes."
+        },
+        {
+          "cle": "gobelins_avantage",
+          "nom": "Gobelins — Avantage",
+          "type": "texte",
+          "valeur": "rapides, plus forts en groupe",
+          "unite": "",
+          "min": null,
+          "max": null,
+          "aide": "La force des Gobelins en combat."
+        },
+        {
+          "cle": "gobelins_defaut",
+          "nom": "Gobelins — Défaut",
+          "type": "texte",
+          "valeur": "moins de vie",
+          "unite": "",
+          "min": null,
+          "max": null,
+          "aide": "La faiblesse des Gobelins."
+        },
+        {
+          "cle": "nains_avantage",
+          "nom": "Nains (forgerons et mineurs des montagnes) — Avantage",
+          "type": "texte",
+          "valeur": "plus de défense",
+          "unite": "",
+          "min": null,
+          "max": null,
+          "aide": "La solidité des Nains."
+        },
+        {
+          "cle": "nains_defaut",
+          "nom": "Nains (forgerons et mineurs des montagnes) — Défaut",
+          "type": "texte",
+          "valeur": "plus lents",
+          "unite": "",
+          "min": null,
+          "max": null,
+          "aide": "La lenteur des Nains."
+        },
+        {
+          "cle": "betes_avantage",
+          "nom": "Bêtes (plus tard) — Avantage",
+          "type": "texte",
+          "valeur": "frappent plus fort",
+          "unite": "",
+          "min": null,
+          "max": null,
+          "aide": "La puissance brute des Bêtes."
+        },
+        {
+          "cle": "betes_defaut",
+          "nom": "Bêtes (plus tard) — Défaut",
+          "type": "texte",
+          "valeur": "sorts plus faibles",
+          "unite": "",
+          "min": null,
+          "max": null,
+          "aide": "La faiblesse magique des Bêtes."
+        }
+      ]
+    },
+    {
+      "cle": "elements",
+      "nom": "Éléments",
+      "etat": "dans le jeu",
+      "intro": "Les 7 éléments et leurs multiplicateurs en combat : fort, normal ou faible.",
+      "regles": [
+        {
+          "cle": "fort",
+          "nom": "Multiplicateur fort",
+          "type": "nombre",
+          "valeur": 2.0,
+          "unite": "×",
+          "min": 1.1,
+          "max": 5.0,
+          "aide": "Dégâts multipliés quand l'attaque est forte contre la cible.",
+          "source": {
+            "fichier": "jeu/combat/elements.gd",
+            "const": "FORT"
+          }
+        },
+        {
+          "cle": "faible",
+          "nom": "Multiplicateur faible",
+          "type": "nombre",
+          "valeur": 0.5,
+          "unite": "×",
+          "min": 0.1,
+          "max": 0.9,
+          "aide": "Dégâts multipliés quand l'attaque est faible contre la cible.",
+          "source": {
+            "fichier": "jeu/combat/elements.gd",
+            "const": "FAIBLE"
+          }
+        },
+        {
+          "cle": "tableau_elements",
+          "nom": "Tableau attaquant × cible",
+          "type": "tableau",
+          "valeur": {
+            "Feu": { "Feu": 0.5, "Eau": 0.5, "Plante": 2, "Terre": 0.5, "Foudre": 1, "Lumière": 1, "Ombre": 1 },
+            "Eau": { "Feu": 2, "Eau": 0.5, "Plante": 0.5, "Terre": 2, "Foudre": 1, "Lumière": 1, "Ombre": 1 },
+            "Plante": { "Feu": 0.5, "Eau": 2, "Plante": 0.5, "Terre": 2, "Foudre": 1, "Lumière": 1, "Ombre": 1 },
+            "Terre": { "Feu": 2, "Eau": 1, "Plante": 0.5, "Terre": 1, "Foudre": 2, "Lumière": 1, "Ombre": 1 },
+            "Foudre": { "Feu": 1, "Eau": 2, "Plante": 1, "Terre": 0.5, "Foudre": 0.5, "Lumière": 1, "Ombre": 1 },
+            "Lumière": { "Feu": 1, "Eau": 1, "Plante": 1, "Terre": 1, "Foudre": 1, "Lumière": 0.5, "Ombre": 2 },
+            "Ombre": { "Feu": 1, "Eau": 1, "Plante": 1, "Terre": 1, "Foudre": 1, "Lumière": 2, "Ombre": 0.5 }
+          },
+          "unite": "",
+          "min": null,
+          "max": null,
+          "aide": "Clique sur une case pour changer entre ×2, ×1 et ×0,5.",
+          "source": {
+            "fichier": "jeu/combat/elements.gd",
+            "const": "FORT_CONTRE,FAIBLE_CONTRE"
+          }
+        }
+      ]
+    },
+    {
+      "cle": "xp",
+      "nom": "XP et niveaux",
+      "etat": "dans le jeu",
+      "intro": "Courbe d'expérience, points gagnés par niveau, magie et défaite.",
+      "regles": [
+        {
+          "cle": "niveau_max",
+          "nom": "Niveau maximum",
+          "type": "nombre",
+          "valeur": 30,
+          "unite": "niveaux",
+          "min": 1,
+          "max": 99,
+          "aide": "Le niveau le plus haut atteignable pour l'instant.",
+          "source": {
+            "fichier": "jeu/systemes/progression.gd",
+            "const": "NIVEAU_MAX"
+          }
+        },
+        {
+          "cle": "points_par_niveau",
+          "nom": "Points par niveau",
+          "type": "nombre",
+          "valeur": 3,
+          "unite": "points",
+          "min": 1,
+          "max": 10,
+          "aide": "Points de stats à répartir à chaque montée de niveau.",
+          "source": {
+            "fichier": "jeu/systemes/progression.gd",
+            "const": "POINTS_PAR_NIVEAU"
+          }
+        },
+        {
+          "cle": "stat_depart",
+          "nom": "Stat de départ",
+          "type": "nombre",
+          "valeur": 5,
+          "unite": "points",
+          "min": 1,
+          "max": 20,
+          "aide": "Valeur de chaque stat au niveau 1.",
+          "source": {
+            "fichier": "jeu/systemes/progression.gd",
+            "const": "STAT_DEPART"
+          }
+        },
+        {
+          "cle": "points_par_demi_coeur",
+          "nom": "Endurance pour +10 PV",
+          "type": "nombre",
+          "valeur": 3,
+          "unite": "points",
+          "min": 1,
+          "max": 10,
+          "aide": "Points d'Endurance à gagner pour avoir 10 PV de plus.",
+          "source": {
+            "fichier": "jeu/systemes/progression.gd",
+            "const": "POINTS_PAR_DEMI_COEUR"
+          }
+        },
+        {
+          "cle": "pm_par_esprit",
+          "nom": "PM par point d'Esprit",
+          "type": "nombre",
+          "valeur": 2,
+          "unite": "PM",
+          "min": 1,
+          "max": 10,
+          "aide": "PM maximum = ce nombre × Esprit.",
+          "source": {
+            "fichier": "jeu/systemes/progression.gd",
+            "const": "PM_PAR_ESPRIT"
+          }
+        },
+        {
+          "cle": "cout_sort",
+          "nom": "Coût d'un sort",
+          "type": "nombre",
+          "valeur": 4,
+          "unite": "PM",
+          "min": 0,
+          "max": 20,
+          "aide": "Nombre de PM dépensés pour lancer un sort.",
+          "source": {
+            "fichier": "jeu/systemes/progression.gd",
+            "const": "COUT_SORT"
+          }
+        },
+        {
+          "cle": "secondes_par_pm",
+          "nom": "Secondes par PM regagné",
+          "type": "nombre",
+          "valeur": 6.0,
+          "unite": "s",
+          "min": 0.5,
+          "max": 60,
+          "aide": "Temps hors combat pour regagner 1 PM.",
+          "source": {
+            "fichier": "jeu/systemes/progression.gd",
+            "const": "SECONDES_PAR_PM"
+          }
+        },
+        {
+          "cle": "part_perdue_defaite",
+          "nom": "Part des pièces perdue en défaite",
+          "type": "nombre",
+          "valeur": 0.1,
+          "unite": "part",
+          "min": 0,
+          "max": 1,
+          "aide": "Fraction des pièces perdue lors d'une défaite (0,1 = 10 %).",
+          "source": {
+            "fichier": "jeu/systemes/progression.gd",
+            "const": "PART_PERDUE_DEFAITE"
+          }
+        },
+        {
+          "cle": "facteur_xp",
+          "nom": "Facteur de la formule XP",
+          "type": "nombre",
+          "valeur": 5,
+          "unite": "× n × (n + 3)",
+          "min": 1,
+          "max": 20,
+          "aide": "XP pour passer du niveau n au niveau n + 1 = facteur × n × (n + 3)."
+        }
+      ]
+    },
+    {
+      "cle": "vie",
+      "nom": "Vie, défense et qualité",
+      "etat": "dans le jeu",
+      "intro": "La vie de référence règle à la fois la défense en combat et les bonus des objets.",
+      "regles": [
+        {
+          "cle": "vie_reference",
+          "nom": "Vie de référence (niveau 1)",
+          "type": "nombre",
+          "valeur": 60.0,
+          "unite": "PV",
+          "min": 10,
+          "max": 500,
+          "aide": "Vie d'un héros ordinaire au niveau 1.",
+          "source": {
+            "fichier": "jeu/systemes/progression.gd",
+            "const": "VIE_REFERENCE"
+          }
+        },
+        {
+          "cle": "vie_reference_par_niveau",
+          "nom": "Vie gagnée par niveau",
+          "type": "nombre",
+          "valeur": 3.3333,
+          "unite": "PV / niv",
+          "min": 0,
+          "max": 50,
+          "aide": "PV ajoutés à la vie de référence à chaque niveau (10 / 3 ≈ 3,33).",
+          "source": {
+            "fichier": "jeu/systemes/progression.gd",
+            "const": "VIE_REFERENCE_PAR_NIVEAU"
+          }
+        },
+        {
+          "cle": "poids_defense",
+          "nom": "Poids de la défense",
+          "type": "nombre",
+          "valeur": 3.0,
+          "unite": "× défense",
+          "min": 0.5,
+          "max": 20,
+          "aide": "Part reçue = vie / (vie + poids × défense).",
+          "source": {
+            "fichier": "jeu/systemes/progression.gd",
+            "const": "POIDS_DEFENSE"
+          }
+        },
+        {
+          "cle": "part_commune",
+          "nom": "Bonus qualité Commune",
+          "type": "nombre",
+          "valeur": 5,
+          "unite": "%",
+          "min": 1,
+          "max": 100,
+          "aide": "Part de la vie de référence donnée par un objet Commune."
+        },
+        {
+          "cle": "part_atypique",
+          "nom": "Bonus qualité Atypique",
+          "type": "nombre",
+          "valeur": 8,
+          "unite": "%",
+          "min": 1,
+          "max": 100,
+          "aide": "Part de la vie de référence donnée par un objet Atypique."
+        },
+        {
+          "cle": "part_rare",
+          "nom": "Bonus qualité Rare",
+          "type": "nombre",
+          "valeur": 11,
+          "unite": "%",
+          "min": 1,
+          "max": 100,
+          "aide": "Part de la vie de référence donnée par un objet Rare."
+        },
+        {
+          "cle": "part_epique",
+          "nom": "Bonus qualité Épique",
+          "type": "nombre",
+          "valeur": 15,
+          "unite": "%",
+          "min": 1,
+          "max": 100,
+          "aide": "Part de la vie de référence donnée par un objet Épique."
+        },
+        {
+          "cle": "mult_armure_corps",
+          "nom": "Armure du corps",
+          "type": "nombre",
+          "valeur": 1.5,
+          "unite": "×",
+          "min": 1,
+          "max": 5,
+          "aide": "Multiplicateur appliqué aux bonus d'une armure portée sur le corps."
+        }
+      ]
+    },
+    {
+      "cle": "combat",
+      "nom": "Combat",
+      "etat": "dans le jeu",
+      "intro": "Multiplicateurs des coups critiques et des ennemis sonnés.",
+      "regles": [
+        {
+          "cle": "multiplicateur_critique",
+          "nom": "Multiplicateur critique",
+          "type": "nombre",
+          "valeur": 1.5,
+          "unite": "×",
+          "min": 1,
+          "max": 5,
+          "aide": "Dégâts multipliés lors d'un coup critique.",
+          "source": {
+            "fichier": "jeu/combat/combat.gd",
+            "const": "MULTIPLICATEUR_CRITIQUE"
+          }
+        },
+        {
+          "cle": "multiplicateur_sonne",
+          "nom": "Multiplicateur sonné",
+          "type": "nombre",
+          "valeur": 1.5,
+          "unite": "×",
+          "min": 1,
+          "max": 5,
+          "aide": "Dégâts multipliés quand la garde d'un ennemi est brisée.",
+          "source": {
+            "fichier": "jeu/combat/combat.gd",
+            "const": "MULTIPLICATEUR_SONNE"
+          }
+        }
+      ]
+    },
+    {
+      "cle": "maitrise",
+      "nom": "Maîtrise des armes",
+      "etat": "prévue en v0.2",
+      "intro": "Trois rangs de maîtrise pour chaque arme, avec leurs effets en combat.",
+      "regles": [
+        {
+          "cle": "debutant",
+          "nom": "Débutant",
+          "type": "texte",
+          "valeur": "Attaques de base débloquées, toucher normal, pas de bonus critique.",
+          "unite": "",
+          "min": null,
+          "max": null,
+          "aide": "Effet du rang Débutant (attaques débloquées, toucher, critiques)."
+        },
+        {
+          "cle": "confirme",
+          "nom": "Confirmé",
+          "type": "texte",
+          "valeur": "Débloque une attaque avancée, toucher amélioré, petit bonus critique.",
+          "unite": "",
+          "min": null,
+          "max": null,
+          "aide": "Effet du rang Confirmé (attaques débloquées, toucher, critiques)."
+        },
+        {
+          "cle": "maitre",
+          "nom": "Maître",
+          "type": "texte",
+          "valeur": "Toutes les attaques débloquées, toucher élevé, bonus critique maximal.",
+          "unite": "",
+          "min": null,
+          "max": null,
+          "aide": "Effet du rang Maître (attaques débloquées, toucher, critiques)."
+        }
+      ]
+    }
+  ]
+}

@@ -68,9 +68,9 @@
       "emplacement": "arme",
       "description": "Un arc léger en bois simple, facile à tendre.",
       "bonus": {
-        "force": 2
+        "force": 3
       },
-      "qualite": "commun"
+      "qualite": "commune"
     }
   },
   {
@@ -86,7 +86,7 @@
       "emplacement": "arme",
       "description": "Un grand arc renforcé qui tire loin et fort.",
       "bonus": {
-        "force": 4
+        "force": 7
       },
       "qualite": "rare"
     }
@@ -104,7 +104,7 @@
       "emplacement": "",
       "description": "Une flèche de bois empennée, prête à être tirée.",
       "bonus": {},
-      "qualite": "commun"
+      "qualite": "commune"
     }
   },
   {
@@ -120,9 +120,9 @@
       "emplacement": "arme",
       "description": "Une lame solide en fer forgé, bien équilibrée.",
       "bonus": {
-        "force": 4
+        "force": 5
       },
-      "qualite": "commun"
+      "qualite": "atypique"
     }
   },
   {
@@ -138,7 +138,7 @@
       "emplacement": "tete",
       "description": "Un heaume de fer épais qui protège bien la tête.",
       "bonus": {
-        "defense": 4
+        "defense": 7
       },
       "qualite": "rare"
     }
@@ -156,7 +156,7 @@
       "emplacement": "corps",
       "description": "Un plastron en fer forgé, lourd mais très solide.",
       "bonus": {
-        "defense": 7
+        "defense": 10
       },
       "qualite": "rare"
     }

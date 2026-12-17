@@ -291,8 +291,64 @@
 		return String(val); // Convertit tout autre valeur en chaîne //
 	} // Fin de formaterValeur //
 
+	// Retourne un sujet de règles par sa clé //
+	function trouverSujetRegle(sourceRegles, cleSujet) { // Cherche dans la liste des sujets //
+		var sujets = (sourceRegles && Array.isArray(sourceRegles.sujets)) ? sourceRegles.sujets : []; // Liste des sujets //
+		return trouverParCle(sujets, cleSujet); // Retourne le sujet ou null //
+	} // Fin de trouverSujetRegle //
+
+	// Retourne une règle précise dans un sujet //
+	function trouverRegle(sourceRegles, cleSujet, cleRegle) { // Cherche la règle par sujet et clé //
+		var sujet = trouverSujetRegle(sourceRegles, cleSujet); // Cherche le sujet //
+		var regles = (sujet && Array.isArray(sujet.regles)) ? sujet.regles : []; // Liste des règles du sujet //
+		return trouverParCle(regles, cleRegle); // Retourne la règle ou null //
+	} // Fin de trouverRegle //
+
+	// Lit une règle numérique avec une valeur de repli //
+	function lireRegleNombre(sourceRegles, cleSujet, cleRegle, defaut) { // Garantit un nombre valide //
+		var regle = trouverRegle(sourceRegles, cleSujet, cleRegle); // Cherche la règle //
+		if (regle && regle.valeur !== null && regle.valeur !== undefined && !isNaN(Number(regle.valeur))) { // Vérifie le nombre //
+			return Number(regle.valeur); // Retourne la valeur numérique //
+		} // Fin de la vérification //
+		return defaut; // Valeur par défaut si absente //
+	} // Fin de lireRegleNombre //
+
+	// Calcule la vie de référence au niveau n selon la règle Vie, défense et qualité //
+	function vieReferenceNiveau(sourceRegles, niveau) { // Formule : VIE_REFERENCE + VIE_REFERENCE_PAR_NIVEAU * (n - 1) //
+		var vie1 = lireRegleNombre(sourceRegles, "vie", "vie_reference", 60); // Vie de référence au niveau 1 //
+		var parNiv = lireRegleNombre(sourceRegles, "vie", "vie_reference_par_niveau", 10 / 3); // Gain par niveau //
+		var n = Math.max(1, Number(niveau || 1)); // Niveau borné à 1 minimum //
+		return vie1 + parNiv * (n - 1); // Retourne la vie de référence //
+	} // Fin de vieReferenceNiveau //
+
+	// Retourne la part de vie (en fraction, ex. 0.05) pour une qualité donnée //
+	function partQualiteRegle(sourceRegles, cleQ) { // Lit les pourcentages depuis les règles //
+		var correspondance = { commune: ["part_commune", 5], atypique: ["part_atypique", 8], rare: ["part_rare", 11], epique: ["part_epique", 15] }; // Défauts officiels //
+		var info = correspondance[cleQ] || correspondance.commune; // Prend Commune par défaut //
+		return lireRegleNombre(sourceRegles, "vie", info[0], info[1]) / 100; // Convertit en fraction //
+	} // Fin de partQualiteRegle //
+
+	// Recalcule les bonus déjà > 0 d'un objet selon sa qualité, son niveau et son emplacement //
+	function recalculerBonusObjet(obj, sourceRegles) { // Suit la règle : arrondi(vie(niveau) * part * (1,5 si corps)) //
+		if (!obj || !objetAQualite(obj)) { return; } // Ignore les objets non équipables //
+		var niv = Math.max(1, Math.min(30, Math.round(Number(obj.niveau || 1)))); // Niveau borné de 1 à 30 //
+		var vie = vieReferenceNiveau(sourceRegles, niv); // Vie de référence de ce niveau //
+		var part = partQualiteRegle(sourceRegles, qualiteObjet(obj)); // Part de la qualité //
+		var multCorps = (obj.emplacement === "corps") ? lireRegleNombre(sourceRegles, "vie", "mult_armure_corps", 1.5) : 1; // Fois 1,5 si armure du corps //
+		var valeur = Math.max(1, Math.round(vie * part * multCorps)); // Arrondi à l'entier le plus proche, au moins 1 //
+		if (!obj.bonus || typeof obj.bonus !== "object") { // Initialise les bonus si absents //
+			obj.bonus = {}; // Crée l'objet bonus //
+		} // Fin de l'initialisation //
+		for (var ib = 0; ib < BONUS_OBJET.length; ib++) { // Parcourt les 5 bonus //
+			var cleB = BONUS_OBJET[ib].cle; // Clé du bonus //
+			if (Number(obj.bonus[cleB] || 0) > 0) { // Recalcule uniquement les bonus déjà supérieurs à 0 //
+				obj.bonus[cleB] = valeur; // Applique le nouveau bonus //
+			} // Fin du test > 0 //
+		} // Fin de la boucle sur les bonus //
+	} // Fin de recalculerBonusObjet //
+
 	// Calcule les dégâts d'une attaque entre deux personnages selon la formule officielle //
-	function calculerDegats(attaquant, defenseur, attaque, elements) { // Retourne un objet avec les dégâts et le nombre de coups //
+	function calculerDegats(attaquant, defenseur, attaque, elements, regles) { // Retourne un objet avec les dégâts et le nombre de coups //
 		var elemAtt = attaque.element || "Neutre"; // Utilise Neutre si l'élément de l'attaque est vide //
 		var estNeutre = (elemAtt === "Neutre"); // Détermine si l'attaque utilise la Force ou l'Esprit //
 		if (attaque.puissance === null || attaque.puissance === undefined) { // Vérifie que la puissance est renseignée //
@@ -308,7 +364,11 @@
 		if (statDef === null || statDef === undefined) { // Vérifie que la stat défensive existe //
 			return { erreur: "il manque " + nomDef }; // Signale le chiffre manquant //
 		} // Fin de la vérification défensive //
-		var base = Number(attaque.puissance) + Number(statOff) - Number(statDef) * 0.5; // Calcule les dégâts de base avant élément //
+		var brut = Number(attaque.puissance) + Number(statOff); // Dégâts bruts avant défense de la cible //
+		var vieCible = vieReferenceNiveau(regles, defenseur.niveau || 1); // Vie de référence du niveau de la cible //
+		var poidsDef = lireRegleNombre(regles, "vie", "poids_defense", 3); // Poids de la défense //
+		var partRecue = vieCible / (vieCible + poidsDef * Math.max(0, Number(statDef))); // Part reçue comme Progression.part_recue //
+		var base = brut * partRecue; // Dégâts après défense avant élément //
 		var mult = 1; // Initialise le multiplicateur élémentaire à 1 //
 		var elemDef = defenseur.element || "Neutre"; // Récupère l'élément du défenseur //
 		var infoElem = trouverParCle(elements, elemAtt) || null; // Cherche par nom si pas de clé //
@@ -450,6 +510,20 @@
 				} else { // Sinon supprime une éventuelle remarque //
 					delete cible.remarques[cleSuggestion(op.genre, op.cle)]; // Retire la clé //
 				} // Fin du test de texte //
+			} else if (op.type === "regle" && op.sujet && op.cle) { // Cas d'une modification de règle //
+				var rCible = trouverRegle(cible.regles, op.sujet, op.cle); // Cherche la règle ciblée //
+				if (rCible) { // Vérifie qu'elle existe //
+					if (Array.isArray(op.cases) && rCible.type === "tableau") { // Cas d'un tableau modifié case par case //
+						if (!rCible.valeur || typeof rCible.valeur !== "object") { rCible.valeur = {}; } // Initialise si absent //
+						for (var ic = 0; ic < op.cases.length; ic++) { // Parcourt chaque case modifiée //
+							var cMod = op.cases[ic]; // Case courante //
+							if (!rCible.valeur[cMod.attaquant]) { rCible.valeur[cMod.attaquant] = {}; } // Initialise la ligne //
+							rCible.valeur[cMod.attaquant][cMod.cible] = cMod.apres; // Applique le multiplicateur //
+						} // Fin de la boucle sur les cases //
+					} else { // Cas d'une règle simple //
+						rCible.valeur = copierProfond(op.apres); // Applique la nouvelle valeur //
+					} // Fin du test tableau / simple //
+				} // Fin du test d'existence //
 			} // Fin de l'aiguillage par type //
 		} // Fin de la boucle sur les opérations //
 	} // Fin de appliquerOps //
@@ -459,7 +533,10 @@
 		var liste = []; // Prépare le tableau des changements //
 		var champsPerso = [ // Champs simples surveillés sur chaque personnage //
 			{ cle: "nom", label: "Nom" }, // Nom du personnage //
-			{ cle: "groupe", label: "Groupe" }, // Groupe du personnage //
+			{ cle: "groupe", label: "Type" }, // Groupe de filtre du personnage //
+			{ cle: "race", label: "Race" }, // Race du personnage //
+			{ cle: "famille", label: "Famille" }, // Famille de monstre //
+			{ cle: "clan", label: "Groupe" }, // Groupe ou clan du personnage //
 			{ cle: "histoire", label: "Histoire" }, // Histoire du personnage //
 			{ cle: "element", label: "Élément" }, // Élément du personnage //
 			{ cle: "pv", label: "Vie" }, // Points de vie //
@@ -496,8 +573,13 @@
 			var nomAffiche = pAct.nom || pBase.nom || pAct.cle; // Nom utilisé dans le libellé du changement //
 			for (var c = 0; c < champsPerso.length; c++) { // Parcourt chaque champ surveillé //
 				var ch = champsPerso[c]; // Descripteur du champ courant //
-				var vBase = pBase[ch.cle] === undefined ? null : pBase[ch.cle]; // Normalise la valeur de base //
-				var vAct = pAct[ch.cle] === undefined ? null : pAct[ch.cle]; // Normalise la valeur actuelle //
+				var estClassif = (ch.cle === "race" || ch.cle === "famille" || ch.cle === "clan"); // Teste si c'est une case texte/liste de classement //
+				var vBase = pBase[ch.cle] === undefined ? (estClassif ? "" : null) : pBase[ch.cle]; // Normalise la valeur de base //
+				var vAct = pAct[ch.cle] === undefined ? (estClassif ? "" : null) : pAct[ch.cle]; // Normalise la valeur actuelle //
+				if (estClassif) { // Uniformise null et chaîne vide pour éviter de faux écarts //
+					vBase = vBase === null ? "" : vBase; // Chaîne vide si null //
+					vAct = vAct === null ? "" : vAct; // Chaîne vide si null //
+				} // Fin de la normalisation //
 				if (vBase !== vAct) { // Vérifie si la valeur a changé par rapport à la base //
 					var txtAv = ch.cle === "groupe" ? libelleGroupe(vBase) : formaterValeur(vBase); // Formate la valeur avant //
 					var txtAp = ch.cle === "groupe" ? libelleGroupe(vAct) : formaterValeur(vAct); // Formate la valeur après //
@@ -641,7 +723,8 @@
 				{ cle: "icone", label: "Image", defaut: "" }, // Nom de l'icône //
 				{ cle: "soin", label: "Soin (PV)", defaut: 0 }, // Points de vie rendus //
 				{ cle: "emplacement", label: "Emplacement", defaut: "" }, // Emplacement d'équipement //
-				{ cle: "qualite", label: "Qualité", defaut: "commune" } // Qualité de l'objet //
+				{ cle: "qualite", label: "Qualité", defaut: "commune" }, // Qualité de l'objet //
+				{ cle: "niveau", label: "Niveau", defaut: 1 } // Niveau de l'objet //
 			]; // Fin de la liste des champs d'objet //
 
 			for (var o = 0; o < etat.objets.length; o++) { // Parcourt chaque objet actuel //
@@ -811,6 +894,7 @@
 			if (genreRem === "personnage") { cibleRem = trouverParCle(etat.personnages, cleRem); } // Cherche dans les personnages //
 			else if (genreRem === "attaque") { cibleRem = trouverParCle(etat.attaques, cleRem); } // Cherche dans les attaques //
 			else if (genreRem === "objet") { cibleRem = trouverParCle(etat.objets, cleRem); } // Cherche dans les objets //
+			else if (genreRem === "regle" && etat.regles && Array.isArray(etat.regles.sujets)) { cibleRem = trouverParCle(etat.regles.sujets, cleRem); } // Cherche dans les sujets de règles //
 			if (cibleRem && cibleRem.nom) { nomRem = cibleRem.nom; } // Utilise le nom lisible //
 			liste.push({ // Ajoute l'opération remarque à la liste //
 				op: { // Objet simple destiné au JSON //
@@ -836,6 +920,81 @@
 			}); // Fin de l'ajout //
 		} // Fin de la boucle sur les remarques //
 
+		if (base.regles && Array.isArray(base.regles.sujets) && etat.regles && Array.isArray(etat.regles.sujets)) { // Compare les règles du jeu //
+			for (var sr = 0; sr < etat.regles.sujets.length; sr++) { // Parcourt chaque sujet de règles //
+				var sujetAct = etat.regles.sujets[sr]; // Sujet actuel //
+				var sujetBase = trouverSujetRegle(base.regles, sujetAct.cle); // Sujet d'origine //
+				if (!sujetBase || !Array.isArray(sujetAct.regles)) { continue; } // Ignore si absent //
+				for (var rr = 0; rr < sujetAct.regles.length; rr++) { // Parcourt chaque règle du sujet //
+					var rAct = sujetAct.regles[rr]; // Règle actuelle //
+					var rBase = trouverParCle(sujetBase.regles, rAct.cle); // Règle d'origine //
+					if (!rBase) { continue; } // Ignore si introuvable //
+					var jsonAv = JSON.stringify(rBase.valeur); // Empreinte avant //
+					var jsonAp = JSON.stringify(rAct.valeur); // Empreinte après //
+					if (jsonAv !== jsonAp) { // Vérifie si la règle a changé //
+						if (rAct.type === "tableau") { // Détaille chaque case changée pour le tableau des éléments //
+							var elemsOrdre = ["Feu", "Eau", "Plante", "Terre", "Foudre", "Lumière", "Ombre"]; // Ordre des éléments //
+							var casesMod = []; // Liste des cases modifiées //
+							var libellesCases = []; // Textes lisibles par case //
+							var formaterMult = function (v) { return "×" + String(Number(v)).replace(".", ","); }; // Formate un multiplicateur //
+							for (var ia2 = 0; ia2 < elemsOrdre.length; ia2++) { // Parcourt les attaquants //
+								var attN = elemsOrdre[ia2]; // Élément attaquant //
+								for (var jc2 = 0; jc2 < elemsOrdre.length; jc2++) { // Parcourt les cibles //
+									var cibN = elemsOrdre[jc2]; // Élément cible //
+									var vAvC = (rBase.valeur && rBase.valeur[attN] && rBase.valeur[attN][cibN] !== undefined) ? Number(rBase.valeur[attN][cibN]) : 1; // Valeur avant //
+									var vApC = (rAct.valeur && rAct.valeur[attN] && rAct.valeur[attN][cibN] !== undefined) ? Number(rAct.valeur[attN][cibN]) : 1; // Valeur après //
+									if (vAvC !== vApC) { // Garde uniquement les cases modifiées //
+										casesMod.push({ attaquant: attN, cible: cibN, avant: vAvC, apres: vApC }); // Enregistre la case //
+										libellesCases.push(attN + " contre " + cibN + " : " + formaterMult(vAvC) + " → " + formaterMult(vApC)); // Libellé de la case //
+									} // Fin du test de changement //
+								} // Fin de la boucle cible //
+							} // Fin de la boucle attaquant //
+							if (casesMod.length > 0) { // Ajoute l'opération si au moins une case a changé //
+								liste.push({ // Ajoute l'opération tableau à la liste //
+									op: { // Objet simple destiné au JSON //
+										type: "regle", // Type modification de règle //
+										sujet: sujetAct.cle, // Clé du sujet //
+										cle: rAct.cle, // Clé de la règle //
+										cases: casesMod, // Uniquement les cases changées //
+										dit: libellesCases.join(" ; ") // Chaque case changée lisiblement //
+									}, // Fin de l'objet op //
+									annuler: (function (regleRef, valOrig) { // Capture la règle et son ancienne valeur //
+										return function () { // Fonction exécutée au clic sur Annuler //
+											regleRef.valeur = copierProfond(valOrig); // Restaure la valeur d'origine //
+										}; // Fin de l'annulation //
+									})(rAct, rBase.valeur) // Passe les arguments capturés //
+								}); // Fin de l'ajout //
+							} // Fin du test casesMod //
+						} else { // Cas d'une règle simple (nombre ou texte) //
+							var formaterPourDit = function (val) { // Formate en % pour la part perdue en défaite //
+								if (rAct.cle === "part_perdue_defaite") { // Affiche en pourcentage lisible //
+									return String(Math.round(Number(val) * 10000) / 100).replace(".", ",") + " %"; // Ex. 10 % //
+								} // Fin du cas pourcentage //
+								return formaterValeur(val); // Format standard //
+							}; // Fin de formaterPourDit //
+							var txtAvR = formaterPourDit(rBase.valeur); // Texte avant //
+							var txtApR = formaterPourDit(rAct.valeur); // Texte après //
+							liste.push({ // Ajoute l'opération regle à la liste //
+								op: { // Objet simple destiné au JSON //
+									type: "regle", // Type modification de règle //
+									sujet: sujetAct.cle, // Clé du sujet //
+									cle: rAct.cle, // Clé de la règle //
+									avant: copierProfond(rBase.valeur), // Valeur avant //
+									apres: copierProfond(rAct.valeur), // Valeur après //
+									dit: "Règle « " + rAct.nom + " » : " + txtAvR + " → " + txtApR // Phrase lisible //
+								}, // Fin de l'objet op //
+								annuler: (function (regleRef, valOrig) { // Capture la règle et son ancienne valeur //
+									return function () { // Fonction exécutée au clic sur Annuler //
+										regleRef.valeur = copierProfond(valOrig); // Restaure la valeur d'origine //
+									}; // Fin de l'annulation //
+								})(rAct, rBase.valeur) // Passe les arguments capturés //
+							}); // Fin de l'ajout //
+						} // Fin du test tableau / simple //
+					} // Fin de la comparaison //
+				} // Fin de la boucle sur les règles //
+			} // Fin de la boucle sur les sujets //
+		} // Fin de la gestion des règles //
+
 		return liste; // Retourne la liste complète des changements actifs //
 	} // Fin de calculerChangements //
 
@@ -855,6 +1014,7 @@
 		var opts = options || {}; // Options par défaut si absentes //
 		var cleBrouillon = opts.cleBrouillon || "odyssey_atelier_brouillon"; // Clé utilisée dans localStorage //
 		var aObjets = Array.isArray(donnees.objets); // Indique si la section Objets est active dans les données //
+		var aRegles = !!(donnees.regles && Array.isArray(donnees.regles.sujets)); // Indique si la section Règles est active //
 
 		var source = copierProfond(donnees); // Conserve les données brutes d'origine intactes //
 		if (!source.reponsesSuggestions || typeof source.reponsesSuggestions !== "object") { // Initialise les réponses aux suggestions //
@@ -898,6 +1058,7 @@
 		var ui = { // Regroupe les choix visuels en cours //
 			vue: "cartes", // Sous-onglet actif : "cartes", "arene" ou "objets" //
 			filtre: "jouable", // Onglet de groupe actif au démarrage //
+			triCartes: "role", // Mode de rangement des cartes : "role", "race", "famille" ou "clan" //
 			recherche: "", // Texte tapé dans la barre de recherche //
 			persoCle: null, // Clé du personnage actuellement sélectionné //
 			adversaireCle: null, // Clé de l'adversaire sélectionné dans l'arène //
@@ -919,7 +1080,8 @@
 			confirmToutAnnuler: false, // Indique le premier appui sur Tout annuler //
 			timerToutAnnuler: null, // Identifiant du minuteur de 5 secondes //
 			sugOuverte: {}, // Mémorise les suggestions dont la zone de commentaire est ouverte //
-			remarqueOuverte: {} // Mémorise les zones de remarque ouvertes par genre:cle //
+			remarqueOuverte: {}, // Mémorise les zones de remarque ouvertes par genre:cle //
+			sujetRegleCle: (etat.regles && Array.isArray(etat.regles.sujets) && etat.regles.sujets.length > 0) ? etat.regles.sujets[0].cle : null // Sujet actif dans Règles //
 		}; // Fin de l'objet ui //
 
 		// Vérifie si un objet a au moins un changement en attente chez Claude //
@@ -1328,6 +1490,9 @@
 			if (aObjets) { // Ajoute la partie Objets seulement si D.atelier.objets est présent //
 				onglets.push({ cle: "objets", label: "Objets" }); // Troisième onglet pour les objets //
 			} // Fin de la condition sur les objets //
+			if (aRegles) { // Ajoute la partie Règles après Objets si les règles sont présentes //
+				onglets.push({ cle: "regles", label: "Règles" }); // Quatrième onglet pour les règles du jeu //
+			} // Fin de la condition sur les règles //
 			var boutons = []; // Liste des boutons à insérer //
 			for (var i = 0; i < onglets.length; i++) { // Parcourt les onglets disponibles //
 				(function (ong) { // Capture l'onglet courant //
@@ -1341,9 +1506,10 @@
 							return; // Sort de l'écouteur //
 						} // Fin de la vérification //
 						var etaitObjets = (ui.vue === "objets"); // Mémorise si on quitte l'onglet Objets //
+						var etaitRegles = (ui.vue === "regles"); // Mémorise si on quitte l'onglet Règles //
 						ui.vue = ong.cle; // Change la vue active en gardant le même état //
 						majOnglets(); // Met à jour l'état visuel des onglets //
-						if (etaitObjets !== (ui.vue === "objets")) { // Recrée la barre d'outils si on passe vers ou depuis Objets //
+						if (etaitObjets !== (ui.vue === "objets") || etaitRegles !== (ui.vue === "regles")) { // Met à jour la barre d'outils selon la vue //
 							majOutils(true); // Adapte les filtres et le bouton de création //
 						} // Fin de la mise à jour d'outils //
 						dessinerContenu(); // Affiche la nouvelle vue avec l'état partagé //
@@ -1501,6 +1667,12 @@
 
 		// Met à jour la barre d'outils supérieure (filtres et bouton Nouveau personnage ou Nouvel objet) //
 		function majOutils(recreerRecherche) { // Construit ou met à jour les filtres en haut //
+			if (ui.vue === "regles" && aRegles) { // Masque la barre de filtres dans la vue Règles //
+				zoneOutils.style.display = "none"; // Cache le bandeau d'outils //
+				zoneOutils.replaceChildren(); // Vide son contenu //
+				return; // Sort de la fonction //
+			} // Fin du cas Règles //
+			zoneOutils.style.display = ""; // Réaffiche le bandeau d'outils pour les autres vues //
 			if (ui.vue === "objets" && aObjets) { // Cas de la vue Objets //
 				var cats = categoriesObjets(); // Récupère toutes les catégories et leurs compteurs //
 				if (!recreerRecherche && zoneOutils.querySelector("[data-cat-objet]")) { // Met à jour les boutons sans casser le focus de recherche //
@@ -1642,6 +1814,9 @@
 					cle: cle, // Identifiant unique //
 					nom: "Nouveau personnage", // Nom par défaut modifiable //
 					groupe: ui.filtre, // Groupe correspondant à l'onglet actif //
+					race: "", // Race vide au départ //
+					famille: "", // Famille vide au départ //
+					clan: "", // Groupe (clan) vide au départ //
 					role: null, // Rôle non défini //
 					histoire: "", // Histoire vide //
 					niveau: null, // Niveau non défini //
@@ -1763,7 +1938,7 @@
 
 			var grpGroupe = creerEl("div", "at-groupe-champ"); // Groupe du menu Groupe //
 			var idGroupe = "at-groupe-" + ui.vue + "-" + perso.cle; // Identifiant unique pour le label //
-			var lblGroupe = creerEl("label", "at-label", "Groupe"); // Libellé du menu Groupe //
+			var lblGroupe = creerEl("label", "at-label", "Type"); // Libellé du menu Type (jouable, monstre, non jouable) //
 			lblGroupe.setAttribute("for", idGroupe); // Lie le label au menu //
 			var selGroupe = creerEl("select", "at-select"); // Liste déroulante des groupes //
 			selGroupe.id = idGroupe; // Assigne l'identifiant //
@@ -1794,6 +1969,84 @@
 			grilleChamps.appendChild(grpGroupe); // Ajoute le groupe à la grille //
 
 			fiche.appendChild(grilleChamps); // Ajoute la grille Nom / Élément / Groupe à la fiche //
+
+			var grilleClassif = creerEl("div", "at-grille-champs-3"); // Ligne de 3 champs : Race, Famille et Groupe //
+
+			// Liste les races définies dans regles.json (sujet "races") sans les précisions entre parenthèses //
+			var racesDispos = []; // Tableau des noms de races //
+			var sujetRaces = trouverSujetRegle(etat.regles, "races"); // Cherche le sujet des races //
+			if (sujetRaces && Array.isArray(sujetRaces.regles)) { // Parcourt les règles du sujet //
+				for (var ir0 = 0; ir0 < sujetRaces.regles.length; ir0++) { // Parcourt chaque règle de race //
+					var nomR0 = String(sujetRaces.regles[ir0].nom || "").split(" — ")[0].replace(/\s*\([^)]*\)\s*/g, "").trim(); // Extrait le nom court //
+					if (nomR0 && racesDispos.indexOf(nomR0) === -1) { racesDispos.push(nomR0); } // Ajoute sans doublon //
+				} // Fin de la boucle sur les règles //
+			} // Fin du test sujetRaces //
+			if (racesDispos.length === 0) { racesDispos = ["Humains", "Elfes", "Gobelins", "Nains", "Bêtes"]; } // Valeurs de secours //
+
+			var grpRace = creerEl("div", "at-groupe-champ"); // Conteneur du champ Race //
+			var idRace = "at-race-" + ui.vue + "-" + perso.cle; // Identifiant unique //
+			var lblRace = creerEl("label", "at-label", "Race"); // Libellé Race //
+			lblRace.setAttribute("for", idRace); // Lie le label au menu //
+			var selRace = creerEl("select", "at-select"); // Liste déroulante des races //
+			selRace.id = idRace; // Assigne l'identifiant //
+			var optRaceVide = creerEl("option", "", ""); // Option vide //
+			optRaceVide.value = ""; // Valeur vide //
+			selRace.appendChild(optRaceVide); // Ajoute l'option vide //
+			for (var ir1 = 0; ir1 < racesDispos.length; ir1++) { // Parcourt les races de regles.json //
+				var optR = creerEl("option", "", racesDispos[ir1]); // Option de race //
+				optR.value = racesDispos[ir1]; // Assigne la valeur //
+				selRace.appendChild(optR); // Ajoute au menu //
+			} // Fin de la boucle //
+			var optInconnu = creerEl("option", "", "Inconnu"); // Option Inconnu (ex. Sept) //
+			optInconnu.value = "Inconnu"; // Valeur Inconnu //
+			selRace.appendChild(optInconnu); // Ajoute l'option Inconnu //
+			selRace.value = perso.race || ""; // Sélectionne la race actuelle //
+			selRace.addEventListener("change", function () { // Enregistre le changement de race //
+				perso.race = selRace.value; // Met à jour la race //
+				majBarreBas(); // Met à jour la barre des changements //
+			}); // Fin de l'écouteur //
+			grpRace.appendChild(lblRace); // Ajoute le label //
+			grpRace.appendChild(selRace); // Ajoute le menu //
+			grilleClassif.appendChild(grpRace); // Ajoute à la ligne //
+
+			// Crée un champ texte avec propositions déjà utilisées (Famille ou Groupe) //
+			var ajouterChampPropose = function (cleChamp, titreChamp) { // Fabrique Famille ou Groupe //
+				var grpC = creerEl("div", "at-groupe-champ"); // Conteneur du champ //
+				var idC = "at-" + cleChamp + "-" + ui.vue + "-" + perso.cle; // Identifiant unique //
+				var idList = idC + "-list"; // Identifiant de la liste de propositions //
+				var lblC = creerEl("label", "at-label", titreChamp); // Libellé //
+				lblC.setAttribute("for", idC); // Lie au champ //
+				var inpC = creerEl("input", "at-champ"); // Champ texte //
+				inpC.id = idC; // Assigne l'identifiant //
+				inpC.type = "text"; // Type texte //
+				inpC.setAttribute("list", idList); // Lie aux propositions existantes //
+				inpC.value = perso[cleChamp] || ""; // Valeur actuelle //
+				var dlC = creerEl("datalist", ""); // Liste des propositions déjà utilisées //
+				dlC.id = idList; // Assigne l'identifiant de datalist //
+				var vus = []; // Évite les doublons //
+				for (var ip = 0; ip < etat.personnages.length; ip++) { // Parcourt tous les personnages //
+					var valP = String(etat.personnages[ip][cleChamp] || "").trim(); // Lit la valeur //
+					if (valP && vus.indexOf(valP) === -1) { vus.push(valP); } // Mémorise si non vide et unique //
+				} // Fin de la boucle //
+				vus.sort(function (a, b) { return a.localeCompare(b, "fr"); }); // Trie par ordre alphabétique //
+				for (var iv = 0; iv < vus.length; iv++) { // Remplit la datalist //
+					var optD = creerEl("option", "", ""); // Option de suggestion //
+					optD.value = vus[iv]; // Valeur proposée //
+					dlC.appendChild(optD); // Ajoute à la datalist //
+				} // Fin de la boucle //
+				inpC.addEventListener("input", function () { // Enregistre pendant la frappe //
+					perso[cleChamp] = inpC.value; // Met à jour le champ //
+					majBarreBas(); // Met à jour la barre des changements //
+				}); // Fin de l'écouteur //
+				grpC.appendChild(lblC); // Ajoute le label //
+				grpC.appendChild(inpC); // Ajoute le champ //
+				grpC.appendChild(dlC); // Ajoute la datalist //
+				grilleClassif.appendChild(grpC); // Ajoute à la ligne //
+			}; // Fin de ajouterChampPropose //
+
+			ajouterChampPropose("famille", "Famille"); // Champ Famille avec propositions //
+			ajouterChampPropose("clan", "Groupe"); // Champ Groupe (clan) avec propositions //
+			fiche.appendChild(grilleClassif); // Insère la ligne Race / Famille / Groupe dans la fiche //
 
 			var grpHist = creerEl("div", "at-groupe-champ"); // Groupe de la zone Histoire //
 			var idHist = "at-hist-" + ui.vue + "-" + perso.cle; // Identifiant unique pour le label //
@@ -2142,7 +2395,8 @@
 				{ cle: "icone", label: "Image", defaut: "" }, // Nom de l'icône //
 				{ cle: "soin", label: "Soin (PV)", defaut: 0 }, // Points de vie rendus //
 				{ cle: "emplacement", label: "Emplacement", defaut: "" }, // Emplacement d'équipement //
-				{ cle: "qualite", label: "Qualité", defaut: "commune" } // Qualité de l'objet //
+				{ cle: "qualite", label: "Qualité", defaut: "commune" }, // Qualité de l'objet //
+				{ cle: "niveau", label: "Niveau", defaut: 1 } // Niveau de l'objet //
 			]; // Fin de la liste des champs d'objet //
 
 			for (var o = 0; o < etat.objets.length; o++) { // Parcourt chaque objet actuel //
@@ -2282,94 +2536,150 @@
 				observerGrilleB = null; // Réinitialise la référence //
 			} // Fin du nettoyage //
 
-			var liste = personnagesFiltres(); // Récupère les personnages filtrés //
-			var grille = creerEl("div", "at-grille-b"); // Grille responsive des cartes //
+			var barreTri = creerEl("div", "at-tri-cartes"); // Barre de choix du classement des cartes //
+			barreTri.appendChild(creerEl("span", "at-label", "Ranger par :")); // Libellé du choix //
+			var modesTri = [ // Modes de rangement disponibles //
+				{ cle: "role", label: "Rôle" }, // Affichage par défaut //
+				{ cle: "race", label: "Race" }, // Regroupement par race //
+				{ cle: "famille", label: "Famille" }, // Regroupement par famille de monstre //
+				{ cle: "clan", label: "Groupe" } // Regroupement par groupe/clan //
+			]; // Fin des modes de tri //
+			for (var mt = 0; mt < modesTri.length; mt++) { // Construit les 4 boutons de tri //
+				(function (mode) { // Capture le mode courant //
+					var btnTri = creerEl("button", "at-btn" + (ui.triCartes === mode.cle ? " at-actif" : ""), mode.label); // Bouton de tri //
+					btnTri.type = "button"; // Type bouton standard //
+					btnTri.addEventListener("click", function () { // Change le mode de rangement //
+						ui.triCartes = mode.cle; // Mémorise le choix //
+						dessinerCartes(); // Redessine la vue cartes //
+					}); // Fin du clic //
+					barreTri.appendChild(btnTri); // Ajoute le bouton à la barre //
+				})(modesTri[mt]); // Passe le mode courant //
+			} // Fin de la boucle des modes //
 
+			var liste = personnagesFiltres(); // Récupère les personnages filtrés //
 			if (liste.length === 0) { // Cas où aucun personnage ne correspond //
-				zoneContenu.replaceChildren(creerEl("p", "at-doux", "Aucun personnage trouvé.")); // Message simple //
+				zoneContenu.replaceChildren(barreTri, creerEl("p", "at-doux", "Aucun personnage trouvé.")); // Message simple //
 				return; // Arrête le rendu //
 			} // Fin de la vérification //
 
 			var carteSelectionneeEl = null; // Référence vers la carte ouverte //
-			for (var i = 0; i < liste.length; i++) { // Parcourt chaque personnage //
-				(function (p) { // Capture le personnage //
-					var estActive = ui.ficheOuverteB && ui.persoCle === p.cle; // Teste si sa fiche est ouverte //
-					var carte = creerEl("button", "at-carte" + (estActive ? " at-actif" : "")); // Bouton carte //
-					carte.type = "button"; // Type bouton standard //
-					carte.setAttribute("data-carte-perso", p.cle); // Identifiant pratique sur la carte //
-					carte.style.borderColor = couleurElement(p.element || "Neutre"); // Bordure de la couleur de l'élément //
+			var grilleSelectionneeEl = null; // Référence vers la grille contenant la carte ouverte //
 
-					carte.appendChild(creerBoiteImage(p, "at-carte-img")); // Grande image du personnage //
+			var construireCarte = function (p) { // Fabrique le bouton carte d'un personnage //
+				var estActive = ui.ficheOuverteB && ui.persoCle === p.cle; // Teste si sa fiche est ouverte //
+				var carte = creerEl("button", "at-carte" + (estActive ? " at-actif" : "")); // Bouton carte //
+				carte.type = "button"; // Type bouton standard //
+				carte.setAttribute("data-carte-perso", p.cle); // Identifiant pratique sur la carte //
+				carte.style.borderColor = couleurElement(p.element || "Neutre"); // Bordure de la couleur de l'élément //
 
-					var titreC = creerEl("div", "at-carte-titre", p.nom || "Sans nom"); // Nom sur la carte //
-					titreC.setAttribute("data-nom-perso", p.cle); // Mise à jour en direct //
-					carte.appendChild(titreC); // Ajoute le nom //
+				carte.appendChild(creerBoiteImage(p, "at-carte-img")); // Grande image du personnage //
 
-					var badgesC = creerEl("div", "at-carte-badges"); // Conteneur des badges élément, attente et proposition //
-					var badge = creerEl("div", "at-badge-elem"); // Badge avec pastille et nom d'élément //
-					badge.appendChild(creerPastille(p.element || "Neutre")); // Pastille de couleur //
-					badge.appendChild(creerEl("span", "", p.element || "à définir")); // Nom de l'élément //
-					badgesC.appendChild(badge); // Ajoute le badge élément //
+				var titreC = creerEl("div", "at-carte-titre", p.nom || "Sans nom"); // Nom sur la carte //
+				titreC.setAttribute("data-nom-perso", p.cle); // Mise à jour en direct //
+				carte.appendChild(titreC); // Ajoute le nom //
 
-					if (persoEnAttente(p.cle)) { // Affiche l'étiquette si envoyé et en attente //
-						badgesC.appendChild(creerEl("span", "at-badge-attente", "⏳ envoyé")); // Étiquette d'attente //
-					} // Fin de l'étiquette d'attente //
-					if (p.propose === true) { // Affiche l'étiquette si proposé par Claude //
-						badgesC.appendChild(creerEl("span", "at-badge-propose", "proposé par Claude")); // Étiquette proposé //
-					} // Fin de l'étiquette proposé //
-					carte.appendChild(badgesC); // Ajoute les badges à la carte //
+				var badgesC = creerEl("div", "at-carte-badges"); // Conteneur des badges élément, attente et proposition //
+				var badge = creerEl("div", "at-badge-elem"); // Badge avec pastille et nom d'élément //
+				badge.appendChild(creerPastille(p.element || "Neutre")); // Pastille de couleur //
+				badge.appendChild(creerEl("span", "", p.element || "à définir")); // Nom de l'élément //
+				badgesC.appendChild(badge); // Ajoute le badge élément //
 
-					var statsC = creerEl("div", "at-carte-stats"); // Ligne Vie et Force //
-					var sVie = creerEl("span", "", "Vie : " + (p.pv === null || p.pv === undefined ? "à définir" : p.pv)); // Affiche la Vie //
-					sVie.setAttribute("data-carte-vie", p.cle); // Permet la mise à jour en direct //
-					var sForce = creerEl("span", "", "Force : " + (p.force === null || p.force === undefined ? "à définir" : p.force)); // Affiche la Force //
-					sForce.setAttribute("data-carte-force", p.cle); // Permet la mise à jour en direct //
-					statsC.appendChild(sVie); // Ajoute la Vie //
-					statsC.appendChild(sForce); // Ajoute la Force //
-					carte.appendChild(statsC); // Ajoute les chiffres //
+				if (persoEnAttente(p.cle)) { // Affiche l'étiquette si envoyé et en attente //
+					badgesC.appendChild(creerEl("span", "at-badge-attente", "⏳ envoyé")); // Étiquette d'attente //
+				} // Fin de l'étiquette d'attente //
+				if (p.propose === true) { // Affiche l'étiquette si proposé par Claude //
+					badgesC.appendChild(creerEl("span", "at-badge-propose", "proposé par Claude")); // Étiquette proposé //
+				} // Fin de l'étiquette proposé //
+				carte.appendChild(badgesC); // Ajoute les badges à la carte //
 
-					var attC = creerEl("div", "at-carte-attaques"); // Liste des noms d'attaques //
-					if (!p.attaques || p.attaques.length === 0) { // Cas sans attaque //
-						attC.appendChild(creerEl("span", "at-doux", "Aucune attaque")); // Texte discret //
-					} else { // Sinon affiche chaque nom d'attaque //
-						for (var k = 0; k < p.attaques.length; k++) { // Parcourt les clés d'attaques //
-							var objA = trouverParCle(etat.attaques, p.attaques[k]); // Cherche l'attaque //
-							attC.appendChild(creerEl("span", "at-carte-tag", objA ? objA.nom : p.attaques[k])); // Étiquette du nom //
-						} // Fin de la boucle //
-					} // Fin du cas avec attaques //
-					carte.appendChild(attC); // Ajoute les attaques à la carte //
+				var statsC = creerEl("div", "at-carte-stats"); // Ligne Vie et Force //
+				var sVie = creerEl("span", "", "Vie : " + (p.pv === null || p.pv === undefined ? "à définir" : p.pv)); // Affiche la Vie //
+				sVie.setAttribute("data-carte-vie", p.cle); // Permet la mise à jour en direct //
+				var sForce = creerEl("span", "", "Force : " + (p.force === null || p.force === undefined ? "à définir" : p.force)); // Affiche la Force //
+				sForce.setAttribute("data-carte-force", p.cle); // Permet la mise à jour en direct //
+				statsC.appendChild(sVie); // Ajoute la Vie //
+				statsC.appendChild(sForce); // Ajoute la Force //
+				carte.appendChild(statsC); // Ajoute les chiffres //
 
-					carte.addEventListener("click", function () { // Ouvre ou referme la fiche sous la rangée //
-						if (ui.ficheOuverteB && ui.persoCle === p.cle) { // Si déjà ouverte sur cette carte //
-							ui.ficheOuverteB = false; // Referme la fiche //
-						} else { // Sinon ouvre la fiche de cette carte //
-							ui.persoCle = p.cle; // Sélectionne ce personnage //
-							ui.ficheOuverteB = true; // Active l'ouverture //
-							ui.attaqueOuverte = null; // Réinitialise l'attaque ouverte //
-						} // Fin de la bascule //
-						dessinerCartes(); // Redessine la grille et place la fiche //
-					}); // Fin de l'écouteur //
+				var attC = creerEl("div", "at-carte-attaques"); // Liste des noms d'attaques //
+				if (!p.attaques || p.attaques.length === 0) { // Cas sans attaque //
+					attC.appendChild(creerEl("span", "at-doux", "Aucune attaque")); // Texte discret //
+				} else { // Sinon affiche chaque nom d'attaque //
+					for (var k = 0; k < p.attaques.length; k++) { // Parcourt les clés d'attaques //
+						var objA = trouverParCle(etat.attaques, p.attaques[k]); // Cherche l'attaque //
+						attC.appendChild(creerEl("span", "at-carte-tag", objA ? objA.nom : p.attaques[k])); // Étiquette du nom //
+					} // Fin de la boucle //
+				} // Fin du cas avec attaques //
+				carte.appendChild(attC); // Ajoute les attaques à la carte //
 
-					if (estActive) { // Mémorise la carte active pour y accrocher la fiche //
-						carteSelectionneeEl = carte; // Garde la référence DOM //
+				carte.addEventListener("click", function () { // Ouvre ou referme la fiche sous la rangée //
+					if (ui.ficheOuverteB && ui.persoCle === p.cle) { // Si déjà ouverte sur cette carte //
+						ui.ficheOuverteB = false; // Referme la fiche //
+					} else { // Sinon ouvre la fiche de cette carte //
+						ui.persoCle = p.cle; // Sélectionne ce personnage //
+						ui.ficheOuverteB = true; // Active l'ouverture //
+						ui.attaqueOuverte = null; // Réinitialise l'attaque ouverte //
+					} // Fin de la bascule //
+					dessinerCartes(); // Redessine la grille et place la fiche //
+				}); // Fin de l'écouteur //
+
+				return carte; // Retourne le bouton carte //
+			}; // Fin de construireCarte //
+
+			var noeudsContenu = [barreTri]; // Éléments à insérer dans la page //
+			if (ui.triCartes === "role") { // Mode par défaut : une seule grille sans titres //
+				var grille = creerEl("div", "at-grille-b"); // Grille responsive des cartes //
+				for (var i = 0; i < liste.length; i++) { // Parcourt chaque personnage //
+					var carteR = construireCarte(liste[i]); // Construit la carte //
+					if (ui.ficheOuverteB && ui.persoCle === liste[i].cle) { // Mémorise la carte active //
+						carteSelectionneeEl = carteR; // Garde la référence DOM //
+						grilleSelectionneeEl = grille; // Garde la grille parente //
 					} // Fin de la mémorisation //
-					grille.appendChild(carte); // Ajoute la carte à la grille //
-				})(liste[i]); // Passe le personnage courant //
-			} // Fin de la boucle sur les cartes //
+					grille.appendChild(carteR); // Ajoute la carte à la grille //
+				} // Fin de la boucle //
+				noeudsContenu.push(grille); // Ajoute la grille //
+			} else { // Mode regroupé par Race, Famille ou Groupe //
+				var groupesMap = {}; // Dictionnaire valeur -> liste de personnages //
+				for (var ig = 0; ig < liste.length; ig++) { // Répartit chaque personnage dans son groupe //
+					var valG = String(liste[ig][ui.triCartes] || "").trim() || "Non précisé"; // Valeur ou Non précisé //
+					if (!groupesMap[valG]) { groupesMap[valG] = []; } // Initialise le tableau du groupe //
+					groupesMap[valG].push(liste[ig]); // Ajoute le personnage //
+				} // Fin de la répartition //
+				var clesG = Object.keys(groupesMap).sort(function (a, b) { // Trie alphabétiquement avec Non précisé à la fin //
+					if (a === "Non précisé") { return 1; } // Non précisé toujours en dernier //
+					if (b === "Non précisé") { return -1; } // Non précisé toujours en dernier //
+					return a.localeCompare(b, "fr"); // Tri français standard //
+				}); // Fin du tri //
+				for (var ig2 = 0; ig2 < clesG.length; ig2++) { // Construit chaque section //
+					var nomG = clesG[ig2]; // Nom du groupe //
+					var membresG = groupesMap[nomG]; // Personnages de ce groupe //
+					noeudsContenu.push(creerEl("h3", "at-cartes-groupe-titre", nomG + " (" + membresG.length + ")")); // Titre avec compteur //
+					var grilleG = creerEl("div", "at-grille-b"); // Grille de cette section //
+					for (var im = 0; im < membresG.length; im++) { // Ajoute chaque carte de la section //
+						var carteG = construireCarte(membresG[im]); // Construit la carte //
+						if (ui.ficheOuverteB && ui.persoCle === membresG[im].cle) { // Mémorise la carte active //
+							carteSelectionneeEl = carteG; // Garde la référence DOM //
+							grilleSelectionneeEl = grilleG; // Garde la grille parente //
+						} // Fin de la mémorisation //
+						grilleG.appendChild(carteG); // Ajoute à la grille de section //
+					} // Fin de la boucle membres //
+					noeudsContenu.push(grilleG); // Ajoute la grille de section //
+				} // Fin de la boucle sections //
+			} // Fin de l'aiguillage mode de tri //
 
-			zoneContenu.replaceChildren(grille); // Place la grille dans la page pour calculer les rangées //
+			zoneContenu.replaceChildren.apply(zoneContenu, noeudsContenu); // Place le contenu dans la page pour calculer les rangées //
 
-			if (ui.ficheOuverteB && carteSelectionneeEl) { // Si une fiche doit être affichée sous sa rangée //
+			if (ui.ficheOuverteB && carteSelectionneeEl && grilleSelectionneeEl) { // Si une fiche doit être affichée sous sa rangée //
 				var persoActif = trouverParCle(etat.personnages, ui.persoCle); // Cherche le personnage actif //
 				var blocFiche = creerEl("div", "at-fiche-rangee"); // Conteneur pleine largeur dans la grille //
 				blocFiche.appendChild(creerFiche(persoActif)); // Ajoute la fiche dedans //
-				grille.appendChild(blocFiche); // Ajoute temporairement à la grille //
-				placerFicheSousRangee(grille, carteSelectionneeEl, blocFiche); // Déplace juste après la fin de la rangée //
+				grilleSelectionneeEl.appendChild(blocFiche); // Ajoute temporairement à la grille //
+				placerFicheSousRangee(grilleSelectionneeEl, carteSelectionneeEl, blocFiche); // Déplace juste après la fin de la rangée //
 				if (typeof ResizeObserver === "function") { // Observe les changements de largeur pour garder la bonne rangée //
 					observerGrilleB = new ResizeObserver(function () { // Recalcule la position si le nombre de colonnes change //
-						placerFicheSousRangee(grille, carteSelectionneeEl, blocFiche); // Replace la fiche sous la rangée //
+						placerFicheSousRangee(grilleSelectionneeEl, carteSelectionneeEl, blocFiche); // Replace la fiche sous la rangée //
 					}); // Fin de l'observateur //
-					observerGrilleB.observe(grille); // Lance l'observation sur la grille //
+					observerGrilleB.observe(grilleSelectionneeEl); // Lance l'observation sur la grille //
 				} // Fin de la vérification ResizeObserver //
 			} // Fin de l'affichage de la fiche //
 		} // Fin de dessinerCartes //
@@ -2405,7 +2715,7 @@
 					nomBloc.appendChild(creerEl("span", "", att.nom)); // Nom de l'attaque //
 					ligne.appendChild(nomBloc); // Ajoute le nom //
 
-					var res = calculerDegats(attaquant, defenseur, att, etat.elements); // Calcule les dégâts //
+					var res = calculerDegats(attaquant, defenseur, att, etat.elements, etat.regles); // Calcule les dégâts //
 					if (res.erreur) { // Cas d'un chiffre manquant //
 						ligne.appendChild(creerEl("span", "at-calcul-manque", res.erreur)); // Affiche quel chiffre manque //
 					} else { // Cas d'un calcul complet //
@@ -2566,18 +2876,8 @@
 						btnQ.addEventListener("click", function () { // Change la qualité et recalcule les bonus > 0 //
 							var ancQ = qualiteObjet(obj); // Lit l'ancienne qualité //
 							if (ancQ === qInfo.cle) { return; } // Rien à faire si identique //
-							var diffRang = qInfo.rang - QUALITES_PAR_CLE[ancQ].rang; // Différence de rang //
-							if (!obj.bonus || typeof obj.bonus !== "object") { // Initialise les bonus si absents //
-								obj.bonus = {}; // Crée l'objet bonus //
-							} // Fin de l'initialisation //
-							for (var ib = 0; ib < BONUS_OBJET.length; ib++) { // Parcourt les 5 bonus //
-								var cleB = BONUS_OBJET[ib].cle; // Clé du bonus //
-								var valB = Number(obj.bonus[cleB] || 0); // Valeur actuelle //
-								if (valB > 0) { // Recalcule uniquement les bonus déjà supérieurs à 0 //
-									obj.bonus[cleB] = Math.max(1, valB + diffRang); // Jamais sous 1 //
-								} // Fin du test > 0 //
-							} // Fin de la boucle sur les bonus //
 							obj.qualite = qInfo.cle; // Enregistre la nouvelle qualité //
+							recalculerBonusObjet(obj, etat.regles); // Recalcule selon la vie de référence du niveau //
 							ui.groupesObjetsOuverts[qInfo.cle] = true; // Garde le nouveau groupe déplié //
 							dessinerContenu(); // Met à jour liste, boutons, teinte et bonus //
 							majBarreBas(); // Met à jour le compteur et le brouillon //
@@ -2662,6 +2962,56 @@
 			grpEmp.appendChild(lblEmp); // Ajoute le label //
 			grpEmp.appendChild(selEmp); // Ajoute le menu //
 			grilleChamps.appendChild(grpEmp); // Ajoute le groupe à la grille //
+
+			if (objetAQualite(obj)) { // Champ Niveau de l'objet (1 à 30) pour les équipements //
+				var grpNivObj = creerEl("div", "at-groupe-champ"); // Groupe du champ Niveau //
+				var idNivObj = "at-obj-niveau-" + obj.cle; // Identifiant unique //
+				var lblNivObj = creerEl("label", "at-label", "Niveau de l'objet"); // Libellé //
+				lblNivObj.setAttribute("for", idNivObj); // Lie le label au champ //
+				var stepperNiv = creerEl("div", "at-stepper"); // Boîte avec boutons − et + //
+				var btnNivM = creerEl("button", "at-btn", "−"); // Bouton pour diminuer //
+				btnNivM.type = "button"; // Type bouton standard //
+				btnNivM.setAttribute("aria-label", "Diminuer le niveau de l'objet"); // Libellé accessible //
+				var inpNivObj = creerEl("input", "at-champ"); // Champ numérique du niveau //
+				inpNivObj.id = idNivObj; // Assigne l'identifiant //
+				inpNivObj.type = "number"; // Type numérique //
+				inpNivObj.min = "1"; // Minimum 1 //
+				inpNivObj.max = "30"; // Maximum 30 //
+				inpNivObj.value = String(obj.niveau || 1); // Valeur initiale (1 par défaut) //
+				inpNivObj.setAttribute("data-objet-champ", "niveau"); // Attribut pour le ciblage //
+				var btnNivP = creerEl("button", "at-btn", "+"); // Bouton pour augmenter //
+				btnNivP.type = "button"; // Type bouton standard //
+				btnNivP.setAttribute("aria-label", "Augmenter le niveau de l'objet"); // Libellé accessible //
+				var appliquerNiveauObjet = function (nouvNiv) { // Met à jour le niveau et les champs bonus affichés //
+					obj.niveau = Math.max(1, Math.min(30, Math.round(nouvNiv))); // Borne entre 1 et 30 //
+					inpNivObj.value = String(obj.niveau); // Synchronise la saisie //
+					recalculerBonusObjet(obj, etat.regles); // Recalcule les bonus > 0 //
+					var champsBonus = fiche.querySelectorAll("[data-objet-bonus]"); // Met à jour les champs bonus sans recréer la fiche //
+					for (var cb = 0; cb < champsBonus.length; cb++) { // Parcourt les champs bonus //
+						var cleCb = champsBonus[cb].getAttribute("data-objet-bonus"); // Lit la clé du bonus //
+						champsBonus[cb].value = String((obj.bonus && obj.bonus[cleCb]) || 0); // Met à jour la valeur affichée //
+					} // Fin de la mise à jour des bonus //
+					apresFrappeObjet(obj); // Met à jour la carte et la barre du bas //
+				}; // Fin de appliquerNiveauObjet //
+				btnNivM.addEventListener("click", function () { // Diminue de 1 jusqu'à 1 //
+					appliquerNiveauObjet(Number(obj.niveau || 1) - 1); // Applique le niveau précédent //
+				}); // Fin de l'écouteur − //
+				btnNivP.addEventListener("click", function () { // Augmente de 1 jusqu'à 30 //
+					appliquerNiveauObjet(Number(obj.niveau || 1) + 1); // Applique le niveau suivant //
+				}); // Fin de l'écouteur + //
+				inpNivObj.addEventListener("input", function () { // Gère la saisie directe //
+					var num = Number(inpNivObj.value); // Convertit en nombre //
+					if (inpNivObj.value !== "" && !isNaN(num)) { // Recalcule seulement si un nombre valide est saisi //
+						appliquerNiveauObjet(num); // Applique le niveau saisi //
+					} // Fin du test de validité //
+				}); // Fin de l'écouteur de saisie //
+				stepperNiv.appendChild(btnNivM); // Ajoute le bouton − //
+				stepperNiv.appendChild(inpNivObj); // Ajoute le champ //
+				stepperNiv.appendChild(btnNivP); // Ajoute le bouton + //
+				grpNivObj.appendChild(lblNivObj); // Ajoute le label //
+				grpNivObj.appendChild(stepperNiv); // Ajoute le stepper //
+				grilleChamps.appendChild(grpNivObj); // Ajoute le groupe à la grille //
+			} // Fin du champ Niveau de l'objet //
 
 			// Champ Soin (PV rendus) avec boutons − et + //
 			var grpSoin = creerEl("div", "at-groupe-champ"); // Groupe du champ Soin //
@@ -2795,7 +3145,7 @@
 			fiche.appendChild(blocIcones); // Insère le sélecteur d'icônes dans la fiche //
 
 			if (objetAQualite(obj)) { // Petite phrase explicative au-dessus des bonus //
-				fiche.appendChild(creerEl("p", "at-doux", "Les bonus changent avec la qualité. Tu peux les corriger.")); // Info bonus //
+				fiche.appendChild(creerEl("p", "at-doux", "Les bonus suivent la qualité et le niveau, par rapport à la vie. Tu peux les corriger.")); // Info bonus //
 			} // Fin de la phrase bonus //
 
 			// Grille des 5 bonus : Force, Défense, Esprit, Vitesse, Parade //
@@ -3072,12 +3422,523 @@
 			zoneContenu.replaceChildren(corpsObj); // Affiche la vue complète //
 		} // Fin de dessinerObjets //
 
-		// Aiguille le dessin central vers Les cartes, L'arène ou Objets //
+		// Remplit la zone centrale selon la vue « Règles » (menu des sujets à gauche, fiche en grand à droite) //
+		function dessinerRegles() { // Construit la maquette B des règles du jeu //
+			if (observerGrilleB) { // Déconnecte l'observateur de la vue cartes si présent //
+				observerGrilleB.disconnect(); // Stoppe l'observation //
+				observerGrilleB = null; // Efface la référence //
+			} // Fin du nettoyage //
+			var sujets = (etat.regles && Array.isArray(etat.regles.sujets)) ? etat.regles.sujets : []; // Liste des sujets //
+			if (sujets.length === 0) { // Cas sans aucune règle //
+				zoneContenu.replaceChildren(creerEl("div", "at-vide", "Aucune règle chargée.")); // Message discret //
+				return; // Sort de la fonction //
+			} // Fin du cas vide //
+			if (!ui.sujetRegleCle || !trouverSujetRegle(etat.regles, ui.sujetRegleCle)) { // Assure un sujet sélectionné valide //
+				ui.sujetRegleCle = sujets[0].cle; // Sélectionne le premier sujet //
+			} // Fin de la vérification //
+
+			var corps = creerEl("div", "at-corps-a"); // Disposition deux colonnes : menu à gauche, fiche à droite //
+			var menuEl = creerEl("div", "at-liste"); // Colonne de gauche //
+
+			var creerBadgeEtat = function (etatTxt) { // Fabrique l'étiquette « dans le jeu » ou « prévue » //
+				var estJeu = (etatTxt === "dans le jeu"); // Teste l'état //
+				return creerEl("span", "at-rg-badge " + (estJeu ? "at-rg-badge-jeu" : "at-rg-badge-prevu"), etatTxt || "prévue"); // Retourne la pastille //
+			}; // Fin de creerBadgeEtat //
+
+			var sujetEstModifie = function (s) { // Vérifie si au moins une règle du sujet diffère de la base //
+				var sBase = trouverSujetRegle(base.regles, s.cle); // Sujet d'origine //
+				if (!sBase) { return false; } // Faux si absent //
+				for (var i = 0; i < (s.regles || []).length; i++) { // Parcourt les règles //
+					var rB = trouverParCle(sBase.regles, s.regles[i].cle); // Règle d'origine //
+					if (rB && JSON.stringify(rB.valeur) !== JSON.stringify(s.regles[i].valeur)) { // Compare les valeurs //
+						return true; // Au moins une règle modifiée //
+					} // Fin du test //
+				} // Fin de la boucle //
+				return false; // Aucune modification //
+			}; // Fin de sujetEstModifie //
+
+			for (var is = 0; is < sujets.length; is++) { // Construit chaque bouton du menu de gauche //
+				(function (suj) { // Capture le sujet courant //
+					var actif = (ui.sujetRegleCle === suj.cle); // Teste s'il est sélectionné //
+					var item = creerEl("button", "at-liste-item at-rg-menu-item" + (actif ? " at-actif" : "")); // Bouton du menu //
+					item.type = "button"; // Type bouton standard //
+					item.setAttribute("data-regle-sujet", suj.cle); // Attribut pour le ciblage //
+					var ligneTitre = creerEl("span", ""); // Titre du sujet //
+					ligneTitre.appendChild(creerEl("strong", "", suj.nom)); // Nom en gras //
+					if (sujetEstModifie(suj)) { // Indique si le sujet contient des modifications //
+						ligneTitre.appendChild(document.createTextNode(" • modifié")); // Mention discrète //
+					} // Fin de la mention //
+					item.appendChild(ligneTitre); // Ajoute le titre //
+					item.appendChild(creerBadgeEtat(suj.etat)); // Ajoute l'étiquette d'état sous le titre //
+					item.addEventListener("click", function () { // Change de sujet //
+						ui.sujetRegleCle = suj.cle; // Mémorise le sujet choisi //
+						dessinerRegles(); // Redessine la vue Règles //
+					}); // Fin du clic //
+					menuEl.appendChild(item); // Ajoute au menu //
+				})(sujets[is]); // Passe le sujet courant //
+			} // Fin de la boucle menu //
+
+			var sujetActif = trouverSujetRegle(etat.regles, ui.sujetRegleCle); // Sujet affiché à droite //
+			var sujetBaseActif = trouverSujetRegle(base.regles, ui.sujetRegleCle); // Sujet de référence //
+			var fiche = creerEl("div", "at-fiche"); // Panneau droit en grand //
+
+			var entete = creerEl("div", "at-rg-fiche-entete"); // En-tête titre + état //
+			entete.appendChild(creerEl("h3", "at-fiche-titre", sujetActif.nom)); // Titre du sujet //
+			entete.appendChild(creerBadgeEtat(sujetActif.etat)); // Badge d'état //
+			fiche.appendChild(entete); // Ajoute l'en-tête //
+			if (sujetActif.intro) { // Phrase d'introduction du sujet //
+				fiche.appendChild(creerEl("p", "at-doux", sujetActif.intro)); // Affiche l'intro //
+			} // Fin de l'intro //
+
+			var zoneTableauxDirect = creerEl("div", "at-rg-liste-regles"); // Conteneur des tableaux recalculés en direct //
+			var majTableauxDirect = function () { // Recalcule les tableaux XP ou Vie en direct sans casser le focus //
+				if (sujetActif.cle === "xp") { // Tableaux des 9 premiers niveaux //
+					var facteur = lireRegleNombre(etat.regles, "xp", "facteur_xp", 5); // Facteur de la formule XP //
+					var encXp = creerEl("div", "at-rg-encadre"); // Encadré du tableau XP //
+					encXp.appendChild(creerEl("h4", "at-rg-encadre-titre", "Aperçu des 9 premiers niveaux (XP = " + facteur + " × n × (n + 3))")); // Titre //
+					var wrapXp = creerEl("div", "at-rg-table-wrap"); // Conteneur défilable //
+					var tblXp = creerEl("table", "at-rg-table"); // Tableau XP //
+					tblXp.innerHTML = "<thead><tr><th>Passage</th><th>XP pour ce niveau</th><th>XP totale</th></tr></thead>"; // En-tête //
+					var tbodyXp = creerEl("tbody"); // Corps du tableau //
+					var totalXp = 0; // Cumul depuis le niveau 1 //
+					for (var n = 1; n <= 9; n++) { // Parcourt les 9 premiers niveaux //
+						var marche = Math.round(facteur * n * (n + 3)); // XP pour passer de n à n + 1 //
+						totalXp += marche; // Ajoute au cumul //
+						var trXp = creerEl("tr"); // Ligne du niveau //
+						trXp.appendChild(creerEl("td", "", "Niveau " + n + " → " + (n + 1))); // Passage //
+						trXp.appendChild(creerEl("td", "", String(marche) + " XP")); // Marche //
+						trXp.appendChild(creerEl("td", "", String(totalXp) + " XP")); // Cumul //
+						tbodyXp.appendChild(trXp); // Ajoute la ligne //
+					} // Fin de la boucle niveaux //
+					tblXp.appendChild(tbodyXp); // Ajoute le corps //
+					wrapXp.appendChild(tblXp); // Enveloppe //
+					encXp.appendChild(wrapXp); // Ajoute à l'encadré //
+					zoneTableauxDirect.replaceChildren(encXp); // Met à jour la zone en direct //
+				} else if (sujetActif.cle === "vie") { // Tableaux Vie, défense et qualité //
+					var multCorps = lireRegleNombre(etat.regles, "vie", "mult_armure_corps", 1.5); // Multiplicateur armure du corps //
+					var poidsDef = lireRegleNombre(etat.regles, "vie", "poids_defense", 3); // Poids de la défense //
+					var niveauxEx = [1, 10, 20, 30]; // Niveaux affichés //
+
+					var encQual = creerEl("div", "at-rg-encadre"); // Encadré 1 : bonus par qualité //
+					encQual.appendChild(creerEl("h4", "at-rg-encadre-titre", "Bonus des objets selon le niveau (ordinaire / armure du corps)")); // Titre //
+					var wrapQ = creerEl("div", "at-rg-table-wrap"); // Conteneur défilable //
+					var tblQ = creerEl("table", "at-rg-table"); // Tableau des bonus //
+					var headQ = "<thead><tr><th>Qualité</th>"; // Prépare l'en-tête //
+					for (var ni = 0; ni < niveauxEx.length; ni++) { // Colonnes des niveaux //
+						headQ += "<th>Niv. " + niveauxEx[ni] + "</th>"; // Ajoute la colonne //
+					} // Fin de l'en-tête //
+					tblQ.innerHTML = headQ + "</tr></thead>"; // Applique l'en-tête //
+					var tbodyQ = creerEl("tbody"); // Corps du tableau //
+					for (var iq = 0; iq < QUALITES_OBJET.length; iq++) { // Parcourt les 4 qualités //
+						var q = QUALITES_OBJET[iq]; // Descripteur de qualité //
+						var partQ = partQualiteRegle(etat.regles, q.cle); // Part de vie //
+						var trQ = creerEl("tr"); // Ligne de la qualité //
+						trQ.appendChild(creerEl("td", "", q.label + " (" + Math.round(partQ * 100) + " %)")); // Nom + % //
+						for (var nj = 0; nj < niveauxEx.length; nj++) { // Parcourt les 4 niveaux //
+							var vieN = vieReferenceNiveau(etat.regles, niveauxEx[nj]); // Vie de référence du niveau //
+							var bOrd = Math.max(1, Math.round(vieN * partQ)); // Pièce ordinaire //
+							var bCorps = Math.max(1, Math.round(vieN * partQ * multCorps)); // Armure du corps //
+							trQ.appendChild(creerEl("td", "", "+" + bOrd + " / +" + bCorps)); // Affiche les deux chiffres //
+						} // Fin des niveaux //
+						tbodyQ.appendChild(trQ); // Ajoute la ligne //
+					} // Fin des qualités //
+					tblQ.appendChild(tbodyQ); // Ajoute le corps //
+					wrapQ.appendChild(tblQ); // Enveloppe //
+					encQual.appendChild(wrapQ); // Ajoute à l'encadré //
+
+					var encDef = creerEl("div", "at-rg-encadre"); // Encadré 2 : part des dégâts reçue au niveau 1 //
+					var vie1 = vieReferenceNiveau(etat.regles, 1); // Vie de référence au niveau 1 //
+					encDef.appendChild(creerEl("h4", "at-rg-encadre-titre", "Part des dégâts reçue au niveau 1 (vie = " + Math.round(vie1) + " PV)")); // Titre //
+					var wrapD = creerEl("div", "at-rg-table-wrap"); // Conteneur défilable //
+					var tblD = creerEl("table", "at-rg-table"); // Tableau de défense //
+					tblD.innerHTML = "<thead><tr><th>Défense de la cible</th><th>Part reçue</th><th>Dégâts pour 20 bruts</th></tr></thead>"; // En-tête //
+					var tbodyD = creerEl("tbody"); // Corps du tableau //
+					var defsEx = [5, 10, 20, 30]; // Défenses d'exemple //
+					for (var di = 0; di < defsEx.length; di++) { // Parcourt chaque valeur de défense //
+						var dVal = defsEx[di]; // Défense //
+						var partR = vie1 / (vie1 + poidsDef * dVal); // Formule Progression.part_recue //
+						var trD = creerEl("tr"); // Ligne //
+						trD.appendChild(creerEl("td", "", String(dVal) + " défense")); // Défense //
+						trD.appendChild(creerEl("td", "", String(Math.round(partR * 100)) + " %")); // Pourcentage reçu //
+						trD.appendChild(creerEl("td", "", String(Math.max(1, Math.round(20 * partR))) + " dégâts")); // Exemple sur 20 //
+						tbodyD.appendChild(trD); // Ajoute la ligne //
+					} // Fin de la boucle défense //
+					tblD.appendChild(tbodyD); // Ajoute le corps //
+					wrapD.appendChild(tblD); // Enveloppe //
+					encDef.appendChild(wrapD); // Ajoute à l'encadré //
+
+					zoneTableauxDirect.replaceChildren(encQual, encDef); // Met à jour les deux encadrés //
+				} // Fin du cas vie //
+			}; // Fin de majTableauxDirect //
+
+			var creerLigneModif = function (rAct, rBase, formaterFn, surRemettre) { // Crée la barre « ancienne → nouvelle » + bouton Remettre //
+				var barre = creerEl("div", "at-rg-modif-barre"); // Barre bleue d'information //
+				var txtAv = formaterFn(rBase.valeur); // Ancienne valeur //
+				var txtAp = formaterFn(rAct.valeur); // Nouvelle valeur //
+				barre.appendChild(creerEl("span", "", txtAv + " → " + txtAp)); // Résumé avant → après //
+				var btnRem = creerEl("button", "at-btn at-rg-btn-remettre", "Remettre"); // Bouton de remise à zéro //
+				btnRem.type = "button"; // Type bouton standard //
+				btnRem.addEventListener("click", surRemettre); // Restaure la valeur d'origine //
+				barre.appendChild(btnRem); // Ajoute le bouton //
+				return barre; // Retourne la barre //
+			}; // Fin de creerLigneModif //
+
+			if (sujetActif.cle === "races") { // Affichage en cartes par race //
+				var racesDef = [ // Liste des 5 cartes de race dans l'ordre //
+					{ prefixe: "humains", titre: "Humains", raceNom: "Humains" }, // Carte Humains //
+					{ prefixe: "elfes", titre: "Elfes", raceNom: "Elfes" }, // Carte Elfes //
+					{ prefixe: "gobelins", titre: "Gobelins", raceNom: "Gobelins" }, // Carte Gobelins //
+					{ prefixe: "nains", titre: "Nains (forgerons et mineurs des montagnes)", raceNom: "Nains" }, // Carte Nains //
+					{ prefixe: "betes", titre: "Bêtes (plus tard)", raceNom: "Bêtes" } // Carte Bêtes //
+				]; // Fin des cartes de race //
+
+				// Ouvre la fiche d'un personnage dans la vue Les cartes //
+				var ouvrirFicheDepuisRegles = function (persoCible) { // Redirige vers la fiche cliquée //
+					ui.vue = "cartes"; // Bascule sur l'onglet Les cartes //
+					ui.filtre = persoCible.groupe || "jouable"; // Active l'onglet du groupe du personnage //
+					ui.recherche = ""; // Réinitialise la recherche pour qu'il soit visible //
+					ui.persoCle = persoCible.cle; // Sélectionne le personnage //
+					ui.ficheOuverteB = true; // Ouvre sa fiche //
+					ui.attaqueOuverte = null; // Referme toute attaque ouverte //
+					toutRedessiner(); // Met à jour toute l'interface //
+				}; // Fin de ouvrirFicheDepuisRegles //
+
+				// Construit une rangée de petits portraits + noms cliquables (max 8 par défaut) //
+				var creerListeMembres = function (membres, maxAff) { // Crée la liste des membres //
+					var wrapM = creerEl("div", "at-rg-membres"); // Conteneur des pastilles membres //
+					if (!membres || membres.length === 0) { // Cas sans aucun membre //
+						wrapM.appendChild(creerEl("span", "at-doux", "Aucun personnage")); // Texte discret //
+						return wrapM; // Retourne la zone vide //
+					} // Fin du cas vide //
+					var limite = maxAff ? Math.min(membres.length, maxAff) : membres.length; // Borne à maxAff si fourni //
+					for (var im = 0; im < limite; im++) { // Parcourt les membres affichés //
+						(function (pMembre) { // Capture le personnage courant //
+							var btnM = creerEl("button", "at-rg-membre-btn"); // Bouton portrait + nom //
+							btnM.type = "button"; // Type bouton standard //
+							btnM.appendChild(creerBoiteImage(pMembre, "at-rg-membre-img")); // Petit portrait //
+							btnM.appendChild(creerEl("span", "", pMembre.nom || pMembre.cle)); // Nom du personnage //
+							btnM.addEventListener("click", function () { // Ouvre la fiche au clic //
+								ouvrirFicheDepuisRegles(pMembre); // Ouvre la fiche //
+							}); // Fin du clic //
+							wrapM.appendChild(btnM); // Ajoute le bouton //
+						})(membres[im]); // Passe le personnage courant //
+					} // Fin de la boucle //
+					if (maxAff && membres.length > maxAff) { // Indique le surplus si > 8 //
+						wrapM.appendChild(creerEl("span", "at-doux", "+ " + (membres.length - maxAff) + " autres")); // Compteur restant //
+					} // Fin du surplus //
+					return wrapM; // Retourne la liste //
+				}; // Fin de creerListeMembres //
+
+				var grilleRaces = creerEl("div", "at-rg-races-grille"); // Grille de cartes //
+				for (var ir = 0; ir < racesDef.length; ir++) { // Parcourt chaque race //
+					(function (raceInfo) { // Capture la race courante //
+						var rAv = trouverParCle(sujetActif.regles, raceInfo.prefixe + "_avantage"); // Règle Avantage //
+						var rAvBase = sujetBaseActif ? trouverParCle(sujetBaseActif.regles, raceInfo.prefixe + "_avantage") : null; // Base Avantage //
+						var rDef = trouverParCle(sujetActif.regles, raceInfo.prefixe + "_defaut"); // Règle Défaut //
+						var rDefBase = sujetBaseActif ? trouverParCle(sujetBaseActif.regles, raceInfo.prefixe + "_defaut") : null; // Base Défaut //
+						var modAv = !!(rAv && rAvBase && rAv.valeur !== rAvBase.valeur); // Avantage modifié //
+						var modDef = !!(rDef && rDefBase && rDef.valeur !== rDefBase.valeur); // Défaut modifié //
+						var carte = creerEl("div", "at-rg-race-carte" + ((modAv || modDef) ? " at-rg-modif" : "")); // Carte de race //
+						carte.appendChild(creerEl("h4", "at-rg-race-titre", raceInfo.titre)); // Titre de la race //
+
+						var membresRace = etat.personnages.filter(function (p) { return (p.race || "") === raceInfo.raceNom; }); // Personnages de cette race //
+						carte.appendChild(creerListeMembres(membresRace, 8)); // 8 au plus + « + N autres » //
+
+						var ajouterChampRace = function (lblTxt, rObj, rOrig, estMod) { // Crée un champ texte pour Avantage ou Défaut //
+							if (!rObj) { return; } // Ignore si absent //
+							var grp = creerEl("div", "at-groupe-champ"); // Conteneur du champ //
+							var idR = "at-rg-" + rObj.cle; // Identifiant unique //
+							var lbl = creerEl("label", "at-label", lblTxt); // Libellé //
+							lbl.setAttribute("for", idR); // Lie au champ //
+							var inp = creerEl("input", "at-champ"); // Champ texte //
+							inp.id = idR; // Assigne l'identifiant //
+							inp.type = "text"; // Type texte //
+							inp.value = rObj.valeur || ""; // Valeur actuelle //
+							inp.setAttribute("data-regle-cle", rObj.cle); // Attribut pour le ciblage //
+							var zoneModif = creerEl("div"); // Emplacement pour la barre de modification //
+							var majZoneModif = function () { // Met à jour l'indicateur sans recréer le champ //
+								var mod = !!(rOrig && rObj.valeur !== rOrig.valeur); // Teste le changement //
+								carte.classList.toggle("at-rg-modif", (rAv && rAvBase && rAv.valeur !== rAvBase.valeur) || (rDef && rDefBase && rDef.valeur !== rDefBase.valeur)); // Bordure bleue //
+								if (mod) { // Affiche l'ancienne valeur et Remettre //
+									zoneModif.replaceChildren(creerLigneModif(rObj, rOrig, function (v) { return String(v || ""); }, function () {
+										rObj.valeur = rOrig.valeur; // Restaure la valeur d'origine //
+										inp.value = rObj.valeur; // Synchronise le champ //
+										majZoneModif(); // Met à jour l'indicateur //
+										majBarreBas(); // Met à jour la barre du bas //
+									})); // Insère la barre //
+								} else { // Vide si revenu à l'origine //
+									zoneModif.replaceChildren(); // Nettoie //
+								} // Fin du test //
+							}; // Fin de majZoneModif //
+							inp.addEventListener("input", function () { // Enregistre pendant la frappe //
+								rObj.valeur = inp.value; // Met à jour la valeur //
+								majZoneModif(); // Met à jour la barre de modification //
+								majBarreBas(); // Met à jour la barre du bas //
+							}); // Fin de l'écouteur //
+							grp.appendChild(lbl); // Ajoute le label //
+							grp.appendChild(inp); // Ajoute le champ //
+							grp.appendChild(zoneModif); // Ajoute la zone de modification //
+							carte.appendChild(grp); // Ajoute à la carte //
+							if (estMod) { majZoneModif(); } // Affiche l'état modifié initial si besoin //
+						}; // Fin de ajouterChampRace //
+
+						ajouterChampRace("Avantage", rAv, rAvBase, modAv); // Champ Avantage //
+						ajouterChampRace("Défaut", rDef, rDefBase, modDef); // Champ Défaut //
+						grilleRaces.appendChild(carte); // Ajoute la carte à la grille //
+					})(racesDef[ir]); // Passe la race courante //
+				} // Fin de la boucle sur les races //
+				fiche.appendChild(grilleRaces); // Insère les cartes de races //
+
+				// Construit un bloc simple regroupant les personnages selon un champ (famille ou clan) //
+				var creerBlocRegroupement = function (titreBloc, cleChamp) { // Fabrique Familles de monstres ou Groupes //
+					var bloc = creerEl("div", "at-rg-encadre"); // Encadré simple //
+					bloc.appendChild(creerEl("h4", "at-rg-encadre-titre", titreBloc)); // Titre du bloc //
+					var mapG = {}; // Dictionnaire valeur -> membres //
+					for (var ip = 0; ip < etat.personnages.length; ip++) { // Parcourt les personnages //
+						var valG = String(etat.personnages[ip][cleChamp] || "").trim(); // Lit la valeur non vide //
+						if (!valG) { continue; } // Ignore ceux sans valeur //
+						if (!mapG[valG]) { mapG[valG] = []; } // Initialise la liste //
+						mapG[valG].push(etat.personnages[ip]); // Ajoute le personnage //
+					} // Fin de la boucle //
+					var cles = Object.keys(mapG).sort(function (a, b) { return a.localeCompare(b, "fr"); }); // Trie par ordre alphabétique //
+					if (cles.length === 0) { // Cas sans aucun membre //
+						bloc.appendChild(creerEl("p", "at-doux", "Aucun personnage renseigné.")); // Texte discret //
+						return bloc; // Retourne le bloc //
+					} // Fin du cas vide //
+					for (var ic = 0; ic < cles.length; ic++) { // Parcourt chaque famille ou groupe //
+						var nomC = cles[ic]; // Nom de la famille ou du groupe //
+						var sous = creerEl("div", "at-rg-sous-groupe"); // Ligne du sous-groupe //
+						sous.appendChild(creerEl("div", "at-label", nomC + " (" + mapG[nomC].length + ")")); // Nom et effectif //
+						sous.appendChild(creerListeMembres(mapG[nomC], 0)); // Tous les membres cliquables //
+						bloc.appendChild(sous); // Ajoute au bloc //
+					} // Fin de la boucle //
+					return bloc; // Retourne l'encadré //
+				}; // Fin de creerBlocRegroupement //
+
+				fiche.appendChild(creerBlocRegroupement("Familles de monstres", "famille")); // Bloc Familles de monstres //
+				fiche.appendChild(creerBlocRegroupement("Groupes", "clan")); // Bloc Groupes //
+			} else { // Affichage standard des règles du sujet //
+				var listeRegles = creerEl("div", "at-rg-liste-regles"); // Conteneur vertical des règles //
+				for (var irg = 0; irg < (sujetActif.regles || []).length; irg++) { // Parcourt chaque règle //
+					(function (rAct) { // Capture la règle courante //
+						var rBase = sujetBaseActif ? trouverParCle(sujetBaseActif.regles, rAct.cle) : null; // Règle d'origine //
+						var estModifie = function () { // Teste si la règle diffère de la base //
+							return !!(rBase && JSON.stringify(rBase.valeur) !== JSON.stringify(rAct.valeur)); // Compare en JSON //
+						}; // Fin de estModifie //
+						var ligne = creerEl("div", "at-rg-ligne" + (estModifie() ? " at-rg-modif" : "")); // Bloc de la règle //
+						var zoneModifR = creerEl("div"); // Emplacement pour la barre ancienne → nouvelle //
+
+						var estPourcent = (rAct.cle === "part_perdue_defaite"); // Saisie et affichage en % pour la part perdue en défaite //
+						var versPourcent = function (frac) { return Math.round(Number(frac) * 10000) / 100; }; // Convertit fraction en % //
+						var formaterR = function (v) { // Formate une valeur pour l'affichage //
+							if (rAct.type === "tableau") { return "tableau"; } // Cas tableau //
+							if (estPourcent) { return String(versPourcent(v)).replace(".", ",") + " %"; } // Cas pourcentage //
+							if (rAct.type === "nombre") { return String(v).replace(".", ",") + (rAct.unite ? " " + rAct.unite : ""); } // Cas nombre //
+							return String(v || ""); // Cas texte //
+						}; // Fin de formaterR //
+
+						var rafraichirEtatModif = function (apresReset) { // Met à jour le marquage de modification //
+							ligne.classList.toggle("at-rg-modif", estModifie()); // Applique ou retire la classe //
+							if (estModifie()) { // Affiche la barre ancienne → nouvelle + Remettre //
+								zoneModifR.replaceChildren(creerLigneModif(rAct, rBase, formaterR, function () {
+									rAct.valeur = copierProfond(rBase.valeur); // Restaure la valeur d'origine //
+									if (apresReset) { apresReset(); } // Met à jour le contrôle visuel //
+									rafraichirEtatModif(apresReset); // Met à jour le marquage //
+									majTableauxDirect(); // Met à jour les tableaux en direct //
+									majBarreBas(); // Met à jour la barre du bas //
+								})); // Insère la barre //
+							} else { // Nettoie si revenu à la valeur d'origine //
+								zoneModifR.replaceChildren(); // Vide la zone //
+							} // Fin du test //
+						}; // Fin de rafraichirEtatModif //
+
+						if (rAct.type === "nombre") { // Contrôle numérique avec −, saisie et + bornés à min/max //
+							var haut = creerEl("div", "at-rg-ligne-haut"); // Ligne titre + contrôle //
+							var gauche = creerEl("div", ""); // Bloc titre + aide //
+							var idN = "at-rg-" + rAct.cle; // Identifiant unique //
+							var lblN = creerEl("label", "at-label", rAct.nom); // Libellé de la règle //
+							lblN.setAttribute("for", idN); // Lie au champ //
+							gauche.appendChild(lblN); // Ajoute le libellé //
+							if (rAct.aide) { // Aide en une phrase simple //
+								gauche.appendChild(creerEl("div", "at-doux", rAct.aide)); // Affiche l'aide //
+							} // Fin de l'aide //
+							haut.appendChild(gauche); // Ajoute à gauche //
+
+							var minV = estPourcent ? 0 : ((rAct.min !== null && rAct.min !== undefined) ? Number(rAct.min) : 0); // Borne min affichée //
+							var maxV = estPourcent ? 100 : ((rAct.max !== null && rAct.max !== undefined) ? Number(rAct.max) : 9999); // Borne max affichée //
+							var pas = estPourcent ? 5 : ((Math.floor(minV) !== minV || rAct.unite === "×" || rAct.cle === "vie_reference_par_niveau") ? 0.1 : 1); // Pas adapté //
+							var valeurAffichee = function () { return estPourcent ? versPourcent(rAct.valeur) : Number(rAct.valeur); }; // Valeur dans le champ //
+
+							var ctrl = creerEl("div", "at-rg-controle"); // Conteneur stepper + unité //
+							var stepper = creerEl("div", "at-stepper"); // Boîte − / saisie / + //
+							var btnM = creerEl("button", "at-btn", "−"); // Bouton diminuer //
+							btnM.type = "button"; // Type bouton //
+							btnM.setAttribute("aria-label", "Diminuer " + rAct.nom); // Libellé accessible //
+							var inpN = creerEl("input", "at-champ"); // Champ numérique //
+							inpN.id = idN; // Assigne l'identifiant //
+							inpN.type = "number"; // Type numérique //
+							inpN.min = String(minV); // Borne min //
+							inpN.max = String(maxV); // Borne max //
+							inpN.step = String(pas); // Pas //
+							inpN.value = String(valeurAffichee()); // Valeur actuelle //
+							inpN.setAttribute("data-regle-cle", rAct.cle); // Attribut pour le ciblage //
+							var btnP = creerEl("button", "at-btn", "+"); // Bouton augmenter //
+							btnP.type = "button"; // Type bouton //
+							btnP.setAttribute("aria-label", "Augmenter " + rAct.nom); // Libellé accessible //
+
+							var appliquerNombre = function (valBrute) { // Borne et enregistre la valeur numérique //
+								var bornee = Math.max(minV, Math.min(maxV, valBrute)); // Applique min et max //
+								bornee = Math.round(bornee * 10000) / 10000; // Évite les erreurs d'arrondi flottant //
+								rAct.valeur = estPourcent ? Math.round((bornee / 100) * 10000) / 10000 : bornee; // Stocke en fraction si % //
+								inpN.value = String(bornee); // Met à jour le champ //
+								rafraichirEtatModif(function () { inpN.value = String(valeurAffichee()); }); // Met à jour le marquage //
+								majTableauxDirect(); // Recalcule les tableaux XP / Vie en direct //
+								majBarreBas(); // Met à jour la barre du bas //
+							}; // Fin de appliquerNombre //
+
+							btnM.addEventListener("click", function () { // Diminue d'un pas //
+								appliquerNombre(valeurAffichee() - pas); // Applique la valeur diminuée //
+							}); // Fin de l'écouteur − //
+							btnP.addEventListener("click", function () { // Augmente d'un pas //
+								appliquerNombre(valeurAffichee() + pas); // Applique la valeur augmentée //
+							}); // Fin de l'écouteur + //
+							inpN.addEventListener("input", function () { // Saisie directe //
+								var num = Number(inpN.value); // Convertit en nombre //
+								if (inpN.value !== "" && !isNaN(num)) { // Vérifie que c'est un nombre //
+									var bornee = Math.max(minV, Math.min(maxV, num)); // Borne à min/max //
+									rAct.valeur = estPourcent ? Math.round((bornee / 100) * 10000) / 10000 : Math.round(bornee * 10000) / 10000; // Enregistre //
+									rafraichirEtatModif(function () { inpN.value = String(valeurAffichee()); }); // Met à jour le marquage //
+									majTableauxDirect(); // Recalcule les tableaux en direct //
+									majBarreBas(); // Met à jour la barre du bas //
+								} // Fin du test //
+							}); // Fin de la saisie //
+							inpN.addEventListener("blur", function () { // Recadre visuellement si hors bornes à la sortie //
+								appliquerNombre(isNaN(Number(inpN.value)) || inpN.value === "" ? valeurAffichee() : Number(inpN.value)); // Borne à la sortie //
+							}); // Fin du blur //
+
+							stepper.appendChild(btnM); // Ajoute − //
+							stepper.appendChild(inpN); // Ajoute la saisie //
+							stepper.appendChild(btnP); // Ajoute + //
+							ctrl.appendChild(stepper); // Ajoute le stepper //
+							var uniteAffichee = estPourcent ? "%" : rAct.unite; // Affiche % pour la part perdue en défaite //
+							if (uniteAffichee) { // Affiche l'unité si présente //
+								ctrl.appendChild(creerEl("span", "at-rg-unite", uniteAffichee)); // Unité //
+							} // Fin de l'unité //
+							haut.appendChild(ctrl); // Ajoute le contrôle //
+							ligne.appendChild(haut); // Ajoute la ligne haute //
+							if (estModifie()) { rafraichirEtatModif(function () { inpN.value = String(valeurAffichee()); }); } // Affiche le marquage initial //
+						} else if (rAct.type === "texte") { // Contrôle texte modifiable (ex. Maîtrise des armes) //
+							var idT = "at-rg-" + rAct.cle; // Identifiant unique //
+							var lblT = creerEl("label", "at-label", rAct.nom); // Libellé //
+							lblT.setAttribute("for", idT); // Lie au champ //
+							ligne.appendChild(lblT); // Ajoute le libellé //
+							if (rAct.aide) { // Aide en une phrase //
+								ligne.appendChild(creerEl("div", "at-doux", rAct.aide)); // Affiche l'aide //
+							} // Fin de l'aide //
+							var inpT = creerEl("input", "at-champ"); // Champ texte //
+							inpT.id = idT; // Assigne l'identifiant //
+							inpT.type = "text"; // Type texte //
+							inpT.value = rAct.valeur || ""; // Valeur actuelle //
+							inpT.setAttribute("data-regle-cle", rAct.cle); // Attribut pour le ciblage //
+							inpT.addEventListener("input", function () { // Enregistre pendant la frappe //
+								rAct.valeur = inpT.value; // Met à jour la valeur //
+								rafraichirEtatModif(function () { inpT.value = rAct.valeur || ""; }); // Met à jour le marquage //
+								majBarreBas(); // Met à jour la barre du bas //
+							}); // Fin de l'écouteur //
+							ligne.appendChild(inpT); // Ajoute le champ //
+							if (estModifie()) { rafraichirEtatModif(function () { inpT.value = rAct.valeur || ""; }); } // Marquage initial //
+						} else if (rAct.type === "tableau") { // Tableau attaquant × cible cliquable (×2, ×1, ×0,5) //
+							ligne.appendChild(creerEl("div", "at-label", rAct.nom)); // Titre du tableau //
+							if (rAct.aide) { // Aide en une phrase //
+								ligne.appendChild(creerEl("div", "at-doux", rAct.aide)); // Affiche l'aide //
+							} // Fin de l'aide //
+							var elemsTab = ["Feu", "Eau", "Plante", "Terre", "Foudre", "Lumière", "Ombre"]; // Les 7 éléments //
+							var wrapTab = creerEl("div", "at-rg-table-wrap"); // Conteneur défilable //
+							var tblEl = creerEl("table", "at-rg-table"); // Tableau //
+							var theadEl = creerEl("thead"); // En-tête //
+							var trHead = creerEl("tr"); // Ligne d'en-tête //
+							trHead.appendChild(creerEl("th", "", "Att \\ Cible")); // Coin haut-gauche //
+							for (var ic = 0; ic < elemsTab.length; ic++) { // Colonnes des cibles //
+								var thC = creerEl("th", ""); // Cellule d'en-tête //
+								thC.appendChild(creerPastille(elemsTab[ic])); // Pastille de couleur //
+								thC.appendChild(document.createTextNode(elemsTab[ic])); // Nom de l'élément //
+								trHead.appendChild(thC); // Ajoute la colonne //
+							} // Fin de l'en-tête //
+							theadEl.appendChild(trHead); // Ajoute la ligne //
+							tblEl.appendChild(theadEl); // Ajoute l'en-tête //
+
+							var tbodyEl = creerEl("tbody"); // Corps du tableau //
+							var majTableauCellules = null; // Référence pour rafraîchir les boutons après remise //
+							var construireCellulesTableau = function () { // Construit ou reconstruit les lignes du tableau //
+								var lignesT = []; // Lignes à insérer //
+								for (var ia = 0; ia < elemsTab.length; ia++) { // Parcourt chaque attaquant //
+									var attNom = elemsTab[ia]; // Nom de l'attaquant //
+									var trA = creerEl("tr"); // Ligne de l'attaquant //
+									var tdNom = creerEl("td", ""); // Première cellule //
+									tdNom.appendChild(creerPastille(attNom)); // Pastille //
+									tdNom.appendChild(document.createTextNode(attNom)); // Nom //
+									trA.appendChild(tdNom); // Ajoute la cellule //
+									for (var jc = 0; jc < elemsTab.length; jc++) { // Parcourt chaque cible //
+										(function (aN, cN) { // Capture attaquant et cible //
+											var valC = (rAct.valeur && rAct.valeur[aN] && rAct.valeur[aN][cN] !== undefined) ? Number(rAct.valeur[aN][cN]) : 1; // Multiplicateur //
+											var clsC = valC > 1 ? "at-rg-fort" : (valC < 1 ? "at-rg-faible" : "at-rg-neutre"); // Classe de couleur //
+											var txtC = valC > 1 ? "×2" : (valC < 1 ? "×0,5" : "×1"); // Texte lisible //
+											var tdC = creerEl("td", ""); // Cellule //
+											var btnC = creerEl("button", "at-rg-cell-btn " + clsC, txtC); // Bouton cliquable //
+											btnC.type = "button"; // Type bouton //
+											btnC.setAttribute("aria-label", aN + " contre " + cN + " : " + txtC); // Libellé accessible //
+											btnC.addEventListener("click", function () { // Fait tourner entre ×2, ×1 et ×0,5 //
+												var cur = (rAct.valeur && rAct.valeur[aN] && rAct.valeur[aN][cN] !== undefined) ? Number(rAct.valeur[aN][cN]) : 1; // Valeur actuelle //
+												var suiv = cur > 1 ? 1 : (cur === 1 ? 0.5 : 2); // Cycle ×2 → ×1 → ×0,5 → ×2 //
+												if (!rAct.valeur[aN]) { rAct.valeur[aN] = {}; } // Initialise la ligne si besoin //
+												rAct.valeur[aN][cN] = suiv; // Enregistre la nouvelle valeur //
+												construireCellulesTableau(); // Met à jour les cases //
+												rafraichirEtatModif(majTableauCellules); // Met à jour le marquage //
+												majBarreBas(); // Met à jour la barre du bas //
+											}); // Fin du clic //
+											tdC.appendChild(btnC); // Ajoute le bouton //
+											trA.appendChild(tdC); // Ajoute la cellule //
+										})(attNom, elemsTab[jc]); // Passe attaquant et cible //
+									} // Fin des cibles //
+									lignesT.push(trA); // Ajoute la ligne //
+								} // Fin des attaquants //
+								tbodyEl.replaceChildren.apply(tbodyEl, lignesT); // Insère les lignes //
+							}; // Fin de construireCellulesTableau //
+							majTableauCellules = construireCellulesTableau; // Lie la fonction de rafraîchissement //
+							construireCellulesTableau(); // Remplit le tableau initial //
+							tblEl.appendChild(tbodyEl); // Ajoute le corps //
+							wrapTab.appendChild(tblEl); // Enveloppe //
+							ligne.appendChild(wrapTab); // Ajoute au bloc //
+							if (estModifie()) { rafraichirEtatModif(majTableauCellules); } // Marquage initial //
+						} // Fin des types de règles //
+
+						ligne.appendChild(zoneModifR); // Insère la zone de modification //
+						listeRegles.appendChild(ligne); // Ajoute la règle à la liste //
+					})(sujetActif.regles[irg]); // Passe la règle courante //
+				} // Fin de la boucle sur les règles //
+				fiche.appendChild(listeRegles); // Ajoute la liste des règles //
+			} // Fin de l'aiguillage races / standard //
+
+			majTableauxDirect(); // Remplit les tableaux recalculés en direct pour XP et Vie //
+			if (zoneTableauxDirect.childNodes.length > 0) { // Ajoute la zone si elle contient des tableaux //
+				fiche.appendChild(zoneTableauxDirect); // Insère dans la fiche //
+			} // Fin du test tableaux //
+
+			fiche.appendChild(creerBlocRemarque("regle", sujetActif.cle)); // Bouton 💬 Remarque par sujet //
+
+			corps.appendChild(menuEl); // Ajoute le menu de gauche //
+			corps.appendChild(fiche); // Ajoute la fiche de droite //
+			zoneContenu.replaceChildren(corps); // Affiche la vue Règles //
+		} // Fin de dessinerRegles //
+
+		// Aiguille le dessin central vers Les cartes, L'arène, Objets ou Règles //
 		function dessinerContenu() { // Appelle la fonction de rendu correspondant à ui.vue //
 			if (ui.vue === "arene") { // Cas du sous-onglet L'arène //
 				dessinerArene(); // Dessine l'arène et la fiche //
 			} else if (ui.vue === "objets" && aObjets) { // Cas du sous-onglet Objets //
 				dessinerObjets(); // Dessine la grille d'objets //
+			} else if (ui.vue === "regles" && aRegles) { // Cas du sous-onglet Règles //
+				dessinerRegles(); // Dessine les règles du jeu //
 			} else { // Par défaut sous-onglet Les cartes //
 				dessinerCartes(); // Dessine la grille de cartes //
 			} // Fin du choix de vue //

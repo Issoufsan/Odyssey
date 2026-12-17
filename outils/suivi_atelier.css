@@ -449,6 +449,12 @@
 	gap: 12px;
 }
 
+.at-grille-champs-3 {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+}
+
 .at-groupe-champ {
 	display: flex;
 	flex-direction: column;
@@ -1030,6 +1036,266 @@
 	border-color: var(--or, #f0b84d);
 }
 
+/* --- VUE RÈGLES (MAQUETTE B) --- */
+.at-rg-menu-item {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+}
+
+.at-rg-badge {
+	display: inline-block;
+	font-size: 12px;
+	font-weight: 600;
+	padding: 2px 8px;
+	border-radius: 999px;
+	white-space: nowrap;
+	border: 1px solid transparent;
+}
+
+.at-rg-badge-jeu {
+	background: rgba(95, 184, 101, 0.16);
+	color: #8ee094;
+	border-color: rgba(95, 184, 101, 0.45);
+}
+
+.at-rg-badge-prevu {
+	background: rgba(240, 184, 77, 0.14);
+	color: var(--or2, #ffd27a);
+	border-color: rgba(240, 184, 77, 0.4);
+}
+
+.at-rg-fiche-entete {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.at-rg-liste-regles {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.at-rg-ligne {
+	background: var(--case, #201c18);
+	border: 1px solid var(--bord, #3a332c);
+	border-radius: 10px;
+	padding: 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.at-rg-ligne.at-rg-modif {
+	border-color: #6ab8ff;
+	background: rgba(106, 184, 255, 0.08);
+}
+
+.at-rg-ligne-haut {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.at-rg-controle {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.at-rg-unite {
+	color: var(--doux, #b8aea0);
+	font-size: 14px;
+	white-space: nowrap;
+}
+
+.at-rg-modif-barre {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	flex-wrap: wrap;
+	font-size: 14px;
+	color: #8cc4ff;
+}
+
+.at-rg-btn-remettre {
+	min-height: 34px;
+	padding: 4px 10px;
+	font-size: 14px;
+}
+
+.at-rg-races-grille {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 12px;
+}
+
+.at-rg-race-carte {
+	background: var(--case, #201c18);
+	border: 1px solid var(--bord, #3a332c);
+	border-radius: 10px;
+	padding: 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.at-rg-race-carte.at-rg-modif {
+	border-color: #6ab8ff;
+}
+
+.at-rg-race-titre {
+	margin: 0;
+	font-size: 16px;
+	color: var(--or2, #ffd27a);
+}
+
+.at-rg-table-wrap {
+	overflow-x: auto;
+}
+
+.at-rg-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+
+.at-rg-table th,
+.at-rg-table td {
+	border: 1px solid var(--bord, #3a332c);
+	padding: 6px 8px;
+	text-align: center;
+}
+
+.at-rg-table th {
+	background: var(--case2, #2b2520);
+	color: var(--ink, #f4efe6);
+	font-weight: 600;
+}
+
+.at-rg-table td:first-child,
+.at-rg-table th:first-child {
+	text-align: left;
+	white-space: nowrap;
+}
+
+.at-rg-cell-btn {
+	min-width: 50px;
+	min-height: 34px;
+	padding: 4px 6px;
+	border-radius: 6px;
+	border: 1px solid var(--bord, #3a332c);
+	background: var(--case2, #2b2520);
+	color: var(--ink, #f4efe6);
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.at-rg-cell-btn.at-rg-fort {
+	background: rgba(95, 184, 101, 0.22);
+	border-color: #5fb865;
+	color: #9be8a0;
+}
+
+.at-rg-cell-btn.at-rg-faible {
+	background: rgba(232, 92, 74, 0.2);
+	border-color: #e85c4a;
+	color: #ff9c8f;
+}
+
+.at-rg-cell-btn.at-rg-neutre {
+	color: var(--doux, #b8aea0);
+}
+
+.at-rg-encadre {
+	background: var(--case, #201c18);
+	border: 1px solid var(--bord, #3a332c);
+	border-radius: 10px;
+	padding: 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.at-rg-encadre-titre {
+	margin: 0;
+	font-size: 15px;
+	color: var(--or2, #ffd27a);
+}
+
+.at-tri-cartes {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	margin-bottom: 12px;
+}
+
+.at-cartes-groupe-titre {
+	margin: 16px 0 8px 0;
+	font-size: 17px;
+	color: var(--or2, #ffd27a);
+}
+
+.at-rg-membres {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+.at-rg-membre-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 8px 3px 4px;
+	border-radius: 999px;
+	border: 1px solid var(--bord, #3a332c);
+	background: var(--case2, #2b2520);
+	color: var(--ink, #f4efe6);
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.at-rg-membre-btn:hover {
+	border-color: var(--or, #f0b84d);
+}
+
+.at-rg-membre-img {
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	overflow: hidden;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--case, #201c18);
+	font-size: 11px;
+	font-weight: 700;
+	flex-shrink: 0;
+}
+
+.at-rg-membre-img img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.at-rg-sous-groupe {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding-top: 6px;
+	border-top: 1px solid var(--bord, #3a332c);
+}
+
 /* --- TABLETTE / PETIT ÉCRAN : FICHE SOUS LA LISTE SOUS 800 PX --- */
 @container (max-width: 799px) {
 	.at-corps-a {
@@ -1053,6 +1319,7 @@
 	}
 
 	.at-grille-champs,
+	.at-grille-champs-3,
 	.at-stats-grille {
 		grid-template-columns: 1fr;
 	}

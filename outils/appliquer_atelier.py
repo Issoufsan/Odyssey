@@ -9,9 +9,10 @@ from pathlib import Path                                                 # Pour 
 
 RACINE = Path(__file__).resolve().parent.parent                          # Dossier racine du projet Odyssey.
 ATELIER = RACINE / "outils" / "odyssey_donnees" / "atelier.json"         # Fichier officiel des données de l'Atelier.
+REGLES = RACINE / "outils" / "odyssey_donnees" / "regles.json"           # Fichier officiel des règles du jeu.
 CHAMPS_PERSO = {                                                         # Champs modifiables autorisés sur un personnage.
-    "nom", "groupe", "histoire", "element", "pv", "pm",
-    "force", "defense", "esprit", "resistance", "vitesse",
+    "nom", "groupe", "race", "famille", "clan", "histoire", "element",
+    "pv", "pm", "force", "defense", "esprit", "resistance", "vitesse",
 }
 GROUPES_PERSO = {"jouable", "non jouable", "monstre"}                    # Valeurs autorisées pour le champ groupe.
 CHIFFRES_HEROS = {                                                       # Statistiques chiffrées du héros, interdites à la modification.
@@ -25,7 +26,7 @@ CHAMPS_ATTAQUE = {                                                       # Champ
 }
 CHAMPS_OBJET = {                                                         # Champs simples autorisés sur un objet.
     "nom", "description", "categorie", "icone", "soin", "emplacement",
-    "qualite",
+    "qualite", "niveau",
 }
 QUALITES_OBJET = {"commune", "atypique", "rare", "epique"}               # Valeurs autorisées pour le champ qualite.
 CHAMPS_BONUS_OBJET = {                                                   # Champs de bonus autorisés sur un objet.
@@ -60,7 +61,7 @@ def retirer_propose(element: dict) -> None:
 
 
 # Applique une opération unique sur les données de l'Atelier et remplit les listes de bilan.
-def appliquer_op(donnees: dict, op: dict, bilan: dict) -> None:
+def appliquer_op(donnees: dict, op: dict, bilan: dict, regles: dict = None) -> None:
     type_op = op.get("type") or op.get("op")                               # Récupère le type ou l'op de l'opération.
     cle = op.get("cle")                                                  # Récupère la clé de l'élément visé.
     dit = op.get("dit") or f"{type_op} {cle or ''}".strip()              # Prépare un libellé lisible pour le rapport.
@@ -212,7 +213,12 @@ def appliquer_op(donnees: dict, op: dict, bilan: dict) -> None:
             if champ == "qualite" and op.get("apres") not in QUALITES_OBJET:  # Refuse toute qualité hors des quatre permises.
                 bilan["refuses"].append(f"{dit} → refusé : qualité invalide « {op.get('apres')} »")  # Signale la qualité interdite.
                 return                                                   # Arrête le traitement.
-            defaut = 0 if champ == "soin" else ("commune" if champ == "qualite" else "")  # Valeur par défaut si le champ est absent.
+            if champ == "niveau":                                        # Vérifie que le niveau de l'objet est un entier de 1 à 30.
+                niv = op.get("apres")                                    # Récupère la valeur proposée.
+                if not isinstance(niv, int) or isinstance(niv, bool) or not (1 <= niv <= 30):  # Refuse hors [1, 30] ou non entier.
+                    bilan["refuses"].append(f"{dit} → refusé : niveau invalide « {niv} »")  # Signale le niveau invalide.
+                    return                                               # Arrête le traitement.
+            defaut = 1 if champ == "niveau" else (0 if champ == "soin" else ("commune" if champ == "qualite" else ""))  # Valeur par défaut si absent.
             actuel = defaut if obj.get(champ) is None else obj.get(champ)  # Lit la valeur actuelle normalisée.
             avant = defaut if op.get("avant") is None else op.get("avant")  # Normalise la valeur attendue.
             if actuel != avant:                                          # Vérifie si la valeur actuelle diffère de « avant ».
@@ -272,41 +278,96 @@ def appliquer_op(donnees: dict, op: dict, bilan: dict) -> None:
         if not cle:                                                      # Refuse si aucune clé n'est fournie.
             bilan["refuses"].append(f"{dit} → refusé : clé manquante")   # Signale la clé absente.
             return                                                       # Arrête le traitement.
-        genre = op.get("genre") or "objet"                               # Récupère le genre (objet, personnage ou attaque).
+        genre = op.get("genre") or "objet"                               # Récupère le genre (objet, personnage, attaque ou regle).
         texte = (op.get("texte") or "").strip()                          # Nettoie le texte de la remarque.
         if not texte:                                                    # Refuse une remarque vide.
             bilan["refuses"].append(f"{dit} → refusé : remarque vide")   # Signale la remarque vide.
             return                                                       # Arrête le traitement.
         bilan["a_faire"].append(f"remarque ({genre}) {cle} : {texte}")   # Écrit dans « À FAIRE PAR CLAUDE » sans toucher à atelier.json.
 
+    elif type_op == "regle":                                             # Cas d'une modification de règle du jeu.
+        sujet_cle = op.get("sujet")                                      # Récupère la clé du sujet de règle.
+        sujet = trouver_par_cle((regles or {}).get("sujets", []), sujet_cle)  # Cherche le sujet dans regles.json.
+        regle = trouver_par_cle((sujet or {}).get("regles", []), cle)    # Cherche la règle dans ce sujet.
+        if not regle:                                                    # Refuse si la règle n'existe pas.
+            bilan["refuses"].append(f"{dit} → refusé : règle inconnue « {sujet_cle}/{cle} »")  # Signale la règle introuvable.
+            return                                                       # Arrête le traitement.
+        src = regle.get("source")                                        # Récupère la source .gd éventuelle.
+        if isinstance(op.get("cases"), list):                            # Cas d'un tableau d'éléments modifié case par case.
+            cible_txt = f"{src.get('fichier', 'fichier inconnu')} : {src.get('const', 'constante inconnue')}" if src else "regles.json"  # Destination du report.
+            for case in op["cases"]:                                     # Parcourt chaque case modifiée une par une.
+                att = case.get("attaquant", "?")                         # Élément attaquant de la case.
+                cib = case.get("cible", "?")                             # Élément cible de la case.
+                av = case.get("avant")                                   # Multiplicateur avant modification.
+                ap = case.get("apres")                                   # Multiplicateur après modification.
+                actuel_case = (regle.get("valeur") or {}).get(att, {}).get(cib)  # Lit la valeur actuelle de la case.
+                if actuel_case != av:                                    # Signale si la case a déjà changé ailleurs.
+                    bilan["a_verifier"].append(f"{att} contre {cib} (attendu « {av} », trouvé « {actuel_case} »)")  # Ajoute à « À VÉRIFIER ».
+                av_num = int(av) if isinstance(av, (int, float)) and float(av).is_integer() else av  # Simplifie 2.0 en 2.
+                ap_num = int(ap) if isinstance(ap, (int, float)) and float(ap).is_integer() else ap  # Simplifie 2.0 en 2.
+                av_txt = f"×{str(av_num).replace('.', ',')}"             # Formate l'ancien multiplicateur en français.
+                ap_txt = f"×{str(ap_num).replace('.', ',')}"             # Formate le nouveau multiplicateur en français.
+                ligne_case = f"{att} contre {cib} : {av_txt} → {ap_txt}"  # Libellé lisible pour cette case.
+                if not src:                                              # Sans source .gd, écrit directement dans regles.json.
+                    regle.setdefault("valeur", {}).setdefault(att, {})[cib] = ap  # Met à jour la case dans regles.json.
+                    bilan["regles_modifiees"] = True                     # Marque regles.json comme modifié.
+                bilan["fait"].append(ligne_case)                         # Enregistre la case comme traitée.
+                bilan["a_faire"].append(f"{ligne_case} ({cible_txt})")   # Écrit chaque case une par une dans « À FAIRE PAR CLAUDE ».
+            return                                                       # Termine le traitement de cette opération tableau.
+        actuel = regle.get("valeur")                                     # Lit la valeur actuelle de la règle.
+        avant = op.get("avant")                                          # Lit la valeur attendue avant modification.
+        if actuel != avant:                                              # Signale si la valeur a déjà changé ailleurs.
+            bilan["a_verifier"].append(f"{dit} (attendu « {avant} », trouvé « {actuel} »)")  # Ajoute à « À VÉRIFIER ».
+        if not src:                                                      # Sans source .gd, écrit directement dans regles.json.
+            regle["valeur"] = op.get("apres")                            # Enregistre la nouvelle valeur dans regles.json.
+            bilan["regles_modifiees"] = True                             # Marque regles.json comme modifié.
+            bilan["fait"].append(dit)                                    # Enregistre le succès.
+            bilan["a_faire"].append(f"{dit} (regles.json)")              # Ajoute une ligne dans « À FAIRE PAR CLAUDE ».
+        else:                                                            # Avec source .gd, Claude doit reporter dans le code du jeu.
+            fichier = src.get("fichier", "fichier inconnu")              # Nom du fichier .gd source.
+            const_nom = src.get("const", "constante inconnue")           # Nom de la constante GDScript.
+            bilan["fait"].append(dit)                                    # Marque l'opération comme traitée.
+            bilan["a_faire"].append(f"{dit} ({fichier} : {const_nom})")  # Indique le fichier et la constante pour Claude.
+
     else:                                                                # Cas d'un type d'opération non reconnu.
         bilan["refuses"].append(f"{dit} → refusé : type inconnu « {type_op} »")  # Signale le type inconnu.
 
 
 # Applique toutes les notes « atelier » sur les données en mémoire et retourne le bilan.
-def appliquer_notes(donnees: dict, notes: list) -> dict:
-    bilan = {"fait": [], "a_verifier": [], "refuses": [], "a_faire": [], "ids": []}  # Initialise les listes de suivi.
+def appliquer_notes(donnees: dict, notes: list, regles: dict = None) -> dict:
+    bilan = {"fait": [], "a_verifier": [], "refuses": [], "a_faire": [], "ids": [], "regles_modifiees": False}  # Initialise les listes de suivi.
     for n in notes:                                                      # Parcourt chaque note dans l'ordre chronologique.
         bilan["ids"].append(n.get("id", "?"))                            # Mémorise l'identifiant de la note traitée.
         ops = n.get("data", {}).get("ops") or []                         # Les opérations de la note.
         for op in sorted(ops, key=lambda o: o.get("type") != "attaque_neuve"):  # Les attaques neuves d'abord : sinon « donner_attaque » ne les trouve pas (16/12).
-            appliquer_op(donnees, op, bilan)                             # Applique l'opération sur les données.
+            appliquer_op(donnees, op, bilan, regles=regles)              # Applique l'opération sur les données.
     return bilan                                                         # Retourne le bilan complet.
 
 
 # Lit les fichiers, applique les changements et écrit le JSON sauf si essai=True.
-def appliquer_fichier(chemin_notes: Path, chemin_atelier: Path = ATELIER, essai: bool = False) -> dict:
+def appliquer_fichier(chemin_notes: Path, chemin_atelier: Path = ATELIER, essai: bool = False, chemin_regles: Path = REGLES) -> dict:
     notes = lire_notes_atelier(chemin_notes)                             # Charge les notes « atelier » non lues.
     brut = chemin_atelier.read_bytes().decode("utf-8")                   # Lit atelier.json en conservant les fins de ligne.
     fin_ligne = "\r\n" if "\r\n" in brut else "\n"                       # Détecte le format de fin de ligne existant.
     donnees = json.loads(brut)                                           # Parse le JSON de l'Atelier.
-    bilan = appliquer_notes(donnees, notes)                              # Applique toutes les opérations sur les données.
-    if not essai and bilan["fait"]:                                      # Écrit le fichier seulement hors mode --essai s'il y a des changements.
+    brut_regles = chemin_regles.read_bytes().decode("utf-8") if chemin_regles.exists() else ""  # Lit regles.json si présent.
+    regles = json.loads(brut_regles) if brut_regles else {}              # Parse le JSON des règles.
+    avant_atelier = json.dumps(donnees, ensure_ascii=False, sort_keys=True)  # Empreinte avant pour savoir si atelier.json change.
+    bilan = appliquer_notes(donnees, notes, regles=regles)               # Applique toutes les opérations sur les données.
+    apres_atelier = json.dumps(donnees, ensure_ascii=False, sort_keys=True)  # Empreinte après.
+    if not essai and apres_atelier != avant_atelier:                     # Écrit atelier.json seulement s'il a changé.
         texte = json.dumps(donnees, ensure_ascii=False, indent=2)        # Sérialise le JSON proprement en UTF-8.
         if brut.endswith(("\n", "\r\n")):                                # Conserve un saut de ligne final s'il était présent.
             texte += "\n"                                                # Ajoute le saut de ligne final.
         texte = texte.replace("\n", fin_ligne)                           # Restaure les fins de ligne d'origine.
         chemin_atelier.write_bytes(texte.encode("utf-8"))                # Écrit le fichier atelier.json mis à jour.
+    if not essai and bilan.get("regles_modifiees") and chemin_regles.exists():  # Écrit regles.json si une règle sans source a changé.
+        fin_regles = "\r\n" if "\r\n" in brut_regles else "\n"           # Conserve les fins de ligne de regles.json.
+        txt_r = json.dumps(regles, ensure_ascii=False, indent=2)         # Sérialise regles.json proprement.
+        if brut_regles.endswith(("\n", "\r\n")):                         # Conserve le saut de ligne final.
+            txt_r += "\n"                                                # Ajoute le saut de ligne final.
+        txt_r = txt_r.replace("\n", fin_regles)                          # Restaure les fins de ligne.
+        chemin_regles.write_bytes(txt_r.encode("utf-8"))                 # Écrit regles.json mis à jour.
     return bilan                                                         # Retourne le bilan pour l'affichage ou les tests.
 
 

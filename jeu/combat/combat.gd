@@ -675,7 +675,7 @@ static func calculer_degats(attaquant: Combattant, defenseur: Combattant, attaqu
 	var physique := attaque.element == Elements.NEUTRE                            # Un coup physique (Force contre Défense)...
 	var bonus := attaquant.force if physique else attaquant.esprit                # ... ou un coup d'élément (Esprit contre Résistance).
 	var protection := defenseur.defense if physique else defenseur.resistance
-	var base := maxf(1.0, attaque.puissance + bonus - protection * 0.5)           # La protection retire la moitié de sa valeur.
+	var base := maxf(1.0, (attaque.puissance + bonus) * Progression.part_recue(protection, defenseur.niveau))   # La protection réduit les dégâts, par rapport à la vie (17/12).
 	var degats := base * mult * variation
 	if critique:
 		degats *= MULTIPLICATEUR_CRITIQUE                  # Critique : × 1,5.

@@ -431,6 +431,57 @@ def lire_personnages() -> list:
     return groupes
 
 
+# Lit une constante numérique (« const NOM := valeur » ou « a / b ») dans un fichier .gd.
+def _lire_const_gd(texte: str, nom_const: str, fichier: str):
+    motif = rf"^\s*const\s+{re.escape(nom_const)}\s*:=\s*([^\r\n#]+)"                  # Motif sur une déclaration const GDScript.
+    m = re.search(motif, texte, re.MULTILINE)                                          # Cherche la constante dans le fichier.
+    if not m:                                                                          # Erreur claire si la constante manque.
+        raise ValueError(f"Constante {nom_const} introuvable dans {fichier}")          # Signale le fichier et le nom attendu.
+    brut = m.group(1).strip()                                                          # Nettoie les espaces autour de la valeur.
+    if "/" in brut:                                                                    # Gère une division simple comme « 10.0 / 3.0 ».
+        gauche, droite = brut.split("/", 1)                                            # Sépare numérateur et dénominateur.
+        return round(float(gauche.strip()) / float(droite.strip()), 4)                 # Calcule la division avec 4 décimales.
+    return float(brut) if "." in brut else int(brut)                                   # Retourne un entier ou un flottant selon l'écriture.
+
+
+# Lit les dictionnaires FORT_CONTRE et FAIBLE_CONTRE de elements.gd pour bâtir le tableau 7x7.
+def _lire_tableau_elements_gd(texte: str, fichier: str) -> dict:
+    noms_const = {}                                                                    # Associe le nom de constante (FEU) au libellé ("Feu").
+    for m in re.finditer(r'^\s*const\s+([A-Z_]+)\s*:=\s*"([^"]+)"', texte, re.MULTILINE):  # Lit les constantes de noms d'éléments.
+        noms_const[m.group(1)] = m.group(2)                                            # Enregistre la correspondance constante → nom.
+    ordre = ["Feu", "Eau", "Plante", "Terre", "Foudre", "Lumière", "Ombre"]            # Les 7 éléments du tableau.
+    fort_val = _lire_const_gd(texte, "FORT", fichier)                                  # Lit le multiplicateur fort.
+    faible_val = _lire_const_gd(texte, "FAIBLE", fichier)                              # Lit le multiplicateur faible.
+
+    def lire_dict(nom_dict: str) -> dict:                                              # Extrait un dictionnaire {attaquant: [cibles]} du .gd.
+        m_dict = re.search(rf"const\s+{re.escape(nom_dict)}\s*:=\s*\{{(.*?)\}}", texte, re.DOTALL)  # Repère le bloc entre accolades.
+        if not m_dict:                                                                 # Erreur claire si le dictionnaire est absent.
+            raise ValueError(f"Constante {nom_dict} introuvable dans {fichier}")       # Signale le nom et le fichier.
+        res = {}                                                                       # Dictionnaire résultat {nom_elem: [noms_cibles]}.
+        for ligne in m_dict.group(1).splitlines():                                     # Parcourt chaque ligne du bloc.
+            ligne_propre = ligne.split("#", 1)[0].strip()                              # Retire le commentaire éventuel.
+            m_entree = re.match(r"([A-Z_]+)\s*:\s*\[([^\]]*)\]", ligne_propre)         # Lit « CLE: [A, B] ».
+            if m_entree:                                                               # Si la ligne décrit un élément.
+                att = noms_const.get(m_entree.group(1), m_entree.group(1))             # Traduit la constante d'attaque en nom.
+                cibles = [noms_const.get(c.strip(), c.strip()) for c in m_entree.group(2).split(",") if c.strip()]  # Traduit les cibles.
+                res[att] = cibles                                                      # Stocke la liste des cibles.
+        return res                                                                     # Retourne le dictionnaire extrait.
+
+    forts = lire_dict("FORT_CONTRE")                                                   # Lit les avantages ×2.
+    faibles = lire_dict("FAIBLE_CONTRE")                                               # Lit les faiblesses ×0,5.
+    tableau = {}                                                                       # Construit le tableau complet attaquant × cible.
+    for att in ordre:                                                                  # Parcourt chaque attaquant.
+        tableau[att] = {}                                                              # Initialise sa ligne.
+        for cib in ordre:                                                              # Parcourt chaque cible.
+            if cib in forts.get(att, []):                                              # Cas fort contre la cible.
+                tableau[att][cib] = fort_val                                           # Inscrit le multiplicateur fort.
+            elif cib in faibles.get(att, []):                                          # Cas faible contre la cible.
+                tableau[att][cib] = faible_val                                         # Inscrit le multiplicateur faible.
+            else:                                                                      # Cas neutre.
+                tableau[att][cib] = 1                                                  # Inscrit ×1.
+    return tableau                                                                     # Retourne la matrice 7x7.
+
+
 # Prépare les données de l'Atelier et copie ses images depuis choix_atelier_1612 (16/12).
 def lire_atelier() -> dict:
     import suggestions_images                                                            # Pour fabriquer les images des suggestions de Claude.
@@ -449,6 +500,25 @@ def lire_atelier() -> dict:
         nom_img = s.get("image") or ""                                                 # Récupère le nom du fichier image proposé.
         s["img"] = f"images/atelier/suggestions/{nom_img}" if nom_img and (dossier_suggestions / nom_img).exists() else None   # Chemin relatif de l'image.
     donnees_atelier["suggestions"] = suggestions                                       # Ajoute les suggestions aux données de l'Atelier.
+    regles = json.loads(lire(RACINE / "outils" / "odyssey_donnees" / "regles.json") or "{}")   # Lit les règles du jeu.
+    textes_gd = {}                                                                     # Cache des fichiers .gd déjà lus.
+    for sujet in regles.get("sujets", []):                                             # Parcourt chaque sujet de règles.
+        for regle in sujet.get("regles", []):                                          # Parcourt chaque règle du sujet.
+            src = regle.get("source")                                                  # Récupère la source éventuelle dans le code du jeu.
+            if not src:                                                                # Ignore les règles sans source .gd.
+                continue                                                               # Passe à la règle suivante.
+            fichier = src.get("fichier", "")                                           # Chemin relatif du fichier .gd.
+            const_nom = src.get("const", "")                                           # Nom de la constante à relire.
+            if fichier not in textes_gd:                                               # Lit le fichier .gd une seule fois.
+                chemin_gd = RACINE / fichier                                           # Chemin absolu du fichier .gd.
+                if not chemin_gd.exists():                                             # Erreur claire si le fichier n'existe pas.
+                    raise FileNotFoundError(f"Fichier source introuvable : {fichier}") # Signale le fichier manquant.
+                textes_gd[fichier] = lire(chemin_gd)                                   # Stocke le contenu en cache.
+            if regle.get("type") == "tableau" or "FORT_CONTRE" in const_nom:           # Cas particulier du tableau des éléments.
+                regle["valeur"] = _lire_tableau_elements_gd(textes_gd[fichier], fichier)   # Relit FORT_CONTRE et FAIBLE_CONTRE.
+            else:                                                                      # Cas d'une constante simple.
+                regle["valeur"] = _lire_const_gd(textes_gd[fichier], const_nom, fichier)   # Relit la vraie valeur dans le .gd.
+    donnees_atelier["regles"] = regles                                                 # Ajoute les règles aux données de l'Atelier.
     return donnees_atelier
 
 

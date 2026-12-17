@@ -65,9 +65,9 @@ func test_equiper_lysa() -> void:
 	f.utiliser(B, _case("casque_cuir"))
 	egal(Equipement.porte("tete", "Lysa"), "casque_cuir", "Lysa ne porte pas le casque")
 	egal(Equipement.porte("tete"), "", "Le casque de Lysa est aussi sur le héros")
-	egal(DonneesCompagnons.creer("Lysa").defense, avant + 2, "Le casque ne protège pas Lysa en combat")
+	egal(DonneesCompagnons.creer("Lysa").defense, avant + 3, "Le casque ne protège pas Lysa en combat")
 	egal(Progression.combattant().defense, heros_avant, "Le casque de Lysa protège le héros")
-	egal(f.cases_points[1].chiffre.text, str(avant + 2), "La plaque Défense de Lysa n'a pas changé")
+	egal(f.cases_points[1].chiffre.text, str(avant + 3), "La plaque Défense de Lysa n'a pas changé")
 	f.curseur = [B, _case("epee_bois")]
 	f._maj()
 	verifier(f.bulle_effets.visible and "ne porte que des arcs" in f.bulle_effets.text, "La fiche n'explique pas le refus (#57)")
@@ -138,15 +138,15 @@ func test_curseur_partout() -> void:
 	f.curseur = [B, 0]                                           # L'armure de cuir : ce qu'elle changerait.
 	f._maj()
 	var d: int = f.valeurs["defense"]
-	egal(f.bulle_compare.text, "Défense %d → %d (+4)" % [d, d + 4], "La comparaison est fausse")
-	egal(f.cases_points[1].chiffre.text, "%d → %d" % [d, d + 4], "La plaque doit montrer le total à venir (#56)")
+	egal(f.bulle_compare.text, "Défense %d → %d (+5)" % [d, d + 5], "La comparaison est fausse")
+	egal(f.cases_points[1].chiffre.text, "%d → %d" % [d, d + 5], "La plaque doit montrer le total à venir (#56)")
 	egal(f.cases_points[1].chiffre.get_theme_color("font_color"), FenetreInventaire.VERT, "Un total qui monte est en vert")
 	egal(f.cases_points[0].chiffre.text, str(f.valeurs["force"]), "La Force ne change pas")
 	verifier(f.titre_compare.visible and f.bulle_compare.visible, "La comparaison est cachée")
 	verifier(f.bulle_texte.get_index() < f.bulle_compare.get_index(), "La description doit être avant « Si tu l'équipes » (maquette B)")
 	f.utiliser(B, 0)                                             # Portée : la comparaison disparaît, la plaque montre le nouveau total.
 	f._maj()
-	egal(f.cases_points[1].chiffre.text, str(d + 4), "Une fois équipée, la plaque montre le total")
+	egal(f.cases_points[1].chiffre.text, str(d + 5), "Une fois équipée, la plaque montre le total")
 	_finir(f)
 
 
