@@ -1164,6 +1164,619 @@
 			],
 			"choix": [],
 			"source": "bible/03_scenario.md:122"
+		},
+		{
+			"cle": "ann_panier_haru",
+			"type": "annexe",
+			"genre": "mission",
+			"acte": "prologue",
+			"ordre": 16,
+			"titre": "Le panier perdu de Haru",
+			"lieu": "foret_valcreux",
+			"resume": "L'apprenti herboriste Haru a égaré son panier dans les fourrés de Valcreux. Le héros suit ses éternuements pour le lui rapporter.",
+			"texte": "À l'orée de la forêt de Valcreux, le jeune Haru cherche son panier d'herbes perdu dans les buissons. Le héros le retrouve facilement en suivant les éternuements de l'apprenti dès qu'il renifle une fleur jaune.",
+			"jeu": "Petite mission annexe facile au Prologue dans la forêt de Valcreux.",
+			"personnages": [
+				"Héros",
+				"Haru"
+			],
+			"ennemis": [],
+			"recompense": "2 herbes médicinales et 10 pièces",
+			"apres": [
+				"pro_1"
+			],
+			"choix": [],
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "ann_laine_mirei",
+			"type": "annexe",
+			"genre": "mission",
+			"acte": "prologue",
+			"ordre": 17,
+			"titre": "La laine pour Mirei",
+			"lieu": "valcreux",
+			"resume": "La tisserande Mirei attend un écheveau de laine de la ferme de Margot. Une petite course rapide dans Valcreux.",
+			"texte": "Près du moulin de Valcreux, la tisserande Mirei demande au héros d'aller chercher un écheveau de laine chez Margot Gaudin. En échange, elle répare sa veste avant le départ.",
+			"jeu": "Petite mission annexe de livraison dans Valcreux.",
+			"personnages": [
+				"Héros",
+				"Mirei",
+				"Margot Gaudin"
+			],
+			"ennemis": [],
+			"recompense": "15 pièces et réparation de la veste",
+			"apres": [
+				"pro_3"
+			],
+			"choix": [],
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "sec_honte_brenna",
+			"type": "secondaire",
+			"genre": "",
+			"acte": "acte1",
+			"ordre": 15,
+			"titre": "Le fardeau de Brenna",
+			"lieu": "valcreux",
+			"resume": "Honteuse d'avoir fui devant la Crypte, l'archère Brenna n'ose plus regarder le héros. Celui-ci retrouve son carquois perdu près des Terres Basses.",
+			"texte": "À Valcreux, Brenna reste à l'écart depuis le retour de la Crypte des Racines. Le héros récupère son carquois tombé près des Terres Basses après avoir écarté deux charognards, puis choisit de lui pardonner ou de garder ses distances.",
+			"jeu": "Quête secondaire disponible à l'Acte I avec choix moral et impact sur l'affinité de Valcreux.",
+			"personnages": [
+				"Héros",
+				"Brenna"
+			],
+			"ennemis": [
+				"Charognard corrompu"
+			],
+			"recompense": "Cuir de charognard x2 et Boule de pain chaud de Mère Odile (si pardonnée)",
+			"apres": [
+				"ch1_1"
+			],
+			"choix": [
+				{
+					"nom": "Pardonner à Brenna",
+					"suite": "Brenna relève la tête, offre des provisions et l'affinité de Valcreux augmente."
+				},
+				{
+					"nom": "Rester froid",
+					"suite": "Brenna accepte son carquois en silence et s'éloigne sans un mot."
+				}
+			],
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "sec_chariot_fenouil",
+			"type": "secondaire",
+			"genre": "",
+			"acte": "acte1",
+			"ordre": 16,
+			"titre": "Le chariot embourbé de Fenouil",
+			"lieu": "vieille_route",
+			"resume": "Le colporteur Fenouil et son corbeau Pipo sont attaqués près d'un fossé. Le héros chasse les gobelins et dégage le chariot.",
+			"texte": "Sur la Vieille Route, des gobelins pillent le chariot embourbé de Fenouil tandis que son corbeau Pipo leur pince les oreilles. Le héros repousse les pillards et aide à sortir la roue de la boue.",
+			"jeu": "Combat optionnel et épreuve d'endurance sur la Vieille Route.",
+			"personnages": [
+				"Héros",
+				"Fenouil",
+				"Pipo"
+			],
+			"ennemis": [
+				"Gobelin maraudeur"
+			],
+			"recompense": "Fausse « dent de dragon » en sucre et réduction chez Fenouil",
+			"apres": [
+				"ch1_2"
+			],
+			"choix": [
+				{
+					"nom": "Refuser l'or et demander des nouvelles",
+					"suite": "Fenouil baisse ses prix de moitié dès l'Acte I."
+				}
+			],
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "sec_defi_riku",
+			"type": "secondaire",
+			"genre": "",
+			"acte": "acte1",
+			"ordre": 17,
+			"titre": "Le défi de Riku « le Caillou »",
+			"lieu": "hautegarde",
+			"resume": "Le novice Riku défie le héros dans un concours de portage de caisses et un duel amical dans la cour de la Guilde.",
+			"texte": "Inscrit le même jour à la Guilde, Riku « le Caillou » transforme tout en compétition. Sous le regard amusé de Jin, le héros relève son parcours chronométré puis l'affronte dans un duel d'entraînement.",
+			"jeu": "Mini-jeu de portage et duel amical non létal dans la cour de la Guilde à Hautegarde.",
+			"personnages": [
+				"Héros",
+				"Riku",
+				"Jin"
+			],
+			"ennemis": [
+				"Riku « le Caillou »"
+			],
+			"recompense": "50 pièces et Bandeau de course de Jin",
+			"apres": [
+				"ch1_4"
+			],
+			"choix": [
+				{
+					"nom": "Lui tendre la main après sa défaite",
+					"suite": "Riku rit malgré sa toux et gagne en respect pour le héros."
+				}
+			],
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "sec_quete_jin",
+			"type": "secondaire",
+			"genre": "",
+			"acte": "acte1",
+			"ordre": 18,
+			"titre": "La promesse du foulard rouge",
+			"lieu": "hautegarde",
+			"resume": "Quête personnelle de Jin : il demande de l'aide pour coincer des voleurs dans le bas quartier et rendre un colis à une vieille artisane.",
+			"texte": "Devant le tableau des contrats, Jin repère un avis de vol touchant une artisane modeste. Il combat en duo avec le héros dans les ruelles pour récupérer le paquet et prouver que les novices méritent leur rang.",
+			"jeu": "Quête personnelle de Jin en duo à Hautegarde avec choix sur la prime.",
+			"personnages": [
+				"Héros",
+				"Jin"
+			],
+			"ennemis": [
+				"Coupe-jarret du bas quartier"
+			],
+			"recompense": "Ragoût ultra-épicé de Jin et accès aux Gantelets de fer de Hautegarde",
+			"apres": [
+				"ch1_4"
+			],
+			"choix": [
+				{
+					"nom": "Laisser la prime à l'artisane",
+					"suite": "Jin sourit largement et son affinité augmente nettement."
+				},
+				{
+					"nom": "Partager la prime",
+					"suite": "Le héros reçoit 40 pièces mais Jin reste un peu pensif."
+				}
+			],
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "sec_quete_lysa",
+			"type": "secondaire",
+			"genre": "",
+			"acte": "acte1",
+			"ordre": 19,
+			"titre": "L'ombre sur les toits",
+			"lieu": "hautegarde",
+			"resume": "Quête personnelle de Lysa : elle sollicite le héros pour filer de nuit un indicateur qui vend les trajets des novices.",
+			"texte": "À la tombée du jour, Lysa Corvain garde sa capuche bleu marine et demande au héros un guet discret près des remparts. Ensemble, ils suivent un indicateur jusqu'à une cour fermée pour récupérer un carnet de noms.",
+			"jeu": "Quête personnelle de Lysa (filature discrète à Hautegarde). Ne révèle pas son secret.",
+			"personnages": [
+				"Héros",
+				"Lysa Corvain"
+			],
+			"ennemis": [
+				"Indicateur des routes"
+			],
+			"recompense": "Ration sèche d'éclaireur x2 et 60 pièces",
+			"apres": [
+				"ch1_5"
+			],
+			"choix": [
+				{
+					"nom": "Respecter son silence",
+					"suite": "Lysa remercie le héros à mots couverts et son affinité augmente."
+				},
+				{
+					"nom": "Poser des questions",
+					"suite": "Lysa répond sèchement qu'un contrat reste un contrat."
+				}
+			],
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "sec_mystere_cartes",
+			"type": "secondaire",
+			"genre": "",
+			"acte": "acte1",
+			"ordre": 20,
+			"titre": "Les cartes effacées de Kaito",
+			"lieu": "hautegarde",
+			"resume": "L'archiviste Kaito remarque que des pages sur Valcreux ont disparu. L'enquête mène au jeune garde Kenji devant la Basilique.",
+			"texte": "Dans la salle des cartes de la Guilde, Kaito s'inquiète de pages arrachées concernant d'anciennes Brèches à l'est. En interrogeant le garde nerveux Kenji sur le parvis de la Basilique, le héros découvre que l'Église prépare des fouilles.",
+			"jeu": "Quête d'enquête à Hautegarde entre la Guilde et le parvis de la Basilique.",
+			"personnages": [
+				"Héros",
+				"Kaito",
+				"Kenji"
+			],
+			"ennemis": [],
+			"recompense": "60 pièces et Potion de soin d'Anselme",
+			"apres": [
+				"ch1_4"
+			],
+			"choix": [
+				{
+					"nom": "Rassurer Kenji",
+					"suite": "Kenji avoue plus vite vers quelle zone les émissaires se dirigent."
+				}
+			],
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "ann_taro_champignons",
+			"type": "annexe",
+			"genre": "mission",
+			"acte": "acte1",
+			"ordre": 21,
+			"titre": "Les champignons de Taro",
+			"lieu": "relais_vieux_pont",
+			"resume": "L'apprenti cuisinier Taro cherche trois champignons des bois pour réussir sa soupe parfaite au Relais.",
+			"texte": "Dans la cuisine du Relais du Vieux Pont, Taro « Poêle-Chaude » mordille sa cuillère en bois par stress. Le héros lui rapporte trois champignons cueillis au bord de la Vieille Route.",
+			"jeu": "Petite mission annexe de récolte rapide près du Relais du Vieux Pont.",
+			"personnages": [
+				"Héros",
+				"Taro"
+			],
+			"ennemis": [],
+			"recompense": "Soupe « un bol de plus » de Bertille",
+			"apres": [
+				"ch1_3"
+			],
+			"choix": [],
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "ann_pipo_brillant",
+			"type": "annexe",
+			"genre": "mission",
+			"acte": "acte1",
+			"ordre": 22,
+			"titre": "Un bouton pour Pipo",
+			"lieu": "vieille_route",
+			"resume": "Le corbeau apprivoisé Pipo réclame tout ce qui brille. En lui donnant un vieux bouton, il rapporte un petit trésor.",
+			"texte": "Perché sur le chariot de Fenouil, Pipo penche la tête en croassant « Pièce ! Pièce ! ». Si le héros lui offre un vieux bouton ou une baie, l'oiseau revient avec une petite trouvaille.",
+			"jeu": "Petit moment annexe amusant avec l'animal mascotte de Fenouil.",
+			"personnages": [
+				"Héros",
+				"Pipo"
+			],
+			"ennemis": [],
+			"recompense": "15 pièces ou petite gemme oubliée",
+			"apres": [
+				"ch1_2"
+			],
+			"choix": [],
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "ann_remede_sora",
+			"type": "annexe",
+			"genre": "mission",
+			"acte": "acte1",
+			"ordre": 23,
+			"titre": "Livraison pour Garance",
+			"lieu": "hautegarde",
+			"resume": "La marchande Sora demande de porter un flacon calmant jusqu'au comptoir de Garance à la Guilde.",
+			"texte": "Sur la place du Marché, Sora confie un flacon d'herbes pour Garance qui travaille sans relâche. Garance tamponne le reçu sans lever les yeux mais offre une petite récompense.",
+			"jeu": "Petite livraison facile dans Hautegarde.",
+			"personnages": [
+				"Héros",
+				"Sora",
+				"Garance"
+			],
+			"ennemis": [],
+			"recompense": "Remise chez Sora et Potion de soin d'Anselme",
+			"apres": [
+				"ch1_4"
+			],
+			"choix": [],
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "ann_raccourci_hana",
+			"type": "annexe",
+			"genre": "mission",
+			"acte": "acte1",
+			"ordre": 24,
+			"titre": "Les raccourcis de Hana",
+			"lieu": "hautegarde",
+			"resume": "La petite messagère Hana montre les passages étroits du bas quartier tout en faisant porter du linge propre.",
+			"texte": "Hana siffle son air à trois notes pour guider le héros entre les maisons serrées de la ville basse. En portant le panier de linge sans le salir dans les flaques, le héros apprend un raccourci utile.",
+			"jeu": "Petite mission d'accompagnement facile dans le bas quartier de Hautegarde.",
+			"personnages": [
+				"Héros",
+				"Hana"
+			],
+			"ennemis": [],
+			"recompense": "20 pièces et accès au raccourci des lavoirs",
+			"apres": [
+				"ch1_4"
+			],
+			"choix": [],
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "ann_poisson_range",
+			"type": "annexe",
+			"genre": "mission",
+			"acte": "acte1",
+			"ordre": 25,
+			"titre": "Un poisson pour Rang-E",
+			"lieu": "hautegarde",
+			"resume": "Nourrir le chat mascotte de la Guilde avec un poisson séché pour gagner son estime et un petit objet oublié.",
+			"texte": "Le chat tigré « Rang-E » reste indifférent aux exploits des Arpenteurs sur le haut du tableau. Dès qu'on pose un poisson séché devant lui, il descend avec majesté et laisse tomber un petit objet trouvé sous un banc.",
+			"jeu": "Petit moment vivant et mission facile à la Guilde de Hautegarde.",
+			"personnages": [
+				"Héros",
+				"Sept",
+				"Rang-E"
+			],
+			"ennemis": [],
+			"recompense": "10 pièces ou porte-bonheur",
+			"apres": [
+				"ch1_4"
+			],
+			"choix": [],
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "sec_quete_sept",
+			"type": "secondaire",
+			"genre": "",
+			"acte": "acte2",
+			"ordre": 6,
+			"titre": "La fleur qui se souvient",
+			"lieu": "relais_vieux_pont",
+			"resume": "Quête personnelle de Sept : elle perçoit un chant d'éther sous le Vieux Pont et découvre une racine liée à ses sensations.",
+			"texte": "Au Relais du Vieux Pont, Sept entend un léger murmure d'éther près de la rivière. Avec le héros, elle repousse deux bêtes des marais, cueille une racine luminescente et reçoit de Bertille le bâton sculpté par son défunt mari.",
+			"jeu": "Quête personnelle de Sept à l'Acte II lors des retrouvailles au Relais.",
+			"personnages": [
+				"Héros",
+				"Sept",
+				"Bertille"
+			],
+			"ennemis": [
+				"Bête des marais"
+			],
+			"recompense": "Konoha, le bâton de sève, Infusion de feuilles luminescentes et Bague de cuivre de Bertille",
+			"apres": [
+				"ch1_7"
+			],
+			"choix": [
+				{
+					"nom": "Promettre de chercher son passé ensemble",
+					"suite": "Sept sourit avec confiance et son affinité augmente."
+				}
+			],
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "sec_kuroba_embuscade",
+			"type": "secondaire",
+			"genre": "",
+			"acte": "acte2",
+			"ordre": 7,
+			"titre": "Les comptes de Kuroba",
+			"lieu": "vieille_route",
+			"resume": "Le héros tend une embuscade au lieutenant gobelin Kuroba « le Monocle » qui transporte des caisses d'armes vers le Camp de Gorn.",
+			"texte": "En suivant les traces de chariot sur la route de Pierrelune, le héros intercepte Kuroba « le Monocle », lieutenant méticuleux de Gorn. Vaincre sa troupe permet de saisir son carnet codé et la clé de réserve du camp.",
+			"jeu": "Combat optionnel de mini-boss à l'Acte II.",
+			"personnages": [
+				"Héros",
+				"Sept",
+				"Kuroba"
+			],
+			"ennemis": [
+				"Kuroba « le Monocle »",
+				"Gobelin maraudeur"
+			],
+			"recompense": "Charbon ardent x2, Gemme brute du Val d'Aube et clé du camp de Gorn",
+			"apres": [
+				"ch1_7"
+			],
+			"choix": [],
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "sec_cristal_chantant",
+			"type": "secondaire",
+			"genre": "",
+			"acte": "acte2",
+			"ordre": 8,
+			"titre": "L'écho du cristal perdu",
+			"lieu": "mine_chantante",
+			"resume": "La marchande Nori demande de réveiller un cristal muet dans une galerie latérale de la Mine Chantante.",
+			"texte": "À Pierrelune, Nori s'inquiète d'un filon silencieux dans une galerie annexe. En frappant trois piliers de pierre dans le bon ordre et en repoussant un petit golem, le héros réveille le chant du cristal et découvre un coffre caché.",
+			"jeu": "Mini-jeu sonore et combat optionnel dans la Mine Chantante.",
+			"personnages": [
+				"Héros",
+				"Sept",
+				"Nori"
+			],
+			"ennemis": [
+				"Golem de pierre mineur"
+			],
+			"recompense": "Hikari, la baguette de rosée et Poudre de cristal chantant x2",
+			"apres": [
+				"ch1_8"
+			],
+			"choix": [],
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "sec_charme_carriere",
+			"type": "secondaire",
+			"genre": "",
+			"acte": "acte2",
+			"ordre": 9,
+			"titre": "Le filon scellé de la Carrière",
+			"lieu": "carriere_pierrelune",
+			"resume": "Après la Brèche de la Carrière, Jin accompagne le héros au fond de la fosse pour affronter les derniers gardiens de granit.",
+			"texte": "Une fois la grande Brèche refermée par Gojo, le héros et Jin descendent au fond de la carrière à ciel ouvert. Ils vainquent deux gardiens de granit mineurs pour ouvrir un coffre ancien.",
+			"jeu": "Combat optionnel difficile à la Carrière de Pierrelune après la scène 9.",
+			"personnages": [
+				"Héros",
+				"Jin"
+			],
+			"ennemis": [
+				"Gardien de granit mineur"
+			],
+			"recompense": "Tetsuken, les poings de granit et Charme d'éther pur",
+			"apres": [
+				"ch1_9"
+			],
+			"choix": [],
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "ann_pioche_ren",
+			"type": "annexe",
+			"genre": "mission",
+			"acte": "acte2",
+			"ordre": 10,
+			"titre": "La pioche fétiche de Ren",
+			"lieu": "mine_chantante",
+			"resume": "Le jeune mineur Ren a oublié sa pioche marquée d'un ruban rouge dans la première galerie sûre de la mine.",
+			"texte": "Toujours en train de fredonner un demi-ton trop bas, Ren réalise qu'il a laissé sa pioche fétiche au fond de la première galerie. Le héros la lui rapporte en quelques pas.",
+			"jeu": "Petite mission annexe de recherche facile dans la Mine Chantante.",
+			"personnages": [
+				"Héros",
+				"Ren"
+			],
+			"ennemis": [],
+			"recompense": "Minerai de fer du Val x2 et 25 pièces",
+			"apres": [
+				"ch1_8"
+			],
+			"choix": [],
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "ann_racine_biscotte",
+			"type": "annexe",
+			"genre": "détail",
+			"acte": "acte2",
+			"ordre": 11,
+			"titre": "Une racine pour Biscotte",
+			"lieu": "pierrelune",
+			"resume": "Donner une racine tendre à Biscotte, la taupe géante apprivoisée des carriers de Pierrelune.",
+			"texte": "À l'entrée de la Mine Chantante, Biscotte renifle les bottes des visiteurs avec sa petite lanterne sur le harnais. Si le héros lui offre une racine, elle déterre un morceau de pierre brute.",
+			"jeu": "Petit moment vivant avec la mascotte des carriers de Pierrelune.",
+			"personnages": [
+				"Héros",
+				"Sept",
+				"Biscotte"
+			],
+			"ennemis": [],
+			"recompense": "Pierre brute de Pierrelune",
+			"apres": [
+				"ch1_8"
+			],
+			"choix": [],
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "sec_tresor_gorn",
+			"type": "secondaire",
+			"genre": "",
+			"acte": "acte3",
+			"ordre": 4,
+			"titre": "L'armurerie secrète du Roi des Routes",
+			"lieu": "camp_gorn",
+			"resume": "Dans le camp de Gorn, une piste de caisses militaires mène à une réserve fermée contenant des armes détournées.",
+			"texte": "Derrière la tente principale du Camp de Gorn, le héros repère des caisses neuves frappées d'un sceau étranger. Grâce à la clé de Kuroba ou en forçant le verrou, il neutralise deux sentinelles et récupère l'équipement.",
+			"jeu": "Exploration optionnelle dans le Camp de Gorn à l'Acte III.",
+			"personnages": [
+				"Héros",
+				"Sept"
+			],
+			"ennemis": [
+				"Sentinelle maraudeuse"
+			],
+			"recompense": "Arc du Faucon d'Aube et Gemme brute du Val d'Aube",
+			"apres": [
+				"ch1_10"
+			],
+			"choix": [],
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "sec_memoire_valcreux",
+			"type": "secondaire",
+			"genre": "",
+			"acte": "apres",
+			"ordre": 4,
+			"titre": "Les pierres du monticule",
+			"lieu": "valcreux",
+			"resume": "Après la Brèche Rouge, Frère Anselme et Hugo rassemblent de petits souvenirs des villageois pour honorer Aldren et les disparus.",
+			"texte": "Dans Valcreux meurtri, Frère Anselme prépare un hommage simple au monticule des Arpenteurs. Le héros réunit une fleur de la forêt, un pain chaud de Mère Odile et une coupe taillée par Willem avant de rejoindre les survivants.",
+			"jeu": "Quête secondaire de recueillement disponible après l'Acte IV.",
+			"personnages": [
+				"Héros",
+				"Sept",
+				"Frère Anselme",
+				"Hugo"
+			],
+			"ennemis": [],
+			"recompense": "Tarte aux pommes d'automne et soins gratuits améliorés",
+			"apres": [
+				"ch1_16"
+			],
+			"choix": [
+				{
+					"nom": "Laisser Sept chanter doucement",
+					"suite": "Les habitants s'apaisent un instant et l'affinité de Valcreux augmente."
+				}
+			],
+			"propose": true,
+			"source": "proposé par Claude"
+		},
+		{
+			"cle": "ann_reve_aldren",
+			"type": "annexe",
+			"genre": "rêve",
+			"acte": "apres",
+			"ordre": 5,
+			"titre": "Rêve : L'odeur du bois de chêne",
+			"lieu": "valcreux",
+			"resume": "Un dernier rêve paisible après le drame, où le héros entend le bruit de l'épée en bois dans la cour d'Aldren.",
+			"texte": "Lors de son premier sommeil apaisé après l'Acte IV, le héros revoit la cour baignée de soleil et entend le « toc ! » familier de l'épée en bois. Au réveil, il sent encore la main chaleureuse d'Aldren sur son épaule.",
+			"jeu": "Rêve court déclenché au repos après la fin du Chapitre 1.",
+			"personnages": [
+				"Héros",
+				"Maître Aldren"
+			],
+			"ennemis": [],
+			"recompense": "",
+			"apres": [
+				"ch1_16"
+			],
+			"choix": [],
+			"propose": true,
+			"source": "proposé par Claude"
 		}
 	]
 }
