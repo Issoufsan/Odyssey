@@ -186,13 +186,14 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 @media(max-width:600px){body{font-size:17px}.haut{padding:10px 12px}nav{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px}nav a{flex:none}.persos{grid-template-columns:minmax(0,1fr)}.journal li{grid-template-columns:minmax(0,1fr);gap:0}}
 /*ATELIER_CSS*/
 /*ELEMENTS_CSS*/
+/*QUIFAIT_CSS*/
 </style>
 </head>
 <body>
 <header class="band haut">
 <div><h1>Odyssey</h1><p id="fabrique">Le site du jeu.</p></div>
 <nav aria-label="Rubriques">
-<a href="#jeu">État du jeu</a><a href="#route">La route du jeu</a><a href="#histoire">Histoire</a><a href="#atelier-jeu">Atelier</a><a href="#decisions">Décisions</a><a href="#archives">Archives</a><a class="lien" id="lien-choix" href="#">Choix →</a><a class="lien" id="lien-equipe" href="#" hidden>Équipe →</a>
+<a href="#jeu">État du jeu</a><a href="#route">La route du jeu</a><a href="#quifait">Qui fait quoi</a><a href="#histoire">Histoire</a><a href="#atelier-jeu">Atelier</a><a href="#decisions">Décisions</a><a href="#archives">Archives</a><a class="lien" id="lien-choix" href="#">Choix →</a><a class="lien" id="lien-equipe" href="#" hidden>Équipe →</a>
 </nav>
 </header>
 <main>
@@ -258,6 +259,12 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 <p>Donner tout de suite la dernière version vérifiée aux testeurs.</p>
 <button type="button" class="bouton or" id="b-maj" data-confirmer>Mettre à jour les testeurs maintenant</button><p class="attente"></p><span class="etat"></span></div>
 </div>
+</section>
+<section class="vue band" id="v-quifait">
+<h2>Qui fait quoi</h2>
+<p class="lecture">Choisis quel modèle fait chaque sorte de tâche, puis envoie : Claude suit ce tableau à partir de sa prochaine séance.</p>
+<div id="quifait"></div>
+<div class="notes" data-notes="qui-fait-quoi"></div>
 </section>
 <section class="vue band" id="v-histoire">
 <h2>Histoire</h2>
@@ -410,6 +417,7 @@ const indispo = 'Enregistrement indisponible ici : écris-le dans la feuille de 
 /*ROUTE*/
 /*ATELIER_JS*/
 /*ELEMENTS_JS*/
+/*QUIFAIT_JS*/
 // Montage du bloc « Les éléments » dans l'onglet Atelier.
 if (typeof monterElements === 'function') monterElements(document.getElementById('elements'), D.atelier);
 // Montage de l'Atelier du jeu et branchement de son envoi vers la base.
@@ -419,6 +427,16 @@ const apiAtelier = typeof monterAtelier === 'function' ? monterAtelier(document.
     const quand = Date.now(), date = new Date().toLocaleString('fr-FR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});   // Heure d'envoi.
     const doc = base.doc('notes/atelier-' + quand);   // Document unique pour cet envoi.
     return doc.set({page: 'histoire', cle: 'atelier', action: 'atelier', titre: 'L\'atelier : ' + ops.length + ' changement(s)', texte: ops.map(o => o.dit).join(' · '), ops, date, quand, lu: false})
+      .then(() => doc.get()).then(d => { if (!d.exists || (d.data().ops || []).length !== ops.length) throw new Error('incomplet'); });   // Relecture de vérification.
+  }
+}) : null;
+// Montage de « Qui fait quoi » et branchement de son envoi vers la base (même forme que l'Atelier).
+const apiQuifait = typeof monterQuifait === 'function' ? monterQuifait(document.getElementById('quifait'), D.quifait, {
+  envoyer: ops => {
+    if (!base) return Promise.reject(new Error('pas de base'));   // Sans base : l'envoi échoue proprement et garde le brouillon.
+    const quand = Date.now(), date = new Date().toLocaleString('fr-FR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});   // Heure d'envoi.
+    const doc = base.doc('notes/qui-fait-quoi-' + quand);   // Document unique pour cet envoi.
+    return doc.set({page: 'quifait', cle: 'qui-fait-quoi', titre: 'Qui fait quoi : ' + ops.length + ' changement(s)', texte: ops.map(o => o.dit).join(' · '), ops, date, quand, lu: false})
       .then(() => doc.get()).then(d => { if (!d.exists || (d.data().ops || []).length !== ops.length) throw new Error('incomplet'); });   // Relecture de vérification.
   }
 }) : null;
@@ -610,7 +628,7 @@ const montrerNotes = docs => {
   if (!db) { formulaires().forEach(f => { f.querySelector('.etat').textContent = indispo; }); return; }
   base = db;
   const temps = setTimeout(() => formulaires().forEach(f => { f.querySelector('.etat').textContent = 'Lecture lente : tes anciens messages arrivent…'; }), 10000);
-  const arret = db.collection('notes').onSnapshot(s => { clearTimeout(temps); formulaires().forEach(f => { f.querySelector('.etat').textContent = ''; }); R.docs = s.docs.map(d => ({...d.data(), id: d.id || (d.data().cle + '-' + d.data().quand)})); if (apiAtelier) apiAtelier.montrerEnAttente(R.docs.filter(n => n.cle === 'atelier' && !n.lu).sort((a, b) => (a.quand || 0) - (b.quand || 0)).flatMap(n => n.ops || [])); dessinerRoute(); },
+  const arret = db.collection('notes').onSnapshot(s => { clearTimeout(temps); formulaires().forEach(f => { f.querySelector('.etat').textContent = ''; }); R.docs = s.docs.map(d => ({...d.data(), id: d.id || (d.data().cle + '-' + d.data().quand)})); if (apiAtelier) apiAtelier.montrerEnAttente(R.docs.filter(n => n.cle === 'atelier' && !n.lu).sort((a, b) => (a.quand || 0) - (b.quand || 0)).flatMap(n => n.ops || [])); if (apiQuifait) apiQuifait.montrerEnAttente(R.docs.filter(n => n.cle === 'qui-fait-quoi' && !n.lu).sort((a, b) => (a.quand || 0) - (b.quand || 0)).flatMap(n => n.ops || [])); dessinerRoute(); },
     () => { clearTimeout(temps); });
   window.addEventListener('pagehide', () => { if (typeof arret === 'function') arret(); });
 });
@@ -669,7 +687,7 @@ document.getElementById('panneau').addEventListener('click', e => {   // Les 3 b
 });
 
 // --- Les onglets ---
-const vues = ['jeu', 'route', 'histoire', 'atelier-jeu', 'decisions', 'archives'];
+const vues = ['jeu', 'route', 'quifait', 'histoire', 'atelier-jeu', 'decisions', 'archives'];
 const montrer = () => {
   const v = vues.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'jeu';
   vues.forEach(n => document.getElementById('v-' + n).classList.toggle('ici', n === v));

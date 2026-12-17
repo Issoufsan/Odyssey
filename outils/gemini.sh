@@ -8,6 +8,7 @@
 #   ÉCONOMIE (10/12) : le niveau = la réflexion de Gemini (ses « thinking tokens ») ; avant, presque tout partait
 #   en « high ». Une tâche = un seul but : chaque étape de Gemini relit toute la conversation (comme Claude sans /clear).
 #   durée  : 4e argument facultatif, en minutes (par défaut : rapide 10, precis 25, gros 40, orchestre 60)
+#   sorte  : 5e argument facultatif, la sorte de tâche (« id » de outils/odyssey_donnees/qui_fait_quoi.json, ex. maquettes) : sert aux coûts de la page « Qui fait quoi »
 #   mode   : plan = lecture seule (analyse) ; accept-edits = peut modifier les fichiers (par défaut)
 # Les règles permanentes de Gemini (son « system prompt ») sont dans GEMINI.md, chargé automatiquement :
 # la tâche ne contient donc que BUT / FICHIERS / INTERDIT / FINI QUAND.
@@ -64,7 +65,7 @@ for l in open('outils/gemini_flux_brut.jsonl',encoding='utf-8',errors='ignore'):
     try: d=json.loads(l)
     except ValueError: continue
     if d.get('event')=='result': u=d.get('result',d).get('usage',{}) or d.get('usage',{})
-print(';'.join([datetime.datetime.now().strftime('%d/%m %H:%M'),sys.argv[1]]+[str(u.get(k,'?')) for k in ('input_tokens','output_tokens','thinking_tokens','cache_read_tokens','total_tokens')]))" "${2:-rapide}" >> outils/gemini_couts.csv 2>/dev/null
+print(';'.join([datetime.datetime.now().strftime('%d/%m %H:%M'),sys.argv[1]]+[str(u.get(k,'?')) for k in ('input_tokens','output_tokens','thinking_tokens','cache_read_tokens','total_tokens')]+[sys.argv[2]]))" "${2:-rapide}" "${5:-}" >> outils/gemini_couts.csv 2>/dev/null
 echo "$(date +%H:%M:%S)  📊 Quota Gemini après la tâche : $(agy usage 2>/dev/null | grep "Gemini Models" | awk -F'	' '{print $2": "$3}' | tr '
 ' ' ')" >> "$JOURNAL"
 exit $CODE

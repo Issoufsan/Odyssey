@@ -522,6 +522,35 @@ def lire_atelier() -> dict:
     return donnees_atelier
 
 
+# Lit qui_fait_quoi.json et ajoute à chaque tâche son vrai coût moyen lu dans gemini_couts.csv.
+def lire_quifait() -> dict:
+    donnees_qf = json.loads(lire(RACINE / "outils" / "odyssey_donnees" / "qui_fait_quoi.json") or "{}")   # Lit le tableau Qui fait quoi.
+    csv_brut = lire(RACINE / "outils" / "gemini_couts.csv")                            # Lit le journal des coûts Gemini (vide si absent).
+    par_sorte: dict = {}                                                               # Regroupe les mesures par identifiant de tâche.
+    for ligne in csv_brut.splitlines():                                                # Parcourt chaque ligne du fichier CSV.
+        if not ligne.strip():                                                          # Ignore les lignes vides.
+            continue                                                                   # Passe à la ligne suivante.
+        cols = ligne.split(";")                                                        # Découpe les colonnes séparées par des points-virgules.
+        if len(cols) < 8:                                                              # Ignore les vieilles lignes sans 8e colonne sorte.
+            continue                                                                   # Passe à la ligne suivante.
+        date_txt = cols[0].strip()                                                     # Lit la date de la mesure.
+        total_txt = cols[6].strip()                                                    # Lit le coût total de la séance.
+        sorte = cols[7].strip()                                                        # Lit l'identifiant de la tâche (8e colonne).
+        if not sorte or sorte == "?" or total_txt == "?":                              # Ignore les valeurs manquantes ou marquées « ? ».
+            continue                                                                   # Passe à la ligne suivante.
+        try:                                                                           # Tente de convertir le total en entier.
+            total = int(total_txt)                                                     # Convertit le nombre de jetons.
+        except ValueError:                                                             # Ignore une valeur non numérique.
+            continue                                                                   # Passe à la ligne suivante.
+        par_sorte.setdefault(sorte, []).append({"date": date_txt, "total": total})     # Enregistre la mesure pour cette tâche.
+    for tache in donnees_qf.get("taches", []):                                         # Parcourt les tâches du tableau.
+        mesures = par_sorte.get(tache.get("id", ""), [])                               # Récupère les mesures associées à cette tâche.
+        tache["nombre"] = len(mesures)                                                 # Nombre total de séances mesurées.
+        tache["moyenne"] = round(sum(m["total"] for m in mesures) / len(mesures)) if mesures else 0   # Moyenne des coûts en jetons.
+        tache["recents"] = list(reversed(mesures[-3:]))                                # Les 3 dernières mesures (plus récente en premier).
+    return donnees_qf                                                                  # Retourne les données prêtes pour la page.
+
+
 # Assemble toutes les données et écrit la page.
 def fabriquer() -> None:
     SORTIE.mkdir(parents=True, exist_ok=True)
@@ -545,6 +574,7 @@ def fabriquer() -> None:
         "persos": lire_personnages(),
         "resume": en_html(lire(RACINE / "outils" / "odyssey_donnees" / "resume_histoire.md")),
         "atelier": lire_atelier(),                                 # Onglet Histoire : données et images de l'Atelier.
+        "quifait": lire_quifait(),                                 # Onglet Qui fait quoi : modèles, tâches et coûts réels.
         "objectifs": objectifs,                                    # Onglet État du jeu : objectifs de la version en cours.
         "attend": ce_qui_attend(objectifs),                        # « Ce qui t'attend » en haut de l'accueil.
         "decisions": lignes_repliables(lire(RACINE / "docs" / "DECISIONS.md")),   # Onglet Décisions (11/12).
@@ -560,6 +590,8 @@ def fabriquer() -> None:
     modele = modele.replace("/*ATELIER_JS*/", lire(Path(__file__).resolve().parent / "suivi_atelier.js"))     # Le script de l'Atelier.
     modele = modele.replace("/*ELEMENTS_CSS*/", lire(Path(__file__).resolve().parent / "suivi_elements.css")) # Les styles des éléments.
     modele = modele.replace("/*ELEMENTS_JS*/", lire(Path(__file__).resolve().parent / "suivi_elements.js"))   # Le script des éléments.
+    modele = modele.replace("/*QUIFAIT_CSS*/", lire(Path(__file__).resolve().parent / "suivi_quifait.css"))   # Les styles de Qui fait quoi.
+    modele = modele.replace("/*QUIFAIT_JS*/", lire(Path(__file__).resolve().parent / "suivi_quifait.js"))     # Le script de Qui fait quoi.
     page = modele.replace("/*DONNEES*/null", json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/"))
     (SORTIE / "index.html").write_text(animer(page), encoding="utf-8")   # (Avec les animations communes.)
     print("Site fabriqué :", SORTIE, "|", sum(len(v) for v in donnees["images"].values()), "images")

@@ -1,0 +1,48 @@
+/* Styles de l'onglet « Qui fait quoi » (maquette A : tableau par sujet) */
+.qf-boite { max-width: 960px; display: flex; flex-direction: column; gap: 14px; } /* Conteneur principal de la page */
+.qf-haut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--case, #1c1726); border: 1px solid var(--bord, #3d3350); border-radius: 10px; padding: 12px; } /* Barre du haut avec l'interrupteur */
+.qf-quota { display: inline-flex; align-items: center; gap: 10px; background: var(--bg, #120f1a); border: 1px solid var(--bord, #3d3350); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-weight: 700; min-height: 44px; user-select: none; } /* Interrupteur de panne de quota Gemini */
+.qf-quota input { width: 20px; height: 20px; accent-color: #ff8a7a; cursor: pointer; } /* Case à cocher de l'interrupteur */
+.qf-quota.qf-quota-on { border-color: #ff8a7a; background: rgba(255, 138, 122, 0.14); color: #ffb8b0; } /* Aspect actif quand Gemini est sans quota */
+.qf-mention { font-size: 13px; color: var(--doux, #b9b0a0); background: var(--bg, #120f1a); border: 1px dashed var(--bord, #3d3350); border-radius: 8px; padding: 6px 10px; } /* Info sur la source des coûts */
+.qf-legende { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; } /* Grille des 4 modèles en légende */
+.qf-legende-item { background: var(--case, #1c1726); border: 1px solid var(--bord, #3d3350); border-radius: 8px; padding: 8px 10px; font-size: 13px; } /* Carte d'un modèle dans la légende */
+.qf-phrase { color: var(--doux, #b9b0a0); font-size: 13px; margin-top: 4px; } /* Explication simple du modèle */
+.qf-pastille { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid currentColor; white-space: nowrap; flex-shrink: 0; } /* Pastille colorée d'un modèle */
+.qf-table-wrap { width: 100%; overflow-x: auto; } /* Conteneur du tableau sur grand écran */
+.qf-table { width: 100%; border-collapse: collapse; font-size: 14px; } /* Tableau principal par sujet */
+.qf-table th, .qf-table td { border: 1px solid var(--bord, #3d3350); padding: 8px 10px; text-align: left; vertical-align: middle; } /* Cellules du tableau */
+.qf-table th { background: var(--case2, #2a2036); color: var(--doux, #b9b0a0); font-weight: 700; } /* En-tête du tableau */
+.qf-sujet-row td { background: var(--case2, #2a2036); color: var(--or2, #f2cc73); font-weight: 700; font-size: 15px; } /* Ligne de titre d'un sujet */
+.qf-select { min-height: 44px; padding: 6px 10px; border-radius: 8px; border: 2px solid var(--bord, #3d3350); background: var(--bg, #120f1a); color: var(--ink, #ece6d8); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; max-width: 100%; } /* Liste déroulante tactile d'au moins 44 px */
+.qf-note { font-size: 12px; color: var(--doux, #b9b0a0); margin-top: 2px; } /* Note explicative sous le nom de la tâche */
+.qf-tag-relais { font-size: 12px; color: #ffb8b0; font-weight: 700; margin-top: 2px; } /* Indication de remplacement actif */
+.qf-cout-btn { width: 100%; min-height: 44px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--bord, #3d3350); background: var(--bg, #120f1a); color: var(--ink, #ece6d8); font: inherit; font-size: 13px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 6px; justify-content: center; } /* Bouton pour déplier les 3 dernières tâches */
+.qf-cout-btn:hover { border-color: var(--or, #d9b45c); } /* Survol du bouton coût */
+.qf-cout-ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; } /* Texte du coût et flèche */
+.qf-barre-fond { width: 100%; height: 8px; background: var(--case, #1c1726); border: 1px solid var(--bord, #3d3350); border-radius: 999px; overflow: hidden; } /* Fond de la barre de coût */
+.qf-barre-val { display: block; height: 100%; border-radius: 999px; transition: width 0.2s; } /* Barre colorée proportionnelle au coût */
+.qf-recents { margin: 6px 0 0; padding: 8px 10px; list-style: none; background: var(--bg, #120f1a); border: 1px solid var(--bord, #3d3350); border-radius: 8px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; } /* Liste des 3 dernières tâches mesurées */
+.qf-recents li { display: flex; justify-content: space-between; gap: 10px; color: var(--doux, #b9b0a0); } /* Une ligne de mesure récente */
+.qf-pas-mesure { color: var(--doux, #b9b0a0); font-style: italic; font-size: 13px; } /* Texte quand aucune mesure n'existe */
+.qf-bas { background: var(--case, #1c1726); border: 1px solid var(--bord, #3d3350); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 12px; } /* Bloc des changements et des boutons en bas */
+.qf-changements { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; } /* Liste des changements en phrases */
+.qf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } /* Rangée des boutons d'action */
+.qf-actions .bouton { min-height: 44px; } /* Boutons d'action d'au moins 44 px */
+.qf-actions .bouton:disabled { opacity: 0.45; cursor: default; } /* Bouton Envoyer grisé quand il n'y a pas de changement */
+.qf-statut { font-size: 14px; color: var(--doux, #b9b0a0); min-height: 20px; } /* Message de résultat d'envoi */
+.qf-statut.qf-ok { color: var(--vert, #9de88c); } /* Couleur verte en cas de succès */
+.qf-statut.qf-err { color: #ffb8b0; } /* Couleur claire rougeâtre en cas d'erreur */
+.qf-modifie { background: rgba(242, 204, 115, 0.06); } /* Légère mise en avant d'une ligne modifiée */
+@media (max-width: 700px) { /* Mise en cartes sur téléphone sans dépassement horizontal */
+	.qf-table-wrap { overflow-x: visible; } /* Supprime le défilement horizontal */
+	.qf-table, .qf-table tbody, .qf-table tr, .qf-table td { display: block; width: 100%; max-width: 100%; } /* Passe le tableau en blocs empilés */
+	.qf-table thead { display: none; } /* Cache l'en-tête du tableau sur téléphone */
+	.qf-table tr.qf-sujet-row { margin: 12px 0 6px; border-radius: 8px; overflow: hidden; } /* Carte de titre de sujet */
+	.qf-table tr.qf-sujet-row td { padding: 8px 12px; border: 1px solid var(--bord, #3d3350); border-radius: 8px; } /* Bordure du titre de sujet */
+	.qf-table tr.qf-tache-row { background: var(--case, #1c1726); border: 1px solid var(--bord, #3d3350); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; } /* Chaque tâche devient une carte */
+	.qf-table tr.qf-tache-row td { border: 0; padding: 6px 0; } /* Retire les bordures internes de cellule */
+	.qf-table tr.qf-tache-row td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; color: var(--doux, #b9b0a0); margin-bottom: 4px; font-weight: 600; } /* Affiche le nom de la colonne au-dessus */
+	.qf-select { width: 100%; } /* Les listes prennent toute la largeur de la carte */
+	.qf-actions .bouton { flex: 1 1 180px; } /* Les boutons restent faciles à toucher */
+}

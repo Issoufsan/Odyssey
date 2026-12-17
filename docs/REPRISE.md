@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **17/12 14 h 40** : ✅ **Page « Qui fait quoi »** : site Odyssey, onglet « Qui fait quoi » (maquette A) : un tableau par sujet où Issouf choisit le modèle et le remplaçant de chaque sorte de tâche ; vrais coûts de Gemini ; envoi à Claude, qui suit ce tableau (codé par Gemini)
+  **Ensuite** : étape 1 = « La route de l'histoire » (maquette A, accord donné) : Gemini la code
+
 - **17/12 14 h 45** : ✅ site Odyssey : onglets « Histoire » et « Atelier » séparés. Choix d'Issouf : Qui fait quoi A, Route de l'histoire A, Nains B, insigne : d'autres modèles après la v0.2 (maîtrise des armes déplacée en étape 15). **« Gemini doit tout faire »** : accord pour les étapes 1 et 2.
   **En cours** : Gemini code l'étape 1 (`outils/suivi_quifait.js`), puis l'étape 2 (`outils/suivi_histoire.js`, à partir de `choix_histoire_1712.js`). Claude vérifie, enregistre et met en ligne.
 

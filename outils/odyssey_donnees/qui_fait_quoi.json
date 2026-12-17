@@ -1,0 +1,126 @@
+{
+  "modeles": [
+    {
+      "nom": "Gemini",
+      "couleur": "#6dd472",
+      "fond": "rgba(109, 212, 114, 0.14)",
+      "phrase": "sa propre réserve, n'utilise pas celle de Claude"
+    },
+    {
+      "nom": "Haiku",
+      "couleur": "#70c4ff",
+      "fond": "rgba(112, 196, 255, 0.14)",
+      "phrase": "Claude léger, pour lire et publier"
+    },
+    {
+      "nom": "Sonnet",
+      "couleur": "#f0b84d",
+      "fond": "rgba(240, 184, 77, 0.14)",
+      "phrase": "Claude moyen, pour du code borné"
+    },
+    {
+      "nom": "Opus",
+      "couleur": "#d08cff",
+      "fond": "rgba(208, 140, 255, 0.14)",
+      "phrase": "Claude le plus puissant, le plus cher"
+    }
+  ],
+  "taches": [
+    {
+      "id": "sites_pages",
+      "sujet": "Sites",
+      "nom": "Sites : pages, retouches",
+      "qui": "Gemini",
+      "remplacant": "Sonnet",
+      "note": ""
+    },
+    {
+      "id": "maquettes",
+      "sujet": "Sites",
+      "nom": "Maquettes",
+      "qui": "Gemini",
+      "remplacant": "Opus",
+      "note": ""
+    },
+    {
+      "id": "code_petit",
+      "sujet": "Jeu",
+      "nom": "Code du jeu : petite fonction, bug ciblé",
+      "qui": "Gemini",
+      "remplacant": "Sonnet",
+      "note": ""
+    },
+    {
+      "id": "code_gros",
+      "sujet": "Jeu",
+      "nom": "Code du jeu : structure, combat, bloc commun",
+      "qui": "Opus",
+      "remplacant": "aucun",
+      "note": "ne dépend pas de Gemini"
+    },
+    {
+      "id": "tests",
+      "sujet": "Jeu",
+      "nom": "Tests et chasse aux bugs",
+      "qui": "Gemini",
+      "remplacant": "Sonnet",
+      "note": ""
+    },
+    {
+      "id": "captures",
+      "sujet": "Jeu",
+      "nom": "Captures et images",
+      "qui": "Gemini",
+      "remplacant": "Sonnet",
+      "note": ""
+    },
+    {
+      "id": "histoire_ecrire",
+      "sujet": "Histoire",
+      "nom": "Histoire et dialogues : écrire",
+      "qui": "Gemini",
+      "remplacant": "Sonnet",
+      "note": ""
+    },
+    {
+      "id": "histoire_drive",
+      "sujet": "Histoire",
+      "nom": "Document de l'histoire : le mettre dans le Drive",
+      "qui": "Haiku",
+      "remplacant": "aucun",
+      "note": ""
+    },
+    {
+      "id": "notes_sites",
+      "sujet": "Organisation",
+      "nom": "Lire les notes des sites et y répondre",
+      "qui": "Haiku",
+      "remplacant": "aucun",
+      "note": ""
+    },
+    {
+      "id": "sites_ligne",
+      "sujet": "Organisation",
+      "nom": "Mettre les sites en ligne",
+      "qui": "Haiku",
+      "remplacant": "aucun",
+      "note": ""
+    },
+    {
+      "id": "chercher_web",
+      "sujet": "Organisation",
+      "nom": "Chercher sur Internet",
+      "qui": "Haiku",
+      "remplacant": "aucun",
+      "note": ""
+    },
+    {
+      "id": "relire_decider",
+      "sujet": "Organisation",
+      "nom": "Relire le travail et décider",
+      "qui": "Opus",
+      "remplacant": "aucun",
+      "note": ""
+    }
+  ]
+}
