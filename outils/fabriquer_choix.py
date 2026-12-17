@@ -2025,7 +2025,7 @@ EN_PREPARATION = []
 
 # Les pages rangées par thème (14/12 : « le site des choix doit être mieux organisé »). Une page oubliée ici va dans « Autres ».
 THEMES = [
-    ("🌐 Les sites", ("route_histoire", "qui_fait_quoi", "regles_jeu", "atelier_qualite", "atelier", "route_v3", "route_v2", "route")),
+    ("🌐 Les sites", ("bacs_a_sable", "route_histoire", "qui_fait_quoi", "regles_jeu", "atelier_qualite", "atelier", "route_v3", "route_v2", "route")),
     ("⚔️ Combat et ennemis", ("objets_combat2", "objets_combat", "victoire", "combat_v4", "combat_v3", "combat_v2", "ennemis", "combat_ecran", "combat_fond", "combat")),
     ("🎒 Menus et écrans", ("insigne_v2", "insigne_maitrise", "onglet_heros", "esprit_icone", "sac_icones2", "menu_heros", "menu_equipe", "menus_style3", "sac_icones", "sac_force", "menus_style2", "sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
     ("🏘️ Monde et villages", ("tas_caisses", "valcreux_plan", "ponts", "place_village", "villages", "dormir")),
@@ -2054,13 +2054,14 @@ def pages() -> list:
     import choix_menus_1612                                              # Les onglets Héros et Équipe du grand menu (16/12).
     import choix_menus_1612b                                             # L'onglet Héros réuni, l'Esprit, les objets en combat (16/12, soir).
     import choix_compagnon_lieu_1712                                       # Où un compagnon t'attend (17/12, A/B/C).
+    import choix_bacs_1712                                                 # Ranger les bacs à sable (17/12, étape 3).
     import choix_histoire_1712                                             # La page « La route de l'histoire » (17/12, A/B/C).
     import choix_quifaitquoi_1712                                            # La page « Qui fait quoi » (17/12, A/B/C).
     import choix_regles_1712                                               # Les règles du jeu dans l'atelier (17/12, A/B/C).
     import choix_nains_1712                                                # À quoi ressemblent les Nains (17/12, A/B/C).
     import choix_atelier_1712                                            # L'atelier : qualité et remarques (17/12, A/B/C).
     import choix_insigne_1612                                            # L'insigne de maîtrise d'une arme (16/12, A/B/C).
-    liste = choix_compagnon_lieu_1712.pages() + choix_histoire_1712.pages() + choix_quifaitquoi_1712.pages() + choix_nains_1712.pages() + choix_regles_1712.pages() + choix_atelier_1712.pages() + choix_insigne_1612.pages() + choix_menus_1612b.pages() + choix_atelier_1612.pages() + choix_victoire_1612.pages() + choix_menus_1612.pages() + choix_route_1412.pages() + choix_maquettes_1512.pages() + choix_maquettes_1412b.pages() + choix_maquettes_1412.pages() + _pages_brut()
+    liste = choix_bacs_1712.pages() + choix_compagnon_lieu_1712.pages() + choix_histoire_1712.pages() + choix_quifaitquoi_1712.pages() + choix_nains_1712.pages() + choix_regles_1712.pages() + choix_atelier_1712.pages() + choix_insigne_1612.pages() + choix_menus_1612b.pages() + choix_atelier_1612.pages() + choix_victoire_1612.pages() + choix_menus_1612.pages() + choix_route_1412.pages() + choix_maquettes_1512.pages() + choix_maquettes_1412b.pages() + choix_maquettes_1412.pages() + _pages_brut()
     for p in liste:
         if p["id"] in CHOISIS_10_12 and p.get("choisir"):
             lettres, phrase = CHOISIS_10_12[p["id"]]
@@ -2363,6 +2364,8 @@ def fabriquer() -> None:
     choix_regles_1712.images()                                             # Les portraits pour la page des règles du jeu.
     import choix_compagnon_lieu_1712
     choix_compagnon_lieu_1712.images()                                     # La capture de fond pour « Où un compagnon t'attend ».
+    import choix_bacs_1712
+    choix_bacs_1712.images()                                               # Aucune image à copier pour « Ranger les bacs à sable ».
     import choix_nains_1712
     choix_nains_1712.images()                                              # Les 4 images LPC pour la page des Nains.
     import choix_atelier_1712

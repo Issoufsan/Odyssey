@@ -1,211 +1,223 @@
 {
-	"route_histoire": {
-		"mots": [
-			"arbre de l'histoire",
-			"route de l'histoire",
-			"quêtes secondaires"
-		],
-		"gardes": [
-			{
-				"dit": "08/12 : un arbre de l'histoire en page web, pour modifier l'histoire toi-même.",
-				"preuve": "Un arbre de l'histoire en page web"
-			},
-			{
-				"dit": "16/12 : toutes les listes longues sont pliables.",
-				"preuve": "Toutes les listes longues des sites sont pliables"
-			},
-			{
-				"dit": "15/12 : la route du jeu (carte et tableau de bord), tout part en un seul envoi.",
-				"preuve": "La route du jeu** (15/12)"
-			},
-			{
-				"dit": "09/12 : seulement ce qui sert au chapitre 1, rien sur les chapitres futurs.",
-				"preuve": "seulement ce qui sert au chapitre 1"
-			}
-		],
-		"sans_rapport": [
-			"Après la catastrophe : maisons brûlées",
-			"18 étapes dans `bible/03_scenario.md`"
-		]
-	},
-	"qui_fait_quoi": {
-		"mots": [
-			"qui fait quoi"
-		],
-		"gardes": [
-			{
-				"dit": "17/12 : Gemini fait presque tout ce qui est possible, Claude vérifie.",
-				"preuve": "Gemini fait presque tout ce qui est possible"
-			},
-			{
-				"dit": "14/12 : le plus petit modèle qui suffit ; notes et publications par un modèle léger.",
-				"preuve": "Gemini Hydrogen d'abord, puis Haiku"
-			}
-		],
-		"sans_rapport": [
-			"passent avant le mini-jeu (8) et Valcreux (9)",
-			"Terminal « god » (8), « Qui fait quoi » (9)"
-		]
-	},
-	"nains": {
-		"mots": [
-			"nain"
-		],
-		"gardes": [
-			{
-				"dit": "17/12 : peu de races, les plus classiques ; les Nains sont des forgerons et des mineurs des montagnes.",
-				"preuve": "Nains (forgerons et mineurs des montagnes"
-			},
-			{
-				"dit": "17/12 : un avantage ET un défaut par race.",
-				"preuve": "un avantage ET un défaut par race"
-			}
-		],
-		"sans_rapport": [
-			"sa race est un mystère",
-			"Toutes les règles du jeu modifiables",
-			"Trois cases séparées",
-			"Étape 1 (objets en combat)",
-			"un loup prévient ceux",
-			"tous les comportements (A, B, C)",
-			"remplace Maren"
-		]
-	},
-	"insigne_v2": {
-		"mots": [
-			"insigne",
-			"maîtrise",
-			"qualité"
-		],
-		"gardes": [
-			{
-				"dit": "10/12 : la qualité d'un objet se voit au fond teinté de la case.",
-				"preuve": "fond de la case teinté"
-			},
-			{
-				"dit": "17/12 : Commune gris, Atypique vert, Rare bleu, Épique violet.",
-				"preuve": "Commune gris, Atypique vert, Rare bleu, Épique violet"
-			},
-			{
-				"dit": "17/12 : ni barre ni trois étoiles ; l'insigne suivant apparaît éteint quand on est prêt.",
-				"preuve": "Pas de barre ni de trois étoiles"
-			},
-			{
-				"dit": "17/12 : la figure aux ailes de la A, en haut de l'arme, sans contour coloré ; elle change de forme et de couleur.",
-				"preuve": "la figure aux ailes du niveau Maître de la A"
-			},
-			{
-				"dit": "07/12 : chaque type d'arme a ses attaques, débloquées par la maîtrise.",
-				"preuve": "on en débloque"
-			}
-		],
-		"sans_rapport": [
-			"Bonus d'un objet",
-			"la liste rangée par qualité",
-			"Toutes les règles du jeu modifiables",
-			"La deuxième arme ne se voit pas",
-			"Lysa, secret",
-			"Chaque objet a UNE qualité",
-			"Raretés : B",
-			"Riposte",
-			"Légendaire scellé",
-			"modèle adapté",
-			"devient **fantôme**"
-		]
-	},
-	"compagnon_lieu": {
-		"mots": [
-			"compagnon",
-			"équipe"
-		],
-		"gardes": [
-			{
-				"dit": "16/12 : 2 compagnons au plus suivent le héros.",
-				"preuve": "**2 compagnons au plus en combat** ; pas plus de 2 derrière le héros sur la carte"
-			},
-			{
-				"dit": "17/12 : « Attends-moi à… » propose seulement un village déjà découvert.",
-				"preuve": "« Attends-moi à… » (un village déjà découvert, il y va seul)"
-			},
-			{
-				"dit": "17/12 : « Rentre » renvoie le compagnon dans son lieu à lui, sans choix à faire.",
-				"preuve": "et « Rentre » (son lieu à lui)."
-			},
-			{
-				"dit": "16/12 : le compagnon dit « On se retrouve là-bas ».",
-				"preuve": "les autres disent « on se retrouve là-bas » et on les retrouve sur place"
-			},
-			{
-				"dit": "16/12 : Issouf veut pouvoir choisir le lieu depuis la carte.",
-				"preuve": "Issouf veut pouvoir choisir lui-même le lieu : dire à un compagnon d'attendre dans un lieu déjà découvert, depuis la carte."
-			},
-			{
-				"dit": "16/12 : tous les menus ont les couleurs du sac (jeu/interface/style_menu.gd).",
-				"preuve": "tous les menus du jeu prennent les couleurs du sac, menu principal compris"
-			},
-			{
-				"dit": "16/12 : onglet Héros = équipe en colonne à gauche.",
-				"preuve": "(équipe en colonne à gauche, grande et bien visible)"
-			},
-			{
-				"dit": "17/12 : pas de secret de l'histoire ni de chiffre d'affinité à l'écran.",
-				"preuve": "on ne les cache que dans le jeu et aux testeurs."
-			},
-			{
-				"dit": "08/12 : le chef d'équipe se choisit hors combat ; on parle au compagnon pour lui dire d'attendre.",
-				"preuve": "on lui dit d'**attendre**"
-			}
-		],
-		"sans_rapport": [
-			"Menu : Héros, sac et équipe : B, avec les grandes cases de sac de la A",
-			"Onglet Équipe : A, réuni avec le sac dans l'onglet Héros. (Il pourrait",
-			"Compagnons dans le menu : B : la liste et la fiche.",
-			"Écran des parties : C : grandes cartes avec l'équipe, jour ou nuit.",
-			"Vie pour tous : Une barre de vie façon Pokémon pour tout le monde (hér",
-			"Chef d'équipe : Choisi hors combat : il marche devant et attaque en pr",
-			"17/12 (16 h, dans le chat) — ordre du travail (Issouf)** : finir les c",
-			"Qui** : un compagnon a son arme de base et pourra en apprendre UNE deu",
-			"La deuxième arme ne se voit pas** : aucun « ? » dans les menus, pour p",
-			"Compagnons, v0.1** : seulement développer et tester les compagnons qui",
-			"Un compagnon ne porte que son genre d'arme** (Lysa : des arcs), et la ",
-			"Accord** : « Corrections du sac » d'abord (#56 à #59), puis « Compagno",
-			"Campement** : un vrai lieu à part, où l'on va depuis une statue ; on y",
-			"Auberge (« hôtel ») en ville** (idée d'Issouf, détail proposé par Clau",
-			"Choix de réponses, d'après Baldur's Gate 3** : oui à « réponses selon ",
-			"Aussi gardés** : soirées au camp, quête personnelle par permanent, par",
-			"Sept et Jin sont des compagnons jouables** : rangés dans « Jouables » ",
-			"Idée rangée : l'évolution des compagnons.",
-			"Choix de Claude en codant (à confirmer par Issouf)* : sacoche 20 cases",
-			"Onglet Héros : la B** (équipe en colonne à gauche, grande et bien visi",
-			"Un seul onglet Héros** (équipe et sac dedans) : Héros, Système, Journa",
-			"Trois onglets : Héros (avec le sac et l'équipe), Système, Journal.",
-			"Onglet Équipe : A** (liste à gauche), mais **intégré à l'onglet Sac**,",
-			"16/12 (12 h 40) — Issouf (chat)** : le sac, l'onglet Héros et l'onglet",
-			"Réglages choisis par Claude, à ajuster après l'essai d'Issouf** : enne",
-			"16/12 (11 h) — Lysa suit le héros (choix B + C du 11/12, codé)** : 2 o",
-			"Ennemis** (`monstre_carte.gd`) : un loup prévient ceux à 8 cases ; un ",
-			"15/12 — compte testeur d'Issouf = chef d'équipe, toujours invisible**,",
-			"15/12 — « Mes rapports » des testeurs** : type « 📨 Demande à l'équipe ",
-			"Tickets** : tout se gère dans le **journal du site Équipe** ; la page ",
-			"11/12 soir — site des testeurs** (Issouf, après son essai avec le comp",
-			"10/12 soir — onglet « Mes rapports »** (site Équipe, Issouf seul) : il",
-			"Lysa qui suit : B + C** (corrigé le 11/12 par Issouf, pas A, car avec ",
-			"Compagnons dans le menu : B** (liste et fiche).",
-			"Raretés : B** (fond teinté). **Écran des parties : C** (grandes cartes",
-			"10/12 — boutons de décision sur les sites** (Issouf) : site Équipe = a",
-			"10/12 : bulle des badges** au survol (site Équipe et tableau) : aux co",
-			"10/12 : statuts de l'équipe, comme dans un studio** (Issouf). En plus ",
-			"10/12 : nouveau rythme de la semaine** (Issouf, remplace celui du 09/1",
-			"2026-12-09 (nuit) : classement de l'équipe par période** (Issouf) : 3 ",
-			"2026-12-09 (soir) : site Équipe** : un testeur sans rapport depuis 30 ",
-			"2026-12-09 (nuit) : moins de rapports = moins de zones** : chaque sema",
-			"2026-12-09 : sites** : le site de suivi devient « **Odyssey** » (princ",
-			"💬 **Décisions du 2026-12-08 (17:30, site des choix)** : **style des on",
-			"Gérer l'équipement des compagnons : ❓ proposé par Claude = un onglet *",
-			"Vie : une BARRE de vie façon Pokémon pour tout le monde (héros, ennemi",
-			"Pierrelune : petite catastrophe en milieu de chapitre, sauvée par une ",
-			"→ **L'équipe de rang Or** : les noms proposés sont refusés. J'en propo",
-			"💬 **Décisions du 2026-12-07** (détails dans `RAPPORTS.md`) : Guilde de"
-		]
-	}
+  "route_histoire": {
+    "mots": [
+      "arbre de l'histoire",
+      "route de l'histoire",
+      "quêtes secondaires"
+    ],
+    "gardes": [
+      {
+        "dit": "08/12 : un arbre de l'histoire en page web, pour modifier l'histoire toi-même.",
+        "preuve": "Un arbre de l'histoire en page web"
+      },
+      {
+        "dit": "16/12 : toutes les listes longues sont pliables.",
+        "preuve": "Toutes les listes longues des sites sont pliables"
+      },
+      {
+        "dit": "15/12 : la route du jeu (carte et tableau de bord), tout part en un seul envoi.",
+        "preuve": "La route du jeu** (15/12)"
+      },
+      {
+        "dit": "09/12 : seulement ce qui sert au chapitre 1, rien sur les chapitres futurs.",
+        "preuve": "seulement ce qui sert au chapitre 1"
+      }
+    ],
+    "sans_rapport": [
+      "Après la catastrophe : maisons brûlées",
+      "18 étapes dans `bible/03_scenario.md`"
+    ]
+  },
+  "qui_fait_quoi": {
+    "mots": [
+      "qui fait quoi"
+    ],
+    "gardes": [
+      {
+        "dit": "17/12 : Gemini fait presque tout ce qui est possible, Claude vérifie.",
+        "preuve": "Gemini fait presque tout ce qui est possible"
+      },
+      {
+        "dit": "14/12 : le plus petit modèle qui suffit ; notes et publications par un modèle léger.",
+        "preuve": "Gemini Hydrogen d'abord, puis Haiku"
+      }
+    ],
+    "sans_rapport": [
+      "passent avant le mini-jeu (8) et Valcreux (9)",
+      "Terminal « god » (8), « Qui fait quoi » (9)"
+    ]
+  },
+  "nains": {
+    "mots": [
+      "nain"
+    ],
+    "gardes": [
+      {
+        "dit": "17/12 : peu de races, les plus classiques ; les Nains sont des forgerons et des mineurs des montagnes.",
+        "preuve": "Nains (forgerons et mineurs des montagnes"
+      },
+      {
+        "dit": "17/12 : un avantage ET un défaut par race.",
+        "preuve": "un avantage ET un défaut par race"
+      }
+    ],
+    "sans_rapport": [
+      "sa race est un mystère",
+      "Toutes les règles du jeu modifiables",
+      "Trois cases séparées",
+      "Étape 1 (objets en combat)",
+      "un loup prévient ceux",
+      "tous les comportements (A, B, C)",
+      "remplace Maren"
+    ]
+  },
+  "insigne_v2": {
+    "mots": [
+      "insigne",
+      "maîtrise",
+      "qualité"
+    ],
+    "gardes": [
+      {
+        "dit": "10/12 : la qualité d'un objet se voit au fond teinté de la case.",
+        "preuve": "fond de la case teinté"
+      },
+      {
+        "dit": "17/12 : Commune gris, Atypique vert, Rare bleu, Épique violet.",
+        "preuve": "Commune gris, Atypique vert, Rare bleu, Épique violet"
+      },
+      {
+        "dit": "17/12 : ni barre ni trois étoiles ; l'insigne suivant apparaît éteint quand on est prêt.",
+        "preuve": "Pas de barre ni de trois étoiles"
+      },
+      {
+        "dit": "17/12 : la figure aux ailes de la A, en haut de l'arme, sans contour coloré ; elle change de forme et de couleur.",
+        "preuve": "la figure aux ailes du niveau Maître de la A"
+      },
+      {
+        "dit": "07/12 : chaque type d'arme a ses attaques, débloquées par la maîtrise.",
+        "preuve": "on en débloque"
+      }
+    ],
+    "sans_rapport": [
+      "Bonus d'un objet",
+      "la liste rangée par qualité",
+      "Toutes les règles du jeu modifiables",
+      "La deuxième arme ne se voit pas",
+      "Lysa, secret",
+      "Chaque objet a UNE qualité",
+      "Raretés : B",
+      "Riposte",
+      "Légendaire scellé",
+      "modèle adapté",
+      "devient **fantôme**"
+    ]
+  },
+  "compagnon_lieu": {
+    "mots": [
+      "compagnon",
+      "équipe"
+    ],
+    "gardes": [
+      {
+        "dit": "16/12 : 2 compagnons au plus suivent le héros.",
+        "preuve": "**2 compagnons au plus en combat** ; pas plus de 2 derrière le héros sur la carte"
+      },
+      {
+        "dit": "17/12 : « Attends-moi à… » propose seulement un village déjà découvert.",
+        "preuve": "« Attends-moi à… » (un village déjà découvert, il y va seul)"
+      },
+      {
+        "dit": "17/12 : « Rentre » renvoie le compagnon dans son lieu à lui, sans choix à faire.",
+        "preuve": "et « Rentre » (son lieu à lui)."
+      },
+      {
+        "dit": "16/12 : le compagnon dit « On se retrouve là-bas ».",
+        "preuve": "les autres disent « on se retrouve là-bas » et on les retrouve sur place"
+      },
+      {
+        "dit": "16/12 : Issouf veut pouvoir choisir le lieu depuis la carte.",
+        "preuve": "Issouf veut pouvoir choisir lui-même le lieu : dire à un compagnon d'attendre dans un lieu déjà découvert, depuis la carte."
+      },
+      {
+        "dit": "16/12 : tous les menus ont les couleurs du sac (jeu/interface/style_menu.gd).",
+        "preuve": "tous les menus du jeu prennent les couleurs du sac, menu principal compris"
+      },
+      {
+        "dit": "16/12 : onglet Héros = équipe en colonne à gauche.",
+        "preuve": "(équipe en colonne à gauche, grande et bien visible)"
+      },
+      {
+        "dit": "17/12 : pas de secret de l'histoire ni de chiffre d'affinité à l'écran.",
+        "preuve": "on ne les cache que dans le jeu et aux testeurs."
+      },
+      {
+        "dit": "08/12 : le chef d'équipe se choisit hors combat ; on parle au compagnon pour lui dire d'attendre.",
+        "preuve": "on lui dit d'**attendre**"
+      }
+    ],
+    "sans_rapport": [
+      "Menu : Héros, sac et équipe : B, avec les grandes cases de sac de la A",
+      "Onglet Équipe : A, réuni avec le sac dans l'onglet Héros. (Il pourrait",
+      "Compagnons dans le menu : B : la liste et la fiche.",
+      "Écran des parties : C : grandes cartes avec l'équipe, jour ou nuit.",
+      "Vie pour tous : Une barre de vie façon Pokémon pour tout le monde (hér",
+      "Chef d'équipe : Choisi hors combat : il marche devant et attaque en pr",
+      "17/12 (16 h, dans le chat) — ordre du travail (Issouf)** : finir les c",
+      "Qui** : un compagnon a son arme de base et pourra en apprendre UNE deu",
+      "La deuxième arme ne se voit pas** : aucun « ? » dans les menus, pour p",
+      "Compagnons, v0.1** : seulement développer et tester les compagnons qui",
+      "Un compagnon ne porte que son genre d'arme** (Lysa : des arcs), et la ",
+      "Accord** : « Corrections du sac » d'abord (#56 à #59), puis « Compagno",
+      "Campement** : un vrai lieu à part, où l'on va depuis une statue ; on y",
+      "Auberge (« hôtel ») en ville** (idée d'Issouf, détail proposé par Clau",
+      "Choix de réponses, d'après Baldur's Gate 3** : oui à « réponses selon ",
+      "Aussi gardés** : soirées au camp, quête personnelle par permanent, par",
+      "Sept et Jin sont des compagnons jouables** : rangés dans « Jouables » ",
+      "Idée rangée : l'évolution des compagnons.",
+      "Choix de Claude en codant (à confirmer par Issouf)* : sacoche 20 cases",
+      "Onglet Héros : la B** (équipe en colonne à gauche, grande et bien visi",
+      "Un seul onglet Héros** (équipe et sac dedans) : Héros, Système, Journa",
+      "Trois onglets : Héros (avec le sac et l'équipe), Système, Journal.",
+      "Onglet Équipe : A** (liste à gauche), mais **intégré à l'onglet Sac**,",
+      "16/12 (12 h 40) — Issouf (chat)** : le sac, l'onglet Héros et l'onglet",
+      "Réglages choisis par Claude, à ajuster après l'essai d'Issouf** : enne",
+      "16/12 (11 h) — Lysa suit le héros (choix B + C du 11/12, codé)** : 2 o",
+      "Ennemis** (`monstre_carte.gd`) : un loup prévient ceux à 8 cases ; un ",
+      "15/12 — compte testeur d'Issouf = chef d'équipe, toujours invisible**,",
+      "15/12 — « Mes rapports » des testeurs** : type « 📨 Demande à l'équipe ",
+      "Tickets** : tout se gère dans le **journal du site Équipe** ; la page ",
+      "11/12 soir — site des testeurs** (Issouf, après son essai avec le comp",
+      "10/12 soir — onglet « Mes rapports »** (site Équipe, Issouf seul) : il",
+      "Lysa qui suit : B + C** (corrigé le 11/12 par Issouf, pas A, car avec ",
+      "Compagnons dans le menu : B** (liste et fiche).",
+      "Raretés : B** (fond teinté). **Écran des parties : C** (grandes cartes",
+      "10/12 — boutons de décision sur les sites** (Issouf) : site Équipe = a",
+      "10/12 : bulle des badges** au survol (site Équipe et tableau) : aux co",
+      "10/12 : statuts de l'équipe, comme dans un studio** (Issouf). En plus ",
+      "10/12 : nouveau rythme de la semaine** (Issouf, remplace celui du 09/1",
+      "2026-12-09 (nuit) : classement de l'équipe par période** (Issouf) : 3 ",
+      "2026-12-09 (soir) : site Équipe** : un testeur sans rapport depuis 30 ",
+      "2026-12-09 (nuit) : moins de rapports = moins de zones** : chaque sema",
+      "2026-12-09 : sites** : le site de suivi devient « **Odyssey** » (princ",
+      "💬 **Décisions du 2026-12-08 (17:30, site des choix)** : **style des on",
+      "Gérer l'équipement des compagnons : ❓ proposé par Claude = un onglet *",
+      "Vie : une BARRE de vie façon Pokémon pour tout le monde (héros, ennemi",
+      "Pierrelune : petite catastrophe en milieu de chapitre, sauvée par une ",
+      "→ **L'équipe de rang Or** : les noms proposés sont refusés. J'en propo",
+      "💬 **Décisions du 2026-12-07** (détails dans `RAPPORTS.md`) : Guilde de"
+    ]
+  },
+  "bacs_a_sable": {
+    "mots": [
+      "ranger les bacs à sable"
+    ],
+    "gardes": [
+      {
+        "dit": "17/12 : tu veux d'abord voir la liste sur une page, et choisir un bac à sable après l'autre.",
+        "preuve": "Issouf veut d'abord voir la liste sur une page, et choisir un par un"
+      }
+    ],
+    "sans_rapport": []
+  }
 }
