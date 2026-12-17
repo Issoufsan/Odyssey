@@ -1,9 +1,12 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **17/12 2 h 15** : ✅ **L'atelier : qualité, remarques et objets proposés** (maquette B) : site et jeu (fond de la case teinté, choix du 10/12). Départ choisi par Claude : chaque rang de qualité ajoute +1 à chaque bonus existant.
+  **Ensuite** : étape 1 = « Les règles du jeu sur le site », maquette B choisie ; son accord pour commencer est à demander. Gemini code, Claude vérifie.
+  **Attend Issouf** : sur le site des choix, les Nains (`nains`) et l'insigne (`insigne_v2`) ; sur le site Odyssey, Histoire, atelier, Objets, « 💡 Suggestions » : 13 réponses (notes `atelier`, op `suggestion` ; changer ensuite l'image dans le jeu ; 2e série : les personnages) ; essayer le bac à sable Compagnons ; vérifier #52 à #61 ; renommer « projects » en « Projects » ; les 6 rêves ; la liste des versions.
+
 - **17/12 00 h 35** : ✅ **Compagnons : ils suivent le héros** : Sept et Jin rejoignent Lysa au bac à sable Compagnons, avec leurs dialogues ; 2 compagnons suivent en même temps, le troisième attend ; leur vie et « Attends ici » sont gardés en changeant de carte ou en rechargeant
   **Ensuite** : étape 1 = « L'atelier : qualité, remarques et objets proposés » (demander l'accord, maquettes d'abord). Maîtrise des armes décidée pour la v0.2 (DECISIONS du 17/12).
   **17/12 1 h** : élément « Ténèbres » devenu « Ombre », races renommées ; maquettes de l'étape 1 (atelier) en ligne ; étape 2 = les règles du jeu sur le site.
-  **Attend Issouf** : l'atelier A, B ou C (`atelier_qualite`), les règles du jeu A, B ou C (`regles_jeu`), l'allure des Nains (`nains`), les 13 suggestions d'objets de l'atelier (site Odyssey ; réponses = notes `atelier`, op `suggestion`, image du jeu à changer ensuite ; 2e série : les personnages) et l'insigne de maîtrise A, B ou C (`insigne_maitrise`) sur le site des choix ; essayer le bac à sable Compagnons ; vérifier #52 à #61 ; renommer « projects » en « Projects » ; les 6 rêves ; la liste des versions.
 
 - **16/12 22 h 53** : ✅ **Corrections du sac** : comparer un objet : « Défense 5 → 9 » en vert ou en rouge ; la fiche dit pourquoi un compagnon refuse une arme ; vraies images du pantalon et de l'épée en bois ; seule l'arme portée se voit, avec le réglage « Arme en marchant » ; M ouvre la carte sur un clavier français ; plus de carré jaune sur la carte (en 🔍 : #56 #57 #58 #59 #60 #61)
   **Ensuite** : étape 1 = « Compagnons : ils suivent le héros » (accord donné 16/12) : Sept et Jin au bac à sable Compagnons, deux compagnons qui suivent en même temps, vie et « Attends ici » gardés. Combat à trois, interactions et attaques de Lysa (Flèches jumelles, Flèches ardentes) = v0.2

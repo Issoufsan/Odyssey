@@ -2,6 +2,11 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **17/12 (site des choix) — atelier, règles, insigne (Issouf)** :
+  - **Atelier (qualité, remarques, objets proposés) : B**, la liste rangée par qualité et la fiche à droite.
+  - **Page des règles du jeu : B**.
+  - **Insigne de maîtrise** : la figure aux ailes du niveau Maître de la A, en haut de l'arme comme la C, sans contour coloré de la case ; elle change de forme et de couleur selon la maîtrise, éteinte quand la suivante est disponible. À revoir en maquette sur plusieurs qualités d'armes (page `insigne_v2`).
+  - **Qualités : on garde le choix du 10/12** (Issouf l'a rappelé) : le FOND de la case teinté ; Commune gris, Atypique vert, Rare bleu, Épique violet pour la v1 ; Légendaire orange et la suite plus tard. Remplace la liste « Commun, Rare, Épique, Légendaire » du 16/12.
 - **17/12 (dans le chat) — suggestions de Claude (Issouf)** : une par objet ou personnage, sur l'atelier du site Odyssey et non sur le site des choix ; Issouf commente, garde, garde en changeant un détail, ou demande de remplacer. Il n'aime pas l'image du casque de cuir : pas assez reconnaissable.
 - **17/12 (dans le chat) — compagnons qu'on laisse (Issouf), v0.2** : tester les TROIS au bac à sable : « Attends ici » (sur place, déjà fait), « Attends-moi à… » (un village déjà découvert, il y va seul) et « Rentre » (son lieu à lui).
 - **17/12 (dans le chat) — travail (Issouf)** : Gemini fait presque tout ce qui est possible (tout le site, et le code borné) ; Claude vérifie.
@@ -30,7 +35,7 @@
   - **Un compagnon ne porte que son genre d'arme** (Lysa : des arcs), et la fiche l'explique clairement. L'arc n'est pas la vraie arme de Lysa : elle sera révélée par l'histoire.
   - **Lysa, secret** : on ne le sait pas au début. Elle maîtrise la **lumière** et l'**eau**, et un peu le **feu** (avec des niveaux de maîtrise, à développer) ; une vraie prodige, plutôt connue par l'Église. Elle cache ses éléments car on pourrait la reconnaître : elle était assez proche du méchant (Issouf développera). **Au chapitre 1, le jeu ne montre que le Feu.**
   - **Deux attaques de plus pour Lysa** : deux ennemis choisis un par un, avec retour en arrière ; la même en feu, avec des PM et plus de dégâts. Noms et chiffres choisis par Claude, modifiables dans l'atelier : Flèches jumelles, Flèches ardentes.
-  - **Qualité des objets** : Commun, Rare, Épique, Légendaire ; une couleur de case, et des bonus qui augmentent tout seuls (modifiables à la main). Chaque objet a UNE qualité, réglée dans l'atelier ; elle ne change pas en jouant. L'épée en bois est commune.
+  - **Qualité des objets** : Commune, Atypique, Rare, Épique (liste corrigée le 17/12) ; le fond de la case teinté, et des bonus qui augmentent tout seuls (modifiables à la main). Chaque objet a UNE qualité, réglée dans l'atelier ; elle ne change pas en jouant. L'épée en bois est commune.
   - **Dossier du PC** : « projects » devient « Projects » (même nom pour Windows).
   - **Accord** : « Corrections du sac » d'abord (#56 à #59), puis « Compagnons ».
 - **16/12 (21 h 30, dans le chat) — compagnons (Issouf)** : Sept et Jin rejoignent Lysa au bac à sable Compagnons ; **2 compagnons au plus en combat** ; pas plus de 2 derrière le héros sur la carte (pas de file de personnages) ; les autres disent « on se retrouve là-bas » et on les retrouve sur place. **Réponses d'Issouf (21 h 50), les avis de Claude sont acceptés** : les 2 nous suivent (2 au plus) et un compagnon absent n'apparaît pas au combat ; changement d'équipe aux points de repos et aux rendez-vous ; tous les compagnons gagnent de l'XP (la moitié pour les absents) ; rendez-vous sur place, point de repos et duos qui se parlent : oui. **Lysa reste jusqu'à la fin** ; d'autres se débloquent à certains moments, parfois pour un temps. Pokémon (se battre avec n'importe qui, partout) : gardé pour les animaux accompagnants, après la v0.1.

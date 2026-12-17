@@ -82,6 +82,7 @@ var bulle_compare: Label               # « Défense 6 → 10 (+4) ».
 var titre_compare: Label               # « Si tu l'équipes ».
 var bulle_nom: Label                   # Son nom.
 var bulle_pile: Label                  # Combien dans la case, sur le maximum (« 12/99 »), à droite du nom.
+var bulle_qualite: Label               # La qualité de l'équipement (« Commune », « Rare »...), dans sa couleur.
 var ligne_prix: HBoxContainer          # La ligne du prix (seulement en boutique) : la pièce et le prix.
 var bulle_piece: IconePiece            # La petite pièce dessinée devant le prix.
 var bulle_prix: Label                  # Le prix (« 6 », « 38 (prix d'ami, au lieu de 40) »).
@@ -509,6 +510,9 @@ func _construire_bulle() -> void:
 	ligne_nom.add_child(bulle_nom)
 	bulle_pile = _label(StyleMenu.TEXTE_PALE)                  #   « 12/99 », en gris clair.
 	ligne_nom.add_child(bulle_pile)
+	bulle_qualite = _label(Color.WHITE)                          #   La qualité de l'équipement, sur la ligne sous le nom.
+	bulle_qualite.visible = false                                #   (cachée pour les objets sans qualité)
+	col.add_child(bulle_qualite)
 	ligne_prix = HBoxContainer.new()                             # 2. Le prix (boutique) : la pièce, puis le nombre.
 	ligne_prix.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne_prix.add_theme_constant_override("separation", 3)
@@ -581,6 +585,7 @@ func appliquer_taille() -> void:
 	bulle_nom.add_theme_font_size_override("font_size", Reglages.police(10))   # La bulle.
 	bulle_texte.add_theme_font_size_override("font_size", Reglages.police(8))
 	bulle_pile.add_theme_font_size_override("font_size", Reglages.police(8))     # « 12/99 ».
+	bulle_qualite.add_theme_font_size_override("font_size", Reglages.police(7))  # La qualité.
 	bulle_prix.add_theme_font_size_override("font_size", Reglages.police(10))    # Le prix.
 	bulle_effets.add_theme_font_size_override("font_size", Reglages.police(8))   # Les effets.
 	titre_compare.add_theme_font_size_override("font_size", Reglages.police(8))
@@ -602,7 +607,7 @@ func appliquer_taille() -> void:
 	_regler_defilement(defile_sac, cases_sac.size(), vues_sac)
 	if panneau_heros:                                            # Un sac qui défile : sa barre prend 10 pixels sur la place de la personne.
 		place_heros.custom_minimum_size.x = LARGEUR_PLACE - (10 if _rangees(BAS) > vues_sac else 0)
-	for l in [bulle_nom, bulle_effets, titre_compare, bulle_compare, bulle_texte, message]:   # Des lignes serrées : tout tient dans la fiche.
+	for l in [bulle_nom, bulle_qualite, bulle_effets, titre_compare, bulle_compare, bulle_texte, message]:   # Des lignes serrées : tout tient dans la fiche.
 		l.add_theme_constant_override("line_spacing", -3)
 	message.custom_minimum_size.x = LARGEUR_FICHE - 14          # (sa largeur est connue d'avance : sinon, à la 1re image, il se replie mot par mot)
 	message.custom_minimum_size.y = LIGNES_AIDE * message.get_line_height()   # Les touches et les messages : leur place est gardée d'avance.
@@ -790,6 +795,7 @@ func _expliquer_point(plaque: Array) -> void:
 	bulle_icone.texture = load(plaque[2])
 	bulle_nom.text = plaque[1]
 	bulle_pile.text = str(valeurs.get(plaque[0], 0))
+	bulle_qualite.visible = false                                # (une plaque n'a pas de qualité)
 	ligne_prix.visible = false
 	bulle_effets.visible = true
 	bulle_effets.text = "%s : %d · Équipement : %+d" % [Progression.NOMS[plaque[4]], int(valeurs.get(plaque[0], 0)) - porte, porte]
@@ -803,6 +809,11 @@ func remplir_bulle(g: String, p: Dictionary) -> void:
 	bulle_icone.texture = CatalogueObjets.icone(id)
 	bulle_nom.text = CatalogueObjets.nom(id)                     # 1. Le nom...
 	bulle_pile.text = "%d/%d" % [int(p["n"]), CatalogueObjets.max_pile(id)]   #    ... et « 12/99 ».
+	var q := CatalogueObjets.qualite(id)                         #    La qualité de l'équipement ("" si aucune).
+	bulle_qualite.visible = q != ""                              #    Affichée seulement pour les équipements.
+	if q != "":
+		bulle_qualite.text = CatalogueObjets.QUALITES.get(q, {}).get("nom", q)   # « Commune », « Atypique »...
+		bulle_qualite.add_theme_color_override("font_color", CatalogueObjets.couleur_qualite(id))   # Dans sa couleur.
 	remplir_prix(g, id)                                          # 2. Le prix (seulement en boutique).
 	bulle_effets.text = CatalogueObjets.effets(id)               # 3. Les effets (« Rend 10 PV »)...
 	bulle_effets.add_theme_color_override("font_color", VERT)
@@ -1304,6 +1315,8 @@ func _exit_tree() -> void:
 class CaseDessinee:
 	extends Control
 
+	static var _halos := {}       # Une texture radiale partagée par qualité (clé -> GradientTexture2D).
+
 	var icone: TextureRect        # L'icône de l'objet.
 	var nombre: Label             # Le nombre (si plus d'un).
 	var choisie := false          # Vrai = le cadre doré (curseur ou survol).
@@ -1311,6 +1324,7 @@ class CaseDessinee:
 	var vide := true              # Vrai si la case est vide.
 	var raccourci := 0            # Son numéro d'accès rapide (1 à 4), écrit dans un coin. 0 = aucun.
 	var marque: Label             # Ce numéro.
+	var qualite := ""             # La qualité de l'objet montré ("" si aucune).
 
 	func _init() -> void:
 		custom_minimum_size = Vector2(FenetreInventaire.TAILLE_CASE, FenetreInventaire.TAILLE_CASE)
@@ -1353,6 +1367,7 @@ class CaseDessinee:
 		choisie = est_choisie
 		icone.texture = CatalogueObjets.icone(p["id"]) if p != null else null
 		vide = p == null
+		qualite = CatalogueObjets.qualite(str(p["id"])) if p != null else ""   # La qualité ("" si vide ou non-équipement).
 		marque.visible = raccourci > 0                           # Son accès rapide.
 		marque.text = str(raccourci)
 		nombre.text = str(p["n"]) if p != null and int(p["n"]) > 1 else ""
@@ -1360,10 +1375,33 @@ class CaseDessinee:
 		_ranger()
 		queue_redraw()
 
+	# Le halo radial partagé pour cette qualité (null si aucune).
+	static func _halo_de(q: String) -> GradientTexture2D:
+		if q == "" or not CatalogueObjets.QUALITES.has(q):       # Pas de qualité :
+			return null                                          #   pas de halo.
+		if _halos.has(q):                                        # Déjà fabriqué :
+			return _halos[q]                                     #   on réutilise le même.
+		var c: Color = CatalogueObjets.QUALITES[q]["couleur"]    # La couleur de la qualité.
+		var g := Gradient.new()                                  # Dégradé radial : fort au centre, nul au bord.
+		g.offsets = PackedFloat32Array([0.0, 0.7, 1.0])
+		g.colors = PackedColorArray([Color(c.r, c.g, c.b, 0.53), Color(c.r, c.g, c.b, 0.13), Color(c.r, c.g, c.b, 0.0)])
+		var t := GradientTexture2D.new()                         # Texture radiale partagée par toutes les cases de cette qualité.
+		t.gradient = g
+		t.fill = GradientTexture2D.FILL_RADIAL
+		t.fill_from = Vector2(0.5, 0.5)
+		t.fill_to = Vector2(1.0, 1.0)                            # Jusqu'aux coins : la couleur remplit la case (maquette B du 10/12).
+		t.width = 32
+		t.height = 32
+		_halos[q] = t                                            # Gardée pour les autres cases.
+		return t
+
 	# Le fond de la case et son cadre.
 	func _draw() -> void:
 		var r := Rect2(Vector2.ZERO, size)
 		draw_style_box(FenetreInventaire.style_carte(false, choisie), r)         # Violet sombre, coins arrondis ; bord doré si elle est choisie.
+		var halo := _halo_de(qualite)                                            # Le fond teinté de la qualité, derrière l'icône.
+		if halo != null:
+			draw_texture_rect(halo, r.grow(-2.0), false)                         # Toute la case, sans toucher le bord.
 		if vide and nom_vide != "":                                              # Un emplacement vide : son nom, en pâle, au milieu.
 			var police := get_theme_default_font()
 			var t := Reglages.police(6)

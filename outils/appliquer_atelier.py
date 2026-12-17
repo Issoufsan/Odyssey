@@ -25,7 +25,9 @@ CHAMPS_ATTAQUE = {                                                       # Champ
 }
 CHAMPS_OBJET = {                                                         # Champs simples autorisés sur un objet.
     "nom", "description", "categorie", "icone", "soin", "emplacement",
+    "qualite",
 }
+QUALITES_OBJET = {"commune", "atypique", "rare", "epique"}               # Valeurs autorisées pour le champ qualite.
 CHAMPS_BONUS_OBJET = {                                                   # Champs de bonus autorisés sur un objet.
     "force", "defense", "esprit", "vitesse", "parade",
 }
@@ -207,7 +209,10 @@ def appliquer_op(donnees: dict, op: dict, bilan: dict) -> None:
             if champ not in CHAMPS_OBJET:                                # Refuse si le champ n'est pas autorisé.
                 bilan["refuses"].append(f"{dit} → refusé : champ inconnu « {champ} »")  # Signale le champ inconnu.
                 return                                                   # Arrête le traitement.
-            defaut = 0 if champ == "soin" else ""                        # Valeur par défaut si le champ est absent.
+            if champ == "qualite" and op.get("apres") not in QUALITES_OBJET:  # Refuse toute qualité hors des quatre permises.
+                bilan["refuses"].append(f"{dit} → refusé : qualité invalide « {op.get('apres')} »")  # Signale la qualité interdite.
+                return                                                   # Arrête le traitement.
+            defaut = 0 if champ == "soin" else ("commune" if champ == "qualite" else "")  # Valeur par défaut si le champ est absent.
             actuel = defaut if obj.get(champ) is None else obj.get(champ)  # Lit la valeur actuelle normalisée.
             avant = defaut if op.get("avant") is None else op.get("avant")  # Normalise la valeur attendue.
             if actuel != avant:                                          # Vérifie si la valeur actuelle diffère de « avant ».
@@ -262,6 +267,17 @@ def appliquer_op(donnees: dict, op: dict, bilan: dict) -> None:
         if commentaire:                                                  # Ajoute le commentaire s'il est renseigné.
             ligne += f" | commentaire : {commentaire}"                   # Complète la ligne avec le commentaire.
         bilan["a_faire"].append(ligne)                                   # Écrit dans « À FAIRE PAR CLAUDE » sans toucher à atelier.json.
+
+    elif type_op == "remarque":                                          # Cas d'une remarque pour Claude sur un élément.
+        if not cle:                                                      # Refuse si aucune clé n'est fournie.
+            bilan["refuses"].append(f"{dit} → refusé : clé manquante")   # Signale la clé absente.
+            return                                                       # Arrête le traitement.
+        genre = op.get("genre") or "objet"                               # Récupère le genre (objet, personnage ou attaque).
+        texte = (op.get("texte") or "").strip()                          # Nettoie le texte de la remarque.
+        if not texte:                                                    # Refuse une remarque vide.
+            bilan["refuses"].append(f"{dit} → refusé : remarque vide")   # Signale la remarque vide.
+            return                                                       # Arrête le traitement.
+        bilan["a_faire"].append(f"remarque ({genre}) {cle} : {texte}")   # Écrit dans « À FAIRE PAR CLAUDE » sans toucher à atelier.json.
 
     else:                                                                # Cas d'un type d'opération non reconnu.
         bilan["refuses"].append(f"{dit} → refusé : type inconnu « {type_op} »")  # Signale le type inconnu.

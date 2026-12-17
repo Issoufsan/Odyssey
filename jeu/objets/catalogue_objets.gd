@@ -15,6 +15,7 @@
 #                   dans les EFFETS (« Rend 10 PV »), pas besoin de le répéter dans la description.
 #   "texte"       : (livres seulement) ce qu'on lit en ouvrant le livre.
 #   "lpc"         : (équipement) chemin de la planche LPC à poser sur le héros ("" si aucune image).
+#   "qualite"     : (facultatif, équipement) "commune", "atypique", "rare" ou "epique" ("commune" par défaut).
 #
 # Les icônes : « 496 pixel art icons for medieval/fantasy RPG » (CC0) et « [LPC] Foods » (voir assets/CREDITS.txt).
 
@@ -29,6 +30,14 @@ const PETIT := 99                            # Le maximum par case des petits ob
 const POTION := 20                           # Celui des potions et remèdes (et des torches, qui s'usent).
 const UNIQUE := 1                            # Armes, armures, habits, outils, livres, trésors : un par case.
 const GENRES: Array[String] = ["nourriture", "plante", "bois", "metal", "papier", "pierre", "verre", "tissu"]   # Les genres sonores pour le ramassage.
+
+# Les qualités des armes et équipements : clé -> nom affiché et couleur.
+const QUALITES := {
+	"commune": {"nom": "Commune", "couleur": Color("#a0a0a0")},    # Gris.
+	"atypique": {"nom": "Atypique", "couleur": Color("#5cc04a")},  # Vert.
+	"rare": {"nom": "Rare", "couleur": Color("#4a8fe0")},          # Bleu.
+	"epique": {"nom": "Épique", "couleur": Color("#b060f0")},      # Violet.
+}
 
 # LA LISTE DES OBJETS : identifiant -> fiche.
 const OBJETS := {
@@ -71,25 +80,25 @@ const OBJETS := {
 	"gourde": {"nom": "Gourde", "categorie": "outil", "genre": "tissu", "max": UNIQUE,
 		"icone": RPG + "I_Water.png", "region": CARRE_RPG,
 		"description": "Ta vieille gourde de cuir. Aldren te l'a donnée pour ton premier voyage."},
-	"tunique": {"nom": "Tunique de rechange", "categorie": "habit", "genre": "tissu", "max": UNIQUE, "emplacement": "corps",
+	"tunique": {"nom": "Tunique de rechange", "categorie": "habit", "genre": "tissu", "max": UNIQUE, "emplacement": "corps", "qualite": "commune",
 		"icone": RPG + "A_Clothing01.png", "region": CARRE_RPG,
 		"description": "Une tunique propre, raccommodée aux coudes par Aldren."},
 	# ============================================================ ÉQUIPEMENT (grand menu : le héros et ses 8 emplacements)
 	# Note : « epee_bois » = la planche LPC de l'épée et son icône, recolorées en bois (#59, 16/12). Seule l'ARME portée se voit (16/12).
-	"epee_bois": {"nom": "Épée en bois", "categorie": "arme", "genre": "bois", "max": UNIQUE, "emplacement": "arme", "type_arme": "epee",
+	"epee_bois": {"nom": "Épée en bois", "categorie": "arme", "genre": "bois", "max": UNIQUE, "emplacement": "arme", "type_arme": "epee", "qualite": "commune",
 		"lpc": "res://assets/graphismes/lpc/armes/epee_bois",
 		"bonus": {"force": 2}, "icone": RPG + "W_Epee_Bois.png", "region": CARRE_RPG,
 		"description": "L'épée d'entraînement qu'Aldren a taillée pour toi. Elle ne coupe pas, mais elle cogne."},
-	"pantalon": {"nom": "Pantalon de toile", "categorie": "habit", "genre": "tissu", "max": UNIQUE, "emplacement": "jambes",
+	"pantalon": {"nom": "Pantalon de toile", "categorie": "habit", "genre": "tissu", "max": UNIQUE, "emplacement": "jambes", "qualite": "commune",
 		"icone": RPG + "A_Pantalon.png", "region": CARRE_RPG,
 		"description": "Un pantalon de toile solide, fait pour les chemins."},
-	"bottes": {"nom": "Bottes de marche", "categorie": "habit", "genre": "tissu", "max": UNIQUE, "emplacement": "pieds",
+	"bottes": {"nom": "Bottes de marche", "categorie": "habit", "genre": "tissu", "max": UNIQUE, "emplacement": "pieds", "qualite": "commune",
 		"icone": RPG + "A_Shoes01.png", "region": CARRE_RPG,
 		"description": "De vieilles bottes de cuir, faites à ton pied."},
-	"casque_cuir": {"nom": "Casque de cuir", "categorie": "armure", "genre": "tissu", "max": UNIQUE, "emplacement": "tete",
+	"casque_cuir": {"nom": "Casque de cuir", "categorie": "armure", "genre": "tissu", "max": UNIQUE, "emplacement": "tete", "qualite": "commune",
 		"bonus": {"defense": 2}, "icone": RPG + "C_Elm01.png", "region": CARRE_RPG,
 		"description": "Un casque de cuir bouilli. Il a déjà pris quelques coups."},
-	"armure_cuir": {"nom": "Armure de cuir", "categorie": "armure", "genre": "tissu", "max": UNIQUE, "emplacement": "corps",
+	"armure_cuir": {"nom": "Armure de cuir", "categorie": "armure", "genre": "tissu", "max": UNIQUE, "emplacement": "corps", "qualite": "commune",
 		"bonus": {"defense": 4}, "icone": RPG + "A_Armour01.png", "region": CARRE_RPG,
 		"description": "Une veste de cuir épais, cousue de rivets. Lourde, mais rassurante."},
 	# ============================================================ SACS (décision du 08/12 : le sac grandit ; on utilise un meilleur sac)
@@ -271,6 +280,21 @@ static func soin(id: String) -> int:
 # Le chemin LPC de l'objet à poser sur le héros ("" s'il n'en a pas).
 static func lpc(id: String) -> String:
 	return str(fiche(id).get("lpc", ""))                         # Le chemin LPC (ou vide).
+
+
+# La qualité d'un équipement ("commune", "atypique", "rare", "epique"), ou "" si ce n'est pas un équipement.
+static func qualite(id: String) -> String:
+	if Equipement.emplacement_de(id) == "":                       # Pas un équipement :
+		return ""                                                #   aucune qualité.
+	return str(fiche(id).get("qualite", "commune"))              # Sa qualité, ou "commune" par défaut.
+
+
+# La couleur associée à la qualité de l'objet (transparente s'il n'en a pas).
+static func couleur_qualite(id: String) -> Color:
+	var q := qualite(id)                                         # Sa qualité.
+	if q == "" or not QUALITES.has(q):                           # Aucune (ou inconnue) :
+		return Color.TRANSPARENT                                 #   transparente.
+	return QUALITES[q]["couleur"]                                # La couleur de cette qualité.
 
 
 static var _icones := {}   # Les icônes déjà fabriquées (identifiant -> texture), pour ne pas les refaire.

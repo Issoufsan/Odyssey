@@ -1681,6 +1681,8 @@ def fabriquer_contraste() -> None:
 # Les choix passés, par sujet : (nom, date, ce qui est décidé, ta remarque).
 CHOIX_PASSES = [
     ("Menus et interface", [
+        ("L'atelier : qualité et remarques", "17/12", "B : la liste rangée par qualité, la fiche à droite.", "Les qualités du 10/12 : Commune, Atypique, Rare, Épique, avec le fond de la case teinté."),
+        ("Les règles du jeu sur le site", "17/12", "B : le menu des sujets à gauche, les fiches à droite.", ""),
         ("Menu : Héros, sac et équipe", "16/12", "B, avec les grandes cases de sac de la A, 5 par ligne.", "5 x 2 au début du jeu ; menu déroulant et tri quand il y aura beaucoup d'objets ; l'accès rapide dans les cases des objets."),
         ("Objets en combat", "16/12", "A : la vie et les PM en deux lignes, potions seulement.", "Le nom « Héros » est pour les tests : sinon, le nom choisi par le joueur."),
         ("Icône de l'Esprit", "16/12", "A : la personne qui médite. L'Armure est retirée : il reste Force, Défense et Esprit.", ""),
@@ -1958,6 +1960,9 @@ def maquette_ecran_combat(style: str) -> str:
 
 # Les choix faits sur le site le 10/12 au soir : page -> (lettres gardées, phrase « Choisi le … »).
 CHOISIS_10_12 = {
+    "atelier_qualite": ("B", "Choisi le 17/12 : B, la liste rangée par qualité et la fiche à droite. Les qualités restent celles du 10/12 : Commune, Atypique, Rare, Épique, avec le fond de la case teinté."),
+    "regles_jeu": ("B", "Choisi le 17/12 : B."),
+    "insigne_maitrise": ("AC", "Choisi le 17/12 : la figure de la A (niveau Maître), en haut de l'arme comme la C, sans contour. Nouvelle maquette : « insigne de maîtrise (2) »."),
     "carte": ("A", "Choisi le 10/12 : A, le parchemin dessiné. Ouverture avec M, et aussi un onglet dans le menu Tab."),
     "compagnon": ("BC", "Choisi : B + C (corrigé le 11/12). Libre à 2-3 cases en marchant ; à l'arrêt, elle vient à côté de toi, regarde autour, réagit à ce qui est près et s'assoit après un moment."),
     "equipe": ("B", "Choisi le 10/12 : B, la liste et la fiche."),
@@ -2011,7 +2016,7 @@ EN_PREPARATION = []
 THEMES = [
     ("🌐 Les sites", ("regles_jeu", "atelier_qualite", "atelier", "route_v3", "route_v2", "route")),
     ("⚔️ Combat et ennemis", ("objets_combat2", "objets_combat", "victoire", "combat_v4", "combat_v3", "combat_v2", "ennemis", "combat_ecran", "combat_fond", "combat")),
-    ("🎒 Menus et écrans", ("insigne_maitrise", "onglet_heros", "esprit_icone", "sac_icones2", "menu_heros", "menu_equipe", "menus_style3", "sac_icones", "sac_force", "menus_style2", "sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
+    ("🎒 Menus et écrans", ("insigne_v2", "insigne_maitrise", "onglet_heros", "esprit_icone", "sac_icones2", "menu_heros", "menu_equipe", "menus_style3", "sac_icones", "sac_force", "menus_style2", "sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
     ("🏘️ Monde et villages", ("tas_caisses", "valcreux_plan", "ponts", "place_village", "villages", "dormir")),
     ("🎭 Personnages et histoire", ("nains", "ouverture", "compagnon", "personnages", "icones_jeu")),
     ("🔊 Sons et idées pour plus tard", ("sons_pnj", "sons_fatigue", "plus_tard")),

@@ -180,3 +180,30 @@ func test_cinq_objets_au_bac_a_sable() -> void:
 			accessible = accessible or monde.zone.est_libre(c + d)
 		verifier(accessible, "Objet inaccessible : %s en %s" % [o.objet, c])
 	Sac.reinitialiser()
+
+
+# La qualité des équipements et son halo dans les cases du sac (pas de halo sur un pain ou une case vide).
+func test_qualite_et_halo() -> void:
+	egal(CatalogueObjets.qualite("epee_bois"), "commune", "L'épée en bois doit être commune")
+	egal(CatalogueObjets.qualite("pain"), "", "Le pain n'a pas de qualité")
+	egal(CatalogueObjets.couleur_qualite("pain"), Color.TRANSPARENT, "Un objet sans qualité a une couleur transparente")
+	Sac.reinitialiser()
+	Sac.ajouter("epee_bois", 1)                                   # Case 0 : un équipement.
+	Sac.ajouter("pain", 1)                                        # Case 1 : de la nourriture.
+	var f := FenetreInventaire.ouvrir(lanceur)                    # Ouvre le sac (case 2+ vides).
+	await arbre().process_frame
+	egal(f.cases_sac[0].qualite, "commune", "La case de l'épée en bois doit avoir la qualité commune")
+	verifier(f.cases_sac[0]._halo_de(f.cases_sac[0].qualite) != null, "La case d'un équipement doit montrer son halo")
+	egal(f.cases_sac[1].qualite, "", "La case du pain ne doit pas avoir de qualité")
+	verifier(f.cases_sac[1]._halo_de(f.cases_sac[1].qualite) == null, "La case d'un pain ne doit pas montrer de halo")
+	egal(f.cases_sac[2].qualite, "", "Une case vide ne doit pas avoir de qualité")
+	verifier(f.cases_sac[2]._halo_de(f.cases_sac[2].qualite) == null, "Une case vide ne doit pas montrer de halo")
+	f.curseur = [FenetreInventaire.BAS, 0]                        # Fiche de l'épée : qualité affichée.
+	f._maj_bulle()
+	verifier(f.bulle_qualite.visible, "La fiche d'un équipement doit montrer sa qualité")
+	egal(f.bulle_qualite.text, "Commune", "La fiche doit écrire « Commune »")
+	f.curseur = [FenetreInventaire.BAS, 1]                        # Fiche du pain : qualité cachée.
+	f._maj_bulle()
+	verifier(not f.bulle_qualite.visible, "La fiche d'un pain ne doit pas montrer de qualité")
+	f.fermer()
+	Sac.reinitialiser()
