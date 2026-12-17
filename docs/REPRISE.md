@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **17/12 22 h 50** : ✅ **« Mes rapports » : choisir le titre avec des boutons** : Site Équipe, onglet « Mes rapports » : dans un brouillon, deux boutons Jeu ou Site puis une précision (Combat, Menus… ou Odyssey, Choix, Équipe) ; le titre devient « Jeu · Combat : … » ; les mêmes boutons filtrent les rapports envoyés (boutons facultatifs ; codé par Gemini)
+  **Ensuite** : étape 2 (nouvelle numérotation) « Trier les réponses de Claude par importance » (Gemini)
+
 - **17/12 23 h 50 (/demarrer fait, mode 🔋 Éco)** : Gemini PRINCIPAL 82 % (remise 21/12 vers 16 h). Drive inchangé (09/12), aucun rapport de testeur, Choix et Équipe : rien. 1 note d'Issouf : « le mode de travail doit être dans Qui fait quoi » → ajoutée à l'étape 4 (répondue).
   **Ensuite** : étape 2 « Mes rapports : choisir le titre avec des boutons » (Gemini), puis 3 à 9.
 

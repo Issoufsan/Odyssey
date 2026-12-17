@@ -372,6 +372,7 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
   <div id="brouillons-mr"></div>
   <h2 style="margin-top:24px">Envoyés</h2>
   <button type="button" class="bouton" id="tout-mr">Tout ouvrir</button>
+  <div id="filtres-mr" aria-label="Filtrer les rapports envoyés"></div> <!-- Filtres par catégorie et précision. -->
   <div id="liste-mr" style="margin-top:8px"><p class="vide">Rien d'envoyé pour l'instant.</p></div>
   <details class="pli-anciens" style="margin-top:16px"><summary><h3 style="display:inline">🛟 Copies de sécurité (dans ce navigateur)</h3></summary><p class="meta">Chaque rapport envoyé est aussi gardé ici, en entier (les 100 derniers).</p><div id="copies-mr"></div></details>
   <details class="pli-anciens" style="margin-top:16px"><summary><h3 style="display:inline">📚 Tous mes rapports d'avant (fichier rapports/issouf.md et archives)</h3></summary><p class="meta">Relis-les avant d'écrire : ça évite d'envoyer deux fois la même chose.</p><div class="corps-r" id="fichier-mr"></div></details>
@@ -788,7 +789,13 @@ if (D.site) {
   // Plusieurs BROUILLONS à la fois (repliables, gardés dans ce navigateur) ; chacun s'envoie seul, ou tous d'un coup.
   // Chaque envoi = une note « mon-rapport » ; Claude l'ajoute à rapports/issouf.md (outils/appliquer_equipe.py), puis le traite.
   const BROUILLONS = "equipe-mes-rapports-brouillons";           // La liste des brouillons, dans ce navigateur.
-  const CHAMPS_MR = ["sujet", "zone", "gravite", "fait", "vu", "attendu", "frequence"];
+  const CHAMPS_MR = ["categorie", "precision", "sujet", "zone", "gravite", "fait", "vu", "attendu", "frequence"];   // Champs gardés du brouillon.
+  const CATEGORIES_MR = {                                         // Catégories et précisions du titre (17/12).
+    Jeu: ["Combat", "Menus", "Carte et décor", "Personnages et dialogues", "Objets", "Sons", "Autre"],   // Précisions pour le jeu.
+    Site: ["Odyssey", "Choix", "Équipe", "Autre"]                 // Précisions pour le site.
+  };                                                              // Fin des catégories.
+  let filtreCatMR = "";                                           // Filtre actif des envoyés ("", "Jeu", "Site").
+  let filtrePrecMR = "";                                          // Précision active dans le filtre des envoyés.
   const NOMS_TYPE = {bug: "🐞 Bug", idee: "💡 Idée", ressenti: "💬 Ressenti"};
   const GRAVITES_MR = [["🔴", "🔴 Bloquant"], ["🟠", "🟠 Gênant"], ["🟢", "🟢 Détail"], ["", "À décider"]];   // En boutons, pour tous les types (11/12).
   let envoiAssets = null;                                         // Le stockage des fichiers du site (null : indisponible).
@@ -818,12 +825,18 @@ if (D.site) {
   const remonter = () => { const aller = () => window.scrollTo(0, Math.max(0, infoMR.getBoundingClientRect().top + window.scrollY - 90)); aller(); setTimeout(aller, 400); };
   const nouveauB = (donnees = {}) => { const b = {cle: "b" + Date.now() + Math.random().toString(36).slice(2, 6), type: "", medias: [], modifie: null, ...donnees}; brouillons.unshift(b); garder(); return b; };   // Pas de type d'avance (11/12) : il faut le choisir.
   const deB = el => brouillons.find(b => b.cle === el.closest("[data-b]").dataset.b);   // Le brouillon d'un élément de la page.
-  const resumeB = b => `${NOMS_TYPE[b.type] || "📝"} <b>${esc(b.sujet || "(sans titre)")}</b>${b.zone ? " <small>· " + esc(b.zone) + "</small>" : ""}${(b.medias || []).length ? ` <small>· 📎 ${b.medias.length}</small>` : ""}${b.modifie ? ` <span class="tag">✏️ modification du ${esc(b.modifie.date)}</span>` : ""}`;
+  const resumeB = b => `${NOMS_TYPE[b.type] || "📝"} ${b.categorie ? esc(b.categorie) + (b.precision ? " · " + esc(b.precision) : "") + " : " : ""}<b>${esc(b.sujet || "(sans titre)")}</b>${b.zone ? " <small>· " + esc(b.zone) + "</small>" : ""}${(b.medias || []).length ? ` <small>· 📎 ${b.medias.length}</small>` : ""}${b.modifie ? ` <span class="tag">✏️ modification du ${esc(b.modifie.date)}</span>` : ""}`;
+  const boutonsTitreB = b => {                                    // Les 2 rangées de boutons au-dessus du titre.
+    const precs = CATEGORIES_MR[b.categorie] || [];               // Précisions selon la catégorie choisie.
+    return `<div class="rapides" role="group" aria-label="Catégorie">${Object.keys(CATEGORIES_MR).map(c => `<button type="button" class="bouton" data-cat-b="${c}" aria-pressed="${b.categorie === c}">${c}</button>`).join("")}</div>`   // 1re rangée : Jeu / Site.
+      + (precs.length ? `<div class="rapides" role="group" aria-label="Précision" style="margin-top:4px">${precs.map(p => `<button type="button" class="bouton" data-prec-b="${esc(p)}" aria-pressed="${b.precision === p}">${esc(p)}</button>`).join("")}</div>` : "");   // 2e rangée : précision.
+  };                                                              // Fin des boutons du titre.
   const vignettes = b => (b.medias || []).map((m, i) => `<figure>${m.genre === "attente" ? '<p class="vign">⏳ envoi…</p>' : m.genre === "lien" ? '<p class="vign">🔗 lien seulement</p>'
     : m.genre === "video" ? `<video src="${esc("/_blob/" + m.id)}" muted></video>` : `<img src="${esc("/_blob/" + m.id)}" alt="${esc(m.nom)}">`}<figcaption>${esc(m.nom)}</figcaption>${m.genre === "attente" ? "" : `<button type="button" class="ote" data-ote="${i}" aria-label="Retirer ${esc(m.nom)}">×</button>`}</figure>`).join("");
   const formB = b => `<details class="envoye-mr brouillon" data-b="${esc(b.cle)}"${b.ouvert === false ? "" : " open"}><summary data-resume>${resumeB(b)}</summary>
     <form class="form-mr" style="padding:0 12px 12px">
     <div class="types-mr" role="radiogroup" aria-label="Type">${Object.entries(NOMS_TYPE).map(([v, l]) => `<label><input type="radio" name="type-${esc(b.cle)}" data-champ="type" value="${v}"${b.type === v ? " checked" : ""}> ${l}</label>`).join("")}</div>
+    <div data-boutons-titre>${boutonsTitreB(b)}</div><!-- Boutons Jeu/Site et précision. -->
     <label>Titre (une phrase courte) <input data-champ="sujet" autocomplete="off" maxlength="120" placeholder="ex. : le loup traverse la barrière du pont" value="${esc(b.sujet)}"></label>
     <label>Où <select data-champ="zone"><option value="">Tout le jeu / ailleurs</option>${toutesZones.map(z => `<option${b.zone === z ? " selected" : ""}>${esc(z)}</option>`).join("")}</select></label>
     <div>Gravité <div class="types-mr" role="radiogroup" aria-label="Gravité">${GRAVITES_MR.map(([v, l]) => `<label><input type="radio" name="grav-${esc(b.cle)}" data-champ="gravite" value="${v}"${(b.gravite || "") === v ? " checked" : ""}> ${l}</label>`).join("")}</div></div>
@@ -853,6 +866,16 @@ if (D.site) {
   zoneB.addEventListener("input", e => { const c = e.target.dataset.champ; if (!c) return; const b = deB(e.target); b[c] = e.target.value; garder(); if (c === "sujet" || c === "zone") majCarte(b); });
   zoneB.addEventListener("change", e => { const c = e.target.dataset.champ; if (!c) return; const b = deB(e.target); b[c] = e.target.value; garder(); majCarte(b); if (c === "type") adapterType(e.target.closest("[data-b]")); });
   zoneB.addEventListener("toggle", e => { if (e.target.matches && e.target.matches("[data-b]")) { deB(e.target).ouvert = e.target.open; garder(); } }, true);
+  zoneB.addEventListener("click", e => {                          // Clic sur catégorie ou précision dans un brouillon.
+    const bc = e.target.closest("[data-cat-b]"), bp = e.target.closest("[data-prec-b]");   // Bouton cliqué.
+    if (!bc && !bp) return;                                       // Rien à faire ailleurs.
+    const b = deB(e.target);                                      // Le brouillon concerné.
+    if (bc) { if (b.categorie !== bc.dataset.catB) b.precision = ""; b.categorie = bc.dataset.catB; }   // Change la catégorie et réinitialise la précision.
+    else b.precision = bp.dataset.precB;                          // Choisit la précision.
+    garder();                                                     // Sauvegarde dans le navigateur.
+    e.target.closest("[data-boutons-titre]").innerHTML = boutonsTitreB(b);   // Met à jour les 2 rangées allumées.
+    majCarte(b);                                                  // Met à jour le résumé du brouillon.
+  });                                                             // Fin du clic boutons titre.
   // Une grande image est réduite (1600 px au plus, JPEG) : plus rapide à envoyer, et Claude la lit aussi bien.
   const reduire = blob => new Promise(ok => {
     if (!/^image\/(png|jpeg|webp|bmp)$/.test(blob.type) || blob.size < 700000) return ok(blob);
@@ -931,11 +954,13 @@ if (D.site) {
     const joints = b.medias.map(({id, url, nom, genre}) => ({id: id || "", url: url || "", nom, genre}));
     const maintenant = new Date().toLocaleString("fr-FR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
     const quand = b.modifie ? b.modifie.quand : Date.now(), date = b.modifie ? b.modifie.date : maintenant;
-    const d = {page: "equipe", cle: "mon-rapport", titre: NOMS_TYPE[b.type] + " : " + v("sujet"), type: b.type, sujet: v("sujet"), zone: v("zone"),
+    const cat = v("categorie"), prec = v("precision");            // Catégorie et précision facultatives.
+    const titre = (cat ? cat + (prec ? " · " + prec : "") : NOMS_TYPE[b.type]) + " : " + v("sujet");   // Titre avec catégorie/précision si choisies, sinon <type> : <sujet>.
+    const d = {page: "equipe", cle: "mon-rapport", titre, ...(cat ? {categorie: cat} : {}), ...(prec ? {precision: prec} : {}), type: b.type, sujet: v("sujet"), zone: v("zone"),
       gravite: v("gravite"),                                      // La gravité pour tous les types (11/12 : elle se perdait en modifiant une idée).
       vu: v("vu"),                                                // LE TEXTE. (14/12 : un commentaire au milieu de la ligne l'effaçait, 22 rapports perdus.)
       fait: bug ? v("fait") : "", attendu: bug ? v("attendu") : "", frequence: bug ? v("frequence") : "",   // Seulement pour un bug.
-      version: D.version_jeu || "", medias: joints, texte: NOMS_TYPE[b.type] + " : " + v("sujet") + (joints.length ? " (" + joints.length + " fichier" + (joints.length > 1 ? "s" : "") + ")" : ""),
+      version: D.version_jeu || "", medias: joints, texte: (cat ? NOMS_TYPE[b.type] + " · " : "") + titre + (joints.length ? " (" + joints.length + " fichier" + (joints.length > 1 ? "s" : "") + ")" : ""),
       date, quand, lu: false};
     if (b.modifie) d.modifie_le = maintenant;
     dire("Envoi…");
@@ -1003,13 +1028,28 @@ if (D.site) {
   });
   dessinerTests();   // Une 1re fois tout de suite (puis à chaque mise à jour de la base).
   document.getElementById("fichier-mr").innerHTML = D.mes_anciens || '<p class="vide">Rien pour l\'instant.</p>';
+  const dessinerFiltresMR = () => {                               // Affiche les filtres au-dessus des envoyés.
+    const precs = CATEGORIES_MR[filtreCatMR] || [];               // Précisions de la catégorie filtrée.
+    const r1 = ["", ...Object.keys(CATEGORIES_MR)].map(c => `<button type="button" data-fcat-mr="${c}" aria-pressed="${filtreCatMR === c}">${c || "Tous"}</button>`).join("");   // Rangée Tous / Jeu / Site.
+    const r2 = precs.length ? `<div class="filtres" style="margin:0 0 12px">${["", ...precs].map(p => `<button type="button" data-fprec-mr="${esc(p)}" aria-pressed="${filtrePrecMR === p}">${esc(p || "Toutes")}</button>`).join("")}</div>` : "";   // Rangée précision.
+    document.getElementById("filtres-mr").innerHTML = `<div class="filtres" style="margin:10px 0 8px">${r1}</div>${r2}`;   // Injecte les filtres.
+  };                                                              // Fin des filtres envoyés.
+  document.getElementById("filtres-mr").addEventListener("click", e => {   // Clic sur un filtre des envoyés.
+    const bc = e.target.closest("[data-fcat-mr]"), bp = e.target.closest("[data-fprec-mr]");   // Bouton cliqué.
+    if (!bc && !bp) return;                                       // Rien ailleurs.
+    if (bc) { filtreCatMR = bc.dataset.fcatMr; filtrePrecMR = ""; }   // Change la catégorie et remet la précision à Toutes.
+    else filtrePrecMR = bp.dataset.fprecMr;                       // Change la précision.
+    dessinerMR();                                                 // Redessine les filtres et la liste.
+  });                                                             // Fin du clic filtre.
   const dessinerMR = () => {
     dessinerTests();
-    const miens = NOTES.filter(n => n.cle === "mon-rapport").sort((a, b) => (b.quand || 0) - (a.quand || 0));
+    dessinerFiltresMR();                                          // Met à jour les boutons de filtre.
+    const tousMiens = NOTES.filter(n => n.cle === "mon-rapport").sort((a, b) => (b.quand || 0) - (a.quand || 0));   // Tous les rapports envoyés.
+    const miens = tousMiens.filter(n => (!filtreCatMR || n.categorie === filtreCatMR) && (!filtrePrecMR || n.precision === filtrePrecMR));   // Filtrés par catégorie/précision.
     const attente = miens.filter(n => !n.lu || relance(n)), anciens = miens.filter(n => n.lu && !relance(n));   // Un ancien où Issouf a répondu remonte (14/12).
     document.getElementById("liste-mr").innerHTML = miens.length ? (attente.length ? `<h3>⏳ En attente (${attente.length}${attente.some(sansTexte) ? ", dont " + attente.filter(sansTexte).length + " à réécrire" : ""})</h3>` + attente.map(carteEnvoye).join("") : "")
       + (anciens.length ? `<details class="pli-anciens"${attente.length ? "" : " open"}><summary><h3 style="display:inline">📂 Anciens, pris en charge (${anciens.length})</h3></summary>${anciens.map(carteEnvoye).join("")}</details>` : "")
-      : '<p class="vide">Rien d\'envoyé pour l\'instant.</p>';
+      : `<p class="vide">${tousMiens.length ? "Aucun rapport dans ce filtre." : "Rien d'envoyé pour l'instant."}</p>`;   // Message si vide.
   };
   document.addEventListener("click", e => {                       // « Modifier » un envoyé : il revient en brouillon (une seule fois).
     const bt = e.target.closest("[data-modifier-mr]"); if (!bt) return;
