@@ -2293,7 +2293,7 @@ const PRIO = {haute: '⏫ En premier', basse: '⏬ Après'};
 const suivi = (id, d) => {
   const envoi = [d.choix, d.gravite, d.priorite && d.priorite !== 'normale' ? PRIO[d.priorite] : '', d.remarque && '« ' + d.remarque + ' »'].filter(Boolean).join(' · ');
   const etat = !d.lu ? `<span class="att">⏳ en attente : Claude ne l’a pas encore lu</span><button type="button" class="suppr-doc" data-suppr-doc="reponses/${esc(id)}">🗑️ Supprimer</button>`   // Bloc commun repondre.py.
-    : d.reponse ? `<details class="rep" data-vu="${esc(cleVu(id, d))}" data-doc="reponses/${esc(id)}" data-suite="${esc(JSON.stringify(d.suite || []))}" data-choix="${esc(JSON.stringify(d.choix_proposes || []))}"><summary>💬 Réponse de Claude${d.reponse_date ? ' · ' + esc(d.reponse_date) : ''}${nouvelle(id, d) ? ' <span class="pastille-rep">nouvelle réponse</span>' : ''}</summary><p>${esc(d.reponse)}</p></details>`
+    : d.reponse ? `<details class="rep" data-vu="${esc(cleVu(id, d))}" data-doc="reponses/${esc(id)}" data-suite="${esc(JSON.stringify(d.suite || []))}" data-choix="${esc(JSON.stringify(d.choix_proposes || []))}" data-importance="${esc(d.importance || ((d.choix_proposes && d.choix_proposes.length) ? 1 : 3))}"><summary>💬 Réponse de Claude${d.reponse_date ? ' · ' + esc(d.reponse_date) : ''}${nouvelle(id, d) ? ' <span class="pastille-rep">nouvelle réponse</span>' : ''}</summary><p>${esc(d.reponse)}</p></details>`   // Niveau d'importance (1 par défaut si choix, sinon 3).
     : '<span class="lu">✓ Lu, rangé</span>';
   return (envoi ? `<span class="envoi">Ton envoi${d.date ? ' du ' + esc(d.date) : ''} : ${esc(envoi)}</span>` : '') + etat;
 };

@@ -663,7 +663,7 @@ const relance = n => { const s = n.suite || []; return s.length > 0 && s[s.lengt
 // Le suivi d'une note : la réponse (repliée, ouvrir = vue), « Lu, rangé » sans réponse, ou « ⏳ en attente ».
 const supprBouton = chemin => `<button type="button" class="suppr-doc" data-suppr-doc="${esc(chemin)}">🗑️ Supprimer</button>`;   // Bloc commun (repondre.py) : seulement pour un envoi pas encore lu.
 const suiviHtml = n => !n.lu ? '<small class="att-rep">⏳ en attente</small>' + (n.id ? supprBouton("notes/" + n.id) : "")
-  : n.reponse ? `<details class="rep" data-vu="${esc(cleVu(n))}" data-doc="notes/${esc(n.id || (n.cle + "-" + n.quand))}" data-suite="${esc(JSON.stringify(n.suite || []))}" data-choix="${esc(JSON.stringify(n.choix_proposes || []))}"><summary>💬 Réponse de Claude${n.reponse_date ? " · " + esc(n.reponse_date) : ""}${nouvelle(n) ? ' <span class="pastille-rep">nouvelle réponse</span>' : ""}</summary><p>${esc(n.reponse)}</p></details>`
+  : n.reponse ? `<details class="rep" data-vu="${esc(cleVu(n))}" data-doc="notes/${esc(n.id || (n.cle + "-" + n.quand))}" data-suite="${esc(JSON.stringify(n.suite || []))}" data-choix="${esc(JSON.stringify(n.choix_proposes || []))}" data-importance="${esc(n.importance || ((n.choix_proposes && n.choix_proposes.length) ? 1 : 3))}"><summary>💬 Réponse de Claude${n.reponse_date ? " · " + esc(n.reponse_date) : ""}${nouvelle(n) ? ' <span class="pastille-rep">nouvelle réponse</span>' : ""}</summary><p>${esc(n.reponse)}</p></details>`   // Niveau d'importance (1 par défaut si choix, sinon 3).
   : '<small class="lu-rep">✓ Lu, rangé</small>';
 // Où mettre la pastille d'une note : la carte du testeur, le ticket, le rapport… ; et dans quel onglet elle compte.
 const teteDe = n => { const c = n.cle || "";
@@ -697,9 +697,10 @@ function marquerAttente() {
   NOTES.forEach(n => { const c = cibleDe(n); (tous[c] = tous[c] || []).push(n); });
   document.querySelectorAll("[data-attente]").forEach(el => {     // Les encadrés : chaque demande (les 8 dernières) et son suivi.
     const l = (tous[el.dataset.attente] || []).slice().sort((a, b) => relance(b) - relance(a) || (b.quand || 0) - (a.quand || 0)).slice(0, 8);
-    const html = l.length ? "<b>Tes demandes</b>" + l.map(n => `<div class="dem"><small>${esc(n.date || "")}</small> ${esc(n.texte || "")} ${suiviHtml(n)}</div>`).join("") : "";
+    const html = l.length ? '<b>Tes demandes</b><div class="dems">' + l.map(n => `<div class="dem"><small>${esc(n.date || "")}</small> ${esc(n.texte || "")} ${suiviHtml(n)}</div>`).join("") + "</div>" : "";   // Liste des demandes dans un conteneur dédié.
     if (el.dataset.sig === html) return;                          // Rien de neuf : on ne redessine pas (une réponse ouverte reste ouverte).
     el.dataset.sig = html; el.hidden = !l.length; el.innerHTML = html;
+    if (typeof window.trierParImportance === "function") window.trierParImportance(el.querySelector(".dems"));   // Trie les demandes par importance.
   });
   document.querySelectorAll("[data-attente-tete]").forEach(el => { el.hidden = !par["carte-" + el.dataset.attenteTete]; });   // En-tête des cartes.
   document.querySelectorAll("[data-attente-ticket]").forEach(el => { el.hidden = !par["ticket-" + numero({num: el.dataset.attenteTicket})]; });   // Tickets.

@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **17/12 23 h 02** : ✅ **Trier les réponses de Claude par importance** : Sur les 3 sites, chaque réponse de Claude porte une pastille (🔴 À décider, 🟠 Important, ⚪ Pour info) et les plus importantes passent en haut des listes (codé par Gemini)
+  **Ensuite** : étape 2 (nouvelle numérotation) : Réunir les onglets Décisions et Archives (Gemini) ; sites à publier plus tard (mode Éco)
+
 - **17/12 (/demarrer fait, mode 🔋 Éco)** : Gemini 81 % (remise 21/12 vers 16 h). Rien sur les 3 sites, aucun rapport, Drive non relu (inchangé au dernier passage). ✅ **Sites sans délai** : animations d'entrée retirées (`animations.py`, 3 sites) ; site Odyssey : touches 1-7 et flèches pour les onglets (Gemini). 3 sites refaits, à publier par Haiku.
   **Ensuite** : étape 2 « Trier les réponses de Claude par importance » (Gemini).
 

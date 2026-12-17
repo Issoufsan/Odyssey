@@ -622,6 +622,7 @@ const montrerNotes = docs => {
     if (n.reponse) {   // Claude a répondu : la réponse, repliée.
       const r = document.createElement('details'); r.className = 'rep';
       r.dataset.doc = 'notes/' + n.id; r.dataset.suite = JSON.stringify(n.suite || []); r.dataset.choix = JSON.stringify(n.choix_proposes || []);   // Pour « Répondre » (outils/repondre.py).
+      r.dataset.importance = String(n.importance || ((n.choix_proposes && n.choix_proposes.length) ? 1 : 3));   // Niveau d'importance (1 par défaut si choix, sinon 3).
       const t = document.createElement('summary'); t.textContent = '💬 Réponse de Claude' + (n.reponse_date ? ' (' + n.reponse_date + ')' : '');   // Sa ligne.
       const texte = document.createElement('p'); texte.textContent = n.reponse;   // Son texte (sans HTML : protégé).
       r.append(t, texte); p.append(r);
@@ -652,6 +653,9 @@ const montrerNotes = docs => {
       anciennes.get(zone).push(p);
     } else zone.append(p);
   });
+  if (typeof window.trierParImportance === 'function') {   // Trie chaque zone par importance après le dessin des notes actives.
+    document.querySelectorAll('[data-notes], #f-ajout .notes, #panneau .notes').forEach(z => window.trierParImportance(z));   // Garde les notes déjà traitées en bas.
+  }
   anciennes.forEach((liste, zone) => {   // En bas de chaque zone : les notes déjà traitées, repliées.
     const d = document.createElement('details'); d.className = 'anciennes';
     d.open = zonesOuvertes.has(zone.dataset.notes || zone.closest('[id]')?.id || '');   // Ouverte avant : le reste.

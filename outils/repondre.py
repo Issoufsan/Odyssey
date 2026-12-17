@@ -30,6 +30,10 @@ BLOC = r"""
 .att-fil{margin-left:8px;font-size:13px;color:#f2cc73;white-space:nowrap}
 .modif-doc textarea{display:block;width:100%;min-height:80px;margin:8px 0;padding:8px;font:15px Inter,system-ui,sans-serif;color:#ece6d8;background:#0c0a12;border:2px solid #3d3350;border-radius:8px}
 .suppr-doc.sur{border-color:#ff6b5e;color:#ff6b5e}
+.imp-rep{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:10px;font:600 12px/18px Inter,system-ui,sans-serif;background:#2a2036;color:#ece6d8;border:1px solid #3d3350;vertical-align:middle;white-space:nowrap} /* Pastille d'importance (repondre.py). */
+.imp-rep.imp-1{border-color:#ff6b5e;color:#ffd0cb} /* Niveau 1 : à décider. */
+.imp-rep.imp-2{border-color:#f2a65a;color:#ffe2c2} /* Niveau 2 : important. */
+.imp-rep.imp-3{border-color:#3d3350;color:#b9b0a0} /* Niveau 3 : pour info. */
 </style>
 <script id="repondre-commun-js">
 (() => {
@@ -58,6 +62,18 @@ BLOC = r"""
   };
   // Retrouve dans la base le message montré à l'écran (même texte, même date), s'il est encore libre ; -1 sinon.
   const retrouver = (suite, m) => suite.findIndex((x, i) => i >= premierLibre(suite) && x.date === m.date && x.texte === m.texte && x.choix === m.choix);
+  const IMP = {"1": "🔴 À décider", "2": "🟠 Important", "3": "⚪ Pour info"};   // Libellés des trois niveaux d'importance.
+  const scoreImp = el => {                                        // Plus petit niveau d'importance dans l'enfant (Infinity si aucune réponse).
+    const reps = el.matches("details.rep") ? [el] : [...el.querySelectorAll("details.rep")];   // Réponse(s) contenue(s) dans l'enfant.
+    if (!reps.length) return Infinity;                            // Sans réponse : placé après ceux qui en ont.
+    return Math.min(...reps.map(r => parseInt(r.dataset.importance, 10) || 3));   // Le plus petit nombre trouvé (défaut 3).
+  };
+  window.trierParImportance = conteneur => {                      // Trie les enfants directs du conteneur par importance croissante.
+    if (!conteneur || conteneur.children.length < 2) return;      // Rien à trier si vide ou un seul enfant.
+    const items = [...conteneur.children].map((el, i) => ({el, i, s: scoreImp(el)}));   // Capture l'ordre initial pour un tri stable.
+    items.sort((a, b) => a.s - b.s || a.i - b.i);                 // Plus important d'abord, puis ordre initial.
+    if (items.some((x, k) => x.i !== k)) items.forEach(x => conteneur.append(x.el));   // Réordonne seulement si l'ordre change.
+  };
   // Dessine la discussion sous la réponse de Claude (refait si la page redessine la réponse).
   const dessiner = (rep, envoye) => {
     rep.querySelector(":scope > .fil-rep")?.remove();
@@ -65,6 +81,9 @@ BLOC = r"""
     const suite = lire(rep, "suite"), libre = premierLibre(suite), attend = libre < suite.length;   // attend = Issouf a écrit le dernier.
     const choix = suite.slice(libre).some(m => m.choix) ? [] : lire(rep, "choix");   // Déjà choisi : les boutons s'en vont (supprimer son choix les remet).
     const tete = rep.querySelector(":scope > summary"); tete?.querySelector(".att-fil")?.remove();
+    tete?.querySelector(".imp-rep")?.remove();                    // Évite les doublons de pastille d'importance.
+    const imp = IMP[rep.dataset.importance];                      // Niveau d'importance lu depuis data-importance.
+    if (tete && imp) tete.insertAdjacentHTML("afterbegin", `<span class="imp-rep imp-${esc(rep.dataset.importance)}">${imp}</span>`);   // Pastille au début du summary.
     if (tete && attend) tete.insertAdjacentHTML("beforeend", '<span class="att-fil">⏳ ta réponse attend Claude</span>');   // Visible même replié.
     fil.innerHTML = suite.map((m, i) => `<div class="msg ${m.qui === "claude" ? "claude" : "issouf"}"><small>${m.qui === "claude" ? "💬 Claude" : "Toi"}${m.date ? " · " + esc(m.date) : ""}</small>`
         + `${m.choix ? "Choix : <b>" + esc(m.choix) + "</b>" + (m.texte ? "<br>" : "") : ""}${esc(m.texte)}`
