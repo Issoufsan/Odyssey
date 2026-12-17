@@ -6,6 +6,10 @@
   - /demarrer allégé : la reprise, le script, les notes. Ne pas relire de longs fichiers ni de longues listes d'anciens choix (couper la sortie).
   - Une étape = une conversation, puis /clear. Site Odyssey : une petite publication en attente (`a_publier.py odyssey`), à faire avec la prochaine.
 
+- **17/12 soir (/demarrer fait)** : Gemini PRINCIPAL 84 % (remise 21/12 vers 16 h). Drive inchangé, aucun rapport de testeur. Cinq objectifs de la v0.1 validés par Issouf sur le site (les six le sont). **Nouvelle règle : Claude enchaîne seul les étapes de la version en cours ; accord seulement pour une version future** (CLAUDE.md, point 00).
+  **En cours** : étape 1 (v0.2, accord du 17/12), Gemini écrit les maquettes « Où un compagnon t'attend » (`outils/choix_compagnon_lieu_1712.py`, page `compagnon_lieu`), puis l'affichage de la nouvelle règle sur la route du jeu (`outils/suivi_route.js`). Claude vérifie, fabrique, Haiku publie Choix et Odyssey.
+  **Ensuite** : pendant qu'Issouf choisit, ce qui ne dépend pas de la maquette (« Rentre », l'état d'un compagnon absent), puis la v0.1 jusqu'au bout. À réutiliser : `jeu/interface/fenetre_voyage.gd`, `fenetre_carte.gd`, `decouvertes.gd`.
+
 - **17/12 16 h** : version stable 0.1.28 (mise à jour 124, 570 tests réussis). **Ordre donné par Issouf** : 1) finir l'étape 1 « Compagnons : les laisser et les retrouver » (accord donné ; v0.2) ; 2) PUIS revenir à la v0.1 et la finir. Aucune étape de jeu n'est marquée v0.1 : lui proposer d'abord la liste de ce qui manque pour la valider (chasse aux bugs de Valcreux par Gemini, zone par zone ; tickets 🔍 #52 à #61 ; ce qui manque au tableau des versions d'OBJECTIF_V1).
   **Pour commencer l'étape 1** : `python outils/anciens_choix.py rendez-vous attendre rentrer` ; maquettes par Gemini pour la fenêtre « Attends-moi à… » ; code déjà là : `compagnon.gd` (menu E, `attendre`, `suivre`), `equipe.gd` (`etats`), `Progression.compagnon`.
 

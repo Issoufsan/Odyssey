@@ -3,7 +3,7 @@
 > Fichier de référence : Claude ne le relit qu'au besoin (pour économiser les tokens). Ce qui bouge est dans `FEUILLE_DE_ROUTE.md`.
 
 ## 🤝 FAÇON DE TRAVAILLER (14/12 : le MODE AUTO est supprimé)
-- Questions, choix, explications, puis ton accord avant chaque étape. Claude ne travaille plus seul en boucle.
+- **Dans la version en cours, Claude enchaîne les étapes tout seul**, dans l'ordre de la route du jeu (ton choix du 17/12). Il te demande ton accord seulement pour une étape d'une version future. Tes choix sur les maquettes et les vraies questions passent toujours avant le code.
 - **Intégration** : une fonction qui marche au bac à sable (tests + images vérifiées) va dans le jeu sans attendre ta validation. Chaque étape est enregistrée sur GitHub, on peut revenir en arrière.
 - **Combat** : sur un **écran de combat séparé** (transition avec zoom), comme Pokémon ou Final Fantasy.
 - **Sons et musiques** : Claude télécharge lui-même des packs gratuits (licences libres, notées dans les crédits).
@@ -238,12 +238,12 @@
 ## 🔨 5. OÙ ON EN EST (version 0.1 « Valcreux vivant »)
 
 ### Objectifs de la version 0.1
-- 🟡 Valcreux complet (3 zones : village, champs, lisière)
+- ✅ Valcreux complet (3 zones : village, champs, lisière)
 - ✅ jour/nuit (ombres qui suivent l'heure, lumières)
-- 🟡 villageois avec horaires et pauses
-- 🟡 parler (dialogues à choix, affinités)
-- 🟡 entrer dans les bâtiments importants
-- 🟡 taille du texte
+- ✅ villageois avec horaires et pauses
+- ✅ parler (dialogues à choix, affinités)
+- ✅ entrer dans les bâtiments importants
+- ✅ taille du texte
 
 ### En ce moment
 - ✅ **Pont** large, aligné et centré (tu l'as trouvé « plus naturel »).
