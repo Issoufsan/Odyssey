@@ -1,7 +1,7 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
 - **17/12 après-midi** : ✅ maquettes **« La route de l'histoire »** en ligne sur le site des choix (page `route_histoire` : A route qui se divise, B trois rangées, C plan du livre ; essayées bouton par bouton). Données : `outils/odyssey_donnees/histoire.json` (44 missions : 24 principales, 6 secondaires, 14 annexes dont les 6 rêves), à réutiliser pour la vraie page. 7 ennemis de l'histoire ajoutés à l'atelier en « proposé » (chiffres et attaques = idées de Claude et Gemini). RIEN de codé dans le jeu.
-  **Ensuite** : attend deux choix d'Issouf sur le site des choix : `qui_fait_quoi` (étape 1, accord donné) et `route_histoire` (étape 2, accord à demander après le choix). « Annexe » = rêves et petits moments : c'est Claude qui l'a supposé, à confirmer.
+  **Ensuite** : attend deux choix d'Issouf sur le site des choix : `qui_fait_quoi` (étape 1, accord donné) et `route_histoire` (étape 2, accord à demander après le choix). « Annexe » = petits moments ET petites missions faciles (confirmé par Issouf) : changer la phrase de la légende dans la vraie page ; aucune petite mission facile n'est encore écrite.
 
 - **17/12 13 h 11** : ✅ **Terminal : « dieu » devient « god »** : « god » allume ou éteint tout ; « god immortel », « god force » et « god sprint » changent un seul réglage ; les bacs à sable de combat utilisent déjà la force du vrai héros
   **Ensuite** : étape 1 = « Qui fait quoi » : maquettes en ligne (page qui_fait_quoi), à coder dès le choix d'Issouf (accord donné le 17/12) ; pour les vrais coûts, ajouter la sorte de tâche dans gemini_couts.csv. Attend Issouf : ce choix, et la même liste qu'avant
