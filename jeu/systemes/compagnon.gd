@@ -224,9 +224,20 @@ func parler(heros: Personnage) -> void:
 	var accroche := _phrase_accueil()          # Petite phrase d'accueil selon son état et son lien.
 	var choix := ["Parler", "Donner un objet", libelle_suivi, "Au revoir"] if nom_compagnon == "Lysa" else ["Parler", libelle_suivi, "Au revoir"]   # Don réservé à Lysa.
 	monde.dialogue.ouvrir([accroche], nom_compagnon, choix)
-	monde.dialogue.choisi.connect(_sur_choix_menu.bind(monde, heros, choix), CONNECT_ONE_SHOT)
+	var sur_choix := _sur_choix_menu.bind(monde, heros, choix)   # Garde la référence exacte pour pouvoir la déconnecter si besoin.
+	monde.dialogue.choisi.connect(sur_choix, CONNECT_ONE_SHOT)   # Traite la réponse choisie dans le menu.
+	monde.dialogue.fini.connect(_sur_menu_ferme.bind(monde, sur_choix), CONNECT_ONE_SHOT)   # Libère le compagnon si Échap ferme le menu.
 	nom_affiche = ""                           # Empêche heros.gd d'écraser le menu via Dialogues.lancer().
 	set_deferred("nom_affiche", nom_compagnon) # Restaure le nom même si repliques_pour() n'est pas appelé.
+
+
+# Nettoie la discussion et le signal si la boîte de dialogue est fermée sans choix (ex. Échap).
+func _sur_menu_ferme(monde: Monde, sur_choix: Callable) -> void:
+	if monde.dialogue.choix_fait >= 0:        # Un choix a été validé : _sur_choix_menu va prendre le relais.
+		return                                 #   Ne rien déconnecter ici.
+	if monde.dialogue.choisi.is_connected(sur_choix):   # Si le signal de choix est encore branché :
+		monde.dialogue.choisi.disconnect(sur_choix)     #   le déconnecte pour éviter un déclenchement plus tard.
+	fin_de_discussion()                        # Libère le compagnon (en_discussion = false).
 
 
 # Restaure le nom affiché et renvoie [] pour laisser parler() gérer le menu.
@@ -627,6 +638,8 @@ func _sur_choix_menu(index: int, monde: Monde, heros: Personnage, choix: Array =
 		else:
 			attendre()                         #   Reste sur place.
 			monde.dialogue.ouvrir([_phrase(4)], nom_compagnon)
+	else:                                      # « Au revoir » ou tout choix non traité :
+		fin_de_discussion()                    #   libère le compagnon pour qu'il reprenne son suivi.
 
 
 # Ouvre le SAC en mode « donner », même vide : jamais un message à la place (#46) (rapport du 08/12 : on voit l'image et la fiche de chaque objet, pas une liste de mots).

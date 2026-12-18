@@ -168,6 +168,8 @@ func _eloigner_lysa(monde: Monde) -> String:
 	var heros := monde.heros if monde else get_tree().get_first_node_in_group("heros") as Heros   # Retrouve le héros.
 	if lysa == null or heros == null:                                  # Sécurité si Lysa ou le héros manque :
 		return "Impossible d'éloigner Lysa sans héros."
+	if not lysa.peut_suivre():                                         # Si 2 autres compagnons suivent déjà :
+		return "Impossible : 2 compagnons suivent déjà (limite atteinte)."   # Refuse sans dépasser SUIVEURS_MAX.
 	var coin := Vector2i(28, 17) if heros.case.x < 15 else Vector2i(2, 17)   # Coin opposé au héros.
 	var libre := Horaire.case_libre_pres_de(self, coin, lysa)
 	liberer(lysa.case, lysa)

@@ -560,3 +560,67 @@ func test_deux_compagnons_a_l_arret_visibles() -> void:
 			c.free()
 	zone.free()
 	_raz()
+
+
+# Point 1 : choisir « Au revoir » dans le menu [E] termine la discussion et libère le compagnon.
+func test_menu_au_revoir_libere_compagnon() -> void:
+	_raz()                                                             # Repart d'un état propre.
+	var monde := Monde.new()                                           # Crée un monde complet avec dialogue.
+	lanceur.add_child(monde)                                           # Attache le monde à l'arbre.
+	monde.demarrer(BAC, Vector2i(2, 11), Vector2i.UP, HEROS)           # Démarre dans le bac à sable des compagnons.
+	var bac := monde.zone                                              # Récupère la zone chargée.
+	var sept := bac.get("sept") as Compagnon                           # Récupère Sept (qui suit au départ).
+	monde.heros.quitter_zone()                                         # Replace le héros juste devant Sept.
+	monde.heros.entrer_dans(bac, sept.case + Vector2i.DOWN, Vector2i.UP)
+	verifier(monde.heros.interagir(), "E sur Sept ouvre son menu")     # Ouvre le menu [E] de Sept.
+	verifier(sept.en_discussion, "Sept est en discussion pendant le menu")
+	monde.dialogue.texte.visible_characters = -1                       # Affiche toute la réplique.
+	monde.dialogue._montrer_choix()                                    # Affiche les boutons de choix.
+	var idx_au_revoir := monde.dialogue.choix.find("Au revoir")        # Cherche l'index du bouton « Au revoir ».
+	monde.dialogue._choisir(idx_au_revoir)                             # Simule le clic sur « Au revoir ».
+	verifier(not sept.en_discussion, "Au revoir libère Sept (en_discussion = false)")
+	verifier(not sept.en_attente, "Sept continue de suivre après Au revoir")
+	monde.free()                                                       # Nettoie le monde de test.
+	_raz()                                                             # Nettoie l'état global.
+
+
+# Point 2 : fermer le menu [E] sans choix (Échap) libère le compagnon et déconnecte _sur_choix_menu.
+func test_menu_echap_libere_compagnon_et_deconnecte() -> void:
+	_raz()                                                             # Repart d'un état propre.
+	var monde := Monde.new()                                           # Crée un monde complet avec dialogue.
+	lanceur.add_child(monde)                                           # Attache le monde à l'arbre.
+	monde.demarrer(BAC, Vector2i(2, 11), Vector2i.UP, HEROS)           # Démarre dans le bac à sable des compagnons.
+	var bac := monde.zone                                              # Récupère la zone chargée.
+	var lysa := bac.get("lysa") as Compagnon                           # Récupère Lysa (qui suit au départ).
+	monde.heros.quitter_zone()                                         # Replace le héros juste devant Lysa.
+	monde.heros.entrer_dans(bac, lysa.case + Vector2i.DOWN, Vector2i.UP)
+	verifier(monde.heros.interagir(), "E sur Lysa ouvre son menu")     # Ouvre le menu [E] de Lysa.
+	verifier(lysa.en_discussion, "Lysa est en discussion pendant le menu")
+	monde.dialogue.fermer()                                            # Simule Échap (ferme sans choix).
+	verifier(not lysa.en_discussion, "Échap libère Lysa (en_discussion = false)")
+	egal(monde.dialogue.choisi.get_connections().size(), 0, "Échap déconnecte _sur_choix_menu de dialogue.choisi")
+	monde.free()                                                       # Nettoie le monde de test.
+	_raz()                                                             # Nettoie l'état global.
+
+
+# Point 3 : essai 1 ne fait jamais suivre plus de 2 compagnons (SUIVEURS_MAX).
+func test_essai_1_respecte_limite_deux_compagnons() -> void:
+	_raz()                                                             # Repart d'un état propre.
+	var monde := Monde.new()                                           # Crée un monde complet.
+	lanceur.add_child(monde)                                           # Attache le monde à l'arbre.
+	monde.demarrer(BAC, Vector2i(2, 11), Vector2i.UP, HEROS)           # Démarre dans le bac à sable des compagnons.
+	var bac := monde.zone                                              # Récupère la zone chargée.
+	var lysa := bac.get("lysa") as Compagnon                           # Lysa (suit au départ).
+	var sept := bac.get("sept") as Compagnon                           # Sept (suit au départ).
+	var jin := bac.get("jin") as Compagnon                             # Jin (attend au départ).
+	lysa.attendre()                                                    # Met Lysa en attente.
+	jin.suivre()                                                       # Fait suivre Jin : Sept + Jin = 2 suiveurs.
+	bac.essai(1)                                                       # Lance la commande essai 1.
+	var suiveurs := 0                                                  # Compte combien de compagnons suivent après essai 1.
+	for c in [lysa, sept, jin]:
+		if not c.en_attente:
+			suiveurs += 1
+	verifier(suiveurs <= Compagnon.SUIVEURS_MAX, "essai 1 ne dépasse pas 2 compagnons qui suivent")
+	verifier(lysa.en_attente, "Lysa reste en attente si 2 autres compagnons suivent déjà")
+	monde.free()                                                       # Nettoie le monde de test.
+	_raz()                                                             # Nettoie l'état global.
