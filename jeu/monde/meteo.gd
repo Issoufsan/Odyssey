@@ -127,6 +127,7 @@ var hasard := RandomNumberGenerator.new()   # Le hasard des gouttes, des éclair
 var _avant_eclair := 10.0             # Secondes avant le prochain éclair.
 var _temps_eclair := -1.0             # Secondes depuis le début de l'éclair en cours (-1 = aucun).
 var _tonnerre_dans := -1.0            # Secondes avant le tonnerre (-1 = aucun en attente).
+var _etait_en_scene := false          # Vrai à l'image précédente si une cinématique tournait.
 var _avant_feuille := 0.5             # Secondes avant la prochaine feuille.
 var _derive := Vector2.ZERO           # Le chemin parcouru par la brume (elle dérive lentement).
 var _a_recenser := true               # Vrai = la liste des arbres est à refaire.
@@ -263,7 +264,7 @@ func _ready() -> void:
 	_avant_eclair = hasard.randf_range(3.0, ECLAIR_MAX)          # Le premier éclair (s'il y a de l'orage).
 	var couche := CanvasLayer.new()                              # Le flash de l'éclair : une couche par-dessus le jeu...
 	couche.name = "CoucheEclair"
-	couche.layer = 90                                            # (sous les cœurs et le nom du lieu, à 100)
+	couche.layer = 35                                            # (sous les effets d'ouverture à 40, le voile à 90 et le HUD à 100)
 	add_child(couche)
 	_voile_eclair = ColorRect.new()                              # ... un rectangle blanc, transparent au départ.
 	_voile_eclair.color = Color(1, 1, 1, 0)
@@ -304,6 +305,10 @@ func _process(delta: float) -> void:
 		avancement = minf(1.0, avancement + delta / DUREE_FONDU)
 		actuel = melanger(depart, REGLAGES[cible], smoothstep(0.0, 1.0, avancement))   # (doux au début et à la fin)
 	_maj_ombres()                                                # Les ombres pâlissent par temps couvert.
+	var scene_en_cours := _en_scene()                            # Une cinématique est-elle en cours ?
+	if scene_en_cours != _etait_en_scene:                        # Début ou fin de scène :
+		_etait_en_scene = scene_en_cours
+		_maj_sons()                                              # coupe ou reprend l'ambiance météo.
 	_maj_eclairs(delta)                                          # Les éclairs et le tonnerre.
 	if not dehors():                                             # Dedans : rien à dessiner.
 		return
@@ -476,6 +481,13 @@ static func images_brume() -> Array[Texture2D]:
 
 # Les éclairs (de temps en temps, pendant l'orage) et le tonnerre qui suit.
 func _maj_eclairs(delta: float) -> void:
+	if _en_scene():                                              # Une cinématique est en cours :
+		_temps_eclair = -1.0                                     # on coupe un éventuel flash...
+		eclair = 0.0
+		_tonnerre_dans = -1.0                                    # ... et le tonnerre en attente...
+		if _voile_eclair:
+			_voile_eclair.color.a = 0.0                          # ... pour ne rien afficher par-dessus la scène.
+		return
 	if _tonnerre_dans >= 0.0:                                    # Un tonnerre attend :
 		_tonnerre_dans -= delta
 		if _tonnerre_dans < 0.0:                                 #   c'est le moment.
@@ -604,16 +616,29 @@ func _sons() -> Object:
 	return get_node_or_null("/root/Sons")
 
 
+# Vrai si une cinématique est en cours (pour suspendre éclairs et sons météo).
+func _en_scene() -> bool:
+	if not is_inside_tree():                                     # Hors de l'arbre : pas de scène détectée.
+		return false
+	var monde := get_tree().get_first_node_in_group("monde") as Node   # Le monde en cours (s'il existe).
+	if monde and monde.get("en_scene"):                          # Une scène bloque le monde :
+		return true
+	for c in get_tree().get_nodes_in_group("cinematiques"):      # Ou une cinématique autonome :
+		if is_instance_valid(c) and c.get("en_cours"):
+			return true
+	return false
+
+
 # Demande à Sons l'ambiance du temps visé (seulement si Sons et ses fonctions existent).
 # (Dedans, Sons baisse lui-même l'ambiance : on entend la pluie étouffée.)
 func _maj_sons() -> void:
 	var sons := _sons()
 	if sons == null:
 		return
-	var ambiance: String = AMBIANCES.get(cible, "")              # Le son de ce temps ("" = aucun).
+	var ambiance: String = "" if _en_scene() else AMBIANCES.get(cible, "")   # Le son de ce temps ("" = aucun, coupé pendant une scène).
 	if _ambiance_lancee != "" and _ambiance_lancee != ambiance and sons.has_method("arreter_ambiance"):
 		sons.arreter_ambiance(_ambiance_lancee)                  # L'ancienne ambiance s'éteint (ex : la pluie s'arrête)...
 		_ambiance_lancee = ""
-	if ambiance != "" and sons.has_method("jouer_ambiance"):     # ... et la nouvelle commence (pluie, orage, vent).
+	if ambiance != "" and sons.has_method("jouer_ambiance"):       # ... et la nouvelle commence (pluie, orage, vent).
 		sons.jouer_ambiance(ambiance)
 		_ambiance_lancee = ambiance

@@ -106,6 +106,8 @@ func arreter() -> void:
 	if monde and is_instance_valid(monde):       # Le monde est encore là :
 		monde.en_scene = false                   # le héros peut de nouveau bouger,
 		monde.nom_du_lieu.visible = true         # le nom du lieu pourra de nouveau s'afficher.
+		if monde.dialogue and monde.dialogue.ouverte:   # Une réplique était ouverte :
+			monde.dialogue.fermer()              # on ferme aussi la boîte de dialogue.
 	if heros and is_instance_valid(heros) and heros.is_inside_tree():   # Le héros est là :
 		heros.camera.make_current()              # sa caméra reprend.
 	queue_free()                                 # La scène disparaît (avec ses couches et sa caméra).
@@ -181,7 +183,7 @@ func _rendre_la_main() -> void:
 	if heros and is_instance_valid(heros) and heros.is_inside_tree():   # Le héros est bien là :
 		var animation := create_tween().set_parallel()   # la caméra revient sur lui, au zoom normal, en même temps.
 		_cible_suivie = null
-		animation.tween_property(self, "_point_vise", heros.global_position, 0.4).set_trans(Tween.TRANS_SINE)
+		animation.tween_property(self, "_point_vise", _position_de(heros), 0.4).set_trans(Tween.TRANS_SINE)
 		animation.tween_property(camera, "zoom", Vector2.ONE, 0.4).set_trans(Tween.TRANS_SINE)
 		await animation.finished
 		heros.camera.make_current()              # La caméra du héros reprend...
@@ -280,9 +282,15 @@ func _etape_camera_vers(cible: Variant, duree := 1.0) -> void:
 	await animation.finished
 
 
-# ["camera_suivre", personnage] : la caméra le suivra à chaque image (étape immédiate).
-func _etape_camera_suivre(cible: Variant) -> void:
-	_cible_suivie = _qui(cible)
+# ["camera_suivre", personnage, durée] : glisse en douceur vers lui s'il est loin, puis le suit à chaque image.
+func _etape_camera_suivre(cible: Variant, duree := 0.5) -> void:
+	var noeud := _qui(cible)                                # Le personnage à suivre.
+	if noeud == null:                                       # Introuvable : on arrête de suivre.
+		_cible_suivie = null
+		return
+	if duree > 0.0 and _dans_la_carte(_point_vise, camera.zoom.x).distance_to(_dans_la_carte(_position_de(noeud), camera.zoom.x)) > 2.0:   # Trop loin :
+		await _etape_camera_vers(noeud, duree)              # on glisse d'abord en douceur jusqu'à lui...
+	_cible_suivie = noeud                                   # ... puis la caméra le suit à chaque image.
 
 
 # ["camera_heros", durée] : retour sur le héros, puis la caméra le suit.

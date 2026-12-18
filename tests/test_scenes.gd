@@ -300,3 +300,92 @@ func test_case_a_cote() -> void:
 		while ici.y != but.y:                      # ... puis en hauteur.
 			ici.y += signi(but.y - ici.y)                   # un pas en hauteur ;
 			verifier(ici != Vector2i(10, 10), "Le chemin depuis %s passe par la case du héros" % depuis)
+
+
+# Un faux « Sons » pour vérifier les appels météo pendant une scène.
+class _FauxSons:
+	var appels: Array[String] = []                          # Les appels reçus dans l'ordre.
+	func jouer_ambiance(nom: String, _v := 1.0) -> void:    # Note le début d'une ambiance.
+		appels.append("jouer:" + nom)
+	func arreter_ambiance(nom: String) -> void:             # Note l'arrêt d'une ambiance.
+		appels.append("arreter:" + nom)
+	func jouer_effet(nom: String, _v := 1.0, _h := 1.0) -> void:   # Note un effet (tonnerre).
+		appels.append("effet:" + nom)
+
+
+# (1) Interrompre une scène pendant "dire" ferme aussi la boîte de dialogue et libère le héros.
+func test_arreter_pendant_dire_ferme_la_boite() -> void:
+	var monde: Monde = await _monde()
+	var c := _cinematique(monde)
+	c.jouer([["dire", "Mira", ["Bonjour !", "Comment vas-tu ?"]], ["attendre", 0.2]])   # Scène bloquée sur une réplique.
+	var ouverte: bool = await _attendre(func(): return monde.dialogue.ouverte, 2.0)   # On attend l'ouverture du dialogue.
+	verifier(ouverte, "La boîte de dialogue ne s'est pas ouverte")
+	c.arreter()                                             # Interruption nette de la scène.
+	await arbre().process_frame
+	verifier(not monde.dialogue.ouverte, "La boîte de dialogue reste ouverte après arreter()")
+	verifier(not monde.heros_bloque(), "Le héros reste bloqué après arreter()")
+	_remettre()
+
+
+# (3) Pendant une scène, les éclairs et sons d'orage sont suspendus et passent sous la scène.
+func test_orage_suspendu_pendant_une_scene() -> void:
+	var monde: Monde = await _monde()
+	var faux := _FauxSons.new()                             # Espionne les sons demandés par la météo.
+	Meteo.sons_pour_test = faux
+	Meteo.forcee = "orage"                                  # Force l'orage pour tout le test.
+	var meteo := monde.zone.get_node("Meteo") as Meteo      # La météo du bac à sable.
+	meteo.changer("orage")                                  # On applique l'orage tout de suite.
+	meteo.avancement = 1.0
+	meteo.actuel = Meteo.REGLAGES["orage"].duplicate()
+	await arbre().process_frame
+	meteo.declencher_eclair()                               # Un éclair démarre avant la scène.
+	await arbre().process_frame
+	var couche := meteo.get_node("CoucheEclair") as CanvasLayer   # La couche des éclairs.
+	verifier(couche.layer < Cinematique.COUCHE_EFFETS, "CoucheEclair (%d) passe au-dessus de la scène" % couche.layer)
+	var c := _cinematique(monde)
+	c.jouer([["ciel_nocturne"], ["attendre", 0.3]])         # Une scène de type ouverture.
+	await arbre().process_frame
+	await arbre().process_frame
+	egal(meteo.eclair, 0.0, "L'éclair reste actif pendant la scène")
+	egal(meteo._voile_eclair.color.a, 0.0, "Le flash d'éclair passe par-dessus la scène")
+	verifier("arreter:orage" in faux.appels, "L'ambiance d'orage n'est pas coupée pendant la scène")
+	await _attendre(func(): return not c.en_cours, 3.0)     # On attend la fin de la scène.
+	await arbre().process_frame
+	verifier(faux.appels.count("jouer:orage") >= 2, "L'ambiance d'orage ne reprend pas après la scène")
+	Meteo.forcee = ""                                       # On enlève la météo forcée.
+	Meteo.sons_pour_test = null                             # Nettoyage du faux Sons.
+	_remettre()
+
+
+# (4) "camera_suivre" au début d'une scène glisse en douceur au lieu de téléporter la caméra.
+func test_camera_suivre_glisse_en_douceur() -> void:
+	var monde: Monde = await _monde()
+	var mira := monde.zone.get_node("Mira") as Pnj          # Mira est loin du héros.
+	var cible_mira := mira.global_position + Cinematique.DECALAGE_TETE   # Le point visé sur Mira.
+	var apres := [999.0]                                    # Distance restante juste après camera_suivre.
+	var c := _cinematique(monde)
+	c.jouer([["camera_suivre", mira], ["appeler", func(): apres[0] = c._point_vise.distance_to(cible_mira)]])   # Suit Mira dès le début.
+	await arbre().process_frame
+	await arbre().process_frame
+	verifier(c._point_vise.distance_to(cible_mira) > 10.0, "La caméra s'est téléportée sur Mira au lieu de glisser")
+	await _attendre(func(): return not c.en_cours, 3.0)     # On attend la fin du glissement.
+	verifier(apres[0] < 2.0, "La caméra n'a pas atteint Mira après le glissement")
+	_remettre()
+
+
+# (5) Au retour sur le héros (_rendre_la_main), la caméra ne se décale pas de 16 px vers ses pieds.
+func test_retour_camera_heros_sans_decalage() -> void:
+	var monde: Monde = await _monde()
+	var cible_heros := monde.heros.global_position + Cinematique.DECALAGE_TETE   # Le milieu du corps du héros.
+	var c := _cinematique(monde)
+	c.jouer([["camera_heros", 0.05]])                       # Revient sur le héros puis rend la main.
+	var pret := false                                       # Vrai dès que camera_heros a fini.
+	var decalage_max := 0.0                                 # Plus grand écart observé pendant _rendre_la_main().
+	while c.en_cours:
+		if c._cible_suivie == monde.heros:                  # La caméra suit déjà le héros...
+			pret = true                                     # ... l'étape suivante est _rendre_la_main().
+		elif pret:                                          # Pendant _rendre_la_main() :
+			decalage_max = maxf(decalage_max, c._point_vise.distance_to(cible_heros))
+		await arbre().process_frame
+	verifier(decalage_max < 1.0, "La caméra s'est décalée au retour sur le héros (%.1f px)" % decalage_max)
+	_remettre()
