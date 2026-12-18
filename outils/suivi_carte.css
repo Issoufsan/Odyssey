@@ -1,0 +1,32 @@
+/* Styles de l'onglet « Carte » dans Histoire (préfixés .hc- pour éviter tout conflit) */
+.sc-sous-onglets { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; } /* Barre des sous-onglets dans Histoire */
+.sc-sous-onglet { min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 2px solid var(--bord, #3a332c); background: var(--case, #201c18); color: var(--ink, #f4efe6); font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; } /* Bouton d'onglet lisible */
+.sc-sous-onglet[aria-selected="true"] { border-color: var(--or, #f0b84d); background: var(--case2, #2b2520); color: var(--or2, #ffd27a); } /* Onglet actif */
+.hc-boite { max-width: 1240px; margin: 0 auto; font-size: 15px; display: flex; flex-direction: column; gap: 12px; } /* Conteneur principal pleine largeur */
+.hc-outils { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); border-radius: 10px; padding: 10px; } /* Barre d'outils */
+.hc-outils .at-btn { font-size: 14px; padding: 8px 12px; } /* Boutons compacts mais >= 44px */
+.hc-outils .at-btn[aria-pressed="true"] { border-color: var(--or, #f0b84d); background: var(--case2, #2b2520); color: var(--or2, #ffd27a); } /* Outil actif */
+.hc-aide { font-size: 14px; color: var(--doux, #b8aea0); padding: 4px 2px; } /* Ligne d'indication du mode en cours */
+.hc-tiroir-ajout { background: var(--case2, #2b2520); border: 2px solid var(--or, #f0b84d); border-radius: 10px; padding: 12px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; } /* Formulaire d'ajout de lieu */
+.hc-split { display: flex; flex-direction: column; gap: 14px; } /* Carte pleine largeur puis fiche dessous */
+.hc-tableau { position: relative; width: 100%; height: 580px; background: #14101d; background-image: linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px); background-size: 10% 10%; border: 2px solid var(--bord, #3a332c); border-radius: 10px; overflow: hidden; user-select: none; } /* Plateau simple en grille */
+.hc-tableau.hc-mode-libre { cursor: crosshair; touch-action: none; } /* Dessin à main levée */
+@media (max-width: 600px) { .hc-tableau { height: 440px; } } /* Hauteur adaptée téléphone */
+.hc-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } /* Calque des routes et rivières */
+.hc-case { position: absolute; transform: translate(-50%, -50%); min-width: 90px; max-width: 200px; padding: 5px 8px; background: var(--case2, #2b2520); border: 2px solid var(--bord, #3a332c); border-radius: 8px; color: var(--ink, #f4efe6); font-size: 13px; line-height: 1.2; text-align: center; cursor: grab; touch-action: none; box-shadow: 0 2px 6px rgba(0,0,0,0.5); z-index: 2; } /* Case lieu déplaçable */
+.hc-case:active { cursor: grabbing; } /* Curseur pendant glisser */
+.hc-case.hc-sel { border-color: var(--or, #f0b84d); box-shadow: 0 0 0 2px rgba(240,184,77,0.35); z-index: 4; } /* Lieu sélectionné */
+.hc-case.hc-depart { border-color: #60a5fa; box-shadow: 0 0 0 2px rgba(96,165,250,0.45); z-index: 4; } /* 1er lieu d'un trait */
+.hc-case-nom { font-weight: 700; display: block; word-break: normal; overflow-wrap: normal; } /* Nom du lieu sans coupure au milieu d'un mot */
+.hc-case-reg { font-size: 11px; color: var(--doux, #b8aea0); display: block; margin-top: 2px; } /* Région discrète */
+.hc-fiche { background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; } /* Panneau de détail */
+.hc-fiche-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--bord, #3a332c); padding-bottom: 8px; } /* En-tête fiche */
+.hc-champ { display: flex; flex-direction: column; gap: 4px; } /* Bloc label + input */
+.hc-champ label { font-size: 14px; font-weight: 700; color: var(--doux, #b8aea0); } /* Libellé lisible */
+.hc-coords { font-size: 13px; color: var(--doux, #b8aea0); } /* Coordonnées X / Y en % */
+.hc-retrait { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid var(--bord, #3a332c); } /* Zone d'effacement 2 clics */
+.hc-listes-tete { display: flex; justify-content: flex-end; } /* Bouton Tout ouvrir */
+.hc-pli { background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); border-radius: 10px; padding: 10px 12px; } /* Liste repliable */
+.hc-pli summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-weight: 700; font-size: 16px; } /* En-tête cliquable */
+.hc-liste-items { list-style: none; padding: 8px 0 0; margin: 0; display: flex; flex-direction: column; gap: 6px; } /* Éléments de liste */
+.hc-liste-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: var(--bg, #161412); border: 1px solid var(--bord, #3a332c); border-radius: 8px; } /* Ligne de liste */

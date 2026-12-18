@@ -1,0 +1,7 @@
+BUT : retoucher l'onglet « Carte » de la page Histoire (site Odyssey) que tu viens de faire. Claude l'a photographié : 3 défauts.
+1. Des cases se chevauchent au départ (Le Relais du Vieux Pont, La Cachette du Passeur, Le Puits aux Rats ; La Source Chaude et La Carrière de Pierrelune ; L'Autel Brisé du Gué sous la Cachette) : changer leurs x, y dans outils/odyssey_donnees/carte.json pour qu'aucune case n'en touche une autre (garder la géographie : Valcreux en bas à gauche, Pierrelune et la mine en haut à droite).
+2. La carte est trop étroite (environ 590 px sur un écran de 1300) : la carte prend toute la largeur, la fiche du lieu s'ouvre DESSOUS (ou en panneau par-dessus, à droite, qu'on ferme) ; sur téléphone, pareil en colonne.
+3. Des noms sont coupés au milieu d'un mot (« Chantant / e », « Pierrelun / e ») : jamais de coupure dans un mot (pas de word-break:break-all ; la case s'élargit un peu ou le nom passe à la ligne entre deux mots).
+FICHIERS autorisés : outils/suivi_carte.css, outils/suivi_carte.js, outils/odyssey_donnees/carte.json.
+INTERDIT : python (refusé dans ton bac à sable : Claude lance les essais et prend la photo) ; les autres fichiers ; git.
+FINI QUAND : les 3 défauts sont réglés, `node --check outils/suivi_carte.js` passe, et tu as dit en 3 lignes ce qui a changé.

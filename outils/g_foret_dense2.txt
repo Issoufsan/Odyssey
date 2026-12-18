@@ -1,0 +1,14 @@
+BUT : corriger les 3 scènes de outils/choix_foret_calme_1812.py. Claude les a fabriquées : REGARDE le résultat dans outils/references_foret/essai1_a.png, essai1_b.png, essai1_c.png, à côté des modèles d'Issouf (1_clairiere.png, 2_sentier.png, 3_etang.png).
+DÉFAUTS DES 3 SCÈNES :
+1. Traits horizontaux noirs ou verts au-dessus des fleurs et des herbes, et points noirs isolés : découpes trop hautes ou décalées qui prennent un bout du sprite voisin. Corriger chaque découpe : les bonnes sont dans jeu/monde/catalogue_decors.gd (zones exactes des planches utilisées par le jeu) ; les reprendre au lieu de les deviner.
+2. Un buisson vert foncé en forme de cactus, presque uni : le retirer.
+3. Taches grises au pied des arbres : les remplacer par une ombre vert foncé douce, ou rien.
+4. PAS ASSEZ DENSE : les arbres doivent se toucher et se chevaucher tout autour (2 ou 3 rangées, les derrière plus sombres), sous-bois rempli (fougères, buissons, racines, fleurs en tapis serrés et pas une par une). On ne voit pas d'herbe unie sur plus de 2 cases.
+5. Lumière d'aube : teinte verte et dorée, coins sombres ; les animaux à l'échelle (le cerf plus grand que le lapin, le renard visible).
+SCÈNE A : la terre ne doit pas être pavée ; 4 ou 5 petites taches de terre nue irrégulières, comme le modèle 1. Garder les sapins et les rochers au premier plan.
+SCÈNE B : ce n'est PAS un sentier : remplacer la large route pavée toute droite par un sentier de terre d'UNE case de large, qui serpente en S entre les troncs. Retirer le rectangle clair à bords nets autour du héros et au milieu. Les troncs des grands arbres bien visibles (modèle 2), pas seulement une masse de feuilles. Champignons rouges : 2 petits au plus.
+SCÈNE C : l'eau est une MAUVAISE découpe (fond noir avec des bouts de bois). Prendre la vraie eau du jeu : regarder comment jeu/monde/terrain.gd et les cartes du jeu la dessinent (planche et case exactes), bleu clair, reflets, bord d'herbe naturel. Rayons de lumière à bords fondus, pas des bandes nettes. Entourer l'étang de grands arbres serrés et mettre des branches sombres au premier plan dans les coins (modèle 3).
+Garder ce qui marche : héros vu à travers le feuillage, lapin, écureuil, renard, cerf, grenouille, poissons, papillons, animations CSS, pages(), images(), les textes « Ce qu'on y voit » et « Proposé ».
+VÉRIFIER chaque découpe en ouvrant la planche AVANT de l'utiliser.
+INTERDIT : copier les images modèles ; python (refusé : Claude fabrique et photographie) ; git ; tout autre fichier que outils/choix_foret_calme_1812.py. Commentaire en français sur chaque ligne.
+FINI QUAND : chaque défaut est traité, et tu donnes pour chacun, en une ligne, ce qui a changé.

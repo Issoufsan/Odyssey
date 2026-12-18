@@ -1,0 +1,9 @@
+BUT : dernière passe sur les 3 scènes de outils/choix_foret_calme_1812.py. REGARDE le résultat actuel : outils/references_foret/essai2_a.png, essai2_b.png, essai2_c.png, et les modèles 1_clairiere.png, 2_sentier.png, 3_etang.png. Beaucoup mieux ; il reste :
+1. SCÈNE B, le plus important : le chemin fait encore 3 cases de large et il est PAVÉ. Il doit faire 1 case de large (48 px à l'écran x3 = la largeur du héros), en terre unie sans pavés. Si aucune case des planches n'est sans pavés, le dessiner avec PIL : couleur terre unie, grain léger au pixel, bords irréguliers avec des brins d'herbe qui débordent. Courbe en S qui disparaît derrière les troncs du fond.
+2. SCÈNE A : mêmes taches de terre sans pavés, bords irréguliers (pas des rectangles arrondis).
+3. DENSITÉ, A, B et C : encore trop d'herbe nue. Ajouter au moins 8 arbres par scène sur les bords (gauche, droite, haut, et bas en premier plan coupé par le bord de l'écran), qui se chevauchent, et un sous-bois serré (fougères, herbes hautes, fleurs). Seuls le sentier, la clairière (8 x 5 cases au plus) et l'étang restent ouverts.
+4. SCÈNE C : les feuillages sombres des 2 coins du haut sont coupés en ligne droite (bord bas et côté) : prendre le feuillage entier, et le placer pour que seul le bord de l'écran le coupe. Retirer 2 des 3 gros rochers dans l'eau. Les petits traits gris horizontaux restants (A : à gauche et à droite au milieu ; B : en haut et à droite) à retirer.
+5. Deux champignons rouges géants : les réduire de moitié.
+Garder tout le reste.
+INTERDIT : copier les images modèles ; python et Godot (Claude fabrique et photographie) ; git ; tout autre fichier que outils/choix_foret_calme_1812.py. Commentaire en français sur chaque ligne.
+FINI QUAND : les 5 points sont traités, une ligne par point.

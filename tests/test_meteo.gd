@@ -354,32 +354,11 @@ func _villageois(zone: Zone, nom: String, c: Vector2i, action: String) -> Pnj:
 	return p
 
 
-# ------------------------------------------------------------------ LE BAC À SABLE ET LES CARTES
+# ------------------------------------------------------------------ LES CARTES DU JEU
 
-# Le bac à sable « Météo et saisons » (F6 ; plus de sortie au village d'essai depuis le 08/12) ramène au village, a des arbres et des villageois ;
-# ses commandes essai forcent la météo ; et Valcreux, les champs, la lisière et les intérieurs ont la météo.
+# Valcreux, les champs, la lisière et les intérieurs activent tous la météo.
 func test_bac_a_sable_et_cartes() -> void:
 	_garder()
-	var village: VillageEssai = load(VillageEssai.CHEMIN).instantiate()
-	lanceur.add_child(village)
-	verifier(village.get_node_or_null("VersMeteo") == null, "La sortie vers la météo est revenue au village d'essai (retirée le 08/12 : F6)")
-	verifier(village.est_libre(VillageEssai.RETOUR_METEO), "La case de retour depuis la météo est prise")
-	village.free()
-	var bac: Zone = load(VillageEssai.METEO).instantiate()
-	lanceur.add_child(bac)
-	verifier(bac.get_node_or_null("Meteo") != null, "Le bac à sable n'a pas de météo")
-	var retour: Sortie = null
-	for s in bac.get_children():
-		if s is Sortie and s.zone_cible == VillageEssai.CHEMIN:
-			retour = s
-	verifier(retour != null and retour.case_arrivee == VillageEssai.RETOUR_METEO, "Le bac à sable ne ramène pas au village d'essai")
-	egal(bac.get_children().filter(func(n): return n is Pnj).size(), 3, "Le bac à sable doit avoir 3 villageois")
-	verifier(bac.get_children().filter(func(n): return n is Decor and n.type in Meteo.ARBRES_A_FEUILLES).size() >= 4, "Le bac à sable doit avoir des arbres")
-	var rep: String = bac.essai(3)                               # La commande essai 3 force la pluie.
-	egal(Meteo.forcee, "pluie", "essai 3 du bac à sable doit forcer la pluie")
-	verifier(rep.contains("pluie"), "essai 3 doit confirmer la météo forcée")
-	bac.free()
-	egal(Meteo.forcee, "", "En quittant le bac à sable, la météo forcée doit être oubliée")
 	for chemin in ["res://jeu/cartes/valcreux/valcreux.gd", "res://jeu/cartes/valcreux/champs.gd", "res://jeu/cartes/valcreux/lisiere.gd", "res://jeu/cartes/valcreux/interieurs/interieur.gd"]:
 		var texte := FileAccess.get_file_as_string(chemin)
 		verifier("\tmeteo = \"" in texte, "%s n'active pas la météo" % chemin.get_file())

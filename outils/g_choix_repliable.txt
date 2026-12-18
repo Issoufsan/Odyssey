@@ -1,0 +1,4 @@
+BUT : sur le site des choix, la liste « À choisir maintenant (N) » de l'accueil est trop longue (48 pages) : la rendre repliable (demande d'Issouf, 18/12), comme les autres listes des sites : regroupée par thème (les mêmes thèmes que la liste des pages : « 🏘️ Monde et villages », etc.), chaque groupe replié avec son nombre, et un bouton « Tout ouvrir / Tout fermer ». Le nombre total reste dans le titre.
+FICHIERS autorisés : outils/fabriquer_choix.py (fonction qui écrit `À choisir maintenant`, vers la ligne 2586, et le CSS/JS qu'elle utilise).
+INTERDIT : python (refusé dans ton bac à sable ; Claude lance les essais) ; toucher les autres pages, CHOISIS_10_12, CHOIX_PASSES, les fichiers choix_*.py ; confirm()/alert() ; git.
+FINI QUAND : la liste est en groupes repliés avec « Tout ouvrir », et tu as dit en 3 lignes ce qui a changé.

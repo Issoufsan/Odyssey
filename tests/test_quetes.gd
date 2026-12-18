@@ -305,12 +305,13 @@ func test_journal_deux_colonnes_et_etapes() -> void:
 	verifier("Un gâteau pour Maëlle" in texte_2 and "10 pièces" in texte_2, "La fiche suit la 2e quête (%s)" % texte_2)
 	egal(Rect2(j.defile.position, j.defile.size), rect_gauche, "Colonne gauche immobile au changement de choix")
 	egal(Rect2(j.fiche_detail.position, j.fiche_detail.size), rect_droite, "Colonne droite immobile au changement de choix")
-	# En taille « tres_grand », la fenêtre tient dans 640 x 360.
+	# En taille « tres_grand », la fenêtre tient dans la taille visible de l'écran.
 	Reglages.changer_taille_texte("tres_grand")
 	j._process(0.0)
 	await arbre().process_frame
+	var taille_vue := j.get_viewport().get_visible_rect().size # Vraie taille vue de l'écran (aspect expand).
 	verifier(j.cadre.position.x >= 0 and j.cadre.position.y >= 0, "Fenêtre dans l'écran en très grand")
-	verifier(j.cadre.position.x + j.cadre.size.x <= 640.0 and j.cadre.position.y + j.cadre.size.y <= 360.0, "Fenêtre tient dans 640 x 360 en très grand")
+	verifier(j.cadre.position.x + j.cadre.size.x <= taille_vue.x and j.cadre.position.y + j.cadre.size.y <= taille_vue.y, "Fenêtre tient dans l'écran en très grand")
 	Reglages.changer_taille_texte(taille_avant)
 	j.fermer()
 	_remettre()

@@ -6,7 +6,6 @@
 
 extends TestBase
 
-const BAC := "res://jeu/essai/bac_a_sable_horaires.tscn"
 const IMAGE := 1.0 / 60.0                  # La durée d'une image (60 images par seconde).
 
 var _sauve := []                           # L'heure d'avant le test (rendue à la fin).
@@ -114,17 +113,31 @@ func test_trajet_d_horaire_avec_petites_pauses() -> void:
 	_remettre_horloge()
 
 
+# Petite zone d'essai avec une maison et Bram (horaire jour dehors / nuit dedans).
+func _zone_maison() -> Array:
+	var zone := creer_zone(20, 20)
+	var maison := Maison.new()
+	maison.name = "MaisonBram"
+	maison.largeur = 5
+	maison.porte_colonne = 2
+	maison.position = Vector2(6, 7) * Personnage.TAILLE_CASE
+	zone.add_child(maison)
+	var bram := Pnj.new()
+	bram.name = "Bram"
+	bram.horaire = [[6.0, Vector2i(8, 12), "flaner"], [19.0, "MaisonBram", "dormir"]]
+	ajouter(zone, bram, Vector2i(8, 12))
+	bram.set_process(false)
+	bram.apparence.set_process(false)
+	return [zone, bram, maison]
+
+
 # 4a. Il ENTRE : la porte s'ouvre (elle s'assombrit), il s'efface en 0,3 s (pas de téléportation), la porte se referme.
 func test_entre_par_la_porte_en_fondu() -> void:
 	_regler_heure(18.0)
-	var zone: Zone = load(BAC).instantiate()
-	lanceur.add_child(zone)
-	var bram: Pnj = zone.get_node("Bram")
-	var maison: Maison = zone.get_node("MaisonBram")
-	for n in zone.get_children():
-		if n is Pnj:
-			n.set_process(false)
-			n.apparence.set_process(false)
+	var z := _zone_maison()
+	var zone: Zone = z[0]
+	var bram: Pnj = z[1]
+	var maison: Maison = z[2]
 	Horloge.regler(20.0)
 	var commence := false
 	for i in 60 * 60:                                          # Il marche jusqu'à sa porte...
@@ -155,11 +168,10 @@ func test_entre_par_la_porte_en_fondu() -> void:
 # 4b. Il SORT : la porte s'ouvre, il apparaît en fondu (0,3 s) en descendant de l'embrasure, la porte se referme.
 func test_sort_par_la_porte_en_fondu() -> void:
 	_regler_heure(5.0)
-	var zone: Zone = load(BAC).instantiate()
-	lanceur.add_child(zone)
-	var bram: Pnj = zone.get_node("Bram")
-	var maison: Maison = zone.get_node("MaisonBram")
-	bram.set_process(false)
+	var z := _zone_maison()
+	var bram: Pnj = z[1]
+	var maison: Maison = z[2]
+	var zone: Zone = z[0]
 	verifier(not bram.visible and bram.dedans == maison, "À 5 h, Bram devrait être chez lui")
 	Horloge.regler(6.5)
 	for i in 60 * 5:

@@ -1,0 +1,7 @@
+BUT : page « Qui fait quoi » du site Odyssey : une répartition par MODE de travail (🔋 Éco, Normal, Plein régime), modifiable ; changer de mode change la répartition suivie (demande d'Issouf, 18/12).
+1. DONNÉES : outils/odyssey_donnees/qui_fait_quoi.json. Chaque tâche garde `qui`, `remplacant`, `note` (= mode Normal) et reçoit `modes`: { "eco": {qui, remplacant}, "plein": {qui, remplacant} }. Regarder les noms exacts des modes dans mode.json et dans suivi_modele.html et les réutiliser. Au départ : Normal et Plein régime = le tableau actuel ; Éco = le même, sauf que toute tâche faite par Gemini a pour remplaçant « aucun » (en Éco, on attend Gemini ; décision du 18/12).
+2. PAGE : outils/suivi_quifait.js et .css : 3 onglets au-dessus du tableau, un par mode, le mode en cours ouvert d'abord et marqué « en cours ». Chaque onglet montre et modifie sa répartition. « Envoyer » dit pour quel mode est chaque changement (champ `mode` dans chaque op). Même style, lisible sur téléphone.
+3. APPLIQUER : outils/appliquer_quifait.py : accepter `mode` dans les ops (absent = Normal, comme avant).
+FICHIERS autorisés : ces 4 fichiers, et un essai outils/essai_quifait_modes.py (sur une COPIE du json, valeurs lues dans la copie, jamais en dur).
+INTERDIT : python et Godot (Claude lance et photographie) ; git ; tout autre fichier ; confirm/alert/prompt. Garder l'indentation et les fins de ligne du json. Commentaire en français sur chaque ligne de code.
+FINI QUAND : node --check outils/suivi_quifait.js passe, le json est valide, et tu as dit en 4 lignes ce qui a changé.

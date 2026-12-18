@@ -1,0 +1,11 @@
+BUT : quand Issouf envoie ses changements depuis l'onglet « Carte » (site Odyssey), une note arrive dans la collection `notes` avec cle: "histoire-carte" et ops: [...]. Ajouter leur traitement à outils/appliquer_histoire.py (qui traite déjà les notes `histoire-route` : regarde et réutilise sa façon de faire, avec --essai qui n'écrit rien et affiche les changements, et sa liste « À FAIRE PAR CLAUDE »).
+Format exact des ops (écrit par outils/suivi_carte.js) :
+- { type: "lieu_ajoute", id, lieu: { id, nom, x, y, region, role, details, quartiers, pnj, remarque }, dit }
+- { type: "lieu_modifie", id, champs: { <champ>: { avant, apres } }, dit }
+- { type: "lieu_retire", id, dit }
+- { type: "trait_ajoute", id, trait: { id, genre, mode, de, vers, points }, dit }   (genre "route" | "riviere", mode "cases" | "libre")
+- { type: "trait_retire", id, dit }
+Chaque op modifie outils/odyssey_donnees/carte.json (lieux et traits). Un lieu ajouté, renommé ou retiré, ou un changement de rôle, de détails, de quartiers ou de PNJ, va AUSSI dans la liste « À FAIRE PAR CLAUDE » (à reporter dans la bible) ; un simple déplacement (x, y) ou un trait, non.
+FICHIERS autorisés : outils/appliquer_histoire.py ; un essai court nouveau outils/essai_appliquer_carte.py (fausse note d'exemple, sur une COPIE de carte.json, vérifie les 5 sortes d'ops).
+INTERDIT : python (refusé dans ton bac à sable : Claude lancera l'essai) ; carte.json lui-même ; les autres fichiers ; git.
+FINI QUAND : le code est écrit, l'essai aussi, et tu as dit en 3 lignes comment lancer l'essai.

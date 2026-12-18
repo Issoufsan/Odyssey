@@ -23,7 +23,7 @@ echo "Mode de travail : $(sed -n 's/.*"mode"[[:space:]]*:[[:space:]]*"\([^"]*\)"
 
 echo "=== 4. NOTES #* EN ATTENTE ==="
 grep -rn "#\*" --include=*.md . 2>/dev/null \
-  | grep -v -e "^./archives/" -e "^./CLAUDE.md" -e "^./docs/DECISIONS.md" -e "^./.agents/" -e "^./.claude/" \
+  | grep -v -e "^./archives/" -e "^./CLAUDE.md" -e "^./docs/regles/" -e "^./docs/DECISIONS.md" -e "^./.agents/" -e "^./.claude/" \
   | grep -v -e "(ou \`#\*\` n'importe où)" -e "n'importe où avec \`#\*\`" -e "note \`#\*\` dans" \
   | cut -c1-200                                                   # Les notes d'Issouf pas encore traitées.
 

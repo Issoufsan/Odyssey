@@ -50,8 +50,7 @@ func test_cadre_aide_bac_a_sable() -> void:
 
 # MÉTÉO : chaque bac à sable en plein air a la météo (avant : seulement 3 sur 10).
 func test_meteo_dans_les_bacs_dehors() -> void:
-	for nom in ["bac_a_sable", "bac_a_sable_boutique", "bac_a_sable_combat", "bac_a_sable_emotes",
-			"bac_a_sable_horaires", "bac_a_sable_sauvegarde", "bac_a_sable_scenes"]:
+	for nom in ["bac_a_sable", "bac_a_sable_boutique", "bac_a_sable_combat"]:
 		var carte := _carte("res://jeu/essai/%s.tscn" % nom)
 		verifier(carte.meteo != "", "%s : pas de météo (« meteo » vide)" % nom)
 		verifier(carte.get_node_or_null("Meteo") != null, "%s : la météo n'est pas installée" % nom)
@@ -90,16 +89,16 @@ func test_ombres_de_contact_dans_le_bac_a_sable() -> void:
 	carte.free()
 
 
-# LES OMBRES PARTOUT : une carte sans réglage (ex : le bac à sable des émotes) a maintenant des ombres.
+# LES OMBRES PARTOUT : une carte sans réglage a maintenant des ombres.
 func test_ombres_par_defaut() -> void:
-	var carte := _carte("res://jeu/essai/bac_a_sable_emotes.tscn")
+	var carte := _carte("res://jeu/essai/bac_a_sable_pousser.tscn")
 	verifier(carte.get_node_or_null("Ombres") != null, "Les ombres ne sont pas là par défaut")
 	carte.free()
 
 
 # LE CHAT COUCHÉ : son ombre remonte sous son ventre et s'élargit (avant : 3-4 px trop bas, il « flottait »).
 func test_ombre_du_chat_couche() -> void:
-	var carte := _carte("res://jeu/essai/bac_a_sable_emotes.tscn")
+	var carte := _carte("res://jeu/essai/bac_a_sable_pousser.tscn")
 	var chat := Animal.placer(carte, "chat", Vector2i(20, 3))
 	verifier(chat != null, "Le chat n'a pas pu être posé")
 	if chat == null:

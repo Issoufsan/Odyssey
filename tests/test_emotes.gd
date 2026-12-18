@@ -6,7 +6,6 @@
 
 extends TestBase                                            # La base des tests (verifier, egal...).
 
-const BAC := "res://jeu/essai/bac_a_sable_emotes.tscn"                   # Le bac à sable des émotes.
 const HEROS := "res://assets/graphismes/lpc/personnages/hero1/standard"  # Le dessin du héros.
 
 var _sauve := []                                            # L'horloge d'avant le test (rendue à la fin).
@@ -42,11 +41,11 @@ func _bulles(n: Node) -> Array:
 	return n.get_children().filter(func(b): return b is BulleEmote and not b.is_queued_for_deletion())
 
 
-# Le monde, avec le héros dans le bac à sable des émotes.
+# Le monde, avec le héros dans une carte d'essai.
 func _monde(case := Vector2i(1, 11)) -> Monde:
 	var monde := Monde.new()
 	lanceur.add_child(monde)
-	monde.demarrer(BAC, case, Vector2i.RIGHT, HEROS)
+	monde.demarrer("res://jeu/essai/bac_a_sable_pousser.tscn", case, Vector2i.RIGHT, HEROS)
 	await arbre().process_frame
 	await arbre().process_frame
 	return monde
@@ -129,7 +128,9 @@ func test_bulles_style_a() -> void:
 func test_marqueur_cache_en_dialogue_et_scene() -> void:
 	_preparer()
 	var monde: Monde = await _monde()
-	var messager := monde.zone.get_node("Messager") as Pnj  # Il a un « ! » doré.
+	var messager := _pnj(monde.zone, "Messager", Vector2i(5, 5))
+	messager.marqueur = "mission"                           # Il a un « ! » doré.
+	await arbre().process_frame
 	var m := messager.marqueur_noeud
 	m._process(0.016)
 	verifier(m.visible, "Le « ! » du Messager doit se voir")
@@ -151,11 +152,16 @@ func test_marqueur_cache_en_dialogue_et_scene() -> void:
 # Ordre de dessin : marqueurs et bulles passent AU-DESSUS des toits (on voit le « ! » du Messager, caché derrière l'atelier).
 func test_marqueur_au_dessus_des_toits() -> void:
 	_preparer()
-	var zone: Zone = load(BAC).instantiate()
-	lanceur.add_child(zone)
+	var zone := creer_zone(20, 20)
+	var atelier := Maison.new()
+	atelier.name = "Atelier"
+	atelier.largeur = 5
+	atelier.porte_colonne = 2
+	atelier.position = Vector2(5, 8) * Personnage.TAILLE_CASE
+	zone.add_child(atelier)
+	var messager := _pnj(zone, "Messager", Vector2i(7, 5))
+	messager.marqueur = "mission"
 	await arbre().process_frame
-	var messager := zone.get_node("Messager") as Pnj
-	var atelier := zone.get_node("Atelier") as Maison
 	var m := messager.marqueur_noeud
 	verifier(Pnj.cache_par_une_maison(zone, messager.case), "Le Messager doit être caché derrière l'atelier (sinon le test ne prouve rien)")
 	verifier(not m.z_as_relative, "Le z_index du marqueur doit compter pour toute la carte")
@@ -228,8 +234,13 @@ func test_max_bulles_a_l_ecran() -> void:
 # La nuit, un villageois qui dort dans sa maison fait sortir des « Z » de sa porte ; le jour, il travaille (pas de « Z »).
 func test_zzz_la_nuit() -> void:
 	_preparer(23.0)                                         # 23 h : tout le monde dort.
-	var zone: Zone = load(BAC).instantiate()
-	lanceur.add_child(zone)
+	var zone := creer_zone(20, 20)
+	var maison := Maison.new()
+	maison.name = "MaisonDormeur"
+	maison.largeur = 5
+	maison.porte_colonne = 2
+	maison.position = Vector2(5, 8) * Personnage.TAILLE_CASE
+	zone.add_child(maison)
 	var horaire := [[0.0, "MaisonDormeur", "dormir"], [7.0, Vector2i(10, 13), "aller"], [21.0, "MaisonDormeur", "dormir"]]
 	var p := Pnj.new()
 	p.nom_affiche = "Bûcheron"

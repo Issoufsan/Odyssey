@@ -552,6 +552,33 @@ def lire_quifait() -> dict:
     return donnees_qf                                                                  # Retourne les données prêtes pour la page.
 
 
+# Lit les noms des onglets du site Équipe depuis outils/equipe_modele.html.
+def lire_onglets_equipe() -> list:
+    html_equipe = lire(RACINE / "outils" / "equipe_modele.html")   # Lit le modèle HTML du site Équipe.
+    nav = re.search(r'<nav class="onglets"[^>]*>(.*?)</nav>', html_equipe, re.S)   # Repère la barre de navigation des onglets.
+    if not nav:                                                    # Vérifie que la barre de navigation existe.
+        return []                                                  # Retourne une liste vide si elle est absente.
+    onglets = []                                                   # Initialise la liste des noms d'onglets.
+    for attrs, texte in re.findall(r'<a([^>]*)>(.*?)</a>', nav.group(1), re.S):   # Parcourt chaque lien de la barre.
+        if "lien" in attrs:                                        # Ignore le lien de retour vers Odyssey.
+            continue                                               # Passe au lien suivant.
+        propre = re.sub(r"<[^>]+>", "", texte).strip()             # Retire les balises internes et les espaces inutiles.
+        if propre:                                                 # Vérifie que le texte de l'onglet n'est pas vide.
+            onglets.append(propre)                                 # Ajoute le nom de l'onglet à la liste.
+    return onglets                                                 # Retourne la liste des onglets du site Équipe.
+
+
+# Lit les titres des pages du site des choix depuis fabriquer_choix.py (sans fabriquer d'images).
+def lire_pages_choix() -> list:
+    import fabriquer_choix                                           # Importe le générateur du site des choix.
+    titres = ["Accueil", "Choix passés"]                           # Ajoute les deux pages fixes du site des choix.
+    for page in fabriquer_choix.pages():                           # Parcourt chaque page réelle retournée par pages().
+        titre = (page.get("titre") or page.get("nom") or "").strip()   # Prend le titre complet de la page, sinon son nom court.
+        if titre and titre not in titres:                          # Évite les titres vides ou en double.
+            titres.append(titre)                                   # Ajoute le titre à la liste.
+    return titres                                                  # Retourne la liste des titres des pages de Choix.
+
+
 # Assemble toutes les données et écrit la page.
 def fabriquer() -> None:
     SORTIE.mkdir(parents=True, exist_ok=True)
@@ -577,6 +604,8 @@ def fabriquer() -> None:
         "persos": lire_personnages(),
         "resume": en_html(lire(RACINE / "outils" / "odyssey_donnees" / "resume_histoire.md")),
         "histoire": json.loads(lire(RACINE / "outils" / "odyssey_donnees" / "histoire.json") or "{}"),   # Onglet Histoire : actes, lieux et missions.
+        "carte_histoire": json.loads(lire(RACINE / "outils" / "odyssey_donnees" / "carte.json") or "{}"),   # Onglet Histoire -> Carte : lieux et traits du chapitre 1.
+        "carte_histoire": json.loads(lire(RACINE / "outils" / "odyssey_donnees" / "carte.json") or "{}"),   # Onglet Carte dans Histoire : lieux et tracés du chapitre 1.
         "atelier": lire_atelier(),                                 # Onglet Histoire : données et images de l'Atelier.
         "quifait": lire_quifait(),                                 # Onglet Qui fait quoi : modèles, tâches et coûts réels.
         "objectifs": objectifs,                                    # Onglet État du jeu : objectifs de la version en cours.
@@ -587,6 +616,8 @@ def fabriquer() -> None:
         "prenoms": prenoms_testeurs(),                             # Pour le bouton « Accorder l'accès à … ».
         "choix": LIEN_CHOIX,
         "equipe": LIEN_EQUIPE,
+        "onglets_equipe": lire_onglets_equipe(),                   # Noms réels des onglets du site Équipe.
+        "pages_choix": lire_pages_choix(),                         # Titres réels des pages du site Choix.
     }
     modele = lire(Path(__file__).resolve().parent / "suivi_modele.html")          # La mise en page.
     modele = modele.replace("/*ROUTE*/", lire(Path(__file__).resolve().parent / "suivi_route.js"))   # Le script de la route du jeu.
@@ -598,6 +629,10 @@ def fabriquer() -> None:
     modele = modele.replace("/*QUIFAIT_JS*/", lire(Path(__file__).resolve().parent / "suivi_quifait.js"))     # Le script de Qui fait quoi.
     modele = modele.replace("/*HISTOIRE_CSS*/", lire(Path(__file__).resolve().parent / "suivi_histoire.css")) # Les styles de La route de l'histoire.
     modele = modele.replace("/*HISTOIRE_JS*/", lire(Path(__file__).resolve().parent / "suivi_histoire.js"))   # Le script de La route de l'histoire.
+    modele = modele.replace("/*CARTE_CSS*/", lire(Path(__file__).resolve().parent / "suivi_carte.css"))       # Les styles de la Carte d'histoire.
+    modele = modele.replace("/*CARTE_JS*/", lire(Path(__file__).resolve().parent / "suivi_carte.js"))         # Le script de la Carte d'histoire.
+    modele = modele.replace("/*CARTE_CSS*/", lire(Path(__file__).resolve().parent / "suivi_carte.css"))       # Les styles de l'onglet Carte.
+    modele = modele.replace("/*CARTE_JS*/", lire(Path(__file__).resolve().parent / "suivi_carte.js"))         # Le script de l'onglet Carte.
     page = modele.replace("/*DONNEES*/null", json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/"))
     (SORTIE / "index.html").write_text(animer(page), encoding="utf-8")   # (Avec les animations communes.)
     print("Site fabriqué :", SORTIE, "|", sum(len(v) for v in donnees["images"].values()), "images")

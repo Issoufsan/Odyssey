@@ -55,16 +55,9 @@ const PNJ_COMPLEMENTAIRES := [
 const BACS := {
 	"principal": ["res://jeu/essai/bac_a_sable.tscn", Vector2i(1, 10), Vector2i.RIGHT],
 	"combat": ["res://jeu/essai/bac_a_sable_combat.tscn", Vector2i(1, 11), Vector2i.RIGHT],
-	"dialogues": ["res://jeu/essai/bac_a_sable_dialogues.tscn", Vector2i(1, 11), Vector2i.RIGHT],
-	"meteo": ["res://jeu/essai/bac_a_sable_meteo.tscn", Vector2i(1, 11), Vector2i.RIGHT],
 	"boutique": ["res://jeu/essai/bac_a_sable_boutique.tscn", Vector2i(1, 11), Vector2i.RIGHT],
-	"sauvegarde": ["res://jeu/essai/bac_a_sable_sauvegarde.tscn", Vector2i(1, 11), Vector2i.RIGHT],
-	"horaires": ["res://jeu/essai/bac_a_sable_horaires.tscn", Vector2i(1, 11), Vector2i.RIGHT],
-	"scenes": ["res://jeu/essai/bac_a_sable_scenes.tscn", Vector2i(1, 11), Vector2i.RIGHT],
-	"emotes": ["res://jeu/essai/bac_a_sable_emotes.tscn", Vector2i(1, 11), Vector2i.RIGHT],
 	"pousser": ["res://jeu/essai/bac_a_sable_pousser.tscn", Vector2i(1, 11), Vector2i.RIGHT],
 	"interieur": ["res://jeu/essai/bac_a_sable_interieur.tscn", Vector2i(-1, -1), Vector2i.UP],
-	"donjon": ["res://jeu/essai/bac_a_sable_sauvegarde_donjon.tscn", Vector2i(-1, -1), Vector2i.UP],
 	"faim": ["res://jeu/essai/bac_a_sable_faim.tscn", Vector2i(1, 11), Vector2i.RIGHT],
 	"compagnons": ["res://jeu/essai/bac_a_sable_compagnons.tscn", Vector2i(1, 11), Vector2i.RIGHT],
 }

@@ -9,6 +9,7 @@ from pathlib import Path                                                 # Pour 
 RACINE = Path(__file__).resolve().parent.parent                          # Dossier racine du projet Odyssey.
 QUIFAIT = RACINE / "outils" / "odyssey_donnees" / "qui_fait_quoi.json"   # Fichier officiel du tableau Qui fait quoi.
 CHAMPS_AUTORISES = {"qui", "remplacant"}                                 # Seuls champs modifiables sur une tâche.
+MODES_AUTORISES = {"eco", "normal", "plein"}                             # Modes de travail acceptés pour la répartition.
 
 
 # Lit les notes depuis un fichier JSON (liste de {id, data} ou une note par ligne) et garde les notes « qui-fait-quoi » non lues.
@@ -51,6 +52,11 @@ def appliquer_op(donnees: dict, op: dict, bilan: dict) -> None:
         bilan["refuses"].append(f"{dit} → refusé : champ inconnu « {champ} »")  # Signale le champ inconnu.
         return                                                           # Arrête le traitement.
 
+    mode = op.get("mode") or "normal"                                    # Lit le mode ciblé (absent = normal comme avant).
+    if mode not in MODES_AUTORISES:                                      # Refuse si le mode demandé est inconnu.
+        bilan["refuses"].append(f"{dit} → refusé : mode inconnu « {mode} »")  # Signale le mode inconnu.
+        return                                                           # Arrête le traitement.
+
     modeles_connus = {m.get("nom") for m in donnees.get("modeles", []) if m.get("nom")}  # Ensemble des noms de modèles autorisés.
     apres = op.get("apres")                                              # Récupère la nouvelle valeur demandée.
     if champ == "qui" and apres not in modeles_connus:                   # Pour qui, seul un modèle connu est accepté.
@@ -60,14 +66,20 @@ def appliquer_op(donnees: dict, op: dict, bilan: dict) -> None:
         bilan["refuses"].append(f"{dit} → refusé : remplaçant inconnu « {apres} »")  # Signale le remplaçant inconnu.
         return                                                           # Arrête le traitement.
 
-    actuel = tache.get(champ)                                            # Lit la valeur actuelle dans le JSON.
+    if mode == "normal":                                                 # En mode normal, on lit et modifie la tâche directement.
+        cible = tache                                                    # La cible est l'objet tâche principal.
+    else:                                                                # Pour eco ou plein, on vise le sous-objet du mode.
+        modes = tache.setdefault("modes", {})                            # Garantit la présence du dictionnaire modes.
+        cible = modes.setdefault(mode, {"qui": tache.get("qui"), "remplacant": tache.get("remplacant")})  # Récupère ou initialise le mode.
+
+    actuel = cible.get(champ)                                            # Lit la valeur actuelle dans le mode ciblé.
     if actuel != op.get("avant"):                                        # Refuse si la valeur actuelle ne correspond plus à « avant ».
         bilan["refuses"].append(f"{dit} → refusé : attendu « {op.get('avant')} », trouvé « {actuel} »")  # Signale le conflit.
         return                                                           # Arrête le traitement.
 
-    tache[champ] = apres                                                 # Applique la nouvelle valeur sur la tâche.
-    if champ == "qui" and tache.get("remplacant") == apres:              # Évite qu'un modèle soit son propre remplaçant.
-        tache["remplacant"] = "aucun"                                    # Passe le remplaçant à aucun.
+    cible[champ] = apres                                                 # Applique la nouvelle valeur sur le mode ciblé.
+    if champ == "qui" and cible.get("remplacant") == apres:              # Évite qu'un modèle soit son propre remplaçant.
+        cible["remplacant"] = "aucun"                                    # Passe le remplaçant à aucun.
     bilan["fait"].append(dit)                                            # Enregistre le succès dans le bilan.
 
 

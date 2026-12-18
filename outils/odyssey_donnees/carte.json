@@ -1,0 +1,381 @@
+{
+	"titre": "Carte du Chapitre 1",
+	"lieux": [
+		{
+			"id": "valcreux",
+			"nom": "Valcreux",
+			"x": 13,
+			"y": 73,
+			"region": "vallée",
+			"role": "Village de départ du héros (ravagé par la Brèche Rouge à la fin du chapitre 1)",
+			"details": "Village paisible entouré de champs et de forêts. Point de départ de l'expédition vers la Crypte des Racines.",
+			"quartiers": [
+				"Place du village & maison d'Aldren",
+				"Champs & moulin",
+				"Porte de la milice"
+			],
+			"pnj": [
+				"Maître Aldren",
+				"Kael Dorran",
+				"Brenna",
+				"Tomas",
+				"Garin",
+				"Elen"
+			],
+			"remarque": ""
+		},
+		{
+			"id": "foret_valcreux",
+			"nom": "La forêt de Valcreux",
+			"x": 14,
+			"y": 54,
+			"region": "forêt",
+			"role": "Zone de début : cueillette des herbes médicinales et orientation par panneaux",
+			"details": "Clairières boisées autour de Valcreux. Le garde-chasse Corin y répare les poteaux indicateurs.",
+			"quartiers": [
+				"Clairières de l'aube",
+				"Sentiers du garde-chasse"
+			],
+			"pnj": [
+				"Corin"
+			],
+			"remarque": ""
+		},
+		{
+			"id": "clairiere_lucioles",
+			"nom": "La Clairière des Lucioles",
+			"x": 10,
+			"y": 35,
+			"region": "forêt",
+			"role": "Refuge caché (proposé par Claude)",
+			"details": "Petit refuge paisible caché derrière un mur de ronces dans la forêt de Valcreux, autour d'une souche moussue.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposé par Claude"
+		},
+		{
+			"id": "terres_basses",
+			"nom": "Les Terres Basses",
+			"x": 29,
+			"y": 41,
+			"region": "marais",
+			"role": "Premier combat sur le chemin de la crypte",
+			"details": "Marais brumeux entre la forêt de Valcreux et la Crypte des Racines.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": ""
+		},
+		{
+			"id": "crypte_racines",
+			"nom": "La Crypte des Racines",
+			"x": 30,
+			"y": 18,
+			"region": "souterrain",
+			"role": "Donjon du Prologue : éveil du Système et rencontre avec Sept",
+			"details": "Anciennes catacombes où Kael abandonne le héros.",
+			"quartiers": [
+				"Parvis des racines",
+				"Catacombes",
+				"Salle du cœur"
+			],
+			"pnj": [
+				"Sept",
+				"Kael Dorran"
+			],
+			"remarque": ""
+		},
+		{
+			"id": "vieille_route",
+			"nom": "La Vieille Route",
+			"x": 32,
+			"y": 68,
+			"region": "route",
+			"role": "Route vers Hautegarde et embuscade de Gorn",
+			"details": "Grand chemin pavé abîmé reliant la vallée de Valcreux à Hautegarde.",
+			"quartiers": [],
+			"pnj": [
+				"Gorn"
+			],
+			"remarque": ""
+		},
+		{
+			"id": "relais_vieux_pont",
+			"nom": "Le Relais du Vieux Pont",
+			"x": 47,
+			"y": 56,
+			"region": "route",
+			"role": "Auberge étape sur la Vieille Route, rencontre avec Jin",
+			"details": "Auberge tenue par Bertille près d'un vieux pont de pierre sur la rivière. Sept s'y repose.",
+			"quartiers": [
+				"Salle de l'auberge",
+				"Le Vieux Pont"
+			],
+			"pnj": [
+				"Bertille",
+				"Jin",
+				"Sept"
+			],
+			"remarque": ""
+		},
+		{
+			"id": "autel_brise_gue",
+			"nom": "L'Autel Brisé du Gué",
+			"x": 49,
+			"y": 84,
+			"region": "rivière",
+			"role": "Ruine à énigme près de la rivière (proposé par Claude)",
+			"details": "Petite ruine de pierre blanche à moitié noyée dans la rivière en aval du Relais du Vieux Pont.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposé par Claude"
+		},
+		{
+			"id": "hautegarde",
+			"nom": "Hautegarde",
+			"x": 67,
+			"y": 46,
+			"region": "cité",
+			"role": "Grande cité fortifiée en pente (Acte I & Acte III)",
+			"details": "Cité à deux paliers abritant la Guilde des Arpenteurs, le Marché, la Basilique et les quartiers bas.",
+			"quartiers": [
+				"Guilde des Arpenteurs",
+				"Place du Marché",
+				"Place de la Basilique",
+				"Remparts & Jardin",
+				"Grand Lavoir",
+				"Boutique de la Mèche",
+				"Raccourci des Lavoirs",
+				"Entrée Puits aux Rats"
+			],
+			"pnj": [
+				"Garance",
+				"Ulric",
+				"Kaito",
+				"Riku",
+				"Rang-E",
+				"Sora",
+				"Séraphin",
+				"Kenji",
+				"Nell",
+				"Hana",
+				"Lysa"
+			],
+			"remarque": ""
+		},
+		{
+			"id": "puits_aux_rats",
+			"nom": "Le Puits aux Rats",
+			"x": 76,
+			"y": 67,
+			"region": "souterrain",
+			"role": "Canaux sous Hautegarde, combat contre la Reine des Rats",
+			"details": "Égouts et canaux sombres accessibles depuis le Quartier Bas de Hautegarde.",
+			"quartiers": [],
+			"pnj": [
+				"Lysa"
+			],
+			"remarque": ""
+		},
+		{
+			"id": "cachette_passeur",
+			"nom": "La Cachette du Passeur",
+			"x": 56,
+			"y": 70,
+			"region": "souterrain",
+			"role": "Grotte secrète sous le canal (proposé par Claude)",
+			"details": "Petite grotte humide dissimulée sous une vieille arche murée au bord du canal du bas quartier.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposé par Claude"
+		},
+		{
+			"id": "camp_gorn",
+			"nom": "Le Camp de Gorn",
+			"x": 53,
+			"y": 19,
+			"region": "collines",
+			"role": "Repaire des brigands et des gobelins (Acte III)",
+			"details": "Camp fortifié dans les collines au nord de Hautegarde, tenu par Gorn le Roi des Routes.",
+			"quartiers": [
+				"Palissade d'entrée",
+				"Tentes des brigands",
+				"Tente de Gorn"
+			],
+			"pnj": [
+				"Gorn"
+			],
+			"remarque": ""
+		},
+		{
+			"id": "source_chaude_hauts",
+			"nom": "La Source Chaude des Hauts",
+			"x": 69,
+			"y": 31,
+			"region": "montagne",
+			"role": "Halte sur la route de Pierrelune (proposé par Claude)",
+			"details": "Bassin naturel d'eau fumante entre deux parois de roche rouge près de la route de Pierrelune.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposé par Claude"
+		},
+		{
+			"id": "pierrelune",
+			"nom": "Pierrelune",
+			"x": 88,
+			"y": 25,
+			"region": "montagne",
+			"role": "Village minier dans les montagnes (Acte II)",
+			"details": "Village minier connu pour ses cristaux bleus et ses carrières.",
+			"quartiers": [
+				"Comptoir des carriers",
+				"Boutique de Nori",
+				"Taverne de pierre",
+				"Forge minière",
+				"Maison du vieux Mathurin",
+				"Balcon du treuil"
+			],
+			"pnj": [
+				"Maître Gaspard",
+				"Nori",
+				"Ren & Biscotte",
+				"Jin",
+				"Le vieux Mathurin"
+			],
+			"remarque": ""
+		},
+		{
+			"id": "mine_chantante",
+			"nom": "La Mine Chantante",
+			"x": 87,
+			"y": 11,
+			"region": "souterrain",
+			"role": "Galeries aux cristaux luminescents",
+			"details": "Mine au nord de Pierrelune dont les cristaux résonnent d'échos.",
+			"quartiers": [],
+			"pnj": [
+				"Ren & Biscotte"
+			],
+			"remarque": ""
+		},
+		{
+			"id": "carriere_pierrelune",
+			"nom": "La Carrière de Pierrelune",
+			"x": 89,
+			"y": 44,
+			"region": "montagne",
+			"role": "Brèche majeure de l'Acte II (colosse de granit noir)",
+			"details": "Carrière à ciel ouvert où s'ouvre une Brèche majeure.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": ""
+		},
+		{
+			"id": "breche_rouge",
+			"nom": "La Brèche Rouge",
+			"x": 22,
+			"y": 87,
+			"region": "vallée",
+			"role": "Mini-Final de l'Acte IV à Valcreux",
+			"details": "Faille majeure qui ravage Valcreux à la fin du chapitre 1.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": ""
+		}
+	],
+	"traits": [
+		{
+			"id": "route_valcreux_foret",
+			"genre": "route",
+			"mode": "cases",
+			"de": "valcreux",
+			"vers": "foret_valcreux",
+			"points": []
+		},
+		{
+			"id": "route_foret_terres",
+			"genre": "route",
+			"mode": "cases",
+			"de": "foret_valcreux",
+			"vers": "terres_basses",
+			"points": []
+		},
+		{
+			"id": "route_terres_crypte",
+			"genre": "route",
+			"mode": "cases",
+			"de": "terres_basses",
+			"vers": "crypte_racines",
+			"points": []
+		},
+		{
+			"id": "route_valcreux_vieille",
+			"genre": "route",
+			"mode": "cases",
+			"de": "valcreux",
+			"vers": "vieille_route",
+			"points": []
+		},
+		{
+			"id": "route_vieille_relais",
+			"genre": "route",
+			"mode": "cases",
+			"de": "vieille_route",
+			"vers": "relais_vieux_pont",
+			"points": []
+		},
+		{
+			"id": "route_relais_hautegarde",
+			"genre": "route",
+			"mode": "cases",
+			"de": "relais_vieux_pont",
+			"vers": "hautegarde",
+			"points": []
+		},
+		{
+			"id": "route_hautegarde_source",
+			"genre": "route",
+			"mode": "cases",
+			"de": "hautegarde",
+			"vers": "source_chaude_hauts",
+			"points": []
+		},
+		{
+			"id": "route_source_pierrelune",
+			"genre": "route",
+			"mode": "cases",
+			"de": "source_chaude_hauts",
+			"vers": "pierrelune",
+			"points": []
+		},
+		{
+			"id": "route_pierrelune_mine",
+			"genre": "route",
+			"mode": "cases",
+			"de": "pierrelune",
+			"vers": "mine_chantante",
+			"points": []
+		},
+		{
+			"id": "route_pierrelune_carriere",
+			"genre": "route",
+			"mode": "cases",
+			"de": "pierrelune",
+			"vers": "carriere_pierrelune",
+			"points": []
+		},
+		{
+			"id": "riviere_vieux_pont",
+			"genre": "riviere",
+			"mode": "libre",
+			"de": "",
+			"vers": "",
+			"points": [
+				[43, 18],
+				[45, 37],
+				[47, 56],
+				[49, 84],
+				[51, 95]
+			]
+		}
+	]
+}

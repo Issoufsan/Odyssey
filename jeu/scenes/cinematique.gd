@@ -158,6 +158,7 @@ func _preparer() -> void:
 	add_child(camera)
 	_point_vise = _centre_actuel()               # ... qui part de ce que l'écran montre déjà...
 	camera.position = _point_vise
+	camera.offset = CameraJeu.decalage_demi_pixel(camera)   # Aligne la vue sur un pixel entier si la taille est impaire.
 	camera.make_current()                        # ... et devient la caméra active.
 
 
@@ -241,8 +242,9 @@ func _centre_actuel() -> Vector2:
 
 # Le tremblement : la caméra (et le ciel) sautent de quelques pixels, de moins en moins fort.
 func _trembler(delta: float) -> void:
+	var decalage := CameraJeu.decalage_demi_pixel(camera)   # Demi-pixel de base si la vue est impaire.
 	if _secousse_reste <= 0.0:                   # Pas (ou plus) de tremblement : tout reste en place.
-		camera.offset = Vector2.ZERO
+		camera.offset = decalage
 		couche_effets.offset = Vector2.ZERO
 		return
 	_secousse_reste -= delta                     # Le temps passe...
@@ -252,7 +254,7 @@ func _trembler(delta: float) -> void:
 	_secousse_prochaine = 0.04
 	var force := roundf(_secousse_force * clampf(_secousse_reste / _secousse_duree, 0.0, 1.0) + 0.49)   # Elle diminue jusqu'à la fin.
 	var saut := Vector2(randf_range(-force, force), randf_range(-force, force)).round()   # Des pixels entiers.
-	camera.offset = saut                         # La carte saute...
+	camera.offset = decalage + saut              # La carte saute tout en gardant le demi-pixel d'alignement.
 	couche_effets.offset = saut                  # ... et le ciel aussi.
 
 

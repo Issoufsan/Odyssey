@@ -61,7 +61,9 @@ func _ready() -> void:
 			taille_texte = "normal"
 	elif DisplayServer.get_name() != "headless":             # Tout premier lancement (pas de réglages) :
 		var ecran := get_window().current_screen             #   l'écran du jeu,
-		plein_ecran = mieux_en_plein_ecran(get_window().content_scale_size, DisplayServer.screen_get_size(ecran), DisplayServer.screen_get_usable_rect(ecran).size)   # plein écran s'il donne une plus grande image.
+		var base: Vector2i = ZOOMS.get(zoom, ZOOMS["normal"])   #   la base logique du zoom courant,
+		plein_ecran = mieux_en_plein_ecran(base, DisplayServer.screen_get_size(ecran), DisplayServer.screen_get_usable_rect(ecran).size)   # plein écran s'il donne une plus grande image.
+	get_window().size_changed.connect(_sur_taille_fenetre_changee)   # Recalcule l'image si la fenêtre change de taille.
 	appliquer()
 
 
@@ -75,11 +77,51 @@ static func mode_plein_ecran_suivant(mode_tente: Window.Mode, mode_obtenu: Windo
 	return Window.MODE_WINDOWED                              # Sinon, dernier recours : fenêtre sans bordure.
 
 
+# Calcule le facteur entier d'agrandissement pour qu'aucune bande noire n'apparaisse.
+static func facteur_image(base: Vector2i, fenetre: Vector2i) -> int:
+	var ideal := minf(float(fenetre.x) / float(base.x), float(fenetre.y) / float(base.y))   # Facteur idéal en décimal.
+	var bas := maxi(1, int(floorf(ideal)))                   # Entier inférieur (au moins 1).
+	var haut := bas + 1                                      # Entier supérieur candidat.
+	var min_vue := Vector2(mini(base.x, 640), mini(base.y, 360)) * 0.94   # Place minimale voulue pour l'interface.
+	var vue_haut := Vector2(fenetre.x / haut, fenetre.y / haut)   # Vue réelle obtenue avec l'entier supérieur.
+	if ideal - float(bas) > 0.5 and vue_haut.x >= min_vue.x and vue_haut.y >= min_vue.y:   # Plus près du haut et assez de place :
+		return haut                                          #   on prend l'entier supérieur.
+	return bas                                               # Sinon on garde l'entier inférieur.
+
+
+# Calcule la taille d'image logique (content_scale_size) arrondie vers le bas pour remplir la fenêtre.
+static func taille_image(base: Vector2i, fenetre: Vector2i) -> Vector2i:
+	if fenetre.x < base.x or fenetre.y < base.y:             # Fenêtre plus petite que la base (ex. tests headless 64×64) :
+		return base                                          #   on garde la taille logique prévue pour ne pas écraser l'interface.
+	var facteur := facteur_image(base, fenetre)              # Facteur entier choisi pour cette fenêtre.
+	return Vector2i(maxi(1, fenetre.x / facteur), maxi(1, fenetre.y / facteur))   # Arrondi vers le bas (jamais 0).
+
+
+# Met à jour content_scale_size d'après la taille réelle de la fenêtre, sans rien faire si déjà bon.
+func _appliquer_taille_image(fenetre: Window, base: Vector2i) -> bool:
+	if fenetre.size.x <= 0 or fenetre.size.y <= 0:           # Fenêtre pas encore dimensionnée :
+		return false                                         #   on attend une taille valide.
+	var cible := taille_image(base, fenetre.size)            # Taille d'image adaptée à la fenêtre.
+	if fenetre.content_scale_size == cible:                  # Déjà la bonne valeur :
+		return false                                         #   ne rien faire (évite toute boucle).
+	fenetre.content_scale_size = cible                       # Applique la nouvelle taille d'image.
+	return true                                              # Indique que la valeur a changé.
+
+
+# Recalcule la taille d'image quand la fenêtre change de taille.
+func _sur_taille_fenetre_changee() -> void:
+	var fenetre := get_window()                              # La fenêtre principale du jeu.
+	var base: Vector2i = ZOOMS.get(zoom, ZOOMS["normal"])    # Base logique du zoom choisi.
+	if _appliquer_taille_image(fenetre, base):               # Met à jour seulement si la valeur change.
+		zoom_change.emit()                                   # Prévient la caméra et l'interface.
+
+
 # Applique les réglages à la fenêtre du jeu.
 func appliquer() -> void:
 	var fenetre := get_window()                              # La fenêtre principale du jeu.
-	fenetre.content_scale_size = ZOOMS.get(zoom, ZOOMS["normal"])   # Taille de l'image du jeu.
+	var base: Vector2i = ZOOMS.get(zoom, ZOOMS["normal"])    # Base logique du zoom choisi.
 	if not fenetre.is_node_ready():                          # Si la fenêtre n'est pas encore prête (ex. au démarrage) :
+		_appliquer_taille_image(fenetre, base)               #   met déjà une taille adaptée à la fenêtre actuelle.
 		appliquer.call_deferred()                            #   on reporte le changement de mode après l'ouverture.
 		zoom_change.emit()                                   #   On prévient déjà pour la taille d'image.
 		return                                               #   On attend l'appel différé.
@@ -98,6 +140,7 @@ func appliquer() -> void:
 			fenetre.size = DisplayServer.screen_get_size(fenetre.current_screen)   #   étendue à tout l'écran.
 	else:                                                    # En mode fenêtré :
 		ajuster_fenetre()                                    #   la plus grande taille nette qui tient dans l'écran.
+	_appliquer_taille_image(fenetre, base)                   # Calcule content_scale_size APRÈS le changement de mode.
 	print("Écran : serveur=%s, demandé=%s, obtenu=%s, sans_bordure=%s" % [DisplayServer.get_name(), mode_demande, fenetre.mode, fenetre.borderless])   # Trace pour le débogage.
 	zoom_change.emit()                                       # On prévient ceux que ça intéresse.
 
@@ -113,7 +156,8 @@ func ajuster_fenetre() -> void:
 	if DisplayServer.get_name() == "headless" or get_window().mode != Window.MODE_WINDOWED:   # Tests, plein écran ou agrandie : rien.
 		return
 	var ecran := DisplayServer.screen_get_usable_rect(get_window().current_screen)   # La place libre de l'écran (sans la barre des tâches).
-	var taille := taille_fenetre_ideale(get_window().content_scale_size, ecran.size)   # La meilleure taille.
+	var base: Vector2i = ZOOMS.get(zoom, ZOOMS["normal"])    # Base logique du zoom choisi (et non content_scale_size).
+	var taille := taille_fenetre_ideale(base, ecran.size)    # La meilleure taille.
 	if get_window().size == taille:                          # Déjà la bonne : on ne touche à rien.
 		return
 	get_window().size = taille                               # Nouvelle taille,

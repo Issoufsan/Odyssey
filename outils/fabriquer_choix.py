@@ -2574,8 +2574,14 @@ def fabriquer() -> None:
     # L'accueil : ce qui attend ton choix, puis les derniers choix.
     ligne = lambda p: (f'<a class="ligne-page{" a-choisir" if p.get("choisir") else ""}" href="#{p["id"]}"><strong>{e(p["nom"])}</strong><span>'
                        + (", ".join(e(x["lettre"] + " " + x["titre"].lower()) for x in p["choisir"]) if p.get("choisir") else "✓ déjà choisi") + "</span></a>")
-    attente = "".join(ligne(p) for _, l in groupes for p in l if p.get("choisir") and p["id"] != "plus_tard")
+    attente_themes = ""
+    for n, l in groupes:
+        l_choisir = [p for p in l if p.get("choisir") and p["id"] != "plus_tard"]
+        if l_choisir:
+            attente_themes += (f'<details class="prop theme-pages"><summary><span class="titre-prop">{n}</span><span class="pastille">{len(l_choisir)} à choisir</span></summary>'
+                               f'<div class="corps-prop">{"".join(ligne(p) for p in l_choisir)}</div></details>')
     nb = sum(1 for p in liste if p.get("choisir") and p["id"] != "plus_tard")
+    attente = (f'<button type="button" class="opt tout-section" style="margin:0 0 16px">Tout ouvrir</button><div class="attente-themes">{attente_themes}</div>' if attente_themes else "")
     if EN_PREPARATION:                                                   # Ce qui arrive bientôt, sous ce qui est à choisir.
         attente += ('<div class="vide"><strong>' + ("Bientôt ici" if nb else "Rien à choisir pour l'instant") + '</strong><p>Maquettes en préparation : '
                     + e(" · ".join(EN_PREPARATION)) + '</p></div>')
@@ -2583,10 +2589,11 @@ def fabriquer() -> None:
                      f'<div class="corps-prop">{"".join(ligne(p) for p in l)}</div></details>' for n, l in groupes)
     tous = sorted((c for _, l in CHOIX_PASSES for c in l), key=lambda c: c[1].split("/")[::-1], reverse=True)   # Les plus récents d'abord (mois, puis jour).
     recents = "".join(f'<li><b>{e(n)}</b> <span class="date">✓ {d}</span><br>{e(q)}</li>' for n, d, q, _ in tous[:3])
-    corps = (f'<section class="vue" id="v-accueil"><h2>À choisir maintenant ({nb})</h2><div class="cartes lignes-pages">{attente}</div>'
+    corps = (f'<section class="vue" id="v-accueil"><h2>À choisir maintenant ({nb})</h2>{attente}'
              f'<h2>Toutes les pages, par thème</h2><button type="button" class="opt tout-props">Tout ouvrir</button>{themes}'
              f'<h2>Choisi récemment</h2><ul class="liste">{recents}</ul>'
-             '<h2>Comment répondre</h2><p class="grand">Sur chaque page, en bas : « Ta réponse ». Choisis une lettre (ou « Mélange / autre »), écris ta remarque si tu veux, puis « Envoyer à Claude ». Claude lit tes réponses au début de chaque étape ; pas besoin de les redire dans le chat.</p></section>')
+             '<h2>Comment répondre</h2><p class="grand">Sur chaque page, en bas : « Ta réponse ». Choisis une lettre (ou « Mélange / autre »), écris ta remarque si tu veux, puis « Envoyer à Claude ». Claude lit tes réponses au début de chaque étape ; pas besoin de les redire dans le chat.</p></section>'
+             '<script>document.querySelectorAll(".tout-section").forEach(b=>b.addEventListener("click",()=>{const o=b.textContent==="Tout ouvrir";b.nextElementSibling.querySelectorAll("details.prop").forEach(d=>{d.open=o;});b.textContent=o?"Tout fermer":"Tout ouvrir";}));</script>')
     for p in liste:
         contenu = f'<p class="grand">{e(p.get("intro", ""))}</p>' if p.get("intro") else ""
         if p.get("choisir") or p.get("faits"):                                       # Un bouton pour tout déplier d'un coup.

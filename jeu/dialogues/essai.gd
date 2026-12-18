@@ -1,4 +1,4 @@
-# essai.gd : les dialogues du BAC À SABLE DES DIALOGUES (jeu/essai/bac_a_sable_dialogues.gd).
+# essai.gd : des dialogues d'essai pour les tests (test_dialogues ; leur bac à sable est effacé depuis le 18/12).
 # Le format est expliqué en tête de jeu/dialogues/valcreux.gd. Trois personnages de démonstration :
 #   - Pell le bavard : un VRAI CHOIX (3 réponses), qui fait monter ou baisser l'affinité (♥ ou 💢) ;
 #   - Dame Horace : des répliques qui changent selon le MOMENT de la journée et la PLUIE (² puis essai 1/2) ;

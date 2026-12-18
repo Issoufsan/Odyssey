@@ -1,25 +1,48 @@
-# test_horaires.gd : les villageois avec un emploi du temps (horaire.gd + pnj.gd),
-# essayés dans le bac à sable des horaires (bac_a_sable_horaires.tscn : F2 puis le chemin du nord du village d'essai).
+# test_horaires.gd : les villageois avec un emploi du temps (horaire.gd + pnj.gd).
 # On vérifie : la bonne étape selon l'heure, le chemin qui contourne les obstacles, le PNJ qui arrive
 # au bon lieu à la bonne heure, qui rentre chez lui le soir, qui est absent (et dort) la nuit,
 # qui ressort le matin, et qu'un PNJ SANS horaire se comporte comme avant.
 
 extends TestBase
 
-const BAC := "res://jeu/essai/bac_a_sable_horaires.tscn"
-const SCRIPT_BAC := preload("res://jeu/essai/bac_a_sable_horaires.gd")
+const ETAL_ODILE := Vector2i(14, 10)        # L'étal d'Odile sur la place.
+const CHAMP_BRAM := Vector2i(18, 12)        # Le champ de Bram.
 const IMAGE := 1.0 / 60.0                  # La durée d'une image (60 images par seconde).
 
 var _sauve := []                           # L'heure d'avant le test (rendue à la fin).
 
 
-# Charge le bac à sable à une heure donnée (le temps est arrêté : c'est le test qui le fait avancer).
+# Fabrique une petite zone d'essai avec 3 maisons et 4 villageois à l'heure donnée.
 func _bac(heure: float) -> Zone:
 	_sauve = [Horloge.heure, Horloge.jour, Horloge.en_pause]
 	Horloge.en_pause = true
 	Horloge.regler(heure)
-	var zone: Zone = load(BAC).instantiate()
-	lanceur.add_child(zone)
+	var zone := creer_zone(24, 20)
+	for info in [["Boulangerie", 2], ["MaisonBram", 9], ["MaisonMira", 16]]:
+		var m := Maison.new()
+		m.name = info[0]
+		m.largeur = 5
+		m.porte_colonne = 2
+		m.position = Vector2(info[1], 7) * Personnage.TAILLE_CASE
+		zone.add_child(m)
+	var odile := Pnj.new()
+	odile.name = "Odile"
+	odile.nom_affiche = "Odile"
+	odile.horaire = [[6.0, ETAL_ODILE, "aller"], [19.0, "Boulangerie", "dormir"]]
+	ajouter(zone, odile, ETAL_ODILE)
+	var bram := Pnj.new()
+	bram.name = "Bram"
+	bram.nom_affiche = "Bram"
+	bram.horaire = [[6.0, Vector2i(10, 12), "flaner"], [9.0, CHAMP_BRAM, "aller"], [19.5, "MaisonBram", "dormir"]]
+	ajouter(zone, bram, CHAMP_BRAM)
+	var mira := Pnj.new()
+	mira.name = "Mira"
+	mira.nom_affiche = "Mira"
+	mira.horaire = [[7.0, Vector2i(12, 12), "flaner"], [19.5, "MaisonMira", "entrer"], [22.0, "MaisonMira", "dormir"]]
+	ajouter(zone, mira, Vector2i(12, 12))
+	var promeneur := Pnj.new()
+	promeneur.name = "Promeneur"
+	ajouter(zone, promeneur, Vector2i(6, 17))
 	for p in _villageois(zone):            # Les PNJ ne bougent que quand le test le décide.
 		p.set_process(false)
 		p.apparence.set_process(false)
@@ -105,14 +128,14 @@ func test_arrive_au_bon_lieu_a_la_bonne_heure() -> void:
 	var bram: Pnj = zone.get_node("Bram")
 	verifier(odile.dedans != null and not odile.visible, "À 5 h, Odile devrait être dans la boulangerie")
 	Horloge.regler(6.0)
-	var arrivee := _simuler_jusqu_a(zone, func(): return odile.visible and odile.case == SCRIPT_BAC.ETAL_ODILE and not odile.en_mouvement)
+	var arrivee := _simuler_jusqu_a(zone, func(): return odile.visible and odile.case == ETAL_ODILE and not odile.en_mouvement)
 	verifier(arrivee, "À 6 h, Odile n'arrive pas à son étal (elle est en %s)" % odile.case)
 	verifier(odile.visible and odile.dedans == null, "Odile devrait être sortie, visible")
 	_verifier_places(zone, "6 h")
 	Horloge.regler(9.0)
-	arrivee = _simuler_jusqu_a(zone, func(): return bram.visible and bram.case == SCRIPT_BAC.CHAMP_BRAM and not bram.en_mouvement)
+	arrivee = _simuler_jusqu_a(zone, func(): return bram.visible and bram.case == CHAMP_BRAM and not bram.en_mouvement)
 	verifier(arrivee, "À 9 h, Bram n'arrive pas au champ (il est en %s)" % bram.case)
-	egal(odile.case, SCRIPT_BAC.ETAL_ODILE, "À 9 h, Odile devrait être restée à son étal")
+	egal(odile.case, ETAL_ODILE, "À 9 h, Odile devrait être restée à son étal")
 	_verifier_places(zone, "9 h")
 	_remettre_horloge()
 

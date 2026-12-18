@@ -4,15 +4,48 @@ extends TestBase
 
 
 func test_zooms() -> void:
-	var ancien := Reglages.zoom
-	for z in Reglages.ZOOMS:
-		Reglages.zoom = z
-		Reglages.appliquer()
-		egal(arbre().root.content_scale_size, Reglages.ZOOMS[z], "Zoom « %s » mal appliqué" % z)
-		var e := Reglages.echelle()
+	var ancien := Reglages.zoom                                     # Sauvegarde du zoom courant.
+	var fenetre := arbre().root.size                                # Taille réelle de la fenêtre de test.
+	for z in Reglages.ZOOMS:                                        # Teste chacun des 3 zooms.
+		Reglages.zoom = z                                           # Sélectionne le zoom.
+		Reglages.appliquer()                                        # Applique le réglage.
+		var attendu: Vector2i = Reglages.taille_image(Reglages.ZOOMS[z], fenetre)   # Taille d'image attendue pour cette fenêtre.
+		egal(arbre().root.content_scale_size, attendu, "Zoom « %s » mal appliqué" % z)
+		var e := Reglages.echelle()                                 # Facteur entier calculé.
 		verifier(e >= 1.0 and e == floorf(e), "Échelle %s pas un entier ≥ 1 (zoom %s)" % [e, z])
-	Reglages.zoom = ancien
-	Reglages.appliquer()
+	Reglages.zoom = ancien                                          # Restaure le zoom d'origine.
+	Reglages.appliquer()                                            # Réapplique le réglage d'origine.
+
+
+# Vérifie sur 9 écrans courants et les 3 zooms qu'il n'y a aucune bande noire (moins de `facteur` px de reste)
+# et que la vue garde au moins 94 % de la base (plafonnée à 640 × 360 pour l'interface).
+func test_taille_image_sans_bandes_noires() -> void:
+	var ecrans := [                                                 # Les 9 résolutions d'écran à couvrir.
+		Vector2i(2560, 1600), Vector2i(2560, 1440), Vector2i(1920, 1080),
+		Vector2i(1920, 1200), Vector2i(1680, 1050), Vector2i(1600, 900),
+		Vector2i(1366, 768), Vector2i(1280, 720), Vector2i(3840, 2160),
+	]
+	for ecran in ecrans:                                            # Pour chaque résolution :
+		for z in Reglages.ZOOMS:                                    #   pour chacun des 3 zooms :
+			var base: Vector2i = Reglages.ZOOMS[z]                  #     base du zoom.
+			var f: int = Reglages.facteur_image(base, ecran)        #     facteur entier choisi.
+			var img: Vector2i = Reglages.taille_image(base, ecran)  #     taille d'image calculée.
+			var reste_x: int = ecran.x - img.x * f                  #     pixels non couverts en largeur.
+			var reste_y: int = ecran.y - img.y * f                  #     pixels non couverts en hauteur.
+			verifier(reste_x >= 0 and reste_x < f, "Reste X=%d >= facteur %d (%s, %s)" % [reste_x, f, z, str(ecran)])
+			verifier(reste_y >= 0 and reste_y < f, "Reste Y=%d >= facteur %d (%s, %s)" % [reste_y, f, z, str(ecran)])
+			var min_vue := Vector2(mini(base.x, 640), mini(base.y, 360)) * 0.94   # Minimum de vue pour l'interface.
+			verifier(float(img.x) >= min_vue.x and float(img.y) >= min_vue.y, "Vue %s trop petite pour %s en %s (min %s)" % [str(img), z, str(ecran), str(min_vue)])
+	egal(Reglages.taille_image(Reglages.ZOOMS["proche"], Vector2i(2560, 1600)), Vector2i(512, 320), "2560x1600 proche")   # Référence 2560x1600 proche.
+	egal(Reglages.taille_image(Reglages.ZOOMS["normal"], Vector2i(2560, 1600)), Vector2i(640, 400), "2560x1600 normal")   # Référence 2560x1600 normal.
+	egal(Reglages.taille_image(Reglages.ZOOMS["large"], Vector2i(2560, 1600)), Vector2i(853, 533), "2560x1600 large")   # Référence 2560x1600 large.
+	egal(Reglages.taille_image(Reglages.ZOOMS["proche"], Vector2i(1920, 1080)), Vector2i(480, 270), "1920x1080 proche")   # Référence 1920x1080 proche.
+	egal(Reglages.taille_image(Reglages.ZOOMS["normal"], Vector2i(1920, 1080)), Vector2i(640, 360), "1920x1080 normal")   # Référence 1920x1080 normal.
+	egal(Reglages.taille_image(Reglages.ZOOMS["large"], Vector2i(1920, 1080)), Vector2i(960, 540), "1920x1080 large")   # Référence 1920x1080 large.
+	egal(Reglages.taille_image(Reglages.ZOOMS["proche"], Vector2i(1366, 768)), Vector2i(455, 256), "1366x768 proche")   # Référence 1366x768 proche.
+	egal(Reglages.taille_image(Reglages.ZOOMS["normal"], Vector2i(1366, 768)), Vector2i(683, 384), "1366x768 normal")   # Référence 1366x768 normal.
+	egal(Reglages.taille_image(Reglages.ZOOMS["large"], Vector2i(1366, 768)), Vector2i(1366, 768), "1366x768 large")   # Référence 1366x768 large (facteur 1).
+	egal(Reglages.taille_image(Reglages.ZOOMS["normal"], Vector2i(1280, 720)), Vector2i(640, 360), "1280x720 normal")   # Référence 1280x720 normal.
 
 
 func test_tailles_d_ecran_courantes() -> void:
@@ -89,3 +122,48 @@ func test_montrer_casque_reglage() -> void:
 	egal(bool(f.get_value("interface", "montrer_casque", avant)), not avant, "« Montrer le casque » n'est pas enregistré")
 	menu.free()
 	Reglages.changer_montrer_casque(avant)
+
+
+# Pas de bandes noires : project.godot doit étendre l'image pour remplir l'écran (aspect="expand").
+func test_aspect_etendu_dans_project() -> void:
+	var texte := FileAccess.get_file_as_string("res://project.godot")   # Lit le fichier de configuration du projet.
+	verifier(texte.contains('window/stretch/aspect="expand"'), "project.godot doit contenir aspect=\"expand\" pour éviter les bandes noires")
+	egal(ProjectSettings.get_setting("display/window/stretch/aspect"), "expand", "Le réglage stretch/aspect doit être expand")
+
+
+# La caméra recalcule ses bords quand la taille vue par la fenêtre change.
+func test_camera_recale_sur_taille_changee() -> void:
+	var camera := CameraJeu.new()                                       # Crée une caméra de jeu pour le test.
+	lanceur.add_child(camera)                                           # L'ajoute à la scène pour déclencher _ready().
+	verifier(camera.get_viewport().size_changed.is_connected(camera._sur_taille_changee), "La caméra doit écouter size_changed du viewport")
+	camera.free()                                                       # Nettoie la caméra de test.
+
+
+# Avec une vue paire ou impaire dans chaque sens, le coin haut-gauche de la vue reste sur un pixel entier.
+func test_camera_coin_haut_gauche_entier() -> void:
+	var sous_vue := SubViewport.new()                                   # Sous-viewport isolé pour imposer chaque taille de vue.
+	lanceur.add_child(sous_vue)                                         # Ajoute le sous-viewport à la scène de test.
+	var camera := CameraJeu.new()                                       # Crée une caméra de jeu pour le test.
+	camera.position = Vector2(500, 400)                                 # Place la caméra sur une position entière.
+	sous_vue.add_child(camera)                                          # Ajoute la caméra dans le sous-viewport.
+	camera.make_current()                                               # Rend la caméra active dans le sous-viewport.
+	var tailles := [                                                    # Teste les 4 combinaisons de parité (paire/impaire).
+		Vector2i(640, 400),                                             # Largeur paire, hauteur paire.
+		Vector2i(853, 400),                                             # Largeur impaire, hauteur paire.
+		Vector2i(640, 533),                                             # Largeur paire, hauteur impaire.
+		Vector2i(853, 533),                                             # Largeur impaire, hauteur impaire.
+	]
+	for t in tailles:                                                   # Pour chaque taille de vue :
+		sous_vue.size = t                                               # Impose exactement cette taille de vue.
+		for pos in [Vector2(500, 400), Vector2(10, 10), Vector2(1990, 1990)]:   # Teste au centre et collé aux bords.
+			camera.limit_left = 0                                       # Bord gauche entier.
+			camera.limit_top = 0                                        # Bord haut entier.
+			camera.limit_right = 2000                                   # Bord droit entier.
+			camera.limit_bottom = 2000                                  # Bord bas entier.
+			camera.position = pos                                       # Place la caméra sur cette position entière.
+			await arbre().process_frame                                 # Laisse le viewport et la caméra se mettre à jour.
+			var vue := camera.get_viewport_rect().size                  # Taille réelle de la vue en pixels du jeu.
+			var coin := camera.get_screen_center_position() - vue / 2.0 # Coin haut-gauche visible dans le monde.
+			verifier(is_equal_approx(coin.x, roundf(coin.x)), "Coin X=%s pas entier pour vue %s pos %s" % [coin.x, str(t), str(pos)])
+			verifier(is_equal_approx(coin.y, roundf(coin.y)), "Coin Y=%s pas entier pour vue %s pos %s" % [coin.y, str(t), str(pos)])
+	sous_vue.free()                                                     # Nettoie le sous-viewport et sa caméra.

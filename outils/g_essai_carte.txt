@@ -1,0 +1,3 @@
+BUT : outils/essai_appliquer_carte.py échoue parce qu'il écrit en dur d'anciennes coordonnées de Valcreux (x 16, y 72) alors que carte.json a changé. Faire lire les valeurs « avant » (x, y, nom) et les traits existants dans la copie de carte.json au lieu de les écrire en dur, pour que l'essai marche même quand la carte change. Vérifie aussi que les id utilisés (clairiere_lucioles, route_valcreux_foret...) existent dans outils/odyssey_donnees/carte.json.
+FICHIER autorisé : outils/essai_appliquer_carte.py seulement. INTERDIT : python (refusé), git, affaiblir une vérification.
+FINI QUAND : plus aucune valeur de carte.json n'est en dur ; dis-le en 2 lignes.

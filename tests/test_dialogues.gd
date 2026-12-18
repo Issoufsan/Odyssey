@@ -6,7 +6,6 @@
 extends TestBase
 
 const HEROS := "res://assets/graphismes/lpc/personnages/hero1/standard"
-const BAC := "res://jeu/essai/bac_a_sable_dialogues.tscn"
 const LONGUE := "Voici une très longue réplique pour vérifier que la boîte de dialogue reste dans l'écran, même avec trois réponses en dessous et le texte en très grand : elle doit tout montrer sans rien couper, ni le nom, ni le texte, ni les choix."
 const TROIS := ["Je vous tiens compagnie, si vous voulez.", "Vous étiez quoi, vous, avant ?", "Vous êtes toujours aussi aimable ?"]
 
@@ -35,11 +34,16 @@ func _images(n := 3) -> void:
 		await arbre().process_frame
 
 
-# Le monde, dans le bac à sable des dialogues, le héros face à un personnage (en dessous de lui, regard vers le haut).
-func _monde(devant: Vector2i) -> Monde:
+# Le monde, dans une carte d'essai, le héros face à Pell (en dessous de lui, regard vers le haut).
+func _monde(_devant: Vector2i) -> Monde:
 	var monde := Monde.new()
 	lanceur.add_child(monde)
-	monde.demarrer(BAC, devant + Vector2i.DOWN, Vector2i.UP, HEROS)
+	monde.demarrer("res://jeu/essai/bac_a_sable_pousser.tscn", Vector2i(1, 11), Vector2i.UP, HEROS)
+	var pell := Pnj.new()
+	pell.name = "Pell"
+	pell.nom_affiche = "Pell"
+	pell.se_promene = false
+	ajouter(monde.zone, pell, Vector2i(1, 10))
 	await arbre().process_frame
 	return monde
 
@@ -456,18 +460,3 @@ func test_valcreux_et_quete_de_lena() -> void:
 	z.free()
 	_finir()
 
-
-# Après « recommencer » dans le bac à sable des dialogues, Amitie.lieux n'a plus Pell, Dame Horace ni Nella.
-func test_bac_recommencer_efface_lieux() -> void:
-	_remettre()                                                # Remet l'état de départ propre.
-	var bac: Node = load(BAC).instantiate()                    # Charge le bac à sable des dialogues.
-	lanceur.add_child(bac)                                     # L'ajoute à l'arbre de scène.
-	for nom in ["Pell", "Dame Horace", "Nella"]:               # Enregistre un lieu de rencontre pour chacun.
-		Amitie.rencontrer(nom, "Bac à sable")
-		verifier(Amitie.lieux.has(nom), "%s a un lieu avant recommencer" % nom)
-	var msg: String = bac.essai(4)                             # Lance « essai 4 » (tout recommencer).
-	verifier("Inconnu" in msg, "Le message indique le retour à « Inconnu » : " + msg)
-	for nom in ["Pell", "Dame Horace", "Nella"]:               # Vérifie que les trois lieux ont été effacés.
-		verifier(not Amitie.lieux.has(nom), "%s n'a plus de lieu après recommencer" % nom)
-	bac.free()                                                 # Libère le bac à sable.
-	_finir()

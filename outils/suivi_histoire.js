@@ -10,6 +10,14 @@
 		annexe: { nom: "Annexe", phrase: "un petit moment ou une petite mission facile", couleur: "#6dd472", fond: "rgba(109, 212, 114, 0.14)" } // Annexe : vert, petit point.
 	}; // Fin des sortes.
 
+	const OBJECTIFS_ACTES = { // Tableau des objectifs du chapitre 1 par acte.
+		prologue: { principales: 8, secondairesMin: 0 }, // Prologue : 8 principales, sans secondaires.
+		acte1: { principales: 5, secondairesMin: 3 }, // Acte I : 5 principales, au moins 3 secondaires.
+		acte2: { principales: 5, secondairesMin: 3 }, // Acte II : 5 principales, au moins 3 secondaires.
+		acte3: { principales: 5, secondairesMin: 3 }, // Acte III : 5 principales, au moins 3 secondaires.
+		acte4: { principales: 5, secondairesMin: 3 } // Acte IV : 5 principales, au moins 3 secondaires.
+	}; // Fin des objectifs par acte.
+
 	const CHAMPS_TEXTE = ["titre", "type", "acte", "lieu", "resume", "texte", "jeu", "recompense"]; // Champs scalaires texte à comparer.
 	const CHAMPS_LISTE = ["personnages", "ennemis", "apres", "choix"]; // Champs tableaux à comparer.
 
@@ -100,6 +108,65 @@
 			return (a.ordre || 0) - (b.ordre || 0); // Puis par numéro d'ordre.
 		}); // Fin du tri.
 	} // Fin missionsTriees.
+
+	function compterActe(missions) { // Compte séparément les 5 catégories d'une liste de missions.
+		const comptes = { principales: 0, secondaires: 0, petitesMissions: 0, details: 0, reves: 0 }; // Compteurs initialisés à zéro.
+		missions.forEach(function (m) { // Parcourt chaque entrée de la liste.
+			if (m.type === "principale") { // Cas d'une mission principale.
+				comptes.principales += 1; // Incrémente les principales.
+			} else if (m.type === "secondaire") { // Cas d'une mission secondaire.
+				comptes.secondaires += 1; // Incrémente les secondaires.
+			} else if (m.type === "annexe") { // Cas d'une annexe (petite mission, détail ou rêve).
+				if (m.genre === "détail") { // Genre détail.
+					comptes.details += 1; // Incrémente les détails.
+				} else if (m.genre === "rêve") { // Genre rêve.
+					comptes.reves += 1; // Incrémente les rêves.
+				} else { // Genre mission (ou vide par défaut).
+					comptes.petitesMissions += 1; // Incrémente les petites missions.
+				} // Fin tri par genre.
+			} // Fin tri par type.
+		}); // Fin boucle missions.
+		return comptes; // Renvoie les 5 compteurs.
+	} // Fin compterActe.
+
+	function classeCompteur(valeur, objectif) { // Choisit la classe couleur (vert atteint, orange manquant).
+		return valeur >= objectif ? "rh-compteur-ok" : "rh-compteur-manque"; // Vert si objectif atteint, orange sinon.
+	} // Fin classeCompteur.
+
+	function rendreCompteursActe(cleActe, missionsActe) { // Construit les compteurs HTML d'un acte.
+		const c = compterActe(missionsActe); // Calcule les 5 compteurs depuis les données.
+		const obj = OBJECTIFS_ACTES[cleActe] || null; // Cherche l'objectif de cet acte (null pour Après).
+		const morceaux = []; // Liste des pastilles de compteurs.
+		if (obj) { // Acte du chapitre 1 avec objectifs.
+			morceaux.push('<span class="rh-compteur ' + classeCompteur(c.principales, obj.principales) + '">Principales ' + c.principales + ' / ' + obj.principales + '</span>'); // Compteur des principales avec objectif.
+			if (obj.secondairesMin > 0) { // Actes avec objectif de secondaires (Acte I à IV).
+				morceaux.push('<span class="rh-compteur ' + classeCompteur(c.secondaires, obj.secondairesMin) + '">Secondaires ' + c.secondaires + ' (' + obj.secondairesMin + ' au moins)</span>'); // Compteur des secondaires avec minimum.
+			} else if (c.secondaires > 0) { // Prologue : signale en orange si une secondaire s'y glisse.
+				morceaux.push('<span class="rh-compteur rh-compteur-manque">Secondaires ' + c.secondaires + ' (0 voulue)</span>'); // Alerte orange si secondaire au prologue.
+			} // Fin test secondaires.
+		} else { // Acte sans objectif (ex. Après le chapitre 1).
+			morceaux.push('<span class="rh-compteur rh-compteur-neutre">Principales ' + c.principales + '</span>'); // Principales sans objectif.
+			morceaux.push('<span class="rh-compteur rh-compteur-neutre">Secondaires ' + c.secondaires + '</span>'); // Secondaires sans objectif.
+		} // Fin test objectif.
+		morceaux.push('<span class="rh-compteur rh-compteur-neutre">Petites missions ' + c.petitesMissions + '</span>'); // Compteur des petites missions.
+		morceaux.push('<span class="rh-compteur rh-compteur-neutre">Détails ' + c.details + '</span>'); // Compteur des détails.
+		morceaux.push('<span class="rh-compteur rh-compteur-neutre">Rêves ' + c.reves + '</span>'); // Compteur des rêves.
+		return '<span class="rh-acte-compteurs">' + morceaux.join('<span class="rh-compteur-sep" aria-hidden="true">·</span>') + '</span>'; // Assemble avec des points séparateurs.
+	} // Fin rendreCompteursActe.
+
+	function rendreCompteurChapitre(etat) { // Construit le compteur global des principales du chapitre 1.
+		let faites = 0; // Nombre de principales dans les actes du chapitre 1.
+		let objectif = 0; // Total des principales attendues au chapitre 1.
+		Object.keys(OBJECTIFS_ACTES).forEach(function (cleActe) { // Parcourt les actes ayant un objectif.
+			objectif += OBJECTIFS_ACTES[cleActe].principales; // Additionne les objectifs de principales.
+		}); // Fin somme objectifs.
+		etat.missions.forEach(function (m) { // Parcourt toutes les missions actuelles.
+			if (m.type === "principale" && Object.prototype.hasOwnProperty.call(OBJECTIFS_ACTES, m.acte)) { // Compte les principales du chapitre 1.
+				faites += 1; // Incrémente le total du chapitre.
+			} // Fin filtre chapitre 1.
+		}); // Fin boucle missions.
+		return '<span class="rh-compteur rh-compteur-chapitre ' + classeCompteur(faites, objectif) + '">Principales ' + faites + ' / ' + objectif + '</span>'; // Renvoie le compteur du chapitre.
+	} // Fin rendreCompteurChapitre.
 
 	function creeBoucle(etat, cleMission, cleCible) { // Vérifie si mettre cleMission après cleCible crée une boucle.
 		if (!cleCible) return false; // Aucune cible ne crée jamais de boucle.
@@ -396,7 +463,7 @@
 
 	function rendreBarreAjout(etat) { // Construit la barre d'action et le tiroir « Ajouter une mission ».
 		let html = '<div class="rh-barre-outils">' + // Barre du haut.
-			'<div style="font-weight:700;font-size:16px">' + etat.missions.length + ' missions</div>' + // Compteur simple.
+			'<div class="rh-chapitre-resume">' + rendreCompteurChapitre(etat) + '</div>' + // Compteur global du chapitre 1.
 			'<button type="button" class="at-btn at-btn-or rh-btn-ouvrir-ajout">' + (etat.ajoutOuvert ? 'Fermer' : '+ Ajouter une mission') + '</button>' + // Gros bouton d'ouverture.
 			'</div>'; // Fin barre du haut.
 		if (etat.ajoutOuvert) { // Si le tiroir d'ajout est ouvert.
@@ -677,8 +744,8 @@
 			const ouvert = !!etat.actesOuverts[acte.cle]; // État ouvert/replié.
 			return '<div class="rh-acte-boite">' + // Boîte d'acte.
 				'<button type="button" class="rh-acte-btn" data-acte="' + echapper(acte.cle) + '">' + // Bouton d'en-tête.
-				'<span>' + (ouvert ? '▼ ' : '▶ ') + echapper(acte.nom) + '</span>' + // Flèche et titre.
-				'<span class="at-doux" style="font-size:15px">' + missionsActe.length + '</span>' + // Compteur de missions.
+				'<span class="rh-acte-titre">' + (ouvert ? '▼ ' : '▶ ') + echapper(acte.nom) + '</span>' + // Flèche et titre.
+				rendreCompteursActe(acte.cle, missionsActe) + // Compteurs détaillés de l'acte.
 				'</button>' + // Fin bouton acte.
 				(ouvert ? '<div class="rh-acte-corps">' + (missionsActe.length ? dessinerSvgActe(etat, acte, missionsActe) : '<div class="at-doux">Aucune mission dans cet acte.</div>') + '</div>' : '') + // SVG si ouvert.
 				'</div>'; // Fin boîte d'acte.

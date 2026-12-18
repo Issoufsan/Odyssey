@@ -9,8 +9,6 @@
 #  ================================+=========== → Est : Bac à sable (arène · sac · animaux)
 #  ← Ouest-sud-ouest : Pousser       (panneau de direction, juke-box)
 #            ↓ Sud-ouest : Combat              ↓ Sud-est : Boutique
-# Retirés du village le 08/12 (rapport : trop chargé ; finis et dans le vrai jeu) : horaires, scènes, émotes,
-# météo, sauvegarde, dialogues. Leur bac à sable existe toujours : touches F5, F6, F8, F9, F10 ou terminal « aller ».
 # Chaque bac à sable a une sortie à GAUCHE (bord ouest) qui ramène ici.
 
 class_name VillageEssai
@@ -26,13 +24,7 @@ const DEPART_REGARD := Vector2i.UP                                 # (on regarde
 
 # Les bacs à sable et leurs sorties : [nom du nœud, cases de la sortie, carte, case d'arrivée là-bas, nom affiché].
 const BAC := "res://jeu/essai/bac_a_sable.tscn"                    # Le grand bac à sable (arène, sac, animaux, ombres...).
-const HORAIRES := "res://jeu/essai/bac_a_sable_horaires.tscn"      # Le bac à sable des horaires.
-const SCENES := "res://jeu/essai/bac_a_sable_scenes.tscn"          # Le bac à sable des scènes animées.
 const NOM_BAC := "Bac à sable (arène · sac · animaux)"               # Les noms affichés (bandeau, panneaux).
-const NOM_HORAIRES := "Horaires des villageois"
-const NOM_SCENES := "Scènes animées"
-const EMOTES := "res://jeu/essai/bac_a_sable_emotes.tscn"          # Le bac à sable des émotes et des marqueurs de quête.
-const NOM_EMOTES := "Émotes et marqueurs"
 const SORTIES := [
 	["VersBacASable", Rect2i(29, 9, 1, 3), BAC, Vector2i(1, 10), NOM_BAC],              # À droite (est).
 	["VersBoutique", Rect2i(24, 19, 3, 1), BOUTIQUE, Vector2i(1, 11), NOM_BOUTIQUE],   # En bas à droite (sud-est).
@@ -53,23 +45,11 @@ const RETOUR_POUSSER := Vector2i(1, 15)                            # Depuis « p
 const COMBAT := "res://jeu/essai/bac_a_sable_combat.tscn"          # Le bac à sable du combat complet (monstres, herbes, niveaux).
 const NOM_COMBAT := "Combat et monstres"
 const RETOUR_COMBAT := Vector2i(8, 18)                             # Depuis le combat : en bas à gauche, juste au-dessus de la sortie.
-const DIALOGUES := "res://jeu/essai/bac_a_sable_dialogues.tscn"    # Le bac à sable des dialogues à choix et des affinités.
-const NOM_DIALOGUES := "Dialogues et affinités"
-const RETOUR_DIALOGUES := Vector2i(5, 1)                           # Depuis les dialogues : en haut à gauche.
-const SAUVEGARDE := "res://jeu/essai/bac_a_sable_sauvegarde.tscn"  # Le bac à sable de la sauvegarde (autel, coffre, crypte « donjon »).
-const NOM_SAUVEGARDE := "Sauvegarde et autels"
-const RETOUR_SAUVEGARDE := Vector2i(20, 18)                        # Depuis la sauvegarde : en bas, juste au-dessus de la sortie.
 const BOUTIQUE := "res://jeu/essai/bac_a_sable_boutique.tscn"      # Le bac à sable de la boutique et du journal de quêtes.
 const NOM_BOUTIQUE := "Boutique et journal"
 const RETOUR_BOUTIQUE := Vector2i(25, 18)                          # Depuis la boutique : en bas à droite.
-const METEO := "res://jeu/essai/bac_a_sable_meteo.tscn"            # Le bac à sable de la météo et des saisons.
-const NOM_METEO := "Météo et saisons"
-const RETOUR_METEO := Vector2i(27, 1)                              # Depuis la météo : en haut à droite.
 # Où l'on revient dans le village, en venant de chaque bac à sable (juste à côté de la sortie, jamais dessus).
 const RETOUR_BAC := Vector2i(28, 10)                               # Depuis le bac à sable : bord droit.
-const RETOUR_HORAIRES := Vector2i(15, 1)                           # Depuis les horaires : en haut.
-const RETOUR_SCENES := Vector2i(15, 18)                            # Depuis les scènes : en bas.
-const RETOUR_EMOTES := Vector2i(1, 10)                             # Depuis les émotes : bord gauche.
 
 # Le « lieu » de l'ouest (ce n'est pas une sortie : il agit sur place). La taille du texte : Échap > Réglages (panneau retiré le 08/12).
 const ATELIER_X := 3                                               # La maison de l'atelier : sa colonne de gauche...
@@ -85,12 +65,12 @@ const BACS_PAR_PAGE := 6                                           # Nombre de b
 const TOUCHES_F: Array[Dictionary] = [                             # Ordre et valeurs par défaut des touches F3 à F10.
 	{"cle": "F3", "code": KEY_F3, "chemin": "res://jeu/essai/bac_a_sable.tscn"},
 	{"cle": "F4", "code": KEY_F4, "chemin": "res://jeu/essai/bac_a_sable_combat.tscn"},
-	{"cle": "F5", "code": KEY_F5, "chemin": "res://jeu/essai/bac_a_sable_dialogues.tscn"},
-	{"cle": "F6", "code": KEY_F6, "chemin": "res://jeu/essai/bac_a_sable_meteo.tscn"},
+	{"cle": "F5", "code": KEY_F5, "chemin": "res://jeu/essai/bac_a_sable_faim.tscn"},
+	{"cle": "F6", "code": KEY_F6, "chemin": "res://jeu/essai/bac_a_sable_pousser.tscn"},
 	{"cle": "F7", "code": KEY_F7, "chemin": "res://jeu/essai/bac_a_sable_boutique.tscn"},
-	{"cle": "F8", "code": KEY_F8, "chemin": "res://jeu/essai/bac_a_sable_sauvegarde.tscn"},
-	{"cle": "F9", "code": KEY_F9, "chemin": "res://jeu/essai/bac_a_sable_horaires.tscn"},
-	{"cle": "F10", "code": KEY_F10, "chemin": "res://jeu/essai/bac_a_sable_scenes.tscn"},
+	{"cle": "F8", "code": KEY_F8, "chemin": "res://jeu/essai/bac_a_sable_compagnons.tscn"},
+	{"cle": "F9", "code": KEY_F9, "chemin": "res://jeu/essai/bac_a_sable_interieur.tscn"},
+	{"cle": "F10", "code": KEY_F10, "chemin": "res://jeu/essai/village_essai.tscn"},
 ]
 const APPARENCE_JIN := "res://assets/graphismes/lpc/personnages/pnj/jin/standard"     # Apparence choisie pour Jin (A).
 const APPARENCE_LYSA := "res://assets/graphismes/lpc/personnages/pnj/lysa/standard"   # Apparence choisie pour Lysa (C).
@@ -389,13 +369,7 @@ func texte_accueil() -> String:
 	var lignes: Array[String] = ["VILLAGE D'ESSAI : un chemin vers chaque essai."]   # Le titre.
 	var details := {                                    # Ce qu'on trouve dans chaque zone.
 		NOM_BAC: "combat, sac et coffres, ombres, pont",
-		NOM_HORAIRES: "leur journée (F12 = +2 h)",
-		NOM_SCENES: "touches 1 et 2",
-		NOM_EMOTES: "touches 1 à 9 et 0",
-		NOM_METEO: "touches 1 à 5 et 0, F12 = +2 h",
 		NOM_BOUTIQUE: "acheter, vendre ; J = journal",
-		NOM_SAUVEGARDE: "Échap = pause, autel, crypte",
-		NOM_DIALOGUES: "choix, affinités ; touches 1 à 5",
 		NOM_COMBAT: "monstres, herbes, niveaux ; C = stats",
 		NOM_POUSSER: "caisses, objets à porter, énigme ; R",
 		NOM_FAIM: "jauges de faim, manger du sac, nourrir Sept ; M",

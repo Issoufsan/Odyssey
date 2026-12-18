@@ -1,19 +1,17 @@
-# test_scenes.gd : les SCÈNES ANIMÉES (cinématiques, jeu/scenes/cinematique.gd),
-# essayées dans leur bac à sable (jeu/essai/bac_a_sable_scenes.tscn : F2 puis le chemin du sud du village d'essai).
+# test_scenes.gd : les SCÈNES ANIMÉES (cinématiques, jeu/scenes/cinematique.gd).
 # On vérifie : les étapes se jouent dans l'ordre, chacune attendue ; la scène finit et rend la main ;
 # le héros est bloqué pendant la scène ; "deplacer" arrive bien à destination ; après un fondu au noir,
-# l'image revient à la normale ; et les deux scènes du bac à sable (Ouverture, Rencontre) vont jusqu'au bout.
+# l'image revient à la normale.
 
 extends TestBase                                            # La base des tests (verifier, egal...).
 
-const BAC := "res://jeu/essai/bac_a_sable_scenes.tscn"                  # Le bac à sable des scènes.
 const HEROS := "res://assets/graphismes/lpc/personnages/hero1/standard"  # Le dessin du héros.
-const DEPART := Vector2i(13, 11)                                         # La case de départ du héros (l'ancienne case de F5).
+const DEPART := Vector2i(13, 11)                                         # La case de départ du héros.
 
 var _sauve := []                                   # L'horloge d'avant le test (rendue à la fin).
 
 
-# Crée le monde dans le bac à sable des scènes, l'heure arrêtée à midi.
+# Crée le monde dans une carte d'essai avec Mira et la météo, l'heure arrêtée à midi.
 # (On attend 2 images à la fin : la 1re image après un chargement a une durée énorme, qui finirait les minuteurs trop tôt.)
 func _monde() -> Monde:
 	_sauve = [Horloge.heure, Horloge.jour, Horloge.en_pause]   # On note l'horloge...
@@ -21,9 +19,21 @@ func _monde() -> Monde:
 	Horloge.regler(12.0)                           # ... à midi.
 	var monde := Monde.new()                       # Le monde...
 	lanceur.add_child(monde)                                # (ajouté au jeu)
-	monde.demarrer(BAC, DEPART, Vector2i.DOWN, HEROS)   # ... avec le héros dans le bac à sable.
-	var bram := monde.zone.get_node("Bram") as Pnj          # Bram, le promeneur...
-	bram.se_promene = false                        # Bram ne se promène pas pendant les tests (sinon il peut gêner).
+	var z := creer_zone(26, 20)
+	z.meteo = "village"
+	for enfant in z.get_children():
+		enfant.owner = z
+	var ps := PackedScene.new()
+	ps.pack(z)
+	z.free()
+	monde.demarrer(ps, DEPART, Vector2i.DOWN, HEROS)
+	var mira := Pnj.new()
+	mira.name = "Mira"
+	mira.nom_affiche = "Mira"
+	mira.se_promene = false
+	ajouter(monde.zone, mira, Vector2i(19, 9))
+	mira.set_process(true)
+	mira.apparence.set_process(true)
 	await arbre().process_frame
 	await arbre().process_frame
 	return monde
@@ -237,69 +247,6 @@ func test_effets_du_ciel() -> void:
 	await arbre().process_frame
 	verifier(numero_effets != 0 and instance_from_id(numero_effets) == null, "Le ciel de l'ouverture reste à l'écran après la scène")
 	_remettre()
-
-
-# La scène « Ouverture » du bac à sable va jusqu'au bout : nuit pendant, matin après, héros libre.
-func test_scene_ouverture_complete() -> void:
-	var monde: Monde = await _monde()
-	var bac := monde.zone                                   # Le bac à sable (il connaît les scènes).
-	var heures := []                               # L'heure à chaque étape.
-	Engine.time_scale = 6.0                        # (En accéléré : la vraie scène dure environ 30 secondes.)
-	bac.jouer(bac.scene_ouverture())                        # La vraie scène d'ouverture.
-	await arbre().process_frame
-	var c: Cinematique = bac.scene_en_cours                 # Son « metteur en scène ».
-	c.etape_commencee.connect(func(nom): heures.append([nom, Horloge.heure])) # (à chaque étape, on note l'heure du jeu)
-	var finie: bool = await _attendre_fin(monde, c, 15.0)
-	Engine.time_scale = 1.0                                 # Vitesse normale du jeu.
-	verifier(finie, "La scène d'ouverture ne finit pas")
-	verifier(heures.any(func(e): return e[0] == "sept_lumieres" and e[1] > 20.0), "Les sept lumières ne tombent pas de nuit")
-	verifier(heures.any(func(e): return e[0] == "texte_ecran"), "Pas de « Pardonnez-nous. »")
-	egal(Horloge.heure, 7.0, "Ce n'est pas le matin après l'ouverture")
-	verifier(not monde.heros_bloque(), "Le héros est bloqué après l'ouverture")
-	await arbre().process_frame
-	verifier(bac.scene_en_cours == null, "La scène d'ouverture n'est pas rangée")
-	_remettre()
-
-
-# La scène « Rencontre » : Mira vient à côté du héros, lui parle, puis retourne à sa place.
-func test_scene_rencontre_complete() -> void:
-	var monde: Monde = await _monde()
-	var bac := monde.zone                                   # Le bac à sable (il connaît les scènes).
-	var mira := bac.get_node("Mira") as Pnj
-	var cases := []                                # Les cases où passe Mira.
-	mira.pas_fini.connect(func(): cases.append(mira.case))  # (à chaque pas, on note sa case)
-	Engine.time_scale = 3.0
-	bac.jouer(bac.scene_rencontre())                        # La vraie scène de rencontre.
-	await arbre().process_frame
-	var c: Cinematique = bac.scene_en_cours                 # Son « metteur en scène ».
-	var a_cote := [false]                          # Était-elle à côté du héros quand elle parlait ?
-	c.etape_commencee.connect(func(nom): if nom == "dire": a_cote[0] = (mira.case - monde.heros.case).length_squared() == 1) # (quand elle parle : est-elle juste à côté ?)
-	var finie: bool = await _attendre_fin(monde, c, 15.0)
-	Engine.time_scale = 1.0                                 # Vitesse normale du jeu.
-	verifier(finie, "La scène de rencontre ne finit pas")
-	verifier(a_cote[0], "Mira n'était pas à côté du héros pour lui parler")
-	verifier(not cases.has(monde.heros.case), "Mira est passée sur la case du héros")
-	egal(mira.case, bac.PLACE_MIRA, "Mira n'est pas retournée à sa place")
-	egal(monde.heros.case, DEPART, "Le héros a bougé pendant la rencontre")
-	_remettre()
-
-
-# La case « à côté du héros » : jamais un chemin qui passe par la case du héros.
-func test_case_a_cote() -> void:
-	var script := load("res://jeu/essai/bac_a_sable_scenes.gd") # Le script du bac à sable.
-	egal(script.case_a_cote(Vector2i(10, 10), Vector2i(15, 5)), Vector2i(11, 10), "Mira en haut à droite : par la droite")
-	egal(script.case_a_cote(Vector2i(10, 10), Vector2i(3, 14)), Vector2i(9, 10), "Mira en bas à gauche : par la gauche")
-	egal(script.case_a_cote(Vector2i(10, 10), Vector2i(10, 4)), Vector2i(10, 9), "Même colonne, au-dessus : par le dessus")
-	egal(script.case_a_cote(Vector2i(10, 10), Vector2i(10, 15)), Vector2i(10, 11), "Même colonne, en dessous : par le dessous")
-	for depuis in [Vector2i(15, 5), Vector2i(3, 14), Vector2i(10, 4), Vector2i(10, 15), Vector2i(2, 10), Vector2i(18, 10)]:   # Jamais par la case du héros.
-		var but: Vector2i = script.case_a_cote(Vector2i(10, 10), depuis) # La case choisie...
-		var ici: Vector2i = depuis                          # ... et le chemin pour y aller :
-		while ici.x != but.x:                      # Le même chemin que la cinématique : d'abord en largeur...
-			ici.x += signi(but.x - ici.x)                   # un pas en largeur ;
-			verifier(ici != Vector2i(10, 10), "Le chemin depuis %s passe par la case du héros" % depuis)
-		while ici.y != but.y:                      # ... puis en hauteur.
-			ici.y += signi(but.y - ici.y)                   # un pas en hauteur ;
-			verifier(ici != Vector2i(10, 10), "Le chemin depuis %s passe par la case du héros" % depuis)
 
 
 # Un faux « Sons » pour vérifier les appels météo pendant une scène.

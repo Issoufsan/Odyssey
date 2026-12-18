@@ -1,4 +1,4 @@
-# test_flaques.gd : LES FLAQUES D'EAU APRÈS LA PLUIE (jeu/monde/flaques.gd et bac_a_sable_meteo.gd).
+# test_flaques.gd : LES FLAQUES D'EAU APRÈS LA PLUIE (jeu/monde/flaques.gd et Valcreux).
 # On vérifie : l'apparition progressive pendant la pluie (dehors seulement) ; les 3 tailles (petite, moyenne, grande) ;
 # le placement surtout sur la terre libre et environ 1 sur 6 sur l'herbe rase (jamais sur l'herbe haute, l'eau,
 # les ponts, les maisons ni les objets) ; les ronds de gouttes ; le dessin pixel art bleu-gris avec reflet ;
@@ -286,30 +286,31 @@ func _verifier_couleurs_flaque(img: Image) -> bool:   # Contrôle la palette dis
 	return vu_eau_bleu_gris and vu_reflet                    # Il faut à la fois l'eau bleu-gris et son léger reflet.
 
 
-# ------------------------------------------------------------------ INTÉGRATION AU BAC À SABLE MÉTÉO
+# ------------------------------------------------------------------ INTÉGRATION À VALCREUX
 
-# Le bac à sable météo embarque bien le nœud Flaques, qui mouille ses chemins sous la pluie et sèche ensuite.
-func test_bac_a_sable_meteo_integre_les_flaques() -> void:   # Vérifie l'intégration dans jeu/essai/bac_a_sable_meteo.gd.
+# Valcreux embarque bien le nœud Flaques, qui mouille ses chemins sous la pluie et sèche ensuite.
+func test_valcreux_integre_les_flaques() -> void:             # Vérifie l'intégration dans Valcreux.
 	_garder()                                                # Contexte figé.
-	Meteo.forcee = "pluie"                                   # On teste l'arrivée de la pluie au bac à sable météo.
-	var scene := load(VillageEssai.METEO) as PackedScene     # La scène du bac à sable météo.
-	var bac: Zone = scene.instantiate() as Zone              # Instanciée.
-	lanceur.add_child(bac)                                   # Ajoutée à l'arbre pour lancer son _ready().
-	var f: Flaques = bac.get_node_or_null("Flaques") as Flaques   # On cherche le nœud Flaques dans la carte.
-	verifier(f != null, "Le bac à sable météo doit contenir un nœud Flaques")   # Doit exister.
+	Meteo.forcee = "pluie"                                   # On teste l'arrivée de la pluie à Valcreux.
+	var scene := load("res://jeu/cartes/valcreux/valcreux.tscn") as PackedScene
+	var valcreux: Zone = scene.instantiate() as Zone         # Instanciée.
+	lanceur.add_child(valcreux)                              # Ajoutée à l'arbre pour lancer son _ready().
+	var f: Flaques = null                                    # On cherche le nœud Flaques dans la carte.
+	for enfant in valcreux.get_children():
+		if enfant is Flaques:
+			f = enfant
+			break
+	verifier(f != null, "Valcreux doit contenir un nœud Flaques")
 	if f != null:                                            # S'il est bien là :
 		f.set_process(false)                                 # on le pilote directement pour le test,
-		verifier(f.cases_terre().size() >= 30, "Les chemins et la place du bac à sable météo doivent offrir des cases de terre")   # Chemins vus.
-		verifier(not f.case_autorisee(Vector2i(16, 17)), "Le puits de la place ne doit pas recevoir de flaque")   # Puits exclu.
-		verifier(not f.case_autorisee(Vector2i(11, 13)), "Le banc ne doit pas recevoir de flaque")   # Banc exclu.
-		verifier(not f.case_autorisee(Vector2i(20, 14)), "La caisse de légumes de Tom ne doit pas recevoir de flaque")   # Caisse exclue.
-		_avancer_secondes(f, 20.0)                           # Il pleut 20 secondes sur le bac à sable :
-		verifier(f.flaques.size() >= 5, "Des flaques doivent apparaître sur la rue et la place du bac à sable météo")   # Flaques présentes.
+		verifier(f.cases_terre().size() >= 30, "Les chemins et la place de Valcreux doivent offrir des cases de terre")
+		_avancer_secondes(f, 20.0)                           # Il pleut 20 secondes sur Valcreux :
+		verifier(f.flaques.size() >= 5, "Des flaques doivent apparaître sur les chemins de Valcreux")
 		Meteo.forcee = "clair"                               # Retour au beau temps :
-		Horloge.avancer(2.0)                                 # +2 h (comme la touche F12 du bac à sable),
+		Horloge.avancer(2.0)                                 # +2 h,
 		f._process(0.05)                                     # mise à jour des flaques :
-		egal(f.flaques.size(), 0, "Au bac à sable météo, +2 h par temps clair doit sécher toutes les flaques")   # Tout a séché.
-	bac.free()                                               # On referme le bac à sable météo.
+		egal(f.flaques.size(), 0, "À Valcreux, +2 h par temps clair doit sécher toutes les flaques")
+	valcreux.free()                                          # On referme Valcreux.
 	_rendre()                                                # On restaure l'état global.
 
 

@@ -1,0 +1,10 @@
+BUT : dans le site Odyssey, « 📎 Citer » (cadres de demande et d'idée) doit aussi proposer les 3 sites et leurs pages, pas seulement les objectifs, versions, étapes, idées et bacs à sable (demande d'Issouf, 18/12).
+Où : outils/suivi_modele.html, tableau `references` (vers la ligne 543). Ajouter, EN HAUT de la liste :
+- « Site : Odyssey », « Site : Choix », « Site : Équipe » ;
+- « Page : Odyssey > <onglet> » pour chaque onglet et sous-onglet réel du site Odyssey (Carte compris) ;
+- « Page : Équipe > <onglet> » pour chaque onglet du site Équipe (voir outils/fabriquer_equipe.py et son modèle) ;
+- « Page : Choix > <titre> » pour chaque page du site des choix (voir outils/fabriquer_choix.py).
+Les noms viennent des données réelles : si besoin, outils/fabriquer_suivi.py les ajoute dans D (chercher d'abord qu'aucun nom D.xxx identique n'existe). Pas de liste recopiée à la main qui vieillirait, sauf pour les onglets si rien d'autre n'est possible. La barre de recherche existante de la liste doit continuer à marcher, et les étiquettes citées aussi.
+FICHIERS autorisés : outils/suivi_modele.html, outils/fabriquer_suivi.py.
+INTERDIT : python (refusé dans ton bac à sable : Claude lance l'essai et prend la photo) ; outils/suivi_carte.*, outils/appliquer_histoire.py, carte.json et tout le reste (d'autres tâches en cours) ; git ; confirm/alert/prompt. Commentaire en français sur chaque ligne de code.
+FINI QUAND : le code est écrit, et tu as dit en 4 lignes d'où vient chaque nom de page.

@@ -210,14 +210,14 @@ func test_cmd_aller() -> void:
 	var rep_village := t.executer("aller village")              # Va au village d'essai.
 	verifier(rep_village.contains("village"), "aller village doit confirmer le voyage")
 	verifier(j.monde != null and j.monde.zone is VillageEssai, "aller village doit charger VillageEssai")
-	var rep_bac := t.executer("aller bac meteo")                # Demande un voyage vers le bac météo.
-	verifier(rep_bac.contains("meteo"), "aller bac meteo doit confirmer le voyage")
+	var rep_bac := t.executer("aller bac combat")                # Demande un voyage vers le bac combat.
+	verifier(rep_bac.contains("combat"), "aller bac combat doit confirmer le voyage")
 	t.fermer()                                                  # Ferme le terminal (retire la pause pour laisser le fondu agir).
 	for _i: int in 45:                                          # Laisse le fondu de voyage se terminer.
 		await arbre().process_frame
-		if j.monde != null and j.monde.zone != null and j.monde.zone.scene_file_path == "res://jeu/essai/bac_a_sable_meteo.tscn":
+		if j.monde != null and j.monde.zone != null and j.monde.zone.scene_file_path == "res://jeu/essai/bac_a_sable_combat.tscn":
 			break
-	egal(j.monde.zone.scene_file_path, "res://jeu/essai/bac_a_sable_meteo.tscn", "aller bac meteo doit mener au bac à sable météo")
+	egal(j.monde.zone.scene_file_path, "res://jeu/essai/bac_a_sable_combat.tscn", "aller bac combat doit mener au bac à sable combat")
 	t = TDev.ouvrir(j) as TDev                                  # Réouvre pour tester valcreux et les erreurs.
 	var rep_valcreux := t.executer("aller valcreux")
 	verifier(rep_valcreux.contains("Valcreux"), "aller valcreux doit confirmer le voyage")
@@ -694,19 +694,19 @@ func test_cmd_essai() -> void:
 	var j := _creer_jeu(false)                                  # Jeu lancé à Valcreux (pas de fonction essai).
 	t = TDev.ouvrir(j) as TDev                                  # Ouvre le terminal dans Valcreux.
 	egal(t.executer("essai 1"), "Pas d'essai ici.", "essai à Valcreux doit dire Pas d'essai ici.")
-	t.executer("aller bac meteo")                               # Voyage vers le bac à sable météo.
+	t.executer("aller bac boutique")                            # Voyage vers le bac à sable de la boutique (le bac météo est effacé, 18/12).
 	t.fermer()                                                  # Ferme le terminal pour laisser le fondu avancer.
-	for _i: int in 45:                                          # Attend l'arrivée dans le bac à sable météo.
+	for _i: int in 45:                                          # Attend l'arrivée dans le bac à sable de la boutique.
 		await arbre().process_frame
-		if j.monde.zone != null and j.monde.zone.scene_file_path == TDev.BACS["meteo"][0]:
+		if j.monde.zone != null and j.monde.zone.scene_file_path == TDev.BACS["boutique"][0]:
 			break
 	t = TDev.ouvrir(j) as TDev                                  # Réouvre le terminal dans le bac à sable.
-	var rep_pluie := t.executer("essai 3")                      # essai 3 dans le bac météo force la pluie.
-	egal(Meteo.forcee, "pluie", "essai 3 dans le bac météo doit forcer la pluie")
-	verifier(rep_pluie.contains("pluie"), "Le terminal doit afficher le texte renvoyé par essai(3)")
-	var rep_hasard := t.executer("essai 0")                     # essai 0 remet la météo au hasard.
-	egal(Meteo.forcee, "", "essai 0 dans le bac météo doit remettre au hasard")
-	verifier(rep_hasard.contains("hasard"), "Le terminal doit afficher le texte renvoyé par essai(0)")
+	var avant := Sac.pieces()                                   # Pièces avant l'essai.
+	var rep_pieces := t.executer("essai 1")                     # essai 1 dans la boutique donne 50 pièces.
+	egal(Sac.pieces(), avant + 50, "essai 1 dans la boutique doit donner 50 pièces")
+	verifier(rep_pieces.contains("pièces"), "Le terminal doit afficher le texte renvoyé par essai(1)")
+	var rep_zero := t.executer("essai 3")                       # essai 3 remet la boutique à zéro.
+	verifier(rep_zero.contains("recommence"), "Le terminal doit afficher le texte renvoyé par essai(3)")
 	t.saisie.text = "es"                                        # Vérifie la complétion Tab sur « essai ».
 	t._input(_touche(KEY_TAB))
 	egal(t.saisie.text, "essai ", "Tab doit compléter « es » en « essai  » avec un espace")
@@ -719,7 +719,7 @@ func test_cmd_essai() -> void:
 # Chaque bac à sable converti expose essai(n: int) -> String et n'utilise plus de touches chiffres.
 func test_bacs_essai() -> void:
 	_sauver_etat()                                              # Sauvegarde l'état global avant de charger les bacs.
-	for nom: String in ["boutique", "combat", "compagnons", "dialogues", "emotes", "faim", "meteo", "sauvegarde", "scenes"]:
+	for nom: String in ["boutique", "combat", "compagnons", "faim"]:
 		var bac := (load(TDev.BACS[nom][0]) as PackedScene).instantiate() as Zone   # Instancie le bac à sable.
 		lanceur.add_child(bac)                                  # L'ajoute à l'arbre pour exécuter _ready().
 		verifier(bac.has_method(&"essai"), "Le bac « %s » doit définir essai(n)" % nom)

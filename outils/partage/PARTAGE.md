@@ -18,7 +18,7 @@
 | 3 | `archives/rapports/<p>.md` | ses anciens rapports (copie de `archives/rapports/abd.md`) |
 | 4 | `TABLEAU_EQUIPE.md` | ligne du tableau du haut ; ses zones prévues dans « QUI TESTE QUOI » (3 au plus : il les reçoit tout seul après son **premier rapport**, en attendant il teste les zones libres) ; phrase de rotation ; « première partie » dans « À TESTER » |
 | 5 | `outils/equipe_modele.html` | sa couleur (`COUL`) et sa place dans la rotation (`ROUE`) |
-| 6 | `CLAUDE.md` | la liste des fichiers de `rapports/` (point 0) |
+| 6 | `docs/regles/equipe.md` | la liste des fichiers de `rapports/` (point 0) |
 | 7 | `python outils/fabriquer_equipe.py` | refait `TABLEAU_EQUIPE.html` |
 | 8 | commit, push, **`sh outils/mettre_a_jour_stable.sh`** | sans ça, l'installation refuse son prénom |
 | 9 | Vérifier | `git check-ignore rapports_medias/<p>/x.png` ne doit RIEN afficher ; `grep -c <Prénom> TABLEAU_EQUIPE.html outils/equipe_modele.html` > 0 |

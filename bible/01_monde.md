@@ -231,4 +231,4 @@ Une attaque **forte** contre l'élément de la cible fait **×2** (« Super effi
   4. **La Brèche de la Carrière** (Ch. 1 Acte II — Colosse de granit noir, vaincu par Gojo).
   5. **La Brèche Rouge de Valcreux** (Ch. 1 Acte IV — Général de la Brèche).
 - **Autres régions (chapitres 2+) :** le continent possède d'autres régions (marais, montagnes, désert, côte, archipel céleste, terres en ruine) qui seront adaptées et détaillées lors de l'écriture des prochains chapitres.
-- **Estimation du Chapitre 1 :** 4 à 6 heures de jeu (Prologue + 4 Actes + quêtes secondaires). Le projet se construit **région par région**.
+- **Estimation du Chapitre 1 :** 6 à 8 heures de jeu (Prologue + 4 Actes + quêtes secondaires). Le projet se construit **région par région**.

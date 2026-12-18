@@ -202,6 +202,7 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 /*ELEMENTS_CSS*/
 /*QUIFAIT_CSS*/
 /*HISTOIRE_CSS*/
+/*CARTE_CSS*/
 </style>
 </head>
 <body>
@@ -284,6 +285,11 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 </section>
 <section class="vue band" id="v-histoire">
 <h2>Histoire</h2>
+<div class="sc-sous-onglets" role="tablist" aria-label="Vues de l'histoire">
+<button type="button" class="sc-sous-onglet" role="tab" data-sous-histoire="route" aria-selected="true">La route de l'histoire</button>
+<button type="button" class="sc-sous-onglet" role="tab" data-sous-histoire="carte" aria-selected="false">Carte</button>
+</div>
+<div id="h-sous-route">
 <p class="lecture">Organise les missions, puis envoie tout en une fois : Claude l'applique à sa prochaine séance.</p>
 <div id="route-histoire"></div>
 <div class="notes" data-notes="histoire-route"></div>
@@ -292,6 +298,12 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 <details class="pli" id="h-persos" style="margin-top:28px"><summary><h3>Personnages de la bible</h3></summary>
 <p class="lecture">Chaque personnage de la bible. Commente ce que tu veux : Claude le lit à la séance suivante.</p>
 <div id="persos"></div></details>
+</div>
+<div id="h-sous-carte" hidden>
+<p class="lecture">Carte du chapitre 1 : déplace les cases, ouvre un lieu pour le détailler, trace des routes ou des rivières, puis envoie tout en une fois.</p>
+<div id="carte-histoire"></div>
+<div class="notes" data-notes="histoire-carte"></div>
+</div>
 </section>
 <section class="vue band" id="v-atelier-jeu">
 <h2>Atelier</h2>
@@ -440,6 +452,7 @@ const indispo = 'Enregistrement indisponible ici : écris-le dans la feuille de 
 /*ELEMENTS_JS*/
 /*QUIFAIT_JS*/
 /*HISTOIRE_JS*/
+/*CARTE_JS*/
 // Montage du bloc « Les éléments » dans l'onglet Atelier.
 if (typeof monterElements === 'function') monterElements(document.getElementById('elements'), D.atelier);
 // Montage de l'Atelier du jeu et branchement de son envoi vers la base.
@@ -474,6 +487,26 @@ const apiHistoire = typeof monterHistoire === 'function' ? monterHistoire(docume
       .then(() => doc.get()).then(d => { if (!d.exists || (d.data().ops || []).length !== ops.length) throw new Error('incomplet'); });   // Relecture de vérification.
   }
 }) : null;
+// Montage de l'onglet « Carte » dans Histoire et branchement de son envoi vers la base.
+const apiCarte = typeof monterCarte === 'function' ? monterCarte(document.getElementById('carte-histoire'), D.carte_histoire, {
+  envoyer: ops => {
+    if (!base) return Promise.reject(new Error('pas de base'));   // Sans base : l'envoi échoue proprement et garde le brouillon.
+    const quand = Date.now(), date = new Date().toLocaleString('fr-FR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});   // Heure d'envoi.
+    const doc = base.doc('notes/histoire-carte-' + quand);   // Document unique pour cet envoi.
+    const texte = ops.map(o => o.dit).filter(Boolean).join(' · ');   // Phrases non vides jointes.
+    return doc.set({page: 'histoire', cle: 'histoire-carte', titre: 'Carte du chapitre 1 : ' + ops.length + ' changement(s)', texte, ops, date, quand, lu: false})
+      .then(() => doc.get()).then(d => { if (!d.exists || (d.data().ops || []).length !== ops.length) throw new Error('incomplet'); });   // Relecture de vérification.
+  }
+}) : null;
+// Sous-onglets dans Histoire (La route de l'histoire / Carte).
+const choisirSousHistoire = nom => {
+  const estCarte = nom === 'carte';
+  const bRoute = document.getElementById('h-sous-route'), bCarte = document.getElementById('h-sous-carte');
+  if (bRoute) bRoute.hidden = estCarte;
+  if (bCarte) bCarte.hidden = !estCarte;
+  document.querySelectorAll('[data-sous-histoire]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sousHistoire === (estCarte ? 'carte' : 'route'))));
+};
+document.querySelectorAll('[data-sous-histoire]').forEach(b => b.addEventListener('click', () => choisirSousHistoire(b.dataset.sousHistoire)));
 // Filtre par type (11/12) : cache les lignes des autres types, dans les étapes et les idées.
 const filtreType = document.getElementById('filtre-type');
 const dessinerFiltreType = choisi => {
@@ -506,8 +539,18 @@ document.querySelectorAll('[data-chercher]').forEach(c => c.addEventListener('in
   const mot = c.value.trim().toLowerCase();
   document.querySelectorAll('#' + c.dataset.chercher + ' > details').forEach(d => { d.hidden = mot && !d.textContent.toLowerCase().includes(mot); if (mot && !d.hidden) d.open = true; });
 }));
-// « 📎 Citer » (11/12) : choisir un objectif, une version, une étape ou une idée ; c'est envoyé avec la note.
-const references = [
+// « 📎 Citer » (11/12) : choisir un site, une page, un objectif, une version, une étape ou une idée ; c'est envoyé avec la note.
+const ongletsOdyssey = [...document.querySelectorAll('nav a:not(.lien)')].flatMap(a => {   // Parcourt chaque onglet principal sans les liens externes.
+  const nom = a.textContent.trim();   // Récupère le nom visible de l'onglet principal.
+  const cible = (a.getAttribute('href') || '').slice(1);   // Récupère l'identifiant de vue après le #.
+  const sous = [...document.querySelectorAll('#v-' + cible + ' [role="tab"]')].map(t => 'Page : Odyssey > ' + nom + ' > ' + t.textContent.trim());   // Liste ses sous-onglets réels (ex. Carte).
+  return ['Page : Odyssey > ' + nom, ...sous];   // Retourne l'onglet principal suivi de ses sous-onglets.
+});   // Fin de la lecture des onglets Odyssey.
+const references = [   // Construit la liste des références proposées dans « 📎 Citer ».
+  ...['odyssey', 'choix', 'equipe'].map(s => 'Site : ' + NOMS_SITES[s]),   // Ajoute les 3 sites en haut de la liste.
+  ...ongletsOdyssey,   // Ajoute chaque onglet et sous-onglet réel du site Odyssey.
+  ...(D.onglets_equipe || []).map(o => 'Page : Équipe > ' + o),   // Ajoute chaque onglet réel du site Équipe.
+  ...(D.pages_choix || []).map(t => 'Page : Choix > ' + t),   // Ajoute chaque page réelle du site Choix.
   ...D.objectifs.liste.map(o => 'Objectif : ' + o.texte),
   ...D.versions.map(v => 'Version ' + v.num + ' : ' + v.nom),
   ...D.route.etapes.map(e => 'Étape ' + e.numero + ' : ' + titreCourt(e.html)),
@@ -677,7 +720,7 @@ const montrerNotes = docs => {
   if (!db) { formulaires().forEach(f => { f.querySelector('.etat').textContent = indispo; }); return; }
   base = db;
   const temps = setTimeout(() => formulaires().forEach(f => { f.querySelector('.etat').textContent = 'Lecture lente : tes anciens messages arrivent…'; }), 10000);
-  const arret = db.collection('notes').onSnapshot(s => { clearTimeout(temps); formulaires().forEach(f => { f.querySelector('.etat').textContent = ''; }); R.docs = s.docs.map(d => ({...d.data(), id: d.id || (d.data().cle + '-' + d.data().quand)})); if (apiAtelier) apiAtelier.montrerEnAttente(R.docs.filter(n => n.cle === 'atelier' && !n.lu).sort((a, b) => (a.quand || 0) - (b.quand || 0)).flatMap(n => n.ops || [])); if (apiQuifait) apiQuifait.montrerEnAttente(R.docs.filter(n => n.cle === 'qui-fait-quoi' && !n.lu).sort((a, b) => (a.quand || 0) - (b.quand || 0)).flatMap(n => n.ops || [])); if (apiHistoire) apiHistoire.montrerEnAttente(R.docs.filter(n => n.cle === 'histoire-route' && !n.lu).sort((a, b) => (a.quand || 0) - (b.quand || 0)).flatMap(n => n.ops || [])); dessinerRoute(); },
+  const arret = db.collection('notes').onSnapshot(s => { clearTimeout(temps); formulaires().forEach(f => { f.querySelector('.etat').textContent = ''; }); R.docs = s.docs.map(d => ({...d.data(), id: d.id || (d.data().cle + '-' + d.data().quand)})); if (apiAtelier) apiAtelier.montrerEnAttente(R.docs.filter(n => n.cle === 'atelier' && !n.lu).sort((a, b) => (a.quand || 0) - (b.quand || 0)).flatMap(n => n.ops || [])); if (apiQuifait) apiQuifait.montrerEnAttente(R.docs.filter(n => n.cle === 'qui-fait-quoi' && !n.lu).sort((a, b) => (a.quand || 0) - (b.quand || 0)).flatMap(n => n.ops || [])); if (apiHistoire) apiHistoire.montrerEnAttente(R.docs.filter(n => n.cle === 'histoire-route' && !n.lu).sort((a, b) => (a.quand || 0) - (b.quand || 0)).flatMap(n => n.ops || [])); if (apiCarte) apiCarte.montrerEnAttente(R.docs.filter(n => n.cle === 'histoire-carte' && !n.lu).sort((a, b) => (a.quand || 0) - (b.quand || 0)).flatMap(n => n.ops || [])); dessinerRoute(); },
     () => { clearTimeout(temps); });
   window.addEventListener('pagehide', () => { if (typeof arret === 'function') arret(); });
 });
@@ -762,9 +805,10 @@ if (blocMode) {   // Vérifie que le cadre existe bien dans la page.
 const vues = ['jeu', 'route', 'quifait', 'histoire', 'atelier-jeu', 'decisions'];   // Liste des 6 onglets de la page (sans archives).
 const montrer = () => {   // Affiche l'onglet correspondant au hash de l'URL.
   const brut = location.hash.slice(1);   // Lit le nom d'onglet après le #.
-  const cible = brut === 'archives' ? 'decisions' : brut;   // Un ancien lien #archives ouvre l'onglet decisions.
+  const cible = brut === 'archives' ? 'decisions' : (brut === 'histoire-carte' ? 'histoire' : brut);   // Un ancien lien #archives ouvre decisions ; #histoire-carte ouvre l'onglet Carte dans Histoire.
   const v = vues.includes(cible) ? cible : 'jeu';   // Onglet actif (défaut : jeu).
   if (brut === 'archives') document.getElementById('pli-archives').open = true;   // Ouvre la partie Archives si on arrive par #archives.
+  if (brut === 'histoire-carte') choisirSousHistoire('carte');   // Ouvre le sous-onglet Carte si on arrive par #histoire-carte.
   vues.forEach(n => document.getElementById('v-' + n).classList.toggle('ici', n === v));
   document.querySelectorAll('nav a[href^="#"]').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + v));
 };

@@ -7,6 +7,12 @@
 .qf-mention { font-size: 13px; color: var(--doux, #b9b0a0); background: var(--bg, #120f1a); border: 1px dashed var(--bord, #3d3350); border-radius: 8px; padding: 6px 10px; } /* Info sur la source des coûts */
 .qf-legende { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; } /* Grille des 4 modèles en légende */
 .qf-legende-item { background: var(--case, #1c1726); border: 1px solid var(--bord, #3d3350); border-radius: 8px; padding: 8px 10px; font-size: 13px; } /* Carte d'un modèle dans la légende */
+.qf-onglets { display: flex; flex-wrap: wrap; gap: 8px; } /* Barre des 3 onglets de mode au-dessus du tableau */
+.qf-onglet { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 2px solid var(--bord, #3d3350); background: var(--case, #1c1726); color: var(--ink, #ece6d8); font: 600 14px inherit; cursor: pointer; } /* Bouton d'onglet d'un mode de travail */
+.qf-onglet:hover { border-color: var(--or, #d9b45c); } /* Survol d'un onglet */
+.qf-onglet.qf-onglet-actif { border-color: var(--or, #d9b45c); background: var(--case2, #2a2036); color: var(--or2, #f2cc73); } /* Onglet du mode actuellement affiché */
+.qf-badge-encours { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(157, 232, 140, 0.16); color: var(--vert, #9de88c); border: 1px solid var(--vert, #9de88c); } /* Pastille indiquant le mode en cours */
+.qf-badge-modifs { font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(242, 204, 115, 0.18); color: var(--or2, #f2cc73); } /* Compteur de changements locaux non envoyés sur un onglet */
 .qf-phrase { color: var(--doux, #b9b0a0); font-size: 13px; margin-top: 4px; } /* Explication simple du modèle */
 .qf-pastille { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid currentColor; white-space: nowrap; flex-shrink: 0; } /* Pastille colorée d'un modèle */
 .qf-table-wrap { width: 100%; overflow-x: auto; } /* Conteneur du tableau sur grand écran */
@@ -44,5 +50,6 @@
 	.qf-table tr.qf-tache-row td { border: 0; padding: 6px 0; } /* Retire les bordures internes de cellule */
 	.qf-table tr.qf-tache-row td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; color: var(--doux, #b9b0a0); margin-bottom: 4px; font-weight: 600; } /* Affiche le nom de la colonne au-dessus */
 	.qf-select { width: 100%; } /* Les listes prennent toute la largeur de la carte */
+	.qf-onglet { flex: 1 1 auto; justify-content: center; } /* Les onglets de mode s'adaptent proprement sur téléphone */
 	.qf-actions .bouton { flex: 1 1 180px; } /* Les boutons restent faciles à toucher */
 }

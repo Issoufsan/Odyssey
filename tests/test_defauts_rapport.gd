@@ -25,14 +25,9 @@ const CARTES_A_VERIFIER := [
 	"res://jeu/essai/bac_a_sable.tscn",
 	"res://jeu/essai/bac_a_sable_boutique.tscn",
 	"res://jeu/essai/bac_a_sable_compagnons.tscn",
-	"res://jeu/essai/bac_a_sable_dialogues.tscn",
-	"res://jeu/essai/bac_a_sable_emotes.tscn",
 	"res://jeu/essai/bac_a_sable_faim.tscn",
-	"res://jeu/essai/bac_a_sable_horaires.tscn",
 	"res://jeu/essai/bac_a_sable_interieur.tscn",
-	"res://jeu/essai/bac_a_sable_meteo.tscn",
 	"res://jeu/essai/bac_a_sable_pousser.tscn",
-	"res://jeu/essai/bac_a_sable_scenes.tscn",
 	"res://jeu/essai/essai_prairie.tscn",
 ]
 

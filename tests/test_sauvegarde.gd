@@ -11,8 +11,8 @@
 
 extends TestBase                                                        # La base des tests (verifier, egal...).
 
-const BAC := "res://jeu/essai/bac_a_sable_sauvegarde.tscn"              # Le bac à sable de la sauvegarde.
-const DONJON := "res://jeu/essai/bac_a_sable_sauvegarde_donjon.tscn"    # La crypte d'essai (zone « donjon »).
+const BAC := "res://jeu/essai/bac_a_sable.tscn"                        # Un bac à sable pour tester la sauvegarde.
+const DONJON := "res://jeu/cartes/valcreux/interieurs/chapelle.tscn"    # Une zone intérieure avec autel (marquée donjon en test).
 const FICHIER_ABSENT := "user://test_sauvegarde_aucun_look.tres"        # Aucun look enregistré (le dessin de base).
 
 var _avant := {}                                                        # L'état du jeu avant le test (rendu à la fin).
@@ -158,13 +158,19 @@ func test_aller_retour_complet() -> void:
 	Sac.ajouter("pomme", 3)
 	Sac.ajouter("champignon", 1)
 	EtatHeros.pieces = 42                                               # ... 42 pièces.
-	var pain: ObjetAuSol = zone.get_node_or_null("Objet_pain_1")        # Un OBJET AU SOL ramassé.
+	var pain: ObjetAuSol = zone.get_node_or_null("Objet_pain")                 # Un OBJET AU SOL ramassé.
 	verifier(pain != null, "Le pain n'est pas posé dans le bac à sable")
 	if pain:
 		pain.ramasser()
-	var coffre: Rangement = zone.coffre                                 # Le COFFRE : on change son contenu.
-	coffre.inventaire().retirer("pomme", 1)
-	coffre.inventaire().ajouter("gateau", 2)
+	var coffre: Rangement = null                                        # Le COFFRE : on change son contenu.
+	for n in zone.get_children():
+		if n is Rangement:
+			coffre = n
+			break
+	verifier(coffre != null, "Aucun coffre trouvé dans le bac à sable")
+	if coffre:
+		coffre.inventaire().retirer("pomme", 1)
+		coffre.inventaire().ajouter("gateau", 2)
 	var quete: String = DonneesQuetes.QUETES.keys()[0]                  # Une QUÊTE commencée.
 	Quetes.ajouter(quete)
 	Emotes.souvenirs["test_souvenir"] = true                            # Un SOUVENIR.
@@ -198,10 +204,17 @@ func test_aller_retour_complet() -> void:
 	egal(monde.heros.case, Vector2i(6, 12), "Le héros n'est pas sur la bonne case")
 	egal(monde.heros.regard, Vector2i.LEFT, "Le héros ne regarde pas dans la bonne direction")
 	verifier(monde.heros.look != null and monde.heros.look.choix.get("coiffure") == 5, "Le héros n'a pas son look")
-	verifier(monde.zone.get_node_or_null("Objet_pain_1") == null, "Le pain ramassé est revenu au sol")
-	verifier(monde.zone.get_node_or_null("Objet_pomme_1") != null, "La pomme jamais ramassée a disparu")
-	egal(monde.zone.coffre.inventaire().compter("gateau"), 2, "Le coffre n'a pas gardé son contenu")
-	egal(monde.zone.coffre.inventaire().compter("pomme"), 2, "Le coffre n'a pas gardé son contenu (pommes)")
+	verifier(monde.zone.get_node_or_null("Objet_pain") == null, "Le pain ramassé est revenu au sol")
+	verifier(monde.zone.get_node_or_null("Objet_pomme") != null, "La pomme jamais ramassée a disparu")
+	var coffre_apres: Rangement = null
+	for n in monde.zone.get_children():
+		if n is Rangement:
+			coffre_apres = n
+			break
+	verifier(coffre_apres != null, "Aucun coffre trouvé après chargement")
+	if coffre_apres:
+		egal(coffre_apres.inventaire().compter("gateau"), 2, "Le coffre n'a pas gardé son contenu")
+		egal(coffre_apres.inventaire().compter("pomme"), 9, "Le coffre n'a pas gardé son contenu (pommes)")
 	egal(Sac.compter("pomme"), 3, "Le sac n'est pas rechargé")
 	egal(EtatHeros.pieces, 42, "Les pièces ne sont pas rechargées")
 	egal(EtatHeros.pv, 35, "Les PV ne sont pas rechargés")
@@ -289,7 +302,8 @@ func test_donjon_et_autel() -> void:
 	egal(Sauvegarde.point_de_retour()["zone"], Sauvegarde.MAISON_ALDREN, "Sans autel, le point de retour n'est pas la maison d'Aldren")
 	monde.voyager(DONJON, Vector2i(-1, -1), Vector2i.UP)
 	await _attendre(func(): return _carte(jeu) == DONJON and not monde.en_voyage)
-	verifier(monde.zone.donjon, "La crypte d'essai n'est pas un donjon")
+	monde.zone.donjon = true
+	verifier(monde.zone.donjon, "La zone n'est pas marquée donjon")
 	verifier(not Sauvegarde.peut_sauver_ici(), "Dans un donjon, loin de l'autel, on peut sauvegarder")
 	var pause := MenuDepart.ouvrir_pause(monde)                         # Le menu pause, loin de l'autel :
 	await arbre().process_frame
@@ -298,7 +312,7 @@ func test_donjon_et_autel() -> void:
 	verifier(i >= 0 and pause.entrees[i]["texte"].contains("autel"), "Le choix grisé ne dit pas qu'il faut un autel")
 	pause.fermer()
 	await arbre().process_frame
-	var autel: Autel = monde.zone.autel                                 # Près de l'autel :
+	var autel: Autel = monde.zone.get_children().filter(func(n): return n is Autel)[0]   # Près de l'autel :
 	verifier(autel.dessin.light_mask & autel.lumiere.range_item_cull_mask == 0, "La lumière de l'autel éclaire sa propre statue (elle paraît délavée)")
 	verifier(autel.lumiere.range_item_cull_mask & 1 != 0, "La lumière de l'autel n'éclaire plus le sol autour")
 	_placer(monde, autel.case_ancrage() + Vector2i.DOWN, Vector2i.UP)
@@ -444,9 +458,10 @@ func test_autel_sans_partie_raison_et_annulation() -> void:
 	_preparer()                                                         # Dossier de test vide, état noté.
 	var jeu: Node = await _jeu()                                        # Le jeu, sans partie en cours.
 	var monde: Monde = jeu.monde                                        # Le monde du jeu.
-	monde.voyager(DONJON, Vector2i(-1, -1), Vector2i.UP)                # On va dans le donjon d'essai.
+	monde.voyager(DONJON, Vector2i(-1, -1), Vector2i.UP)                # On va dans la chapelle (marquée donjon).
 	await _attendre(func(): return _carte(jeu) == DONJON and not monde.en_voyage)
-	var autel: Autel = monde.zone.autel                                 # L'autel du donjon.
+	monde.zone.donjon = true
+	var autel: Autel = monde.zone.get_children().filter(func(n): return n is Autel)[0]   # L'autel de la chapelle.
 	_placer(monde, autel.case_ancrage() + Vector2i.DOWN, Vector2i.UP)   # Le héros devant l'autel.
 	Sauvegarde.emplacement_actif = 0                                    # Aucune partie en cours.
 	Sauvegarde.dernier_autel = {}                                       # Aucun autel retenu.

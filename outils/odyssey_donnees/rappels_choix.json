@@ -827,7 +827,9 @@
         "preuve": "Écran des attaques** façon Pokémon : **grille 2×2 + détails "
       }
     ],
-    "sans_rapport": []
+    "sans_rapport": [
+      "règles strictes par mode"
+    ]
   },
   "ecran_contrats_guilde": {
     "mots": [
@@ -931,7 +933,9 @@
         "preuve": "Écran des attaques** façon Pokémon : **grille 2×2 + détails "
       }
     ],
-    "sans_rapport": []
+    "sans_rapport": [
+      "règles strictes par mode"
+    ]
   },
   "interieur_basilique_auberges": {
     "mots": [

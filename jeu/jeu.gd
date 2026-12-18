@@ -17,12 +17,12 @@ const CREATEUR := "res://jeu/interface/createur_personnage.tscn"   # Le créateu
 const RACCOURCIS_BACS := {
 	KEY_F3: ["res://jeu/essai/bac_a_sable.tscn", Vector2i(1, 10)],             # F3 : bac à sable principal (arène, sac, animaux, herbes).
 	KEY_F4: ["res://jeu/essai/bac_a_sable_combat.tscn", Vector2i(1, 11)],      # F4 : combat (monstres, hautes herbes, niveaux).
-	KEY_F5: ["res://jeu/essai/bac_a_sable_dialogues.tscn", Vector2i(1, 11)],   # F5 : dialogues à choix et amitié.
-	KEY_F6: ["res://jeu/essai/bac_a_sable_meteo.tscn", Vector2i(1, 11)],       # F6 : météo, saisons et flaques.
+	KEY_F5: ["res://jeu/essai/bac_a_sable_faim.tscn", Vector2i(1, 11)],        # F5 : faim (héros et Sept).
+	KEY_F6: ["res://jeu/essai/bac_a_sable_pousser.tscn", Vector2i(1, 11)],     # F6 : pousser et porter (caisses, énigme).
 	KEY_F7: ["res://jeu/essai/bac_a_sable_boutique.tscn", Vector2i(1, 11)],    # F7 : boutique et journal de quêtes.
-	KEY_F8: ["res://jeu/essai/bac_a_sable_sauvegarde.tscn", Vector2i(1, 11)],  # F8 : sauvegarde (autel, coffre, crypte).
-	KEY_F9: ["res://jeu/essai/bac_a_sable_horaires.tscn", Vector2i(1, 11)],    # F9 : horaires des villageois.
-	KEY_F10: ["res://jeu/essai/bac_a_sable_scenes.tscn", Vector2i(1, 11)],     # F10 : scènes animées.
+	KEY_F8: ["res://jeu/essai/bac_a_sable_compagnons.tscn", Vector2i(1, 11)],  # F8 : compagnons (Lysa).
+	KEY_F9: ["res://jeu/essai/bac_a_sable_interieur.tscn", Vector2i(9, 9)],   # F9 : intérieur (case d'entrée devant la porte).
+	KEY_F10: ["res://jeu/essai/village_essai.tscn", Vector2i(13, 9)],          # F10 : village d'essai.
 }
 const ARGUMENT_SANS_MENU := "--sans-menu"                     # L'argument (après « -- ») qui saute le menu : on démarre à Valcreux.
 

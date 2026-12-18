@@ -1,41 +1,64 @@
-# appliquer_histoire.py : applique les changements envoyés depuis l'onglet « Histoire » (La route de l'histoire).
+# appliquer_histoire.py : applique les changements envoyés depuis les onglets « Histoire » et « Carte ».
 # Utilisation :
 #   python outils/appliquer_histoire.py [--essai] notes.json
-#   --essai montre ce qui changerait sans rien écrire dans outils/odyssey_donnees/histoire.json.
-import copy                                                              # Pour copier les missions sans partager de référence.
-import json                                                              # Pour lire les notes et lire/écrire histoire.json.
+#   --essai montre ce qui changerait sans rien écrire dans histoire.json ni carte.json.
+import copy                                                              # Pour copier les données sans partager de référence.
+import json                                                              # Pour lire les notes et lire/écrire les fichiers JSON.
 import sys                                                               # Pour lire les arguments et configurer la sortie UTF-8.
 from pathlib import Path                                                 # Pour manipuler les chemins de fichiers.
 
 RACINE = Path(__file__).resolve().parent.parent                          # Dossier racine du projet Odyssey.
 HISTOIRE = RACINE / "outils" / "odyssey_donnees" / "histoire.json"       # Fichier officiel des données de l'histoire.
+CARTE = RACINE / "outils" / "odyssey_donnees" / "carte.json"             # Fichier officiel des données de la carte.
 CHAMPS_MISSION = {                                                       # Champs autorisés sur une mission.
     "type", "genre", "acte", "ordre", "titre", "lieu", "resume",
     "texte", "jeu", "personnages", "ennemis", "recompense", "apres",
     "choix", "source",
 }
 SORTES_MISSION = {"principale", "secondaire", "annexe"}                  # Sortes autorisées pour une mission.
-ORDRE_PHASES = {"mission_ajoutee": 0, "mission_modifiee": 1, "mission_retiree": 2}  # Ordre d'application des ops.
+ORDRE_PHASES = {"mission_ajoutee": 0, "mission_modifiee": 1, "mission_retiree": 2}  # Ordre d'application des ops histoire.
+
+CHAMPS_LIEU = {                                                          # Champs autorisés sur un lieu de la carte.
+    "nom", "x", "y", "region", "role", "details", "quartiers", "pnj", "remarque",
+}
+CHAMPS_LIEU_BIBLE = {"nom", "role", "details", "quartiers", "pnj"}       # Champs de lieu qui demandent un report dans la bible.
+CHAMPS_TRAIT = {"id", "genre", "mode", "de", "vers", "points"}           # Champs autorisés sur un trait de la carte.
+GENRES_TRAIT = {"route", "riviere"}                                      # Genres autorisés pour un trait.
+MODES_TRAIT = {"cases", "libre"}                                         # Modes autorisés pour un trait.
+ORDRE_PHASES_CARTE = {                                                   # Ordre d'application des ops carte.
+    "lieu_ajoute": 0, "lieu_modifie": 1, "lieu_retire": 2,
+    "trait_ajoute": 3, "trait_retire": 4,
+}
 
 
-# Lit les notes depuis un fichier JSON (liste de {id, data} ou une note par ligne) et garde les notes « histoire-route » non lues.
-def lire_notes_histoire(chemin: Path) -> list:
+# Lit les notes depuis un fichier JSON (liste de {id, data} ou une note par ligne) et garde les notes non lues pour une clé.
+def lire_notes(chemin: Path, cle: str = "histoire-route") -> list:
     brut = chemin.read_text(encoding="utf-8-sig")                        # Lit le fichier en acceptant un éventuel BOM UTF-8.
     try:                                                                 # Essaie de lire une liste JSON classique.
         notes = json.loads(brut)                                         # Analyse le tableau JSON complet.
     except json.JSONDecodeError:                                         # Sinon, lit une note JSON par ligne.
         notes = [json.loads(l) for l in brut.splitlines() if l.strip().startswith("{")]  # Parse chaque ligne non vide.
     normalisees = [n if "data" in n else {"id": n.get("id", "?"), "data": n} for n in notes]  # Uniformise au format {id, data}.
-    a_traiter = [n for n in normalisees if not n["data"].get("lu") and n["data"].get("cle") == "histoire-route"]  # Garde seulement « histoire-route » non lues.
+    a_traiter = [n for n in normalisees if not n["data"].get("lu") and n["data"].get("cle") == cle]  # Garde seulement la clé demandée non lue.
     return sorted(a_traiter, key=lambda n: n["data"].get("quand", 0))    # Trie dans l'ordre chronologique d'envoi.
+
+
+# Compatibilité : lit les notes « histoire-route » non lues.
+def lire_notes_histoire(chemin: Path) -> list:
+    return lire_notes(chemin, "histoire-route")                          # Délègue à la lecture générique.
+
+
+# Cherche un élément dans une liste de dictionnaires selon un champ identifiant.
+def trouver_par(elements: list, champ: str, valeur: str):
+    for elem in elements:                                                # Parcourt chaque élément de la liste.
+        if elem.get(champ) == valeur:                                    # Compare le champ identifiant.
+            return elem                                                  # Retourne l'élément trouvé.
+    return None                                                          # Retourne None si absent.
 
 
 # Cherche une mission par sa clé dans la liste des missions.
 def trouver_mission(missions: list, cle: str):
-    for m in missions:                                                   # Parcourt chaque mission.
-        if m.get("cle") == cle:                                          # Compare la clé de la mission.
-            return m                                                     # Retourne la mission trouvée.
-    return None                                                          # Retourne None si la clé est absente.
+    return trouver_par(missions, "cle", cle)                             # Cherche par le champ « cle ».
 
 
 # Vérifie qu'il n'y a ni « apres » inconnu ni boucle dans les missions. Retourne une liste d'erreurs (vide si tout est bon).
@@ -166,6 +189,119 @@ def appliquer_op(donnees: dict, op: dict, bilan: dict) -> None:
         bilan["refuses"].append(f"{libelle} → refusé : type d'opération inconnu « {type_op} »")  # Signale le type inconnu.
 
 
+# Applique une opération unique sur les données de la carte et remplit le bilan.
+def appliquer_op_carte(donnees: dict, op: dict, bilan: dict) -> None:
+    type_op = op.get("type")                                             # Récupère le type de l'opération.
+    dit = op.get("dit") or ""                                            # Phrase lisible éventuelle pour Claude.
+    lieux = donnees.setdefault("lieux", [])                              # Liste modifiable des lieux.
+    traits = donnees.setdefault("traits", [])                            # Liste modifiable des traits.
+    lieux_connus = {l.get("id") for l in lieux if l.get("id")}           # Ensemble des identifiants de lieux existants.
+
+    if type_op == "lieu_ajoute":                                         # Cas d'un nouveau lieu ajouté sur la carte.
+        lieu = op.get("lieu")                                            # Récupère l'objet lieu complet.
+        id_lieu = (lieu or {}).get("id") if isinstance(lieu, dict) else None  # Identifiant du nouveau lieu.
+        libelle = dit or f"lieu_ajoute {id_lieu or '?'}"                 # Libellé de rapport.
+        if not isinstance(lieu, dict) or not id_lieu:                    # Vérifie le format et la présence de l'id.
+            bilan["refuses"].append(f"{libelle} → refusé : lieu ajouté invalide")  # Signale l'erreur.
+            return                                                       # Arrête le traitement.
+        if trouver_par(lieux, "id", id_lieu):                            # Refuse si l'id existe déjà.
+            bilan["refuses"].append(f"{libelle} → refusé : id en double « {id_lieu} »")  # Signale le doublon.
+            return                                                       # Arrête le traitement.
+        for champ in lieu:                                               # Vérifie chaque champ du lieu.
+            if champ != "id" and champ not in CHAMPS_LIEU:               # Refuse tout champ inconnu.
+                bilan["refuses"].append(f"{libelle} → refusé : champ inconnu « {champ} »")  # Signale le champ inconnu.
+                return                                                   # Arrête le traitement.
+        for coord in ("x", "y"):                                         # Vérifie les coordonnées si présentes.
+            val = lieu.get(coord)                                        # Récupère la coordonnée.
+            if val is not None and (isinstance(val, bool) or not isinstance(val, (int, float))):  # Refuse un type non numérique.
+                bilan["refuses"].append(f"{libelle} → refusé : coordonnée « {coord} » invalide")  # Signale l'erreur.
+                return                                                   # Arrête le traitement.
+        lieux.append(copy.deepcopy(lieu))                                # Ajoute la copie du lieu.
+        bilan["fait"].append(libelle)                                    # Enregistre le succès.
+        bilan["a_faire"].append(dit or f"Lieu ajouté : {lieu.get('nom', id_lieu)}")  # Toujours à reporter dans la bible.
+
+    elif type_op == "lieu_modifie":                                      # Cas d'une modification d'un lieu existant.
+        id_lieu = op.get("id")                                           # Identifiant du lieu visé.
+        champs = op.get("champs")                                        # Dictionnaire des champs modifiés.
+        libelle = dit or f"lieu_modifie {id_lieu or '?'}"                # Libellé de rapport.
+        lieu = trouver_par(lieux, "id", id_lieu)                         # Cherche le lieu par son id.
+        if not lieu:                                                     # Refuse si le lieu n'existe pas.
+            bilan["refuses"].append(f"{libelle} → refusé : lieu inconnu « {id_lieu} »")  # Signale le lieu inconnu.
+            return                                                       # Arrête le traitement.
+        if not isinstance(champs, dict) or not champs:                   # Vérifie que champs est un dictionnaire non vide.
+            bilan["refuses"].append(f"{libelle} → refusé : aucun champ à modifier")  # Signale l'absence de champs.
+            return                                                       # Arrête le traitement.
+        for champ, info in champs.items():                               # Valide tous les champs avant d'appliquer.
+            if champ not in CHAMPS_LIEU:                                 # Refuse un champ inconnu.
+                bilan["refuses"].append(f"{libelle} → refusé : champ inconnu « {champ} »")  # Signale le champ inconnu.
+                return                                                   # Arrête le traitement.
+            if not isinstance(info, dict) or "avant" not in info or "apres" not in info:  # Vérifie avant/apres.
+                bilan["refuses"].append(f"{libelle} → refusé : format invalide pour « {champ} »")  # Signale le format invalide.
+                return                                                   # Arrête le traitement.
+            actuel = lieu.get(champ)                                     # Valeur actuelle dans carte.json.
+            if actuel != info.get("avant"):                              # Refuse si « avant » ne correspond plus.
+                bilan["refuses"].append(f"{libelle} → refusé : « {champ} » attendu « {info.get('avant')} », trouvé « {actuel} »")  # Signale le conflit.
+                return                                                   # Arrête le traitement.
+        for champ, info in champs.items():                               # Applique chaque champ validé.
+            lieu[champ] = copy.deepcopy(info.get("apres"))               # Écrit la nouvelle valeur.
+        bilan["fait"].append(libelle)                                    # Enregistre le succès.
+        if any(c in CHAMPS_LIEU_BIBLE for c in champs):                  # Reporte dans la bible seulement pour nom/rôle/détails/quartiers/PNJ.
+            bilan["a_faire"].append(dit or f"Lieu « {lieu.get('nom', id_lieu)} » modifié")  # Ajoute à « À FAIRE PAR CLAUDE ».
+
+    elif type_op == "lieu_retire":                                       # Cas d'un lieu retiré de la carte.
+        id_lieu = op.get("id")                                           # Identifiant du lieu à retirer.
+        libelle = dit or f"lieu_retire {id_lieu or '?'}"                 # Libellé de rapport.
+        lieu = trouver_par(lieux, "id", id_lieu)                         # Cherche le lieu par son id.
+        if not lieu:                                                     # Refuse si le lieu n'existe pas.
+            bilan["refuses"].append(f"{libelle} → refusé : lieu inconnu « {id_lieu} »")  # Signale le lieu inconnu.
+            return                                                       # Arrête le traitement.
+        donnees["lieux"] = [x for x in lieux if x.get("id") != id_lieu]  # Supprime le lieu.
+        donnees["traits"] = [t for t in traits if t.get("de") != id_lieu and t.get("vers") != id_lieu]  # Supprime aussi les traits reliés.
+        bilan["fait"].append(libelle)                                    # Enregistre le succès.
+        bilan["a_faire"].append(dit or f"Lieu retiré : {lieu.get('nom', id_lieu)}")  # Toujours à reporter dans la bible.
+
+    elif type_op == "trait_ajoute":                                      # Cas d'un nouveau trait (route ou rivière).
+        trait = op.get("trait")                                          # Récupère l'objet trait complet.
+        id_trait = (trait or {}).get("id") if isinstance(trait, dict) else None  # Identifiant du nouveau trait.
+        libelle = dit or f"trait_ajoute {id_trait or '?'}"               # Libellé de rapport.
+        if not isinstance(trait, dict) or not id_trait:                  # Vérifie le format et la présence de l'id.
+            bilan["refuses"].append(f"{libelle} → refusé : trait ajouté invalide")  # Signale l'erreur.
+            return                                                       # Arrête le traitement.
+        if trouver_par(traits, "id", id_trait):                          # Refuse si l'id existe déjà.
+            bilan["refuses"].append(f"{libelle} → refusé : id en double « {id_trait} »")  # Signale le doublon.
+            return                                                       # Arrête le traitement.
+        for champ in trait:                                              # Vérifie chaque champ du trait.
+            if champ not in CHAMPS_TRAIT:                                # Refuse tout champ inconnu.
+                bilan["refuses"].append(f"{libelle} → refusé : champ inconnu « {champ} »")  # Signale le champ inconnu.
+                return                                                   # Arrête le traitement.
+        if trait.get("genre") not in GENRES_TRAIT:                       # Refuse un genre inconnu.
+            bilan["refuses"].append(f"{libelle} → refusé : genre inconnu « {trait.get('genre')} »")  # Signale le genre inconnu.
+            return                                                       # Arrête le traitement.
+        if trait.get("mode") not in MODES_TRAIT:                         # Refuse un mode inconnu.
+            bilan["refuses"].append(f"{libelle} → refusé : mode inconnu « {trait.get('mode')} »")  # Signale le mode inconnu.
+            return                                                       # Arrête le traitement.
+        for bout in ("de", "vers"):                                      # Vérifie les extrémités si renseignées.
+            ref = trait.get(bout, "")                                    # Identifiant du lieu relié.
+            if ref and ref not in lieux_connus:                          # Refuse un lieu inexistant.
+                bilan["refuses"].append(f"{libelle} → refusé : lieu inconnu « {ref} »")  # Signale le lieu inconnu.
+                return                                                   # Arrête le traitement.
+        traits.append(copy.deepcopy(trait))                              # Ajoute la copie du trait.
+        bilan["fait"].append(libelle)                                    # Enregistre le succès (pas de report bible pour un trait).
+
+    elif type_op == "trait_retire":                                      # Cas d'un trait retiré de la carte.
+        id_trait = op.get("id")                                          # Identifiant du trait à retirer.
+        libelle = dit or f"trait_retire {id_trait or '?'}"               # Libellé de rapport.
+        if not trouver_par(traits, "id", id_trait):                      # Refuse si le trait n'existe pas.
+            bilan["refuses"].append(f"{libelle} → refusé : trait inconnu « {id_trait} »")  # Signale le trait inconnu.
+            return                                                       # Arrête le traitement.
+        donnees["traits"] = [t for t in traits if t.get("id") != id_trait]  # Supprime le trait.
+        bilan["fait"].append(libelle)                                    # Enregistre le succès (pas de report bible pour un trait).
+
+    else:                                                                # Type d'opération inconnu.
+        libelle = dit or f"opération « {type_op} »"                      # Libellé de rapport.
+        bilan["refuses"].append(f"{libelle} → refusé : type d'opération inconnu « {type_op} »")  # Signale le type inconnu.
+
+
 # Applique toutes les notes « histoire-route » sur les données en mémoire et retourne le bilan.
 def appliquer_notes(donnees: dict, notes: list) -> dict:
     bilan = {"fait": [], "refuses": [], "a_faire": [], "ids": []}        # Initialise les listes de suivi.
@@ -187,35 +323,52 @@ def appliquer_notes(donnees: dict, notes: list) -> dict:
     return bilan                                                         # Retourne le bilan complet.
 
 
-# Lit les fichiers, applique les changements et écrit histoire.json sauf si essai=True ou incohérence.
-def appliquer_fichier(chemin_notes: Path, chemin_histoire: Path = HISTOIRE, essai: bool = False) -> dict:
-    notes = lire_notes_histoire(chemin_notes)                            # Charge les notes « histoire-route » non lues.
-    brut = chemin_histoire.read_bytes().decode("utf-8")                  # Lit histoire.json en conservant les fins de ligne.
+# Applique toutes les notes « histoire-carte » sur les données de carte en mémoire et retourne le bilan.
+def appliquer_notes_carte(donnees: dict, notes: list) -> dict:
+    bilan = {"fait": [], "refuses": [], "a_faire": [], "ids": []}        # Initialise les listes de suivi.
+    toutes_ops = []                                                      # Liste à plat de toutes les opérations.
+    for n in notes:                                                      # Parcourt chaque note dans l'ordre chronologique.
+        bilan["ids"].append(n.get("id", "?"))                            # Mémorise l'identifiant de la note traitée.
+        for op in n.get("data", {}).get("ops") or []:                    # Parcourt chaque opération de la note.
+            toutes_ops.append(op)                                        # Ajoute l'opération.
+    toutes_ops.sort(key=lambda o: ORDRE_PHASES_CARTE.get(o.get("type"), 5))  # Trie dans l'ordre lieux puis traits.
+    for op in toutes_ops:                                                # Applique chaque opération dans cet ordre.
+        appliquer_op_carte(donnees, op, bilan)                           # Applique l'opération sur la carte.
+    return bilan                                                         # Retourne le bilan complet.
+
+
+# Lit les notes d'une clé, applique les changements sur le JSON cible et l'écrit sauf si essai=True.
+def _appliquer_sur_fichier(chemin_notes: Path, chemin_cible: Path, cle: str, fn_appliquer, essai: bool = False) -> dict:
+    notes = lire_notes(chemin_notes, cle)                                # Charge les notes non lues pour cette clé.
+    brut = chemin_cible.read_bytes().decode("utf-8")                     # Lit le fichier JSON en conservant les fins de ligne.
     fin_ligne = "\r\n" if "\r\n" in brut else "\n"                       # Détecte le format de fin de ligne existant.
-    donnees = json.loads(brut)                                           # Parse le JSON de l'histoire.
+    donnees = json.loads(brut)                                           # Parse le JSON cible.
     avant = json.dumps(donnees, ensure_ascii=False, sort_keys=True)      # Empreinte avant pour savoir si le fichier change.
-    bilan = appliquer_notes(donnees, notes)                              # Applique toutes les opérations sur les données.
+    bilan = fn_appliquer(donnees, notes)                                 # Applique toutes les opérations sur les données.
     apres = json.dumps(donnees, ensure_ascii=False, sort_keys=True)      # Empreinte après.
-    if not essai and apres != avant:                                     # Écrit histoire.json seulement s'il a changé.
+    if not essai and apres != avant:                                     # Écrit le fichier seulement s'il a changé.
         texte = json.dumps(donnees, ensure_ascii=False, indent="\t")     # Sérialise le JSON proprement avec tabulations.
         if brut.endswith(("\n", "\r\n")):                                # Conserve un saut de ligne final s'il était présent.
             texte += "\n"                                                # Ajoute le saut de ligne final.
         texte = texte.replace("\n", fin_ligne)                           # Restaure les fins de ligne d'origine.
-        chemin_histoire.write_bytes(texte.encode("utf-8"))               # Écrit le fichier histoire.json mis à jour.
+        chemin_cible.write_bytes(texte.encode("utf-8"))                  # Écrit le fichier mis à jour.
     return bilan                                                         # Retourne le bilan pour l'affichage ou les tests.
 
 
-# Point d'entrée en ligne de commande : affiche le bilan en UTF-8.
-def main() -> None:
-    sys.stdout.reconfigure(encoding="utf-8")                             # Force la sortie UTF-8 sous Windows.
-    mots = sys.argv[1:]                                                  # Récupère les arguments passés au script.
-    essai = "--essai" in mots                                            # Active le mode simulation si --essai est présent.
-    fichiers = [m for m in mots if not m.startswith("--")]               # Récupère le chemin du fichier de notes.
-    if not fichiers:                                                     # Vérifie qu'un fichier de notes a été fourni.
-        sys.exit("Utilisation : python outils/appliquer_histoire.py [--essai] fichier.json")  # Affiche l'aide et quitte.
-    bilan = appliquer_fichier(Path(fichiers[0]), HISTOIRE, essai=essai)  # Exécute l'application des notes.
-    print("=== ESSAI : rien n'est écrit ===" if essai else f"=== {HISTOIRE} mis à jour ===")  # Affiche l'en-tête.
-    print(f"{len(bilan['ids'])} note(s) « histoire-route » non lue(s).")  # Indique le nombre de notes traitées.
+# Lit les fichiers, applique les changements « histoire-route » et écrit histoire.json sauf si essai=True.
+def appliquer_fichier(chemin_notes: Path, chemin_histoire: Path = HISTOIRE, essai: bool = False) -> dict:
+    return _appliquer_sur_fichier(chemin_notes, chemin_histoire, "histoire-route", appliquer_notes, essai=essai)  # Applique sur histoire.json.
+
+
+# Lit les fichiers, applique les changements « histoire-carte » et écrit carte.json sauf si essai=True.
+def appliquer_fichier_carte(chemin_notes: Path, chemin_carte: Path = CARTE, essai: bool = False) -> dict:
+    return _appliquer_sur_fichier(chemin_notes, chemin_carte, "histoire-carte", appliquer_notes_carte, essai=essai)  # Applique sur carte.json.
+
+
+# Affiche le bilan d'application pour une clé de notes donnée.
+def afficher_bilan(bilan: dict, chemin_cible: Path, cle: str, essai: bool) -> None:
+    print("=== ESSAI : rien n'est écrit ===" if essai else f"=== {chemin_cible} mis à jour ===")  # Affiche l'en-tête.
+    print(f"{len(bilan['ids'])} note(s) « {cle} » non lue(s).")          # Indique le nombre de notes traitées.
     print("\nAPPLIQUÉ :" if bilan["fait"] else "\nRien appliqué.")       # Titre des changements appliqués.
     for ligne in bilan["fait"]:                                          # Parcourt chaque changement appliqué.
         print("  -", ligne)                                              # Affiche le changement.
@@ -228,6 +381,27 @@ def main() -> None:
         for ligne in bilan["a_faire"]:                                   # Parcourt chaque phrase « dit ».
             print("  -", ligne)                                          # Affiche la phrase.
     print("\nNotes traitées :", ", ".join(bilan["ids"]) or "aucune")     # Affiche les identifiants des notes traitées.
+
+
+# Point d'entrée en ligne de commande : affiche le bilan en UTF-8.
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")                             # Force la sortie UTF-8 sous Windows.
+    mots = sys.argv[1:]                                                  # Récupère les arguments passés au script.
+    essai = "--essai" in mots                                            # Active le mode simulation si --essai est présent.
+    fichiers = [m for m in mots if not m.startswith("--")]               # Récupère le chemin du fichier de notes.
+    if not fichiers:                                                     # Vérifie qu'un fichier de notes a été fourni.
+        sys.exit("Utilisation : python outils/appliquer_histoire.py [--essai] fichier.json")  # Affiche l'aide et quitte.
+    chemin_notes = Path(fichiers[0])                                     # Chemin vers le fichier de notes.
+    notes_route = lire_notes(chemin_notes, "histoire-route")             # Vérifie la présence de notes histoire-route.
+    notes_carte = lire_notes(chemin_notes, "histoire-carte")             # Vérifie la présence de notes histoire-carte.
+    if notes_route or not notes_carte:                                   # Traite histoire-route si présent ou par défaut.
+        bilan_route = appliquer_fichier(chemin_notes, HISTOIRE, essai=essai)  # Applique les notes histoire-route.
+        afficher_bilan(bilan_route, HISTOIRE, "histoire-route", essai)   # Affiche le bilan histoire-route.
+    if notes_carte:                                                      # Traite histoire-carte si des notes sont présentes.
+        if notes_route:                                                  # Ajoute une ligne vide entre les deux bilans.
+            print()                                                      # Sépare visuellement les deux sections.
+        bilan_carte = appliquer_fichier_carte(chemin_notes, CARTE, essai=essai)  # Applique les notes histoire-carte.
+        afficher_bilan(bilan_carte, CARTE, "histoire-carte", essai)      # Affiche le bilan histoire-carte.
 
 
 if __name__ == "__main__":                                               # Lance main() uniquement en exécution directe.
