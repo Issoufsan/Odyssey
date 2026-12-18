@@ -25,6 +25,7 @@ const REGION_ICONE := Rect2(1, 1, 32, 32)   # Le carré de 32 px au milieu d'une
 
 var niveau_superieur := false      # Vrai : ouverte après une montée de niveau (titre « Niveau supérieur ! »).
 var en_attente := {"force": 0, "agilite": 0, "endurance": 0, "esprit": 0}   # Les points ajoutés, pas encore validés.
+static var _attente_gardee: Dictionary = {}   # Les points en attente conservés lors d'un changement d'onglet.
 var choix := 0                     # La stat choisie (0 à 3).
 var _pause_avant := false          # Le jeu était-il déjà en pause avant l'ouverture ?
 
@@ -67,6 +68,11 @@ static func maximums_du_palier(n: int, pv_base: int) -> Dictionary:
 	}
 
 
+# Efface les points en attente gardés (quand on ouvre le grand menu depuis le monde).
+static func oublier_attente() -> void:
+	_attente_gardee.clear()                                      # Vide le dictionnaire des points gardés.
+
+
 # Ouvre la fenêtre (une seule à la fois). "monte" : après une montée de niveau.
 static func ouvrir(parent: Node, monte := false) -> FenetreStats:
 	for deja in parent.get_tree().get_nodes_in_group("fenetre_stats"):   # Déjà ouverte :
@@ -101,6 +107,13 @@ func _ready() -> void:
 	_construire_entete_xp(colonne)                               # Niveau, longue barre d'XP, texte XP et pastille.
 	_construire_corps(colonne)                                   # Les 4 cartes à gauche, les 8 totaux à droite.
 	_construire_bas(colonne)                                     # Explication, boutons et aides clavier.
+	if GrandMenu.changement and not _attente_gardee.is_empty():   # Retour sur Système depuis un autre onglet :
+		var deja := 0                                            #   compte les points gardés pour ne pas dépasser le total disponible.
+		for s in Progression.STATS:                              #   parcourt chaque statistique.
+			var n := clampi(int(_attente_gardee.get(s, 0)), 0, maxi(0, Progression.points - deja))   # Borne au maximum possible.
+			en_attente[s] = n                                    #   restaure les points en attente.
+			deja += n                                            #   ajoute au total restauré.
+	_attente_gardee.clear()                                      # Consomme la sauvegarde dans tous les cas.
 	remplir()
 
 
@@ -273,7 +286,7 @@ func _construire_bas(parent: VBoxContainer) -> void:
 	parent.add_child(touches)
 	pied = StyleMenu.texte("↑ ↓ : choisir · ← → : enlever, ajouter", 7, StyleMenu.TEXTE_PALE)
 	touches.add_child(pied)
-	_pied_droite = StyleMenu.texte("E : valider · Tab : fermer", 7, StyleMenu.TEXTE_PALE)
+	_pied_droite = StyleMenu.texte("E : valider · Maj+Tab : onglet suivant · Tab : fermer", 7, StyleMenu.TEXTE_PALE)   # Aide clavier à droite.
 	_pied_droite.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_pied_droite.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	touches.add_child(_pied_droite)
@@ -443,10 +456,14 @@ func valider() -> void:
 	remplir()
 
 
-# Ferme la fenêtre (les points en attente non validés sont oubliés) : le jeu reprend.
+# Ferme la fenêtre (garde les points en attente si on change d'onglet, sinon les oublie) : le jeu reprend.
 func fermer() -> void:
 	if not is_inside_tree():
 		return
+	if GrandMenu.changement:                                     # Si on change d'onglet dans le grand menu :
+		_attente_gardee = en_attente.duplicate()                 #   garde les points en attente jusqu'au retour.
+	else:                                                        # Sinon (fermeture complète du menu) :
+		_attente_gardee.clear()                                  #   les points non validés sont oubliés.
 	get_tree().paused = _pause_avant                             # Le jeu reprend.
 	if not GrandMenu.changement:                                 # (pas de bruit en changeant d'onglet)
 		Sons.jouer_effet("livre_fermer")

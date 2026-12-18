@@ -295,3 +295,39 @@ func test_niveau_99_et_barres_systeme() -> void:
 	await _images(1)
 	Progression.depuis_donnees(sauve)                              # Restaure l'état initial.
 	arbre().paused = false
+
+
+# Point 6 : les points en attente dans Système sont gardés quand on change d'onglet, sans être validés tout seuls.
+func test_points_attente_gardes_entre_onglets() -> void:
+	var sauve := Progression.vers_donnees()                        # Sauvegarde la progression actuelle.
+	Progression.reinitialiser()                                    # Repart d'un état propre.
+	Progression.points = 3                                         # Donne 3 points à répartir.
+	var force_avant := Progression.valeur("force")                 # Mémorise la force initiale.
+	var monde := Node.new()                                        # Crée un parent temporaire pour les fenêtres.
+	lanceur.add_child(monde)                                       # L'ajoute au lanceur de test.
+	var f: FenetreStats = GrandMenu.ouvrir_onglet(monde, GrandMenu.SYSTEME)   # Ouvre l'onglet Système.
+	await _images()                                                # Attend l'ouverture.
+	f.choix = 0                                                    # Sélectionne la force.
+	f.ajouter_point()                                              # Ajoute un premier point en attente.
+	f.ajouter_point()                                              # Ajoute un deuxième point en attente.
+	egal(f.en_attente["force"], 2, "Les 2 points devraient être en attente")
+	_touche(KEY_J)                                                 # Passe à l'onglet Journal.
+	await _images()                                                # Attend le changement d'onglet.
+	egal(_ouvertes(), [0, 0, 1, 0], "L'onglet Journal ne s'est pas ouvert")
+	egal(Progression.points, 3, "Les points ont été validés tout seuls en quittant Système")
+	egal(Progression.valeur("force"), force_avant, "La force a changé sans validation")
+	_touche(KEY_C)                                                 # Revient sur l'onglet Système.
+	await _images()                                                # Attend le retour.
+	var f2: FenetreStats = arbre().get_nodes_in_group("fenetre_stats")[0]   # Récupère la fenêtre Système rouverte.
+	egal(f2.en_attente["force"], 2, "Les points en attente ont été perdus au changement d'onglet")
+	egal(f2.points_restants(), 1, "Le nombre de points restants affiché est faux")
+	egal(Progression.points, 3, "Les points ne doivent pas être validés au retour")
+	_touche(KEY_TAB)                                               # Ferme complètement le grand menu.
+	await _images()                                                # Attend la fermeture.
+	var f3: FenetreStats = GrandMenu.ouvrir_onglet(monde, GrandMenu.SYSTEME)   # Rouvre depuis le monde.
+	await _images()                                                # Attend l'ouverture.
+	egal(f3.en_attente["force"], 0, "Les points non validés auraient dû être oubliés après fermeture")
+	f3.fermer()                                                    # Ferme la fenêtre.
+	await _images(1)                                               # Attend la fermeture.
+	Progression.depuis_donnees(sauve)                              # Restaure la progression initiale.
+	arbre().paused = false                                         # Lève la pause.

@@ -18,6 +18,8 @@ static var changement := false   # Vrai pendant un changement d'onglet : les fen
 
 # Ouvre l'onglet numéro i (dans le monde « parent »).
 static func ouvrir_onglet(parent: Node, i: int) -> Node:
+	if not changement:                                           # Ouverture initiale depuis le monde (pas un changement d'onglet) :
+		FenetreStats.oublier_attente()                           #   efface d'éventuels anciens points en attente.
 	match i:
 		HEROS:
 			return FenetreInventaire.ouvrir(parent)              # Le sac seul (pas un coffre).
