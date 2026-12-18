@@ -1464,6 +1464,10 @@ class Plaque:
 	func appliquer_taille() -> void:
 		chiffre.add_theme_font_size_override("font_size", Reglages.police(10))
 		nom.add_theme_font_size_override("font_size", Reglages.police(6))
+		var avant := chiffre.text                                # Sauve le texte actuel pour mesurer la hauteur avec « → ».
+		chiffre.text = "0 → 0"                                   # Texte témoin contenant la flèche (1 px plus haute).
+		chiffre.custom_minimum_size.y = chiffre.get_minimum_size().y   # Réserve toujours cette hauteur pour ne pas faire bouger la mise en page.
+		chiffre.text = avant                                     # Remet le texte d'origine.
 
 	# Le chiffre (« 6 → 10 » en vert ou en rouge si l'objet choisi le change), et le cadre doré si elle est choisie.
 	func montrer(valeur: int, choisie: bool, ecart := 0) -> void:
