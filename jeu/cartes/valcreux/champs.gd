@@ -523,7 +523,7 @@ func _sorties() -> void:  # Le chemin du nord ramène à Valcreux (mêmes colonn
 	s.name = "VersValcreux"                                   # ... son nom,
 	s.cases = Rect2i(17, 0, 6, 1)                             # ... le haut du chemin (x 17 à 22),
 	s.zone_cible = VALCREUX                                   # ... vers le village,
-	s.case_arrivee = Vector2i(19, 42)                         # ... on arrive en bas du chemin du sud,
+	s.case_arrivee = Vector2i(19, 62)                         # ... on arrive juste au-dessus de la sortie sud de Valcreux,
 	s.regard_arrivee = Vector2i.UP                            # ... en regardant vers le village,
 	s.nom_destination = "Valcreux"                            # ... (bandeau : « → Valcreux [E] »).
 	add_child(s)                                              # Ajoutée.

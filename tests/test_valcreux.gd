@@ -179,3 +179,31 @@ func test_pont_decale_un_pixel_haut() -> void:
 	var pont: Pont = ponts[0]                                 # Le pont vers chez Maître Aldren.
 	verifier(is_equal_approx(pont.position.y, -1.0), "Le pont doit être décalé de -1 px en y (trouvé %s)" % pont.position.y)   # Vérifie le décalage d'un pixel vers le haut.
 	z.free()                                                  # Libère la scène de test.
+
+
+# Chaque carte voisine ramène juste devant la sortie correspondante de Valcreux, sur une case libre.
+func test_retours_vers_valcreux_pres_des_sorties() -> void:
+	var val := _carte()                                       # Charge le village de Valcreux.
+	var voisines := [                                         # Chaque carte voisine et sa sortie correspondante à Valcreux.
+		["res://jeu/cartes/valcreux/lisiere.tscn", "VersLisiere"],
+		["res://jeu/cartes/valcreux/champs.tscn", "VersChamps"],
+		["res://jeu/essai/provisoire_route.tscn", "VersHautegarde"],
+	]
+	for paire in voisines:                                    # Parcourt chaque carte voisine.
+		var chemin: String = paire[0]                         # Chemin de la scène voisine.
+		var nom_sortie: String = paire[1]                     # Nom de la sortie de Valcreux vers cette voisine.
+		var voisine := _carte(chemin)                         # Charge la carte voisine.
+		var retours := voisine.get_children().filter(func(n): return n is Sortie and n.zone_cible == VALCREUX)   # Sortie(s) ramenant à Valcreux.
+		verifier(retours.size() == 1, "%s : sortie vers Valcreux introuvable" % chemin.get_file())   # Vérifie qu'une sortie de retour existe.
+		var retour: Sortie = retours[0]                       # La sortie de retour vers Valcreux.
+		var sortie: Sortie = val.get_node_or_null(nom_sortie) # La sortie correspondante dans Valcreux.
+		verifier(sortie != null, "Valcreux : sortie %s introuvable" % nom_sortie)   # Vérifie que la sortie existe à Valcreux.
+		var arrivee: Vector2i = retour.case_arrivee           # Case d'arrivée à Valcreux depuis cette voisine.
+		verifier(val.est_libre(arrivee), "%s : arrivée %s bloquée à Valcreux" % [chemin.get_file(), arrivee])   # Vérifie que la case d'arrivée est libre.
+		verifier(not sortie.cases.has_point(arrivee), "%s : arrivée %s dans la sortie %s" % [chemin.get_file(), arrivee, nom_sortie])   # Vérifie qu'on n'arrive pas dans la sortie.
+		var cx := clampi(arrivee.x, sortie.cases.position.x, sortie.cases.end.x - 1)   # Colonne la plus proche sur la sortie.
+		var cy := clampi(arrivee.y, sortie.cases.position.y, sortie.cases.end.y - 1)   # Rangée la plus proche sur la sortie.
+		var dist: int = abs(arrivee.x - cx) + abs(arrivee.y - cy)   # Distance en cases jusqu'à la sortie.
+		verifier(dist >= 1 and dist <= 2, "%s : arrivée %s à %d cases de %s (attendu 1 ou 2)" % [chemin.get_file(), arrivee, dist, nom_sortie])   # Vérifie la proximité (1 ou 2 cases).
+		voisine.free()                                        # Libère la carte voisine.
+	val.free()                                                # Libère Valcreux.
