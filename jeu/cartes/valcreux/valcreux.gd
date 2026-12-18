@@ -469,8 +469,6 @@ func _remplir_quartiers() -> void:
 	_poser_haie(Vector2i(61, 42), Vector2i(68, 42), true)     # Haie longeant la rue du sud.
 	_poser_parterre(Rect2i(62, 40, 4, 2), ["fleurs_jaunes", "fleurs_blanches"])
 	# 7. Quartier de la ferme au sud (y = 47..58) et bordure est (x = 73..80, y = 25..58).
-	_poser_cloture(Vector2i(23, 48), Vector2i(23, 54))        # Clôture le long du chemin de la sortie sud (loin du panneau).
-	_poser_cloture(Vector2i(16, 48), Vector2i(16, 56))        # Clôture en face, côté ruisseau.
 	_poser("tas_de_foin", Vector2i(26, 49), 0)                # Foin au sud-ouest de l'enclos.
 	_poser("botte_ronde", Vector2i(25, 51), 0)                # Botte de paille.
 	_poser("caisse_legumes", Vector2i(66, 49), 0)             # Récolte au bord du champ de maïs.
@@ -494,6 +492,67 @@ func _remplir_quartiers() -> void:
 			var berge: Vector2i = c + d                       #   case de berge,
 			if not pris.has(berge) and bords_en_cases().has_point(berge) and hasard.randf() < 0.38:
 				_poser("quenouilles" if hasard.randf() < 0.65 else "fleurs_bleues", berge)
+	# 9. Finitions du bas de la carte (rangées 50 à 63) : combler les coins d'herbe encore vides.
+	# Bas-ouest, sur la rive ouest du ruisseau (x = 3..8, y = 50..60).
+	_poser_parterre(Rect2i(4, 50, 3, 2), ["fleurs_bleues", "fleurs_blanches", "simples"])   # Fleurs sauvages au bord de l'eau.
+	_poser_parterre(Rect2i(4, 54, 4, 2), ["fleurs_jaunes", "herbe_haute", "fleurs_violettes"])   # Parterre fleuri dans la clairière ouest.
+	_poser_parterre(Rect2i(5, 58, 3, 2), ["fleurs_bleues", "fleurs_blanches", "herbe_haute"])   # Fleurs près de la lisière sud-ouest.
+	_poser("souche", Vector2i(5, 51), 0)                      # Vieille souche sur la rive ouest.
+	_poser("champignons", Vector2i(6, 51), 0)                 # Champignons au pied de la souche.
+	_poser("rondins", Vector2i(4, 57), 0)                     # Rondins coupés près du bois ouest.
+	_poser("rocher", Vector2i(7, 56), 0)                      # Petit rocher près de la berge.
+	_poser("buisson_baies", Vector2i(7, 53), 0)               # Buisson à baies côté ruisseau.
+	_poser("buisson_feuillu", Vector2i(3, 59), 0)             # Buisson feuillu en lisière sud-ouest.
+	_poser("buisson_rond", Vector2i(8, 59), 0)                # Buisson rond près de l'embouchure sud.
+	_poser_touffe_herbe_haute(Vector2i(5, 53))                # Touffe dense d'herbes hautes à l'ouest.
+	_poser_touffe_herbe_haute(Vector2i(6, 56))                # Deuxième touffe dense vers le sud-ouest.
+	# Bande d'herbe entre le ruisseau et la route du sud (x = 14..16, y = 50..60).
+	_poser("buisson_rond", Vector2i(15, 50), 0)               # Buisson en bordure du chemin sud.
+	_poser("fleurs_jaunes", Vector2i(15, 51))                 # Fleurs jaunes le long du chemin.
+	_poser("buisson_baies", Vector2i(15, 52), 0)              # Buisson à baies côté ruisseau.
+	_poser("souche_petite", Vector2i(14, 53), 0)              # Petite souche près de la berge.
+	_poser("champignons", Vector2i(15, 53), 0)                # Champignons à côté de la souche.
+	_poser("buisson_feuillu", Vector2i(15, 55), 0)            # Buisson feuillu face au ruisseau.
+	_poser("jeune_arbre", Vector2i(15, 58), 0)                # Jeune arbre avant la sortie sud.
+	_poser_parterre(Rect2i(14, 54, 3, 2), ["fleurs_bleues", "herbe_haute", "simples"])   # Parterre entre ruisseau et chemin.
+	_poser_parterre(Rect2i(14, 59, 2, 2), ["fleurs_blanches", "fleurs_jaunes", "herbe_haute"])   # Fleurs près de la sortie sud (hors route).
+	# Entre la route du sud et l'enclos à moutons (x = 24..33, y = 50..60, loin du panneau en 23, 57).
+	_poser("banc", Vector2i(25, 54), 0)                       # Banc tranquille face au pré.
+	_poser("buisson_baies", Vector2i(24, 53), 0)              # Buisson à côté du banc.
+	_poser("buisson_rond", Vector2i(31, 52), 0)               # Buisson près de l'enclos à moutons.
+	_poser("souche", Vector2i(30, 56), 0)                     # Souche au sud de la clairière.
+	_poser("champignons", Vector2i(31, 56), 0)                # Champignons contre la souche.
+	_poser("rocher", Vector2i(26, 58), 0)                     # Petit rocher dans l'herbe.
+	_poser("buisson_feuillu", Vector2i(29, 59), 0)            # Buisson feuillu près de la lisière sud.
+	_poser("jeune_arbre", Vector2i(32, 58), 0)                # Jeune arbre à l'angle de l'enclos.
+	_poser_parterre(Rect2i(24, 55, 4, 2), ["fleurs_jaunes", "fleurs_roses", "herbe_haute"])   # Parterre fleuri près du banc.
+	_poser_parterre(Rect2i(28, 57, 4, 3), ["fleurs_bleues", "fleurs_blanches", "simples"])   # Fleurs et simples au sud.
+	_poser_touffe_herbe_haute(Vector2i(27, 51))               # Touffe dense d'herbes hautes dans le pré.
+	_poser_touffe_herbe_haute(Vector2i(25, 59))               # Touffe dense près de la lisière sud.
+	# Bande sud sous les haies de l'enclos, du chemin et du champ de maïs (x = 35..65, y = 58..60).
+	_poser_parterre(Rect2i(35, 58, 6, 2), ["fleurs_jaunes", "fleurs_blanches", "herbe_haute"])   # Fleurs sous l'enclos à moutons.
+	_poser_parterre(Rect2i(43, 58, 6, 2), ["fleurs_rouges", "fleurs_violettes", "simples"])   # Fleurs sous le chemin de la ferme.
+	_poser_parterre(Rect2i(51, 58, 6, 2), ["fleurs_jaunes", "fleurs_roses", "herbe_haute"])   # Fleurs sous l'entrée du champ.
+	_poser_parterre(Rect2i(59, 58, 6, 2), ["fleurs_bleues", "fleurs_blanches", "herbe_haute"])   # Fleurs sous le champ de maïs.
+	_poser("buisson_rond", Vector2i(38, 59), 0)               # Buisson rond en lisière sud.
+	_poser("souche_petite", Vector2i(46, 59), 0)              # Petite souche au bout du chemin de la ferme.
+	_poser("buisson_baies", Vector2i(50, 58), 0)              # Buisson à baies devant la lisière.
+	_poser("rocher", Vector2i(56, 59), 0)                     # Petit rocher sous le champ de maïs.
+	_poser("buisson_feuillu", Vector2i(62, 59), 0)            # Buisson feuillu vers le sud-est.
+	# Sud-est, à l'est du champ de maïs (x = 67..79, y = 50..60).
+	_poser("rondins", Vector2i(69, 51), 0)                    # Rondins près du bord du champ.
+	_poser("tas_de_bois", Vector2i(71, 51), 0)                # Tas de bois de la ferme.
+	_poser("botte_ronde", Vector2i(68, 55), 0)                # Botte de paille au sud-est du champ.
+	_poser("souche", Vector2i(71, 56), 0)                     # Souche près des arbres du sud-est.
+	_poser("champignons", Vector2i(72, 56), 0)                # Champignons à côté de la souche.
+	_poser("buisson_baies", Vector2i(70, 58), 0)              # Buisson à baies au sud-est.
+	_poser("buisson_rond", Vector2i(76, 54), 0)               # Buisson rond dans les bois est.
+	_poser("rocher", Vector2i(73, 59), 0)                     # Petit rocher en lisière sud-est.
+	_poser_parterre(Rect2i(68, 52, 4, 2), ["fleurs_jaunes", "fleurs_blanches", "herbe_haute"])   # Parterre fleuri à l'est du champ.
+	_poser_parterre(Rect2i(72, 54, 4, 2), ["fleurs_bleues", "simples", "herbe_haute"])   # Simples et fleurs près du bois est.
+	_poser_parterre(Rect2i(67, 57, 5, 3), ["fleurs_roses", "fleurs_jaunes", "herbe_haute"])   # Grand parterre fleuri au sud-est.
+	_poser_touffe_herbe_haute(Vector2i(74, 52))               # Touffe dense d'herbes hautes à l'est.
+	_poser_touffe_herbe_haute(Vector2i(76, 58))               # Touffe dense d'herbes hautes au sud-est.
 
 
 # Forêt dense sur les bords (sauf aux sorties). On ne peut pas y entrer : les cases sont bloquées.

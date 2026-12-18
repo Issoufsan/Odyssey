@@ -97,13 +97,13 @@ func test_raccords_avec_valcreux() -> void:
 	var retour: Sortie = z.get_node("VersValcreux")
 	egal(retour.zone_cible, VALCREUX, "La sortie nord ne mène pas à Valcreux")
 	egal(retour.cases, Rect2i(17, 0, 6, 1), "La sortie nord n'est pas aux mêmes colonnes que la sortie sud de Valcreux")
-	egal(retour.case_arrivee, Vector2i(19, 42), "Mauvaise arrivée dans Valcreux")
+	egal(retour.case_arrivee, Vector2i(19, 62), "Mauvaise arrivée dans Valcreux")
 	var v: Zone = load(VALCREUX).instantiate()
 	lanceur.add_child(v)
 	var vers: Sortie = v.get_node("VersChamps")
 	egal(vers.zone_cible, CHAMPS, "La sortie sud de Valcreux ne mène pas aux champs")
 	egal(vers.case_arrivee, z.ARRIVEE, "Mauvaise arrivée dans les champs")
-	verifier(v.est_libre(Vector2i(19, 42)), "L'arrivée dans Valcreux (19, 42) est bloquée")
+	verifier(v.est_libre(Vector2i(19, 62)), "L'arrivée dans Valcreux (19, 62) est bloquée")
 
 
 # Une zone vivante : beaucoup de détails, et des lanternes pour la nuit.

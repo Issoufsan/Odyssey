@@ -243,9 +243,9 @@ def _generer_image_a() -> None:
 	draw.text((40, 26), "A · Plan « Carte de jeu » en vraies tuiles (herbe, chemins, rivière, forêts et rochers d'assets/)", font=p_titre, fill=(242, 204, 115))
 	draw.text((40, 56), "Vue complète du Val d'Aube · Valcreux (84×64 cases) découvert en couleur (sans carré jaune) · Villages non découverts en gris", font=p_sous, fill=(220, 214, 200))
 
-	# Encadre discrètement les repères géographiques autour de la Forêt calme (Lisière N, Champs S) et Forêts bloquées.
-	_texte_contour(draw, _pt(0.34, 0.65), "Lisière nord", p_petit, (160, 240, 140), (12, 10, 16))
-	_texte_contour(draw, _pt(0.34, 0.80), "Champs au sud", p_petit, (240, 220, 130), (12, 10, 16))
+	# Encadre discrètement les repères géographiques autour de Valcreux (Lisière N, Champs S) et Forêts bloquées.
+	_texte_contour(draw, _pt(0.56, 0.65), "Lisière nord", p_petit, (160, 240, 140), (12, 10, 16))
+	_texte_contour(draw, _pt(0.56, 0.79), "Champs au sud", p_petit, (240, 220, 130), (12, 10, 16))
 	_texte_contour(draw, (145, 220), "Forêt infranchissable", p_petit, (240, 140, 140), (12, 10, 16))
 	_texte_contour(draw, (965, 240), "Forêt infranchissable", p_petit, (240, 140, 140), (12, 10, 16))
 	_texte_contour(draw, _pt(0.34, 0.49), "Grande rivière + Vieux Pont", p_petit, (150, 215, 255), (12, 10, 16))
@@ -337,8 +337,8 @@ def _generer_image_b() -> None:
 		_ligne_pointillee(draw, p1, p2, coul, epaisseur=4 if style == "route" else 3, pas=14)
 
 	# Repères géographiques sur le parchemin.
-	draw.text(_pt(0.34, 0.64, 1020, 920, 55, 120), "Lisière (nord)", font=p_petit, fill=(78, 98, 52), anchor="mm")
-	draw.text(_pt(0.34, 0.80, 1020, 920, 55, 120), "Champs (sud)", font=p_petit, fill=(128, 98, 42), anchor="mm")
+	draw.text(_pt(0.56, 0.64, 1020, 920, 55, 120), "Lisière (nord)", font=p_petit, fill=(78, 98, 52), anchor="mm")
+	draw.text(_pt(0.56, 0.79, 1020, 920, 55, 120), "Champs (sud)", font=p_petit, fill=(128, 98, 42), anchor="mm")
 	draw.text((140, 230), "Forêt infranchissable", font=p_petit, fill=(92, 62, 42), anchor="mm")
 	draw.text((985, 250), "Forêt infranchissable", font=p_petit, fill=(92, 62, 42), anchor="mm")
 
