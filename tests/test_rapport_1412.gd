@@ -269,7 +269,7 @@ func test_rangements_accessibles() -> void:
 			if f == "maison_aldren.tscn":                          # Chez Aldren, les DEUX bibliothèques se fouillent (#24).
 				egal(z.get_children().filter(func(e): return e is Rangement and e.titre == "Les livres de Maître Aldren").size(), 2, "Les deux bibliothèques d'Aldren se fouillent")
 			for r in z.get_children():
-				if r is Rangement:
+				if r is Rangement and r != z.get("coffre_enigme"):   # (le coffre de l'énigme de Valcreux s'atteint en poussant les caisses : test_valcreux)
 					var ok := false
 					for c in r.cases_bloquees():
 						for d in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:

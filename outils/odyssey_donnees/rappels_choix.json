@@ -693,5 +693,476 @@
       }
     ],
     "sans_rapport": []
+  },
+  "armes_ch1": {
+    "mots": [
+      "les armes du chapitre 1"
+    ],
+    "gardes": [],
+    "sans_rapport": []
+  },
+  "boss_ch1_a": {
+    "mots": [
+      "les boss 1 à 3 (automate, reine des rats, gardien des chants)"
+    ],
+    "gardes": [],
+    "sans_rapport": []
+  },
+  "boss_ch1_b": {
+    "mots": [
+      "les boss 4 à 6 (colosse, gorn, vaelor)"
+    ],
+    "gardes": [],
+    "sans_rapport": []
+  },
+  "ecran_carte_breches": {
+    "mots": [
+      "écran"
+    ],
+    "gardes": [
+      {
+        "dit": "10/12 : Écran des parties : C : grandes cartes avec l'équipe, jour ou nuit.",
+        "preuve": "Écran des parties : C : grandes cartes avec l'équipe, jour o"
+      },
+      {
+        "dit": "15/12 : Écran de combat : bandeau et losange : A, en inversant l'aspect des deux menus. (Rendre le menu plus joli ; dernière maquette à faire.)",
+        "preuve": "Écran de combat : bandeau et losange : A, en inversant l'asp"
+      },
+      {
+        "dit": "14/12 : Écran du combat, les 2 menus : Le 1er menu comme la C (bandeau), puis le 2e comme la B (losange) ; maquette à venir. (Plutôt la B, mais le premier choix doit êt",
+        "preuve": "Écran du combat, les 2 menus : Le 1er menu comme la C (bande"
+      },
+      {
+        "dit": "11/12 : Écran du combat : C (tout dans les coins), avec les cases noires de la B et le 2e menu à droite ; de nouvelles propositions à venir. (Pars de ce qui est déjà en",
+        "preuve": "Écran du combat : C (tout dans les coins), avec les cases no"
+      },
+      {
+        "dit": "07/12 : Écran des attaques (ancien) : Grille 2 × 2 façon Pokémon (remis en question le 08/12 : nouveau menu à choisir). (Le menu d'attaque en bas, j'aime toujours pas)",
+        "preuve": "Écran des attaques (ancien) : Grille 2 × 2 façon Pokémon (re"
+      },
+      {
+        "dit": "18/12 : 18/12 — passage à la v0.2 (Issouf, chat)** : la v0.1 est validée ; d'abord finir ranger les bacs à sable, la chasse aux bugs et le plein écran Linux (#64), puis",
+        "preuve": "18/12 — passage à la v0.2 (Issouf, chat)** : la v0.1 est val"
+      },
+      {
+        "dit": "18/12 : 18/12 (site Odyssey, 2 demandes)** : proposer un changement pour le son des ennemis quand ils nous repèrent (→ 💡 IDÉES) ; au premier lancement, régler l'écran e",
+        "preuve": "18/12 (site Odyssey, 2 demandes)** : proposer un changement "
+      },
+      {
+        "dit": "17/12 : 17/12 (note Équipe d'Issouf)** : caméra « proche » au départ + zoom réglable à la main (5-6 crans) → étape v0.2 « Zoom de la caméra réglable à la main » ; plein",
+        "preuve": "17/12 (note Équipe d'Issouf)** : caméra « proche » au départ"
+      },
+      {
+        "dit": "16/12 : Statues** (« autel » et « statue » = le même objet ; dire « statue » à l'écran) : en donjon, elles servent à sauvegarder et restent visibles. Dehors, les **stat",
+        "preuve": "Statues** (« autel » et « statue » = le même objet ; dire « "
+      },
+      {
+        "dit": "16/12 : 16/12 (soir, dans le chat) — tous les écrans (Issouf)** : tous les menus du jeu prennent les couleurs du sac, menu principal compris (bloc `jeu/interface/style_",
+        "preuve": "16/12 (soir, dans le chat) — tous les écrans (Issouf)** : to"
+      },
+      {
+        "dit": "16/12 : Combat** : Tab ouvre et referme les objets (#44) ; dans la liste des attaques, seul A revient en arrière, pas Q (#45) ; cases de vie dans l'ordre des personnage",
+        "preuve": "Combat** : Tab ouvre et referme les objets (#44) ; dans la l"
+      },
+      {
+        "dit": "16/12 : 16/12 (11 h) — Lysa suit le héros (choix B + C du 11/12, codé)** : 2 ou 3 cases derrière, une de côté ; pas pressé à 4 cases, course à 5 ; elle s'écarte si le h",
+        "preuve": "16/12 (11 h) — Lysa suit le héros (choix B + C du 11/12, cod"
+      },
+      {
+        "dit": "16/12 : Barre rapide en haut quand le héros est tout en bas (#40)** et **nouvel écran de combat (#9)** : fermés par Issouf.",
+        "preuve": "Barre rapide en haut quand le héros est tout en bas (#40)** "
+      },
+      {
+        "dit": "15/12 : 15/12 (22 h) — écran de combat (#9, Issouf, chat)** : pas de portraits dans l'ordre des tours (ajoutés par Claude sur la maquette, jamais demandés) : le bandeau",
+        "preuve": "15/12 (22 h) — écran de combat (#9, Issouf, chat)** : pas de"
+      },
+      {
+        "dit": "15/12 : 15/12 (21 h 15) — barre rapide (#40, Issouf, chat)** : A, elle passe en haut quand le héros est tout en bas de l'écran, **à l'essai** (il dira si ça lui plaît).",
+        "preuve": "15/12 (21 h 15) — barre rapide (#40, Issouf, chat)** : A, el"
+      },
+      {
+        "dit": "15/12 : 15/12 (21 h 10) — ordre donné par Issouf (chat)** : petites corrections, écran de combat, suivi de Lysa corrigé, puis combat à deux avec Lysa (accord pour les 4",
+        "preuve": "15/12 (21 h 10) — ordre donné par Issouf (chat)** : petites "
+      },
+      {
+        "dit": "14/12 : Fond du combat : A** (un fond dessiné par type de lieu). **Écran du combat : C**, avec le fond noir des cases d'attaque de la B ; le 2e menu s'ouvre à droite ; ",
+        "preuve": "Fond du combat : A** (un fond dessiné par type de lieu). **É"
+      },
+      {
+        "dit": "11/12 : 11/12 — rapports des testeurs sur une page locale** (`#*` d'Issouf, site Odyssey 11/12 11:35) : chaque testeur a une page sur son PC avec le même formulaire que",
+        "preuve": "11/12 — rapports des testeurs sur une page locale** (`#*` d'"
+      },
+      {
+        "dit": "11/12 : Raretés : B** (fond teinté). **Écran des parties : C** (grandes cartes avec l'équipe, jour/nuit).",
+        "preuve": "Raretés : B** (fond teinté). **Écran des parties : C** (gran"
+      },
+      {
+        "dit": "10/12 : 10/12 : fenêtre du jeu** (Issouf, vu sur sa VM : jeu en petit au milieu du noir). Cause : fenêtre forcée à 1920 × 1080, plus grande que l'écran. Maintenant : la",
+        "preuve": "10/12 : fenêtre du jeu** (Issouf, vu sur sa VM : jeu en peti"
+      },
+      {
+        "dit": "10/12 : 10/12 : fenêtre des boutons des testeurs** (Issouf ; Claude libre pour le style) : grand titre ODYSSEY au premier lancement, bandeau avec la version ensuite, co",
+        "preuve": "10/12 : fenêtre des boutons des testeurs** (Issouf ; Claude "
+      },
+      {
+        "dit": "10/12 : 10/12 : mises à jour des testeurs** (Issouf) : tous les jours, regroupées à la fin des étapes vérifiées, tout de suite pour un bug 🔴, un plantage ou un bouton c",
+        "preuve": "10/12 : mises à jour des testeurs** (Issouf) : tous les jour"
+      },
+      {
+        "dit": "09/12 : 2026-12-09 : sites** : le site de suivi devient « **Odyssey** » (principal, simple : État du jeu avec versions cliquables, Feuille de route, Histoire et PNJ ; I",
+        "preuve": "2026-12-09 : sites** : le site de suivi devient « **Odyssey*"
+      },
+      {
+        "dit": "07/12 : Écran des attaques** façon Pokémon : **grille 2×2 + détails de l'attaque choisie dessous** (dégâts, précision, PM, élément collés à elle) ; tout tient à l'écran",
+        "preuve": "Écran des attaques** façon Pokémon : **grille 2×2 + détails "
+      }
+    ],
+    "sans_rapport": []
+  },
+  "ecran_contrats_guilde": {
+    "mots": [
+      "écran"
+    ],
+    "gardes": [
+      {
+        "dit": "10/12 : Écran des parties : C : grandes cartes avec l'équipe, jour ou nuit.",
+        "preuve": "Écran des parties : C : grandes cartes avec l'équipe, jour o"
+      },
+      {
+        "dit": "15/12 : Écran de combat : bandeau et losange : A, en inversant l'aspect des deux menus. (Rendre le menu plus joli ; dernière maquette à faire.)",
+        "preuve": "Écran de combat : bandeau et losange : A, en inversant l'asp"
+      },
+      {
+        "dit": "14/12 : Écran du combat, les 2 menus : Le 1er menu comme la C (bandeau), puis le 2e comme la B (losange) ; maquette à venir. (Plutôt la B, mais le premier choix doit êt",
+        "preuve": "Écran du combat, les 2 menus : Le 1er menu comme la C (bande"
+      },
+      {
+        "dit": "11/12 : Écran du combat : C (tout dans les coins), avec les cases noires de la B et le 2e menu à droite ; de nouvelles propositions à venir. (Pars de ce qui est déjà en",
+        "preuve": "Écran du combat : C (tout dans les coins), avec les cases no"
+      },
+      {
+        "dit": "07/12 : Écran des attaques (ancien) : Grille 2 × 2 façon Pokémon (remis en question le 08/12 : nouveau menu à choisir). (Le menu d'attaque en bas, j'aime toujours pas)",
+        "preuve": "Écran des attaques (ancien) : Grille 2 × 2 façon Pokémon (re"
+      },
+      {
+        "dit": "18/12 : 18/12 — passage à la v0.2 (Issouf, chat)** : la v0.1 est validée ; d'abord finir ranger les bacs à sable, la chasse aux bugs et le plein écran Linux (#64), puis",
+        "preuve": "18/12 — passage à la v0.2 (Issouf, chat)** : la v0.1 est val"
+      },
+      {
+        "dit": "18/12 : 18/12 (site Odyssey, 2 demandes)** : proposer un changement pour le son des ennemis quand ils nous repèrent (→ 💡 IDÉES) ; au premier lancement, régler l'écran e",
+        "preuve": "18/12 (site Odyssey, 2 demandes)** : proposer un changement "
+      },
+      {
+        "dit": "17/12 : 17/12 (note Équipe d'Issouf)** : caméra « proche » au départ + zoom réglable à la main (5-6 crans) → étape v0.2 « Zoom de la caméra réglable à la main » ; plein",
+        "preuve": "17/12 (note Équipe d'Issouf)** : caméra « proche » au départ"
+      },
+      {
+        "dit": "16/12 : Statues** (« autel » et « statue » = le même objet ; dire « statue » à l'écran) : en donjon, elles servent à sauvegarder et restent visibles. Dehors, les **stat",
+        "preuve": "Statues** (« autel » et « statue » = le même objet ; dire « "
+      },
+      {
+        "dit": "16/12 : 16/12 (soir, dans le chat) — tous les écrans (Issouf)** : tous les menus du jeu prennent les couleurs du sac, menu principal compris (bloc `jeu/interface/style_",
+        "preuve": "16/12 (soir, dans le chat) — tous les écrans (Issouf)** : to"
+      },
+      {
+        "dit": "16/12 : Combat** : Tab ouvre et referme les objets (#44) ; dans la liste des attaques, seul A revient en arrière, pas Q (#45) ; cases de vie dans l'ordre des personnage",
+        "preuve": "Combat** : Tab ouvre et referme les objets (#44) ; dans la l"
+      },
+      {
+        "dit": "16/12 : 16/12 (11 h) — Lysa suit le héros (choix B + C du 11/12, codé)** : 2 ou 3 cases derrière, une de côté ; pas pressé à 4 cases, course à 5 ; elle s'écarte si le h",
+        "preuve": "16/12 (11 h) — Lysa suit le héros (choix B + C du 11/12, cod"
+      },
+      {
+        "dit": "16/12 : Barre rapide en haut quand le héros est tout en bas (#40)** et **nouvel écran de combat (#9)** : fermés par Issouf.",
+        "preuve": "Barre rapide en haut quand le héros est tout en bas (#40)** "
+      },
+      {
+        "dit": "15/12 : 15/12 (22 h) — écran de combat (#9, Issouf, chat)** : pas de portraits dans l'ordre des tours (ajoutés par Claude sur la maquette, jamais demandés) : le bandeau",
+        "preuve": "15/12 (22 h) — écran de combat (#9, Issouf, chat)** : pas de"
+      },
+      {
+        "dit": "15/12 : 15/12 (21 h 15) — barre rapide (#40, Issouf, chat)** : A, elle passe en haut quand le héros est tout en bas de l'écran, **à l'essai** (il dira si ça lui plaît).",
+        "preuve": "15/12 (21 h 15) — barre rapide (#40, Issouf, chat)** : A, el"
+      },
+      {
+        "dit": "15/12 : 15/12 (21 h 10) — ordre donné par Issouf (chat)** : petites corrections, écran de combat, suivi de Lysa corrigé, puis combat à deux avec Lysa (accord pour les 4",
+        "preuve": "15/12 (21 h 10) — ordre donné par Issouf (chat)** : petites "
+      },
+      {
+        "dit": "14/12 : Fond du combat : A** (un fond dessiné par type de lieu). **Écran du combat : C**, avec le fond noir des cases d'attaque de la B ; le 2e menu s'ouvre à droite ; ",
+        "preuve": "Fond du combat : A** (un fond dessiné par type de lieu). **É"
+      },
+      {
+        "dit": "11/12 : 11/12 — rapports des testeurs sur une page locale** (`#*` d'Issouf, site Odyssey 11/12 11:35) : chaque testeur a une page sur son PC avec le même formulaire que",
+        "preuve": "11/12 — rapports des testeurs sur une page locale** (`#*` d'"
+      },
+      {
+        "dit": "11/12 : Raretés : B** (fond teinté). **Écran des parties : C** (grandes cartes avec l'équipe, jour/nuit).",
+        "preuve": "Raretés : B** (fond teinté). **Écran des parties : C** (gran"
+      },
+      {
+        "dit": "10/12 : 10/12 : fenêtre du jeu** (Issouf, vu sur sa VM : jeu en petit au milieu du noir). Cause : fenêtre forcée à 1920 × 1080, plus grande que l'écran. Maintenant : la",
+        "preuve": "10/12 : fenêtre du jeu** (Issouf, vu sur sa VM : jeu en peti"
+      },
+      {
+        "dit": "10/12 : 10/12 : fenêtre des boutons des testeurs** (Issouf ; Claude libre pour le style) : grand titre ODYSSEY au premier lancement, bandeau avec la version ensuite, co",
+        "preuve": "10/12 : fenêtre des boutons des testeurs** (Issouf ; Claude "
+      },
+      {
+        "dit": "10/12 : 10/12 : mises à jour des testeurs** (Issouf) : tous les jours, regroupées à la fin des étapes vérifiées, tout de suite pour un bug 🔴, un plantage ou un bouton c",
+        "preuve": "10/12 : mises à jour des testeurs** (Issouf) : tous les jour"
+      },
+      {
+        "dit": "09/12 : 2026-12-09 : sites** : le site de suivi devient « **Odyssey** » (principal, simple : État du jeu avec versions cliquables, Feuille de route, Histoire et PNJ ; I",
+        "preuve": "2026-12-09 : sites** : le site de suivi devient « **Odyssey*"
+      },
+      {
+        "dit": "07/12 : Écran des attaques** façon Pokémon : **grille 2×2 + détails de l'attaque choisie dessous** (dégâts, précision, PM, élément collés à elle) ; tout tient à l'écran",
+        "preuve": "Écran des attaques** façon Pokémon : **grille 2×2 + détails "
+      }
+    ],
+    "sans_rapport": []
+  },
+  "interieur_basilique_auberges": {
+    "mots": [
+      "hautegarde & pierrelune"
+    ],
+    "gardes": [],
+    "sans_rapport": []
+  },
+  "interieur_forge_ulric": {
+    "mots": [
+      "hautegarde"
+    ],
+    "gardes": [
+      {
+        "dit": "07/12 : 💬 **Décors** : Hautegarde = forteresse vivante ; météo + une saison par chapitre (fin de l'été / début de l'automne au chapitre 1) ; la Mine Chantante = cristau",
+        "preuve": "💬 **Décors** : Hautegarde = forteresse vivante ; météo + une"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "minijeu_caisses_runes": {
+    "mots": [
+      "mini-jeu"
+    ],
+    "gardes": [
+      {
+        "dit": "18/12 : Mini-jeu « pousser » : Mélange (une sorte de mini-jeu selon le lieu et la récompense, pas toutes à la fois.)",
+        "preuve": "Mini-jeu « pousser » : Mélange (une sorte de mini-jeu selon "
+      },
+      {
+        "dit": "18/12 : 18/12 (site des choix, 7 pages)** : bacs à sable = un seul bac principal F2, boutique et émotes ailleurs, plus de bac sans vrai but ; forêts denses = marchables",
+        "preuve": "18/12 (site des choix, 7 pages)** : bacs à sable = un seul b"
+      },
+      {
+        "dit": "16/12 : Route** : « Qui fait quoi » (6) et « Terminal » (7) passent avant le mini-jeu (8) et Valcreux (9) ; mini-jeu, atelier des objets et sons passent en v0.2.",
+        "preuve": "Route** : « Qui fait quoi » (6) et « Terminal » (7) passent "
+      },
+      {
+        "dit": "16/12 : 16/12 (11 h 09) — Issouf (site Odyssey)** : « La route du jeu » validée ; nouvel ordre : combat stratégique (4), fenêtre du Système (5), mini-jeu « pousser » (6",
+        "preuve": "16/12 (11 h 09) — Issouf (site Odyssey)** : « La route du je"
+      },
+      {
+        "dit": "15/12 : 15/12 (21 h 10) — ordre donné par Issouf (chat)** : petites corrections, écran de combat, suivi de Lysa corrigé, puis combat à deux avec Lysa (accord pour les 4",
+        "preuve": "15/12 (21 h 10) — ordre donné par Issouf (chat)** : petites "
+      },
+      {
+        "dit": "15/12 : Route du jeu : « Trier les réponses de Claude par importance » monte avant « Réunir les onglets Décisions et Archives » ; le mini-jeu « pousser » passe en versi",
+        "preuve": "Route du jeu : « Trier les réponses de Claude par importance"
+      },
+      {
+        "dit": "15/12 : 15/12 — mini-jeu « pousser »** : en pause, pour la prochaine version.",
+        "preuve": "15/12 — mini-jeu « pousser »** : en pause, pour la prochaine"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "minijeu_course_ruelles": {
+    "mots": [
+      "mini-jeu"
+    ],
+    "gardes": [
+      {
+        "dit": "18/12 : Mini-jeu « pousser » : Mélange (une sorte de mini-jeu selon le lieu et la récompense, pas toutes à la fois.)",
+        "preuve": "Mini-jeu « pousser » : Mélange (une sorte de mini-jeu selon "
+      },
+      {
+        "dit": "18/12 : 18/12 (site des choix, 7 pages)** : bacs à sable = un seul bac principal F2, boutique et émotes ailleurs, plus de bac sans vrai but ; forêts denses = marchables",
+        "preuve": "18/12 (site des choix, 7 pages)** : bacs à sable = un seul b"
+      },
+      {
+        "dit": "16/12 : Route** : « Qui fait quoi » (6) et « Terminal » (7) passent avant le mini-jeu (8) et Valcreux (9) ; mini-jeu, atelier des objets et sons passent en v0.2.",
+        "preuve": "Route** : « Qui fait quoi » (6) et « Terminal » (7) passent "
+      },
+      {
+        "dit": "16/12 : 16/12 (11 h 09) — Issouf (site Odyssey)** : « La route du jeu » validée ; nouvel ordre : combat stratégique (4), fenêtre du Système (5), mini-jeu « pousser » (6",
+        "preuve": "16/12 (11 h 09) — Issouf (site Odyssey)** : « La route du je"
+      },
+      {
+        "dit": "15/12 : 15/12 (21 h 10) — ordre donné par Issouf (chat)** : petites corrections, écran de combat, suivi de Lysa corrigé, puis combat à deux avec Lysa (accord pour les 4",
+        "preuve": "15/12 (21 h 10) — ordre donné par Issouf (chat)** : petites "
+      },
+      {
+        "dit": "15/12 : Route du jeu : « Trier les réponses de Claude par importance » monte avant « Réunir les onglets Décisions et Archives » ; le mini-jeu « pousser » passe en versi",
+        "preuve": "Route du jeu : « Trier les réponses de Claude par importance"
+      },
+      {
+        "dit": "15/12 : 15/12 — mini-jeu « pousser »** : en pause, pour la prochaine version.",
+        "preuve": "15/12 — mini-jeu « pousser »** : en pause, pour la prochaine"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "minijeu_fourneaux_taro": {
+    "mots": [
+      "mini-jeu"
+    ],
+    "gardes": [
+      {
+        "dit": "18/12 : Mini-jeu « pousser » : Mélange (une sorte de mini-jeu selon le lieu et la récompense, pas toutes à la fois.)",
+        "preuve": "Mini-jeu « pousser » : Mélange (une sorte de mini-jeu selon "
+      },
+      {
+        "dit": "18/12 : 18/12 (site des choix, 7 pages)** : bacs à sable = un seul bac principal F2, boutique et émotes ailleurs, plus de bac sans vrai but ; forêts denses = marchables",
+        "preuve": "18/12 (site des choix, 7 pages)** : bacs à sable = un seul b"
+      },
+      {
+        "dit": "16/12 : Route** : « Qui fait quoi » (6) et « Terminal » (7) passent avant le mini-jeu (8) et Valcreux (9) ; mini-jeu, atelier des objets et sons passent en v0.2.",
+        "preuve": "Route** : « Qui fait quoi » (6) et « Terminal » (7) passent "
+      },
+      {
+        "dit": "16/12 : 16/12 (11 h 09) — Issouf (site Odyssey)** : « La route du jeu » validée ; nouvel ordre : combat stratégique (4), fenêtre du Système (5), mini-jeu « pousser » (6",
+        "preuve": "16/12 (11 h 09) — Issouf (site Odyssey)** : « La route du je"
+      },
+      {
+        "dit": "15/12 : 15/12 (21 h 10) — ordre donné par Issouf (chat)** : petites corrections, écran de combat, suivi de Lysa corrigé, puis combat à deux avec Lysa (accord pour les 4",
+        "preuve": "15/12 (21 h 10) — ordre donné par Issouf (chat)** : petites "
+      },
+      {
+        "dit": "15/12 : Route du jeu : « Trier les réponses de Claude par importance » monte avant « Réunir les onglets Décisions et Archives » ; le mini-jeu « pousser » passe en versi",
+        "preuve": "Route du jeu : « Trier les réponses de Claude par importance"
+      },
+      {
+        "dit": "15/12 : 15/12 — mini-jeu « pousser »** : en pause, pour la prochaine version.",
+        "preuve": "15/12 — mini-jeu « pousser »** : en pause, pour la prochaine"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "minijeu_peche_pont": {
+    "mots": [
+      "mini-jeu"
+    ],
+    "gardes": [
+      {
+        "dit": "18/12 : Mini-jeu « pousser » : Mélange (une sorte de mini-jeu selon le lieu et la récompense, pas toutes à la fois.)",
+        "preuve": "Mini-jeu « pousser » : Mélange (une sorte de mini-jeu selon "
+      },
+      {
+        "dit": "18/12 : 18/12 (site des choix, 7 pages)** : bacs à sable = un seul bac principal F2, boutique et émotes ailleurs, plus de bac sans vrai but ; forêts denses = marchables",
+        "preuve": "18/12 (site des choix, 7 pages)** : bacs à sable = un seul b"
+      },
+      {
+        "dit": "16/12 : Route** : « Qui fait quoi » (6) et « Terminal » (7) passent avant le mini-jeu (8) et Valcreux (9) ; mini-jeu, atelier des objets et sons passent en v0.2.",
+        "preuve": "Route** : « Qui fait quoi » (6) et « Terminal » (7) passent "
+      },
+      {
+        "dit": "16/12 : 16/12 (11 h 09) — Issouf (site Odyssey)** : « La route du jeu » validée ; nouvel ordre : combat stratégique (4), fenêtre du Système (5), mini-jeu « pousser » (6",
+        "preuve": "16/12 (11 h 09) — Issouf (site Odyssey)** : « La route du je"
+      },
+      {
+        "dit": "15/12 : 15/12 (21 h 10) — ordre donné par Issouf (chat)** : petites corrections, écran de combat, suivi de Lysa corrigé, puis combat à deux avec Lysa (accord pour les 4",
+        "preuve": "15/12 (21 h 10) — ordre donné par Issouf (chat)** : petites "
+      },
+      {
+        "dit": "15/12 : Route du jeu : « Trier les réponses de Claude par importance » monte avant « Réunir les onglets Décisions et Archives » ; le mini-jeu « pousser » passe en versi",
+        "preuve": "Route du jeu : « Trier les réponses de Claude par importance"
+      },
+      {
+        "dit": "15/12 : 15/12 — mini-jeu « pousser »** : en pause, pour la prochaine version.",
+        "preuve": "15/12 — mini-jeu « pousser »** : en pause, pour la prochaine"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "minijeu_sept_couronnes": {
+    "mots": [
+      "mini-jeu"
+    ],
+    "gardes": [
+      {
+        "dit": "18/12 : Mini-jeu « pousser » : Mélange (une sorte de mini-jeu selon le lieu et la récompense, pas toutes à la fois.)",
+        "preuve": "Mini-jeu « pousser » : Mélange (une sorte de mini-jeu selon "
+      },
+      {
+        "dit": "18/12 : 18/12 (site des choix, 7 pages)** : bacs à sable = un seul bac principal F2, boutique et émotes ailleurs, plus de bac sans vrai but ; forêts denses = marchables",
+        "preuve": "18/12 (site des choix, 7 pages)** : bacs à sable = un seul b"
+      },
+      {
+        "dit": "16/12 : Route** : « Qui fait quoi » (6) et « Terminal » (7) passent avant le mini-jeu (8) et Valcreux (9) ; mini-jeu, atelier des objets et sons passent en v0.2.",
+        "preuve": "Route** : « Qui fait quoi » (6) et « Terminal » (7) passent "
+      },
+      {
+        "dit": "16/12 : 16/12 (11 h 09) — Issouf (site Odyssey)** : « La route du jeu » validée ; nouvel ordre : combat stratégique (4), fenêtre du Système (5), mini-jeu « pousser » (6",
+        "preuve": "16/12 (11 h 09) — Issouf (site Odyssey)** : « La route du je"
+      },
+      {
+        "dit": "15/12 : 15/12 (21 h 10) — ordre donné par Issouf (chat)** : petites corrections, écran de combat, suivi de Lysa corrigé, puis combat à deux avec Lysa (accord pour les 4",
+        "preuve": "15/12 (21 h 10) — ordre donné par Issouf (chat)** : petites "
+      },
+      {
+        "dit": "15/12 : Route du jeu : « Trier les réponses de Claude par importance » monte avant « Réunir les onglets Décisions et Archives » ; le mini-jeu « pousser » passe en versi",
+        "preuve": "Route du jeu : « Trier les réponses de Claude par importance"
+      },
+      {
+        "dit": "15/12 : 15/12 — mini-jeu « pousser »** : en pause, pour la prochaine version.",
+        "preuve": "15/12 — mini-jeu « pousser »** : en pause, pour la prochaine"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "minijeu_tir_cibles": {
+    "mots": [
+      "mini-jeu"
+    ],
+    "gardes": [
+      {
+        "dit": "18/12 : Mini-jeu « pousser » : Mélange (une sorte de mini-jeu selon le lieu et la récompense, pas toutes à la fois.)",
+        "preuve": "Mini-jeu « pousser » : Mélange (une sorte de mini-jeu selon "
+      },
+      {
+        "dit": "18/12 : 18/12 (site des choix, 7 pages)** : bacs à sable = un seul bac principal F2, boutique et émotes ailleurs, plus de bac sans vrai but ; forêts denses = marchables",
+        "preuve": "18/12 (site des choix, 7 pages)** : bacs à sable = un seul b"
+      },
+      {
+        "dit": "16/12 : Route** : « Qui fait quoi » (6) et « Terminal » (7) passent avant le mini-jeu (8) et Valcreux (9) ; mini-jeu, atelier des objets et sons passent en v0.2.",
+        "preuve": "Route** : « Qui fait quoi » (6) et « Terminal » (7) passent "
+      },
+      {
+        "dit": "16/12 : 16/12 (11 h 09) — Issouf (site Odyssey)** : « La route du jeu » validée ; nouvel ordre : combat stratégique (4), fenêtre du Système (5), mini-jeu « pousser » (6",
+        "preuve": "16/12 (11 h 09) — Issouf (site Odyssey)** : « La route du je"
+      },
+      {
+        "dit": "15/12 : 15/12 (21 h 10) — ordre donné par Issouf (chat)** : petites corrections, écran de combat, suivi de Lysa corrigé, puis combat à deux avec Lysa (accord pour les 4",
+        "preuve": "15/12 (21 h 10) — ordre donné par Issouf (chat)** : petites "
+      },
+      {
+        "dit": "15/12 : Route du jeu : « Trier les réponses de Claude par importance » monte avant « Réunir les onglets Décisions et Archives » ; le mini-jeu « pousser » passe en versi",
+        "preuve": "Route du jeu : « Trier les réponses de Claude par importance"
+      },
+      {
+        "dit": "15/12 : 15/12 — mini-jeu « pousser »** : en pause, pour la prochaine version.",
+        "preuve": "15/12 — mini-jeu « pousser »** : en pause, pour la prochaine"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "monstres_gorn_breche": {
+    "mots": [
+      "monstres du camp de gorn et de la brèche rouge"
+    ],
+    "gardes": [],
+    "sans_rapport": []
   }
 }

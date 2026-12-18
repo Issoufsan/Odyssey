@@ -2040,11 +2040,11 @@ EN_PREPARATION = []
 # Les pages rangées par thème (14/12 : « le site des choix doit être mieux organisé »). Une page oubliée ici va dans « Autres ».
 THEMES = [
     ("🌐 Les sites", ("bacs_a_sable", "route_histoire", "qui_fait_quoi", "regles_jeu", "atelier_qualite", "atelier", "route_v3", "route_v2", "route")),
-    ("⚔️ Combat et ennemis", ("objets_combat2", "objets_combat", "victoire", "combat_v4", "combat_v3", "combat_v2", "ennemis", "combat_ecran", "combat_fond", "combat")),
-    ("🎒 Menus et écrans", ("zoom_camera", "objets_ch1", "insigne_v2", "insigne_maitrise", "onglet_heros", "esprit_icone", "sac_icones2", "menu_heros", "menu_equipe", "menus_style3", "sac_icones", "sac_force", "menus_style2", "sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
-    ("🏘️ Monde et villages", ("forets_denses", "minijeu_pousser", "tas_caisses", "valcreux_plan", "ponts", "place_village", "villages", "dormir")),
-    ("🎭 Personnages et histoire", ("heros_assis", "compagnon_lieu", "nains", "ouverture", "compagnon", "personnages", "icones_jeu")),
-    ("🔊 Sons et idées pour plus tard", ("son_approche", "sons_pnj", "sons_fatigue", "plus_tard")),
+    ("⚔️ Combat et ennemis", ("monstres_route", "monstres_pierrelune", "monstres_lisiere", "monstres_hautegarde", "monstres_gorn_breche", "monstres_crypte", "boss_ch1_b", "boss_ch1_a", "armes_ch1", "objets_combat2", "objets_combat", "victoire", "combat_v4", "combat_v3", "combat_v2", "ennemis", "combat_ecran", "combat_fond", "combat")),
+    ("🎒 Menus et écrans", ("premier_lancement", "ecran_contrats_guilde", "ecran_carte_breches", "zoom_camera", "objets_ch1", "insigne_v2", "insigne_maitrise", "onglet_heros", "esprit_icone", "sac_icones2", "menu_heros", "menu_equipe", "menus_style3", "sac_icones", "sac_force", "menus_style2", "sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
+    ("🏘️ Monde et villages", ("vieille_route", "terres_basses", "route_pierrelune", "relais_vieux_pont", "puits_aux_rats", "pierrelune_plan", "petits_lieux", "minijeu_tir_cibles", "minijeu_sept_couronnes", "minijeu_peche_pont", "minijeu_fourneaux_taro", "minijeu_course_ruelles", "minijeu_caisses_runes", "mine_chantante", "interieur_forge_ulric", "interieur_basilique_auberges", "hautegarde_plans", "hautegarde_guilde", "forets_exemples", "foret_calme", "crypte_racines", "carte_ch1", "carriere_breche", "camp_gorn", "breche_rouge", "forets_denses", "minijeu_pousser", "tas_caisses", "valcreux_plan", "ponts", "place_village", "villages", "dormir")),
+    ("🎭 Personnages et histoire", ("scene_eveil_sept", "scene_dilemme_vaelor", "scene_breche_gojo", "scene_adieux_aldren", "persos_valcreux", "persos_route", "persos_rivaux", "persos_principaux", "persos_pierrelune", "persos_mechants", "persos_hautegarde", "heros_assis", "compagnon_lieu", "nains", "ouverture", "compagnon", "personnages", "icones_jeu")),
+    ("🔊 Sons et idées pour plus tard", ("son_ennemis", "son_approche", "sons_pnj", "sons_fatigue", "plus_tard")),
 ]
 
 
@@ -2099,6 +2099,21 @@ def pages() -> list:
     import choix_monstres_lisiere_1812                                       # Page de Gemini (18/12).
     import choix_monstres_pierrelune_1812                                       # Page de Gemini (18/12).
     import choix_monstres_route_1812                                       # Page de Gemini (18/12).
+    import choix_armes_ch1_1812                                       # Page de Gemini (18/12).
+    import choix_boss_ch1_a_1812                                       # Page de Gemini (18/12).
+    import choix_boss_ch1_b_1812                                       # Page de Gemini (18/12).
+    import choix_ecran_carte_breches_1812                                       # Page de Gemini (18/12).
+    import choix_ecran_contrats_guilde_1812                                       # Page de Gemini (18/12).
+    import choix_interieur_basilique_auberges_1812                                       # Page de Gemini (18/12).
+    import choix_interieur_forge_ulric_1812                                       # Page de Gemini (18/12).
+    import choix_minijeu_caisses_runes_1812                                       # Page de Gemini (18/12).
+    import choix_minijeu_course_ruelles_1812                                       # Page de Gemini (18/12).
+    import choix_minijeu_fourneaux_taro_1812                                       # Page de Gemini (18/12).
+    import choix_minijeu_peche_pont_1812                                       # Page de Gemini (18/12).
+    import choix_minijeu_sept_couronnes_1812                                       # Page de Gemini (18/12).
+    import choix_minijeu_tir_cibles_1812                                       # Page de Gemini (18/12).
+    import choix_monstres_gorn_breche_1812                                       # Page de Gemini (18/12).
+    import choix_scene_basilique_seraphin_1812                                       # Page de Gemini (18/12).
     import choix_assis_1712                                       # Le héros s'assoit (17/12, Gemini).
     import choix_forets_1712                                       # Forêts denses du ch1 (17/12, Gemini).
     import choix_minijeu_pousser_1712                                       # Mini-jeu pousser (17/12, Gemini).
@@ -2112,7 +2127,7 @@ def pages() -> list:
     import choix_nains_1712                                                # À quoi ressemblent les Nains (17/12, A/B/C).
     import choix_atelier_1712                                            # L'atelier : qualité et remarques (17/12, A/B/C).
     import choix_insigne_1612                                            # L'insigne de maîtrise d'une arme (16/12, A/B/C).
-    liste = choix_breche_rouge_1812.pages() + choix_camp_gorn_1812.pages() + choix_carriere_breche_1812.pages() + choix_carte_ch1_1812.pages() + choix_crypte_racines_1812.pages() + choix_foret_calme_1812.pages() + choix_hautegarde_guilde_1812.pages() + choix_hautegarde_plans_1812.pages() + choix_mine_chantante_1812.pages() + choix_monstres_crypte_1812.pages() + choix_monstres_hautegarde_1812.pages() + choix_monstres_lisiere_1812.pages() + choix_monstres_route_1812.pages() + choix_persos_hautegarde_1812.pages() + choix_persos_mechants_1812.pages() + choix_persos_pierrelune_1812.pages() + choix_persos_principaux_1812.pages() + choix_persos_rivaux_1812.pages() + choix_persos_route_1812.pages() + choix_persos_valcreux_1812.pages() + choix_petits_lieux_1812.pages() + choix_pierrelune_plan_1812.pages() + choix_premier_lancement_1812.pages() + choix_puits_aux_rats_1812.pages() + choix_relais_vieux_pont_1812.pages() + choix_route_pierrelune_1812.pages() + choix_son_ennemis_1812.pages() + choix_terres_basses_1812.pages() + choix_vieille_route_1812.pages() + choix_forets_1812.pages() + choix_assis_1712.pages() + choix_forets_1712.pages() + choix_minijeu_pousser_1712.pages() + choix_zoom_1712.pages() + choix_objets_ch1_1712.pages() + choix_son_approche_1712.pages() + choix_bacs_1712.pages() + choix_compagnon_lieu_1712.pages() + choix_histoire_1712.pages() + choix_quifaitquoi_1712.pages() + choix_nains_1712.pages() + choix_regles_1712.pages() + choix_atelier_1712.pages() + choix_insigne_1612.pages() + choix_menus_1612b.pages() + choix_atelier_1612.pages() + choix_victoire_1612.pages() + choix_menus_1612.pages() + choix_route_1412.pages() + choix_maquettes_1512.pages() + choix_maquettes_1412b.pages() + choix_maquettes_1412.pages() + _pages_brut()
+    liste = choix_scene_basilique_seraphin_1812.pages() + choix_monstres_gorn_breche_1812.pages() + choix_minijeu_tir_cibles_1812.pages() + choix_minijeu_sept_couronnes_1812.pages() + choix_minijeu_peche_pont_1812.pages() + choix_minijeu_fourneaux_taro_1812.pages() + choix_minijeu_course_ruelles_1812.pages() + choix_minijeu_caisses_runes_1812.pages() + choix_interieur_forge_ulric_1812.pages() + choix_interieur_basilique_auberges_1812.pages() + choix_ecran_contrats_guilde_1812.pages() + choix_ecran_carte_breches_1812.pages() + choix_boss_ch1_b_1812.pages() + choix_boss_ch1_a_1812.pages() + choix_armes_ch1_1812.pages() + choix_breche_rouge_1812.pages() + choix_camp_gorn_1812.pages() + choix_carriere_breche_1812.pages() + choix_carte_ch1_1812.pages() + choix_crypte_racines_1812.pages() + choix_foret_calme_1812.pages() + choix_hautegarde_guilde_1812.pages() + choix_hautegarde_plans_1812.pages() + choix_mine_chantante_1812.pages() + choix_monstres_crypte_1812.pages() + choix_monstres_hautegarde_1812.pages() + choix_monstres_lisiere_1812.pages() + choix_monstres_route_1812.pages() + choix_persos_hautegarde_1812.pages() + choix_persos_mechants_1812.pages() + choix_persos_pierrelune_1812.pages() + choix_persos_principaux_1812.pages() + choix_persos_rivaux_1812.pages() + choix_persos_route_1812.pages() + choix_persos_valcreux_1812.pages() + choix_petits_lieux_1812.pages() + choix_pierrelune_plan_1812.pages() + choix_premier_lancement_1812.pages() + choix_puits_aux_rats_1812.pages() + choix_relais_vieux_pont_1812.pages() + choix_route_pierrelune_1812.pages() + choix_son_ennemis_1812.pages() + choix_terres_basses_1812.pages() + choix_vieille_route_1812.pages() + choix_forets_1812.pages() + choix_assis_1712.pages() + choix_forets_1712.pages() + choix_minijeu_pousser_1712.pages() + choix_zoom_1712.pages() + choix_objets_ch1_1712.pages() + choix_son_approche_1712.pages() + choix_bacs_1712.pages() + choix_compagnon_lieu_1712.pages() + choix_histoire_1712.pages() + choix_quifaitquoi_1712.pages() + choix_nains_1712.pages() + choix_regles_1712.pages() + choix_atelier_1712.pages() + choix_insigne_1612.pages() + choix_menus_1612b.pages() + choix_atelier_1612.pages() + choix_victoire_1612.pages() + choix_menus_1612.pages() + choix_route_1412.pages() + choix_maquettes_1512.pages() + choix_maquettes_1412b.pages() + choix_maquettes_1412.pages() + _pages_brut()
     for p in liste:
         if p["id"] in CHOISIS_10_12 and p.get("choisir"):
             lettres, phrase = CHOISIS_10_12[p["id"]]
@@ -2483,6 +2498,36 @@ def fabriquer() -> None:
     choix_monstres_pierrelune_1812.images() if hasattr(choix_monstres_pierrelune_1812, 'images') else None   # Images de la page (18/12).
     import choix_monstres_route_1812
     choix_monstres_route_1812.images() if hasattr(choix_monstres_route_1812, 'images') else None   # Images de la page (18/12).
+    import choix_armes_ch1_1812
+    choix_armes_ch1_1812.images() if hasattr(choix_armes_ch1_1812, 'images') else None   # Images de la page (18/12).
+    import choix_boss_ch1_a_1812
+    choix_boss_ch1_a_1812.images() if hasattr(choix_boss_ch1_a_1812, 'images') else None   # Images de la page (18/12).
+    import choix_boss_ch1_b_1812
+    choix_boss_ch1_b_1812.images() if hasattr(choix_boss_ch1_b_1812, 'images') else None   # Images de la page (18/12).
+    import choix_ecran_carte_breches_1812
+    choix_ecran_carte_breches_1812.images() if hasattr(choix_ecran_carte_breches_1812, 'images') else None   # Images de la page (18/12).
+    import choix_ecran_contrats_guilde_1812
+    choix_ecran_contrats_guilde_1812.images() if hasattr(choix_ecran_contrats_guilde_1812, 'images') else None   # Images de la page (18/12).
+    import choix_interieur_basilique_auberges_1812
+    choix_interieur_basilique_auberges_1812.images() if hasattr(choix_interieur_basilique_auberges_1812, 'images') else None   # Images de la page (18/12).
+    import choix_interieur_forge_ulric_1812
+    choix_interieur_forge_ulric_1812.images() if hasattr(choix_interieur_forge_ulric_1812, 'images') else None   # Images de la page (18/12).
+    import choix_minijeu_caisses_runes_1812
+    choix_minijeu_caisses_runes_1812.images() if hasattr(choix_minijeu_caisses_runes_1812, 'images') else None   # Images de la page (18/12).
+    import choix_minijeu_course_ruelles_1812
+    choix_minijeu_course_ruelles_1812.images() if hasattr(choix_minijeu_course_ruelles_1812, 'images') else None   # Images de la page (18/12).
+    import choix_minijeu_fourneaux_taro_1812
+    choix_minijeu_fourneaux_taro_1812.images() if hasattr(choix_minijeu_fourneaux_taro_1812, 'images') else None   # Images de la page (18/12).
+    import choix_minijeu_peche_pont_1812
+    choix_minijeu_peche_pont_1812.images() if hasattr(choix_minijeu_peche_pont_1812, 'images') else None   # Images de la page (18/12).
+    import choix_minijeu_sept_couronnes_1812
+    choix_minijeu_sept_couronnes_1812.images() if hasattr(choix_minijeu_sept_couronnes_1812, 'images') else None   # Images de la page (18/12).
+    import choix_minijeu_tir_cibles_1812
+    choix_minijeu_tir_cibles_1812.images() if hasattr(choix_minijeu_tir_cibles_1812, 'images') else None   # Images de la page (18/12).
+    import choix_monstres_gorn_breche_1812
+    choix_monstres_gorn_breche_1812.images() if hasattr(choix_monstres_gorn_breche_1812, 'images') else None   # Images de la page (18/12).
+    import choix_scene_basilique_seraphin_1812
+    choix_scene_basilique_seraphin_1812.images() if hasattr(choix_scene_basilique_seraphin_1812, 'images') else None   # Images de la page (18/12).
     import choix_zoom_1712
     choix_zoom_1712.images() if hasattr(choix_zoom_1712, 'images') else None   # Images de la page Zoom de la caméra.
     import choix_objets_ch1_1712
