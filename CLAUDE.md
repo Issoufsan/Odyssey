@@ -75,6 +75,7 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `d
 - **Site principal « Odyssey »** (ex-site de suivi, renommé le 09/12 : onglets État du jeu (versions cliquables), Feuille de route et Histoire et PNJ, où Issouf ajoute et commente ; liens vers Choix et Équipe) : https://claude.ai/artifact/G1weQPMvvGGK3a1zAsMKgb (slug `799ac189-9139-4dc7-903a-2b4129eb99a0`). Le refaire à chaque étape enregistrée : `python outils/fabriquer_suivi.py`, puis republier `outils/suivi_site/` (index.html + images/). Les pages de la planche des choix : Accueil, Combat, Menus, Villages, Objets, Personnages, Choix passés.
 - Répondre en français, court et simple. Commenter chaque ligne de code, avec des noms en français.
 - Faire les actions soi-même.
+- **TOUTE question à Issouf = AskUserQuestion, avec des choix à cliquer (18/12, il se répète : une question écrite dans le texte, il ne la voit pas)** : jamais de question seulement dans un message, un résumé ou une liste « Ce qui t'attend ». Poser chaque question dès qu'elle se présente (sans attendre la fin), au plus 4 par appel ; s'il y en a d'autres, un 2e appel. Dans les résumés, écrire « questions posées ci-dessous » et poser les questions avec l'outil.
 - Poser le maximum de questions (AskUserQuestion) avant toute décision importante.
 - Utiliser des agents quand c'est plus rapide :
   - recherche sur le genre et les forums ;
