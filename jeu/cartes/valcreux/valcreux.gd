@@ -738,8 +738,8 @@ func _pont(y: int, nb_rangees := 1) -> void:
 # sur la pelouse près du ruisseau, et des moineaux dans le pré du nord (ils s'envolent quand on approche).
 func _animaux() -> void:
 	var pre := Rect2i(35, 51, 10, 4)                           # L'intérieur de l'enclos à moutons (x 35 à 44, y 51 à 54 : évite la clôture du haut).
-	for c in [Vector2i(37, 52), Vector2i(40, 51), Vector2i(43, 52)]:   # Trois moutons (le passage du portail et l'abreuvoir en 42, 53 restent libres).
+	for c in [Vector2i(37, 54), Vector2i(40, 51), Vector2i(39, 54)]:   # Trois moutons sur des cases libres (loin de la botte de foin en 36, 51 et de l'abreuvoir en 42, 53).
 		Animal.placer(self, "mouton", c, pre)
-	Animal.placer(self, "chat", Vector2i(16, 19), Rect2i(15, 19, 3, 2))   # Le chat, sur l'herbe dégagée au soleil (hors cailloux et pommier).
+	Animal.placer(self, "chat", Vector2i(17, 19), Rect2i(16, 19, 3, 2))   # Le chat, sur l'herbe dégagée au soleil (à l'est du ruisseau, hors cases bloquées).
 	for c in [Vector2i(37, 7), Vector2i(38, 8), Vector2i(39, 7)]:          # Trois moineaux dans le pré du nord (hors botte de foin et pommier).
 		Animal.placer(self, "oiseau", c, Rect2i(37, 7, 3, 2))

@@ -168,7 +168,7 @@ func test_animaux_dans_le_jeu() -> void:
 	var moutons := bestiaire.filter(func(a): return a.espece == "mouton")
 	egal(moutons.size(), 3, "Nombre de moutons de Bram")
 	for m in moutons:
-		verifier(Rect2i(38, 34, 9, 6).has_point(m.case), "Un mouton n'est pas dans l'enclos (%s)" % m.case)
+		verifier(Rect2i(34, 49, 12, 7).has_point(m.case), "Un mouton n'est pas dans l'enclos (%s)" % m.case)
 	egal(bestiaire.filter(func(a): return a.espece == "chat").size(), 1, "Nombre de chats à Valcreux")
 	verifier(bestiaire.any(func(a): return a.espece == "oiseau"), "Pas de moineaux à Valcreux")
 
