@@ -361,3 +361,67 @@ func test_son_ramasser_par_genre() -> void:
 			egal(Sons.derniers_effets.back(), attendu, "Ramasser « %s » n'a pas joué « %s »" % [id_objet, attendu])
 		colonne += 2                                               #   Case suivante pour le prochain objet.
 	Sac.reinitialiser()                                            # On rend le sac propre après le test.
+
+
+# Point 3 : arrêter le juke-box pendant son fondu remet la musique du lieu en douceur, sans la couper.
+func test_arret_jukebox_pendant_fondu() -> void:
+	var avant := _debut()
+	var z := _carte(VALCREUX)                                      # À Valcreux, le jour...
+	Horloge.regler(12.0)
+	Sons.actualiser()                                              # ... la musique du lieu joue.
+	Sons.maj_fondu(10.0)                                           # (fondu initial fini)
+	var lecteur_lieu := Sons.lecteur_musique()                     # Le lecteur de la musique du lieu.
+	var autre := Sons.musique_de("valcreux", "nuit")               # Un autre morceau pour le juke-box.
+	Sons.choisir_jukebox(autre)                                    # On lance le juke-box (fondu de 0,8 s)...
+	Sons.maj_fondu(0.2)                                            # ... à un quart du fondu, le lieu est encore à ~75 %.
+	Sons.choisir_jukebox("")                                       # On arrête le juke-box pendant son fondu :
+	egal(Sons.lecteur_musique(), lecteur_lieu, "La musique du lieu doit reprendre sur son lecteur")
+	verifier(lecteur_lieu.playing, "Le lecteur du lieu ne doit pas être arrêté")
+	var vol_lineaire := db_to_linear(lecteur_lieu.volume_db - Sons.VOLUME_MUSIQUE_DB)   # Volume actuel sans la base.
+	verifier(vol_lineaire > 0.5, "La musique du lieu a été coupée au lieu de remonter depuis son volume (%.2f)" % vol_lineaire)
+	Sons.maj_fondu(1.0)                                            # Fin du fondu :
+	verifier(db_to_linear(lecteur_lieu.volume_db - Sons.VOLUME_MUSIQUE_DB) > 0.95, "Après le fondu, la musique du lieu doit être revenue à plein volume")
+	z.free()
+	_fin(avant)
+
+
+# Point 4 : l'ambiance météo (pluie, orage, vent) se coupe en combat et au menu, et revient après.
+func test_meteo_coupee_en_combat_et_menu() -> void:
+	var avant := _debut()
+	var z := _carte(VALCREUX)                                      # À Valcreux...
+	Horloge.regler(12.0)
+	Sons.jouer_ambiance("pluie")                                   # ... il pleut :
+	Sons.actualiser()
+	Sons.maj_ambiances(2.0)                                        # La pluie monte.
+	verifier(Sons.niveaux_ambiance.get("pluie", 0.0) > 0.0, "Dehors, la pluie doit s'entendre")
+	var ecran := EcranCombat.new()                                 # Un combat commence :
+	ecran.add_to_group("ecran_combat")
+	lanceur.add_child(ecran)
+	Sons.actualiser()
+	Sons.maj_ambiances(5.0)                                        # La pluie doit se couper pendant le combat.
+	egal(Sons.niveaux_ambiance.get("pluie", 0.0), 0.0, "En combat, l'ambiance météo doit se couper")
+	ecran.free()                                                   # Combat fini :
+	Sons.actualiser()
+	Sons.maj_ambiances(2.0)                                        # la pluie revient.
+	verifier(Sons.niveaux_ambiance.get("pluie", 0.0) > 0.0, "Après le combat, l'ambiance météo doit revenir")
+	var menu := Node.new()                                         # Le menu de départ s'ouvre :
+	menu.add_to_group("menu_depart")
+	lanceur.add_child(menu)
+	Sons.actualiser()
+	Sons.maj_ambiances(5.0)                                        # La pluie doit se couper au menu.
+	egal(Sons.niveaux_ambiance.get("pluie", 0.0), 0.0, "Au menu, l'ambiance météo doit se couper")
+	menu.free()                                                    # Menu fermé :
+	Sons.actualiser()
+	Sons.maj_ambiances(2.0)                                        # la pluie revient.
+	verifier(Sons.niveaux_ambiance.get("pluie", 0.0) > 0.0, "Après le menu, l'ambiance météo doit revenir")
+	z.free()
+	_fin(avant)
+
+
+# Point 5 : toutes_les_musiques() utilise ResourceLoader (compatible jeu exporté) et trouve les musiques.
+func test_toutes_les_musiques_exportable() -> void:
+	var source := FileAccess.get_file_as_string("res://jeu/systemes/sons.gd")   # Le code de sons.gd :
+	verifier(not source.contains("DirAccess.get_directories_at"), "toutes_les_musiques() ne doit plus utiliser DirAccess.get_directories_at")
+	var musiques := Sons.toutes_les_musiques()                     # Toutes les musiques listées :
+	verifier(musiques.size() >= 50, "toutes_les_musiques() doit trouver au moins 50 morceaux (%d)" % musiques.size())
+	verifier(ResourceLoader.exists(musiques[0][1]), "Le premier morceau listé doit exister : %s" % musiques[0][1])

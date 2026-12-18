@@ -674,9 +674,9 @@ func changer_reglage(id: String, pas: int) -> void:
 	elif id == "jauge_endurance":                       # L'endurance : rond <-> barre.
 		var i := Reglages.JAUGES_ENDURANCE.find(Reglages.jauge_endurance)
 		Reglages.changer_jauge_endurance(Reglages.JAUGES_ENDURANCE[posmod(i + pas, Reglages.JAUGES_ENDURANCE.size())])   # (appliqué et enregistré)
-	elif id.begins_with("volume:"):                     # Un volume : ± 10 % (de 0 à 100 %, on boucle).
+	elif id.begins_with("volume:"):                     # Un volume : ± 10 % (s'arrête à 0 % et 100 %, sans boucler).
 		var nom_bus := id.trim_prefix("volume:")        # (Musique, Ambiance, Effets ou Voix)
-		var dixiemes := posmod(roundi(Reglages.volumes[nom_bus] * 10.0) + pas, 11)   # Le cran voisin (0 à 10)...
+		var dixiemes := clampi(roundi(Reglages.volumes[nom_bus] * 10.0) + pas, 0, 10)   # Le cran voisin, borné entre 0 et 10 (0 % à 100 %).
 		Reglages.changer_volume(nom_bus, dixiemes / 10.0)   # ... appliqué au bus et enregistré.
 		Sons.jouer_effet("menu_deplacer")               # (on entend le nouveau volume des effets)
 	elif id.begins_with("affichage:"):                  # Un élément d'affichage : Auto <-> Toujours.

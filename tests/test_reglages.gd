@@ -49,3 +49,20 @@ func test_enregistrement_relu() -> void:
 	egal(f.load(Reglages.FICHIER), OK, "Le fichier de réglages n'est pas écrit")
 	egal(f.get_value("ecran", "zoom", ""), "large", "Le zoom n'est pas enregistré")
 	Reglages.changer_zoom(avant)          # On remet le réglage du joueur.
+
+
+# Point 2 : le volume dans les Réglages s'arrête à 0 % et à 100 % (ne boucle plus).
+func test_volume_ne_boucle_pas() -> void:
+	var sauve: Dictionary = Reglages.volumes.duplicate()           # Les volumes d'avant (rendus à la fin).
+	var menu: MenuDepart = load("res://jeu/interface/menu_depart.tscn").instantiate()   # Le menu de départ...
+	lanceur.add_child(menu)
+	menu.afficher_page("son")                                      # ... page « Son ».
+	Reglages.changer_volume("Voix", 0.0)                           # À 0 %...
+	menu.changer_reglage("volume:Voix", -1)                        # ... baisser encore reste à 0 % (ne passe pas à 100 %).
+	egal(Reglages.volumes["Voix"], 0.0, "À 0 %, baisser le volume ne doit pas boucler à 100 %")
+	Reglages.changer_volume("Voix", 1.0)                           # À 100 %...
+	menu.changer_reglage("volume:Voix", 1)                         # ... monter encore reste à 100 % (ne passe pas à 0 %).
+	egal(Reglages.volumes["Voix"], 1.0, "À 100 %, monter le volume ne doit pas boucler à 0 %")
+	menu.free()                                                    # (rangé)
+	for nom_bus in sauve:                                          # On rend les volumes d'avant.
+		Reglages.changer_volume(nom_bus, sauve[nom_bus])

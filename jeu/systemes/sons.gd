@@ -141,6 +141,7 @@ var fichier_musique := ""                      # Le fichier de la musique voulue
 var fondu := 1.0                               # L'avancée du fondu enchaîné : 0 = début, 1 = fini.
 var duree_fondu := DUREE_FONDU_ZONE            # La durée du fondu en cours (secondes).
 var _volume_depart_ancien := 1.0               # Le volume (0 à 1) de l'ancienne musique quand le fondu a commencé.
+var _volume_depart_nouveau := 0.0              # Le volume (0 à 1) de la nouvelle musique quand le fondu commence (0 sauf reprise en cours de fondu).
 var situation := ["", "jour"]                  # Le lieu de la table et le moment ("jour" / "nuit") de la musique actuelle.
 var musique_jukebox := ""                      # Le fichier choisi au juke-box ("" = la musique normale du lieu).
 var _zone_jukebox: Node = null                 # La carte où le juke-box a été lancé (on revient à la normale en la quittant).
@@ -314,11 +315,16 @@ func jouer_musique(fichier: String, duree := DUREE_FONDU_ZONE) -> void:
 	_volume_depart_ancien = db_to_linear(ancien.volume_db - VOLUME_MUSIQUE_DB) if ancien.playing else 0.0   # (son volume à cet instant, sans la base)
 	lecteur_actif = 1 - lecteur_actif                        # ... on passe à l'autre lecteur.
 	var nouveau := lecteurs_musique[lecteur_actif]           # Le lecteur de la nouvelle musique.
-	nouveau.stop()                                           # (Il jouait peut-être encore la fin d'un vieux fondu.)
-	nouveau.stream = charger(fichier) if fichier != "" else null   # Son morceau...
-	nouveau.volume_db = SILENCE_DB                           # ... muet au départ...
-	if nouveau.stream:                                       # ... et il démarre.
-		nouveau.play()
+	var flux := charger(fichier) if fichier != "" else null   # Le morceau voulu (ou rien).
+	if flux != null and nouveau.playing and nouveau.stream == flux:   # Il jouait déjà ce morceau (ex : arrêt du juke-box pendant son fondu) :
+		_volume_depart_nouveau = clampf(db_to_linear(nouveau.volume_db - VOLUME_MUSIQUE_DB), 0.0, 1.0)   # on repart de son volume actuel, sans couper.
+	else:
+		nouveau.stop()                                       # (Il jouait peut-être encore la fin d'un vieux fondu.)
+		nouveau.stream = flux                                # Son morceau...
+		nouveau.volume_db = SILENCE_DB                       # ... muet au départ...
+		_volume_depart_nouveau = 0.0                         # ... et part de zéro.
+		if nouveau.stream:                                   # ... et il démarre.
+			nouveau.play()
 	duree_fondu = maxf(duree, 0.0)                           # La durée du fondu.
 	fondu = 0.0 if duree_fondu > 0.0 else 1.0                # On part du début (ou tout de suite à la fin si 0 s).
 	_appliquer_fondu()                                       # Les volumes de départ.
@@ -336,7 +342,7 @@ func maj_fondu(delta: float) -> void:
 func _appliquer_fondu() -> void:
 	var nouveau := lecteurs_musique[lecteur_actif]           # La musique qui monte...
 	var ancien := lecteurs_musique[1 - lecteur_actif]        # ... et celle qui baisse.
-	nouveau.volume_db = linear_to_db(maxf(fondu, 0.0001)) + VOLUME_MUSIQUE_DB   # Volume « linéaire » de 0 à 1, en décibels (+ la base, plus basse).
+	nouveau.volume_db = linear_to_db(maxf(lerpf(_volume_depart_nouveau, 1.0, fondu), 0.0001)) + VOLUME_MUSIQUE_DB   # Volume « linéaire » du départ à 1, en décibels (+ la base, plus basse).
 	ancien.volume_db = linear_to_db(maxf(_volume_depart_ancien * (1.0 - fondu), 0.0001)) + VOLUME_MUSIQUE_DB   # L'ancienne part de là où elle était.
 	if fondu >= 1.0:                                         # Fondu fini :
 		ancien.stop()                                        # l'ancienne s'arrête pour de bon.
@@ -358,7 +364,10 @@ func choisir_jukebox(fichier: String) -> void:
 static func toutes_les_musiques() -> Array:
 	var liste := []                                          # La liste à remplir.
 	var racine := DOSSIER + "musiques/"                      # Le dossier des musiques.
-	var dossiers := Array(DirAccess.get_directories_at(racine))   # Ses sous-dossiers (un par pack)...
+	var dossiers := []                                       # Ses sous-dossiers (un par pack, via ResourceLoader pour le jeu exporté)...
+	for entree in ResourceLoader.list_directory(racine):     # ... chaque entrée du dossier :
+		if entree.ends_with("/"):                            # (un sous-dossier finit par « / »)
+			dossiers.append(entree.trim_suffix("/"))         # on garde son nom sans le « / ».
 	dossiers.sort()                                          # ... dans l'ordre.
 	for d in dossiers:                                       # Chaque pack...
 		var fichiers := Array(ResourceLoader.list_directory(racine + d + "/"))   # ... ses fichiers (marche aussi dans le jeu exporté)...
@@ -425,13 +434,14 @@ func arreter_ambiance(nom: String) -> void:
 
 # Fait suivre à chaque ambiance son volume voulu, en douceur, et règle ses lecteurs.
 func maj_ambiances(delta: float) -> void:
+	var coupe: bool = not situation.is_empty() and situation[0] in ["menu", "combat", "boss"]   # Au menu ou en combat : pas d'ambiance météo non plus.
 	var dedans := false                                      # Le héros est-il à l'intérieur ?
-	var z := zone_actuelle() if not ambiances_imposees.is_empty() else null   # (seulement utile s'il y a de la météo)
+	var z := zone_actuelle() if (not coupe and not ambiances_imposees.is_empty()) else null   # (seulement utile s'il y a de la météo hors menu/combat)
 	if z and not z.exterieur:                                # Dedans : la pluie s'entend à travers les murs, plus faible.
 		dedans = true
 	for nom in AMBIANCES:                                    # Chaque ambiance...
 		var cible: float = cibles_ambiance.get(nom, 0.0)     # ... son volume voulu (lieu et heure)...
-		if ambiances_imposees.has(nom):                      # ... ou celui de la météo, s'il est plus fort.
+		if not coupe and ambiances_imposees.has(nom):        # ... ou celui de la météo (hors menu et combat), s'il est plus fort.
 			cible = maxf(cible, ambiances_imposees[nom] * (0.3 if dedans else 1.0))
 		var niveau: float = niveaux_ambiance.get(nom, 0.0)   # Son volume actuel...
 		niveau = move_toward(niveau, cible, VITESSE_AMBIANCE * delta)   # ... va vers la cible, sans à-coup.
