@@ -47,3 +47,4 @@ sites/
 outils/gemini_sortie_*.txt
 outils/choix_site/**/*.import
 outils/choix_pub/
+outils/file_maquettes_journal.txt
