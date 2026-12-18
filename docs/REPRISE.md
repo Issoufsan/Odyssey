@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **18/12 11 h 15 (/demarrer fait, mode 🔋 Éco)** : Gemini PRINCIPAL 73 % (remise 21/12 vers 16 h). Drive inchangé (09/12), aucun rapport. **v0.1 validée, on passe en v0.2** (Issouf) : d'abord 1 ranger les bacs à sable, 2 chasse aux bugs, 3 plein écran Linux (#64), puis 4 Agrandir Valcreux dans l'ordre du plan (pont #36, sorties, puis la forêt à l'ouest par le chemin du maître, encore à faire). 7 choix et 2 demandes rangés (DECISIONS du 18/12), réponses et publication Choix + Odyssey par Haiku. `acces.py version 0.2` PAS lancé (testeurs en pause : à confirmer avec Issouf).
+  **Ensuite** : étape 1 « Ranger les bacs à sable » (Gemini), d'après les choix d'Issouf : un seul bac principal F2.
+
 - **18/12 10 h 15 (ARRÊT, /clear demandé par Issouf ; tout enregistré, version stable 0.1.31, 575 tests réussis)** : Gemini 79 % (remise 21/12 vers 16 h). **Façon de travailler (Issouf)** : le MAXIMUM de tâches Gemini en même temps (fichiers séparés, une seule avec les tests), d'après `docs/FILE_ATTENTE_GEMINI.md`. Sites à publier (atelier, route de l'histoire et Valcreux changés depuis la dernière publication). Attend Issouf : les 7 pages du site des choix ; confirmer la rune du forgeron (DECISIONS du 18/12).
 
 - **18/12 10 h 01** : ✅ **** : Valcreux agrandi (Gemini, tâches 1-2) : 84 × 64, maisons sur toute la hauteur, village rempli (plantes, jardins, décor). Chapitre 1 enrichi dans la bible, l'atelier et la route (tout « proposé par Claude »), corrigé avec les réponses d'Issouf. 7 maquettes à choisir sur le site des choix. Chasse aux bugs : Valcreux, Dialogues, Horaires faits (#65 à #70).

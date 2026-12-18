@@ -1682,6 +1682,13 @@ def fabriquer_contraste() -> None:
 # Les choix passés, par sujet : (nom, date, ce qui est décidé, ta remarque).
 CHOIX_PASSES = [
     ("Menus et interface", [
+        ("Ranger les bacs à sable", "18/12", "Mélange", "un seul bac principal (F2) ; la boutique et les émotes vont ailleurs dans le jeu ; un bac sans vrai but n'est pas gardé."),
+        ("Forêts denses", "18/12", "Mélange", "des forêts denses où l'on marche, le héros à moitié caché ; d'autres coins trop denses, infranchissables. À revoir avec des exemples en images."),
+        ("Le héros assis", "18/12", "C", "C ; replacer d'abord les personnages dans les images ; le menu assis se parcourt avec Z et S."),
+        ("Mini-jeu « pousser »", "18/12", "Mélange", "une sorte de mini-jeu selon le lieu et la récompense, pas toutes à la fois."),
+        ("Objets du chapitre 1", "18/12", "B", "B, avec images et texte plus gros, description à droite plus grande ; menu par catégories, boutiques spécialisées, fiche des lieux et boutiques découverts (comme GTA 6)."),
+        ("Son quand on approche un PNJ", "18/12", "C", "C."),
+        ("Zoom de la caméra", "18/12", "A", "A ; refaire les autres réglages et le menu principal dans ce style, gros et lisible."),
         ("Où un compagnon t'attend", "17/12", "C : sur la carte du monde.", ""),
         ("La route de l'histoire", "17/12", "A : la route qui se divise.", "Annexe = petit moment ou petite mission facile."),
         ("Qui fait quoi", "17/12", "A : le tableau par sujet.", ""),
@@ -1966,6 +1973,13 @@ def maquette_ecran_combat(style: str) -> str:
 
 # Les choix faits sur le site le 10/12 au soir : page -> (lettres gardées, phrase « Choisi le … »).
 CHOISIS_10_12 = {
+    "bacs_a_sable": ("Mélange", "Choisi le 18/12 : un seul bac principal (F2) ; la boutique et les émotes vont ailleurs dans le jeu ; un bac sans vrai but n'est pas gardé."),
+    "forets_denses": ("Mélange", "Choisi le 18/12 : des forêts denses où l'on marche, le héros à moitié caché ; d'autres coins trop denses, infranchissables. À revoir avec des exemples en images."),
+    "heros_assis": ("C", "Choisi le 18/12 : C ; replacer d'abord les personnages dans les images ; le menu assis se parcourt avec Z et S."),
+    "minijeu_pousser": ("Mélange", "Choisi le 18/12 : une sorte de mini-jeu selon le lieu et la récompense, pas toutes à la fois."),
+    "objets_ch1": ("B", "Choisi le 18/12 : B, avec images et texte plus gros, description à droite plus grande ; menu par catégories, boutiques spécialisées, fiche des lieux et boutiques découverts (comme GTA 6)."),
+    "son_approche": ("C", "Choisi le 18/12 : C."),
+    "zoom_camera": ("A", "Choisi le 18/12 : A ; refaire les autres réglages et le menu principal dans ce style, gros et lisible."),
     "compagnon_lieu": ("C", "Choisi le 17/12 : C, sur la carte du monde (seuls les villages découverts, puis un petit cadre pour confirmer)."),
     "qui_fait_quoi": ("A", "Choisi le 17/12 : A, le tableau par sujet."),
     "route_histoire": ("A", "Choisi le 17/12 : A, la route qui se divise."),
