@@ -75,6 +75,41 @@
       "faible_contre": [
         "Ombre"
       ]
+    },
+    {
+      "nom": "Séculaire",
+      "fort_contre": [],
+      "faible_contre": [],
+      "propose": true,
+      "apres_ch1": true
+    },
+    {
+      "nom": "Prisme",
+      "fort_contre": [],
+      "faible_contre": [],
+      "propose": true,
+      "apres_ch1": true
+    },
+    {
+      "nom": "Tyran",
+      "fort_contre": [],
+      "faible_contre": [],
+      "propose": true,
+      "apres_ch1": true
+    },
+    {
+      "nom": "Divin",
+      "fort_contre": [],
+      "faible_contre": [],
+      "propose": true,
+      "apres_ch1": true
+    },
+    {
+      "nom": "Vide",
+      "fort_contre": [],
+      "faible_contre": [],
+      "propose": true,
+      "apres_ch1": true
     }
   ],
   "attaques": [
@@ -1853,7 +1888,7 @@
       "brise_garde": 0,
       "description": "Lance un gland sec d'une pichenette malicieuse.",
       "utilisee_par": [
-        "kodama_farceur"
+        "esprit_des_bois_farceur"
       ],
       "source": "proposé par Claude",
       "propose": true
@@ -1873,7 +1908,7 @@
       "brise_garde": 0,
       "description": "Imite une voix connue pour déstabiliser la cible et réduire sa précision.",
       "utilisee_par": [
-        "kodama_farceur"
+        "esprit_des_bois_farceur"
       ],
       "source": "proposé par Claude",
       "propose": true
@@ -1893,7 +1928,7 @@
       "brise_garde": 0,
       "description": "Tambourine son ventre rebondi et percute l'adversaire.",
       "utilisee_par": [
-        "tanuki_chapardeur"
+        "raton_voleur"
       ],
       "source": "proposé par Claude",
       "propose": true
@@ -1913,7 +1948,7 @@
       "brise_garde": 0,
       "description": "Projette une poignée de cailloux ramassés sur le sentier.",
       "utilisee_par": [
-        "tanuki_chapardeur"
+        "raton_voleur"
       ],
       "source": "proposé par Claude",
       "propose": true
@@ -1933,7 +1968,7 @@
       "brise_garde": 0,
       "description": "Disparaît derrière une feuille en tourbillon pour esquiver la riposte.",
       "utilisee_par": [
-        "tanuki_chapardeur"
+        "raton_voleur"
       ],
       "source": "proposé par Claude",
       "propose": true
@@ -1953,7 +1988,7 @@
       "brise_garde": 0,
       "description": "Se met en boule et fonce à travers les flaques.",
       "utilisee_par": [
-        "tsuchinoko_des_marais"
+        "serpent_des_marais"
       ],
       "source": "proposé par Claude",
       "propose": true
@@ -1973,7 +2008,7 @@
       "brise_garde": 0,
       "description": "Projette une bave visqueuse qui ralentit la cible.",
       "utilisee_par": [
-        "tsuchinoko_des_marais"
+        "serpent_des_marais"
       ],
       "source": "proposé par Claude",
       "propose": true
@@ -2033,7 +2068,7 @@
       "brise_garde": 0,
       "description": "Frappe sèchement avec ses mains palmées ruisselantes.",
       "utilisee_par": [
-        "kappa_du_vieux_pont"
+        "ondin_du_vieux_pont"
       ],
       "source": "proposé par Claude",
       "propose": true
@@ -2053,7 +2088,7 @@
       "brise_garde": 0,
       "description": "Crache un jet d'eau trouble puisé dans la rivière.",
       "utilisee_par": [
-        "kappa_du_vieux_pont"
+        "ondin_du_vieux_pont"
       ],
       "source": "proposé par Claude",
       "propose": true
@@ -2073,7 +2108,7 @@
       "brise_garde": 0,
       "description": "Se replie un instant sous sa carapace pour amortir les coups physiques avant de riposter.",
       "utilisee_par": [
-        "kappa_du_vieux_pont"
+        "ondin_du_vieux_pont"
       ],
       "source": "proposé par Claude",
       "propose": true
@@ -2213,7 +2248,7 @@
       "brise_garde": 0,
       "description": "Lacère la cible avec des griffes chargées d'étincelles.",
       "utilisee_par": [
-        "bakeneko_des_ruelles"
+        "chat_spectral_des_ruelles"
       ],
       "source": "proposé par Claude",
       "propose": true
@@ -2233,7 +2268,7 @@
       "brise_garde": 0,
       "description": "Fouette l'adversaire de ses deux queues électriques avec une chance de l'étourdir.",
       "utilisee_par": [
-        "bakeneko_des_ruelles"
+        "chat_spectral_des_ruelles"
       ],
       "source": "proposé par Claude",
       "propose": true
@@ -2293,7 +2328,7 @@
       "brise_garde": 0,
       "description": "Concentre la lueur de ses yeux en un rayon tranchant.",
       "utilisee_par": [
-        "mokumokuren_de_cristal"
+        "veilleur_de_cristal"
       ],
       "source": "proposé par Claude",
       "propose": true
@@ -2313,7 +2348,7 @@
       "brise_garde": 0,
       "description": "Fait vibrer la lumière sur toutes les parois pour toucher le groupe entier.",
       "utilisee_par": [
-        "mokumokuren_de_cristal"
+        "veilleur_de_cristal"
       ],
       "source": "proposé par Claude",
       "propose": true
@@ -2493,7 +2528,7 @@
       "brise_garde": 1,
       "description": "Abat une lourde massue incandescente sur sa cible.",
       "utilisee_par": [
-        "oni_cendre_de_la_breche"
+        "demon_de_cendre_de_la_breche"
       ],
       "source": "proposé par Claude",
       "propose": true
@@ -2513,7 +2548,7 @@
       "brise_garde": 0,
       "description": "Crache une vague de cendres brûlantes sur tout le groupe.",
       "utilisee_par": [
-        "oni_cendre_de_la_breche"
+        "demon_de_cendre_de_la_breche"
       ],
       "source": "proposé par Claude",
       "propose": true
@@ -2533,7 +2568,7 @@
       "brise_garde": 1,
       "description": "Écrase le sol de toute sa masse après un tour de préparation.",
       "utilisee_par": [
-        "oni_cendre_de_la_breche"
+        "demon_de_cendre_de_la_breche"
       ],
       "source": "proposé par Claude",
       "propose": true
@@ -2845,7 +2880,7 @@
       "famille": "",
       "clan": "",
       "role": "Rang S (Arpenteur d'élite)",
-      "histoire": "Arpenteur d'une puissance titanesque et démesurée, au caractère désinvolte et insouciant. À la Brèche de la Carrière de Pierrelune, il détruit le colosse de granit noir d'un seul sortilège avant de s'éclipser.",
+      "histoire": "Arpenteur d'une puissance titanesque et démesurée, au caractère désinvolte et insouciant. À la Brèche de la Carrière de Pierrelune, il détruit le colosse de granit noir d'un seul sortilège avant de s'éclipser. Éléments : Lumière, Ombre et Vide (un seul montré au chapitre 1).",
       "niveau": null,
       "pv": null,
       "pm": null,
@@ -2854,7 +2889,7 @@
       "esprit": null,
       "resistance": null,
       "vitesse": null,
-      "element": null,
+      "element": "Lumière",
       "arme": null,
       "attaques": [],
       "source": "bible/02_personnages.md:39"
@@ -4317,8 +4352,8 @@
       "propose": true
     },
     {
-      "cle": "kodama_farceur",
-      "nom": "Kodama farceur",
+      "cle": "esprit_des_bois_farceur",
+      "nom": "Esprit des bois farceur",
       "groupe": "monstre",
       "race": "",
       "famille": "Esprits",
@@ -4343,8 +4378,8 @@
       "propose": true
     },
     {
-      "cle": "tanuki_chapardeur",
-      "nom": "Tanuki chapardeur",
+      "cle": "raton_voleur",
+      "nom": "Raton voleur",
       "groupe": "monstre",
       "race": "",
       "famille": "Esprits",
@@ -4370,8 +4405,8 @@
       "propose": true
     },
     {
-      "cle": "tsuchinoko_des_marais",
-      "nom": "Tsuchinoko des marais",
+      "cle": "serpent_des_marais",
+      "nom": "Serpent des marais",
       "groupe": "monstre",
       "race": "",
       "famille": "Reptiles",
@@ -4422,8 +4457,8 @@
       "propose": true
     },
     {
-      "cle": "kappa_du_vieux_pont",
-      "nom": "Kappa du Vieux Pont",
+      "cle": "ondin_du_vieux_pont",
+      "nom": "Ondin du Vieux Pont",
       "groupe": "monstre",
       "race": "",
       "famille": "Esprits",
@@ -4503,8 +4538,8 @@
       "propose": true
     },
     {
-      "cle": "bakeneko_des_ruelles",
-      "nom": "Bakeneko des ruelles",
+      "cle": "chat_spectral_des_ruelles",
+      "nom": "Chat spectral des ruelles",
       "groupe": "monstre",
       "race": "",
       "famille": "Esprits",
@@ -4555,8 +4590,8 @@
       "propose": true
     },
     {
-      "cle": "mokumokuren_de_cristal",
-      "nom": "Mokumokuren de cristal",
+      "cle": "veilleur_de_cristal",
+      "nom": "Veilleur de cristal",
       "groupe": "monstre",
       "race": "",
       "famille": "Esprits",
@@ -4685,8 +4720,8 @@
       "propose": true
     },
     {
-      "cle": "oni_cendre_de_la_breche",
-      "nom": "Oni-cendre de la Brèche",
+      "cle": "demon_de_cendre_de_la_breche",
+      "nom": "Démon de cendre de la Brèche",
       "groupe": "monstre",
       "race": "",
       "famille": "Démons",
