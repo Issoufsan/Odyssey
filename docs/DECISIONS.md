@@ -249,6 +249,10 @@
 - **10/12 — #7 (Abd, arrêt du héros)** : B, marche plus réactive, à essayer d'abord dans un bac à sable ; gravité 🟢.
 - **10/12 — #8 (Abd, force des monstres)** : ⏸️ plus tard, avec l'équilibrage complet des combats ; gravité 🟠 (site Bugs et idées, changée le 10/12).
 
+## 18/12 : bacs à sable, casque et armure (réponses d'Issouf dans le chat)
+- **Bacs à sable** : un seul bac principal (F2) ; les touches **F3 à F10 restent**, et Issouf peut **choisir depuis le bac principal** quel bac à sable chaque touche ouvre (choix gardé d'une séance à l'autre).
+- **Casque et armure** : **visibles sur le héros**, avec un réglage « montrer le casque » pour les cacher. Condition d'Issouf : **aucun bug** (c'est à cause des bugs qu'il avait voulu les enlever) : chercher d'abord ce qui n'allait pas avant, et un test pour chaque cas.
+
 ## 📜 7. DÉCISIONS PRISES
 
 - **10/12 : fichiers de rapport des testeurs plus courts** (Issouf, vu avec son compte testeur) : trop de texte au-dessus de l'endroit où écrire, le testeur écrivait tout en bas. En haut : nouveautés, liste de ses zones (une ligne chacune), puis « Écris ton rapport JUSTE EN DESSOUS » en 2 lignes. Le détail de chaque zone : seulement dans `TABLEAU_EQUIPE.html` (« Comment tester »). Les 6 lignes de consignes retirées. En bas : anciens rapports, 40 lignes au plus (le reste aux archives).
