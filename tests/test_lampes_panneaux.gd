@@ -68,7 +68,7 @@ func test_grand_rue_reguliere() -> void:
 	var z := _carte(VALCREUX)
 	var lampes := _lumieres(z, "lampadaire")
 	egal(lampes.size(), z.LAMPES_ROUTE.size() + z.AUTRES_LAMPES.size(), "Un lampadaire prévu n'a pas pu être posé")
-	var rue := Rect2i(29, 17, 27, 7)                                # La grand-rue (de la place à la sortie est), ses deux bords.
+	var rue := Rect2i(32, 17, 42, 7)                                # La grand-rue (de la place vers la sortie est), ses deux bords.
 	var xs := []
 	var ys := {}
 	for l in lampes:
@@ -82,7 +82,7 @@ func test_grand_rue_reguliere() -> void:
 		var ecart: int = xs[i] - xs[i - 1]
 		verifier(ecart >= 8 and ecart <= 10, "Écart irrégulier sur la grand-rue : %d cases (entre x = %d et %d)" % [ecart, xs[i - 1], xs[i]])
 	if xs.size() >= 1:
-		verifier(xs[0] <= 31 and xs[-1] >= 46, "La grand-rue n'est pas éclairée d'un bout à l'autre (x de %d à %d)" % [xs[0], xs[-1]])
+		verifier(xs[0] <= 35 and xs[-1] >= 65, "La grand-rue n'est pas éclairée d'un bout à l'autre (x de %d à %d)" % [xs[0], xs[-1]])
 	verifier(_lumieres(z, "torche").size() <= 2, "Trop de torches dans le village")
 
 

@@ -303,7 +303,7 @@ func test_route_de_valcreux_degagee() -> void:
 	var z: Zone = load("res://jeu/cartes/valcreux/valcreux.tscn").instantiate()
 	lanceur.add_child(z)
 	await arbre().process_frame
-	for y in range(23, 30):
-		for x in [25, 26]:
+	for y in range(25, 32):
+		for x in [27, 28]:
 			verifier(not z.occupants.get(Vector2i(x, y)) is Decor, "La route du sud est barrée en (%d, %d)" % [x, y])
 	z.free()

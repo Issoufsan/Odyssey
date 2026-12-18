@@ -78,7 +78,7 @@ func test_cases_bloquees_et_liberees() -> void:
 func test_caisses_retirees_et_remplacees() -> void:
 	verifier(not CatalogueDecors.noms().has("caisses"), "Le décor « caisses » ne doit plus être dans le catalogue")   # Retiré du catalogue.
 	var attendus := {                                                              # Carte -> liste de [case, type, variante] attendus.
-		"res://jeu/cartes/valcreux/valcreux.tscn": [[Vector2i(42, 31), "caisse", 0], [Vector2i(43, 31), "caisse_legumes", 1]],  # Derrière les maisons, à côté de la ruelle.
+		"res://jeu/cartes/valcreux/valcreux.tscn": [[Vector2i(53, 35), "caisse", 0], [Vector2i(54, 35), "caisse_legumes", 1]],  # Derrière les maisons, à côté de la ruelle.
 		"res://jeu/cartes/valcreux/interieurs/echoppe.tscn": [[Vector2i(8, 6), "caisse", 0], [Vector2i(9, 6), "coffre", 0]],      # Coin de l'échoppe.
 		"res://jeu/cartes/valcreux/interieurs/moulin.tscn": [[Vector2i(0, 5), "sac", 1], [Vector2i(1, 5), "sac", 0]],             # Près de la porte du moulin.
 		"res://jeu/essai/bac_a_sable_boutique.tscn": [[Vector2i(15, 8), "caisse_legumes", 2]],                                    # À côté du tonneau.

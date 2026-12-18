@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **18/12 10 h 01** : ✅ **** : Valcreux agrandi (Gemini, tâches 1-2) : 84 × 64, maisons sur toute la hauteur, village rempli (plantes, jardins, décor). Chapitre 1 enrichi dans la bible, l'atelier et la route (tout « proposé par Claude »), corrigé avec les réponses d'Issouf. 7 maquettes à choisir sur le site des choix. Chasse aux bugs : Valcreux, Dialogues, Horaires faits (#65 à #70).
+  **Ensuite** : File d'attente : docs/FILE_ATTENTE_GEMINI.md (lancer le max de tâches Gemini à la fois, une seule avec les tests) : Valcreux tâches 3 à 7, chasse aux bugs Intérieur / Grand menu / Sauvegarde, Drive, maquettes personnages manga. Issouf : choisir sur les 7 pages du site des choix ; confirmer la rune du forgeron (enchantement).
+
 - **17/12 23 h 19** : ✅ **** : Chasse aux bugs (Gemini), zone Valcreux : #65 la quête du chapeau de Léna indique le potager de Maître Aldren (ouest) ; #66 Aldren ne dit plus « je vais voir le doyen » le soir
   **Ensuite** : chasse aux bugs, zone suivante : Dialogues (Gemini) ; page « Ranger les bacs à sable » publiée, attend les choix d'Issouf
 
