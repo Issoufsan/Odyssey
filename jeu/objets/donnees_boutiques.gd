@@ -38,6 +38,8 @@ const MARCHANDS := {
 		"stock": [["pain", 8], ["gateau", 4]]},
 	"brunn": {"nom": "Brunn le forgeron", "titre": "Forge de Brunn",          # La forge de Valcreux.
 		"stock": [["torche", 5], ["couteau", 2], ["hachette", 1]]},
+	"tessa": {"nom": "Tessa", "titre": "Échoppe de Tessa",                      # L'échoppe de Valcreux (objets de tous les jours).
+		"stock": [["pain", 6], ["pomme", 12], ["fromage", 5], ["potion_soin", 3], ["torche", 5], ["tunique", 2]]},
 	"essai": {"nom": "Marchande d'essai", "titre": "Échoppe d'essai",         # Le bac à sable de la boutique.
 		"stock": [["pain", 8], ["gateau", 4], ["pomme", 16], ["potion_soin", 3], ["torche", 5], ["hachette", 1]]},
 }

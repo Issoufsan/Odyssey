@@ -238,11 +238,12 @@ func test_dialogue_marchand_ou_pas() -> void:
 	_remettre()
 
 
-# À Valcreux : Mère Odile (boulangerie) et Brunn (forge) sont marchands, avec du pain/des gâteaux et des outils.
+# À Valcreux : Mère Odile (boulangerie), Brunn (forge) et Tessa (échoppe) sont marchands, avec leurs objets.
 func test_marchands_de_valcreux() -> void:
 	_remettre()
 	var attendus := {"res://jeu/cartes/valcreux/interieurs/boulangerie.tscn": ["Mère Odile", "odile", ["pain", "gateau"]],
-		"res://jeu/cartes/valcreux/interieurs/forge.tscn": ["Brunn le forgeron", "brunn", ["torche", "couteau", "hachette"]]}
+		"res://jeu/cartes/valcreux/interieurs/forge.tscn": ["Brunn le forgeron", "brunn", ["torche", "couteau", "hachette"]],
+		"res://jeu/cartes/valcreux/interieurs/echoppe.tscn": ["Tessa", "tessa", ["pain", "pomme", "fromage", "potion_soin", "torche", "tunique"]]}
 	for chemin in attendus:
 		var z: Zone = load(chemin).instantiate()
 		lanceur.add_child(z)
@@ -255,6 +256,34 @@ func test_marchands_de_valcreux() -> void:
 			verifier(Boutique.stock(attendus[chemin][1]).compter(id) > 0, "%s doit vendre « %s »" % [attendus[chemin][0], id])
 		z.free()
 	_remettre()
+
+
+# À l'échoppe de Valcreux : parler à Tessa derrière son comptoir ouvre sa boutique avec ses objets de village.
+func test_boutique_tessa_echoppe() -> void:
+	_remettre()                                                # Remet sac, stocks et amitié à zéro.
+	var monde := Monde.new()                                   # Crée un monde de jeu complet.
+	lanceur.add_child(monde)                                   # L'ajoute à la scène de test.
+	monde.demarrer("res://jeu/cartes/valcreux/interieurs/echoppe.tscn", Vector2i.ZERO, Vector2i.UP, HEROS)   # Démarre dans l'échoppe de Tessa.
+	await arbre().process_frame                                # Attend la mise en place de la scène.
+	var devant_comptoir: Vector2i = (monde.zone as Interieur).ici(4, 4)   # Calcule la case juste devant le comptoir de Tessa.
+	monde.heros.case = devant_comptoir                         # Place le héros devant le comptoir.
+	monde.heros.position = Vector2(devant_comptoir) * Personnage.TAILLE_CASE   # Met à jour sa position à l'écran.
+	var cible := monde.heros.cible_devant()                    # Regarde qui est derrière le comptoir.
+	verifier(cible is Pnj and cible.marchand == "tessa", "Tessa doit être devant le héros derrière son comptoir")   # Vérifie la présence de Tessa.
+	verifier(monde.heros.interagir(), "E doit lancer le dialogue avec Tessa")   # Appuie sur E pour lui parler.
+	verifier(monde.dialogue.ouverte, "Le dialogue avec Tessa doit s'ouvrir")   # Vérifie l'ouverture du dialogue.
+	egal(monde.dialogue.choix, ["Acheter / vendre", "Au revoir"], "Tessa doit proposer « Acheter / vendre »")   # Vérifie le choix boutique.
+	monde.dialogue._choisir(0)                                 # Choisit « Acheter / vendre ».
+	await arbre().process_frame                                # Attend l'ouverture de la fenêtre.
+	var f := arbre().get_first_node_in_group("fenetre_inventaire") as FenetreBoutique   # Récupère la fenêtre boutique ouverte.
+	verifier(f != null, "« Acheter / vendre » chez Tessa doit ouvrir la boutique")   # Vérifie qu'elle est bien ouverte.
+	if f == null:                                              # Si elle ne s'est pas ouverte, on arrête ce test proprement.
+		_remettre()                                            # Nettoie l'état global.
+		return                                                 # Sort du test.
+	for id in ["pain", "pomme", "fromage", "potion_soin", "torche", "tunique"]:   # Parcourt les objets attendus chez Tessa.
+		verifier(_case_de(f.inv(H), id) >= 0, "La boutique de Tessa doit contenir « %s »" % id)   # Vérifie que chaque objet est en rayon.
+	f.fermer()                                                 # Ferme la fenêtre boutique.
+	_remettre()                                                # Nettoie l'état global après le test.
 
 
 # Le son : seulement si le gestionnaire « Sons » existe ; sinon rien (et pas d'erreur).
