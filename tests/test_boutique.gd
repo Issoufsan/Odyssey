@@ -286,6 +286,30 @@ func test_boutique_tessa_echoppe() -> void:
 	_remettre()                                                # Nettoie l'état global après le test.
 
 
+# Fermer le dialogue d'un marchand sans faire de choix (Échap / fermer()) ne doit pas ouvrir la boutique sur un autre dialogue.
+func test_boutique_fermee_sans_choix_ne_souvre_pas_plus_tard() -> void:
+	_remettre()                                                # Remet sac, stocks et amitié à zéro.
+	var monde := Monde.new()                                   # Crée un monde de jeu complet.
+	lanceur.add_child(monde)                                   # L'ajoute à la scène de test.
+	monde.demarrer("res://jeu/cartes/valcreux/interieurs/echoppe.tscn", Vector2i.ZERO, Vector2i.UP, HEROS)   # Démarre dans l'échoppe de Tessa.
+	await arbre().process_frame                                # Attend la mise en place de la scène.
+	var devant_comptoir: Vector2i = (monde.zone as Interieur).ici(4, 4)   # Calcule la case devant le comptoir de Tessa.
+	monde.heros.case = devant_comptoir                         # Place le héros devant Tessa.
+	monde.heros.position = Vector2(devant_comptoir) * Personnage.TAILLE_CASE   # Met à jour sa position à l'écran.
+	verifier(monde.heros.interagir(), "E doit lancer le dialogue avec Tessa")   # Parle à Tessa.
+	verifier(monde.dialogue.ouverte, "Le dialogue avec Tessa doit s'ouvrir")   # Vérifie que la boîte est ouverte.
+	monde.dialogue.fermer()                                    # Ferme le dialogue sans choisir (comme Échap).
+	await arbre().process_frame                                # Laisse les signaux de fermeture se propager.
+	monde.dialogue.ouvrir(["Autre dialogue"], "", ["Oui", "Non"])   # Ouvre un autre dialogue avec choix.
+	monde.dialogue._choisir(0)                                 # Émet choisi(0) depuis cet autre dialogue.
+	await arbre().process_frame                                # Attend un éventuel affichage de fenêtre.
+	var f := arbre().get_first_node_in_group("fenetre_inventaire") as FenetreBoutique   # Cherche une fenêtre boutique ouverte.
+	verifier(f == null, "La boutique de Tessa ne doit pas s'ouvrir après un autre dialogue")   # Vérifie qu'aucune boutique ne s'est ouverte.
+	if f != null:                                              # Si le bug a ouvert la boutique :
+		f.fermer()                                             #   la ferme pour ne pas laisser l'arbre en pause.
+	_remettre()                                                # Nettoie l'état global après le test.
+
+
 # Le son : seulement si le gestionnaire « Sons » existe ; sinon rien (et pas d'erreur).
 func test_son_sans_erreur() -> void:
 	var n := Node.new()

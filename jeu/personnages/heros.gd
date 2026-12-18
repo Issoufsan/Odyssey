@@ -165,8 +165,12 @@ func interagir() -> bool:
 		monde.dialogue.ouvrir(cible.repliques_pour(self), cible.nom_affiche, ["Acheter / vendre", "Au revoir"] if boutique else [])
 		monde.dialogue.fini.connect(cible.fin_de_discussion, CONNECT_ONE_SHOT)
 		if boutique:                                          #   « Acheter / vendre » ouvre sa boutique (fenetre_boutique.gd).
-			var id_marchand: String = cible.marchand
-			monde.dialogue.choisi.connect(func(i): if i == 0: FenetreBoutique.ouvrir_boutique(monde, id_marchand), CONNECT_ONE_SHOT)
+			var id_marchand: String = cible.marchand          # Mémorise l'identifiant du marchand pour la boutique.
+			var sur_choix := func(i: int) -> void:            # Garde la référence exacte pour pouvoir la déconnecter si besoin.
+				if i == 0:                                    # Si le joueur choisit « Acheter / vendre » :
+					FenetreBoutique.ouvrir_boutique(monde, id_marchand) #   ouvre la boutique de ce marchand.
+			monde.dialogue.choisi.connect(sur_choix, CONNECT_ONE_SHOT) # Branche le choix du joueur (une seule fois).
+			monde.dialogue.fini.connect(_sur_menu_marchand_ferme.bind(monde, sur_choix), CONNECT_ONE_SHOT) # Débranche le choix si le dialogue ferme sans choix.
 	elif cible is MonstreCarte:                               # Un monstre : on l'attaque (E), le combat commence.
 		cible.attaque_du_heros(self)
 	elif cible is ObjetAuSol:                                 # Un objet par terre : on le ramasse.
@@ -191,6 +195,14 @@ func interagir() -> bool:
 	elif cible is Sortie:
 		partir(cible)
 	return true
+
+
+# Déconnecte le choix de boutique si la boîte de dialogue est fermée sans choix (ex. Échap ou fermer()).
+func _sur_menu_marchand_ferme(monde: Monde, sur_choix: Callable) -> void:
+	if monde.dialogue.choix_fait >= 0:                        # Un choix a été validé : sur_choix va prendre le relais.
+		return                                                #   Ne rien déconnecter ici.
+	if monde.dialogue.choisi.is_connected(sur_choix):         # Si le signal de choix est encore branché :
+		monde.dialogue.choisi.disconnect(sur_choix)           #   le déconnecte pour éviter d'ouvrir la boutique plus tard.
 
 
 # Entre dans un bâtiment (fondu, puis on apparaît à l'intérieur).
