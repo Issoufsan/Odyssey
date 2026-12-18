@@ -1,0 +1,46 @@
+60961f00 Plein écran sous Linux (#64) : application différée, modes de secours, ligne dans le journal (Gemini)
+6ea0c5af Valcreux : petite énigme de caisses avec un coffre, objets à porter (Gemini)
+11a19570 Étape finie : chasse aux bugs de la v0.1 (Gemini, toutes les zones)
+166af650 PNJ : la surprise « ! » n'est comptée que si elle s'affiche (Gemini)
+865b98b7 Chasse aux bugs Gemini : émotes
+315fc9a6 Sons : volume bloqué à 0 et 100 %, pas de météo en combat, fondu du juke-box, musiques trouvées aussi dans le jeu exporté (Gemini)
+d1916f43 Scènes : dialogue fermé si on coupe, pas d'orage par-dessus, caméra qui glisse, plus de décalage (Gemini)
+7b9eaef4 Chasse aux bugs Gemini : sons et musique
+9829fda0 Chasse aux bugs Gemini : météo, scènes
+4f707b13 Atelier du créateur : Échap quitte (Gemini) ; site des choix sous 512 fichiers, toutes les pages du ch1 branchées
+97b54304 Guide de test du grand menu : Tab ferme, Maj+Tab change d'onglet (Gemini)
+aa6def60 Chasse aux bugs Gemini : atelier du créateur
+20f5052a Pousser et porter : berge de mare, ordre d'affichage, décalage de 2 px (Gemini)
+78dc22db Site des choix : personnages, lieux et donjons du ch1 (Gemini), couleurs corrigées
+f5317385 Chasse aux bugs Gemini : pousser et porter
+12e9afa9 Boutique : plus d'ouverture par erreur après un dialogue fermé sans choix (Gemini)
+a08eb7b7 Grand menu : les points de stats en attente restent en changeant d'onglet ; aide Maj+Tab (Gemini)
+05233875 Chasse aux bugs Gemini : boutique
+9fa96883 Compagnons : plus figés après « Au revoir » ou Échap ; jamais plus de 2 qui suivent (Gemini)
+635a99c3 Chasse aux bugs Gemini : compagnons
+a15e91f3 Test : l'autel de la chapelle de Valcreux existe et s'atteint (Gemini)
+e1fdc1d4 Version 0.1.32 (mise à jour 128)
+59d9d3bc Tableau de l'équipe et tâches des testeurs à jour
+ef497321 Valcreux : bas du village rempli, clôtures isolées retirées (Gemini) ; tests des arrivées mis à jour
+8342202b Site des choix : carte complète du ch1, Crypte, Puits aux Rats, routes (Gemini) ; 15 maquettes de plus dans la file
+04a0e01b Texte du chapitre 1 pour le Document de l'histoire (Gemini)
+985ed293 Combat : se cacher dans les herbes, guetteur, article du monstre, message de fuite, heure de réapparition (Gemini)
+c43417e7 Site des choix : Pierrelune, Relais, Forêt calme, Terres Basses (Gemini) ; chasse Combat
+c69e2d4a Sauvegarde : F8 n'écrase plus la partie en cours ; l'autel est noté seulement si l'on sauve (Gemini)
+a7c1634f Chasse aux bugs Gemini : grand menu, sauvegarde
+e67337af Site des choix : Hautegarde en plusieurs cartes et la Guilde (Gemini)
+2597fb33 Menu Héros : plus de saut d'un pixel quand la flèche apparaît (Gemini)
+017d57ea Site des choix : forêts en exemples, son des ennemis, premier lancement (Gemini) ; file des maquettes du ch1 et outils pour les brancher
+86beff0a Comptoir : un vrai morceau du milieu, le bout droit raccordé (Gemini + Claude)
+ea6c1672 Boutique de Tessa dans l'échoppe de Valcreux (Gemini)
+8d5271d0 Chasse aux bugs Gemini : zone Intérieur
+778a514f Valcreux : retours des cartes voisines aux nouvelles sorties (Gemini)
+29f23098 Plan pour ranger les bacs à sable (Gemini)
+d5b09bc8 Valcreux : pont du village un pixel plus haut (#36, Gemini)
+c017a448 Passage à la v0.2 ; 7 choix et 2 demandes du 18/12 rangés
+4459ed12 Version 0.1.31 (mise à jour 127)
+f10dcdf1 Valcreux : moutons dans le nouvel enclos et chat sur des cases libres (Gemini)
+827a632d Valcreux agrandi et rempli (84 × 64, Gemini, tâches 1-2 du plan) ; file d'attente des tâches de Gemini
+a0a6b287 Atelier : monstres médiévaux, 5 nouveaux éléments (Séculaire, Prisme, Tyran, Divin, Vide), Gojo (Gemini)
+4346d1d5 Bible du ch1 corrigée (Gemini) : monstres médiévaux, Sept Plante, Gojo Lumière/Ombre/Vide, Kuroba aux actes II et III, 16 incohérences ; décision armes et éléments (rune du forgeron)
+435dcd98 PNJ : un PNJ bloqué en plein trajet attend au lieu de perdre un pas (#70) ; Valcreux en 84 × 64, tâche 1 (Gemini) ; décisions du ch1 (monstres, éléments, Sept, Gojo, Kuroba)

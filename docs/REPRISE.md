@@ -1,5 +1,10 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **18/12 12 h 20 (PAUSE puis /clear demandés par Issouf ; tout enregistré et poussé)** : Gemini à plein toute la matinée (rythme Éco validé par Issouf : Gemini 3-4 tâches non-stop, Claude consigne et relit). Résumé pour Issouf : `docs/RESUME_18_12.md`.
+  **Encore en cours au moment du /clear** : la file des maquettes (`outils/file_maquettes.sh`, journal `outils/file_maquettes_journal.txt`) : à la reprise, `python outils/brancher_maquette.py $(ls outils/choix_*_1812.py | sed 's|outils/||;s|\.py||')`, `python outils/fabriquer_choix.py`, une photo, puis `python outils/preparer_choix_pub.py` et publier `outils/choix_pub/` en mode replace (Haiku). Pages pas encore en ligne : boss, armes, monstres de Gorn et de la Brèche, 6 mini-jeux, 5 scènes manga, forge d'Ulric, Basilique et auberges, 2 écrans de la Guilde.
+  **Route** : 1 Ranger les bacs à sable (attend l'accord d'Issouf pour effacer les anciens et F3-F10) ; 2 Plein écran Linux #64 (corrigé par des modes de secours, à essayer sur Ubuntu : le journal du jeu dit le mode obtenu) ; 3 Agrandir Valcreux (tâches 1-4, 6, 7 faites ; reste 5 = la forêt à l'ouest, après le choix d'Issouf sur la page « La Forêt calme »).
+  **Attend Issouf** : choisir sur le site des choix ; effacer les bacs à sable ? casque et armure visibles ? `acces.py version 0.2` maintenant ou à la fin de la pause des testeurs ? Version stable : 0.1.32 (mise à jour 128) ; à refaire après les corrections de l'après-midi (`sh outils/mettre_a_jour_stable.sh`).
+
 - **18/12 12 h 05** : ✅ **Chasse aux bugs de la v0.1** : Gemini a fouillé toutes les zones (Valcreux, dialogues, horaires, intérieur, grand menu, sauvegarde, combat, compagnons, boutique, pousser et porter, atelier, météo, scènes, sons, émotes) ; tous les vrais bugs corrigés avec un test ; les points des bacs à sable qui vont disparaître sont laissés (en 🔍 : #36)
   **Ensuite** : étape 1 Ranger les bacs à sable (attend l'accord d'Issouf pour effacer), étape 2 Plein écran Linux, étape 3 Agrandir Valcreux
 
