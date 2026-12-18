@@ -251,6 +251,7 @@
 
 ## 18/12 : bacs à sable, casque et armure (réponses d'Issouf dans le chat)
 - **Bacs à sable** : un seul bac principal (F2) ; les touches **F3 à F10 restent**, et Issouf peut **choisir depuis le bac principal** quel bac à sable chaque touche ouvre (choix gardé d'une séance à l'autre).
+- **Accès des testeurs** : **pas de blocage pour la v0.2** (`acces.py version 0.2` n'est pas lancé) ; à reposer à la v0.3.
 - **Casque et armure** : **visibles sur le héros**, avec un réglage « montrer le casque » pour les cacher. Condition d'Issouf : **aucun bug** (c'est à cause des bugs qu'il avait voulu les enlever) : chercher d'abord ce qui n'allait pas avant, et un test pour chaque cas.
 
 ## 📜 7. DÉCISIONS PRISES
