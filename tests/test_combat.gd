@@ -834,3 +834,104 @@ func test_fenetre_victoire_fiches_et_tres_grand() -> void:
 	f.free()                                                              # Nettoie la fenêtre.
 	Reglages.changer_taille_texte(ancienne)                               # Restaure le réglage de texte.
 
+
+# (1) Se cacher dans les hautes herbes fait perdre le poursuivant à 3 cases ou moins, sauf s'il est collé à 1 case.
+func test_perdre_poursuivant_dans_les_herbes() -> void:
+	Progression.reinitialiser()                                           # Remet la progression à zéro.
+	Horloge.regler(12.0)                                                  # Il fait jour.
+	var z := creer_zone()                                                 # Crée une carte de test.
+	var hh := HautesHerbes.new()                                          # Ajoute une case de hautes herbes.
+	hh.cases = {Vector2i(8, 5): true}                                     # La cachette est en (8, 5).
+	z.add_child(hh)                                                       # Pose les hautes herbes sur la carte.
+	var h := ajouter(z, Personnage.new(), Vector2i(8, 5))                 # Le héros se cache dans les herbes.
+	h.add_to_group("heros")                                               # Reconnu comme héros.
+	var m := MonstreCarte.new()                                           # Un monstre qui poursuit le héros.
+	m.groupe = ["slime"]                                                  # Une gelée verte.
+	m.auto = false                                                        # Pas de combat automatique pendant le test.
+	ajouter(z, m, Vector2i(5, 5))                                         # Placé à 3 cases du héros.
+	m.etat = "poursuivre"                                                 # Il est en train de poursuivre.
+	m._regarder_le_heros(h)                                               # Il regarde le héros caché dans les herbes.
+	egal(m.etat, "retour", "À 3 cases dans les hautes herbes, le poursuivant perd le héros")
+	m.case = Vector2i(7, 5)                                               # Place le monstre juste collé au héros (1 case).
+	m.etat = "poursuivre"                                                 # Il poursuit toujours.
+	m._regarder_le_heros(h)                                               # Il regarde le héros tout près.
+	egal(m.etat, "poursuivre", "Collé au héros (1 case), le poursuivant ne le perd pas")
+
+
+# (2) Le gobelin guetteur ne réveille pas un allié étourdi ou en fuite.
+func test_guetteur_ne_reveille_pas_etourdi_ou_fuite() -> void:
+	Progression.reinitialiser()                                           # Remet la progression à zéro.
+	Horloge.regler(12.0)                                                  # Il fait jour.
+	var z := creer_zone()                                                 # Crée une carte de test.
+	var h := ajouter(z, Personnage.new(), Vector2i(9, 5))                 # Le héros en vue du guetteur.
+	h.add_to_group("heros")                                               # Reconnu comme héros.
+	var guetteur := MonstreCarte.new()                                    # Un gobelin seul (guetteur).
+	guetteur.groupe = ["gobelin"]                                         # Caractère guetteur.
+	guetteur.regard = Vector2i.RIGHT                                      # Regarde vers le héros.
+	guetteur.auto = false                                                 # Pas de combat automatique.
+	ajouter(z, guetteur, Vector2i(5, 5))                                  # Placé en (5, 5).
+	var etourdi := MonstreCarte.new()                                     # Un allié gobelin étourdi après une fuite.
+	etourdi.groupe = ["gobelin"]                                          # Même sorte.
+	etourdi.auto = false                                                  # Pas de combat automatique.
+	ajouter(z, etourdi, Vector2i(6, 5))                                   # Tout près du guetteur.
+	etourdi.etat = "etourdi"                                              # Il est étourdi.
+	var fuyard := MonstreCarte.new()                                      # Un allié gobelin en fuite.
+	fuyard.groupe = ["gobelin"]                                           # Même sorte.
+	fuyard.auto = false                                                   # Pas de combat automatique.
+	ajouter(z, fuyard, Vector2i(7, 5))                                    # Tout près du guetteur.
+	fuyard.etat = "fuir"                                                  # Il est en fuite.
+	guetteur._regarder_le_heros(h)                                        # Le guetteur voit le héros.
+	egal(guetteur.etat, "poursuivre", "Sans allié actif, le guetteur attaque seul")
+	egal(etourdi.etat, "etourdi", "L'allié étourdi n'est pas réveillé")
+	egal(fuyard.etat, "fuir", "L'allié en fuite n'est pas réveillé")
+	guetteur.etat = "prevenir"                                            # Cas où l'allié est devenu étourdi en chemin.
+	guetteur.allie = etourdi                                              # Cible l'allié étourdi.
+	guetteur._regarder_le_heros(h)                                        # Le guetteur arrive près de lui.
+	egal(etourdi.etat, "etourdi", "Un guetteur en route ne réveille pas un allié devenu étourdi")
+	egal(guetteur.etat, "poursuivre", "Le guetteur passe en poursuite")
+	fuyard.alerter()                                                      # Appel direct sur un monstre en fuite.
+	egal(fuyard.etat, "fuir", "alerter() ne réveille pas un monstre en fuite")
+
+
+# (4) Le texte d'intro accorde l'article au genre du monstre.
+func test_intro_accorde_article_genre() -> void:
+	var heros := Combattant.heros_de_test()                               # Héros de test.
+	var e_slime := _ecran([heros] as Array[Combattant], [Combattant.ennemi("slime")] as Array[Combattant], Callable())   # Gelée verte (féminin).
+	egal(e_slime._intro_par_defaut(), "Une gelée verte apparaît !", "Intro féminine pour la gelée verte")
+	e_slime.free()                                                        # Nettoie l'écran.
+	var e_araignee := _ecran([heros] as Array[Combattant], [Combattant.ennemi("araignee")] as Array[Combattant], Callable())   # Araignée (féminin).
+	egal(e_araignee._intro_par_defaut(), "Une araignée des bois apparaît !", "Intro féminine pour l'araignée")
+	e_araignee.free()                                                     # Nettoie l'écran.
+	var e_loup := _ecran([heros] as Array[Combattant], [Combattant.ennemi("loup")] as Array[Combattant], Callable())   # Loup (masculin).
+	egal(e_loup._intro_par_defaut(), "Un loup apparaît !", "Intro masculine pour le loup")
+	e_loup.free()                                                         # Nettoie l'écran.
+
+
+# (5) « Impossible de fuir ! » seulement contre un boss ; une fuite ratée au hasard dit « La fuite a échoué ! ».
+func test_message_fuite_echouee_vs_boss() -> void:
+	var heros := Combattant.heros_de_test()                               # Héros de test.
+	var e_normal := _ecran([heros] as Array[Combattant], [Combattant.ennemi("loup")] as Array[Combattant], Callable())   # Combat normal.
+	await e_normal._executer(heros, {"type": "fuir", "reussite": false})  # Tente de fuir et rate le tirage.
+	verifier("La fuite a échoué !" in e_normal.journal, "Une fuite ratée au hasard affiche « La fuite a échoué ! »")
+	verifier(not ("Impossible de fuir !" in e_normal.journal), "Une fuite ratée au hasard n'affiche pas « Impossible de fuir ! »")
+	e_normal.free()                                                       # Nettoie l'écran.
+	var e_boss := _ecran([heros] as Array[Combattant], [Combattant.ennemi("gorn")] as Array[Combattant], Callable(), {"fuite_possible": false})   # Boss.
+	await e_boss._executer(heros, {"type": "fuir", "reussite": false})    # Tente de fuir contre un boss.
+	verifier("Impossible de fuir !" in e_boss.journal, "Contre un boss, le message reste « Impossible de fuir ! »")
+	e_boss.free()                                                         # Nettoie l'écran.
+
+
+# (7) Comparer les heures de réapparition avec une marge flottante.
+func test_reapparition_marge_flottante() -> void:
+	Progression.reinitialiser()                                           # Remet la progression à zéro.
+	Horloge.regler(12.0)                                                  # Il fait jour.
+	var z := creer_zone()                                                 # Crée une carte de test.
+	var m := MonstreCarte.new()                                           # Un monstre sur la carte.
+	m.groupe = ["slime"]                                                  # Une gelée verte.
+	ajouter(z, m, Vector2i(5, 5))                                         # Ajoute le monstre à la zone.
+	Progression.monstres_vaincus[m.cle] = MonstreCarte.heure_absolue() - (MonstreCarte.HEURES_REAPPARITION - 0.00001)   # Simule 5,99999 h écoulées.
+	verifier(not m.est_encore_vaincu(), "À 6 h à une erreur flottante près, le monstre réapparaît")
+	Progression.monstres_vaincus[m.cle] = MonstreCarte.heure_absolue() - 5.0   # Simule 5 h écoulées.
+	verifier(m.est_encore_vaincu(), "À 5 h écoulées, le monstre est encore vaincu")
+
+

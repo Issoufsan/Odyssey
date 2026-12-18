@@ -800,10 +800,14 @@ static func joue_au_premier_tour(c: Combattant, avantage: String) -> bool:
 	return true
 
 
+const MONSTRES_FEMININS := ["slime", "chauve_souris", "araignee"]   # Identifiants des monstres à nom féminin.
+
+
 # Le texte d'introduction selon les ennemis.
 func _intro_par_defaut() -> String:
 	if ennemis.size() == 1:
-		return "Un %s apparaît !" % ennemis[0].nom.to_lower()
+		var article := "Une" if ennemis[0].id in MONSTRES_FEMININS else "Un"   # Accorde l'article au genre du monstre.
+		return "%s %s apparaît !" % [article, ennemis[0].nom.to_lower()]   # Phrase d'entrée accordée.
 	return "%d ennemis approchent !" % ennemis.size()
 
 
@@ -883,12 +887,15 @@ func _executer(c: Combattant, action: Dictionary) -> String:
 			else:
 				await _dire("%s boit une potion : +%d PV." % [c.nom, soin], 1.0)
 		"fuir":
-			var chance := chance_de_fuite(allies, ennemis)
-			if _peut_fuir() and (action.get("reussite", randi_range(1, 100) <= chance)):
+			if not _peut_fuir():                           # Combat de boss : fuite interdite.
+				await _dire("Impossible de fuir !", 0.9)   # Message réservé aux combats où la fuite est impossible.
+				return ""
+			var chance := chance_de_fuite(allies, ennemis)   # Calcule les chances de fuite.
+			if action.get("reussite", randi_range(1, 100) <= chance):   # Tirage réussi (ou forcé par les tests) :
 				Sons.jouer_effet("fuite")                  # Bruit de fuite.
 				await _dire("Vous prenez la fuite !", 0.9)
 				return "fuite"
-			await _dire("Impossible de fuir !", 0.9)
+			await _dire("La fuite a échoué !", 0.9)        # Fuite autorisée mais ratée au hasard.
 	return ""
 
 

@@ -100,7 +100,8 @@ static func heure_absolue() -> float:
 func est_encore_vaincu() -> bool:
 	if not Progression.monstres_vaincus.has(cle):                               # Jamais battu (ou revenu) :
 		return false
-	if heure_absolue() - float(Progression.monstres_vaincus[cle]) >= HEURES_REAPPARITION:   # Le temps est passé :
+	var ecoule := heure_absolue() - float(Progression.monstres_vaincus[cle])   # Temps écoulé depuis la défaite.
+	if ecoule >= HEURES_REAPPARITION or is_equal_approx(ecoule, HEURES_REAPPARITION):   # Le temps est passé (avec marge flottante) :
 		Progression.monstres_vaincus.erase(cle)                                 #   on l'oublie, il revient.
 		return false
 	return true
@@ -216,7 +217,7 @@ func _pas_loin_de(danger: Vector2i) -> bool:
 func _semblables(portee: float) -> Array:
 	var liste := []
 	for m in zone.get_children():
-		if m is MonstreCarte and m != self and m.groupe[0] == groupe[0] and not m.etat in ["vaincu", "combat"] and Vector2(m.case - case).length() <= portee:
+		if m is MonstreCarte and m != self and m.groupe[0] == groupe[0] and not m.etat in ["vaincu", "combat", "etourdi", "fuir"] and Vector2(m.case - case).length() <= portee:   # Même sorte, actif et à portée.
 			liste.append(m)
 	return liste
 
@@ -305,13 +306,13 @@ func _regarder_le_heros(h: Personnage) -> void:
 			if distance > PORTEE_ABANDON:                  # Assez loin : il se calme et rentre.
 				etat = "retour"
 		"prevenir":
-			if not is_instance_valid(allie) or allie.etat in ["vaincu", "combat"]:   # Plus personne à prévenir : il se bat.
+			if not is_instance_valid(allie) or allie.etat in ["vaincu", "combat", "etourdi", "fuir"]:   # Plus personne d'actif à prévenir : il se bat.
 				alerter()
 			elif Vector2(allie.case - case).length() <= 2.0:   # Il l'a rejoint : les deux attaquent.
 				allie.alerter()
 				alerter()
 		"poursuivre":
-			var cache := distance > PORTEE_HERBES * 2.0 and _dans_les_herbes(h.case)   # Le héros s'est caché dans les herbes.
+			var cache := distance > PORTEE_HERBES and _dans_les_herbes(h.case)   # Le héros s'est caché dans les herbes (sauf collé à 1 case).
 			if cache or distance > PORTEE_ABANDON or Vector2(case - maison).length() > LAISSE:   # Perdu de vue, ou trop loin :
 				etat = "retour"                            #   il abandonne et rentre.
 				_bulle("?", 1.2)
@@ -342,7 +343,7 @@ func _s_affoler(nouvel_etat: String) -> void:
 
 # Il attaque : « ! » et poursuite. En meute, les loups proches arrivent aussi.
 func alerter() -> void:
-	if etat == "poursuivre":
+	if etat in ["poursuivre", "etourdi", "fuir", "vaincu", "combat"]:   # Déjà en poursuite ou hors d'état d'attaquer : on ne réveille pas.
 		return
 	etat = "poursuivre"
 	if DonneesMonstres.fiche(groupe[0]).get("caractere", "") == "meute":
