@@ -123,7 +123,11 @@ func _continuer() -> bool:
 			_pas_avant_pause = randi_range(6, 12)      # La prochaine pause, dans 6 à 12 pas.
 			attente = randf_range(0.8, 2.0)            # Une pause de 0,8 à 2 secondes.
 			return false
-	return tenter_pas(chemin.pop_front())
+	if not tenter_pas(chemin.pop_front()):             # Quelqu'un ou quelque chose lui barre la route :
+		chemin.clear()                                 #   il oublie ce chemin (il en cherchera un autre),
+		attente = 0.4                                  #   après une petite pause.
+		return false                                   #   Et il s'arrête là pour ce pas.
+	return true                                        # Le pas suivant est lancé.
 
 
 # Vrai si une scène animée (cinématique) est en cours dans le monde.

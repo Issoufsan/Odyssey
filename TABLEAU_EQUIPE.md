@@ -97,7 +97,7 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 
 | N° | Signalé le | Version | Zone | Par | Gravité | Ce qui a été signalé | Pris en compte par | Le | État |
 |---|---|---|---|---|---|---|---|---|---|
-| #70 | 17/12 | v0.1.30 | Horaires des PNJ | Gemini | 🟢 | Un PNJ bloqué en plein trajet perd un pas de son chemin au lieu d'attendre | Gemini | 17/12 | 🔨 en cours |
+| #70 | 17/12 | v0.1.30 | Horaires des PNJ | Gemini | 🟢 | Un PNJ bloqué en plein trajet perd un pas de son chemin au lieu d'attendre | Gemini | 17/12 | 🔍 corrigé, à vérifier |
 | #69 | 17/12 | v0.1.30 | Dialogues | Gemini | 🟢 | Bac à sable des dialogues : commentaires des touches périmés (² puis essai 1/2/3/5) | Gemini | 17/12 | 🔍 corrigé, à vérifier |
 | #68 | 17/12 | v0.1.30 | Dialogues | Gemini | 🟢 | Bac à sable des dialogues : « essai 4 » n'oublie pas le lieu de 1re rencontre | Gemini | 17/12 | 🔍 corrigé, à vérifier |
 | #67 | 17/12 | v0.1.30 | Dialogues | Gemini | 🟢 | Bac à sable des dialogues : « essai 4 » annonce « Connaissance » mais remet à « Inconnu » | Gemini | 17/12 | 🔍 corrigé, à vérifier |

@@ -10,8 +10,8 @@
 extends Zone
 
 const TUILES := preload("res://jeu/monde/tuiles_exterieur.tres")   # Les tuiles LPC.
-const LARGEUR := 56                                                # Taille de la carte, en cases.
-const HAUTEUR := 44
+const LARGEUR := 84                                                # Taille de la carte, en cases (agrandie à 84 × 64).
+const HAUTEUR := 64
 const PLACE := Vector2(26, 21)                                     # Le centre de la place (le puits).
 # LES LAMPES (demande du 2026-12-06 : « emplacements pas cohérents, pas organisés »). La règle :
 #   - le long de la GRAND-RUE (la route principale, vers Hautegarde), du côté nord, toutes les 9 cases ;
@@ -81,15 +81,17 @@ func _sol() -> void:
 			sol.set_cell(Vector2i(x, y), 0, t)
 	# Herbe haute (plus foncée) : près de la forêt et dans les coins tranquilles.
 	var herbe := {}
-	for t in [[Vector2(6, 30), Vector2(4, 3)], [Vector2(50, 36), Vector2(4, 3)], [Vector2(44, 6), Vector2(3, 2)], [Vector2(20, 40), Vector2(3, 2)]]:
+	for t in [[Vector2(6, 30), Vector2(4, 3)], [Vector2(50, 36), Vector2(4, 3)], [Vector2(44, 6), Vector2(3, 2)], [Vector2(20, 40), Vector2(3, 2)], [Vector2(66, 10), Vector2(5, 3)], [Vector2(68, 46), Vector2(5, 4)], [Vector2(28, 52), Vector2(4, 3)]]:
 		Terrain.tache(herbe, t[0], t[1], hasard.randi_range(0, 9))
 	Terrain.peindre(_couche("HerbeHaute", -10), herbe, Terrain.HERBE_HAUTE)
 	# Les chemins de terre (courbes douces).
 	var terre := {}
 	Terrain.tache(terre, PLACE, Vector2(5.5, 4), 1)                                             # La place.
 	Terrain.chemin(terre, Terrain.courbe(PLACE, Vector2(31.5, 17), Vector2(31, 8), Vector2(30, 0)), 2.4)   # Nord : lisière.
-	Terrain.chemin(terre, [PLACE, Vector2(33, 21.5), Vector2(42, 21.5), Vector2(49, 21), Vector2(56, 20.5)], 2.6)  # Grand-rue, vers l'est.
-	Terrain.chemin(terre, Terrain.courbe(PLACE, Vector2(25, 30), Vector2(20, 34), Vector2(19.5, 44)), 2.4)  # Sud : champs.
+	Terrain.chemin(terre, [PLACE, Vector2(33, 21.5), Vector2(42, 21.5), Vector2(49, 21), Vector2(56, 20.5)], 2.6)  # Grand-rue, entre les maisons.
+	Terrain.chemin(terre, [Vector2(56, 20.5), Vector2(70, 20.5), Vector2(84, 20.5)], 3.0)       # Prolongement large de la grand-rue vers l'est.
+	Terrain.chemin(terre, Terrain.courbe(PLACE, Vector2(25, 30), Vector2(20, 34), Vector2(19.5, 44)), 2.4)  # Sud : vers les champs (entre les maisons).
+	Terrain.chemin(terre, Terrain.courbe(Vector2(19.5, 44), Vector2(19.5, 50), Vector2(20, 57), Vector2(19.5, 64), 16), 2.8)  # Prolongement large vers la sortie sud.
 	Terrain.chemin(terre, Terrain.courbe(PLACE, Vector2(21, 18.5), Vector2(19, 15.5), Vector2(17, 15.5)), 2.0) # Ouest : chez Aldren...
 	Terrain.chemin(terre, [Vector2(17, 15.5), Vector2(6, 15.5)], 2.0)                           # ... tout droit sur le pont (rangée 15).
 	Terrain.chemin(terre, [Vector2(40.5, 21), Vector2(40.5, 15.5)], 1.6)                        # Ruelle de la chapelle.
@@ -97,7 +99,8 @@ func _sol() -> void:
 	Terrain.chemin(terre, [Vector2(53, 29.5), Vector2(53, 21)], 1.6)
 	# Le ruisseau (assez large, il serpente du nord au sud, à l'ouest du village).
 	var eau := {}
-	var lit := Terrain.courbe(Vector2(14, -1), Vector2(10.5, 14), Vector2(17, 27), Vector2(9.5, 45))
+	var lit := Terrain.courbe(Vector2(14, -1), Vector2(10.5, 14), Vector2(17, 27), Vector2(11.5, 45))   # Partie nord/centre du ruisseau (jusqu'à y = 45).
+	lit += Terrain.courbe(Vector2(11.5, 45), Vector2(8.5, 52), Vector2(12.5, 58), Vector2(9.5, 65), 16) # Suite du ruisseau jusqu'au bord sud (y = 65).
 	Terrain.chemin(eau, lit, 3.2)
 	for p in eau.keys():                                      # Le chemin s'arrête au bord de l'eau (le pont couvre la jonction).
 		terre.erase(p)
@@ -333,7 +336,7 @@ func _village_vivant() -> void:  # Les petits objets de la vie de tous les jours
 
 # Forêt dense sur les bords (sauf aux sorties). On ne peut pas y entrer : les cases sont bloquées.
 func _foret() -> void:
-	var sorties := [Rect2i(27, 0, 6, 6), Rect2i(50, 18, 6, 6), Rect2i(17, 38, 6, 6)]
+	var sorties := [Rect2i(27, 0, 6, 6), Rect2i(78, 18, 6, 6), Rect2i(17, 58, 6, 6)]   # Trouées dans la forêt pour les 3 sorties (84 × 64).
 	for x in LARGEUR:
 		for y in HAUTEUR:
 			var c := Vector2i(x, y)
@@ -406,6 +409,17 @@ func _herbe_et_fleurs() -> void:
 	for x in range(36, 38):                                   # La place de Bram (il garde ses moutons en 37, 36) et son accès : ni caillou ni souche.
 		for y in range(35, 43):
 			pris[Vector2i(x, y)] = true
+	var derriere_solitaires := {}                             # Cases autour/derrière un objet haut (lampe, panneau...) : pas de caillou/souche ici.
+	var solitaires: Array[Vector2i] = []                      # Positions des objets hauts déjà posés + des panneaux à venir.
+	for n in get_children():
+		if n is Decor and n.type in ["lampadaire", "statue", "brasero", "torche", "puits", "tableau_quetes"]:
+			solitaires.append(n.case_ancrage())
+	for c in PANNEAUX:
+		solitaires.append(c)
+	for s in solitaires:                                      # Protège les cases voisines et les 2 cases au-dessus (hauteur d'un lampadaire).
+		for dx in range(-1, 2):
+			for dy in range(-2, 2):
+				derriere_solitaires[s + Vector2i(dx, dy)] = true
 	for x in LARGEUR:
 		for y in HAUTEUR:
 			var c := Vector2i(x, y)
@@ -417,9 +431,12 @@ func _herbe_et_fleurs() -> void:
 			elif r < 0.085:
 				_poser_touffe_herbe_haute(c)                  # Pose une touffe dense de hautes herbes sur plusieurs cases voisines.
 			elif r < 0.095:
-				_poser("cailloux", c)
+				if not derriere_solitaires.has(c):            # Évite de chevaucher un lampadaire ou un panneau devant.
+					_poser("cailloux", c)
 			elif r < 0.1:
-				_poser(["rocher", "champignons", "souche_petite"][hasard.randi_range(0, 2)], c)
+				var petit: String = ["rocher", "champignons", "souche_petite"][hasard.randi_range(0, 2)]
+				if not derriere_solitaires.has(c):            # Évite de chevaucher un lampadaire ou un panneau devant.
+					_poser(petit, c)
 	# Les cases d'eau bloquent (sauf le tablier du pont).
 	for c in cases_eau:
 		if not cases_pont.has(c):
@@ -443,8 +460,8 @@ func _sortie(nom: String, cases_sortie: Rect2i, cible: String, arrivee: Vector2i
 func _sorties() -> void:
 	# (Les zones voisines ne sont pas encore construites : zones PROVISOIRES, avec un chemin de retour.)
 	_sortie("VersLisiere", Rect2i(27, 0, 6, 1), "res://jeu/cartes/valcreux/lisiere.tscn", Vector2i(30, 27), Vector2i.UP, false, "La Lisière")   # La vraie Lisière (plan validé).
-	_sortie("VersHautegarde", Rect2i(55, 18, 1, 6), "res://jeu/essai/provisoire_route.tscn", Vector2i(1, 10), Vector2i.RIGHT, true, "La Vieille Route (vers Hautegarde)")
-	_sortie("VersChamps", Rect2i(17, 43, 6, 1), "res://jeu/cartes/valcreux/champs.tscn", Vector2i(19, 2), Vector2i.DOWN, false, "Champs et moulin")
+	_sortie("VersHautegarde", Rect2i(83, 18, 1, 6), "res://jeu/essai/provisoire_route.tscn", Vector2i(1, 10), Vector2i.RIGHT, true, "La Vieille Route (vers Hautegarde)")   # Sortie est au nouveau bord (x = 83).
+	_sortie("VersChamps", Rect2i(17, 63, 6, 1), "res://jeu/cartes/valcreux/champs.tscn", Vector2i(19, 2), Vector2i.DOWN, false, "Champs et moulin")   # Sortie sud au nouveau bord (y = 63).
 
 
 # Les panneaux de direction : ils montrent les 3 sorties, et un lieu de plus (la place, ou chez Aldren).

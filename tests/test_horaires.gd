@@ -224,3 +224,27 @@ func test_chargement_chacun_sa_case() -> void:
 				cases.append(p.case)
 		_remettre_horloge()
 		zone.free()
+
+
+# Un PNJ à horaire bloqué en plein trajet : _continuer() vide son chemin et met attente > 0.
+func test_horaire_bloque_en_plein_trajet() -> void:
+	_sauve = [Horloge.heure, Horloge.jour, Horloge.en_pause]   # Sauve l'horloge pour la rendre à la fin.
+	Horloge.en_pause = true                                    # Fige le temps pendant le test.
+	Horloge.regler(7.0)                                        # Heure dans l'étape de 6 h.
+	var zone := creer_zone(10, 5)                              # Petite zone vide de 10 x 5 cases.
+	var p := Pnj.new()                                         # Le PNJ à horaire qui marche.
+	ajouter(zone, p, Vector2i(1, 2))                           # Posé en (1, 2) sans horaire pour rester au départ.
+	p.horaire = [[6.0, Vector2i(5, 2), "aller"]]               # Il doit aller en (5, 2).
+	p.attente = 0.0                                            # Il démarre tout de suite.
+	p._process(IMAGE)                                          # Il calcule son chemin et entame le 1er pas vers (2, 2).
+	verifier(p.en_mouvement, "Le PNJ devrait avoir commencé à marcher")
+	var bouchon := Pnj.new()                                   # Un autre PNJ qui surgit sur le chemin.
+	ajouter(zone, bouchon, Vector2i(3, 2))                     # Posé en (3, 2), juste devant sa prochaine case.
+	for i in 60:                                               # On le laisse finir son pas jusqu'en (2, 2).
+		if not p.en_mouvement:
+			break
+		p._process(IMAGE)
+	verifier(not p.en_mouvement, "Bloqué en plein trajet : le PNJ devrait s'être arrêté")
+	verifier(p.chemin.is_empty(), "Bloqué en plein trajet : le chemin devrait être vidé")
+	verifier(p.attente > 0.0, "Bloqué en plein trajet : attente devrait être > 0")
+	_remettre_horloge()                                        # Rend l'horloge d'avant le test.

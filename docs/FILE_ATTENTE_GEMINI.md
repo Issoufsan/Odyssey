@@ -15,5 +15,6 @@ Une tâche lancée passe en « 🔨 en cours », une tâche finie et vérifiée 
 5. **Relecture d'ensemble du ch1** : mêmes noms partout (bible, atelier, route), rien de contraire aux décisions ; liste des questions pour Issouf.
 6. **Drive** : reporter les textes du ch1 dans le Doc de l'histoire (Gemini prépare, Haiku colle).
 7. **Maquettes à faire** : personnages plus « manga » (Jin, Lysa, Sept : étape 11) ; insigne de maîtrise, nouveaux modèles (pas urgent, après la v0.2).
+8. **Site Équipe** : l'avertissement « lien de téléchargement » reste (le serveur lit le code `<a download>` de `secours()` dans `outils/equipe_modele.html`) : le retirer du modèle en ligne, ou déclarer la capacité `downloads`.
 9. **Mini-jeu « pousser »** au bac à sable, après le choix d'Issouf sur la maquette.
 10. **Zoom de la caméra** dans le jeu, après le choix d'Issouf sur la maquette.
