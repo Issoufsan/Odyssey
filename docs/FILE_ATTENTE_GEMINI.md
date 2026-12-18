@@ -4,7 +4,7 @@ Claude lance la suivante dès qu'une place se libère (le plus de tâches à la 
 Une tâche lancée passe en « 🔨 en cours », une tâche finie et vérifiée est retirée (elle est alors dans git et la REPRISE).
 
 ## 🔨 En cours
-- (rien : tout est enregistré le 18/12 matin)
+- (18/12 11 h 30) Chasse aux bugs, zone Intérieur ; plan pour ranger les bacs à sable (docs/BACS_A_SABLE.md) ; pont du village un pixel plus haut (#36, valcreux.gd + test)
 
 ## ⏭️ À lancer (dans l'ordre)
 1. **Chasse aux bugs, zones restantes** (une à la fois, tests) : Intérieur, Grand menu (Tab), Sauvegarde et son donjon ; puis Combat, Compagnons, Boutique.
