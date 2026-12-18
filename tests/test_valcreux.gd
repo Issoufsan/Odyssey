@@ -169,3 +169,13 @@ func test_on_ne_marche_pas_sur_l_eau() -> void:
 		for c in eau.get_used_cells():                        # Chaque case qui montre de l'eau, même un seul coin :
 			verifier(permises.has(c) or not z.est_libre(c), "%s : on marche sur l'eau en %s" % [nom, c])
 		z.free()
+
+
+# Ticket #36 : le pont de bois de Valcreux est dessiné 1 pixel plus haut sans changer ses cases.
+func test_pont_decale_un_pixel_haut() -> void:
+	var z := _carte()                                         # Charge le village de Valcreux.
+	var ponts := z.get_children().filter(func(n): return n is Pont)   # Récupère les ponts de la carte.
+	verifier(ponts.size() == 1, "Il doit y avoir exactement 1 pont à Valcreux")   # Vérifie qu'un seul pont existe.
+	var pont: Pont = ponts[0]                                 # Le pont vers chez Maître Aldren.
+	verifier(is_equal_approx(pont.position.y, -1.0), "Le pont doit être décalé de -1 px en y (trouvé %s)" % pont.position.y)   # Vérifie le décalage d'un pixel vers le haut.
+	z.free()                                                  # Libère la scène de test.

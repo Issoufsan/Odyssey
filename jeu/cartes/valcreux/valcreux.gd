@@ -727,6 +727,7 @@ func _pont(y: int, nb_rangees := 1) -> void:
 	if xs.is_empty():
 		return
 	var pont := Pont.poser(self, y, xs.min() - 1, xs.max() + 1, nb_rangees)   # Un peu de terre ferme de chaque côté.
+	pont.position.y = -1                                      # Ticket #36 : dessine le pont 1 pixel plus haut.
 	for c in pont.cases_tablier():
 		cases_pont[c] = true                                  # Le tablier : on y marche.
 		pris[c] = true
