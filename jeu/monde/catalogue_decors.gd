@@ -299,7 +299,7 @@ const DECORS := {
 	"armures": {"categorie": "interieur", "image": MAISON, "region": Rect2(288, 96, 64, 32), "cases": DEUX},  # Armures et casques sur un banc (2 cases).
 	"ratelier_lances": {"categorie": "interieur", "image": MAISON, "region": Rect2(192, 258, 32, 62)},  # Râtelier de lances.
 	"comptoir": {"categorie": "interieur", "image": BOIS_SOMBRE, "region": Rect2(96, 12, 32, 46),  # Morceau de comptoir : 0 = bout gauche, 1 = milieu,
-		"variantes": [Rect2(128, 12, 32, 46), Rect2(160, 12, 32, 46), Rect2(192, 7, 32, 51),      # 2 = bout droit, 3 = évier,
+		"variantes": [Rect2(112, 12, 32, 46), Rect2(128, 12, 32, 46), Rect2(192, 7, 32, 51),      # 1 = milieu (centre du comptoir 96..160, sans bord), 2 = bout droit (son bord droit), 3 = évier,
 			Rect2(224, 12, 32, 46), Rect2(256, 12, 32, 46), Rect2(288, 0, 32, 58)]},              # 4 = fourneau, 5 = planche à herbes, 6 = boîte à pain. 1 case (le dessus dépasse un peu au-dessus).
 	"four_fonte": {"categorie": "interieur", "image": MAISON, "region": Rect2(192, 160, 32, 26),  # Petit four de fonte allumé.
 		"variantes": [Rect2(224, 160, 32, 26)]},                                                  # Variante 1 : un autre feu.
