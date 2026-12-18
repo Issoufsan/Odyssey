@@ -297,5 +297,59 @@
       }
     ],
     "sans_rapport": []
+  },
+  "forets_exemples": {
+    "mots": [
+      "forêts denses",
+      "forêt dense"
+    ],
+    "gardes": [
+      {
+        "dit": "18/12 : Forêts denses : Mélange (des forêts denses où l'on marche, le héros à moitié caché ; d'autres coins trop denses, infranchissables. À revoir avec des exemples en",
+        "preuve": "Forêts denses : Mélange (des forêts denses où l'on marche, l"
+      },
+      {
+        "dit": "18/12 : 18/12 (site des choix, 7 pages)** : bacs à sable = un seul bac principal F2, boutique et émotes ailleurs, plus de bac sans vrai but ; forêts denses = marchables",
+        "preuve": "18/12 (site des choix, 7 pages)** : bacs à sable = un seul b"
+      },
+      {
+        "dit": "08/12 : 💬 **Décisions du 2026-12-08 (16:30, MODE DUO)** : **grand menu (Tab)** 1re étape = Tab ouvre le Sac, puis Héros, Journal, et revient au Sac (en boucle) ; I, C, ",
+        "preuve": "💬 **Décisions du 2026-12-08 (16:30, MODE DUO)** : **grand me"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "son_ennemis": {
+    "mots": [
+      "ennemis qui nous repèrent",
+      "son des ennemis"
+    ],
+    "gardes": [
+      {
+        "dit": "18/12 : 18/12 (site Odyssey, 2 demandes)** : proposer un changement pour le son des ennemis quand ils nous repèrent (→ 💡 IDÉES) ; au premier lancement, régler l'écran e",
+        "preuve": "18/12 (site Odyssey, 2 demandes)** : proposer un changement "
+      }
+    ],
+    "sans_rapport": []
+  },
+  "premier_lancement": {
+    "mots": [
+      "premier lancement"
+    ],
+    "gardes": [
+      {
+        "dit": "18/12 : 18/12 (site Odyssey, 2 demandes)** : proposer un changement pour le son des ennemis quand ils nous repèrent (→ 💡 IDÉES) ; au premier lancement, régler l'écran e",
+        "preuve": "18/12 (site Odyssey, 2 demandes)** : proposer un changement "
+      },
+      {
+        "dit": "10/12 : 10/12 : fenêtre du jeu** (Issouf, vu sur sa VM : jeu en petit au milieu du noir). Cause : fenêtre forcée à 1920 × 1080, plus grande que l'écran. Maintenant : la",
+        "preuve": "10/12 : fenêtre du jeu** (Issouf, vu sur sa VM : jeu en peti"
+      },
+      {
+        "dit": "10/12 : 10/12 : fenêtre des boutons des testeurs** (Issouf ; Claude libre pour le style) : grand titre ODYSSEY au premier lancement, bandeau avec la version ensuite, co",
+        "preuve": "10/12 : fenêtre des boutons des testeurs** (Issouf ; Claude "
+      }
+    ],
+    "sans_rapport": []
   }
 }

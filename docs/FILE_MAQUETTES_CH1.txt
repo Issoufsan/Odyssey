@@ -1,0 +1,33 @@
+# File des maquettes du chapitre 1 (18/12, Issouf : « des maquettes sur tout le ch1, plein », villes, villages, grandes villes en plusieurs plans, persos).
+# Une ligne = une page du site des choix : id|titre|modèle|ce qu'il faut montrer. Lu par outils/file_maquettes.sh (lignes « FAIT » ou « EN COURS » sautées).
+hautegarde_plans|Hautegarde : la grande cité en plusieurs cartes|lieu|bible/ch1_lieux.md « 2. Hautegarde » : propositions A B C de découpage en 2 ou 3 cartes (quartier haut : Guilde, Place du Marché, Basilique ; quartier bas : lavoirs, ruelles, accès au Puits aux Rats ; remparts), plan d'ensemble puis le plan de chaque carte, avec rues larges, sorties entre les cartes, et où sont les PNJ
+hautegarde_guilde|Hautegarde : la Guilde des Arpenteurs (intérieur)|lieu|bible/ch1_lieux.md « 2. Hautegarde » et ch1_personnages.md « 5. Hautegarde » : le hall de la Guilde, tableau des contrats avec le chat Rang-E, comptoir de Garance, coin d'Ulric ; propositions A B C de plan
+pierrelune_plan|Pierrelune : le village de mineurs|lieu|bible/ch1_lieux.md « 3. Pierrelune » : plan du village A B C (taille, rues, mine, maisons), où sont les PNJ de ch1_personnages.md « 6. Pierrelune »
+relais_vieux_pont|Le Relais du Vieux Pont|lieu|bible/ch1_lieux.md « 7. Le Relais du Vieux Pont » : plan A B C du relais et de son pont, intérieur de l'auberge, PNJ de ch1_personnages.md « 4. »
+foret_calme|La Forêt calme et les sentiers de Valcreux|lieu|bible/ch1_lieux.md « 4. Forêt Calme & Sentiers de Valcreux » : la forêt à l'OUEST de Valcreux, à laquelle on accède par le chemin à gauche de la maison de Maître Aldren ; plan A B C ; forêts denses où l'on marche (héros à moitié caché) et coins infranchissables ; clairière ouest
+terres_basses|Les Terres Basses|lieu|bible/ch1_lieux.md « 5. Les Terres Basses » : plan A B C
+vieille_route|La Vieille Route et les Collines|lieu|bible/ch1_lieux.md « 6. » : plan A B C en plusieurs zones, avec la route vers le Relais
+route_pierrelune|La Route de Pierrelune|lieu|bible/ch1_lieux.md « 8. Route de Pierrelune » : plan A B C
+crypte_racines|La Crypte des Racines|lieu|bible/ch1_lieux.md « 9. » : plan du donjon A B C, salles, énigmes, salle du Gardien
+puits_aux_rats|Le Puits aux Rats|lieu|bible/ch1_lieux.md « 10. » : plan du donjon A B C (canaux sous Hautegarde), salle de la Reine des Rats
+mine_chantante|La Mine Chantante|lieu|bible/ch1_lieux.md « 11. » : plan du donjon A B C
+carriere_breche|La Carrière de Pierrelune et sa Brèche|lieu|bible/ch1_lieux.md « 12. » : plan A B C
+camp_gorn|Le Camp de Gorn|lieu|bible/ch1_lieux.md « 13. » : plan A B C du camp, tentes, palissade, chemin d'infiltration
+breche_rouge|Valcreux sous la Brèche Rouge|lieu|bible/ch1_lieux.md « 14. » : Valcreux attaqué (plan actuel 84 × 64 abîmé), ciel rouge, A B C
+petits_lieux|Les petits lieux secrets|lieu|bible/ch1_lieux.md « 15. » à « 18. » : Clairière des Lucioles, Autel Brisé du Gué, Source Chaude des Hauts, Raccourci des Lavoirs ; une vignette A B par lieu
+persos_principaux|Les héros : Jin, Lysa, Sept, Maître Aldren|perso|bible/ch1_personnages.md « 1. » : rappel des choix (Jin A, Lysa C, Sept AB1), et pour chacun des variantes plus « manga » (étape Personnages choisis) ; portrait de dialogue et sprite
+persos_rivaux|Les rivaux et l'élite (Kael, Séraphin, rangs A et S)|perso|bible/ch1_personnages.md « 2. » : Kael Dorran, Séraphin, Kaelen, Kyo l'Éclair, Shiori, Gojo, Riku ; A B C de style pour chacun
+persos_mechants|Les méchants : Gorn, Kuroba, Vaelor|perso|bible/ch1_personnages.md « 2. » : Gorn, Kuroba le Monocle, Vaelor le Brisé ; A B C
+persos_valcreux|Les villageois de Valcreux|perso|bible/ch1_personnages.md « 3. » : Corin, Garin et Elen, Brenna, Tomas, Ysolde, Sana, Odile, Brunn, Osric, Margot, Hugo, Anselme, Léna, Pia, Roland, Willem, Haru, Mirei, Mochi ; donner à chacun un dessin unique (aujourd'hui plusieurs PNJ ont le même : Odile et Léna, Tessa et Sana, Hugo et Joren, Anselme et Roland)
+persos_route|Les gens de la route et du Relais|perso|bible/ch1_personnages.md « 4. » : Bertille, Fenouil, Taro, Pipo
+persos_hautegarde|Les gens de Hautegarde|perso|bible/ch1_personnages.md « 5. » : Garance, Ulric, Nell, Rang-E, Sora, Kaito, Hana, Kenji
+persos_pierrelune|Les gens de Pierrelune|perso|bible/ch1_personnages.md « 6. » : Maître Gaspard, Mathurin, Nori, Ren, Biscotte
+monstres_lisiere|Monstres de la Lisière et des champs|monstre|bible/ch1_bestiaire.md « 1. » : gelée, esprit des bois, chauve-souris, raton voleur, araignée, loup, sanglier ; A B de style, sprite sur la carte et en combat
+monstres_crypte|Monstres des Terres Basses et de la Crypte|monstre|bible/ch1_bestiaire.md « 2. »
+monstres_route|Monstres de la Vieille Route|monstre|bible/ch1_bestiaire.md « 3. »
+monstres_hautegarde|Monstres du Puits aux Rats|monstre|bible/ch1_bestiaire.md « 4. »
+monstres_pierrelune|Monstres de la Mine et de la Carrière|monstre|bible/ch1_bestiaire.md « 5. »
+monstres_gorn_breche|Monstres du Camp de Gorn et de la Brèche Rouge|monstre|bible/ch1_bestiaire.md « 6. » et « 7. »
+boss_ch1_a|Les boss 1 à 3 (Automate, Reine des Rats, Gardien des Chants)|monstre|bible/ch1_bestiaire.md « 8. » Boss 1 à 3 : chaque phase en image, A B
+boss_ch1_b|Les boss 4 à 6 (Colosse, Gorn, Vaelor)|monstre|bible/ch1_bestiaire.md « 8. » Boss 4 à 6 : chaque phase en image, A B
+armes_ch1|Les armes du chapitre 1|objet|bible/ch1_armes_objets.md « 1. » : les 18 armes en icônes A B (héros, Lysa, Jin)
