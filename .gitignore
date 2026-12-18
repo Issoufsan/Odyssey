@@ -44,3 +44,4 @@ outils/gemini_couts.csv.import
 
 # Raccourcis des sites d Issouf (sur ce PC seulement)
 sites/
+outils/gemini_sortie_*.txt

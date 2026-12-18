@@ -351,5 +351,29 @@
       }
     ],
     "sans_rapport": []
+  },
+  "hautegarde_plans": {
+    "mots": [
+      "hautegarde"
+    ],
+    "gardes": [
+      {
+        "dit": "07/12 : 💬 **Décors** : Hautegarde = forteresse vivante ; météo + une saison par chapitre (fin de l'été / début de l'automne au chapitre 1) ; la Mine Chantante = cristau",
+        "preuve": "💬 **Décors** : Hautegarde = forteresse vivante ; météo + une"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "hautegarde_guilde": {
+    "mots": [
+      "hautegarde"
+    ],
+    "gardes": [
+      {
+        "dit": "07/12 : 💬 **Décors** : Hautegarde = forteresse vivante ; météo + une saison par chapitre (fin de l'été / début de l'automne au chapitre 1) ; la Mine Chantante = cristau",
+        "preuve": "💬 **Décors** : Hautegarde = forteresse vivante ; météo + une"
+      }
+    ],
+    "sans_rapport": []
   }
 }

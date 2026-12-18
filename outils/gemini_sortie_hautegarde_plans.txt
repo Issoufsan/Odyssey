@@ -1,0 +1,15 @@
+### 1. Fait
+Création de la nouvelle page `hautegarde_plans` (« Hautegarde : la grande cité en plusieurs cartes ») avec les fonctions `images()` et `pages()`, sur le modèle de [choix_forets_1712.py](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/choix_forets_1712.py) et de `valcreux_plan` dans [choix_maquettes_1412b.py](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/choix_maquettes_1412b.py).  
+Les trois propositions A (2 cartes : Haut / Bas), B (3 cartes : Marché & Guilde / Basilique & Remparts / Bas-Quartier) et C (3 cartes en anneau) affichent un plan d'ensemble puis le plan de chaque carte (rues larges, sorties entre cartes, emplacements des PNJ d'après [ch1_lieux.md](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/bible/ch1_lieux.md#L79-L90), décors/plantes partout, et badges « proposé par Claude »), avec de vraies images découpées depuis `assets/` et `captures/`.
+
+### 2. Fichiers modifiés
+- [choix_hautegarde_plans_1812.py](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/choix_hautegarde_plans_1812.py) : script complet commenté ligne par ligne en français (`images()` génère les vignettes dans `outils/choix_site/images/hautegarde_plans/`, `pages()` renvoie la page `hautegarde_plans`).
+
+### 3. Tests lancés
+- Aucun test Godot ni exécution Python lancés (Python est bloqué dans ce bac à sable, à lancer par Claude).
+- Vérification des chemins sources des 10 dossiers PNJ (`lena`, `roland`, `jin`, `bram`, `mira`, `aldric`, `gaspard`, `sana`, `willem`, `lysa`) et des planches LPC / captures : tous présents.
+
+### 4. Doutes / pas fait / pas vérifié
+- **Pas fait / pas vérifié** : exécution de `images()`, `pages()` et génération du site via [fabriquer_choix.py](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/fabriquer_choix.py) (non modifié), ainsi que le rendu visuel final dans le navigateur.
+- **Risque éventuel** : selon la taille réelle des planches LPC (`chats.png`, `WaterFountain.png`, `walls.png`), les zones découpées à `(0, 0, ...)` dans `images()` pourraient cadrer un coin vide ou partiel de planche ; à vérifier au premier lancement de `fabriquer_choix.py`.
+
