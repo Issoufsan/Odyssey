@@ -12,3 +12,12 @@
 18/12 11:17 LANCÉE vieille_route
 18/12 11:18 FINIE terres_basses (code 0)
 18/12 11:18 LANCÉE route_pierrelune
+18/12 11:20 FINIE route_pierrelune (code 0)
+18/12 11:20 FINIE vieille_route (code 0)
+18/12 11:20 LANCÉE crypte_racines
+18/12 11:20 LANCÉE puits_aux_rats
+18/12 11:23 FINIE crypte_racines (code 0)
+18/12 11:23 LANCÉE mine_chantante
+18/12 11:23 FINIE puits_aux_rats (code 0)
+18/12 11:23 LANCÉE carriere_breche
+18/12 11:25 FINIE mine_chantante (code 0)

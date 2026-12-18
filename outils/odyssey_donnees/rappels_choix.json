@@ -447,5 +447,65 @@
     ],
     "gardes": [],
     "sans_rapport": []
+  },
+  "carte_ch1": {
+    "mots": [
+      "carte du monde"
+    ],
+    "gardes": [
+      {
+        "dit": "17/12 : Où un compagnon t'attend : C : sur la carte du monde.",
+        "preuve": "Où un compagnon t'attend : C : sur la carte du monde."
+      },
+      {
+        "dit": "10/12 : Carte du monde : A : parchemin dessiné ; touche M et onglet du menu Tab.",
+        "preuve": "Carte du monde : A : parchemin dessiné ; touche M et onglet "
+      },
+      {
+        "dit": "17/12 : 17/12 (22 h 13, site des choix) — « Où un compagnon t'attend » : C** : pour « Attends-moi à… », le lieu se choisit sur la carte du monde (villages découverts se",
+        "preuve": "17/12 (22 h 13, site des choix) — « Où un compagnon t'attend"
+      },
+      {
+        "dit": "16/12 : Carte du monde** : pas de carré jaune autour du village où l'on se trouve.",
+        "preuve": "Carte du monde** : pas de carré jaune autour du village où l"
+      },
+      {
+        "dit": "16/12 : 16/12 (soir, dans le chat) — tous les écrans (Issouf)** : tous les menus du jeu prennent les couleurs du sac, menu principal compris (bloc `jeu/interface/style_",
+        "preuve": "16/12 (soir, dans le chat) — tous les écrans (Issouf)** : to"
+      },
+      {
+        "dit": "10/12 : Carte du monde : A** (parchemin dessiné). Ouverture par **M** et aussi un onglet dans le menu Tab (comme Zelda BotW, Skyrim, Stardew).",
+        "preuve": "Carte du monde : A** (parchemin dessiné). Ouverture par **M*"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "crypte_racines": {
+    "mots": [
+      "la crypte des racines"
+    ],
+    "gardes": [],
+    "sans_rapport": []
+  },
+  "puits_aux_rats": {
+    "mots": [
+      "10. le puits aux rats (canaux sous hautegarde)"
+    ],
+    "gardes": [],
+    "sans_rapport": []
+  },
+  "route_pierrelune": {
+    "mots": [
+      "la route de pierrelune (acte ii)"
+    ],
+    "gardes": [],
+    "sans_rapport": []
+  },
+  "vieille_route": {
+    "mots": [
+      "la vieille route et les collines (ch1 · 6.)"
+    ],
+    "gardes": [],
+    "sans_rapport": []
   }
 }

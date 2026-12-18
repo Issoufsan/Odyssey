@@ -2077,6 +2077,11 @@ def pages() -> list:
     import choix_relais_vieux_pont_1812                                       # Page de Gemini (18/12).
     import choix_foret_calme_1812                                       # Page de Gemini (18/12).
     import choix_terres_basses_1812                                       # Page de Gemini (18/12).
+    import choix_carte_ch1_1812                                       # Page de Gemini (18/12).
+    import choix_crypte_racines_1812                                       # Page de Gemini (18/12).
+    import choix_puits_aux_rats_1812                                       # Page de Gemini (18/12).
+    import choix_route_pierrelune_1812                                       # Page de Gemini (18/12).
+    import choix_vieille_route_1812                                       # Page de Gemini (18/12).
     import choix_assis_1712                                       # Le héros s'assoit (17/12, Gemini).
     import choix_forets_1712                                       # Forêts denses du ch1 (17/12, Gemini).
     import choix_minijeu_pousser_1712                                       # Mini-jeu pousser (17/12, Gemini).
@@ -2417,6 +2422,16 @@ def fabriquer() -> None:
     choix_foret_calme_1812.images() if hasattr(choix_foret_calme_1812, 'images') else None   # Images de la page (18/12).
     import choix_terres_basses_1812
     choix_terres_basses_1812.images() if hasattr(choix_terres_basses_1812, 'images') else None   # Images de la page (18/12).
+    import choix_carte_ch1_1812
+    choix_carte_ch1_1812.images() if hasattr(choix_carte_ch1_1812, 'images') else None   # Images de la page (18/12).
+    import choix_crypte_racines_1812
+    choix_crypte_racines_1812.images() if hasattr(choix_crypte_racines_1812, 'images') else None   # Images de la page (18/12).
+    import choix_puits_aux_rats_1812
+    choix_puits_aux_rats_1812.images() if hasattr(choix_puits_aux_rats_1812, 'images') else None   # Images de la page (18/12).
+    import choix_route_pierrelune_1812
+    choix_route_pierrelune_1812.images() if hasattr(choix_route_pierrelune_1812, 'images') else None   # Images de la page (18/12).
+    import choix_vieille_route_1812
+    choix_vieille_route_1812.images() if hasattr(choix_vieille_route_1812, 'images') else None   # Images de la page (18/12).
     import choix_zoom_1712
     choix_zoom_1712.images() if hasattr(choix_zoom_1712, 'images') else None   # Images de la page Zoom de la caméra.
     import choix_objets_ch1_1712

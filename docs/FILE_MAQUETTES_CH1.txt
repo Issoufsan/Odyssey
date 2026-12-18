@@ -31,3 +31,18 @@ monstres_gorn_breche|Monstres du Camp de Gorn et de la Brèche Rouge|monstre|bib
 boss_ch1_a|Les boss 1 à 3 (Automate, Reine des Rats, Gardien des Chants)|monstre|bible/ch1_bestiaire.md « 8. » Boss 1 à 3 : chaque phase en image, A B
 boss_ch1_b|Les boss 4 à 6 (Colosse, Gorn, Vaelor)|monstre|bible/ch1_bestiaire.md « 8. » Boss 4 à 6 : chaque phase en image, A B
 armes_ch1|Les armes du chapitre 1|objet|bible/ch1_armes_objets.md « 1. » : les 18 armes en icônes A B (héros, Lysa, Jin)
+minijeu_peche_pont|Mini-jeu : La Pêche au Vieux Pont|objet|bible/ch1_secrets_minijeux.md « 2. Mini-jeux — 1. La Pêche au Vieux Pont » : jauge de tension, flotteur, prises et interface A B
+minijeu_sept_couronnes|Mini-jeu : Les Sept Couronnes|objet|bible/ch1_secrets_minijeux.md « 2. Mini-jeux — 2. Les Sept Couronnes » : plateau du jeu de cartes de l'auberge, dos et faces des cartes A B
+minijeu_fourneaux_taro|Mini-jeu : Les fourneaux de Taro|objet|bible/ch1_secrets_minijeux.md « 2. Mini-jeux — 3. Les fourneaux de Taro » : interface de cuisine en rythme, ingrédients et flammes A B
+minijeu_course_ruelles|Mini-jeu : La Course des Ruelles|lieu|bible/ch1_secrets_minijeux.md « 2. Mini-jeux — 4. La Course des Ruelles » : parcours d'obstacles dans Hautegarde, chronomètre et flèches A B
+minijeu_caisses_runes|Mini-jeu : Les Caisses à Runes|objet|bible/ch1_secrets_minijeux.md « 2. Mini-jeux — 5. Les Caisses à Runes » : grille de puzzle à pousser, symboles runiques et états A B
+minijeu_tir_cibles|Mini-jeu : Le Tir sur Cibles de Lysa|objet|bible/ch1_secrets_minijeux.md « 2. Mini-jeux — 6. Le Tir sur Cibles de Lysa » : cibles mobiles, viseur et score A B
+interieur_forge_ulric|Hautegarde : La Forge d'Ulric (intérieur)|lieu|bible/ch1_lieux.md « 2. Hautegarde » et ch1_personnages.md « 5. Hautegarde » : enclume, foyer, râteliers d'armes et établi d'Ulric A B C
+interieur_basilique_auberges|Hautegarde & Pierrelune : Basilique et Auberges (intérieurs)|lieu|bible/ch1_lieux.md « 2. Hautegarde » et « 3. Pierrelune » : nef de la Basilique et salles communes des auberges A B C
+ecran_contrats_guilde|Écran : Tableau des contrats de la Guilde et Rang E|objet|bible/ch1_scenes_dialogues.md « Scène 5 » et ch1_secrets_minijeux.md « 4.3 Rang-E » : panneau des contrats, sceau et badge Rang E A B
+ecran_carte_breches|Écran : Carte des Brèches du chapitre 1|objet|bible/ch1_lieux.md et ch1_quetes.md : carte régionale montrant Valcreux, Hautegarde, Pierrelune et les Brèches actives A B
+scene_eveil_sept|Scène manga : L'Éveil et la Rencontre de Sept|lieu|bible/ch1_scenes_dialogues.md « Scène 1 — Ouverture » : cadrage manga dans la Crypte des Racines, réveil du Système et apparition de Sept A B
+scene_basilique_seraphin|Scène manga : La Place de la Basilique et Séraphin|lieu|bible/ch1_scenes_dialogues.md « Scène 7 — Fin d'Acte I » : confrontation face à Séraphin sur le parvis de la Basilique A B
+scene_breche_gojo|Scène manga : La Brèche de la Carrière et Gojo|lieu|bible/ch1_scenes_dialogues.md « Scène 10 — Fin d'Acte II » : arrivée de l'équipe Rang A et intervention de Gojo devant la Brèche A B
+scene_dilemme_vaelor|Scène manga : Le Dilemme Critique et Vaelor le Brisé|lieu|bible/ch1_scenes_dialogues.md « Scène 14 » : Valcreux sous la Brèche Rouge, face-à-face avec Vaelor le Brisé A B
+scene_adieux_aldren|Scène manga : Les Derniers Mots d'Aldren|lieu|bible/ch1_scenes_dialogues.md « Scène 15 — Fin d'Acte IV & Clôture » : scène d'adieu à Maître Aldren et clôture du chapitre 1 A B
