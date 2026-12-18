@@ -1,5 +1,7 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **18/12 10 h 15 (ARRÊT, /clear demandé par Issouf ; tout enregistré, version stable 0.1.31, 575 tests réussis)** : Gemini 79 % (remise 21/12 vers 16 h). **Façon de travailler (Issouf)** : le MAXIMUM de tâches Gemini en même temps (fichiers séparés, une seule avec les tests), d'après `docs/FILE_ATTENTE_GEMINI.md`. Sites à publier (atelier, route de l'histoire et Valcreux changés depuis la dernière publication). Attend Issouf : les 7 pages du site des choix ; confirmer la rune du forgeron (DECISIONS du 18/12).
+
 - **18/12 10 h 01** : ✅ **** : Valcreux agrandi (Gemini, tâches 1-2) : 84 × 64, maisons sur toute la hauteur, village rempli (plantes, jardins, décor). Chapitre 1 enrichi dans la bible, l'atelier et la route (tout « proposé par Claude »), corrigé avec les réponses d'Issouf. 7 maquettes à choisir sur le site des choix. Chasse aux bugs : Valcreux, Dialogues, Horaires faits (#65 à #70).
   **Ensuite** : File d'attente : docs/FILE_ATTENTE_GEMINI.md (lancer le max de tâches Gemini à la fois, une seule avec les tests) : Valcreux tâches 3 à 7, chasse aux bugs Intérieur / Grand menu / Sauvegarde, Drive, maquettes personnages manga. Issouf : choisir sur les 7 pages du site des choix ; confirmer la rune du forgeron (enchantement).
 
