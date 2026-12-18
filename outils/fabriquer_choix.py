@@ -2073,6 +2073,10 @@ def pages() -> list:
     import choix_premier_lancement_1812                                       # Page de Gemini (18/12).
     import choix_hautegarde_plans_1812                                       # Page de Gemini (18/12).
     import choix_hautegarde_guilde_1812                                       # Page de Gemini (18/12).
+    import choix_pierrelune_plan_1812                                       # Page de Gemini (18/12).
+    import choix_relais_vieux_pont_1812                                       # Page de Gemini (18/12).
+    import choix_foret_calme_1812                                       # Page de Gemini (18/12).
+    import choix_terres_basses_1812                                       # Page de Gemini (18/12).
     import choix_assis_1712                                       # Le héros s'assoit (17/12, Gemini).
     import choix_forets_1712                                       # Forêts denses du ch1 (17/12, Gemini).
     import choix_minijeu_pousser_1712                                       # Mini-jeu pousser (17/12, Gemini).
@@ -2405,6 +2409,14 @@ def fabriquer() -> None:
     choix_hautegarde_plans_1812.images() if hasattr(choix_hautegarde_plans_1812, 'images') else None   # Images de la page (18/12).
     import choix_hautegarde_guilde_1812
     choix_hautegarde_guilde_1812.images() if hasattr(choix_hautegarde_guilde_1812, 'images') else None   # Images de la page (18/12).
+    import choix_pierrelune_plan_1812
+    choix_pierrelune_plan_1812.images() if hasattr(choix_pierrelune_plan_1812, 'images') else None   # Images de la page (18/12).
+    import choix_relais_vieux_pont_1812
+    choix_relais_vieux_pont_1812.images() if hasattr(choix_relais_vieux_pont_1812, 'images') else None   # Images de la page (18/12).
+    import choix_foret_calme_1812
+    choix_foret_calme_1812.images() if hasattr(choix_foret_calme_1812, 'images') else None   # Images de la page (18/12).
+    import choix_terres_basses_1812
+    choix_terres_basses_1812.images() if hasattr(choix_terres_basses_1812, 'images') else None   # Images de la page (18/12).
     import choix_zoom_1712
     choix_zoom_1712.images() if hasattr(choix_zoom_1712, 'images') else None   # Images de la page Zoom de la caméra.
     import choix_objets_ch1_1712

@@ -375,5 +375,77 @@
       }
     ],
     "sans_rapport": []
+  },
+  "pierrelune_plan": {
+    "mots": [
+      "pierrelune"
+    ],
+    "gardes": [
+      {
+        "dit": "08/12 : Les 3 forêts du CH1 : Forêt de Valcreux, Vieille Route, Pierrelune et camp de Gorn : validées, utilisables dans différents lieux.",
+        "preuve": "Les 3 forêts du CH1 : Forêt de Valcreux, Vieille Route, Pier"
+      },
+      {
+        "dit": "08/12 : 💬 **Décisions du 2026-12-08 (22:15, site des choix)** : **son de fatigue = C, aucun son** (seulement la goutte 💧 ; dans Zelda Breath of the Wild, c'est un halèt",
+        "preuve": "💬 **Décisions du 2026-12-08 (22:15, site des choix)** : **so"
+      },
+      {
+        "dit": "09/12 : H8 (personnages)** : Sana **survit à la Brèche Rouge, changée** ; **Brenna et Tomas gardés**, avec Kael dans la Crypte en plus de Garin et Elen ; quête **« La l",
+        "preuve": "H8 (personnages)** : Sana **survit à la Brèche Rouge, changé"
+      },
+      {
+        "dit": "07/12 : Pierrelune : petite catastrophe en milieu de chapitre, sauvée par une équipe célèbre de rang Or.",
+        "preuve": "Pierrelune : petite catastrophe en milieu de chapitre, sauvé"
+      },
+      {
+        "dit": "07/12 : 💬 **Décisions du 2026-12-07** (détails dans `RAPPORTS.md`) : Guilde des **Arpenteurs** ; rangs **E à S** avec « + » et des rangs au-dessus du S ; petits objets ",
+        "preuve": "💬 **Décisions du 2026-12-07** (détails dans `RAPPORTS.md`) :"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "relais_vieux_pont": {
+    "mots": [
+      "le relais du vieux pont"
+    ],
+    "gardes": [],
+    "sans_rapport": []
+  },
+  "foret_calme": {
+    "mots": [
+      "forêts denses",
+      "forêt du début",
+      "maison du maître"
+    ],
+    "gardes": [
+      {
+        "dit": "18/12 : Forêts denses : Mélange (des forêts denses où l'on marche, le héros à moitié caché ; d'autres coins trop denses, infranchissables. À revoir avec des exemples en",
+        "preuve": "Forêts denses : Mélange (des forêts denses où l'on marche, l"
+      },
+      {
+        "dit": "15/12 : Plan de Valcreux : A : le même village, plus large. (La forêt du début est à gauche de la maison du maître, dans une autre carte.)",
+        "preuve": "Plan de Valcreux : A : le même village, plus large. (La forê"
+      },
+      {
+        "dit": "18/12 : 18/12 (site des choix, 7 pages)** : bacs à sable = un seul bac principal F2, boutique et émotes ailleurs, plus de bac sans vrai but ; forêts denses = marchables",
+        "preuve": "18/12 (site des choix, 7 pages)** : bacs à sable = un seul b"
+      },
+      {
+        "dit": "15/12 : Plan de Valcreux : A** (le même village, plus large). La forêt du début du jeu est **à gauche de la maison du maître, dans une autre carte**. Règle : chaque car",
+        "preuve": "Plan de Valcreux : A** (le même village, plus large). La for"
+      },
+      {
+        "dit": "08/12 : 💬 **Décisions du 2026-12-08 (16:30, MODE DUO)** : **grand menu (Tab)** 1re étape = Tab ouvre le Sac, puis Héros, Journal, et revient au Sac (en boucle) ; I, C, ",
+        "preuve": "💬 **Décisions du 2026-12-08 (16:30, MODE DUO)** : **grand me"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "terres_basses": {
+    "mots": [
+      "les terres basses"
+    ],
+    "gardes": [],
+    "sans_rapport": []
   }
 }
