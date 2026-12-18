@@ -46,3 +46,4 @@ outils/gemini_couts.csv.import
 sites/
 outils/gemini_sortie_*.txt
 outils/choix_site/**/*.import
+outils/choix_pub/

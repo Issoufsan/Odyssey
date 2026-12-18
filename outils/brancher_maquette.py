@@ -13,12 +13,13 @@ from fabriquer_choix import CHOIX_PASSES                                     # L
 
 def brancher(mod: str) -> None:                                              # Branche un module de pages.
 	t = FAB.read_text(encoding="utf-8")                                      # Le fabricant.
-	if f"import {mod}\n" in t or f"import {mod} " in t:                      # Déjà branché :
-		print(f"{mod} : déjà branché"); return                               # rien à faire.
-	t = t.replace("    import choix_assis_1712 ", f"    import {mod}                                       # Page de Gemini (18/12).\n    import choix_assis_1712 ", 1)   # L'import, avec les autres.
-	t = t.replace("    liste = choix_assis_1712.pages()", f"    liste = {mod}.pages() + choix_assis_1712.pages()", 1)   # Ses pages en tête.
-	t = t.replace("    import choix_zoom_1712\n    choix_zoom_1712.images()", f"    import {mod}\n    {mod}.images() if hasattr({mod}, 'images') else None   # Images de la page (18/12).\n    import choix_zoom_1712\n    choix_zoom_1712.images()", 1)   # Ses images.
-	FAB.write_text(t, encoding="utf-8")                                      # Enregistré.
+	if f"    import {mod} " in t:                      # Déjà branché :
+		print(f"{mod} : déjà branché")                                       # (ses rappels sont quand même vérifiés plus bas)
+	else:
+		t = t.replace("    import choix_assis_1712 ", f"    import {mod}                                       # Page de Gemini (18/12).\n    import choix_assis_1712 ", 1)   # L'import, avec les autres.
+		t = re.sub(r"(?m)^    liste = (?=choix_)", f"    liste = {mod}.pages() + ", t, count=1)   # Ses pages en tête.
+		t = t.replace("    import choix_zoom_1712\n    choix_zoom_1712.images()", f"    import {mod}\n    {mod}.images() if hasattr({mod}, 'images') else None   # Images de la page (18/12).\n    import choix_zoom_1712\n    choix_zoom_1712.images()", 1)   # Ses images.
+		FAB.write_text(t, encoding="utf-8")                                      # Enregistré.
 	m = __import__(mod)                                                      # Le module, pour lire ses pages.
 	r = json.loads(RAPPELS.read_text(encoding="utf-8"))                      # Les rappels.
 	for p in m.pages():                                                      # Chaque page :

@@ -468,6 +468,19 @@ func test_commencer_habille_le_heros() -> void:
 	_verifier_dessin(monde.heros.apparence, choisi, "Héros après « Commencer »")
 
 
+# Appuyer sur Échap (action « menu ») quitte l'atelier sans valider, comme Retour arrière.
+func test_echap_quitte_createur() -> void:
+	var createur: CreateurPersonnage = load("res://jeu/interface/createur_personnage.tscn").instantiate()   # Ouvre un créateur tout neuf.
+	createur.preparer(ApparenceHeros.par_defaut())       # Look de départ par défaut.
+	lanceur.add_child(createur)                          # Ajoute l'écran à la scène de test.
+	var annule_recu := []                                # Compte les signaux « annule » reçus.
+	createur.annule.connect(func(): annule_recu.append(true))   # Enregistre l'annulation.
+	createur._unhandled_input(_touche(KEY_ESCAPE))       # Simule l'appui sur la touche Échap.
+	egal(annule_recu.size(), 1, "Échap devrait émettre le signal annule")   # Vérifie que le signal a bien été émis.
+	await arbre().process_frame                          # Laisse Godot exécuter queue_free().
+	verifier(not is_instance_valid(createur), "Échap devrait fermer l'écran")   # Vérifie que l'écran est fermé.
+
+
 # ------------------------------------------------------------------ ANIMATIONS DE COMBAT (slash, hurt)
 
 # La partie visible d'un calque à son image actuelle (dans le repère de sa planche découpée), ou un rectangle vide.

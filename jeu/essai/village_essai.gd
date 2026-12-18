@@ -175,11 +175,13 @@ func ouvrir_createur() -> CreateurPersonnage:
 	get_tree().paused = true                           # Le jeu s'arrête derrière l'écran.
 	var couche := monde.hud.get_parent() as CanvasLayer   # La couche du HUD, du nom du lieu et du bandeau (au-dessus du créateur)...
 	couche.visible = false                             # ... cachée pendant le créateur (sinon le bandeau et les cœurs passent par-dessus).
+	var jeu := get_tree().get_first_node_in_group("jeu")   # Le jeu principal (il porte le chemin du fichier de look).
+	var chemin_look: String = jeu.fichier_apparence if jeu != null else ApparenceHeros.FICHIER   # Même chemin que jeu.gd (pour isoler les tests).
 	createur.fini.connect(func(look: ApparenceHeros):  # « Commencer » :
 		get_tree().paused = false                      #   le jeu reprend,
 		couche.visible = true                          #   l'affichage revient,
 		monde.heros.habiller(look)                     #   le héros prend le nouveau look,
-		look.sauver())                                 #   (gardé dans un fichier, pour plus tard)
+		look.sauver(chemin_look))                      #   (gardé dans le fichier configuré, pour plus tard)
 	createur.annule.connect(func():                    # « Retour » :
 		get_tree().paused = false                      #   le jeu reprend,
 		couche.visible = true)                         #   l'affichage revient, rien d'autre ne change.

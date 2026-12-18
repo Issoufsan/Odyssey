@@ -628,5 +628,70 @@
     ],
     "gardes": [],
     "sans_rapport": []
+  },
+  "monstres_crypte": {
+    "mots": [
+      "médiéval-fantastique",
+      "yōkai"
+    ],
+    "gardes": [
+      {
+        "dit": "18/12 : 18/12 (dans le chat) — chapitre 1 enrichi, réponses d'Issouf à la relecture** : **monstres tout médiéval-fantastique** (plus de yōkai : esprit des bois, raton v",
+        "preuve": "18/12 (dans le chat) — chapitre 1 enrichi, réponses d'Issouf"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "monstres_hautegarde": {
+    "mots": [
+      "médiéval-fantastique",
+      "yōkai"
+    ],
+    "gardes": [
+      {
+        "dit": "18/12 : 18/12 (dans le chat) — chapitre 1 enrichi, réponses d'Issouf à la relecture** : **monstres tout médiéval-fantastique** (plus de yōkai : esprit des bois, raton v",
+        "preuve": "18/12 (dans le chat) — chapitre 1 enrichi, réponses d'Issouf"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "monstres_lisiere": {
+    "mots": [
+      "médiéval-fantastique",
+      "yōkai"
+    ],
+    "gardes": [
+      {
+        "dit": "18/12 : 18/12 (dans le chat) — chapitre 1 enrichi, réponses d'Issouf à la relecture** : **monstres tout médiéval-fantastique** (plus de yōkai : esprit des bois, raton v",
+        "preuve": "18/12 (dans le chat) — chapitre 1 enrichi, réponses d'Issouf"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "monstres_pierrelune": {
+    "mots": [
+      "médiéval-fantastique",
+      "yōkai"
+    ],
+    "gardes": [
+      {
+        "dit": "18/12 : 18/12 (dans le chat) — chapitre 1 enrichi, réponses d'Issouf à la relecture** : **monstres tout médiéval-fantastique** (plus de yōkai : esprit des bois, raton v",
+        "preuve": "18/12 (dans le chat) — chapitre 1 enrichi, réponses d'Issouf"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "monstres_route": {
+    "mots": [
+      "médiéval-fantastique",
+      "yōkai"
+    ],
+    "gardes": [
+      {
+        "dit": "18/12 : 18/12 (dans le chat) — chapitre 1 enrichi, réponses d'Issouf à la relecture** : **monstres tout médiéval-fantastique** (plus de yōkai : esprit des bois, raton v",
+        "preuve": "18/12 (dans le chat) — chapitre 1 enrichi, réponses d'Issouf"
+      }
+    ],
+    "sans_rapport": []
   }
 }

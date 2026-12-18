@@ -42,7 +42,7 @@ var apercu: Apparence               # Le héros dessiné en grand.
 var boutons_onglets: Array[Button] = []   # Les 4 onglets.
 var lignes_categories: Array = []   # Pour chaque ligne affichée : {id, fond, valeur, pastille}.
 var boites_lignes: VBoxContainer    # Le conteneur des lignes de catégories.
-var boutons_du_bas: Array[Button] = []    # « Aléatoire », « Marcher », « Commencer ».
+var boutons_du_bas: Array[Button] = []    # Les quatre boutons du bas : « Aléatoire », « Annuler », « Marcher », « Commencer ».
 var aide: Label                     # La petite aide en bas de l'écran.
 
 
@@ -187,7 +187,7 @@ func _construire_choix() -> void:
 	colonne.add_child(boites_lignes)
 
 
-# Le bas : l'aide et les trois boutons.
+# Le bas : l'aide et les quatre boutons.
 func _construire_bas() -> void:
 	var rangee := HBoxContainer.new()
 	rangee.position = Vector2(16, 312)
@@ -202,7 +202,7 @@ func _construire_bas() -> void:
 		b.mouse_entered.connect(func(): ligne = _nombre_lignes() + 1; bouton_bas = i; _maj_selection())
 		rangee.add_child(b)
 		boutons_du_bas.append(b)
-	aide = _texte("↑ ↓ choisir    ← → changer    Q D tourner    Ctrl+Z annuler    E valider    (souris : cliquer)", 9, TEXTE_PALE)
+	aide = _texte("↑ ↓ choisir    ← → changer    Q D tourner    Ctrl+Z annuler    E valider    Échap quitter    (souris : cliquer)", 9, TEXTE_PALE)   # Texte d'aide en bas de l'écran.
 	aide.position = Vector2(0, 342)                     # Tout en bas, sur toute la largeur.
 	aide.size = Vector2(640, 14)
 	aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -451,7 +451,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if bouton_bas == BOUTON_COMMENCER:           # (L'écran est fermé.)
 				get_viewport().set_input_as_handled()
 				return
-	elif event.is_action_pressed("annuler"):             # Retour : on ferme sans rien changer.
+	elif event.is_action_pressed("annuler") or event.is_action_pressed("menu"):   # Retour arrière ou Échap : on ferme sans rien changer.
 		annule.emit()
 		queue_free()
 		get_viewport().set_input_as_handled()
