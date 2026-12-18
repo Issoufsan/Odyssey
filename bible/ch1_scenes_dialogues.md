@@ -33,7 +33,7 @@
 - **Sept** *(voix douce, encore endormie)* : « ... Qui est là ? Il fait froid ici. »
 - **Sept** *(regarde le chiffre VII gravé sur la pierre)* : « Je ne me souviens de rien. Juste de ce nombre... Sept. »
 - **Sept** *(penche la tête)* : « Appelle-moi **Sept**. Et toi... comment tu t'appelles ? »
-  - **Choix 1 :** « Je m'appelle [Prénom]. Viens avec moi. » *(Affinité Sept +2, Drapeau : `accueil_doux_sept`)*
+  - **Choix 1 :** « Moi c'est [Prénom]. Viens. » *(Affinité Sept +2, Drapeau : `accueil_doux_sept`)*
   - **Choix 2 :** « [Prénom]. Reste derrière moi. » *(Affinité Sept +1, Drapeau : `accueil_protecteur_sept`)*
   - **Choix 3 :** « Pas le temps, je dois sortir d'ici. » *(Affinité Sept -1, Drapeau : `accueil_presse_sept`)*
 - **Sept** *(si Choix 1 ou 2, serre sa **Branche luminescente de la Crypte**)* : « D'accord, [Prénom]. Tes mains sont chaudes... Je te suis. »
@@ -113,7 +113,7 @@
 
 ### Scène 5 — Hautegarde : L'Inscription et le Cristal Éteint *(Acte I, Scène 4)*
 
-- **Plan :** *(proposé par Claude)* Contre-plongée impressionnante sur les hauts remparts de Hautegarde. Puis intérieur de la Guilde : grand tableau des contrats où dort **« Rang-E »**, le chat roux. Gros plan sur le cristal d'Éveil posé sur le comptoir de **Garance**.
+- **Plan :** *(proposé par Claude)* Contre-plongée impressionnante sur les hauts remparts de Hautegarde. Puis intérieur de la Guilde : grand tableau des contrats où dort **« Rang-E »**, le chat roux tigré. Gros plan sur le cristal d'Éveil posé sur le comptoir de **Garance**.
 - **Silences :** Silence gêné de trois secondes quand le héros pose la main sur le cristal... et que rien ne brille.
 - **Gestes :** *(proposé par Claude)* Garance ajuste ses lunettes, tapote le cristal du doigt comme une vieille lampe. **Riku « le Caillou »** tape son torse du poing et tousse. **Ulric** essuie ses mains pleines de suie.
 - **Émotes :** `[?]` (cristal muet) → `[!]` (sirène d'alerte pour le Puits aux Rats).
@@ -200,14 +200,14 @@
 
 - **Plan :** *(proposé par Claude)* Poussière de roche blanche dans l'air. Au fond de la **Mine Chantante**, d'immenses cristaux bleus vibrent à chaque pas. **Jin** est assis sur une caisse, un pansement sur la joue. Le **Gardien des Chants** (élément **Terre**) se dresse lentement hors de la paroi.
 - **Silences :** Quand Sept approche sa main d'un cristal, toute la grotte résonne d'une note pure, puis se tait.
-- **Gestes :** *(proposé par Claude)* **Jin** lance un paquet de bandages vers le héros sans le regarder. **Le vieux Mathurin** serre un papier plié entre ses doigts calleux.
+- **Gestes :** *(proposé par Claude)* **Jin** lance une **Potion de soin d'Anselme** vers le héros sans le regarder. **Le vieux Mathurin** serre un papier plié entre ses doigts calleux.
 - **Émotes :** `[♪]` (chant des cristaux) → `[!]` (réveil du Gardien).
 - **Musique :** Chant cristallin et écho minier, puis thème lourd et massif pour le Gardien des Chants.
 
 **Dialogues *(proposé par Claude)* :**
 
 - **Jin** *(fait semblant d'être là par hasard)* : « Tiens, le Rang E. Moi aussi j'ai pris un contrat ici. »
-- **Jin** *(jette des **Bandages** et un **Ragoût ultra-épicé de Jin**)* : « J'en avais en trop. C'est pas pour toi, hein. »
+- **Jin** *(jette une **Potion de soin d'Anselme** et un **Ragoût ultra-épicé de Jin**)* : « J'en avais en trop. C'est pas pour toi, hein. »
   - **Choix 1 :** « Content de te revoir, Jin. » *(Affinité Jin +2)*
   - **Choix 2 :** « Encore en train de me suivre ? » *(Affinité Jin +1)*
 - **Maître Gaspard** : « La mine gronde depuis ce matin. Sans poudre de cristal, nos galeries s'effondrent ! »
@@ -219,7 +219,7 @@
 ### Scène 10 — Fin d'Acte II : La Brèche de la Carrière, Équipe Rang A et Gojo *(Acte II, Scène 9)*
 
 - **Plan :** *(proposé par Claude)* Ciel déchiré au-dessus de la carrière à ciel ouvert. Le **Colosse de granit noir** domine l'écran de toute sa hauteur. L'**Équipe Rang A** forme un triangle parfait : **Kaelen** devant avec son espadon, **Kyo l'Éclair** sur le flanc, **Shiori la Voyante** en arrière. Puis un claquement de doigts. **Gojo** (Rang S) apparaît debout sur un rocher, mains dans les poches.
-- **Silences :** Un silence total d'une seconde avant que le sortilège blanc de Gojo n'efface le colosse.
+- **Silences :** Un silence total d'une seconde avant que le sortilège de Lumière, d'Ombre et de Vide de Gojo n'efface le colosse.
 - **Gestes :** *(proposé par Claude)* Kaelen plante son espadon dans le sol pour tenir bon. Kyo fait tourner une dague. Shiori souffle sur ses doigts. Gojo s'étire les épaules en bâillant.
 - **Émotes :** `[💢]` (effort désespéré du Rang A) → `[⚡]` (arrivée nonchalante de Gojo) → `[!]` (choc du héros).
 - **Musique :** Orchestre épique en tension maximale, coupé net par une note claire quand Gojo attaque.
@@ -230,7 +230,7 @@
 - **Kyo l'Éclair** *(sourit malgré tout)* : « Attendre ? C'est pas mon genre, chef ! »
 - **Shiori la Voyante** *(souffle sur ses doigts)* : « La barrière va céder... Trop d'énergie ! »
 - **Gojo** *(bâille en haut du rocher)* : « Oups. J'arrive trop tard pour le spectacle, ou juste à temps pour le dessert ? »
-- **Gojo** *(claque des doigts — lumière pure écrasante)* : « Allez, du balai, gros caillou. »
+- **Gojo** *(claque des doigts — éclat mêlant Lumière, Ombre et Vide)* : « Allez, du balai, gros caillou. »
 - *(Le colosse se désintègre en poussière brillante. Gojo jette un regard amusé vers le héros.)*
 - **Gojo** : « Oh ? Pas mal, ton regard, petit. On se recroisera quand tu auras monté quelques marches. »
   - **Choix 1 :** « (Rester sans voix devant sa force.) » *(Drapeau : `admiration_gojo`)*
@@ -248,7 +248,7 @@
 
 **Dialogues *(proposé par Claude)* :**
 
-- **Kuroba** *(essuie son monocle fêlé)* : « Vous gâchez mes comptes. Et ma patience. En garde. »
+- **Kuroba** *(essuie son monocle fêlé)* : « Vous gâchez mes comptes. Et ma patience. En garde. » *(Si déjà battu à l'Acte II : « Encore vous ?! Cette fois, je ne fuis pas ! » — proposé par Claude)*
 - *(Kuroba vaincu — laisse la clé du camp.)*
 - **Gorn** *(devant sa tente)* : « Tu as gâché mes péages ! Tu as humilié mes gobelins ! »
 - **Gorn** : « Cette fois, le Roi des Routes ne fuira pas ! »
@@ -298,7 +298,7 @@
 - **Lysa Corvain** : « Où est ton maître, [Prénom] ? »
   - **Choix 1 :** « Aldren saura se défendre. En avant ! » *(Affinité Lysa +1)*
   - **Choix 2 :** « Trouvons les villageois d'abord ! » *(Affinité Valcreux +1)*
-- **Sept** *(se relève avec courage)* : « Je tiendrai la lumière. Ne lâchons personne ! »
+- **Sept** *(se relève avec courage)* : « Je nous protégerai. Ne lâchons personne ! »
 
 ---
 

@@ -74,9 +74,9 @@
 - **Ce qu'il vit :** Il porte le poids de ses promesses (à Sept, à Aldren) et prouve sa valeur sans jamais fanfaronner.
 
 ### Sept
-- **Lieu :** Crypte des Racines → Valcreux → Relais du Vieux Pont → Pierrelune → Valcreux.
+- **Lieu :** Crypte des Racines → Valcreux → Relais du Vieux Pont → Pierrelune → Camp de Gorn → Valcreux. *(proposé par Claude)*
 - **Rôle :** Compagne permanente. Trouvée endormie sur des feuilles luminescentes près du chiffre VII.
-- **Élément visible (Ch. 1) :** Lumière (sensible à l'éther).
+- **Élément visible (Ch. 1) :** Plante (sensible à l'éther et à la nature). *(proposé par Claude)*
 - **Caractère :** Douce, curieuse et parfois lunaire, comme quelqu'un qui découvre le monde pour la première fois. Elle cache une vraie force calme quand ses amis sont menacés.
 - **Habitude / tic *(proposé par Claude)* :** Elle penche la tête sur le côté et touche le bout de sa manche dès qu'elle sent une Brèche ou une émotion forte.
 - **Annexe / petit moment *(proposé par Claude)* :** « Les découvertes de Sept » — devant chaque petite chose du quotidien (un chat qui dort, du pain chaud, la première pluie), elle pose une question naïve et note un mot dans le journal.
@@ -90,12 +90,12 @@
 - **Annexe / petit moment *(proposé par Claude)* :** Sous la pluie avant Valcreux, elle tend sans un mot sa seconde cape sèche à Sept, puis regarde ailleurs pour éviter les remerciements.
 
 ### Jin
-- **Lieu :** Relais du Vieux Pont → Hautegarde → Pierrelune.
+- **Lieu :** Relais du Vieux Pont → Hautegarde (présent à la promotion Rang D) → Pierrelune. *(proposé par Claude)*
 - **Rôle :** Ami, rival amical et compagnon temporaire (Acte I). S'inscrit à la Guilde (Rang E) en même temps que le héros.
 - **Élément visible (Ch. 1) :** Feu (tempérament ardent).
 - **Caractère :** Bourru, franc et têtu, mais d'une loyauté sans faille dès qu'on s'est battu dos à dos avec lui. Il râle souvent, mais ne recule jamais.
 - **Habitude / tic *(proposé par Claude)* :** Il réajuste son foulard rouge d'un coup sec du menton chaque fois qu'il lance un défi (« Je serai rang S avant toi ! »).
-- **Annexe / petit moment *(proposé par Claude)* :** À Pierrelune, il fait semblant d'être là par hasard, mais avoue à demi-mot qu'il a apporté des bandages en trop « au cas où ».
+- **Annexe / petit moment *(proposé par Claude)* :** À Pierrelune, il fait semblant d'être là par hasard, mais avoue à demi-mot qu'il a apporté une **Potion de soin d'Anselme** en trop « au cas où ».
 
 ### Maître Aldren
 - **Lieu :** Valcreux.
@@ -146,7 +146,7 @@
 ### Gojo (Rang S)
 - **Lieu :** Pierrelune (Brèche de la Carrière).
 - **Rôle :** Arpenteur d'élite Rang S. Détruit le colosse de granit noir d'un seul coup avant de repartir.
-- **Élément visible (Ch. 1) :** Lumière (ou éclat pur, écrasant).
+- **Élément visible (Ch. 1) :** Lumière, Ombre et Vide *(proposé par Claude)*.
 - **Caractère :** Désinvolte, amusé par les situations critiques et totalement sûr de sa force. Il traite un monstre géant comme un contretemps rigolo.
 - **Habitude / tic *(proposé par Claude)* :** Il s'étire les épaules en bâillant juste avant de lancer un sortilège dévastateur.
 
@@ -165,7 +165,7 @@
 - **Motivation *(proposé par Claude)* :** Lassé de voir les gobelins traités comme du menu fretin, il croit que ces armes mystérieuses vont enfin donner une vraie place à sa bande.
 - **Caractère :** Calme, grincheux et obsédé par les comptes bien tenus. Il soupire devant les discours de Gorn, mais exécute ses plans avec précision.
 - **Habitude / tic *(proposé par Claude)* :** Il essuie sans cesse son monocle fêlé avec un bout de chiffon sale avant de noter les pertes sur un petit carnet.
-- **Ce qu'il apporte :** Un mini-boss rusé avant Gorn ; laisse tomber une clé du camp et une note codée sur les livraisons.
+- **Ce qu'il apporte :** Un mini-boss rusé en deux temps : combat optionnel à l'Acte II sur la route de Pierrelune (il s'enfuit en laissant son carnet et la clé de réserve de l'armurerie), puis revanche à l'Acte III où il garde l'entrée du Camp de Gorn (laisse la clé du camp et la note codée). *(proposé par Claude)*
 
 ### Vaelor le Brisé *(proposé par Claude)*
 - **Lieu :** Valcreux (Brèche Rouge — Boss final de l'Acte IV).
@@ -209,7 +209,7 @@
 - **Rôle :** Archère de la milice. A fui devant la Crypte sous les ordres de Kael et en garde une grande honte.
 - **Caractère *(proposé par Claude)* :** Droite et fière, elle supporte mal sa propre lâcheté. Elle n'ose plus regarder le héros dans les yeux à son retour.
 - **Habitude / tic *(proposé par Claude)* :** Elle défait et refait ses bandages de poignet dès qu'elle est mal à l'aise.
-- **Ce qu'elle apporte :** Un moment touchant d'excuses à Valcreux ; offre quelques flèches ou matériaux si le héros lui pardonne.
+- **Ce qu'elle apporte :** Un moment touchant d'excuses à Valcreux ; offre du **Cuir de charognard** et du pain si le héros lui pardonne. *(proposé par Claude)*
 
 ### Tomas
 - **Lieu :** Valcreux / Expédition de la Crypte.
@@ -291,7 +291,7 @@
 - **Rôle :** Tisserande du village, répare les capes et les sacs des voyageurs.
 - **Caractère :** Patiente, souriante et un peu timide. Elle admire en secret le calme de Maître Aldren.
 - **Habitude / tic :** Elle garde toujours deux ou trois épingles coincées au coin des lèvres en parlant, ce qui lui donne un léger zézaiement.
-- **Ce qu'elle apporte :** Petite annexe facile (rapporter du fil de laine de chez Margot) ; répare/améliore une cape de départ et enrichit l'affinité du village.
+- **Ce qu'elle apporte :** Petite annexe facile (rapporter du fil de laine de chez Margot) ; renforce la **Veste de Valcreux** et enrichit l'affinité du village. *(proposé par Claude)*
 
 ### Mochi *(proposé par Claude)*
 - **Lieu :** Champs de Valcreux.
@@ -359,7 +359,7 @@
 
 ### « Rang-E » (le chat de la Guilde)
 - **Lieu :** Hautegarde (Tableau des missions de la Guilde).
-- **Rôle :** Chat tigré mascotte qui dort sur le haut du tableau des contrats.
+- **Rôle :** Chat roux tigré mascotte qui dort sur le haut du tableau des contrats. *(proposé par Claude)*
 - **Caractère *(proposé par Claude)* :** Paresseux, royal et totalement indifférent aux exploits des Arpenteurs... sauf si on a du poisson séché.
 - **Habitude / tic *(proposé par Claude)* :** Il donne un petit coup de patte sur les affiches de mission trop dangereuses, comme pour prévenir les novices.
 - **Ce qu'il apporte :** Détail vivant, scène mignonne avec Sept ; si on le nourrit, il laisse tomber un petit porte-bonheur ou une gemme trouvée sous un banc.

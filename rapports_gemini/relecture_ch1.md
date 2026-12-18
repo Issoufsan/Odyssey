@@ -159,3 +159,20 @@ Dans `ch1_lieux.md`, *La Cachette du Passeur* est une galerie sous Hautegarde co
 - **A :** Fusionner les deux en un seul lieu secret (*Le raccourci des lavoirs / Cachette du Passeur*).
 - **B :** Garder les deux séparés et ajouter une petite énigme de caisse dans *La Cachette du Passeur*.
 - **Recommandation :** **A**, pour éviter un lieu vide qui fait doublon.
+
+---
+
+## 3. Tableau des monstres renommés (ancien nom → nouveau nom) *(proposé par Claude)*
+
+| Ancien nom (japonais / yōkai) | Nouveau nom (médiéval-fantastique) | Lieu |
+|---|---|---|
+| **Kodama farceur** | **Esprit des bois farceur** *(proposé par Claude)* | Bois des Murmures et clairières de Valcreux |
+| **Tanuki chapardeur** | **Raton voleur** *(proposé par Claude)* | Champs de Valcreux et sentiers boisés |
+| **Tsuchinoko des marais** | **Serpent des marais** *(proposé par Claude)* | Les Terres Basses |
+| **Feu-follet de pierre (Hitodama)** | **Feu-follet de pierre** *(proposé par Claude)* | Crypte des Racines |
+| **Kappa du Vieux Pont** | **Ondin du Vieux Pont** *(proposé par Claude)* | Berges sous le Relais du Vieux Pont |
+| **Bakeneko des ruelles** | **Chat spectral des ruelles** *(proposé par Claude)* | Bas quartier de Hautegarde |
+| **Limon d'égout (Dorotabō)** | **Limon d'égout** *(proposé par Claude)* | Le Puits aux Rats |
+| **Mokumokuren de cristal** | **Veilleur de cristal** *(proposé par Claude)* | La Mine Chantante |
+| **Oni-cendre de la Brèche** | **Démon de cendre de la Brèche** *(proposé par Claude)* | Valcreux sous la Brèche Rouge |
+| **Ombre hurlante (Yūrei)** | **Ombre hurlante** *(proposé par Claude)* | Valcreux sous la Brèche Rouge |

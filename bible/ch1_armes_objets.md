@@ -25,7 +25,7 @@
 | Nom | Type | Élément | Où la trouver | Prix / Rareté | Description | Particularité amusante ou utile |
 |---|---|---|---|---|---|---|
 | **Épée en bois d'entraînement** | Épée | Neutre | Début du Prologue (maison d'Aldren) | 0 pièce · **Commune** | Une lame en chêne polie par des années de coups dans la cour. Elle sent encore l'huile de lin. | Fait un *« toc ! »* sonore sur les casques des gobelins. Ne se casse jamais. |
-| **Lame de milice émoussée** *(proposé par Claude)* | Épée | Neutre | Boutique de Valcreux / Coffre de la Crypte | 45 pièces · **Commune** | Une épée de fer simple utilisée par les jeunes recrues du Val d'Aube. Solide, sans fioritures. | Porte encore les initiales rayées d'un ancien milicien sur le pommeau. |
+| **Lame de milice émoussée** *(proposé par Claude)* | Épée | Neutre | Coffre de la Crypte des Racines (ou vendue par Brunn) | 45 pièces · **Commune** | Une épée de fer simple utilisée par les jeunes recrues du Val d'Aube. Solide, sans fioritures. | Porte encore les initiales rayées d'un ancien milicien sur le pommeau. |
 | **Dague de Fenouil** *(proposé par Claude)* | Dague | Neutre | Vendue par Fenouil (Vieille Route) | 75 pièces (55 après l'Acte I) · **Atypique** | Une dague courte et nerveuse, idéale pour frapper vite avant l'ennemi. | Fenouil jure qu'elle a « frôlé un dragon ». En réalité, il l'a trouvée dans un tonneau. |
 | **Hachette des Terres Basses** *(proposé par Claude)* | Hache | Terre | Coffre caché dans la Crypte des Racines | Trouvée · **Atypique** | Une hache lourde au tranchant large, oubliée près d'un ancien pilier de pierre. | Permet de fendre facilement les caisses en bois et les tonneaux du décor. |
 | **Kaze, la lame du vent** *(proposé par Claude)* | Épée | Neutre *(enchantable)* | Forgée chez Ulric (Hautegarde) après l'Acte I | 180 pièces + matériaux · **Rare** | Une lame fine et courbée qui fend l'air sans un bruit. On dirait qu'elle ne pèse rien dans la main. | Donne un léger bonus d'Agilité : le héros agit souvent avant les brigands de Gorn. |
@@ -36,39 +36,39 @@
 
 ### Pour Lysa (4 arcs)
 
-> Rappel : Lysa garde sa capuche bleu marine tout le Chapitre 1. Ses armes privilégient la précision et la discrétion.
+> Rappel : Lysa garde sa capuche bleu marine tout le Chapitre 1. Ses armes privilégient la précision et la discrétion et n'ont pas d'élément pour l'instant *(système d'éléments des armes à décider — proposé par Claude)*.
 
 | Nom | Type | Élément | Où la trouver | Prix / Rareté | Description | Particularité amusante ou utile |
 |---|---|---|---|---|---|---|
 | **Arc court de cuir usé** *(proposé par Claude)* | Arc | Neutre | Équipement de départ de Lysa (Acte I) | Départ · **Commune** | Un arc souple enveloppé de lanières sombres. Silencieux dans les égouts comme en forêt. | La corde ne grince jamais sous la pluie. |
-| **Arc de brume des canaux** *(proposé par Claude)* | Arc | Lumière | Butin de la Reine des Rats (Puits aux Rats, Acte I) | Butin · **Atypique** | Un arc léger en bois pâle dont les pointes brillent faiblement dans le noir. | Les flèches laissent une étincelle dorée qui éclaire les coins sombres un court instant. |
-| **Tsukikage, l'arc de l'ombre lunaire** *(proposé par Claude)* | Arc | Ombre | Boutique secrète de la Mèche (Hautegarde, si Nell aidée) | 210 pièces · **Rare** | Un arc noir mat taillé dans du bois de cornouiller. Parfait pour les tirs d'appui à longue distance. | Lysa fait moins de bruit en marchant quand elle le porte dans le dos. |
-| **Arc du Faucon d'Aube** *(proposé par Claude)* | Arc | Foudre | Récompense du camp de Gorn (coffre d'armurerie, Acte III) | Butin · **Épique** | Une arme de qualité militaire détournée par les maraudeurs. Ses branches vibrent comme une corde tendue. | Chance de sonner brièvement un ennemi au premier tir du combat. |
+| **Arc de brume des canaux** *(proposé par Claude)* | Arc | Neutre | Butin de la Reine des Rats (Puits aux Rats, Acte I) | Butin · **Atypique** | Un arc léger en bois pâle dont les pointes brillent faiblement dans le noir. | Les flèches laissent une étincelle pâle qui éclaire les coins sombres un court instant. |
+| **Tsukikage, l'arc de l'ombre lunaire** *(proposé par Claude)* | Arc | Neutre | Boutique secrète de la Mèche (Hautegarde, si Nell aidée) | 210 pièces · **Rare** | Un arc noir mat taillé dans du bois de cornouiller. Parfait pour les tirs d'appui à longue distance. | Lysa fait moins de bruit en marchant quand elle le porte dans le dos. |
+| **Arc du Faucon d'Aube** *(proposé par Claude)* | Arc | Neutre | Récompense du camp de Gorn (coffre d'armurerie, Acte III) | Butin · **Épique** | Une arme de qualité militaire détournée par les maraudeurs. Ses branches vibrent comme une corde tendue. | Chance de sonner brièvement un ennemi au premier tir du combat. |
 
 ---
 
 ### Pour Jin (4 paires de poings)
 
-> Rappel : Jin est un routard bourru et franc qui se bat avec fougue au corps à corps.
+> Rappel : Jin est un routard bourru et franc qui se bat avec fougue au corps à corps. Ses armes n'ont pas d'élément pour l'instant *(système d'éléments des armes à décider — proposé par Claude)*.
 
 | Nom | Type | Élément | Où la trouver | Prix / Rareté | Description | Particularité amusante ou utile |
 |---|---|---|---|---|---|---|
 | **Bandages de cuir du routard** *(proposé par Claude)* | Poings | Neutre | Équipement de départ de Jin (Acte I) | Départ · **Commune** | Des bandes de cuir serrées autour des phalanges, tachées de poussière de route. | Jin les resserre toujours avec les dents avant un combat. |
 | **Gantelets de fer de Hautegarde** *(proposé par Claude)* | Poings | Neutre | Forge d'Ulric (Hautegarde) | 95 pièces · **Atypique** | Des poings renforcés de plaques d'acier. Lourds, mais efficaces pour briser une garde. | Font un bruit de casserole quand Jin applaudit. |
-| **Homura, les poings de braise** *(proposé par Claude)* | Poings | Feu | Forge de Pierrelune (avec minerai de la Mine Chantante) | 190 pièces + matériaux · **Rare** | Des gantelets rouges cerclés de cuivre chaud. Chaque coup projette une gerbe d'étincelles. | Jin s'en sert discrètement pour réchauffer son bol de ragoût le soir. |
-| **Tetsuken, les poings de granit** *(proposé par Claude)* | Poings | Terre | Coffre caché de la Carrière de Pierrelune (Acte II) | Trouvée · **Épique** | D'énormes gantelets sculptés dans une roche sombre et polie. Ils pèsent un âne mort. | Permettent d'encaisser un coup sans reculer d'un pas. |
+| **Homura, les poings de braise** *(proposé par Claude)* | Poings | Neutre | Forge de Pierrelune (avec minerai de la Mine Chantante) | 190 pièces + matériaux · **Rare** | Des gantelets rouges cerclés de cuivre chaud. Chaque coup frappe avec une grande vigueur. | Jin s'en sert discrètement pour réchauffer son bol de ragoût le soir. |
+| **Tetsuken, les poings de granit** *(proposé par Claude)* | Poings | Neutre | Coffre scellé de la fosse ouest (Carrière de Pierrelune, quête *Le filon scellé*, Acte II) | Trouvée · **Épique** | D'énormes gantelets sculptés dans une roche sombre et polie. Ils pèsent un âne mort. | Permettent d'encaisser un coup sans reculer d'un pas. |
 
 ---
 
 ### Pour Sept (3 bâtons)
 
-> Rappel : Sept est sensible à l'éther. Elle manie des bâtons légers qui canalisent son affinité naturelle avec la nature et la lumière.
+> Rappel : Sept est sensible à l'éther (élément **Plante**). Elle manie des bâtons légers sans élément pour l'instant *(système d'éléments des armes à décider — proposé par Claude)*.
 
 | Nom | Type | Élément | Où la trouver | Prix / Rareté | Description | Particularité amusante ou utile |
 |---|---|---|---|---|---|---|
-| **Branche luminescente de la Crypte** *(proposé par Claude)* | Bâton | Plante | Équipement de départ de Sept (Prologue) | Départ · **Commune** | Une tige souple issue du sanctuaire souterrain. Trois petites feuilles vertes poussent à son sommet. | Les feuilles s'agitent toutes seules quand une Brèche ou une embuscade est proche. |
-| **Konoha, le bâton de sève** *(proposé par Claude)* | Bâton | Plante | Offert par Bertille au Relais (Acte II, retrouvailles) | Quête / Histoire · **Atypique** | Un bâton sculpté par le défunt mari de Bertille. Il sent la mousse fraîche et le printemps. | Soigne légèrement mieux quand Sept lance un sort de soutien. |
-| **Hikari, la baguette de rosée** *(proposé par Claude)* | Bâton | Lumière | Coffre secret derrière l'autel de la Mine Chantante | Trouvée · **Rare** | Un bâton fin orné d'un cristal blanc qui capte la moindre lueur. | Le cristal chante doucement une note claire quand on passe près d'un chat. |
+| **Branche luminescente de la Crypte** *(proposé par Claude)* | Bâton | Neutre | Équipement de départ de Sept (Prologue) | Départ · **Commune** | Une tige souple issue du sanctuaire souterrain. Trois petites feuilles vertes poussent à son sommet. | Les feuilles s'agitent toutes seules quand une Brèche ou une embuscade est proche. |
+| **Konoha, le bâton de sève** *(proposé par Claude)* | Bâton | Neutre | Offert par Bertille au Relais (Acte II, retrouvailles) | Quête / Histoire · **Atypique** | Un bâton sculpté par le défunt mari de Bertille. Il sent la mousse fraîche et le printemps. | Soigne légèrement mieux quand Sept lance un sort de soutien. |
+| **Hikari, la baguette de rosée** *(proposé par Claude)* | Bâton | Neutre | Autel secret de la Mine Chantante (3 piliers et golem, quête *L'écho du cristal perdu*) | Trouvée · **Rare** | Un bâton fin orné d'un cristal blanc qui capte la moindre lueur. | Le cristal chante doucement une note claire quand on passe près d'un chat. |
 
 ---
 
@@ -85,7 +85,7 @@
 | **Bouclier de Mathurin** *(base dans la bible ; détails proposés par Claude)* | Accessoire | Parade renforcée | Quête *La lettre jamais envoyée* (Pierrelune, Acte II) | Quête · **Rare** | Le vieux bouclier cabossé d'un soldat qui a longtemps attendu des nouvelles de son fils Tomas. | Réduit davantage les dégâts quand le héros choisit « Se protéger ». |
 | **Bandeau de course de Jin** *(proposé par Claude)* | Accessoire | +Vitesse / Agilité | Offert par Jin à Hautegarde (Acte I) | Cadeau · **Atypique** | Un vieux foulard de rechange rouge vif que Jin donne « pour que tu traînes pas derrière ». | Donne un air de héros de manga dès qu'il y a du vent. |
 | **Bague de cuivre de Bertille** *(proposé par Claude)* | Accessoire | +1 PV récupéré plus vite hors combat | Récompense d'aide au Relais du Vieux Pont | Cadeau · **Atypique** | Un anneau simple gravé d'une petite louche porte-bonheur. | Rappelle toujours l'odeur chaude du Relais quand on est loin. |
-| **Charme d'éther pur** *(proposé par Claude)* | Accessoire | +4 PM max | Coffre gardé dans la Brèche de la Carrière (Acte II) | Trouvé · **Rare** | Une pierre bleue translucide qui vibre au rythme du cœur de celui qui la porte. | Brille en bleu vif si Sept s'approche à moins de deux pas. |
+| **Charme d'éther pur** *(proposé par Claude)* | Accessoire | +4 PM max | Coffre scellé de la fosse ouest (Carrière de Pierrelune, quête *Le filon scellé*, Acte II) | Trouvé · **Rare** | Une pierre bleue translucide qui vibre au rythme du cœur de celui qui la porte. | Brille en bleu vif si Sept s'approche à moins de deux pas. |
 
 ---
 
@@ -141,3 +141,14 @@
 | **Racine luminescente** *(proposé par Claude)* | Matériau | Crypte des Racines, forêts anciennes | Sert aux enchantements **Plante** ou **Lumière** pour les bâtons et arcs. |
 | **Écaille d'ombre des canaux** *(proposé par Claude)* | Matériau | Puits aux Rats (Acte I) | Sert aux enchantements **Ombre** et aux équipements discrets. |
 | **Gemme brute du Val d'Aube** *(proposé par Claude)* | Gemme | Coffres rares, boss, récompenses de Guilde | Ressource précieuse utilisée pour les améliorations de rang **Rare** et **Épique**. |
+
+---
+
+## 6. Petits objets d'annexe et pêche *(proposé par Claude)*
+
+| Nom | Type | Où le trouver | Utilité |
+|---|---|---|---|
+| **Poisson du Vieux Pont** *(proposé par Claude)* | Pêche / Annexe | Pêché au Relais du Vieux Pont (ou acheté séché) | À offrir au chat **« Rang-E »** à Hautegarde ou à cuisiner avec **Taro**. |
+| **Baie sauvage** *(proposé par Claude)* | Annexe | Cueillie sur les buissons de la Vieille Route | À offrir à **Pipo** le corbeau en échange d'une petite gemme ou de pièces. |
+| **Vieux bouton** *(proposé par Claude)* | Babiole d'annexe | Trouvé dans les caisses ou donné au village | À offrir à **Pipo** le corbeau (attiré par tout ce qui brille). |
+| **Porte-bonheur du chat** *(proposé par Claude)* | Souvenir d'annexe | Laissé par **« Rang-E »** quand on le nourrit | Petit grelot cabossé sans effet de combat, souvenir amusant de la Guilde. |

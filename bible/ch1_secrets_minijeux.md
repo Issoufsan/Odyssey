@@ -68,10 +68,10 @@
 - **Récompense :** 1 **Infusion de feuilles luminescentes** posée sur le banc + un moment calme et touchant avec **Sept**.
 - **Difficulté :** Facile.
 
-### 9. Le raccourci des lavoirs *(proposé par Claude)*
+### 9. Le raccourci des lavoirs (Cachette du Passeur) *(proposé par Claude)*
 - **Lieu :** Hautegarde (Bas quartier, derrière les étendoirs à linge).
-- **Comment on le trouve :** Après avoir aidé **Hana** dans sa petite annexe, elle montre une planche amovible dans la palissade. Ce passage mène sous une voûte calme qui évite les patrouilles de l'Église.
-- **Récompense :** Un coffre avec 30 pièces et 1 **Écaille d'ombre des canaux**.
+- **Comment on le trouve :** Après avoir aidé **Hana** dans sa petite annexe, elle montre une planche amovible dans la palissade. Ce passage mène sous une voûte calme (ancienne galerie de passeur) qui évite les patrouilles de l'Église.
+- **Récompense :** Un coffre avec 40 pièces, 1 **Écaille d'ombre des canaux**, 1 **Ration sèche d'éclaireur** et une vieille note de **la Mèche**.
 - **Difficulté :** Facile.
 
 ### 10. La fissure du Puits aux Rats *(proposé par Claude)*
@@ -81,15 +81,15 @@
 - **Difficulté :** Difficile (gardée par deux gros rats corrompus).
 
 ### 11. Le recoin derrière l'autel chantant *(proposé par Claude)*
-- **Lieu :** Mine Chantante de Pierrelune (Acte II).
-- **Comment on le trouve :** Après avoir résolu l'énigme sonore de l'autel avec **Sept**, un petit mur de cristal glisse sur le côté si on examine la stèle une seconde fois.
-- **Récompense :** **Hikari, la baguette de rosée** *(Rare, pour Sept)* et 2 **Poudres de cristal chantant**.
+- **Lieu :** Mine Chantante de Pierrelune (Acte II, fin de la quête *L'écho du cristal perdu*).
+- **Comment on le trouve :** Après avoir frappé les trois piliers et vaincu le petit golem avec **Sept**, un mur de cristal glisse derrière la stèle et ouvre l'accès à l'autel secret.
+- **Récompense :** **Hikari, la baguette de rosée** *(Rare, Neutre, pour Sept)* et 2 **Poudres de cristal chantant**.
 - **Difficulté :** Moyenne.
 
-### 12. La corniche noire de la Carrière *(proposé par Claude)*
-- **Lieu :** Carrière de Pierrelune (Acte II, après le passage de **Gojo**).
-- **Comment on le trouve :** Un bloc de granit tombé pendant le combat forme un pont improvisé vers une corniche sombre à l'ouest de la carrière.
-- **Récompense :** **Tetsuken, les poings de granit** *(Épique, pour Jin)* et 3 **Minerais de fer du Val**.
+### 12. La fosse ouest de la Carrière *(proposé par Claude)*
+- **Lieu :** Carrière de Pierrelune (Acte II, après le passage de **Gojo**, quête *Le filon scellé de la Carrière*).
+- **Comment on le trouve :** Un bloc de granit tombé pendant le combat forme un pont vers la corniche ouest menant à la fosse scellée gardée par deux gardiens de granit.
+- **Récompense :** **Tetsuken, les poings de granit** *(Épique, Neutre, pour Jin)*, **Charme d'éther pur** *(Rare, +4 PM max)* et 3 **Minerais de fer du Val**.
 - **Difficulté :** Difficile (nécessite de revenir observer la zone après la scène).
 
 ### 13. Le faux fond du bureau de Kuroba *(proposé par Claude)*
@@ -129,7 +129,7 @@
 ### 5. Les Caisses à Runes *(proposé par Claude)*
 - **Lieu :** Trois salles optionnelles (Crypte des Racines, Puits aux Rats, Mine Chantante).
 - **Comment on y joue :** Énigmes où il faut pousser et tirer des caisses case par case sur des dalles lumineuses pour débloquer une grille, sans se coincer contre un mur *(inspiré des donjons classiques)*.
-- **Récompense :** **Minerai de fer du Val** (Crypte), **Eau de source de Pierrelune** (Puits aux Rats), et le **Charme d'éther pur** *(Rare)* dans la Brèche de la Carrière.
+- **Récompense :** **Minerai de fer du Val** (Crypte), **Eau de source de Pierrelune** (Puits aux Rats), et 2 **Poudres de cristal chantant** (Mine Chantante).
 - **Difficulté :** Moyenne à Difficile.
 
 ### 6. Le Tir sur Cibles de Lysa *(proposé par Claude)*
@@ -223,13 +223,13 @@
 
 | Titre / Succès | Lieu | Comment l'obtenir | Récompense | Difficulté |
 |---|---|---|---|---|
-| **« Chapeau bas, Valcreux »** *(proposé par Claude)* | Valcreux | Parler aux 10 habitants nommés du village avant de partir pour Hautegarde | Titre + 1 **Tarte aux pommes d'automne** offerte par **Mère Odile** | Facile |
+| **« Chapeau bas, Valcreux »** *(proposé par Claude)* | Valcreux | Parler à 10 habitants nommés du village avant de partir pour Hautegarde | Titre + 1 **Tarte aux pommes d'automne** offerte par **Mère Odile** | Facile |
 | **« Pas de GPS, juste du flair »** *(proposé par Claude)* | Sentiers de Valcreux | Lire tous les panneaux de **Corin** et rentrer au village sans ouvrir la carte pendant le Prologue | Titre + 15 pièces | Facile |
 | **« Plus têtu qu'un gobelin »** *(proposé par Claude)* | Crypte des Racines | Tenir bon face aux vagues d'ennemis dans la Crypte pendant 10 secondes sans reculer | Titre + 1 **Potion de soin d'Anselme** | Moyenne |
 | **« Dos à dos »** *(proposé par Claude)* | Relais du Vieux Pont | Vaincre les gobelins avec **Jin** sans que le héros ou Jin descende sous la moitié de ses PV | Titre + 20 pièces | Moyenne |
 | **« Ami des bêtes du Val »** *(proposé par Claude)* | Val d'Aube | Caresser ou nourrir **Mochi**, **Pipo**, **« Rang-E »** et **Biscotte** au moins une fois chacun | Titre + 1 **Gemme brute du Val d'Aube** | Facile |
 | **« Meilleur client de Bertille »** *(proposé par Claude)* | Relais du Vieux Pont | Goûter 3 fois à la soupe de **Bertille** et réussir le mini-jeu de cuisine de **Taro** | Titre + **Bague de cuivre de Bertille** *(ou 25 pièces si déjà obtenue)* | Facile |
 | **« Maître des Sept Couronnes »** *(proposé par Claude)* | Valcreux & Relais | Battre les 4 adversaires au jeu de cartes (**Hugo**, **Bertille**, **Jin**, **Fenouil**) | Titre + 50 pièces + 1 **Gemme brute du Val d'Aube** | Moyenne |
-| **« Ombre silencieuse »** *(proposé par Claude)* | Hautegarde | Réussir la quête *La Mèche* de **Nell** sans se faire repérer ni fouiller par les gardes | Titre + accès immédiat à **Tsukikage, l'arc de l'ombre lunaire** en boutique | Moyenne |
+| **« Ombre silencieuse »** *(proposé par Claude)* | Hautegarde | Réussir la quête *La Mèche* de **Nell** sans se faire repérer ni fouiller par les gardes | Titre + réduction de 40 pièces sur **Tsukikage, l'arc de l'ombre lunaire** chez la Mèche + 30 pièces | Moyenne |
 | **« Cœur de pierre, main sûre »** *(proposé par Claude)* | Pierrelune | Résoudre les 3 énigmes de caisses et rapporter les 10 Pierres Chantantes à **Nori** | Titre + 2 **Poudres de cristal chantant** | Difficile |
 | **« Le Terne qui ne cède pas »** *(proposé par Claude)* | Valcreux (Acte IV) | Terminer l'histoire du Chapitre 1 (quel que soit le choix final devant la Brèche Rouge) | Titre honorifique du Chapitre 1 | Automatique |

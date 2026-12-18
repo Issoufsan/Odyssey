@@ -118,7 +118,7 @@
   3. La voir choisir le nom de **Sept** d'après le chiffre VII gravé près d'elle, puis lui donner le prénom du héros.
   4. Sortir ensemble des ruines et rentrer à Valcreux à la nuit tombée.
 - **Choix & conséquences :** Saisie du prénom du héros (mémorisé partout) ; rassurer Sept (+1 affinité Sept).
-- **Récompense :** **Sept** rejoint l'équipe + **Branche luminescente de la Crypte** (Commune, Plante).
+- **Récompense :** **Sept** rejoint l'équipe + **Branche luminescente de la Crypte** (Commune, Neutre).
 - **Touche :** Sept cligne des yeux face à l'air frais de la nuit et tend la main pour toucher une feuille morte qui tombe. *(proposé par Claude)*
 
 ---
@@ -147,7 +147,7 @@
   3. Mettre l'avant-garde (type Plante, faible au Feu) en déroute en utilisant les caisses et dénivelés.
   4. Regarder Gorn détaler en hurlant des menaces théâtrales tandis que sa couronne de fer-blanc glisse sur son front.
 - **Choix & conséquences :** Aucun choix majeur.
-- **Récompense :** 40 pièces + **Lame de milice émoussée** ou butin gobelin. *(proposé par Claude)*
+- **Récompense :** 40 pièces + **Ration sèche d'éclaireur** + butin gobelin. *(proposé par Claude)*
 - **Touche :** Gorn trébuche sur sa propre cape en criant « Vous n'avez pas vu ma vraie force ! ». *(proposé par Claude)*
 
 ### 2.3 Le Relais du Vieux Pont & Jin (`ch1_3`)
@@ -189,7 +189,7 @@
 - **Choix & conséquences :**
   - *Faire confiance à Lysa et suivre son rythme* (+2 affinité Lysa, drapeau `lysa_confiance`).
   - *Poser des questions sur son passé* : Lysa détourne le regard sous sa capuche et répond froidement. *(proposé par Claude)*
-- **Récompense :** **Arc de brume des canaux** (Atypique, Lumière, pour Lysa) + **Écaille d'ombre des canaux** x2 + 80 pièces.
+- **Récompense :** **Arc de brume des canaux** (Atypique, Neutre, pour Lysa) + **Écaille d'ombre des canaux** x2 + 80 pièces.
 - **Touche :** Une flèche de Lysa cloue la dernière bête à deux doigts du héros, sans qu'elle ne desserre les lèvres. *(proposé par Claude)*
 
 ### 2.6 Séraphin & Disparition de Kael (`ch1_6`)
@@ -240,7 +240,7 @@
 - **Étapes :** *(proposé par Claude)*
   1. Courir vers la carrière à ciel ouvert lorsqu'une Brèche majeure explose.
   2. Observer l'Équipe d'élite de **Rang A** (**Kaelen**, **Kyo l'Éclair**, **Shiori la Voyante**) résister bravement mais se retrouver acculée par un colosse de granit noir.
-  3. Assister à l'arrivée nonchalante de **Gojo** (Rang S), qui se moque de la lenteur du monstre et le désintègre d'un seul sortilège foudroyant.
+  3. Assister à l'arrivée nonchalante de **Gojo** (Rang S), qui se moque de la lenteur du monstre et le désintègre d'un seul sortilège de Lumière, d'Ombre et de Vide *(proposé par Claude)*.
   4. Croiser son regard amusé avant qu'il ne s'éclipse.
 - **Choix & conséquences :** Aucun choix majeur.
 - **Récompense :** **Gemme brute du Val d'Aube** (trouvée après la stabilisation) + déblocage de la piste vers le Camp de Gorn. *(proposé par Claude)*
@@ -255,7 +255,7 @@
 - **Donneur :** Contrat de Guilde (Garance)
 - **Étapes :** *(proposé par Claude)*
   1. Remonter la piste du matériel suspect jusqu'au repaire fortifié de Gorn dans les collines.
-  2. Désarmer les pièges de la palissade et franchir les lignes des maraudeurs.
+  2. Désarmer les pièges de la palissade et affronter **Kuroba « le Monocle »** (revanche à son niveau d'Acte III, Nv 8) qui garde l'entrée du camp. *(proposé par Claude)*
   3. Affronter **Gorn** dans un duel en plusieurs phases avec ses sbires.
   4. Fouiller le bureau du chef vaincu et saisir les **Documents des intermédiaires** prouvant un financement secret.
 - **Choix & conséquences :**
@@ -486,20 +486,20 @@
   4. Montrer la trouvaille à Bertille, qui offre en retour le bâton sculpté autrefois par son défunt mari.
 - **Choix & conséquences :**
   - *Dire à Sept qu'on découvrira qui elle est ensemble* : +2 affinité Sept, nouvelle entrée dans *Les découvertes de Sept*.
-- **Récompense :** **Konoha, le bâton de sève** (Atypique, Plante, pour Sept) + **Infusion de feuilles luminescentes** + **Bague de cuivre de Bertille**.
+- **Récompense :** **Konoha, le bâton de sève** (Atypique, Neutre, pour Sept) + **Infusion de feuilles luminescentes** + **Bague de cuivre de Bertille**.
 - **Touche :** Sept serre le bâton contre elle en respirant l'odeur de mousse fraîche, comme si un souvenir lointain lui souriait sans mots.
 
 ### 6.12 Les comptes de Kuroba (`sec_kuroba_embuscade`) *(proposé par Claude)*
-- **Type :** Secondaire (Combat optionnel) | **Acte :** Acte II | **Lieu :** La Vieille Route (Route de Pierrelune)
+- **Type :** Secondaire (Combat optionnel) | **Acte :** Acte II | **Lieu :** Route de Pierrelune
 - **Donneur :** Maître Gaspard / Piste trouvée après la scène 7
 - **Étapes :**
   1. Repérer des traces de chariot lourd qui s'écartent du chemin vers Pierrelune.
-  2. Monter une embuscade au passage étroit pour intercepter le convoi de **Kuroba « le Monocle »** (Ombre).
-  3. Vaincre le lieutenant gobelin et sa garde rapprochée.
-  4. Récupérer son carnet de comptes et la clé de réserve du Camp de Gorn.
-- **Choix & conséquences :** Drapeau `cle_kuroba_prise` (facilite l'infiltration et ouvre l'armurerie du Camp de Gorn à l'Acte III).
-- **Récompense :** **Charbon ardent** x2 + **Gemme brute du Val d'Aube** + clé du camp de Gorn.
-- **Touche :** Même vaincu, Kuroba essuie son monocle fêlé avant de râler : « Vous avez bousillé tout mon inventaire... »
+  2. Monter une embuscade au passage étroit pour intercepter le convoi de **Kuroba « le Monocle »** (Niveau 7, Ombre).
+  3. Vaincre le lieutenant gobelin et sa garde rapprochée : Kuroba lâche un fumigène et **s'enfuit** vers le camp de Gorn.
+  4. Récupérer son carnet de comptes et la clé de réserve de l'armurerie du Camp de Gorn.
+- **Choix & conséquences :** Drapeau `cle_kuroba_prise` (facilite l'ouverture de l'armurerie du Camp de Gorn à l'Acte III).
+- **Récompense :** **Charbon ardent** x2 + **Gemme brute du Val d'Aube** + clé de réserve de l'armurerie.
+- **Touche :** Avant de disparaître dans la fumée, Kuroba essuie son monocle fêlé et râle : « Vous avez bousillé tout mon inventaire... On se reverra au camp ! »
 
 ### 6.13 L'écho du cristal perdu (`sec_cristal_chantant`) *(proposé par Claude)*
 - **Type :** Secondaire (Énigme & Combat optionnel) | **Acte :** Acte II | **Lieu :** La Mine Chantante
@@ -510,7 +510,7 @@
   3. Vaincre un petit golem de pierre réveillé par les vibrations.
   4. Fouiller l'autel caché derrière le filon.
 - **Choix & conséquences :** Aucun choix majeur.
-- **Récompense :** **Hikari, la baguette de rosée** (Rare, Lumière, pour Sept) + **Poudre de cristal chantant** x2.
+- **Récompense :** **Hikari, la baguette de rosée** (Rare, Neutre, pour Sept) + **Poudre de cristal chantant** x2.
 - **Touche :** Nori colle l'oreille contre la pierre et s'exclame : « Écoutez-moi ça ! Un sol parfait ! »
 
 ### 6.14 Le filon scellé de la Carrière (`sec_charme_carriere`) *(proposé par Claude)*
@@ -521,7 +521,7 @@
   2. Affronter deux gardiens de granit mineurs restés près d'une poche d'éther.
   3. Ouvrir le coffre de pierre scellé au fond de la fosse.
 - **Choix & conséquences :** Aucun choix majeur (défi de combat pour joueurs aimant l'exploration).
-- **Récompense :** **Tetsuken, les poings de granit** (Épique, Terre, pour Jin) + **Charme d'éther pur** (Rare, +4 PM max).
+- **Récompense :** **Tetsuken, les poings de granit** (Épique, Neutre, pour Jin) + **Charme d'éther pur** (Rare, +4 PM max).
 - **Touche :** Jin essaie de soulever les énormes gantelets de roche en grognant : « C'est lourd... j'adore ! »
 
 ### 6.15 L'armurerie secrète du Roi des Routes (`sec_tresor_gorn`) *(proposé par Claude)*
@@ -533,7 +533,7 @@
   3. Ouvrir la porte avec la clé de Kuroba (ou forcer le verrou) et neutraliser deux sentinelles.
   4. Mettre la main sur les armes militaires détournées.
 - **Choix & conséquences :** Aucun choix majeur.
-- **Récompense :** **Arc du Faucon d'Aube** (Épique, Foudre, pour Lysa) + **Gemme brute du Val d'Aube**.
+- **Récompense :** **Arc du Faucon d'Aube** (Épique, Neutre, pour Lysa) + **Gemme brute du Val d'Aube**.
 - **Touche :** Des caisses neuves au milieu d'un camp de bric et de broc : un contraste qui fait froid dans le dos.
 
 ### 6.16 Les disparus de Valcreux (`sec_disparus_valcreux`)
@@ -603,11 +603,11 @@
 16. **Le panier perdu de Haru (`ann_panier_haru`)** *(proposé par Claude)*
     - **Acte :** Prologue | **Lieu :** Forêt de Valcreux | **Donneur :** Haru
     - **Étapes :** Parler à Haru qui a égaré son panier d'herbes → Suivre ses éternuements jusqu'à un buisson → Lui rapporter le panier.
-    - **Récompense :** 2 herbes médicinales + 10 pièces. | **Touche :** Haru renifle une fleur jaune et éternue aussitôt pour « prouver qu'il la reconnaît ».
+    - **Récompense :** 1 **Potion de soin d'Anselme** + 10 pièces. | **Touche :** Haru renifle une fleur jaune et éternue aussitôt pour « prouver qu'il la reconnaît ».
 17. **La laine pour Mirei (`ann_laine_mirei`)** *(proposé par Claude)*
     - **Acte :** Prologue | **Lieu :** Valcreux | **Donneur :** Mirei
     - **Étapes :** Prendre la commande de Mirei près du moulin → Aller chercher un écheveau chez Margot Gaudin → Le rapporter à l'atelier.
-    - **Récompense :** 15 pièces + réparation de la veste. | **Touche :** Mirei parle avec trois épingles au coin des lèvres en zézayant gentiment.
+    - **Récompense :** 15 pièces + renforcement de la **Veste de Valcreux**. | **Touche :** Mirei parle avec trois épingles au coin des lèvres en zézayant gentiment.
 18. **Les champignons de Taro (`ann_taro_champignons`)** *(proposé par Claude)*
     - **Acte :** Acte I | **Lieu :** Relais du Vieux Pont / Vieille Route | **Donneur :** Taro « Poêle-Chaude »
     - **Étapes :** Écouter Taro stresser devant sa marmite → Cueillir 3 champignons des bois au bord de la Vieille Route → Les lui rapporter.

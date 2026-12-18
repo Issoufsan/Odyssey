@@ -27,7 +27,7 @@
 | 15 | **La Clairière des Lucioles** *(proposé par Claude)* | Petit lieu secret | Prologue+ | Refuge paisible caché dans la forêt |
 | 16 | **L'Autel Brisé du Gué** *(proposé par Claude)* | Petite ruine | Acte I+ | Énigme de caisse et rune près de la rivière |
 | 17 | **La Source Chaude des Hauts** *(proposé par Claude)* | Source cachée | Acte II+ | Halte fumante et repos du groupe |
-| 18 | **La Cachette du Passeur** *(proposé par Claude)* | Grotte secrète | Acte I+ | Ancienne galerie sous les arches de Hautegarde |
+| 18 | **Le Raccourci des Lavoirs (Cachette du Passeur)** *(proposé par Claude)* | Passage / Grotte secrète | Acte I+ | Passage secret montré par **Hana** sous le bas quartier de Hautegarde |
 
 ---
 
@@ -42,7 +42,7 @@
                                    |
      [13. Camp de Gorn] --- [7. Hautegarde] --- [8. Puits aux Rats]
                                    |             \
-                                   |              (18. Cachette du Passeur)*
+                                   |              (18. Raccourci des Lavoirs)*
                                    |
                        [6. Relais du Vieux Pont] --- (16. Autel Brisé du Gué)*
                                    |
@@ -66,7 +66,7 @@
 - **Ambiance :** Un village paisible blotti entre des champs dorés et une vieille forêt. Les cheminées fument doucement dès l'aube, et le grand moulin tourne sans hâte. À l'Acte IV, la paix laisse place aux cendres et au silence lourd du deuil *(mise en scène proposée par Claude)*.
 - **Ce qu'on y trouve :**
   - **Lieux clés :** Maison de **Maître Aldren** (où le héros obtient l'*Épée en bois d'entraînement* et la *Veste de Valcreux*), Boulangerie de **Mère Odile**, Forge de **Brunn**, Auberge d'**Hugo**, Chapelle de **Frère Anselme**, Atelier de **Mirei**, Champs de **Margot Gaudin**, et le Monticule des Arpenteurs.
-  - **Boutiques :** *Boule de pain chaud de Mère Odile* (10 pièces), *Tarte aux pommes d'automne* (65 pièces), *Potion de soin d'Anselme* (30 pièces), *Lame de milice émoussée* (45 pièces) *(prix et répartition proposés par Claude)*.
+  - **Boutiques :** *Boule de pain chaud de Mère Odile* (10 pièces), *Tarte aux pommes d'automne* (65 pièces), *Potion de soin d'Anselme* (30 pièces), *Lame de milice émoussée* (45 pièces, vendue par **Brunn** à la forge) *(prix et répartition proposés par Claude)*.
   - **PNJ :** **Maître Aldren**, **Kael Dorran**, **Brenna**, **Tomas**, **Garin & Elen**, **Mère Ysolde**, **Sana**, **Mère Odile**, **Brunn**, **Osric**, **Margot Gaudin**, **Hugo**, **Frère Anselme**, **Léna**, **Pia**, **Roland**, **Willem**, **Haru**, **Mirei**, **Mochi**.
   - **Coffres et secrets *(proposé par Claude)* :** Un petit coffre derrière le moulin contient 20 pièces et du *Bois de chêne de Valcreux*. Dans la cour d'Aldren, un tas de bûches cache un souvenir d'enfance du héros.
 - **Musique ou sons *(proposé par Claude)* :** Flûte douce, guitare acoustique lente, clapotis du moulin à eau et aboiements joyeux de **Mochi**.
@@ -168,7 +168,7 @@
 
 - **Ambiance :** Un chemin de cailloux qui grimpe en lacets vers les hauteurs rocheuses. Les arbres deviennent plus rouges et le vent souffle plus fort dans les cols. Les premières traces sombres de matériel militaire brisent l'insouciance du voyage *(mise en scène proposée par Claude)*.
 - **Ce qu'on y trouve :**
-  - **Ennemis & Histoire :** Deuxième embuscade sérieuse de **Gorn** et ses gobelins ; récupération des *Carreaux et pièces d'armure suspects*.
+  - **Ennemis & Histoire :** Deuxième embuscade sérieuse de **Gorn** et ses gobelins ; récupération des *Carreaux et pièces d'armure suspects*. Embuscade optionnelle de **Kuroba « le Monocle »** (il s'enfuit s'il est vaincu) *(proposé par Claude)*.
   - **Récoltes *(proposé par Claude)* :** *Minerai de fer du Val*, *Pierre brute de Pierrelune*, herbes de montagne.
   - **Secrets *(proposé par Claude)* :** Un sentier discret sur la droite mène à **La Source Chaude des Hauts**.
 - **Musique ou sons *(proposé par Claude)* :** Vent qui siffle dans les rochers, percussions légères et écho des pas sur la pierre.
@@ -215,7 +215,7 @@
 - **Ce qu'on y trouve :**
   - **Boss & Ennemis :** **Gardien des Chants** (Terre, faible à Plante et Eau).
   - **PNJ :** **Ren** (jeune mineur), **Biscotte** (la taupe géante apprivoisée).
-  - **Butin & Coffres :** *Brise-Roche, lance de Pierrelune* (coffre du boss), *Hikari, la baguette de rosée* (coffre secret derrière l'autel), *Poudre de cristal chantant*, *Gemme brute du Val d'Aube*.
+  - **Butin & Coffres :** *Brise-Roche, lance de Pierrelune* (coffre du boss), *Hikari, la baguette de rosée* (autel secret derrière les 3 piliers), *Poudre de cristal chantant*, *Gemme brute du Val d'Aube*.
   - **Énigmes :** Alignement de cristaux par résonance avec l'aide de **Sept**.
 - **Musique ou sons *(proposé par Claude)* :** Tintements de cristal purs, écho long et doux qui répond aux pas des héros.
 - **Jour et nuit :** Sous terre, les cristaux brillent sans cesse d'une lueur douce. Leur couleur passe du bleu clair au vert tendre selon les salles.
@@ -229,7 +229,7 @@
 - **Ambiance :** Un gouffre de roche blanche taillé en grands gradins sous le ciel ouvert. Des grues de bois dominent le vide. Quand la Brèche éclate, le ciel se déchire au-dessus des falaises et l'air tremble sous la puissance du Rang S *(mise en scène proposée par Claude)*.
 - **Ce qu'on y trouve :**
   - **Événement & Boss :** **Colosse de granit noir**, combattu par l'**Équipe Rang A** (**Kaelen**, **Kyo l'Éclair**, **Shiori la Voyante**), puis pulvérisé par **Gojo** (Rang S).
-  - **Coffres & Secrets *(proposé par Claude)* :** *Tetsuken, les poings de granit* (coffre caché derrière un éboulis), *Charme d'éther pur* (coffre gardé près de la Brèche), *Pierre brute de Pierrelune*.
+  - **Coffres & Secrets *(proposé par Claude)* :** *Tetsuken, les poings de granit* et *Charme d'éther pur* (coffre scellé de la fosse ouest, quête *Le filon scellé*), *Pierre brute de Pierrelune*.
 - **Musique ou sons *(proposé par Claude)* :** Silence tendu avant l'assaut, grondement sourd de pierre brisée, puis thème électrique et léger à l'entrée de **Gojo**.
 - **Jour et nuit *(proposé par Claude)* :** Le jour, la roche blanche éblouit sous le soleil. La nuit, la Brèche projette des éclairs violets sur les parois.
 - **Météo typique :** Vent fort qui soulève la poussière de pierre ; nuages sombres au moment de la Brèche.
@@ -241,7 +241,7 @@
 
 - **Ambiance :** Un repaire de bois bricolé et de palissades tordues caché dans un repli des collines. Des fanions déchirés flottent au vent à côté de caisses d'armes militaires bien trop propres pour des brigands. C'est ici que la comédie des bandits laisse place à un vrai complot *(mise en scène proposée par Claude)*.
 - **Ce qu'on y trouve :**
-  - **Boss & Ennemis :** **Gorn « Le Roi des Routes »** (boss en plusieurs phases avec pièges), **Kuroba « le Monocle »**, gobelins pyromanes et maraudeurs.
+  - **Boss & Ennemis :** **Gorn « Le Roi des Routes »** (boss en plusieurs phases avec pièges), **Kuroba « le Monocle »** (revanche à l'entrée du camp), gobelins pyromanes et maraudeurs.
   - **Butin & Objets clés :** *Documents des intermédiaires* (bureau de Gorn), *Arc du Faucon d'Aube* (coffre d'armurerie), *Charbon ardent*, *Gemme brute du Val d'Aube*, gros butin de pièces.
 - **Musique ou sons *(proposé par Claude)* :** Tambours de guerre un peu bancals, cliquetis d'armes et ordres criés par **Gorn**.
 - **Jour et nuit *(proposé par Claude)* :** Le jour, les guetteurs dorment à moitié sur les tours de guet. La nuit, les feux de camp éclairent les tentes et l'odeur de viande grillée attire les loups.
@@ -308,11 +308,11 @@
 
 ---
 
-### 18. La Cachette du Passeur *(proposé par Claude)*
+### 18. Le Raccourci des Lavoirs (Cachette du Passeur) *(proposé par Claude)*
 
-- **Ambiance :** Une petite grotte humide dissimulée sous une vieille arche murée, au bord du canal du bas quartier de Hautegarde. On y entre en suivant les marques discrètes laissées à la craie par les gens de la rue. L'endroit sent la cire de bougie et la pierre froide.
+- **Ambiance :** Une galerie discrète derrière les étendoirs du bas quartier de Hautegarde, menant à une petite grotte humide sous une vieille arche murée au bord du canal. On y entre par une planche amovible et en suivant les marques à la craie laissées par les gens de la rue. L'endroit sent le savon froid, la cire de bougie et la pierre humide.
 - **Ce qu'on y trouve :**
-  - **PNJ / Indice :** **Hana** (la petite messagère) connaît ce raccourci si on l'aide aux lavoirs. On y trouve aussi une vieille note de **la Mèche**.
+  - **PNJ / Indice :** **Hana** (la petite messagère) montre ce raccourci si on l'aide aux lavoirs, ce qui permet aussi d'éviter les patrouilles de l'Église. On y trouve une vieille note de **la Mèche**.
   - **Coffre secret :** 40 pièces, 1 *Écaille d'ombre des canaux* et 1 *Ration sèche d'éclaireur*.
 - **Musique ou sons :** Gouttes d'eau qui tombent dans le canal et écho étouffé des pas de la ville au-dessus.
 - **Jour et nuit :** Toujours dans la pénombre. Une seule bougie posée sur un tonneau éclaire les murs.
