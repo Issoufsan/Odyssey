@@ -76,7 +76,22 @@ const ATELIER_X := 3                                               # La maison d
 const ATELIER_BAS := 8                                             # ... sa rangée du sol (la porte est en (5, 7), on se tient en (5, 8)).
 const NOM_ATELIER := "Atelier du créateur"                         # Le nom sur la porte.
 const CASE_ACCUEIL := Vector2i(13, 8)                              # Le panneau d'accueil (au bord de la place).
+const CASE_TOUCHES := Vector2i(12, 8)                              # Le panneau « Touches F3-F10 », juste à gauche de l'accueil.
 const CASE_DIRECTION := Vector2i(18, 13)                           # Le panneau de direction (calculé).
+const FICHIER_TOUCHES_BACS := "user://touches_bacs.cfg"            # Fichier de réglage des touches F3 à F10.
+const SECTION_TOUCHES := "touches"                                 # Section du ConfigFile pour les touches.
+const DOSSIER_ESSAI := "res://jeu/essai"                           # Dossier où chercher les bacs à sable (*.tscn).
+const BACS_PAR_PAGE := 6                                           # Nombre de bacs à sable affichés par page dans la boîte de choix.
+const TOUCHES_F: Array[Dictionary] = [                             # Ordre et valeurs par défaut des touches F3 à F10.
+	{"cle": "F3", "code": KEY_F3, "chemin": "res://jeu/essai/bac_a_sable.tscn"},
+	{"cle": "F4", "code": KEY_F4, "chemin": "res://jeu/essai/bac_a_sable_combat.tscn"},
+	{"cle": "F5", "code": KEY_F5, "chemin": "res://jeu/essai/bac_a_sable_dialogues.tscn"},
+	{"cle": "F6", "code": KEY_F6, "chemin": "res://jeu/essai/bac_a_sable_meteo.tscn"},
+	{"cle": "F7", "code": KEY_F7, "chemin": "res://jeu/essai/bac_a_sable_boutique.tscn"},
+	{"cle": "F8", "code": KEY_F8, "chemin": "res://jeu/essai/bac_a_sable_sauvegarde.tscn"},
+	{"cle": "F9", "code": KEY_F9, "chemin": "res://jeu/essai/bac_a_sable_horaires.tscn"},
+	{"cle": "F10", "code": KEY_F10, "chemin": "res://jeu/essai/bac_a_sable_scenes.tscn"},
+]
 const APPARENCE_JIN := "res://assets/graphismes/lpc/personnages/pnj/jin/standard"     # Apparence choisie pour Jin (A).
 const APPARENCE_LYSA := "res://assets/graphismes/lpc/personnages/pnj/lysa/standard"   # Apparence choisie pour Lysa (C).
 const APPARENCE_SEPT := "res://assets/graphismes/lpc/personnages/pnj/sept/standard"   # Apparence choisie pour Sept (AB1).
@@ -98,7 +113,9 @@ const REPLIQUES_SEPT: Array[String] = [                            # Courte pré
 
 var atelier: Maison                                                # L'Atelier du créateur.
 var panneau_accueil: Decor                                         # Le panneau d'accueil.
+var panneau_touches: Decor                                         # Le panneau « Touches F3-F10 ».
 var panneau_direction: Decor                                       # Le panneau de direction.
+var fichier_touches_bacs := FICHIER_TOUCHES_BACS                   # Chemin du fichier utilisé (les tests peuvent le changer).
 var jin: Pnj                                                       # Le compagnon Jin (choix A).
 var lysa: Pnj                                                      # La compagne Lysa (choix C).
 var sept: Pnj                                                      # La compagne Sept (AB1).
@@ -227,8 +244,139 @@ func _panneaux() -> void:
 	panneau_accueil.sur_action = func():               #   on choisit n'importe quel bac à sable, et on y est.
 		var monde := get_tree().get_first_node_in_group("monde")
 		FenetreVoyage.ouvrir(monde if monde else self)
+	panneau_touches = Decor.poser(self, "panneau", CASE_TOUCHES, 0)   # Le panneau des touches F3-F10, près de l'arrivée.
+	if panneau_touches != null:                        # (Posé seulement si la case est libre.)
+		panneau_touches.name = "PanneauTouches"        # (son nom)
+		panneau_touches.texte_perso = "Touches F3-F10 : choisir le bac à sable de chaque touche."   # Texte de secours.
+		panneau_touches.verbe_perso = "Touches F3-F10"   # Le mot au-dessus : « [E] Touches F3-F10 ».
+		panneau_touches.sur_action = _ouvrir_menu_touches   # E : ouvre le menu de choix dans la boîte de dialogue.
 	panneau_direction = PanneauDirection.poser(self, CASE_DIRECTION, lieux())   # Le panneau de direction.
 	panneau_direction.name = "PanneauDirection"        # (son nom)
+
+
+# Renvoie le nom lisible d'un fichier de bac à sable (depuis FenetreVoyage.NOMS si connu, sinon son nom de fichier).
+static func nom_du_bac(chemin: String) -> String:
+	for cle in TerminalDev.BACS:                       # On cherche si le chemin correspond à un bac connu du terminal.
+		if TerminalDev.BACS[cle][0] == chemin:         # Trouvé :
+			return FenetreVoyage.NOMS.get(cle, cle)    #   on renvoie son nom lisible.
+	return chemin.get_file().get_basename()            # Sinon, le nom du fichier sans « .tscn ».
+
+
+# Lit le fichier de réglage des touches F3-F10 et renvoie { "F3": chemin, ... } avec les défauts si absent.
+static func lire_touches_bacs(fichier := FICHIER_TOUCHES_BACS) -> Dictionary:
+	var resultat := {}                                 # Dictionnaire final : nom de touche -> chemin de scène.
+	for info in TOUCHES_F:                             # On commence avec les bacs à sable par défaut.
+		resultat[info["cle"]] = info["chemin"]
+	var cfg := ConfigFile.new()                        # Le fichier de réglage Godot.
+	if cfg.load(fichier) != OK:                        # S'il n'existe pas encore :
+		return resultat                                #   on garde les bacs par défaut.
+	for info in TOUCHES_F:                             # Pour chaque touche F3 à F10 :
+		var cle: String = info["cle"]                  #   nom de la touche (ex : "F3").
+		var lu: String = str(cfg.get_value(SECTION_TOUCHES, cle, ""))   # Chemin enregistré, ou vide.
+		if lu != "" and ResourceLoader.exists(lu):     # Si la scène existe bien :
+			resultat[cle] = lu                         #   elle remplace le bac par défaut.
+	return resultat                                    # Renvoie la table complète.
+
+
+# Enregistre immédiatement le bac à sable choisi pour une touche dans le fichier ConfigFile.
+static func sauver_touche_bac(cle: String, chemin: String, fichier := FICHIER_TOUCHES_BACS) -> Error:
+	var cfg := ConfigFile.new()                        # Un objet ConfigFile...
+	cfg.load(fichier)                                  # ... qui charge les autres touches déjà réglées (si le fichier existe).
+	cfg.set_value(SECTION_TOUCHES, cle, chemin)        # Écrit la nouvelle scène pour cette touche.
+	return cfg.save(fichier)                           # Enregistre tout de suite sur le disque.
+
+
+# Liste tous les fichiers de bacs à sable existants dans res://jeu/essai/*.tscn (triés).
+static func lister_bacs_existants() -> Array[String]:
+	var chemins: Array[String] = []                    # Liste des chemins complets trouvés.
+	var dir := DirAccess.open(DOSSIER_ESSAI)           # Ouvre le dossier des essais.
+	if dir == null:                                    # Sécurité si le dossier est introuvable.
+		return chemins
+	dir.list_dir_begin()                               # Début du parcours du dossier.
+	var f := dir.get_next()                            # Premier fichier.
+	while f != "":                                     # Tant qu'il reste des entrées :
+		var nom := f.trim_suffix(".remap")             #   Gère un éventuel suffixe d'export.
+		if not dir.current_is_dir() and nom.ends_with(".tscn"):   # Uniquement les scènes .tscn.
+			chemins.append("%s/%s" % [DOSSIER_ESSAI, nom])        # Ajoute le chemin complet.
+		f = dir.get_next()                             # Entrée suivante.
+	dir.list_dir_end()                                 # Fin du parcours.
+	chemins.sort()                                     # Tri alphabétique stable.
+	return chemins                                     # Renvoie la liste.
+
+
+# Ouvre le menu « Touches F3-F10 » dans la boîte de dialogue du jeu (sans créer de nouvelle fenêtre).
+func _ouvrir_menu_touches() -> void:
+	var monde := get_tree().get_first_node_in_group("monde") as Monde   # Récupère le monde pour sa boîte de dialogue.
+	if monde == null:                                  # Sécurité hors monde.
+		return
+	var reglage := lire_touches_bacs(fichier_touches_bacs)   # Lit les touches actuelles.
+	var options: Array[String] = []                    # Les 8 lignes F3 à F10 proposées au joueur.
+	for info in TOUCHES_F:                             # Pour chaque touche :
+		var cle: String = info["cle"]                  #   ex : "F3".
+		options.append("%s : %s" % [cle, nom_du_bac(reglage[cle])])   # ex : "F3 : Bac à sable principal (...)".
+	monde.dialogue.ouvrir(["Choisis une touche à régler (F3 à F10)."], "Touches F3-F10", options)   # Affiche la liste.
+	_brancher_choix(monde, _sur_touche_choisie.bind(monde))   # Branche le choix de touche et le nettoyage.
+
+
+# Branche un callback de choix sur la boîte de dialogue, avec nettoyage si le joueur ferme sans choisir.
+func _brancher_choix(monde: Monde, sur_choix: Callable) -> void:
+	monde.dialogue.choisi.connect(sur_choix, CONNECT_ONE_SHOT)   # Écoute le choix une seule fois.
+	monde.dialogue.fini.connect(_deconnecter_si_annule.bind(monde, sur_choix), CONNECT_ONE_SHOT)   # Nettoie si annulé.
+
+
+# Si la boîte de dialogue se ferme sans choix (ex : Échap), débranche le signal choisi.
+func _deconnecter_si_annule(monde: Monde, sur_choix: Callable) -> void:
+	if monde.dialogue.choix_fait >= 0:                 # Un choix vient d'être fait : le callback va tourner.
+		return
+	if monde.dialogue.choisi.is_connected(sur_choix):  # Sinon, on débranche le callback resté en attente.
+		monde.dialogue.choisi.disconnect(sur_choix)
+
+
+# Une touche F3-F10 a été choisie : ouvre la liste paginée des bacs à sable existants (jeu/essai/*.tscn).
+func _sur_touche_choisie(index: int, monde: Monde) -> void:
+	if index < 0 or index >= TOUCHES_F.size():         # Indice invalide : on s'arrête.
+		return
+	var cle: String = TOUCHES_F[index]["cle"]          # La touche choisie (ex : "F3").
+	_ouvrir_liste_bacs(monde, cle, 0)                  # Ouvre la première page des bacs à sable.
+
+
+# Affiche une page des bacs à sable existants pour associer la touche "cle" à l'un d'eux.
+func _ouvrir_liste_bacs(monde: Monde, cle: String, page: int) -> void:
+	var bacs := lister_bacs_existants()                # Tous les fichiers jeu/essai/*.tscn.
+	if bacs.is_empty():                                # Sécurité si aucun fichier trouvé.
+		return
+	var debut := page * BACS_PAR_PAGE                  # Premier indice de cette page.
+	var fin := mini(debut + BACS_PAR_PAGE, bacs.size())   # Dernier indice (exclus) de cette page.
+	var options: Array[String] = []                    # Libellés affichés dans la boîte de dialogue.
+	var actions: Array[Dictionary] = []                # Ce que fait chaque option ("bac", "precedent" ou "suivant").
+	for i in range(debut, fin):                        # Ajoute les bacs de cette page.
+		var chemin: String = bacs[i]
+		options.append(nom_du_bac(chemin))
+		actions.append({"type": "bac", "chemin": chemin})
+	if page > 0:                                       # Bouton pour revenir à la page précédente.
+		options.append("← Page précédente")
+		actions.append({"type": "precedent"})
+	if fin < bacs.size():                              # Bouton pour voir la page suivante.
+		options.append("Page suivante →")
+		actions.append({"type": "suivant"})
+	monde.dialogue.ouvrir(["%s : choisis le bac à sable." % cle], "Touches F3-F10", options)   # Ouvre la liste.
+	_brancher_choix(monde, _sur_bac_choisi.bind(monde, cle, page, actions))   # Branche le choix du bac.
+
+
+# Traite le choix dans la liste des bacs à sable : change de page ou enregistre la touche tout de suite.
+func _sur_bac_choisi(index: int, monde: Monde, cle: String, page: int, actions: Array[Dictionary]) -> void:
+	if index < 0 or index >= actions.size():           # Indice invalide : rien à faire.
+		return
+	var action: Dictionary = actions[index]            # L'action choisie.
+	if action["type"] == "precedent":                  # Page précédente :
+		_ouvrir_liste_bacs(monde, cle, page - 1)
+		return
+	if action["type"] == "suivant":                    # Page suivante :
+		_ouvrir_liste_bacs(monde, cle, page + 1)
+		return
+	var chemin: String = action["chemin"]              # Un bac à sable choisi :
+	sauver_touche_bac(cle, chemin, fichier_touches_bacs)   # Enregistré tout de suite dans user://touches_bacs.cfg.
+	monde.dialogue.ouvrir(["%s réglée sur : %s (enregistré)." % [cle, nom_du_bac(chemin)]], "Touches F3-F10")   # Confirmation.
 
 
 # Les lieux de l'ouest, montrés sur le panneau de direction : [[nom, case], ...].

@@ -64,10 +64,14 @@ def images() -> None:
 		(0, 0, 128, 128), "decors_ville.png", (128, 128),
 	)
 
-	f.sprite_dossier(f.LPC / "personnages" / "hero1", DOSSIER_IMG / "heros_face.png", rangee=2, taille=192)   # Héros de face.
-	f.sprite_dossier(f.LPC / "personnages" / "hero1", DOSSIER_IMG / "heros_dos.png", rangee=0, taille=192)    # Héros de dos face à Séraphin.
-	f.sprite_dossier(f.LPC / "personnages" / "pnj" / "lysa" / "standard" / "walk", DOSSIER_IMG / "lysa.png", rangee=2, taille=192)     # Lysa Corvain.
-	f.sprite_dossier(f.LPC / "personnages" / "pnj" / "gaspard" / "standard" / "walk", DOSSIER_IMG / "crieur.png", rangee=2, taille=192) # Crieur public.
+	for dossier, nom_sortie, rangee in [
+		(f.LPC / "personnages" / "pnj" / "jin" / "standard" / "walk", "heros_face.png", 2),   # Héros de face.
+		(f.LPC / "personnages" / "pnj" / "jin" / "standard" / "walk", "heros_dos.png", 0),    # Héros de dos face à Séraphin.
+		(f.LPC / "personnages" / "pnj" / "lysa" / "standard" / "walk", "lysa.png", 2),        # Lysa Corvain.
+		(f.LPC / "personnages" / "pnj" / "gaspard" / "standard" / "walk", "crieur.png", 2),   # Crieur public.
+	]:
+		if list(dossier.glob("*.png")):                                     # Évite IndexError si le dossier est absent ou vide.
+			f.sprite_dossier(dossier, DOSSIER_IMG / nom_sortie, rangee=rangee, taille=192)
 
 	_assembler_lpc("seraphin.png", [                                         # Séraphin : grand Hiérophante de l'Aube (robe blanche et cape or).
 		f._c("shadow/adult", 0),                                             # Ombre au sol.

@@ -284,3 +284,66 @@ func test_personnages_choisis_presents_et_parlants() -> void:
 		monde.dialogue.fermer()
 		verifier(not pnj.en_discussion, "%s reste bloqué en discussion après fermeture" % nom_attendu)
 	monde.free()
+
+
+# ------------------------------------------------------------------ PANNEAU ET TOUCHES F3-F10
+
+# Le panneau « Touches F3-F10 » est posé près de l'arrivée sans rien bloquer, ouvre la boîte de dialogue avec F3-F10,
+# puis la liste des bacs à sable existants, et enregistre tout de suite le choix.
+func test_panneau_touches_f3_f10() -> void:
+	var fichier_test := "user://test_touches_bacs_panneau.cfg"   # Fichier isolé pour ne pas toucher le réglage réel.
+	DirAccess.remove_absolute(fichier_test)                      # Part d'un fichier absent.
+	var monde := _monde()                                        # Le héros arrive à l'accueil (pas encore devant le panneau touches).
+	var village := monde.zone as VillageEssai                    # Le village.
+	var p := village.panneau_touches                             # Le panneau « Touches F3-F10 ».
+	verifier(p != null, "Le panneau « Touches F3-F10 » est absent du village d'essai")
+	if p == null:
+		monde.free()
+		return
+	egal(p.case_ancrage(), VillageEssai.CASE_TOUCHES, "Le panneau « Touches F3-F10 » n'est pas à la case attendue")
+	for s: Sortie in village.get_children().filter(func(n): return n is Sortie):
+		verifier(not s.contient(p.case_ancrage()), "Le panneau « Touches F3-F10 » bloque la sortie %s" % s.name)
+	var devant := VillageEssai.CASE_TOUCHES + Vector2i.DOWN      # Case juste devant le panneau.
+	verifier(village.est_libre(devant), "La case devant le panneau « Touches F3-F10 » est bloquée")
+	monde.heros.quitter_zone()                                   # Place le héros devant le panneau « Touches F3-F10 ».
+	monde.heros.entrer_dans(village, devant, Vector2i.UP)
+	village.fichier_touches_bacs = fichier_test                  # Utilise le fichier isolé du test.
+	egal(monde.heros.verbe_action(monde.heros.cible_devant()), "Touches F3-F10", "Mauvais verbe devant le panneau des touches")
+	verifier(monde.heros.interagir(), "E ne fait rien devant le panneau « Touches F3-F10 »")
+	verifier(monde.dialogue.ouverte, "La boîte de dialogue ne s'ouvre pas pour « Touches F3-F10 »")
+	egal(monde.dialogue.choix.size(), 8, "Le menu ne liste pas les 8 touches F3 à F10")
+	verifier(str(monde.dialogue.choix[0]).begins_with("F3 :"), "La 1re ligne n'est pas F3")
+	monde.dialogue._choisir(0)                                   # On choisit F3 (ferme et déclenche la liste des bacs).
+	await arbre().process_frame
+	verifier(monde.dialogue.ouverte, "La liste des bacs à sable ne s'ouvre pas après le choix de F3")
+	var bacs := VillageEssai.lister_bacs_existants()             # Tous les bacs à sable *.tscn existants.
+	verifier(bacs.has(VillageEssai.COMBAT), "La liste des bacs à sable ne contient pas le bac de combat")
+	var index_combat := bacs.find(VillageEssai.COMBAT)           # Indice du bac de combat (sur la 1re page si < 6).
+	if index_combat >= VillageEssai.BACS_PAR_PAGE:               # Si plus loin, on utilise le premier bac de la page 1.
+		index_combat = 1
+	monde.dialogue._choisir(index_combat)                        # On choisit ce bac à sable.
+	await arbre().process_frame
+	var lu := VillageEssai.lire_touches_bacs(fichier_test)       # Relit le fichier enregistré.
+	egal(lu["F3"], bacs[index_combat], "Le choix de F3 n'a pas été enregistré tout de suite")
+	DirAccess.remove_absolute(fichier_test)                      # Nettoie le fichier de test.
+	monde.free()
+
+
+# Sans fichier, F3 ouvre le bac principal comme avant ; après un choix enregistré, F3 ouvre le nouveau bac à sable.
+func test_touches_f3_f10_reglage() -> void:
+	var fichier_test := "user://test_touches_bacs_jeu.cfg"       # Fichier isolé pour le test.
+	DirAccess.remove_absolute(fichier_test)                      # Sans fichier au départ.
+	var jeu: Node = load("res://jeu/jeu.tscn").instantiate()     # Le jeu complet.
+	jeu.menu_au_demarrage = false
+	jeu.fichier_touches_bacs = fichier_test                      # Pointe vers le fichier de test absent.
+	lanceur.add_child(jeu)
+	var monde: Monde = jeu.get_node("Monde")
+	_touche(jeu, KEY_F3)                                         # F3 sans fichier :
+	var ok: bool = await _attendre(func(): return _carte(monde) == VillageEssai.BAC and not monde.en_voyage)
+	verifier(ok, "Sans fichier, F3 n'ouvre pas le bac principal (carte : %s)" % _carte(monde))
+	VillageEssai.sauver_touche_bac("F3", VillageEssai.COMBAT, fichier_test)   # Enregistre le bac combat sur F3.
+	_touche(jeu, KEY_F3)                                         # F3 après enregistrement :
+	ok = await _attendre(func(): return _carte(monde) == VillageEssai.COMBAT and not monde.en_voyage)
+	verifier(ok, "Après enregistrement, F3 n'ouvre pas le nouveau bac à sable (carte : %s)" % _carte(monde))
+	DirAccess.remove_absolute(fichier_test)                      # Nettoie le fichier de test.
+	jeu.free()

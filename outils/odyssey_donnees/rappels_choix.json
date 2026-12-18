@@ -317,7 +317,9 @@
         "preuve": "💬 **Décisions du 2026-12-08 (16:30, MODE DUO)** : **grand me"
       }
     ],
-    "sans_rapport": []
+    "sans_rapport": [
+      "route et bacs à sable (Issouf)"
+    ]
   },
   "son_ennemis": {
     "mots": [
@@ -362,7 +364,9 @@
         "preuve": "💬 **Décors** : Hautegarde = forteresse vivante ; météo + une"
       }
     ],
-    "sans_rapport": []
+    "sans_rapport": [
+      "carte du ch1 (Issouf, site des choix et chat)"
+    ]
   },
   "hautegarde_guilde": {
     "mots": [
@@ -374,7 +378,9 @@
         "preuve": "💬 **Décors** : Hautegarde = forteresse vivante ; météo + une"
       }
     ],
-    "sans_rapport": []
+    "sans_rapport": [
+      "carte du ch1 (Issouf, site des choix et chat)"
+    ]
   },
   "pierrelune_plan": {
     "mots": [
@@ -402,7 +408,9 @@
         "preuve": "💬 **Décisions du 2026-12-07** (détails dans `RAPPORTS.md`) :"
       }
     ],
-    "sans_rapport": []
+    "sans_rapport": [
+      "carte du ch1 (Issouf, site des choix et chat)"
+    ]
   },
   "relais_vieux_pont": {
     "mots": [
@@ -439,7 +447,9 @@
         "preuve": "💬 **Décisions du 2026-12-08 (16:30, MODE DUO)** : **grand me"
       }
     ],
-    "sans_rapport": []
+    "sans_rapport": [
+      "route et bacs à sable (Issouf)"
+    ]
   },
   "terres_basses": {
     "mots": [
@@ -940,7 +950,9 @@
         "preuve": "💬 **Décors** : Hautegarde = forteresse vivante ; météo + une"
       }
     ],
-    "sans_rapport": []
+    "sans_rapport": [
+      "carte du ch1 (Issouf, site des choix et chat)"
+    ]
   },
   "minijeu_caisses_runes": {
     "mots": [
@@ -1166,6 +1178,34 @@
     "sans_rapport": []
   },
   "scene_basilique_seraphin": {
+    "mots": [
+      "scène manga"
+    ],
+    "gardes": [],
+    "sans_rapport": []
+  },
+  "scene_adieux_aldren": {
+    "mots": [
+      "scène manga"
+    ],
+    "gardes": [],
+    "sans_rapport": []
+  },
+  "scene_breche_gojo": {
+    "mots": [
+      "scène manga"
+    ],
+    "gardes": [],
+    "sans_rapport": []
+  },
+  "scene_dilemme_vaelor": {
+    "mots": [
+      "scène manga"
+    ],
+    "gardes": [],
+    "sans_rapport": []
+  },
+  "scene_eveil_sept": {
     "mots": [
       "scène manga"
     ],

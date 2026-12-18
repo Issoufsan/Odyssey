@@ -41,7 +41,7 @@ try {
   await clic("bas", E[1]); await clic("haut", E[4]); await clic("maintenant", E[5]); await clic("pause", E[6]); await clic("version", E[7], "0.3");
   ecrire(`[data-neuf="0.1"]`, "À garder"); ecrire(`[data-mot="${CSS.escape(E[2])}"]`, "Un mot <b>"); await clic("mot", E[2]);
   dire(Z.querySelector(`[data-neuf="0.1"]`).value === "À garder", "un texte pas ajouté est perdu au redessin"); dire(!Z.querySelector(".barre-route li b"), "du HTML passe dans un mot");
-  ecrire(`[data-neuf="0.1"]`, "Étape d'essai"); await clic("neuf", "", "0.1");
+  ecrire(`[data-neuf="0.2"]`, "Étape d'essai"); await clic("neuf", "", "0.2");   // (0.2 : la version en cours a d'autres étapes, « haut » est allumé)
   const neuve = [...Z.querySelectorAll("details.el")].find(d => d.textContent.includes("Étape d'essai")).dataset.cle;
   await clic("haut", neuve);
   ecrire(`[data-neuf="0.2"]`, "Idée d'essai"); await clic("idee", "", "0.2");

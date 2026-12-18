@@ -39,6 +39,7 @@ func _exit_tree() -> void:
 	if Equipement.cases.change.is_connected(mettre_a_jour_equipement):
 		Equipement.cases.change.disconnect(mettre_a_jour_equipement)   # Libère la connexion à la destruction.
 		Reglages.affichage_change.disconnect(mettre_a_jour_equipement)
+		Reglages.montrer_casque_change.disconnect(mettre_a_jour_equipement)
 
 
 # Charge les calques d'une animation (ex : "walk") depuis le dossier d'un personnage.
@@ -151,6 +152,22 @@ func _afficher(colonne: int) -> void:
 
 # ------------------------------------------------------------------ ÉQUIPEMENT PORTÉ (2026-12-08)
 
+# Planches LPC des pièces d'équipement visibles autres que l'arme (casque au-dessus des cheveux, armure au-dessus des habits).
+const PLANCHES_EQUIPEMENT := {
+	"casque_cuir": {
+		"lpc": "res://assets/graphismes/lpc/personnages/createur/hat/cloth/leather_cap/adult/white",
+		"profondeur": 130,                                   # Au-dessus des cheveux (120).
+		"couleur": "Cuir",                                   # La planche d'origine est blanche : on la teinte en cuir.
+	},
+	"armure_cuir": {
+		"lpc": "res://assets/graphismes/lpc/personnages/createur/torso/armour/leather/<c>",
+		"profondeur": 60,                                    # Au-dessus des chemises (35) et gilets (45).
+		"couleur": "",                                       # Déjà dessinée couleur cuir.
+	},
+}
+
+static var _materiaux_tissu := {}                        # Mémoire : nom de couleur de tissu → ShaderMaterial.
+
 
 # Vrai si cette apparence représente le héros (sur la carte, dans l'aperçu du sac, ou en combat).
 func _est_heros() -> bool:
@@ -169,6 +186,7 @@ func _suivre_equipement() -> void:
 	if _est_heros() and not Equipement.cases.change.is_connected(mettre_a_jour_equipement):
 		Equipement.cases.change.connect(mettre_a_jour_equipement)
 		Reglages.affichage_change.connect(mettre_a_jour_equipement)   # (le réglage « Arme en marchant »)
+		Reglages.montrer_casque_change.connect(mettre_a_jour_equipement)   # (le réglage « Montrer le casque »)
 
 
 # Vrai si l'arme portée doit se voir ici : toujours dans les menus et en combat ; sur la carte, selon le réglage (16/12).
@@ -176,7 +194,12 @@ func _arme_visible() -> bool:
 	return _est_heros() and (avec_equipement or get_parent() is CombattantVisuel or Reglages.affichage["arme"] == "toujours")
 
 
-# Met à jour les calques LPC de l'arme portée sur le héros (et garde la pose et l'animation alignées).
+# Vrai si ce calque du créateur est un dessus (gilet, armure, cotte) à cacher sous une armure équipée (la chemise reste).
+static func _est_dessus_du_look(chemin: String) -> bool:
+	return "/torso/" in chemin and not "sleeve/" in chemin and not "/waist/" in chemin
+
+
+# Met à jour les calques LPC de l'équipement porté sur le héros (arme, casque, armure) et garde la pose alignée.
 func mettre_a_jour_equipement() -> void:
 	_suivre_equipement()                                     # S'assure que les prochains Equipement.equiper/retirer préviendront ce nœud.
 	var pose_avant := pose                                   # Retient la pose (porter / pousser) pour la réappliquer proprement.
@@ -188,12 +211,39 @@ func mettre_a_jour_equipement() -> void:
 			remove_child(calque)
 		calque.queue_free()
 	calques_equipement.clear()
-	if _arme_visible():                                      # L'arme portée (les habits et armures ne se voient pas).
+	var casque_visible := _est_heros() and Reglages.montrer_casque and PLANCHES_EQUIPEMENT.has(Equipement.porte("tete"))
+	var armure_visible := _est_heros() and PLANCHES_EQUIPEMENT.has(Equipement.porte("corps"))
+	if _arme_visible():                                      # L'arme portée (si visible ici).
 		_ajouter_calques_arme(Equipement.dossier_arme())
+	if casque_visible:                                       # Le casque porté (sauf si caché par le réglage).
+		_ajouter_calque_piece(Equipement.porte("tete"))
+	if armure_visible:                                       # L'armure portée (au-dessus des habits).
+		_ajouter_calque_piece(Equipement.porte("corps"))
+	if look != null:                                         # Pour un look du créateur : cache chapeau sous casque, dessus sous armure.
+		for calque in calques:
+			if calque in calques_equipement or not calque.texture:
+				continue
+			var chemin := calque.texture.resource_path
+			if "/hat/" in chemin:                            # Un casque visible remplace le chapeau du look.
+				calque.visible = not casque_visible
+			elif _est_dessus_du_look(chemin):                # Une armure remplace le gilet/dessus du look (la chemise reste).
+				calque.visible = not armure_visible
 	if pose_avant != "":                                     # Réapplique la pose (ex : masque les manches longues en portant).
 		changer_pose(pose_avant)
 	else:
 		_afficher(colonne_affichee)                          # Réaligne tous les calques sur l'image actuelle.
+
+
+# Ajoute le Sprite2D LPC d'une pièce d'équipement (casque ou armure) pour l'animation en cours.
+func _ajouter_calque_piece(id: String) -> void:
+	if not PLANCHES_EQUIPEMENT.has(id):
+		return
+	var infos: Dictionary = PLANCHES_EQUIPEMENT[id]
+	var haut := "male" if corps_masculin else "female"       # Forme du haut du corps.
+	var dossier := str(infos["lpc"]).replace("<c>", haut)    # Chemin adapté au corps du héros.
+	var fichier := dossier + "/" + _animation + ".png"       # Une planche par animation (walk, slash, hurt...).
+	if ResourceLoader.exists(fichier):
+		_creer_calque_equipement(fichier, int(infos["profondeur"]), str(infos.get("couleur", "")))
 
 
 # Ajoute les 2 calques LPC de l'arme pour l'animation en cours : un derrière le corps (bg), un devant (fg).
@@ -208,7 +258,7 @@ func _ajouter_calques_arme(dossier: String) -> void:
 
 
 # Crée un Sprite2D d'équipement, le découpe d'après sa taille et l'insère à sa profondeur.
-func _creer_calque_equipement(chemin: String, prof: int) -> Sprite2D:
+func _creer_calque_equipement(chemin: String, prof: int, couleur := "") -> Sprite2D:
 	var calque := Sprite2D.new()
 	var tex := load(chemin) as Texture2D                     # La planche LPC de l'équipement.
 	var taille_vignette := TAILLE_GRANDE if tex.get_height() >= TAILLE_GRANDE * 4 else TAILLE_IMAGE
@@ -216,9 +266,28 @@ func _creer_calque_equipement(chemin: String, prof: int) -> Sprite2D:
 	calque.hframes = tex.get_width() / taille_vignette       # Colonnes d'après sa largeur...
 	calque.vframes = tex.get_height() / taille_vignette      # ... et lignes.
 	calque.offset = DECALAGE                                 # Aligné sur les pieds.
+	calque.material = _materiau_tissu(couleur)               # Teinte du tissu si demandée (ex : casque en cuir).
 	_inserer_calque(calque, prof)                            # Placé dans l'ordre d'empilement.
 	calques_equipement.append(calque)
 	return calque
+
+
+# Renvoie le matériau de recoloration d'une couleur de tissu de CatalogueApparence.TISSUS (ou null).
+static func _materiau_tissu(nom_couleur: String) -> Material:
+	if nom_couleur == "":
+		return null
+	if _materiaux_tissu.has(nom_couleur):                    # Déjà créé : on réutilise.
+		return _materiaux_tissu[nom_couleur]
+	for option: Dictionary in CatalogueApparence.TISSUS:     # Cherche la palette par son nom.
+		if str(option["nom"]) == nom_couleur:
+			var mat := ShaderMaterial.new()
+			mat.shader = SHADER_PALETTE
+			mat.set_shader_parameter("nombre", CatalogueApparence.BASE_TISSU.size())
+			mat.set_shader_parameter("sources", _en_vecteurs(CatalogueApparence.BASE_TISSU))
+			mat.set_shader_parameter("cibles", _en_vecteurs(option["couleurs"]))
+			_materiaux_tissu[nom_couleur] = mat
+			return mat
+	return null
 
 
 # Insère un calque dans la liste et dans l'arbre selon sa profondeur (petite = dessous).

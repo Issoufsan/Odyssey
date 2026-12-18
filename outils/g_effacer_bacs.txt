@@ -1,0 +1,16 @@
+BUT : effacer 7 anciens bacs à sable (décision d'Issouf du 18/12 : « les effacer sans les fondre dans F2 ») : bac_a_sable_horaires, bac_a_sable_dialogues, bac_a_sable_emotes, bac_a_sable_meteo, bac_a_sable_scenes, bac_a_sable_sauvegarde, bac_a_sable_sauvegarde_donjon (.gd, .gd.uid, .tscn dans jeu/essai/).
+
+FICHIERS autorisés :
+- les 21 fichiers ci-dessus (à supprimer) ;
+- jeu/jeu.gd (RACCOURCIS_BACS : F5, F6, F8, F9, F10 pointent vers des bacs effacés → les faire pointer vers des bacs qui restent : F5 = bac_a_sable_faim, F6 = bac_a_sable_pousser, F8 = bac_a_sable_compagnons, F9 = bac_a_sable_interieur, F10 = village_essai ; garder F3, F4, F7) ;
+- jeu/essai/village_essai.gd (sorties, panneaux et liste des touches qui citent ces bacs) ;
+- jeu/interface/terminal_dev.gd (liste BACS de la commande « aller ») ;
+- jeu/dialogues/essai.gd (si ses dialogues ne servent plus qu'aux bacs effacés : le garder s'il est utilisé ailleurs) ;
+- outils/captures/ (retirer les captures de ces bacs) ;
+- tests/ : test_defauts_rapport, test_dialogues, test_emotes, test_flaques, test_horaires, test_pnj_vie, test_rapport_0812, test_sauvegarde, test_scenes, test_terminal_dev, test_village_essai.
+
+RÈGLE DES TESTS (important) : un test qui vérifie un SYSTÈME du jeu (dialogues, horaires, émotes, flaques/météo, sauvegarde, scènes) doit rester : le faire marcher sans le bac effacé (il fabrique lui-même ce qu'il lui faut : un PNJ, une petite zone, ou il utilise Valcreux). Seules les vérifications qui ne portent QUE sur le bac effacé lui-même (sa carte, ses sorties, ses panneaux) sont retirées. Ne jamais affaiblir un test pour qu'il passe.
+
+INTERDIT : toucher aux autres bacs, à personnage.gd, apparence.gd, zone.gd, Decor ; lancer python ; git commit/push/reset/checkout.
+
+FINI QUAND : plus aucun fichier du projet ne cite ces 7 bacs (grep), outils\tests_court.bat donne 0 échec et 0 SCRIPT ERROR sur TOUS les tests, et tu as écrit en 5 lignes : fichiers effacés, tests adaptés (lesquels), tests retirés (lesquels et pourquoi).

@@ -343,6 +343,7 @@ func _entrees_de_la_page() -> Array:
 		"affichage":                                    # Page d'affichage à l'écran (ouverte depuis les réglages) :
 			for quoi in Reglages.ELEMENTS_AFFICHAGE:    # les 5 éléments (vie, pièces, accès rapide, tâches, arme),
 				resultat.append({"id": "affichage:" + quoi, "texte": "", "actif": true})
+			resultat.append({"id": "montrer_casque", "texte": "", "actif": true})    # montrer ou cacher le casque porté,
 			resultat.append({"id": "retour", "texte": "Retour", "actif": true})  # et « Retour » (vers les réglages).
 		"son":                                          # Page du son (ouverte depuis les réglages) :
 			for nom_bus in Reglages.BUS_SON:            # les 4 volumes (Musique, Ambiance, Effets, Voix),
@@ -362,6 +363,8 @@ func _texte_entree(e: Dictionary) -> String:
 			return "Écran :  ◄ %s ►" % ("Plein écran" if Reglages.plein_ecran else "Fenêtre")
 		"jauge_endurance":                              # L'endurance : près du héros ou sous les cœurs.
 			return "Endurance :  ◄ %s ►" % ("Rond près du héros" if Reglages.jauge_endurance == "rond" else "Barre sous la vie")
+		"montrer_casque":                               # Le casque porté : visible (Oui) ou caché (Non).
+			return "Montrer le casque :  ◄ %s ►" % ("Oui" if Reglages.montrer_casque else "Non")
 	if e["id"].begins_with("volume:"):                  # Un volume et sa valeur : « Musique :  ◄ 80 % ► ».
 		var nom_bus: String = e["id"].trim_prefix("volume:")
 		return "%s :  ◄ %d %% ►" % [nom_bus, roundi(Reglages.volumes[nom_bus] * 100.0)]
@@ -549,7 +552,7 @@ func activer(i: int) -> void:
 	match action:
 		"retour", "non":                                # « Retour » ou « Non » : la page d'avant.
 			revenir()
-		"taille_texte", "zoom", "plein_ecran", "jauge_endurance":   # Un réglage : la valeur suivante.
+		"taille_texte", "zoom", "plein_ecran", "jauge_endurance", "montrer_casque":   # Un réglage : la valeur suivante.
 			changer_reglage(id, 1)
 		"affichage":                                    # Un élément d'affichage (« affichage:vie ») : Auto <-> Toujours.
 			changer_reglage(id, 1)
@@ -674,6 +677,8 @@ func changer_reglage(id: String, pas: int) -> void:
 	elif id == "jauge_endurance":                       # L'endurance : rond <-> barre.
 		var i := Reglages.JAUGES_ENDURANCE.find(Reglages.jauge_endurance)
 		Reglages.changer_jauge_endurance(Reglages.JAUGES_ENDURANCE[posmod(i + pas, Reglages.JAUGES_ENDURANCE.size())])   # (appliqué et enregistré)
+	elif id == "montrer_casque":                        # Casque visible <-> caché (2 valeurs : ◄ et ► font pareil).
+		Reglages.changer_montrer_casque(not Reglages.montrer_casque)   # (appliqué et enregistré)
 	elif id.begins_with("volume:"):                     # Un volume : ± 10 % (s'arrête à 0 % et 100 %, sans boucler).
 		var nom_bus := id.trim_prefix("volume:")        # (Musique, Ambiance, Effets ou Voix)
 		var dixiemes := clampi(roundi(Reglages.volumes[nom_bus] * 10.0) + pas, 0, 10)   # Le cran voisin, borné entre 0 et 10 (0 % à 100 %).
@@ -688,7 +693,7 @@ func changer_reglage(id: String, pas: int) -> void:
 
 # Vrai si ce choix est un réglage qui se change avec ◄ ► (taille du texte, zoom, volumes).
 func _est_reglage(id: String) -> bool:
-	return id in ["taille_texte", "zoom", "plein_ecran", "jauge_endurance"] or id.begins_with("volume:") or id.begins_with("affichage:")
+	return id in ["taille_texte", "zoom", "plein_ecran", "jauge_endurance", "montrer_casque"] or id.begins_with("volume:") or id.begins_with("affichage:")
 
 
 # ------------------------------------------------------------------ COMMANDES ET ANIMATION

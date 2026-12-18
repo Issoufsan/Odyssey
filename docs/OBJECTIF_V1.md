@@ -153,15 +153,15 @@
 > Numéros toujours de 1 à N, dans l'ordre où on les fait : ce sont les MÊMES sur le site et dans le chat. Une étape finie part dans « ÉTAPES TERMINÉES » et les autres avancent d'une place. Claude range seul, selon la priorité et ce qu'il recommande ; un déplacement d'Issouf passe toujours avant (14/12).
 > 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).
 
-1. ⬜ **Ranger les bacs à sable** : Gemini fait une page avec chaque bac à sable (nom, état, tests qui s'en servent, proposition : garder, renommer, mettre en pause, retirer) ; Issouf choisit un par un ; puis on applique (noms clairs partout : panneaux, terminal, liste).
+1. ⬜ **Agrandir Valcreux** (plan A, choisi le 15/12) : 84 cases sur 64, rues larges ; sortie vers la forêt du début, à gauche de la maison du maître (autre carte) ; pont du village décalé d'un pixel vers le haut (#36). **Puis** (Issouf, 16/12) : mettre dans le village toutes les fonctions déjà testées (pousser et porter…), et polir le village avant de continuer. Il servira d'exemple aux prochains villages, surtout aux grandes villes en deux ou trois cartes (quartier nord, quartier sud).
+    - **Priorité haute** : ton choix est fait, et le reste du prologue se place dans ce village. [Jeu] [v0.2] (1re étape de la v0.2 : Issouf, 18/12) [ajoutée 15/12]
+
+2. ⬜ **Ranger les bacs à sable** : Gemini fait une page avec chaque bac à sable (nom, état, tests qui s'en servent, proposition : garder, renommer, mettre en pause, retirer) ; Issouf choisit un par un ; puis on applique (noms clairs partout : panneaux, terminal, liste).
     - **Priorité haute** : demandé par Issouf avant la chasse aux bugs (17/12). [Jeu] [v0.2] [ajoutée 17/12]
 
 
-2. ⬜ **Plein écran sous Linux (#64)** : sur Ubuntu, le jeu ne passe pas en plein écran (Échap > Réglages > Écran).
+3. ⬜ **Plein écran sous Linux (#64)** : sur Ubuntu, le jeu ne passe pas en plein écran (Échap > Réglages > Écran).
     - **Priorité haute** : bug à régler avant de valider la v0.1 ; Issouf essaie sur son Ubuntu. [Jeu] [v0.2] [ajoutée 17/12]
-
-3. ⬜ **Agrandir Valcreux** (plan A, choisi le 15/12) : 84 cases sur 64, rues larges ; sortie vers la forêt du début, à gauche de la maison du maître (autre carte) ; pont du village décalé d'un pixel vers le haut (#36). **Puis** (Issouf, 16/12) : mettre dans le village toutes les fonctions déjà testées (pousser et porter…), et polir le village avant de continuer. Il servira d'exemple aux prochains villages, surtout aux grandes villes en deux ou trois cartes (quartier nord, quartier sud).
-    - **Priorité haute** : ton choix est fait, et le reste du prologue se place dans ce village. [Jeu] [v0.2] [ajoutée 15/12]
 
 4. ⬜ **Compagnons : les laisser et les retrouver** : « Attends-moi à… » (un village déjà découvert) et « Rentre » (son lieu à lui) à tester au bac à sable ; le rendez-vous « on se retrouve là-bas » ; permanents et invités ; points automatiques réglables ; chef d'équipe (voir DECISIONS du 16/12 et du 17/12).
     - **Priorité haute** : la suite directe du combat à trois ; les nouvelles fenêtres passent d'abord par une maquette. [Jeu] [v0.2] [accord 17/12] [ajoutée 17/12]
@@ -185,7 +185,7 @@
     - **Priorité basse** : attend la fin de la pause des testeurs. [Orga]
 
 11. ⬜ **Forêts denses du CH1** : maquettes sur le site des choix (zones et objets, légendes CH1 / H1).
-    - **Priorité basse** : sert au chapitre 1, donc à une version suivante. [Jeu] [v0.3]
+    - **Priorité basse** : sert au chapitre 1, donc à une version suivante. [Jeu] [v0.2]
 
 12. ⬜ **Maîtrise des armes** (d'après Baldur's Gate 3, décidé par Issouf le 17/12) : Débutant, Confirmé, Maître ; le chemin se débloque chez un forgeron, en payant (17/12) ; elle monte en se battant, puis un maître de l'arme fait passer au niveau suivant ; elle débloque des attaques, touche mieux, fait plus de critiques ; un insigne sur l'arme (maquettes à choisir) ; attaques et attributs modifiables dans l'atelier. On commence par l'épée et l'arc (voir DECISIONS du 17/12).
     - **Priorité basse** : pas dans le chapitre 1, à faire après la v0.2 (Issouf, 17/12). L'insigne : de nouveaux modèles à proposer, ceux d'avant ne lui plaisent pas. [Jeu] [v0.3] [ajoutée 17/12]
@@ -204,6 +204,9 @@
 
 17. ⬜ **Vie des compagnons** (choisi par Issouf le 16/12) : soirées au camp, duos qui se parlent, quête personnelle ; un invité devient permanent seulement après son moment dans l'histoire (façon shonen).
     - **Priorité moyenne** : vient après le campement, dont elle a besoin. [Jeu] [v0.5] [ajoutée 16/12]
+
+18. ⬜ **Carte du chapitre 1 dans le jeu** (choix B d'Issouf, 18/12) : toute la carte du ch1 en grand, les régions pas encore faites montrées sans détails et sans accès ; zoom ; liste des lieux avec recherche (comme GTA 6) ; même style que la maquette B. D'abord les lieux (onglet « Carte » de la page Histoire), puis le style, puis ce rendu.
+    - **Priorité moyenne** : il faut d'abord poser les lieux et choisir le style. [Jeu] [v0.3] [ajoutée 18/12]
 
 ## ✅ ÉTAPES TERMINÉES (la plus récente en haut)
 

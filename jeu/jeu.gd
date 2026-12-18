@@ -28,6 +28,7 @@ const ARGUMENT_SANS_MENU := "--sans-menu"                     # L'argument (apr�
 
 @export var menu_au_demarrage := true                         # Vrai : le menu s'ouvre au lancement. Faux : directement Valcreux.
 var fichier_apparence := ApparenceHeros.FICHIER               # Où est enregistré le look du créateur (les tests en changent).
+var fichier_touches_bacs := VillageEssai.FICHIER_TOUCHES_BACS   # Où sont enregistrées les touches F3-F10 (les tests en changent).
 var quitter_le_jeu := func(): get_tree().quit()               # Ce que fait « Quitter » (les tests le remplacent : ils ne ferment pas tout).
 var menu: MenuDepart = null                                   # Le menu de départ (null s'il est fermé).
 var monde: Monde = null                                       # Le monde (null tant qu'on est dans le menu).
@@ -215,8 +216,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10:   # F3 à F10 : un bac à sable directement.
 			_fermer_ecrans()                                  # (Tout se ferme.)
 			Sauvegarde.emplacement_actif = 0                  # Pas une partie en cours (pas de sauvegarde auto).
-			var bac: Array = RACCOURCIS_BACS[event.keycode]   # [la carte, la case d'arrivée]
-			aller(bac[0], bac[1], Vector2i.RIGHT)             # (On y va, en regardant vers la droite.)
+			var dest := _destination_touche(event.keycode)    # [la carte, la case d'arrivée, le regard]
+			aller(dest[0], dest[1], dest[2])                  # (On y va.)
 		KEY_F12:                                              # F12 : +2 heures.
 			Horloge.avancer(2.0)
 		KEY_F11:                                              # F11 : la météo suivante (forcée).
@@ -226,6 +227,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		_:                                                    # Une autre touche : pas pour nous.
 			return
 	get_viewport().set_input_as_handled()                     # (La touche est utilisée ici.)
+
+
+# Renvoie [carte, case_arrivee, regard] pour une touche F3 à F10, en lisant user://touches_bacs.cfg (ou les défauts).
+func _destination_touche(touche: Key) -> Array:
+	var reglage := VillageEssai.lire_touches_bacs(fichier_touches_bacs)   # Lit le fichier de réglage (ou les défauts).
+	var chemin: String = RACCOURCIS_BACS[touche][0]           # Bac par défaut de cette touche.
+	for info in VillageEssai.TOUCHES_F:                       # Cherche le nom de la touche ("F3"..."F10").
+		if info["code"] == touche:                            # Trouvé :
+			chemin = reglage.get(info["cle"], chemin)         #   prend le chemin enregistré s'il existe.
+			break
+	if chemin == VillageEssai.CHEMIN:                         # Cas du village d'essai lui-même :
+		return [chemin, VillageEssai.DEPART, VillageEssai.DEPART_REGARD]
+	for bac in RACCOURCIS_BACS.values():                      # Cherche la case d'arrivée connue dans RACCOURCIS_BACS...
+		if bac[0] == chemin:
+			return [chemin, bac[1], Vector2i.RIGHT]
+	for bac in TerminalDev.BACS.values():                     # ... sinon dans la liste du terminal de développeur...
+		if bac[0] == chemin:
+			return [chemin, bac[1], bac[2]]
+	return [chemin, Vector2i(1, 11), Vector2i.RIGHT]          # ... sinon une case sûre à gauche, regard vers la droite.
 
 
 # Vrai si Échap peut ouvrir le menu pause : en jeu (pas dans le menu de départ), rien d'autre d'ouvert,

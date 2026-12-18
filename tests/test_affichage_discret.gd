@@ -52,7 +52,7 @@ func test_reglages_et_page_menu() -> void:
 	var a_bouton := menu.entrees.any(func(e): return e["id"] == "affichage")
 	verifier(a_bouton, "La page réglages doit contenir « Affichage à l'écran »")
 	menu.afficher_page("affichage")
-	egal(menu.entrees.size(), 6, "La page affichage doit avoir 5 réglages et Retour")
+	egal(menu.entrees.size(), 7, "La page affichage doit avoir 6 réglages (dont « Montrer le casque », 18/12) et Retour")
 	egal(menu._texte_entree(menu.entrees[4]), "Arme en marchant :  ◄ Visible ►", "Le réglage de l'arme manque (16/12)")
 	egal(menu._texte_entree(menu.entrees[0]), "Vie :  ◄ Auto ►", "Le texte de Vie doit être « Vie :  ◄ Auto ► »")
 	menu.changer_reglage("affichage:vie", 1)

@@ -74,3 +74,18 @@ func test_mode_plein_ecran_suivant() -> void:
 	egal(Reglages.mode_plein_ecran_suivant(Window.MODE_EXCLUSIVE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN), Window.MODE_EXCLUSIVE_FULLSCREEN, "Plein écran exclusif accepté : on le garde")
 	egal(Reglages.mode_plein_ecran_suivant(Window.MODE_FULLSCREEN, Window.MODE_WINDOWED), Window.MODE_EXCLUSIVE_FULLSCREEN, "Plein écran refusé : on tente le mode exclusif")
 	egal(Reglages.mode_plein_ecran_suivant(Window.MODE_EXCLUSIVE_FULLSCREEN, Window.MODE_WINDOWED), Window.MODE_WINDOWED, "Mode exclusif refusé : dernier recours en fenêtre sans bordure")
+
+
+# Le réglage « Montrer le casque » (oui par défaut) se change dans Échap > Réglages et est gardé dans le fichier.
+func test_montrer_casque_reglage() -> void:
+	var avant: bool = Reglages.montrer_casque
+	var menu: MenuDepart = load("res://jeu/interface/menu_depart.tscn").instantiate()
+	lanceur.add_child(menu)
+	menu.afficher_page("affichage")
+	menu.changer_reglage("montrer_casque", 1)
+	egal(Reglages.montrer_casque, not avant, "Le réglage « Montrer le casque » doit basculer")
+	var f := ConfigFile.new()
+	egal(f.load(Reglages.FICHIER), OK, "Le fichier de réglages n'est pas écrit")
+	egal(bool(f.get_value("interface", "montrer_casque", avant)), not avant, "« Montrer le casque » n'est pas enregistré")
+	menu.free()
+	Reglages.changer_montrer_casque(avant)

@@ -8,6 +8,7 @@ signal taille_texte_changee  # Envoyé quand la taille du texte change (dialogue
 signal volume_change  # Envoyé quand un volume change (le gestionnaire audio Sons règle ses bus).
 signal jauge_endurance_changee  # Envoyé quand on choisit une autre façon de voir l'endurance (rond / barre).
 signal affichage_change         # Envoyé quand un réglage d'affichage à l'écran change (auto / toujours).
+signal montrer_casque_change    # Envoyé quand on choisit de montrer ou cacher le casque du héros.
 
 const FICHIER := "user://reglages.cfg"  # Où on enregistre les réglages (dossier du joueur, géré par Godot).
 
@@ -31,6 +32,7 @@ var echelle_forcee := 0.0     # Utilisé SEULEMENT par les tests (qui tournent s
 var plein_ecran := false      # Vrai = le jeu prend tout l'écran.
 const JAUGES_ENDURANCE := ["rond", "barre"]   # Où voir l'endurance : un rond près du héros, ou une barre sous les cœurs (décision du 08/12).
 var jauge_endurance := "rond" # Le choix du joueur (réglage).
+var montrer_casque := true    # Vrai = le casque équipé se voit sur le héros (oui par défaut).
 const AFFICHAGES_POSSIBLES := ["auto", "toujours"]   # Les 2 façons d'afficher un élément à l'écran : discret (auto) ou permanent (toujours).
 const ELEMENTS_AFFICHAGE := ["vie", "pieces", "acces_rapide", "taches", "arme"]   # Les éléments réglables de l'écran de marche (« arme » : auto = cachée en marchant).
 var affichage := {"vie": "auto", "pieces": "auto", "acces_rapide": "auto", "taches": "toujours", "arme": "toujours"}   # Le mode choisi pour chaque élément.
@@ -48,6 +50,7 @@ func _ready() -> void:
 		for nom_bus in BUS_SON:                              # Les volumes du son, un par un.
 			volumes[nom_bus] = clampf(float(fichier.get_value("son", nom_bus, volumes[nom_bus])), 0.0, 1.0)
 		jauge_endurance = fichier.get_value("interface", "jauge_endurance", jauge_endurance)   # Et la jauge d'endurance.
+		montrer_casque = bool(fichier.get_value("interface", "montrer_casque", montrer_casque))   # Et le casque visible ou caché.
 		if not jauge_endurance in JAUGES_ENDURANCE:          # (Valeur inconnue : le rond.)
 			jauge_endurance = "rond"
 		for quoi in ELEMENTS_AFFICHAGE:                      # Les réglages d'affichage à l'écran, un par un.
@@ -164,6 +167,13 @@ func changer_jauge_endurance(nouvelle: String) -> void:
 	enregistrer()
 
 
+# Affiche (vrai) ou cache (faux) le casque porté sur le héros, prévient le jeu et l'enregistre.
+func changer_montrer_casque(oui: bool) -> void:
+	montrer_casque = oui                                     # Enregistre le nouveau choix.
+	montrer_casque_change.emit()                             # Le dessin du héros s'adapte tout de suite.
+	enregistrer()                                            # Gardé pour la prochaine partie.
+
+
 # Change l'affichage d'un élément ("vie", "pieces", "acces_rapide", "taches" ou "arme") en "auto" ou "toujours".
 func changer_affichage(quoi: String, valeur: String) -> void:
 	if not affichage.has(quoi) or not valeur in AFFICHAGES_POSSIBLES:   # (Élément ou valeur inconnue : rien.)
@@ -180,6 +190,7 @@ func enregistrer() -> void:
 	fichier.set_value("ecran", "plein_ecran", plein_ecran)
 	fichier.set_value("interface", "taille_texte", taille_texte)
 	fichier.set_value("interface", "jauge_endurance", jauge_endurance)
+	fichier.set_value("interface", "montrer_casque", montrer_casque)   # Garde le choix d'affichage du casque.
 	for quoi in ELEMENTS_AFFICHAGE:                          # Les réglages d'affichage à l'écran.
 		fichier.set_value("interface", "affichage_" + quoi, affichage[quoi])
 	for nom_bus in BUS_SON:                                  # Les volumes du son.
