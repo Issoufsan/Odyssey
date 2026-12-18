@@ -54,8 +54,15 @@ const CHOIX_PAUSE := [
 # Vide pour l'instant : on y mettra les étapes du prologue quand elles seront écrites.
 const ETAPES_HISTOIRE := []
 const PAGES_CARTES := ["nouvelle", "charger", "effacer", "sauvegarder"]   # Pages qui montrent les 3 parties en grandes cartes.
-const ORDRE_ZOOMS := ["proche", "normal", "large"]   # Les zooms, dans l'ordre (voir Reglages.ZOOMS).
-const NOMS_ZOOMS := {"proche": "Proche", "normal": "Normal", "large": "Large"}   # Leurs noms affichés.
+const ORDRE_ZOOMS := ["tres_proche", "proche", "normal", "large", "tres_large", "immense"]   # Les 6 zooms, du plus proche au plus large (voir Reglages.ZOOMS).
+const NOMS_ZOOMS := {   # Leurs noms affichés dans le menu Réglages.
+	"tres_proche": "Très proche",
+	"proche": "Proche",
+	"normal": "Normal",
+	"large": "Large",
+	"tres_large": "Très large",
+	"immense": "Immense",
+}
 
 var mode := "depart"        # "depart" (menu principal, au lancement) ou "pause" (Échap en jeu).
 var page := "principal"     # La page affichée : "principal", "etapes", "reglages", "son", "affichage", "nouvelle", "charger",
@@ -358,7 +365,7 @@ func _texte_entree(e: Dictionary) -> String:
 		"taille_texte":                                 # La taille du texte et sa valeur.
 			return "Taille du texte :  ◄ %s ►" % Reglages.NOMS_TAILLES_TEXTE[Reglages.taille_texte]
 		"zoom":                                         # Le zoom et sa valeur.
-			return "Zoom :  ◄ %s ►" % NOMS_ZOOMS.get(Reglages.zoom, "Normal")
+			return "Zoom :  ◄ %s ►" % NOMS_ZOOMS.get(Reglages.zoom, "Proche")
 		"plein_ecran":                                  # Fenêtre ou plein écran.
 			return "Écran :  ◄ %s ►" % ("Plein écran" if Reglages.plein_ecran else "Fenêtre")
 		"jauge_endurance":                              # L'endurance : près du héros ou sous les cœurs.

@@ -1,0 +1,13 @@
+BUT : sur la carte de l'histoire (site Odyssey, Histoire > Carte), afficher les lieux PAR NIVEAUX selon le zoom, comme dans GTA. Décision d'Issouf (19/12) : « selon la grandeur : village, ville, région, etc. (comme dans GTA) ». Remplace la règle actuelle (seuls capitale/ville = majeur, un seul lieu visible en dézoom, ZOOM_SEUIL_PETITS).
+NIVEAUX (zoom = camZoom, de 0,35 à 2,6) :
+- niveau 1 REGIONS : à partir de la vue la plus large, le NOM de chaque région (carte.json « regions ») s'affiche en grand sur son polygone (lettres espacées, très lisible, contre-échelle ~1/camZoom). Les lieux sont de simples points sans nom.
+- niveau 2 CAPITALES et VILLES (devinerTypeLieu = capitale ou ville) : case + nom dès zoom ~0,45 ; la capitale en plus grand.
+- niveau 3 VILLAGES, camps, ponts, forts (village, camp, pont, donjon) : case + nom dès zoom ~0,75.
+- niveau 4 PETITS LIEUX (forêt, montagne, champs, marais, source, secret, inconnu) : case + nom dès zoom ~1,1 ; avant : point sans nom.
+- Pour chaque niveau affiché, la case et le nom ont une contre-échelle ~1/camZoom (plafond x2,5, plancher x1) pour rester lisibles ; les noms de région disparaissent (fondu) quand on s'approche (zoom > ~1,2).
+- Les seuils sont des constantes nommées en haut du fichier (faciles à régler). Un lieu peut avoir `niveau` (1-4) dans carte.json pour forcer son niveau (sinon automatique d'après son type) ; l'éditeur du lieu propose ce choix (liste « Niveau : automatique, ville, village, petit »).
+- Valcreux (village de départ) et Pierrelune doivent compter comme VILLE (niveau 2) : si leur type deviné est village, ajouter `niveau: 2` dans carte.json pour eux deux.
+- Même règle en plein écran et en Mode jeu (parchemin).
+FICHIERS : outils/suivi_carte.js, outils/suivi_carte.css, outils/odyssey_donnees/carte.json (seulement le champ niveau de Valcreux et Pierrelune).
+INTERDIT : ne lance pas python ; ne touche pas au jeu ni à git ; pas de confirm()/alert()/prompt() ; ne change pas le dessin du parchemin ; ne perds rien de carte.json.
+FINI QUAND : node --check OK ; test de montage monterCarte sans erreur à 0,35 / 0,6 / 1 / 2 ; à 0,35 on lit le nom de la région et plus aucun nom de village ; à 1 on lit villes et villages ; code commenté ligne par ligne en français ; 5 lignes de résumé (dire ce qui n'est pas vérifié visuellement).

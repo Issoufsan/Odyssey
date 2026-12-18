@@ -12,12 +12,15 @@ signal montrer_casque_change    # Envoyé quand on choisit de montrer ou cacher 
 
 const FICHIER := "user://reglages.cfg"  # Où on enregistre les réglages (dossier du joueur, géré par Godot).
 
-# Les 3 zooms possibles : la taille de l'image du jeu AVANT agrandissement à l'écran.
+# Les 6 zooms possibles : la taille de l'image du jeu AVANT agrandissement à l'écran.
 # Plus l'image est petite, plus les pixels sont gros (on voit moins de cases autour du héros).
 const ZOOMS := {
-	"proche": Vector2i(480, 270),   # ~15 x 8 cases : très gros pixels.
-	"normal": Vector2i(640, 360),   # ~20 x 11 cases : comme les vieux Pokémon.
-	"large": Vector2i(960, 540),    # ~30 x 17 cases : on voit loin, persos plus petits.
+	"tres_proche": Vector2i(427, 240),   # ~13 x 7 cases : très gros pixels.
+	"proche": Vector2i(480, 270),        # ~15 x 8 cases : gros pixels (défaut d'un nouveau joueur).
+	"normal": Vector2i(640, 360),        # ~20 x 11 cases : comme les vieux Pokémon.
+	"large": Vector2i(800, 450),         # ~25 x 14 cases : vue un peu plus large.
+	"tres_large": Vector2i(960, 540),    # ~30 x 17 cases : on voit loin, persos plus petits.
+	"immense": Vector2i(1280, 720),      # ~40 x 22 cases : vue maximale.
 }
 
 # Les 4 tailles du texte (dialogues surtout) : chaque taille de police est multipliée par ce nombre.
@@ -26,7 +29,7 @@ const TAILLES_TEXTE := ["petit", "normal", "grand", "tres_grand"]   # Dans l'ord
 const NOMS_TAILLES_TEXTE := {"petit": "Petit", "normal": "Normal", "grand": "Grand", "tres_grand": "Très grand"}
 const FACTEURS_TEXTE := {"petit": 1.0, "normal": 1.25, "grand": 1.5, "tres_grand": 1.8}
 
-var zoom := "normal"          # Le zoom choisi.
+var zoom := "proche"          # Le zoom choisi ("proche" par défaut pour un nouveau joueur).
 var taille_texte := "normal"  # La taille du texte choisie.
 var echelle_forcee := 0.0     # Utilisé SEULEMENT par les tests (qui tournent sans fenêtre) : simule un écran.
 var plein_ecran := false      # Vrai = le jeu prend tout l'écran.
@@ -57,11 +60,13 @@ func _ready() -> void:
 			var val: String = str(fichier.get_value("interface", "affichage_" + quoi, affichage[quoi]))
 			if val in AFFICHAGES_POSSIBLES:                  # (Valeur inconnue : on garde le choix par défaut.)
 				affichage[quoi] = val
+		if not ZOOMS.has(zoom):                              # (Valeur inconnue : zoom proche par défaut.)
+			zoom = "proche"
 		if not taille_texte in TAILLES_TEXTE:                # (Valeur inconnue : taille normale.)
 			taille_texte = "normal"
 	elif DisplayServer.get_name() != "headless":             # Tout premier lancement (pas de réglages) :
 		var ecran := get_window().current_screen             #   l'écran du jeu,
-		var base: Vector2i = ZOOMS.get(zoom, ZOOMS["normal"])   #   la base logique du zoom courant,
+		var base: Vector2i = ZOOMS.get(zoom, ZOOMS["proche"])   #   la base logique du zoom courant,
 		plein_ecran = mieux_en_plein_ecran(base, DisplayServer.screen_get_size(ecran), DisplayServer.screen_get_usable_rect(ecran).size)   # plein écran s'il donne une plus grande image.
 	get_window().size_changed.connect(_sur_taille_fenetre_changee)   # Recalcule l'image si la fenêtre change de taille.
 	appliquer()
@@ -111,7 +116,7 @@ func _appliquer_taille_image(fenetre: Window, base: Vector2i) -> bool:
 # Recalcule la taille d'image quand la fenêtre change de taille.
 func _sur_taille_fenetre_changee() -> void:
 	var fenetre := get_window()                              # La fenêtre principale du jeu.
-	var base: Vector2i = ZOOMS.get(zoom, ZOOMS["normal"])    # Base logique du zoom choisi.
+	var base: Vector2i = ZOOMS.get(zoom, ZOOMS["proche"])    # Base logique du zoom choisi.
 	if _appliquer_taille_image(fenetre, base):               # Met à jour seulement si la valeur change.
 		zoom_change.emit()                                   # Prévient la caméra et l'interface.
 
@@ -119,7 +124,7 @@ func _sur_taille_fenetre_changee() -> void:
 # Applique les réglages à la fenêtre du jeu.
 func appliquer() -> void:
 	var fenetre := get_window()                              # La fenêtre principale du jeu.
-	var base: Vector2i = ZOOMS.get(zoom, ZOOMS["normal"])    # Base logique du zoom choisi.
+	var base: Vector2i = ZOOMS.get(zoom, ZOOMS["proche"])    # Base logique du zoom choisi.
 	if not fenetre.is_node_ready():                          # Si la fenêtre n'est pas encore prête (ex. au démarrage) :
 		_appliquer_taille_image(fenetre, base)               #   met déjà une taille adaptée à la fenêtre actuelle.
 		appliquer.call_deferred()                            #   on reporte le changement de mode après l'ouverture.
@@ -156,7 +161,7 @@ func ajuster_fenetre() -> void:
 	if DisplayServer.get_name() == "headless" or get_window().mode != Window.MODE_WINDOWED:   # Tests, plein écran ou agrandie : rien.
 		return
 	var ecran := DisplayServer.screen_get_usable_rect(get_window().current_screen)   # La place libre de l'écran (sans la barre des tâches).
-	var base: Vector2i = ZOOMS.get(zoom, ZOOMS["normal"])    # Base logique du zoom choisi (et non content_scale_size).
+	var base: Vector2i = ZOOMS.get(zoom, ZOOMS["proche"])    # Base logique du zoom choisi (et non content_scale_size).
 	var taille := taille_fenetre_ideale(base, ecran.size)    # La meilleure taille.
 	if get_window().size == taille:                          # Déjà la bonne : on ne touche à rien.
 		return
@@ -188,11 +193,13 @@ func echelle() -> float:
 	return maxf(1.0, floorf(minf(float(get_window().size.x) / base.x, float(get_window().size.y) / base.y)))
 
 
-# Change le zoom ("proche", "normal" ou "large"), l'applique et l'enregistre.
+# Change le zoom (une clé de ZOOMS), l'applique et l'enregistre.
 func changer_zoom(nouveau: String) -> void:
-	zoom = nouveau
-	appliquer()
-	enregistrer()
+	if not ZOOMS.has(nouveau):                               # (Zoom inconnu : on ne change rien.)
+		return
+	zoom = nouveau                                           # Enregistre le nouveau zoom.
+	appliquer()                                              # Applique la nouvelle taille d'image.
+	enregistrer()                                            # Garde le choix pour la prochaine partie.
 
 
 # Passe en plein écran (vrai) ou en fenêtre (faux), l'applique et l'enregistre.

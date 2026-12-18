@@ -6,7 +6,8 @@ extends TestBase
 func test_zooms() -> void:
 	var ancien := Reglages.zoom                                     # Sauvegarde du zoom courant.
 	var fenetre := arbre().root.size                                # Taille réelle de la fenêtre de test.
-	for z in Reglages.ZOOMS:                                        # Teste chacun des 3 zooms.
+	egal(Reglages.ZOOMS.size(), 6, "Il doit y avoir exactement 6 crans de zoom")   # Vérifie les 6 crans.
+	for z in Reglages.ZOOMS:                                        # Teste chacun des 6 zooms.
 		Reglages.zoom = z                                           # Sélectionne le zoom.
 		Reglages.appliquer()                                        # Applique le réglage.
 		var attendu: Vector2i = Reglages.taille_image(Reglages.ZOOMS[z], fenetre)   # Taille d'image attendue pour cette fenêtre.
@@ -17,7 +18,7 @@ func test_zooms() -> void:
 	Reglages.appliquer()                                            # Réapplique le réglage d'origine.
 
 
-# Vérifie sur 9 écrans courants et les 3 zooms qu'il n'y a aucune bande noire (moins de `facteur` px de reste)
+# Vérifie sur 9 écrans courants et les 6 zooms qu'il n'y a aucune bande noire (moins de `facteur` px de reste)
 # et que la vue garde au moins 94 % de la base (plafonnée à 640 × 360 pour l'interface).
 func test_taille_image_sans_bandes_noires() -> void:
 	var ecrans := [                                                 # Les 9 résolutions d'écran à couvrir.
@@ -26,7 +27,7 @@ func test_taille_image_sans_bandes_noires() -> void:
 		Vector2i(1366, 768), Vector2i(1280, 720), Vector2i(3840, 2160),
 	]
 	for ecran in ecrans:                                            # Pour chaque résolution :
-		for z in Reglages.ZOOMS:                                    #   pour chacun des 3 zooms :
+		for z in Reglages.ZOOMS:                                    #   pour chacun des 6 zooms :
 			var base: Vector2i = Reglages.ZOOMS[z]                  #     base du zoom.
 			var f: int = Reglages.facteur_image(base, ecran)        #     facteur entier choisi.
 			var img: Vector2i = Reglages.taille_image(base, ecran)  #     taille d'image calculée.
@@ -44,8 +45,55 @@ func test_taille_image_sans_bandes_noires() -> void:
 	egal(Reglages.taille_image(Reglages.ZOOMS["large"], Vector2i(1920, 1080)), Vector2i(960, 540), "1920x1080 large")   # Référence 1920x1080 large.
 	egal(Reglages.taille_image(Reglages.ZOOMS["proche"], Vector2i(1366, 768)), Vector2i(455, 256), "1366x768 proche")   # Référence 1366x768 proche.
 	egal(Reglages.taille_image(Reglages.ZOOMS["normal"], Vector2i(1366, 768)), Vector2i(683, 384), "1366x768 normal")   # Référence 1366x768 normal.
-	egal(Reglages.taille_image(Reglages.ZOOMS["large"], Vector2i(1366, 768)), Vector2i(1366, 768), "1366x768 large")   # Référence 1366x768 large (facteur 1).
+	egal(Reglages.taille_image(Reglages.ZOOMS["large"], Vector2i(1366, 768)), Vector2i(683, 384), "1366x768 large")   # Référence 1366x768 large (facteur 2).
+	egal(Reglages.taille_image(Reglages.ZOOMS["tres_large"], Vector2i(1366, 768)), Vector2i(1366, 768), "1366x768 tres_large")   # Référence 1366x768 tres_large (facteur 1).
 	egal(Reglages.taille_image(Reglages.ZOOMS["normal"], Vector2i(1280, 720)), Vector2i(640, 360), "1280x720 normal")   # Référence 1280x720 normal.
+
+
+# Vérifie que les 6 crans du menu sont complets et ont une taille_image différente et strictement croissante.
+func test_six_crans_zoom_croissants() -> void:
+	egal(MenuDepart.ORDRE_ZOOMS.size(), 6, "Le menu doit proposer 6 crans de zoom")   # 6 crans dans le menu.
+	var precedent := Vector2i.ZERO                                  # Taille du cran précédent pour vérifier la croissance.
+	var ecran_ref := Vector2i(3840, 2160)                           # Grand écran de référence où chaque cran a un facteur distinct.
+	for z in MenuDepart.ORDRE_ZOOMS:                                # Parcourt les 6 crans du plus proche au plus large.
+		verifier(Reglages.ZOOMS.has(z), "Le zoom « %s » doit exister dans Reglages.ZOOMS" % z)
+		verifier(MenuDepart.NOMS_ZOOMS.has(z), "Le zoom « %s » doit avoir un nom dans MenuDepart.NOMS_ZOOMS" % z)
+		var img: Vector2i = Reglages.taille_image(Reglages.ZOOMS[z], ecran_ref)   # Taille d'image calculée pour ce cran.
+		verifier(img.x > precedent.x and img.y > precedent.y, "Le cran « %s » (%s) doit être strictement plus grand que %s" % [z, str(img), str(precedent)])
+		precedent = img                                             # Mémorise pour le cran suivant.
+
+
+# Vérifie le zoom par défaut ("proche") et la compatibilité d'un vieux fichier user://reglages.cfg.
+func test_vieux_fichier_zoom_reste_valide() -> void:
+	var script_reglages := load("res://jeu/systemes/reglages.gd")   # Script des réglages pour tester l'état initial.
+	var neuf: Node = script_reglages.new()                          # Instance neuve (sans fichier lu).
+	egal(neuf.zoom, "proche", "Le zoom par défaut d'un nouveau joueur doit être « proche »")
+	neuf.free()                                                     # Nettoie l'instance temporaire.
+	var sauvegarde_existait := FileAccess.file_exists(Reglages.FICHIER)   # Sauve le fichier réel s'il existe.
+	var ancien_contenu := FileAccess.get_file_as_string(Reglages.FICHIER) if sauvegarde_existait else ""
+	var ancien_zoom := Reglages.zoom                                # Sauvegarde du zoom en cours.
+	var fenetre_autoload := Reglages.get_window()                   # Fenêtre écoutée par l'autoload Reglages.
+	for vieux_zoom in ["proche", "normal", "large"]:                # Les 3 anciennes valeurs possibles.
+		var cfg := ConfigFile.new()                                 # Crée un vieux fichier de réglages.
+		cfg.set_value("ecran", "zoom", vieux_zoom)                  # Écrit l'ancienne clé de zoom.
+		cfg.save(Reglages.FICHIER)                                  # Enregistre dans user://reglages.cfg.
+		var relu: Node = script_reglages.new()                      # Nouvelle instance qui va relire le fichier.
+		if fenetre_autoload.size_changed.is_connected(Reglages._sur_taille_fenetre_changee):   # Évite la boucle entre deux instances de Reglages.
+			fenetre_autoload.size_changed.disconnect(Reglages._sur_taille_fenetre_changee)
+		lanceur.add_child(relu)                                     # Déclenche _ready() pour relire user://reglages.cfg.
+		egal(relu.zoom, vieux_zoom, "L'ancien zoom « %s » doit rester valide à la relecture" % vieux_zoom)
+		verifier(Reglages.ZOOMS.has(relu.zoom), "L'ancien zoom « %s » doit exister dans Reglages.ZOOMS" % vieux_zoom)
+		relu.free()                                                 # Nettoie l'instance de test.
+	if not fenetre_autoload.size_changed.is_connected(Reglages._sur_taille_fenetre_changee):   # Reconnecte l'autoload à la fin du test.
+		fenetre_autoload.size_changed.connect(Reglages._sur_taille_fenetre_changee)
+	if sauvegarde_existait:                                         # Restaure le fichier de réglages d'origine.
+		var f := FileAccess.open(Reglages.FICHIER, FileAccess.WRITE)
+		f.store_string(ancien_contenu)
+		f.close()
+	else:
+		DirAccess.remove_absolute(Reglages.FICHIER)                 # Supprime le fichier temporaire s'il n'existait pas.
+	Reglages.zoom = ancien_zoom                                     # Restaure le zoom d'avant le test.
+	Reglages.appliquer()                                            # Réapplique le réglage d'origine.
 
 
 func test_tailles_d_ecran_courantes() -> void:

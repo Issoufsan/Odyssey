@@ -92,7 +92,7 @@ func test_boite_jamais_hors_de_l_ecran() -> void:
 	var avant_taille := Reglages.taille_texte
 	var avant_zoom := Reglages.zoom
 	var boite := _boite()
-	for zoom in ["proche", "normal", "large"]:
+	for zoom in Reglages.ZOOMS:
 		Reglages.zoom = zoom                             # (Sans enregistrer : le fichier du joueur ne change pas.)
 		Reglages.appliquer()
 		for t in Reglages.TAILLES_TEXTE:
