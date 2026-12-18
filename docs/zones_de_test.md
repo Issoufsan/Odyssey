@@ -100,15 +100,15 @@ Dans les bacs à sable, appuie sur `H` pour plier ou déplier l'aide en haut à 
 
 **À faire :**
 
-1. Appuie sur `Tab` pour ouvrir le grand menu sur l'onglet « Sac ».
-2. Appuie encore sur `Tab` pour passer à « Héros », puis « Journal », puis revenir à « Sac ».
+1. Appuie sur `Tab` pour ouvrir le grand menu (sur l'onglet « Héros »), puis appuie encore sur `Tab` pour le fermer.
+2. Rouvre avec `Tab` et appuie sur `Maj+Tab` pour faire défiler les 4 onglets : « Héros », « Système », « Journal », « Carte ».
 3. Clique sur les onglets en haut avec la souris pour vérifier le changement direct.
 4. Dans « Héros », équipe un casque, une armure et une épée pris dans le coffre d'équipement (`F3`), puis retire-les.
-5. Ferme avec `Échap` ou `I` / `C` / `J`, puis teste l'ouverture directe avec `I`, `C` et `J`.
+5. Ferme avec `Échap`, `Tab` ou `I` / `C` / `J`, puis teste l'ouverture directe avec `I`, `C` et `J`.
 
 **Tu dois voir :** Le menu prend tout l'écran avec une bande d'onglets en haut ; l'équipement équipé se voit sur le héros dans le menu ET sur la carte ; le casque cache le chapeau du héros.
 
-**C'est un bug si :** Le casque et le chapeau s'affichent en même temps ; l'équipement ne se voit pas sur la carte ; `Tab` ne fait pas tourner les 3 onglets.
+**C'est un bug si :** Le casque et le chapeau s'affichent en même temps ; l'équipement ne se voit pas sur la carte ; `Tab` n'ouvre/ferme pas le menu ou `Maj+Tab` ne fait pas tourner les 4 onglets.
 
 ## Atelier du créateur
 **Y aller :** `F2` (village d'essai), puis marche en haut à gauche jusqu'à la maison blanche et appuie sur `E` devant la porte.
