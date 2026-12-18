@@ -282,6 +282,25 @@ func test_surpris_si_on_court_pres() -> void:
 	_remettre()
 
 
+# Si « ! » ne peut pas s'afficher (bulle déjà là), le délai de surprise ne doit pas être consommé pour rien.
+func test_surprise_pas_bloquee_si_bulle_deja_la() -> void:
+	_preparer()
+	var z := creer_zone()
+	var p := _pnj(z, "Occupe", Vector2i(5, 5))
+	var heros := ajouter(z, Heros.new(), Vector2i(6, 6), HEROS) as Heros
+	heros.en_mouvement = true                               # Le héros court tout près.
+	heros.vitesse = Heros.VITESSE_COURSE
+	var deja := p.emote("♪", 1.0)                           # Une bulle est déjà affichée sur le PNJ :
+	p.vivre_emotes(0.1)                                     # « ! » ne peut pas s'afficher.
+	deja.free()                                             # La bulle disparaît...
+	p.vivre_emotes(0.1)                                     # ... il doit pouvoir être surpris tout de suite après.
+	var bulles := _bulles(p)
+	egal(bulles.size(), 1, "La surprise ne doit pas être bloquée si « ! » n'a pas pu s'afficher")
+	if bulles.size() == 1:
+		egal(bulles[0].symbole, "!", "La surprise affichée ensuite doit être « ! »")
+	_remettre()
+
+
 # La quête de démonstration : Aldren (« ! » doré) → Léna (« ! » gris puis doré) → l'épouvantail → Léna (« ? » doré) → cœur.
 func test_quete_demo_marqueurs() -> void:
 	_preparer()

@@ -228,8 +228,8 @@ func vivre_emotes(delta: float) -> void:
 		var distance := Vector2(heros.case - case).length()   # À combien de cases est le héros ?
 		# 1. SURPRISE : le héros passe en courant tout près (« ! », et il se tourne vers lui, comme dans Pokémon).
 		if surpris_si_on_court and _avant_surprise <= 0.0 and heros_court(heros) and distance <= DISTANCE_SURPRISE:
-			_avant_surprise = PAUSE_SURPRISE                  # (Pas deux fois de suite.)
 			if Emotes.bulles_a_l_ecran(self) < Emotes.MAX_A_L_ECRAN and emote("!", 0.9) != null:
+				_avant_surprise = PAUSE_SURPRISE              # (Pas deux fois de suite, seulement si la bulle s'affiche.)
 				_se_tourner_vers(heros)                       # Il regarde qui l'a surpris.
 				return
 		# 2. APPROCHE : le héros vient d'entrer dans son rayon (Willem s'inquiète quand on approche de la barrière).
