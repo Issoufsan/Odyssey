@@ -1,5 +1,10 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **18/12 midi (Gemini à plein, demande d'Issouf : « non-stop »)** : fait et enregistré : pont #36, retours aux nouvelles sorties, bas de Valcreux rempli, boutique de Tessa (échoppe), comptoir raccordé, menu Héros sans saut, sauvegarde (F8, autel), 4 bugs du combat ; chasse Intérieur, Grand menu, Sauvegarde, Combat faites (`rapports_gemini/`). Plan des bacs à sable dans `docs/BACS_A_SABLE.md` (Plan du 18/12 : boutique faite ; reste émotes, autel, tout fondre dans F2, retirer F3-F10 : demander l'accord avant d'effacer). Drive : chapitre 1 ajouté à la fin (modifié le 18/12 10:25 UTC).
+  **Publier le site des choix (18/12)** : il dépasse 512 fichiers → `python outils/preparer_choix_pub.py` puis publier `outils/choix_pub/` en mode « replace » (publié 18/12 12 h, version 1797591181-0729).
+  **File des maquettes du ch1** : `docs/FILE_MAQUETTES_CH1.txt` (46 pages) lancée par `sh outils/file_maquettes.sh 2` (journal `outils/file_maquettes_journal.txt`) ; chaque page finie → `python outils/brancher_maquette.py choix_<id>_1812`, puis `fabriquer_choix.py`, une photo, publier le site des choix par lots. Si le script s'arrête : le relancer, il saute les pages déjà lancées.
+  **Questions en attente pour Issouf** : casque et armure visibles sur le héros ? `acces.py version 0.2` maintenant ou à la fin de la pause des testeurs ?
+
 - **18/12 11 h 15 (/demarrer fait, mode 🔋 Éco)** : Gemini PRINCIPAL 73 % (remise 21/12 vers 16 h). Drive inchangé (09/12), aucun rapport. **v0.1 validée, on passe en v0.2** (Issouf) : d'abord 1 ranger les bacs à sable, 2 chasse aux bugs, 3 plein écran Linux (#64), puis 4 Agrandir Valcreux dans l'ordre du plan (pont #36, sorties, puis la forêt à l'ouest par le chemin du maître, encore à faire). 7 choix et 2 demandes rangés (DECISIONS du 18/12), réponses et publication Choix + Odyssey par Haiku. `acces.py version 0.2` PAS lancé (testeurs en pause : à confirmer avec Issouf).
   **Ensuite** : étape 1 « Ranger les bacs à sable » (Gemini), d'après les choix d'Issouf : un seul bac principal F2.
 
