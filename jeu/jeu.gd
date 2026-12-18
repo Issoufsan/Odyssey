@@ -214,6 +214,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			aller(VillageEssai.CHEMIN, VillageEssai.DEPART, VillageEssai.DEPART_REGARD)   # (Le village d'essai.)
 		KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10:   # F3 à F10 : un bac à sable directement.
 			_fermer_ecrans()                                  # (Tout se ferme.)
+			Sauvegarde.emplacement_actif = 0                  # Pas une partie en cours (pas de sauvegarde auto).
 			var bac: Array = RACCOURCIS_BACS[event.keycode]   # [la carte, la case d'arrivée]
 			aller(bac[0], bac[1], Vector2i.RIGHT)             # (On y va, en regardant vers la droite.)
 		KEY_F12:                                              # F12 : +2 heures.

@@ -104,11 +104,11 @@ func prier() -> void:
 	Sons.jouer_effet("potion")                                   # (un son doux de soin)
 	if monde == null or monde.heros == null:                     # (Pas de monde : tests simples.)
 		return
-	Sauvegarde.noter_autel(zone.scene_file_path if zone else "", monde.heros.case, monde.heros.regard)   # Le point de retour.
 	if Sauvegarde.emplacement_actif > 0:                         # Une partie en cours : sauvegardée tout de suite.
-		var ok := Sauvegarde.sauver(Sauvegarde.emplacement_actif, "autel")
+		Sauvegarde.noter_autel(zone.scene_file_path if zone else "", monde.heros.case, monde.heros.regard)   # Le point de retour.
+		var ok := Sauvegarde.sauver(Sauvegarde.emplacement_actif, "autel")   # On sauvegarde avec la raison « autel ».
 		monde.dialogue.ouvrir(["Tu t'agenouilles devant la statue. Une lumière douce t'enveloppe : tes forces reviennent.", "Partie sauvegardée." if ok else "La sauvegarde n'a pas pu se faire."])
-	else:                                                        # Pas encore de partie : on choisit l'emplacement.
+	else:                                                        # Pas encore de partie : on choisit l'emplacement (l'autel sera noté seulement si on sauvegarde).
 		monde.dialogue.ouvrir(["Tu t'agenouilles devant la statue. Une lumière douce t'enveloppe : tes forces reviennent."])
 		monde.dialogue.fini.connect(func(): MenuDepart.ouvrir_pause(monde, "sauvegarder"), CONNECT_ONE_SHOT)   # (après le texte)
 

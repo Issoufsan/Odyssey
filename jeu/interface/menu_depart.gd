@@ -607,7 +607,13 @@ func _executer(action: String) -> void:
 
 # Sauvegarde dans l'emplacement n, puis revient à la page principale avec un message (ou se ferme, depuis un autel).
 func _sauver(n: int) -> void:
-	var ok := Sauvegarde.sauver(n)                      # On sauvegarde...
+	var monde := get_tree().get_first_node_in_group("monde") as Monde   # Le monde (pour noter l'autel si besoin).
+	var ancien_autel := Sauvegarde.dernier_autel.duplicate(true)       # (au cas où la sauvegarde échoue)
+	if fermer_apres_sauvegarde and monde and monde.heros:               # Depuis un autel : on note le point de retour avant de sauver.
+		Sauvegarde.noter_autel(monde.zone.scene_file_path if monde.zone else "", monde.heros.case, monde.heros.regard)
+	var ok := Sauvegarde.sauver(n, "autel" if fermer_apres_sauvegarde else "manuelle")   # On sauvegarde (raison « autel » si depuis un autel)...
+	if not ok and fermer_apres_sauvegarde:                             # (sauvegarde ratée : on ne garde pas l'autel)
+		Sauvegarde.dernier_autel = ancien_autel
 	if ok and fermer_apres_sauvegarde:                  # (depuis un autel : c'est fini)
 		fermer()
 		return

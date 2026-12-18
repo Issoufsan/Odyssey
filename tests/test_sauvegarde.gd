@@ -424,3 +424,50 @@ func test_menu_pause() -> void:
 	verifier(not arbre().paused, "Le jeu reste en pause au menu principal")
 	jeu.free()
 	_remettre()
+
+
+# RACCOURCI BAC À SABLE (F3..F10) pendant une partie : remet emplacement_actif à 0 (pas de sauvegarde auto).
+func test_raccourci_bac_efface_partie_active() -> void:
+	_preparer()                                                         # Dossier de test vide, état noté.
+	var jeu: Node = await _jeu()                                        # Le jeu, dans le bac à sable.
+	Sauvegarde.emplacement_actif = 1                                    # Une vraie partie est censée être en cours.
+	_touche(KEY_F3)                                                     # F3 : on saute dans un autre bac à sable.
+	await _attendre(func(): return _carte(jeu) == "res://jeu/essai/bac_a_sable.tscn" and not jeu.monde.en_voyage)
+	egal(Sauvegarde.emplacement_actif, 0, "F3..F10 pendant une partie ne remet pas emplacement_actif à 0")
+	verifier(not FileAccess.file_exists(Sauvegarde.chemin(1, true)), "F3..F10 écrit la sauvegarde automatique de la partie en cours")
+	jeu.free()                                                          # On nettoie le jeu.
+	_remettre()                                                         # On remet l'état d'avant.
+
+
+# AUTEL SANS PARTIE : annuler avec Échap ne note pas l'autel ; sauvegarder sauve avec la raison « autel » et le note.
+func test_autel_sans_partie_raison_et_annulation() -> void:
+	_preparer()                                                         # Dossier de test vide, état noté.
+	var jeu: Node = await _jeu()                                        # Le jeu, sans partie en cours.
+	var monde: Monde = jeu.monde                                        # Le monde du jeu.
+	monde.voyager(DONJON, Vector2i(-1, -1), Vector2i.UP)                # On va dans le donjon d'essai.
+	await _attendre(func(): return _carte(jeu) == DONJON and not monde.en_voyage)
+	var autel: Autel = monde.zone.autel                                 # L'autel du donjon.
+	_placer(monde, autel.case_ancrage() + Vector2i.DOWN, Vector2i.UP)   # Le héros devant l'autel.
+	Sauvegarde.emplacement_actif = 0                                    # Aucune partie en cours.
+	Sauvegarde.dernier_autel = {}                                       # Aucun autel retenu.
+	autel.prier()                                                       # Le héros prie à l'autel...
+	monde.dialogue.fermer()                                             # ... le texte se ferme : le menu Sauvegarder s'ouvre.
+	var ok: bool = await _attendre(func(): return not arbre().get_nodes_in_group("menu_pause").is_empty())
+	verifier(ok, "Prier sans partie n'ouvre pas le menu Sauvegarder")
+	_touche(KEY_ESCAPE)                                                 # On annule avec Échap.
+	ok = await _attendre(func(): return arbre().get_nodes_in_group("menu_pause").is_empty())
+	verifier(ok, "Échap ne ferme pas le menu Sauvegarder de l'autel")
+	verifier(Sauvegarde.dernier_autel.is_empty(), "Annuler à l'autel avec Échap note quand même l'autel")
+	autel.prier()                                                       # On prie à nouveau...
+	monde.dialogue.fermer()                                             # ... le menu Sauvegarder s'ouvre.
+	ok = await _attendre(func(): return not arbre().get_nodes_in_group("menu_pause").is_empty())
+	verifier(ok, "Prier sans partie n'ouvre pas le menu Sauvegarder (2)")
+	if ok:                                                              # Si le menu est bien ouvert :
+		var pause: MenuDepart = arbre().get_nodes_in_group("menu_pause")[0]
+		pause.activer(_numero(pause, "sauver:2"))                       # On choisit l'emplacement 2.
+		await arbre().process_frame                                     # On laisse une image pour fermer le menu.
+	egal(str(Sauvegarde.lire(Sauvegarde.chemin(2)).get("raison", "")), "autel", "Prier sans partie ne sauvegarde pas avec la raison autel")
+	egal(Sauvegarde.point_de_retour()["zone"], DONJON, "Après sauvegarde à l'autel sans partie, le point de retour n'est pas l'autel")
+	egal(Sauvegarde.point_de_retour()["case"], autel.case_ancrage() + Vector2i.DOWN, "Après sauvegarde à l'autel sans partie, la case de retour n'est pas devant l'autel")
+	jeu.free()                                                          # On nettoie le jeu.
+	_remettre()                                                         # On remet l'état d'avant.
