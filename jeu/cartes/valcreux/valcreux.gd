@@ -27,6 +27,9 @@ var pris := {}                              # Les cases déjà utilisées (chemi
 var cases_eau: Array[Vector2i] = []         # Les cases d'eau (bloquées, sauf sous le pont).
 var cases_chemin := {}                      # Les cases de chemin (case -> masque des coins) (on n'y met pas de décor qui bloque).
 var cases_pont := {}                        # Les cases d'eau où l'on marche (sur un pont).
+var caisses: Array[ObjetMobile] = []        # Les caisses à pousser de l'énigme (pour les tests).
+var portables: Array[ObjetMobile] = []      # Les objets portables posés dans le village (pour les tests).
+var coffre_enigme: Rangement                # Le petit coffre caché derrière les caisses de l'énigme.
 
 
 func _init() -> void:
@@ -51,6 +54,7 @@ func _ready() -> void:
 	_foret()
 	_village_vivant()                                         # Plus de vie : foin, bois, outils, linge, pots de fleurs.
 	_remplir_quartiers()                                      # Haies, clôtures, jardins, bosquets et recoins habités.
+	_enigme_et_objets_mobiles()                               # Mini-énigme (caisses + coffre) et objets portables du village.
 	_herbe_et_fleurs()
 	_sorties()
 	_panneaux()                                               # Les panneaux (leur texte est calculé d'après les sorties).
@@ -553,6 +557,32 @@ func _remplir_quartiers() -> void:
 	_poser_parterre(Rect2i(67, 57, 5, 3), ["fleurs_roses", "fleurs_jaunes", "herbe_haute"])   # Grand parterre fleuri au sud-est.
 	_poser_touffe_herbe_haute(Vector2i(74, 52))               # Touffe dense d'herbes hautes à l'est.
 	_poser_touffe_herbe_haute(Vector2i(76, 58))               # Touffe dense d'herbes hautes au sud-est.
+
+
+# Pose la mini-énigme (caisses à pousser cachant un petit coffre) et les objets portables du village.
+func _enigme_et_objets_mobiles() -> void:
+	# (a) Mini-énigme derrière la boulangerie : un petit coffre coincé entre la haie (y=5) et un arbre (20,6), caché par des caisses.
+	var case_coffre := Vector2i(21, 6)                        # La case du coffre, contre la haie nord et le jeune arbre.
+	coffre_enigme = Rangement.poser_coffre(self, case_coffre, "coffre_valcreux_boulangerie", [["pieces", 15], ["potion_soin", 1]], "Petit coffre")   # Pose le coffre avec sa récompense.
+	pris[case_coffre] = true                                  # Réserve la case du coffre pour ne rien poser dessus ensuite.
+	for c in [Vector2i(21, 7), Vector2i(22, 6), Vector2i(23, 6)]:   # Les 3 caisses qui ferment le recoin devant le coffre.
+		var caisse := ObjetMobile.poser_mobile(self, "caisse", c, "caisse", "Caisse")   # Pose une caisse poussable comme dans le bac à sable.
+		if caisse:                                            # Si la caisse a bien été posée sur une case libre :
+			caisses.append(caisse)                            #   on la garde dans la liste pour les tests.
+			pris[c] = true                                    #   et on réserve sa case.
+	for c in [Vector2i(20, 7), Vector2i(22, 7), Vector2i(23, 7), Vector2i(24, 6)]:   # Cases de manœuvre autour des caisses :
+		pris[c] = true                                        #   gardées libres (pas de caillou ni de buisson) pour pouvoir pousser.
+	# (b) Trois objets portables posés naturellement dans le village (comme dans le bac à sable).
+	var specs_portables := [                                  # Liste : [type décor, case, nom affiché, variante].
+		["seau", Vector2i(28, 24), "Seau", 0],                # Un seau sur la place, près du puits.
+		["sac", Vector2i(24, 17), "Sac de farine", 0],        # Un sac devant la boulangerie, près de la pile de sacs.
+		["tonneau", Vector2i(43, 35), "Petit tonneau", 0],    # Un petit tonneau derrière la forge, au bord de la ruelle.
+	]
+	for spec in specs_portables:                              # Pour chaque objet portable à placer :
+		var obj := ObjetMobile.poser_mobile(self, spec[0], spec[1], "portable", spec[2], spec[3])   # Pose l'objet portable comme dans le bac à sable.
+		if obj:                                               # Si la pose a réussi (case libre) :
+			portables.append(obj)                             #   on le garde dans la liste pour les tests.
+			pris[spec[1]] = true                              #   et on réserve sa case.
 
 
 # Forêt dense sur les bords (sauf aux sorties). On ne peut pas y entrer : les cases sont bloquées.

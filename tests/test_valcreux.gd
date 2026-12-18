@@ -207,3 +207,30 @@ func test_retours_vers_valcreux_pres_des_sorties() -> void:
 		verifier(dist >= 1 and dist <= 2, "%s : arrivée %s à %d cases de %s (attendu 1 ou 2)" % [chemin.get_file(), arrivee, dist, nom_sortie])   # Vérifie la proximité (1 ou 2 cases).
 		voisine.free()                                        # Libère la carte voisine.
 	val.free()                                                # Libère Valcreux.
+
+
+# L'énigme derrière la boulangerie : les caisses existent, se poussent, et débloquent l'accès au coffre.
+func test_enigme_caisses_et_objets_portables() -> void:
+	var z := _carte()                                         # Charge le village de Valcreux.
+	verifier(z.caisses.size() == 3, "Valcreux doit avoir 3 caisses de l'énigme (trouvé %d)" % z.caisses.size())   # Vérifie les 3 caisses.
+	verifier(z.coffre_enigme != null, "Le coffre de l'énigme doit exister")   # Vérifie la présence du coffre.
+	verifier(z.portables.size() == 3, "Valcreux doit avoir 3 objets portables (trouvé %d)" % z.portables.size())   # Vérifie les 3 portables.
+	for obj in z.portables:                                   # Pour chaque objet portable :
+		verifier(obj.portable(), "L'objet %s doit être portable" % obj.nom_objet)   # Vérifie qu'il est bien portable.
+	var case_coffre: Vector2i = z.coffre_enigme.case_ancrage()   # Case du coffre caché.
+	var avant := _atteignables(z, DEPART)                     # Cases atteignables depuis le départ avant de pousser.
+	var touche_avant := false                                 # Vrai si une case voisine du coffre est déjà atteignable.
+	for d in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:   # Les 4 côtés du coffre :
+		if avant.has(case_coffre + d):                        #   si un côté est atteignable,
+			touche_avant = true                               #   le coffre n'est pas caché.
+	verifier(not touche_avant, "Le coffre en %s doit être bloqué avant de pousser les caisses" % case_coffre)   # Vérifie le blocage initial.
+	var caisse_devant: ObjetMobile = z.caisses[0]             # La caisse située juste devant le coffre en (21, 7).
+	verifier(caisse_devant.poussable(), "La caisse devant le coffre doit être poussable")   # Vérifie qu'elle est poussable.
+	verifier(caisse_devant.glisser(Vector2i.LEFT), "La caisse devant le coffre doit pouvoir être poussée à gauche")   # Pousse la caisse.
+	var apres := _atteignables(z, DEPART)                     # Cases atteignables après avoir poussé la caisse.
+	var touche_apres := false                                 # Vrai si une case voisine du coffre est désormais atteignable.
+	for d in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:   # Les 4 côtés du coffre :
+		if apres.has(case_coffre + d):                        #   si un côté est atteignable,
+			touche_apres = true                               #   on peut ouvrir le coffre.
+	verifier(touche_apres, "Le coffre en %s doit être atteignable une fois la caisse poussée" % case_coffre)   # Vérifie l'accès débloqué.
+	z.free()                                                  # Libère la carte de test.
