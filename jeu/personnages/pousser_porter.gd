@@ -86,7 +86,9 @@ func avancer(delta: float) -> void:
 	if geste == "soulever" and t >= 0.5:                         # À mi-chemin de la montée : l'objet passe DEVANT le héros
 		porte.z_index = 0                                        #   (il était peut-être derrière lui, s'il regardait en haut),
 		heros.apparence.changer_pose("porter")                   #   et les bras passent au-dessus de la tête.
-	if geste == "poser" and t >= 0.5:                            # À mi-chemin de la descente : les bras redescendent devant lui.
+	if geste == "poser" and t >= 0.5:                            # À mi-chemin de la descente : les bras redescendent devant lui,
+		if heros.regard == Vector2i.UP:                          #   et s'il regarde en haut, l'objet passe derrière lui.
+			porte.z_index = -1
 		heros.apparence.changer_pose("pousser")
 	if t >= 1.0:                                                 # Le geste est fini :
 		if geste == "poser":
@@ -259,6 +261,8 @@ func tirer(direction: Vector2i, delta: float) -> bool:
 	var derriere: Vector2i = heros.case + direction              # La case où le héros recule :
 	if not heros.zone.est_libre(derriere, heros) or heros.zone.sortie_a(derriere) != null:   # prise (ou une sortie) :
 		return true                                              #   il tient la caisse, sans bouger.
+	if not ObjetMobile.case_libre_pour_objet(heros.zone, heros.case, heros):   # La case quittée refuse l'objet (ex : berge de mare) :
+		return true                                              #   il tient la caisse, sans bouger.
 	heros.vitesse = ObjetMobile.VITESSE_GLISSE                   # Il recule au pas de la caisse...
 	if not heros.tenter_pas(direction):
 		return true
@@ -356,7 +360,7 @@ func commencer_soulever(objet: ObjetMobile) -> void:
 	geste = "soulever"                                           # Le geste commence :
 	temps_geste = 0.0
 	_geste_depart = depart                                       #   du sol...
-	_geste_arrivee = Vector2(-Decor.CASE / 2.0, HAUT_PORTE)      #   ... jusqu'au-dessus de sa tête.
+	_geste_arrivee = Vector2(-Decor.CASE / 2.0 + heros.regard.x * 2.0, HAUT_PORTE)   #   ... jusqu'au-dessus de sa tête (décalé de profil comme place_portee).
 	heros.apparence.changer_pose("pousser")                      # D'abord les bras tendus pour le saisir (ils montent à mi-geste).
 	heros.apparence.arreter(heros.regard)                        # (debout pendant le geste)
 	heros._dernier_etat = []                                     # (l'étiquette change : « Poser »)
@@ -372,8 +376,6 @@ func commencer_pose() -> void:
 	temps_geste = 0.0
 	_geste_depart = porte.position                               #   d'au-dessus de sa tête...
 	_geste_arrivee = Vector2(heros.regard * Decor.CASE) + Vector2(-Decor.CASE / 2.0, Decor.CASE / 2.0)   # ... au sol, devant.
-	if heros.regard == Vector2i.UP:                              # Posé derrière lui (il regarde en haut) : l'objet passe derrière.
-		porte.z_index = -1
 
 
 # Fin du geste « poser » : l'objet revient dans la carte, sur sa case.

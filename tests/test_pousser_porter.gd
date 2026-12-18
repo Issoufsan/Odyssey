@@ -764,3 +764,65 @@ func _trous_a_la_hanche(a: Apparence) -> int:
 		if not images.any(func(i: Image): return p.x < i.get_width() and i.get_pixelv(p).a > 0.1):
 			trous += 1
 	return trous
+
+
+# Rapport du 18/12 (point 1) : si le héros est sur une berge de mare (1 coin d'eau : marchable pour lui,
+# mais refusée aux caisses par case_libre_pour_objet), tirer ne doit pas le faire reculer seul.
+func test_tirer_depuis_berge_de_mare() -> void:
+	var zone := creer_zone(12, 8)
+	var eau := TileMapLayer.new()                                 # Calque « Eau » simulé avec une tuile sur la case du héros.
+	eau.name = "Eau"
+	var ts := TileSet.new()
+	ts.tile_size = Vector2i(32, 32)
+	var src := TileSetAtlasSource.new()
+	src.texture = ImageTexture.create_from_image(Image.create(32, 32, false, Image.FORMAT_RGBA8))
+	src.texture_region_size = Vector2i(32, 32)
+	src.create_tile(Vector2i.ZERO)
+	ts.add_source(src)
+	eau.tile_set = ts
+	zone.add_child(eau)
+	eau.set_cell(Vector2i(3, 3), 0, Vector2i.ZERO)                # La case (3, 3) est une berge de mare.
+	var h := _heros(zone, Vector2i(3, 3), Vector2i.RIGHT)
+	var caisse := ObjetMobile.poser_mobile(zone, "caisse", Vector2i(4, 3), "caisse")
+	_appuyer_action(h, "agripper")                                # Le héros agrippe la caisse.
+	Input.action_press("gauche")                                  # Il essaie de tirer vers la gauche.
+	_attendre(h, PousserPorter.DELAI_POUSSEE + 0.5, [caisse])
+	Input.action_release("gauche")
+	_attendre(h, 0.2, [caisse])
+	egal(h.case, Vector2i(3, 3), "Sur une berge de mare, le héros ne doit pas reculer seul")
+	egal(caisse.case_objet(), Vector2i(4, 3), "Sur une berge de mare, la caisse ne bouge pas")
+	verifier(h.pousser_porter.est_agrippe(), "Le héros garde la caisse agrippée")
+	_relacher_touches()
+
+
+# Rapport du 18/12 (point 2) : en posant vers le haut, l'objet ne passe derrière le héros (z_index = -1)
+# qu'à mi-geste (t >= 0.5), pas dès le début (t = 0) quand il est encore au-dessus de la tête.
+func test_poser_vers_le_haut_ordre_affichage() -> void:
+	var zone := creer_zone(12, 8)
+	var h := _heros(zone, Vector2i(3, 4), Vector2i.UP)
+	var seau := ObjetMobile.poser_mobile(zone, "seau", Vector2i(3, 3), "portable", "Seau")
+	verifier(h.interagir(), "Soulève le seau vers le haut")
+	_attendre(h, PousserPorter.DUREE_GESTE + 0.05)                # Le seau est au-dessus de la tête.
+	verifier(h.interagir(), "Commence à poser le seau vers le haut")
+	_attendre(h, PousserPorter.DUREE_GESTE * 0.25)                # Avant la mi-geste (t < 0.5) :
+	egal(seau.z_index, 0, "En début de pose vers le haut (t < 0.5), l'objet reste au premier plan")
+	_attendre(h, PousserPorter.DUREE_GESTE * 0.35)                # Après la mi-geste (t >= 0.5) :
+	egal(seau.z_index, -1, "À mi-geste de pose vers le haut (t >= 0.5), l'objet passe derrière le héros")
+	_attendre(h, PousserPorter.DUREE_GESTE)
+
+
+# Rapport du 18/12 (point 3) : en soulevant de profil (gauche/droite), l'objet arrive directement
+# à sa place de portage (sans saut de 2 px à l'image suivant la fin du geste).
+func test_soulever_lateral_sans_saut_2px() -> void:
+	var zone := creer_zone(12, 8)
+	var h := _heros(zone, Vector2i(3, 3), Vector2i.RIGHT)
+	var seau := ObjetMobile.poser_mobile(zone, "seau", Vector2i(4, 3), "portable", "Seau")
+	verifier(h.interagir(), "Soulève le seau de profil à droite")
+	var pos_fin_geste := seau.position
+	while h.pousser_porter.geste != "":                           # Avance jusqu'à l'image exacte de fin du geste.
+		h._process(IMAGE)
+		pos_fin_geste = seau.position
+	h._process(IMAGE)                                             # Image suivante (place_portee).
+	var pos_apres := seau.position
+	egal(pos_fin_geste, Vector2(-16 + 2, PousserPorter.HAUT_PORTE), "En fin de soulèvement à droite, l'objet arrive à x = -14")
+	egal(pos_fin_geste, pos_apres, "Aucun saut de 2 px entre la fin du soulèvement et place_portee()")
