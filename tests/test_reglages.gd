@@ -66,3 +66,11 @@ func test_volume_ne_boucle_pas() -> void:
 	menu.free()                                                    # (rangé)
 	for nom_bus in sauve:                                          # On rend les volumes d'avant.
 		Reglages.changer_volume(nom_bus, sauve[nom_bus])
+
+
+# Ticket #64 : si le plein écran simple échoue (ex. sous Ubuntu), on essaie l'exclusif puis la fenêtre sans bordure.
+func test_mode_plein_ecran_suivant() -> void:
+	egal(Reglages.mode_plein_ecran_suivant(Window.MODE_FULLSCREEN, Window.MODE_FULLSCREEN), Window.MODE_FULLSCREEN, "Plein écran accepté : on le garde")
+	egal(Reglages.mode_plein_ecran_suivant(Window.MODE_EXCLUSIVE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN), Window.MODE_EXCLUSIVE_FULLSCREEN, "Plein écran exclusif accepté : on le garde")
+	egal(Reglages.mode_plein_ecran_suivant(Window.MODE_FULLSCREEN, Window.MODE_WINDOWED), Window.MODE_EXCLUSIVE_FULLSCREEN, "Plein écran refusé : on tente le mode exclusif")
+	egal(Reglages.mode_plein_ecran_suivant(Window.MODE_EXCLUSIVE_FULLSCREEN, Window.MODE_WINDOWED), Window.MODE_WINDOWED, "Mode exclusif refusé : dernier recours en fenêtre sans bordure")

@@ -62,11 +62,40 @@ func _ready() -> void:
 	appliquer()
 
 
+# Choisit le mode suivant si le plein écran demandé n'a pas été accepté par le système.
+# Retourne MODE_EXCLUSIVE_FULLSCREEN après MODE_FULLSCREEN, puis MODE_WINDOWED (sans bordure) en dernier recours.
+static func mode_plein_ecran_suivant(mode_tente: Window.Mode, mode_obtenu: Window.Mode) -> Window.Mode:
+	if mode_obtenu == Window.MODE_FULLSCREEN or mode_obtenu == Window.MODE_EXCLUSIVE_FULLSCREEN:
+		return mode_obtenu                                   # Déjà en plein écran : rien d'autre à tenter.
+	if mode_tente == Window.MODE_FULLSCREEN:                 # Si le plein écran simple a échoué :
+		return Window.MODE_EXCLUSIVE_FULLSCREEN              #   on tente le plein écran exclusif.
+	return Window.MODE_WINDOWED                              # Sinon, dernier recours : fenêtre sans bordure.
+
+
 # Applique les réglages à la fenêtre du jeu.
 func appliquer() -> void:
-	get_window().content_scale_size = ZOOMS.get(zoom, ZOOMS["normal"])   # Taille de l'image du jeu.
-	get_window().mode = Window.MODE_FULLSCREEN if plein_ecran else Window.MODE_WINDOWED
-	ajuster_fenetre()                                        # Fenêtre : la plus grande taille nette qui tient dans l'écran.
+	var fenetre := get_window()                              # La fenêtre principale du jeu.
+	fenetre.content_scale_size = ZOOMS.get(zoom, ZOOMS["normal"])   # Taille de l'image du jeu.
+	if not fenetre.is_node_ready():                          # Si la fenêtre n'est pas encore prête (ex. au démarrage) :
+		appliquer.call_deferred()                            #   on reporte le changement de mode après l'ouverture.
+		zoom_change.emit()                                   #   On prévient déjà pour la taille d'image.
+		return                                               #   On attend l'appel différé.
+	var mode_demande := Window.MODE_FULLSCREEN if plein_ecran else Window.MODE_WINDOWED   # Mode souhaité.
+	fenetre.borderless = false                               # On enlève le mode sans bordure avant d'appliquer.
+	fenetre.mode = mode_demande                              # On demande le mode choisi.
+	if plein_ecran:                                          # En plein écran, on vérifie que le système a suivi.
+		var suivant := mode_plein_ecran_suivant(mode_demande, fenetre.mode)   # Mode de secours si refusé.
+		if suivant == Window.MODE_EXCLUSIVE_FULLSCREEN:      # Premier secours : plein écran exclusif.
+			fenetre.mode = Window.MODE_EXCLUSIVE_FULLSCREEN  #   On essaie le mode exclusif.
+			suivant = mode_plein_ecran_suivant(Window.MODE_EXCLUSIVE_FULLSCREEN, fenetre.mode)   # Vérifie encore.
+		if suivant == Window.MODE_WINDOWED:                  # Dernier recours : fenêtre sans bordure.
+			fenetre.mode = Window.MODE_WINDOWED              #   On reste en mode fenêtre,
+			fenetre.borderless = true                        #   sans barre de titre ni bordures,
+			fenetre.position = Vector2i.ZERO                 #   placée en haut à gauche (0, 0),
+			fenetre.size = DisplayServer.screen_get_size(fenetre.current_screen)   #   étendue à tout l'écran.
+	else:                                                    # En mode fenêtré :
+		ajuster_fenetre()                                    #   la plus grande taille nette qui tient dans l'écran.
+	print("Écran : serveur=%s, demandé=%s, obtenu=%s, sans_bordure=%s" % [DisplayServer.get_name(), mode_demande, fenetre.mode, fenetre.borderless])   # Trace pour le débogage.
 	zoom_change.emit()                                       # On prévient ceux que ça intéresse.
 
 
