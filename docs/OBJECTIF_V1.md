@@ -156,59 +156,58 @@
 1. ⬜ **Ranger les bacs à sable** : Gemini fait une page avec chaque bac à sable (nom, état, tests qui s'en servent, proposition : garder, renommer, mettre en pause, retirer) ; Issouf choisit un par un ; puis on applique (noms clairs partout : panneaux, terminal, liste).
     - **Priorité haute** : demandé par Issouf avant la chasse aux bugs (17/12). [Jeu] [v0.2] [ajoutée 17/12]
 
-2. ⬜ **Chasse aux bugs de la v0.1** : Gemini fouille une zone à la fois (Valcreux, horaires, dialogues, intérieurs, grand menu, sauvegarde), puis corrige ; Claude vérifie. Crédits des images à compléter.
-    - **Priorité haute** : le dernier contrôle avant de valider la version. [Jeu] [v0.2] [ajoutée 17/12]
 
-3. ⬜ **Plein écran sous Linux (#64)** : sur Ubuntu, le jeu ne passe pas en plein écran (Échap > Réglages > Écran).
+2. ⬜ **Plein écran sous Linux (#64)** : sur Ubuntu, le jeu ne passe pas en plein écran (Échap > Réglages > Écran).
     - **Priorité haute** : bug à régler avant de valider la v0.1 ; Issouf essaie sur son Ubuntu. [Jeu] [v0.2] [ajoutée 17/12]
 
-4. ⬜ **Agrandir Valcreux** (plan A, choisi le 15/12) : 84 cases sur 64, rues larges ; sortie vers la forêt du début, à gauche de la maison du maître (autre carte) ; pont du village décalé d'un pixel vers le haut (#36). **Puis** (Issouf, 16/12) : mettre dans le village toutes les fonctions déjà testées (pousser et porter…), et polir le village avant de continuer. Il servira d'exemple aux prochains villages, surtout aux grandes villes en deux ou trois cartes (quartier nord, quartier sud).
+3. ⬜ **Agrandir Valcreux** (plan A, choisi le 15/12) : 84 cases sur 64, rues larges ; sortie vers la forêt du début, à gauche de la maison du maître (autre carte) ; pont du village décalé d'un pixel vers le haut (#36). **Puis** (Issouf, 16/12) : mettre dans le village toutes les fonctions déjà testées (pousser et porter…), et polir le village avant de continuer. Il servira d'exemple aux prochains villages, surtout aux grandes villes en deux ou trois cartes (quartier nord, quartier sud).
     - **Priorité haute** : ton choix est fait, et le reste du prologue se place dans ce village. [Jeu] [v0.2] [ajoutée 15/12]
 
-5. ⬜ **Compagnons : les laisser et les retrouver** : « Attends-moi à… » (un village déjà découvert) et « Rentre » (son lieu à lui) à tester au bac à sable ; le rendez-vous « on se retrouve là-bas » ; permanents et invités ; points automatiques réglables ; chef d'équipe (voir DECISIONS du 16/12 et du 17/12).
+4. ⬜ **Compagnons : les laisser et les retrouver** : « Attends-moi à… » (un village déjà découvert) et « Rentre » (son lieu à lui) à tester au bac à sable ; le rendez-vous « on se retrouve là-bas » ; permanents et invités ; points automatiques réglables ; chef d'équipe (voir DECISIONS du 16/12 et du 17/12).
     - **Priorité haute** : la suite directe du combat à trois ; les nouvelles fenêtres passent d'abord par une maquette. [Jeu] [v0.2] [accord 17/12] [ajoutée 17/12]
 
-6. ⬜ **Combat stratégique, la suite** : combos d'éléments (Eau puis Foudre...), attaque à deux selon le lien avec Lysa, un rôle pour chaque personnage. Une idée à la fois, au bac à sable.
+5. ⬜ **Combat stratégique, la suite** : combos d'éléments (Eau puis Foudre...), attaque à deux selon le lien avec Lysa, un rôle pour chaque personnage. Une idée à la fois, au bac à sable.
     - **Priorité moyenne** : tu aimes ces idées, mais elles ont besoin du combat à deux. [Jeu] [ajoutée 15/12] [v0.2]
 
-7. ⬜ **Mini-jeu avec « pousser »** (labyrinthe, puzzle), avec des portes et coffres à clé : au bac à sable d'abord. Pousser et porter marchent, donc il se fait avant la v0.2 (Issouf, 15/12). Claude prépare d'abord des propositions.
+6. ⬜ **Mini-jeu avec « pousser »** (labyrinthe, puzzle), avec des portes et coffres à clé : au bac à sable d'abord. Pousser et porter marchent, donc il se fait avant la v0.2 (Issouf, 15/12). Claude prépare d'abord des propositions.
     - **Priorité moyenne** : à finir avant la version 0.2. [Jeu] [v0.2]
 
-8. ⬜ **Zoom de la caméra réglable à la main** : « proche » au départ (plus immersif, note d'Issouf), et 5 ou 6 crans dans Échap > Réglages, du plus proche au plus large.
+7. ⬜ **Zoom de la caméra réglable à la main** : « proche » au départ (plus immersif, note d'Issouf), et 5 ou 6 crans dans Échap > Réglages, du plus proche au plus large.
     - **Priorité moyenne** : choix d'Issouf du 17/12 ; petit changement dans `Reglages` (bloc commun). [Jeu] [v0.2] [accord 17/12] [ajoutée 17/12]
 
-9. ⬜ **Personnages choisis** (Jin A, Lysa C, Sept AB1) posés au village d'essai ; puis d'autres propositions plus « manga » (Gemini).
+8. ⬜ **Personnages choisis** (Jin A, Lysa C, Sept AB1) posés au village d'essai ; puis d'autres propositions plus « manga » (Gemini).
     - **Priorité moyenne** : les images sont choisies, il reste à les poser. [Jeu] [v0.2]
 
-10. ⬜ **Le héros peut s'asseoir** (touche Ctrl) : une fois assis, des touches et des options se débloquent (Issouf les détaillera, il développe l'idée plus tard). Lysa s'assoit avec lui ; sièges avec E : idée de Claude, à confirmer. Images : 139 habits sur 154 existent assis (manquent capes, ceintures, écharpe de taille, collier, les deux gilets, la jupe droite ; épée en main à vérifier).
+9. ⬜ **Le héros peut s'asseoir** (touche Ctrl) : une fois assis, des touches et des options se débloquent (Issouf les détaillera, il développe l'idée plus tard). Lysa s'assoit avec lui ; sièges avec E : idée de Claude, à confirmer. Images : 139 habits sur 154 existent assis (manquent capes, ceintures, écharpe de taille, collier, les deux gilets, la jupe droite ; épée en main à vérifier).
     - **Priorité moyenne** : demandé pour après la v0.1 ; presque toutes les images existent. [Jeu] [v0.2] [ajoutée 16/12]
 
-11. ⬜ **Ouvrir le site des testeurs à tous** : écrire aux testeurs que leur page (`EQUIPE.bat` : leurs tâches, leurs rapports, les réponses) existe et comment l'ouvrir. La page marche et elle est déjà chez eux ; il ne reste que ce message, à envoyer à la fin de leur pause. Rien à faire pour Issouf.
+10. ⬜ **Ouvrir le site des testeurs à tous** : écrire aux testeurs que leur page (`EQUIPE.bat` : leurs tâches, leurs rapports, les réponses) existe et comment l'ouvrir. La page marche et elle est déjà chez eux ; il ne reste que ce message, à envoyer à la fin de leur pause. Rien à faire pour Issouf.
     - **Priorité basse** : attend la fin de la pause des testeurs. [Orga]
 
-12. ⬜ **Forêts denses du CH1** : maquettes sur le site des choix (zones et objets, légendes CH1 / H1).
+11. ⬜ **Forêts denses du CH1** : maquettes sur le site des choix (zones et objets, légendes CH1 / H1).
     - **Priorité basse** : sert au chapitre 1, donc à une version suivante. [Jeu] [v0.3]
 
-13. ⬜ **Maîtrise des armes** (d'après Baldur's Gate 3, décidé par Issouf le 17/12) : Débutant, Confirmé, Maître ; le chemin se débloque chez un forgeron, en payant (17/12) ; elle monte en se battant, puis un maître de l'arme fait passer au niveau suivant ; elle débloque des attaques, touche mieux, fait plus de critiques ; un insigne sur l'arme (maquettes à choisir) ; attaques et attributs modifiables dans l'atelier. On commence par l'épée et l'arc (voir DECISIONS du 17/12).
+12. ⬜ **Maîtrise des armes** (d'après Baldur's Gate 3, décidé par Issouf le 17/12) : Débutant, Confirmé, Maître ; le chemin se débloque chez un forgeron, en payant (17/12) ; elle monte en se battant, puis un maître de l'arme fait passer au niveau suivant ; elle débloque des attaques, touche mieux, fait plus de critiques ; un insigne sur l'arme (maquettes à choisir) ; attaques et attributs modifiables dans l'atelier. On commence par l'épée et l'arc (voir DECISIONS du 17/12).
     - **Priorité basse** : pas dans le chapitre 1, à faire après la v0.2 (Issouf, 17/12). L'insigne : de nouveaux modèles à proposer, ceux d'avant ne lui plaisent pas. [Jeu] [v0.3] [ajoutée 17/12]
 
-14. ⬜ **Réunir la branche de travail et la branche principale** (fusion dans `main`).
+13. ⬜ **Réunir la branche de travail et la branche principale** (fusion dans `main`).
     - **Priorité basse** : à faire quand la version 0.1 est validée. [Orga]
 
-15. ⬜ **Sons à choisir sur le site** (approche d'un PNJ, fatigue) ; ✅ sons de ramassage selon l'objet (Gemini) ; endurance : ✅ décidé (objets et repas) ⬜ à faire.
+14. ⬜ **Sons à choisir sur le site** (approche d'un PNJ, fatigue) ; ✅ sons de ramassage selon l'objet (Gemini) ; endurance : ✅ décidé (objets et repas) ⬜ à faire.
     - **Priorité basse** : du confort, rien n'en dépend. [Jeu] [v0.2]
 
-16. ⬜ **Choix de réponses enrichis** (d'après Baldur's Gate 3, choisi par Issouf le 16/12) : réponses selon le héros (force, objet, secret), compagnons présents qui réagissent, gens qui se souviennent ; convaincre sans hasard, et un essai du dé animé. D'abord UNE conversation au bac à sable dialogues (F5).
+15. ⬜ **Choix de réponses enrichis** (d'après Baldur's Gate 3, choisi par Issouf le 16/12) : réponses selon le héros (force, objet, secret), compagnons présents qui réagissent, gens qui se souviennent ; convaincre sans hasard, et un essai du dé animé. D'abord UNE conversation au bac à sable dialogues (F5).
     - **Priorité moyenne** : le jeu gère déjà les choix et les liens, et les conversations du prologue en profiteront. [Jeu] [v0.2] [ajoutée 16/12]
 
-17. ⬜ **Statues de voyage, campement et auberge** (choisi par Issouf le 16/12) : statues cachées dehors (indices, certaines à réveiller), voyage d'une statue trouvée à une autre, objet rare de retour ; campement et auberge où l'on change d'équipe ; rendez-vous de l'histoire, ou choisis depuis la carte.
+16. ⬜ **Statues de voyage, campement et auberge** (choisi par Issouf le 16/12) : statues cachées dehors (indices, certaines à réveiller), voyage d'une statue trouvée à une autre, objet rare de retour ; campement et auberge où l'on change d'équipe ; rendez-vous de l'histoire, ou choisis depuis la carte.
     - **Priorité moyenne** : utile quand il y aura plusieurs compagnons et plusieurs régions. [Jeu] [v0.5] [ajoutée 16/12]
 
-18. ⬜ **Vie des compagnons** (choisi par Issouf le 16/12) : soirées au camp, duos qui se parlent, quête personnelle ; un invité devient permanent seulement après son moment dans l'histoire (façon shonen).
+17. ⬜ **Vie des compagnons** (choisi par Issouf le 16/12) : soirées au camp, duos qui se parlent, quête personnelle ; un invité devient permanent seulement après son moment dans l'histoire (façon shonen).
     - **Priorité moyenne** : vient après le campement, dont elle a besoin. [Jeu] [v0.5] [ajoutée 16/12]
 
 ## ✅ ÉTAPES TERMINÉES (la plus récente en haut)
 
+- ✅ **Chasse aux bugs de la v0.1** (18/12) : Gemini a fouillé toutes les zones (Valcreux, dialogues, horaires, intérieur, grand menu, sauvegarde, combat, compagnons, boutique, pousser et porter, atelier, météo, scènes, sons, émotes) ; tous les vrais bugs corrigés avec un test ; les points des bacs à sable qui vont disparaître sont laissés [à tester]
 - ✅ **Valider la v0.1** (18/12) : Issouf valide la v0.1 et passe à la v0.2 ; ranger les bacs à sable, la chasse aux bugs et le plein écran sous Linux (#64) se finissent d'abord, en v0.2.
 - ✅ **Étapes à décider** (17/12) : Site Odyssey, route du jeu : 4 boutons au-dessus de chaque version (Tout, 🎮 Jeu, 🌐 Sites, 🧰 Orga) qui gardent seulement les étapes de ce type ; le choix est gardé d'une visite à l'autre (codé par Gemini) [à tester]
 - ✅ **Réunir les onglets Décisions et Archives** (17/12) : Site Odyssey : un seul onglet « Décisions et archives » (deux parties repliables, chacune avec sa recherche) ; les boutons Mode de travail (Éco, Normal, Plein régime) sont en haut de « Qui fait quoi » ; touches 1 à 6 pour les onglets (codé par Gemini) [à tester]

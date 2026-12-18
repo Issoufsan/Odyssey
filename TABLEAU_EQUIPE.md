@@ -131,7 +131,7 @@ Le plus récent en haut. Le détail (captures, réponses) est dans le fichier de
 | #39 | 15/12 | v0.1.9 | Pousser / porter | Issouf | 🟠 | En poussant un objet, le héros a 4 mains | Claude | 15/12 | ✅ fermé par l'équipe |
 | #38 | 15/12 | v0.1.8 | Tout le jeu | Issouf | 🟢 | Tas de caisses : celle du haut n'a pas l'air posée sur les autres (et on la traversait) | Claude | 15/12 | ✅ fermé par l'équipe |
 | #37 | 15/12 | v0.1.8 | Tout le jeu | Issouf | 🟢 | Le héros marche sur l'eau, au bord de la mare | Claude | 15/12 | ✅ fermé par l'équipe |
-| 💡#36 | 14/12 | v0.1.5 | Tout le jeu | Issouf | 🟢 | Comparer nos ponts à ceux des autres jeux, changer leur style s'il le faut | Claude | 14/12 | ⬜ validé, à faire (pont A au village, un pixel plus haut ; les autres modèles ailleurs) |
+| 💡#36 | 14/12 | v0.1.5 | Tout le jeu | Issouf | 🟢 | Comparer nos ponts à ceux des autres jeux, changer leur style s'il le faut | Claude | 14/12 | 🔍 corrigé, à vérifier par Issouf (Valcreux) |
 | #35 | 14/12 | v0.1.5 | Tout le jeu | Issouf | 🟢 | Des caisses sont mal posées sur d'autres caisses | Claude | 14/12 | ✅ fermé par l'équipe |
 | #34 | 14/12 | v0.1.5 | Menus | Issouf | 🟠 | Le menu du sac se déplace encore quand on change d'objet ou d'équipement | Claude | 14/12 | ✅ fermé par l'équipe |
 | #33 | 14/12 | v0.1.5 | Menus | Issouf | 🟠 | Dans un coffre, les détails d'un objet cachent les autres objets | Claude | 14/12 | ✅ fermé par l'équipe |

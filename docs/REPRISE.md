@@ -1,5 +1,8 @@
 # 📍 REPRISE (pour Claude et Gemini)
 
+- **18/12 12 h 05** : ✅ **Chasse aux bugs de la v0.1** : Gemini a fouillé toutes les zones (Valcreux, dialogues, horaires, intérieur, grand menu, sauvegarde, combat, compagnons, boutique, pousser et porter, atelier, météo, scènes, sons, émotes) ; tous les vrais bugs corrigés avec un test ; les points des bacs à sable qui vont disparaître sont laissés (en 🔍 : #36)
+  **Ensuite** : étape 1 Ranger les bacs à sable (attend l'accord d'Issouf pour effacer), étape 2 Plein écran Linux, étape 3 Agrandir Valcreux
+
 - **18/12 midi (Gemini à plein, demande d'Issouf : « non-stop »)** : fait et enregistré : pont #36, retours aux nouvelles sorties, bas de Valcreux rempli, boutique de Tessa (échoppe), comptoir raccordé, menu Héros sans saut, sauvegarde (F8, autel), 4 bugs du combat ; chasse Intérieur, Grand menu, Sauvegarde, Combat faites (`rapports_gemini/`). Plan des bacs à sable dans `docs/BACS_A_SABLE.md` (Plan du 18/12 : boutique faite ; reste émotes, autel, tout fondre dans F2, retirer F3-F10 : demander l'accord avant d'effacer). Drive : chapitre 1 ajouté à la fin (modifié le 18/12 10:25 UTC).
   **Publier le site des choix (18/12)** : il dépasse 512 fichiers → `python outils/preparer_choix_pub.py` puis publier `outils/choix_pub/` en mode « replace » (publié 18/12 12 h, version 1797591181-0729).
   **File des maquettes du ch1** : `docs/FILE_MAQUETTES_CH1.txt` (46 pages) lancée par `sh outils/file_maquettes.sh 2` (journal `outils/file_maquettes_journal.txt`) ; chaque page finie → `python outils/brancher_maquette.py choix_<id>_1812`, puis `fabriquer_choix.py`, une photo, publier le site des choix par lots. Si le script s'arrête : le relancer, il saute les pages déjà lancées.
