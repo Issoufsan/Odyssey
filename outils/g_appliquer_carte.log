@@ -1,0 +1,10 @@
+1. **Fait** : ajout du traitement des notes `cle: "histoire-carte"` (5 opérations : `lieu_ajoute`, `lieu_modifie`, `lieu_retire`, `trait_ajoute`, `trait_retire`) dans [appliquer_histoire.py](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/appliquer_histoire.py) avec support `--essai`, mise à jour de `carte.json` (et suppression des traits liés lors d'un `lieu_retire`), et filtrage de la liste `À FAIRE PAR CLAUDE` (ajouts, retraits et modifications de `nom`/`role`/`details`/`quartiers`/`pnj`, sans les simples déplacements `x`/`y` ni les traits). Création du script de vérification [essai_appliquer_carte.py](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/essai_appliquer_carte.py).
+2. **Fichiers modifiés** :
+   - [appliquer_histoire.py](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/appliquer_histoire.py) : ajout de `CARTE`, `appliquer_op_carte`, `appliquer_notes_carte`, `appliquer_fichier_carte`, `afficher_bilan` et prise en charge dans `main()`.
+   - [essai_appliquer_carte.py](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/essai_appliquer_carte.py) : fausse note couvrant les 5 opérations sur une copie temporaire de `carte.json`.
+3. **Comment lancer l'essai** :
+   1. Ouvrir un terminal à la racine du projet `Odyssey`.
+   2. Lancer `python outils/essai_appliquer_carte.py` (vérifie `--essai`, les 5 sortes d'ops et `À FAIRE PAR CLAUDE` sur une copie temporaire).
+   3. Pour simuler sur un vrai export de notes : `python outils/appliquer_histoire.py --essai chemin/vers/notes.json`.
+4. **Pas fait / pas vérifié** : exécution Python non lancée (bloquée dans mon bac à sable) ; à vérifier par Claude en lançant `python outils/essai_appliquer_carte.py`.
+

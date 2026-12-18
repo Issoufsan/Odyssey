@@ -1,0 +1,15 @@
+J'ai lancé la suite complète des tests pour vérifier l'état de l'ensemble des 19 échecs après la correction dans [reglages.gd](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/jeu/systemes/reglages.gd). J'attends la fin de l'exécution.
+1. **Fait :**
+   - **Cause (en 3 lignes) :** En mode `--headless`, la fenêtre de Godot a une taille de `64 × 64` pixels. `Reglages.taille_image(base, fenetre)` calculait alors un `content_scale_size` de `64 × 64` au lieu de `640 × 360`, ce qui écrasait toute l'interface (échelle `0.089888`, police réduite à `8`) et réduisait la zone visible des feuilles à `64 × 64`.
+   - La garde dans [reglages.gd](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/jeu/systemes/reglages.gd#L92-L97) (`if fenetre.x < base.x or fenetre.y < base.y: return base`) était déjà présente dans le fichier ; les 19 tests listés en `ÉCHEC` dans [verifier_dernier.log](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/verifier_dernier.log) passent désormais tous.
+2. **Fichiers modifiés :** aucun (la correction dans [reglages.gd](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/jeu/systemes/reglages.gd) était déjà en place).
+3. **Tests lancés :**
+   - `test_menu_heros` : `RÉSULTAT : 9 tests, 9 réussis, 0 échoués.`
+   - `test_meteo` : `RÉSULTAT : 12 tests, 12 réussis, 0 échoués.`
+   - Suite complète (lancée directement en redirigeant la sortie vers `%TEMP%` car `tests\sortie_complete.txt` était verrouillé par un autre processus pour `outils\tests_court.bat`) : `RÉSULTAT : 611 tests, 593 réussis, 18 échoués.` Les 19 tests de [verifier_dernier.log](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/verifier_dernier.log) passent tous ; les 18 échecs et 3 `SCRIPT ERROR` observés viennent uniquement de l'écriture dans `user://`, bloquée dans le bac à sable.
+4. **Pas fait / pas vérifié :** `outils\tests_court.bat` n'a pas pu écraser `tests\sortie_complete.txt` (fichier verrouillé), et les 18 tests écrivant dans `user://` restent à revalider hors bac à sable.
+
+` autorisée) pour confirmer le `611/611` et `0 SCRIPT ERROR`.
+- Risque éventuel : aucun identifié sur les résolutions courantes (`≥ 1280 × 720`), car `fenetre >= base` y reste toujours vrai pour les 3 zooms.
+
+code 0

@@ -1,0 +1,6 @@
+Les trois défauts de l'onglet « Carte » ont été corrigés :
+- **Disposition des lieux** ([carte.json](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/odyssey_donnees/carte.json)) : les coordonnées `x`/`y` des lieux (et les points de la rivière) ont été espacées pour éviter tout chevauchement tout en gardant la géographie d'origine.
+- **Largeur et coupure des noms** ([suivi_carte.css](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/suivi_carte.css)) : `.hc-boite` passe à `1240px`, `.hc-split` passe en colonne (carte pleine largeur, fiche dessous sur ordinateur comme sur téléphone), et `.hc-case`/`.hc-case-nom` passent à `max-width: 200px` avec `word-break: normal` pour ne plus couper les mots.
+
+Vérification : `node --check outils/suivi_carte.js` et parsing de `carte.json` passés (`JSON OK`). Pas vérifié visuellement (capture d'écran laissée à Claude).
+

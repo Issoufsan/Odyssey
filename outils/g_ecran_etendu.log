@@ -1,0 +1,29 @@
+J'ai corrigé `test_journal_deux_colonnes_et_etapes` et généré les 21 captures d'écran dans `captures/ecrans/`. La suite complète de tests (`outils\tests_court.bat`) est en cours d'exécution ; j'attends qu'elle se termine pour faire le compte rendu final.
+Les tests complets progressent (`test_scenes.gd` en cours) ; j'attends la fin de l'exécution.
+### 1. Fait
+- **Cause vérifiée pour `test_journal_deux_colonnes_et_etapes`** : avec `aspect="expand"`, la taille vue en mode headless était `(640.0, 640.0)` et le cadre du Journal remplissait `zone_libre()` jusqu'à `(4.0, 24.0)..(636.0, 636.0)`, dépassant `360.0` sans dépasser l'écran. Le test compare désormais à `j.get_viewport().get_visible_rect().size`.
+- **Scène de captures multi-écrans** : création de `outils/captures/captures_ecrans.tscn` et `.gd`, qui génère les 21 captures dans `captures/ecrans/` (3 tailles × 3 zooms pour Valcreux avec HUD, et zoom `normal` pour menu de départ, Sac, Journal en « très grand » et dialogue), détecte les bandes noires et restaure les réglages du joueur à la fin.
+
+### 2. Fichiers modifiés / créés
+- [test_quetes.gd](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/tests/test_quetes.gd#L308-L315) : comparaison du cadre du Journal à `j.get_viewport().get_visible_rect().size` au lieu de `640 x 360`.
+- [captures_ecrans.tscn](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/captures/captures_ecrans.tscn) : nouvelle scène de capture multi-écrans.
+- [captures_ecrans.gd](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/captures/captures_ecrans.gd) : script de capture, détection des bandes noires et restauration des réglages.
+
+### 3. Tests lancés
+- `outils\tests_court.bat test_quetes` : `RÉSULTAT : 10 tests, 10 réussis, 0 échoués.` (0 `SCRIPT ERROR`).
+- `outils\tests_court.bat` : `RÉSULTAT : 610 tests, 592 réussis, 18 échoués.` (les 18 échecs viennent de tests d'écriture dans `user://`, bloqué en lecture seule dans le bac à sable).
+
+### 4. Bandes noires, placement et points à vérifier
+- **Bandes noires détectées (9 / 21)**, dues au réglage `window/stretch/scale_mode="integer"` dans `project.godot` qui arrondit le rendu à un multiple entier de la taille logique et laisse des bandes noires autour quand la fenêtre ne tombe pas juste :
+  - `BANDE NOIRE : 2560x1600_proche_valcreux` (image `2400x1500` dans fenêtre `2560x1600`)
+  - `BANDE NOIRE : 2560x1600_large_valcreux` (image `1920x1200` dans fenêtre `2560x1600`)
+  - `BANDE NOIRE : 1366x768_normal_menu_depart` (image `1280x720` dans fenêtre `1366x768`)
+  - `BANDE NOIRE : 1366x768_proche_valcreux` (image `960x540` dans fenêtre `1366x768`)
+  - `BANDE NOIRE : 1366x768_normal_valcreux` (image `1280x720` dans fenêtre `1366x768`)
+  - `BANDE NOIRE : 1366x768_large_valcreux` (image `960x540` dans fenêtre `1366x768`)
+  - `BANDE NOIRE : 1366x768_normal_sac` (image `1280x720` dans fenêtre `1366x768`)
+  - `BANDE NOIRE : 1366x768_normal_journal` (image `1280x720` dans fenêtre `1366x768`)
+  - `BANDE NOIRE : 1366x768_normal_dialogue` (image `1280x720` dans fenêtre `1366x768`)
+- **Éléments inspectés (3 images)** : [2560x1600_normal_menu_depart.png](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/captures/ecrans/2560x1600_normal_menu_depart.png), [2560x1600_normal_sac.png](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/captures/ecrans/2560x1600_normal_sac.png) et [2560x1600_normal_journal.png](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/captures/ecrans/2560x1600_normal_journal.png) sont bien centrés et lisibles (seule la barre de vie du HUD en arrière-plan reste partiellement visible derrière l'onglet « Héros » en très grand).
+- **Pas fait / pas vérifié** : les 18 autres captures (notamment `dialogue` et `1920x1080` / `1366x768`) n'ont pas été ouvertes visuellement (limite de 3 images), et l'enregistrement des réglages dans `user://reglages.cfg` en fin de capture est bloqué dans le bac à sable (écriture `user://` refusée).
+

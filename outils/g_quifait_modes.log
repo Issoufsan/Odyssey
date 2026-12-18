@@ -1,0 +1,9 @@
+Voici ce qui a changé :
+1. [qui_fait_quoi.json](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/odyssey_donnees/qui_fait_quoi.json) : ajout de `modes` (`eco` et `plein`) sur les 12 tâches (avec `remplacant: "aucun"` en `eco` pour les tâches faites par Gemini), en gardant `qui`/`remplacant` au niveau principal pour `normal` ainsi que l'indentation et les fins de ligne LF.
+2. [suivi_quifait.js](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/suivi_quifait.js) et [suivi_quifait.css](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/suivi_quifait.css) : ajout des 3 onglets (`🔋 Éco`, `⚖️ Normal`, `🚀 Plein régime`) au-dessus du tableau avec badge `en cours` sur le mode actif, édition et brouillon par mode, et champ `mode` dans chaque opération envoyée.
+3. [appliquer_quifait.py](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/appliquer_quifait.py) : prise en charge du champ `mode` dans les opérations (`eco`, `normal`, `plein`, ou absent = `normal`).
+4. [essai_quifait_modes.py](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/essai_quifait_modes.py) : script de vérification sur une copie temporaire du JSON (valeurs lues depuis la copie).
+
+Vérifications effectuées : `node --check outils/suivi_quifait.js` (code 0) et validation JSON/structure de `qui_fait_quoi.json` (12 tâches valides, LF conservé).
+Pas vérifié ici : exécution de `outils/essai_quifait_modes.py` (Python non lancé, à exécuter par Claude) ni rendu visuel dans le navigateur.
+

@@ -1,0 +1,10 @@
+Les 5 points ont été traités dans [choix_foret_calme_1812.py](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/choix_foret_calme_1812.py) :
+
+1. **Scène B** : sentier ramené à ~17 px en base (~51 px à x3, largeur du héros), peint en terre unie avec grain léger au pixel et brins d'herbe sur les bords (`_peindre_terre_unie`), en courbe en S qui disparaît derrière les troncs du fond (`y < 88`).
+2. **Scène A** : 5 taches de terre unie sans pavés peintes avec le même bloc `_peindre_terre_unie` et des contours organiques irréguliers (`_tache_a`).
+3. **Densité A, B et C** : plus de 8 arbres ajoutés par scène sur les 4 bords (dont le premier plan en bas coupé par le bord de l'écran) et sous-bois densifié à 230–240 paquets, ne laissant ouverts que la clairière (≤ 8 × 5 cases), le sentier et l'étang.
+4. **Scène C et traits gris** : feuillages sombres des coins remplacés par `buisson` / `buisson_var` entiers coupés uniquement par le bord de l'écran, eau peinte avec `variantes=[(1, 3)]` et un seul `rocher` dans l'étang, et `_nettoyer_ombre_grise` élargi (haut et bas des sprites) pour ôter les traits gris horizontaux restants.
+5. **Champignons rouges** : `champ_rouge` réduit de moitié (`14 × 14` avec `Image.NEAREST`).
+
+Pas fait / pas vérifié : exécution Python du script et rendu visuel non lancés (interdits dans la consigne ; à générer et contrôler par Claude).
+

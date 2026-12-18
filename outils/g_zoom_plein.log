@@ -1,0 +1,52 @@
+Les tests `test_reglages` passent (hors les 2 tests `user://`). La génération des captures d'écran (`captures_ecrans.tscn`) est en cours, j'attends sa fin.
+### 1. Fait
+- Ajout de `facteur_image` et `taille_image` dans [reglages.gd](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/jeu/systemes/reglages.gd) pour calculer le facteur entier et la taille logique (`fenetre / facteur` arrondie vers le bas), appliqués après le changement de mode dans `appliquer()` et sur `size_changed` sans boucle.
+- Mise à jour de `ajuster_fenetre()` et du premier lancement dans `_ready()` pour passer la base `ZOOMS[zoom]` à `taille_fenetre_ideale` et `mieux_en_plein_ecran`.
+- Mise à jour de `test_zooms` et ajout de `test_taille_image_sans_bandes_noires` dans [test_reglages.gd](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/tests/test_reglages.gd).
+- Mise à jour de [captures_ecrans.gd](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/captures/captures_ecrans.gd) pour utiliser `Reglages.taille_image` et signaler `BANDE NOIRE` si l'écart atteint `facteur` pixels ou plus, puis régénération des 21 captures (toutes `OK`).
+
+### 2. Fichiers modifiés
+- [reglages.gd](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/jeu/systemes/reglages.gd) : ajout de `facteur_image`, `taille_image`, `_appliquer_taille_image`, `_sur_taille_fenetre_changee`, mise à jour de `_ready`, `appliquer` et `ajuster_fenetre`.
+- [test_reglages.gd](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/tests/test_reglages.gd) : adaptation de `test_zooms` et ajout de `test_taille_image_sans_bandes_noires`.
+- [captures_ecrans.gd](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/captures/captures_ecrans.gd) : passage par `Reglages.taille_image` et contrôle `>= facteur` pixels manquants.
+
+### 3. Tests lancés et captures
+- `outils\tests_court.bat test_reglages` : `RÉSULTAT : 10 tests, 8 réussis, 2 échoués.` (uniquement les 2 tests `user://` attendus dans le bac à sable : `test_enregistrement_relu` et `test_montrer_casque_reglage` ; 0 `SCRIPT ERROR`).
+- `Godot_v4.7.2-stable_win64_console.exe --path . res://outils/captures/captures_ecrans.tscn` : `CAPTURES ECRANS : 21 photos dans C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/captures/ecrans/`, 0 `BANDE NOIRE`.
+
+### Tableau taille d'écran / zoom / image / facteur
+
+| Taille d'écran | Zoom | Image | Facteur |
+| :--- | :--- | :--- | :--- |
+| 2560x1600 | proche | 512x320 | 5 |
+| 2560x1600 | normal | 640x400 | 4 |
+| 2560x1600 | large | 853x533 | 3 |
+| 2560x1440 | proche | 512x288 | 5 |
+| 2560x1440 | normal | 640x360 | 4 |
+| 2560x1440 | large | 853x480 | 3 |
+| 1920x1080 | proche | 480x270 | 4 |
+| 1920x1080 | normal | 640x360 | 3 |
+| 1920x1080 | large | 960x540 | 2 |
+| 1920x1200 | proche | 480x300 | 4 |
+| 1920x1200 | normal | 640x400 | 3 |
+| 1920x1200 | large | 960x600 | 2 |
+| 1680x1050 | proche | 560x350 | 3 |
+| 1680x1050 | normal | 840x525 | 2 |
+| 1680x1050 | large | 840x525 | 2 |
+| 1600x900 | proche | 533x300 | 3 |
+| 1600x900 | normal | 800x450 | 2 |
+| 1600x900 | large | 800x450 | 2 |
+| 1366x768 | proche | 455x256 | 3 |
+| 1366x768 | normal | 683x384 | 2 |
+| 1366x768 | large | 1366x768 | 1 |
+| 1280x720 | proche | 640x360 | 2 |
+| 1280x720 | normal | 640x360 | 2 |
+| 1280x720 | large | 1280x720 | 1 |
+| 3840x2160 | proche | 480x270 | 8 |
+| 3840x2160 | normal | 640x360 | 6 |
+| 3840x2160 | large | 960x540 | 4 |
+
+### 4. Pas fait / pas vérifié et points à vérifier par Claude
+- La suite complète des tests (`outils\tests_court.bat`) et les 2 tests `user://` n'ont pas été lancés (hors périmètre bac à sable).
+- En `1366x768` zoom `large`, `ideal = 1,422` est plus proche de `1` que de `2`, donc la règle donne `1366x768` (facteur `1`) plutôt que `683x384` (facteur `2`).
+

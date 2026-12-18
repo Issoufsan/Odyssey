@@ -1,0 +1,26 @@
+1. **Fait** :
+   - Ajout d'un sous-onglet **Carte** dans la partie **Histoire** (`La route de l'histoire` / `Carte`, accessible aussi via `#histoire-carte`), avec cases déplaçables à la souris/au doigt, fiche d'édition complète (nom, région, rôle, quartiers, PNJ, détails, remarque), ajout et suppression en 2 clics (sans `confirm()`/`alert()`/`prompt()`).
+   - Ajout du tracé de routes et rivières (lien entre 2 cases ou main levée simple), listes repliables avec bouton « Tout ouvrir », brouillon `localStorage` (`odyssey-carte-brouillon`) et envoi groupé dans `notes` (`cle: "histoire-carte"`, `ops`, `date`, `lu: false`).
+   - Création des 17 lieux de départ (dont Valcreux, forêt, Hautegarde, Pierrelune, carrière, camp de Gorn, Brèche Rouge, crypte, lieux proposés) et des premiers tracés dans [carte.json](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/odyssey_donnees/carte.json).
+   - **Format exact des `ops` envoyées** :
+     - `{ op: "ajouter_lieu", id, nom, x, y, region, role, details, quartiers, pnjs, remarque, dit }`
+     - `{ op: "deplacer_lieu", id, nom, x, y, dit }`
+     - `{ op: "modifier_lieu", id, nom, champ, valeur, dit }`
+     - `{ op: "supprimer_lieu", id, nom, dit }`
+     - `{ op: "ajouter_trace", id, sorte ("route"|"riviere"), mode ("lien"|"libre"), de, vers, points, nom, dit }`
+     - `{ op: "supprimer_trace", id, sorte, nom, dit }`
+
+2. **Fichiers créés / modifiés** :
+   - [carte.json](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/odyssey_donnees/carte.json) : 17 lieux initiaux et 12 tracés de départ.
+   - [suivi_carte.js](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/suivi_carte.js) : éditeur interactif `monterCarte` (glisser-déposer, fiche, ajout/suppression 2 clics, routes/rivières, listes repliables, brouillon et envoi).
+   - [suivi_carte.css](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/suivi_carte.css) : styles `.sc-*` simples et lisibles (responsive).
+   - [fabriquer_suivi.py](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/fabriquer_suivi.py#L579-L605) : injection de `carte_histoire` dans `donnees` et remplacement de `/*CARTE_CSS*/` et `/*CARTE_JS*/`.
+   - [suivi_modele.html](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/suivi_modele.html#L285-L307) : sous-onglet `Carte`, montage `apiCarte` (`cle: "histoire-carte"`), synchronisation `onSnapshot` et hash `#histoire-carte`.
+
+3. **Tests lancés** :
+   - Vérification par recherche qu'aucun appel `confirm()`, `alert()` ou `prompt()` n'est présent dans [suivi_carte.js](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/suivi_carte.js).
+
+4. **Pas fait / pas vérifié (à lancer par Claude)** :
+   - `python outils/fabriquer_suivi.py` non lancé (Python bloqué dans le bac à sable) et rendu navigateur/envoi Firestore non testés en direct.
+   - Risque éventuel : vérifier après génération que `D.carte_histoire` est bien chargé sans erreur JS dans `outils/suivi_site/index.html`.
+

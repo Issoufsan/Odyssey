@@ -1,0 +1,23 @@
+`captures_ecrans.tscn` est en cours d'exécution pour générer les captures (y compris 1680x1050 et 1600x900). J'attends la fin de la commande.
+**Vraie cause** : en vue impaire, `Camera2D` centre la vue sur `position - vue / 2.0`, ce qui place le coin haut-gauche sur un demi-pixel (`+0,5`) et fait lire aux sprites une ligne de la tuile voisine de leur planche (sauf quand la caméra est déjà collée à une limite entière de la carte, car Godot applique `offset` après le blocage aux limites).
+
+1. **Fait** :
+   - Ajouté `CameraJeu.decalage_demi_pixel(camera)` et son appel dans `_ready()`, `_sur_taille_changee()` et `_process()` pour décaler `offset` de `0,5` px sur chaque axe impair uniquement quand la caméra n'est pas collée aux limites de la carte.
+   - Appliqué ce même décalage dans la caméra de cinématique (création et tremblement, en l'additionnant à la secousse).
+   - Ajouté `test_camera_coin_haut_gauche_entier` (vues paires/impaires, centrée et collée aux 4 bords) et ajouté `1680x1050` et `1600x900` dans les captures d'écrans ; les 35 captures sont sans bande noire ni trait sombre au-dessus des lampadaires, toits, sacs et statue.
+
+2. **Fichiers modifiés** :
+   - [camera_jeu.gd](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/jeu/monde/camera_jeu.gd) : ajout de `decalage_demi_pixel`, `_process`, et mise à jour de `_ready` / `_sur_taille_changee`.
+   - [cinematique.gd](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/jeu/scenes/cinematique.gd) : utilisation de `CameraJeu.decalage_demi_pixel(camera)` à l'initialisation et dans `_trembler` (ajouté à `saut`).
+   - [test_reglages.gd](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/tests/test_reglages.gd) : ajout de `test_camera_coin_haut_gauche_entier`.
+   - [captures_ecrans.gd](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/captures/captures_ecrans.gd) : ajout des tailles `1680x1050` et `1600x900`.
+
+3. **Tests et captures lancés** :
+   - `outils\tests_court.bat test_reglages` : `RÉSULTAT : 11 tests, 9 réussis, 2 échoués.` (`test_enregistrement_relu` et `test_montrer_casque_reglage` échouent car ils écrivent dans `user://` ; `test_camera_coin_haut_gauche_entier` réussit après correction et échouait avant).
+   - `captures_ecrans.tscn` : `CAPTURES ECRANS : 35 photos` (toutes `OK`, 0 `BANDE NOIRE`), trait disparu vérifié sur [2560x1600_large_valcreux.png](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/captures/ecrans/2560x1600_large_valcreux.png) et [1680x1050_normal_valcreux.png](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/captures/ecrans/1680x1050_normal_valcreux.png).
+
+4. **Pas fait / pas vérifié (risques)** :
+   - Suite complète des tests (`outils\tests_court.bat` sans filtre) non lancée (réservée à Claude).
+   - Dans `cinematique.gd`, le cas particulier d'une caméra collée au bord avec un zoom de cinématique pair/impair n'a pas été testé en exécution.
+
+code 0

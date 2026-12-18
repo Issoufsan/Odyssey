@@ -1,0 +1,14 @@
+1. **Fait** : « 📎 Citer » propose désormais en haut de sa liste les 3 sites (`Site : Odyssey`, `Site : Choix`, `Site : Équipe`) suivis des pages de chaque site (`Page : Odyssey > ...`, `Page : Équipe > ...`, `Page : Choix > ...`), sans toucher aux étiquettes citées ni aux recherches existantes.
+
+2. **Fichiers modifiés** :
+- [fabriquer_suivi.py](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/fabriquer_suivi.py#L556-L619) : ajout de `lire_onglets_equipe()`, `lire_pages_choix()` et des clés `D.onglets_equipe` et `D.pages_choix`.
+- [suivi_modele.html](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/suivi_modele.html#L542-L558) : construction de `ongletsOdyssey` depuis le DOM et ajout des sites et pages en tête de `references`.
+
+3. **Origine de chaque nom de page (4 lignes)** :
+- **Sites** : lus depuis `NOMS_SITES` dans [suivi_modele.html](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/suivi_modele.html#L343).
+- **Pages d'Odyssey** : lues dans le DOM réel (`nav a:not(.lien)` et les `[role="tab"]` de chaque vue `#v-...`, dont `Histoire > Carte`).
+- **Pages d'Équipe** : extraites de `<nav class="onglets">` dans [equipe_modele.html](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/equipe_modele.html#L260) (hors lien `← Odyssey`) par `lire_onglets_equipe()`.
+- **Pages de Choix** : `Accueil`, `Choix passés`, puis `titre` (ou `nom`) de chaque page retournée par `fabriquer_choix.pages()` via `lire_pages_choix()`.
+
+4. **Pas fait / pas vérifié** : exécution de `python outils/fabriquer_suivi.py` et vérification visuelle dans le navigateur non lancées (Python bloqué dans ce bac à sable, à lancer par Claude). Risque faible : si un module importé par `fabriquer_choix.pages()` échoue à l'import, la génération du suivi s'arrêtera ; aucun impact sur les tests Godot.
+

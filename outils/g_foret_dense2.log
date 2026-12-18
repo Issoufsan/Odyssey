@@ -1,0 +1,19 @@
+1. **Fait** : Correction complète des 3 scènes dans [choix_foret_calme_1812.py](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/choix_foret_calme_1812.py), avec un commentaire en français sur chaque ligne :
+   - **Défaut 1 (traits horizontaux / points noirs)** : Recalage des découpes de `forest_tiles.png` (`ft_sapin` à `y=192`, `ft_souche`/`ft_tronc` à `y=96`, `ft_baies` à `y=97`) et de `trees-green.png` (`chene_moyen` à `y=508`, `geant_sombre` à `y=720`), et utilisation des fleurs propres de `fleurs_couleurs.png` (issues de [catalogue_decors.gd](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/jeu/monde/catalogue_decors.gd)).
+   - **Défaut 2 (buisson cactus)** : Suppression totale de `buisson_feuillu` et remplacement par `buisson`, `buisson_var` et `buisson_rond` de [catalogue_decors.gd](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/jeu/monde/catalogue_decors.gd).
+   - **Défaut 3 (taches grises au pied des arbres)** : Ajout de `_nettoyer_ombre_grise()` pour effacer le gris neutre des planches et tracé d'ombres vert foncé douces floutées dans `_poser_y_sort()`.
+   - **Défaut 4 (densité)** : Ajout de 2 à 3 rangées d'arbres qui se chevauchent (rangée du fond assombrie), plaques `HERBE_HAUTE` `(21, 0)`, souches et semis en paquets serrés dans `_semer_tapis()`.
+   - **Défaut 5 (aube, coins sombres et échelle des animaux)** : Ajout de `_lumiere_aube_et_coins()` (voile vert-doré, halo doux, vignettage des coins), lapin réduit à `30x30`, renard agrandi à `30x22` et cerf agrandi à `46x50`.
+   - **Scène A** : Remplacement du pavage `(15, 0)` par 5 petites taches irrégulières de terre nue `TERRE_SOMBRE` `(18, 0)` tout en gardant sapins et rochers au premier plan.
+   - **Scène B** : Remplacement de la route pavée par un sentier en S d'une case de large en terre nue `(18, 0)`, suppression du rectangle clair net, ajout d'arbres à grands troncs visibles (`haut_tronc_g`, `haut_tronc_d`, `grand_chene`) et limitation à 2 petits `champ_rouge`.
+   - **Scène C** : Remplacement de la mauvaise tuile d'eau par l'auto-tiling `EAU` `(6, 9)` de [terrain.gd](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/jeu/monde/terrain.gd), rayons floutés par `GaussianBlur`, ceinture dense d'arbres/roseaux et feuillages sombres sans tronc dans les 4 coins.
+
+2. **Fichier modifié** :
+   - [choix_foret_calme_1812.py](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/choix_foret_calme_1812.py) (seul fichier modifié).
+
+3. **Tests lancés** :
+   - Aucun test Godot lancé (aucun fichier `.gd` modifié) ; Python non exécuté conformément aux consignes.
+
+4. **Pas fait / pas vérifié (à vérifier par Claude)** :
+   - L'exécution de `outils/choix_foret_calme_1812.py` et l'inspection visuelle des nouvelles images `scene_a.png`, `scene_b.png`, `scene_c.png` générées restent à faire par Claude.
+

@@ -1,0 +1,11 @@
+La page « La Forêt calme » a été réécrite dans [choix_foret_calme_1812.py](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/choix_foret_calme_1812.py) (identifiant `foret_calme`, fonctions `images()` et `pages()` conservées, sans PNJ ni routes, caméra proche 20×11,25 cases agrandie x3 sans flou).
+
+**Sprites utilisés et animaux dessinés (5 lignes) :**
+- **Arbres et nature LPC** : `terrain_atlas.png` (chênes, sapin, buissons, rochers, simples, champignons, herbe, terre, eau), `arbres_bluecarrot/trees-green.png` (arbres géants, sapin, chêne moyen), `arbres_recolores/green trees_1.png`, `foret_reemax/forest_tiles.png` (sapin, chêne, souche, tronc moussu, fleurs, baies), `fleurs_couleurs.png`, `herbes_hautes_odyssey.png` et `rochers/rocks.png`.
+- **Héros et animaux LPC** : même sprite héros (`hero1/standard/idle` rangée 2), `animaux/lapin/lapin_grille.png` (teinté brun clair) et `animaux/oiseaux_bluecarrot/moineau.png` (posé et en vol).
+- **Animaux dessinés au pixel avec PIL** : écureuil roux (`_dessiner_ecureuil`), renard roux (`_dessiner_renard`), cerf à bois (`_dessiner_cerf`), grenouille sur nénuphar (`_dessiner_grenouille`), poissons dorés et argentés (`_dessiner_poisson`) et papillons dorés/bleus (`_dessiner_papillon`).
+- **Décors dessinés au pixel** : touffes de fleurs roses et nénuphars fleuris pour l'étang de la scène C (`_dessiner_fleurs_roses`, `_dessiner_nenuphar_rose`).
+- **Animations CSS simples** : vol des papillons (`fc-vol`), scintillement des lucioles (`fc-luciole`), chute des feuilles (`fc-feuille`) et reflets sur l'eau (`fc-reflet`), avec 2 lignes (« Ce qu'on y voit » et « Proposé ») sous chaque scène.
+
+**Non exécuté / à vérifier par Claude :** Python étant bloqué dans le bac à sable, la génération via `fabriquer_choix.py` et le contrôle visuel des 3 images (`scene_a.png`, `scene_b.png`, `scene_c.png`) n'ont pas été lancés ici.
+

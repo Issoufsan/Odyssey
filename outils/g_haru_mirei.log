@@ -1,0 +1,4 @@
+1. Dans [histoire.json](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/odyssey_donnees/histoire.json), `ann_panier_haru` et `ann_laine_mirei` ont été déplacées vers `acte1` (ordres 26 et 27) avec `apres: ["ch1_1"]` et leurs champs `resume`, `texte` et `jeu` adaptés au retour à Valcreux durant l'acte I.
+2. Deux annexes de genre `"détail"` ont été ajoutées au `prologue` : `det_haru` (« Les éternuements de Haru », ordre 16) et `det_mirei` (« Le métier de Mirei », ordre 17), sans récompense, avec `propose: true` et `source: "proposé par Claude"`.
+3. Les ordres du `prologue` (1 à 17) et de `acte1` (1 à 27) sont continus sans trou ni doublon, et `node -e "JSON.parse(require('fs').readFileSync('outils/odyssey_donnees/histoire.json','utf8'))"` a réussi (code 0).
+

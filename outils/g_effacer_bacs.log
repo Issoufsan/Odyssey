@@ -1,0 +1,11 @@
+Je vérifie l'état actuel : plus aucune référence aux 7 bacs effacés dans le code, les tests ou `outils/captures/`. La suite complète de tests (`outils\tests_court.bat`) est en cours d'exécution ; j'attends son résultat pour corriger d'éventuels échecs et remettre les fins de ligne d'origine dans `tests/test_terminal_dev.gd`.
+Les tests `test_horaires` (corrigé : `nom_affiche` et action `"entrer"`), `test_dialogues`, `test_emotes`, `test_flaques` et `test_meteo` passent tous à 100 %. J'attends la fin de la série suivante (`test_defauts_rapport`, `test_pnj_vie`, `test_rapport_0812`, `test_village_essai`), puis je relancerai `test_sauvegarde`, `test_scenes` et `test_terminal_dev` séquentiellement.
+Je regarde les 2 échecs de `test_village_essai` (`test_panneau_touches_f3_f10` et `test_touches_f3_f10_reglage`) : ils écrivent dans `user://`, qui est bloqué en mode bac à sable. J'attends la fin de `test_sauvegarde`, `test_scenes` et `test_terminal_dev` pour vérifier l'ensemble.
+J'attends le résultat de `test_scenes`.
+J'ai adapté `test_scenes.gd` pour utiliser une zone vide empaquetée (`PackedScene`) au lieu de `bac_a_sable_combat.tscn` (qui bloquait le déplacement). J'attends le résultat de `test_scenes`.
+J'ai configuré `z.meteo = "village"` et `enfant.owner = z` avant `ps.pack(z)` dans `test_scenes.gd`. J'attends le résultat de `test_scenes`.
+J'attends la fin de `test_terminal_dev` pour voir s'il passe, puis j'identifierai le test précis qui bloque dans `test_scenes`.
+J'ai lancé `test_scenes` directement pour voir à quel test il se bloque. J'attends la notification.
+J'ai ajouté une trace avant/après `c.jouer(...)` dans `test_deplacer_arrive_a_destination`. J'attends la notification.
+J'ai trouvé la cause du blocage : `ajouter()` désactive `_process` sur Mira (`set_process(false)`), l'empêchant d'avancer dans `test_deplacer_arrive_a_destination`. J'ai réactivé `_process` sur Mira et relancé `test_scenes`. J'attends le résultat.
+

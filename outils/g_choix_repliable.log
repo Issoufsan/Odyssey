@@ -1,0 +1,4 @@
+1. **Fait** : La liste « À choisir maintenant (N) » dans [fabriquer_choix.py](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/fabriquer_choix.py#L2577-L2596) est désormais regroupée par thème en blocs `<details class="prop theme-pages">` repliés par défaut avec leur compteur (`X à choisir`), accompagnés d'un bouton « Tout ouvrir / Tout fermer » dédié (`.tout-section`).
+2. **Fichier modifié** : [outils/fabriquer_choix.py](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/fabriquer_choix.py).
+3. **Pas fait / pas vérifié** : Python étant bloqué dans le bac à sable, la génération du site (`fabriquer_choix.py`) et le rendu HTML/JS n'ont pas été exécutés ici ; à lancer et vérifier par Claude.
+
