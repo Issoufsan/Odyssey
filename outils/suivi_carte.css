@@ -2,31 +2,119 @@
 .sc-sous-onglets { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; } /* Barre des sous-onglets dans Histoire */
 .sc-sous-onglet { min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 2px solid var(--bord, #3a332c); background: var(--case, #201c18); color: var(--ink, #f4efe6); font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; } /* Bouton d'onglet lisible */
 .sc-sous-onglet[aria-selected="true"] { border-color: var(--or, #f0b84d); background: var(--case2, #2b2520); color: var(--or2, #ffd27a); } /* Onglet actif */
-.hc-boite { max-width: 1240px; margin: 0 auto; font-size: 15px; display: flex; flex-direction: column; gap: 12px; } /* Conteneur principal pleine largeur */
-.hc-outils { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); border-radius: 10px; padding: 10px; } /* Barre d'outils */
-.hc-outils .at-btn { font-size: 14px; padding: 8px 12px; } /* Boutons compacts mais >= 44px */
+.hc-boite { max-width: 1240px; margin: 0 auto; font-size: 15px; display: flex; flex-direction: column; gap: 10px; } /* Conteneur principal pleine largeur */
+.hc-regions-barre { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); border-radius: 10px; padding: 8px 10px; } /* Barre de choix et gestion des régions */
+.hc-region-onglet { min-height: 40px; padding: 6px 12px; border-radius: 8px; border: 2px solid var(--bord, #3a332c); background: var(--bg, #161412); color: var(--ink, #f4efe6); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; } /* Onglet d'une région */
+.hc-region-onglet[aria-selected="true"] { border-color: var(--or, #f0b84d); background: var(--case2, #2b2520); color: var(--or2, #ffd27a); } /* Région active */
+.hc-region-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; } /* Boutons ajouter/renommer/effacer région */
+.hc-region-form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; padding-top: 6px; border-top: 1px solid var(--bord, #3a332c); } /* Petit formulaire en ligne pour région */
+.hc-outils { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); border-radius: 10px; padding: 8px 10px; } /* Barre d'outils */
+.hc-outils .at-btn { font-size: 14px; padding: 8px 12px; } /* Boutons compacts mais accessibles */
 .hc-outils .at-btn[aria-pressed="true"] { border-color: var(--or, #f0b84d); background: var(--case2, #2b2520); color: var(--or2, #ffd27a); } /* Outil actif */
-.hc-aide { font-size: 14px; color: var(--doux, #b8aea0); padding: 4px 2px; } /* Ligne d'indication du mode en cours */
-.hc-tiroir-ajout { background: var(--case2, #2b2520); border: 2px solid var(--or, #f0b84d); border-radius: 10px; padding: 12px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; } /* Formulaire d'ajout de lieu */
-.hc-split { display: flex; flex-direction: column; gap: 14px; } /* Carte pleine largeur puis fiche dessous */
-.hc-tableau { position: relative; width: 100%; height: 580px; background: #14101d; background-image: linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px); background-size: 10% 10%; border: 2px solid var(--bord, #3a332c); border-radius: 10px; overflow: hidden; user-select: none; } /* Plateau simple en grille */
-.hc-tableau.hc-mode-libre { cursor: crosshair; touch-action: none; } /* Dessin à main levée */
-@media (max-width: 600px) { .hc-tableau { height: 440px; } } /* Hauteur adaptée téléphone */
-.hc-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } /* Calque des routes et rivières */
+.hc-aide { font-size: 14px; color: var(--doux, #b8aea0); padding: 2px 4px; } /* Ligne d'indication du mode en cours */
+.hc-tiroir-ajout { background: var(--case2, #2b2520); border: 2px solid var(--or, #f0b84d); border-radius: 10px; padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; } /* Formulaire d'ajout de lieu */
+.hc-split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; align-items: start; } /* Carte à gauche et fiche à droite sans défilement */
+@media (max-width: 960px) { .hc-split { grid-template-columns: 1fr; } } /* Empilé sur écran étroit */
+.hc-tableau { position: relative; width: 100%; height: 470px; background: #14101d; border: 2px solid var(--bord, #3a332c); border-radius: 10px; overflow: hidden; user-select: none; cursor: grab; touch-action: none; outline: none; } /* Fenêtre de caméra sur la région */
+.hc-tableau:focus-visible { border-color: var(--or, #f0b84d); box-shadow: 0 0 0 2px rgba(240,184,77,0.35); } /* Contour clavier visible */
+.hc-tableau.hc-pan-actif { cursor: grabbing; } /* Curseur pendant déplacement caméra */
+.hc-tableau.hc-mode-libre { cursor: crosshair; } /* Dessin à main levée */
+@media (max-width: 600px) { .hc-tableau { height: 360px; } } /* Hauteur adaptée téléphone */
+.hc-monde { position: absolute; left: 0; top: 0; width: 1400px; height: 950px; transform-origin: 0 0; background-image: linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px); background-size: 70px 70px; will-change: transform; } /* Surface du monde déplacée et zoomée par la caméra */
+.hc-cam-info { position: absolute; right: 8px; bottom: 8px; z-index: 6; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: rgba(22,20,18,0.88); border: 1px solid var(--bord, #3a332c); border-radius: 8px; padding: 4px 8px; font-size: 12px; color: var(--doux, #b8aea0); } /* Rappel caméra, zoom et bouton centrer */
+.hc-cam-btn { min-height: 30px; min-width: 30px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--bord, #3a332c); background: var(--case2, #2b2520); color: var(--ink, #f4efe6); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; } /* Bouton caméra / zoom */
+.hc-zoom-val { min-width: 40px; text-align: center; font-weight: 700; color: var(--or2, #ffd27a); } /* Pourcentage de zoom affiché */
+.hc-alerte-collision { background: rgba(168,69,46,0.2); border: 1px solid #e06c53; border-radius: 8px; padding: 7px 10px; font-size: 13px; color: #ffd4cc; font-weight: 600; } /* Avertissement quand deux lieux se touchent */
+.hc-case-collision { border-color: #e06c53 !important; box-shadow: 0 0 0 3px rgba(224,108,83,0.45) !important; } /* Surbrillance d'un lieu en collision */
+.hc-dezoome .hc-case.hc-case-petit { min-width: 0; width: 16px; height: 16px; padding: 0; border-radius: 50%; background: #a8452e; border-color: #ffd27a; } /* Petit lieu réduit à un point en dézoom */
+.hc-dezoome .hc-case.hc-case-petit .hc-case-nom, .hc-dezoome .hc-case.hc-case-petit .hc-case-reg { display: none; } /* Cache le nom des petits lieux en dézoom */
+.hc-case-majeur { border-width: 2px; font-size: 14px; } /* Lieu majeur (ville/capitale) un peu plus affirmé */
+.hc-apercu-bloc { background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; } /* Bloc de l'aperçu parchemin en direct */
+.hc-apercu-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; } /* En-tête de l'aperçu parchemin */
+.hc-apercu-tete strong { font-size: 15px; color: var(--or2, #ffd27a); } /* Titre aperçu */
+.hc-apercu-tableau { position: relative; width: 100%; height: 420px; background: #9c7c48; border: 2px solid #4a3520; border-radius: 10px; overflow: hidden; user-select: none; cursor: grab; touch-action: none; outline: none; } /* Fenêtre de caméra de l'aperçu parchemin */
+.hc-apercu-tableau.hc-pan-actif { cursor: grabbing; } /* Curseur pendant déplacement parchemin */
+.hc-apercu-monde { position: absolute; left: 0; top: 0; width: 1400px; height: 950px; transform-origin: 0 0; will-change: transform; } /* Surface parchemin zoomée et déplacée */
+.hc-apercu-svg { display: block; width: 1400px; height: 950px; } /* SVG parchemin pleine résolution monde */
+.hc-apercu-lieu { cursor: pointer; } /* Lieu cliquable sur l'aperçu */
+@media (max-width: 600px) { .hc-apercu-tableau { height: 320px; } } /* Hauteur adaptée téléphone */
+.hc-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: auto; } /* Calque des routes et rivières cliquables */
+.hc-trait-zone { cursor: pointer; } /* Zone élargie pour cliquer un trait */
+.hc-trait-sel { filter: drop-shadow(0 0 4px rgba(255,255,255,0.85)); } /* Surbrillance du trait sélectionné */
 .hc-case { position: absolute; transform: translate(-50%, -50%); min-width: 90px; max-width: 200px; padding: 5px 8px; background: var(--case2, #2b2520); border: 2px solid var(--bord, #3a332c); border-radius: 8px; color: var(--ink, #f4efe6); font-size: 13px; line-height: 1.2; text-align: center; cursor: grab; touch-action: none; box-shadow: 0 2px 6px rgba(0,0,0,0.5); z-index: 2; } /* Case lieu déplaçable */
 .hc-case:active { cursor: grabbing; } /* Curseur pendant glisser */
 .hc-case.hc-sel { border-color: var(--or, #f0b84d); box-shadow: 0 0 0 2px rgba(240,184,77,0.35); z-index: 4; } /* Lieu sélectionné */
 .hc-case.hc-depart { border-color: #60a5fa; box-shadow: 0 0 0 2px rgba(96,165,250,0.45); z-index: 4; } /* 1er lieu d'un trait */
+.hc-case-voisin { position: absolute; transform: translate(-50%, -50%); padding: 4px 7px; background: rgba(32,28,24,0.72); border: 1px dashed var(--bord, #3a332c); border-radius: 8px; color: var(--doux, #b8aea0); font-size: 12px; text-align: center; cursor: pointer; z-index: 1; } /* Lieu relié dans une autre région */
 .hc-case-nom { font-weight: 700; display: block; word-break: normal; overflow-wrap: normal; } /* Nom du lieu sans coupure au milieu d'un mot */
 .hc-case-reg { font-size: 11px; color: var(--doux, #b8aea0); display: block; margin-top: 2px; } /* Région discrète */
-.hc-fiche { background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; } /* Panneau de détail */
+.hc-fiche { background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; max-height: 470px; overflow-y: auto; } /* Panneau de détail compact */
+@media (max-width: 960px) { .hc-fiche { max-height: none; } } /* Hauteur libre sur écran étroit */
 .hc-fiche-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--bord, #3a332c); padding-bottom: 8px; } /* En-tête fiche */
 .hc-champ { display: flex; flex-direction: column; gap: 4px; } /* Bloc label + input */
-.hc-champ label { font-size: 14px; font-weight: 700; color: var(--doux, #b8aea0); } /* Libellé lisible */
-.hc-coords { font-size: 13px; color: var(--doux, #b8aea0); } /* Coordonnées X / Y en % */
+.hc-champ label { font-size: 13px; font-weight: 700; color: var(--doux, #b8aea0); } /* Libellé lisible */
+.hc-coords { font-size: 12px; color: var(--doux, #b8aea0); } /* Coordonnées X / Y en % */
 .hc-retrait { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid var(--bord, #3a332c); } /* Zone d'effacement 2 clics */
 .hc-listes-tete { display: flex; justify-content: flex-end; } /* Bouton Tout ouvrir */
 .hc-pli { background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); border-radius: 10px; padding: 10px 12px; } /* Liste repliable */
 .hc-pli summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-weight: 700; font-size: 16px; } /* En-tête cliquable */
 .hc-liste-items { list-style: none; padding: 8px 0 0; margin: 0; display: flex; flex-direction: column; gap: 6px; } /* Éléments de liste */
 .hc-liste-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: var(--bg, #161412); border: 1px solid var(--bord, #3a332c); border-radius: 8px; } /* Ligne de liste */
+.hc-dist-ligne { display: flex; align-items: center; gap: 6px; } /* Champ distance + bouton auto */
+.hc-dist-ligne .at-champ { flex: 1; min-width: 90px; } /* Largeur souple du champ distance */
+.hc-pli-fiche { background: var(--bg, #161412); border: 1px solid var(--bord, #3a332c); border-radius: 8px; padding: 6px 8px; } /* Liste repliable des distances dans la fiche */
+.hc-pli-fiche summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--or2, #ffd27a); padding: 4px 2px; } /* Titre cliquable des distances */
+.hc-dist-liste { list-style: none; padding: 6px 0 0; margin: 0; display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; } /* Liste triée des distances */
+.hc-dist-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px; border-radius: 6px; background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); font-size: 13px; cursor: pointer; } /* Ligne cliquable vers un autre lieu */
+.hc-dist-item:hover { border-color: var(--or, #f0b84d); } /* Surbrillance au survol */
+.hc-dist-val { font-weight: 700; color: var(--or2, #ffd27a); white-space: nowrap; } /* Valeur en jours de marche */
+.hc-dist-val small { font-weight: 400; color: var(--doux, #b8aea0); } /* Mention route ou vol d'oiseau */
+.hc-pe-btn-menu { display: none; } /* Bouton ☰ masqué hors plein écran */
+.hc-pe-menu { display: none; } /* Menu gauche masqué hors plein écran */
+.hc-boite.hc-plein-ecran { position: fixed; inset: 0; z-index: 9999; max-width: none; width: 100vw; height: 100vh; margin: 0; padding: 0; gap: 0; background: var(--bg, #161412); overflow: hidden; } /* Mode plein écran (et repli iframe) */
+.hc-boite.hc-plein-ecran:fullscreen { width: 100%; height: 100%; } /* Remplit tout l'écran en API Fullscreen */
+.hc-boite.hc-plein-ecran > .hc-regions-barre,
+.hc-boite.hc-plein-ecran > .hc-outils,
+.hc-boite.hc-plein-ecran > .hc-aide,
+.hc-boite.hc-plein-ecran > .hc-zone-ajout,
+.hc-boite.hc-plein-ecran > .hc-zone-listes,
+.hc-boite.hc-plein-ecran > .hc-zone-pied { display: none; } /* Cache les barres normales au profit du menu ☰ */
+.hc-boite.hc-plein-ecran > .hc-zone-collision { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 22; max-width: min(520px, 70vw); } /* Alerte collision centrée en haut */
+.hc-boite.hc-plein-ecran .hc-split { display: block; width: 100%; height: 100%; } /* Le plateau prend tout l'espace */
+.hc-boite.hc-plein-ecran .hc-zone-plateau { width: 100%; height: 100%; } /* Conteneur plateau pleine hauteur */
+.hc-boite.hc-plein-ecran .hc-tableau { width: 100%; height: 100%; border: none; border-radius: 0; } /* Carte éditeur plein cadre */
+.hc-boite.hc-plein-ecran > .hc-zone-apercu { display: none; } /* Aperçu masqué quand la vue éditeur est active */
+.hc-boite.hc-plein-ecran.hc-pe-apercu .hc-zone-plateau { display: none; } /* Éditeur masqué quand l'aperçu parchemin est actif */
+.hc-boite.hc-plein-ecran.hc-pe-apercu > .hc-zone-apercu { display: block; width: 100%; height: 100%; } /* Aperçu parchemin plein écran */
+.hc-boite.hc-plein-ecran.hc-pe-apercu .hc-apercu-bloc { width: 100%; height: 100%; padding: 0; border: none; border-radius: 0; gap: 0; } /* Supprime la bordure externe en plein écran */
+.hc-boite.hc-plein-ecran.hc-pe-apercu .hc-apercu-tete { display: none; } /* Cache l'en-tête externe en plein écran */
+.hc-boite.hc-plein-ecran.hc-pe-apercu .hc-apercu-tableau { width: 100%; height: 100%; border: none; border-radius: 0; } /* Parchemin sur tout l'écran */
+.hc-boite.hc-plein-ecran .hc-pe-btn-menu { display: flex; flex-direction: column; justify-content: center; gap: 5px; position: fixed; top: 12px; left: 12px; z-index: 30; width: 44px; height: 44px; padding: 10px; border-radius: 10px; border: 2px solid var(--bord, #3a332c); background: rgba(32, 28, 24, 0.94); color: var(--ink, #f4efe6); cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.45); } /* Bouton ☰ en haut à gauche */
+.hc-boite.hc-plein-ecran .hc-pe-btn-menu:hover,
+.hc-boite.hc-plein-ecran.hc-pe-menu-ouvert .hc-pe-btn-menu { border-color: var(--or, #f0b84d); color: var(--or2, #ffd27a); } /* Surbrillance bouton ☰ */
+.hc-pe-btn-menu span { display: block; width: 100%; height: 2px; background: currentColor; border-radius: 2px; } /* Trait du bouton ☰ */
+.hc-boite.hc-plein-ecran.hc-pe-menu-ouvert .hc-pe-menu { display: flex; flex-direction: column; gap: 10px; position: fixed; top: 64px; left: 12px; bottom: 12px; width: min(330px, 88vw); z-index: 28; background: rgba(32, 28, 24, 0.97); border: 2px solid var(--bord, #3a332c); border-radius: 12px; padding: 12px; overflow-y: auto; box-shadow: 0 8px 24px rgba(0,0,0,0.6); } /* Panneau menu gauche déroulant */
+.hc-pe-sec { display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--bord, #3a332c); } /* Section du menu gauche */
+.hc-pe-sec:last-child { border-bottom: none; padding-bottom: 0; } /* Dernière section sans bordure */
+.hc-pe-titre { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--doux, #b8aea0); } /* Sous-titre de section */
+.hc-pe-rangee { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } /* Rangée de boutons dans le menu */
+.hc-pe-modes .at-btn { flex: 1 1 0; text-align: center; } /* Deux boutons mode jeu / modification côte à côte */
+.hc-pe-menu .at-btn[aria-pressed="true"] { border-color: var(--or, #f0b84d); background: var(--case2, #2b2520); color: var(--or2, #ffd27a); } /* Outil actif dans le menu */
+.hc-boite.hc-plein-ecran .hc-zone-fiche { position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 92vw); z-index: 25; background: rgba(32, 28, 24, 0.98); border-left: 2px solid var(--bord, #3a332c); box-shadow: -6px 0 24px rgba(0,0,0,0.55); transform: translateX(100%); pointer-events: none; transition: transform 0.2s ease; overflow-y: auto; padding: 10px; } /* Panneau droit replié hors écran */
+.hc-boite.hc-plein-ecran.hc-pe-panneau-ouvert .hc-zone-fiche { transform: translateX(0); pointer-events: auto; } /* Panneau droit ouvert */
+.hc-boite.hc-plein-ecran .hc-fiche { max-height: none; border: none; padding: 4px; background: transparent; } /* Fiche adaptée au panneau droit */
+.hc-lecture-val { font-size: 14px; line-height: 1.45; color: var(--ink, #f4efe6); background: rgba(255, 255, 255, 0.04); border: 1px solid var(--bord, #3a332c); border-radius: 6px; padding: 6px 8px; white-space: pre-wrap; } /* Valeur affichée en lecture seule (mode jeu) */
+.hc-lecture-vide { color: var(--doux, #b8aea0); font-style: italic; } /* Indication champ vide en lecture seule */
+.hc-tableau.hc-mode-region { cursor: crosshair; } /* Curseur de tracé des coins de région */
+.hc-region-pastille { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; border: 1px solid rgba(255,255,255,0.4); } /* Pastille couleur d'une région */
+.hc-region-zone { cursor: pointer; } /* Bordure de région cliquable */
+.hc-region-sommet { cursor: grab; } /* Sommet de frontière déplaçable */
+.hc-region-sommet:active { cursor: grabbing; } /* Curseur pendant déplacement d'un sommet */
+.hc-region-label { pointer-events: none; user-select: none; } /* Nom de région non bloquant pour le clic */
+.hc-reg-couleurs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } /* Palette rapide de couleurs de région */
+.hc-reg-couleur-btn { width: 26px; height: 26px; border-radius: 6px; border: 2px solid transparent; cursor: pointer; padding: 0; } /* Pastille de couleur cliquable */
+.hc-reg-couleur-btn[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px var(--or, #f0b84d); } /* Couleur sélectionnée */
+.hc-reg-suggestions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } /* Liste des noms proposés depuis la bible */
+.hc-reg-sugg-btn { min-height: 30px; padding: 4px 10px; font-size: 12px; } /* Bouton compact pour un nom proposé */
+.hc-filtre-type { max-width: 190px; font-size: 13px; padding: 6px 8px; } /* Sélecteur secondaire de type de lieu */
+.hc-case-filtre-masque { opacity: 0.25; } /* Atténue les lieux qui ne correspondent pas au filtre type */

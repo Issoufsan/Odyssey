@@ -1,0 +1,6 @@
+BUT : dans le menu ☰ du plein écran de la carte (site Histoire, outils/suivi_carte.js et .css, déjà fait par g_carte_pleinecran), ajouter un choix du MODE DE CARTE : « Mode jeu » (la carte parchemin dessinée comme dans le jeu, en lecture) et « Mode modification » (l'éditeur : déplacer, routes, rivières, nouveau lieu). Un seul mode affiché à la fois, en grand, dans tout l'écran ; le bouton du menu montre le mode actuel (2 boutons côte à côte ou interrupteur) ; le changement garde la région, la position de la caméra et le zoom. En mode jeu, un clic sur un lieu ouvre le panneau de droite en lecture seule ; en mode modification, il est modifiable. Les outils de dessin (Route, Rivière, Nouveau lieu, Déplacer) ne s'affichent qu'en mode modification.
+DÉCISION (Issouf, 19/12) : « dans le menu (trois traits), changer le mode de carte (comme le jeu, et pour modif) ».
+Hors plein écran : garder la page actuelle (éditeur + aperçu) comme avant. Ne rien perdre de carte.json. Pas de confirm()/alert()/prompt(). Code commenté ligne par ligne, en français.
+FICHIERS : outils/suivi_carte.js et .css seulement.
+INTERDIT : ne lance pas python ; ne touche pas au jeu, à git, ni aux autres pages ; ne change pas le dessin du parchemin.
+FINI QUAND : le menu change de mode sans erreur console, caméra et région conservées ; 5 lignes de résumé.

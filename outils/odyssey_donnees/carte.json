@@ -1,5 +1,23 @@
 {
 	"titre": "Carte du Chapitre 1",
+	"regions": [
+		{
+			"id": "hautes_terres",
+			"nom": "Les Hautes Terres",
+			"couleur": "#d9a441",
+			"points": [
+				{ "x": 4, "y": 28 },
+				{ "x": 20, "y": 8 },
+				{ "x": 54, "y": 6 },
+				{ "x": 94, "y": 6 },
+				{ "x": 96, "y": 52 },
+				{ "x": 84, "y": 76 },
+				{ "x": 54, "y": 94 },
+				{ "x": 18, "y": 94 },
+				{ "x": 4, "y": 78 }
+			]
+		}
+	],
 	"lieux": [
 		{
 			"id": "valcreux",
@@ -22,7 +40,8 @@
 				"Garin",
 				"Elen"
 			],
-			"remarque": ""
+			"remarque": "",
+			"evenements": []
 		},
 		{
 			"id": "foret_valcreux",
@@ -39,7 +58,8 @@
 			"pnj": [
 				"Corin"
 			],
-			"remarque": ""
+			"remarque": "",
+			"evenements": []
 		},
 		{
 			"id": "clairiere_lucioles",
@@ -51,7 +71,8 @@
 			"details": "Petit refuge paisible caché derrière un mur de ronces dans la forêt de Valcreux, autour d'une souche moussue.",
 			"quartiers": [],
 			"pnj": [],
-			"remarque": "Proposé par Claude"
+			"remarque": "Proposé par Claude",
+			"evenements": []
 		},
 		{
 			"id": "terres_basses",
@@ -63,7 +84,8 @@
 			"details": "Marais brumeux entre la forêt de Valcreux et la Crypte des Racines.",
 			"quartiers": [],
 			"pnj": [],
-			"remarque": ""
+			"remarque": "",
+			"evenements": []
 		},
 		{
 			"id": "crypte_racines",
@@ -82,7 +104,8 @@
 				"Sept",
 				"Kael Dorran"
 			],
-			"remarque": ""
+			"remarque": "",
+			"evenements": []
 		},
 		{
 			"id": "vieille_route",
@@ -96,7 +119,8 @@
 			"pnj": [
 				"Gorn"
 			],
-			"remarque": ""
+			"remarque": "",
+			"evenements": []
 		},
 		{
 			"id": "relais_vieux_pont",
@@ -115,7 +139,8 @@
 				"Jin",
 				"Sept"
 			],
-			"remarque": ""
+			"remarque": "",
+			"evenements": []
 		},
 		{
 			"id": "autel_brise_gue",
@@ -127,7 +152,8 @@
 			"details": "Petite ruine de pierre blanche à moitié noyée dans la rivière en aval du Relais du Vieux Pont.",
 			"quartiers": [],
 			"pnj": [],
-			"remarque": "Proposé par Claude"
+			"remarque": "Proposé par Claude",
+			"evenements": []
 		},
 		{
 			"id": "hautegarde",
@@ -135,9 +161,10 @@
 			"x": 67,
 			"y": 46,
 			"region": "cité",
-			"role": "Grande cité fortifiée en pente (Acte I & Acte III)",
-			"details": "Cité à deux paliers abritant la Guilde des Arpenteurs, le Marché, la Basilique et les quartiers bas.",
+			"role": "Capitale (château du roi) — grande cité fortifiée en pente (Acte I & Acte III)",
+			"details": "Cité à deux paliers abritant le château du roi, la Guilde des Arpenteurs, le Marché, la Basilique et les quartiers bas.",
 			"quartiers": [
+				"Château du roi",
 				"Guilde des Arpenteurs",
 				"Place du Marché",
 				"Place de la Basilique",
@@ -160,7 +187,8 @@
 				"Hana",
 				"Lysa"
 			],
-			"remarque": ""
+			"remarque": "",
+			"evenements": []
 		},
 		{
 			"id": "puits_aux_rats",
@@ -174,7 +202,8 @@
 			"pnj": [
 				"Lysa"
 			],
-			"remarque": ""
+			"remarque": "",
+			"evenements": []
 		},
 		{
 			"id": "cachette_passeur",
@@ -186,7 +215,8 @@
 			"details": "Petite grotte humide dissimulée sous une vieille arche murée au bord du canal du bas quartier.",
 			"quartiers": [],
 			"pnj": [],
-			"remarque": "Proposé par Claude"
+			"remarque": "Proposé par Claude",
+			"evenements": []
 		},
 		{
 			"id": "camp_gorn",
@@ -204,7 +234,8 @@
 			"pnj": [
 				"Gorn"
 			],
-			"remarque": ""
+			"remarque": "",
+			"evenements": []
 		},
 		{
 			"id": "source_chaude_hauts",
@@ -216,7 +247,8 @@
 			"details": "Bassin naturel d'eau fumante entre deux parois de roche rouge près de la route de Pierrelune.",
 			"quartiers": [],
 			"pnj": [],
-			"remarque": "Proposé par Claude"
+			"remarque": "Proposé par Claude",
+			"evenements": []
 		},
 		{
 			"id": "pierrelune",
@@ -241,7 +273,8 @@
 				"Jin",
 				"Le vieux Mathurin"
 			],
-			"remarque": ""
+			"remarque": "",
+			"evenements": []
 		},
 		{
 			"id": "mine_chantante",
@@ -255,7 +288,8 @@
 			"pnj": [
 				"Ren & Biscotte"
 			],
-			"remarque": ""
+			"remarque": "",
+			"evenements": []
 		},
 		{
 			"id": "carriere_pierrelune",
@@ -267,7 +301,8 @@
 			"details": "Carrière à ciel ouvert où s'ouvre une Brèche majeure.",
 			"quartiers": [],
 			"pnj": [],
-			"remarque": ""
+			"remarque": "",
+			"evenements": []
 		},
 		{
 			"id": "breche_rouge",
@@ -279,7 +314,10 @@
 			"details": "Faille majeure qui ravage Valcreux à la fin du chapitre 1.",
 			"quartiers": [],
 			"pnj": [],
-			"remarque": ""
+			"remarque": "",
+			"evenements": [
+				"Cases d'événements (mini-final de l'Acte IV)"
+			]
 		}
 	],
 	"traits": [
@@ -375,6 +413,20 @@
 				[47, 56],
 				[49, 84],
 				[51, 95]
+			]
+		},
+		{
+			"id": "riviere_valcreux",
+			"genre": "riviere",
+			"mode": "libre",
+			"de": "",
+			"vers": "",
+			"points": [
+				[6, 48],
+				[9, 61],
+				[11, 74],
+				[15, 86],
+				[21, 95]
 			]
 		}
 	]
