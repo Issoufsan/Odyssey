@@ -471,3 +471,30 @@ func test_autel_sans_partie_raison_et_annulation() -> void:
 	egal(Sauvegarde.point_de_retour()["case"], autel.case_ancrage() + Vector2i.DOWN, "Après sauvegarde à l'autel sans partie, la case de retour n'est pas devant l'autel")
 	jeu.free()                                                          # On nettoie le jeu.
 	_remettre()                                                         # On remet l'état d'avant.
+
+
+# CHAPELLE DE VALCREUX : elle contient un Autel et on peut l'atteindre à pied depuis l'entrée.
+func test_chapelle_contient_autel_atteignable() -> void:
+	var chapelle: Interieur = load("res://jeu/cartes/valcreux/interieurs/chapelle.tscn").instantiate()   # On charge la chapelle de Valcreux.
+	lanceur.add_child(chapelle)                                         # On l'ajoute au lanceur (elle se meuble).
+	var autels := chapelle.get_children().filter(func(n): return n is Autel)   # On cherche les autels dans la chapelle.
+	verifier(not autels.is_empty(), "La chapelle de Valcreux ne contient pas d'Autel")   # Il faut au moins un Autel.
+	if not autels.is_empty():                                           # Si l'autel est bien là :
+		var autel: Autel = autels[0]                                    # On prend l'autel.
+		var case_autel: Vector2i = autel.case_ancrage()                 # Sa case sur la carte.
+		var depart: Vector2i = chapelle.case_entree()                   # La case d'entrée du héros.
+		var vues := {depart: true}                                      # Les cases atteignables depuis l'entrée.
+		var file := [depart]                                            # La file des cases à explorer.
+		while not file.is_empty():                                      # Parcours en largeur des cases libres.
+			var c: Vector2i = file.pop_front()                          # Prochaine case à visiter.
+			for d in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:   # Les 4 directions.
+				var n: Vector2i = c + d                                 # Case voisine.
+				if not vues.has(n) and chapelle.est_libre(n) and chapelle.sortie_a(n) == null:   # Libre et pas la porte :
+					vues[n] = true                                      # On la note atteignable.
+					file.append(n)                                      # On l'explorera ensuite.
+		var atteignable := false                                        # Vrai si une case devant l'autel est atteignable.
+		for d in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:   # On vérifie les 4 côtés de l'autel.
+			if vues.has(case_autel + d):                                # Si cette case voisine est atteignable :
+				atteignable = true                                      # L'autel est accessible.
+		verifier(atteignable, "L'Autel de la chapelle de Valcreux n'est pas atteignable depuis l'entrée")   # L'autel doit être accessible.
+	chapelle.free()                                                     # On nettoie la chapelle.
