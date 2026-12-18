@@ -507,5 +507,126 @@
     ],
     "gardes": [],
     "sans_rapport": []
+  },
+  "breche_rouge": {
+    "mots": [
+      "valcreux sous la brèche rouge"
+    ],
+    "gardes": [],
+    "sans_rapport": []
+  },
+  "camp_gorn": {
+    "mots": [
+      "le camp de gorn"
+    ],
+    "gardes": [],
+    "sans_rapport": []
+  },
+  "carriere_breche": {
+    "mots": [
+      "la carrière de pierrelune et sa brèche"
+    ],
+    "gardes": [],
+    "sans_rapport": []
+  },
+  "mine_chantante": {
+    "mots": [
+      "la mine chantante"
+    ],
+    "gardes": [
+      {
+        "dit": "07/12 : Gorn : comique puis inquiétant. On garde Séraphin (le bug du Système), la Mine Chantante (cristaux qui chantent), la promotion au rang D.",
+        "preuve": "Gorn : comique puis inquiétant. On garde Séraphin (le bug du"
+      },
+      {
+        "dit": "07/12 : 💬 **Décors** : Hautegarde = forteresse vivante ; météo + une saison par chapitre (fin de l'été / début de l'automne au chapitre 1) ; la Mine Chantante = cristau",
+        "preuve": "💬 **Décors** : Hautegarde = forteresse vivante ; météo + une"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "persos_hautegarde": {
+    "mots": [
+      "les gens de hautegarde"
+    ],
+    "gardes": [],
+    "sans_rapport": []
+  },
+  "persos_mechants": {
+    "mots": [
+      "Gorn"
+    ],
+    "gardes": [
+      {
+        "dit": "08/12 : Les 3 forêts du CH1 : Forêt de Valcreux, Vieille Route, Pierrelune et camp de Gorn : validées, utilisables dans différents lieux.",
+        "preuve": "Les 3 forêts du CH1 : Forêt de Valcreux, Vieille Route, Pier"
+      },
+      {
+        "dit": "08/12 : 💬 **Décisions du 2026-12-08 (22:15, site des choix)** : **son de fatigue = C, aucun son** (seulement la goutte 💧 ; dans Zelda Breath of the Wild, c'est un halèt",
+        "preuve": "💬 **Décisions du 2026-12-08 (22:15, site des choix)** : **so"
+      },
+      {
+        "dit": "07/12 : Jin** remplace Maren : rencontré au Relais pendant un combat (malentendu, puis dos à dos contre les gobelins de Gorn), s'inscrit à la Guilde avec le héros ; l'u",
+        "preuve": "Jin** remplace Maren : rencontré au Relais pendant un combat"
+      },
+      {
+        "dit": "07/12 : Gorn : comique puis inquiétant. On garde Séraphin (le bug du Système), la Mine Chantante (cristaux qui chantent), la promotion au rang D.",
+        "preuve": "Gorn : comique puis inquiétant. On garde Séraphin (le bug du"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "persos_principaux": {
+    "mots": [
+      "Jin A",
+      "Lysa C",
+      "Sept AB"
+    ],
+    "gardes": [
+      {
+        "dit": "08/12 : Lysa : Allure C : capuche bleue, cape usée ; elle garde la capuche au chapitre 1. (Lysa C car j'aime pas les autres, elle sera avec la capuche dans le CH1)",
+        "preuve": "Lysa : Allure C : capuche bleue, cape usée ; elle garde la c"
+      },
+      {
+        "dit": "08/12 : 💬 **Décisions du 2026-12-08 (22:15, site des choix)** : **son de fatigue = C, aucun son** (seulement la goutte 💧 ; dans Zelda Breath of the Wild, c'est un halèt",
+        "preuve": "💬 **Décisions du 2026-12-08 (22:15, site des choix)** : **so"
+      }
+    ],
+    "sans_rapport": []
+  },
+  "persos_rivaux": {
+    "mots": [
+      "les rivaux et l'élite (kael, séraphin, rangs a et s)"
+    ],
+    "gardes": [],
+    "sans_rapport": []
+  },
+  "persos_route": {
+    "mots": [
+      "les gens de la route et du relais"
+    ],
+    "gardes": [],
+    "sans_rapport": []
+  },
+  "persos_valcreux": {
+    "mots": [
+      "même dessin"
+    ],
+    "gardes": [],
+    "sans_rapport": []
+  },
+  "petits_lieux": {
+    "mots": [
+      "les petits lieux secrets"
+    ],
+    "gardes": [],
+    "sans_rapport": []
+  },
+  "persos_pierrelune": {
+    "mots": [
+      "les gens de pierrelune"
+    ],
+    "gardes": [],
+    "sans_rapport": []
   }
 }
