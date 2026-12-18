@@ -3,9 +3,7 @@
 **Une page au plus.** Garder 3 notes datées au plus ; les plus vieilles vont en haut de `archives/REPRISE_ancienne.md` (tout l'historique y est, à chercher avec grep).
 
 - **18/12 23 h 30 (où on en est)** : mode 🔋 Éco, modèle Sonnet gardé par défaut. Réserve de Claude : 89 % utilisés, remise à zéro lundi 21/12 18 h.
-  **Tests complets : 611/611, 0 échec** (relancés à 23 h après le travail de Gemini). **Rien n'est encore enregistré depuis la stable 0.1.34** : bacs à sable effacés, bandes noires, carte de l'histoire, Citer, « Qui fait quoi » par mode, forêt.
-  **En cours** : Gemini `outils/g_demi_pixel.txt` (caméra, traits sombres en vue impaire), journal `outils/g_demi_pixel.log` ; vérifier `git diff jeu/monde/camera_jeu.gd`, relancer `sh outils/verifier.sh`, regarder `captures/ecrans/2560x1600_large_valcreux.png` (lampadaire).
-  **Fait ce soir** : décision « pourquoi Pierrelune » (Garance parle de matériaux, DECISIONS.md) écrite par Gemini aux scènes 4, 7, 8 de `bible/03_scenario.md` (relue, bonne) ; **reste à reporter dans le Doc Drive** (Issouf doit valider le texte).
+  **ENREGISTRÉ à 23 h 18 : version stable 0.1.35 (mise à jour 131), 612 tests / 0 échec.** Contient : bacs à sable effacés, bandes noires, demi-pixel de la caméra (lampadaire vérifié, plus de trait), carte de l'histoire, Citer, « Qui fait quoi » par mode, raison de Pierrelune (scènes 4, 7, 8 de la bible ; **reste à reporter dans le Doc Drive** après accord d'Issouf).
   **Demandes d'Issouf à lancer chez Gemini juste après le /clear (site Histoire, page carte : `outils/suivi_carte.js/.css`, `outils/odyssey_donnees/carte.json`)** :
   1. pouvoir modifier la carte COMPLÈTE (pas seulement les villages déjà posés) ;
   2. la carte affichée PAR RÉGION (plus simple, pas de longs défilements) ; pas besoin de zoom, mais pouvoir DÉPLACER la caméra ;
