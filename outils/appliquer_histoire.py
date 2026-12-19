@@ -20,6 +20,7 @@ ORDRE_PHASES = {"mission_ajoutee": 0, "mission_modifiee": 1, "mission_retiree": 
 
 CHAMPS_LIEU = {                                                          # Champs autorisés sur un lieu de la carte.
     "nom", "x", "y", "region", "role", "details", "quartiers", "pnj", "remarque",
+    "surnom",                                                            # Surnom affiché sous le nom du lieu.
 }
 CHAMPS_LIEU_BIBLE = {"nom", "role", "details", "quartiers", "pnj"}       # Champs de lieu qui demandent un report dans la bible.
 CHAMPS_TRAIT = {"id", "genre", "mode", "de", "vers", "points"}           # Champs autorisés sur un trait de la carte.

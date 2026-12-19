@@ -32,10 +32,13 @@
 .hc-tableau[data-zoom-niv4="0"] .hc-case[data-niveau="4"] { min-width: 0; width: 16px; height: 16px; padding: 0; border-radius: 50%; background: #a8452e; border-color: #ffd27a; transform: translate(-50%, -50%); } /* Lieu hors seuil de zoom réduit à un point sans contre-échelle */
 .hc-tableau[data-zoom-niv2="0"] .hc-case[data-niveau="2"] .hc-case-nom,
 .hc-tableau[data-zoom-niv2="0"] .hc-case[data-niveau="2"] .hc-case-reg,
+.hc-tableau[data-zoom-niv2="0"] .hc-case[data-niveau="2"] .hc-case-surnom,
 .hc-tableau[data-zoom-niv3="0"] .hc-case[data-niveau="3"] .hc-case-nom,
 .hc-tableau[data-zoom-niv3="0"] .hc-case[data-niveau="3"] .hc-case-reg,
+.hc-tableau[data-zoom-niv3="0"] .hc-case[data-niveau="3"] .hc-case-surnom,
 .hc-tableau[data-zoom-niv4="0"] .hc-case[data-niveau="4"] .hc-case-nom,
-.hc-tableau[data-zoom-niv4="0"] .hc-case[data-niveau="4"] .hc-case-reg { display: none; } /* Cache le nom et la région des lieux sous leur seuil de zoom */
+.hc-tableau[data-zoom-niv4="0"] .hc-case[data-niveau="4"] .hc-case-reg,
+.hc-tableau[data-zoom-niv4="0"] .hc-case[data-niveau="4"] .hc-case-surnom { display: none; } /* Cache le nom, la région et le surnom des lieux sous leur seuil de zoom */
 .hc-case-majeur { border-width: 2px; font-size: 14px; } /* Lieu majeur (ville) un peu plus affirmé */
 .hc-case-capitale { border-width: 3px; font-size: 16px; padding: 7px 11px; border-color: var(--or, #f0b84d); } /* Capitale affichée plus grande */
 .hc-apercu-bloc { background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; } /* Bloc de l'aperçu parchemin en direct */
@@ -56,7 +59,8 @@
 .hc-case.hc-depart { border-color: #60a5fa; box-shadow: 0 0 0 2px rgba(96,165,250,0.45); z-index: 4; } /* 1er lieu d'un trait */
 .hc-case-voisin { position: absolute; transform: translate(-50%, -50%) scale(var(--hc-contre-echelle, 1)); padding: 4px 7px; background: rgba(32,28,24,0.72); border: 1px dashed var(--bord, #3a332c); border-radius: 8px; color: var(--doux, #b8aea0); font-size: 12px; text-align: center; cursor: pointer; z-index: 1; } /* Lieu relié dans une autre région avec contre-échelle en dézoom */
 .hc-case-nom { font-weight: 700; display: block; word-break: normal; overflow-wrap: normal; } /* Nom du lieu sans coupure au milieu d'un mot */
-.hc-case-reg { font-size: 11px; color: var(--doux, #b8aea0); display: block; margin-top: 2px; } /* Région discrète */
+.hc-case-reg,
+.hc-case-surnom { font-size: 11px; color: var(--doux, #b8aea0); display: block; margin-top: 2px; } /* Région ou surnom discret */
 .hc-fiche { background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; max-height: 470px; overflow-y: auto; } /* Panneau de détail compact */
 @media (max-width: 960px) { .hc-fiche { max-height: none; } } /* Hauteur libre sur écran étroit */
 .hc-fiche-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--bord, #3a332c); padding-bottom: 8px; } /* En-tête fiche */

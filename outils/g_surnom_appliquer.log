@@ -1,0 +1,4 @@
+Ajout de `"surnom"` (avec commentaire en français) dans `CHAMPS_LIEU` de [appliquer_histoire.py](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/appliquer_histoire.py#L21-L24), qui est la seule liste contrôlant les champs autorisés pour l'ajout et la modification d'un lieu.
+Python non lancé et aucun autre fichier modifié ; exécution du script non testée par mes soins.
+
+code sortie: 0

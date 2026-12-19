@@ -1,0 +1,4 @@
+BUT : dans outils/appliquer_histoire.py, ligne ~22, la liste des champs texte autorisés des lieux contient "region" ; y ajouter "surnom" (nouveau champ du surnom sous le nom d'un lieu, voir g_carte_surnom). Vérifier si une autre liste du même fichier énumère les champs d'un lieu (ajout de lieu, modification) et y ajouter "surnom" aussi.
+FICHIERS : outils/appliquer_histoire.py seulement.
+INTERDIT : ne lance pas python ; ne touche à rien d'autre ; aucune autre modification.
+FINI QUAND : `surnom` est accepté partout où `region` l'est pour un lieu ; commentaire français sur chaque ligne ajoutée ; 2 lignes de résumé.

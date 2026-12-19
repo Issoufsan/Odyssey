@@ -3,7 +3,7 @@
 	"use strict"; // Mode strict pour éviter les erreurs silencieuses.
 
 	const CLE_BROUILLON = "odyssey-carte-brouillon"; // Clé de sauvegarde locale dans localStorage.
-	const CHAMPS_TEXTE = ["nom", "region", "type", "role", "details", "remarque"]; // Champs texte comparés d'un lieu.
+	const CHAMPS_TEXTE = ["nom", "surnom", "region", "type", "role", "details", "remarque"]; // Champs texte comparés d'un lieu.
 	const CHAMPS_LISTE = ["quartiers", "pnj", "evenements", "missions"]; // Champs tableaux comparés d'un lieu.
 	const REGION_VIDE = "__sans_region__"; // Identifiant interne pour les lieux sans région.
 	const VUE_COMPLETE = "__carte_complete__"; // Identifiant interne pour la vue toute la carte.
@@ -153,10 +153,14 @@
 		const lieux = Array.isArray(d.lieux) ? d.lieux.map(function (l) { // Normalise chaque lieu.
 			const lx = typeof l.x === "number" ? l.x : 50; // Position horizontale en %.
 			const ly = typeof l.y === "number" ? l.y : 50; // Position verticale en %.
+			let surnomFinale = String(l.surnom || "").trim(); // Surnom libre éventuel du lieu.
 			const regBrut = String(l.region || "").trim(); // Ancienne ou nouvelle valeur de région.
 			let typeLieu = String(l.type || "").trim(); // Type explicite éventuel.
 			let regFinale = nomsRegions[regBrut] || ""; // Garde si correspond à une vraie région.
-			if (!regFinale) { // Si l'ancien champ contenait un type ou rien.
+			if (!regFinale) { // Si region n'est le nom d'aucune région de regions.
+				if (!surnomFinale && regBrut) { // Migration : récupère l'ancien surnom stocké dans region.
+					surnomFinale = regBrut; // Préserve le surnom d'origine sans rien perdre.
+				} // Fin migration surnom.
 				if (regBrut && !typeLieu) { // Préserve l'ancien type sans rien perdre.
 					typeLieu = ANCIENS_TYPES_REGION[regBrut.toLowerCase()] || ""; // Convertit en type connu.
 				} // Fin préservation type.
@@ -167,6 +171,7 @@
 			return { // Objet lieu complet.
 				id: String(l.id || ""), // Identifiant du lieu.
 				nom: String(l.nom || "Lieu sans nom"), // Nom affiché.
+				surnom: surnomFinale, // Surnom libre affiché sous le nom.
 				x: lx, // Position horizontale en %.
 				y: ly, // Position verticale en %.
 				region: regFinale, // Nom de la région géographique.
@@ -204,7 +209,7 @@
 	function devinerTypeLieu(l) { // Détermine le type d'un lieu (explicite ou déduit du nom/région/rôle).
 		const explicite = String((l && l.type) || "").trim().toLowerCase(); // Type saisi s'il existe.
 		if (explicite) return explicite; // Garde le type explicite.
-		const txt = ((l.nom || "") + " " + (l.region || "") + " " + (l.role || "")).toLowerCase(); // Texte combiné pour deviner.
+		const txt = ((l.nom || "") + " " + (l.surnom || "") + " " + (l.region || "") + " " + (l.role || "")).toLowerCase(); // Texte combiné pour deviner.
 		if (/capitale|citadelle/.test(txt)) return "capitale"; // Capitale.
 		if (/cité|cite|\bville\b|hautegarde/.test(txt)) return "ville"; // Ville ou cité.
 		if (/champs|moulin/.test(txt)) return "champs"; // Champs et moulin.
@@ -570,6 +575,7 @@
 			const diffs = []; // Résumé lisible des changements.
 			if (champs.x || champs.y) diffs.push("déplacé (" + cur.x + "%, " + cur.y + "%)"); // Mentionne le déplacement.
 			if (champs.nom) diffs.push("renommé « " + cur.nom + " »"); // Mentionne le renommage.
+			if (champs.surnom) diffs.push("surnom modifié"); // Mentionne le surnom.
 			if (champs.region) diffs.push("région : " + (cur.region || "aucune")); // Mentionne la région.
 			if (champs.type) diffs.push("type : " + (cur.type || "auto")); // Mentionne le type.
 			if (champs.niveau) diffs.push("niveau : " + (cur.niveau ? "niveau " + cur.niveau : "auto")); // Mentionne le niveau.
@@ -1397,6 +1403,7 @@
 			})).concat(['<option value="' + NOUVELLE_REGION_OPT + '">➕ Nouvelle région…</option>']).join(""); // Ajoute Nouvelle région à la fin.
 			return '<form class="hc-tiroir-ajout">' + // Formulaire d'ajout.
 				'<div class="hc-champ" style="flex:1;min-width:160px"><label>Nom du nouveau lieu</label><input type="text" class="at-champ hc-ajout-nom" required placeholder="Ex : Tour du Guet"></div>' + // Champ nom.
+				'<div class="hc-champ" style="min-width:150px"><label>Surnom / type du lieu</label><input type="text" class="at-champ hc-ajout-surnom" placeholder="Ex : vallée, forêt…"></div>' + // Champ surnom libre.
 				'<div class="hc-champ" style="min-width:160px"><label>Région</label><select class="at-champ hc-ajout-region">' + regOptions + '</select></div>' + // Sélecteur région.
 				'<button type="submit" class="at-btn at-btn-or">Créer le lieu</button>' + // Bouton créer.
 				'</form>'; // Fin formulaire.
@@ -1416,6 +1423,8 @@
 				e.preventDefault(); // Empêche le rechargement.
 				const nom = form.querySelector(".hc-ajout-nom").value.trim(); // Nom du nouveau lieu.
 				if (!nom) return; // Ignore si vide.
+				const elSurnom = form.querySelector(".hc-ajout-surnom"); // Champ surnom éventuel.
+				const surnom = elSurnom ? elSurnom.value.trim() : ""; // Surnom saisi pour le lieu.
 				const valReg = form.querySelector(".hc-ajout-region").value.trim(); // Région saisie ou auto.
 				const regionChoisie = valReg === NOUVELLE_REGION_OPT ? "" : valReg; // Ignore le marqueur spécial.
 				const tableau = tableauActif(); // Fenêtre caméra pour placer au centre visible.
@@ -1427,7 +1436,7 @@
 				const id = nouvelId("lieu"); // Nouvel identifiant unique.
 				enregistrerAnnulation(copier(etat)); // Sauvegarde l'état avant ajout pour ↩ Annuler.
 				etat.lieux.push({ // Ajoute le lieu dans l'état.
-					id: id, nom: nom, x: cx, y: cy, region: region, type: "", // Position et identité.
+					id: id, nom: nom, surnom: surnom, x: cx, y: cy, region: region, type: "", // Position et identité.
 					role: "", details: "", quartiers: [], pnj: [], evenements: [], missions: [], remarque: "" // Champs vides par défaut.
 				}); // Fin push.
 				if (regionActive !== VUE_COMPLETE) regionActive = region || REGION_VIDE; // Suit sa région sauf en vue complète.
@@ -1603,7 +1612,7 @@
 				const clsTaille = (niv <= 2 || infoT.majeur) ? " hc-case-majeur" : " hc-case-petit"; // Classe selon niveau/taille.
 				return '<div class="hc-case' + clsSel + clsDep + clsCol + clsFiltre + clsCapitale + clsTaille + '" data-id="' + echapper(l.id) + '" data-niveau="' + niv + '" style="left:' + l.x + '%;top:' + l.y + '%">' + // Case positionnée avec son niveau.
 					'<span class="hc-case-nom">' + echapper(l.nom) + '</span>' + // Nom du lieu.
-					(l.region ? '<span class="hc-case-reg">' + echapper(l.region) + '</span>' : '') + // Région discrète.
+					(l.surnom ? '<span class="hc-case-surnom">' + echapper(l.surnom) + '</span>' : '') + // Surnom discret.
 					'</div>'; // Fin case.
 			}).join(""); // Assemble les cases.
 
@@ -2261,7 +2270,9 @@
 					const tailleTxt = type === "capitale" ? 17 : (niv <= 2 ? 15 : 13); // Capitale plus grande, puis ville, puis village/petit.
 					const decalX = Math.round(22 * echelleIcone); // Décalage à droite de l'icône.
 					const nomSvg = '<text x="' + decalX + '" y="4" fill="' + coulNom + '" stroke="' + PALETTE.parcheminCentre + '" stroke-width="3" paint-order="stroke" font-size="' + tailleTxt + '" font-weight="700">' + echapper(l.nom) + '</text>'; // Nom lisible sur parchemin.
-					contenuLieu = '<g class="hc-apercu-lieu-contenu" transform="scale(' + ce + ')">' + anneauCol + anneauSel + corps + nomSvg + '</g>'; // Groupe contre-échellé autour du centre (0,0).
+					const decalYSurnom = tailleTxt >= 15 ? 18 : 16; // Décalage vertical du surnom sous le nom.
+					const surnomSvg = l.surnom ? '<text class="hc-apercu-surnom" x="' + decalX + '" y="' + decalYSurnom + '" fill="' + PALETTE.encre + '" stroke="' + PALETTE.parcheminCentre + '" stroke-width="2.5" paint-order="stroke" font-size="10.5" font-style="italic" opacity="0.82">' + echapper(l.surnom) + '</text>' : ''; // Surnom discret sous le nom sur parchemin.
+					contenuLieu = '<g class="hc-apercu-lieu-contenu" transform="scale(' + ce + ')">' + anneauCol + anneauSel + corps + nomSvg + surnomSvg + '</g>'; // Groupe contre-échellé autour du centre (0,0).
 				} // Fin test niveau GTA.
 
 				return '<g class="hc-apercu-lieu" data-id="' + echapper(l.id) + '" data-niveau="' + niv + '" transform="translate(' + px.toFixed(1) + ',' + py.toFixed(1) + ')" opacity="' + op + '">' + // Groupe lieu.
@@ -2752,8 +2763,9 @@
 				}).join(""); // Assemble les lignes.
 
 				zFiche.innerHTML = '<div class="hc-fiche">' + // Conteneur fiche lecture seule.
-					'<div class="hc-fiche-tete"><strong>' + echapper(l.nom) + '</strong><span class="hc-coords">Aperçu (lecture seule) · ' + l.x + '% · ' + l.y + '%</span>' + // En-tête lecture seule.
+					'<div class="hc-fiche-tete"><div><strong>' + echapper(l.nom) + '</strong>' + (l.surnom ? '<span class="hc-case-surnom">' + echapper(l.surnom) + '</span>' : '') + '</div><span class="hc-coords">Aperçu (lecture seule) · ' + l.x + '% · ' + l.y + '%</span>' + // En-tête lecture seule.
 					'<button type="button" class="at-btn hc-pe-fermer-fiche" title="Fermer le panneau">✕</button></div>' + // Bouton fermer panneau droit.
+					champLecture("Surnom / type du lieu", l.surnom) + // Surnom libre.
 					champLecture("Région", l.region) + // Région.
 					champLecture("Type", libType) + // Type de lieu.
 					champLecture("Rôle dans l'histoire", l.role) + // Rôle.
@@ -2785,6 +2797,7 @@
 				'<div class="hc-fiche-tete"><strong>' + echapper(l.nom) + '</strong><span class="hc-coords">Position : ' + l.x + '% · ' + l.y + '%</span>' + // En-tête.
 				(pleinEcran ? '<button type="button" class="at-btn hc-pe-fermer-fiche" title="Fermer le panneau">✕</button>' : '') + '</div>' + // Bouton fermer en plein écran.
 				'<div class="hc-champ"><label>Nom du lieu</label><input type="text" class="at-champ hc-f-nom" value="' + echapper(l.nom) + '"></div>' + // Champ nom.
+				'<div class="hc-champ"><label>Surnom / type du lieu</label><input type="text" class="at-champ hc-f-surnom" value="' + echapper(l.surnom || "") + '" placeholder="Ex : vallée, forêt, marais…"></div>' + // Champ surnom libre.
 				'<div class="hc-champ"><label>Région (calculée d\'après la frontière, modifiable)</label><select class="at-champ hc-f-region">' + // Sélecteur de région.
 				'<option value="">Sans région</option>' + // Option sans région.
 				(etat.regions || []).map(function (r) { // Options pour chaque région existante.
@@ -2839,6 +2852,23 @@
 				const titreDom = zFiche.querySelector(".hc-fiche-tete strong"); // Titre de la fiche.
 				if (titreDom) titreDom.textContent = v || "Sans nom"; // Met à jour en direct.
 			}); // Fin nom.
+			majChamp(".hc-f-surnom", function (v) { // Met à jour le surnom du lieu.
+				l.surnom = v; // Enregistre le surnom.
+				const caseEl = zPlateau.querySelector('.hc-case[data-id="' + l.id + '"]'); // Case sur la carte.
+				if (caseEl) { // Met à jour ou crée/retire le surnom sous le nom.
+					let surDom = caseEl.querySelector(".hc-case-surnom"); // Élément surnom existant.
+					if (v) { // Si surnom non vide.
+						if (!surDom) { // Crée l'élément s'il n'existait pas.
+							surDom = document.createElement("span"); // Crée le span.
+							surDom.className = "hc-case-surnom"; // Classe discrète.
+							caseEl.appendChild(surDom); // Ajoute sous le nom.
+						} // Fin création span.
+						surDom.textContent = v; // Met à jour le texte.
+					} else if (surDom) { // Si vidé.
+						surDom.remove(); // Retire l'élément vide.
+					} // Fin mise à jour case.
+				} // Fin si case trouvée.
+			}); // Fin surnom.
 			const elRegion = zFiche.querySelector(".hc-f-region"); // Sélecteur de région du lieu.
 			if (elRegion) elRegion.addEventListener("change", function () { // Met à jour la région du lieu.
 				if (this.value === NOUVELLE_REGION_OPT) { // Si demande de nouvelle région.
