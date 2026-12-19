@@ -2,6 +2,8 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **19/12 — rivières de la carte (Issouf, chat)** : une rivière ne se déplace JAMAIS en entier ; elle se change par plusieurs points d'accroche et s'allonge par ses bouts, sans rien effacer ni refaire.
+- **19/12 — carte de travail lisible (Issouf, chat)** : trop de lieux s'affichaient au zoom. Choix de Claude pour y répondre : les cartons ne se recouvrent plus (le moins important devient un point), les intérieurs et secrets sont rangés dans leur lieu (« +3 ») et sortent quand on clique dessus.
 - **19/12 — la carte est l'outil d'Issouf (chat)** : TOUT reste modifiable sur la carte. Chaque lieu cite les missions de l'histoire ; Issouf veut beaucoup d'options créatives. Les 20 lieux des 3 régions d'après le ch. 1 sont des propositions de Claude, pas des décisions.
 - **19/12 — surnoms de la carte (Issouf, chat)** : le surnom dit CE QU'EST le lieu (il sert à distinguer les carrés, tous de la même forme) : Valcreux = village, Hautegarde = capitale, Pierrelune = ville (au bord des montagnes, qui sont au NORD de Pierrelune), Camp de Gorn = camp, Relais du Vieux Pont = relais. La Forêt Calme (début du jeu) est à gauche (ouest) de Valcreux, sur la carte aussi. Toute la carte reste modifiable.
 - **19/12 — monde ouvert : plusieurs accès (Issouf, chat)** : un lieu n'a pas qu'un seul accès. Les Terres Basses se rejoignent par la forêt ET directement depuis Valcreux (carte et schéma de la bible). Aussi gardées (proposées par Gemini) : Bois des Murmures ↔ Crypte des Racines, Carrière de Pierrelune ↔ Hautegarde, Camp de Gorn ↔ Source chaude (secret), Cachette du Passeur ↔ Puits aux Rats (secret).

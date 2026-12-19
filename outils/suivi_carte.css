@@ -151,6 +151,9 @@
 .hc-region-pastille { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; border: 1px solid rgba(255,255,255,0.4); } /* Pastille couleur d'une région */
 .hc-region-zone { cursor: pointer; } /* Bordure de région cliquable */
 .hc-route-point { cursor: grab; } /* Point de passage d'une route */
+.hc-route-milieu { cursor: copy; } /* Point pâle : glisser pour ajouter un point */
+.hc-route-milieu:hover { fill-opacity: 1; } /* Point pâle bien visible au survol */
+.hc-riviere-allonger { cursor: grab; } /* « + » au bout d'une rivière */
 .hc-route-ajout { cursor: copy; pointer-events: stroke; } /* Route choisie : double-clic pour ajouter un point */
 .hc-region-sommet { cursor: grab; } /* Sommet de frontière déplaçable */
 .hc-region-sommet:active { cursor: grabbing; } /* Curseur pendant déplacement d'un sommet */
@@ -247,3 +250,10 @@
 .hc-boite.hc-mode-edition .hc-decor { pointer-events: auto; cursor: grab; } /* Décors à saisir en Modification */
 .hc-mission-cherche { flex: 1 1 140px; min-width: 0; } /* Recherche d'une mission à lier */
 .hc-pe-trajet { display: block; width: 100%; margin-top: 4px; } /* Choix du trajet de l'histoire */
+.hc-case.hc-case-rangee { display: none; } /* Intérieur ou secret rangé dans son lieu parent */
+.hc-case.hc-case-cache-joueur { opacity: 1; color: var(--doux, #b8aea0); } /* Lieu caché au joueur : pointillés, sans transparence illisible */
+.hc-case-plus { position: absolute; top: -9px; right: -9px; padding: 0 6px; border-radius: 999px; background: var(--or, #f0b84d); color: #1a1512; font-size: 11px; font-weight: 800; line-height: 18px; } /* Nombre de lieux rangés dedans */
+.hc-tableau .hc-case.hc-case-point { min-width: 0; width: 14px; height: 14px; padding: 0; border-radius: 50%; border-width: 2px; background: #a8452e; z-index: 3; } /* Carton réduit en point faute de place */
+.hc-tableau .hc-case.hc-case-point > * { display: none; } /* Un point n'a pas de texte */
+.hc-tableau .hc-case.hc-case-point:hover { z-index: 30; } /* Le nom passe devant */
+.hc-tableau .hc-case.hc-case-point:hover .hc-case-nom { display: block; position: absolute; left: 18px; top: -7px; padding: 3px 8px; white-space: nowrap; font-size: 13px; background: #161412; border: 1px solid var(--or, #f0b84d); border-radius: 6px; color: var(--ink, #f4efe6); } /* Nom du point au survol */

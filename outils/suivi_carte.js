@@ -869,7 +869,7 @@
 			if (!a || !b) return vide; // Impossible si un lieu manque.
 			boutDebutPct = [a.x, a.y]; // Coordonnées départ en %.
 			boutFinPct = [b.x, b.y]; // Coordonnées arrivée en %.
-			ptsBruts = [[(a.x / 100) * MONDE_L, (a.y / 100) * MONDE_H], [(b.x / 100) * MONDE_L, (b.y / 100) * MONDE_H]]; // Extrémités monde.
+			ptsBruts = [[a.x, a.y]].concat(trait.points || [], [[b.x, b.y]]).map(extrairePointEnPct).filter(Boolean); // Les deux lieux et les points de passage.
 			const tA = devinerTypeLieu(a), tB = devinerTypeLieu(b); // Types des deux lieux.
 			if ((tB === "source" || tB === "montagne") && tA !== "source" && tA !== "montagne") sourceAuFin = true; // Oriente depuis la source/montagne.
 		} else if (Array.isArray(trait.points) && trait.points.length >= 2) { // Rivière dessinée librement.
@@ -1177,6 +1177,21 @@
 		return copieA.concat(copieB.reverse().slice(1)); // Deux fins reliées : inverse B.
 	} // Fin fusionnerListesRiviere.
 
+	function simplifierPoints(points, ecartPx) { // Garde seulement les points utiles à la forme d'un tracé (méthode Douglas-Peucker).
+		if (points.length <= 2) return points.slice(); // Rien à enlever.
+		const a = extrairePointEnPct(points[0]), b = extrairePointEnPct(points[points.length - 1]); // Les deux bouts en pixels.
+		const ux = b[0] - a[0], uy = b[1] - a[1], carre = ux * ux + uy * uy || 1; // Ligne droite entre les bouts.
+		let loin = 0, place = 0; // Point le plus écarté de cette ligne.
+		for (let i = 1; i < points.length - 1; i += 1) { // Regarde chaque point du milieu.
+			const q = extrairePointEnPct(points[i]); // Point en pixels.
+			const k = Math.max(0, Math.min(1, ((q[0] - a[0]) * ux + (q[1] - a[1]) * uy) / carre)); // Projection sur la ligne.
+			const d = Math.hypot(q[0] - a[0] - k * ux, q[1] - a[1] - k * uy); // Écart à la ligne.
+			if (d > loin) { loin = d; place = i; } // Retient le plus grand écart.
+		} // Fin recherche.
+		if (loin <= ecartPx) return [points[0], points[points.length - 1]]; // Presque droit : les deux bouts suffisent.
+		return simplifierPoints(points.slice(0, place + 1), ecartPx).slice(0, -1).concat(simplifierPoints(points.slice(place), ecartPx)); // Recommence de chaque côté.
+	} // Fin simplifierPoints.
+
 	function unirOuAjouterTraitLibre(traits, genre, pointsBruts, options) { // Ajoute un tracé libre, avec aimantation et fusion si c'est une rivière.
 		const opts = options || {}; // Options éventuelles (rayon, création d'id, callback de modification).
 		const creerId = typeof opts.creerId === "function" ? opts.creerId : function () { return nouvelId("trait"); }; // Générateur d'id.
@@ -1443,6 +1458,7 @@
 			'<polygon points="' + (x - 11) + ',' + (y - 4) + ' ' + x + ',' + (y - 13) + ' ' + (x + 11) + ',' + (y - 4) + '" fill="' + toit + '" stroke="' + PALETTE.encre + '" stroke-width="1.5" stroke-linejoin="round"/>'; // Toit.
 	} // Fin svgMaison.
 
+	const ECART_POIGNEE_LARGEUR = 24; // Écart à l'écran entre la berge et la poignée de largeur d'une rivière.
 	const TRAIT_ICONE = ' stroke="' + PALETTE.encre + '" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"'; // Contour à l'encre commun à tous les petits dessins.
 	function formeIcone(d, couleur) { return '<path d="' + d + '" fill="' + (couleur || "none") + '"' + TRAIT_ICONE + '/>'; } // Dessine une forme à l'encre, remplie ou non.
 	const ICONES_LIEU = { // Dessins que l'on peut choisir pour un lieu, en plus de ceux des types : [nom, dessin centré en (0, 0)].
@@ -2721,7 +2737,41 @@
 			tableau.dataset.zoomNiv2 = camZoom >= ZOOM_SEUIL_NIVEAU_2 ? "1" : "0"; // Affiche ou réduit les lieux niveau 2.
 			tableau.dataset.zoomNiv3 = camZoom >= ZOOM_SEUIL_NIVEAU_3 ? "1" : "0"; // Affiche ou réduit les lieux niveau 3.
 			tableau.dataset.zoomNiv4 = camZoom >= ZOOM_SEUIL_NIVEAU_4 ? "1" : "0"; // Affiche ou réduit les lieux niveau 4.
+			rangerCases(tableau); // Évite que les cartons se recouvrent.
 		} // Fin appliquerSeuilsTableau.
+
+		function estRangeable(l) { // Un intérieur ou un secret se range dans son lieu parent.
+			return Boolean(l && l.lieu_parent && trouverLieu(etat, l.lieu_parent) && (l.etat_jeu === "secret" || ["interieur", "secret"].indexOf(devinerTypeLieu(l)) !== -1)); // Vrai s'il a un parent.
+		} // Fin estRangeable.
+		function estRange(l) { // Vrai si ce lieu est caché dans son parent en ce moment.
+			if (!estRangeable(l)) return false; // Lieu normal : jamais rangé.
+			if (filtreType && correspondAuFiltre(l)) return false; // Cherché avec le filtre : on le montre.
+			const choisi = selection ? trouverLieu(etat, selection) : null; // Lieu choisi.
+			return !choisi || (choisi.id !== l.id && choisi.id !== l.lieu_parent && choisi.lieu_parent !== l.lieu_parent && choisi.lieu_parent !== l.id); // Montré seulement avec sa famille.
+		} // Fin estRange.
+
+		function rangerCases(tableau) { // Carte de travail : deux cartons ne se recouvrent jamais, le moins important devient un point.
+			const cle = camZoom.toFixed(3); // Le résultat ne dépend que du zoom tant que la carte n'est pas redessinée.
+			if (!tableau.clientWidth || tableau.dataset.range === cle) return; // Vue cachée ou déjà rangée.
+			tableau.dataset.range = cle; // Retient le zoom traité.
+			const ce = calculerContreEchelle(camZoom) * camZoom; // Taille des cartons à l'écran.
+			const cases = Array.prototype.slice.call(tableau.querySelectorAll(".hc-case")); // Tous les cartons.
+			cases.forEach(function (el) { el.classList.remove("hc-case-point"); }); // Remet leur vraie taille avant de mesurer.
+			const infos = cases.map(function (el) { // Mesure chaque carton.
+				const l = trouverLieu(etat, el.dataset.id); // Son lieu.
+				const niv = Number(el.dataset.niveau) || 4; // Son importance.
+				return { el: el, sousSeuil: !lieuEstVisibleDetail(l, camZoom), x: (l.x / 100) * MONDE_L * camZoom, y: (l.y / 100) * MONDE_H * camZoom, dx: el.offsetWidth * ce / 2 + 3, dy: el.offsetHeight * ce / 2 + 3, // Place et demi-taille.
+					rang: (l.id === selection || l.id === departTrait ? -100 : 0) + niv * 10 + (estRangeable(l) ? 6 : 0) + (l.visible_joueur === false ? 3 : 0) - (missionsDuLieu(l).length ? 2 : 0) }; // Petit rang = plus important.
+			}).sort(function (a, b) { return a.rang - b.rang; }); // Les plus importants d'abord.
+			const poses = []; // Cartons gardés en entier.
+			infos.forEach(function (c) { // Garde ou réduit chaque carton.
+				if (!c.dx || c.el.offsetParent === null) return; // Rangé ou caché : ne prend pas de place.
+				const gene = c.sousSeuil || poses.some(function (q) { return Math.abs(q.x - c.x) < q.dx + c.dx && Math.abs(q.y - c.y) < q.dy + c.dy; }); // Trop tôt pour ce zoom, ou recouvre un carton déjà posé.
+				if (!gene) { poses.push(c); return; } // Garde le carton entier.
+				c.reduit = true; // À réduire en point après toutes les mesures.
+			}); // Fin tri.
+			infos.forEach(function (c) { if (c.reduit) c.el.classList.add("hc-case-point"); }); // Réduit en une fois.
+		} // Fin rangerCases.
 
 		function mettreAJourRoutesEtReliefDirect() { // Met à jour en direct opacité des routes, contre-échelle des traits et fondu du relief.
 			const enModif = Boolean(pleinEcran && modeEdition); // Mode Modification actif uniquement en plein écran édition.
@@ -3422,15 +3472,17 @@
 					if (modeEdition && t.id === selectionTrait) { // Poignée visible uniquement en Modification sur la rivière choisie.
 						const rep = milieuEtNormaleTrait(t, etat); // Milieu et normale sur la vraie courbe.
 						if (rep) { // Si le repère est valide.
-							const px = (rep.mx + rep.nx * (epaisNum / 2)).toFixed(1); // Coordonnée X sur la berge.
-							const py = (rep.my + rep.ny * (epaisNum / 2)).toFixed(1); // Coordonnée Y sur la berge.
-							poigneeRivHtml = '<circle class="hc-riviere-poignee" data-trait-id="' + echapper(t.id) + '" cx="' + px + '" cy="' + py + '" r="8"><title>Tirer pour élargir ou rétrécir la rivière</title></circle>'; // Poignée interactive.
+							const ce = calculerContreEchelle(camZoom), ecart = epaisNum / 2 + ECART_POIGNEE_LARGEUR * ce; // Un peu à côté de la berge.
+							const px = (rep.mx + rep.nx * ecart).toFixed(1); // Coordonnée X de la poignée.
+							const py = (rep.my + rep.ny * ecart).toFixed(1); // Coordonnée Y de la poignée.
+							poigneeRivHtml = '<path class="hc-riviere-poignee" data-trait-id="' + echapper(t.id) + '" d="M0,-10 L10,0 L0,10 L-10,0 Z" transform="translate(' + px + ',' + py + ') scale(' + ce.toFixed(3) + ')"><title>Tirer pour élargir ou rétrécir la rivière</title></path>'; // Poignée interactive.
 						} // Fin test repère.
 					} // Fin test poignée rivière.
 					return '<g class="hc-trait-g' + clsSel + '" data-trait-id="' + echapper(t.id) + '">' + // Groupe cliquable rivière.
 						(trRiv.dBord ? '<path d="' + trRiv.dBord + '" fill="#1e4d7b" opacity="0.92" pointer-events="none"/>' : '') + // Bord plus foncé des berges.
 						(trRiv.dEau ? '<path d="' + trRiv.dEau + '" fill="#60a5fa" opacity="0.92" pointer-events="none"/>' : '<path d="' + trRiv.dCentre + '" fill="none" stroke="#60a5fa" stroke-width="' + epaisNum + '" stroke-linecap="round" pointer-events="none"/>') + // Eau bleue évasée.
 						'<path class="hc-trait-zone" d="' + trRiv.dCentre + '" fill="none" stroke="transparent" stroke-width="' + epaisZone + '" stroke-linecap="round" stroke-linejoin="round"/>' + // Zone de clic sur la courbe.
+						(modeEdition && t.id === selectionTrait ? poigneesRouteSvg(t, trRiv.dCentre, trRiv.echantillon) : '') + // Points de la rivière choisie.
 						poigneeRivHtml + // Poignée éventuelle.
 						'</g>'; // Fin groupe rivière.
 				} // Fin cas rivière éditeur.
@@ -3463,17 +3515,39 @@
 					'<path d="' + trRte.d + '" fill="none" stroke="#dab867" data-larg-base="' + largCoeurBase + '" stroke-width="' + (largCoeurBase * facRoute).toFixed(2) + '"' + tiretsAttr + ' stroke-linecap="round" stroke-linejoin="round" opacity="0.92" pointer-events="none"/>' + // Tracé terre dorée dessus.
 					etiquetteHtml + // Étiquette suivant la même règle d'opacité.
 					'<path class="hc-trait-zone" d="' + trRte.d + '" fill="none" stroke="transparent" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>' + // Zone de clic suivant exactement la courbe.
-					(modeEdition && t.id === selectionTrait ? poigneesRouteSvg(t, trRte.d) : '') + // Points de passage à glisser sur la route choisie.
+					(modeEdition && t.id === selectionTrait ? poigneesRouteSvg(t, trRte.d, trRte.echantillon) : '') + // Points de passage à glisser sur la route choisie.
 					'</g>'; // Fin groupe route.
 			}).join(""); // Assemble tout le SVG.
 		} // Fin contenuSvgTraits.
 
-		function poigneesRouteSvg(t, d) { // Dessine les points de passage d'une route choisie, et la zone où en ajouter.
-			const rayon = (7 * calculerContreEchelle(camZoom)).toFixed(1); // Même taille à l'écran à tous les zooms.
-			return '<path class="hc-route-ajout" data-trait-id="' + echapper(t.id) + '" d="' + d + '" fill="none" stroke="transparent" stroke-width="22"><title>Double-clic : ajouter un point</title></path>' + // Zone de double-clic.
-				(t.points || []).map(function (p, idx) { // Une poignée par point de passage.
-					return '<circle class="hc-route-point" data-trait-id="' + echapper(t.id) + '" data-point-idx="' + idx + '" cx="' + ((p[0] / 100) * MONDE_L).toFixed(1) + '" cy="' + ((p[1] / 100) * MONDE_H).toFixed(1) + '" r="' + rayon + '" fill="#161412" stroke="#ffd27a" stroke-width="2.5"><title>Glisser pour déplacer · Double-clic pour enlever</title></circle>'; // Poignée ronde.
-				}).join(""); // Assemble les poignées.
+		function poigneesRouteSvg(t, d, echantillon) { // Points à glisser du tracé choisi, points pâles pour en ajouter, et « + » aux bouts d'une rivière.
+			const ce = calculerContreEchelle(camZoom); // Même taille à l'écran à tous les zooms.
+			const estRiv = t.genre === "riviere"; // Une rivière peut aussi s'allonger.
+			const a = t.mode === "cases" ? trouverLieu(etat, t.de) : null, b = t.mode === "cases" ? trouverLieu(etat, t.vers) : null; // Lieux reliés.
+			const relie = Boolean(a && b); // Vrai pour un tracé entre deux lieux.
+			const suite = (relie ? [[a.x, a.y]].concat(t.points || [], [[b.x, b.y]]) : (t.points || [])).map(extrairePointEnPct); // Tout le tracé en pixels monde.
+			const attrs = ' data-trait-id="' + echapper(t.id) + '"'; // Identifiant commun.
+			const courbe = (echantillon && echantillon.points) || []; // Points de la courbe dessinée.
+			const bleu = estRiv ? "#93c5fd" : "#ffd27a"; // Couleur des poignées.
+			let html = '<path class="hc-route-ajout"' + attrs + ' d="' + d + '" fill="none" stroke="transparent" stroke-width="22"><title>Double-clic : ajouter un point</title></path>'; // Zone de double-clic.
+			for (let i = 1; i < suite.length; i += 1) { // Un point pâle au milieu de chaque morceau.
+				if (Math.hypot(suite[i][0] - suite[i - 1][0], suite[i][1] - suite[i - 1][1]) < 44 * ce) continue; // Pas la place.
+				const mx = (suite[i][0] + suite[i - 1][0]) / 2, my = (suite[i][1] + suite[i - 1][1]) / 2; // Milieu en ligne droite.
+				const c = courbe.reduce(function (m, q) { const e = Math.hypot(q[0] - mx, q[1] - my); return e < m.e ? { e: e, p: q } : m; }, { e: Infinity, p: [mx, my] }).p; // Point le plus proche sur la vraie courbe.
+				html += '<circle class="hc-route-milieu"' + attrs + ' data-place="' + (relie ? i - 1 : i) + '" cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + (5.5 * ce).toFixed(1) + '" fill="' + bleu + '" fill-opacity="0.45" stroke="#161412" stroke-width="' + ce.toFixed(1) + '"><title>Glisser pour ajouter un point ici</title></circle>'; // Point pâle.
+			} // Fin milieux.
+			html += (t.points || []).map(function (p, idx) { // Une poignée par point enregistré.
+				const q = extrairePointEnPct(p); // Place en pixels monde.
+				return '<circle class="hc-route-point"' + attrs + ' data-point-idx="' + idx + '" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + (7 * ce).toFixed(1) + '" fill="#161412" stroke="' + bleu + '" stroke-width="' + (2.5 * ce).toFixed(1) + '"><title>Glisser pour déplacer · Double-clic pour enlever</title></circle>'; // Poignée ronde.
+			}).join(""); // Assemble les poignées.
+			if (estRiv && suite.length >= 2) { // Un « + » après chaque bout de la rivière.
+				[["debut", suite[0], suite[1]], ["fin", suite[suite.length - 1], suite[suite.length - 2]]].forEach(function (x) { // Source puis embouchure.
+					const l = Math.hypot(x[1][0] - x[2][0], x[1][1] - x[2][1]) || 1; // Longueur du dernier morceau.
+					const px = x[1][0] + ((x[1][0] - x[2][0]) / l) * 30 * ce, py = x[1][1] + ((x[1][1] - x[2][1]) / l) * 30 * ce; // Juste après le bout.
+					html += '<g class="hc-riviere-allonger"' + attrs + ' data-bout="' + x[0] + '" data-px="' + px.toFixed(1) + '" data-py="' + py.toFixed(1) + '" transform="translate(' + px.toFixed(1) + ',' + py.toFixed(1) + ') scale(' + ce.toFixed(3) + ')"><circle r="10" fill="#2563eb" stroke="#ffffff" stroke-width="2"/><path d="M-5,0 H5 M0,-5 V5" stroke="#ffffff" stroke-width="2.4"/><title>Glisser pour allonger la rivière</title></g>'; // Bouton « + ».
+				}); // Fin bouts.
+			} // Fin allongement.
+			return html; // Toutes les poignées.
 		} // Fin poigneesRouteSvg.
 
 		function svgUneRegionEditeur(r, ce, opLabel, afficherLabel) { // Génère le SVG d'une région (ou du contour du monde) sur l'éditeur.
@@ -3559,7 +3633,7 @@
 		function contenuSvgLiensParents(idsRegion) { // Trace de fins traits pointillés entre les intérieurs/secrets et leur lieu parent.
 			if (camZoom < ZOOM_SEUIL_NIVEAU_4) return ""; // N'affiche les liens de rattachement qu'en zoom proche.
 			return (etat.lieux || []).map(function (l) { // Parcourt tous les lieux.
-				if (!lieuEstAffiche(l) || !l.lieu_parent || !idsRegion[l.id]) return ""; // Ignore si caché, sans parent ou hors vue.
+				if (!lieuEstAffiche(l) || !l.lieu_parent || !idsRegion[l.id] || estRange(l)) return ""; // Ignore si caché, sans parent ou hors vue.
 				const parent = trouverLieu(etat, l.lieu_parent); // Cherche le lieu parent.
 				if (!lieuEstAffiche(parent)) return ""; // Ignore si parent introuvable ou caché.
 				const x1 = (parent.x / 100) * MONDE_L; // Coordonnée X du parent.
@@ -3593,7 +3667,10 @@
 			const attrsZoom = ' data-zoom-niv2="' + (camZoom >= ZOOM_SEUIL_NIVEAU_2 ? "1" : "0") + '"' + // Palier affichage niveau 2.
 				' data-zoom-niv3="' + (camZoom >= ZOOM_SEUIL_NIVEAU_3 ? "1" : "0") + '"' + // Palier affichage niveau 3.
 				' data-zoom-niv4="' + (camZoom >= ZOOM_SEUIL_NIVEAU_4 ? "1" : "0") + '"'; // Palier affichage niveau 4.
+			const nbRanges = {}; // Nombre d'intérieurs et de secrets rangés dans chaque lieu.
+			dansReg.forEach(function (l) { if (estRange(l)) nbRanges[l.lieu_parent] = (nbRanges[l.lieu_parent] || 0) + 1; }); // Compte par parent.
 			const casesHtml = dansReg.map(function (l) { // Cases interactives de la région.
+				const clsRange = estRange(l) ? " hc-case-rangee" : ""; // Caché dans son parent.
 				const tLieu = devinerTypeLieu(l); // Type automatique ou choisi.
 				const niv = niveauLieu(l); // Niveau d'affichage GTA (1 à 4).
 				const infoT = tailleLieu(tLieu); // Taille et statut majeur/petit.
@@ -3611,11 +3688,11 @@
 				const clsCache = estCacheJoueur ? " hc-case-cache-joueur" : ""; // Atténuation et bordure pointillée en mode Modification.
 				const iconeSecret = clsSecret ? '<span class="hc-case-etoile" title="Secret">★</span>' : ''; // Étoile dorée des secrets.
 				const styleType = styleCaseTypeLieu(etat, tLieu); // Variables CSS de couleur, bordure et texte contrasté du type.
-				return '<div class="hc-case' + clsSel + clsDep + clsCol + clsFiltre + clsCapitale + clsTaille + clsInterieur + clsSecret + clsEtat + clsCache + '" data-id="' + echapper(l.id) + '" data-type="' + echapper(tLieu) + '" data-niveau="' + niv + '" data-etat="' + echapper(etatJeu) + '" data-parent="' + echapper(l.lieu_parent || "") + '" style="left:' + l.x + '%;top:' + l.y + '%;' + styleType + '">' + // Case positionnée avec son niveau et sa couleur de type.
+				return '<div class="hc-case' + clsSel + clsDep + clsCol + clsFiltre + clsCapitale + clsTaille + clsInterieur + clsSecret + clsEtat + clsCache + clsRange + '" data-id="' + echapper(l.id) + '" data-type="' + echapper(tLieu) + '" data-niveau="' + niv + '" data-etat="' + echapper(etatJeu) + '" data-parent="' + echapper(l.lieu_parent || "") + '" style="left:' + l.x + '%;top:' + l.y + '%;' + styleType + '">' + // Case positionnée avec son niveau et sa couleur de type.
 					iconeSecret + // Étoile dorée éventuelle.
 					'<span class="hc-case-nom">' + echapper(l.nom) + '</span>' + // Nom du lieu.
 					(l.surnom ? '<span class="hc-case-surnom">' + echapper(l.surnom) + '</span>' : '') + // Surnom discret.
-					(estCacheJoueur ? '<span class="hc-case-cache-mention">caché au joueur</span>' : '') + // Petite mention sur les lieux cachés en Modification.
+					(nbRanges[l.id] ? '<span class="hc-case-plus" title="Clique pour voir les lieux rangés ici">+' + nbRanges[l.id] + '</span>' : '') + // Nombre de lieux rangés dedans.
 					'</div>'; // Fin case.
 			}).join(""); // Assemble les cases.
 
@@ -3660,6 +3737,7 @@
 				'</div>'; // Fin tableau.
 
 			const tableau = zPlateau.querySelector(".hc-tableau"); // Fenêtre caméra.
+			if (tableau) rangerCases(tableau); // Range les cartons qui se recouvrent dès le dessin.
 			const svg = tableau.querySelector(".hc-svg"); // Calque SVG.
 			const bFermerTracePl = tableau.querySelector(".hc-reg-fermer-trace"); // Bouton fermer la frontière flottant.
 			if (bFermerTracePl) {
@@ -4060,7 +4138,7 @@
 					} // Fin test libre.
 
 					function surMove(ev) { // Pendant le glisser d'un trait libre.
-						if (trait.mode !== "libre") return; // Seuls les traits libres se déplacent directement.
+						if (trait.mode !== "libre" || trait.genre === "riviere") return; // Une rivière ne se déplace jamais en entier : elle se change par ses points.
 						const dx = ev.clientX - startX; // Écart X en pixels.
 						const dy = ev.clientY - startY; // Écart Y en pixels.
 						if (!aBouge && Math.hypot(dx, dy) < 5) return; // Seuil anti-tremblement.
@@ -4106,50 +4184,84 @@
 				sauvegarder(); // Sauvegarde le brouillon.
 				dessinerTout(); // Redessine tout.
 			} // Fin finirChangementRoute.
+			function pointSousSouris(ev) { // Place de la souris sur la carte, en %.
+				const rect = tableau.getBoundingClientRect(); // Place du plateau à l'écran.
+				return [arrondir1((((ev.clientX - rect.left) - camX) / (MONDE_L * camZoom)) * 100), arrondir1((((ev.clientY - rect.top) - camY) / (MONDE_H * camZoom)) * 100)]; // X et Y en %.
+			} // Fin pointSousSouris.
+			function glisserPointTrait(e, trait, preparer, libelle) { // Glisse un point ; preparer() crée ou choisit ce point au premier mouvement et rend son numéro.
+				e.stopPropagation(); // Empêche de glisser la carte ou le tracé.
+				const etatAvant = copier(etat); // Instantané pour ↩ Annuler.
+				const sauve = { mode: trait.mode, de: trait.de, vers: trait.vers, points: copier(trait.points || []) }; // Tracé de départ, pour Échap.
+				let idx = -1; // Numéro du point, connu au premier mouvement.
+				function nettoyer() { // Retire les écouteurs.
+					window.removeEventListener("pointermove", bouger); // Coupe le déplacement.
+					window.removeEventListener("pointerup", lacher); // Coupe le relâchement.
+					glissementEnCours = null; // Libère le glissement actif.
+				} // Fin nettoyer.
+				glissementEnCours = { annuler: function () { nettoyer(); Object.assign(trait, sauve); dessinerTout(); } }; // Échap remet le tracé de départ.
+				function bouger(ev) { // Pendant le glissement.
+					if (idx < 0 && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 3) return; // Seuil anti-tremblement.
+					if (idx < 0) idx = preparer(); // Premier vrai mouvement.
+					let pt = pointSousSouris(ev); // Le point suit la souris.
+					if (trait.genre === "riviere" && trait.mode === "libre" && (idx === 0 || idx === trait.points.length - 1)) { // Bout d'une rivière.
+						const aimant = chercherAimantRiviere(pt, etat.traits.filter(function (x) { return x !== trait; })); // Autre rivière toute proche.
+						if (aimant) pt = [aimant.point[0], aimant.point[1]]; // Se raccorde exactement.
+					} // Fin raccord.
+					trait.points[idx] = pt; // Nouvelle place.
+					synchroniserEtendueSvg(); // Agrandit la carte si le point s'éloigne.
+					svg.innerHTML = contenuSvgPlateau(idsRegion); // Montre la courbe en direct.
+					actualiserSvgApercu(); // Met à jour le parchemin en direct.
+				} // Fin bouger.
+				function lacher() { // Fin du glissement.
+					nettoyer(); // Retire les écouteurs.
+					if (idx >= 0) finirChangementRoute(trait, etatAvant, libelle); // Enregistre le changement.
+				} // Fin lacher.
+				window.addEventListener("pointermove", bouger); // Écoute le déplacement.
+				window.addEventListener("pointerup", lacher); // Écoute le relâchement.
+			} // Fin glisserPointTrait.
+			function traitModifiable(el) { return modeEdition && mode === "deplacer" ? trouverTrait(etat, el.dataset.traitId) : null; } // Tracé de la poignée, seulement en Modification.
+			svg.querySelectorAll(".hc-route-milieu").forEach(function (c) { // Points pâles : glisser crée un vrai point.
+				c.addEventListener("pointerdown", function (e) { // Début du geste.
+					const trait = traitModifiable(c), place = Number(c.dataset.place); // Tracé et place du nouveau point.
+					if (trait) glisserPointTrait(e, trait, function () { if (!trait.points) trait.points = []; trait.points.splice(place, 0, [0, 0]); return place; }, "point ajouté"); // Ajoute puis déplace.
+				}); // Fin pointerdown milieu.
+			}); // Fin boucle milieux.
+			svg.querySelectorAll(".hc-riviere-allonger").forEach(function (g) { // « + » aux bouts d'une rivière.
+				g.addEventListener("pointerdown", function (e) { // Début du geste.
+					const trait = traitModifiable(g); // Rivière choisie.
+					if (trait) glisserPointTrait(e, trait, function () { // Allonge la rivière.
+						let auDebut = g.dataset.bout === "debut"; // Bout tiré.
+						const a = trouverLieu(etat, trait.de), b = trouverLieu(etat, trait.vers); // Lieux reliés éventuels.
+						if (trait.mode === "cases" && a && b) { // Une rivière entre deux lieux devient libre pour dépasser ces lieux.
+							trait.points = [[a.x, a.y]].concat(trait.points || [], [[b.x, b.y]]); // Garde exactement sa forme.
+							const sourceB = ["source", "montagne"].indexOf(devinerTypeLieu(b)) !== -1 && ["source", "montagne"].indexOf(devinerTypeLieu(a)) === -1; // La source était à l'arrivée.
+							if (sourceB) { trait.points.reverse(); auDebut = !auDebut; } // Une rivière libre part toujours de sa source.
+							trait.mode = "libre"; trait.de = ""; trait.vers = ""; // Plus attachée aux lieux.
+						} // Fin détachement.
+						if (auDebut) trait.points.unshift([0, 0]); else trait.points.push([0, 0]); // Nouveau bout.
+						return auDebut ? 0 : trait.points.length - 1; // Numéro du nouveau bout.
+					}, "rivière allongée"); // Fin glissement.
+				}); // Fin pointerdown « + ».
+			}); // Fin boucle « + ».
 			svg.querySelectorAll(".hc-route-point").forEach(function (c) { // Parcourt chaque point de passage.
 				const idx = parseInt(c.dataset.pointIdx, 10); // Numéro du point.
 				c.addEventListener("pointerdown", function (e) { // Début du glissement d'un point.
-					const trait = trouverTrait(etat, c.dataset.traitId); // Route du point.
-					if (!modeEdition || mode !== "deplacer" || !trait || !trait.points[idx]) return; // Seulement en Modification.
-					e.stopPropagation(); // Empêche de glisser la carte ou la route.
-					const orig = trait.points[idx].slice(); // Place de départ.
-					const etatAvant = copier(etat); // Instantané pour ↩ Annuler.
-					let aBouge = false; // Indique si le point a bougé.
-					function nettoyer() { // Retire les écouteurs.
-						window.removeEventListener("pointermove", surMovePoint); // Coupe le déplacement.
-						window.removeEventListener("pointerup", surUpPoint); // Coupe le relâchement.
-						glissementEnCours = null; // Libère le glissement actif.
-					} // Fin nettoyer.
-					glissementEnCours = { annuler: function () { nettoyer(); trait.points[idx] = orig; dessinerTout(); } }; // Échap remet le point à sa place.
-					function surMovePoint(ev) { // Pendant le glissement.
-						const dx = ev.clientX - e.clientX, dy = ev.clientY - e.clientY; // Écart de la souris.
-						if (!aBouge && Math.hypot(dx, dy) < 3) return; // Seuil anti-tremblement.
-						aBouge = true; // Confirme le mouvement.
-						trait.points[idx] = [arrondir1(orig[0] + (dx / (MONDE_L * camZoom)) * 100), arrondir1(orig[1] + (dy / (MONDE_H * camZoom)) * 100)]; // Nouvelle place en %.
-						synchroniserEtendueSvg(); // Agrandit la carte si le point s'éloigne.
-						svg.innerHTML = contenuSvgPlateau(idsRegion); // Montre la courbe en direct.
-						actualiserSvgApercu(); // Met à jour le parchemin en direct.
-					} // Fin surMovePoint.
-					function surUpPoint() { // Fin du glissement.
-						nettoyer(); // Retire les écouteurs.
-						if (aBouge) finirChangementRoute(trait, etatAvant, "courbe de route"); // Enregistre le changement.
-					} // Fin surUpPoint.
-					window.addEventListener("pointermove", surMovePoint); // Écoute le déplacement.
-					window.addEventListener("pointerup", surUpPoint); // Écoute le relâchement.
+					const trait = traitModifiable(c); // Tracé du point.
+					if (trait && trait.points[idx]) glisserPointTrait(e, trait, function () { return idx; }, "point déplacé"); // Déplace ce point.
 				}); // Fin pointerdown point.
 				c.addEventListener("dblclick", function (e) { // Double-clic sur un point : l'enlever.
 					const trait = trouverTrait(etat, c.dataset.traitId); // Route du point.
-					if (!modeEdition || mode !== "deplacer" || !trait || (trait.mode === "libre" && trait.points.length <= 2)) return; // Une route libre garde 2 points.
+					if (!modeEdition || mode !== "deplacer" || !trait || (trait.mode === "libre" && trait.points.length <= 2)) return; // Un tracé libre garde 2 points.
 					e.stopPropagation(); // Bloque la propagation.
 					const etatAvant = copier(etat); // Instantané pour ↩ Annuler.
 					trait.points.splice(idx, 1); // Enlève le point.
-					finirChangementRoute(trait, etatAvant, "point de route enlevé"); // Enregistre le changement.
+					finirChangementRoute(trait, etatAvant, "point enlevé"); // Enregistre le changement.
 				}); // Fin dblclick point.
 			}); // Fin boucle points de route.
 			svg.querySelectorAll(".hc-route-ajout").forEach(function (z) { // Zone de la route choisie.
 				z.addEventListener("pointerdown", function (e) { // Appui sur la route déjà choisie.
 					const trait = trouverTrait(etat, z.dataset.traitId); // Route concernée.
-					if (modeEdition && trait && trait.mode !== "libre") e.stopPropagation(); // Laisse glisser une route libre entière.
+					if (modeEdition && mode === "deplacer" && trait && (trait.mode !== "libre" || trait.genre === "riviere")) e.stopPropagation(); // Laisse glisser une route libre entière, jamais une rivière.
 				}); // Fin pointerdown zone.
 				z.addEventListener("dblclick", function (e) { // Double-clic : ajouter un point à cet endroit.
 					const trait = trouverTrait(etat, z.dataset.traitId); // Route concernée.
@@ -4171,7 +4283,7 @@
 					const etatAvant = copier(etat); // Instantané pour ↩ Annuler.
 					if (!Array.isArray(trait.points)) trait.points = []; // Garantit la liste.
 					trait.points.splice(relie ? place - 1 : place, 0, [px, py]); // Ajoute le point au bon endroit.
-					finirChangementRoute(trait, etatAvant, "point de route ajouté"); // Enregistre le changement.
+					finirChangementRoute(trait, etatAvant, "point ajouté"); // Enregistre le changement.
 				}); // Fin dblclick zone.
 			}); // Fin boucle zones de route.
 
@@ -4207,7 +4319,7 @@
 						const rect = tableau.getBoundingClientRect(); // Rectangle du plateau à l'écran.
 						const wx = ((ev.clientX - rect.left) - camX) / camZoom; // Position X souris en pixels monde.
 						const wy = ((ev.clientY - rect.top) - camY) / camZoom; // Position Y souris en pixels monde.
-						const demi = Math.abs((wx - repere.mx) * repere.nx + (wy - repere.my) * repere.ny); // Distance perpendiculaire au centre.
+						const demi = Math.max(0, (wx - repere.mx) * repere.nx + (wy - repere.my) * repere.ny - ECART_POIGNEE_LARGEUR * calculerContreEchelle(camZoom)); // Distance au centre, sans l'écart de la poignée.
 						trait.largeur = normaliserLargeurRiviere(demi * 2); // Largeur continue bornée entre min et max.
 						svg.innerHTML = contenuSvgPlateau(idsRegion); // Aperçu en direct sur l'éditeur.
 						actualiserSvgApercu(); // Aperçu en direct sur la carte parchemin.
@@ -4358,7 +4470,7 @@
 						const pointsValides = pts.length >= 2 && pts.some(function (p) { return p[0] !== pts[0][0] || p[1] !== pts[0][1]; }); // Vérifie au moins 2 points distincts.
 						if (pointsValides) { // Enregistre si le tracé est valide.
 							enregistrerAnnulation(copier(etat), mode === "riviere_libre" ? "tracé de rivière" : "tracé de route"); // Sauvegarde l'état avant union/ajout pour un seul ↩ Annuler.
-							const res = unirOuAjouterTraitLibre(etat.traits, genre, pts, { // Ajoute ou fusionne si rivière reliée.
+							const res = unirOuAjouterTraitLibre(etat.traits, genre, simplifierPoints(pts, 9), { // Ajoute ou fusionne si rivière reliée.
 								creerId: function () { return nouvelId("trait"); }, // Crée un id de trait.
 								surModificationTrait: renouvelerIdTraitSiBase // Renouvelle l'id si un trait de base a été fusionné.
 							}); // Fin unirOuAjouterTraitLibre.
@@ -4824,7 +4936,7 @@
 			const blocExtremites = t.mode === "cases" // Si relié à 2 lieux, permet de changer départ/arrivée.
 				? '<div class="hc-champ"><label>Lieu de départ</label><select class="at-champ hc-t-de">' + optionsLieux(t.de) + '</select></div>' + // Sélecteur départ.
 				  '<div class="hc-champ"><label>Lieu d\'arrivée</label><select class="at-champ hc-t-vers">' + optionsLieux(t.vers) + '</select></div>' // Sélecteur arrivée.
-				: '<div class="at-doux">Tracé libre (' + t.points.length + ' points). Glisse-le sur la carte pour le déplacer.</div>'; // Indication tracé libre.
+				: '<div class="at-doux">Tracé libre (' + t.points.length + ' points).' + (t.genre === "riviere" ? '' : ' Glisse-le sur la carte pour le déplacer.') + '</div>'; // Indication tracé libre.
 
 			let blocDistance = ""; // Champ distance modifiable pour les routes reliant 2 lieux.
 			if (t.genre === "route" && t.mode === "cases") { // Seulement pour les routes entre 2 lieux.
@@ -4847,7 +4959,7 @@
 					return '<option value="' + ir.id + '"' + (impActuelle === ir.id ? ' selected' : '') + '>' + echapper(ir.nom) + '</option>'; // Option HTML.
 				}).join(""); // Assemble les options.
 				blocImportance = '<div class="hc-champ"><label>Importance (visibilité au zoom)</label><select class="at-champ hc-t-importance">' + optsImp + '</select>' +
-					'<span class="hc-coords">Courbe : glisse les points de la route. Double-clic sur la route : ajouter un point ; sur un point : l\'enlever.</span></div>'; // Sélecteur importance.
+					'<span class="hc-coords">Courbe : glisse les ronds de la route (un rond pâle ajoute un point). Double-clic sur un rond plein : l\'enlever.</span></div>'; // Sélecteur importance.
 			} // Fin bloc importance.
 
 			let blocLargeur = ""; // Champ largeur affiché uniquement pour les rivières.
@@ -4860,7 +4972,9 @@
 					return '<option value="' + l.id + '"' + (largActuelle === l.id ? ' selected' : '') + '>' + echapper(l.nom) + '</option>'; // Option largeur.
 				}).join(""); // Assemble les options.
 				blocLargeur = '<div class="hc-champ"><label>Largeur</label><select class="at-champ hc-t-largeur">' + optsLarg + '</select>' + // Champ Largeur.
-					'<span class="hc-coords">Tire la poignée au milieu de la rivière pour ajuster finement.</span></div>'; // Aide poignée.
+					'<span class="hc-coords">Ou tire le losange à côté de la rivière.</span></div>' + // Aide largeur.
+					'<div class="hc-champ"><label>Changer la forme</label><ul class="hc-aide-forme"><li>Rond plein : glisse-le pour déplacer ce point.</li><li>Rond pâle : glisse-le pour ajouter un point.</li><li>＋ bleu à chaque bout : glisse-le pour allonger.</li><li>Double-clic sur un rond plein : l\'enlever (au bout, la rivière raccourcit).</li></ul>' + // Aide des poignées.
+					(t.mode === "libre" && t.points.length > 8 ? '<button type="button" class="at-btn hc-t-simplifier">Moins de points</button>' : '') + '</div>'; // Allège un tracé très détaillé.
 			} // Fin bloc largeur.
 
 			zFiche.innerHTML = '<div class="hc-fiche">' + // Conteneur fiche.
@@ -4912,6 +5026,19 @@
 				sauvegarder(); // Sauvegarde le brouillon.
 				dessinerTout(); // Redessine tout.
 			}); // Fin change largeur.
+
+			const bSimple = zFiche.querySelector(".hc-t-simplifier"); // Bouton « Moins de points ».
+			if (bSimple) bSimple.addEventListener("click", function () { // Enlève les points qui ne changent presque pas la forme.
+				let moins = t.points; // Points restants.
+				for (let ecart = 8; ecart <= 64 && moins.length >= t.points.length; ecart *= 2) moins = simplifierPoints(t.points, ecart); // Simplifie plus fort jusqu'à en enlever.
+				if (moins.length >= t.points.length) return; // Rien à enlever.
+				enregistrerAnnulation(copier(etat), "moins de points"); // Un cran annulable.
+				t.points = moins; // Garde les points utiles.
+				renouvelerIdTraitSiBase(t); // Renouvelle l'id si issu de base.
+				selectionTrait = t.id; // Garde la sélection.
+				sauvegarder(); // Sauvegarde le brouillon.
+				dessinerTout(); // Redessine tout.
+			}); // Fin « Moins de points ».
 
 			const selDe = zFiche.querySelector(".hc-t-de"); // Sélecteur départ.
 			if (selDe) selDe.addEventListener("change", function () { // Quand le départ change.
@@ -5066,6 +5193,7 @@
 			const dedans = etat.lieux.filter(function (x) { return x.lieu_parent === l.id && missionsDuLieu(x).length; }).map(function (x) { // Lieux rattachés qui ont aussi leur histoire.
 				return '<button type="button" class="at-btn hc-vers-lieu" data-lieu-id="' + echapper(x.id) + '">' + echapper(x.nom) + ' (' + missionsDuLieu(x).length + ')</button>'; // Bouton vers ce lieu.
 			}).join(""); // Assemble les boutons.
+			const contenus = etat.lieux.filter(function (x) { return x.lieu_parent === l.id && lieuEstAffiche(x); }); // Lieux rattachés à celui-ci.
 			let html = (blocs ? '<div class="hc-missions-liste">' + blocs + '</div>' : '<div class="at-doux">Aucune mission écrite ici pour le moment.</div>') + // Missions ou message.
 				ligne("Personnages croisés", ensemble("personnages").join(", ")) + ligne("Ennemis", ensemble("ennemis").join(", ")) + // Résumés utiles au jeu.
 				(dedans ? '<div class="hc-pe-rangee"><span class="at-doux">Aussi dans :</span>' + dedans + '</div>' : ''); // Lieux rattachés.
@@ -5074,7 +5202,8 @@
 					'<button type="button" class="at-btn hc-mission-lier">Lier</button></div><datalist id="hc-liste-missions">' + // Bouton de lien.
 					histoire.missions.filter(function (m) { return liste.indexOf(m) === -1; }).map(function (m) { return '<option value="' + echapper(m.titre) + '">' + echapper(nomActe(m.acte)) + '</option>'; }).join("") + '</datalist>'; // Missions pas encore ici.
 			} // Fin lien.
-			return pliFiche("histoire", "📖 L'histoire ici (" + liste.length + ")", html, true); // Partie ouverte d'office.
+			return pliFiche("histoire", "📖 L'histoire ici (" + liste.length + ")", html, true) + // Partie ouverte d'office.
+				(contenus.length ? pliFiche("contenus", "🚪 Lieux dedans (" + contenus.length + ")", '<div class="hc-pe-rangee">' + contenus.map(function (x) { return '<button type="button" class="at-btn hc-vers-lieu" data-lieu-id="' + echapper(x.id) + '">' + echapper(x.nom) + '</button>'; }).join("") + '</div>', true) : ""); // Intérieurs, secrets et petits lieux.
 		} // Fin htmlHistoireLieu.
 
 		function htmlLignes(champ, valeurs, invite, coches) { // Liste modifiable : une ligne par élément, avec ajouter et enlever.
@@ -5968,7 +6097,7 @@
 				  outilsBtns + // Modes route / rivière / déplacer.
 				  '</div>' + // Fin rangée outils.
 				  '<div class="hc-pe-rangee"><label class="hc-pe-filtre-lbl">Filtrer :</label>' + htmlSelectFiltre() + '</div>' + // Liste déroulante de filtre.
-				  '<div class="hc-pe-legende" aria-label="Légende des états"><span>● Fait</span><span>○ Prévu</span><span>★ Secret</span><span>▫ Intérieur</span><span>◌ Caché au joueur</span></div>' + // Petite légende éditeur.
+				  '<div class="hc-pe-legende" aria-label="Légende des états"><span>● Fait</span><span>○ Prévu</span><span>★ Secret</span><span>▫ Intérieur</span><span>◌ Caché au joueur</span><span>+3 Lieux rangés dedans</span></div>' + // Petite légende éditeur.
 				  '<details class="hc-pli-fiche hc-pli-decors"' + (plisOuverts.decors ? ' open' : '') + '><summary>🐉 Décors, textes et idées à poser</summary>' + htmlPaletteDecors("data-decor-ajout", "") + '</details>' + // Décors libres.
 				  '<details class="hc-pli-fiche hc-pli-types"><summary>Catégories, couleurs &amp; mode jeu</summary>' + // Panneau des types visibles et couleurs personnalisables.
 				  '<div class="hc-types-liste">' + TYPES_LIEUX.filter(function (opt) { return opt[0] !== ""; }).map(function (opt) { // Liste chaque catégorie.
