@@ -1,0 +1,9 @@
+**Fait :** Remplacement du seuil unique par un affichage par niveaux façon GTA (`ZOOM_SEUIL_NIVEAU_2 = 0.45`, `ZOOM_SEUIL_NIVEAU_3 = 0.75`, `ZOOM_SEUIL_NIVEAU_4 = 1.1`, fondu des régions entre `1.0` et `1.2`) dans l'éditeur et l'aperçu parchemin (y compris plein écran / Mode jeu), avec contre-échelle plafonnée à `2,5`, sélecteur de niveau (`automatique, ville, village, petit`) dans la fiche lieu, et `niveau: 2` ajouté sur Valcreux et Pierrelune.
+
+**Fichiers modifiés :** [suivi_carte.js](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/suivi_carte.js) (constantes, `niveauLieu`, paliers, fondu régions, sélecteur `hc-f-niveau`, commentaires français), [suivi_carte.css](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/suivi_carte.css) (styles par niveau, `.hc-case-capitale`, transition `.hc-region-label-g`), [carte.json](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/odyssey_donnees/carte.json) (`"niveau": 2` sur `valcreux` et `pierrelune`).
+
+**Tests :** `node --check outils\suivi_carte.js` OK ; test headless Node de `monterCarte` sur [carte.json](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/odyssey_donnees/carte.json) sans erreur aux zooms `0.35` (régions visibles, aucun nom de lieu), `0.6` (niveau 2 dont Valcreux), `1` (niveaux 2 et 3) et `2` (niveaux 2–4, noms de région à opacité `0`).
+
+**Non vérifié visuellement :** Le rendu réel dans un navigateur (chevauchement visuel des noms espacés de région, aspect de `.hc-case-capitale` et fluidité du fondu CSS en plein écran / Mode jeu) n'a pas été vérifié visuellement.
+
+code sortie: 0

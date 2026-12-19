@@ -1,0 +1,7 @@
+1. **Fait** : Le plein écran s'ouvre toujours en mode **👁️ Aperçu** (lecture seule : aucun glissement, aucun tracé, aucun outil d'édition, fiche non modifiable) dans [suivi_carte.js](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/suivi_carte.js), et quitter puis rouvrir le plein écran remet en Aperçu.
+2. **Menu & bandeau** : Le menu `☰` propose en haut l'interrupteur **👁️ Aperçu | ✏️ Modification** combinable avec l'affichage (**Carte de travail** ou **Mode jeu** parchemin) ; en Modification, un bandeau permanent avec bouton **Terminer** s'affiche ([suivi_carte.css](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/suivi_carte.css)).
+3. **Protection anti-déplacement** : En Modification (carte de travail et parchemin), un lieu ne bouge qu'au-delà de 6 px de glissement, `Échap` annule le glissement en cours sans fermer le plein écran, et le bouton **↩ Annuler** du menu restaure les actions précédentes.
+4. **Tests** : `node --check outils/suivi_carte.js` OK ; test simulé de `monterCarte` (`9/9` assertions passées : ouverture Aperçu, glissement bloqué en Aperçu, fiche lecture seule, seuil 6 px, `Échap`, `↩ Annuler`, `Terminer` et réouverture).
+5. **Pas vérifié visuellement** : Le rendu réel dans le navigateur (placement du bandeau de modification par rapport au bouton `☰`, contraste de l'interrupteur et fluidité du glissement sur parchemin) n'a pas été vérifié visuellement.
+
+code sortie: 0

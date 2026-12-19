@@ -1,0 +1,7 @@
+- **Fait** : Cadrage automatique à 2 passes avec marge ~8 % sur lieux (icône + nom), routes, rivières et polygone de région dans [suivi_carte.js](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/suivi_carte.js) (zoom minimal dynamique `zoomMinAutorise`, déblocage de `bornerCamera` en dézoom), et parchemin plein cadre avec bordure ocre/brun, grain, coins arrondis, ombre intérieure et suppression du demi-écran noir (`.hc-split` mis à hauteur nulle en `.hc-pe-apercu`) dans [suivi_carte.css](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/suivi_carte.css).
+- **Fichiers modifiés** : [suivi_carte.js](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/suivi_carte.js) et [suivi_carte.css](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/suivi_carte.css).
+- **Vérifications** : `node --check outils/suivi_carte.js` OK ; test Node de montage `monterCarte` sur `carte.json` OK (`17` lieux, `0` hors cadre en aperçu `679x420` à `scale(0.318)` et en plein écran `1280x720` à `scale(0.714)`).
+- **Non vérifié visuellement** : rendu réel dans Chrome (alignement exact du texte SVG, grain CSS, bordure et ombres du parchemin en aperçu et plein écran Mode jeu).
+- **Risque éventuel** : aucun changement sur les icônes ni `carte.json` ; le test `monterCarte` utilise un DOM simulé sous Node (pas un navigateur réel).
+
+code sortie: 0

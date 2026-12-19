@@ -1,0 +1,6 @@
+1. **Fait** : Ajout du sélecteur **Mode de carte** (`📜 Mode jeu` / `✏ Mode modification`) dans le menu ☰ plein écran, qui bascule l'affichage en plein écran tout en conservant région, caméra et zoom (`bornerCamera` + `appliquerCamera` sans recentrage). Les outils de dessin (`Outils`, `+ Nouveau lieu`, modes route/rivière/déplacer) ne sont affichés qu'en mode modification, et le panneau de droite passe en lecture seule en mode jeu (modifiable en mode modification).
+2. **Fichiers modifiés** : [suivi_carte.js](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/suivi_carte.js) (`dessinerMenuPleinEcran` et `dessinerFiche` avec branche lecture seule) et [suivi_carte.css](file:///C:/Users/Sanogo/Desktop/Workspace/Projects/Odyssey/outils/suivi_carte.css) (`.hc-pe-modes`, `.hc-lecture-val`, `.hc-lecture-vide`).
+3. **Vérifications** : `node --check outils/suivi_carte.js` OK (code 0), aucun `confirm()`/`alert()`/`prompt()`.
+4. **Pas fait / pas vérifié** : Rendu visuel et clics interactifs dans un navigateur (à vérifier par l'utilisateur ou Claude sur la page Histoire en plein écran).
+5. **Risque** : Aucun identifié sur `carte.json` ni sur le mode hors plein écran (la logique hors plein écran et le dessin du parchemin sont inchangés).
+
