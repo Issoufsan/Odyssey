@@ -1,5 +1,16 @@
 {
 	"titre": "Carte du Chapitre 1",
+	"contour": [
+		{ "x": 3, "y": 24 },
+		{ "x": 18, "y": 5 },
+		{ "x": 52, "y": 3 },
+		{ "x": 95, "y": 4 },
+		{ "x": 98, "y": 52 },
+		{ "x": 88, "y": 80 },
+		{ "x": 54, "y": 97 },
+		{ "x": 15, "y": 96 },
+		{ "x": 2, "y": 78 }
+	],
 	"regions": [
 		{
 			"id": "hautes_terres",
@@ -22,6 +33,7 @@
 		{
 			"id": "valcreux",
 			"nom": "Valcreux",
+			"niveau": 2,
 			"x": 13,
 			"y": 73,
 			"region": "vallée",
@@ -253,6 +265,7 @@
 		{
 			"id": "pierrelune",
 			"nom": "Pierrelune",
+			"niveau": 2,
 			"x": 88,
 			"y": 25,
 			"region": "montagne",

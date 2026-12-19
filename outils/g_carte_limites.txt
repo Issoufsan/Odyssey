@@ -1,0 +1,12 @@
+BUT : Issouf (19/12) : « il y a une limite qui ne me permet pas de créer loin ou à côté de la région existante ». Rendre la carte SANS LIMITE FIXE : on peut tracer une région, poser un lieu, une route ou une rivière n'importe où, y compris loin ou à côté de la région existante, et la carte grandit avec.
+CAUSE (vue par Claude) : le monde est un rectangle fixe (MONDE_L = 1400, MONDE_H = 950) ; les positions x, y des lieux/sommets sont en POURCENT de 0 à 100 (x / 100 * MONDE_L) et sont bornées (borner), et bornerCamera limite la caméra à ce rectangle (+80 px).
+À FAIRE :
+- Autoriser des x, y HORS de 0-100 (négatifs ou > 100) pour les lieux, sommets de région, routes libres, rivières : retirer tout borner/clamp sur les clics de tracé, les glissements de cases/sommets et l'ajout d'un lieu. Les anciennes données (0-100) restent valides.
+- MONDE ÉTENDU : calculer l'étendue du monde = boîte de tout le contenu (lieux, régions, routes, rivières, contour) + une grande marge (~60 % de la taille de la boîte, au moins 600 px) ; bornerCamera utilise cette étendue (la caméra peut aller partout où il y a, ou peut y avoir, quelque chose ; on peut toujours aller dans le vide autour pour en tracer plus loin). L'étendue grandit quand on ajoute des éléments loin.
+- La grille de fond, le fond du parchemin, le cadrage automatique (« Centrer ») et l'aperçu suivent cette étendue : rien n'est coupé, aucune zone noire.
+- Le zoom minimal permet de voir toute l'étendue.
+- Les distances (10 % = 1 jour de marche) restent justes : garder la même échelle (ne pas renormaliser les % des lieux existants).
+- carte.json : rien à migrer ; les opérations envoyées gardent des x, y (pouvant être hors 0-100) ; vérifier que appliquer_histoire.py (lecture seule, ne pas le modifier) n'impose pas de borne : si oui, le noter dans le résumé.
+FICHIERS : outils/suivi_carte.js et outils/suivi_carte.css seulement.
+INTERDIT : ne lance pas python ; ne touche pas au jeu, à git, ni à carte.json ; pas de confirm()/alert()/prompt() ; ne casse pas : niveaux de zoom, parchemin, plein écran, panneau Régions, distances.
+FINI QUAND : node --check OK ; test de montage monterCarte sans erreur avec un lieu à x = -80, y = 160 et une région à x = 180 ; on peut tracer une région à droite, à gauche, au-dessus et en dessous de la région existante, loin ; code commenté ligne par ligne en français ; 5 lignes de résumé (dire ce qui n'est pas vérifié visuellement).

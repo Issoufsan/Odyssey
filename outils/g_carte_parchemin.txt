@@ -1,0 +1,8 @@
+BUT : l'affichage du PARCHEMIN de la carte (site Odyssey, Histoire > Carte) est mauvais et « pas cadré » (Issouf, 19/12). Constaté dans Chrome : (1) l'aperçu parchemin (.hc-apercu-tableau 679x420) montre un morceau trop zoomé du monde (.hc-apercu-monde 1400x950) : des lieux et noms sont coupés sur les bords (« …cioles ») ; (2) en plein écran + Mode jeu, le parchemin ne couvre que la moitié basse de l'écran, la moitié haute reste noire.
+À FAIRE :
+- CADRAGE AUTOMATIQUE : à l'ouverture, au changement de région, au clic « Centrer » et en plein écran, calculer la boîte qui contient tous les lieux (+ routes, rivières, polygone de la région affichée) avec une marge de ~8 %, et choisir zoom et centre pour qu'elle tienne ENTIÈREMENT dans le cadre (sans jamais couper un lieu ni un nom). Le zoom minimal autorisé doit permettre ce cadrage.
+- PARCHEMIN PLEIN CADRE : le papier parchemin (fond, grain, bords) couvre TOUT le cadre visible, aperçu comme plein écran, aucune zone noire ; un joli cadre (bordure ocre/brun, coins arrondis, légère ombre intérieure) autour, comme une vraie carte du jeu.
+- Garder : caméra déplaçable, zoom molette/pincement, niveaux d'affichage par zoom (g_carte_niveaux), le dessin des icônes inchangé.
+FICHIERS : outils/suivi_carte.js et outils/suivi_carte.css seulement.
+INTERDIT : ne lance pas python ; ne touche pas au jeu, à git, ni à carte.json ; pas de confirm()/alert()/prompt() ; ne change pas le dessin des icônes.
+FINI QUAND : node --check OK ; test de montage monterCarte sans erreur ; dans l'aperçu et en plein écran (Mode jeu), les 17 lieux et leurs noms sont entiers dans le cadre, sans noir ; code commenté ligne par ligne en français ; 5 lignes de résumé (dire ce qui n'est pas vérifié visuellement).

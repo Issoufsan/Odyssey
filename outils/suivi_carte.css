@@ -20,32 +20,41 @@
 .hc-tableau.hc-pan-actif { cursor: grabbing; } /* Curseur pendant déplacement caméra */
 .hc-tableau.hc-mode-libre { cursor: crosshair; } /* Dessin à main levée */
 @media (max-width: 600px) { .hc-tableau { height: 360px; } } /* Hauteur adaptée téléphone */
-.hc-monde { position: absolute; left: 0; top: 0; width: 1400px; height: 950px; transform-origin: 0 0; background-image: linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px); background-size: 70px 70px; will-change: transform; } /* Surface du monde déplacée et zoomée par la caméra */
+.hc-monde { position: absolute; left: 0; top: 0; width: 1400px; height: 950px; transform-origin: 0 0; will-change: transform; } /* Surface du monde déplacée et zoomée par la caméra */
+.hc-grille { position: absolute; pointer-events: none; background-image: linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px); background-size: 70px 70px; } /* Grille couvrant toute l'étendue dynamique du monde */
 .hc-cam-info { position: absolute; right: 8px; bottom: 8px; z-index: 6; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: rgba(22,20,18,0.88); border: 1px solid var(--bord, #3a332c); border-radius: 8px; padding: 4px 8px; font-size: 12px; color: var(--doux, #b8aea0); } /* Rappel caméra, zoom et bouton centrer */
 .hc-cam-btn { min-height: 30px; min-width: 30px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--bord, #3a332c); background: var(--case2, #2b2520); color: var(--ink, #f4efe6); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; } /* Bouton caméra / zoom */
 .hc-zoom-val { min-width: 40px; text-align: center; font-weight: 700; color: var(--or2, #ffd27a); } /* Pourcentage de zoom affiché */
 .hc-alerte-collision { background: rgba(168,69,46,0.2); border: 1px solid #e06c53; border-radius: 8px; padding: 7px 10px; font-size: 13px; color: #ffd4cc; font-weight: 600; } /* Avertissement quand deux lieux se touchent */
 .hc-case-collision { border-color: #e06c53 !important; box-shadow: 0 0 0 3px rgba(224,108,83,0.45) !important; } /* Surbrillance d'un lieu en collision */
-.hc-dezoome .hc-case.hc-case-petit { min-width: 0; width: 16px; height: 16px; padding: 0; border-radius: 50%; background: #a8452e; border-color: #ffd27a; } /* Petit lieu réduit à un point en dézoom */
-.hc-dezoome .hc-case.hc-case-petit .hc-case-nom, .hc-dezoome .hc-case.hc-case-petit .hc-case-reg { display: none; } /* Cache le nom des petits lieux en dézoom */
-.hc-case-majeur { border-width: 2px; font-size: 14px; } /* Lieu majeur (ville/capitale) un peu plus affirmé */
+.hc-tableau[data-zoom-niv2="0"] .hc-case[data-niveau="2"],
+.hc-tableau[data-zoom-niv3="0"] .hc-case[data-niveau="3"],
+.hc-tableau[data-zoom-niv4="0"] .hc-case[data-niveau="4"] { min-width: 0; width: 16px; height: 16px; padding: 0; border-radius: 50%; background: #a8452e; border-color: #ffd27a; transform: translate(-50%, -50%); } /* Lieu hors seuil de zoom réduit à un point sans contre-échelle */
+.hc-tableau[data-zoom-niv2="0"] .hc-case[data-niveau="2"] .hc-case-nom,
+.hc-tableau[data-zoom-niv2="0"] .hc-case[data-niveau="2"] .hc-case-reg,
+.hc-tableau[data-zoom-niv3="0"] .hc-case[data-niveau="3"] .hc-case-nom,
+.hc-tableau[data-zoom-niv3="0"] .hc-case[data-niveau="3"] .hc-case-reg,
+.hc-tableau[data-zoom-niv4="0"] .hc-case[data-niveau="4"] .hc-case-nom,
+.hc-tableau[data-zoom-niv4="0"] .hc-case[data-niveau="4"] .hc-case-reg { display: none; } /* Cache le nom et la région des lieux sous leur seuil de zoom */
+.hc-case-majeur { border-width: 2px; font-size: 14px; } /* Lieu majeur (ville) un peu plus affirmé */
+.hc-case-capitale { border-width: 3px; font-size: 16px; padding: 7px 11px; border-color: var(--or, #f0b84d); } /* Capitale affichée plus grande */
 .hc-apercu-bloc { background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; } /* Bloc de l'aperçu parchemin en direct */
 .hc-apercu-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; } /* En-tête de l'aperçu parchemin */
 .hc-apercu-tete strong { font-size: 15px; color: var(--or2, #ffd27a); } /* Titre aperçu */
-.hc-apercu-tableau { position: relative; width: 100%; height: 420px; background: #9c7c48; border: 2px solid #4a3520; border-radius: 10px; overflow: hidden; user-select: none; cursor: grab; touch-action: none; outline: none; } /* Fenêtre de caméra de l'aperçu parchemin */
+.hc-apercu-tableau { position: relative; width: 100%; height: 420px; box-sizing: border-box; background-color: #c8a76e; background-image: repeating-linear-gradient(0deg, rgba(74,53,32,0.03) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(255,248,225,0.04) 0 1px, transparent 1px 5px), radial-gradient(ellipse at center, #e8d5a8 0%, #d3b278 62%, #a68049 100%); border: 4px solid #6b4c28; border-radius: 12px; box-shadow: inset 0 0 38px rgba(74, 53, 32, 0.48), inset 0 0 0 2px rgba(232, 213, 168, 0.35), 0 4px 12px rgba(0, 0, 0, 0.35); overflow: hidden; user-select: none; cursor: grab; touch-action: none; outline: none; } /* Fenêtre de caméra de l'aperçu parchemin plein cadre */
 .hc-apercu-tableau.hc-pan-actif { cursor: grabbing; } /* Curseur pendant déplacement parchemin */
 .hc-apercu-monde { position: absolute; left: 0; top: 0; width: 1400px; height: 950px; transform-origin: 0 0; will-change: transform; } /* Surface parchemin zoomée et déplacée */
-.hc-apercu-svg { display: block; width: 1400px; height: 950px; } /* SVG parchemin pleine résolution monde */
+.hc-apercu-svg { position: absolute; display: block; } /* SVG parchemin dimensionné sur toute l'étendue du monde */
 .hc-apercu-lieu { cursor: pointer; } /* Lieu cliquable sur l'aperçu */
 @media (max-width: 600px) { .hc-apercu-tableau { height: 320px; } } /* Hauteur adaptée téléphone */
-.hc-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: auto; } /* Calque des routes et rivières cliquables */
+.hc-svg { position: absolute; pointer-events: auto; } /* Calque des routes, régions et rivières dimensionné sur toute l'étendue */
 .hc-trait-zone { cursor: pointer; } /* Zone élargie pour cliquer un trait */
 .hc-trait-sel { filter: drop-shadow(0 0 4px rgba(255,255,255,0.85)); } /* Surbrillance du trait sélectionné */
-.hc-case { position: absolute; transform: translate(-50%, -50%); min-width: 90px; max-width: 200px; padding: 5px 8px; background: var(--case2, #2b2520); border: 2px solid var(--bord, #3a332c); border-radius: 8px; color: var(--ink, #f4efe6); font-size: 13px; line-height: 1.2; text-align: center; cursor: grab; touch-action: none; box-shadow: 0 2px 6px rgba(0,0,0,0.5); z-index: 2; } /* Case lieu déplaçable */
+.hc-case { position: absolute; transform: translate(-50%, -50%) scale(var(--hc-contre-echelle, 1)); min-width: 90px; max-width: 200px; padding: 5px 8px; background: var(--case2, #2b2520); border: 2px solid var(--bord, #3a332c); border-radius: 8px; color: var(--ink, #f4efe6); font-size: 13px; line-height: 1.2; text-align: center; cursor: grab; touch-action: none; box-shadow: 0 2px 6px rgba(0,0,0,0.5); z-index: 2; } /* Case lieu déplaçable avec contre-échelle en dézoom */
 .hc-case:active { cursor: grabbing; } /* Curseur pendant glisser */
 .hc-case.hc-sel { border-color: var(--or, #f0b84d); box-shadow: 0 0 0 2px rgba(240,184,77,0.35); z-index: 4; } /* Lieu sélectionné */
 .hc-case.hc-depart { border-color: #60a5fa; box-shadow: 0 0 0 2px rgba(96,165,250,0.45); z-index: 4; } /* 1er lieu d'un trait */
-.hc-case-voisin { position: absolute; transform: translate(-50%, -50%); padding: 4px 7px; background: rgba(32,28,24,0.72); border: 1px dashed var(--bord, #3a332c); border-radius: 8px; color: var(--doux, #b8aea0); font-size: 12px; text-align: center; cursor: pointer; z-index: 1; } /* Lieu relié dans une autre région */
+.hc-case-voisin { position: absolute; transform: translate(-50%, -50%) scale(var(--hc-contre-echelle, 1)); padding: 4px 7px; background: rgba(32,28,24,0.72); border: 1px dashed var(--bord, #3a332c); border-radius: 8px; color: var(--doux, #b8aea0); font-size: 12px; text-align: center; cursor: pointer; z-index: 1; } /* Lieu relié dans une autre région avec contre-échelle en dézoom */
 .hc-case-nom { font-weight: 700; display: block; word-break: normal; overflow-wrap: normal; } /* Nom du lieu sans coupure au milieu d'un mot */
 .hc-case-reg { font-size: 11px; color: var(--doux, #b8aea0); display: block; margin-top: 2px; } /* Région discrète */
 .hc-fiche { background: var(--case, #201c18); border: 1px solid var(--bord, #3a332c); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; max-height: 470px; overflow-y: auto; } /* Panneau de détail compact */
@@ -84,11 +93,13 @@
 .hc-boite.hc-plein-ecran .hc-zone-plateau { width: 100%; height: 100%; } /* Conteneur plateau pleine hauteur */
 .hc-boite.hc-plein-ecran .hc-tableau { width: 100%; height: 100%; border: none; border-radius: 0; } /* Carte éditeur plein cadre */
 .hc-boite.hc-plein-ecran > .hc-zone-apercu { display: none; } /* Aperçu masqué quand la vue éditeur est active */
+.hc-boite.hc-plein-ecran.hc-pe-apercu { background: #4a3520; } /* Fond brun sous les coins arrondis en mode jeu plein écran (aucune zone noire) */
+.hc-boite.hc-plein-ecran.hc-pe-apercu .hc-split { height: 0; flex: 0 0 0; overflow: visible; } /* Annule la hauteur du split sans cacher la fiche fixe */
 .hc-boite.hc-plein-ecran.hc-pe-apercu .hc-zone-plateau { display: none; } /* Éditeur masqué quand l'aperçu parchemin est actif */
-.hc-boite.hc-plein-ecran.hc-pe-apercu > .hc-zone-apercu { display: block; width: 100%; height: 100%; } /* Aperçu parchemin plein écran */
-.hc-boite.hc-plein-ecran.hc-pe-apercu .hc-apercu-bloc { width: 100%; height: 100%; padding: 0; border: none; border-radius: 0; gap: 0; } /* Supprime la bordure externe en plein écran */
+.hc-boite.hc-plein-ecran.hc-pe-apercu > .hc-zone-apercu { display: block; width: 100%; height: 100%; flex: 1 1 auto; min-height: 0; } /* Aperçu parchemin sur toute la hauteur */
+.hc-boite.hc-plein-ecran.hc-pe-apercu .hc-apercu-bloc { width: 100%; height: 100%; padding: 0; border: none; border-radius: 0; gap: 0; background: #4a3520; } /* Supprime le bloc sombre en plein écran */
 .hc-boite.hc-plein-ecran.hc-pe-apercu .hc-apercu-tete { display: none; } /* Cache l'en-tête externe en plein écran */
-.hc-boite.hc-plein-ecran.hc-pe-apercu .hc-apercu-tableau { width: 100%; height: 100%; border: none; border-radius: 0; } /* Parchemin sur tout l'écran */
+.hc-boite.hc-plein-ecran.hc-pe-apercu .hc-apercu-tableau { width: 100%; height: 100%; border: 4px solid #6b4c28; border-radius: 12px; box-sizing: border-box; } /* Parchemin plein cadre avec bordure ocre/brun */
 .hc-boite.hc-plein-ecran .hc-pe-btn-menu { display: flex; flex-direction: column; justify-content: center; gap: 5px; position: fixed; top: 12px; left: 12px; z-index: 30; width: 44px; height: 44px; padding: 10px; border-radius: 10px; border: 2px solid var(--bord, #3a332c); background: rgba(32, 28, 24, 0.94); color: var(--ink, #f4efe6); cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.45); } /* Bouton ☰ en haut à gauche */
 .hc-boite.hc-plein-ecran .hc-pe-btn-menu:hover,
 .hc-boite.hc-plein-ecran.hc-pe-menu-ouvert .hc-pe-btn-menu { border-color: var(--or, #f0b84d); color: var(--or2, #ffd27a); } /* Surbrillance bouton ☰ */
@@ -111,6 +122,7 @@
 .hc-region-sommet { cursor: grab; } /* Sommet de frontière déplaçable */
 .hc-region-sommet:active { cursor: grabbing; } /* Curseur pendant déplacement d'un sommet */
 .hc-region-label { pointer-events: none; user-select: none; } /* Nom de région non bloquant pour le clic */
+.hc-region-label-g { pointer-events: none; user-select: none; transition: opacity 0.25s ease; } /* Groupe nom de région avec fondu fluide au zoom */
 .hc-reg-couleurs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } /* Palette rapide de couleurs de région */
 .hc-reg-couleur-btn { width: 26px; height: 26px; border-radius: 6px; border: 2px solid transparent; cursor: pointer; padding: 0; } /* Pastille de couleur cliquable */
 .hc-reg-couleur-btn[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px var(--or, #f0b84d); } /* Couleur sélectionnée */
@@ -118,3 +130,31 @@
 .hc-reg-sugg-btn { min-height: 30px; padding: 4px 10px; font-size: 12px; } /* Bouton compact pour un nom proposé */
 .hc-filtre-type { max-width: 190px; font-size: 13px; padding: 6px 8px; } /* Sélecteur secondaire de type de lieu */
 .hc-case-filtre-masque { opacity: 0.25; } /* Atténue les lieux qui ne correspondent pas au filtre type */
+.hc-boite:not(.hc-plein-ecran) > .hc-split,
+.hc-boite:not(.hc-plein-ecran) > .hc-zone-listes,
+.hc-boite:not(.hc-plein-ecran) > .hc-zone-collision,
+.hc-boite:not(.hc-plein-ecran) > .hc-zone-ajout { display: none; } /* Page normale : aucune zone d'édition */
+.hc-btn-modifier-carte { font-size: 16px; padding: 10px 18px; min-height: 44px; font-weight: 800; } /* Gros bouton Modifier la carte (plein écran) */
+.hc-pe-trace-barre { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(22, 20, 18, 0.94); border: 2px solid var(--or, #f0b84d); color: var(--ink, #f4efe6); font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,0.5); max-width: min(560px, 84vw); } /* Barre flottante pendant le tracé d'une région */
+.hc-region-corps { cursor: grab; } /* Corps de région sélectionnée déplaçable */
+.hc-region-corps:active { cursor: grabbing; } /* Curseur pendant le déplacement de toute la région */
+.hc-region-bord { cursor: copy; } /* Bord de région cliquable en double-clic pour ajouter un sommet */
+.hc-pe-filtre-lbl { font-size: 12px; color: var(--doux, #b8aea0); font-weight: 700; } /* Libellé filtre dans le menu */
+.hc-pe-reg-liste { display: flex; flex-direction: column; gap: 8px; } /* Liste des régions dans le menu ☰ */
+.hc-pe-reg-carte { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--bord, #3a332c); } /* Carte de gestion d'une région */
+.hc-pe-reg-carte.hc-pe-reg-sel { border-color: var(--or, #f0b84d); background: rgba(240, 184, 77, 0.08); } /* Région sélectionnée pour modification */
+.hc-pe-reg-tete { display: flex; align-items: center; gap: 6px; } /* En-tête de carte région */
+.hc-pe-reg-nom { flex: 1 1 auto; min-width: 90px; padding: 4px 8px; font-size: 13px; font-weight: 700; } /* Champ renommer dans le menu */
+.hc-pe-reg-carte .at-btn { font-size: 12px; padding: 4px 8px; min-height: 28px; } /* Boutons compacts dans la carte région */
+.hc-aide-forme { margin: 4px 0 0 18px; padding: 0; font-size: 12px; color: var(--doux, #b8aea0); display: flex; flex-direction: column; gap: 3px; } /* Liste d'aide édition de forme */
+.hc-pe-bandeau-edition { display: none; } /* Bandeau de modification masqué hors mode modification */
+.hc-boite.hc-plein-ecran.hc-mode-edition .hc-pe-bandeau-edition { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 24; padding: 6px 12px; border-radius: 10px; background: rgba(32, 28, 24, 0.94); border: 2px solid var(--or, #f0b84d); color: var(--or2, #ffd27a); font-size: 13px; font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,0.45); max-width: calc(100vw - 130px); } /* Bandeau permanent en mode modification */
+.hc-pe-btn-terminer { font-size: 12px; padding: 4px 10px; min-height: 28px; } /* Bouton Terminer dans le bandeau */
+.hc-boite.hc-plein-ecran.hc-mode-edition > .hc-zone-collision { top: 62px; } /* Décale l'alerte collision sous le bandeau */
+.hc-boite.hc-mode-apercu .hc-case,
+.hc-boite.hc-mode-apercu .hc-case:active { cursor: pointer; } /* Curseur de lecture seule en mode Aperçu */
+.hc-boite.hc-mode-edition.hc-pe-apercu .hc-apercu-lieu { cursor: grab; } /* Curseur de déplacement sur parchemin en modification */
+.hc-boite.hc-mode-edition.hc-pe-apercu .hc-apercu-lieu:active { cursor: grabbing; } /* Curseur actif pendant glisser sur parchemin */
+.hc-pe-switch-mode { display: flex; gap: 6px; } /* Grand interrupteur Aperçu / Modification */
+.hc-pe-switch-mode .at-btn { flex: 1 1 0; padding: 10px 8px; font-size: 14px; font-weight: 800; text-align: center; } /* Boutons du grand interrupteur */
+.hc-pe-switch-mode .at-btn[aria-pressed="true"] { border-color: var(--or, #f0b84d); background: var(--case2, #2b2520); color: var(--or2, #ffd27a); box-shadow: 0 0 0 2px rgba(240,184,77,0.28); } /* Mode actif bien visible */
