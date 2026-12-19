@@ -1,0 +1,5 @@
+BUT : sur la carte de l'histoire, en MODE MODIFICATION, l'onglet/panneau qui s'ouvre EN HAUT de l'écran est trop grand (demande d'Issouf 19/12). Il doit devenir une barre LONGUE et FINE : une seule ligne, tout côte à côte (boutons, champs, options), peu de hauteur (environ 40 px), jamais de retour à la ligne.
+À FAIRE : repérer dans suivi_carte.js et .css TOUS les panneaux qui s'ouvrent en haut en mode modification (bandeau « Mode modification », options de l'outil choisi : lieu, route, rivière, région, couleurs, etc.) ; les mettre sur une ligne (flex, nowrap, petits boutons, textes courts, icônes) ; si trop long pour l'écran : défilement horizontal de la barre, pas de 2e ligne. Ne pas changer ce que font les boutons.
+FICHIERS : outils/suivi_carte.js et outils/suivi_carte.css seulement. À LANCER APRÈS g_carte_bordures_seules (mêmes fichiers).
+INTERDIT : ne lance NI node NI python (refusé chez toi) ; ne touche pas à carte.json, au jeu, à git ; pas de confirm()/alert()/prompt().
+FINI QUAND : chaque panneau du haut tient sur une seule ligne fine ; code commenté ligne par ligne en français ; 4 lignes de résumé. Claude lance node --check et regarde la photo.

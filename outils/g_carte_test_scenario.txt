@@ -1,0 +1,4 @@
+BUT : réparer le scénario de test outils/tester_carte.js : l'étape « glisser » sur `.hc-region-corps` (ligne ~74) échoue avec « Élément introuvable », car suivi_carte.js (ligne ~2118) ne dessine ce polygone que pour une région SÉLECTIONNÉE.
+FICHIERS : outils/tester_carte.js seulement (lire suivi_carte.js autour des lignes 2100-2130 et 2500-2530 pour savoir comment sélectionner une région : clic sur le nom/la bordure de la région, ou le menu des régions).
+INTERDIT : ne lance NI node NI python (refusé chez toi : la tâche s'arrête net) ; ne touche pas à suivi_carte.js/css, carte.json, au jeu, à git.
+FINI QUAND : une étape « sélectionner la région » est ajoutée juste avant le glissement, avec le bon sélecteur d'après le code ; le reste du scénario est inchangé ; code commenté ligne par ligne en français ; 3 lignes de résumé. Claude lance le test lui-même.

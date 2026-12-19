@@ -1,0 +1,5 @@
+BUT : sur la carte de l'histoire, ne plus AFFICHER les lieux dont `visible_joueur` est false (38 lieux sur 55 ; demande d'Issouf 19/12 : « c'est un bazar »). Seuls les 17 lieux `visible_joueur: true` se voient en mode lecture / aperçu / mode jeu.
+RÈGLE : en mode MODIFICATION (plein écran, menu ☰), tous les lieux restent visibles pour pouvoir les éditer ; les cachés y sont un peu atténués (opacité réduite, bordure pointillée) avec une petite mention « caché au joueur ». Les routes/traits dont une extrémité est un lieu caché ne s'affichent pas hors modification. Une case à cocher « Montrer les lieux cachés » n'est PAS demandée.
+FICHIERS : outils/suivi_carte.js et outils/suivi_carte.css seulement (une seule fonction de filtre réutilisée partout : lieux, routes, étiquettes, recherche, légende).
+INTERDIT : ne lance NI node NI python (refusé chez toi) ; ne touche pas à carte.json, tester_carte.js, au jeu, à git ; pas de confirm()/alert()/prompt().
+FINI QUAND : filtre unique écrit et utilisé partout où des lieux sont dessinés ou listés ; code commenté ligne par ligne en français ; 5 lignes de résumé. Claude lance node --check et le test lui-même.

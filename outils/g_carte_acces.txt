@@ -1,0 +1,6 @@
+BUT : monde OUVERT. Décision d'Issouf (19/12) : un lieu n'a pas qu'un seul accès ; les Terres Basses se rejoignent par la forêt ET directement depuis Valcreux.
+À FAIRE :
+1. outils/odyssey_donnees/carte.json, liste `traits` : ajouter la route valcreux → terres_basses ("chemin", même format que les autres, 1 à 4 `points` de passage, sans passer par la forêt). Ajouter ensuite 3 à 5 autres liaisons logiques, pour que les lieux importants aient au moins 2 accès (exemples : crypte_racines ou bois_murmures, camp_gorn, puits_aux_rats, carriere_pierrelune). Une grande rivière ne se traverse qu'au relais_vieux_pont ou au gué (autel_brise_gue). Ces routes ajoutées ont le champ "propose": true.
+2. bible/ch1_lieux.md, schéma « Carte des liaisons du Val d'Aube » : y mettre la liaison Village de Valcreux --- Terres Basses et Forêt --- Terres Basses, et sous le schéma une ligne « Monde ouvert : plusieurs accès par lieu (décision du 19/12) » avec la liste des liaisons proposées.
+INTERDIT : ne déplacer ni supprimer aucun lieu ni aucune route ; ne lance NI node NI python (refusé chez toi) ; ne touche pas à suivi_carte.js/css, au jeu, à git.
+FINI QUAND : JSON valide (ConvertFrom-Json), pas de route en double, liste des routes ajoutées avec une raison courte pour chacune.

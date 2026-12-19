@@ -1,0 +1,4 @@
+BUT : Issouf a gardé les 5 routes marquées "propose": true. Les rendre définitives.
+À FAIRE : (1) outils/odyssey_donnees/carte.json, `traits` : enlever le champ "propose" de ces 5 routes ; mettre "importance": "sentier" à route_camp_source_chaude et route_cachette_puits (elles mènent à un lieu secret). Rien d'autre ne change. (2) bible/ch1_lieux.md : dans la ligne « Monde ouvert : plusieurs accès par lieu », remplacer « Liaisons proposées » par « Liaisons décidées ».
+INTERDIT : ne lance NI node NI python (refusé chez toi) ; aucun autre fichier ; pas de git.
+FINI QUAND : JSON valide (ConvertFrom-Json), plus aucun "propose" dans carte.json ; 2 lignes de résumé.

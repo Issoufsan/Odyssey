@@ -1,0 +1,9 @@
+BUT : TOUTE la carte de l'histoire reste modifiable (Issouf, 19/12), et chaque changement part bien avec « Envoyer ». Le script outils/appliquer_histoire.py accepte déjà tout (64 essais OK).
+À FAIRE dans outils/suivi_carte.js :
+1. `visible_joueur` d'un lieu existant : modifiable dans la fiche, mais jamais envoyé. L'ajouter dans calculerOps (op `lieu_modifie`, même forme que les autres champs, valeurs vrai/faux) et dans appliquerOpsSurDonnees.
+2. `types_visibles` : modifiable dans le menu, mais jamais envoyé. Ajouter l'op `types_visibles_modifies` (forme attendue : lire cette op dans outils/appliquer_histoire.py), comparée dans calculerOps et appliquée dans appliquerOpsSurDonnees.
+3. `description` d'une région : la garder dans normaliserDonnees et dans les ops de région.
+4. POINTS DE PASSAGE D'UNE ROUTE entre deux lieux (champ `points`) : aujourd'hui on ne peut pas changer la courbe. En mode Modification, une route sélectionnée montre ses points en petites poignées : glisser = déplacer, double-clic sur la route = ajouter un point, double-clic sur un point = l'enlever. Reprendre le code des sommets d'une région (même gestes), une seule annulation par geste, envoyé par calculerOps. Une phrase d'aide dans la fiche de la route.
+FICHIERS : outils/suivi_carte.js et outils/suivi_carte.css seulement.
+INTERDIT : ne lance NI node NI python (refusé chez toi, la tâche s'arrêterait net) ; ne touche à aucun autre fichier, ni à git ; pas de confirm()/alert()/prompt().
+FINI QUAND : les 4 points sont faits, commentés en français, syntaxe relue ; compte rendu : une ligne par numéro.

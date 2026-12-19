@@ -1,0 +1,6 @@
+BUT : sur la carte de l'histoire (site Odyssey, Histoire > Carte), quand on DÉZOOME, de gros pixels NOIRS apparaissent (vu par Issouf, 19/12). Trouver la cause et la corriger.
+PISTES (à vérifier en lisant le code, pas à deviner) : texture/canvas ou image du fond et des régions agrandie sans lissage ; zone hors du fond/parchemin (zoom très bas, ZOOM_MIN_ABSOLU 0.02) non peinte donc noire ; tuiles ou canvas trop grands qui échouent ; cases/points de petits lieux (hc-dezoome) dessinés trop gros ou avec un fond noir ; contour du monde.
+RÈGLES : le fond doit couvrir toute la zone visible à tout zoom (couleur du parchemin/fond brun #4a3520, jamais noir) ; garder le comportement actuel des niveaux de zoom.
+FICHIERS : outils/suivi_carte.js et outils/suivi_carte.css seulement.
+INTERDIT : ne lance pas python ; ne touche pas au jeu, à git, ni à carte.json ; pas de confirm()/alert()/prompt().
+FINI QUAND : `node --check outils/suivi_carte.js` OK ; test de montage monterCarte sans erreur ; cause écrite en une ligne ; code commenté ligne par ligne en français ; 5 lignes de résumé (dire ce qui n'est pas vérifié visuellement).

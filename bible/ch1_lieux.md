@@ -6,6 +6,40 @@
 
 ---
 
+## Régions du monde (décision du 19/12)
+
+- **Les Hautes Terres** (`hautes_terres`) — Région de départ (montagnes, forêts, ruines et plus ; couvre les lieux du Chapitre 1 : Valcreux, **Hautegarde** — Capitale avec le château du roi —, Pierrelune…). Déjà tracée sur la carte.
+
+### Régions d'après le chapitre 1 (tracées sur la carte le 19/12)
+
+> Noms décidés par Issouf. **Les lieux ci-dessous sont des propositions de Claude**, à modifier par Issouf sur la carte ; rien n'est décidé.
+
+- **Val d'Émeraude** (`val_emeraude`) : royaume puissant, terre des mages et des académies ; grand tournoi de tous les arpenteurs du monde (décidé par Issouf).
+  - **Le Col d’Émeraude** (poste frontière) : entrée du royaume, après la carrière de Pierrelune.
+  - **Viridane** (capitale) : capitale du Val d’Émeraude.
+  - **La Grande Académie des Arcanes** (académie) : la plus grande école de magie.
+  - **L’Arène des Mille Bannières** (arène) : le grand tournoi de tous les arpenteurs du monde.
+  - **La Forêt de Sylvelune** (forêt des Elfes) : forêt ancienne des Elfes.
+  - **Port-Jade** (port) : port marchand à l’est.
+  - **La Tour Brisée** (ruines) : ancienne tour de mages, coupée en deux par une Brèche.
+- **L'Aube** (`aube`) : le pays de l'Église, au sud.
+  - **Bourg-Clarté** (village) : premier village de L’Aube, étape des pèlerins.
+  - **Sainte-Aurore** (ville sainte) : siège de l’Église de l’Aube.
+  - **Le Monastère du Silence** (monastère) : monastère isolé à l’ouest du fleuve.
+  - **Le Marais des Cierges** (marais) : marais où brûlent des flammes bleues.
+  - **Le Camp des Clans** (camp des Bêtes) : terres sèches des Bêtes nomades.
+  - **Le Laboratoire Oublié** (souterrain) : le premier laboratoire de Séraphin.
+  - **Port-Aurore** (port) : port de pêche au sud.
+- **Vallée des Abysses** (`vallee_abysses`) : terres sombres des Brèches, au nord.
+  - **Le Fort du Dernier Guet** (fort) : dernier fort avant les terres des Brèches.
+  - **Karn-Dural** (cité des Nains) : cité des Nains creusée dans la roche.
+  - **La Forêt Pétrifiée** (forêt de pierre) : forêt changée en pierre par une Brèche.
+  - **Le Sanctuaire des Sept** (sanctuaire) : ruine liée aux Anciens Héros.
+  - **La Grande Faille** (gouffre) : la plus vieille Brèche du monde.
+  - **Brume-Basse** (village caché) : village caché des Sans-Talent.
+
+---
+
 ## Tableau récapitulatif (18 lieux : 14 existants + 4 nouveaux)
 
 | # | Lieu | Type | Acte principal | Particularité |
@@ -16,10 +50,10 @@
 | 4 | **La Crypte des Racines** | Donjon / Catacombes | Prologue | Éveil du Système et rencontre avec Sept |
 | 5 | **La Vieille Route & Les Collines** | Route / Collines | Acte I | Embuscade de Gorn, Fenouil, louve blanche |
 | 6 | **Le Relais du Vieux Pont** | Auberge / Pont | Acte I & II | Bertille, Taro, duel et amitié avec Jin |
-| 7 | **Hautegarde** | Cité fortifiée | Actes I & III | Guilde, Marché, Basilique, Bas-quartier |
+| 7 | **Hautegarde** | Capitale / Cité fortifiée | Actes I & III | Château du roi, Guilde, Marché, Basilique, Bas-quartier |
 | 8 | **Le Puits aux Rats** | Donjon / Canaux | Acte I | Rencontre avec Lysa, Reine des Rats |
 | 9 | **Route de Pierrelune** | Route montueuse | Acte II | Feuilles rousses, indices militaires de Gorn |
-| 10 | **Pierrelune** | Village minier | Acte II | Carriers, Mathurin, forge locale |
+| 10 | **Pierrelune** | Ville minière (les montagnes de Pierrelune sont au nord) | Acte II | Carriers, Mathurin, forge locale |
 | 11 | **La Mine Chantante** | Donjon / Mine | Acte II | Cristaux musicaux, Biscotte, Gardien des Chants |
 | 12 | **La Carrière de Pierrelune** | Carrière / Brèche | Acte II | Équipe Rang A et intervention de Gojo (Rang S) |
 | 13 | **Le Camp de Gorn** | Camp fortifié | Acte III | Repaire des brigands et documents secrets |
@@ -49,11 +83,13 @@
                        [5. Vieille Route & Collines]
                                    |
      (15. Clairière des Lucioles)* --- [2. Forêt & Sentiers] --- [1. Village de Valcreux] (--> 14. Brèche Rouge, Acte IV)
-                                                                       |
-                                                               [3. Terres Basses]
+                                                   \                   |
+                                                    `--------- [3. Terres Basses]
                                                                        |
                                                                [4. Crypte des Racines]
 ```
+
+> **Monde ouvert : plusieurs accès par lieu (décision du 19/12)** — Liaisons décidées : Valcreux ↔ Terres Basses, Bois des Murmures ↔ Crypte des Racines, Camp de Gorn ↔ Source Chaude des Hauts, Cachette du Passeur ↔ Puits aux Rats, Carrière de Pierrelune ↔ Hautegarde.
 
 > **Note de navigation :** Aucune flèche magique n'indique le chemin. Le joueur observe les moulins, les crêtes et les panneaux en bois réparés par Corin. La carte en parchemin ne se remplit qu'au fil des lieux visités.
 
@@ -93,7 +129,7 @@
 
 ### 3. Pierrelune
 
-- **Ambiance :** Un village de pierre grise adossé à la montagne, couvert d'une fine poussière blanche. Les pioches tapent en rythme dès le matin et les lanternes bleues éclairent les façades. Après la Brèche de la Carrière, un grand silence pèse sur les rues *(mise en scène proposée par Claude)*.
+- **Ambiance :** Une ville de pierre grise adossée à la montagne, dont les sommets se dressent au nord, couverte d'une fine poussière blanche. Les pioches tapent en rythme dès le matin et les lanternes bleues éclairent les façades. Après la Brèche de la Carrière, un grand silence pèse sur les rues *(mise en scène proposée par Claude)*.
 - **Ce qu'on y trouve :**
   - **Lieux clés :** Comptoir des carriers, Forge minière, Taverne de pierre, maison du **vieux Mathurin**, entrée de la **Mine Chantante** et sentier de la **Carrière**.
   - **Boutique de Nori *(proposé par Claude)* :** *Cotte de mailles des carriers* (220 pièces), *Eau de source de Pierrelune* (35 pièces), forge de *Homura, les poings de braise* (190 pièces + matériaux), vente de *Pierre brute de Pierrelune* et *Minerai de fer du Val*.
@@ -110,6 +146,7 @@
 
 ### 4. Forêt Calme & Sentiers de Valcreux
 
+- **Où :** juste à l'ouest (à gauche) de Valcreux ; c'est là que le jeu commence.
 - **Ambiance :** Une forêt lumineuse aux grands chênes dorés par le soleil du matin. Les fougères frôlent les jambes et les oiseaux sifflent au-dessus des sentiers. C'est ici que le héros apprend à marcher seul sans carte magique.
 - **Ce qu'on y trouve :**
   - **Récoltes :** *Herbes et fleurs médicinales*, *Bois de chêne de Valcreux*, *Racine luminescente*.

@@ -230,5 +230,6 @@ Une attaque **forte** contre l'élément de la cible fait **×2** (« Super effi
   3. **La Mine Chantante** (Ch. 1 Acte II — Gardien des Chants).
   4. **La Brèche de la Carrière** (Ch. 1 Acte II — Colosse de granit noir, vaincu par Gojo).
   5. **La Brèche Rouge de Valcreux** (Ch. 1 Acte IV — Général de la Brèche).
-- **Autres régions (chapitres 2+) :** le continent possède d'autres régions (marais, montagnes, désert, côte, archipel céleste, terres en ruine) qui seront adaptées et détaillées lors de l'écriture des prochains chapitres.
+- **Région de départ sur la carte (19/12) :** **Les Hautes Terres** (montagnes, forêts, ruines et plus ; couvre Valcreux, **Hautegarde** en tant que Capitale avec le château du roi, et Pierrelune).
+- **Autres régions (chapitres 2+, noms décidés le 19/12) :** **Val d'Émeraude** (royaume puissant, terre des mages et des académies, grand tournoi de tous les arpenteurs du monde), **L'Aube**, **Vallée des Abysses**, ainsi que d'autres environnements du continent (marais, montagnes, désert, côte, archipel céleste, terres en ruine) qui seront adaptés et détaillés lors de l'écriture des prochains chapitres.
 - **Estimation du Chapitre 1 :** 6 à 8 heures de jeu (Prologue + 4 Actes + quêtes secondaires). Le projet se construit **région par région**.

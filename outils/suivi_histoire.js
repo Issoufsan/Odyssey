@@ -1105,6 +1105,15 @@
 		dessinerTout(); // Premier affichage au chargement.
 
 		return { // API externe pour synchroniser les notes en attente.
+			ouvrir: function (cle) { // Ouvre la fiche d'une mission (depuis la carte).
+				const mission = trouverMission(etat, cle); // Cherche la mission.
+				if (!mission) return; // Introuvable.
+				etat.selection = cle; // Choisit la mission.
+				etat.actesOuverts[mission.acte] = true; // Ouvre son acte.
+				dessinerTout(); // Affiche sa fiche.
+				const fiche = zoneCorps.querySelector(".rh-panneau-fiche"); // Panneau de la fiche.
+				if (fiche) fiche.scrollIntoView({ block: "center" }); // L'amène à l'écran.
+			}, // Fin ouvrir.
 			montrerEnAttente: function (ops) { // Applique les opérations déjà envoyées non lues.
 				const brouillon = lireBrouillon(); // Sauve un éventuel brouillon local non encore envoyé.
 				const selectionAvant = etat.selection; // Conserve la sélection actuelle.

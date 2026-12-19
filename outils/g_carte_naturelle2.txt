@@ -1,0 +1,14 @@
+BUT : corriger les défauts vus par Claude sur les photos de ta refonte de la carte (outils/suivi_carte.js, mode parchemin). Le style est BON : le garder.
+DÉFAUTS ET CAUSES :
+1. GRANDE ROUTE COUPÉE. À 60 % aucune route ne se voit, à 80 % Valcreux → Relais du Vieux Pont et Hautegarde → Pierrelune manquent. Cause : `opaciteRoute` attend que les DEUX lieux soient visibles ; or vieille_route, route_pierrelune et terres_basses sont des étapes de niveau 4 (zoom 1,1). Règle juste : une route apparaît selon son `importance` seule (grande 0,45→0,6 ; chemin 0,75→0,9 ; sentier 1,1→1,25) ; un lieu encore sous son seuil est un simple point de passage si une autre route affichée à ce zoom en repart ; seulement si la route finirait dans le vide (rien n'en repart), elle attend ce lieu. À une étape pas encore affichée, les deux routes se rejoignent sans trou (pas de rognage autour d'une icône absente). Les lieux cachés au joueur restent cachés, leurs sentiers aussi.
+2. MER EN RECTANGLE. À 35 %, la mer s'arrête net en rectangle au milieu du parchemin (marge de 1000 px autour du monde, trop petite). Elle doit couvrir tout l'écran à tous les zooms et toutes les positions.
+3. TRÈS GROS ZOOM (253 %). Les noms et icônes deviennent énormes alors que les routes restent très fines. Garder noms et icônes à une taille d'écran raisonnable (au plus environ 1,5 fois leur taille à 100 %) et faire suivre la même règle à la largeur des routes, pour qu'elles ressemblent à de vrais chemins (au moins 5 px à l'écran pour une grande route vue de près).
+4. NOMS SUR LES ROUTES. À 253 %, la route traverse « Valcreux » et « La Lisière ». Recalculer le placement des noms quand le palier de zoom change, en évitant les routes visibles à ce palier.
+5. RIVIÈRE DE GAUCHE (riviere_valcreux) : elle touche la mer des deux côtés. Prolonger SEULEMENT l'embouchure (dernier point) ; la source reste dans les terres, fine et arrondie.
+6. RELIEF trop pâle et trop rare : le rendre un peu plus visible (opacité environ 0,45) et plus dense autour des forêts, des montagnes et du marais, avec quelques groupes d'arbres et collines dans les grands vides ; mêmes règles d'évitement.
+7. MOLETTE. En PLEIN ÉCRAN, la molette seule doit zoomer (aujourd'hui il faut Ctrl, et rien ne se passe). Hors plein écran : garder Ctrl. Un panneau ou un menu sous la souris continue de défiler.
+8. En mode Modification, les routes sont trop effacées à 78 % (0,18) : minimum 0,5.
+9. En Mode jeu, aucun lieu n'est entouré de rouge tant qu'on n'a pas cliqué dessus.
+FICHIERS : outils/suivi_carte.js et outils/suivi_carte.css seulement.
+INTERDIT : ne lance NI node NI python (refusé chez toi, la tâche s'arrêterait net) ; ne touche pas à carte.json, aux autres fichiers, à git ; pas de confirm()/alert()/prompt().
+FINI QUAND : les 9 points sont corrigés, commentés en français, syntaxe relue ; compte rendu : une ligne par numéro.

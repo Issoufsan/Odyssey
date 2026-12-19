@@ -37,3 +37,9 @@ Claude dirige, Gemini exécute certaines tâches, Claude vérifie. Détails : `d
 - **Priorité : ma réserve ne doit JAMAIS finir avant celle de Gemini.** Vérifier `agy usage` souvent (avant/après chaque longue tâche d'agent). Tant que Gemini a de la réserve, lui confier tout ce qui peut l'être (textes, tests, captures, ressources, code répétitif) ; Claude garde le code important, la structure et la relecture.
 - **Gemini indisponible = Claude fait la tâche lui-même**, sans attendre. Gemini ne travaille JAMAIS sans Claude (pas de relais). Quota épuisé pendant une tâche : ne pas toucher ses fichiers, relancer sa conversation (`agy --conversation <id>`, id dans `outils/gemini_derniere_conversation.txt`) quand le quota revient (`agy usage`).
 - Si `agy` est en erreur : le dire à l'utilisateur, ne jamais prétendre avoir délégué. Quota : `agy usage`.
+
+## Tester les sites dans Chrome sans fenêtre
+- Pour tester un site : `node outils/tester_site.js scenario.json` (lance Chrome sans fenêtre, exécute les actions du JSON, prend des photos PNG et remonte les erreurs console).
+- Pour tester la carte de l'histoire : `node outils/tester_carte.js` (captures dans `captures/carte/`).
+
+- **Attendre Gemini sans se planter (19/12)** : lancer `sh outils/gemini.sh "..." gros accept-edits 30 <sorte> > outils/g_<sujet>.log 2>&1` DIRECTEMENT avec `run_in_background: true` de l'outil Bash, JAMAIS avec `( ... ) &` ni `&` dedans : la commande de lancement finit aussitôt et la notification arrive au lancement, pas à la fin de Gemini. Une notification = la tâche est VRAIMENT finie : lire le log, `git diff --stat`, puis la suite. Plusieurs tâches = une commande en arrière-plan chacune. Tâches à la suite sur les mêmes fichiers : `sh a && sh b` dans UNE commande.

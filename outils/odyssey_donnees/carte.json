@@ -1,31 +1,521 @@
 {
 	"titre": "Carte du Chapitre 1",
+	"types_visibles": {
+		"capitale": true,
+		"ville": true,
+		"village": true,
+		"foret": true,
+		"montagne": true,
+		"riviere": true,
+		"route": true,
+		"pont": true,
+		"camp": true,
+		"donjon": true,
+		"marais": true,
+		"lieu_dit": false,
+		"interieur": false,
+		"secret": false,
+		"source": false,
+		"champs": false,
+		"inconnu": false
+	},
 	"contour": [
-		{ "x": 3, "y": 24 },
-		{ "x": 18, "y": 5 },
-		{ "x": 52, "y": 3 },
-		{ "x": 95, "y": 4 },
-		{ "x": 98, "y": 52 },
-		{ "x": 88, "y": 80 },
-		{ "x": 54, "y": 97 },
-		{ "x": 15, "y": 96 },
-		{ "x": 2, "y": 78 }
+		{
+			"x": 3,
+			"y": 24
+		},
+		{
+			"x": 10,
+			"y": 10
+		},
+		{
+			"x": 14,
+			"y": -4
+		},
+		{
+			"x": 8,
+			"y": -20
+		},
+		{
+			"x": 13,
+			"y": -38
+		},
+		{
+			"x": 24,
+			"y": -50
+		},
+		{
+			"x": 27,
+			"y": -64
+		},
+		{
+			"x": 41,
+			"y": -70
+		},
+		{
+			"x": 52,
+			"y": -82
+		},
+		{
+			"x": 68,
+			"y": -77
+		},
+		{
+			"x": 80,
+			"y": -83
+		},
+		{
+			"x": 97,
+			"y": -76
+		},
+		{
+			"x": 108,
+			"y": -64
+		},
+		{
+			"x": 121,
+			"y": -58
+		},
+		{
+			"x": 124,
+			"y": -42
+		},
+		{
+			"x": 135,
+			"y": -36
+		},
+		{
+			"x": 138,
+			"y": -24
+		},
+		{
+			"x": 153,
+			"y": -26
+		},
+		{
+			"x": 165,
+			"y": -14
+		},
+		{
+			"x": 182,
+			"y": -8
+		},
+		{
+			"x": 186,
+			"y": 8
+		},
+		{
+			"x": 198,
+			"y": 20
+		},
+		{
+			"x": 193,
+			"y": 36
+		},
+		{
+			"x": 199,
+			"y": 52
+		},
+		{
+			"x": 188,
+			"y": 64
+		},
+		{
+			"x": 186,
+			"y": 78
+		},
+		{
+			"x": 170,
+			"y": 84
+		},
+		{
+			"x": 164,
+			"y": 98
+		},
+		{
+			"x": 148,
+			"y": 96
+		},
+		{
+			"x": 140,
+			"y": 108
+		},
+		{
+			"x": 131,
+			"y": 112
+		},
+		{
+			"x": 134,
+			"y": 126
+		},
+		{
+			"x": 123,
+			"y": 136
+		},
+		{
+			"x": 121,
+			"y": 150
+		},
+		{
+			"x": 107,
+			"y": 158
+		},
+		{
+			"x": 98,
+			"y": 172
+		},
+		{
+			"x": 84,
+			"y": 174
+		},
+		{
+			"x": 74,
+			"y": 186
+		},
+		{
+			"x": 58,
+			"y": 180
+		},
+		{
+			"x": 44,
+			"y": 181
+		},
+		{
+			"x": 36,
+			"y": 166
+		},
+		{
+			"x": 24,
+			"y": 158
+		},
+		{
+			"x": 27,
+			"y": 142
+		},
+		{
+			"x": 20,
+			"y": 132
+		},
+		{
+			"x": 26,
+			"y": 118
+		},
+		{
+			"x": 28,
+			"y": 106
+		},
+		{
+			"x": 24,
+			"y": 97.5
+		},
+		{
+			"x": 15,
+			"y": 96
+		},
+		{
+			"x": 2,
+			"y": 78
+		}
 	],
 	"regions": [
 		{
 			"id": "hautes_terres",
 			"nom": "Les Hautes Terres",
 			"couleur": "#d9a441",
+			"description": "Région de départ : montagnes, forêts, ruines et plus.",
 			"points": [
-				{ "x": 4, "y": 28 },
-				{ "x": 20, "y": 8 },
-				{ "x": 54, "y": 6 },
-				{ "x": 94, "y": 6 },
-				{ "x": 96, "y": 52 },
-				{ "x": 84, "y": 76 },
-				{ "x": 54, "y": 94 },
-				{ "x": 18, "y": 94 },
-				{ "x": 4, "y": 78 }
+				{
+					"x": 4,
+					"y": 28
+				},
+				{
+					"x": 20,
+					"y": 8
+				},
+				{
+					"x": 54,
+					"y": 6
+				},
+				{
+					"x": 94,
+					"y": 6
+				},
+				{
+					"x": 96,
+					"y": 52
+				},
+				{
+					"x": 84,
+					"y": 76
+				},
+				{
+					"x": 54,
+					"y": 94
+				},
+				{
+					"x": 18,
+					"y": 94
+				},
+				{
+					"x": 4,
+					"y": 78
+				}
+			]
+		},
+		{
+			"id": "val_emeraude",
+			"nom": "Val d'Émeraude",
+			"couleur": "#1d5e43",
+			"description": "Royaume puissant, terre des mages et des académies ; grand tournoi de tous les arpenteurs du monde.",
+			"points": [
+				{
+					"x": 99,
+					"y": 8
+				},
+				{
+					"x": 112,
+					"y": -4
+				},
+				{
+					"x": 121,
+					"y": -19
+				},
+				{
+					"x": 133,
+					"y": -30
+				},
+				{
+					"x": 138,
+					"y": -19
+				},
+				{
+					"x": 152,
+					"y": -20
+				},
+				{
+					"x": 163,
+					"y": -9
+				},
+				{
+					"x": 179,
+					"y": -3
+				},
+				{
+					"x": 182,
+					"y": 11
+				},
+				{
+					"x": 193,
+					"y": 21
+				},
+				{
+					"x": 188,
+					"y": 36
+				},
+				{
+					"x": 193,
+					"y": 51
+				},
+				{
+					"x": 183,
+					"y": 61
+				},
+				{
+					"x": 181,
+					"y": 74
+				},
+				{
+					"x": 167,
+					"y": 79
+				},
+				{
+					"x": 160,
+					"y": 92
+				},
+				{
+					"x": 146,
+					"y": 90
+				},
+				{
+					"x": 136,
+					"y": 98
+				},
+				{
+					"x": 116,
+					"y": 88
+				},
+				{
+					"x": 101,
+					"y": 81
+				},
+				{
+					"x": 91,
+					"y": 76
+				},
+				{
+					"x": 99,
+					"y": 53
+				}
+			]
+		},
+		{
+			"id": "aube",
+			"nom": "L'Aube",
+			"couleur": "#7a3b2e",
+			"description": "Sud lumineux et pieux, terre de l’Église de l’Aube : plaines dorées, ville sainte, clans des Bêtes (chapitres 2 et 3, proposition).",
+			"points": [
+				{
+					"x": 32,
+					"y": 98
+				},
+				{
+					"x": 54,
+					"y": 97
+				},
+				{
+					"x": 88,
+					"y": 81
+				},
+				{
+					"x": 100,
+					"y": 85
+				},
+				{
+					"x": 115,
+					"y": 92
+				},
+				{
+					"x": 133,
+					"y": 103
+				},
+				{
+					"x": 127,
+					"y": 111
+				},
+				{
+					"x": 129,
+					"y": 124
+				},
+				{
+					"x": 118,
+					"y": 133
+				},
+				{
+					"x": 116,
+					"y": 147
+				},
+				{
+					"x": 104,
+					"y": 153
+				},
+				{
+					"x": 95,
+					"y": 167
+				},
+				{
+					"x": 82,
+					"y": 169
+				},
+				{
+					"x": 73,
+					"y": 180
+				},
+				{
+					"x": 58,
+					"y": 175
+				},
+				{
+					"x": 46,
+					"y": 176
+				},
+				{
+					"x": 40,
+					"y": 163
+				},
+				{
+					"x": 29,
+					"y": 155
+				},
+				{
+					"x": 32,
+					"y": 142
+				},
+				{
+					"x": 25,
+					"y": 131
+				},
+				{
+					"x": 32,
+					"y": 117
+				}
+			]
+		},
+		{
+			"id": "vallee_abysses",
+			"nom": "Vallée des Abysses",
+			"couleur": "#362859",
+			"description": "Nord sauvage, derrière les montagnes de Pierrelune : gouffres, Nains et plus vieilles Brèches du monde (chapitre 3 et suite, proposition).",
+			"points": [
+				{
+					"x": 15,
+					"y": 4
+				},
+				{
+					"x": 12,
+					"y": -19
+				},
+				{
+					"x": 17,
+					"y": -36
+				},
+				{
+					"x": 28,
+					"y": -48
+				},
+				{
+					"x": 31,
+					"y": -61
+				},
+				{
+					"x": 53,
+					"y": -75
+				},
+				{
+					"x": 69,
+					"y": -71
+				},
+				{
+					"x": 81,
+					"y": -76
+				},
+				{
+					"x": 95,
+					"y": -70
+				},
+				{
+					"x": 117,
+					"y": -52
+				},
+				{
+					"x": 119,
+					"y": -38
+				},
+				{
+					"x": 115,
+					"y": -20
+				},
+				{
+					"x": 108,
+					"y": -6
+				},
+				{
+					"x": 96,
+					"y": 3
+				},
+				{
+					"x": 54,
+					"y": 3
+				}
 			]
 		}
 	],
@@ -33,16 +523,19 @@
 		{
 			"id": "valcreux",
 			"nom": "Valcreux",
+			"type": "village",
 			"niveau": 2,
 			"x": 13,
 			"y": 73,
-			"surnom": "vallée",
+			"surnom": "village",
 			"region": "Les Hautes Terres",
+			"lieu_parent": "",
+			"etat_jeu": "fait",
+			"visible_joueur": true,
 			"role": "Village de départ du héros (ravagé par la Brèche Rouge à la fin du chapitre 1)",
 			"details": "Village paisible entouré de champs et de forêts. Point de départ de l'expédition vers la Crypte des Racines.",
 			"quartiers": [
 				"Place du village & maison d'Aldren",
-				"Champs & moulin",
 				"Porte de la milice"
 			],
 			"pnj": [
@@ -57,45 +550,459 @@
 			"evenements": []
 		},
 		{
+			"id": "auberge_lanterne_basse",
+			"nom": "Auberge « La Lanterne Basse »",
+			"type": "interieur",
+			"niveau": 4,
+			"x": 14.5,
+			"y": 71.5,
+			"surnom": "intérieur",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "valcreux",
+			"etat_jeu": "fait",
+			"visible_joueur": false,
+			"role": "Taverne centrale de Valcreux tenue par Hugo",
+			"details": "Intérieur chaleureux avec foyer, tables des habitants le soir et mini-jeu de cartes prévu.",
+			"quartiers": [],
+			"pnj": [
+				"Hugo l'aubergiste",
+				"Bram",
+				"Roland",
+				"Brunn le forgeron"
+			],
+			"remarque": "Source : jeu/cartes/valcreux/interieurs/auberge.gd",
+			"evenements": [],
+			"icone": "auberge"
+		},
+		{
+			"id": "boulangerie_odile",
+			"nom": "Boulangerie de Mère Odile",
+			"type": "interieur",
+			"niveau": 4,
+			"x": 11.5,
+			"y": 71.5,
+			"surnom": "intérieur",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "valcreux",
+			"etat_jeu": "fait",
+			"visible_joueur": false,
+			"role": "Boulangerie du village",
+			"details": "Fournil de Mère Odile où cuit le pain chaud.",
+			"quartiers": [],
+			"pnj": [
+				"Mère Odile"
+			],
+			"remarque": "Source : jeu/cartes/valcreux/interieurs/boulangerie.gd",
+			"evenements": []
+		},
+		{
+			"id": "chapelle_aube",
+			"nom": "Chapelle de l'Aube",
+			"type": "interieur",
+			"niveau": 4,
+			"x": 15,
+			"y": 73,
+			"surnom": "intérieur",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "valcreux",
+			"etat_jeu": "fait",
+			"visible_joueur": false,
+			"role": "Chapelle du village dédiée à l'Aube",
+			"details": "Pénombre solennelle où prie Frère Anselme.",
+			"quartiers": [],
+			"pnj": [
+				"Frère Anselme"
+			],
+			"remarque": "Source : jeu/cartes/valcreux/interieurs/chapelle.gd",
+			"evenements": [],
+			"icone": "temple"
+		},
+		{
+			"id": "echoppe_tessa",
+			"nom": "Échoppe de Tessa",
+			"type": "interieur",
+			"niveau": 4,
+			"x": 11,
+			"y": 73.5,
+			"surnom": "intérieur",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "valcreux",
+			"etat_jeu": "fait",
+			"visible_joueur": false,
+			"role": "Boutique de tissus, laine et poteries",
+			"details": "Étal tenu par Tessa pour s'équiper avant la route.",
+			"quartiers": [],
+			"pnj": [
+				"Tessa"
+			],
+			"remarque": "Source : jeu/cartes/valcreux/interieurs/echoppe.gd",
+			"evenements": []
+		},
+		{
+			"id": "forge_brunn",
+			"nom": "Forge de Brunn",
+			"type": "interieur",
+			"niveau": 4,
+			"x": 14.5,
+			"y": 74.8,
+			"surnom": "intérieur",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "valcreux",
+			"etat_jeu": "fait",
+			"visible_joueur": false,
+			"role": "Forge du village",
+			"details": "Atelier chaud et bruyant avec foyer rougeoyant et enclume de Brunn.",
+			"quartiers": [],
+			"pnj": [
+				"Brunn le forgeron"
+			],
+			"remarque": "Source : jeu/cartes/valcreux/interieurs/forge.gd",
+			"evenements": []
+		},
+		{
+			"id": "maison_aldren",
+			"nom": "Chez Maître Aldren",
+			"type": "interieur",
+			"niveau": 4,
+			"x": 12,
+			"y": 75,
+			"surnom": "intérieur",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "valcreux",
+			"etat_jeu": "fait",
+			"visible_joueur": false,
+			"role": "Foyer du héros et de Maître Aldren",
+			"details": "Maison d'Aldren où le héros obtient son premier équipement.",
+			"quartiers": [],
+			"pnj": [
+				"Maître Aldren"
+			],
+			"remarque": "Source : jeu/cartes/valcreux/interieurs/maison_aldren.gd",
+			"evenements": []
+		},
+		{
+			"id": "secret_tas_buches_aldren",
+			"nom": "Tas de bûches d'Aldren (souvenir)",
+			"type": "secret",
+			"niveau": 4,
+			"x": 11.2,
+			"y": 75.8,
+			"surnom": "secret",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "maison_aldren",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
+			"role": "Cachette dans la cour d'Aldren",
+			"details": "Un tas de bûches cache un souvenir d'enfance du héros.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Source : bible/ch1_lieux.md (coffres et secrets)",
+			"evenements": []
+		},
+		{
+			"id": "secret_panneau_cave_aldren",
+			"nom": "Vieux panneau de la cave d'Aldren",
+			"type": "secret",
+			"niveau": 4,
+			"x": 12.8,
+			"y": 76,
+			"surnom": "secret",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "maison_aldren",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
+			"role": "Clin d'œil secret sous la maison d'Aldren",
+			"details": "Derrière un tonneau vide : panneau « C'est dangereux d'y aller seul sans pain chaud ! », 1 Boule de pain chaud et 10 pièces.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Source : bible/ch1_secrets_minijeux.md #1",
+			"evenements": []
+		},
+		{
+			"id": "secret_cachette_boulangerie",
+			"nom": "Cachette derrière la boulangerie",
+			"type": "secret",
+			"niveau": 4,
+			"x": 10.5,
+			"y": 71,
+			"surnom": "secret",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "boulangerie_odile",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
+			"role": "Petit coffre oublié derrière le fournil de Mère Odile",
+			"details": "Contient 15 pièces et 1 Bois de chêne de Valcreux.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Source : bible/ch1_secrets_minijeux.md #2",
+			"evenements": []
+		},
+		{
+			"id": "champs_moulin",
+			"nom": "Champs et moulin",
+			"type": "lieu_dit",
+			"niveau": 3,
+			"x": 15,
+			"y": 82,
+			"surnom": "champs",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "",
+			"etat_jeu": "fait",
+			"visible_joueur": true,
+			"role": "Zone agricole au sud de Valcreux, traversée par le ruisseau",
+			"details": "Zone voisine au sud de Valcreux accessible par la sortie sud du village. Regroupe le moulin de Bertrand, l'étang, la ferme des Gaudin, les champs clôturés, le lavoir et le verger.",
+			"quartiers": [
+				"Maison du meunier",
+				"Champs de blé, maïs, choux et citrouilles",
+				"Lavoir",
+				"Verger & ruches",
+				"Pierre gravée de 7 glyphes",
+				"Barrière vers les fermes isolées (fermée)"
+			],
+			"pnj": [
+				"Bertrand",
+				"Pia",
+				"Margot Gaudin",
+				"Gilles",
+				"Le vieux Tobias"
+			],
+			"remarque": "Source : jeu/cartes/valcreux/champs.gd (exclu du parchemin par défaut car lieu-dit sans nom propre)",
+			"evenements": []
+		},
+		{
+			"id": "moulin_bertrand",
+			"nom": "Moulin de Bertrand",
+			"type": "interieur",
+			"niveau": 4,
+			"x": 14,
+			"y": 85,
+			"surnom": "champs",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "champs_moulin",
+			"etat_jeu": "fait",
+			"visible_joueur": false,
+			"role": "Moulin à eau au bord de l'étang et du bief",
+			"details": "Moulin en pierre avec roue à aubes entraînée par le bief de l'étang. Bertrand y travaille.",
+			"quartiers": [
+				"Roue à aubes & bief",
+				"Intérieur du moulin"
+			],
+			"pnj": [
+				"Bertrand"
+			],
+			"remarque": "Source : jeu/cartes/valcreux/champs.gd et interieurs/moulin.gd",
+			"evenements": []
+		},
+		{
+			"id": "etang_moulin",
+			"nom": "L'Étang du moulin",
+			"type": "lieu_dit",
+			"niveau": 4,
+			"x": 11,
+			"y": 84,
+			"surnom": "rivière",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "champs_moulin",
+			"etat_jeu": "fait",
+			"visible_joueur": false,
+			"role": "Étang alimenté par le ruisseau de Valcreux, avec ponton de pêche",
+			"details": "Étang bordé de nénuphars et de roseaux, prolongé par le ruisseau vers le sud sous un pont de bois. Le vieux Tobias pêche au bout du ponton.",
+			"quartiers": [
+				"Ponton de pêche",
+				"Ruisseau & pont de bois"
+			],
+			"pnj": [
+				"Le vieux Tobias"
+			],
+			"remarque": "Source : jeu/cartes/valcreux/champs.gd",
+			"evenements": []
+		},
+		{
+			"id": "ferme_gaudin",
+			"nom": "Ferme des Gaudin",
+			"type": "interieur",
+			"niveau": 4,
+			"x": 18,
+			"y": 85,
+			"surnom": "champs",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "champs_moulin",
+			"etat_jeu": "fait",
+			"visible_joueur": false,
+			"role": "Ferme familiale des Gaudin avec grange, poulailler et porcherie",
+			"details": "Ferme au sud-est des Champs et moulin, tenue par Margot Gaudin et aidée par Gilles. Comprend la grange, le poulailler, la porcherie et le puits.",
+			"quartiers": [
+				"Ferme & grange",
+				"Poulailler & porcherie"
+			],
+			"pnj": [
+				"Margot Gaudin",
+				"Gilles"
+			],
+			"remarque": "Source : jeu/cartes/valcreux/champs.gd et interieurs/ferme.gd",
+			"evenements": []
+		},
+		{
+			"id": "secret_coffre_moulin",
+			"nom": "Coffre derrière le moulin",
+			"type": "secret",
+			"niveau": 4,
+			"x": 13.5,
+			"y": 86.5,
+			"surnom": "secret",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "champs_moulin",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
+			"role": "Petit coffre caché derrière le moulin",
+			"details": "Contient 20 pièces et du Bois de chêne de Valcreux.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Source : bible/ch1_lieux.md (coffres et secrets)",
+			"evenements": []
+		},
+		{
+			"id": "fermes_isolees",
+			"nom": "Fermes isolées",
+			"type": "lieu_dit",
+			"niveau": 4,
+			"x": 22,
+			"y": 81,
+			"surnom": "fermes",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Passage fermé à l'est des Champs et moulin",
+			"details": "Écriteau dans champs.gd : « Fermes isolées — passage fermé jusqu'à la fin des moissons ».",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Incertain : mentionné sur une barrière fermée dans jeu/cartes/valcreux/champs.gd",
+			"evenements": []
+		},
+		{
 			"id": "foret_valcreux",
-			"nom": "La forêt de Valcreux",
+			"nom": "La Lisière",
+			"type": "foret",
+			"niveau": 3,
 			"x": 14,
 			"y": 54,
 			"surnom": "forêt",
 			"region": "Les Hautes Terres",
-			"role": "Zone de début : cueillette des herbes médicinales et orientation par panneaux",
-			"details": "Clairières boisées autour de Valcreux. Le garde-chasse Corin y répare les poteaux indicateurs.",
+			"lieu_parent": "",
+			"etat_jeu": "fait",
+			"visible_joueur": true,
+			"role": "Frontière boisée au nord de Valcreux, avant le Bois des Murmures",
+			"details": "Zone boisée au nord de Valcreux traversée par le ruisseau (passerelle et gué). Willem garde la barrière nord vers le Bois des Murmures.",
 			"quartiers": [
-				"Clairières de l'aube",
-				"Sentiers du garde-chasse"
+				"Carrefour du Vieux Chêne",
+				"Barrière et guérite de Willem",
+				"Borne aux 7 glyphes",
+				"Cabane et jardin de la mère Ysolde",
+				"Coupe de bois et cabane d'Osric",
+				"Passerelle & gué de pierres plates",
+				"Arbre creux (secret)"
 			],
 			"pnj": [
-				"Corin"
+				"Willem",
+				"Osric",
+				"Mère Ysolde"
 			],
-			"remarque": "",
+			"remarque": "Source : jeu/cartes/valcreux/lisiere.gd (renommé depuis La forêt de Valcreux ; Corin de la bible absent du jeu pour l'instant)",
+			"evenements": []
+		},
+		{
+			"id": "cabane_ysolde",
+			"nom": "Cabane de la mère Ysolde",
+			"type": "interieur",
+			"niveau": 4,
+			"x": 12.2,
+			"y": 54.5,
+			"surnom": "intérieur",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "foret_valcreux",
+			"etat_jeu": "fait",
+			"visible_joueur": false,
+			"role": "Cabane de l'herboriste de La Lisière",
+			"details": "Intérieur verdâtre éclairé par le feu et la coupelle d'herbes de Mère Ysolde.",
+			"quartiers": [],
+			"pnj": [
+				"Mère Ysolde"
+			],
+			"remarque": "Source : jeu/cartes/valcreux/interieurs/cabane_ysolde.gd",
+			"evenements": []
+		},
+		{
+			"id": "secret_arbre_creux_lisiere",
+			"nom": "Arbre creux / pelle de Willem",
+			"type": "secret",
+			"niveau": 4,
+			"x": 15.8,
+			"y": 53,
+			"surnom": "secret",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "foret_valcreux",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
+			"role": "Tronc creux et souche secrète dans La Lisière",
+			"details": "Dans le jeu : arbre creux secret (lisiere.gd). Dans la bible : 15 pièces et vieille pelle de jardin de Willem plantée dans un vieux chêne.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Source : jeu/cartes/valcreux/lisiere.gd et bible/ch1_secrets_minijeux.md #3",
 			"evenements": []
 		},
 		{
 			"id": "clairiere_lucioles",
-			"nom": "La Clairière des Lucioles",
-			"x": 10,
-			"y": 35,
+			"nom": "La Clairière cachée (Oratoire de Sylve)",
+			"type": "secret",
+			"niveau": 4,
+			"x": 6,
+			"y": 46,
 			"surnom": "forêt",
 			"region": "Les Hautes Terres",
-			"role": "Refuge caché (proposé par Claude)",
-			"details": "Petit refuge paisible caché derrière un mur de ronces dans la forêt de Valcreux, autour d'une souche moussue.",
+			"lieu_parent": "foret_valcreux",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
+			"role": "Clairière secrète au nord-ouest de La Lisière, accessible uniquement par le gué",
+			"details": "Clairière isolée derrière le ruisseau et la forêt, abritant le vieil oratoire de Sylve, un cercle de champignons (« rond de Sylve ») et des lucioles la nuit.",
+			"quartiers": [
+				"Oratoire de Sylve",
+				"Rond de Sylve"
+			],
+			"pnj": [],
+			"remarque": "Source : jeu/cartes/valcreux/lisiere.gd (renommé depuis La Clairière des Lucioles)",
+			"evenements": []
+		},
+		{
+			"id": "bois_murmures",
+			"nom": "Bois des Murmures",
+			"type": "foret",
+			"niveau": 3,
+			"x": 19,
+			"y": 45,
+			"surnom": "forêt",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Future zone boisée au nord de La Lisière (prévue v0.3)",
+			"details": "Accessible après ouverture de la barrière gardée par Willem au nord de La Lisière.",
 			"quartiers": [],
 			"pnj": [],
-			"remarque": "Proposé par Claude",
+			"remarque": "Incertain : sortie nord prévue dans jeu/cartes/valcreux/lisiere.gd",
 			"evenements": []
 		},
 		{
 			"id": "terres_basses",
 			"nom": "Les Terres Basses",
+			"type": "marais",
 			"x": 29,
 			"y": 41,
 			"surnom": "marais",
 			"region": "Les Hautes Terres",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
 			"role": "Premier combat sur le chemin de la crypte",
 			"details": "Marais brumeux entre la forêt de Valcreux et la Crypte des Racines.",
 			"quartiers": [],
@@ -104,12 +1011,54 @@
 			"evenements": []
 		},
 		{
+			"id": "secret_sac_terres_basses",
+			"nom": "Sac abandonné des Terres Basses",
+			"type": "secret",
+			"niveau": 4,
+			"x": 27.5,
+			"y": 42.5,
+			"surnom": "secret",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "terres_basses",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
+			"role": "Coffre/sac caché au bout d'une planche pourrie sur l'eau noire",
+			"details": "Contient une Potion de soin d'Anselme.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Source : bible/ch1_lieux.md #5 (coffres et secrets)",
+			"evenements": []
+		},
+		{
+			"id": "secret_coffre_glouton_terres_basses",
+			"nom": "Coffre glouton des Terres Basses",
+			"type": "secret",
+			"niveau": 4,
+			"x": 31,
+			"y": 42,
+			"surnom": "secret",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "terres_basses",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
+			"role": "Coffre piège sur un îlot de boue à l'est du sentier",
+			"details": "Frappé d'abord, il recrache 1 Gemme brute du Val d'Aube et 1 Antidote des marais.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Source : bible/ch1_secrets_minijeux.md #5",
+			"evenements": []
+		},
+		{
 			"id": "crypte_racines",
 			"nom": "La Crypte des Racines",
+			"type": "donjon",
 			"x": 30,
 			"y": 18,
 			"surnom": "souterrain",
 			"region": "Les Hautes Terres",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
 			"role": "Donjon du Prologue : éveil du Système et rencontre avec Sept",
 			"details": "Anciennes catacombes où Kael abandonne le héros.",
 			"quartiers": [
@@ -125,28 +1074,133 @@
 			"evenements": []
 		},
 		{
+			"id": "secret_alcove_racines",
+			"nom": "Alcôve des racines (Crypte)",
+			"type": "secret",
+			"niveau": 4,
+			"x": 31.8,
+			"y": 19.5,
+			"surnom": "secret",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "crypte_racines",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
+			"role": "Petite salle secrète derrière des lianes luminescentes",
+			"details": "Contient la Hachette des Terres Basses et 2 Racines luminescentes.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Source : bible/ch1_secrets_minijeux.md #4 et ch1_lieux.md #9",
+			"evenements": []
+		},
+		{
 			"id": "vieille_route",
 			"nom": "La Vieille Route",
+			"type": "route",
 			"x": 32,
 			"y": 68,
 			"surnom": "route",
 			"region": "Les Hautes Terres",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
 			"role": "Route vers Hautegarde et embuscade de Gorn",
 			"details": "Grand chemin pavé abîmé reliant la vallée de Valcreux à Hautegarde.",
 			"quartiers": [],
 			"pnj": [
 				"Gorn"
 			],
-			"remarque": "",
+			"remarque": "Une sortie provisoire existe dans valcreux.gd vers provisoire_route.tscn",
+			"evenements": []
+		},
+		{
+			"id": "secret_coffre_muret_route",
+			"nom": "Coffre du muret (Vieille Route)",
+			"type": "secret",
+			"niveau": 4,
+			"x": 30.5,
+			"y": 69.5,
+			"surnom": "secret",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "vieille_route",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
+			"role": "Coffre caché derrière un muret écroulé",
+			"details": "Contient 2 Rations sèches d'éclaireur et du Minerai de fer du Val.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Source : bible/ch1_lieux.md #6 (coffres et secrets)",
+			"evenements": []
+		},
+		{
+			"id": "secret_poteries_vieille_route",
+			"nom": "Poteries de la Vieille Route",
+			"type": "secret",
+			"niveau": 4,
+			"x": 33.8,
+			"y": 69.2,
+			"surnom": "secret",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "vieille_route",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
+			"role": "Trois jarres près d'une charrette brisée",
+			"details": "En les brisant : 15 pièces et 1 Fausse « dent de dragon » en sucre.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Source : bible/ch1_secrets_minijeux.md #6",
+			"evenements": []
+		},
+		{
+			"id": "les_collines",
+			"nom": "Les Collines",
+			"type": "montagne",
+			"niveau": 4,
+			"x": 37,
+			"y": 61,
+			"surnom": "collines",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Collines verdoyantes au nord de la Vieille Route",
+			"details": "Zone associée à la Vieille Route où se trouvent Osric et la louve blanche.",
+			"quartiers": [],
+			"pnj": [
+				"Osric"
+			],
+			"remarque": "Source : bible/ch1_lieux.md #5 (La Vieille Route & Les Collines)",
+			"evenements": []
+		},
+		{
+			"id": "secret_stele_guerrier",
+			"nom": "Stèle du « Guerrier sans ennemis »",
+			"type": "secret",
+			"niveau": 4,
+			"x": 38.5,
+			"y": 59.5,
+			"surnom": "secret",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "les_collines",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
+			"role": "Banc de pierre mousseux au bout d'un sentier discret",
+			"details": "Gravé « Personne n'a d'ennemis ici », avec 1 Infusion de feuilles luminescentes.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Source : bible/ch1_secrets_minijeux.md #8",
 			"evenements": []
 		},
 		{
 			"id": "relais_vieux_pont",
 			"nom": "Le Relais du Vieux Pont",
+			"type": "pont",
 			"x": 47,
 			"y": 56,
-			"surnom": "route",
+			"surnom": "relais",
 			"region": "Les Hautes Terres",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
 			"role": "Auberge étape sur la Vieille Route, rencontre avec Jin",
 			"details": "Auberge tenue par Bertille près d'un vieux pont de pierre sur la rivière. Sept s'y repose.",
 			"quartiers": [
@@ -159,29 +1213,81 @@
 				"Sept"
 			],
 			"remarque": "",
+			"evenements": [],
+			"icone": "auberge"
+		},
+		{
+			"id": "auberge_bertille",
+			"nom": "Auberge de Bertille",
+			"type": "interieur",
+			"niveau": 4,
+			"x": 48.5,
+			"y": 54.5,
+			"surnom": "intérieur",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "relais_vieux_pont",
+			"etat_jeu": "prevu",
+			"visible_joueur": false,
+			"role": "Grande salle et cuisine du Relais du Vieux Pont",
+			"details": "Tenue par Bertille et Taro « Poêle-Chaude ». Repos gratuit pour Sept.",
+			"quartiers": [],
+			"pnj": [
+				"Bertille",
+				"Taro « Poêle-Chaude »"
+			],
+			"remarque": "Source : bible/ch1_lieux.md #7",
+			"evenements": [],
+			"icone": "auberge"
+		},
+		{
+			"id": "secret_passage_vieux_pont",
+			"nom": "Passage sous le Vieux Pont",
+			"type": "secret",
+			"niveau": 4,
+			"x": 45.5,
+			"y": 57.5,
+			"surnom": "secret",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "relais_vieux_pont",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
+			"role": "Petite grotte derrière les roseaux sous l'arche nord",
+			"details": "Accessible par temps sec : 1 Graine d'endurance dorée et 1 Goutte de rosée figée.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Source : bible/ch1_secrets_minijeux.md #7",
 			"evenements": []
 		},
 		{
 			"id": "autel_brise_gue",
 			"nom": "L'Autel Brisé du Gué",
+			"type": "secret",
 			"x": 49,
 			"y": 84,
 			"surnom": "rivière",
 			"region": "Les Hautes Terres",
+			"lieu_parent": "relais_vieux_pont",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
 			"role": "Ruine à énigme près de la rivière (proposé par Claude)",
 			"details": "Petite ruine de pierre blanche à moitié noyée dans la rivière en aval du Relais du Vieux Pont.",
 			"quartiers": [],
 			"pnj": [],
 			"remarque": "Proposé par Claude",
-			"evenements": []
+			"evenements": [],
+			"icone": "ruines"
 		},
 		{
 			"id": "hautegarde",
 			"nom": "Hautegarde",
+			"type": "capitale",
 			"x": 67,
 			"y": 46,
-			"surnom": "cité",
+			"surnom": "capitale",
 			"region": "Les Hautes Terres",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
 			"role": "Capitale (château du roi) — grande cité fortifiée en pente (Acte I & Acte III)",
 			"details": "Cité à deux paliers abritant le château du roi, la Guilde des Arpenteurs, le Marché, la Basilique et les quartiers bas.",
 			"quartiers": [
@@ -212,12 +1318,103 @@
 			"evenements": []
 		},
 		{
+			"id": "guilde_arpenteurs",
+			"nom": "Guilde des Arpenteurs",
+			"type": "interieur",
+			"niveau": 4,
+			"x": 65.5,
+			"y": 44.5,
+			"surnom": "intérieur",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "hautegarde",
+			"etat_jeu": "prevu",
+			"visible_joueur": false,
+			"role": "Hall des contrats, forge d'Ulric et archives de Kaito",
+			"details": "Siège local de la Guilde dans le quartier haut de Hautegarde.",
+			"quartiers": [],
+			"pnj": [
+				"Garance",
+				"Ulric",
+				"Kaito",
+				"Rang-E"
+			],
+			"remarque": "Source : bible/ch1_lieux.md #2",
+			"evenements": []
+		},
+		{
+			"id": "basilique_aube",
+			"nom": "Basilique de l'Aube",
+			"type": "interieur",
+			"niveau": 4,
+			"x": 68.5,
+			"y": 44.5,
+			"surnom": "intérieur",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "hautegarde",
+			"etat_jeu": "prevu",
+			"visible_joueur": false,
+			"role": "Grand sanctuaire de l'Église de l'Aube à Hautegarde",
+			"details": "Lieu de rencontre avec Séraphin et Kenji.",
+			"quartiers": [],
+			"pnj": [
+				"Séraphin",
+				"Kenji"
+			],
+			"remarque": "Source : bible/ch1_lieux.md #2",
+			"evenements": [],
+			"icone": "temple"
+		},
+		{
+			"id": "secret_coffre_marche_hautegarde",
+			"nom": "Coffre des entrepôts du marché",
+			"type": "secret",
+			"niveau": 4,
+			"x": 65,
+			"y": 47.5,
+			"surnom": "secret",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "hautegarde",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
+			"role": "Passage secret derrière une caisse des entrepôts",
+			"details": "Coffre contenant 1 Gemme brute du Val d'Aube.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Source : bible/ch1_lieux.md #2 (coffres et secrets)",
+			"evenements": []
+		},
+		{
+			"id": "secret_boutique_meche",
+			"nom": "Boutique secrète de la Mèche",
+			"type": "secret",
+			"niveau": 4,
+			"x": 69,
+			"y": 47.5,
+			"surnom": "secret",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "hautegarde",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
+			"role": "Échoppe clandestine débloquée si Nell est aidée",
+			"details": "Vend notamment Tsukikage, l'arc de l'ombre lunaire.",
+			"quartiers": [],
+			"pnj": [
+				"Nell"
+			],
+			"remarque": "Source : bible/ch1_lieux.md #2",
+			"evenements": []
+		},
+		{
 			"id": "puits_aux_rats",
 			"nom": "Le Puits aux Rats",
+			"type": "donjon",
 			"x": 76,
 			"y": 67,
 			"surnom": "souterrain",
 			"region": "Les Hautes Terres",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
 			"role": "Canaux sous Hautegarde, combat contre la Reine des Rats",
 			"details": "Égouts et canaux sombres accessibles depuis le Quartier Bas de Hautegarde.",
 			"quartiers": [],
@@ -228,26 +1425,54 @@
 			"evenements": []
 		},
 		{
+			"id": "secret_fissure_puits_rats",
+			"nom": "Fissure du Puits aux Rats",
+			"type": "secret",
+			"niveau": 4,
+			"x": 77.5,
+			"y": 68.5,
+			"surnom": "secret",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "puits_aux_rats",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
+			"role": "Galerie sèche oubliée avant la salle de la Reine des Rats",
+			"details": "Contient 1 Graine d'endurance dorée et 2 Gemmes brutes du Val d'Aube (gardée par deux gros rats).",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Source : bible/ch1_secrets_minijeux.md #10",
+			"evenements": []
+		},
+		{
 			"id": "cachette_passeur",
 			"nom": "La Cachette du Passeur",
+			"type": "secret",
 			"x": 56,
 			"y": 70,
 			"surnom": "souterrain",
 			"region": "Les Hautes Terres",
+			"lieu_parent": "hautegarde",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
 			"role": "Grotte secrète sous le canal (proposé par Claude)",
 			"details": "Petite grotte humide dissimulée sous une vieille arche murée au bord du canal du bas quartier.",
 			"quartiers": [],
 			"pnj": [],
 			"remarque": "Proposé par Claude",
-			"evenements": []
+			"evenements": [],
+			"icone": "grotte"
 		},
 		{
 			"id": "camp_gorn",
 			"nom": "Le Camp de Gorn",
+			"type": "camp",
 			"x": 53,
 			"y": 19,
-			"surnom": "collines",
+			"surnom": "camp",
 			"region": "Les Hautes Terres",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
 			"role": "Repaire des brigands et des gobelins (Acte III)",
 			"details": "Camp fortifié dans les collines au nord de Hautegarde, tenu par Gorn le Roi des Routes.",
 			"quartiers": [
@@ -262,12 +1487,57 @@
 			"evenements": []
 		},
 		{
+			"id": "secret_bureau_kuroba",
+			"nom": "Faux fond du bureau de Kuroba",
+			"type": "secret",
+			"niveau": 4,
+			"x": 54.5,
+			"y": 20.5,
+			"surnom": "secret",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "camp_gorn",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
+			"role": "Trappe secrète dans la tente d'intendance de Kuroba",
+			"details": "Contient 40 pièces, 2 Charbons ardents, 1 Gemme brute et le carnet de comptes de Kuroba.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Source : bible/ch1_secrets_minijeux.md #13",
+			"evenements": []
+		},
+		{
+			"id": "route_pierrelune",
+			"nom": "Route de Pierrelune",
+			"type": "route",
+			"niveau": 4,
+			"x": 77,
+			"y": 36,
+			"surnom": "route",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Chemin de montagne entre Hautegarde et Pierrelune (Acte II)",
+			"details": "Lacets rocheux aux feuilles rousses : deuxième embuscade de Gorn et indices militaires suspects.",
+			"quartiers": [],
+			"pnj": [
+				"Gorn",
+				"Kuroba"
+			],
+			"remarque": "Source : bible/ch1_lieux.md #8",
+			"evenements": []
+		},
+		{
 			"id": "source_chaude_hauts",
 			"nom": "La Source Chaude des Hauts",
+			"type": "source",
 			"x": 69,
 			"y": 31,
 			"surnom": "montagne",
 			"region": "Les Hautes Terres",
+			"lieu_parent": "route_pierrelune",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
 			"role": "Halte sur la route de Pierrelune (proposé par Claude)",
 			"details": "Bassin naturel d'eau fumante entre deux parois de roche rouge près de la route de Pierrelune.",
 			"quartiers": [],
@@ -278,11 +1548,15 @@
 		{
 			"id": "pierrelune",
 			"nom": "Pierrelune",
+			"type": "ville",
 			"niveau": 2,
 			"x": 88,
 			"y": 25,
-			"surnom": "montagne",
+			"surnom": "ville",
 			"region": "Les Hautes Terres",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
 			"role": "Village minier dans les montagnes (Acte II)",
 			"details": "Village minier connu pour ses cristaux bleus et ses carrières.",
 			"quartiers": [
@@ -304,12 +1578,57 @@
 			"evenements": []
 		},
 		{
+			"id": "taverne_pierrelune",
+			"nom": "Taverne de pierre",
+			"type": "interieur",
+			"niveau": 4,
+			"x": 86.5,
+			"y": 26.5,
+			"surnom": "intérieur",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "pierrelune",
+			"etat_jeu": "prevu",
+			"visible_joueur": false,
+			"role": "Taverne du village minier de Pierrelune",
+			"details": "Lieu de rencontre des mineurs à Pierrelune.",
+			"quartiers": [],
+			"pnj": [
+				"Maître Gaspard"
+			],
+			"remarque": "Source : bible/ch1_lieux.md #3",
+			"evenements": [],
+			"icone": "auberge"
+		},
+		{
+			"id": "secret_coffre_treuil_pierrelune",
+			"nom": "Coffre du balcon du treuil",
+			"type": "secret",
+			"niveau": 4,
+			"x": 89.5,
+			"y": 26.5,
+			"surnom": "secret",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "pierrelune",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
+			"role": "Coffre oublié sur un balcon de bois à Pierrelune",
+			"details": "Renferme 2 Pierres brutes de Pierrelune et 35 pièces.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Source : bible/ch1_lieux.md #3 (coffres et secrets)",
+			"evenements": []
+		},
+		{
 			"id": "mine_chantante",
 			"nom": "La Mine Chantante",
+			"type": "donjon",
 			"x": 87,
 			"y": 11,
 			"surnom": "souterrain",
 			"region": "Les Hautes Terres",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
 			"role": "Galeries aux cristaux luminescents",
 			"details": "Mine au nord de Pierrelune dont les cristaux résonnent d'échos.",
 			"quartiers": [],
@@ -317,29 +1636,77 @@
 				"Ren & Biscotte"
 			],
 			"remarque": "",
+			"evenements": [],
+			"icone": "mine"
+		},
+		{
+			"id": "secret_autel_mine_chantante",
+			"nom": "Recoin derrière l'autel chantant",
+			"type": "secret",
+			"niveau": 4,
+			"x": 88.5,
+			"y": 12.5,
+			"surnom": "secret",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "mine_chantante",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
+			"role": "Autel secret derrière les 3 piliers de cristal",
+			"details": "Contient Hikari, la baguette de rosée, et 2 Poudres de cristal chantant.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Source : bible/ch1_secrets_minijeux.md #11",
 			"evenements": []
 		},
 		{
 			"id": "carriere_pierrelune",
 			"nom": "La Carrière de Pierrelune",
+			"type": "montagne",
 			"x": 89,
 			"y": 44,
-			"surnom": "montagne",
+			"surnom": "carrière",
 			"region": "Les Hautes Terres",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
 			"role": "Brèche majeure de l'Acte II (colosse de granit noir)",
 			"details": "Carrière à ciel ouvert où s'ouvre une Brèche majeure.",
 			"quartiers": [],
 			"pnj": [],
 			"remarque": "",
+			"evenements": [],
+			"icone": "mine"
+		},
+		{
+			"id": "secret_fosse_carriere",
+			"nom": "Fosse ouest de la Carrière",
+			"type": "secret",
+			"niveau": 4,
+			"x": 87.5,
+			"y": 45.5,
+			"surnom": "secret",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "carriere_pierrelune",
+			"etat_jeu": "secret",
+			"visible_joueur": false,
+			"role": "Fosse scellée accessible après le combat contre le colosse",
+			"details": "Contient Tetsuken, les poings de granit, le Charme d'éther pur et 3 Minerais de fer du Val.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Source : bible/ch1_secrets_minijeux.md #12",
 			"evenements": []
 		},
 		{
 			"id": "breche_rouge",
 			"nom": "La Brèche Rouge",
+			"type": "lieu_dit",
 			"x": 22,
 			"y": 87,
 			"surnom": "vallée",
 			"region": "Les Hautes Terres",
+			"lieu_parent": "valcreux",
+			"etat_jeu": "prevu",
+			"visible_joueur": false,
 			"role": "Mini-Final de l'Acte IV à Valcreux",
 			"details": "Faille majeure qui ravage Valcreux à la fin du chapitre 1.",
 			"quartiers": [],
@@ -347,17 +1714,533 @@
 			"remarque": "",
 			"evenements": [
 				"Cases d'événements (mini-final de l'Acte IV)"
-			]
+			],
+			"icone": "breche"
+		},
+		{
+			"id": "foret_calme",
+			"nom": "La Forêt Calme",
+			"type": "foret",
+			"niveau": 3,
+			"x": 6.5,
+			"y": 69,
+			"surnom": "forêt",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Début du jeu : le héros apprend à marcher et à récolter",
+			"details": "Forêt dense à gauche du village, de l’autre côté du ruisseau : petits sentiers, grands arbres, pas de PNJ. Le héros y cueille des herbes pour Maître Aldren.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Décisions du 15/12 (à gauche de la maison du maître) et du 18/12 (forêt dense).",
+			"evenements": []
+		},
+		{
+			"id": "montagnes_pierrelune",
+			"nom": "Les Montagnes de Pierrelune",
+			"type": "montagne",
+			"niveau": 3,
+			"x": 77,
+			"y": 13,
+			"surnom": "montagnes",
+			"region": "Les Hautes Terres",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Montagnes au nord de Pierrelune",
+			"details": "Hauts sommets qui ferment Les Hautes Terres au nord. Un col mène à la Vallée des Abysses.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Demande d’Issouf (19/12) : les montagnes sont au nord de Pierrelune.",
+			"evenements": []
+		},
+		{
+			"id": "col_emeraude",
+			"nom": "Le Col d’Émeraude",
+			"type": "camp",
+			"niveau": 3,
+			"x": 108,
+			"y": 46,
+			"surnom": "poste frontière",
+			"region": "Val d'Émeraude",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Entrée du royaume, après la carrière de Pierrelune",
+			"details": "Poste de garde entre les deux pays. Histoire possible (ch. 2) : il faut un laissez-passer de la Guilde, ou trouver un autre passage.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposition de Claude (19/12), à modifier par Issouf.",
+			"evenements": []
+		},
+		{
+			"id": "viridane",
+			"nom": "Viridane",
+			"type": "capitale",
+			"niveau": 2,
+			"x": 143,
+			"y": 42,
+			"surnom": "capitale",
+			"region": "Val d'Émeraude",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Capitale du Val d’Émeraude",
+			"details": "Grande cité de mages aux toits verts, au bord du fleuve. Histoire possible : la cour veut savoir pourquoi le cristal du héros est resté éteint.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposition de Claude (19/12), à modifier par Issouf.",
+			"evenements": []
+		},
+		{
+			"id": "academie_arcanes",
+			"nom": "La Grande Académie des Arcanes",
+			"type": "ville",
+			"niveau": 2,
+			"x": 126,
+			"y": 18,
+			"surnom": "académie",
+			"region": "Val d'Émeraude",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "La plus grande école de magie",
+			"details": "On y étudie les 7 éléments et l’éther. Histoire possible : sa bibliothèque garde une trace du chiffre VII gravé près de Sept ; Sept y apprend à maîtriser ses dons.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposition de Claude (19/12), à modifier par Issouf.",
+			"evenements": [],
+			"icone": "academie"
+		},
+		{
+			"id": "arene_bannieres",
+			"nom": "L’Arène des Mille Bannières",
+			"type": "ville",
+			"niveau": 2,
+			"x": 163,
+			"y": 62,
+			"surnom": "arène",
+			"region": "Val d'Émeraude",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Le grand tournoi de tous les arpenteurs du monde",
+			"details": "Histoire possible (ch. 2 ou 3) : le héros y monte de rang avec Jin et Lysa, retrouve Gojo et affronte Kael Dorran.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposition de Claude (19/12), à modifier par Issouf.",
+			"evenements": [],
+			"icone": "arene"
+		},
+		{
+			"id": "sylvelune",
+			"nom": "La Forêt de Sylvelune",
+			"type": "foret",
+			"niveau": 3,
+			"x": 170,
+			"y": 22,
+			"surnom": "forêt des Elfes",
+			"region": "Val d'Émeraude",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Forêt ancienne des Elfes",
+			"details": "Arbres géants et feuilles luminescentes. Histoire possible : les mêmes feuilles que le cocon de Sept, un premier indice sur son origine.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposition de Claude (19/12), à modifier par Issouf.",
+			"evenements": []
+		},
+		{
+			"id": "port_jade",
+			"nom": "Port-Jade",
+			"type": "village",
+			"niveau": 3,
+			"x": 181,
+			"y": 45,
+			"surnom": "port",
+			"region": "Val d'Émeraude",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Port marchand à l’est",
+			"details": "Bateaux, marchandises rares et rumeurs du monde entier. Histoire possible : un départ vers de futurs pays.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposition de Claude (19/12), à modifier par Issouf.",
+			"evenements": [],
+			"icone": "port"
+		},
+		{
+			"id": "tour_brisee",
+			"nom": "La Tour Brisée",
+			"type": "donjon",
+			"niveau": 3,
+			"x": 128,
+			"y": 72,
+			"surnom": "ruines",
+			"region": "Val d'Émeraude",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Ancienne tour de mages, coupée en deux par une Brèche",
+			"details": "Donjon possible : chaque étage suit un élément. Un ancien héros y a laissé un message.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposition de Claude (19/12), à modifier par Issouf.",
+			"evenements": [],
+			"icone": "tour_brisee"
+		},
+		{
+			"id": "bourg_clarte",
+			"nom": "Bourg-Clarté",
+			"type": "village",
+			"niveau": 3,
+			"x": 65,
+			"y": 111,
+			"surnom": "village",
+			"region": "L'Aube",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Premier village de L’Aube, étape des pèlerins",
+			"details": "Champs dorés et lanternes blanches. Histoire possible (ch. 2) : des habitants disparaissent après une bénédiction.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposition de Claude (19/12), à modifier par Issouf.",
+			"evenements": []
+		},
+		{
+			"id": "sainte_aurore",
+			"nom": "Sainte-Aurore",
+			"type": "capitale",
+			"niveau": 2,
+			"x": 72,
+			"y": 140,
+			"surnom": "ville sainte",
+			"region": "L'Aube",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Siège de l’Église de l’Aube",
+			"details": "Ville blanche autour de la Grande Basilique. Histoire possible : le héros y revoit Séraphin, et comprend pourquoi son regard fait réagir le Système.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposition de Claude (19/12), à modifier par Issouf.",
+			"evenements": [],
+			"icone": "temple"
+		},
+		{
+			"id": "monastere_silence",
+			"nom": "Le Monastère du Silence",
+			"type": "village",
+			"niveau": 3,
+			"x": 42,
+			"y": 121,
+			"surnom": "monastère",
+			"region": "L'Aube",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Monastère isolé à l’ouest du fleuve",
+			"details": "Histoire possible (ch. 2 et 3) : Maëlys y a vécu avant de s’enfuir ; une sœur sait où elle se cache.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposition de Claude (19/12), à modifier par Issouf.",
+			"evenements": [],
+			"icone": "temple"
+		},
+		{
+			"id": "marais_cierges",
+			"nom": "Le Marais des Cierges",
+			"type": "marais",
+			"niveau": 3,
+			"x": 41,
+			"y": 147,
+			"surnom": "marais",
+			"region": "L'Aube",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Marais où brûlent des flammes bleues",
+			"details": "Histoire possible : le refuge secret de Maëlys, protégé par la brume.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposition de Claude (19/12), à modifier par Issouf.",
+			"evenements": []
+		},
+		{
+			"id": "camp_clans",
+			"nom": "Le Camp des Clans",
+			"type": "camp",
+			"niveau": 3,
+			"x": 101,
+			"y": 122,
+			"surnom": "camp des Bêtes",
+			"region": "L'Aube",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Terres sèches des Bêtes nomades",
+			"details": "Clans du loup, du lion et de la hyène. Histoire possible : l’Église veut leurs terres ; le héros choisit d’aider un camp ou de faire la paix.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposition de Claude (19/12), à modifier par Issouf.",
+			"evenements": []
+		},
+		{
+			"id": "labo_seraphin",
+			"nom": "Le Laboratoire Oublié",
+			"type": "donjon",
+			"niveau": 3,
+			"x": 94,
+			"y": 154,
+			"surnom": "souterrain",
+			"region": "L'Aube",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Le premier laboratoire de Séraphin",
+			"details": "Donjon possible : on y découvre la perte de sa sœur et ses recherches sur les fragments de héros.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposition de Claude (19/12), à modifier par Issouf.",
+			"evenements": []
+		},
+		{
+			"id": "port_aurore",
+			"nom": "Port-Aurore",
+			"type": "village",
+			"niveau": 3,
+			"x": 60,
+			"y": 167,
+			"surnom": "port",
+			"region": "L'Aube",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Port de pêche au sud",
+			"details": "Grande plage et phare. Histoire possible : des caisses d’armes partent d’ici vers les routes du nord, comme celles de Gorn.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposition de Claude (19/12), à modifier par Issouf.",
+			"evenements": [],
+			"icone": "port"
+		},
+		{
+			"id": "fort_dernier_guet",
+			"nom": "Le Fort du Dernier Guet",
+			"type": "camp",
+			"niveau": 3,
+			"x": 88,
+			"y": -13,
+			"surnom": "fort",
+			"region": "Vallée des Abysses",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Dernier fort avant les terres des Brèches",
+			"details": "Tenu par des arpenteurs fatigués. Histoire possible (ch. 3) : il faut y tenir une nuit contre une vague de monstres.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposition de Claude (19/12), à modifier par Issouf.",
+			"evenements": [],
+			"icone": "fort"
+		},
+		{
+			"id": "karn_dural",
+			"nom": "Karn-Dural",
+			"type": "ville",
+			"niveau": 2,
+			"x": 60,
+			"y": -20,
+			"surnom": "cité des Nains",
+			"region": "Vallée des Abysses",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Cité des Nains creusée dans la roche",
+			"details": "Forges géantes et ponts de pierre. Histoire possible : le maître forgeron capable de briser le sceau de l’Épée Scellée.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposition de Claude (19/12), à modifier par Issouf.",
+			"evenements": []
+		},
+		{
+			"id": "foret_petrifiee",
+			"nom": "La Forêt Pétrifiée",
+			"type": "foret",
+			"niveau": 3,
+			"x": 36,
+			"y": -22,
+			"surnom": "forêt de pierre",
+			"region": "Vallée des Abysses",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Forêt changée en pierre par une Brèche",
+			"details": "Arbres gris et silence. Histoire possible : elle recommence à vivre quand Sept s’approche.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposition de Claude (19/12), à modifier par Issouf.",
+			"evenements": [],
+			"icone": "cristal"
+		},
+		{
+			"id": "sanctuaire_sept",
+			"nom": "Le Sanctuaire des Sept",
+			"type": "donjon",
+			"niveau": 3,
+			"x": 39,
+			"y": -50,
+			"surnom": "sanctuaire",
+			"region": "Vallée des Abysses",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Ruine liée aux Anciens Héros",
+			"details": "Sept autels, dont un vide. Histoire possible : une grande révélation sur l’origine de Sept.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposition de Claude (19/12), à modifier par Issouf.",
+			"evenements": [],
+			"icone": "temple"
+		},
+		{
+			"id": "grande_faille",
+			"nom": "La Grande Faille",
+			"type": "donjon",
+			"niveau": 3,
+			"x": 70,
+			"y": -55,
+			"surnom": "gouffre",
+			"region": "Vallée des Abysses",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "La plus vieille Brèche du monde",
+			"details": "Gouffre sans fond au cœur de la vallée. Histoire possible : grand donjon de fin d’arc, d’où viennent les Brèches.",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposition de Claude (19/12), à modifier par Issouf.",
+			"evenements": [],
+			"icone": "breche"
+		},
+		{
+			"id": "brume_basse",
+			"nom": "Brume-Basse",
+			"type": "village",
+			"niveau": 3,
+			"x": 101,
+			"y": -45,
+			"surnom": "village caché",
+			"region": "Vallée des Abysses",
+			"lieu_parent": "",
+			"etat_jeu": "prevu",
+			"visible_joueur": true,
+			"role": "Village caché des Sans-Talent",
+			"details": "Des Ternes y vivent libres, loin de l’Église. Histoire possible : un abri de la Mèche, et une piste sur le passé de Lysa (ch. 4).",
+			"quartiers": [],
+			"pnj": [],
+			"remarque": "Proposition de Claude (19/12), à modifier par Issouf.",
+			"evenements": []
 		}
 	],
 	"traits": [
+		{
+			"id": "route_valcreux_champs",
+			"genre": "route",
+			"mode": "cases",
+			"de": "valcreux",
+			"vers": "champs_moulin",
+			"importance": "chemin",
+			"points": [
+				[
+					14,
+					77
+				],
+				[
+					15,
+					80
+				]
+			]
+		},
+		{
+			"id": "route_champs_fermes",
+			"genre": "route",
+			"mode": "cases",
+			"de": "champs_moulin",
+			"vers": "fermes_isolees",
+			"importance": "chemin",
+			"points": [
+				[
+					18,
+					82
+				],
+				[
+					20,
+					81
+				]
+			]
+		},
 		{
 			"id": "route_valcreux_foret",
 			"genre": "route",
 			"mode": "cases",
 			"de": "valcreux",
 			"vers": "foret_valcreux",
-			"points": []
+			"importance": "chemin",
+			"points": [
+				[
+					13,
+					66
+				],
+				[
+					14,
+					60
+				]
+			]
+		},
+		{
+			"id": "route_foret_bois",
+			"genre": "route",
+			"mode": "cases",
+			"de": "foret_valcreux",
+			"vers": "bois_murmures",
+			"importance": "chemin",
+			"points": [
+				[
+					15,
+					50
+				],
+				[
+					17,
+					47
+				]
+			]
+		},
+		{
+			"id": "sentier_foret_clairiere",
+			"genre": "route",
+			"mode": "cases",
+			"de": "foret_valcreux",
+			"vers": "clairiere_lucioles",
+			"importance": "sentier",
+			"points": [
+				[
+					10,
+					54
+				],
+				[
+					7.5,
+					53
+				],
+				[
+					6.5,
+					49
+				]
+			]
 		},
 		{
 			"id": "route_foret_terres",
@@ -365,7 +2248,21 @@
 			"mode": "cases",
 			"de": "foret_valcreux",
 			"vers": "terres_basses",
-			"points": []
+			"importance": "chemin",
+			"points": [
+				[
+					19,
+					53
+				],
+				[
+					24,
+					48
+				],
+				[
+					27,
+					44
+				]
+			]
 		},
 		{
 			"id": "route_terres_crypte",
@@ -373,7 +2270,17 @@
 			"mode": "cases",
 			"de": "terres_basses",
 			"vers": "crypte_racines",
-			"points": []
+			"importance": "chemin",
+			"points": [
+				[
+					28,
+					34
+				],
+				[
+					29,
+					26
+				]
+			]
 		},
 		{
 			"id": "route_valcreux_vieille",
@@ -381,7 +2288,35 @@
 			"mode": "cases",
 			"de": "valcreux",
 			"vers": "vieille_route",
-			"points": []
+			"importance": "grande",
+			"points": [
+				[
+					19,
+					72
+				],
+				[
+					26,
+					70
+				]
+			]
+		},
+		{
+			"id": "route_vieille_collines",
+			"genre": "route",
+			"mode": "cases",
+			"de": "vieille_route",
+			"vers": "les_collines",
+			"importance": "chemin",
+			"points": [
+				[
+					33,
+					64
+				],
+				[
+					35,
+					62
+				]
+			]
 		},
 		{
 			"id": "route_vieille_relais",
@@ -389,7 +2324,35 @@
 			"mode": "cases",
 			"de": "vieille_route",
 			"vers": "relais_vieux_pont",
-			"points": []
+			"importance": "grande",
+			"points": [
+				[
+					38,
+					65
+				],
+				[
+					43,
+					60
+				]
+			]
+		},
+		{
+			"id": "sentier_relais_autel",
+			"genre": "route",
+			"mode": "cases",
+			"de": "relais_vieux_pont",
+			"vers": "autel_brise_gue",
+			"importance": "sentier",
+			"points": [
+				[
+					48,
+					65
+				],
+				[
+					49,
+					75
+				]
+			]
 		},
 		{
 			"id": "route_relais_hautegarde",
@@ -397,23 +2360,129 @@
 			"mode": "cases",
 			"de": "relais_vieux_pont",
 			"vers": "hautegarde",
-			"points": []
+			"importance": "grande",
+			"points": [
+				[
+					54,
+					52
+				],
+				[
+					61,
+					49
+				]
+			]
 		},
 		{
-			"id": "route_hautegarde_source",
+			"id": "route_hautegarde_camp",
 			"genre": "route",
 			"mode": "cases",
 			"de": "hautegarde",
-			"vers": "source_chaude_hauts",
-			"points": []
+			"vers": "camp_gorn",
+			"importance": "chemin",
+			"points": [
+				[
+					63,
+					37
+				],
+				[
+					59,
+					29
+				],
+				[
+					55,
+					23
+				]
+			]
 		},
 		{
-			"id": "route_source_pierrelune",
+			"id": "route_hautegarde_puits",
 			"genre": "route",
 			"mode": "cases",
-			"de": "source_chaude_hauts",
+			"de": "hautegarde",
+			"vers": "puits_aux_rats",
+			"importance": "chemin",
+			"points": [
+				[
+					70,
+					53
+				],
+				[
+					73,
+					60
+				]
+			]
+		},
+		{
+			"id": "sentier_hautegarde_cachette",
+			"genre": "route",
+			"mode": "cases",
+			"de": "hautegarde",
+			"vers": "cachette_passeur",
+			"importance": "sentier",
+			"points": [
+				[
+					64,
+					55
+				],
+				[
+					60,
+					63
+				]
+			]
+		},
+		{
+			"id": "route_hautegarde_route_pierrelune",
+			"genre": "route",
+			"mode": "cases",
+			"de": "hautegarde",
+			"vers": "route_pierrelune",
+			"importance": "grande",
+			"points": [
+				[
+					71,
+					43
+				],
+				[
+					74,
+					39
+				]
+			]
+		},
+		{
+			"id": "sentier_route_source",
+			"genre": "route",
+			"mode": "cases",
+			"de": "route_pierrelune",
+			"vers": "source_chaude_hauts",
+			"importance": "sentier",
+			"points": [
+				[
+					74,
+					33
+				],
+				[
+					71,
+					32
+				]
+			]
+		},
+		{
+			"id": "route_pierrelune_village",
+			"genre": "route",
+			"mode": "cases",
+			"de": "route_pierrelune",
 			"vers": "pierrelune",
-			"points": []
+			"importance": "grande",
+			"points": [
+				[
+					81,
+					32
+				],
+				[
+					85,
+					29
+				]
+			]
 		},
 		{
 			"id": "route_pierrelune_mine",
@@ -421,7 +2490,17 @@
 			"mode": "cases",
 			"de": "pierrelune",
 			"vers": "mine_chantante",
-			"points": []
+			"importance": "chemin",
+			"points": [
+				[
+					89,
+					20
+				],
+				[
+					88,
+					15
+				]
+			]
 		},
 		{
 			"id": "route_pierrelune_carriere",
@@ -429,7 +2508,111 @@
 			"mode": "cases",
 			"de": "pierrelune",
 			"vers": "carriere_pierrelune",
-			"points": []
+			"importance": "chemin",
+			"points": [
+				[
+					90,
+					31
+				],
+				[
+					90,
+					38
+				]
+			]
+		},
+		{
+			"id": "route_valcreux_terres_basses",
+			"genre": "route",
+			"mode": "cases",
+			"de": "valcreux",
+			"vers": "terres_basses",
+			"importance": "chemin",
+			"points": [
+				[
+					18,
+					66
+				],
+				[
+					23,
+					57
+				],
+				[
+					27,
+					48
+				]
+			]
+		},
+		{
+			"id": "route_bois_crypte",
+			"genre": "route",
+			"mode": "cases",
+			"de": "bois_murmures",
+			"vers": "crypte_racines",
+			"importance": "chemin",
+			"points": [
+				[
+					21,
+					35
+				],
+				[
+					25,
+					26
+				]
+			]
+		},
+		{
+			"id": "route_camp_source_chaude",
+			"genre": "route",
+			"mode": "cases",
+			"de": "camp_gorn",
+			"vers": "source_chaude_hauts",
+			"importance": "sentier",
+			"points": [
+				[
+					59,
+					23
+				],
+				[
+					64,
+					27
+				]
+			]
+		},
+		{
+			"id": "route_cachette_puits",
+			"genre": "route",
+			"mode": "cases",
+			"de": "cachette_passeur",
+			"vers": "puits_aux_rats",
+			"importance": "sentier",
+			"points": [
+				[
+					63,
+					69
+				],
+				[
+					70,
+					68
+				]
+			]
+		},
+		{
+			"id": "route_carriere_hautegarde",
+			"genre": "route",
+			"mode": "cases",
+			"de": "carriere_pierrelune",
+			"vers": "hautegarde",
+			"importance": "grande",
+			"points": [
+				[
+					81,
+					45
+				],
+				[
+					74,
+					46
+				]
+			]
 		},
 		{
 			"id": "riviere_vieux_pont",
@@ -438,11 +2621,46 @@
 			"de": "",
 			"vers": "",
 			"points": [
-				[43, 18],
-				[45, 37],
-				[47, 56],
-				[49, 84],
-				[51, 95]
+				[
+					43,
+					18
+				],
+				[
+					45,
+					37
+				],
+				[
+					47,
+					56
+				],
+				[
+					49,
+					84
+				],
+				[
+					51,
+					95
+				],
+				[
+					52,
+					108
+				],
+				[
+					50,
+					122
+				],
+				[
+					53,
+					138
+				],
+				[
+					49,
+					156
+				],
+				[
+					49,
+					178
+				]
 			]
 		},
 		{
@@ -452,12 +2670,693 @@
 			"de": "",
 			"vers": "",
 			"points": [
-				[6, 48],
-				[9, 61],
-				[11, 74],
-				[15, 86],
-				[21, 95]
+				[
+					6,
+					48
+				],
+				[
+					9,
+					61
+				],
+				[
+					11,
+					74
+				],
+				[
+					15,
+					86
+				],
+				[
+					21,
+					95
+				]
 			]
+		},
+		{
+			"id": "route_valcreux_foret_calme",
+			"genre": "route",
+			"mode": "cases",
+			"de": "valcreux",
+			"vers": "foret_calme",
+			"points": [
+				[
+					10.5,
+					72
+				]
+			],
+			"importance": "chemin"
+		},
+		{
+			"id": "route_foret_calme_foret_valcreux",
+			"genre": "route",
+			"mode": "cases",
+			"de": "foret_calme",
+			"vers": "foret_valcreux",
+			"points": [
+				[
+					6,
+					60
+				],
+				[
+					6.5,
+					50
+				],
+				[
+					10,
+					46.5
+				],
+				[
+					13,
+					49
+				]
+			],
+			"importance": "sentier"
+		},
+		{
+			"id": "route_pierrelune_montagnes_pierrelune",
+			"genre": "route",
+			"mode": "cases",
+			"de": "pierrelune",
+			"vers": "montagnes_pierrelune",
+			"points": [
+				[
+					85,
+					20
+				],
+				[
+					81,
+					16
+				]
+			],
+			"importance": "chemin"
+		},
+		{
+			"id": "route_carriere_pierrelune_col_emeraude",
+			"genre": "route",
+			"mode": "cases",
+			"de": "carriere_pierrelune",
+			"vers": "col_emeraude",
+			"points": [
+				[
+					95,
+					47
+				],
+				[
+					101,
+					44
+				]
+			],
+			"importance": "grande"
+		},
+		{
+			"id": "route_col_emeraude_viridane",
+			"genre": "route",
+			"mode": "cases",
+			"de": "col_emeraude",
+			"vers": "viridane",
+			"points": [
+				[
+					118,
+					50
+				],
+				[
+					130,
+					46
+				]
+			],
+			"importance": "grande"
+		},
+		{
+			"id": "route_viridane_academie_arcanes",
+			"genre": "route",
+			"mode": "cases",
+			"de": "viridane",
+			"vers": "academie_arcanes",
+			"points": [
+				[
+					139,
+					32
+				],
+				[
+					132,
+					24
+				]
+			],
+			"importance": "chemin"
+		},
+		{
+			"id": "route_viridane_arene_bannieres",
+			"genre": "route",
+			"mode": "cases",
+			"de": "viridane",
+			"vers": "arene_bannieres",
+			"points": [
+				[
+					149,
+					49
+				],
+				[
+					156,
+					58
+				]
+			],
+			"importance": "grande"
+		},
+		{
+			"id": "route_arene_bannieres_port_jade",
+			"genre": "route",
+			"mode": "cases",
+			"de": "arene_bannieres",
+			"vers": "port_jade",
+			"points": [
+				[
+					171,
+					59
+				],
+				[
+					176,
+					50
+				]
+			],
+			"importance": "chemin"
+		},
+		{
+			"id": "route_academie_arcanes_sylvelune",
+			"genre": "route",
+			"mode": "cases",
+			"de": "academie_arcanes",
+			"vers": "sylvelune",
+			"points": [
+				[
+					140,
+					11
+				],
+				[
+					156,
+					14
+				]
+			],
+			"importance": "chemin"
+		},
+		{
+			"id": "route_sylvelune_port_jade",
+			"genre": "route",
+			"mode": "cases",
+			"de": "sylvelune",
+			"vers": "port_jade",
+			"points": [
+				[
+					177,
+					30
+				],
+				[
+					178,
+					38
+				]
+			],
+			"importance": "chemin"
+		},
+		{
+			"id": "route_col_emeraude_tour_brisee",
+			"genre": "route",
+			"mode": "cases",
+			"de": "col_emeraude",
+			"vers": "tour_brisee",
+			"points": [
+				[
+					113,
+					57
+				],
+				[
+					120,
+					67
+				]
+			],
+			"importance": "chemin"
+		},
+		{
+			"id": "route_tour_brisee_arene_bannieres",
+			"genre": "route",
+			"mode": "cases",
+			"de": "tour_brisee",
+			"vers": "arene_bannieres",
+			"points": [
+				[
+					140,
+					76
+				],
+				[
+					152,
+					71
+				]
+			],
+			"importance": "chemin"
+		},
+		{
+			"id": "route_hautegarde_bourg_clarte",
+			"genre": "route",
+			"mode": "cases",
+			"de": "hautegarde",
+			"vers": "bourg_clarte",
+			"points": [
+				[
+					68,
+					60
+				],
+				[
+					66.5,
+					78
+				],
+				[
+					62,
+					96
+				]
+			],
+			"importance": "grande"
+		},
+		{
+			"id": "route_bourg_clarte_sainte_aurore",
+			"genre": "route",
+			"mode": "cases",
+			"de": "bourg_clarte",
+			"vers": "sainte_aurore",
+			"points": [
+				[
+					69,
+					120
+				],
+				[
+					68,
+					130
+				]
+			],
+			"importance": "grande"
+		},
+		{
+			"id": "route_bourg_clarte_monastere_silence",
+			"genre": "route",
+			"mode": "cases",
+			"de": "bourg_clarte",
+			"vers": "monastere_silence",
+			"points": [
+				[
+					58,
+					116
+				],
+				[
+					49,
+					115
+				]
+			],
+			"importance": "chemin"
+		},
+		{
+			"id": "route_monastere_silence_marais_cierges",
+			"genre": "route",
+			"mode": "cases",
+			"de": "monastere_silence",
+			"vers": "marais_cierges",
+			"points": [
+				[
+					38,
+					130
+				],
+				[
+					39,
+					139
+				]
+			],
+			"importance": "sentier"
+		},
+		{
+			"id": "route_sainte_aurore_camp_clans",
+			"genre": "route",
+			"mode": "cases",
+			"de": "sainte_aurore",
+			"vers": "camp_clans",
+			"points": [
+				[
+					82,
+					136
+				],
+				[
+					93,
+					130
+				]
+			],
+			"importance": "chemin"
+		},
+		{
+			"id": "route_sainte_aurore_labo_seraphin",
+			"genre": "route",
+			"mode": "cases",
+			"de": "sainte_aurore",
+			"vers": "labo_seraphin",
+			"points": [
+				[
+					80,
+					148
+				],
+				[
+					88,
+					150
+				]
+			],
+			"importance": "sentier"
+		},
+		{
+			"id": "route_camp_clans_labo_seraphin",
+			"genre": "route",
+			"mode": "cases",
+			"de": "camp_clans",
+			"vers": "labo_seraphin",
+			"points": [
+				[
+					102,
+					134
+				],
+				[
+					98,
+					145
+				]
+			],
+			"importance": "sentier"
+		},
+		{
+			"id": "route_sainte_aurore_port_aurore",
+			"genre": "route",
+			"mode": "cases",
+			"de": "sainte_aurore",
+			"vers": "port_aurore",
+			"points": [
+				[
+					69,
+					150
+				],
+				[
+					62,
+					158
+				]
+			],
+			"importance": "grande"
+		},
+		{
+			"id": "route_marais_cierges_port_aurore",
+			"genre": "route",
+			"mode": "cases",
+			"de": "marais_cierges",
+			"vers": "port_aurore",
+			"points": [
+				[
+					43,
+					158
+				],
+				[
+					52,
+					166
+				]
+			],
+			"importance": "chemin"
+		},
+		{
+			"id": "route_camp_clans_tour_brisee",
+			"genre": "route",
+			"mode": "cases",
+			"de": "camp_clans",
+			"vers": "tour_brisee",
+			"points": [
+				[
+					107,
+					108
+				],
+				[
+					113,
+					90
+				],
+				[
+					121,
+					80
+				]
+			],
+			"importance": "chemin"
+		},
+		{
+			"id": "route_montagnes_pierrelune_fort_dernier_guet",
+			"genre": "route",
+			"mode": "cases",
+			"de": "montagnes_pierrelune",
+			"vers": "fort_dernier_guet",
+			"points": [
+				[
+					80,
+					4
+				],
+				[
+					86,
+					-3
+				]
+			],
+			"importance": "grande"
+		},
+		{
+			"id": "route_fort_dernier_guet_karn_dural",
+			"genre": "route",
+			"mode": "cases",
+			"de": "fort_dernier_guet",
+			"vers": "karn_dural",
+			"points": [
+				[
+					79,
+					-20
+				],
+				[
+					69,
+					-16
+				]
+			],
+			"importance": "grande"
+		},
+		{
+			"id": "route_karn_dural_foret_petrifiee",
+			"genre": "route",
+			"mode": "cases",
+			"de": "karn_dural",
+			"vers": "foret_petrifiee",
+			"points": [
+				[
+					52,
+					-25
+				],
+				[
+					44,
+					-20
+				]
+			],
+			"importance": "chemin"
+		},
+		{
+			"id": "route_foret_petrifiee_sanctuaire_sept",
+			"genre": "route",
+			"mode": "cases",
+			"de": "foret_petrifiee",
+			"vers": "sanctuaire_sept",
+			"points": [
+				[
+					33,
+					-32
+				],
+				[
+					34,
+					-42
+				]
+			],
+			"importance": "sentier"
+		},
+		{
+			"id": "route_karn_dural_grande_faille",
+			"genre": "route",
+			"mode": "cases",
+			"de": "karn_dural",
+			"vers": "grande_faille",
+			"points": [
+				[
+					63,
+					-32
+				],
+				[
+					71,
+					-42
+				]
+			],
+			"importance": "chemin"
+		},
+		{
+			"id": "route_sanctuaire_sept_grande_faille",
+			"genre": "route",
+			"mode": "cases",
+			"de": "sanctuaire_sept",
+			"vers": "grande_faille",
+			"points": [
+				[
+					48,
+					-55
+				],
+				[
+					59,
+					-59
+				]
+			],
+			"importance": "sentier"
+		},
+		{
+			"id": "route_fort_dernier_guet_brume_basse",
+			"genre": "route",
+			"mode": "cases",
+			"de": "fort_dernier_guet",
+			"vers": "brume_basse",
+			"points": [
+				[
+					95,
+					-22
+				],
+				[
+					97,
+					-34
+				]
+			],
+			"importance": "sentier"
+		},
+		{
+			"id": "route_brume_basse_grande_faille",
+			"genre": "route",
+			"mode": "cases",
+			"de": "brume_basse",
+			"vers": "grande_faille",
+			"points": [
+				[
+					91,
+					-51
+				],
+				[
+					81,
+					-50
+				]
+			],
+			"importance": "chemin"
+		},
+		{
+			"id": "route_crypte_racines_foret_petrifiee",
+			"genre": "route",
+			"mode": "cases",
+			"de": "crypte_racines",
+			"vers": "foret_petrifiee",
+			"points": [
+				[
+					27,
+					6
+				],
+				[
+					32,
+					-8
+				]
+			],
+			"importance": "chemin"
+		},
+		{
+			"id": "route_fort_dernier_guet_academie_arcanes",
+			"genre": "route",
+			"mode": "cases",
+			"de": "fort_dernier_guet",
+			"vers": "academie_arcanes",
+			"points": [
+				[
+					100,
+					-10
+				],
+				[
+					112,
+					4
+				]
+			],
+			"importance": "chemin"
+		},
+		{
+			"id": "fleuve_emeraude",
+			"genre": "riviere",
+			"mode": "libre",
+			"de": "",
+			"vers": "",
+			"points": [
+				[
+					146,
+					4
+				],
+				[
+					149,
+					20
+				],
+				[
+					150,
+					36
+				],
+				[
+					146,
+					54
+				],
+				[
+					149,
+					74
+				],
+				[
+					152,
+					92
+				]
+			],
+			"largeur": "moyenne"
+		},
+		{
+			"id": "riviere_abysses",
+			"genre": "riviere",
+			"mode": "libre",
+			"de": "",
+			"vers": "",
+			"points": [
+				[
+					80,
+					-34
+				],
+				[
+					88,
+					-38
+				],
+				[
+					93,
+					-56
+				],
+				[
+					92,
+					-74
+				]
+			],
+			"largeur": "fine"
+		}
+	],
+	"decors": [
+		{
+			"id": "decor_navire",
+			"sorte": "navire",
+			"x": 0,
+			"y": 161,
+			"taille": 1.2,
+			"texte": ""
+		},
+		{
+			"id": "decor_serpent",
+			"sorte": "serpent",
+			"x": 197,
+			"y": 182,
+			"taille": 1.3,
+			"texte": ""
 		}
 	]
 }

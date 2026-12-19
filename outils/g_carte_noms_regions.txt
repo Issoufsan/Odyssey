@@ -1,0 +1,6 @@
+BUT : reporter les noms de régions décidés par Issouf (19/12, voir le haut de docs/DECISIONS.md) dans outils/odyssey_donnees/carte.json et la bible.
+DÉCISION : la région de départ s'appelle LES HAUTES TERRES (montagnes, forêts, ruines et plus ; déjà en place, id `hautes_terres`). Autres régions à créer comme territoires (id, nom, couleur sombre, description courte, SANS points tant qu'Issouf ne les a pas dessinées : si le format exige des points, ne pas les créer et les lister dans bible/ch1_lieux.md section « Régions à dessiner ») : Val d'Émeraude (royaume puissant, terre des mages et des académies, grand tournoi de tous les arpenteurs du monde), L'Aube, Vallée des Abysses.
+Hautegarde = Capitale (château du roi) : vérifier que son lieu a `type` capitale/cité et `region` Hautes Terres.
+FICHIERS : outils/odyssey_donnees/carte.json, bible/ch1_lieux.md (ou le fichier de la bible qui liste les régions : grep « Hautes Terres »).
+INTERDIT : ne lance NI node NI python (refusé chez toi) ; ne touche pas à suivi_carte.js/css, tester_carte.js, au jeu, à git ; carte.json doit rester du JSON valide (relire avant de finir).
+FINI QUAND : noms reportés, JSON valide, 4 lignes de résumé.

@@ -214,6 +214,9 @@
 20. ⬜ **Carte du chapitre 1 dans le jeu** (choix B d'Issouf, 18/12) : toute la carte du ch1 en grand, les régions pas encore faites montrées sans détails et sans accès ; zoom ; liste des lieux avec recherche (comme GTA 6) ; même style que la maquette B. D'abord les lieux (onglet « Carte » de la page Histoire), puis le style, puis ce rendu.
     - **Priorité moyenne** : il faut d'abord poser les lieux et choisir le style. [Jeu] [v0.3] [ajoutée 18/12]
 
+21. ✅ **Carte de l'histoire naturelle** (demande d'Issouf, 19/12) : mode parchemin dessiné comme une vraie carte (routes courbes cachées au dézoom, rivières et côtes lissées, relief léger, noms lisibles) ; routes manquantes définies d'après la bible. Fait par Gemini puis fini par Claude (19/12) : 4 régions, missions citées dans chaque lieu, trajet de l'histoire, 32 dessins, décors et idées à poser, danger, ambiance, liste à faire.
+    - **Priorité haute** : demandée tout de suite par Issouf. [Site] [v0.2] [ajoutée 19/12]
+
 ## ✅ ÉTAPES TERMINÉES (la plus récente en haut)
 
 - ✅ **Structure fixe des missions** (18/12) : 25 à 30 principales par chapitre (ch1 = 28 : prologue 8, puis 5 par acte), 3 à 5 secondaires au moins par acte à partir de l'acte I, annexes en plus ; rêves et détails comptés à part ; ch1 = 6 à 8 h ; compteurs sur « La route de l'histoire » (Gemini) [à tester]

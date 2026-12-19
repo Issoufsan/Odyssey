@@ -489,6 +489,8 @@ const apiHistoire = typeof monterHistoire === 'function' ? monterHistoire(docume
 }) : null;
 // Montage de l'onglet « Carte » dans Histoire et branchement de son envoi vers la base.
 const apiCarte = typeof monterCarte === 'function' ? monterCarte(document.getElementById('carte-histoire'), D.carte_histoire, {
+  histoire: D.histoire,   // Missions citées dans la fiche de chaque lieu.
+  ouvrirMission: cle => { choisirSousHistoire('route'); if (apiHistoire && apiHistoire.ouvrir) apiHistoire.ouvrir(cle); },   // Bouton « Ouvrir dans la route de l'histoire ».
   envoyer: ops => {
     if (!base) return Promise.reject(new Error('pas de base'));   // Sans base : l'envoi échoue proprement et garde le brouillon.
     const quand = Date.now(), date = new Date().toLocaleString('fr-FR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});   // Heure d'envoi.
