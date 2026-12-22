@@ -17,9 +17,9 @@
 
 ## Liste des changements de code (dans l'ordre)
 
-1. **Mettre la boutique dans le vrai jeu** :
+1. ✅ (22/12 : déjà branchée, test d'achat ajouté) **Mettre la boutique dans le vrai jeu** :
    - `jeu/cartes/valcreux/interieurs/echoppe.gd` (`meubler()`) et/ou `jeu/cartes/valcreux/valcreux.gd` (`_ready()` / placement des PNJ) : brancher l'ouverture de `Boutique` sur Tessa (ou l'étal du marché) et les quêtes/dialogues associés.
-2. **Mettre les émotes et marqueurs de quête dans le vrai jeu** :
+2. ✅ (22/12 : déjà branchés, `test_emotes_valcreux.gd` ajouté) **Mettre les émotes et marqueurs de quête dans le vrai jeu** :
    - `jeu/cartes/valcreux/valcreux.gd`, `jeu/cartes/valcreux/champs.gd`, `jeu/cartes/valcreux/lisiere.gd` : vérifier le placement des émotes de caractère, des réactions et des marqueurs de quête (`!`, `?`).
 3. **Mettre l'autel de sauvegarde dans le vrai jeu** :
    - `jeu/cartes/valcreux/interieurs/chapelle.gd` (`meubler()`) ou `jeu/cartes/valcreux/valcreux.gd` : remplacer/compléter le décor par un vrai `Autel` interactif (`[E] Prier`).
