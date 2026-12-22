@@ -52,3 +52,4 @@ outils/file_maquettes_journal.txt
 # Journaux de lancement (stable, vérification) : non suivis par git
 outils/stable_*.log
 outils/verifier_*.log
+outils/g_*.log
