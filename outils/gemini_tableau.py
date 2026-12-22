@@ -379,6 +379,10 @@ def construire_bandeau(tache, largeur, utiliser_heure_journal, derniere_heure): 
 			titre = "GEMINI EST ARRÊTÉ"  # Affiche le titre d'arrêt
 			duree_sec = calculer_duree(tache["heure_debut"], tache["heure_fin"])  # Calcule la durée jusqu'à l'arrêt
 		duree_str = formater_duree(duree_sec)  # Formate la durée en texte lisible
+		modele_brut = tache.get("modele", "")  # Récupère le champ modèle de la tâche s'il existe
+		modele = modele_brut.split(" · ")[0].strip() if modele_brut else ""  # Garde uniquement le nom du modèle avant « · »
+		if modele:  # Si un nom de modèle est présent
+			titre = f"{titre} · {modele}"  # Ajoute le modèle après le titre dans le bandeau
 	gauche = f" ● {titre}"  # Prépare le texte à gauche du bandeau avec le point ●
 	droite = f"{duree_str} " if duree_str else ""  # Prépare la durée à droite du bandeau
 	espace = max(1, largeur - len(gauche) - len(droite))  # Calcule les espaces pour remplir toute la largeur

@@ -54,6 +54,7 @@ func _ready() -> void:
 	_foret()
 	_village_vivant()                                         # Plus de vie : foin, bois, outils, linge, pots de fleurs.
 	_remplir_quartiers()                                      # Haies, clôtures, jardins, bosquets et recoins habités.
+	_fermer_raccourcis()                                      # Décors solides qui ferment les raccourcis entre les rues.
 	_enigme_et_objets_mobiles()                               # Mini-énigme (caisses + coffre) et objets portables du village.
 	_herbe_et_fleurs()
 	_sorties()
@@ -568,6 +569,66 @@ func _remplir_quartiers() -> void:
 	_poser_parterre(Rect2i(74, 46, 2, 2), ["fleurs_bleues", "fleurs_blanches"])              # Fleurs près des arbres de l'est.
 
 
+# Pose une bande d'herbe très haute bloquante sur les cases libres d'une ligne horizontale ou verticale.
+func _poser_herbe_dense(de: Vector2i, a: Vector2i) -> void:
+	var pas := Vector2i((a - de).sign())                      # Direction case par case de la bande.
+	var nb := maxi(absi(a.x - de.x), absi(a.y - de.y)) + 1   # Nombre de cases de la ligne.
+	for i in nb:                                              # Pour chaque case de la ligne :
+		_poser("herbe_dense", de + pas * i)                   #   pose une herbe très haute bloquante si la case est libre.
+
+
+# Pose des décors solides (haies, clôtures, buissons, rochers, herbe très haute) pour fermer les raccourcis entre les rues.
+func _fermer_raccourcis() -> void:
+	# 1. Nord-est : sépare le pré du nord de l'allée de la chapelle (prolonge la haie de l'auberge vers le nord).
+	_poser_haie(Vector2i(44, 5), Vector2i(44, 10), true)      # Haie haute entre le pré du nord et la chapelle.
+	_poser_herbe_dense(Vector2i(43, 6), Vector2i(43, 10))     # Double rangée d'herbe très haute contre cette haie.
+	_poser("rocher_gros", Vector2i(35, 11), 0)                # Gros rocher au nord-ouest de l'auberge (ferme le passage par le pré).
+	_poser_herbe_dense(Vector2i(34, 12), Vector2i(36, 12))    # Herbe très haute devant le rocher vers la route du nord.
+	# 2. Est de Léna : ferme le passage entre le potager de Léna et la lisière est (on passe par la grand-rue).
+	_poser_haie(Vector2i(69, 14), Vector2i(69, 17), false)    # Haie entre chez Léna et son potager.
+	_poser_herbe_dense(Vector2i(76, 14), Vector2i(79, 14))    # Herbe très haute à l'est du potager jusqu'à la forêt.
+	_poser("rocher", Vector2i(77, 17), 0)                     # Rocher en bordure nord de la grand-rue est.
+	# 3. Entre la grand-rue et la ruelle derrière la forge / Sana (y = 25..31).
+	_poser_herbe_dense(Vector2i(33, 25), Vector2i(33, 30))    # Herbe très haute à l'ouest de la forge (sans toucher la ruelle y=33).
+	_poser("rocher_gros", Vector2i(34, 26), 0)                # Gros rocher contre l'arrière de la forge.
+	_poser_haie(Vector2i(43, 25), Vector2i(43, 27), true)     # Haie entre la forge et chez Sana.
+	_poser_herbe_dense(Vector2i(44, 25), Vector2i(44, 29))    # Herbe très haute contre cette haie.
+	# Parc public à l'est de Sana : accessible depuis la grand-rue (nord), fermé côté ruelle (sud) et côtés.
+	_poser_haie(Vector2i(60, 31), Vector2i(62, 31), false)    # Ferme la trouée sud du parc vers la ruelle.
+	_poser_cloture(Vector2i(52, 26), Vector2i(52, 30))        # Clôture ouest du parc (entre Sana et le parc).
+	_poser_herbe_dense(Vector2i(68, 25), Vector2i(68, 31))    # Herbe très haute à l'est du parc le long de l'avenue est.
+	# 4. Quartier sud : ferme les raccourcis entre la ruelle (y = 33.5) et la grande rue du sud (y = 45).
+	_poser_haie(Vector2i(25, 36), Vector2i(25, 42), true)     # Haie à l'ouest de chez le doyen.
+	_poser_herbe_dense(Vector2i(24, 36), Vector2i(24, 41))    # Herbe très haute le long de cette haie.
+	_poser_cloture(Vector2i(33, 42), Vector2i(36, 42))        # Prolonge la fermeture sud du jardin entre Doyen et Roland.
+	_poser_cloture(Vector2i(38, 42), Vector2i(40, 42))        # Suite de la clôture, le banc en (37, 42) reste libre.
+	_poser_haie(Vector2i(47, 36), Vector2i(54, 36), false)    # Haie au nord du jardin entre Roland et Joren (côté ruelle).
+	_poser_herbe_dense(Vector2i(61, 36), Vector2i(68, 36))    # Herbe très haute au nord du jardin à l'est de Joren.
+	_poser_cloture(Vector2i(68, 37), Vector2i(68, 41))        # Clôture est du jardin de Joren (le long de l'avenue est).
+	# 5. Sud-ouest (échoppe de Tessa et berge du ruisseau) : ferme la traversée le long de l'eau.
+	_poser_herbe_dense(Vector2i(14, 24), Vector2i(18, 24))    # Herbe très haute au sud-ouest de la place (laisse le chat en 17, 19 libre).
+	_poser("buisson_feuillu", Vector2i(16, 28), 0)            # Buisson derrière l'échoppe de Tessa.
+	_poser_haie(Vector2i(16, 36), Vector2i(16, 41), true)     # Haie au sud du jardin de simples de Tessa.
+	_poser("rocher", Vector2i(15, 41), 0)                     # Rocher près du ruisseau.
+	# 6. Sud de la grande rue du sud (entre la route des champs, l'enclos à moutons et le champ de maïs).
+	_poser_haie(Vector2i(24, 48), Vector2i(24, 52), true)     # Haie en bordure est de la route des champs.
+	_poser_herbe_dense(Vector2i(25, 48), Vector2i(32, 48))    # Herbe très haute entre la route des champs et l'enclos à moutons.
+	_poser_herbe_dense(Vector2i(32, 51), Vector2i(32, 57))    # Herbe très haute le long du côté ouest de l'enclos à moutons.
+	_poser_haie(Vector2i(24, 59), Vector2i(33, 59), false)    # Haie au sud de la clairière vers la lisière sud.
+	_poser_herbe_dense(Vector2i(35, 58), Vector2i(44, 58))    # Herbe très haute sous l'enclos à moutons.
+	_poser_herbe_dense(Vector2i(53, 58), Vector2i(63, 58))    # Herbe très haute sous le champ de maïs.
+	# 7. Bordure est (x = 73..79, y = 25..57) : comble les grands espaces d'herbe et bloque les raccourcis parallèles à l'avenue est.
+	_poser_herbe_dense(Vector2i(73, 28), Vector2i(78, 28))    # Bande d'herbe très haute au nord de la bordure est.
+	_poser_haie(Vector2i(73, 35), Vector2i(78, 35), true)     # Haie transversale à l'est du village.
+	_poser_herbe_dense(Vector2i(73, 41), Vector2i(78, 41))    # Bande d'herbe très haute à hauteur de la rue du sud.
+	_poser_herbe_dense(Vector2i(73, 48), Vector2i(78, 48))    # Bande d'herbe très haute au sud-est.
+	_poser_haie(Vector2i(68, 56), Vector2i(74, 56), false)    # Haie à l'est du champ de maïs vers les bois du sud-est.
+	# 8. Rive ouest du ruisseau (au sud du potager d'Aldren) : ferme les grands espaces d'herbe.
+	_poser_herbe_dense(Vector2i(4, 25), Vector2i(9, 25))      # Herbe très haute sous la haie d'Aldren.
+	_poser_herbe_dense(Vector2i(4, 34), Vector2i(8, 34))      # Herbe très haute dans le bois ouest.
+	_poser_herbe_dense(Vector2i(4, 42), Vector2i(8, 42))      # Herbe très haute au sud-ouest du ruisseau.
+
+
 # Pose la mini-énigme (caisses à pousser cachant un petit coffre) et les objets portables du village.
 func _enigme_et_objets_mobiles() -> void:
 	# (a) Mini-énigme derrière la boulangerie : un petit coffre coincé entre la haie (y=5) et un arbre (20,6), caché par des caisses.
@@ -669,6 +730,12 @@ func _herbe_et_fleurs() -> void:
 	for x in range(46, 50):                                   # La place de Bram (il garde ses moutons en 47, 52) et son accès : ni caillou ni souche.
 		for y in range(48, 57):
 			pris[Vector2i(x, y)] = true
+	for x in range(16, 19):                                   # Zone du chat (17, 19) : reste libre pour qu'il puisse s'y promener.
+		for y in range(19, 21):
+			pris[Vector2i(x, y)] = true
+	for x in range(37, 40):                                   # Zone des moineaux (37..39, 7..8) : reste libre sans cailloux ni buissons.
+		for y in range(7, 9):
+			pris[Vector2i(x, y)] = true
 	var derriere_solitaires := {}                             # Cases autour/derrière un objet haut (lampe, panneau...) : pas de caillou/souche ici.
 	var solitaires: Array[Vector2i] = []                      # Positions des objets hauts déjà posés + des panneaux à venir.
 	for n in get_children():
@@ -688,18 +755,21 @@ func _herbe_et_fleurs() -> void:
 			var r := hasard.randf()
 			if r < 0.11:
 				_poser(fleurs[hasard.randi_range(0, fleurs.size() - 1)], c)
-			elif r < 0.22:
-				_poser("herbe_haute", c)                      # Touffe légère d'herbes hautes (1 décor par case).
-			elif r < 0.25:
+			elif r < 0.28:
+				if hasard.randf() < 0.32:
+					_poser_touffe_herbe_haute(c)              # Touffe dense de 3 à 5 cases voisines (2 herbes par case).
+				else:
+					_poser_paire_herbe_haute(c)               # Duo serré d'herbes hautes sur la case.
+			elif r < 0.31:
 				if not derriere_solitaires.has(c):            # Évite de chevaucher un lampadaire ou un panneau devant.
 					_poser(["buisson_rond", "buisson_baies"][hasard.randi_range(0, 1)], c)
-			elif r < 0.275:
+			elif r < 0.335:
 				if not derriere_solitaires.has(c):            # Évite de chevaucher un lampadaire ou un panneau devant.
 					_poser(["simples", "champignons"][hasard.randi_range(0, 1)], c)
-			elif r < 0.285:
-				if not derriere_solitaires.has(c):            # Évite de chevaucher un lampadaire ou un panneau devant.
+			elif r < 0.345:
+				if not derriere_solitaires.has(c) and not pris.has(c + Vector2i(1, 0)) and not pris.has(c + Vector2i(2, 0)):   # Évite de chevaucher un lampadaire ou une zone réservée (3 cases).
 					_poser("cailloux", c)
-			elif r < 0.295:
+			elif r < 0.355:
 				var petit: String = ["rocher", "souche_petite"][hasard.randi_range(0, 1)]
 				if not derriere_solitaires.has(c):            # Évite de chevaucher un lampadaire ou un panneau devant.
 					_poser(petit, c)

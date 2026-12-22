@@ -107,6 +107,11 @@ const DECORS := {
 		"variantes": [Rect2(32, 0, 32, 24), Rect2(64, 0, 32, 24)],                                # 2 touffes claires ; 1 foncée + 1 claire.
 		"melange": true,                                                                          # Le dessin change d'une case à l'autre (choix du 2026-12-07).
 		"bloque": RIEN, "ecarte": true},                                                          # On marche dedans (elle cache les pieds) ; elle s'écarte au passage.
+	"herbe_dense": {"categorie": "vegetation", "image": HERBES, "region": Rect2(64, 0, 32, 24),       # Herbe très haute et dense : bloque le passage, ne s'écarte pas.
+		"variantes": [Rect2(32, 0, 32, 24), Rect2(0, 0, 32, 24)],                                # Variantes issues de la même planche d'herbes.
+		"melange": true,                                                                          # Change de dessin d'une case à l'autre.
+		"calques": [{"region": Rect2(64, 0, 32, 24), "position": Vector2(-3, -7)},                # Deuxième touffe plus haute pour l'effet mur végétal.
+			{"region": Rect2(32, 0, 32, 24), "position": Vector2(4, -5)}]},                       # Troisième touffe décalée : garde la collision par défaut.
 	"souche": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(391, 395, 50, 41)},   # Grosse souche avec ses racines.
 	"souche_petite": {"categorie": "vegetation", "image": TERRAIN, "region": Rect2(740, 582, 25, 19)},  # Petite souche.
 	"rondins": {"categorie": "vegetation", "image": MENUISIER, "region": Rect2(1, 388, 30, 24), "ombre": true},  # Deux rondins couchés (en biais : ombre de leur forme, pas une tache plate qui les ferait flotter).

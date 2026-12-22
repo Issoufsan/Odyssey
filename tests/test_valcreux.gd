@@ -235,3 +235,37 @@ func test_enigme_caisses_et_objets_portables() -> void:
 			touche_apres = true                               #   on peut ouvrir le coffre.
 	verifier(touche_apres, "Le coffre en %s doit être atteignable une fois la caisse poussée" % case_coffre)   # Vérifie l'accès débloqué.
 	z.free()                                                  # Libère la carte de test.
+
+
+# Depuis la place du village, chaque porte de maison et chaque sortie est atteignable par un chemin de cases libres.
+func test_place_vers_portes_et_sorties() -> void:
+	var z := _carte()                                         # Charge le village de Valcreux.
+	var place_depart := Vector2i(29, 23)                      # Case libre sur la place, juste devant le puits.
+	verifier(z.est_libre(place_depart), "La case de départ sur la place (%s) doit être libre" % place_depart)
+	var ok := _atteignables(z, place_depart)                  # Toutes les cases atteignables à pied depuis la place.
+	for m in z.get_children().filter(func(n): return n is Maison):   # Vérifie chaque porte de maison :
+		verifier(ok.has(m.case_porte()), "Depuis la place, porte inaccessible : maison en %s (porte %s)" % [m.case_origine(), m.case_porte()])
+	for s in z.get_children().filter(func(n): return n is Sortie):   # Vérifie chaque sortie du village :
+		var une := false                                      # Vrai si au moins une case de la sortie est atteignable.
+		for x in range(s.cases.position.x, s.cases.end.x):    # Parcourt les colonnes de la sortie.
+			for y in range(s.cases.position.y, s.cases.end.y):   # Parcourt les rangées de la sortie.
+				une = une or ok.has(Vector2i(x, y))           # Case atteinte depuis la place.
+		verifier(une, "Depuis la place, sortie inaccessible : " + s.name)
+	z.free()                                                  # Libère la carte de test.
+
+
+# Les herbes hautes qui s'écartent sont au moins deux fois plus nombreuses et serrées, et l'herbe très haute bloque.
+func test_herbes_hautes_denses() -> void:
+	var z := _carte()                                         # Charge le village de Valcreux.
+	var nb_herbe_haute := 0                                   # Compteur de touffes d'herbe haute traversables.
+	var nb_herbe_dense := 0                                   # Compteur d'herbes très hautes bloquantes.
+	for n in z.get_children():                                # Parcourt les nœuds de la carte :
+		if n is Decor and n.type == "herbe_haute":            #   touffe d'herbe haute traversable :
+			nb_herbe_haute += 1                               #   on la compte.
+		elif n is Decor and n.type == "herbe_dense":          #   herbe très haute bloquante :
+			nb_herbe_dense += 1                               #   on la compte,
+			verifier(not z.est_libre(n.case_ancrage()), "herbe_dense en %s doit bloquer le passage" % n.case_ancrage())
+			verifier(not n.fiche.get("ecarte", false), "herbe_dense ne doit pas s'écarter au passage")
+	verifier(nb_herbe_haute >= 650, "Pas assez d'herbes hautes serrées (%d, attendu >= 650)" % nb_herbe_haute)
+	verifier(nb_herbe_dense >= 40, "Pas assez d'herbes très hautes bloquantes (%d, attendu >= 40)" % nb_herbe_dense)
+	z.free()                                                  # Libère la carte de test.

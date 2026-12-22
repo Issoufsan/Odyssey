@@ -1,0 +1,5 @@
+BUT : dans la fenêtre « Suivi Gemini », afficher aussi le modèle de la tâche dans le bandeau du haut, pour toute tâche (en cours, finie, arrêtée) : « ● GEMINI TRAVAILLE · Hydrogen medium » (sans le mode « modifie »). Demande d'Issouf du 22/12.
+FICHIERS : outils/gemini_tableau.py seulement (fonction construire_bandeau ; le modèle est dans tache["modele"], forme « Hydrogen medium · modifie » : garder ce qui est avant « · »).
+INTERDIT : toucher un autre fichier ; changer le reste de l'affichage ; ne lance pas python.
+Chaque ligne ajoutée a un commentaire en français, comme le reste du fichier.
+FINI QUAND : le bandeau montre le modèle quand il existe, et rien de plus quand il est vide ; la durée reste à droite. Écris « FIN » à la fin de ton compte rendu.
