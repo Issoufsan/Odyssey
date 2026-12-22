@@ -108,6 +108,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	fond.reset_size()                                         # (La taille suit le texte.)
 	fond.position = position_voulue()
+	var d = get_parent().get("dialogue")                      # La boîte de dialogue du monde (s'il en a une).
+	fond.visible = not (d and d.ouverte and fond.get_global_rect().intersects(d.cadre.get_global_rect()))   # Une grande boîte passe dessous : l'aide se cache.
 
 
 # Où mettre le cadre : sous les cœurs et les pièces (ou en haut à gauche s'il n'y en a pas).

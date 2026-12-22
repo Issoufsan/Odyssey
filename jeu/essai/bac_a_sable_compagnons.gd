@@ -23,7 +23,7 @@ const APPARENCE_SEPT := "res://assets/graphismes/lpc/personnages/pnj/sept/standa
 const APPARENCE_JIN := "res://assets/graphismes/lpc/personnages/pnj/jin/standard"     # Planches de Jin.
 
 # Commandes et touches de ce bac à sable (affichées par aide_essai.gd sous les cœurs).
-const AIDE_ESSAI := "E : parler à un compagnon ou à un monstre · R : tout remettre"
+const AIDE_ESSAI := "E : parler (Suis-moi, Attends-moi à…, Rentre) ou combattre · R : tout remettre"
 
 var lysa: Compagnon                                                    # La compagne Lysa.
 var sept: Compagnon                                                    # La compagne Sept.
@@ -54,10 +54,10 @@ func _ready() -> void:
 	Terrain.peindre(_couche("Terre"), terre, Terrain.TERRE)            # Terre peinte sous les personnages.
 	super()                                                            # Calques, ombres, météo.
 	_poser_decors_et_cadeaux()                                         # Clôture à contourner, arbres, rochers, coffre, objets.
-	lysa = _poser_compagnon("Lysa", APPARENCE_LYSA, CASE_LYSA)         # Pose Lysa (suit au départ).
-	sept = _poser_compagnon("Sept", APPARENCE_SEPT, CASE_SEPT)         # Pose Sept sur une case libre près de (4, 10).
-	jin = _poser_compagnon("Jin", APPARENCE_JIN, CASE_JIN)             # Pose Jin sur une case libre près de (2, 13).
-	if not Equipe.etats.has("Jin"):                                    # Lysa et Sept suivent ; Jin attend, sauf si on l'a déjà appelé.
+	lysa = _poser_compagnon("Lysa", APPARENCE_LYSA, CASE_LYSA) if not _est_ailleurs_ou_voyage("Lysa") else null   # Pose Lysa (sauf partie ailleurs / en voyage).
+	sept = _poser_compagnon("Sept", APPARENCE_SEPT, CASE_SEPT) if not _est_ailleurs_ou_voyage("Sept") else null   # Pose Sept (sauf partie ailleurs / en voyage).
+	jin = _poser_compagnon("Jin", APPARENCE_JIN, CASE_JIN) if not _est_ailleurs_ou_voyage("Jin") else null       # Pose Jin (sauf parti ailleurs / en voyage).
+	if jin and not Equipe.etats.has("Jin"):                            # Lysa et Sept suivent ; Jin attend, sauf si on l'a déjà appelé.
 		jin.attendre()
 	BAC_A_SABLE.ajouter_retour_village(self, VillageEssai.RETOUR_COMPAGNONS, Vector2i.LEFT, Rect2i(0, 10, 1, 3))
 	cadre_compagnon = CadreCompagnon.new([lysa, sept, jin], lysa)      # Petit cadre parchemin d'état en haut à droite.
@@ -95,7 +95,7 @@ func _poser_decors_et_cadeaux() -> void:
 	ObjetAuSol.poser_objet(self, "potion_soin", Vector2i(17, 13), "comp_potion")   # Aimé (♥).
 	var panneau := Decor.poser(self, "panneau", Vector2i(5, 13), 1)    # Panneau explicatif.
 	panneau.name = "PanneauCompagnons"
-	panneau.texte_perso = "COMPAGNONS (essai) : Lysa et Sept te suivent (2 suiveurs max), Jin attend. Arrête-toi : ils viennent près de toi (seule Lysa s'assoit).\nAppuie sur E devant un compagnon : Parler, Attends ici / Suis-moi (+ Donner un objet pour Lysa).\nParle aux monstres pour te battre avec Lysa.\n² puis essai 1 : éloigne Lysa · essai 2 : cadeaux dans le sac · essai 3 : blesser/soigner · R : réinitialiser."   # Texte mis à jour avec les trois compagnons.
+	panneau.texte_perso = "COMPAGNONS (essai) : Lysa et Sept te suivent (2 suiveurs max), Jin attend. Arrête-toi : ils viennent près de toi (seule Lysa s'assoit).\nAppuie sur E devant un compagnon : Parler, Attends ici / Suis-moi, Attends-moi à… (lieu découvert), Rentre (+ Donner un objet pour Lysa).\nParle aux monstres pour te battre avec eux.\n² puis essai 1 : éloigne Lysa · essai 2 : cadeaux dans le sac · essai 3 : blesser/soigner · R : tout remettre."   # Texte mis à jour avec les ordres de rendez-vous.
 
 
 # Pose un mannequin de combat : on lui parle, il présente l'ennemi puis propose de se battre avec Lysa.
@@ -113,6 +113,17 @@ func _mannequin(nom: String, c: Vector2i, liste: Array, dessin: String, texte: S
 	return m                                                           # Renvoie le mannequin créé.
 
 
+# Vrai si ce compagnon est parti attendre sur une autre carte ou voyage déjà avec le héros (il ne faut pas le reposer ici).
+func _est_ailleurs_ou_voyage(nom: String) -> bool:
+	var d: Dictionary = Equipe.etats.get(nom, {})
+	if d.is_empty():                                                   # Jamais vu : on le pose normalement.
+		return false
+	if bool(d.get("voyage", false)):                                   # Il voyage avec le héros : Equipe.poser_sur le placera près de lui.
+		return true
+	var lieu := str(d.get("lieu", ""))                                 # Lieu de rendez-vous éventuel.
+	return lieu != "" and str(d.get("carte", "")) != CHEMIN            # Parti ailleurs (y compris autre carte).
+
+
 # Pose un compagnon dans la carte sur une case libre près de « case_voulue ».
 func _poser_compagnon(nom: String, dossier: String, case_voulue: Vector2i) -> Compagnon:
 	var c := Compagnon.new()                                           # Crée le compagnon.
@@ -122,6 +133,8 @@ func _poser_compagnon(nom: String, dossier: String, case_voulue: Vector2i) -> Co
 	c.dossier_apparence = dossier                                      # Dossier des planches LPC.
 	c.regard = Vector2i.DOWN                                           # Regarde vers le bas au départ.
 	var libre := Horaire.case_libre_pres_de(self, case_voulue, c)      # Cherche une case libre près de la place souhaitée.
+	c.carte_maison = CHEMIN                                            # Carte d'origine pour « Rentre » (essai).
+	c.case_maison = libre                                              # Case d'origine pour « Rentre » (essai).
 	c.position = Vector2(libre) * Personnage.TAILLE_CASE               # Place le compagnon sur la case trouvée.
 	add_child(c)                                                       # Ajoute le compagnon à la carte.
 	return c                                                           # Renvoie le compagnon créé.
@@ -195,19 +208,31 @@ func _reinitialiser_essai(monde: Monde) -> void:
 				Dialogues.vus.erase(cle)
 	for d in ["lysa_route", "lysa_garde", "lysa_arc", "sept_route", "jin_route"]:
 		Dialogues.drapeaux.erase(d)
-	for entree in [[lysa, CASE_LYSA, true], [sept, CASE_SEPT, true], [jin, CASE_JIN, false]]:
-		var c := entree[0] as Compagnon                                # Le compagnon à réinitialiser.
-		var case_depart: Vector2i = entree[1]                          # Sa case de départ souhaitée.
-		var doit_suivre: bool = entree[2]                              # Vrai pour Lysa et Sept, faux pour Jin.
-		if c == null:
-			continue
-		c.soigner(c.pv_max)                                            # Remet ses PV au maximum.
-		c._placer(Horaire.case_libre_pres_de(self, case_depart, c))    # Replace sur une case libre près de son départ.
+	for entree in [["Lysa", APPARENCE_LYSA, CASE_LYSA, true], ["Sept", APPARENCE_SEPT, CASE_SEPT, true], ["Jin", APPARENCE_JIN, CASE_JIN, false]]:
+		var nom: String = entree[0]                                    # Nom du compagnon.
+		var dossier: String = entree[1]                                # Dossier d'apparence.
+		var case_depart: Vector2i = entree[2]                          # Sa case de départ souhaitée.
+		var doit_suivre: bool = entree[3]                              # Vrai pour Lysa et Sept, faux pour Jin.
+		Equipe.etats.erase(nom)                                        # Efface lieu, voyage et ancien état avant de replacer.
+		var c := get_node_or_null(nom) as Compagnon                    # Cherche le compagnon s'il est déjà sur la carte.
+		if c == null:                                                  # Parti ailleurs : on le recrée au départ.
+			c = _poser_compagnon(nom, dossier, case_depart)
+		else:
+			c.soigner(c.pv_max)                                        # Remet ses PV au maximum.
+			c._placer(Horaire.case_libre_pres_de(self, case_depart, c))   # Replace sur une case libre près de son départ.
+		if nom == "Lysa":                                              # Met à jour les références du bac à sable.
+			lysa = c
+		elif nom == "Sept":
+			sept = c
+		else:
+			jin = c
 		c._regarder(Vector2i.DOWN)                                     # Remet le regard vers le bas.
 		if doit_suivre:
 			c.suivre()                                                 # Lysa et Sept suivent au départ.
 		else:
 			c.attendre()                                               # Jin attend au départ.
+	if cadre_compagnon:                                                # Met à jour la liste du cadre parchemin.
+		cadre_compagnon.mettre_a_jour_liste([lysa, sept, jin], lysa)
 	_message_heros(monde, "Compagnons réinitialisés")
 
 
@@ -280,6 +305,8 @@ class CadreCompagnon:
 		titre = _creer_label("Compagnons")
 		col.add_child(titre)
 		for c in compagnons:                                           # Une ligne d'état par compagnon.
+			if c == null:
+				continue
 			var l := _creer_label("%s : suit" % c.nom_compagnon)
 			lignes_etat[c] = l
 			col.add_child(l)
@@ -288,6 +315,27 @@ class CadreCompagnon:
 		lien = _creer_label("Lien : Inconnu")
 		col.add_child(lien)
 		Reglages.taille_texte_changee.connect(_appliquer_taille)
+		_appliquer_taille()
+		_maj()
+
+	# Met à jour la liste des compagnons affichés (ex : après R qui ramène un compagnon parti).
+	func mettre_a_jour_liste(liste: Array[Compagnon], cible_lien: Compagnon = null) -> void:
+		compagnons = liste
+		avec_lien = cible_lien
+		for l: Label in lignes_etat.values():                          # Retire les anciennes lignes d'état.
+			l.queue_free()
+		lignes_etat.clear()
+		etat = null
+		var col := lien.get_parent()
+		for c in compagnons:                                           # Recrée une ligne par compagnon présent.
+			if c == null:
+				continue
+			var l := _creer_label("%s : suit" % c.nom_compagnon)
+			lignes_etat[c] = l
+			col.add_child(l)
+			col.move_child(l, col.get_child_count() - 2)               # Juste avant la ligne de lien.
+			if c == avec_lien or etat == null:
+				etat = l
 		_appliquer_taille()
 		_maj()
 

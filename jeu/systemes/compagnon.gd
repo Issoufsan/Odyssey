@@ -28,11 +28,11 @@ const VITESSE_PRESSEE := VITESSE_SUIVI * 1.35  # Le pas pressé, entre les deux.
 const PV_DEPART := 60                          # Points de vie de départ du compagnon (3 cœurs = 60 PV).
 const SUIVEURS_MAX := 2                        # Nombre maximal de compagnons qui suivent en même temps.
 
-# Les petites phrases de chacun : en attente, lien faible, accueil, « Suis-moi », « Attends ici ».
+# Les petites phrases de chacun : en attente, lien faible, accueil, « Suis-moi », « Attends ici », « Attends-moi à… », « Rentre ».
 const PHRASES := {
-	"Lysa": ["Je garde la position. On repart quand tu veux.", "Quoi encore ? Fais vite.", "Tu as besoin de quelque chose ?", "Bien. Passe devant, je te couvre.", "Entendu. Je garde la position ici."],
-	"Sept": ["Je t'attends ici, comme promis.", "Oui... ?", "Tu veux me montrer quelque chose ?", "Je viens avec toi !", "D'accord. Je ne bouge pas."],
-	"Jin": ["Enfin ! Je prends racine, moi.", "Quoi ?", "Un souci ? Je règle ça.", "Ah, quand même ! On y va.", "Ça va, j'attends. Mais pas trois heures."],
+	"Lysa": ["Je garde la position. On repart quand tu veux.", "Quoi encore ? Fais vite.", "Tu as besoin de quelque chose ?", "Bien. Passe devant, je te couvre.", "Entendu. Je garde la position ici.", "Compris. On se retrouve là-bas.", "Je rentre. Tu sais où me trouver."],
+	"Sept": ["Je t'attends ici, comme promis.", "Oui... ?", "Tu veux me montrer quelque chose ?", "Je viens avec toi !", "D'accord. Je ne bouge pas.", "D'accord, on se retrouve là-bas !", "Je rentre alors. Tu sais où me trouver !"],
+	"Jin": ["Enfin ! Je prends racine, moi.", "Quoi ?", "Un souci ? Je règle ça.", "Ah, quand même ! On y va.", "Ça va, j'attends. Mais pas trois heures.", "C'est noté. On se retrouve là-bas.", "Enfin du repos ! Je rentre. Tu sais où me trouver."],
 }
 
 # Objets du catalogue que Lysa apprécie (♥, +1 affinité) et sa réplique de remerciement.
@@ -73,6 +73,8 @@ const OBJETS_EXCLUS := ["pieces", "gourde", "tunique", "carnet_arpenteur", "insi
 @export var pv_max := PV_DEPART                # Points de vie maximum du compagnon hors combat.
 
 var pv := PV_DEPART                            # Points de vie actuels du compagnon sur la carte.
+var carte_maison := ""                         # Carte d'origine où il rentre avec « Rentre » (pour l'essai, remplie par le bac à sable).
+var case_maison := Vector2i.ZERO               # Case d'origine où il rentre avec « Rentre » (pour l'essai, remplie par le bac à sable).
 var barre_vie: BarreVieCarte = null            # Petite barre de vie au-dessus de la tête (visible seulement si blessé).
 var en_attente := false                        # Vrai quand le compagnon garde sa position (« Attends ici »).
 var assis := false                             # Vrai quand il est assis (le héros ne bouge plus depuis un moment).
@@ -145,10 +147,16 @@ func _retrouver_etat() -> void:
 	var d: Dictionary = Equipe.etats.get(nom_compagnon, {})
 	if d.is_empty():                           # Première rencontre : rien à reprendre.
 		return
-	pv = int(d["pv"])                          # Sa vie d'avant.
-	en_attente = d["attend"] and zone != null and d["carte"] == zone.scene_file_path   # (Sur une autre carte, il suit.)
+	pv = int(d.get("pv", pv_max))              # Sa vie d'avant (valeur par défaut si vieille sauvegarde).
+	if carte_maison == "" and d.has("carte_maison"):   # Restaure la carte maison mémorisée s'il vient d'être recréé.
+		carte_maison = str(d.get("carte_maison", ""))
+		var cm: Array = d.get("case_maison", [0, 0])
+		case_maison = Vector2i(int(cm[0]), int(cm[1]))
+	var meme_carte := zone != null and str(d.get("carte", "")) == zone.scene_file_path
+	en_attente = bool(d.get("attend", false)) and meme_carte   # (Sur une autre carte, il suit.)
 	if en_attente:                             # Il attendait ici : il est toujours à la même place.
-		position = Vector2(Horaire.case_libre_pres_de(zone, Vector2i(int(d["case"][0]), int(d["case"][1])), self)) * TAILLE_CASE
+		var coords: Array = d.get("case", [0, 0])
+		position = Vector2(Horaire.case_libre_pres_de(zone, Vector2i(int(coords[0]), int(coords[1])), self)) * TAILLE_CASE
 
 
 # Met le compagnon en attente sur place.
@@ -159,14 +167,21 @@ func attendre() -> void:
 	_dernier_but = Vector2i(-999, -999)        # Oublie l'ancienne case visée.
 	chemin.clear()                             # Oublie le chemin en cours.
 	Equipe.retenir(self)                       # Il attendra encore après un changement de carte.
+	Equipe.etats[nom_compagnon]["voyage"] = false   # N'est plus en voyage avec le héros.
+	var ici := zone.scene_file_path if zone else ""   # La carte où il attend.
+	Equipe.etats[nom_compagnon]["lieu"] = "" if ici in ["", carte_maison] else "ici"   # Loin de chez lui : « ici » le fait retrouver au retour (poser_sur).
 
 
 # Demande au compagnon de reprendre le suivi du héros.
 func suivre() -> void:
+	var etait_rendez_vous := str(Equipe.etats.get(nom_compagnon, {}).get("lieu", "")) != ""   # Vrai s'il attendait à un rendez-vous.
 	en_attente = false                         # Quitte le mode attente.
 	_a_cote = false                            # Il reviendra à côté du héros.
 	_temps_bloque = 0.0                        # Réinitialise le compteur de blocage.
 	Equipe.retenir(self)                       # Il n'attend plus nulle part.
+	if etait_rendez_vous:                      # Retrouvé à un rendez-vous : il suit désormais de carte en carte.
+		Equipe.etats[nom_compagnon]["voyage"] = zone == null or zone.scene_file_path != carte_maison   # (Chez lui, à l'essai, il reste au bac à sable.)
+		Equipe.etats[nom_compagnon]["lieu"] = ""
 
 
 # Vrai s'il reste une place pour suivre (compte les autres compagnons actifs sur la même carte).
@@ -222,7 +237,7 @@ func parler(heros: Personnage) -> void:
 		return                                 #   on s'arrête là.
 	var libelle_suivi := "Suis-moi" if en_attente else "Attends ici"   # Choix de suivi selon l'état.
 	var accroche := _phrase_accueil()          # Petite phrase d'accueil selon son état et son lien.
-	var choix := ["Parler", "Donner un objet", libelle_suivi, "Au revoir"] if nom_compagnon == "Lysa" else ["Parler", libelle_suivi, "Au revoir"]   # Don réservé à Lysa.
+	var choix := ["Parler", "Donner un objet", libelle_suivi, "Attends-moi à…", "Rentre", "Au revoir"] if nom_compagnon == "Lysa" else ["Parler", libelle_suivi, "Attends-moi à…", "Rentre", "Au revoir"]   # Don réservé à Lysa.
 	monde.dialogue.ouvrir([accroche], nom_compagnon, choix)
 	var sur_choix := _sur_choix_menu.bind(monde, heros, choix)   # Garde la référence exacte pour pouvoir la déconnecter si besoin.
 	monde.dialogue.choisi.connect(sur_choix, CONNECT_ONE_SHOT)   # Traite la réponse choisie dans le menu.
@@ -638,8 +653,45 @@ func _sur_choix_menu(index: int, monde: Monde, heros: Personnage, choix: Array =
 		else:
 			attendre()                         #   Reste sur place.
 			monde.dialogue.ouvrir([_phrase(4)], nom_compagnon)
+	elif option == "Attends-moi à…":           # « Attends-moi à… » : ouvre la carte du monde pour choisir un lieu découvert.
+		super.parler(heros)
+		FenetreCarte.choisir_attente(monde, nom_compagnon, _sur_lieu_choisi.bind(monde, heros))
+	elif option == "Rentre":                   # « Rentre » : retourne chez lui puis s'efface de la carte.
+		super.parler(heros)
+		Equipe.renvoyer(self)
+		monde.dialogue.fini.connect(_partir_en_fondu, CONNECT_ONE_SHOT)
+		monde.dialogue.ouvrir([_phrase(6)], nom_compagnon)
 	else:                                      # « Au revoir » ou tout choix non traité :
 		fin_de_discussion()                    #   libère le compagnon pour qu'il reprenne son suivi.
+
+
+# Traite le lieu choisi sur la carte pour « Attends-moi à… » ("" = annulé).
+func _sur_lieu_choisi(lieu: String, monde: Monde, heros: Personnage) -> void:
+	if lieu == "":                             # Annulé (Échap) : termine la discussion.
+		fin_de_discussion()
+		return
+	super.parler(heros)                        # Garde le compagnon en discussion pendant sa réponse.
+	var scene_lieu := str(Decouvertes.LIEUX.get(lieu, {}).get("scene", ""))   # Scène du lieu choisi.
+	if zone != null and scene_lieu == zone.scene_file_path:   # Déjà sur cette carte : il attend ici sans disparaître.
+		attendre()
+		monde.dialogue.fini.connect(fin_de_discussion, CONNECT_ONE_SHOT)
+		monde.dialogue.ouvrir([_phrase(4)], nom_compagnon)
+		return
+	Equipe.envoyer(self, lieu)                 # Mémorise le rendez-vous sur l'autre carte.
+	monde.dialogue.fini.connect(_partir_en_fondu, CONNECT_ONE_SHOT)
+	monde.dialogue.ouvrir([_phrase(5)], nom_compagnon)
+
+
+# Fait disparaître le compagnon en fondu (0,5 s) puis le retire de la carte après un envoi.
+func _partir_en_fondu() -> void:
+	en_attente = true                          # Coupe le suivi pendant le fondu.
+	fin_de_discussion()                        # Libère l'état de discussion.
+	if zone:                                   # Libère les cases occupées sur la carte.
+		zone.liberer(case, self)
+		zone.liberer(case_visee, self)
+	var t := create_tween()                    # Anime la disparition progressive.
+	t.tween_property(self, "modulate:a", 0.0, 0.5)
+	t.tween_callback(queue_free)
 
 
 # Ouvre le SAC en mode « donner », même vide : jamais un message à la place (#46) (rapport du 08/12 : on voit l'image et la fiche de chaque objet, pas une liste de mots).

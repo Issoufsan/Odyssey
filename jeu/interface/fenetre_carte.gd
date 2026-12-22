@@ -26,6 +26,17 @@ var _label_quetes: Label           # Nombre de quêtes terminées dans la plaque
 var _label_ici: Label              # Mention « Tu es ici » dans la plaque.
 var _label_note: Label             # Texte discret en bas à droite.
 var _label_touches: Label          # Rappel des touches tout en bas.
+var _mode_attente := false         # Vrai si la carte sert à choisir où un compagnon attend.
+var _nom_compagnon := ""           # Prénom du compagnon à envoyer attendre.
+var _retour: Callable              # Fonction appelée après la fermeture avec le lieu choisi (ou "").
+var _resultat_attente := ""        # Identifiant du lieu validé ("" si annulé).
+var _retour_appele := false        # Évite d'appeler le retour plus d'une fois.
+var _label_titre: Label            # Titre affiché en haut en mode attente.
+var _cadre_confirm: PanelContainer # Petit cadre de confirmation en bas à droite.
+var _label_confirm: Label          # Question du cadre de confirmation.
+var _btn_confirmer: Button         # Bouton « On se retrouve là-bas ».
+var _btn_annuler: Button           # Bouton « Annuler ».
+var _confirm_index := 0            # Bouton choisi dans le cadre (0 = confirmer, 1 = annuler).
 
 
 # Ouvre la carte (une seule à la fois).
@@ -39,13 +50,27 @@ static func ouvrir(parent: Node) -> FenetreCarte:
 	return f                                                             # Renvoie la fenêtre ouverte.
 
 
+# Ouvre la carte pour choisir où un compagnon attend (retour appelé une fois après fermeture).
+static func choisir_attente(parent: Node, nom_compagnon: String, retour: Callable) -> FenetreCarte:
+	for deja in parent.get_tree().get_nodes_in_group("fenetre_carte"):   # Ferme une carte déjà ouverte si besoin.
+		deja.fermer()                                                    # Évite deux cartes superposées.
+	var f := FenetreCarte.new()                                          # Crée la nouvelle fenêtre.
+	f._mode_attente = true                                               # Active le mode choix d'attente.
+	f._nom_compagnon = nom_compagnon                                     # Mémorise le nom du compagnon.
+	f._retour = retour                                                   # Mémorise le rappel de sortie.
+	parent.add_child(f)                                                  # L'ajoute au parent.
+	Sons.jouer_effet("livre_ouvrir")                                     # Joue le son d'ouverture.
+	return f                                                             # Renvoie la fenêtre ouverte.
+
+
 func _ready() -> void:
 	add_to_group("fenetre_carte")                                        # Permet de retrouver la fenêtre ouverte.
 	layer = 110                                                          # Au-dessus de tout (comme le sac et le journal).
 	process_mode = Node.PROCESS_MODE_ALWAYS                              # Elle marche pendant la pause.
 	_pause_avant = get_tree().paused                                     # Retient si le jeu était déjà en pause.
 	get_tree().paused = true                                             # Met le jeu en pause.
-	GrandMenu.ajouter_bande.call_deferred(self, GrandMenu.CARTE)         # La bande d'onglets, en haut.
+	if not _mode_attente:                                                # Pas de bande d'onglets en mode attente.
+		GrandMenu.ajouter_bande.call_deferred(self, GrandMenu.CARTE)     # La bande d'onglets, en haut.
 	var fond := ColorRect.new()                                          # Un voile sombre derrière.
 	fond.color = StyleMenu.VOILE                                         # Couleur commune du voile.
 	fond.set_anchors_preset(Control.PRESET_FULL_RECT)                    # Couvre tout l'écran.
@@ -56,7 +81,19 @@ func _ready() -> void:
 	dessin = Control.new()                                               # Zone de dessin du parchemin.
 	dessin.clip_contents = true                                          # Coupe tout ce qui dépasserait du cadre.
 	dessin.draw.connect(_dessiner_parchemin)                             # Relie la fonction de dessin.
-	cadre.add_child(dessin)                                              # Place le parchemin dans le cadre.
+	if _mode_attente:                                                    # En mode attente : un titre au-dessus du parchemin.
+		var colonne := VBoxContainer.new()                               # Empile le titre et le parchemin.
+		colonne.add_theme_constant_override("separation", 6)           # Espace entre le titre et le parchemin.
+		cadre.add_child(colonne)                                         # Ajoute la colonne dans le cadre.
+		_label_titre = StyleMenu.texte("Choisis où %s t'attend" % _nom_compagnon, 9, StyleMenu.OR)   # Titre doré en haut.
+		_label_titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER  # Centre le titre.
+		_label_titre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # Passe à la ligne si très grand texte.
+		colonne.add_child(_label_titre)                                  # Ajoute le titre en haut.
+		dessin.size_flags_vertical = Control.SIZE_EXPAND_FILL            # Le parchemin prend tout le reste de la hauteur.
+		dessin.size_flags_horizontal = Control.SIZE_EXPAND_FILL          # Le parchemin prend toute la largeur.
+		colonne.add_child(dessin)                                        # Ajoute le parchemin sous le titre.
+	else:
+		cadre.add_child(dessin)                                          # Mode normal : le parchemin remplit le cadre.
 	_construire_interfaces()                                             # Crée la plaque, la note et les touches.
 	_initialiser_choix()                                                 # Choisit le lieu de départ.
 	_actualiser_plaque()                                                 # Met à jour le texte de la plaque.
@@ -82,14 +119,48 @@ func _construire_interfaces() -> void:
 	infos.add_child(_label_quetes)                                       # Ajoute le compteur de quêtes.
 	_label_ici = StyleMenu.texte("Tu es ici", 7, StyleMenu.VERT)         # Repère du lieu actuel.
 	infos.add_child(_label_ici)                                          # Ajoute la mention « Tu es ici ».
-	_label_touches = StyleMenu.texte("← → : choisir  ·  M ou Tab : fermer", 7, StyleMenu.TEXTE_PALE)   # Aide des touches, dans la plaque (lisible partout).
+	var texte_touches := "← → : choisir  ·  E : valider  ·  Échap : annuler" if _mode_attente else "← → : choisir  ·  M ou Tab : fermer"   # Aide adaptée au mode.
+	_label_touches = StyleMenu.texte(texte_touches, 7, StyleMenu.TEXTE_PALE)   # Aide des touches, dans la plaque (lisible partout).
 	_label_touches.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER    # Centrée en bas.
 	boite.add_child(_label_touches)                                      # Sous les infos du lieu.
 	_label_note = StyleMenu.texte("Le reste se dessinera quand tu y iras.", 7, Color(ENCRE, 0.7))   # Note discrète.
 	_label_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT        # Alignée à droite.
 	_label_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART           # Passe à la ligne si très grand texte.
+	_label_note.visible = not _mode_attente                              # Cachée en mode attente (remplacée par la confirmation).
 	dessin.add_child(_label_note)                                        # Ajoute la note en bas à droite.
+	if _mode_attente:                                                    # Crée le petit cadre de confirmation.
+		_construire_confirmation()                                       # Construit le cadre caché au départ.
 	_figer_taille_plaque()                                               # Fixe la taille pour qu'elle ne bouge jamais.
+
+
+# Crée le petit cadre de confirmation en bas à droite (mode attente).
+func _construire_confirmation() -> void:
+	_cadre_confirm = PanelContainer.new()                                # Petit cadre de confirmation.
+	_cadre_confirm.add_theme_stylebox_override("panel", StyleMenu.fenetre(8.0))   # Style commun de fenêtre.
+	_cadre_confirm.visible = false                                       # Caché tant qu'aucun lieu n'est validé.
+	dessin.add_child(_cadre_confirm)                                     # Posé en bas à droite du parchemin.
+	var boite := VBoxContainer.new()                                     # Empile la question et les deux boutons.
+	boite.add_theme_constant_override("separation", 6)                   # Espace entre question et boutons.
+	_cadre_confirm.add_child(boite)                                      # Ajoute la boîte dans le cadre.
+	_label_confirm = StyleMenu.texte("", 8, StyleMenu.OR)                # Question dorée « Envoyer X à Y ? ».
+	_label_confirm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART        # Passe à la ligne si très grand texte.
+	boite.add_child(_label_confirm)                                      # Ajoute la question.
+	var ligne := HBoxContainer.new()                                     # Deux boutons côte à côte.
+	ligne.add_theme_constant_override("separation", 6)                   # Espace entre les boutons.
+	boite.add_child(ligne)                                               # Ajoute la ligne de boutons.
+	_btn_confirmer = Button.new()                                        # Bouton de validation.
+	_btn_confirmer.text = "On se retrouve là-bas"                        # Texte demandé par la maquette.
+	_btn_confirmer.focus_mode = Control.FOCUS_NONE                       # Clavier géré par la fenêtre.
+	_btn_confirmer.add_theme_font_size_override("font_size", Reglages.police(7))   # Suit le réglage de taille.
+	_btn_confirmer.pressed.connect(_valider_attente)                     # Valide au clic.
+	ligne.add_child(_btn_confirmer)                                      # Ajoute le bouton confirmer.
+	_btn_annuler = Button.new()                                          # Bouton d'annulation.
+	_btn_annuler.text = "Annuler"                                        # Texte d'annulation.
+	_btn_annuler.focus_mode = Control.FOCUS_NONE                         # Clavier géré par la fenêtre.
+	_btn_annuler.add_theme_font_size_override("font_size", Reglages.police(7))   # Suit le réglage de taille.
+	_btn_annuler.pressed.connect(_fermer_confirmation)                   # Retourne à la carte au clic.
+	ligne.add_child(_btn_annuler)                                        # Ajoute le bouton annuler.
+	_actualiser_boutons_confirm()                                        # Habille les deux boutons.
 
 
 # Calcule une taille fixe pour la plaque afin que rien ne bouge au changement de lieu.
@@ -103,7 +174,8 @@ func _figer_taille_plaque() -> void:
 		var w := police_nom.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, t_nom).x   # Largeur du nom.
 		larg_max = maxf(larg_max, w)                                     # Garde le maximum.
 	var larg_info := police_nom.get_string_size("Quêtes : 99 / 99  Tu es ici", HORIZONTAL_ALIGNMENT_LEFT, -1, t_info).x   # Largeur max des infos.
-	plaque.custom_minimum_size.x = ceilf(maxf(larg_max, larg_info) + 18.0)   # Largeur fixe avec marges.
+	var larg_touches := police_nom.get_string_size(_label_touches.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t_info).x   # Largeur de l'aide.
+	plaque.custom_minimum_size.x = ceilf(maxf(maxf(larg_max, larg_info), larg_touches) + 18.0)   # Largeur fixe avec marges.
 
 
 func _process(delta: float) -> void:
@@ -129,6 +201,13 @@ func _placer_interfaces() -> void:
 	_label_note.size.x = larg_note                                       # Applique la largeur.
 	_label_note.reset_size()                                             # Recalcule la hauteur après retour à la ligne.
 	_label_note.position = Vector2(floorf(taille.x - _label_note.size.x - 6.0), floorf(taille.y - _label_note.size.y - 10.0))   # En bas à droite.
+	if _cadre_confirm != null and _cadre_confirm.visible:                # Positionne le petit cadre de confirmation.
+		var larg_max := maxf(120.0, taille.x - 16.0)                     # Ne dépasse jamais la largeur du parchemin.
+		_label_confirm.custom_minimum_size.x = minf(220.0, larg_max - 20.0)   # Retour à la ligne si très grand texte.
+		_cadre_confirm.reset_size()                                      # Recalcule la taille après retour à la ligne.
+		var x_c := maxf(8.0, taille.x - _cadre_confirm.size.x - 8.0)     # Collé à droite avec marge.
+		var y_c := maxf(8.0, taille.y - _cadre_confirm.size.y - 8.0)     # Collé en bas avec marge.
+		_cadre_confirm.position = Vector2(floorf(x_c), floorf(y_c))      # Applique la position arrondie.
 
 
 # Ferme la carte : le jeu reprend.
@@ -141,10 +220,18 @@ func fermer() -> void:
 	ferme.emit()                                                         # Prévient les écouteurs.
 	get_parent().remove_child(self)                                      # Elle quitte l'écran tout de suite...
 	queue_free()                                                         # ... et sera détruite.
+	if _mode_attente and not _retour_appele and _retour.is_valid():      # En mode attente : prévient une seule fois après fermeture.
+		_retour_appele = true                                            # Empêche tout second appel.
+		_retour.call(_resultat_attente)                                  # Envoie le lieu choisi ou "" si annulé.
 
 
 func _input(event: InputEvent) -> void:
-	if not is_inside_tree() or GrandMenu.touche(self, event, GrandMenu.CARTE):   # Tab : fermer ; I, C, J : les autres onglets.
+	if not is_inside_tree():                                             # Fenêtre hors de l'arbre.
+		return
+	if _mode_attente:                                                    # Entrées du mode « choisir où un compagnon attend ».
+		_gerer_entree_attente(event)                                     # Traite clavier et souris pour ce mode.
+		return
+	if GrandMenu.touche(self, event, GrandMenu.CARTE):                   # Tab : fermer ; I, C, J : les autres onglets.
 		return
 	if event.is_action_pressed("carte") or event.is_action_pressed("annuler") or event.is_action_pressed("menu"):   # M ou Échap : fermer.
 		get_viewport().set_input_as_handled()                            # Consomme l'événement.
@@ -156,6 +243,102 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("droite") or event.is_action_pressed("bas") or event.is_action_pressed("ui_right") or event.is_action_pressed("ui_down"):   # Suivant.
 		get_viewport().set_input_as_handled()                            # Consomme l'événement.
 		choisir_lieu(1)                                                  # Passe au lieu connu suivant.
+
+
+# Gère clavier et souris en mode choix d'attente (pas d'onglets GrandMenu).
+func _gerer_entree_attente(event: InputEvent) -> void:
+	if _cadre_confirm != null and _cadre_confirm.visible:                # Le petit cadre de confirmation est ouvert :
+		if event.is_action_pressed("annuler") or event.is_action_pressed("menu"):   # Échap dans le cadre : retour à la carte.
+			get_viewport().set_input_as_handled()                        # Consomme l'événement.
+			_fermer_confirmation()                                       # Ferme seulement le petit cadre.
+		elif event.is_action_pressed("gauche") or event.is_action_pressed("droite") or event.is_action_pressed("haut") or event.is_action_pressed("bas") or event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right") or event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):   # Bascule entre les 2 boutons.
+			get_viewport().set_input_as_handled()                        # Consomme l'événement.
+			_confirm_index = 1 - _confirm_index                          # Change de bouton.
+			Sons.jouer_effet("menu_deplacer")                            # Petit bruit de curseur.
+			_actualiser_boutons_confirm()                                # Met à jour le style des boutons.
+		elif event.is_action_pressed("interagir") and not event is InputEventMouseButton:   # E ou Entrée : agit sur le bouton choisi.
+			get_viewport().set_input_as_handled()                        # Consomme l'événement.
+			if _confirm_index == 0:                                      # « On se retrouve là-bas ».
+				_valider_attente()                                       # Valide et ferme la carte.
+			else:                                                        # « Annuler ».
+				_fermer_confirmation()                                   # Retour à la carte.
+		return                                                           # Bloque les clics sur la carte derrière le cadre.
+	if event.is_action_pressed("annuler") or event.is_action_pressed("menu"):   # Échap sur la carte : tout annuler.
+		get_viewport().set_input_as_handled()                            # Consomme l'événement.
+		_resultat_attente = ""                                           # Renverra "".
+		fermer()                                                         # Ferme la carte.
+		return
+	if event.is_action_pressed("gauche") or event.is_action_pressed("haut") or event.is_action_pressed("ui_left") or event.is_action_pressed("ui_up"):   # Précédent.
+		get_viewport().set_input_as_handled()                            # Consomme l'événement.
+		choisir_lieu(-1)                                                 # Passe au lieu connu précédent.
+	elif event.is_action_pressed("droite") or event.is_action_pressed("bas") or event.is_action_pressed("ui_right") or event.is_action_pressed("ui_down"):   # Suivant.
+		get_viewport().set_input_as_handled()                            # Consomme l'événement.
+		choisir_lieu(1)                                                  # Passe au lieu connu suivant.
+	elif event.is_action_pressed("interagir") and not event is InputEventMouseButton:   # E ou Entrée : ouvre la confirmation.
+		get_viewport().set_input_as_handled()                            # Consomme l'événement.
+		_ouvrir_confirmation()                                           # Ouvre le petit cadre en bas à droite.
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:   # Clic souris sur un lieu connu.
+		var zone := dessin.get_global_rect()                             # Rectangle du parchemin à l'écran.
+		if zone.has_point(event.position):                               # Clic dans le parchemin.
+			var local: Vector2 = event.position - zone.position          # Coordonnées dans le parchemin.
+			for id in lieux_dessines():                                  # Seuls les lieux découverts sont cliquables.
+				if _rect_lieu(id, dessin.size).has_point(local):         # Si le clic touche ce lieu...
+					get_viewport().set_input_as_handled()                # Consomme le clic.
+					lieu_choisi = id                                     # Sélectionne ce lieu.
+					_actualiser_plaque()                                 # Met à jour la plaque.
+					dessin.queue_redraw()                                # Redessine la sélection.
+					_ouvrir_confirmation()                               # Ouvre le cadre de confirmation.
+					return
+
+
+# Renvoie le rectangle cliquable d'un lieu découvert sur le parchemin.
+func _rect_lieu(id: String, taille: Vector2) -> Rect2:
+	var pos := _position_lieu(id, taille)                                # Centre du lieu sur le parchemin.
+	var nom := str(Decouvertes.LIEUX[id]["nom"])                         # Nom affiché à droite du lieu.
+	var w := ThemeDB.fallback_font.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, Reglages.police(8)).x   # Largeur du nom.
+	var gauche := pos.x - 22.0                                           # Marge gauche autour de l'icône.
+	var haut := pos.y - 20.0                                             # Marge haute autour de l'icône.
+	var droite := maxf(pos.x + 22.0, pos.x + 24.0 + w + 6.0)             # Couvre l'icône et le nom.
+	var bas := pos.y + 20.0                                              # Marge basse autour de l'icône.
+	return Rect2(gauche, haut, droite - gauche, bas - haut)              # Rectangle cliquable.
+
+
+# Ouvre le petit cadre de confirmation pour le lieu actuellement choisi.
+func _ouvrir_confirmation() -> void:
+	if not Decouvertes.est_connu(lieu_choisi):                           # Sécurité : jamais sur un lieu inconnu.
+		return
+	var nom_lieu := str(Decouvertes.LIEUX[lieu_choisi]["nom"])           # Nom lisible du lieu.
+	_label_confirm.text = "Envoyer %s à %s ?" % [_nom_compagnon, nom_lieu]   # Met à jour la question.
+	_confirm_index = 0                                                   # « On se retrouve là-bas » choisi au départ.
+	_actualiser_boutons_confirm()                                        # Met à jour les styles des boutons.
+	_cadre_confirm.visible = true                                        # Affiche le cadre.
+	plaque.visible = false                                               # La plaque se cache : le cadre passerait dessus.
+	_placer_interfaces()                                                 # Place tout de suite le cadre en bas à droite.
+	Sons.jouer_effet("menu_deplacer")                                    # Petit bruit d'ouverture.
+
+
+# Referme le petit cadre de confirmation pour revenir à la carte.
+func _fermer_confirmation() -> void:
+	if _cadre_confirm == null:                                           # Sécurité.
+		return
+	_cadre_confirm.visible = false                                       # Cache le petit cadre.
+	plaque.visible = true                                                # La plaque revient.
+	Sons.jouer_effet("menu_deplacer")                                    # Petit bruit de retour.
+
+
+# Valide le lieu choisi et ferme la carte.
+func _valider_attente() -> void:
+	if not Decouvertes.est_connu(lieu_choisi):                           # Sécurité : jamais un lieu inconnu.
+		return
+	_resultat_attente = lieu_choisi                                      # Mémorise l'identifiant validé.
+	Sons.jouer_effet("menu_valider")                                     # Son de validation.
+	fermer()                                                             # Ferme la carte (appellera retour).
+
+
+# Met à jour l'aspect visuel des deux boutons de confirmation.
+func _actualiser_boutons_confirm() -> void:
+	StyleMenu.habiller_bouton(_btn_confirmer, 4.0, _confirm_index == 0)  # Bouton confirmer doré si choisi.
+	StyleMenu.habiller_bouton(_btn_annuler, 4.0, _confirm_index == 1)    # Bouton annuler doré si choisi.
 
 
 # Renvoie la liste ordonnée des identifiants de lieux découverts (de haut en bas).
@@ -238,7 +421,25 @@ func _dessiner_parchemin() -> void:
 	_dessiner_routes(taille)                                             # Routes connues et pointillés inconnus.
 	for id in lieux_dessines():                                          # Uniquement les lieux découverts.
 		_dessiner_lieu(id, taille, rng)                                  # Dessin du lieu, nom et éventuel repère.
+	if _mode_attente:                                                    # En mode attente : montre aussi les lieux inconnus en gris.
+		for id in Decouvertes.LIEUX:                                     # Parcourt tous les lieux du monde.
+			if not Decouvertes.est_connu(id):                            # Garde uniquement ceux pas encore découverts.
+				_dessiner_lieu_inconnu(id, taille)                       # Dessine le repère gris avec « ? ? ? ».
 	_dessiner_rose_des_vents(Vector2(28.0, taille.y - 26.0))             # Rose des vents en bas à gauche.
+
+
+# Dessine un lieu pas encore découvert en gris avec « ? ? ? » (non choisissable).
+func _dessiner_lieu_inconnu(id: String, taille: Vector2) -> void:
+	var pos := _position_lieu(id, taille)                                # Position sur le parchemin.
+	dessin.draw_circle(pos, 7.0, StyleMenu.ETEINT)                       # Pastille grise.
+	dessin.draw_arc(pos, 7.0, 0.0, TAU, 16, StyleMenu.BORD, 1.5, true)   # Contour discret.
+	var police := ThemeDB.fallback_font                                  # Police du jeu.
+	var t := Reglages.police(8)                                          # Taille texte courant.
+	var w := police.get_string_size("? ? ?", HORIZONTAL_ALIGNMENT_LEFT, -1, t).x   # Largeur du texte « ? ? ? ».
+	var pos_txt := pos + Vector2(24.0, -6.0)                             # À droite par défaut.
+	if pos_txt.x + w > taille.x - 8.0:                                   # Si trop près du bord droit...
+		pos_txt = Vector2(pos.x - 14.0 - w, pos.y + 4.0)                 # ... le place à gauche du point pour ne pas déborder.
+	dessin.draw_string(police, pos_txt, "? ? ?", HORIZONTAL_ALIGNMENT_LEFT, -1, t, StyleMenu.ETEINT)   # Texte gris « ? ? ? ».
 
 
 # Dessine le dégradé crème du parchemin, quelques taches et un bord irrégulier sombre.

@@ -89,3 +89,99 @@ func test_touche_m_clavier_francais() -> void:
 	virgule.physical_keycode = KEY_M
 	virgule.pressed = true
 	verifier(not virgule.is_action_pressed("carte"), "La touche « , » ouvre la carte")   # ... elle ne doit rien ouvrir.
+
+
+# Simule un clic gauche de souris à une position de l'écran.
+func _clic(pos: Vector2) -> void:
+	var appui := InputEventMouseButton.new()                             # Crée l'événement souris.
+	appui.button_index = MOUSE_BUTTON_LEFT                               # Bouton gauche.
+	appui.pressed = true                                                 # Enfoncé.
+	appui.position = pos                                                 # Position sur l'écran.
+	appui.global_position = pos                                          # Position globale.
+	lanceur.get_viewport().push_input(appui)                             # Envoie au jeu.
+
+
+# Mode attente : choix validé -> retour("valcreux") appelé une fois après fermeture et pause rendue.
+func test_attente_validee_et_pause_rendue() -> void:
+	var avant := Decouvertes.vers_donnees()                              # Sauvegarde l'état des découvertes.
+	Decouvertes.reinitialiser()                                          # Seul Valcreux est connu.
+	arbre().paused = false                                               # Jeu non en pause avant ouverture.
+	var appels: Array[String] = []                                       # Enregistre les appels au retour.
+	var carte := FenetreCarte.choisir_attente(lanceur, "Lysa", func(id: String) -> void:
+		verifier(not arbre().paused, "La pause doit être rendue avant d'appeler retour")
+		verifier(lanceur.get_tree().get_nodes_in_group("fenetre_carte").is_empty(), "La carte doit être fermée avant d'appeler retour")
+		appels.append(id)                                                # Stocke le résultat.
+	)
+	await _images()                                                      # Laisse l'interface se placer.
+	verifier(arbre().paused, "Le jeu doit être en pause pendant le choix")
+	egal(carte.get_node_or_null("BandeOnglets"), null, "Pas de bande d'onglets en mode attente")
+	_touche(KEY_TAB)                                                     # Tab ne doit rien faire en mode attente.
+	await _images()
+	verifier(carte.is_inside_tree(), "Tab ne doit pas fermer la carte en mode attente")
+	_touche(KEY_E)                                                       # E ouvre le cadre de confirmation.
+	await _images()
+	verifier(carte._cadre_confirm.visible, "E doit ouvrir le petit cadre de confirmation")
+	_touche(KEY_ESCAPE)                                                  # Échap dans le cadre = retour à la carte.
+	await _images()
+	verifier(not carte._cadre_confirm.visible and carte.is_inside_tree(), "Échap dans le cadre doit revenir à la carte")
+	_touche(KEY_ENTER)                                                   # Entrée rouvre le cadre de confirmation.
+	await _images()
+	verifier(carte._cadre_confirm.visible, "Entrée doit ouvrir le petit cadre de confirmation")
+	_touche(KEY_E)                                                       # Valide « On se retrouve là-bas » (choisi au départ).
+	await _images()
+	egal(appels, ["valcreux"], "retour doit être appelé une seule fois avec valcreux")
+	verifier(not arbre().paused, "La pause doit rester rendue après validation")
+	Decouvertes.depuis_donnees(avant)                                    # Restaure les découvertes.
+	arbre().paused = false                                               # Rétablit la pause.
+
+
+# Mode attente : Échap sur la carte annule -> retour("") une fois, pause rendue, et lieu inconnu jamais choisi.
+func test_attente_annulee_et_lieu_inconnu_jamais_choisi() -> void:
+	var avant := Decouvertes.vers_donnees()                              # Sauvegarde l'état des découvertes.
+	Decouvertes.reinitialiser()                                          # Seul Valcreux est connu (champs, lisiere, vieille_route inconnus).
+	arbre().paused = false                                               # Jeu non en pause avant ouverture.
+	var appels: Array[String] = []                                       # Enregistre les appels au retour.
+	var carte := FenetreCarte.choisir_attente(lanceur, "Lysa", func(id: String) -> void:
+		appels.append(id)                                                # Stocke le résultat.
+	)
+	await _images()                                                      # Laisse l'interface se placer.
+	_touche(KEY_RIGHT)                                                   # Flèche droite ne doit jamais choisir un lieu inconnu.
+	await _images()
+	egal(carte.lieu_choisi, "valcreux", "Un lieu inconnu ne doit jamais être choisi au clavier")
+	var pos_inconnu := carte.dessin.get_global_rect().position + carte._position_lieu("vieille_route", carte.dessin.size)
+	_clic(pos_inconnu)                                                   # Clic sur un lieu inconnu : ne fait rien.
+	await _images()
+	egal(carte.lieu_choisi, "valcreux", "Un lieu inconnu ne doit jamais être choisi à la souris")
+	verifier(not carte._cadre_confirm.visible, "Cliquer un lieu inconnu ne doit pas ouvrir la confirmation")
+	_touche(KEY_ESCAPE)                                                  # Échap sur la carte = tout annuler.
+	await _images()
+	egal(appels, [""], "retour doit être appelé une seule fois avec \"\"")
+	verifier(not arbre().paused, "La pause doit être rendue après annulation")
+	Decouvertes.depuis_donnees(avant)                                    # Restaure les découvertes.
+	arbre().paused = false                                               # Rétablit la pause.
+
+
+# Mode attente en « tres_grand » : rien ne sort de l'écran et la carte normale garde ses onglets.
+func test_attente_tres_grand_et_carte_normale_onglets() -> void:
+	var taille_avant := Reglages.taille_texte                            # Sauvegarde la taille de texte.
+	var avant := Decouvertes.vers_donnees()                              # Sauvegarde les découvertes.
+	Reglages.changer_taille_texte("tres_grand")                          # Passe en très grand texte.
+	Decouvertes.reinitialiser()                                          # Remet à zéro.
+	Decouvertes.arriver("res://jeu/cartes/valcreux/champs.tscn")         # Découvre le nom le plus long.
+	var carte := FenetreCarte.choisir_attente(lanceur, "Lysa", func(_id: String) -> void: pass)
+	await _images(4)                                                     # Laisse tout se placer.
+	_touche(KEY_E)                                                       # Ouvre le petit cadre de confirmation.
+	await _images(3)                                                     # Laisse le cadre se placer.
+	var ecran := lanceur.get_viewport().get_visible_rect()               # Rectangle de l'écran (640 x 360).
+	verifier(ecran.encloses(carte.cadre.get_global_rect()), "Le cadre mode attente doit tenir dans l'écran")
+	verifier(ecran.encloses(carte.plaque.get_global_rect()), "La plaque mode attente doit tenir dans l'écran")
+	verifier(ecran.encloses(carte._cadre_confirm.get_global_rect()), "Le cadre de confirmation doit tenir dans l'écran")
+	carte.fermer()                                                       # Ferme la carte attente.
+	await _images()
+	var normale := FenetreCarte.ouvrir(lanceur)                          # Ouvre la carte normale.
+	await _images(3)                                                     # Laisse la bande d'onglets s'ajouter (deferred).
+	verifier(normale.get_node_or_null("BandeOnglets") != null, "La carte normale doit garder sa bande d'onglets")
+	normale.fermer()                                                     # Ferme la carte normale.
+	Decouvertes.depuis_donnees(avant)                                    # Restaure les découvertes.
+	Reglages.changer_taille_texte(taille_avant)                          # Restaure la taille de texte.
+	arbre().paused = false                                               # Rétablit la pause.

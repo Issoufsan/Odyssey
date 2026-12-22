@@ -150,6 +150,7 @@ func _installer(cible: Variant, case: Vector2i, regard: Vector2i) -> void:
 	_allumer_eclairages(Horloge.est_nuit())
 	_annoncer_lieu(zone.nom_de_la_zone)
 	Decouvertes.arriver(scene.resource_path)               # Un lieu de plus sur la carte du monde (touche M).
+	Equipe.poser_sur(zone)                                 # Pose les compagnons attendus ici ou en voyage avec le héros.
 	AideEssai.montrer(self, zone)                          # Dans un bac à sable : le nom du lieu et ses touches, toujours affichés.
 	zone_changee.emit(zone)
 

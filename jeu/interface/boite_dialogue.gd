@@ -26,6 +26,7 @@ const HAUTEUR_MAX := 0.9            # La boîte ne dépasse jamais 90 % de la ha
 const POLICE_MINI := 8              # La plus petite police permise pour une réplique trop longue.
 const MARGE_COTES := 12             # L'espace entre le bord doré et le texte, à gauche et à droite.
 const LONGUEUR_COURTE := 16         # Une réponse de plus de 16 lettres = une phrase : les réponses vont en liste.
+const ECART_LIGNE := 24             # Pixels entre deux réponses courtes, côte à côte.
 const ECART_LISTE := 1              # Pixels entre deux lignes de la liste.
 const ECART_PORTRAIT := 8           # Pixels entre le portrait et le texte.
 const TAILLE_PORTRAIT := 48         # La taille prévue du portrait (en pixels du jeu, en taille « petit »).
@@ -110,7 +111,7 @@ func _ready() -> void:
 	colonne.add_child(bas)
 	ligne_choix = HBoxContainer.new()                         # Les réponses courtes : des boutons (clavier ET souris).
 	ligne_choix.alignment = BoxContainer.ALIGNMENT_CENTER
-	ligne_choix.add_theme_constant_override("separation", 24)
+	ligne_choix.add_theme_constant_override("separation", ECART_LIGNE)
 	ligne_choix.visible = false
 	bas.add_child(ligne_choix)
 	liste_choix = VBoxContainer.new()                         # Les réponses en liste (des phrases), au même endroit.
@@ -150,9 +151,21 @@ func appliquer_taille() -> void:
 	_ajuster_hauteur()
 
 
-# Vrai si les réponses proposées sont des PHRASES (elles vont en liste, l'une sous l'autre).
+# Vrai si les réponses vont en LISTE (l'une sous l'autre) : des phrases, ou trop de réponses pour une seule ligne.
 func en_liste() -> bool:
-	return choix.any(func(c): return str(c).length() > LONGUEUR_COURTE)
+	return choix.any(func(c): return str(c).length() > LONGUEUR_COURTE) or _ligne_trop_large()
+
+
+# Vrai si les réponses côte à côte sortiraient de la boîte (ex : les 6 ordres d'un compagnon, 22/12).
+func _ligne_trop_large() -> bool:
+	if choix.size() < 2 or cadre.size.x <= 0.0:               # (Une seule réponse, ou boîte pas encore mesurée.)
+		return false
+	var police := ligne_choix.get_theme_font("font", "Button")   # La police des boutons.
+	var marges := ligne_choix.get_theme_stylebox("normal", "Button").get_minimum_size().x   # Les bords d'un bouton.
+	var total := ECART_LIGNE * (choix.size() - 1.0)           # Les espaces entre les boutons...
+	for c in choix:                                           # ... plus la largeur de chacun.
+		total += police.get_string_size(str(c), HORIZONTAL_ALIGNMENT_LEFT, -1, Reglages.police(12)).x + marges
+	return total > cadre.size.x - MARGE_COTES * 2
 
 
 # Le conteneur des réponses en ce moment : la liste (phrases) ou la ligne (réponses courtes).

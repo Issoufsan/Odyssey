@@ -8,7 +8,7 @@ extends RefCounted   # De simples données.
 const TAILLE := 3    # Le héros et 2 compagnons au plus.
 
 static var chef := ""   # Le chef ("" = le héros).
-static var etats := {}  # Ce qu'on retient de chaque compagnon : {"Lysa": {"pv", "attend", "carte", "case"}}.
+static var etats := {}  # Ce qu'on retient de chaque compagnon : {"Lysa": {"pv", "attend", "carte", "case", "lieu", "voyage"}}.
 
 
 # Début d'une partie : le héros est le chef.
@@ -20,8 +20,94 @@ static func reinitialiser() -> void:
 # Retient la vie d'un compagnon et s'il attend (et où) : il les retrouve en changeant de carte ou en rechargeant la partie.
 static func retenir(c: Compagnon) -> void:
 	var ici := c.case_visee if c.en_mouvement else c.case   # Sa case (celle où il arrive, s'il fait un pas).
-	etats[c.nom_compagnon] = {"pv": c.pv, "attend": c.en_attente,
-		"carte": c.zone.scene_file_path if c.zone else "", "case": [ici.x, ici.y]}
+	var ancien: Dictionary = etats.get(c.nom_compagnon, {})   # Garde les champs existants (lieu, voyage, maison).
+	var lieu_actuel := str(ancien.get("lieu", ""))           # Lieu de rendez-vous éventuel.
+	var voyage_actuel := bool(ancien.get("voyage", false))   # Vrai s'il suit le héros de carte en carte.
+	var carte_maison := c.carte_maison if c.carte_maison != "" else str(ancien.get("carte_maison", ""))   # Carte d'origine (essai).
+	var case_m: Array = [c.case_maison.x, c.case_maison.y] if c.carte_maison != "" else ancien.get("case_maison", [0, 0])   # Case d'origine (essai).
+	etats[c.nom_compagnon] = {
+		"pv": c.pv,
+		"attend": c.en_attente,
+		"carte": c.zone.scene_file_path if c.zone else "",
+		"case": [ici.x, ici.y],
+		"lieu": lieu_actuel,
+		"voyage": voyage_actuel,
+		"carte_maison": carte_maison,
+		"case_maison": case_m,
+	}
+
+
+# Envoie un compagnon attendre sur une autre carte (« Attends-moi à… »).
+static func envoyer(c: Compagnon, lieu: String) -> void:
+	if c == null or not Decouvertes.LIEUX.has(lieu):         # Lieu inconnu : rien à faire.
+		return
+	var info: Dictionary = Decouvertes.LIEUX[lieu]           # Données du lieu choisi.
+	var scene := str(info.get("scene", ""))                  # Chemin de sa carte.
+	if scene == "":                                          # Lieu sans carte jouable : on ignore.
+		return
+	var attente: Vector2i = info.get("attente", Vector2i.ZERO)   # Case d'attente prévue dans ce lieu.
+	retenir(c)                                               # Met à jour pv et infos de maison.
+	etats[c.nom_compagnon]["attend"] = true                  # Il attend sur place.
+	etats[c.nom_compagnon]["carte"] = scene                  # Carte de destination.
+	etats[c.nom_compagnon]["case"] = [attente.x, attente.y]  # Case de rendez-vous.
+	etats[c.nom_compagnon]["lieu"] = lieu                    # Identifiant du lieu de rendez-vous.
+	etats[c.nom_compagnon]["voyage"] = false                 # Il n'est plus en train de suivre.
+
+
+# Renvoie un compagnon chez lui (« Rentre »).
+# Son lieu à lui n'est pas encore décidé dans l'histoire : pour l'essai, c'est la carte et la case où il a été posé au départ (carte_maison et case_maison).
+static func renvoyer(c: Compagnon) -> void:
+	if c == null:                                            # Sécurité si aucun compagnon.
+		return
+	retenir(c)                                               # Met à jour pv et infos de maison.
+	var d: Dictionary = etats[c.nom_compagnon]               # État mémorisé du compagnon.
+	var carte_m := c.carte_maison if c.carte_maison != "" else str(d.get("carte_maison", ""))   # Carte maison.
+	var case_m: Array = [c.case_maison.x, c.case_maison.y] if c.carte_maison != "" else d.get("case_maison", [0, 0])   # Case maison.
+	d["attend"] = true                                       # Il attend chez lui.
+	d["carte"] = carte_m                                     # Carte de départ.
+	d["case"] = case_m                                       # Case de départ.
+	d["lieu"] = "maison"                                     # Marqueur de rendez-vous chez lui.
+	d["voyage"] = false                                      # Ne suit plus le héros.
+
+
+# Pose sur la carte les compagnons qui y attendent un rendez-vous et ceux qui voyagent avec le héros.
+static func poser_sur(zone: Zone) -> void:
+	if zone == null:                                         # Sans carte : rien à poser.
+		return
+	var chemin := zone.scene_file_path                       # Chemin de la carte actuelle.
+	var heros := zone.get_tree().get_first_node_in_group("heros") as Heros if zone.is_inside_tree() else null   # Le héros sur la carte.
+	for nom_comp in etats.keys():                            # Parcourt tous les compagnons mémorisés.
+		if not DonneesCompagnons.FICHES.has(nom_comp):       # Ignore un compagnon inconnu.
+			continue
+		if _deja_present(zone, nom_comp):                    # Évite les doublons sur la carte.
+			continue
+		var d: Dictionary = etats[nom_comp]                  # État sauvegardé du compagnon.
+		var lieu := str(d.get("lieu", ""))                   # Lieu de rendez-vous éventuel.
+		var voyage := bool(d.get("voyage", false))           # Vrai s'il suit le héros de carte en carte.
+		var attendu_ici := lieu != "" and str(d.get("carte", "")) == chemin   # Attend un rendez-vous ici.
+		if not attendu_ici and not voyage:                   # Ni attendu ici ni en voyage : ne pas le créer.
+			continue
+		var c := Compagnon.new()                             # Crée le compagnon sur la carte.
+		c.name = nom_comp                                    # Nom du nœud.
+		c.nom_compagnon = nom_comp                           # Identifiant du compagnon.
+		c.nom_affiche = nom_comp                             # Nom affiché.
+		c.dossier_apparence = str(DonneesCompagnons.FICHES[nom_comp]["dossier"])   # Planches LPC.
+		c.regard = Vector2i.DOWN                             # Regard par défaut.
+		var coords: Array = d.get("case", [0, 0])            # Case mémorisée (attente ou ancienne case).
+		var cible := Vector2i(int(coords[0]), int(coords[1]))   # Case visée par défaut.
+		if voyage and heros != null:                         # En voyage : près du héros.
+			cible = heros.case - heros.regard                # Juste derrière le héros.
+		var libre := Horaire.case_libre_pres_de(zone, cible, c)   # Cherche une case libre autour.
+		c.position = Vector2(libre) * Personnage.TAILLE_CASE # Positionne avant l'ajout à l'arbre.
+		zone.add_child(c)                                    # Ajoute le compagnon à la carte.
+
+
+# Vrai si ce compagnon est déjà présent dans la carte.
+static func _deja_present(zone: Zone, nom_comp: String) -> bool:
+	for enfant in zone.get_children():                       # Parcourt les enfants de la zone.
+		if enfant is Compagnon and enfant.nom_compagnon == nom_comp:
+			return true                                      # Déjà posé ici.
+	return false
 
 
 # Les compagnons présents sur cette carte (2 au plus), connus de DonneesCompagnons.

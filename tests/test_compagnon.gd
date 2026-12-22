@@ -15,6 +15,8 @@ func _raz() -> void:
 	Amitie.reinitialiser()                                             # Affinités et dialogues remis à zéro.
 	Emotes.reinitialiser()                                             # Quêtes et marqueurs remis à neuf.
 	Sac.reinitialiser()                                                # Sac vidé.
+	Equipe.reinitialiser()                                             # État des compagnons remis à zéro.
+	Decouvertes.reinitialiser()                                        # Lieux découverts remis à zéro.
 
 
 # Fait avancer manuellement le héros et Lysa (quand set_process(false) est utilisé).
@@ -456,7 +458,7 @@ func test_limite_suiveurs_et_remplacement() -> void:
 	verifier(not ("Donner un objet" in monde.dialogue.choix), "Sept n'a pas l'option Donner un objet")
 	monde.dialogue.texte.visible_characters = -1
 	monde.dialogue._montrer_choix()
-	monde.dialogue._choisir(2)                                         # Choix 2 : « Au revoir » (ferme proprement le menu).
+	monde.dialogue._choisir(monde.dialogue.choix.find("Au revoir"))    # « Au revoir » (ferme proprement le menu).
 	monde.dialogue.fermer()
 
 	# Menu [E] de Jin : « Suis-moi » refusé tant que Lysa et Sept suivent.
@@ -624,3 +626,183 @@ func test_essai_1_respecte_limite_deux_compagnons() -> void:
 	verifier(lysa.en_attente, "Lysa reste en attente si 2 autres compagnons suivent déjà")
 	monde.free()                                                       # Nettoie le monde de test.
 	_raz()                                                             # Nettoie l'état global.
+
+
+# Compte le nombre de compagnons portant ce nom dans une zone.
+func _compter_compagnon(zone: Node, nom: String) -> int:
+	var n := 0
+	for enfant in zone.get_children():
+		if enfant is Compagnon and enfant.nom_compagnon == nom:
+			n += 1
+	return n
+
+
+# 19. Envoyé à Valcreux : absent du bac à sable, présent à Valcreux sur une case libre.
+func test_envoyer_valcreux_absent_bac_present_valcreux() -> void:
+	_raz()
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(BAC, Vector2i(2, 11), Vector2i.UP, HEROS)
+	var lysa := monde.zone.get("lysa") as Compagnon
+	Equipe.envoyer(lysa, "valcreux")
+	monde._installer(BAC, Vector2i(2, 11), Vector2i.UP)
+	egal(monde.zone.get_node_or_null("Lysa"), null, "Lysa envoyée ailleurs n'est pas reposée au bac à sable")
+	monde._installer(Decouvertes.LIEUX["valcreux"]["scene"], Vector2i(30, 23), Vector2i.UP)
+	var lysa_v := monde.zone.get_node_or_null("Lysa") as Compagnon
+	verifier(lysa_v != null, "Lysa apparaît à Valcreux au rendez-vous")
+	verifier(lysa_v.en_attente, "Lysa attend sur place à Valcreux")
+	verifier(monde.zone.est_libre(lysa_v.case, lysa_v), "Lysa est posée sur une case libre à Valcreux")
+	monde.free()
+	_raz()
+
+
+# 20. « Suis-moi » au rendez-vous : suit d'une carte à l'autre, une seule fois.
+func test_suis_moi_rendez_vous_suit_entre_cartes() -> void:
+	_raz()
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(BAC, Vector2i(2, 11), Vector2i.UP, HEROS)
+	Equipe.envoyer(monde.zone.get("lysa") as Compagnon, "valcreux")
+	monde._installer(Decouvertes.LIEUX["valcreux"]["scene"], Vector2i(30, 23), Vector2i.UP)
+	var lysa_v := monde.zone.get_node_or_null("Lysa") as Compagnon
+	lysa_v.suivre()
+	verifier(bool(Equipe.etats["Lysa"].get("voyage", false)), "Suis-moi au rendez-vous active voyage")
+	egal(str(Equipe.etats["Lysa"].get("lieu", "")), "", "Suis-moi au rendez-vous vide lieu")
+	monde._installer(Decouvertes.LIEUX["lisiere"]["scene"], Vector2i(30, 27), Vector2i.UP)
+	egal(_compter_compagnon(monde.zone, "Lysa"), 1, "Lysa apparaît une seule fois à La Lisière")
+	var lysa_l := monde.zone.get_node_or_null("Lysa") as Compagnon
+	verifier(not lysa_l.en_attente, "Lysa suit le héros à La Lisière")
+	monde._installer(Decouvertes.LIEUX["valcreux"]["scene"], Vector2i(30, 23), Vector2i.UP)
+	egal(_compter_compagnon(monde.zone, "Lysa"), 1, "Lysa n'est pas dupliquée en revenant à Valcreux")
+	monde.free()
+	_raz()
+
+
+# 21. « Rentre » : retourne à sa carte et sa case de départ.
+func test_renvoyer_retour_case_depart() -> void:
+	_raz()
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(BAC, Vector2i(2, 11), Vector2i.UP, HEROS)
+	var sept := monde.zone.get("sept") as Compagnon
+	var depart := sept.case_maison
+	Equipe.renvoyer(sept)
+	monde._installer(Decouvertes.LIEUX["valcreux"]["scene"], Vector2i(30, 23), Vector2i.UP)
+	egal(monde.zone.get_node_or_null("Sept"), null, "Sept renvoyé chez lui n'apparaît pas à Valcreux")
+	monde._installer(BAC, Vector2i(2, 11), Vector2i.UP)
+	var sept_retour := monde.zone.get_node_or_null("Sept") as Compagnon
+	verifier(sept_retour != null, "Sept est de retour au bac à sable")
+	egal(sept_retour.case, depart, "Sept retrouve sa case de départ")
+	verifier(sept_retour.en_attente, "Sept attend chez lui après Rentre")
+	monde.free()
+	_raz()
+
+
+# 22. Sauvegarde puis chargement : le compagnon est toujours au rendez-vous.
+func test_sauvegarde_chargement_rendez_vous() -> void:
+	_raz()
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(BAC, Vector2i(2, 11), Vector2i.UP, HEROS)
+	Equipe.envoyer(monde.zone.get("lysa") as Compagnon, "valcreux")
+	var donnees := Sac.vers_donnees()
+	Equipe.reinitialiser()
+	Sac.depuis_donnees(donnees)
+	monde._installer(Decouvertes.LIEUX["valcreux"]["scene"], Vector2i(30, 23), Vector2i.UP)
+	var lysa_v := monde.zone.get_node_or_null("Lysa") as Compagnon
+	verifier(lysa_v != null and lysa_v.en_attente, "Après sauvegarde/chargement, Lysa attend toujours à Valcreux")
+	monde.free()
+	_raz()
+
+
+# 23. Vieille sauvegarde sans clés "lieu" ni "voyage" : aucune erreur, fonctionnement conservé.
+func test_vieille_sauvegarde_sans_lieu_ni_voyage() -> void:
+	_raz()
+	Sac.depuis_donnees({"compagnons": {"Lysa": {"pv": 42, "attend": true, "carte": BAC, "case": [4, 11]}}})
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(BAC, Vector2i(2, 11), Vector2i.UP, HEROS)
+	var lysa := monde.zone.get("lysa") as Compagnon
+	verifier(lysa != null, "Lysa est bien posée avec une vieille sauvegarde")
+	egal(lysa.pv, 42, "Ses PV de la vieille sauvegarde sont conservés")
+	verifier(lysa.en_attente, "Son état d'attente est conservé")
+	monde._installer(Decouvertes.LIEUX["valcreux"]["scene"], Vector2i(30, 23), Vector2i.UP)
+	egal(monde.zone.get_node_or_null("Lysa"), null, "Vieille sauvegarde : Lysa n'apparaît pas seule à Valcreux")
+	monde.free()
+	_raz()
+
+
+# 24. Sans aucun envoi, personne n'apparaît à Valcreux.
+func test_sans_envoi_personne_a_valcreux() -> void:
+	_raz()
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(Decouvertes.LIEUX["valcreux"]["scene"], Vector2i(30, 23), Vector2i.UP, HEROS)
+	egal(Equipe.compagnons(monde.zone).size(), 0, "Sans envoi, aucun compagnon n'apparaît à Valcreux")
+	monde.free()
+	_raz()
+
+
+# 25. R au bac à sable ramène un compagnon parti ailleurs et efface lieu et voyage.
+func test_r_remet_tout_apres_envoi() -> void:
+	_raz()
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(BAC, Vector2i(2, 11), Vector2i.UP, HEROS)
+	Equipe.envoyer(monde.zone.get("lysa") as Compagnon, "valcreux")
+	monde._installer(BAC, Vector2i(2, 11), Vector2i.UP)
+	egal(monde.zone.get("lysa"), null, "Avant R, Lysa est absente du bac à sable")
+	monde.zone._reinitialiser_essai(monde)
+	var lysa := monde.zone.get("lysa") as Compagnon
+	verifier(lysa != null, "R ramène Lysa au bac à sable")
+	verifier(not lysa.en_attente, "Lysa suit à nouveau après R")
+	egal(str(Equipe.etats.get("Lysa", {}).get("lieu", "")), "", "R efface lieu")
+	verifier(not bool(Equipe.etats.get("Lysa", {}).get("voyage", false)), "R efface voyage")
+	monde.free()
+	_raz()
+
+
+# 26. Retrouvé à Valcreux puis « Attends ici » : il y est encore quand on revient, et pas au bac à sable.
+func test_attends_ici_loin_de_chez_lui() -> void:
+	_raz()
+	var valcreux: String = Decouvertes.LIEUX["valcreux"]["scene"]
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(BAC, Vector2i(2, 11), Vector2i.UP, HEROS)
+	Equipe.envoyer(monde.zone.get("lysa") as Compagnon, "valcreux")
+	monde._installer(valcreux, Vector2i(30, 23), Vector2i.UP)
+	(monde.zone.get_node("Lysa") as Compagnon).suivre()
+	(monde.zone.get_node("Lysa") as Compagnon).attendre()
+	monde._installer(BAC, Vector2i(2, 11), Vector2i.UP)
+	egal(monde.zone.get("lysa"), null, "Lysa n'est pas au bac à sable : elle attend à Valcreux")
+	monde._installer(valcreux, Vector2i(30, 23), Vector2i.UP)
+	var lysa := monde.zone.get_node_or_null("Lysa") as Compagnon
+	verifier(lysa != null and lysa.en_attente, "Lysa attend toujours à Valcreux")
+	monde.free()
+	_raz()
+
+
+# 27. Les 6 ordres du menu tiennent dans la boîte (en liste), à toutes les tailles de texte ; « Oui / Non » reste en ligne.
+func test_menu_des_ordres_tient_dans_la_boite() -> void:
+	var avant := Reglages.taille_texte
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(BAC, Vector2i(2, 11), Vector2i.UP, HEROS)
+	await lanceur.get_tree().process_frame
+	for t in Reglages.TAILLES_TEXTE:
+		Reglages.taille_texte = t
+		Reglages.taille_texte_changee.emit()
+		monde.dialogue.ouvrir(["Tu as besoin de quelque chose ?"], "Lysa", ["Parler", "Donner un objet", "Attends ici", "Attends-moi à…", "Rentre", "Au revoir"])
+		monde.dialogue.avancer()
+		await lanceur.get_tree().process_frame
+		verifier(monde.dialogue.en_liste(), "Les 6 ordres sont en liste (%s)" % t)
+		var ecran := monde.get_viewport().get_visible_rect()
+		verifier(ecran.encloses(monde.dialogue.cadre.get_global_rect()), "La boîte reste dans l'écran (%s)" % t)
+		monde.dialogue.fermer()
+		monde.dialogue.ouvrir(["Tu viens ?"], "Lysa", ["Oui", "Non"])
+		verifier(not monde.dialogue.en_liste(), "Oui / Non reste en ligne (%s)" % t)
+		monde.dialogue.fermer()
+	Reglages.taille_texte = avant
+	Reglages.taille_texte_changee.emit()
+	monde.free()
+	_raz()

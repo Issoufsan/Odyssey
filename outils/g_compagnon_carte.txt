@@ -1,0 +1,13 @@
+BUT : ajouter à la carte du monde (FenetreCarte) un mode « choisir où un compagnon attend ». Maquette C choisie par Issouf le 17/12 (outils/choix_compagnon_lieu_1712.py, fonction _maquette_c : la lire).
+FICHIERS (et aucun autre) : jeu/interface/fenetre_carte.gd, tests/test_carte.gd. Une autre tâche écrit EN MÊME TEMPS dans jeu/systemes/ et jeu/essai/ : ne pas y toucher.
+À FAIRE :
+1. static func choisir_attente(parent: Node, nom_compagnon: String, retour: Callable) -> FenetreCarte : ouvre la carte dans ce mode. retour est appelé UNE seule fois, APRÈS la fermeture (pause rendue), avec l'identifiant du lieu ("valcreux"...) ou "" si on annule.
+2. Dans ce mode : titre en haut « Choisis où <nom> t'attend » ; lieux découverts choisissables avec les flèches (comme aujourd'hui) et à la souris (clic) ; lieux de Decouvertes.LIEUX pas découverts dessinés en gris avec « ? ? ? », jamais choisissables ; pas de bande d'onglets (GrandMenu) et les touches des autres onglets ne font rien.
+3. E ou Entrée (action déjà utilisée pour valider dans les autres fenêtres : la chercher) ou clic sur un lieu : petit cadre en bas à droite « Envoyer <nom> à <lieu> ? » avec 2 boutons « On se retrouve là-bas » (choisi au départ) et « Annuler », au clavier et à la souris. Échap dans le petit cadre = retour à la carte ; Échap sur la carte = tout annuler.
+4. La plaque du bas montre les bonnes touches pour ce mode. Rien ne sort de l'écran avec le texte « très grand ».
+La carte normale (touche M) ne change pas du tout.
+Styles : StyleMenu et Reglages.police comme le reste du fichier, pas de nouvelles couleurs.
+INTERDIT : ne lance pas python ; pas de commit ; pas d'autre fichier.
+RÈGLES : chaque ligne commentée en français, noms en français.
+TESTS à ajouter dans tests/test_carte.gd : choix validé → retour("valcreux") une fois ; annulé → retour("") une fois ; lieu inconnu jamais choisi ; pause rendue ; la carte normale garde ses onglets. Lancer outils\tests_court.bat test_carte : 0 échec.
+FINI QUAND : tests verts, résumé en 5 lignes (fait, tests, pas vérifié), dernière ligne « FIN ».
