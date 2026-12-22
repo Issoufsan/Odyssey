@@ -1,0 +1,10 @@
+BUT : maquettes A, B, C pour la page « Qui fait quoi » du site Odyssey, réglable MODE PAR MODE (étape 1 de la route, demande d'Issouf du 22/12). Ne code PAS la vraie page : seulement les maquettes, pour qu'Issouf choisisse.
+CE QU'ISSOUF VEUT (22/12) :
+- Pour CHAQUE mode (🔋 Éco, ⚖️ Normal, 🚀 Plein régime) et chaque tâche : régler QUI la fait (Gemini, Haiku, Sonnet, Opus) et son REMPLAÇANT (ou « aucun »). Aujourd'hui le mode Normal n'a pas sa vraie colonne : il faut les 3 modes à égalité.
+- « L'essentiel est modifiable », mais MONTRER le détail des modèles de Gemini : Hydrogen low (`rapide` : lire, petites corrections, textes), Hydrogen medium (`precis` : bug ciblé, tests, maquettes), Hydrogen high (`gros` : grosse fonction). Ce niveau se voit dans la ligne de la tâche (simple étiquette ou info-bulle), il n'a pas besoin d'être modifiable.
+- La façon de montrer les 3 modes : c'est À TOI de proposer 3 façons différentes (A, B, C), par exemple un onglet par mode, 3 colonnes côte à côte, ou un tableau unique avec un sélecteur, en disant ce qui est bien (+) et moins bien (−) pour chacune.
+ANCIENS CHOIX À GARDER : choix du 17/12 = A, « le tableau par sujet » (voir outils/choix_quifaitquoi_1712.py, sur lequel tu copies le format) ; listes repliées + bouton « Tout ouvrir » ; jamais confirm()/alert()/prompt() (confirmer par un 2e clic) ; les vraies tâches et les vraies couleurs des modèles sont dans outils/odyssey_donnees/qui_fait_quoi.json.
+FICHIERS : crée outils/choix_quifait_modes_2212.py (même forme que choix_quifaitquoi_1712.py : une fonction pages() qui rend la page avec 3 propositions, chacune avec sa maquette HTML) ; dans outils/fabriquer_choix.py, ajoute SEULEMENT son import et `+ choix_quifait_modes_2212.pages()` à côté des autres, et "qui_fait_modes" dans la liste « 🌐 Les sites ». Rien d'autre.
+RÈGLES : commente chaque ligne en français ; textes simples, en français, sans jargon.
+INTERDIT : ne lance pas python ; ne touche pas à git, ni à outils/suivi_modele.html, ni aux autres fichiers.
+FINI QUAND : la page existe avec A, B, C (maquettes visibles), 5 lignes de résumé dont ce que tu as ajouté sans qu'on le demande.

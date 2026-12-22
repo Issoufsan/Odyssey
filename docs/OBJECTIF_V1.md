@@ -153,21 +153,20 @@
 > Numéros toujours de 1 à N, dans l'ordre où on les fait : ce sont les MÊMES sur le site et dans le chat. Une étape finie part dans « ÉTAPES TERMINÉES » et les autres avancent d'une place. Claude range seul, selon la priorité et ce qu'il recommande ; un déplacement d'Issouf passe toujours avant (14/12).
 > 🔒 **Liste FIXÉE (ta règle du 08/12)** : on finit ce qui est prévu pour la version en cours. Tes nouvelles idées vont dans 💡 IDÉES et ne se font qu'**après la validation** de la version (sinon on ne finit jamais).
 
-1. ⬜ **Agrandir Valcreux** (plan A, choisi le 15/12) : 84 cases sur 64, rues larges ; sortie vers la forêt du début, à gauche de la maison du maître (autre carte) ; pont du village décalé d'un pixel vers le haut (#36). **Puis** (Issouf, 16/12) : mettre dans le village toutes les fonctions déjà testées (pousser et porter…), et polir le village avant de continuer. Il servira d'exemple aux prochains villages, surtout aux grandes villes en deux ou trois cartes (quartier nord, quartier sud).
-    - **Priorité haute** : ton choix est fait, et le reste du prologue se place dans ce village. [Jeu] [v0.2] (1re étape de la v0.2 : Issouf, 18/12) [ajoutée 15/12]
+1. ⬜ **« Qui fait quoi » selon le mode** : un tableau de répartition pour chaque mode de travail (Éco, Normal, Plein régime), modifiable ; changer de mode change la répartition suivie (note d'Issouf, 18/12).
+    - **Priorité moyenne** : utile pour s'organiser, rien du jeu n'en dépend. [Sites] [ajoutée 18/12] **Montée en 1re place par Issouf (22/12)** : TOUT doit se régler sur le site, mode par mode (Éco, Normal, Plein régime) : qui fait la tâche, son remplaçant ; aujourd'hui le mode Normal n'a pas sa colonne.
 
-2. ⬜ **Ranger les bacs à sable** : Gemini fait une page avec chaque bac à sable (nom, état, tests qui s'en servent, proposition : garder, renommer, mettre en pause, retirer) ; Issouf choisit un par un ; puis on applique (noms clairs partout : panneaux, terminal, liste).
+2. ⬜ **Agrandir Valcreux** (plan A, choisi le 15/12) : 84 cases sur 64, rues larges ; sortie vers la forêt du début, à gauche de la maison du maître (autre carte) ; pont du village décalé d'un pixel vers le haut (#36). **Puis** (Issouf, 16/12) : mettre dans le village toutes les fonctions déjà testées (pousser et porter…), et polir le village avant de continuer. Il servira d'exemple aux prochains villages, surtout aux grandes villes en deux ou trois cartes (quartier nord, quartier sud).
+    - **Priorité haute** : ton choix est fait, et le reste du prologue se place dans ce village. [Jeu] [v0.2] (1re étape de la v0.2 : Issouf, 18/12) [ajoutée 15/12] (22/12 : sortie ouest faite ; Issouf veut encore du polissage, à préciser)
+
+3. ⬜ **Ranger les bacs à sable** : Gemini fait une page avec chaque bac à sable (nom, état, tests qui s'en servent, proposition : garder, renommer, mettre en pause, retirer) ; Issouf choisit un par un ; puis on applique (noms clairs partout : panneaux, terminal, liste).
     - **Priorité haute** : demandé par Issouf avant la chasse aux bugs (17/12). [Jeu] [v0.2] [ajoutée 17/12]
 
-
-3. ⬜ **Bandes noires au bord de l'écran** : selon le zoom (Échap > Réglages), du noir reste autour de l'image du jeu (vu par Issouf sur son écran 2560 × 1600, 18/12). Cause : l'image n'est agrandie que 2×, 3×, 4×... ; correction : la faire s'élargir pour remplir l'écran (consigne `outils/g_bandes_noires.txt`, Gemini).
+4. ⬜ **Bandes noires au bord de l'écran** : selon le zoom (Échap > Réglages), du noir reste autour de l'image du jeu (vu par Issouf sur son écran 2560 × 1600, 18/12). Cause : l'image n'est agrandie que 2×, 3×, 4×... ; correction : la faire s'élargir pour remplir l'écran (consigne `outils/g_bandes_noires.txt`, Gemini).
     - **Priorité haute** : se voit tout le temps en jouant. [Jeu] [ajoutée 18/12]
 
-4. ⬜ **Plein écran sous Linux (#64)** : sur Ubuntu, le jeu ne passe pas en plein écran (Échap > Réglages > Écran).
+5. ⬜ **Plein écran sous Linux (#64)** : sur Ubuntu, le jeu ne passe pas en plein écran (Échap > Réglages > Écran).
     - **Priorité haute** : bug à régler avant de valider la v0.1 ; Issouf essaie sur son Ubuntu. [Jeu] [v0.2] [ajoutée 17/12]
-
-5. ⬜ **« Qui fait quoi » selon le mode** : un tableau de répartition pour chaque mode de travail (Éco, Normal, Plein régime), modifiable ; changer de mode change la répartition suivie (note d'Issouf, 18/12).
-    - **Priorité moyenne** : utile pour s'organiser, rien du jeu n'en dépend. [Sites] [ajoutée 18/12]
 
 6. ⬜ **Compagnons : les laisser et les retrouver** : « Attends-moi à… » (un village déjà découvert) et « Rentre » (son lieu à lui) à tester au bac à sable ; le rendez-vous « on se retrouve là-bas » ; permanents et invités ; points automatiques réglables ; chef d'équipe (voir DECISIONS du 16/12 et du 17/12).
     - **Priorité haute** : la suite directe du combat à trois ; les nouvelles fenêtres passent d'abord par une maquette. [Jeu] [v0.2] [accord 17/12] [ajoutée 17/12]
