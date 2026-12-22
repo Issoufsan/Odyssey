@@ -7,6 +7,7 @@
   - `sh outils/verifier.sh` fait maintenant les tests (6 groupes) et les photos en même temps : 1 min 40. La référence des photos (`captures/.reference`) date du 16/12 : à refaire après un vrai contrôle, sinon presque tout paraît changé.
   - Enregistré : stable 0.2.2 (maj 141), 670 tests. Sites publiés : Odyssey 1797975054-93ad, Équipe 1797975067-3dc5, Choix republié ensuite avec les maquettes « element_heros » (1797976529-add8, images vérifiées).
   - ✅ **Élément dans l'onglet Héros** : choix A codé (Gemini), relu, conforme (photos `captures/element_1.png` à `_3.png`). **Attend Issouf** : son essai. **Pouvoir du héros** : direction « l'Écho, puis le Réceptacle » (IDÉES, DECISIONS du 22/12) : à proposer avec les combos de l'étape 4.
+  - Stable **0.2.3** (maj 142), 675 tests. Rien en cours chez Gemini. Les 3 sites ont de petits changements pas encore publiés (choix A noté, idée du pouvoir du héros) : à publier à la prochaine étape.
   - ENSUITE : étape 3 (Linux : Issouf l'essaie), puis étape 4 = « Combat stratégique, la suite » (une idée à la fois, bac à sable). Rappel le 23/12 : remise à zéro gratuite de Claude avant le 24/12 (clau.de/reset).
   - v0.1 gardée à part : `../Odyssey_Versions/v0.1`, étiquette git v0.1.
 
