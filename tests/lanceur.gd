@@ -9,6 +9,7 @@ const DOSSIER := "res://tests/"
 
 func _ready() -> void:
 	await get_tree().process_frame                 # On laisse le jeu (et les autoloads) démarrer.
+	var reglages_du_joueur: Variant = _garder_reglages_du_joueur()   # Les vrais réglages, remis à la fin (22/12).
 	var lignes: Array[String] = []
 	var total := 0
 	var rates := 0
@@ -52,4 +53,28 @@ func _ready() -> void:
 	print(texte)
 	var f := FileAccess.open(DOSSIER + "resultats.txt", FileAccess.WRITE)
 	f.store_string(texte)
+	_remettre_reglages_du_joueur(reglages_du_joueur)   # Le joueur retrouve ses réglages, comme avant les tests.
 	get_tree().quit(1 if rates > 0 else 0)
+
+
+# Les tests ne dépendent pas des réglages du joueur (22/12 : son zoom « très proche » faisait échouer 6 tests) :
+# on garde son fichier de côté et on met des réglages fixes, les mêmes sur toutes les machines.
+func _garder_reglages_du_joueur() -> Variant:
+	var contenu: Variant = null                                  # null = le joueur n'avait pas de fichier.
+	if FileAccess.file_exists(Reglages.FICHIER):                 # S'il a déjà des réglages enregistrés...
+		contenu = FileAccess.get_file_as_string(Reglages.FICHIER)   # ... on les garde de côté.
+	Reglages.zoom = "normal"                                     # Zoom fixe pour les tests.
+	Reglages.taille_texte = "normal"                             # Taille du texte fixe.
+	Reglages.plein_ecran = false                                 # Jamais de plein écran pendant les tests.
+	Reglages.appliquer()                                         # La taille de l'image suit ce zoom.
+	return contenu                                               # Pour les remettre à la fin.
+
+
+# Remet le fichier de réglages du joueur exactement comme avant les tests (ou l'efface s'il n'en avait pas).
+func _remettre_reglages_du_joueur(contenu: Variant) -> void:
+	if contenu == null:                                          # Pas de fichier avant les tests :
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Reglages.FICHIER))   # on efface celui écrit par les tests.
+		return
+	var f := FileAccess.open(Reglages.FICHIER, FileAccess.WRITE)  # Sinon on réécrit l'ancien contenu.
+	f.store_string(contenu)                                      # Tel quel.
+	f.close()                                                    # Bien enregistré sur le disque.

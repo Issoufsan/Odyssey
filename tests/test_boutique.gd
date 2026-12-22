@@ -258,9 +258,10 @@ func test_marchands_de_valcreux() -> void:
 	_remettre()
 
 
-# À l'échoppe de Valcreux : parler à Tessa derrière son comptoir ouvre sa boutique avec ses objets de village.
+# À l'échoppe de Valcreux : parler à Tessa derrière son comptoir ouvre sa boutique avec ses objets de village, et on peut acheter un objet.
 func test_boutique_tessa_echoppe() -> void:
 	_remettre()                                                # Remet sac, stocks et amitié à zéro.
+	Sac.ajouter(Sac.PIECES, 10)                                # Donne 10 pièces pour pouvoir acheter un objet.
 	var monde := Monde.new()                                   # Crée un monde de jeu complet.
 	lanceur.add_child(monde)                                   # L'ajoute à la scène de test.
 	monde.demarrer("res://jeu/cartes/valcreux/interieurs/echoppe.tscn", Vector2i.ZERO, Vector2i.UP, HEROS)   # Démarre dans l'échoppe de Tessa.
@@ -282,6 +283,11 @@ func test_boutique_tessa_echoppe() -> void:
 		return                                                 # Sort du test.
 	for id in ["pain", "pomme", "fromage", "potion_soin", "torche", "tunique"]:   # Parcourt les objets attendus chez Tessa.
 		verifier(_case_de(f.inv(H), id) >= 0, "La boutique de Tessa doit contenir « %s »" % id)   # Vérifie que chaque objet est en rayon.
+	var i_pain := _case_de(f.inv(H), "pain")                   # Trouve la case du pain dans le stock de Tessa.
+	f.cliquer(H, i_pain)                                       # Achète une miche de pain en cliquant dessus.
+	egal(Sac.compter("pain"), 1, "Le pain acheté chez Tessa doit être dans le sac")   # Vérifie la réception de l'objet.
+	egal(Sac.pieces(), 4, "Le pain coûte 6 pièces sur les 10")   # Vérifie le paiement.
+	egal(int(f.inv(H).pile_a(i_pain)["n"]), 5, "Le stock de Tessa doit baisser de 6 à 5")   # Vérifie la baisse du stock.
 	f.fermer()                                                 # Ferme la fenêtre boutique.
 	_remettre()                                                # Nettoie l'état global après le test.
 
