@@ -15,17 +15,17 @@ class_name HorairesValcreux  # Utilisable partout sous le nom « HorairesValcreu
 extends RefCounted  # Un simple rangement de données (rien à dessiner).
 
 # ------------------------------------------------------------------ LES LIEUX DU VILLAGE (en cases)
-const PLACE_ENFANTS := Vector2i(34, 22)         # L'est de la place, bien dégagé : les enfants y jouent.
-const PLACE_ADULTES := Vector2i(31, 20)         # Le nord de la place, près du puits : on y discute à midi.
-const ETAL_LEGUMES := Vector2i(31, 26)          # Devant l'étal aux légumes (le 2e étal de la place) : Bram.
-const MARCHE := Vector2i(26, 20)                # Derrière le grand étal du marché (elle sert par-dessus) : Mira.
-const BANC := Vector2i(25, 19)                  # À côté du banc de la place : le vieux Roland.
-const DEVANT_BOULANGERIE := Vector2i(22, 16)    # Devant la boulangerie : Odile y installe ses paniers.
-const FORGE_DEHORS := Vector2i(38, 35)          # La forge en plein air, derrière la forge : Joren surveille le feu.
-const MOUTONS := Vector2i(47, 52)               # Contre l'enclos à moutons au sud : Bram, l'après-midi.
-const GRAND_RUE := Vector2i(58, 22)             # La grand-rue, côté est : Léna y cherche son chapeau.
-const CHEMIN_NORD := Vector2i(32, 11)           # Le chemin du nord (vers la Lisière) : Sana y traîne.
-const CIMETIERE := Vector2i(58, 9)              # Entre les tombes, derrière la chapelle : Frère Anselme.
+const PLACE_ENFANTS := Vector2i(35, 22)         # L'est de la place, bien dégagé autour de la fontaine : les enfants y jouent.
+const PLACE_ADULTES := Vector2i(29, 21)         # L'ouest de la place, près de la fontaine : on y discute à midi.
+const ETAL_LEGUMES := Vector2i(32, 24)          # Devant le petit étal sud du marché : Bram y vend ses légumes.
+const MARCHE := Vector2i(37, 21)                # Devant le petit étal nord-est du marché : Mira y tient son stand.
+const BANC := Vector2i(22, 23)                  # À côté du banc ouest de la place : le vieux Roland s'y repose.
+const DEVANT_BOULANGERIE := Vector2i(25, 17)    # Devant la boulangerie : Odile y installe ses paniers.
+const FORGE_DEHORS := Vector2i(33, 36)          # La forge en plein air, devant la rue des artisans : Joren surveille le feu.
+const MOUTONS := Vector2i(40, 56)               # Devant le portail de l'enclos à moutons, près de l'étable : Bram, l'après-midi.
+const GRAND_RUE := Vector2i(56, 22)             # La grand-rue, devant la chapelle et chez Mira : Léna y cherche son chapeau.
+const CHEMIN_NORD := Vector2i(30, 10)           # Le chemin du nord (vers la Lisière) : Sana y traîne.
+const CIMETIERE := Vector2i(53, 9)              # Entre les tombes, derrière la chapelle : Frère Anselme.
 
 # ------------------------------------------------------------------ LES EMPLOIS DU TEMPS
 

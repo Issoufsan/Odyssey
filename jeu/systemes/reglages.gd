@@ -12,7 +12,11 @@ signal montrer_casque_change    # Envoyé quand on choisit de montrer ou cacher 
 
 const FICHIER := "user://reglages.cfg"  # Où on enregistre les réglages (dossier du joueur, géré par Godot).
 
-# Les 6 zooms possibles : la taille de l'image du jeu AVANT agrandissement à l'écran.
+# La taille de référence de l'INTERFACE (menus, dialogues, HUD) : la même pour tous les zooms (22/12).
+# Avant, le zoom changeait aussi la taille des menus : en « très proche », ils sortaient de l'écran.
+const BASE_INTERFACE := Vector2i(640, 360)
+
+# Les 6 zooms possibles : ce que la CAMÉRA montre de la carte (en pixels du jeu). Ils ne changent plus les menus.
 # Plus l'image est petite, plus les pixels sont gros (on voit moins de cases autour du héros).
 const ZOOMS := {
 	"tres_proche": Vector2i(427, 240),   # ~13 x 7 cases : très gros pixels.
@@ -66,8 +70,7 @@ func _ready() -> void:
 			taille_texte = "normal"
 	elif DisplayServer.get_name() != "headless":             # Tout premier lancement (pas de réglages) :
 		var ecran := get_window().current_screen             #   l'écran du jeu,
-		var base: Vector2i = ZOOMS.get(zoom, ZOOMS["proche"])   #   la base logique du zoom courant,
-		plein_ecran = mieux_en_plein_ecran(base, DisplayServer.screen_get_size(ecran), DisplayServer.screen_get_usable_rect(ecran).size)   # plein écran s'il donne une plus grande image.
+		plein_ecran = mieux_en_plein_ecran(BASE_INTERFACE, DisplayServer.screen_get_size(ecran), DisplayServer.screen_get_usable_rect(ecran).size)   # plein écran s'il donne une plus grande image.
 	get_window().size_changed.connect(_sur_taille_fenetre_changee)   # Recalcule l'image si la fenêtre change de taille.
 	appliquer()
 
@@ -116,15 +119,14 @@ func _appliquer_taille_image(fenetre: Window, base: Vector2i) -> bool:
 # Recalcule la taille d'image quand la fenêtre change de taille.
 func _sur_taille_fenetre_changee() -> void:
 	var fenetre := get_window()                              # La fenêtre principale du jeu.
-	var base: Vector2i = ZOOMS.get(zoom, ZOOMS["proche"])    # Base logique du zoom choisi.
-	if _appliquer_taille_image(fenetre, base):               # Met à jour seulement si la valeur change.
+	if _appliquer_taille_image(fenetre, BASE_INTERFACE):     # Met à jour seulement si la valeur change.
 		zoom_change.emit()                                   # Prévient la caméra et l'interface.
 
 
 # Applique les réglages à la fenêtre du jeu.
 func appliquer() -> void:
 	var fenetre := get_window()                              # La fenêtre principale du jeu.
-	var base: Vector2i = ZOOMS.get(zoom, ZOOMS["proche"])    # Base logique du zoom choisi.
+	var base := BASE_INTERFACE                               # L'image a toujours la taille de l'interface (le zoom est celui de la caméra).
 	if not fenetre.is_node_ready():                          # Si la fenêtre n'est pas encore prête (ex. au démarrage) :
 		_appliquer_taille_image(fenetre, base)               #   met déjà une taille adaptée à la fenêtre actuelle.
 		appliquer.call_deferred()                            #   on reporte le changement de mode après l'ouverture.
@@ -161,8 +163,7 @@ func ajuster_fenetre() -> void:
 	if DisplayServer.get_name() == "headless" or get_window().mode != Window.MODE_WINDOWED:   # Tests, plein écran ou agrandie : rien.
 		return
 	var ecran := DisplayServer.screen_get_usable_rect(get_window().current_screen)   # La place libre de l'écran (sans la barre des tâches).
-	var base: Vector2i = ZOOMS.get(zoom, ZOOMS["proche"])    # Base logique du zoom choisi (et non content_scale_size).
-	var taille := taille_fenetre_ideale(base, ecran.size)    # La meilleure taille.
+	var taille := taille_fenetre_ideale(BASE_INTERFACE, ecran.size)   # La meilleure taille (la même pour tous les zooms).
 	if get_window().size == taille:                          # Déjà la bonne : on ne touche à rien.
 		return
 	get_window().size = taille                               # Nouvelle taille,
@@ -185,12 +186,41 @@ static func taille_fenetre_ideale(image: Vector2i, place: Vector2i) -> Vector2i:
 	return image * fois                                      # La fenêtre fait exactement N fois l'image : aucune bande noire.
 
 
-# Combien de pixels de l'écran pour un pixel du jeu (ex : 4 sur un écran 2560 px en zoom normal).
+# Le zoom à donner à la caméra de la carte (1 = la carte a la même échelle que les menus).
+# Les deux échelles sont des nombres entiers de pixels d'écran : les pixels de la carte restent donc nets.
+func facteur_camera() -> float:
+	var fenetre := get_window().size                         # La vraie taille de la fenêtre.
+	if fenetre.x < BASE_INTERFACE.x or fenetre.y < BASE_INTERFACE.y:   # Fenêtre minuscule (tests sans écran) :
+		return 1.0                                           #   pas de zoom.
+	var base: Vector2i = ZOOMS.get(zoom, ZOOMS["proche"])    # Ce que le zoom choisi doit montrer.
+	return float(facteur_image(base, fenetre)) / float(facteur_image(BASE_INTERFACE, fenetre))
+
+
+# Combien de pixels de l'écran pour un pixel de la CARTE (ex : 4 sur un écran 2560 px en zoom normal).
 func echelle() -> float:
+	if echelle_forcee > 0.0:
+		return echelle_forcee
+	return echelle_interface() * facteur_camera()
+
+
+# Combien de pixels de l'écran pour un pixel de l'INTERFACE (ne dépend pas du zoom).
+func echelle_interface() -> float:
 	if echelle_forcee > 0.0:
 		return echelle_forcee
 	var base := get_window().content_scale_size
 	return maxf(1.0, floorf(minf(float(get_window().size.x) / base.x, float(get_window().size.y) / base.y)))
+
+
+# Le cran de zoom suivant (pas = 1, plus large) ou précédent (pas = -1) dans "ordre", qui CHANGE vraiment l'image.
+# Sur certains écrans, deux crans donnent la même image (ex. « Large » et « Très large » en 2560 × 1600) : on saute le double.
+func zoom_voisin(ordre: Array, pas: int) -> String:
+	var i := ordre.find(zoom)                                # La place du zoom actuel.
+	var taille := get_window().size                          # La fenêtre du jeu.
+	for n in ordre.size():                                   # On avance d'un cran à la fois...
+		i = posmod(i + pas, ordre.size())
+		if facteur_image(ZOOMS[ordre[i]], taille) != facteur_image(ZOOMS[zoom], taille):
+			return ordre[i]                                  # ... jusqu'à une image différente.
+	return ordre[posmod(ordre.find(zoom) + pas, ordre.size())]   # Tous pareils (écran minuscule) : le simple voisin.
 
 
 # Change le zoom (une clé de ZOOMS), l'applique et l'enregistre.
@@ -198,7 +228,7 @@ func changer_zoom(nouveau: String) -> void:
 	if not ZOOMS.has(nouveau):                               # (Zoom inconnu : on ne change rien.)
 		return
 	zoom = nouveau                                           # Enregistre le nouveau zoom.
-	appliquer()                                              # Applique la nouvelle taille d'image.
+	zoom_change.emit()                                       # La caméra s'adapte ; la fenêtre et les menus ne bougent pas.
 	enregistrer()                                            # Garde le choix pour la prochaine partie.
 
 
@@ -252,8 +282,7 @@ func enregistrer() -> void:
 # ---------------------------------------------------------------- RÈGLE D'ÉCHELLE DE L'INTERFACE
 # Demande du 2026-12-05 : « veille à tenir la cohérence des tailles dans le jeu ».
 # Règle commune : TOUT ce qui est interface (textes, cœurs, pièces, cadres) est prévu en taille « petit »,
-# puis multiplié par le MÊME facteur (le réglage « taille du texte »). Le zoom, lui, agrandit déjà toute
-# l'image du jeu (interface comprise) de la même façon : les rapports de taille restent donc les mêmes.
+# puis multiplié par le MÊME facteur (le réglage « taille du texte »). Le zoom ne change que la carte (22/12).
 const HAUTEUR_ICONES := 11.0  # La hauteur des cœurs et des pièces en « petit » (≈ la hauteur du texte de l'étiquette « [E] Parler »).
 
 
@@ -271,7 +300,7 @@ func taille_interface(taille_de_base: float) -> float:
 # n'auraient pas tous la même largeur à l'écran). Jamais moins d'un pixel d'écran.
 # "vers_le_haut" : on arrondit au pixel d'écran du DESSUS (pour ne jamais être plus petit que prévu).
 func pixel_net(longueur: float, vers_le_haut := false) -> float:
-	var e := echelle()                                       # Pixels d'écran par pixel du jeu.
+	var e := echelle_interface()                             # Pixels d'écran par pixel de l'interface.
 	var pixels := ceilf(longueur * e - 0.01) if vers_le_haut else roundf(longueur * e)
 	return maxf(1.0, pixels) / e
 

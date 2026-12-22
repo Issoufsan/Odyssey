@@ -10,12 +10,39 @@ func test_zooms() -> void:
 	for z in Reglages.ZOOMS:                                        # Teste chacun des 6 zooms.
 		Reglages.zoom = z                                           # Sélectionne le zoom.
 		Reglages.appliquer()                                        # Applique le réglage.
-		var attendu: Vector2i = Reglages.taille_image(Reglages.ZOOMS[z], fenetre)   # Taille d'image attendue pour cette fenêtre.
+		var attendu: Vector2i = Reglages.taille_image(Reglages.BASE_INTERFACE, fenetre)   # La taille des menus : la même pour tous les zooms.
 		egal(arbre().root.content_scale_size, attendu, "Zoom « %s » mal appliqué" % z)
 		var e := Reglages.echelle()                                 # Facteur entier calculé.
 		verifier(e >= 1.0 and e == floorf(e), "Échelle %s pas un entier ≥ 1 (zoom %s)" % [e, z])
 	Reglages.zoom = ancien                                          # Restaure le zoom d'origine.
 	Reglages.appliquer()                                            # Réapplique le réglage d'origine.
+
+
+# 22/12 (Issouf) : le zoom ne change QUE la caméra. Les menus gardent la même taille, et la carte grossit.
+func test_zoom_ne_change_pas_les_menus() -> void:
+	var racine := arbre().root                                      # La fenêtre du jeu.
+	var taille_avant := racine.size                                 # Sa taille d'avant (rendue à la fin).
+	var zoom_avant := Reglages.zoom                                 # Le zoom d'avant.
+	racine.size = Vector2i(2560, 1600)                              # L'écran d'Issouf.
+	Reglages.appliquer()                                            # L'image s'adapte à cette fenêtre.
+	var zone := creer_zone(80, 60)                                  # Une grande carte,
+	var h := ajouter(zone, Heros.new(), Vector2i(40, 30)) as Heros  # avec le héros au milieu.
+	var precedent := 99.0                                           # Le zoom du cran d'avant (il doit baisser).
+	Reglages.zoom = "immense"                                       # On part du dernier cran : le suivant est le premier.
+	for n in 5:                                                     # Cet écran a 5 images différentes (« Large » = « Très large »).
+		var z := Reglages.zoom_voisin(MenuDepart.ORDRE_ZOOMS, 1)    # Le cran suivant du menu,
+		Reglages.zoom = z                                           # on le choisit,
+		Reglages.zoom_change.emit()                                 # et on prévient le jeu.
+		egal(racine.content_scale_size, Vector2i(640, 400), "« %s » : la taille des menus ne doit pas changer" % z)
+		verifier(h.camera.zoom.x < precedent, "« %s » : la caméra doit montrer plus que le cran d'avant" % z)
+		verifier(is_equal_approx(Reglages.echelle(), roundf(Reglages.echelle())), "« %s » : un pixel de la carte doit faire un nombre entier de pixels d'écran" % z)
+		verifier(h.camera.limit_right <= 80 * 32 and h.camera.limit_left >= 0, "« %s » : la caméra montre le dehors de la carte" % z)
+		precedent = h.camera.zoom.x                                 # On retient ce cran.
+	egal(Reglages.zoom, "immense", "Cinq pas doivent faire tout le tour des crans utiles")
+	zone.free()                                                     # On range.
+	Reglages.zoom = zoom_avant                                      # Le zoom d'avant revient,
+	racine.size = taille_avant                                      # la fenêtre aussi.
+	Reglages.appliquer()
 
 
 # Vérifie sur 9 écrans courants et les 6 zooms qu'il n'y a aucune bande noire (moins de `facteur` px de reste)

@@ -48,6 +48,9 @@ const RETOUR_COMBAT := Vector2i(8, 18)                             # Depuis le c
 const BOUTIQUE := "res://jeu/essai/bac_a_sable_boutique.tscn"      # Le bac à sable de la boutique et du journal de quêtes.
 const NOM_BOUTIQUE := "Boutique et journal"
 const RETOUR_BOUTIQUE := Vector2i(25, 18)                          # Depuis la boutique : en bas à droite.
+const SCENES := "res://jeu/essai/bac_a_sable_scenes.tscn"          # Le bac à sable des scènes animées (l'éveil de Sept).
+const NOM_SCENES := "Crypte des scènes"                            # Le nom sur la porte de la crypte.
+const RETOUR_SCENES := Vector2i(14, 5)                             # Devant la porte de la crypte des scènes.
 # Où l'on revient dans le village, en venant de chaque bac à sable (juste à côté de la sortie, jamais dessus).
 const RETOUR_BAC := Vector2i(28, 10)                               # Depuis le bac à sable : bord droit.
 
@@ -92,6 +95,7 @@ const REPLIQUES_SEPT: Array[String] = [                            # Courte pré
 ]
 
 var atelier: Maison                                                # L'Atelier du créateur.
+var crypte_scenes: Maison                                          # L'entrée de la crypte des scènes animées.
 var panneau_accueil: Decor                                         # Le panneau d'accueil.
 var panneau_touches: Decor                                         # Le panneau « Touches F3-F10 ».
 var panneau_direction: Decor                                       # Le panneau de direction.
@@ -119,6 +123,7 @@ func _ready() -> void:
 	Terrain.chemin(terre, [Vector2(1, 10.5), Vector2(31, 10.5)], 2.0)      # la grande rue (de l'ouest jusqu'au bord est),
 	Terrain.chemin(terre, [Vector2(12, 10.5), Vector2(19, 10.5)], 4.0)     # la place, au carrefour,
 	Terrain.chemin(terre, [Vector2(5.5, 8), Vector2(5.5, 10.5)], 1.4)      # le petit chemin de la porte de l'atelier.
+	Terrain.chemin(terre, [Vector2(14.5, 5), Vector2(14.5, 9)], 1.2)       # le petit chemin devant la porte de la crypte des scènes.
 	Terrain.chemin(terre, [Vector2(25.5, 10.5), Vector2(25.5, 21)], 2.0)   # le chemin du sud-est (boutique et journal).
 	Terrain.chemin(terre, [Vector2(8.5, 10.5), Vector2(8.5, 21)], 2.0)     # le chemin du sud-ouest (combat et monstres).
 	Terrain.chemin(terre, [Vector2(1.5, 10.5), Vector2(1.5, 15.5), Vector2(-1, 15.5)], 1.4)   # le sentier de l'ouest-sud-ouest (pousser et porter).
@@ -128,6 +133,7 @@ func _ready() -> void:
 	super()                                            # La suite normale d'une zone (calques, tri...).
 	_sorties()                                         # D'abord les sorties (le panneau de direction les lit).
 	_atelier()                                         # L'Atelier du créateur (à gauche, en haut).
+	_crypte_scenes()                                   # L'entrée de la crypte des scènes (juste au nord de l'accueil).
 	_decors()                                          # Un peu de vie : puits, banc, lampadaires, arbres.
 	_panneaux()                                        # Le panneau d'accueil et le panneau de direction.
 	_juke_box()                                        # Le juke-box (un orgue) : écouter toutes les musiques.
@@ -159,6 +165,25 @@ func _atelier() -> void:
 	atelier.sur_entree = ouvrir_createur               # « Entrer » = ouvrir le créateur.
 	atelier.position = Vector2(ATELIER_X, ATELIER_BAS) * Personnage.TAILLE_CASE   # (sa place, en pixels)
 	add_child(atelier)                                 # ... posée dans le village.
+
+
+# La porte de la CRYPTE DES SCÈNES : un petit bâtiment de pierre qui mène au bac à sable des scènes animées.
+func _crypte_scenes() -> void:
+	crypte_scenes = Maison.new()                       # Une construction de pierre...
+	crypte_scenes.name = "CrypteScenes"                # (son nom)
+	crypte_scenes.largeur = 3                          # (3 cases de large)
+	crypte_scenes.porte_colonne = 1                    # (la porte au milieu, colonne 14)
+	crypte_scenes.fenetres.assign([])                  # (pas de fenêtre : c'est une entrée de crypte)
+	crypte_scenes.style_mur = "pierre"                 # (murs en pierre)
+	crypte_scenes.style_toit = "chaume_brun"           # (toit sombre)
+	crypte_scenes.a_pignon = false                     # (sobre)
+	crypte_scenes.a_cheminee = false                   # (sans cheminée)
+	crypte_scenes.porte_ouvrable = true                # (on peut entrer avec E)
+	crypte_scenes.interieur = SCENES                   # (mène au bac à sable des scènes)
+	crypte_scenes.case_interieur = Vector2i(-1, -1)    # (arrive à l'entrée de la crypte)
+	crypte_scenes.nom_lieu = NOM_SCENES                # (bandeau : « Crypte des scènes [E] »)
+	crypte_scenes.position = Vector2(13, 5) * Personnage.TAILLE_CASE   # (porte devant en (14, 5))
+	add_child(crypte_scenes)                           # ... posée au nord de la place.
 
 
 # Ouvre le créateur de personnage par-dessus le jeu (le jeu est en pause derrière).

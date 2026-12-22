@@ -12,7 +12,7 @@ func _init() -> void:  # Les réglages de la pièce.
 	profondeur = 7                            # ... 7 de profondeur.
 	hauteur_mur = 3                           # Un mur de 3 cases de haut.
 	porte = 4                                 # La porte.
-	case_dehors = Vector2i(21, 16)            # Devant la boulangerie, dans Valcreux.
+	case_dehors = Vector2i(24, 16)            # Devant la boulangerie, dans Valcreux.
 	style_mur = Vector2i(16, 26)              # Briques et poutres, lambris de bois en bas.
 	style_bord = Vector2i(0, 7)               # Dessus des murs en bois.
 	style_sol = Vector2i(21, 53)              # Dalles de pierre claire (on ne craint pas la farine).

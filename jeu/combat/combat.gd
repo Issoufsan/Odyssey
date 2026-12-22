@@ -214,7 +214,7 @@ static func lancer(monde: Monde, ids_ennemis: Array, opts := {}) -> String:
 	if ecran.releves_bues > 0:
 		Sac.retirer(RELEVE, ecran.releves_bues)
 	await ecran.fondu(1.0)                                 # Noir.
-	heros.camera.zoom = Vector2.ONE                        # La caméra de la carte redevient normale.
+	heros.camera.remettre_zoom()                           # La caméra de la carte reprend le zoom choisi par le joueur.
 	if fin == "defaite":                                   # DÉFAITE : réveil au point de retour (ou celui du combat).
 		var perte := Progression.perte_defaite(EtatHeros.pieces)   # 10 % des pièces perdues (jamais d'objet).
 		EtatHeros.pieces -= perte
@@ -620,13 +620,13 @@ func entree(camera: Camera2D) -> void:
 	if rapide:
 		_message("Le combat commence !")
 		if camera:
-			camera.zoom = Vector2(3, 3)                    # (Le zoom, d'un coup : les tests vérifient qu'il revient à la normale.)
+			camera.zoom *= 3.0                             # (Le zoom, d'un coup : les tests vérifient qu'il revient à la normale.)
 		return
 	plateau.visible = false                                # D'abord on voit encore la carte...
 	interface.visible = false
 	if camera:
 		var z := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		z.tween_property(camera, "zoom", Vector2(3, 3), 0.45)   # ... la caméra fonce sur le héros...
+		z.tween_property(camera, "zoom", camera.zoom * 3.0, 0.45)   # ... la caméra fonce sur le héros...
 		var flash := create_tween()
 		flash.tween_interval(0.25)
 		flash.tween_property(voile, "color", Color(1, 1, 1, 1), 0.2)   # ... tout devient blanc...

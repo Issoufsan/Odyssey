@@ -11,11 +11,11 @@ const VALCREUX := "res://jeu/cartes/valcreux/valcreux.tscn"  # Le village.
 # Chaque intérieur -> la case de Valcreux devant sa porte.
 const DEHORS := {
 	"maison_aldren": Vector2i(6, 15),
-	"boulangerie": Vector2i(21, 16),
-	"auberge": Vector2i(34, 19),
-	"chapelle": Vector2i(40, 15),
-	"forge": Vector2i(33, 28),
-	"echoppe": Vector2i(21, 28),
+	"boulangerie": Vector2i(24, 16),
+	"auberge": Vector2i(42, 17),
+	"chapelle": Vector2i(53, 16),
+	"forge": Vector2i(33, 32),
+	"echoppe": Vector2i(23, 32),
 }
 
 # Chaque intérieur -> les endroits importants à atteindre (en coordonnées de la pièce) : devant le comptoir, au bord du lit...

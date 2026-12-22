@@ -155,6 +155,7 @@ func _preparer() -> void:
 	couche_voile.add_child(texte)                # (Ajouté après le voile : il reste lisible sur le noir.)
 	camera = Camera2D.new()                      # La caméra de la scène...
 	camera.position_smoothing_enabled = false    # (pas de lissage : pixels nets, comme la caméra du héros)
+	camera.zoom = Vector2.ONE * Reglages.facteur_camera()   # (au zoom choisi par le joueur)
 	add_child(camera)
 	_point_vise = _centre_actuel()               # ... qui part de ce que l'écran montre déjà...
 	camera.position = _point_vise
@@ -185,7 +186,7 @@ func _rendre_la_main() -> void:
 		var animation := create_tween().set_parallel()   # la caméra revient sur lui, au zoom normal, en même temps.
 		_cible_suivie = null
 		animation.tween_property(self, "_point_vise", _position_de(heros), 0.4).set_trans(Tween.TRANS_SINE)
-		animation.tween_property(camera, "zoom", Vector2.ONE, 0.4).set_trans(Tween.TRANS_SINE)
+		animation.tween_property(camera, "zoom", Vector2.ONE * Reglages.facteur_camera(), 0.4).set_trans(Tween.TRANS_SINE)
 		await animation.finished
 		heros.camera.make_current()              # La caméra du héros reprend...
 		heros.camera.reset_physics_interpolation()   # ... sans glisser depuis son ancienne place.
@@ -214,7 +215,7 @@ func _process(delta: float) -> void:
 	if _cible_suivie and is_instance_valid(_cible_suivie):
 		_point_vise = _cible_suivie.global_position + DECALAGE_TETE   # Elle colle au personnage suivi.
 	var p := _dans_la_carte(_point_vise, camera.zoom.x)              # Sans montrer le dehors de la carte.
-	var e := Reglages.echelle() * camera.zoom.x                       # Pixels d'écran par pixel du jeu.
+	var e := Reglages.echelle_interface() * camera.zoom.x             # Pixels d'écran par pixel du jeu.
 	camera.position = (p * e).round() / e                             # Arrondi au pixel de l'écran (pas de tremblote).
 	_trembler(delta)                                                  # Et le tremblement, s'il y en a un.
 
@@ -255,7 +256,7 @@ func _trembler(delta: float) -> void:
 	var force := roundf(_secousse_force * clampf(_secousse_reste / _secousse_duree, 0.0, 1.0) + 0.49)   # Elle diminue jusqu'à la fin.
 	var saut := Vector2(randf_range(-force, force), randf_range(-force, force)).round()   # Des pixels entiers.
 	camera.offset = decalage + saut              # La carte saute tout en gardant le demi-pixel d'alignement.
-	couche_effets.offset = saut                  # ... et le ciel aussi.
+	couche_effets.offset = saut * camera.zoom    # ... et le ciel aussi (à l'échelle de l'écran).
 
 
 # Où se trouve une cible : une case, une position en pixels, un personnage (ou son nom).
@@ -301,8 +302,9 @@ func _etape_camera_heros(duree := 0.6) -> void:
 	_cible_suivie = heros                                   # ... et le suit.
 
 
-# ["zoom", facteur, durée] : la caméra s'approche (facteur > 1) ou recule (1 = normal).
+# ["zoom", facteur, durée] : la caméra s'approche (facteur > 1) ou recule (1 = le zoom choisi par le joueur).
 func _etape_zoom(facteur: float, duree := 0.5) -> void:
+	facteur *= Reglages.facteur_camera()                    # On part du zoom de ses réglages.
 	var animation := create_tween()
 	animation.tween_property(camera, "zoom", Vector2(facteur, facteur), duree).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await animation.finished

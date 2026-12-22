@@ -175,10 +175,11 @@ static func monde_occupe(noeud: Node) -> bool:
 
 # Montre une bulle au-dessus d'un personnage (elle le suit s'il bouge). Renvoie la bulle
 # (ou null s'il en a déjà une : jamais deux bulles l'une sur l'autre ; et on ne coupe pas celle d'une scène animée).
-static func bulle_sur(qui: Node2D, symbole: String, duree := DUREE_VIE) -> BulleEmote:
+static func bulle_sur(qui: Node2D, symbole: String, duree := DUREE_VIE, muette := false) -> BulleEmote:
 	if a_une_bulle(qui):                                   # Il a déjà une bulle :
 		return null                                        #   on n'en ajoute pas.
 	var bulle := BulleEmote.new(symbole)                   # La bulle...
+	bulle.muette = muette                                  # ... avec ou sans son...
 	qui.add_child(bulle)                                   # ... accrochée à lui...
 	bulle.jouer(duree)                                     # ... apparaît, reste, s'en va toute seule.
 	return bulle

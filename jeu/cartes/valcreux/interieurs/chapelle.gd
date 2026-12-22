@@ -13,7 +13,7 @@ func _init() -> void:  # Les réglages de la pièce.
 	profondeur = 7                            # ... 7 de profondeur (avant 10 : l'autel était hors de l'écran en entrant).
 	hauteur_mur = 3                           # Un haut mur de pierre.
 	porte = 6                                 # La porte, au bout de l'allée centrale.
-	case_dehors = Vector2i(40, 15)            # Devant la chapelle, dans Valcreux.
+	case_dehors = Vector2i(53, 16)            # Devant la chapelle, dans Valcreux.
 	style_mur = Vector2i(32, 20)              # Pierre claire avec des arcs, boiseries en bas.
 	style_bord = Vector2i(0, 17)              # Dessus des murs en pierre claire.
 	style_sol = Vector2i(12, 55)              # Dalles de pierre grise.

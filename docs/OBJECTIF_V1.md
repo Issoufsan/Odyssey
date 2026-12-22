@@ -162,62 +162,60 @@
 3. 🔨 **Un cri par ennemi** (choix D d'Issouf, 22/12) : quand un ennemi te repère, il pousse son cri ; s'ils sont plusieurs, un seul à la fois.
     - **Priorité moyenne** : petit et rapide. [Jeu] [v0.2] [ajoutée 22/12]
 
-4. ⬜ **Bandes noires au bord de l'écran** : selon le zoom (Échap > Réglages), du noir reste autour de l'image du jeu (vu par Issouf sur son écran 2560 × 1600, 18/12). Cause : l'image n'est agrandie que 2×, 3×, 4×... ; correction : la faire s'élargir pour remplir l'écran (consigne `outils/g_bandes_noires.txt`, Gemini).
-    - **Priorité haute** : se voit tout le temps en jouant. [Jeu] [ajoutée 18/12]
+4. 🔨 **Menus et réglages gros et lisibles** (choix A d'Issouf du 18/12, oublié sur la route jusqu'au 22/12) : menu principal et toutes les pages de réglages dans le style de la maquette A du zoom, police lisible.
+    - **Priorité haute** : demandé deux fois par Issouf. [Jeu] [v0.2] [ajoutée 22/12]
 
-5. ⬜ **Texte grand avec un zoom proche** : avec le zoom « proche » (celui d'un nouveau joueur) ou « très proche », et le texte « grand » ou « très grand », la boîte de dialogue, la fenêtre du Système, les cartes des parties et le grand sac sortent de l'écran (trouvé le 22/12 : les tests passaient seulement grâce au zoom « normal »). Correction dans les blocs communs, et des tests pour CHAQUE zoom.
-    - **Priorité haute** : Issouf joue en « très proche » ; un nouveau joueur commence en « proche ». [Jeu] [ajoutée 22/12]
-
-6. ⬜ **Plein écran sous Linux (#64)** : sur Ubuntu, le jeu ne passe pas en plein écran (Échap > Réglages > Écran).
+5. ⬜ **Plein écran sous Linux (#64)** : sur Ubuntu, le jeu ne passe pas en plein écran (Échap > Réglages > Écran).
     - **Priorité haute** : bug à régler avant de valider la v0.1 ; Issouf essaie sur son Ubuntu. [Jeu] [v0.2] [ajoutée 17/12]
 
-7. ⬜ **Compagnons : les laisser et les retrouver** : « Attends-moi à… » (un village déjà découvert) et « Rentre » (son lieu à lui) à tester au bac à sable ; le rendez-vous « on se retrouve là-bas » ; permanents et invités ; points automatiques réglables ; chef d'équipe (voir DECISIONS du 16/12 et du 17/12).
+6. ⬜ **Compagnons : les laisser et les retrouver** : « Attends-moi à… » (un village déjà découvert) et « Rentre » (son lieu à lui) à tester au bac à sable ; le rendez-vous « on se retrouve là-bas » ; permanents et invités ; points automatiques réglables ; chef d'équipe (voir DECISIONS du 16/12 et du 17/12).
     - **Priorité haute** : la suite directe du combat à trois ; les nouvelles fenêtres passent d'abord par une maquette. [Jeu] [v0.2] [accord 17/12] [ajoutée 17/12]
 
-8. ⬜ **Combat stratégique, la suite** : combos d'éléments (Eau puis Foudre...), attaque à deux selon le lien avec Lysa, un rôle pour chaque personnage. Une idée à la fois, au bac à sable.
+7. ⬜ **Combat stratégique, la suite** : combos d'éléments (Eau puis Foudre...), attaque à deux selon le lien avec Lysa, un rôle pour chaque personnage. Une idée à la fois, au bac à sable.
     - **Priorité moyenne** : tu aimes ces idées, mais elles ont besoin du combat à deux. [Jeu] [ajoutée 15/12] [v0.2]
 
-9. ⬜ **Mini-jeu avec « pousser »** (labyrinthe, puzzle), avec des portes et coffres à clé : au bac à sable d'abord. Pousser et porter marchent, donc il se fait avant la v0.2 (Issouf, 15/12). Claude prépare d'abord des propositions.
+8. ⬜ **Mini-jeu avec « pousser »** (labyrinthe, puzzle), avec des portes et coffres à clé : au bac à sable d'abord. Pousser et porter marchent, donc il se fait avant la v0.2 (Issouf, 15/12). Claude prépare d'abord des propositions.
     - **Priorité moyenne** : à finir avant la version 0.2. [Jeu] [v0.2]
 
-10. ⬜ **Zoom de la caméra réglable à la main** : « proche » au départ (plus immersif, note d'Issouf), et 5 ou 6 crans dans Échap > Réglages, du plus proche au plus large.
+9. ⬜ **Zoom de la caméra réglable à la main** : « proche » au départ (plus immersif, note d'Issouf), et 5 ou 6 crans dans Échap > Réglages, du plus proche au plus large.
     - **Priorité moyenne** : choix d'Issouf du 17/12 ; petit changement dans `Reglages` (bloc commun). [Jeu] [v0.2] [accord 17/12] [ajoutée 17/12]
 
-11. ⬜ **Personnages choisis** (Jin A, Lysa C, Sept AB1) posés au village d'essai ; puis d'autres propositions plus « manga » (Gemini).
+10. ⬜ **Personnages choisis** (Jin A, Lysa C, Sept AB1) posés au village d'essai ; puis d'autres propositions plus « manga » (Gemini).
     - **Priorité moyenne** : les images sont choisies, il reste à les poser. [Jeu] [v0.2]
 
-12. ⬜ **Le héros peut s'asseoir** (touche Ctrl) : une fois assis, des touches et des options se débloquent (Issouf les détaillera, il développe l'idée plus tard). Lysa s'assoit avec lui ; sièges avec E : idée de Claude, à confirmer. Images : 139 habits sur 154 existent assis (manquent capes, ceintures, écharpe de taille, collier, les deux gilets, la jupe droite ; épée en main à vérifier).
+11. ⬜ **Le héros peut s'asseoir** (touche Ctrl) : une fois assis, des touches et des options se débloquent (Issouf les détaillera, il développe l'idée plus tard). Lysa s'assoit avec lui ; sièges avec E : idée de Claude, à confirmer. Images : 139 habits sur 154 existent assis (manquent capes, ceintures, écharpe de taille, collier, les deux gilets, la jupe droite ; épée en main à vérifier).
     - **Priorité moyenne** : demandé pour après la v0.1 ; presque toutes les images existent. [Jeu] [v0.2] [ajoutée 16/12]
 
-13. ⬜ **Ouvrir le site des testeurs à tous** : écrire aux testeurs que leur page (`EQUIPE.bat` : leurs tâches, leurs rapports, les réponses) existe et comment l'ouvrir. La page marche et elle est déjà chez eux ; il ne reste que ce message, à envoyer à la fin de leur pause. Rien à faire pour Issouf.
+12. ⬜ **Ouvrir le site des testeurs à tous** : écrire aux testeurs que leur page (`EQUIPE.bat` : leurs tâches, leurs rapports, les réponses) existe et comment l'ouvrir. La page marche et elle est déjà chez eux ; il ne reste que ce message, à envoyer à la fin de leur pause. Rien à faire pour Issouf.
     - **Priorité basse** : attend la fin de la pause des testeurs. [Orga]
 
-14. ⬜ **Forêts denses du CH1** : maquettes sur le site des choix (zones et objets, légendes CH1 / H1).
+13. ⬜ **Forêts denses du CH1** : maquettes sur le site des choix (zones et objets, légendes CH1 / H1).
     - **Priorité basse** : sert au chapitre 1, donc à une version suivante. [Jeu] [v0.2]
 
-15. ⬜ **Maîtrise des armes** (d'après Baldur's Gate 3, décidé par Issouf le 17/12) : Débutant, Confirmé, Maître ; le chemin se débloque chez un forgeron, en payant (17/12) ; elle monte en se battant, puis un maître de l'arme fait passer au niveau suivant ; elle débloque des attaques, touche mieux, fait plus de critiques ; un insigne sur l'arme (maquettes à choisir) ; attaques et attributs modifiables dans l'atelier. On commence par l'épée et l'arc (voir DECISIONS du 17/12).
+14. ⬜ **Maîtrise des armes** (d'après Baldur's Gate 3, décidé par Issouf le 17/12) : Débutant, Confirmé, Maître ; le chemin se débloque chez un forgeron, en payant (17/12) ; elle monte en se battant, puis un maître de l'arme fait passer au niveau suivant ; elle débloque des attaques, touche mieux, fait plus de critiques ; un insigne sur l'arme (maquettes à choisir) ; attaques et attributs modifiables dans l'atelier. On commence par l'épée et l'arc (voir DECISIONS du 17/12).
     - **Priorité basse** : pas dans le chapitre 1, à faire après la v0.2 (Issouf, 17/12). L'insigne : de nouveaux modèles à proposer, ceux d'avant ne lui plaisent pas. [Jeu] [v0.3] [ajoutée 17/12]
 
-16. ⬜ **Réunir la branche de travail et la branche principale** (fusion dans `main`).
+15. ⬜ **Réunir la branche de travail et la branche principale** (fusion dans `main`).
     - **Priorité basse** : à faire quand la version 0.1 est validée. [Orga]
 
-17. ⬜ **Sons à choisir sur le site** (approche d'un PNJ, fatigue) ; ✅ sons de ramassage selon l'objet (Gemini) ; endurance : ✅ décidé (objets et repas) ⬜ à faire.
+16. ⬜ **Sons à choisir sur le site** (approche d'un PNJ, fatigue) ; ✅ sons de ramassage selon l'objet (Gemini) ; endurance : ✅ décidé (objets et repas) ⬜ à faire.
     - **Priorité basse** : du confort, rien n'en dépend. [Jeu] [v0.2]
 
-18. ⬜ **Choix de réponses enrichis** (d'après Baldur's Gate 3, choisi par Issouf le 16/12) : réponses selon le héros (force, objet, secret), compagnons présents qui réagissent, gens qui se souviennent ; convaincre sans hasard, et un essai du dé animé. D'abord UNE conversation au bac à sable dialogues (F5).
+17. ⬜ **Choix de réponses enrichis** (d'après Baldur's Gate 3, choisi par Issouf le 16/12) : réponses selon le héros (force, objet, secret), compagnons présents qui réagissent, gens qui se souviennent ; convaincre sans hasard, et un essai du dé animé. D'abord UNE conversation au bac à sable dialogues (F5).
     - **Priorité moyenne** : le jeu gère déjà les choix et les liens, et les conversations du prologue en profiteront. [Jeu] [v0.2] [ajoutée 16/12]
 
-19. ⬜ **Statues de voyage, campement et auberge** (choisi par Issouf le 16/12) : statues cachées dehors (indices, certaines à réveiller), voyage d'une statue trouvée à une autre, objet rare de retour ; campement et auberge où l'on change d'équipe ; rendez-vous de l'histoire, ou choisis depuis la carte.
+18. ⬜ **Statues de voyage, campement et auberge** (choisi par Issouf le 16/12) : statues cachées dehors (indices, certaines à réveiller), voyage d'une statue trouvée à une autre, objet rare de retour ; campement et auberge où l'on change d'équipe ; rendez-vous de l'histoire, ou choisis depuis la carte.
     - **Priorité moyenne** : utile quand il y aura plusieurs compagnons et plusieurs régions. [Jeu] [v0.5] [ajoutée 16/12]
 
-20. ⬜ **Vie des compagnons** (choisi par Issouf le 16/12) : soirées au camp, duos qui se parlent, quête personnelle ; un invité devient permanent seulement après son moment dans l'histoire (façon shonen).
+19. ⬜ **Vie des compagnons** (choisi par Issouf le 16/12) : soirées au camp, duos qui se parlent, quête personnelle ; un invité devient permanent seulement après son moment dans l'histoire (façon shonen).
     - **Priorité moyenne** : vient après le campement, dont elle a besoin. [Jeu] [v0.5] [ajoutée 16/12]
 
-21. ⬜ **Carte du chapitre 1 dans le jeu** (choix B d'Issouf, 18/12) : toute la carte du ch1 en grand, les régions pas encore faites montrées sans détails et sans accès ; zoom ; liste des lieux avec recherche (comme GTA 6) ; même style que la maquette B. D'abord les lieux (onglet « Carte » de la page Histoire), puis le style, puis ce rendu.
+20. ⬜ **Carte du chapitre 1 dans le jeu** (choix B d'Issouf, 18/12) : toute la carte du ch1 en grand, les régions pas encore faites montrées sans détails et sans accès ; zoom ; liste des lieux avec recherche (comme GTA 6) ; même style que la maquette B. D'abord les lieux (onglet « Carte » de la page Histoire), puis le style, puis ce rendu.
     - **Priorité moyenne** : il faut d'abord poser les lieux et choisir le style. [Jeu] [v0.3] [ajoutée 18/12]
 
 ## ✅ ÉTAPES TERMINÉES (la plus récente en haut)
 
+- ✅ **Bandes noires et texte grand avec un zoom proche** : le zoom ne change plus que la caméra ; menus, dialogues et fenêtre gardent leur taille ; crans de zoom en double sautés. (fini le 22/12) [à tester]
 - ✅ **Ranger les bacs à sable** : un bac par test, ouverts depuis F2 ou avec F3 à F10 (configurables) ; les essais finis sont dans le vrai jeu (Issouf, 22/12). (fini le 22/12)
 - ✅ **« Qui fait quoi » selon le mode** : un tableau de répartition pour chaque mode de travail (Éco, Normal, Plein régime), modifiable ; changer de mode change la répartition suivie (note d'Issouf, 18/12). (fini le 22/12)
 - ✅ **Carte de l'histoire naturelle** (demande d'Issouf, 19/12) : mode parchemin dessiné comme une vraie carte (routes courbes cachées au dézoom, rivières et côtes lissées, relief léger, noms lisibles) ; routes manquantes définies d'après la bible. Fait par Gemini puis fini par Claude (19/12) : 4 régions, missions citées dans chaque lieu, trajet de l'histoire, 32 dessins, décors et idées à poser, danger, ambiance, liste à faire.

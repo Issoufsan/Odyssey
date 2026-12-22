@@ -128,6 +128,7 @@ const DUREE_FONDU := 0.28                  # Secondes de la disparition (fondu e
 const ANIMEES := ["♪", "💤", "💧", "♥"]    # Les icônes qui bougent un peu dedans (la note sautille, les Z montent...).
 
 var symbole := "!"                         # Le symbole montré.
+var muette := false                        # Vrai = aucun son à l'apparition (l'ennemi pousse déjà son cri).
 var age := 0.0                             # Secondes depuis sa naissance (emotes.gd s'en sert : pas deux bulles en même temps).
 var hauteur := float(HAUTEUR_TETE)         # Où elle se pose (on peut la changer AVANT de l'ajouter : au-dessus d'une porte...).
 var _decalage_icone := 0                   # 0 ou -1 : l'icône monte d'un pixel une fois sur deux (petite animation).
@@ -139,7 +140,9 @@ func _init(quel := "!") -> void:                            # Création : on cho
 
 func _ready() -> void:                                      # Quand elle arrive au-dessus du personnage :
 	add_to_group("bulles_emote")                            # (emotes.gd compte les bulles à l'écran grâce à ce groupe.)
-	if symbole == "!":                                      # Un « ! » (surprise, mission) : un petit « bong ».
+	if muette:                                              # Bulle sans son :
+		pass                                                #   rien à jouer.
+	elif symbole == "!":                                    # Un « ! » (surprise, mission) : un petit « bong ».
 		Sons.jouer_effet("emote_exclamation")
 	elif symbole == "?":                                    # Un « ? » : un petit son interrogatif.
 		Sons.jouer_effet("emote_question")

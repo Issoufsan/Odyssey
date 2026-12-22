@@ -2,6 +2,7 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **22/12 — zoom et menus séparés (retour d'Issouf, chat)** : l'image a toujours la taille de l'interface (`Reglages.BASE_INTERFACE`, 640 × 360) ; le zoom choisi est celui de la caméra (`facteur_camera`, `CameraJeu.remettre_zoom`). Le choix du 18/12 (réglages et menu principal dans le style de la maquette A, gros et lisibles) était resté sans étape : c'est l'étape 4.
 - **22/12 — Valcreux plus dense (Issouf, site Choix et chat)** : marché **C** (petits étals serrés autour de la place), village **resserré**, et bâtiments ajoutés : grange (le moulin existe déjà dans les Champs), maison de la guérisseuse, maison commune, étable, lavoir. Consigne : `outils/g_valcreux_resserre.txt`.
 - **22/12 — bacs à sable SÉPARÉS (Issouf, chat ; remplace la lecture « tout dans F2 » du plan du 18/12)** : un bac à sable par test, jamais tous les tests sur une seule carte. F2 = le village d'essai qui y mène ; les touches F3 à F10 restent et sont configurables.
 - **22/12 — scènes (Issouf, chat et site Choix)** : pas de format manga. Il veut de **vraies scènes de test jouées dans le jeu** avant de choisir. Première : l'éveil de Sept (`outils/g_scene_sept.txt`). Les autres pages de scènes en cases attendent.

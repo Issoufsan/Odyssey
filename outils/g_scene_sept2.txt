@@ -1,0 +1,7 @@
+BUT : retoucher la scène de l'éveil de Sept (jeu/essai/bac_a_sable_scenes.gd et eveil_sept dans jeu/scenes/scenes_histoire.gd). Vu sur les photos captures/scene_sept/planche.png (REGARDE-LA d'abord) :
+1. Sept endormie ne se reconnaît pas : on voit une tête posée dans un tas de feuilles, à l'envers. Elle doit être ALLONGÉE sur le côté, corps entier visible (cheveux blancs, robe), yeux fermés si l'image existe (sinon image de dos ou « hurt » couchée, tournée de 90°), posée SUR un lit de feuilles plus large qu'elle ; les feuilles ne cachent pas son visage.
+2. Le cadre d'aide du bac à sable (en haut à gauche) reste affiché pendant la scène : le cacher pendant la scène, le remontrer après.
+3. Les murs de la crypte ont des planches de bois : mettre de la pierre (packs assets/graphismes/lpc/donjons).
+4. Réveil : elle se redresse (assise si l'image existe) avant d'être debout, au lieu d'apparaître debout d'un coup.
+INTERDIT : ne lance pas python ; pas de git ; ne touche pas à cinematique.gd ni à jeu/interface (une autre tâche y travaille). Commente chaque ligne en français.
+FINI QUAND : outils\tests_court.bat test_scene_sept passe, 0 SCRIPT ERROR. Pour voir ton résultat : lancer la scène res://outils/captures/scene_sept.tscn (photos dans captures/scene_sept/). Résumé de 5 lignes puis « FIN ».

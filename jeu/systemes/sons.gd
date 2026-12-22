@@ -96,6 +96,16 @@ const EFFETS := {
 	# Émotes.
 	"emote_exclamation": [-6.0, [UI + "bong_001.ogg"]],
 	"emote_question": [-8.0, [UI + "question_001.ogg", UI + "question_002.ogg"]],
+	# Cris des ennemis (quand ils repèrent le héros ; volume doux).
+	"cri_slime": [-10.0, ["combat/artisticdude_armes_monstres/slime/slime1.wav", "combat/artisticdude_armes_monstres/slime/slime2.wav", "combat/artisticdude_armes_monstres/slime/slime3.wav"]],
+	"cri_chauve_souris": [-10.0, ["combat/artisticdude_armes_monstres/shade/shade2.wav", "combat/artisticdude_armes_monstres/shade/shade3.wav"]],
+	"cri_araignee": [-10.0, ["combat/artisticdude_armes_monstres/beetle/bite-small.wav", "combat/artisticdude_armes_monstres/beetle/bite-small2.wav", "combat/artisticdude_armes_monstres/beetle/bite-small3.wav"]],
+	"cri_loup": [-10.0, ["combat/artisticdude_armes_monstres/misc/wolfman.wav"]],
+	"cri_sanglier": [-10.0, ["combat/artisticdude_armes_monstres/gutteral_beast/mnstr1.wav", "combat/artisticdude_armes_monstres/gutteral_beast/mnstr2.wav"]],
+	"cri_gobelin": [-10.0, ["combat/lrsf_creatures_sorts/Goblin_00.wav"]],
+	"cri_squelette": [-10.0, ["combat/artisticdude_armes_monstres/shade/shade1.wav", "combat/artisticdude_armes_monstres/shade/shade4.wav"]],
+	"cri_gorn": [-10.0, ["combat/artisticdude_armes_monstres/ogre/ogre1.wav", "combat/artisticdude_armes_monstres/ogre/ogre2.wav"]],
+	"cri_chef_gobelin": [-10.0, ["combat/artisticdude_armes_monstres/ogre/ogre3.wav", "combat/artisticdude_armes_monstres/ogre/ogre4.wav"]],
 	# Combat.
 	"rencontre": [-6.0, [C + "10_Battle_SFX/55_Encounter_02.ogg"]],
 	"coup": [-5.0, ["combat/tommusic_combat/Sword Impact Hit 1.ogg", "combat/tommusic_combat/Sword Impact Hit 2.ogg", "combat/tommusic_combat/Sword Impact Hit 3.ogg"]],
@@ -155,6 +165,8 @@ var niveaux_ambiance := {}                     # Nom → volume actuel (0 à 1),
 var lecteurs_effets: Array[AudioStreamPlayer] = []    # Les lecteurs d'effets (plusieurs effets en même temps).
 var _prochain_lecteur := 0                     # Le prochain lecteur d'effets à utiliser (chacun son tour).
 var derniers_effets: Array[String] = []        # Les derniers effets joués (pour les tests et le bac à sable).
+var lecteur_cri_ennemi: AudioStreamPlayer      # Le lecteur unique des cris d'ennemis (un seul cri à la fois).
+var _fin_cri_ennemi_ms := 0                    # Heure (en ms) où le cri d'ennemi en cours se termine.
 var lecteur_voix: AudioStreamPlayer            # Le lecteur des blips de voix.
 var blips_joues := 0                           # Combien de blips ont été joués (pour les tests).
 var derniere_voix := []                        # La dernière voix utilisée : [timbre, hauteur] (pour les tests).
@@ -184,6 +196,9 @@ func _ready() -> void:
 		l.bus = "Effets"                                     # ... sur le bus Effets.
 		add_child(l)                                         # (ajouté)
 		lecteurs_effets.append(l)                            # (gardé)
+	lecteur_cri_ennemi = AudioStreamPlayer.new()             # Le lecteur unique pour les cris d'ennemis...
+	lecteur_cri_ennemi.bus = "Effets"                        # ... sur le bus Effets.
+	add_child(lecteur_cri_ennemi)                            # (ajouté)
 	lecteur_voix = AudioStreamPlayer.new()                   # Le lecteur des voix...
 	lecteur_voix.bus = "Voix"                                # ... sur le bus Voix.
 	add_child(lecteur_voix)                                  # (ajouté)
@@ -490,6 +505,39 @@ func jouer_effet(nom: String, volume := 1.0, hauteur := 1.0) -> void:
 	l.volume_db = float(info[0]) + linear_to_db(volume)      # ... à son volume...
 	l.pitch_scale = hauteur * randf_range(1.0 - VARIATION_HAUTEUR, 1.0 + VARIATION_HAUTEUR)   # ... avec une hauteur un peu différente...
 	l.play()                                                 # ... et joue.
+
+
+# Retourne le nom de l'effet sonore pour le cri d'un ennemi (ou « emote_exclamation » s'il n'en a pas).
+static func effet_cri_ennemi(id_monstre: String) -> String:
+	var nom := "cri_" + id_monstre                           # Le nom de l'effet cherché pour ce monstre.
+	return nom if EFFETS.has(nom) else "emote_exclamation"   # Son cri connu, ou le « bong » de secours.
+
+
+# Joue le cri d'un ennemi, mais un seul à la fois : si un cri joue encore, les suivants se taisent.
+func jouer_cri_ennemi(id_monstre: String, volume := 0.8) -> void:
+	if (lecteur_cri_ennemi != null and lecteur_cri_ennemi.playing) or Time.get_ticks_msec() < _fin_cri_ennemi_ms:   # Un cri joue déjà :
+		return                                               #   les autres ennemis se taisent.
+	var nom := effet_cri_ennemi(id_monstre)                  # Le cri de cet ennemi (ou le son de secours).
+	var info: Array = EFFETS[nom]                            # [volume en dB, fichiers possibles].
+	var son := charger(info[1].pick_random())                # Un des fichiers, au hasard.
+	derniers_effets.append(nom)                              # (On le note : tests et bac à sable.)
+	if derniers_effets.size() > 30:                          # (On garde seulement les 30 derniers.)
+		derniers_effets.pop_front()
+	if son == null or volume <= 0.0:                         # (Fichier manquant ou muet : rien à jouer.)
+		return
+	lecteur_cri_ennemi.stream = son                          # Le lecteur unique reçoit le cri...
+	lecteur_cri_ennemi.volume_db = float(info[0]) + linear_to_db(volume)   # ... à son volume doux...
+	lecteur_cri_ennemi.pitch_scale = randf_range(1.0 - VARIATION_HAUTEUR, 1.0 + VARIATION_HAUTEUR)   # ... avec une légère variation...
+	lecteur_cri_ennemi.play()                                # ... et joue.
+	var duree_ms := maxi(int(son.get_length() * 1000.0 / lecteur_cri_ennemi.pitch_scale), 100)   # Durée estimée du cri en ms.
+	_fin_cri_ennemi_ms = Time.get_ticks_msec() + duree_ms    # Bloque les autres cris jusqu'à la fin de celui-ci.
+
+
+# Arrête le cri d'ennemi en cours (utile pour remettre à zéro entre deux tests).
+func arreter_cri_ennemi() -> void:
+	if lecteur_cri_ennemi != null:                           # Si le lecteur existe :
+		lecteur_cri_ennemi.stop()                            #   on l'arrête.
+	_fin_cri_ennemi_ms = 0                                   # Le prochain cri pourra jouer tout de suite.
 
 
 # Un pas du héros : le son dépend du sol sous ses pieds. "course" : un peu plus fort et plus vif.

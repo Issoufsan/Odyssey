@@ -338,7 +338,8 @@ func _reagir() -> void:
 func _s_affoler(nouvel_etat: String) -> void:
 	etat = nouvel_etat
 	_bulle("!", 1.0)
-	Sons.jouer_effet("emote_exclamation", 0.8)
+	var id_monstre: String = groupe[0] if not groupe.is_empty() else ""   # L'identifiant du monstre pour son cri.
+	Sons.jouer_cri_ennemi(id_monstre, 0.8)                 # Pousse son cri (ou le son de secours), un seul à la fois.
 
 
 # Il attaque : « ! » et poursuite. En meute, les loups proches arrivent aussi.
@@ -346,17 +347,18 @@ func alerter() -> void:
 	if etat in ["poursuivre", "etourdi", "fuir", "vaincu", "combat"]:   # Déjà en poursuite ou hors d'état d'attaquer : on ne réveille pas.
 		return
 	etat = "poursuivre"
+	_bulle("!", 1.0)                                       # Le « ! » juste au-dessus de sa tête.
+	var id_monstre: String = groupe[0] if not groupe.is_empty() else ""   # L'identifiant du monstre pour son cri.
+	Sons.jouer_cri_ennemi(id_monstre, 0.8)                 # Pousse son cri (un seul à la fois pour toute la meute).
 	if DonneesMonstres.fiche(groupe[0]).get("caractere", "") == "meute":
 		for m: MonstreCarte in _semblables(PORTEE_APPEL):
 			if m.etat in ["errer", "retour"]:
 				m.alerter()
-	_bulle("!", 1.0)                                       # Le « ! » juste au-dessus de sa tête.
-	Sons.jouer_effet("emote_exclamation", 0.8)             # (Le petit « bong » de la surprise.)
 
 
 # Montre une bulle (« ! », « ? ») placée juste au-dessus de la vraie hauteur de ce monstre.
 func _bulle(symbole: String, duree: float) -> void:
-	var b := Emotes.bulle_sur(self, symbole, duree)        # Crée la bulle...
+	var b := Emotes.bulle_sur(self, symbole, duree, symbole == "!")   # Crée la bulle (le « ! » est muet : le monstre pousse déjà son cri)...
 	if b != null:                                          # ... et règle sa hauteur (Gorn ou Slime n'ont pas la même taille).
 		b.hauteur = _hauteur_barre() + 1.0
 		b.position.y = b.hauteur

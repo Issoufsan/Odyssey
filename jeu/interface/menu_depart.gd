@@ -677,8 +677,7 @@ func changer_reglage(id: String, pas: int) -> void:
 		var i := Reglages.TAILLES_TEXTE.find(Reglages.taille_texte)   # sa place dans la liste...
 		Reglages.changer_taille_texte(Reglages.TAILLES_TEXTE[posmod(i + pas, Reglages.TAILLES_TEXTE.size())])   # ... la voisine (tout le jeu s'adapte, et c'est enregistré).
 	elif id == "zoom":                                  # Le zoom :
-		var i := ORDRE_ZOOMS.find(Reglages.zoom)        # sa place dans la liste...
-		Reglages.changer_zoom(ORDRE_ZOOMS[posmod(i + pas, ORDRE_ZOOMS.size())])   # ... le voisin (appliqué et enregistré).
+		Reglages.changer_zoom(Reglages.zoom_voisin(ORDRE_ZOOMS, pas))   # le prochain cran qui change l'image (appliqué et enregistré).
 	elif id == "plein_ecran":                           # Fenêtre <-> plein écran (2 valeurs : ◄ et ► font pareil).
 		Reglages.changer_plein_ecran(not Reglages.plein_ecran)   # (appliqué et enregistré)
 	elif id == "jauge_endurance":                       # L'endurance : rond <-> barre.

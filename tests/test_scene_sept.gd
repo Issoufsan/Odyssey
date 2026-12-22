@@ -1,0 +1,211 @@
+# test_scene_sept.gd : tests de la SCÈNE ANIMÉE « l'éveil de Sept » et du bac à sable des scènes.
+# Vérifie :
+#   1. la scène se lance à l'arrivée, va jusqu'au bout (Sept couchée -> réveil -> VII -> question muette),
+#      et rend la main au joueur ;
+#   2. le panneau [E] « Revoir la scène » permet de rejouer la scène jusqu'au bout ;
+#   3. l'aller-retour depuis le village d'essai, la commande « aller bac scenes », et le panneau « Touches F3-F10 »
+#      (sans modifier les touches par défaut).
+
+extends TestBase
+
+const HEROS := "res://assets/graphismes/lpc/personnages/hero1/standard"   # Dessin du héros pour les essais.
+const JEU := preload("res://jeu/jeu.tscn")                                 # Scène principale du jeu.
+const TDev := preload("res://jeu/interface/terminal_dev.gd")               # Script du terminal développeur.
+const FICHIER_APPARENCE_TEST := "user://test_scene_sept_look.tres"         # Look isolé pour les tests.
+
+var _sauve := []                                                           # État de l'horloge sauvegardé.
+
+
+# Sauvegarde l'horloge et accélère le temps pour jouer toute la cinématique en quelques secondes.
+func _preparer_horloge(vitesse := 8.0) -> void:
+	_sauve = [Horloge.heure, Horloge.jour, Horloge.en_pause]               # Retient l'état d'origine.
+	Horloge.en_pause = true                                                # Fige l'heure pendant le test.
+	Horloge.regler(12.0)                                                   # Fixe l'horloge à midi.
+	Engine.time_scale = vitesse                                            # Accélère la scène pour les tests.
+
+
+# Restaure l'horloge et la vitesse normale du jeu.
+func _remettre_horloge() -> void:
+	Engine.time_scale = 1.0                                                # Remet la vitesse normale.
+	if _sauve.size() == 3:                                                 # Si une sauvegarde existe :
+		Horloge.heure = _sauve[0]                                          #   restaure l'heure...
+		Horloge.jour = _sauve[1]                                           #   ... le jour...
+		Horloge.en_pause = _sauve[2]                                       #   ... et la pause.
+
+
+# Attend qu'une condition devienne vraie (au plus « secondes » réelles).
+func _attendre(condition: Callable, secondes := 12.0) -> bool:
+	var fin := Time.get_ticks_msec() + int(secondes * 1000)                # Heure limite en millisecondes.
+	while Time.get_ticks_msec() < fin:                                     # Tant que le délai tient :
+		if condition.call():                                               #   condition satisfaite : succès.
+			return true
+		await arbre().process_frame                                        #   sinon image suivante.
+	return condition.call()                                                # Dernier contrôle.
+
+
+# Attend la fin d'une cinématique tout en fermant chaque boîte de dialogue et en mémorisant ce qui est dit.
+func _attendre_fin_scene(monde: Monde, scene: Cinematique, dialogues_vus: Array, secondes := 15.0) -> bool:
+	var fin := Time.get_ticks_msec() + int(secondes * 1000)                # Heure limite d'attente.
+	while Time.get_ticks_msec() < fin:                                     # Tant qu'il reste du temps :
+		if not is_instance_valid(scene) or not scene.en_cours:             #   la scène est finie :
+			return true
+		if monde.dialogue.ouverte:                                         #   un dialogue s'ouvre :
+			dialogues_vus.append([monde.dialogue.nom.text, monde.dialogue.repliques.duplicate()])   # note le texte...
+			monde.dialogue.fermer()                                        # ... puis passe au suivant.
+		await arbre().process_frame                                        #   image suivante.
+	return not is_instance_valid(scene) or not scene.en_cours              # État final.
+
+
+# 1. À l'arrivée dans la crypte : Sept est allongée, la scène joue jusqu'au bout et rend la main au joueur.
+func test_eveil_sept_va_jusqu_au_bout_et_rend_la_main() -> void:
+	_preparer_horloge(8.0)                                                 # Accélère la cinématique.
+	var monde := Monde.new()                                               # Crée le monde d'essai.
+	lanceur.add_child(monde)                                               # L'ajoute à l'arbre.
+	monde.demarrer(VillageEssai.SCENES, Vector2i(-1, -1), Vector2i.UP, HEROS)   # Démarre dans la crypte des scènes.
+	await arbre().process_frame                                            # Laisse _lancer_si_dans_monde démarrer.
+	await arbre().process_frame
+	var zone := monde.zone                                                 # La crypte chargée.
+	var scene := zone.get_node_or_null("SceneEveilSept") as Cinematique    # La cinématique lancée à l'arrivée.
+	verifier(scene != null and scene.en_cours, "La scène d'éveil ne se lance pas à l'arrivée")
+	if scene == null:                                                      # Sécurité si absente.
+		monde.free()
+		_remettre_horloge()
+		return
+	var etapes_vues: Array[String] = scene.journal.duplicate()             # Étapes déjà jouées.
+	scene.etape_commencee.connect(func(nom: String): etapes_vues.append(nom))   # Enregistre les étapes suivantes.
+	var fin_recue := [false]                                               # Trace le signal finie.
+	scene.finie.connect(func(): fin_recue[0] = true)
+	var sept := zone.get_node_or_null("Sept") as Pnj                       # Le PNJ Sept dans l'alcôve.
+	verifier(sept != null, "Sept est absente de la crypte")
+	if sept != null:                                                       # Vérifie apparence et posture couchée.
+		egal(sept.dossier_apparence, VillageEssai.APPARENCE_SEPT, "Sept n'utilise pas APPARENCE_SEPT")
+		egal(sept.apparence._animation, "hurt", "Sept doit commencer allongée (animation hurt la plus proche)")
+		egal(sept.apparence.colonne_affichee, 5, "Sept doit être sur la dernière vignette allongée")
+	verifier(zone.get_node_or_null("GravureVII") != null, "La gravure VII est absente du mur")
+	var panneau := zone.get_node_or_null("PanneauRevoirScene") as Decor    # Panneau [E] pour rejouer.
+	verifier(panneau != null and panneau.verbe_perso == "Revoir la scène", "Le panneau « Revoir la scène » manque")
+	verifier(monde.heros_bloque(), "Le héros doit être bloqué pendant la scène")
+
+	var dialogues_vus: Array = []                                          # Liste des dialogues affichés.
+	var ok: bool = await _attendre_fin_scene(monde, scene, dialogues_vus, 15.0)
+	verifier(ok, "La scène d'éveil n'est pas allée jusqu'au bout")
+	verifier(fin_recue[0], "Le signal finie n'a pas été émis")
+	verifier(not monde.en_scene and not monde.heros_bloque(), "Le héros reste bloqué après la scène")
+	egal(arbre().root.get_viewport().get_camera_2d(), monde.heros.camera, "La caméra du héros n'est pas revenue")
+	egal(monde.voile.color.a, 0.0, "L'écran reste noir après la scène")
+	if sept != null:                                                       # Sept s'est levée.
+		egal(sept.apparence._animation, "walk", "Sept doit être debout (walk) après son réveil")
+	verifier(etapes_vues.has("deplacer") and etapes_vues.has("emote") and etapes_vues.has("dire"), "Des étapes clés de la scène manquent")
+	verifier(dialogues_vus.size() >= 3, "Tous les dialogues de la scène n'ont pas été joués (%d)" % dialogues_vus.size())
+	if not dialogues_vus.is_empty():                                       # Vérifie le début « ??? » et la fin « Sept ».
+		egal(dialogues_vus[0][0], "???", "Sept doit d'abord parler sans nom (« ??? »)")
+		var dernier: Array = dialogues_vus[dialogues_vus.size() - 1]
+		egal(dernier[0], "Sept", "Sept doit finir sous son nouveau nom")
+		verifier("Comment t'appelles-tu" in " ".join(dernier[1]), "La scène doit finir sur sa question du prénom")
+	verifier(monde.heros.tenter_pas(Vector2i.LEFT), "Le joueur ne peut plus faire marcher le héros après la scène")
+	monde.free()                                                           # Nettoie le monde.
+	_remettre_horloge()                                                    # Remet l'horloge.
+
+
+# 2. Le panneau [E] « Revoir la scène » rejoue la scène complète et rend la main à la fin.
+func test_rejouer_scene_avec_panneau() -> void:
+	_preparer_horloge(8.0)                                                 # Accélère le déroulement.
+	var monde := Monde.new()                                               # Crée le monde.
+	lanceur.add_child(monde)
+	monde.demarrer(VillageEssai.SCENES, Vector2i(-1, -1), Vector2i.UP, HEROS)
+	await arbre().process_frame                                            # Attend la scène initiale.
+	await arbre().process_frame
+	var zone := monde.zone                                                 # La crypte.
+	var premiere := zone.get_node_or_null("SceneEveilSept") as Cinematique
+	if premiere != null and premiere.en_cours:                             # Arrête la 1re lecture pour tester le panneau.
+		premiere.arreter()
+		await arbre().process_frame
+	var place_panneau: Vector2i = zone.ici(zone.CASE_PANNEAU.x + 1, zone.CASE_PANNEAU.y)   # Case juste à droite du panneau.
+	monde.heros.quitter_zone()                                             # Place le héros devant le panneau...
+	monde.heros.entrer_dans(zone, place_panneau, Vector2i.LEFT)            # ... tourné vers lui.
+	egal(monde.heros.verbe_action(monde.heros.cible_devant()), "Revoir la scène", "Mauvais verbe devant le panneau")
+	verifier(monde.heros.interagir(), "E sur le panneau ne lance pas la relecture")
+	await arbre().process_frame
+	var relecture := zone.get_node_or_null("SceneEveilSept") as Cinematique
+	verifier(relecture != null and relecture.en_cours, "La scène ne s'est pas relancée depuis le panneau")
+	if relecture != null:                                                  # Suit la relecture jusqu'à la fin.
+		var dialogues_vus: Array = []
+		var ok: bool = await _attendre_fin_scene(monde, relecture, dialogues_vus, 15.0)
+		verifier(ok, "La scène rejouée n'est pas allée jusqu'au bout")
+		verifier(dialogues_vus.size() >= 3, "Les dialogues ne se sont pas rejoués lors de la relecture")
+	verifier(not monde.heros_bloque(), "Le héros reste bloqué après avoir revu la scène")
+	verifier(monde.heros.tenter_pas(Vector2i.RIGHT), "Le héros ne peut plus marcher après avoir revu la scène")
+	monde.free()                                                           # Nettoie le monde.
+	_remettre_horloge()                                                    # Remet l'horloge.
+
+
+# 3. Aller-retour village d'essai <-> crypte, « aller bac scenes » dans le terminal, et panneau « Touches F3-F10 ».
+func test_aller_retour_terminal_et_touches() -> void:
+	_preparer_horloge(8.0)                                                 # Accélère les fondus de voyage.
+	var monde := Monde.new()                                               # Monde démarré devant la porte de la crypte.
+	lanceur.add_child(monde)
+	monde.demarrer(VillageEssai.CHEMIN, VillageEssai.RETOUR_SCENES, Vector2i.UP, HEROS)
+	var village := monde.zone as VillageEssai                              # Le village d'essai.
+	verifier(village.crypte_scenes != null, "La porte de la crypte des scènes manque dans le village d'essai")
+	egal(monde.heros.verbe_action(monde.heros.cible_devant()), "Entrer", "On ne peut pas entrer dans la crypte avec E")
+	verifier(monde.heros.interagir(), "E devant la porte de la crypte ne fait rien")
+	var ok: bool = await _attendre(func(): return monde.zone.scene_file_path == VillageEssai.SCENES and not monde.en_voyage, 6.0)
+	verifier(ok, "L'entrée dans la crypte depuis le village d'essai a échoué")
+	if ok:                                                                 # Arrivé dans la crypte : vérifie la sortie retour.
+		await arbre().process_frame
+		await arbre().process_frame
+		var scene := monde.zone.get_node_or_null("SceneEveilSept") as Cinematique
+		if scene != null and scene.en_cours:                             # Stoppe la scène automatique pour sortir.
+			scene.arreter()
+			await arbre().process_frame
+		monde.heros.quitter_zone()                                         # Se place à l'entrée face à la sortie du bas.
+		monde.heros.entrer_dans(monde.zone, monde.zone.case_entree(), Vector2i.DOWN)
+		verifier(monde.heros.interagir(), "E devant la sortie de la crypte ne ramène pas au village")
+		ok = await _attendre(func(): return monde.zone.scene_file_path == VillageEssai.CHEMIN and not monde.en_voyage, 6.0)
+		verifier(ok, "Le retour de la crypte vers le village d'essai a échoué")
+		egal(monde.heros.case, VillageEssai.RETOUR_SCENES, "Mauvaise case de retour au village d'essai")
+
+	for info in VillageEssai.TOUCHES_F:                                    # Vérifie que les touches F3-F10 par défaut sont intactes.
+		verifier(info["chemin"] != VillageEssai.SCENES, "Aucune touche F3-F10 par défaut ne doit être changée")
+	var bacs := VillageEssai.lister_bacs_existants()                       # Liste tous les bacs détectés.
+	verifier(bacs.has(VillageEssai.SCENES), "bac_a_sable_scenes.tscn doit apparaître dans la liste des bacs")
+	egal(VillageEssai.nom_du_bac(VillageEssai.SCENES), "Scènes animées", "Nom lisible attendu pour le nouveau bac")
+	monde.heros.quitter_zone()                                             # Va devant le panneau « Touches F3-F10 ».
+	monde.heros.entrer_dans(monde.zone, VillageEssai.CASE_TOUCHES + Vector2i.DOWN, Vector2i.UP)
+	verifier(monde.heros.interagir(), "Impossible d'ouvrir le panneau Touches F3-F10")
+	verifier(monde.dialogue.ouverte, "La boîte de dialogue Touches F3-F10 ne s'ouvre pas")
+	monde.dialogue._choisir(0)                                             # Choisit F3 -> page 1 des bacs.
+	await arbre().process_frame
+	var trouve_dans_menu := false                                          # Cherche le nouveau bac dans les pages.
+	for _page in 3:
+		if "Scènes animées" in monde.dialogue.choix:                       # Trouvé sur cette page :
+			trouve_dans_menu = true
+			break
+		var suivant := monde.dialogue.choix.find("Page suivante →")        # Sinon page suivante.
+		if suivant < 0:
+			break
+		monde.dialogue._choisir(suivant)
+		await arbre().process_frame
+	verifier(trouve_dans_menu, "« Scènes animées » n'apparaît pas dans le panneau Touches F3-F10")
+	if monde.dialogue.ouverte:                                             # Ferme la boîte ouverte.
+		monde.dialogue.fermer()
+	monde.free()                                                           # Nettoie ce monde.
+
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(FICHIER_APPARENCE_TEST))   # Isole le look du jeu de test.
+	var jeu: Node = JEU.instantiate()                                      # Instancie jeu.tscn sans menu.
+	jeu.menu_au_demarrage = false
+	jeu.fichier_apparence = FICHIER_APPARENCE_TEST
+	jeu.quitter_le_jeu = func(): pass
+	lanceur.add_child(jeu)
+	var t := TDev.ouvrir(jeu) as TDev                                      # Ouvre le terminal développeur.
+	var rep := t.executer("aller bac scenes")                              # Exécute la commande demandée.
+	verifier(rep.contains("scenes"), "« aller bac scenes » doit confirmer le voyage (%s)" % rep)
+	t.fermer()                                                             # Ferme le terminal pour laisser le fondu finir.
+	ok = await _attendre(func(): return jeu.monde != null and jeu.monde.zone != null and jeu.monde.zone.scene_file_path == VillageEssai.SCENES and not jeu.monde.en_voyage, 6.0)
+	verifier(ok, "« aller bac scenes » n'emmène pas dans la crypte des scènes")
+	if jeu.monde != null and jeu.monde.zone != null:                       # Arrête la scène lancée à l'arrivée avant de détruire.
+		var s := jeu.monde.zone.get_node_or_null("SceneEveilSept") as Cinematique
+		if s != null and s.en_cours:
+			s.arreter()
+	jeu.free()                                                             # Nettoie le jeu.
+	_remettre_horloge()                                                    # Remet l'horloge.

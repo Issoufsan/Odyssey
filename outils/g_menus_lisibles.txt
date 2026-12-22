@@ -1,0 +1,9 @@
+BUT : refaire le menu principal et TOUTES les pages de Réglages dans le style de la maquette A du zoom, « gros et lisible » (choix d'Issouf du 18/12, jamais fait). Maquette : outils/choix_zoom_1712.py, proposition A (lis comment elle est dessinée : mêmes tailles relatives, colonnes, curseur, bouton − et +, aperçu).
+Autres décisions : 22/12 police LISIBLE dans tous les menus et longs textes, la décorative seulement pour les titres ; 22/12 le zoom ne change plus que la caméra : l'image des menus fait toujours environ 640 x 360 (Reglages.BASE_INTERFACE), prévois donc tes tailles pour elle ; la fenêtre peut être plus haute (640 x 400).
+À FAIRE dans jeu/interface/menu_depart.gd (et style_menu.gd pour ce qui est commun) :
+1. Menu principal et Réglages : textes nettement plus gros, une ligne par réglage avec son nom à gauche et sa valeur à droite (curseur à crans pour le zoom, la taille du texte et les volumes ; bouton oui/non pour le reste), la ligne choisie bien visible.
+2. Le zoom de la caméra : le curseur montre les crans utiles (Reglages.zoom_voisin saute les doubles) et la carte derrière change tout de suite.
+3. Tout se fait au clavier ET à la souris, comme avant ; rien ne disparaît des réglages actuels ; « Retour » toujours visible ; si une page est trop longue, elle défile.
+4. Rien ne sort de l'écran avec AUCUNE taille de texte (petit à très grand), aux tailles d'image 640x360, 640x400 et 683x384 : un test pour chaque page.
+INTERDIT : ne lance pas python ; pas de git ; ne touche pas à jeu/systemes/reglages.gd, jeu/monde, jeu/cartes, jeu/essai, jeu/scenes. N'affaiblis aucun test. Commente chaque ligne en français.
+FINI QUAND : outils\tests_court.bat test_menu_depart, test_reglages et test_taille_texte passent, 0 SCRIPT ERROR. Résumé de 8 lignes puis « FIN ».

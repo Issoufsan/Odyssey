@@ -240,7 +240,7 @@ func test_enigme_caisses_et_objets_portables() -> void:
 # Depuis la place du village, chaque porte de maison et chaque sortie est atteignable par un chemin de cases libres.
 func test_place_vers_portes_et_sorties() -> void:
 	var z := _carte()                                         # Charge le village de Valcreux.
-	var place_depart := Vector2i(29, 23)                      # Case libre sur la place, juste devant le puits.
+	var place_depart := Vector2i(31, 23)                      # Case libre sur la place, juste devant la fontaine.
 	verifier(z.est_libre(place_depart), "La case de départ sur la place (%s) doit être libre" % place_depart)
 	var ok := _atteignables(z, place_depart)                  # Toutes les cases atteignables à pied depuis la place.
 	for m in z.get_children().filter(func(n): return n is Maison):   # Vérifie chaque porte de maison :

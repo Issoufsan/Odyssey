@@ -60,6 +60,7 @@ const BACS := {
 	"interieur": ["res://jeu/essai/bac_a_sable_interieur.tscn", Vector2i(-1, -1), Vector2i.UP],
 	"faim": ["res://jeu/essai/bac_a_sable_faim.tscn", Vector2i(1, 11), Vector2i.RIGHT],
 	"compagnons": ["res://jeu/essai/bac_a_sable_compagnons.tscn", Vector2i(1, 11), Vector2i.RIGHT],
+	"scenes": ["res://jeu/essai/bac_a_sable_scenes.tscn", Vector2i(-1, -1), Vector2i.UP],
 }
 
 # Réglages de confort et de triche en développement (jamais sauvegardés).

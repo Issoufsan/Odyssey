@@ -14,7 +14,7 @@ const TAILLES := [                                            # Tailles de fenê
 	Vector2i(1600, 900),
 	Vector2i(1366, 768),
 ]
-const ZOOMS := ["proche", "normal", "large"]                  # Les trois zooms du jeu.
+const ZOOMS := ["tres_proche", "proche", "normal", "large", "immense"]   # Les zooms photographiés (du plus proche au plus large).
 
 var monde: Monde = null                                       # Monde courant pendant les photos en jeu.
 var nombre := 0                                               # Compteur de photos enregistrées.
@@ -100,8 +100,7 @@ func _appliquer_fenetre(z: String, taille: Vector2i) -> void:
 	var fenetre := get_window()                               # Fenêtre principale du jeu.
 	Reglages.plein_ecran = false                              # Désactive le plein écran.
 	Reglages.zoom = z                                         # Règle le zoom courant.
-	var base: Vector2i = Reglages.ZOOMS.get(z, Reglages.ZOOMS["normal"])   # Base logique du zoom demandé.
-	fenetre.content_scale_size = Reglages.taille_image(base, taille)       # Calcule la taille d'image adaptée à la fenêtre.
+	fenetre.content_scale_size = Reglages.taille_image(Reglages.BASE_INTERFACE, taille)   # La taille d'image ne dépend plus du zoom.
 	fenetre.borderless = false                                # Garde une fenêtre classique.
 	fenetre.mode = Window.MODE_WINDOWED                       # Passe en mode fenêtré.
 	fenetre.size = taille                                     # Fixe la taille de fenêtre demandée.
@@ -132,8 +131,7 @@ func _photo(nom: String, taille_voulue: Vector2i) -> void:
 	nombre += 1
 	var taille_reelle := img.get_size()                       # Vérifie la taille réellement capturée.
 	var fenetre_taille := get_window().size                   # Taille réelle de la fenêtre OS.
-	var base: Vector2i = Reglages.ZOOMS.get(Reglages.zoom, Reglages.ZOOMS["normal"])   # Base logique du zoom actif.
-	var facteur: int = Reglages.facteur_image(base, taille_voulue)   # Facteur entier utilisé pour cette fenêtre.
+	var facteur: int = Reglages.facteur_image(Reglages.BASE_INTERFACE, taille_voulue)   # Facteur entier utilisé pour cette fenêtre.
 	var manque_surface := (taille_voulue.x - taille_reelle.x) >= facteur or (taille_voulue.y - taille_reelle.y) >= facteur   # Bande noire si au moins un facteur entier manque.
 	if manque_surface or _a_bande_noire(img):                 # Signale toute bande entièrement noire.
 		print("BANDE NOIRE : %s (image=%s fenetre=%s voulue=%s)" % [nom, taille_reelle, fenetre_taille, taille_voulue])
