@@ -1974,6 +1974,7 @@ def maquette_ecran_combat(style: str) -> str:
 
 # Les choix faits sur le site le 10/12 au soir : page -> (lettres gardées, phrase « Choisi le … »).
 CHOISIS_10_12 = {
+    "premier_lancement": ("A + C", "Choisi le 22/12 : A (une page à la fois) + C (mire d'écran et luminosité sur le jeu) ; jeu caché derrière ces menus ; police lisible dans les menus et longs textes, la décorative seulement pour les titres."),
     "carte_ch1": ("B + C", "Choisi le 18/12 : B = la carte dans le jeu (v0.3 : régions sans détails, zoom, liste des lieux avec recherche) ; C = un onglet « Carte » modifiable sur la page Histoire ; A jamais utilisée. Ordre : les lieux, puis le style, puis le rendu."),
     "bacs_a_sable": ("Mélange", "Choisi le 18/12 : un seul bac principal (F2) ; la boutique et les émotes vont ailleurs dans le jeu ; un bac sans vrai but n'est pas gardé."),
     "forets_denses": ("Mélange", "Choisi le 18/12 : des forêts denses où l'on marche, le héros à moitié caché ; d'autres coins trop denses, infranchissables. À revoir avec des exemples en images."),
@@ -2073,6 +2074,7 @@ def pages() -> list:
     import choix_forets_1812                                       # Page de Gemini (18/12).
     import choix_son_ennemis_1812                                       # Page de Gemini (18/12).
     import choix_premier_lancement_1812                                       # Page de Gemini (18/12).
+    import choix_valcreux_dense_2212                                          # Maquettes Valcreux plus dense et marché (22/12).
     import choix_hautegarde_plans_1812                                       # Page de Gemini (18/12).
     import choix_hautegarde_guilde_1812                                       # Page de Gemini (18/12).
     import choix_pierrelune_plan_1812                                       # Page de Gemini (18/12).
@@ -2134,7 +2136,7 @@ def pages() -> list:
     import choix_nains_1712                                                # À quoi ressemblent les Nains (17/12, A/B/C).
     import choix_atelier_1712                                            # L'atelier : qualité et remarques (17/12, A/B/C).
     import choix_insigne_1612                                            # L'insigne de maîtrise d'une arme (16/12, A/B/C).
-    liste = choix_scene_eveil_sept_1812.pages() + choix_scene_dilemme_vaelor_1812.pages() + choix_scene_breche_gojo_1812.pages() + choix_scene_adieux_aldren_1812.pages() + choix_scene_basilique_seraphin_1812.pages() + choix_monstres_gorn_breche_1812.pages() + choix_minijeu_tir_cibles_1812.pages() + choix_minijeu_sept_couronnes_1812.pages() + choix_minijeu_peche_pont_1812.pages() + choix_minijeu_fourneaux_taro_1812.pages() + choix_minijeu_course_ruelles_1812.pages() + choix_minijeu_caisses_runes_1812.pages() + choix_interieur_forge_ulric_1812.pages() + choix_interieur_basilique_auberges_1812.pages() + choix_ecran_contrats_guilde_1812.pages() + choix_ecran_carte_breches_1812.pages() + choix_boss_ch1_b_1812.pages() + choix_boss_ch1_a_1812.pages() + choix_armes_ch1_1812.pages() + choix_breche_rouge_1812.pages() + choix_camp_gorn_1812.pages() + choix_carriere_breche_1812.pages() + choix_carte_ch1_1812.pages() + choix_crypte_racines_1812.pages() + choix_foret_calme_1812.pages() + choix_hautegarde_guilde_1812.pages() + choix_hautegarde_plans_1812.pages() + choix_mine_chantante_1812.pages() + choix_monstres_crypte_1812.pages() + choix_monstres_hautegarde_1812.pages() + choix_monstres_lisiere_1812.pages() + choix_monstres_route_1812.pages() + choix_persos_hautegarde_1812.pages() + choix_persos_mechants_1812.pages() + choix_persos_pierrelune_1812.pages() + choix_persos_principaux_1812.pages() + choix_persos_rivaux_1812.pages() + choix_persos_route_1812.pages() + choix_persos_valcreux_1812.pages() + choix_petits_lieux_1812.pages() + choix_pierrelune_plan_1812.pages() + choix_premier_lancement_1812.pages() + choix_puits_aux_rats_1812.pages() + choix_relais_vieux_pont_1812.pages() + choix_route_pierrelune_1812.pages() + choix_son_ennemis_1812.pages() + choix_terres_basses_1812.pages() + choix_vieille_route_1812.pages() + choix_forets_1812.pages() + choix_assis_1712.pages() + choix_forets_1712.pages() + choix_minijeu_pousser_1712.pages() + choix_zoom_1712.pages() + choix_objets_ch1_1712.pages() + choix_son_approche_1712.pages() + choix_bacs_1712.pages() + choix_compagnon_lieu_1712.pages() + choix_histoire_1712.pages() + choix_quifait_modes_2212.pages() + choix_quifaitquoi_1712.pages() + choix_nains_1712.pages() + choix_regles_1712.pages() + choix_atelier_1712.pages() + choix_insigne_1612.pages() + choix_menus_1612b.pages() + choix_atelier_1612.pages() + choix_victoire_1612.pages() + choix_menus_1612.pages() + choix_route_1412.pages() + choix_maquettes_1512.pages() + choix_maquettes_1412b.pages() + choix_maquettes_1412.pages() + _pages_brut()
+    liste = choix_valcreux_dense_2212.pages() + choix_scene_eveil_sept_1812.pages() + choix_scene_dilemme_vaelor_1812.pages() + choix_scene_breche_gojo_1812.pages() + choix_scene_adieux_aldren_1812.pages() + choix_scene_basilique_seraphin_1812.pages() + choix_monstres_gorn_breche_1812.pages() + choix_minijeu_tir_cibles_1812.pages() + choix_minijeu_sept_couronnes_1812.pages() + choix_minijeu_peche_pont_1812.pages() + choix_minijeu_fourneaux_taro_1812.pages() + choix_minijeu_course_ruelles_1812.pages() + choix_minijeu_caisses_runes_1812.pages() + choix_interieur_forge_ulric_1812.pages() + choix_interieur_basilique_auberges_1812.pages() + choix_ecran_contrats_guilde_1812.pages() + choix_ecran_carte_breches_1812.pages() + choix_boss_ch1_b_1812.pages() + choix_boss_ch1_a_1812.pages() + choix_armes_ch1_1812.pages() + choix_breche_rouge_1812.pages() + choix_camp_gorn_1812.pages() + choix_carriere_breche_1812.pages() + choix_carte_ch1_1812.pages() + choix_crypte_racines_1812.pages() + choix_foret_calme_1812.pages() + choix_hautegarde_guilde_1812.pages() + choix_hautegarde_plans_1812.pages() + choix_mine_chantante_1812.pages() + choix_monstres_crypte_1812.pages() + choix_monstres_hautegarde_1812.pages() + choix_monstres_lisiere_1812.pages() + choix_monstres_route_1812.pages() + choix_persos_hautegarde_1812.pages() + choix_persos_mechants_1812.pages() + choix_persos_pierrelune_1812.pages() + choix_persos_principaux_1812.pages() + choix_persos_rivaux_1812.pages() + choix_persos_route_1812.pages() + choix_persos_valcreux_1812.pages() + choix_petits_lieux_1812.pages() + choix_pierrelune_plan_1812.pages() + choix_premier_lancement_1812.pages() + choix_puits_aux_rats_1812.pages() + choix_relais_vieux_pont_1812.pages() + choix_route_pierrelune_1812.pages() + choix_son_ennemis_1812.pages() + choix_terres_basses_1812.pages() + choix_vieille_route_1812.pages() + choix_forets_1812.pages() + choix_assis_1712.pages() + choix_forets_1712.pages() + choix_minijeu_pousser_1712.pages() + choix_zoom_1712.pages() + choix_objets_ch1_1712.pages() + choix_son_approche_1712.pages() + choix_bacs_1712.pages() + choix_compagnon_lieu_1712.pages() + choix_histoire_1712.pages() + choix_quifait_modes_2212.pages() + choix_quifaitquoi_1712.pages() + choix_nains_1712.pages() + choix_regles_1712.pages() + choix_atelier_1712.pages() + choix_insigne_1612.pages() + choix_menus_1612b.pages() + choix_atelier_1612.pages() + choix_victoire_1612.pages() + choix_menus_1612.pages() + choix_route_1412.pages() + choix_maquettes_1512.pages() + choix_maquettes_1412b.pages() + choix_maquettes_1412.pages() + _pages_brut()
     for p in liste:
         if p["id"] in CHOISIS_10_12 and p.get("choisir"):
             lettres, phrase = CHOISIS_10_12[p["id"]]
@@ -2405,6 +2407,23 @@ if (typeof claude !== 'undefined') claude.use('db').then(db => {   // Hors de cl
 """
 
 
+# Un site en ligne garde 512 fichiers au plus (22/12) : les petites images (moins de 20 ko) vont DANS la page.
+def _petites_images_dans_la_page(page: str) -> str:
+    import base64                                                        # Pour écrire une image en texte.
+    sortes = {"png": "image/png", "webp": "image/webp", "jpg": "image/jpeg"}   # Le type de chaque sorte d'image.
+    def remplacer(m):                                                    # Pour chaque chemin d'image trouvé dans la page...
+        chemin = SORTIE / m.group(0)                                     # ... le fichier sur le disque.
+        if not chemin.is_file() or chemin.stat().st_size >= 20000:       # Absent ou trop gros : il reste un fichier à publier.
+            return m.group(0)                                            # Chemin gardé tel quel.
+        texte = base64.b64encode(chemin.read_bytes()).decode()           # L'image en texte.
+        return f"data:{sortes[m.group(1)]};base64,{texte}"               # L'image mise dans la page.
+    # « images/nouveau/ » est aussi lu par le code de la page (noms fabriqués) : ce dossier reste en fichiers.
+    page = re.sub(r"images/(?!nouveau/)[A-Za-z0-9_./-]+?\.(png|webp|jpg)", remplacer, page)   # Chaque chemin d'image.
+    restants = sorted(set(re.findall(r"(?:images|sons)/[A-Za-z0-9_./-]+\.(?:png|webp|jpg|wav|ogg)", page)))   # Ce qui reste à publier.
+    (SORTIE / "a_publier.txt").write_text("\n".join(c for c in restants if (SORTIE / c).is_file()), encoding="utf-8")   # La liste pour la publication.
+    return page                                                          # La page avec ses petites images dedans.
+
+
 def fabriquer() -> None:
     IMAGES.mkdir(parents=True, exist_ok=True)
     sprite_heros(2, "heros.png")
@@ -2449,6 +2468,8 @@ def fabriquer() -> None:
     choix_son_ennemis_1812.images() if hasattr(choix_son_ennemis_1812, 'images') else None   # Images de la page (18/12).
     import choix_premier_lancement_1812
     choix_premier_lancement_1812.images() if hasattr(choix_premier_lancement_1812, 'images') else None   # Images de la page (18/12).
+    import choix_valcreux_dense_2212
+    choix_valcreux_dense_2212.images() if hasattr(choix_valcreux_dense_2212, 'images') else None   # Images de la page Valcreux dense (22/12).
     import choix_hautegarde_plans_1812
     choix_hautegarde_plans_1812.images() if hasattr(choix_hautegarde_plans_1812, 'images') else None   # Images de la page (18/12).
     import choix_hautegarde_guilde_1812
@@ -2623,7 +2644,8 @@ def fabriquer() -> None:
     soucis = [s for p in liste if p.get("choisir") for s in anciens_choix.verifier_page(p["id"], CHOIX_PASSES)]   # Un ancien choix oublié...
     if soucis:
         raise SystemExit("ANCIENS CHOIX : site refusé.\n" + "\n".join(soucis))   # ... bloque la fabrication du site.
-    (SORTIE / "index.html").write_text(animer(page), encoding="utf-8")   # (Avec les animations communes.)
+    page = _petites_images_dans_la_page(animer(page))                    # Petites images mises dans la page (limite de 512 fichiers, 22/12).
+    (SORTIE / "index.html").write_text(page, encoding="utf-8")           # (Avec les animations communes.)
     print("Site des choix fabriqué :", SORTIE)
 
 

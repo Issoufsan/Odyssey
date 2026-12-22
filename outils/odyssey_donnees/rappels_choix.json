@@ -862,7 +862,8 @@
    "règles strictes par mode",
    "modification de la carte SEULEMENT en plein écran",
    "changer le mode de carte",
-   "panneau déroulant à DROITE pour les infos"
+   "panneau déroulant à DROITE pour les infos",
+   "Premier lancement (Issouf, site Choix)** : mélange **A + C**"
   ]
  },
  "ecran_contrats_guilde": {
@@ -971,7 +972,8 @@
    "règles strictes par mode",
    "modification de la carte SEULEMENT en plein écran",
    "changer le mode de carte",
-   "panneau déroulant à DROITE pour les infos"
+   "panneau déroulant à DROITE pour les infos",
+   "Premier lancement (Issouf, site Choix)** : mélange **A + C**"
   ]
  },
  "interieur_basilique_auberges": {
@@ -1282,7 +1284,82 @@
   ],
   "sans_rapport": [
    "passent avant le mini-jeu (8) et Valcreux (9)",
-   "La route du jeu » validée ; nouvel ordre"
+   "La route du jeu » validée ; nouvel ordre",
+   "Qui fait quoi par mode (Issouf, chat)** : maquette **C**"
+  ]
+ },
+ "valcreux_dense": {
+  "mots": [
+   "village",
+   "Valcreux",
+   "marché"
+  ],
+  "gardes": [
+   {
+    "dit": "22/12 : on suit les routes : haies, clôtures, herbe très haute ferment les raccourcis (déjà fait).",
+    "preuve": "Valcreux et forêts : on suit les routes"
+   },
+   {
+    "dit": "15/12 : plan A d'agrandissement choisi (84 × 64 cases, rues larges, sortie vers la forêt) ; 22/12 : sortie ouest faite.",
+    "preuve": "Plan de Valcreux : A"
+   },
+   {
+    "dit": "14/12 : villages = routes libres, marché groupé, un centre qu'on reconnaît.",
+    "preuve": "routes libres, marché groupé, un centre qu'on reconnaît"
+   },
+   {
+    "dit": "14/12 : Valcreux : tout le plan du village est à revoir, il est trop petit.",
+    "preuve": "tout le plan du village est à revoir"
+   }
+  ],
+  "sans_rapport": [
+   "surnoms de la carte",
+   "monde ouvert : plusieurs accès",
+   "carte de l'histoire",
+   "régions = territoires avec frontières",
+   "structure des missions",
+   "route et bacs à sable",
+   "passage à la v0.2",
+   "armes et éléments",
+   "Où un compagnon t'attend",
+   "finir la v0.1",
+   "cinq objectifs validés",
+   "compagnons qu'on laisse",
+   "Valcreux, v0.2",
+   "pas de carré jaune",
+   "Choix de Claude en codant",
+   "Qui fait quoi",
+   "La route du jeu",
+   "Nouveau sac et coffres",
+   "ordre des étapes",
+   "Ponts : A pour le village",
+   "Des maquettes avant de coder",
+   "la marche actuelle est gardée",
+   "code public",
+   "Journal de quêtes : B",
+   "Ouverture : A",
+   "marche plus réactive",
+   "zones** : **3 zones",
+   "son de fatigue",
+   "petits objets traversables",
+   "chef d'équipe",
+   "Réalisme (vent, sol mouillé",
+   "marche forcée",
+   "Touches** : **F",
+   "case par case",
+   "marche plus lentement",
+   "menu de développeur",
+   "grand événement à Valcreux",
+   "Aldren meurt à Valcreux",
+   "Sept, quand elle ne suit pas",
+   "Bases à polir",
+   "Bac à sable** = village",
+   "Forêts denses",
+   "Les 3 forêts du CH1",
+   "Fin du chapitre",
+   "Bac à sable d'abord",
+   "marcher contre l'objet",
+   "#37, eau** : une case qui montre de l'eau, m"
   ]
  }
 }
