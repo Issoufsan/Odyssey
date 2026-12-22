@@ -22,7 +22,7 @@ Une nouvelle règle longue va dans ces fichiers ; ici, une ligne au plus.
 - **`agy usage` tout de suite** : quota de Gemini et heure de remise à zéro (UTC+1) dans la REPRISE. Seul le compte PRINCIPAL est à suivre (`sh outils/gemini_compte.sh`).
 
 ## Étapes et décisions
-- **Dans la version en cours (v0.1), enchaîner les étapes tout seul**, dans l'ordre de la route (`docs/OBJECTIF_V1.md`, « ⏭️ PROCHAINES ÉTAPES »), en l'annonçant AVANT en une ligne (numéro, nom, qui la fait). Étape sans étiquette = version en cours ; étape en pause = sautée ; une étape commencée se finit en entier.
+- **Dans la version en cours (v0.2), enchaîner les étapes tout seul**, dans l'ordre de la route (`docs/OBJECTIF_V1.md`, « ⏭️ PROCHAINES ÉTAPES »), en l'annonçant AVANT en une ligne (numéro, nom, qui la fait). Étape sans étiquette = version en cours ; étape en pause = sautée ; une étape commencée se finit en entier.
 - **Accord demandé seulement pour une version FUTURE** (sauf `[accord jj/mm]`), en disant toujours la version.
 - Les maquettes à choisir et les vraies questions arrêtent l'étape : passer à la suivante en attendant.
 - Dans le chat, TOUJOURS les mêmes numéros et noms d'étapes que le site. Claude range lui-même les étapes ; les déplacements d'Issouf passent avant. Toute demande pas faite tout de suite y va ; le lui rappeler s'il en demande plusieurs.

@@ -1,0 +1,16 @@
+BUT : dans l'onglet Héros du grand menu, montrer les compagnons ABSENTS et où ils attendent (2e image de la maquette choisie le 17/12, « compagnon_lieu », fonction _maquette_onglet_heros dans outils/choix_compagnon_lieu_1712.py : la lire d'abord).
+FICHIERS (et aucun autre) : jeu/systemes/equipe.gd, jeu/interface/fenetre_inventaire.gd, tests/test_menu_heros.gd, outils/captures/heros_absents.gd et .tscn (nouveaux, sur le modèle de outils/captures/compagnon_attente.gd).
+À FAIRE :
+1. Equipe.absents(zone: Node) -> Array : les compagnons de Equipe.etats connus de DonneesCompagnons.FICHES, qui ont "attend" vrai et ne sont PAS sur cette carte, dans l'ordre de FICHES. Chaque élément : {"nom", "texte"}. Texte :
+   - lieu = un identifiant de Decouvertes.LIEUX → « Attend à Valcreux » (nom du lieu ; écrire « Attend : La Lisière » pour les noms qui commencent par un article ou sont au pluriel, pour rester correct : le plus simple est « Attend : <nom> » partout SAUF Valcreux) ;
+   - lieu = "maison" → « À la maison » (pas « chez lui » : Lysa et Sept sont des filles) ;
+   - lieu vide → chercher dans LIEUX la "scene" égale à "carte" ; sinon « Attend ailleurs ».
+2. Colonne Équipe (_construire_equipe) : les absents prennent les « Place libre » restantes : carte avec le portrait grisé et pâle (modulate), le nom en PALE, le texte en OR (« À la maison » en PALE). Même hauteur que les cartes serrées, pour que RIEN ne rapetisse ni ne déborde. Ces cartes ne vont PAS dans cartes_equipe : on ne peut ni les choisir, ni les équiper, ni en faire le chef. Pas de place restante : pas de carte (l'absent se lit au point 3).
+3. Fiche de droite (bulle) : quand la case choisie est vide et qu'il y a au moins un absent, afficher « Compagnons absents » (OR), puis une ligne par absent « • Lysa : Attend à Valcreux ». Seulement dans l'onglet Héros (avec_equipement()), jamais en boutique, coffre ou cadeau. Dès qu'un objet est choisi, sa fiche revient comme avant.
+4. Si le chef est absent : ne rien changer à ce qui existe.
+Sans aucun absent, l'écran ne change en RIEN.
+INTERDIT : ne lance pas python ; pas de commit ; pas d'autre fichier ; aucun chiffre d'affinité ni secret affiché.
+RÈGLES : chaque ligne commentée en français, noms en français ; plus petit changement complet, réutiliser CarteMembre, _label, _colonne.
+TESTS dans tests/test_menu_heros.gd : Lysa envoyée à Valcreux (Equipe.etats) → sa carte grisée et son texte ; « À la maison » ; elle n'est pas dans cartes_equipe et le curseur ne va pas dessus ; équipe complète + un absent → pas de 4e carte, mais il est dans la fiche de droite ; case avec objet → fiche de l'objet ; sans absent → « Place libre » comme avant ; un compagnon présent n'est jamais compté absent ; rien ne sort de l'écran, aussi avec le texte à la plus grande taille. Remettre Equipe.etats comme avant à la fin de chaque test. Lancer outils\tests_court.bat test_menu_heros : 0 échec.
+CAPTURES (captures/heros_absents_1.png et _2.png) : 1 = le héros seul, Lysa à Valcreux et Sept à la maison, case vide choisie ; 2 = équipe de trois, un absent.
+FINI QUAND : tests verts, 2 captures faites, résumé en 6 lignes (fait, tests, pas vérifié), dernière ligne « FIN ».

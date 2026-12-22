@@ -2,6 +2,12 @@
 
 **Une page au plus.** Garder 3 notes datées au plus ; les plus vieilles vont en haut de `archives/REPRISE_ancienne.md` (tout l'historique y est, à chercher avec grep).
 
+- **22/12, 19 h 45 (7e /demarrer, mode NORMAL)** : Gemini semaine 92 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur, feuille de route sans nouvelle demande.
+  - Étape 4, 1re partie enregistrée (35476dcd), stable 0.1.42.
+  - ✅ Compagnons absents dans l'onglet Héros (Gemini, 642/642, photos `captures/heros_absents_1.png` et `_2.png`, conforme à la maquette C). **Attend Issouf** : son essai (F8), et s'il veut garder la v0.1 à part dans `Odyssey_Versions/v0.1` (enregistrement 4459ed12, question posée le 22/12).
+  - **Numéro du jeu : 0.2.0** (Issouf, 22/12 : il était resté en 0.1 depuis la validation du 18/12). VERSION.txt prêt (`nouvelle=1`), part avec la prochaine mise à jour stable ; ensuite le script suit seul la version d'OBJECTIF_V1. Testeurs pas bloqués.
+  - ENSUITE : points automatiques réglables (maquette d'abord), puis invités. Sites à refaire à la fin de l'étape.
+
 - **22/12 soir (6e /demarrer, mode NORMAL)** : Gemini semaine 92 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur.
   - Étape « Zoom réglable » (ancienne 7) : était déjà faite → rangée dans les terminées ; les suivantes avancent d'une place.
   - 🔨 **Étape 4 (compagnons à laisser et retrouver, v0.2, accord 17/12)** : 1re partie FAITE (639/639, photos `outils/captures/compagnon_attente.tscn`) : « Attends-moi à… » (carte, maquette C) et « Rentre », compagnon retrouvé sur place puis qui suit de carte en carte (`Equipe.poser_sur`). Les réponses trop larges passent en liste (`BoiteDialogue`). **Attend Issouf** : son essai (F8). « Rentre » = sa place du bac à sable, tant que l'histoire ne dit pas où chacun habite.
@@ -14,9 +20,3 @@
   - Version stable 0.1.41 (maj 137). Sites Choix (1797963788-23cd) et Odyssey (1797963855-4902) publiés le 22/12 au soir ; Équipe inchangé. Rien en cours chez Gemini.
   - ENSUITE : étape 3 (plein écran Linux : code déjà là, Issouf l'essaie sur son Ubuntu), puis étape 4 (compagnons à laisser et retrouver ; accord 17/12 ; maquette d'abord pour les fenêtres). Idée prête : « Premier lancement » A + C, dans le nouveau style des menus.
   - Petit défaut vu à Valcreux : l'étal au sud de la fontaine est un peu caché par le toit de la forge.
-- **22/12 soir (4e /demarrer, mode NORMAL)** : Gemini semaine 98 % (remise 29/12 13 h 53), 5 h 92 % (remise 22/12 18 h 53). Drive inchangé (18/12), aucun rapport, feuille de route sans nouvelle demande.
-  - **3 notes d'Issouf traitées** : (1) Premier lancement = **A + C**, jeu caché derrière, **police lisible** dans les menus du jeu → DECISIONS, idée « Premier lancement », `CHOISIS_10_12`. (2) Scène de l'éveil de Sept : il ne comprenait pas → les images manquaient. (3) « Images absentes du site Choix » → **cause : ~700 images jamais publiées** ; Haiku les publie (4 lots, `scratchpad/lot_*.json`) ; règle ajoutée dans `docs/regles/sites.md`.
-  - **Site Choix réparé** : un site garde 512 fichiers au plus → `fabriquer_choix.py` met les images < 20 ko DANS la page (`a_publier.txt` = le reste, publier en mode replace) ; publié (225 fichiers, version 1797950829-b99b) ; réponses écrites aux 3 notes. ⚠️ Page lisible seulement dans l'organisation (trop d'images dans la page) : à regrouper en planches avant de la partager.
-  - **Réponses d'Issouf** : Valcreux paraît VIDE (petit village étiré) → maquettes `valcreux_dense` (A resserré + lieux autour, B vides remplis, C marché à petits étals) PUBLIÉES, attendent son choix. Bacs à sable = plan du 18/12 : point 1 (boutique Tessa) était déjà fait, test d'achat ajouté ; point 2 (émotes et « ! ») déjà fait aussi, `test_emotes_valcreux.gd` ajouté ✅ ; point 3 (autel) déjà fait ✅ ; ENSUITE point 4 (fondre les essais dans F2) et 5 (touches F3-F10), à confier à Gemini.
-  - **Tests isolés (22/12)** : le zoom d'Issouf (« très proche ») faisait échouer 6 tests ; `tests/lanceur.gd` met des réglages fixes puis remet son fichier. Vrai bug trouvé → nouvelle **étape 4 « Texte grand avec un zoom proche »**. 616/616.
-  - Route rangée : « Qui fait quoi selon le mode » et « Carte de l'histoire » → terminées ; **étape 1 = Agrandir Valcreux** (routes obligées faites, commit 93f01f60 ; Issouf doit dire le polissage voulu), 2 = Ranger les bacs à sable.

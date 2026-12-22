@@ -97,6 +97,9 @@ MAJ=$(sed -n 's/^maj=//p' VERSION.txt); JEU=$(sed -n 's/^jeu=//p' VERSION.txt)
 MAJ=$((MAJ + 1))
 # (Sauf juste après « python outils/acces.py version 0.2 » : ligne nouvelle=1, la version part telle quelle, en 0.2.0.)
 [ "$JEU_CHANGE" = "1" ] && ! grep -q '^nouvelle=1' VERSION.txt && JEU="${JEU%.*}.$(( ${JEU##*.} + 1 ))"
+# Le numéro suit la version en cours de docs/OBJECTIF_V1.md, « OÙ ON EN EST (version 0.2 … » (22/12 : le jeu était resté en 0.1 après la validation du 18/12).
+COURS=$(grep -oE 'OÙ ON EN EST \(version [0-9]+\.[0-9]+' docs/OBJECTIF_V1.md | head -1 | grep -oE '[0-9]+\.[0-9]+$')
+[ -n "$COURS" ] && [ "$COURS" != "${JEU%.*}" ] && JEU="$COURS.0"                          # Changement de version : 0.1.42 → 0.2.0 (sans bloquer les testeurs).
 printf 'jeu=%s\nmaj=%s\ndate=%s\n' "$JEU" "$MAJ" "$(date '+%d/%m')" > VERSION.txt
 python outils/fabriquer_equipe.py > /dev/null 2>&1                                       # Le tableau des testeurs montre le nouveau numéro.
 git add VERSION.txt TABLEAU_EQUIPE.html && git commit -q -m "Version $JEU (mise à jour $MAJ)" && VERSION=$(git rev-parse --short HEAD)

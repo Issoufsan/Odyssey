@@ -103,7 +103,7 @@ static func poser_sur(zone: Zone) -> void:
 
 
 # Vrai si ce compagnon est déjà présent dans la carte.
-static func _deja_present(zone: Zone, nom_comp: String) -> bool:
+static func _deja_present(zone: Node, nom_comp: String) -> bool:
 	for enfant in zone.get_children():                       # Parcourt les enfants de la zone.
 		if enfant is Compagnon and enfant.nom_compagnon == nom_comp:
 			return true                                      # Déjà posé ici.
@@ -117,6 +117,38 @@ static func compagnons(zone: Node) -> Array:
 	var tous := zone.get_children().filter(func(n): return n is Compagnon and DonneesCompagnons.FICHES.has(n.nom_compagnon))
 	var suivent := tous.filter(func(n): return not n.en_attente)   # Ceux qui suivent passent avant ceux qui attendent.
 	return (suivent + tous.filter(func(n): return n.en_attente)).slice(0, TAILLE - 1)
+
+
+# Les compagnons absents de cette carte (qui attendent ailleurs), dans l'ordre de FICHES.
+static func absents(zone: Node) -> Array:
+	var resultat: Array = []                                 # Liste des absents : [{"nom", "texte"}].
+	for nom_comp in DonneesCompagnons.FICHES.keys():         # Parcourt les compagnons dans l'ordre des fiches.
+		if not etats.has(nom_comp):                          # Pas encore mémorisé : pas absent.
+			continue
+		var d: Dictionary = etats[nom_comp]                  # État mémorisé du compagnon.
+		if not bool(d.get("attend", false)):                 # N'attend pas (ex. en voyage) : pas dans la liste.
+			continue
+		if zone != null and _deja_present(zone, nom_comp):   # Déjà présent sur cette carte : pas absent.
+			continue
+		resultat.append({"nom": nom_comp, "texte": _texte_absence(d)})
+	return resultat
+
+
+# Le texte qui indique où attend un compagnon absent.
+static func _texte_absence(d: Dictionary) -> String:
+	var lieu := str(d.get("lieu", ""))                       # Identifiant du lieu mémorisé.
+	if lieu == "maison":                                     # Renvoyé à la maison (« Rentre »).
+		return "À la maison"
+	if lieu == "":                                           # Lieu vide : cherche la carte dans LIEUX.
+		var carte := str(d.get("carte", ""))                 # Chemin de la scène mémorisée.
+		if carte != "":
+			for id_lieu in Decouvertes.LIEUX:                # Parcourt les lieux connus du monde.
+				if str(Decouvertes.LIEUX[id_lieu].get("scene", "")) == carte:
+					lieu = id_lieu
+					break
+	if Decouvertes.LIEUX.has(lieu):                          # Lieu trouvé dans LIEUX.
+		return "Attend " + str(Decouvertes.LIEUX[lieu]["ou"])   # « Attend à la Lisière », « Attend près du moulin ».
+	return "Attend ailleurs"                                 # Carte inconnue ou sans lieu.
 
 
 # Le nom affiché d'une personne.

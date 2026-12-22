@@ -250,3 +250,126 @@ func test_comme_la_maquette() -> void:
 # Vrai à 1 pixel près.
 func proche(a: float, b: float, texte: String) -> void:
 	verifier(absf(a - b) <= 1.0, "%s (%s et %s)" % [texte, a, b])
+
+
+# Un compagnon présent n'est jamais compté absent, et les textes d'absence suivent le lieu.
+func test_absents_etats_et_present() -> void:
+	var etats_avant: Dictionary = Equipe.etats.duplicate(true)
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(CARTE, Vector2i(3, 11), Vector2i.RIGHT, HEROS)
+	await _images()
+	var jin := monde.zone.get_node_or_null("Jin")                 # Retire Jin de la carte pour qu'il soit absent.
+	if jin:
+		monde.zone.remove_child(jin)
+		jin.queue_free()
+	Equipe.etats = {
+		"Lysa": {"attend": true, "lieu": "valcreux"},
+		"Sept": {"attend": true, "lieu": "maison"},
+		"Jin": {"attend": true, "lieu": "", "carte": Decouvertes.LIEUX["champs"]["scene"]},
+	}
+	var sur_carte := Equipe.absents(monde.zone)                  # Lysa et Sept sont sur CARTE : seul Jin est absent.
+	egal(sur_carte, [{"nom": "Jin", "texte": "Attend près du moulin"}], "Un compagnon présent ne doit pas être compté absent")
+	Equipe.etats["Lysa"]["lieu"] = "lisiere"
+	Equipe.etats["Jin"]["carte"] = "res://inconnue.tscn"
+	var tous := Equipe.absents(null)
+	egal(tous, [
+		{"nom": "Lysa", "texte": "Attend à la Lisière"},
+		{"nom": "Sept", "texte": "À la maison"},
+		{"nom": "Jin", "texte": "Attend ailleurs"},
+	], "Les textes d'absence ou l'ordre FICHES sont faux")
+	Equipe.etats = etats_avant
+	monde.queue_free()
+
+
+# Les absents prennent les places libres (grisés, hors curseur), s'affichent sur case vide, et rien ne sort de l'écran.
+func test_absents_colonne_et_fiche() -> void:
+	var etats_avant: Dictionary = Equipe.etats.duplicate(true)
+	var taille_avant: String = Reglages.taille_texte
+	_avant = Sac.vers_donnees()
+	Sac.reinitialiser()
+	Sac.ajouter("pomme")
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(CARTE, Vector2i(3, 11), Vector2i.RIGHT, HEROS)
+	await _images()
+	for nom_c in ["Lysa", "Sept", "Jin"]:                       # Retire les compagnons de la carte : le héros est seul.
+		var noeud := monde.zone.get_node_or_null(nom_c)
+		if noeud:
+			monde.zone.remove_child(noeud)
+			noeud.queue_free()
+	Equipe.etats = {}                                            # Sans aucun absent : « Place libre » comme avant.
+	var f0: FenetreInventaire = GrandMenu.ouvrir_onglet(monde, GrandMenu.HEROS)
+	await _images()
+	var libres := f0.colonne_equipe.get_children().filter(func(n): return n is FenetreInventaire.CarteMembre and n.place_libre)
+	egal(libres.size(), 2, "Sans absent, il doit rester 2 « Place libre »")
+	verifier(not f0.bulle_absents.visible, "Sans absent, la fiche des absents ne doit pas s'afficher")
+	f0.fermer()
+	await _images()
+	Equipe.etats = {                                             # Lysa à Valcreux, Sept à la maison.
+		"Lysa": {"attend": true, "lieu": "valcreux"},
+		"Sept": {"attend": true, "lieu": "maison"},
+	}
+	var f: FenetreInventaire = GrandMenu.ouvrir_onglet(monde, GrandMenu.HEROS)
+	await _images()
+	egal(f.cartes_equipe.size(), 1, "Les absents ne doivent pas être dans cartes_equipe")
+	egal(f._cartes_absents.size(), 2, "Lysa et Sept doivent avoir une carte d'absent")
+	var c_lysa: FenetreInventaire.CarteMembre = f._cartes_absents[0]
+	var c_sept: FenetreInventaire.CarteMembre = f._cartes_absents[1]
+	egal(c_lysa.qui, "Lysa", "Lysa doit être en premier (ordre de FICHES)")
+	verifier(c_lysa.portrait.modulate.a < 1.0, "Le portrait de l'absent doit être grisé et pâle")
+	egal(c_lysa.textes[0].get_theme_color("font_color"), FenetreInventaire.PALE, "Le nom de l'absent doit être pâle")
+	egal(c_lysa.textes[1].text, "Attend à Valcreux", "Texte de Lysa à Valcreux faux")
+	egal(c_lysa.textes[1].get_theme_color("font_color"), FenetreInventaire.OR, "Le lieu d'attente doit être en OR")
+	egal(c_sept.textes[1].text, "À la maison", "Texte de Sept à la maison faux")
+	egal(c_sept.textes[1].get_theme_color("font_color"), FenetreInventaire.PALE, "« À la maison » doit être en PALE")
+	f.curseur = [Q, 0]                                           # Le curseur ne va pas sur les cartes absentes.
+	f.deplacer_curseur(Vector2i.DOWN)
+	egal(f.curseur, [Q, 0], "Le curseur est allé sur un compagnon absent")
+	egal(f.personne, "", "La personne affichée a changé")
+	f.curseur = [B, 0]                                           # Case avec pomme : fiche de l'objet.
+	f._maj()
+	verifier(f.bulle_contenu.visible and not f.bulle_absents.visible, "La case avec objet doit montrer la fiche de l'objet")
+	egal(f.bulle_nom.text, CatalogueObjets.nom("pomme"), "La fiche ne montre pas la pomme")
+	f.curseur = [B, 1]                                           # Case vide : fiche des absents.
+	f._maj()
+	verifier(f.bulle_absents.visible and not f.bulle_contenu.visible, "La case vide doit montrer les compagnons absents")
+	var lignes := f.bulle_absents.get_children().map(func(l): return l.text)
+	egal(lignes, ["Compagnons absents", "• Lysa : Attend à Valcreux", "• Sept : À la maison"], "Texte de la fiche des absents faux")
+	var ecran := f.get_viewport().get_visible_rect()
+	verifier(ecran.encloses(f.cadre.get_global_rect()), "Le menu sort de l'écran (taille normale)")
+	egal(f.cadre.scale, Vector2.ONE, "Le menu ne doit pas rapetisser")
+	Reglages.taille_texte = "tres_grand"
+	Reglages.taille_texte_changee.emit()
+	await _images()
+	verifier(ecran.encloses(f.cadre.get_global_rect()), "Le menu sort de l'écran en très grand texte")
+	Reglages.taille_texte = taille_avant
+	Reglages.taille_texte_changee.emit()
+	Equipe.etats = etats_avant
+	_finir(f)
+
+
+# Équipe complète + un absent : pas de 4e carte, mais il apparaît dans la fiche de droite.
+func test_equipe_complete_avec_absent() -> void:
+	var etats_avant: Dictionary = Equipe.etats.duplicate(true)
+	_avant = Sac.vers_donnees()
+	Sac.reinitialiser()
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(CARTE, Vector2i(3, 11), Vector2i.RIGHT, HEROS)
+	await _images()
+	var jin := monde.zone.get_node_or_null("Jin")                 # Retire Jin de la carte : héros + Lysa + Sept = équipe complète.
+	if jin:
+		monde.zone.remove_child(jin)
+		jin.queue_free()
+	Equipe.etats = {"Jin": {"attend": true, "lieu": "lisiere"}}
+	var f: FenetreInventaire = GrandMenu.ouvrir_onglet(monde, GrandMenu.HEROS)
+	await _images()
+	var cartes := f.colonne_equipe.get_children().filter(func(n): return n is FenetreInventaire.CarteMembre)
+	egal(cartes.size(), 3, "Équipe complète : il ne doit pas y avoir de 4e carte")
+	egal(f._cartes_absents.size(), 0, "Pas de carte d'absent quand l'équipe est pleine")
+	verifier(f.bulle_absents.visible, "L'absent doit apparaître dans la fiche de droite sur case vide")
+	var lignes := f.bulle_absents.get_children().map(func(l): return l.text)
+	egal(lignes, ["Compagnons absents", "• Jin : Attend à la Lisière"], "Jin absent doit être listé dans la fiche")
+	Equipe.etats = etats_avant
+	_finir(f)

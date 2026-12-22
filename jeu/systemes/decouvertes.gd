@@ -7,10 +7,10 @@ extends RefCounted       # De simples données.
 
 # Chaque lieu : son nom, sa place sur la carte (en part de la largeur et de la hauteur, de 0 à 1), ses voisins (routes), son icône, sa scène et sa case d'attente.
 const LIEUX := {
-	"valcreux": {"nom": "Valcreux", "place": Vector2(0.5, 0.45), "routes": ["lisiere", "champs", "vieille_route"], "icone": "village", "scene": "res://jeu/cartes/valcreux/valcreux.tscn", "attente": Vector2i(31, 23)},
-	"lisiere": {"nom": "La Lisière", "place": Vector2(0.5, 0.15), "routes": ["valcreux"], "icone": "foret", "scene": "res://jeu/cartes/valcreux/lisiere.tscn", "attente": Vector2i(29, 15)},
-	"champs": {"nom": "Champs et moulin", "place": Vector2(0.5, 0.78), "routes": ["valcreux"], "icone": "champs", "scene": "res://jeu/cartes/valcreux/champs.tscn", "attente": Vector2i(20, 11)},
-	"vieille_route": {"nom": "La Vieille Route", "place": Vector2(0.88, 0.42), "routes": ["valcreux"], "icone": "foret", "scene": "", "attente": Vector2i.ZERO},   # Pas encore dans le jeu : seulement les pointillés vers l'est.
+	"valcreux": {"nom": "Valcreux", "ou": "à Valcreux", "place": Vector2(0.5, 0.45), "routes": ["lisiere", "champs", "vieille_route"], "icone": "village", "scene": "res://jeu/cartes/valcreux/valcreux.tscn", "attente": Vector2i(31, 23)},
+	"lisiere": {"nom": "La Lisière", "ou": "à la Lisière", "place": Vector2(0.5, 0.15), "routes": ["valcreux"], "icone": "foret", "scene": "res://jeu/cartes/valcreux/lisiere.tscn", "attente": Vector2i(29, 15)},
+	"champs": {"nom": "Champs et moulin", "ou": "près du moulin", "place": Vector2(0.5, 0.78), "routes": ["valcreux"], "icone": "champs", "scene": "res://jeu/cartes/valcreux/champs.tscn", "attente": Vector2i(20, 11)},
+	"vieille_route": {"nom": "La Vieille Route", "ou": "sur la Vieille Route", "place": Vector2(0.88, 0.42), "routes": ["valcreux"], "icone": "foret", "scene": "", "attente": Vector2i.ZERO},   # Pas encore dans le jeu : seulement les pointillés vers l'est.
 }
 const DEPART := "valcreux"                 # Le village du début : toujours connu.
 

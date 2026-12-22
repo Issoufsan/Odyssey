@@ -77,6 +77,7 @@ var message: Label                     # En bas de la fiche : les touches, ou un
 var bulle: PanelContainer              # La fiche de l'objet choisi (toujours à la même place, 16/12 : elle ne cache plus rien).
 var defile_fiche: ScrollContainer      # La fiche défile (molette) si son texte est trop long : elle ne change jamais de taille.
 var bulle_contenu: VBoxContainer       # Tout ce qu'elle dit (caché quand la case est vide).
+var bulle_absents: VBoxContainer       # La liste des compagnons absents (affichée quand la case est vide).
 var bulle_icone: TextureRect           # L'image de l'objet.
 var bulle_compare: Label               # « Défense 6 → 10 (+4) ».
 var titre_compare: Label               # « Si tu l'équipes ».
@@ -101,6 +102,7 @@ var cases_sac: Array = []              # Les cases dessinées du sac.
 var cases_equip: Array = []            # Les 8 cases des emplacements du héros (vide si pas de panneau du héros).
 var cases_points: Array = []           # Les 3 plaques (Force, Défense, Esprit).
 var cartes_equipe: Array = []          # Les cartes des personnes de l'équipe.
+var _cartes_absents: Array = []        # Les cartes des compagnons absents (non choisissables).
 var personne := ""                     # La personne montrée : "" = le héros, sinon le nom du compagnon.
 var ecarts := {}                       # Ce que l'objet choisi changerait : {"defense": 4} (vide = rien à comparer).
 var valeurs := {}                      # Ses points : {"force": 7, "defense": 5, "esprit": 5}.
@@ -247,6 +249,12 @@ func _compagnons() -> Array:
 	return Equipe.compagnons(monde.get("zone") if monde else null)
 
 
+# Les compagnons absents de la carte actuelle (qui attendent ailleurs).
+func _absents() -> Array:
+	var monde := get_tree().get_first_node_in_group("monde")
+	return Equipe.absents(monde.get("zone") if monde else null)
+
+
 # Le compagnon qui porte ce nom, ou null.
 func _compagnon(nom: String) -> Compagnon:
 	for c in _compagnons():
@@ -262,14 +270,25 @@ func _construire_equipe() -> void:
 	titre.text = "Équipe"
 	titre.add_theme_font_size_override("font_size", Reglages.police(8))
 	colonne_equipe.add_child(titre)
-	var complete := _personnes().size() >= Equipe.TAILLE         # À trois : cartes et rappel plus serrés, sinon tout le menu rapetisse.
-	for qui in _personnes():                                     # Le héros, puis ses compagnons.
+	var presents := _personnes()                                 # Le héros, puis les compagnons présents.
+	var absents := _absents()                                    # Les compagnons absents qui attendent ailleurs.
+	var nb_cartes := mini(Equipe.TAILLE, presents.size() + absents.size())   # Cartes avec portrait (3 au plus).
+	var complete := nb_cartes >= Equipe.TAILLE                   # À trois : cartes et rappel plus serrés, sinon tout le menu rapetisse.
+	for qui in presents:                                         # Le héros, puis ses compagnons présents.
 		var carte := CarteMembre.new(qui)
 		carte.serree = complete
 		colonne_equipe.add_child(carte)
 		carte.dessiner_personne(self)
 		cartes_equipe.append(carte)
-	for i in range(cartes_equipe.size(), Equipe.TAILLE):         # Les places encore libres.
+	var places_absents := mini(absents.size(), Equipe.TAILLE - cartes_equipe.size())   # Les absents prennent les places libres restantes.
+	for i in places_absents:
+		var info: Dictionary = absents[i]
+		var carte := CarteMembre.new(str(info["nom"]), false, str(info["texte"]))
+		carte.serree = true                                      # Même hauteur que les cartes serrées.
+		colonne_equipe.add_child(carte)
+		carte.dessiner_personne(self)
+		_cartes_absents.append(carte)
+	for i in range(cartes_equipe.size() + places_absents, Equipe.TAILLE):   # Les places encore libres.
 		colonne_equipe.add_child(CarteMembre.new("", true))
 	var aide := _label(PALE)
 	aide.text = "★ : chef (F)\nTab : fermer" if complete else "★ : le chef\nF : choisir le chef\nTab : fermer"
@@ -500,6 +519,23 @@ func _construire_bulle() -> void:
 	pile.add_child(message)
 	defile_fiche.add_child(col)
 	bulle_contenu = col
+	bulle_absents = VBoxContainer.new()                          # Liste des compagnons absents (onglet Héros, case vide).
+	bulle_absents.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bulle_absents.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bulle_absents.add_theme_constant_override("separation", 2)
+	bulle_absents.visible = false
+	defile_fiche.add_child(bulle_absents)
+	if avec_equipement():
+		var absents := _absents()
+		if not absents.is_empty():
+			var titre_abs := _label(OR)
+			titre_abs.text = "Compagnons absents"
+			bulle_absents.add_child(titre_abs)
+			for info in absents:
+				var ligne_abs := _label(StyleMenu.TEXTE)
+				ligne_abs.text = "• %s : %s" % [info["nom"], info["texte"]]
+				ligne_abs.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				bulle_absents.add_child(ligne_abs)
 	var ligne_nom := HBoxContainer.new()                         # 1. Le nom, et à droite « 12/99 ».
 	ligne_nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne_nom.add_theme_constant_override("separation", 6)
@@ -610,7 +646,7 @@ func appliquer_taille() -> void:
 	icone_pieces.custom_minimum_size = Vector2(cote, cote)
 	for c in cases_haut + cases_sac + cases_equip:               # Le nombre dans chaque case.
 		c.nombre.add_theme_font_size_override("font_size", Reglages.police(7))
-	for c in cartes_equipe + cases_points:                       # Les cartes de l'équipe et les plaques.
+	for c in cartes_equipe + _cartes_absents + cases_points:     # Les cartes de l'équipe, des absents et les plaques.
 		c.appliquer_taille()
 	var vues_sac := mini(_rangees(BAS), RANGEES_VUES if avec_equipement() or a_une_grille_haut() else RANGEES_VUES_COFFRE)   # Les rangées du sac visibles.
 	_regler_defilement(defile_haut, cases_haut.size(), RANGEES_VUES_COFFRE - vues_sac)   # Le coffre prend les autres (6 en tout).
@@ -618,6 +654,9 @@ func appliquer_taille() -> void:
 	if panneau_heros:                                            # Un sac qui défile : sa barre prend 10 pixels sur la place de la personne.
 		place_heros.custom_minimum_size.x = LARGEUR_PLACE - (10 if _rangees(BAS) > vues_sac else 0)
 	for l in [bulle_nom, bulle_qualite, bulle_effets, titre_compare, bulle_compare, bulle_texte, message]:   # Des lignes serrées : tout tient dans la fiche.
+		l.add_theme_constant_override("line_spacing", -3)
+	for l in bulle_absents.get_children():                       # Les lignes des compagnons absents suivent aussi la taille du texte.
+		l.add_theme_font_size_override("font_size", Reglages.police(8))
 		l.add_theme_constant_override("line_spacing", -3)
 	message.custom_minimum_size.x = LARGEUR_FICHE - 14          # (sa largeur est connue d'avance : sinon, à la 1re image, il se replie mot par mot)
 	message.custom_minimum_size.y = LIGNES_AIDE * message.get_line_height()   # Les touches et les messages : leur place est gardée d'avance.
@@ -791,10 +830,12 @@ func _maj_bulle() -> void:
 			cases_points[i].montrer(valeurs[PLAQUES[i][0]], [POINTS, i] == curseur, int(ecarts.get(PLAQUES[i][0], 0)))
 	if curseur[0] == POINTS:                                     # Une plaque : le jeu explique ce point.
 		bulle_contenu.visible = true
+		bulle_absents.visible = false
 		_expliquer_point(PLAQUES[curseur[1]])
 		return
 	var p = inv(curseur[0]).pile_a(curseur[1]) if inv(curseur[0]) else null
 	bulle_contenu.visible = p != null
+	bulle_absents.visible = p == null and avec_equipement() and bulle_absents.get_child_count() > 0
 	if p != null:
 		remplir_bulle(curseur[0], p)                             # Le texte : nom, prix, effets, comparaison, description.
 
@@ -1490,7 +1531,7 @@ class CarteMembre:
 	var serree := false           # Vrai = équipe complète : niveau et vie sur une seule ligne.
 	var place_libre := false      # Vrai = une place encore libre : bord en pointillés.
 
-	func _init(nom_personne: String, libre := false) -> void:
+	func _init(nom_personne: String, libre := false, texte_absent := "") -> void:
 		qui = nom_personne
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		place_libre = libre
@@ -1506,6 +1547,8 @@ class CarteMembre:
 			portrait.custom_minimum_size.y = HAUTEUR_DESSIN
 			portrait.clip_contents = true
 			portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if texte_absent != "":                               # Compagnon absent : portrait grisé et pâle.
+				portrait.modulate = Color(0.55, 0.55, 0.55, 0.65)
 			col.add_child(portrait)
 		for i in (1 if libre else 2):                            # Les textes, au milieu.
 			var l := Label.new()
@@ -1518,6 +1561,11 @@ class CarteMembre:
 			textes[0].add_theme_color_override("font_color", FenetreInventaire.PALE)
 			custom_minimum_size.y = 33
 			add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		elif texte_absent != "":                                 # Compagnon absent : nom pâle, lieu en or (pâle si à la maison).
+			textes[0].text = nom_personne
+			textes[0].add_theme_color_override("font_color", FenetreInventaire.PALE)
+			textes[1].text = texte_absent
+			textes[1].add_theme_color_override("font_color", FenetreInventaire.PALE if texte_absent == "À la maison" else FenetreInventaire.OR)
 		appliquer_taille()
 
 	# Une place libre : un bord en pointillés.

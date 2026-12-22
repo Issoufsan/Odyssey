@@ -1,3 +1,4 @@
-jeu=0.1.42
+jeu=0.2.0
 maj=138
 date=22/12
+nouvelle=1
