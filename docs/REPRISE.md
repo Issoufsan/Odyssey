@@ -4,9 +4,10 @@
 
 - **22/12, 19 h 45 (7e /demarrer, mode NORMAL)** : Gemini semaine 92 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur, feuille de route sans nouvelle demande.
   - Étape 4, 1re partie enregistrée (35476dcd), stable 0.1.42.
-  - ✅ Compagnons absents dans l'onglet Héros (Gemini, 642/642, photos `captures/heros_absents_1.png` et `_2.png`, conforme à la maquette C). **Attend Issouf** : son essai (F8), et s'il veut garder la v0.1 à part dans `Odyssey_Versions/v0.1` (enregistrement 4459ed12, question posée le 22/12).
-  - **Numéro du jeu : 0.2.0** (Issouf, 22/12 : il était resté en 0.1 depuis la validation du 18/12). VERSION.txt prêt (`nouvelle=1`), part avec la prochaine mise à jour stable ; ensuite le script suit seul la version d'OBJECTIF_V1. Testeurs pas bloqués.
-  - ENSUITE : points automatiques réglables (maquette d'abord), puis invités. Sites à refaire à la fin de l'étape.
+  - ✅ Compagnons absents dans l'onglet Héros (Gemini, 642/642, photos `captures/heros_absents_1.png` et `_2.png`, conforme à la maquette C). **Attend Issouf** : son essai (F8). v0.1 gardée à part (oui d'Issouf, 22/12) : `../Odyssey_Versions/v0.1`, étiquette git v0.1, sauvegardes à part.
+  - **Numéro du jeu : 0.2.0** (Issouf, 22/12 : il était resté en 0.1 depuis la validation du 18/12). Stable 0.2.0 (maj 139) ; le script suit maintenant seul la version d'OBJECTIF_V1. Testeurs pas bloqués.
+  - 🎨 **Maquettes « points_compagnons »** (A colonne dans Système, B petite fenêtre dans Héros, C tableau) sur le site Choix (1797966382-d1f3, `a_publier.py choix --fait` pas lancé). **Attend le choix d'Issouf** ; Claude recommande A.
+  - ENSUITE : coder les points (automatiques selon le style + à la main) dès le choix, puis les invités. Site Odyssey à publier à la fin de l'étape 4.
 
 - **22/12 soir (6e /demarrer, mode NORMAL)** : Gemini semaine 92 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur.
   - Étape « Zoom réglable » (ancienne 7) : était déjà faite → rangée dans les terminées ; les suivantes avancent d'une place.

@@ -1,0 +1,9 @@
+BUT : corriger 4 défauts vus sur la photo de la page « points_compagnons » (tes maquettes A, B, C). Rien d'autre ne change.
+FICHIER (et aucun autre) : outils/choix_points_compagnons_2212.py.
+DÉFAUTS :
+1. Sur A, B et C, seule l'image « 1. Réglage automatique » se voit, et son bas est coupé : la 2e image (« à la main », 3 points à répartir) est cachée. Le cadre commun (fabriquer_choix.cadre) a une hauteur fixe et cache ce qui dépasse : lire cadre() et _decor(), puis donner UN cadre à chaque image, assez haut pour TOUT montrer. Les deux images doivent se voir en entier, l'une sous l'autre, avec leur titre au-dessus, hors du cadre.
+2. Police : l'écriture pixel est illisible (« 5 » se lit « S », « Carte » se lit « Oarte »). Le jeu utilise maintenant une police normale et lisible (choix d'Issouf du 22/12) : mettre font-family: system-ui, "Segoe UI", sans-serif sur TOUT le contenu des maquettes, boutons compris, taille 14 px au moins.
+3. C : les boutons « automatiques / à la main » débordent de leur colonne et « Points : » passe sur deux lignes. Enlever « Points : » (la colonne s'appelle déjà Réglage), élargir la colonne, white-space: nowrap.
+4. Jin a 56 PV (pas 60). B : la petite fenêtre a de grands vides ; resserrer ses lignes.
+INTERDIT : ne lance pas python ; ne touche pas à git ni aux autres fichiers.
+FINI QUAND : les 4 défauts sont corrigés, résumé en 4 lignes, dernière ligne « FIN ».

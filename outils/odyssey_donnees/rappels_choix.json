@@ -1361,5 +1361,30 @@
    "marcher contre l'objet",
    "#37, eau** : une case qui montre de l'eau, m"
   ]
+ },
+ "points_compagnons": {
+  "mots": [
+   "points automatiques",
+   "points de stats"
+  ],
+  "gardes": [
+   {
+    "dit": "16/12 : points automatiques selon leur style, avec un réglage pour les répartir soi-même.",
+    "preuve": "points automatiques selon leur style, avec un réglage pour les répartir soi-même"
+   },
+   {
+    "dit": "07/12 : des points de stats à répartir à chaque niveau.",
+    "preuve": "points de stats à répartir à chaque niveau"
+   },
+   {
+    "dit": "16/12 : seuls les compagnons permanents ont de l'XP et des points ; les invités, non.",
+    "preuve": "permanents = XP, équipement, points ; invités = niveau donné par l'histoire"
+   },
+   {
+    "dit": "16/12 : onglet Héros = équipe en colonne à gauche.",
+    "preuve": "(équipe en colonne à gauche, grande et bien visible)"
+   }
+  ],
+  "sans_rapport": []
  }
 }

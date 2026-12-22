@@ -1,0 +1,15 @@
+BUT : maquettes A, B, C pour les POINTS DES COMPAGNONS (étape 4 de la route, v0.2). Ne code PAS le jeu : seulement la page de maquettes, pour qu'Issouf choisisse.
+DÉCISION D'ISSOUF (16/12), à garder : les compagnons permanents gagnent de l'XP, montent de niveau et ont des points (3 par niveau, comme le héros). « Points automatiques selon leur style, avec un réglage pour les répartir soi-même. » Aujourd'hui, un compagnon monte de niveau mais ses 4 stats ne changent pas.
+CE QUE LES MAQUETTES DOIVENT MONTRER, chacune avec 2 images (en automatique, puis « à la main » avec 3 points à répartir) :
+- la fenêtre du Système (jeu/interface/fenetre_stats.gd : la lire pour copier son allure, ses couleurs et ses mots), montrée pour Lysa : niveau, XP, Force, Agilité, Endurance, Esprit, et le réglage « Points : automatiques / à la main » ;
+- comment on passe du héros à Lysa, Sept ou Jin.
+3 façons VRAIMENT différentes, en disant ce qui est bien (+) et moins bien (−) :
+- A : dans l'onglet Système, la colonne « Équipe » de l'onglet Héros à gauche (même place, mêmes cartes) ; on choisit la personne, ses stats s'affichent ; le réglage est en haut de sa fiche.
+- B : dans l'onglet Héros, sous le portrait du compagnon : un petit bouton « Points » qui ouvre une petite fenêtre avec ses 4 stats et le réglage.
+- C : un tableau de toute l'équipe d'un seul coup d'œil : une ligne par personne, une colonne par stat, le réglage au bout de la ligne.
+Vrais chiffres de départ (jeu/combat/donnees_compagnons.gd) : Lysa 7/10/6/8, Sept 3/6/4/7, Jin 9/9/6/5 (Force/Agilité/Endurance/Esprit).
+ANCIENS CHOIX À GARDER : jamais de chiffre d'affinité ni de secret (Lysa ne montre que le Feu) ; onglets Héros, Système, Journal, Carte ; textes gros et lisibles.
+FICHIERS : crée outils/choix_points_compagnons_2212.py (même forme que outils/choix_compagnon_lieu_1712.py : pages(), et ses fonctions _portrait et _decor réutilisées par import) ; dans outils/fabriquer_choix.py, ajoute SEULEMENT son import, `+ choix_points_compagnons_2212.pages()` à côté des autres, et "points_compagnons" dans la même rubrique que "compagnon_lieu". Utilise des images déjà présentes sur le site (images/menus_1612/…, images/personnages/…), pas de nouvelle image. Rien d'autre.
+RÈGLES : commente chaque ligne en français ; textes simples, en français, sans jargon.
+INTERDIT : ne lance pas python ; ne touche pas à git ni aux autres fichiers.
+FINI QUAND : la page existe avec A, B, C, 5 lignes de résumé dont ce que tu as ajouté sans qu'on le demande, dernière ligne « FIN ».
