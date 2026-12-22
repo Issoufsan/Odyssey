@@ -1,0 +1,12 @@
+BUT : une page de maquettes A, B, C « L'élément de chaque personne dans l'onglet Héros » pour le site Choix. Issouf veut y voir l'élément à côté de la force, de la défense et de l'esprit.
+DÉCISIONS : l'onglet Héros montre seulement ceux qui nous suivent (22/12) ; un invité (Jin) a un bord turquoise, sans le mot « Invité » (22/12). Éléments MONTRÉS : Lysa = Feu, Sept = Plante, Jin = Feu. Ne JAMAIS écrire autre chose sur Lysa (ses vrais éléments sont un secret). Pour le héros : regarder ce que jeu/combat/ lui donne comme élément ; s'il n'en a pas, le montrer honnêtement (rien, ou « aucun » en pâle) et l'expliquer sur la page.
+FICHIERS (et aucun autre) : outils/choix_element_heros_2212.py (nouveau, même forme que outils/choix_points_compagnons_2212.py), outils/fabriquer_choix.py (SEULEMENT l'inscrire : import, liste des pages, groupe du menu, images, comme pour points_compagnons et compagnon_lieu). Page : « element_heros ».
+FOND : la vraie photo du jeu captures/invites_1.png (onglet Héros, Jin montré), copiée comme le fait choix_compagnon_lieu_1712.images() ; les ajouts sont dessinés par-dessus, à la bonne place et à la bonne échelle. Vraies icônes et couleurs : ICONES et COULEUR de jeu/combat/elements.gd.
+PROPOSITIONS :
+A. Une 4e plaque « Élément » à côté de Force, Défense et Esprit : icône, puis le nom (« Feu ») en dessous.
+B. Un petit rond avec l'icône dans un coin de chaque carte de la colonne Équipe (on voit l'élément de tout le monde d'un coup), sans mot.
+C. Icône et mot en haut à gauche du grand portrait, avec dessous « Fort contre : … / Craint : … » (vrai tableau de elements.gd).
+Pour chacune : une image, un avantage et un défaut en une phrase simple, et un conseil (laquelle et pourquoi).
+INTERDIT : ne lance pas python (Claude fabrique et regarde le site) ; pas de commit ; ne touche pas au jeu.
+RÈGLES : chaque ligne commentée en français ; textes de la page courts, simples, sans jargon ; rien ne cache un autre élément de l'écran.
+FINI QUAND : les deux fichiers sont écrits et relus ; résumé en 5 lignes (élément du héros trouvé et où), dernière ligne « FIN ».

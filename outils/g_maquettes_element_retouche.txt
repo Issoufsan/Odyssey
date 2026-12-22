@@ -1,0 +1,7 @@
+BUT : corriger la maquette A de outils/choix_element_heros_2212.py (B et C sont bonnes : n'y touche pas).
+DÉFAUTS VUS : les 4 plaques dessinées sont trop hautes : on voit dépasser dessous les 3 vraies plaques de la photo ; l'icône de Défense n'est pas la bonne.
+MESURES sur l'image affichée (960 x 540, coin haut gauche = 0,0) : les 3 vraies plaques vont de x = 171 à 609 et de y = 434 à 512, avec 8 pixels entre elles ; le cadre du portrait finit à y = 428 et ne doit pas être touché.
+À FAIRE : un fond opaque de la couleur du cadre (#14111c environ, la même que la photo autour des plaques) qui cache exactement x 171 à 609, y 432 à 514 ; dessus, 4 plaques égales de y 434 à 512 (3 espaces de 8 pixels), même style que les vraies (icône en haut, chiffre, nom dessous, bord discret #3a3048 environ) ; la 4e : icône du feu, « Feu » en orange, « Élément » dessous, MÊME bord discret que les autres. Icône de Défense : celle qu'utilise la plaque Défense de jeu/interface/fenetre_inventaire.gd (bouclier bleu et or).
+FICHIERS (et aucun autre) : outils/choix_element_heros_2212.py.
+INTERDIT : ne lance pas python ; pas de commit.
+FINI QUAND : corrigé et relu ; résumé en 3 lignes, dernière ligne « FIN ».

@@ -1386,5 +1386,22 @@
    }
   ],
   "sans_rapport": []
+ },
+ "element_heros": {
+  "mots": [
+   "élément dans l'onglet",
+   "ne montre que le Feu"
+  ],
+  "gardes": [
+   {
+    "dit": "16/12 : au chapitre 1, le jeu montre seulement le Feu pour Lysa.",
+    "preuve": "Au chapitre 1, le jeu ne montre que le Feu"
+   },
+   {
+    "dit": "22/12 : l'onglet Héros montre seulement ceux qui nous suivent, avec un bord différent pour un invité.",
+    "preuve": "bord de carte d'une autre couleur, sans le mot « Invité »"
+   }
+  ],
+  "sans_rapport": []
  }
-}
+}
