@@ -64,7 +64,7 @@ fi
 if [ "$JEU_CHANGE" = "1" ]; then
 ERREURS=$("$GODOT" --headless --path . --quit-after 300 2>&1 | grep -c "SCRIPT ERROR")   # Le jeu démarre-t-il proprement ?
 [ "$ERREURS" = "0" ] || { noter "⚠️ $VERSION PAS copiée : $ERREURS erreurs au démarrage"; exit 1; }
-"$GODOT" --headless --path . res://tests/lanceur.tscn > tests/sortie_complete.txt 2>&1    # TOUS les tests (jamais un résultat partiel).
+sh outils/tests_paralleles.sh > /dev/null 2>&1                                          # TOUS les tests, en 6 groupes à la fois (jamais un résultat partiel).
 ERREURS=$(grep -c "SCRIPT ERROR" tests/sortie_complete.txt)                              # Une erreur de script pendant les tests ?
 [ "$ERREURS" = "0" ] || { noter "⚠️ $VERSION PAS copiée : $ERREURS erreurs de script pendant les tests (tests/sortie_complete.txt)"; exit 1; }
 LIGNE=$(grep "RÉSULTAT" tests/resultats.txt 2>/dev/null | tail -1)

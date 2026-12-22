@@ -12,3 +12,12 @@ done
 wait                                                          # On attend les six.
 grep -hE "ÉCHEC|SCRIPT ERROR|Parse Error" -A3 "$D"/*.txt | cut -c1-260   # Les problèmes seulement.
 grep -H "RÉSULTAT" "$D"/*.txt | sed 's|.*/||'                 # Six lignes attendues (une par groupe).
+# Le bilan complet, au même endroit que tests_court.bat (la version stable le lit).
+cat "$D"/*.txt > tests/sortie_complete.txt                    # Tout le détail.
+N=$(cat "$D"/*.txt | grep -c "RÉSULTAT")                      # Combien de groupes ont fini ?
+if [ "$N" = "6" ]; then                                       # Les six : on additionne.
+	grep -h "RÉSULTAT" "$D"/*.txt | tr -cd '0-9 \n' | awk '{t+=$1; r+=$2; e+=$3} END {printf "RÉSULTAT : %d tests, %d réussis, %d échoués.\n", t, r, e}' > tests/resultats.txt
+else                                                          # Un groupe s'est arrêté en route : jamais un résultat partiel.
+	echo "INCOMPLET : $N groupes sur 6 ont fini" > tests/resultats.txt
+fi
+cat tests/resultats.txt
