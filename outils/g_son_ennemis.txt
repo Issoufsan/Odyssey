@@ -1,0 +1,8 @@
+BUT : quand un ennemi repère le héros, il pousse SON cri (loup, gobelin...) au lieu du « bong » ; et s'ils sont plusieurs, on n'en entend qu'UN SEUL à la fois (choix D d'Issouf, 22/12).
+Où : jeu/combat/monstre_carte.gd, alerter() (ligne ~354) et _s_affoler() (ligne ~341), qui jouent « emote_exclamation ». Dans une meute, alerter() réveille les autres : chacun joue son son en même temps.
+À FAIRE :
+1. jeu/systemes/sons.gd : un son par sorte d'ennemi, avec les fichiers DÉJÀ dans assets/sons (loup : combat/artisticdude_armes_monstres/misc/wolfman.wav ; gobelin : combat/lrsf_creatures_sorts/Goblin_00.wav ; pour les autres monstres de DonneesMonstres, chercher le plus proche dans ces packs). Volume doux. Sans cri connu : garder « emote_exclamation ».
+2. Un seul cri à la fois pour TOUS les ennemis : si un cri joue encore, les suivants se taisent. La bulle « ! » reste au-dessus de chacun.
+3. tests/test_cris_ennemis.gd : bon cri par ennemi, son de secours, et une meute de 4 alertée = un seul cri. Le test doit échouer si on remet l'ancien code.
+INTERDIT : ne lance pas python ; pas de git ; ne change pas les autres sons ni bulle_emote.gd ; ne touche pas à jeu/cartes, jeu/essai, jeu/scenes (d'autres tâches y travaillent). Commente chaque ligne en français.
+FINI QUAND : outils\tests_court.bat test_cris_ennemis passe, 0 SCRIPT ERROR. Résumé de 5 lignes (quel cri pour quel monstre), puis « FIN ».

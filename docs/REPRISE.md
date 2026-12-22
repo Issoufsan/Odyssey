@@ -2,6 +2,12 @@
 
 **Une page au plus.** Garder 3 notes datées au plus ; les plus vieilles vont en haut de `archives/REPRISE_ancienne.md` (tout l'historique y est, à chercher avec grep).
 
+- **22/12 soir (5e /demarrer, mode NORMAL, Issouf veut y rester)** : Gemini semaine 97 % (remise 29/12 13 h 53). Drive inchangé (18/12), aucun rapport. **Promotion Claude** : jusqu'à 2x la réserve jusqu'au 4/01 1 h, et une remise à zéro gratuite à prendre avant le 24/12 (clau.de/reset) : la lui rappeler le 23/12.
+  - **4 notes du site Choix traitées et répondues** → DECISIONS (Valcreux dense, scènes, cris, Vieille Route = C). **Bacs à sable = SÉPARÉS** (points 4 à 7 du plan annulés, étape finie).
+  - 🔨 **Gemini, 3 tâches lancées ensemble** (fichiers séparés, fin = « FIN » dans le `.log`) : `g_valcreux_resserre` (étape 1), `g_scene_sept` (étape 2), `g_son_ennemis` (étape 3). À faire ensuite : relire `git diff`, tests, captures, commit, stable.
+  - Étapes 4 (bandes noires) et 6 (plein écran Linux) : le code semble DÉJÀ fait (commit 4b3a9531, `reglages.gd`) ; à vérifier puis faire essayer à Issouf. Étape 5 (texte grand) : pas commencée.
+  - Site Choix à refabriquer et republier (3 pages passées en « déjà choisies ») ; site Odyssey aussi (route changée).
+
 - **22/12 soir (4e /demarrer, mode NORMAL)** : Gemini semaine 98 % (remise 29/12 13 h 53), 5 h 92 % (remise 22/12 18 h 53). Drive inchangé (18/12), aucun rapport, feuille de route sans nouvelle demande.
   - **3 notes d'Issouf traitées** : (1) Premier lancement = **A + C**, jeu caché derrière, **police lisible** dans les menus du jeu → DECISIONS, idée « Premier lancement », `CHOISIS_10_12`. (2) Scène de l'éveil de Sept : il ne comprenait pas → les images manquaient. (3) « Images absentes du site Choix » → **cause : ~700 images jamais publiées** ; Haiku les publie (4 lots, `scratchpad/lot_*.json`) ; règle ajoutée dans `docs/regles/sites.md`.
   - **Site Choix réparé** : un site garde 512 fichiers au plus → `fabriquer_choix.py` met les images < 20 ko DANS la page (`a_publier.txt` = le reste, publier en mode replace) ; publié (225 fichiers, version 1797950829-b99b) ; réponses écrites aux 3 notes. ⚠️ Page lisible seulement dans l'organisation (trop d'images dans la page) : à regrouper en planches avant de la partager.

@@ -1,0 +1,16 @@
+BUT : une VRAIE scène animée de test, jouée dans le jeu : l'éveil de Sept dans la crypte. Issouf n'a jamais vu de scène dans le jeu et ne peut pas choisir sur des images fixes (22/12). Pas de format manga.
+Outil déjà là : jeu/scenes/cinematique.gd (lire son en-tête : liste d'étapes) et l'exemple jeu/scenes/scenes_histoire.gd (ouverture).
+LA SCÈNE (bible/00_document_maitre.md, ligne « Rencontre avec Sept », la suivre sans rien inventer d'important), 45 à 75 secondes :
+- noir, puis l'alcôve apparaît doucement ; la caméra glisse de l'entrée jusqu'à Sept, endormie dans un lit de feuilles luminescentes ;
+- le héros s'approche ; Sept se réveille, se lève, regarde autour d'elle, « ? » ;
+- elle est confuse, sans souvenirs ; la caméra montre le chiffre VII gravé près d'elle ; elle choisit de s'appeler Sept ;
+- elle demande son nom au héros. Le héros est MUET. Pas de vraie fenêtre de prénom : finir sur sa question, puis fondu ;
+- retour du héros au joueur dans la salle, qui peut la rejouer.
+À FAIRE :
+1. static func eveil_sept(...) -> Array dans jeu/scenes/scenes_histoire.gd.
+2. Nouveau bac à sable jeu/essai/bac_a_sable_scenes.gd + .tscn (même forme que bac_a_sable_interieur.gd) : une petite crypte (assets/graphismes/lpc/donjons, plantes lumineuses, lumière douce, VII au mur), Sept avec l'image jeu/essai/village_essai.gd APPARENCE_SEPT. La scène se lance à l'arrivée ; un panneau [E] « Revoir la scène ». Une sortie ramène au village d'essai.
+3. Relier : une sortie ou une porte dans jeu/essai/village_essai.gd (aller ET retour), et « aller bac scenes » dans jeu/interface/terminal_dev.gd. Les bacs à sable restent SÉPARÉS et les touches F3 à F10 restent configurables : ne change aucune touche par défaut ; vérifier que le nouveau bac apparaît dans le panneau « Touches F3-F10 ».
+4. tests/test_scene_sept.gd : la scène va jusqu'au bout, le héros reprend la main, on peut la rejouer, l'aller et le retour marchent.
+Si Sept n'a pas d'image couchée ou assise : le dire dans le résumé et utiliser la plus proche.
+INTERDIT : ne lance pas python ; pas de git ; ne touche pas à jeu/cartes, jeu/combat ni jeu/systemes (d'autres tâches y travaillent) ; ne modifie pas cinematique.gd. Commente chaque ligne en français.
+FINI QUAND : outils\tests_court.bat test_scene_sept et test_scenes passent, 0 SCRIPT ERROR. Résumé de 6 lignes puis « FIN ».

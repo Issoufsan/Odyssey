@@ -1,5 +1,7 @@
 # Plan du 18/12
 
+> ⛔ **Corrigé le 22/12 (Issouf)** : les bacs à sable restent **séparés**, un par test ; F2 y mène ; les touches F3 à F10 restent et sont configurables. Les points 4 à 7 ci-dessous sont **annulés**.
+
 > **Choix d'Issouf (18/12)** : ne garder **qu'un seul bac à sable principal**, ouvert avec **F2** (le village d'essai). La boutique et les émotes vont dans le vrai jeu. Un bac à sable qui n'a qu'un petit but (ex. émotes) n'est pas gardé. Les essais finis vont dans le vrai jeu.
 
 ## Inventaire des bacs à sable (`jeu/essai/bac_a_sable_*.gd`)

@@ -1974,6 +1974,9 @@ def maquette_ecran_combat(style: str) -> str:
 
 # Les choix faits sur le site le 10/12 au soir : page -> (lettres gardées, phrase « Choisi le … »).
 CHOISIS_10_12 = {
+    "son_ennemis": ("D", "Choisi le 22/12 : D, un cri par ennemi ; s'ils sont plusieurs, un seul cri à la fois."),
+    "valcreux_dense": ("Mélange", "Choisi le 22/12 : le marché de C, un village resserré, et des bâtiments en plus (grange, guérisseuse, maison commune, étable, lavoir)."),
+    "vieille_route": ("C", "Choisi le 22/12 : C, 3 cartes ; autant de transitions qu'il faut entre les routes, rapides et fluides ; un chemin n'est jamais vide."),
     "premier_lancement": ("A + C", "Choisi le 22/12 : A (une page à la fois) + C (mire d'écran et luminosité sur le jeu) ; jeu caché derrière ces menus ; police lisible dans les menus et longs textes, la décorative seulement pour les titres."),
     "carte_ch1": ("B + C", "Choisi le 18/12 : B = la carte dans le jeu (v0.3 : régions sans détails, zoom, liste des lieux avec recherche) ; C = un onglet « Carte » modifiable sur la page Histoire ; A jamais utilisée. Ordre : les lieux, puis le style, puis le rendu."),
     "bacs_a_sable": ("Mélange", "Choisi le 18/12 : un seul bac principal (F2) ; la boutique et les émotes vont ailleurs dans le jeu ; un bac sans vrai but n'est pas gardé."),
