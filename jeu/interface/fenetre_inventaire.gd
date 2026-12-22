@@ -78,6 +78,9 @@ var message: Label                     # En bas de la fiche : les touches, ou un
 var bulle: PanelContainer              # La fiche de l'objet choisi (toujours à la même place, 16/12 : elle ne cache plus rien).
 var defile_fiche: ScrollContainer      # La fiche défile (molette) si son texte est trop long : elle ne change jamais de taille.
 var bulle_contenu: VBoxContainer       # Tout ce qu'elle dit (caché quand la case est vide).
+var ligne_nom_bulle: HBoxContainer     # La ligne du nom et de l'icône de l'objet (cachée pour les éléments).
+var bulle_elements: VBoxContainer      # Le détail des éléments (affiché quand le curseur est sur la 4e plaque).
+var _elements_affiches: Array = []     # Derniers éléments affichés dans la fiche (évite de reconstruire chaque image).
 var bulle_icone: TextureRect           # L'image de l'objet.
 var bulle_compare: Label               # « Défense 6 → 10 (+4) ».
 var titre_compare: Label               # « Si tu l'équipes ».
@@ -100,7 +103,9 @@ var page_pied: Label
 var cases_haut: Array = []             # Les cases dessinées du haut.
 var cases_sac: Array = []              # Les cases dessinées du sac.
 var cases_equip: Array = []            # Les 8 cases des emplacements du héros (vide si pas de panneau du héros).
-var cases_points: Array = []           # Les 3 plaques (Force, Défense, Esprit).
+var cases_points: Array = []           # Les plaques : Force, Défense, Esprit, et Élément (si montré).
+var plaque_element: PlaqueElement      # La 4e plaque « Élément » (cachée pour le héros ou sans élément).
+var elements_test: Array = []          # Liste d'éléments forcée par les tests (vide en jeu normal).
 var cartes_equipe: Array = []          # Les cartes des personnes de l'équipe.
 var personne := ""                     # La personne montrée : "" = le héros, sinon le nom du compagnon.
 var ecarts := {}                       # Ce que l'objet choisi changerait : {"defense": 4} (vide = rien à comparer).
@@ -310,6 +315,10 @@ func _construire_panneau_heros() -> void:
 		var plaque := Plaque.new(p[1], load(p[2]))
 		ligne_points.add_child(plaque)
 		cases_points.append(plaque)
+	plaque_element = PlaqueElement.new()                         # 4e plaque « Élément » (à droite des 3 autres).
+	plaque_element.visible = false                               # Cachée par défaut (le héros n'a pas d'élément).
+	ligne_points.add_child(plaque_element)
+	cases_points.append(plaque_element)
 	_dessiner_personne()
 
 
@@ -497,6 +506,7 @@ func _construire_bulle() -> void:
 	defile_fiche.add_child(col)
 	bulle_contenu = col
 	var ligne_nom := HBoxContainer.new()                         # 1. Le nom, et à droite « 12/99 ».
+	ligne_nom_bulle = ligne_nom
 	ligne_nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne_nom.add_theme_constant_override("separation", 6)
 	col.add_child(ligne_nom)
@@ -540,6 +550,11 @@ func _construire_bulle() -> void:
 	bulle_compare = _label(VERT)                                 # 4. La comparaison avec ce qui est porté.
 	bulle_compare.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(bulle_compare)
+	bulle_elements = VBoxContainer.new()                         # Détail des éléments (4e plaque).
+	bulle_elements.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bulle_elements.add_theme_constant_override("separation", 4)
+	bulle_elements.visible = false
+	col.add_child(bulle_elements)
 
 
 func _construire_main() -> void:
@@ -608,6 +623,7 @@ func appliquer_taille() -> void:
 		c.nombre.add_theme_font_size_override("font_size", Reglages.police(7))
 	for c in cartes_equipe + cases_points:                       # Les cartes de l'équipe et les plaques.
 		c.appliquer_taille()
+	_maj_taille_elements()                                       # Met à jour les polices du détail des éléments.
 	var vues_sac := mini(_rangees(BAS), RANGEES_VUES if avec_equipement() or a_une_grille_haut() else RANGEES_VUES_COFFRE)   # Les rangées du sac visibles.
 	_regler_defilement(defile_haut, cases_haut.size(), RANGEES_VUES_COFFRE - vues_sac)   # Le coffre prend les autres (6 en tout).
 	_regler_defilement(defile_sac, cases_sac.size(), vues_sac)
@@ -676,6 +692,10 @@ func _maj() -> void:
 		place_heros.add_theme_stylebox_override("panel", _style(CASE, bord_portrait, 1, 0))   # Met à jour le cadre du portrait.
 		var c := Equipe.combattant(personne)
 		valeurs = {"force": c.force, "defense": c.defense, "esprit": c.esprit}
+		var elems := _elements_personne()                          # Éléments montrés pour cette personne.
+		plaque_element.visible = not elems.is_empty()            # Cache la 4e plaque pour le héros ou sans élément.
+		if elems.is_empty() and curseur[0] == POINTS and curseur[1] >= PLAQUES.size():
+			curseur = [POINTS, PLAQUES.size() - 1]               # Revient sur la 3e plaque si la 4e disparaît.
 		for i in cartes_equipe.size():
 			var carte: CarteMembre = cartes_equipe[i]
 			var ami := _compagnon(carte.qui)
@@ -776,7 +796,8 @@ func case_sous(point: Vector2) -> Array:
 		if defile and not (defile.get_global_transform() * Rect2(Vector2.ZERO, defile.size)).has_point(point):
 			continue                                             # (une case cachée par le défilement ne se clique pas)
 		for i in _cases(g).size():
-			if _rect_case([g, i]).has_point(point):
+			var ctrl: Control = _cases(g)[i]
+			if ctrl.is_visible_in_tree() and _rect_case([g, i]).has_point(point):
 				return [g, i]
 	return ["", -1]
 
@@ -787,9 +808,16 @@ func _maj_bulle() -> void:
 	if panneau_heros:
 		for i in PLAQUES.size():
 			cases_points[i].montrer(valeurs[PLAQUES[i][0]], [POINTS, i] == curseur, int(ecarts.get(PLAQUES[i][0], 0)))
+		if plaque_element.visible:
+			plaque_element.montrer(_elements_personne(), [POINTS, PLAQUES.size()] == curseur)
 	if curseur[0] == POINTS:                                     # Une plaque : le jeu explique ce point.
+		if curseur[1] >= _nb_plaques():
+			curseur[1] = _nb_plaques() - 1
 		bulle_contenu.visible = true
-		_expliquer_point(PLAQUES[curseur[1]])
+		if curseur[1] == PLAQUES.size():
+			_expliquer_elements()
+		else:
+			_expliquer_point(PLAQUES[curseur[1]])
 		return
 	var p = inv(curseur[0]).pile_a(curseur[1]) if inv(curseur[0]) else null
 	bulle_contenu.visible = p != null
@@ -799,6 +827,9 @@ func _maj_bulle() -> void:
 
 # Explique un point de force : ce qu'il fait, et d'où vient son chiffre.
 func _expliquer_point(plaque: Array) -> void:
+	ligne_nom_bulle.visible = true
+	bulle_texte.visible = true
+	bulle_elements.visible = false
 	var porte := Equipement.bonus(plaque[0], personne)           # Ce que donne l'équipement.
 	bulle_icone.texture = load(plaque[2])
 	bulle_nom.text = plaque[1]
@@ -812,8 +843,70 @@ func _expliquer_point(plaque: Array) -> void:
 	bulle_texte.text = plaque[3]
 
 
+# Explique chaque élément montré : icône, nom, « Fort contre : … », « Craint : … ».
+func _expliquer_elements() -> void:
+	ligne_nom_bulle.visible = false
+	ligne_prix.visible = false
+	bulle_effets.visible = false
+	_cacher_comparaison()
+	bulle_texte.visible = false
+	bulle_elements.visible = true
+	var elems := _elements_personne()
+	if _elements_affiches == elems and bulle_elements.get_child_count() > 0:
+		return                                                   # Déjà construit pour ces éléments.
+	_elements_affiches = elems.duplicate()
+	for enfant in bulle_elements.get_children():
+		enfant.queue_free()
+	for e in elems:                                              # Un bloc par élément de la personne.
+		var entete := HBoxContainer.new()                        # Icône + nom coloré.
+		entete.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		entete.add_theme_constant_override("separation", 6)
+		var ic := TextureRect.new()
+		ic.texture = load(Elements.ICONE[e])
+		ic.custom_minimum_size = Vector2(20, 20)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		entete.add_child(ic)
+		var nom_el := _label(Elements.COULEUR.get(e, Color.WHITE))
+		nom_el.text = e
+		nom_el.set_meta("role", "titre_el")
+		entete.add_child(nom_el)
+		bulle_elements.add_child(entete)
+		var forts: Array = Elements.FORT_CONTRE.get(e, [])       # Forces d'après elements.gd.
+		var l_fort := _label(VERT)
+		l_fort.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l_fort.text = "Fort contre : %s" % (", ".join(forts) if not forts.is_empty() else "—")
+		l_fort.set_meta("role", "detail_el")
+		bulle_elements.add_child(l_fort)
+		var craint: Array = Elements.faiblesses(e)               # Faiblesses d'après elements.gd.
+		var l_craint := _label(ROUGE)
+		l_craint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l_craint.text = "Craint : %s" % (", ".join(craint) if not craint.is_empty() else "—")
+		l_craint.set_meta("role", "detail_el")
+		bulle_elements.add_child(l_craint)
+	_maj_taille_elements()
+
+
+# Applique la taille du texte aux blocs d'éléments de la fiche.
+func _maj_taille_elements() -> void:
+	if not bulle_elements:
+		return
+	for enfant in bulle_elements.get_children():
+		if enfant is Label:
+			enfant.add_theme_font_size_override("font_size", Reglages.police(8))
+			enfant.add_theme_constant_override("line_spacing", -3)
+		elif enfant is HBoxContainer:
+			for sous in enfant.get_children():
+				if sous is Label:
+					sous.add_theme_font_size_override("font_size", Reglages.police(10))
+
+
 # Remplit la fiche pour cette pile, dans l'ordre : NOM (« 12/99 »), PRIX, DESCRIPTION, EFFETS, COMPARAISON.
 func remplir_bulle(g: String, p: Dictionary) -> void:
+	ligne_nom_bulle.visible = true
+	bulle_texte.visible = true
+	bulle_elements.visible = false
 	var id: String = p["id"]                                     # L'objet.
 	bulle_icone.texture = CatalogueObjets.icone(id)
 	bulle_nom.text = CatalogueObjets.nom(id)                     # 1. Le nom...
@@ -1190,7 +1283,7 @@ func _curseur_emplacements(direction: Vector2i) -> void:
 	var col: int = curseur[1] / 4                                # 0 = gauche, 1 = droite.
 	var rang: int = curseur[1] % 4
 	if direction.y > 0 and rang == 3:                            # ↓ depuis le bas : les plaques.
-		curseur = [POINTS, 0 if col == 0 else PLAQUES.size() - 1]
+		curseur = [POINTS, 0 if col == 0 else _nb_plaques() - 1]
 	elif direction.y != 0:                                       # ↑ ↓ : dans la colonne.
 		curseur = [EQUIP, col * 4 + maxi(0, rang + direction.y)]
 	elif direction.x > 0 and col == 1:                           # → depuis la droite : le sac, même rangée.
@@ -1201,6 +1294,16 @@ func _curseur_emplacements(direction: Vector2i) -> void:
 		curseur = [EQUIP, (1 - col) * 4 + rang]
 
 
+# Éléments montrés pour la personne courante (ou liste forcée par les tests).
+func _elements_personne() -> Array:
+	return elements_test if not elements_test.is_empty() else DonneesCompagnons.elements_montres(personne)
+
+
+# Nombre de plaques visibles (3 sans élément, 4 avec élément).
+func _nb_plaques() -> int:
+	return cases_points.size() if plaque_element and plaque_element.visible else PLAQUES.size()
+
+
 # Dans les plaques : ← → de l'une à l'autre, ↑ revient aux emplacements.
 func _curseur_points(direction: Vector2i) -> void:
 	var i: int = curseur[1] + direction.x
@@ -1208,7 +1311,7 @@ func _curseur_points(direction: Vector2i) -> void:
 		curseur = [EQUIP, 3 if curseur[1] == 0 else 7]
 	elif i < 0:
 		curseur = [EQUIPE, maxi(0, _personnes().find(personne))]
-	elif i >= PLAQUES.size():
+	elif i >= _nb_plaques():
 		curseur = [BAS, (_rangees(BAS) - 1) * COLONNES]
 	else:
 		curseur = [POINTS, i]
@@ -1492,6 +1595,72 @@ class Plaque:
 		chiffre.text = str(valeur) if ecart == 0 else "%d → %d" % [valeur, valeur + ecart]
 		chiffre.add_theme_color_override("font_color", StyleMenu.TEXTE if ecart == 0 else FenetreInventaire.VERT if ecart > 0 else FenetreInventaire.ROUGE)
 		add_theme_stylebox_override("panel", FenetreInventaire.style_carte(choisie, choisie))
+
+
+# La 4e plaque « Élément » : 1 élément = icône + nom coloré + « Élément » ; plusieurs = icônes côte à côte sans nom.
+class PlaqueElement:
+	extends PanelContainer
+
+	var zone_icones: HBoxContainer   # Conteneur des icônes (1 grande ou plusieurs côte à côte).
+	var nom_element: Label           # Nom de l'élément (affiché seulement s'il n'y en a qu'un).
+	var titre: Label                 # « Élément » dessous.
+	var _derniers: Array = []        # Derniers éléments affichés (évite de recréer les icônes à chaque image).
+
+	func _init() -> void:
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL         # Même largeur que les 3 autres plaques.
+		clip_contents = true                                     # Ne déborde jamais de la plaque.
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var col := VBoxContainer.new()
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		col.add_theme_constant_override("separation", -4)
+		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(col)
+		zone_icones = HBoxContainer.new()                        # Ligne centrée pour l'icône ou les icônes.
+		zone_icones.alignment = BoxContainer.ALIGNMENT_CENTER
+		zone_icones.add_theme_constant_override("separation", 2)
+		zone_icones.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(zone_icones)
+		nom_element = Label.new()
+		nom_element.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(nom_element)
+		titre = Label.new()
+		titre.text = "Élément"
+		titre.add_theme_color_override("font_color", StyleMenu.TEXTE_PALE)
+		titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(titre)
+
+	# Les polices (taille du texte).
+	func appliquer_taille() -> void:
+		nom_element.add_theme_font_size_override("font_size", Reglages.police(10))
+		titre.add_theme_font_size_override("font_size", Reglages.police(6))
+		var avant := nom_element.text                            # Garde la même hauteur que les autres plaques.
+		nom_element.text = "0 → 0"
+		nom_element.custom_minimum_size.y = nom_element.get_minimum_size().y
+		nom_element.text = avant
+
+	# Met à jour les icônes, le nom (si un seul) et le cadre doré.
+	func montrer(elems: Array, choisie: bool) -> void:
+		add_theme_stylebox_override("panel", FenetreInventaire.style_carte(choisie, choisie))
+		if _derniers == elems:
+			return                                               # Même liste : ne recrée pas les icônes.
+		_derniers = elems.duplicate()
+		for enfant in zone_icones.get_children():
+			zone_icones.remove_child(enfant)                     # Retire tout de suite pour que get_child() soit à jour.
+			enfant.queue_free()
+		var unique := elems.size() == 1                          # Un seul élément -> icône 20x20 et nom coloré.
+		var cote := 20.0 if unique else (16.0 if elems.size() <= 3 else 12.0)
+		for e in elems:
+			var ic := TextureRect.new()
+			ic.texture = load(Elements.ICONE[e])
+			ic.custom_minimum_size = Vector2(cote, cote)
+			ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			zone_icones.add_child(ic)
+		nom_element.visible = unique
+		if unique:
+			nom_element.text = elems[0]
+			nom_element.add_theme_color_override("font_color", Elements.COULEUR.get(elems[0], StyleMenu.TEXTE))
 
 
 # ------------------------------------------------------------------ UNE CARTE DE L'ÉQUIPE

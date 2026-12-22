@@ -229,3 +229,16 @@ static func creer(nom: String, pv := -1) -> Combattant:
 		a.speciale = ad.get("speciale", false)                                              # Vrai si attaque spéciale.
 		c.attaques.append(a)                                                                # Ajoute l'attaque au combattant.
 	return c                                                                                # Renvoie le compagnon prêt au combat.
+
+
+# Les éléments montrés au joueur pour ce compagnon (liste "elements_montres" ou [son "element"], sans Neutre ; [] si inconnu).
+static func elements_montres(nom: String) -> Array:
+	if nom == "" or not FICHES.has(nom):                                                    # Nom vide ou inconnu :
+		return []                                                                           # ... aucun élément à montrer.
+	var fiche: Dictionary = FICHES[nom]                                                     # Récupère la fiche du compagnon.
+	var brut: Array = fiche["elements_montres"] if fiche.has("elements_montres") else [fiche.get("element", Elements.NEUTRE)]   # Liste dédiée ou élément unique.
+	var resultat: Array = []                                                                # Liste filtrée sans Neutre.
+	for e in brut:                                                                          # Parcourt chaque élément prévu.
+		if e != Elements.NEUTRE:                                                            # Ignore l'élément Neutre.
+			resultat.append(e)                                                              # Ajoute l'élément à montrer.
+	return resultat                                                                         # Renvoie la liste des éléments montrés.

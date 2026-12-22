@@ -309,6 +309,7 @@
 
 ## 💡 IDÉES (pas encore décidées)
 
+- 💡 **Pouvoir du héros : l'Écho, puis le Réceptacle** (direction choisie par Issouf, 22/12 ; détails à décider) : au début, sans élément ; une parade réussie contre un élément « attrape » cet élément, et son prochain coup le renvoie, puis il redevient neutre. Plus tard, après un moment de l'histoire, il peut GARDER un élément, le choisir avant le combat et en changer pendant (un tour ou des PM). Lien avec la bible : Sans-Talent, seul Réceptacle survivant, et Séraphin profite en secret de ce qu'il absorbe. À essayer au bac à sable avec les combos d'éléments. [Jeu] [ajoutée 22/12]
 - **Son des ennemis qui nous repèrent** : le changer ou l'enlever (Issouf, 18/12) ; Claude propose des sons sur le site des choix. [ajoutée 18/12]
 - **Premier lancement : régler l'écran avant de jouer** (comme GTA 6) : taille et hauteur de l'écran, texte, son ; dans le nouveau style des réglages (zoom A). [ajoutée 18/12] **Maquette choisie le 22/12 : A + C** ; le jeu caché derrière ces menus. **Avec : police lisible dans TOUS les menus et longs textes du jeu** (la décorative seulement pour les titres).
 - 💡 **Nouveaux éléments après le chapitre 1** (Issouf, 17/12) : Divin, Infini, Tyran, Prisme, Séculaire ; Claude propose une image pour chacun, montrée sur le site (voir DECISIONS du 17/12). [Jeu]

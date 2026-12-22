@@ -1,0 +1,12 @@
+BUT : dans l'onglet Héros, une 4e plaque « Élément » à droite de Force, Défense et Esprit (maquette A choisie par Issouf : _maquette_a de outils/choix_element_heros_2212.py).
+DÉCISIONS (22/12) : un élément = icône et nom (« Feu », dans sa couleur Elements.COULEUR), « Élément » dessous ; plusieurs = toutes les icônes côte à côte, même taille, sans nom ; PAS de plaque pour le héros (ses 3 plaques gardent leur taille d'aujourd'hui) ni pour qui n'a pas d'élément. Seuls les éléments MONTRÉS au joueur : Lysa = Feu, Sept = Plante, Jin = Feu. Les vrais éléments de Lysa sont un secret : ne les écrire nulle part, même dans un commentaire ou un test.
+FICHIERS (et aucun autre) : jeu/interface/fenetre_inventaire.gd, jeu/combat/donnees_compagnons.gd (SEULEMENT une fonction), tests/test_element_plaque.gd (nouveau), outils/captures/element_plaque.gd et .tscn (nouveaux, sur le modèle de invites_menus).
+À FAIRE :
+1. donnees_compagnons.gd : elements_montres(nom) -> Array : la liste "elements_montres" de la fiche si elle existe, sinon [son "element"], sans Elements.NEUTRE. Nom inconnu ou "" = [].
+2. fenetre_inventaire.gd : la plaque ; les 4 plaques prennent ensemble la même largeur que les 3 (la fenêtre et le portrait ne bougent pas quand on change de personne). Elle suit la taille du texte.
+3. Curseur : on peut y aller au clavier et à la souris comme sur les autres plaques. La fiche de droite montre alors chaque élément : icône, nom, « Fort contre : … », « Craint : … » (vrai tableau de elements.gd). Passer à une personne sans élément quand le curseur est sur la 4e plaque : il revient sur la 3e, sans planter.
+INTERDIT : ne lance pas python ; pas de commit ; pas d'autre fichier.
+RÈGLES : chaque ligne commentée en français, noms en français ; plus petit changement complet.
+TESTS : héros = 3 plaques ; Lysa, Sept, Jin = 4, avec la bonne icône ; deux et trois éléments (données de test) = icônes côte à côte qui ne débordent pas ; clavier et souris ; changement de personne avec le curseur sur la 4e ; « normal » et « tres_grand » : rien ne sort. Tout remettre comme avant à la fin.
+CAPTURES : captures/element_1.png (Jin), element_2.png (héros, 3 plaques), element_3.png (Lysa, curseur sur la plaque) ; les REGARDER.
+FINI QUAND : outils\tests_court.bat test_element_plaque, test_menu_heros, test_invites_menus : 0 échec ; résumé en 6 lignes, dernière ligne « FIN ».
