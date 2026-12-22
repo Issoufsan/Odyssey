@@ -1,0 +1,8 @@
+BUT : corriger 2 tests en échec après tes ajouts à Valcreux (jeu/cartes/valcreux/valcreux.gd) :
+1. `test_tous_les_ponts_sont_alignes` : « valcreux.tscn : pont coupé en (10, 14) » : le panneau `Vector2i(10, 14)` ajouté à PANNEAUX est SUR le pont. Déplace-le sur une case d'herbe libre au bord du sentier ouest, entre le pont et la trouée (x de 3 à 5), hors du chemin et de la forêt.
+2. `test_animaux_et_monstres_bien_places_partout` : « Oiseau_38_8((38, 8)) chevauche chene((38, 11)) » : déplace l'oiseau (ou le parterre ajouté qui a poussé le chêne) pour qu'ils ne se touchent plus.
+FICHIERS : jeu/cartes/valcreux/valcreux.gd SEULEMENT.
+RÈGLES : commente chaque ligne en français.
+TESTS (c'est TOI qui les lances) : `outils\tests_court.bat test_valcreux`, puis le test qui contient `test_tous_les_ponts_sont_alignes` et celui qui contient `test_animaux_et_monstres_bien_places_partout` (cherche-les avec grep dans tests/) ; 0 échec, 0 SCRIPT ERROR.
+INTERDIT : ne lance pas python ; ne touche pas à git ni aux autres fichiers.
+FINI QUAND : les 3 tests passent, 3 lignes de résumé.

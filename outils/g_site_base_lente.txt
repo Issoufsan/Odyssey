@@ -1,0 +1,5 @@
+BUT : sur le site Odyssey, un clic sur un bouton (ex. « ⚖️ Normal » du Mode de travail) affiche « Enregistrement indisponible ici » quand la base du site n'est pas ENCORE arrivée (elle arrive après `claude.use('db')`, parfois lentement). Corrige : garde la promesse de `claude.use('db')` dans une variable (ex. `baseQuiArrive`) ; `envoyerDecision`, l'envoi des formulaires et l'envoi de « Qui fait quoi » ATTENDENT cette promesse (message « Connexion à la base… ») au lieu de refuser ; « indisponible » seulement si la promesse donne null (page ouverte hors de claude.ai) ou après 20 s.
+FICHIERS : outils/suivi_modele.html SEULEMENT (le site est fabriqué à partir de lui).
+RÈGLES : commente chaque ligne en français ; jamais confirm(), alert(), prompt().
+INTERDIT : ne lance pas python ; ne touche pas à git, ni à outils/suivi_site/, ni aux autres fichiers.
+FINI QUAND : les 3 sortes d'envoi attendent la base, `node outils/tester_carte.js` passe toujours, 4 lignes de résumé.

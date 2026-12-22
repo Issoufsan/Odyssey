@@ -188,6 +188,7 @@ func test_retours_vers_valcreux_pres_des_sorties() -> void:
 		["res://jeu/cartes/valcreux/lisiere.tscn", "VersLisiere"],
 		["res://jeu/cartes/valcreux/champs.tscn", "VersChamps"],
 		["res://jeu/essai/provisoire_route.tscn", "VersHautegarde"],
+		["res://jeu/cartes/valcreux/provisoire_foret.tscn", "VersForetCalme"],
 	]
 	for paire in voisines:                                    # Parcourt chaque carte voisine.
 		var chemin: String = paire[0]                         # Chemin de la scène voisine.

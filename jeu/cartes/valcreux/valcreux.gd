@@ -20,7 +20,7 @@ const PLACE := Vector2(29, 22)                                     # Le centre d
 const LAMPES_ROUTE := [Vector2i(34, 19), Vector2i(43, 19), Vector2i(52, 19), Vector2i(61, 19), Vector2i(70, 19)]   # La grand-rue : x = 34, 43, 52, 61, 70 (écart 9).
 const AUTRES_LAMPES := [Vector2i(21, 20), Vector2i(33, 28), Vector2i(51, 14), Vector2i(9, 16)]   # Place (ouest, sud), chapelle, chez Aldren.
 # LES PANNEAUX DE DIRECTION : leur texte est calculé (voir panneau_direction.gd).
-const PANNEAUX := [Vector2i(22, 22), Vector2i(34, 5), Vector2i(76, 19), Vector2i(23, 57)]   # Place, sortie nord, sortie est, sortie sud.
+const PANNEAUX := [Vector2i(22, 22), Vector2i(34, 5), Vector2i(76, 19), Vector2i(23, 57)]   # Place, sortie nord, sortie est, sortie sud (la sortie ouest est près de chez Aldren : le panneau de la place la montre).
 
 var hasard := RandomNumberGenerator.new()   # Le hasard (graine fixe).
 var pris := {}                              # Les cases déjà utilisées (chemin, eau, maison, décor) : on n'y pose plus rien.
@@ -98,6 +98,7 @@ func _sol() -> void:
 	Terrain.chemin(terre, Terrain.courbe(Vector2(19.5, 48), Vector2(19.5, 53), Vector2(20, 58), Vector2(19.5, 64), 16), 2.8)  # Prolongement large vers la sortie sud.
 	Terrain.chemin(terre, Terrain.courbe(PLACE, Vector2(22, 18.5), Vector2(19, 15.5), Vector2(17, 15.5)), 2.0) # Ouest : chez Aldren...
 	Terrain.chemin(terre, [Vector2(17, 15.5), Vector2(6, 15.5)], 2.0)                           # ... tout droit sur le pont (rangée 15).
+	Terrain.chemin(terre, [Vector2(6, 16.2), Vector2(2.0, 16.2), Vector2(0, 15.0)], 1.8)      # Sentier vers la forêt du début, à gauche de chez Aldren.
 	Terrain.chemin(terre, [Vector2(49, 22), Vector2(49, 14)], 1.8)                              # Ruelle de la chapelle.
 	Terrain.chemin(terre, [Vector2(34, 33.5), Vector2(71, 33.5)], 1.8)                          # Ruelle derrière la forge (rang sud).
 	Terrain.chemin(terre, [Vector2(71, 45), Vector2(71, 22)], 2.0)                              # Avenue est reliant la grand-rue au quartier sud.
@@ -557,6 +558,14 @@ func _remplir_quartiers() -> void:
 	_poser_parterre(Rect2i(67, 57, 5, 3), ["fleurs_roses", "fleurs_jaunes", "herbe_haute"])   # Grand parterre fleuri au sud-est.
 	_poser_touffe_herbe_haute(Vector2i(74, 52))               # Touffe dense d'herbes hautes à l'est.
 	_poser_touffe_herbe_haute(Vector2i(76, 58))               # Touffe dense d'herbes hautes au sud-est.
+	# 10. Abords de la sortie ouest (à gauche de chez Aldren) et quelques recoins verts restants.
+	_poser("simples", Vector2i(1, 13), 0)                     # Simples au bord nord du sentier vers la forêt.
+	_poser("fleurs_bleues", Vector2i(1, 17), 0)               # Fleurs à l'angle du potager d'Aldren.
+	_poser("fleurs_blanches", Vector2i(0, 17), 0)             # Fleurs en lisière sud du sentier ouest.
+	_poser_parterre(Rect2i(28, 32, 4, 2), ["fleurs_jaunes", "fleurs_blanches", "simples"])   # Parterre entre la route du sud et la forge.
+	_poser_parterre(Rect2i(35, 6, 2, 3), ["fleurs_jaunes", "simples", "herbe_haute"])        # Fleurs et simples à l'ouest du pré du nord.
+	_poser_parterre(Rect2i(75, 38, 3, 2), ["fleurs_violettes", "herbe_haute", "simples"])    # Sous-bois fleuri à l'est du village.
+	_poser_parterre(Rect2i(74, 46, 2, 2), ["fleurs_bleues", "fleurs_blanches"])              # Fleurs près des arbres de l'est.
 
 
 # Pose la mini-énigme (caisses à pousser cachant un petit coffre) et les objets portables du village.
@@ -587,7 +596,7 @@ func _enigme_et_objets_mobiles() -> void:
 
 # Forêt dense sur les bords (sauf aux sorties). On ne peut pas y entrer : les cases sont bloquées.
 func _foret() -> void:
-	var sorties := [Rect2i(27, 0, 6, 6), Rect2i(78, 18, 6, 6), Rect2i(17, 58, 6, 6)]   # Trouées dans la forêt pour les 3 sorties (84 × 64).
+	var sorties := [Rect2i(27, 0, 6, 6), Rect2i(78, 18, 6, 6), Rect2i(17, 58, 6, 6), Rect2i(0, 13, 3, 4)]   # Trouées dans la forêt pour les 4 sorties (84 × 64).
 	for x in LARGEUR:
 		for y in HAUTEUR:
 			var c := Vector2i(x, y)
@@ -719,9 +728,10 @@ func _sorties() -> void:
 	_sortie("VersLisiere", Rect2i(27, 0, 6, 1), "res://jeu/cartes/valcreux/lisiere.tscn", Vector2i(30, 27), Vector2i.UP, false, "La Lisière")   # La vraie Lisière (plan validé).
 	_sortie("VersHautegarde", Rect2i(83, 18, 1, 6), "res://jeu/essai/provisoire_route.tscn", Vector2i(1, 10), Vector2i.RIGHT, true, "La Vieille Route (vers Hautegarde)")   # Sortie est au nouveau bord (x = 83).
 	_sortie("VersChamps", Rect2i(17, 63, 6, 1), "res://jeu/cartes/valcreux/champs.tscn", Vector2i(19, 2), Vector2i.DOWN, false, "Champs et moulin")   # Sortie sud au nouveau bord (y = 63).
+	_sortie("VersForetCalme", Rect2i(0, 14, 1, 3), "res://jeu/cartes/valcreux/provisoire_foret.tscn", Vector2i(28, 10), Vector2i.LEFT, false, "Forêt calme")   # Sortie ouest à gauche de chez Aldren vers la forêt du début.
 
 
-# Les panneaux de direction : ils montrent les 3 sorties, et un lieu de plus (la place, ou chez Aldren).
+# Les panneaux de direction : ils montrent les 4 sorties, et un lieu de plus (la place, ou chez Aldren).
 func _panneaux() -> void:
 	var place := ["Place de Valcreux", PLACE]                 # La place (pour les panneaux des sorties).
 	var aldren := ["Chez Maître Aldren", Vector2(6, 15)]      # La porte d'Aldren (pour le panneau de la place).
@@ -831,5 +841,5 @@ func _animaux() -> void:
 	for c in [Vector2i(37, 54), Vector2i(40, 51), Vector2i(39, 54)]:   # Trois moutons sur des cases libres (loin de la botte de foin en 36, 51 et de l'abreuvoir en 42, 53).
 		Animal.placer(self, "mouton", c, pre)
 	Animal.placer(self, "chat", Vector2i(17, 19), Rect2i(16, 19, 3, 2))   # Le chat, sur l'herbe dégagée au soleil (à l'est du ruisseau, hors cases bloquées).
-	for c in [Vector2i(37, 7), Vector2i(38, 8), Vector2i(39, 7)]:          # Trois moineaux dans le pré du nord (hors botte de foin et pommier).
+	for c in [Vector2i(37, 7), Vector2i(38, 7), Vector2i(39, 7)]:          # Trois moineaux dans le pré du nord (hors botte de foin, pommier et chêne).
 		Animal.placer(self, "oiseau", c, Rect2i(37, 7, 3, 2))

@@ -1,0 +1,9 @@
+BUT : FINIR l'étape 1 « Agrandir Valcreux » (carte déjà à 84 × 64). Le travail en cours (pas encore enregistré) ajoute la sortie ouest vers la forêt du début, à gauche de chez Maître Aldren (`VersForetCalme` vers `provisoire_foret.tscn`), et des fleurs. Il te reste à :
+1. Vérifier la sortie ouest ALLER et RETOUR : depuis `provisoire_foret.tscn`, une sortie ramène à Valcreux juste devant la trouée ouest (cases 0-2, 13-16), le héros regarde vers la droite. Ajoute la paire à `test_retours_vers_valcreux_pres_des_sorties` dans tests/test_valcreux.gd si elle manque.
+2. Le panneau de direction près de chez Aldren montre aussi « Forêt calme ».
+3. Polir : regarder la capture de la carte ENTIÈRE ; aucun grand espace d'herbe vide (plantes, fleurs, décor) ; rues larges dégagées ; aucun objet sur un autre ni sur un chemin ou une porte.
+FICHIERS : jeu/cartes/valcreux/valcreux.gd, jeu/cartes/valcreux/provisoire_foret.tscn, tests/test_valcreux.gd. NE PAS modifier les blocs communs (Decor.poser, personnage.gd, Pont, Terrain).
+RÈGLES : commente chaque ligne en français, noms en français. Le pont (#36) est déjà corrigé : n'y touche pas.
+TESTS (c'est TOI qui les lances) : `outils\tests_court.bat test_valcreux` puis `outils\tests_court.bat test_horaires_valcreux` ; regarde les images de captures/ ; 0 échec, 0 SCRIPT ERROR. Si une commande est refusée, écris-le clairement.
+INTERDIT : ne lance pas python ; ne touche pas à git, aux sites, à project.godot.
+FINI QUAND : sortie ouest aller et retour testée, panneau à jour, tests verts, capture de la carte entière regardée, 6 lignes de résumé (fait, reste à faire).

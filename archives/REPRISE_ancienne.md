@@ -1,5 +1,8 @@
 # Anciennes notes de la reprise (la plus récente en haut)
 
+- **19/12 10:25 (Éco, /demarrer)** : les 2 tâches Gemini de la nuit (`lieux_tous` 02:16, `couleurs` 03:20) s'étaient arrêtées SANS compte rendu (`GEMINI_ARRETE`) et Claude attendait pour rien : TOUJOURS lire le log et `git diff`. `lieux_tous` a bien avancé (carte.json : 55 lieux contre 17), non vérifié dans Chrome. `g_carte_couleurs.txt` RELANCÉE à 10:22 (log `outils/g_carte_couleurs.log`, fin = ligne « FIN »). Bases des 3 sites : rien de non lu ; Drive inchangé (18/12 10:25). Gemini 33 % (remise 21/12 15 h 59). Reste : tester la carte dans Chrome (`node outils/tester_carte.js`), `fabriquer_suivi.py`, republier Odyssey (Haiku), commit, stable ; choisir le nom de la région de départ.
+
+
 - **19/12 02:15 (Éco, /demarrer)** : Gemini 36 % semaine (remise 21/12 15 h 59), `agy` tourne encore (`g_carte_lieux_tous.txt`, log vide) ; **à lancer ENSUITE : `g_carte_couleurs.txt`**. Fichiers carte (`carte.json`, `suivi_carte.js/css`) modifiés, pas enregistrés : stable en attente. Drive inchangé (18/12 10:25). Reste : tester la carte dans Chrome, `fabriquer_suivi.py`, republier Odyssey (Haiku), commit, stable ; choisir le nom de la région de départ (5 propositions).
 
 - **19/12 02:15 (Éco, séance reprise sans vérifier, à la demande d'Issouf)** : Gemini EN COURS : `g_carte_lieux_tous.txt` (tous les lieux, log `outils/g_carte_lieux_tous.log`). Déjà finis, pas vérifiés dans Chrome : annuler/rétablir, eau, rivières élargies, héritage, pixels noirs. **À lancer ENSUITE (mêmes fichiers) : `g_carte_couleurs.txt`.** Puis : `fabriquer_suivi.py`, tester dans Chrome, republier Odyssey (Haiku), commit, stable. Gemini 36 % semaine (remise 21/12 15 h 59).

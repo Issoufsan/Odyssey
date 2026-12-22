@@ -121,17 +121,37 @@ def nom_fichier(chemin):  # Extrait uniquement le nom du fichier depuis un chemi
 	return nom if nom else propre  # Renvoie le nom trouvé ou la valeur d'origine si vide
 
 
+def formater_modele_mode(entete):  # Extrait et met en clair le modèle et le mode depuis l'en-tête
+	correspondance = re.match(r"^\s*\(([^,)]+)(?:,\s*([^)]+))?\)", entete)  # Cherche les parenthèses au début de l'en-tête
+	if not correspondance:  # Si aucune parenthèse n'est trouvée
+		return ""  # Renvoie une chaîne vide
+	modele_brut = correspondance.group(1).strip()  # Récupère le nom brut du modèle
+	mode_brut = (correspondance.group(2) or "").strip()  # Récupère le mode brut s'il existe
+	morceaux = modele_brut.split("-")  # Découpe le nom du modèle sur les tirets
+	if len(morceaux) >= 2 and morceaux[0].lower() == "gemini":  # Retire le préfixe « gemini- »
+		morceaux = morceaux[1:]  # Garde la suite après « gemini »
+		if len(morceaux) >= 2 and morceaux[0].replace(".", "", 1).isdigit():  # Retire le numéro de version éventuel
+			morceaux = morceaux[1:]  # Garde uniquement le nom du modèle et sa taille
+	modele = " ".join([morceaux[0].capitalize()] + morceaux[1:]) if morceaux else modele_brut  # Met la majuscule au nom du modèle
+	modes = {"accept-edits": "modifie", "plan": "lecture seule"}  # Table de traduction des modes en français
+	mode = modes.get(mode_brut, mode_brut)  # Traduit le mode ou garde le texte brut si inconnu
+	if mode:  # Si un mode est présent
+		return f"{modele} · {mode}"  # Assemble le modèle et le mode séparés par un point médian
+	return modele  # Sinon renvoie uniquement le modèle
+
+
 def extraire_but(texte_brut):  # Extrait le texte qui suit « BUT : » dans l'en-tête d'une tâche
-	position = texte_brut.find("BUT :")  # Cherche le marqueur « BUT : »
+	sans_modele = re.sub(r"^\s*\([^)]*\)\s*:?\s*", "", texte_brut)  # Retire la parenthèse modèle/mode au début
+	position = sans_modele.find("BUT :")  # Cherche le marqueur « BUT : »
 	if position != -1:  # Si le marqueur est trouvé
-		return texte_brut[position + 5:].strip()  # Renvoie le texte juste après « BUT : »
-	position_alt = texte_brut.find("BUT:")  # Cherche la variante sans espace avant les deux-points
+		return sans_modele[position + 5:].strip()  # Renvoie le texte juste après « BUT : »
+	position_alt = sans_modele.find("BUT:")  # Cherche la variante sans espace avant les deux-points
 	if position_alt != -1:  # Si la variante est trouvée
-		return texte_brut[position_alt + 4:].strip()  # Renvoie le texte après « BUT: »
-	deux_points = texte_brut.find(":")  # Sinon cherche les deux-points après le modèle
+		return sans_modele[position_alt + 4:].strip()  # Renvoie le texte après « BUT: »
+	deux_points = sans_modele.find(":")  # Sinon cherche les deux-points après le modèle
 	if deux_points != -1:  # Si des deux-points sont présents
-		return texte_brut[deux_points + 1:].strip()  # Renvoie le texte après les deux-points
-	return texte_brut.strip()  # Sinon renvoie le texte nettoyé tel quel
+		return sans_modele[deux_points + 1:].strip()  # Renvoie le texte après les deux-points
+	return sans_modele.strip()  # Sinon renvoie le texte nettoyé tel quel
 
 
 def premiere_phrase(texte_but):  # Extrait uniquement la première phrase du BUT pour un affichage court
@@ -168,6 +188,7 @@ def nouvelle_tache(heure, entete):  # Crée un dictionnaire vierge pour stocker 
 	return {  # Retourne la structure complète d'une tâche
 		"heure_debut": heure,  # Heure de démarrage de la tâche
 		"heure_fin": "",  # Heure de fin lorsque la tâche est terminée
+		"modele": formater_modele_mode(entete),  # Modèle et mode en clair extraits de l'en-tête
 		"but_lignes": [extraire_but(entete)],  # Lignes composant le texte du BUT
 		"statut": "travaille",  # État courant : travaille, fini ou arrete
 		"lus": 0,  # Nombre d'opérations de lecture effectuées
@@ -422,7 +443,8 @@ def construire_lignes_ecran(etat, largeur, utiliser_heure_journal):  # Prépare 
 	lignes.append(construire_bandeau(tache, largeur, utiliser_heure_journal, etat["derniere_heure"]))  # 1. Bandeau de couleur pleine largeur
 	lignes.append("")  # Ligne vide pour aérer sous le bandeau
 	but_brut = " ".join(tache["but_lignes"]) if tache else "En attente d'une tâche dans le journal."  # Texte du BUT ou attente
-	lignes.extend(envelopper_but(premiere_phrase(but_brut), largeur))  # 2. « Tâche : » sur deux lignes au plus
+	modele_txt = f"[{tache['modele']}] " if tache and tache["modele"] else ""  # Préfixe modèle/mode pour la tâche en cours
+	lignes.extend(envelopper_but(modele_txt + premiere_phrase(but_brut), largeur))  # 2. « Tâche : » sur deux lignes au plus
 	lignes.append("")  # Ligne vide de séparation
 	lignes.append(construire_etapes(tache))  # 3. Les quatre étapes reliées
 	if tache is not None:  # Si une tâche est présente
@@ -456,7 +478,8 @@ def construire_lignes_ecran(etat, largeur, utiliser_heure_journal):  # Prépare 
 			symbole = f"{TEXTE_VERT}✓{RESET}" if item["statut"] == "fini" else f"{TEXTE_ROUGE}✗{RESET}"  # Symbole vert ou rouge
 			duree_t = formater_duree(calculer_duree(item["heure_debut"], item["heure_fin"]))  # Calcule la durée de cette tâche
 			debut_but = premiere_phrase(" ".join(item["but_lignes"]))  # Prend le début du BUT de la tâche
-			lignes.append(f"  {symbole} {TEXTE_GRIS}{item['heure_debut']}{RESET} ({duree_t}) {debut_but}")  # Ajoute la ligne résumée
+			modele_item = f" {TEXTE_CYAN}[{item['modele']}]{RESET}" if item["modele"] else ""  # Affiche le modèle/mode en cyan s'il existe
+			lignes.append(f"  {symbole} {TEXTE_GRIS}{item['heure_debut']}{RESET} ({duree_t}){modele_item} {debut_but}")  # Ajoute la ligne résumée
 	return [couper_ansi(ligne, largeur) for ligne in lignes]  # Coupe chaque ligne à la largeur du terminal
 
 

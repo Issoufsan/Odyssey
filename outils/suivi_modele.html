@@ -446,6 +446,11 @@ document.querySelector('#r-idees h3').textContent += ` (${D.route.idees.length})
 document.querySelector('#r-bacs h3').textContent += ` (${D.bacs.length})`;   // Pareil pour les bacs à sable.
 document.querySelectorAll('a[href="#r-idees"], a[href="#r-bacs"]').forEach(a => a.addEventListener('click', () => { document.querySelector(a.getAttribute('href')).open = true; }));   // Un lien vers une liste l'ouvre.
 let base = null;   // La base du site (elle arrive après).
+const baseQuiArrive = (typeof claude !== 'undefined' ? claude.use('db') : Promise.resolve(null));   // Promesse de la base (null hors de claude.ai).
+const attendreBase = () => {   // Attend la base (20 s max) ; renvoie null si absente ou trop lente.
+  if (base) return Promise.resolve(base);   // Déjà arrivée : on répond tout de suite.
+  return Promise.race([baseQuiArrive, new Promise(r => setTimeout(() => r(null), 20000))]);   // Sinon on attend la promesse ou 20 s.
+};
 const indispo = 'Enregistrement indisponible ici : écris-le dans la feuille de route.';
 /*ROUTE*/
 /*ATELIER_JS*/
@@ -467,13 +472,13 @@ const apiAtelier = typeof monterAtelier === 'function' ? monterAtelier(document.
 }) : null;
 // Montage de « Qui fait quoi » et branchement de son envoi vers la base (même forme que l'Atelier).
 const apiQuifait = typeof monterQuifait === 'function' ? monterQuifait(document.getElementById('quifait'), D.quifait, {
-  envoyer: ops => {
-    if (!base) return Promise.reject(new Error('pas de base'));   // Sans base : l'envoi échoue proprement et garde le brouillon.
+  envoyer: ops => attendreBase().then(db => {   // Attend la base (20 s max) avant d'envoyer.
+    if (!db) return Promise.reject(new Error('pas de base'));   // Sans base : l'envoi échoue proprement et garde le brouillon.
     const quand = Date.now(), date = new Date().toLocaleString('fr-FR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});   // Heure d'envoi.
-    const doc = base.doc('notes/qui-fait-quoi-' + quand);   // Document unique pour cet envoi.
+    const doc = db.doc('notes/qui-fait-quoi-' + quand);   // Document unique pour cet envoi.
     return doc.set({page: 'quifait', cle: 'qui-fait-quoi', titre: 'Qui fait quoi : ' + ops.length + ' changement(s)', texte: ops.map(o => o.dit).join(' · '), ops, date, quand, lu: false})
       .then(() => doc.get()).then(d => { if (!d.exists || (d.data().ops || []).length !== ops.length) throw new Error('incomplet'); });   // Relecture de vérification.
-  }
+  })
 }) : null;
 // Montage de « La route de l'histoire » et branchement de son envoi vers la base (même forme que l'Atelier).
 const apiHistoire = typeof monterHistoire === 'function' ? monterHistoire(document.getElementById('route-histoire'), D.histoire, {
@@ -717,7 +722,7 @@ const montrerNotes = docs => {
   });
   dessinerAttend(nouvelles);   // Et en tête de « Ce qui t'attend ».
 };
-(typeof claude !== 'undefined' ? claude.use('db') : Promise.resolve(null)).then(db => {   // Hors de claude.ai : pas de base.
+baseQuiArrive.then(db => {   // Hors de claude.ai : pas de base.
   clearTimeout(minuteur);
   if (!db) { formulaires().forEach(f => { f.querySelector('.etat').textContent = indispo; }); return; }
   base = db;
@@ -730,29 +735,33 @@ document.addEventListener('submit', e => {
   const f = e.target.closest('form.ecrire, #f-ajout'); if (!f) return;
   e.preventDefault();
   const etat = f.querySelector('.etat'), zone = f.querySelector('textarea'), bouton = f.querySelector('button[type=submit]');
-  if (!base) { etat.textContent = indispo; return; }   // Pas de base (hors de claude.ai).
   const texte = zone.value.trim(); if (!texte) { etat.textContent = 'Écris quelque chose d\'abord.'; return; }
   const quand = Date.now(), date = new Date().toLocaleString('fr-FR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});   // L'heure de l'envoi.
   const page = f.closest('.vue').id.slice(2);
-  bouton.disabled = true; etat.textContent = 'Envoi…';   // Pas deux envois à la fois.
+  bouton.disabled = true; etat.textContent = base ? 'Envoi…' : 'Connexion à la base…';   // Pas deux envois à la fois ; attend la base si besoin.
   const choixRef = f.querySelector('[data-citer] select');   // Le menu déroulant des références.
   const etiqs = [...f.querySelectorAll('[data-citer] .ref-etiquette')].map(e => e.dataset.val);   // Les valeurs des étiquettes ajoutées.
   const ref = etiqs.length ? etiqs.join(' ; ') : (choixRef ? choixRef.value : '');   // Joint les étiquettes ou prend l'option choisie (11/12).
-  base.doc('notes/' + f.dataset.cle + '-' + quand).set({page, cle: f.dataset.cle, titre: f.dataset.titre, texte, date, quand, lu: false, ...(ref ? {ref} : {})})
-    .then(() => { zone.value = ''; if (choixRef) choixRef.value = ''; f.querySelectorAll('[data-citer] .ref-etiquette').forEach(e => e.remove()); etat.textContent = '✓ Envoyé : Claude le lira.'; })   // Vide le texte, le menu et les étiquettes après l'envoi.
-    .catch(() => { etat.textContent = 'Envoi impossible : réessaie plus tard.'; })   // Raté.
-    .finally(() => { bouton.disabled = false; });   // Le bouton revient.
+  attendreBase().then(db => {   // Attend la base (20 s max) avant d'envoyer.
+    if (!db) { etat.textContent = indispo; return; }   // Pas de base (hors de claude.ai ou délai dépassé).
+    etat.textContent = 'Envoi…';   // Base prête : on envoie.
+    return db.doc('notes/' + f.dataset.cle + '-' + quand).set({page, cle: f.dataset.cle, titre: f.dataset.titre, texte, date, quand, lu: false, ...(ref ? {ref} : {})})
+      .then(() => { zone.value = ''; if (choixRef) choixRef.value = ''; f.querySelectorAll('[data-citer] .ref-etiquette').forEach(e => e.remove()); etat.textContent = '✓ Envoyé : Claude le lira.'; })   // Vide le texte, le menu et les étiquettes après l'envoi.
+      .catch(() => { etat.textContent = 'Envoi impossible : réessaie plus tard.'; });   // Raté.
+  }).finally(() => { bouton.disabled = false; });   // Le bouton revient.
 });
 
 // --- Les décisions : un document dans « notes » (cle, ce qui est décidé, date, lu: false) ---
 const envoyerDecision = (cle, champs, etat, bouton) => {   // Écrit une décision dans « notes » ; renvoie vrai si c'est envoyé.
-  if (!base) { etat.textContent = indispo; return Promise.resolve(false); }   // Pas de base (hors de claude.ai).
   const quand = Date.now(), date = new Date().toLocaleString('fr-FR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});   // L'heure de l'envoi.
-  bouton.disabled = true; etat.textContent = 'Envoi…';   // Pas deux envois à la fois.
-  return base.doc('notes/' + cle + '-' + quand).set({page: 'route', cle, texte: '', ...champs, date, quand, lu: false})   // Le document : clé, champs utiles, date, lu: false.
-    .then(() => { etat.textContent = '✓ Envoyé : appliqué à la prochaine séance de Claude.'; return true; })   // Réussi.
-    .catch(() => { etat.textContent = 'Envoi impossible : réessaie plus tard.'; return false; })   // Raté.
-    .finally(() => { bouton.disabled = false; });   // Le bouton revient.
+  bouton.disabled = true; etat.textContent = base ? 'Envoi…' : 'Connexion à la base…';   // Pas deux envois à la fois ; attend la base si besoin.
+  return attendreBase().then(db => {   // Attend la base (20 s max) avant d'envoyer.
+    if (!db) { etat.textContent = indispo; return false; }   // Pas de base (hors de claude.ai ou délai dépassé).
+    etat.textContent = 'Envoi…';   // Base prête : on envoie.
+    return db.doc('notes/' + cle + '-' + quand).set({page: 'route', cle, texte: '', ...champs, date, quand, lu: false})   // Le document : clé, champs utiles, date, lu: false.
+      .then(() => { etat.textContent = '✓ Envoyé : appliqué à la prochaine séance de Claude.'; return true; })   // Réussi.
+      .catch(() => { etat.textContent = 'Envoi impossible : réessaie plus tard.'; return false; });   // Raté.
+  }).finally(() => { bouton.disabled = false; });   // Le bouton revient.
 };
 // Étapes et idées : le bouton touché donne l'action ; le petit champ, le mot facultatif.
 document.addEventListener('submit', e => {

@@ -1,0 +1,5 @@
+BUT : dans la fenêtre « Suivi Gemini » (outils/gemini_tableau.py), afficher le MODÈLE de chaque tâche. Le journal outils/gemini_journal.txt commence chaque tâche par une ligne « ==== 14:04:01 TÂCHE (gemini-4-hydrogen-low, accept-edits) : BUT : … » (lue par RE_TACHE, ligne 12). Extrais le modèle et le mode entre parenthèses, et montre-les, en clair, sur la ligne de chaque tâche (en cours ET finies), par exemple « Hydrogen low · modifie » (accept-edits = modifie, plan = lecture seule). Le BUT affiché ne doit plus commencer par la parenthèse.
+FICHIERS : outils/gemini_tableau.py SEULEMENT.
+RÈGLES : commente chaque ligne en français ; ne casse pas le reste de l'affichage (largeurs, couleurs).
+INTERDIT : ne lance pas python ; ne touche pas à git ni aux autres fichiers.
+FINI QUAND : le modèle apparaît pour chaque tâche, 3 lignes de résumé.
