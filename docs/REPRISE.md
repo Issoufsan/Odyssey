@@ -5,7 +5,7 @@
 - **22/12 soir (5e /demarrer, mode NORMAL, Issouf veut y rester)** : Gemini semaine 97 % (remise 29/12 13 h 53). Drive inchangé (18/12), aucun rapport. **Promotion Claude** : jusqu'à 2x la réserve jusqu'au 4/01 1 h, et une remise à zéro gratuite à prendre avant le 24/12 (clau.de/reset) : la lui rappeler le 23/12.
   - **4 notes du site Choix traitées et répondues** → DECISIONS (Valcreux dense, scènes, cris, Vieille Route = C). **Bacs à sable = SÉPARÉS** (points 4 à 7 du plan annulés, étape finie).
   - ✅ Faits et testés (626/626) : Valcreux resserré + marché, cris des ennemis, scène de Sept (1re version), **zoom séparé des menus** (Claude). `sh outils/tests_paralleles.sh` = tous les tests en 1 min.
-  - 🔨 **Gemini en cours** : `g_scene_sept2` (Sept allongée, aide cachée, murs en pierre) et `g_menus_lisibles` (étape 4). Ensuite : relire, tests, photos (`outils/captures/scene_sept.tscn`, `captures_ecrans.tscn`), commit, stable.
+  - ✅ Scène de Sept retouchée (allongée, aide cachée, murs en pierre), attend l'avis d'Issouf. 🔨 **Gemini en cours** : `g_menus_lisibles` (étape 4 ; relancé, la 1re fois il s'était arrêté sans rien écrire). Ensuite : relire, `tests_paralleles.sh`, photos `outils/captures/menus_reglages.tscn`, commit, stable.
   - Petit défaut vu à Valcreux : l'étal au sud de la fontaine est un peu caché par le toit de la forge.
   - Plein écran Linux (étape 5) : code déjà là, Issouf doit l'essayer sur son Ubuntu. Sites Choix et Odyssey à refabriquer et republier.
 - **22/12 soir (4e /demarrer, mode NORMAL)** : Gemini semaine 98 % (remise 29/12 13 h 53), 5 h 92 % (remise 22/12 18 h 53). Drive inchangé (18/12), aucun rapport, feuille de route sans nouvelle demande.

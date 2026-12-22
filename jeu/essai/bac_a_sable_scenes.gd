@@ -11,6 +11,7 @@ const AIDE_ESSAI := "E sur le panneau : Revoir la scène · Porte en bas : Villa
 const CRISTAL_VERT := "res://assets/graphismes/lpc/donjons/cristal_tournant/crystal-qubodup-ccby3-32-green.png"   # Cristal lumineux vert.
 const CRISTAL_BLEU := "res://assets/graphismes/lpc/donjons/cristal_tournant/crystal-qubodup-ccby3-32-blue.png"    # Cristal lumineux bleu.
 const TORCHE_DONJON := "res://assets/graphismes/lpc/donjons/torche_animee/animated_torch_0.png"                 # Torche murale animée.
+const MURS_DONJON := "res://assets/graphismes/lpc/donjons/base_assets_lpc/tiles/castlewalls.png"                # Murs de pierre du pack donjon.
 
 const CASE_SEPT := Vector2i(6, 2)                      # Place de Sept dans son alcôve (coordonnées de la pièce).
 const CASE_APPROCHE := Vector2i(6, 4)                  # Case où le héros s'avance près du lit de feuilles.
@@ -63,8 +64,9 @@ func _process(delta: float) -> void:
 		spr.frame = int(anim[2]) % spr.hframes         # Passe à l'image suivante en boucle.
 
 
-# Meuble l'alcôve de la crypte : piliers, torches, lit de feuilles luminescentes, gravure VII, Sept et panneau.
+# Meuble l'alcôve de la crypte : murs de pierre, piliers, torches, lit de feuilles, gravure VII, Sept et panneau.
 func meubler() -> void:
+	_poser_murs_pierre()                               # Remplace les planches du mur du fond par de la pierre de donjon.
 	poser("pilier_lierre", 3, 2)                       # Piliers de pierre anciens encadrant l'alcôve.
 	poser("pilier_brise", 9, 3)
 	poser("pilier_lierre", 1, 5)                       # Autres piliers le long de la salle.
@@ -93,23 +95,54 @@ func _torche_murale(x: int, y: int) -> void:
 	lumiere(x, y, 105.0, Color(1.0, 0.76, 0.48), 0.65, true, Vector2(0, -24))   # Halo chaud et doux.
 
 
-# Pose le lit de feuilles luminescentes sous Sept (non bloquant pour qu'elle y repose et qu'on puisse l'approcher).
+# Pose le lit de feuilles luminescentes sous Sept (plus large qu'elle et dessiné sous elle pour ne jamais cacher son visage).
 func _poser_lit_feuilles() -> void:
 	var feuilles := [                                  # Coordonnées relatives autour de l'alcôve + type de décor.
-		[Vector2i(5, 2), "herbe_haute", 2],
-		[Vector2i(6, 2), "herbe_haute", 1],
-		[Vector2i(7, 2), "herbe_haute", 2],
+		[Vector2i(4, 2), "simples", 0],
+		[Vector2i(5, 1), "simples", 1],
 		[Vector2i(6, 1), "simples", 0],
-		[Vector2i(5, 2), "fleurs_bleues", 0],
-		[Vector2i(7, 2), "fleurs_blanches", 1],
+		[Vector2i(7, 1), "simples", 2],
+		[Vector2i(5, 2), "simples", 2],
 		[Vector2i(6, 2), "simples", 1],
-		[Vector2i(6, 3), "simples", 2],
+		[Vector2i(7, 2), "simples", 2],
+		[Vector2i(8, 2), "simples", 1],
+		[Vector2i(4, 2), "fleurs_bleues", 0],
+		[Vector2i(5, 2), "fleurs_bleues", 1],
+		[Vector2i(7, 2), "fleurs_blanches", 1],
+		[Vector2i(8, 2), "fleurs_bleues", 0],
+		[Vector2i(5, 3), "simples", 2],
+		[Vector2i(6, 3), "simples", 1],
+		[Vector2i(7, 3), "simples", 0],
 	]
 	for info in feuilles:                              # Pose chaque touffe avec une teinte luminescente.
 		var c: Vector2i = info[0]
 		var d := Decor.poser(self, info[1], ici(c.x, c.y), info[2], true)   # sur_un_autre=true : superposées en lit.
-		if d != null and d.dessin != null:
-			d.dessin.modulate = Color(0.75, 1.25, 1.05)   # Éclat doux vert-cyan sur les feuilles.
+		if d != null:
+			d.z_index = Decor.Z_AU_SOL                 # Dessiné sous les personnages (-5) pour ne jamais cacher Sept.
+			if d.dessin != null:
+				d.dessin.modulate = Color(0.75, 1.25, 1.05)   # Éclat doux vert-cyan sur les feuilles.
+
+
+# Pose des murs de pierre du pack donjon sur le mur du fond (à la place des planches de bois).
+func _poser_murs_pierre() -> void:
+	var jeu := TileSet.new()                           # Jeu de tuiles dédié pour ne pas modifier celui de Interieur.
+	jeu.tile_size = Vector2i(32, 32)                   # Tuiles de 32 x 32 pixels.
+	var planche := TileSetAtlasSource.new()            # Source issue de castlewalls.png.
+	planche.texture = load(MURS_DONJON)                # Texture de pierre du pack donjon.
+	planche.texture_region_size = Vector2i(32, 32)     # Découpe en cases de 32 px.
+	jeu.add_source(planche, 0)                         # Ajoutée en source 0.
+	var calque := TileMapLayer.new()                   # Nouveau calque de murs en pierre.
+	calque.name = "MursPierre"                         # Nom lisible dans l'arbre.
+	calque.tile_set = jeu                              # Utilise les tuiles de pierre.
+	calque.z_index = -8                                # Juste au-dessus du mur d'origine (-9), sous les torches (-4).
+	add_child(calque)                                  # Ajouté à la carte.
+	for x in largeur:                                  # Pour chaque colonne du mur du fond :
+		for r in hauteur_mur:                          #   pour chaque rangée (du haut vers le bas) :
+			var ligne_tuile := 6 if r == 0 else 7      #   Rangées 6 et 7 de castlewalls.png (briques de pierre pures, sans arche).
+			var tuile := Vector2i(2 + (x % 2), ligne_tuile)   #   Alterne les colonnes 2 et 3 pour varier les pierres.
+			if not planche.has_tile(tuile):            #   Crée la tuile si elle n'existe pas encore.
+				planche.create_tile(tuile)
+			calque.set_cell(ici(x, r - hauteur_mur), 0, tuile)   # Pose la pierre sur le mur.
 
 
 # Pose quelques plantes et cristaux lumineux dans les recoins de la crypte.
@@ -208,7 +241,9 @@ func jouer_scene_eveil(avec_fondu_initial := false) -> Cinematique:
 	)
 	if avec_fondu_initial:                             # En relecture depuis le panneau :
 		etapes.push_front(["fondu", "vers_noir", 0.5]) #   passe doucement au noir avant de replacer les personnages.
+	_definir_aide_visible(false)                       # Cache le cadre d'aide du bac à sable pendant la scène.
 	scene.finie.connect(func():                        # Quand la scène se termine proprement :
+		_definir_aide_visible(true)                    #   Remontre le cadre d'aide après la scène.
 		if scene_en_cours == scene:
 			scene_en_cours = null
 		if is_instance_valid(scene):
@@ -218,7 +253,17 @@ func jouer_scene_eveil(avec_fondu_initial := false) -> Cinematique:
 	return scene
 
 
-# Place le héros à l'entrée et allonge Sept dans son lit de feuilles (image la plus proche : hurt, dernière colonne).
+# Affiche ou cache le cadre d'aide du bac à sable (AideEssai) s'il est présent dans le monde.
+func _definir_aide_visible(visible_etat: bool) -> void:
+	var monde := get_tree().get_first_node_in_group("monde") as Monde   # Récupère le monde courant.
+	if monde == null:                                  # Hors d'un monde (ex : test isolé) : rien à faire.
+		return
+	var aide := monde.get_node_or_null("AideEssai") as CanvasLayer      # Cherche le cadre d'aide en haut à gauche.
+	if aide != null:                                   # S'il existe :
+		aide.visible = visible_etat                    #   applique la visibilité demandée.
+
+
+# Place le héros à l'entrée et allonge Sept sur le côté sur son lit de feuilles (corps entier visible, tournée de 90°).
 func _preparer_debut() -> void:
 	var monde := get_tree().get_first_node_in_group("monde") as Monde
 	if monde != null and is_instance_valid(monde.heros):
@@ -230,23 +275,36 @@ func _preparer_debut() -> void:
 		h.regard = Vector2i.UP
 		h.apparence.arreter(Vector2i.UP)
 	if sept != null and is_instance_valid(sept) and sept.apparence != null:
-		# raccourci : Sept n'a pas d'image couchée/assise dédiée dans sept/standard, donc on utilise la dernière colonne de « hurt » (allongée).
-		sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "hurt")
-		sept.apparence._afficher(5)                    # Dernière vignette de hurt : allongée sur les feuilles.
+		# raccourci : Sept n'a pas d'image yeux fermés / allongée dédiée dans sept/standard, on utilise la pose de dos tournée de 90°.
+		sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "walk")     # Corps entier visible (cheveux blancs et robe).
+		sept.apparence.arreter(Vector2i.UP)            # De dos : pas d'yeux ouverts visibles pendant le sommeil.
+		sept.apparence.rotation = -PI / 2.0            # Allongée à l'horizontale sur le lit de feuilles.
+		sept.apparence.position = Vector2(16, 8)       # Centrée sur la case du lit de feuilles.
 
 
-# Anime doucement le réveil et le lever de Sept (hurt -> debout).
+# Anime doucement le réveil : Sept se redresse à demi avant de se mettre debout.
 func _reveiller_sept() -> void:
 	if sept == null or not is_instance_valid(sept) or sept.apparence == null:
 		return
-	sept.apparence._afficher(3)                        # Elle commence à se redresser...
-	await get_tree().create_timer(0.35).timeout
+	sept.apparence.arreter(Vector2i.DOWN)              # Elle se tourne en s'éveillant.
+	var demi := create_tween()                         # Premier mouvement : elle se redresse à demi (posture assise).
+	demi.set_parallel(true)                            # Angle et position bougent ensemble.
+	demi.tween_property(sept.apparence, "rotation", -PI / 5.0, 0.45)   # Se redresse partiellement.
+	demi.tween_property(sept.apparence, "position", Vector2(6, 4), 0.45)
+	await demi.finished                                # Attend qu'elle soit redressée à demi.
 	if not is_instance_valid(sept) or not is_inside_tree():
 		return
-	sept.apparence._afficher(1)                        # ... se met presque debout...
-	await get_tree().create_timer(0.35).timeout
+	await get_tree().create_timer(0.35).timeout        # Marque un court temps d'arrêt avant de se lever.
 	if not is_instance_valid(sept) or not is_inside_tree():
 		return
-	sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "walk")   # ... puis retrouve sa posture debout normale.
-	sept.regard = Vector2i.DOWN
+	var debout := create_tween()                       # Second mouvement : elle achève de se lever.
+	debout.set_parallel(true)                          # Angle et position reviennent à la verticale.
+	debout.tween_property(sept.apparence, "rotation", 0.0, 0.4)        # Retrouve sa posture droite.
+	debout.tween_property(sept.apparence, "position", Vector2.ZERO, 0.4)
+	await debout.finished                              # Attend qu'elle soit complètement debout.
+	if not is_instance_valid(sept) or not is_inside_tree():
+		return
+	sept.apparence.rotation = 0.0                      # S'assure que la rotation est exactement nulle.
+	sept.apparence.position = Vector2.ZERO             # S'assure que le décalage est remis à zéro.
+	sept.regard = Vector2i.DOWN                        # Regarde vers l'avant.
 	sept.apparence.arreter(Vector2i.DOWN)

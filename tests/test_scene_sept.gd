@@ -77,10 +77,12 @@ func test_eveil_sept_va_jusqu_au_bout_et_rend_la_main() -> void:
 	scene.finie.connect(func(): fin_recue[0] = true)
 	var sept := zone.get_node_or_null("Sept") as Pnj                       # Le PNJ Sept dans l'alcôve.
 	verifier(sept != null, "Sept est absente de la crypte")
-	if sept != null:                                                       # Vérifie apparence et posture couchée.
+	if sept != null:                                                       # Vérifie apparence et posture couchée (tournée de 90°).
 		egal(sept.dossier_apparence, VillageEssai.APPARENCE_SEPT, "Sept n'utilise pas APPARENCE_SEPT")
-		egal(sept.apparence._animation, "hurt", "Sept doit commencer allongée (animation hurt la plus proche)")
-		egal(sept.apparence.colonne_affichee, 5, "Sept doit être sur la dernière vignette allongée")
+		egal(sept.apparence._animation, "walk", "Sept doit utiliser walk (corps entier visible) allongée à 90°")
+		verifier(absf(sept.apparence.rotation + PI / 2.0) < 0.01, "Sept doit être allongée à 90°")
+	var aide := monde.get_node_or_null("AideEssai") as CanvasLayer         # Cadre d'aide du bac à sable.
+	verifier(aide == null or not aide.visible, "Le cadre d'aide doit être caché pendant la scène")
 	verifier(zone.get_node_or_null("GravureVII") != null, "La gravure VII est absente du mur")
 	var panneau := zone.get_node_or_null("PanneauRevoirScene") as Decor    # Panneau [E] pour rejouer.
 	verifier(panneau != null and panneau.verbe_perso == "Revoir la scène", "Le panneau « Revoir la scène » manque")
@@ -95,6 +97,8 @@ func test_eveil_sept_va_jusqu_au_bout_et_rend_la_main() -> void:
 	egal(monde.voile.color.a, 0.0, "L'écran reste noir après la scène")
 	if sept != null:                                                       # Sept s'est levée.
 		egal(sept.apparence._animation, "walk", "Sept doit être debout (walk) après son réveil")
+		verifier(absf(sept.apparence.rotation) < 0.01, "Sept doit être revenue à la verticale après son réveil")
+	verifier(aide == null or aide.visible, "Le cadre d'aide doit revenir après la scène")
 	verifier(etapes_vues.has("deplacer") and etapes_vues.has("emote") and etapes_vues.has("dire"), "Des étapes clés de la scène manquent")
 	verifier(dialogues_vus.size() >= 3, "Tous les dialogues de la scène n'ont pas été joués (%d)" % dialogues_vus.size())
 	if not dialogues_vus.is_empty():                                       # Vérifie le début « ??? » et la fin « Sept ».

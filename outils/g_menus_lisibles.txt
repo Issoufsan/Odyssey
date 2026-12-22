@@ -5,5 +5,7 @@ Autres décisions : 22/12 police LISIBLE dans tous les menus et longs textes, la
 2. Le zoom de la caméra : le curseur montre les crans utiles (Reglages.zoom_voisin saute les doubles) et la carte derrière change tout de suite.
 3. Tout se fait au clavier ET à la souris, comme avant ; rien ne disparaît des réglages actuels ; « Retour » toujours visible ; si une page est trop longue, elle défile.
 4. Rien ne sort de l'écran avec AUCUNE taille de texte (petit à très grand), aux tailles d'image 640x360, 640x400 et 683x384 : un test pour chaque page.
+5. Bug vu sur les photos (captures/menus_reglages/_planche.png, REGARDE-LA d'abord) : en « Très grand », les menus gardent la même taille qu'en « Normal ». La taille du texte choisie doit se voir ; si une page devient trop haute, elle défile.
+TESTS : commence par CODER. Une seule commande par fichier de test, un seul nom à la fois (« outils\tests_court.bat test_menu_depart », puis « outils\tests_court.bat test_reglages »...) : plusieurs noms d'un coup = commande refusée et tâche perdue.
 INTERDIT : ne lance pas python ; pas de git ; ne touche pas à jeu/systemes/reglages.gd, jeu/monde, jeu/cartes, jeu/essai, jeu/scenes. N'affaiblis aucun test. Commente chaque ligne en français.
 FINI QUAND : outils\tests_court.bat test_menu_depart, test_reglages et test_taille_texte passent, 0 SCRIPT ERROR. Résumé de 8 lignes puis « FIN ».
