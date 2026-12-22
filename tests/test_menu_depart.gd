@@ -406,3 +406,36 @@ func test_cartes_parties() -> void:
 	verifier(besoin.x <= ecran.x and besoin.y <= ecran.y + menu.centre.offset_bottom, "En très grand texte, la page des cartes dépasse de l'écran")
 	Reglages.changer_taille_texte(sauve_texte)
 	_remettre()
+
+
+# 22/12 (Issouf : menus gros et lisibles) : sur chaque page, à chaque taille de texte et sur 3 formes d'écran,
+# le cadre reste dans l'écran et le choix en cours est visible EN ENTIER (une page trop longue défile).
+func test_rien_ne_sort_de_l_ecran() -> void:
+	var avant := Reglages.taille_texte                                    # La taille du texte d'avant (rendue à la fin).
+	for ecran in [Vector2i(640, 360), Vector2i(640, 400), Vector2i(683, 384)]:   # Les formes d'écran courantes.
+		var vue := SubViewport.new()                                      # Un écran imposé.
+		vue.size = ecran
+		lanceur.add_child(vue)
+		for t in Reglages.TAILLES_TEXTE:                                  # Chaque taille de texte :
+			Reglages.taille_texte = t                                     # (sans enregistrer)
+			var menu: MenuDepart = load("res://jeu/interface/menu_depart.tscn").instantiate()   # le menu, dans cet écran.
+			vue.add_child(menu)
+			for page in ["principal", "reglages", "affichage", "son"]:    # Chaque page :
+				menu.afficher_page(page)
+				for i in 3:                                               # (le temps de se mettre en place)
+					await arbre().process_frame
+				var nom := "%s / %s / %s" % [str(ecran), t, page]         # Pour savoir où ça casse.
+				var cadre := menu.cadre.get_global_rect()                 # Le cadre de la page.
+				verifier(Rect2(Vector2.ZERO, ecran).encloses(cadre), "%s : le cadre sort de l'écran %s" % [nom, str(cadre)])
+				for n in menu.entrees.size():                             # On passe sur tous les choix, avec la flèche du bas :
+					menu.deplacer(1)
+					for i in 2:
+						await arbre().process_frame
+					var b := menu.boutons[menu.choix].get_global_rect().grow(-1.0)   # Le choix en cours (à 1 pixel près).
+					verifier(cadre.encloses(b), "%s : « %s » sort du cadre" % [nom, menu.entrees[menu.choix]["id"]])
+					if menu.scroll_liste.is_ancestor_of(menu.boutons[menu.choix]):   # Dans la partie qui défile :
+						verifier(menu.scroll_liste.get_global_rect().encloses(b), "%s : « %s » est coupé" % [nom, menu.entrees[menu.choix]["id"]])
+			menu.free()                                                   # On range.
+		vue.free()
+	Reglages.taille_texte = avant                                         # La taille d'avant revient.
+	Reglages.taille_texte_changee.emit()
