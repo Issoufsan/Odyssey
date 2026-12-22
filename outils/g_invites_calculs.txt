@@ -1,0 +1,15 @@
+BUT : un compagnon peut être un INVITÉ (de passage) : pas d'XP, niveau donné par l'histoire, et il peut devenir permanent plus tard. Ici SEULEMENT les règles, la sauvegarde, le bac à sable et les tests ; les menus seront une autre tâche.
+DÉCISIONS D'ISSOUF (16/12) : permanents = XP, équipement, points ; invités = niveau donné par l'histoire, pas d'XP, gardent leurs affaires, prennent une des 2 places de compagnon ; un invité ne devient permanent qu'APRÈS son moment dans l'histoire. Au bac à sable, l'invité est Jin.
+FICHIERS (et aucun autre) : jeu/systemes/equipe.gd, jeu/systemes/progression.gd, jeu/objets/sac.gd (sauvegarde : là où sont "chef" et "compagnons"), jeu/essai/bac_a_sable_compagnons.gd, tests/test_invites.gd (nouveau).
+INTERDIT DE TOUCHER : jeu/interface/ (une autre tâche y travaille en ce moment), jeu/combat/.
+À FAIRE :
+1. equipe.gd : static var invites := {} ({"Jin": 3} = nom -> niveau donné par l'histoire), remis à zéro dans reinitialiser().
+   - est_invite(nom) -> bool.
+   - inviter(nom, niveau_histoire) : l'inscrit ; sa progression prend ce niveau, 0 XP, points automatiques et tous replacés selon son style. Nom inconnu : rien, sans planter.
+   - devenir_permanent(nom) : l'enlève des invités ; il garde son niveau et ses points, et gagne de l'XP à partir de là.
+2. progression.gd : progres(nom, quantité) d'un invité ne change RIEN (ni XP ni niveau) et rend le même dictionnaire que d'habitude, avec "invite": true en plus. Pas de boucle de chargement entre classes (regarder comment _fiches_compagnons fait).
+3. sac.gd : sauver et relire les invités ; vieille sauvegarde sans cette clé = aucun invité ; données abîmées = ignorées.
+4. bac_a_sable_compagnons.gd : Jin y est invité, niveau 3, sauf s'il est déjà devenu permanent (le retenir dans la sauvegarde, sans nouveau système : regarder ce qui existe déjà, par exemple les drapeaux). Un moyen simple d'essayer « Jin devient permanent » puis « Jin redevient invité », en réutilisant ce que ce bac à sable a déjà pour ses essais (panneau, objet ou choix de dialogue).
+RÈGLES : chaque ligne commentée en français, noms en français ; plus petit changement complet ; ne lance pas python ; pas de commit.
+TESTS : invité = niveau de l'histoire et points placés ; pas d'XP même après 500 XP ; permanent ensuite = garde niveau et points, puis gagne de l'XP ; sauvegarde et rechargement ; vieille sauvegarde ; le héros et Lysa ne changent pas. Remettre Equipe et Progression comme avant à la fin de chaque test. Corriger un ancien test SEULEMENT s'il suppose que Jin gagne de l'XP au bac à sable, et le dire.
+FINI QUAND : outils\tests_court.bat test_invites, puis test_compagnon, test_combat_a_deux, test_points_compagnons, test_sauvegarde : 0 échec dû à ce changement ; résumé en 6 lignes, dernière ligne « FIN ».

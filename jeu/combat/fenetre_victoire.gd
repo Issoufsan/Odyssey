@@ -92,11 +92,12 @@ func _grille_fiches() -> HBoxContainer:
 # Une fiche de personnage : portrait, nom, niveau, pastille ou XP, barre animée et compteurs.
 func _fiche_personne(p: Dictionary) -> PanelContainer:
 	var qui: String = str(p.get("qui", ""))                      # "" = le héros, sinon le nom du compagnon.
+	var est_invite := bool(p.get("invite", false))               # Vrai si le compagnon est un invité (pas d'XP).
 	var niveau_avant: int = int(p.get("niveau_avant", 1))        # Niveau avant le combat.
 	var xp_avant: int = int(p.get("xp_avant", 0))                # XP dans ce niveau avant le combat.
 	var niveau: int = int(p.get("niveau", niveau_avant))         # Niveau après le combat.
 	var xp_apres: int = int(p.get("xp", xp_avant))               # XP dans le niveau après le combat.
-	var monte := niveau > niveau_avant                           # Vrai si le personnage a gagné au moins un niveau.
+	var monte := not est_invite and niveau > niveau_avant        # Vrai si le personnage a gagné au moins un niveau.
 	var fiche := PanelContainer.new()                            # Le cadre de la fiche.
 	fiche.size_flags_horizontal = Control.SIZE_EXPAND_FILL       # Même largeur pour 1, 2 ou 3 fiches.
 	fiche.add_theme_stylebox_override("panel", StyleMenu.carte(monte, monte, 6.0))   # Bord doré s'il monte, discret sinon.
@@ -110,10 +111,29 @@ func _fiche_personne(p: Dictionary) -> PanelContainer:
 	infos.add_theme_constant_override("separation", 2)         # Serre proprement les lignes.
 	ligne.add_child(infos)                                       # Ajoute la colonne d'infos.
 	infos.add_child(_entete_fiche(qui, niveau_avant, niveau, monte))   # Nom et niveau.
-	infos.add_child(_statut_fiche(qui, niveau - niveau_avant, monte))   # Pastille dorée ou XP gagnés.
-	infos.add_child(_barre_xp(niveau_avant, xp_avant, niveau, xp_apres, monte))   # Barre d'XP animée.
-	infos.add_child(_pied_fiche(niveau_avant, xp_avant, niveau, xp_apres, monte))   # Compteurs Avant / Après.
+	if est_invite:                                               # Invité : pas de barre ni de gain d'XP, juste sa vie et son niveau.
+		infos.add_child(_vie_invite(qui, p))                     # Affiche sa vie actuelle et maximale.
+	else:                                                        # Permanent ou héros : XP, barre animée et compteurs.
+		infos.add_child(_statut_fiche(qui, niveau - niveau_avant, monte))   # Pastille dorée ou XP gagnés.
+		infos.add_child(_barre_xp(niveau_avant, xp_avant, niveau, xp_apres, monte))   # Barre d'XP animée.
+		infos.add_child(_pied_fiche(niveau_avant, xp_avant, niveau, xp_apres, monte))   # Compteurs Avant / Après.
 	return fiche                                                 # Renvoie la fiche complète.
+
+
+# La vie d'un compagnon invité sur sa fiche de victoire (sans barre d'XP).
+func _vie_invite(qui: String, p: Dictionary) -> Label:
+	var comb := Equipe.combattant(qui)                           # Stats de combat du compagnon pour connaître son maximum.
+	var pv_max: int = int(p.get("pv_max", comb.pv_max))          # Vie maximale (fournie ou calculée).
+	var pv: int = int(p.get("pv", Equipe.etats.get(qui, {}).get("pv", pv_max)))   # Vie mémorisée ou pleine.
+	var arbre := Engine.get_main_loop() as SceneTree             # Cherche la scène active pour lire la vie en jeu.
+	var monde := arbre.get_first_node_in_group("monde") if arbre else null   # Le monde s'il existe.
+	if monde and monde.get("zone"):                              # Si une zone est chargée, lit la vie réelle du compagnon.
+		for c in Equipe.compagnons(monde.zone):                  # Parcourt les compagnons présents.
+			if c.nom_compagnon == qui:                           # C'est notre invité :
+				pv = c.pv                                        #   sa vie actuelle,
+				pv_max = c.pv_max                                #   sa vie maximale.
+				break
+	return StyleMenu.texte("Vie : %d / %d" % [pv, pv_max], 7, StyleMenu.TEXTE_PALE)   # Texte discret aligné sous le nom.
 
 
 # Le portrait du personnage dans une case sombre (même dessin que dans l'inventaire).

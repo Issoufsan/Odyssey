@@ -137,7 +137,7 @@ static func vers_donnees() -> Dictionary:
 	return {"sac": contenu.vers_donnees(), "pieces": EtatHeros.pieces, "ramasses": ramasses.duplicate(), "rangements": coffres,
 		"equipement": Equipement.vers_donnees(), "barre": BarreRapide.vers_donnees(),   # Ce que le héros porte, sa barre rapide,
 		"equipement_autres": Equipement.autres_vers_donnees(), "chef": Equipe.chef,   # ce que portent les compagnons, le chef,
-		"compagnons": Equipe.etats.duplicate(true)}                  # et la vie des compagnons (avec ceux qui attendent).
+		"compagnons": Equipe.etats.duplicate(true), "invites": Equipe.invites.duplicate()}   # les compagnons et les invités.
 
 
 # Recharge tout depuis des données simples.
@@ -147,6 +147,18 @@ static func depuis_donnees(d: Dictionary) -> void:
 	Equipement.autres_depuis_donnees(d.get("equipement_autres", {}))   # Ce que portent les compagnons.
 	Equipe.chef = str(d.get("chef", ""))                         # Le chef (le héros dans une vieille partie).
 	Equipe.etats = (d.get("compagnons", {}) as Dictionary).duplicate(true)   # La vie des compagnons, et ceux qui attendent.
+	Equipe.invites.clear()                                       # Aucun invité dans une vieille sauvegarde.
+	var invites_bruts: Variant = d.get("invites", {})            # Invités enregistrés dans la sauvegarde.
+	if invites_bruts is Dictionary:                              # Ignore les données abîmées si ce n'est pas un dictionnaire.
+		for nom_inv in invites_bruts:                            # Vérifie chaque entrée lue :
+			if not (nom_inv is String and DonneesCompagnons.FICHES.has(nom_inv)):
+				continue                                         #   nom inconnu ou invalide : ignoré.
+			var val: Variant = invites_bruts[nom_inv]            #   niveau lu pour cet invité.
+			if not (val is int or val is float):                 #   niveau non numérique : ignoré.
+				continue
+			var niv := int(val)                                  #   convertit en entier (JSON lit parfois en float).
+			if niv >= 1:                                         #   niveau valide (>= 1) : conservé.
+				Equipe.invites[nom_inv] = niv
 	BarreRapide.depuis_donnees(d.get("barre", []))               # La barre rapide (vide dans une vieille partie).
 	EtatHeros.pieces = int(d.get("pieces", 0))                   # Les pièces.
 	ramasses = (d.get("ramasses", {}) as Dictionary).duplicate()  # Ce qui a été ramassé.

@@ -9,12 +9,37 @@ const TAILLE := 3    # Le héros et 2 compagnons au plus.
 
 static var chef := ""   # Le chef ("" = le héros).
 static var etats := {}  # Ce qu'on retient de chaque compagnon : {"Lysa": {"pv", "attend", "carte", "case", "lieu", "voyage"}}.
+static var invites := {}   # Les compagnons invités (de passage) : {"Jin": 3} = nom -> niveau donné par l'histoire.
 
 
 # Début d'une partie : le héros est le chef.
 static func reinitialiser() -> void:
 	chef = ""
 	etats = {}
+	invites = {}                                             # Aucun invité au début d'une partie.
+
+
+# Vrai si ce compagnon est actuellement un invité (niveau fixe donné par l'histoire, sans XP).
+static func est_invite(nom_comp: String) -> bool:
+	return invites.has(nom_comp)
+
+
+# Inscrit un compagnon comme invité au niveau de l'histoire (0 XP, points automatiques replacés selon son style).
+static func inviter(nom_comp: String, niveau_histoire: int) -> void:
+	if not DonneesCompagnons.FICHES.has(nom_comp):           # Nom inconnu : rien, sans planter.
+		return
+	var niv := maxi(1, niveau_histoire)                      # Un invité a au moins le niveau 1.
+	invites[nom_comp] = niv                                  # Inscrit le compagnon dans la liste des invités.
+	var c := Progression.compagnon(nom_comp)                 # Crée ou récupère sa fiche de progression.
+	c["niveau"] = niv                                        # Prend le niveau donné par l'histoire.
+	c["xp"] = 0                                              # Un invité commence sans XP.
+	c["auto"] = true                                         # Ses points sont placés automatiquement.
+	Progression.reinitialiser_points(nom_comp)               # Replace tous ses points selon son style.
+
+
+# Fait devenir permanent un invité : il garde son niveau et ses points, et gagne de l'XP à partir de là.
+static func devenir_permanent(nom_comp: String) -> void:
+	invites.erase(nom_comp)                                  # Retire le statut d'invité sans toucher à sa progression.
 
 
 # Retient la vie d'un compagnon et s'il attend (et où) : il les retrouve en changeant de carte ou en rechargeant la partie.

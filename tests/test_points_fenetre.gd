@@ -370,13 +370,14 @@ func test_portraits_entiers_et_cartes_dans_cadre() -> void:
 	Progression.reinitialiser()
 	Equipe.reinitialiser()
 	Reglages.zoom = "proche"
-	var ctx := _creer_monde_equipe(["Lysa", "Sept"], {"Jin": {"attend": true, "lieu": "lisiere"}})
+	var ctx := _creer_monde_equipe(["Lysa"], {"Sept": {"attend": true, "lieu": "maison"}, "Jin": {"attend": true, "lieu": "lisiere"}})
 	for taille in ["normal", "tres_grand"]:
 		Reglages.changer_taille_texte(taille)
 		var f: FenetreStats = GrandMenu.ouvrir_onglet(ctx["monde"], GrandMenu.SYSTEME)
 		await _images()
 		f._choisir_personne("Jin")
 		await _images(1)
+		egal(f._cartes_equipe.size(), 4, "4 cartes doivent tenir dans la colonne Équipe")
 		verifier(f._colonne_equipe.size.x <= 104.5, "Colonne Équipe trop large en %s (%s > 104)" % [taille, f._colonne_equipe.size.x])
 		var rect_cadre := f.cadre.get_global_rect()
 		for entree in f._cartes_equipe:
@@ -393,6 +394,18 @@ func test_portraits_entiers_et_cartes_dans_cadre() -> void:
 			if entree["absent"]:
 				verifier(portrait.modulate.is_equal_approx(Color(0.55, 0.55, 0.55, 0.65)), "Portrait absent doit être grisé")
 				verifier(entree["nom"].get_theme_color("font_color").is_equal_approx(StyleMenu.TEXTE_PALE), "Nom absent doit rester pâle")
+				var label_lieu: Label = entree["lieu"]
+				verifier(label_lieu != null, "La carte d'un absent doit afficher son lieu")
+				verifier(rect_carte.encloses(label_lieu.get_global_rect()), "Le lieu de %s sort de sa carte en %s" % [qui, taille])
+				egal(label_lieu.get_visible_line_count(), label_lieu.get_line_count(), "Le lieu de %s est coupé en %s" % [qui, taille])
+				if qui == "Sept":
+					egal(label_lieu.text, "À la maison", "Texte d'absence à la maison faux")
+					verifier(label_lieu.get_theme_color("font_color").is_equal_approx(StyleMenu.TEXTE_PALE), "« À la maison » doit être pâle")
+				elif qui == "Jin":
+					egal(label_lieu.text, "Attend à la Lisière", "Texte d'absence à la Lisière faux")
+					verifier(label_lieu.get_theme_color("font_color").is_equal_approx(StyleMenu.OR), "Le lieu d'attente doit être en doré")
+			else:
+				egal(entree["lieu"], null, "Un membre présent ne doit pas avoir de 3e ligne de lieu")
 		f.fermer()
 		await _images(1)
 	ctx["monde"].queue_free()

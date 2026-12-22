@@ -5,9 +5,11 @@
 cd "$(dirname "$0")/.."
 G="/c/Users/Sanogo/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe"
 "$G" --headless --path . --import > /dev/null 2>&1
-"$G" --headless --path . res://tests/lanceur.tscn > tests/sortie_complete.txt 2>&1
-grep -A3 "ÉCHEC" tests/sortie_complete.txt
-grep "RÉSULTAT" tests/sortie_complete.txt
+# Les photos se font PENDANT les tests (22/12) : les tests ont leurs propres dossiers du joueur, rien ne se gêne.
+PHOTOS="$(mktemp)"                                            # Le bilan des photos, montré à la fin.
+[ "$1" = "sans_captures" ] || "$G" --path . res://outils/captures/captures.tscn > "$PHOTOS" 2>&1 &
+sh outils/tests_paralleles.sh                                 # TOUS les tests, en 6 groupes à la fois.
 echo "Erreurs de script (tests) : $(grep -c 'SCRIPT ERROR' tests/sortie_complete.txt)"
-[ "$1" = "sans_captures" ] && exit 0
-"$G" --path . res://outils/captures/captures.tscn 2>&1 | grep -E "CAPTURES|SCRIPT ERROR" | sort | uniq -c
+wait                                                          # On attend la fin des photos.
+[ "$1" = "sans_captures" ] || grep -E "CAPTURES|SCRIPT ERROR" "$PHOTOS" | sort | uniq -c
+rm -f "$PHOTOS"

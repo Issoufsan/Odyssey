@@ -294,7 +294,8 @@ func _construire_colonne_equipe(parent: HBoxContainer, equipe: Array) -> void:
 	for entree in equipe:                                        # Une carte par membre (4 au plus tiennent à l'écran).
 		var qui: String = entree["qui"]
 		var est_absent: bool = entree["absent"]
-		var carte := _creer_carte_equipe(qui, est_absent)        # Petite carte horizontale dédiée à cet onglet.
+		var lieu: String = str(entree.get("lieu", ""))
+		var carte := _creer_carte_equipe(qui, est_absent, lieu)  # Petite carte horizontale dédiée à cet onglet.
 		carte.mouse_filter = Control.MOUSE_FILTER_STOP           # Rend la carte cliquable à la souris.
 		carte.gui_input.connect(func(ev: InputEvent):
 			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
@@ -304,8 +305,8 @@ func _construire_colonne_equipe(parent: HBoxContainer, equipe: Array) -> void:
 		_colonne_equipe.add_child(carte)
 
 
-# Crée une carte d'équipe horizontale : personne entière à gauche, nom et vie à droite.
-func _creer_carte_equipe(qui: String, est_absent: bool) -> PanelContainer:
+# Crée une carte d'équipe horizontale : personne entière à gauche, nom, vie et lieu (si absent) à droite.
+func _creer_carte_equipe(qui: String, est_absent: bool, lieu := "") -> PanelContainer:
 	var carte := PanelContainer.new()                            # Cadre de la carte.
 	carte.add_theme_stylebox_override("panel", FenetreInventaire.style_carte(false, false))
 	var ligne := HBoxContainer.new()                             # Portrait à gauche, textes à droite.
@@ -340,7 +341,16 @@ func _creer_carte_equipe(qui: String, est_absent: bool) -> PanelContainer:
 	label_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	label_info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	textes.add_child(label_info)
-	_cartes_equipe.append({"qui": qui, "carte": carte, "portrait": portrait, "nom": label_nom, "info": label_info, "absent": est_absent})
+	var label_lieu: Label = null                                 # Lieu d'attente sur 1 à 2 lignes pour les compagnons absents.
+	if est_absent:
+		var couleur_lieu := StyleMenu.TEXTE_PALE if lieu == "À la maison" else StyleMenu.OR
+		label_lieu = StyleMenu.texte(lieu, 5, couleur_lieu)
+		label_lieu.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		label_lieu.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label_lieu.add_theme_constant_override("line_spacing", -3)
+		label_lieu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		textes.add_child(label_lieu)
+	_cartes_equipe.append({"qui": qui, "carte": carte, "portrait": portrait, "nom": label_nom, "info": label_info, "lieu": label_lieu, "absent": est_absent})
 	return carte
 
 
@@ -457,10 +467,12 @@ func _zone_actuelle() -> Node:
 func _liste_equipe() -> Array:
 	var zone := _zone_actuelle()
 	var liste: Array = [{"qui": "", "absent": false}]            # Le héros toujours en premier.
-	for c in Equipe.compagnons(zone):                            # Puis les compagnons présents sur la carte.
-		liste.append({"qui": c.nom_compagnon, "absent": false})
-	for info in Equipe.absents(zone):                            # Enfin les absents qui attendent ailleurs.
-		liste.append({"qui": str(info["nom"]), "absent": true})
+	for c in Equipe.compagnons(zone):                            # Puis les compagnons présents sur la carte (jamais les invités).
+		if not Equipe.est_invite(c.nom_compagnon):               # Un invité n'a rien à régler dans Système.
+			liste.append({"qui": c.nom_compagnon, "absent": false})
+	for info in Equipe.absents(zone):                            # Enfin les absents qui attendent ailleurs (jamais les invités).
+		if not Equipe.est_invite(str(info["nom"])):              # Un invité absent n'apparaît pas non plus.
+			liste.append({"qui": str(info["nom"]), "absent": true, "lieu": str(info["texte"])})
 	return liste
 
 

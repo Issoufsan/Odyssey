@@ -1,0 +1,7 @@
+BUT : quand la personne montrée dans l'onglet Héros est un invité (Equipe.est_invite(personne)), la fiche d'un objet à porter ne propose plus de l'équiper.
+FICHIERS (et aucun autre) : jeu/interface/fenetre_inventaire.gd, tests/test_invites_menus.gd.
+À FAIRE : pour un invité et un objet qui se porte : pas de partie « Si tu l'équipes », pas de « 6 → 9 » vert dans les plaques Force / Défense / Esprit, et pas de « Espace : équiper » dans l'aide (garder déplacer, accès rapide, jeter). À la place de « Si tu l'équipes », la ligne pâle « Jin est un invité : il garde ses affaires. » (fonction _refus_invite, déjà là). Nourriture et potions : rien ne change. Héros et permanents : rien ne change.
+INTERDIT : ne lance pas python ; pas de commit ; pas d'autre fichier.
+RÈGLES : chaque ligne commentée en français ; plus petit changement complet.
+TESTS : ajouter un test (invité : ni aperçu ni « équiper » ; Lysa : les deux y sont). 
+FINI QUAND : outils\tests_court.bat test_invites_menus puis test_menu_heros : 0 échec ; captures/invites_1.png et _2.png refaites avec outils/captures/invites_menus.tscn et regardées ; résumé en 4 lignes, dernière ligne « FIN ».

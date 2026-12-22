@@ -132,6 +132,11 @@ static func _fiches_compagnons() -> Dictionary:
 	return load("res://jeu/combat/donnees_compagnons.gd").FICHES
 
 
+# Vérifie si un compagnon est invité sans boucle de chargement entre classes.
+static func _est_invite(nom: String) -> bool:
+	return load("res://jeu/systemes/equipe.gd").est_invite(nom)
+
+
 # Crée un dictionnaire de points répartis à zéro pour les 4 stats.
 static func _repartis_vides() -> Dictionary:
 	var d := {}                             # Dictionnaire vide.
@@ -171,6 +176,9 @@ static func progres(qui: String, quantite: int) -> Dictionary:
 	var c := compagnon(qui)
 	r["niveau_avant"] = c["niveau"]
 	r["xp_avant"] = c["xp"]
+	if _est_invite(qui):                    # Un invité garde son niveau d'histoire et ne gagne pas d'XP.
+		r.merge({"niveau": c["niveau"], "xp": c["xp"], "invite": true})
+		return r
 	var apres := _monter(c["niveau"], c["xp"], quantite)
 	c["niveau"] = apres[0]
 	c["xp"] = apres[1]

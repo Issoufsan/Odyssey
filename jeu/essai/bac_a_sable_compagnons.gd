@@ -21,6 +21,8 @@ const CASE_JIN := Vector2i(2, 13)                                      # Place d
 const APPARENCE_LYSA := "res://assets/graphismes/lpc/personnages/pnj/lysa/standard"   # Planches de Lysa C.
 const APPARENCE_SEPT := "res://assets/graphismes/lpc/personnages/pnj/sept/standard"   # Planches de Sept.
 const APPARENCE_JIN := "res://assets/graphismes/lpc/personnages/pnj/jin/standard"     # Planches de Jin.
+const NIVEAU_JIN_INVITE := 3                                           # Niveau donné à Jin comme invité dans ce bac à sable.
+const DRAPEAU_JIN_PERMANENT := "jin_permanent"                         # Drapeau sauvé quand Jin est devenu permanent.
 
 # Commandes et touches de ce bac à sable (affichées par aide_essai.gd sous les cœurs).
 const AIDE_ESSAI := "E : parler (Suis-moi, Attends-moi à…, Rentre) ou combattre · R : tout remettre"
@@ -59,6 +61,8 @@ func _ready() -> void:
 	jin = _poser_compagnon("Jin", APPARENCE_JIN, CASE_JIN) if not _est_ailleurs_ou_voyage("Jin") else null       # Pose Jin (sauf parti ailleurs / en voyage).
 	if jin and not Equipe.etats.has("Jin"):                            # Lysa et Sept suivent ; Jin attend, sauf si on l'a déjà appelé.
 		jin.attendre()
+	if not Dialogues.drapeaux.get(DRAPEAU_JIN_PERMANENT, false) and not Equipe.est_invite("Jin"):   # Jin est invité niv 3 sauf s'il est déjà permanent.
+		Equipe.inviter("Jin", NIVEAU_JIN_INVITE)
 	BAC_A_SABLE.ajouter_retour_village(self, VillageEssai.RETOUR_COMPAGNONS, Vector2i.LEFT, Rect2i(0, 10, 1, 3))
 	cadre_compagnon = CadreCompagnon.new([lysa, sept, jin], lysa)      # Petit cadre parchemin d'état en haut à droite.
 	cadre_compagnon.name = "CadreCompagnon"
@@ -95,7 +99,7 @@ func _poser_decors_et_cadeaux() -> void:
 	ObjetAuSol.poser_objet(self, "potion_soin", Vector2i(17, 13), "comp_potion")   # Aimé (♥).
 	var panneau := Decor.poser(self, "panneau", Vector2i(5, 13), 1)    # Panneau explicatif.
 	panneau.name = "PanneauCompagnons"
-	panneau.texte_perso = "COMPAGNONS (essai) : Lysa et Sept te suivent (2 suiveurs max), Jin attend. Arrête-toi : ils viennent près de toi (seule Lysa s'assoit).\nAppuie sur E devant un compagnon : Parler, Attends ici / Suis-moi, Attends-moi à… (lieu découvert), Rentre (+ Donner un objet pour Lysa).\nParle aux monstres pour te battre avec eux.\n² puis essai 1 : éloigne Lysa · essai 2 : cadeaux dans le sac · essai 3 : blesser/soigner · R : tout remettre."   # Texte mis à jour avec les ordres de rendez-vous.
+	panneau.texte_perso = "COMPAGNONS (essai) : Lysa et Sept te suivent (2 suiveurs max), Jin attend (invité niv 3). Arrête-toi : ils viennent près de toi (seule Lysa s'assoit).\nAppuie sur E devant un compagnon : Parler, Attends ici / Suis-moi, Attends-moi à… (lieu découvert), Rentre (+ Donner un objet pour Lysa).\nParle aux monstres pour te battre avec eux.\n² puis essai 1 : éloigne Lysa · essai 2 : cadeaux dans le sac · essai 3 : blesser/soigner · essai 4 : Jin permanent / invité · R : tout remettre."   # Texte mis à jour avec les ordres de rendez-vous.
 
 
 # Pose un mannequin de combat : on lui parle, il présente l'ennemi puis propose de se battre avec Lysa.
@@ -160,8 +164,10 @@ func essai(n: int) -> String:
 			return "Cadeaux ajoutés au sac (pomme, couteau, fromage, trèfle)."
 		3:                                                             # 3 : fait varier les PV de Lysa pour tester sa barre de vie.
 			return _basculer_pv_lysa()                                 # Vert -> jaune -> rouge -> pleine forme (cachée).
+		4:                                                             # 4 : bascule Jin entre invité (niv 3) et permanent.
+			return _basculer_jin_permanent()
 		_:                                                             # Tout autre numéro :
-			return "Essai %d inconnu ici (1 à 3)." % n                 # Indique les essais disponibles.
+			return "Essai %d inconnu ici (1 à 4)." % n                 # Indique les essais disponibles.
 
 
 # Touche propre au bac à sable : R = réinitialiser (les chiffres passent par « essai <n> » dans le terminal).
@@ -206,8 +212,9 @@ func _reinitialiser_essai(monde: Monde) -> void:
 		for cle in Dialogues.vus.keys():
 			if cle.begins_with(nom + "|"):
 				Dialogues.vus.erase(cle)
-	for d in ["lysa_route", "lysa_garde", "lysa_arc", "sept_route", "jin_route"]:
+	for d in ["lysa_route", "lysa_garde", "lysa_arc", "sept_route", "jin_route", DRAPEAU_JIN_PERMANENT]:
 		Dialogues.drapeaux.erase(d)
+	Equipe.inviter("Jin", NIVEAU_JIN_INVITE)                           # Remet Jin invité au niveau 3 comme au départ.
 	for entree in [["Lysa", APPARENCE_LYSA, CASE_LYSA, true], ["Sept", APPARENCE_SEPT, CASE_SEPT, true], ["Jin", APPARENCE_JIN, CASE_JIN, false]]:
 		var nom: String = entree[0]                                    # Nom du compagnon.
 		var dossier: String = entree[1]                                # Dossier d'apparence.
@@ -250,6 +257,17 @@ func _basculer_pv_lysa() -> String:
 	else:                                                              # Sous 25 % :
 		lysa.soigner(lysa.pv_max)                                      #   revient à 100 % (barre cachée).
 	return "Lysa : %d / %d PV." % [lysa.pv, lysa.pv_max]               # Renvoie les PV actuels pour le terminal.
+
+
+# Bascule Jin entre invité (niveau 3 sans XP) et permanent (garde son niveau, gagne de l'XP).
+func _basculer_jin_permanent() -> String:
+	if Equipe.est_invite("Jin"):                                       # Jin est invité : il devient permanent.
+		Dialogues.drapeaux[DRAPEAU_JIN_PERMANENT] = true               # Retenu dans la sauvegarde.
+		Equipe.devenir_permanent("Jin")                                # Garde son niveau et gagne de l'XP dès maintenant.
+		return "Jin devient permanent (niveau %d, gagne maintenant de l'XP)." % Progression.compagnon("Jin")["niveau"]
+	Dialogues.drapeaux.erase(DRAPEAU_JIN_PERMANENT)                    # Oublie le drapeau permanent.
+	Equipe.inviter("Jin", NIVEAU_JIN_INVITE)                           # Jin redevient invité au niveau de l'histoire.
+	return "Jin redevient invité (niveau %d, sans XP)." % NIVEAU_JIN_INVITE
 
 
 # Petit message flottant au-dessus du héros.

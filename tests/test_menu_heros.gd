@@ -282,7 +282,7 @@ func test_absents_etats_et_present() -> void:
 	monde.queue_free()
 
 
-# Les absents prennent les places libres (grisés, hors curseur), s'affichent sur case vide, et rien ne sort de l'écran.
+# L'onglet Héros ne montre aucun absent (ni carte ni liste) : les places libres restent libres, et rien ne sort de l'écran.
 func test_absents_colonne_et_fiche() -> void:
 	var etats_avant: Dictionary = Equipe.etats.duplicate(true)
 	var taille_avant: String = Reglages.taille_texte
@@ -298,44 +298,29 @@ func test_absents_colonne_et_fiche() -> void:
 		if noeud:
 			monde.zone.remove_child(noeud)
 			noeud.queue_free()
-	Equipe.etats = {}                                            # Sans aucun absent : « Place libre » comme avant.
-	var f0: FenetreInventaire = GrandMenu.ouvrir_onglet(monde, GrandMenu.HEROS)
-	await _images()
-	var libres := f0.colonne_equipe.get_children().filter(func(n): return n is FenetreInventaire.CarteMembre and n.place_libre)
-	egal(libres.size(), 2, "Sans absent, il doit rester 2 « Place libre »")
-	verifier(not f0.bulle_absents.visible, "Sans absent, la fiche des absents ne doit pas s'afficher")
-	f0.fermer()
-	await _images()
-	Equipe.etats = {                                             # Lysa à Valcreux, Sept à la maison.
+	Equipe.etats = {                                             # Lysa à Valcreux, Sept à la maison : absents.
 		"Lysa": {"attend": true, "lieu": "valcreux"},
 		"Sept": {"attend": true, "lieu": "maison"},
 	}
 	var f: FenetreInventaire = GrandMenu.ouvrir_onglet(monde, GrandMenu.HEROS)
 	await _images()
-	egal(f.cartes_equipe.size(), 1, "Les absents ne doivent pas être dans cartes_equipe")
-	egal(f._cartes_absents.size(), 2, "Lysa et Sept doivent avoir une carte d'absent")
-	var c_lysa: FenetreInventaire.CarteMembre = f._cartes_absents[0]
-	var c_sept: FenetreInventaire.CarteMembre = f._cartes_absents[1]
-	egal(c_lysa.qui, "Lysa", "Lysa doit être en premier (ordre de FICHES)")
-	verifier(c_lysa.portrait.modulate.a < 1.0, "Le portrait de l'absent doit être grisé et pâle")
-	egal(c_lysa.textes[0].get_theme_color("font_color"), FenetreInventaire.PALE, "Le nom de l'absent doit être pâle")
-	egal(c_lysa.textes[1].text, "Attend à Valcreux", "Texte de Lysa à Valcreux faux")
-	egal(c_lysa.textes[1].get_theme_color("font_color"), FenetreInventaire.OR, "Le lieu d'attente doit être en OR")
-	egal(c_sept.textes[1].text, "À la maison", "Texte de Sept à la maison faux")
-	egal(c_sept.textes[1].get_theme_color("font_color"), FenetreInventaire.PALE, "« À la maison » doit être en PALE")
-	f.curseur = [Q, 0]                                           # Le curseur ne va pas sur les cartes absentes.
+	egal(f.cartes_equipe.size(), 1, "Seul le héros présent doit avoir une carte")
+	var libres := f.colonne_equipe.get_children().filter(func(n): return n is FenetreInventaire.CarteMembre and n.place_libre)
+	egal(libres.size(), 2, "Les absents ne doivent pas remplacer les « Place libre » dans l'onglet Héros")
+	var noms_cartes := f.colonne_equipe.get_children().filter(func(n): return n is FenetreInventaire.CarteMembre).map(func(c): return c.qui)
+	verifier("Lysa" not in noms_cartes and "Sept" not in noms_cartes, "Aucun absent ne doit avoir de carte dans l'onglet Héros")
+	egal(f.get("bulle_absents"), null, "La liste des absents ne doit pas exister dans l'onglet Héros")
+	f.curseur = [Q, 0]                                           # Le curseur reste sur le héros.
 	f.deplacer_curseur(Vector2i.DOWN)
-	egal(f.curseur, [Q, 0], "Le curseur est allé sur un compagnon absent")
-	egal(f.personne, "", "La personne affichée a changé")
+	egal(f.curseur, [Q, 0], "Le curseur ne doit pas descendre sur les places libres")
+	egal(f.personne, "", "La personne affichée ne doit pas changer")
 	f.curseur = [B, 0]                                           # Case avec pomme : fiche de l'objet.
 	f._maj()
-	verifier(f.bulle_contenu.visible and not f.bulle_absents.visible, "La case avec objet doit montrer la fiche de l'objet")
+	verifier(f.bulle_contenu.visible, "La case avec objet doit montrer la fiche de l'objet")
 	egal(f.bulle_nom.text, CatalogueObjets.nom("pomme"), "La fiche ne montre pas la pomme")
-	f.curseur = [B, 1]                                           # Case vide : fiche des absents.
+	f.curseur = [B, 1]                                           # Case vide : aucune fiche ni liste d'absents.
 	f._maj()
-	verifier(f.bulle_absents.visible and not f.bulle_contenu.visible, "La case vide doit montrer les compagnons absents")
-	var lignes := f.bulle_absents.get_children().map(func(l): return l.text)
-	egal(lignes, ["Compagnons absents", "• Lysa : Attend à Valcreux", "• Sept : À la maison"], "Texte de la fiche des absents faux")
+	verifier(not f.bulle_contenu.visible, "La case vide ne doit rien montrer dans l'onglet Héros")
 	var ecran := f.get_viewport().get_visible_rect()
 	verifier(ecran.encloses(f.cadre.get_global_rect()), "Le menu sort de l'écran (taille normale)")
 	egal(f.cadre.scale, Vector2.ONE, "Le menu ne doit pas rapetisser")
@@ -349,7 +334,7 @@ func test_absents_colonne_et_fiche() -> void:
 	_finir(f)
 
 
-# Équipe complète + un absent : pas de 4e carte, mais il apparaît dans la fiche de droite.
+# Équipe complète + un absent : 3 cartes des présents seulement, aucun absent dans l'onglet Héros.
 func test_equipe_complete_avec_absent() -> void:
 	var etats_avant: Dictionary = Equipe.etats.duplicate(true)
 	_avant = Sac.vers_donnees()
@@ -366,10 +351,12 @@ func test_equipe_complete_avec_absent() -> void:
 	var f: FenetreInventaire = GrandMenu.ouvrir_onglet(monde, GrandMenu.HEROS)
 	await _images()
 	var cartes := f.colonne_equipe.get_children().filter(func(n): return n is FenetreInventaire.CarteMembre)
-	egal(cartes.size(), 3, "Équipe complète : il ne doit pas y avoir de 4e carte")
-	egal(f._cartes_absents.size(), 0, "Pas de carte d'absent quand l'équipe est pleine")
-	verifier(f.bulle_absents.visible, "L'absent doit apparaître dans la fiche de droite sur case vide")
-	var lignes := f.bulle_absents.get_children().map(func(l): return l.text)
-	egal(lignes, ["Compagnons absents", "• Jin : Attend à la Lisière"], "Jin absent doit être listé dans la fiche")
+	egal(cartes.size(), 3, "Équipe complète : 3 cartes")
+	var noms_cartes := cartes.map(func(c): return c.qui)
+	verifier("Jin" not in noms_cartes, "Jin absent ne doit pas apparaître dans l'onglet Héros")
+	egal(f.get("bulle_absents"), null, "La liste des absents ne doit pas exister dans l'onglet Héros")
+	f.curseur = [B, 0]
+	f._maj()
+	verifier(not f.bulle_contenu.visible, "La case vide ne doit montrer aucune liste d'absents")
 	Equipe.etats = etats_avant
 	_finir(f)

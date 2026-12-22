@@ -2,11 +2,12 @@
 
 **Une page au plus.** Garder 3 notes datées au plus ; les plus vieilles vont en haut de `archives/REPRISE_ancienne.md` (tout l'historique y est, à chercher avec grep).
 
-- **22/12, 20 h 40 (8e /demarrer, mode NORMAL)** : Gemini semaine 91 % (remise 29/12 13 h 53). Drive inchangé (18/12), aucun rapport, aucune erreur, feuille de route sans nouvelle demande.
-  - **Étape 4 (compagnons, v0.2)** : « Attends-moi à… » / « Rentre » (stable 0.1.42) et absents dans l'onglet Héros (stable 0.2.0, maj 139) FAITS. **Attend Issouf** : son essai (F8).
-  - ✅ **Points des compagnons** (maquette A, onglet Système) : 3 par niveau, automatiques selon le style ou à la main, « Tout réinitialiser » en 2 appuis (Gemini ; relu et comparé à la maquette ; photos `captures/points_compagnons_1.png` et `_2.png`). Le dessin d'une personne = `Equipe.apparence_de` partout. **Attend Issouf** : son essai (F8, puis C).
-  - ENSUITE : les **invités** (fin de l'étape 4) : chercher ses anciens choix (DECISIONS du 16/12 et du 17/12), questions s'il en manque. Puis publier le site Odyssey.
-  - Le jeu est en 0.2.0 et suit seul la version d'OBJECTIF_V1. v0.1 gardée à part : `../Odyssey_Versions/v0.1`, étiquette git v0.1.
+- **22/12, 22 h 30 (8e /demarrer, mode NORMAL)** : Gemini semaine 90 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur.
+  - ✅ **Étape « Compagnons : les laisser et les retrouver » FINIE** : points (maquette A, onglet Système), invités (`Equipe.invites`, `inviter`, `devenir_permanent` ; Jin niveau 3 au bac à sable ; bord turquoise ; soins seulement), absents seulement dans Système. 669 tests avant la dernière retouche. **Attend Issouf** : son essai (F8) ; son avis sur la scène de Sept, les menus, le zoom, Valcreux.
+  - `sh outils/verifier.sh` fait maintenant les tests (6 groupes) et les photos en même temps : 1 min 40. La référence des photos (`captures/.reference`) date du 16/12 : à refaire après un vrai contrôle, sinon presque tout paraît changé.
+  - À dire à Issouf : l'élément d'une personne n'est pas montré dans l'onglet Héros (il l'a cité le 22/12) : maquette si oui.
+  - ENSUITE : étape 3 (Linux : Issouf l'essaie), puis étape 4 = « Combat stratégique, la suite » (une idée à la fois, bac à sable). Rappel le 23/12 : remise à zéro gratuite de Claude avant le 24/12 (clau.de/reset).
+  - v0.1 gardée à part : `../Odyssey_Versions/v0.1`, étiquette git v0.1.
 
 - **22/12 soir (6e /demarrer, mode NORMAL)** : Gemini semaine 92 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur.
   - Étape « Zoom réglable » (ancienne 7) : était déjà faite → rangée dans les terminées ; les suivantes avancent d'une place.
