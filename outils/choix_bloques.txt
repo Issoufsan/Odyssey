@@ -1,0 +1,32 @@
+ANCIENS CHOIX : site refusé.
+page « interieur_forge_ulric » : ancien choix pas relu (19/12) : 19/12 — surnoms de la carte (Issouf, chat)** : le surnom dit CE QU'EST le lieu (il sert à distinguer les carré
+page « interieur_forge_ulric » : ancien choix pas relu (19/12) : 19/12 — monde ouvert : plusieurs accès (Issouf, chat)** : un lieu n'a pas qu'un seul accès. Les Terres Basses 
+page « interieur_forge_ulric » : ancien choix pas relu (19/12) : 19/12 — régions = territoires avec frontières (Issouf, chat)** : les onglets actuels (forêt, marais…) sont des
+page « interieur_forge_ulric » : ancien choix pas relu (19/12) : 19/12 — carte du ch1 (Issouf, chat)** : La Brèche Rouge n'est pas seulement un lieu : les lieux auront leurs c
+page « interieur_forge_ulric » : ancien choix pas relu (18/12) : 18/12 23 h — pourquoi le héros va à Pierrelune (Issouf, chat)** : à Hautegarde, il est un NOUVEAU héros sans a
+page « ecran_contrats_guilde » : ancien choix pas relu (19/12) : 19/12 — carte de l'histoire (Issouf)** : modification de la carte SEULEMENT en plein écran (la page normale = 
+page « ecran_contrats_guilde » : ancien choix pas relu (19/12) : 19/12 — modes de la carte (Issouf, chat)** : dans le menu ☰, changer le mode de carte : « jeu » (parchemin) ou
+page « ecran_contrats_guilde » : ancien choix pas relu (19/12) : 19/12 — carte en plein écran (Issouf, chat)** : carte en PLEIN ÉCRAN, bouton ☰ en haut à gauche → menu (quitte
+page « ecran_carte_breches » : ancien choix pas relu (19/12) : 19/12 — carte de l'histoire (Issouf)** : modification de la carte SEULEMENT en plein écran (la page normale = 
+page « ecran_carte_breches » : ancien choix pas relu (19/12) : 19/12 — modes de la carte (Issouf, chat)** : dans le menu ☰, changer le mode de carte : « jeu » (parchemin) ou
+page « ecran_carte_breches » : ancien choix pas relu (19/12) : 19/12 — carte en plein écran (Issouf, chat)** : carte en PLEIN ÉCRAN, bouton ☰ en haut à gauche → menu (quitte
+page « hautegarde_guilde » : ancien choix pas relu (19/12) : 19/12 — surnoms de la carte (Issouf, chat)** : le surnom dit CE QU'EST le lieu (il sert à distinguer les carré
+page « hautegarde_guilde » : ancien choix pas relu (19/12) : 19/12 — monde ouvert : plusieurs accès (Issouf, chat)** : un lieu n'a pas qu'un seul accès. Les Terres Basses 
+page « hautegarde_guilde » : ancien choix pas relu (19/12) : 19/12 — régions = territoires avec frontières (Issouf, chat)** : les onglets actuels (forêt, marais…) sont des
+page « hautegarde_guilde » : ancien choix pas relu (19/12) : 19/12 — carte du ch1 (Issouf, chat)** : La Brèche Rouge n'est pas seulement un lieu : les lieux auront leurs c
+page « hautegarde_guilde » : ancien choix pas relu (18/12) : 18/12 23 h — pourquoi le héros va à Pierrelune (Issouf, chat)** : à Hautegarde, il est un NOUVEAU héros sans a
+page « hautegarde_plans » : ancien choix pas relu (19/12) : 19/12 — surnoms de la carte (Issouf, chat)** : le surnom dit CE QU'EST le lieu (il sert à distinguer les carré
+page « hautegarde_plans » : ancien choix pas relu (19/12) : 19/12 — monde ouvert : plusieurs accès (Issouf, chat)** : un lieu n'a pas qu'un seul accès. Les Terres Basses 
+page « hautegarde_plans » : ancien choix pas relu (19/12) : 19/12 — régions = territoires avec frontières (Issouf, chat)** : les onglets actuels (forêt, marais…) sont des
+page « hautegarde_plans » : ancien choix pas relu (19/12) : 19/12 — carte du ch1 (Issouf, chat)** : La Brèche Rouge n'est pas seulement un lieu : les lieux auront leurs c
+page « hautegarde_plans » : ancien choix pas relu (18/12) : 18/12 23 h — pourquoi le héros va à Pierrelune (Issouf, chat)** : à Hautegarde, il est un NOUVEAU héros sans a
+page « persos_mechants » : ancien choix pas relu (19/12) : 19/12 — surnoms de la carte (Issouf, chat)** : le surnom dit CE QU'EST le lieu (il sert à distinguer les carré
+page « persos_mechants » : ancien choix pas relu (19/12) : 19/12 — monde ouvert : plusieurs accès (Issouf, chat)** : un lieu n'a pas qu'un seul accès. Les Terres Basses 
+page « pierrelune_plan » : ancien choix pas relu (19/12) : 19/12 — surnoms de la carte (Issouf, chat)** : le surnom dit CE QU'EST le lieu (il sert à distinguer les carré
+page « pierrelune_plan » : ancien choix pas relu (19/12) : 19/12 — monde ouvert : plusieurs accès (Issouf, chat)** : un lieu n'a pas qu'un seul accès. Les Terres Basses 
+page « pierrelune_plan » : ancien choix pas relu (19/12) : 19/12 — régions = territoires avec frontières (Issouf, chat)** : les onglets actuels (forêt, marais…) sont des
+page « pierrelune_plan » : ancien choix pas relu (18/12) : 18/12 23 h — pourquoi le héros va à Pierrelune (Issouf, chat)** : à Hautegarde, il est un NOUVEAU héros sans a
+page « terres_basses » : ancien choix pas relu (19/12) : 19/12 — monde ouvert : plusieurs accès (Issouf, chat)** : un lieu n'a pas qu'un seul accès. Les Terres Basses 
+page « qui_fait_modes » : ancien choix pas relu (18/12) : 18/12 (chat)** : **règles strictes par mode** : en 🔋 Éco, Claude ne code rien lui-même ; il crée l'étape, écri
+page « qui_fait_modes » : ancien choix pas relu (16/12) : Route** : « Qui fait quoi » (6) et « Terminal » (7) passent avant le mini-jeu (8) et Valcreux (9) ; mini-jeu, 
+page « qui_fait_modes » : ancien choix pas relu (16/12) : 16/12 (11 h 09) — Issouf (site Odyssey)** : « La route du jeu » validée ; nouvel ordre : combat stratégique (4

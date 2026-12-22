@@ -1,0 +1,9 @@
+BUT : débloquer la fabrication du site Choix. `outils/fabriquer_choix.py` refuse le site tant que chaque page de maquettes n'a pas « relu » les anciens choix qui la concernent. La liste COMPLÈTE des refus est dans outils/choix_bloques.txt (une ligne par ancien choix pas relu, avec le nom de la page).
+COMMENT : pour chaque ligne, dans outils/odyssey_donnees/rappels_choix.json, à l'entrée de cette page :
+- si l'ancien choix CONCERNE vraiment la page (il change ce qu'elle doit montrer) : ajoute-le dans "gardes" : {"dit": "jj/mm : le choix en une phrase simple", "preuve": "<un morceau EXACT du texte de ce choix, 4 à 8 mots>"} ; et écris dans ton compte rendu si la maquette de la page le respecte ou non ;
+- sinon (il parle d'autre chose, le mot cherché tombe par hasard) : ajoute un morceau EXACT de son texte (4 à 8 mots) dans la liste "sans_rapport" de la page (crée-la si besoin).
+- si "mots" d'une page est trop large (ex. un mot très courant), tu peux le rendre plus précis.
+Le contrôle compare en minuscules sans accents : le morceau doit se trouver tel quel dans le texte du choix (docs/DECISIONS.md ou la liste CHOIX_PASSES de outils/fabriquer_choix.py).
+FICHIERS : outils/odyssey_donnees/rappels_choix.json SEULEMENT (JSON valide, garde l'indentation).
+INTERDIT : ne lance pas python (c'est Claude qui relancera le contrôle) ; ne touche pas à git ni aux autres fichiers ; ne supprime aucune entrée existante.
+FINI QUAND : chaque ligne de choix_bloques.txt est traitée ; compte rendu court : nombre de « gardes » et de « sans rapport » par page, et les anciens choix qu'une maquette ne respecte PAS.
