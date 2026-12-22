@@ -21,7 +21,7 @@
    - `jeu/cartes/valcreux/interieurs/echoppe.gd` (`meubler()`) et/ou `jeu/cartes/valcreux/valcreux.gd` (`_ready()` / placement des PNJ) : brancher l'ouverture de `Boutique` sur Tessa (ou l'étal du marché) et les quêtes/dialogues associés.
 2. ✅ (22/12 : déjà branchés, `test_emotes_valcreux.gd` ajouté) **Mettre les émotes et marqueurs de quête dans le vrai jeu** :
    - `jeu/cartes/valcreux/valcreux.gd`, `jeu/cartes/valcreux/champs.gd`, `jeu/cartes/valcreux/lisiere.gd` : vérifier le placement des émotes de caractère, des réactions et des marqueurs de quête (`!`, `?`).
-3. **Mettre l'autel de sauvegarde dans le vrai jeu** :
+3. ✅ (22/12 : déjà fait, `Autel.poser_autel` dans chapelle.gd) **Mettre l'autel de sauvegarde dans le vrai jeu** :
    - `jeu/cartes/valcreux/interieurs/chapelle.gd` (`meubler()`) ou `jeu/cartes/valcreux/valcreux.gd` : remplacer/compléter le décor par un vrai `Autel` interactif (`[E] Prier`).
 4. **Fondre les essais actifs dans le bac à sable principal unique (`F2`)** :
    - `jeu/essai/village_essai.gd` et `jeu/essai/bac_a_sable.gd` : regrouper en une seule carte (`F2`) le village d'essai et les essais actifs (arène/combat de `bac_a_sable_combat.gd`, énigme/caisses de `bac_a_sable_pousser.gd`, compagnons de `bac_a_sable_compagnons.gd`), et supprimer `SORTIES` vers les anciens bacs séparés.
