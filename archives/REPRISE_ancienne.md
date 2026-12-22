@@ -1,5 +1,11 @@
 # Anciennes notes de la reprise (la plus récente en haut)
 
+- **19/12 13:02 (Éco, exception d'Issouf : Claude finit la carte)** : **étape 21 « Carte de l'histoire naturelle » FINIE.** 4 régions, 77 lieux (20 = propositions de Claude pour après le ch. 1, qu'Issouf modifiera), missions de `histoire.json` citées dans chaque lieu (+ lien à la main), trajet de l'histoire (menu ☰), dessins au choix, taille, danger, ambiance, à faire, copie, routes depuis la fiche, points de route à glisser, décors et idées à poser. Contrôles : `node outils/tester_carte.js`, `test_appliquer_carte.py` (64), `essai_appliquer_carte.py`. `g_carte_surnoms2.txt` et `g_carte_tout_modifiable.txt` : faits par Claude, NE PAS relancer.
+  - **Ajouté ensuite (2 remarques d'Issouf)** : rivières jamais déplacées en entier (ronds pleins = points, ronds pâles = ajouter, ＋ = allonger, losange = largeur) ; carte de travail rangée au zoom (`rangerCases`, `estRange` dans `suivi_carte.js`). À publier par Haiku.
+  - **PAS ENREGISTRÉ exprès : le travail Valcreux inachevé** (`valcreux.gd`, `test_valcreux.gd`, `provisoire_foret.tscn` : sortie ouest vers la forêt, fleurs ; tests 11/11) ; la version stable attend donc.
+  - **ENSUITE : étape 1 « Agrandir Valcreux »** (reste le pont #36, regarder la carte entière), par Gemini : quota 5 h de retour à 15 h 22, semaine ≈ 8 % jusqu'au lundi 21/12 15 h 59 → petites tâches en Hydrogen, jamais `gemini-4-carbon-high`.
+  - Issouf peut tester : site Odyssey > Histoire > Carte.
+
 - **19/12 10:25 (Éco, /demarrer)** : les 2 tâches Gemini de la nuit (`lieux_tous` 02:16, `couleurs` 03:20) s'étaient arrêtées SANS compte rendu (`GEMINI_ARRETE`) et Claude attendait pour rien : TOUJOURS lire le log et `git diff`. `lieux_tous` a bien avancé (carte.json : 55 lieux contre 17), non vérifié dans Chrome. `g_carte_couleurs.txt` RELANCÉE à 10:22 (log `outils/g_carte_couleurs.log`, fin = ligne « FIN »). Bases des 3 sites : rien de non lu ; Drive inchangé (18/12 10:25). Gemini 33 % (remise 21/12 15 h 59). Reste : tester la carte dans Chrome (`node outils/tester_carte.js`), `fabriquer_suivi.py`, republier Odyssey (Haiku), commit, stable ; choisir le nom de la région de départ.
 
 

@@ -1,0 +1,19 @@
+BUT : faire une page de maquettes A, B, C sur le site des choix pour que Valcreux ne paraisse plus VIDE. Remarque d'Issouf (22/12) : « la carte est grande mais on la sent vide ; le coin des commerçants (le meilleur du village) est mal organisé ; il n'y a pas des planches de boutique plus petites ? ». Sa piste : « la sensation de vide vient sûrement de la distance et de la taille entre les maisons et les routes ; on a élargi un village petit à la base sur un plan plus grand ; concentrer le village et construire d'autres décors autour est toujours une option ».
+
+Les 3 propositions (plans vus du dessus, avec les vraies images du jeu si possible) :
+- A : village RESSERRÉ au centre (maisons plus proches, rues moins larges mais toujours praticables) ; autour, sur le reste des 84 × 64 cases, d'autres lieux : vergers, champs clos, bois, mare, ruines, moulin, cimetière… (la piste d'Issouf).
+- B : on garde la taille du village mais on remplit les vides : jardins, potagers, clôtures, puits, tas de bois, charrettes, cordes à linge, bancs, entre CHAQUE maison.
+- C : un vrai MARCHÉ au centre, serré : plusieurs petits étals (plus petits que l'étal actuel « etal_marchand »), une fontaine, des caisses, des tonneaux ; les commerçants regroupés autour de la place.
+Pour chaque proposition : ce qui est bien / ce qui est moins bien. Signaler tout ajout qui n'a pas été demandé.
+Petits étals : chercher dans assets/graphismes (LPC) des étals, stands, tentes ou comptoirs plus petits ; s'il n'y en a pas, chercher un pack libre (CC0, CC-BY ou OGA-BY, jamais GPL) sur OpenGameArt et le NOMMER dans la page (lien, licence), sans le télécharger dans le jeu.
+
+Décisions à respecter (anciens choix) :
+- 15/12 : plan A d'agrandissement choisi (84 × 64 cases, rues larges, sortie vers la forêt) ; 22/12 : sortie ouest faite.
+- 14/12 : villages = routes libres, marché groupé, un centre qu'on reconnaît.
+- 22/12 : on suit les routes : haies, clôtures, herbe très haute ferment les raccourcis (déjà fait).
+- Jamais de grands espaces d'herbe vide : plantes et décor partout, villages vivants.
+- Toutes les portes, les PNJ et les sorties (forêt à l'ouest, lisière, champs) restent atteignables.
+
+FICHIERS : nouveau outils/choix_valcreux_dense_2212.py (copier la forme de outils/choix_premier_lancement_1812.py : fonction pages(), id « valcreux_dense », 3 propositions avec f.proposition), branché dans outils/fabriquer_choix.py (une ligne d'import et l'ajout à la liste, comme les autres pages) ; ajouter l'entrée « valcreux_dense » dans outils/odyssey_donnees/rappels_choix.json (mots : ["village", "Valcreux", "marché"], et les anciens choix ci-dessus dans « gardes »). Images de la page dans outils/choix_site/images/valcreux_dense/. Une capture de Valcreux est dans captures/ et le plan du village dans jeu/cartes/valcreux/valcreux.gd (lecture seule).
+INTERDIT : ne lance pas python ; ne touche pas à git ; ne modifie RIEN dans jeu/ (ce ne sont que des maquettes) ; ne publie pas le site ; commente chaque ligne en français.
+FINI QUAND : le fichier choix_valcreux_dense_2212.py existe avec A, B, C, il est branché dans fabriquer_choix.py, et rappels_choix.json a l'entrée valcreux_dense. Écris « FIN » à la dernière ligne de ta réponse.
