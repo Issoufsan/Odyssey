@@ -348,20 +348,7 @@ func _placer_apercu() -> void:
 
 # Le dessin d'une personne de l'équipe, immobile, de face ("" = le héros, avec ce qu'il porte).
 func nouvelle_apparence(qui: String) -> Apparence:
-	var a := Apparence.new()
-	if qui != "":                                                # Un compagnon : ses propres habits.
-		a.charger(str(DonneesCompagnons.FICHES[qui]["dossier"]))
-	else:
-		a.avec_equipement = true                                 # Le héros montre aussi ce qu'il porte.
-		var heros := _heros()
-		if heros and heros.look:                                 # Le look du créateur...
-			a.charger_heros(heros.look)
-		elif heros and heros.dossier_apparence != "":            # ... ou ses calques.
-			a.charger(heros.dossier_apparence)
-		else:                                                    # Repli (tests sans carte) : look par défaut.
-			a.charger_heros(ApparenceHeros.par_defaut())
-	a.arreter(Vector2i.DOWN)
-	return a
+	return Equipe.apparence_de(qui, _heros())                # Utilise la fabrique commune de l'équipe.
 
 
 # Montre une autre personne de l'équipe ("" = le héros).

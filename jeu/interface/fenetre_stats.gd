@@ -24,12 +24,19 @@ const ICONES := {                  # Les icônes des 4 stats (plaques de l'inven
 const REGION_ICONE := Rect2(1, 1, 32, 32)   # Le carré de 32 px au milieu d'une icône RPG (34 x 34).
 
 var niveau_superieur := false      # Vrai : ouverte après une montée de niveau (titre « Niveau supérieur ! »).
+var personne := ""                 # Personne montrée : "" = le héros, sinon le nom du compagnon.
 var en_attente := {"force": 0, "agilite": 0, "endurance": 0, "esprit": 0}   # Les points ajoutés, pas encore validés.
 static var _attente_gardee: Dictionary = {}   # Les points en attente conservés lors d'un changement d'onglet.
 var choix := 0                     # La stat choisie (0 à 3).
+var _zone_clavier := "stats"       # Zone active au clavier : "stats", "points" ou "equipe".
+var _focus_points := 0             # Sur la ligne Points : 0 = réglage auto/manuel, 1 = bouton Tout réinitialiser.
+var _confirmation_reinit := false  # Vrai après le 1er appui sur « Tout réinitialiser ».
+var _temps_confirmation := 0.0     # Secondes restantes avant d'annuler la demande de réinitialisation.
 var _pause_avant := false          # Le jeu était-il déjà en pause avant l'ouverture ?
 
 var cadre: PanelContainer          # La fenêtre sombre.
+var _colonne_equipe: VBoxContainer # La colonne « Équipe » à gauche (null si le héros est seul).
+var _cartes_equipe: Array = []     # Les cartes de l'équipe : [{qui, carte, absent}].
 var titre: Label                   # Le titre.
 var _traits_titre: Array = []      # Les deux traits fins de part et d'autre du titre.
 var ligne_niveau: Label            # « Niveau 1 ».
@@ -37,10 +44,17 @@ var barre_xp: ProgressBar          # La longue barre d'XP.
 var texte_xp: Label                # « XP 12 / 20 ».
 var _pastille: PanelContainer      # La pastille pleine des points à répartir.
 var texte_points: Label            # « 2 points à répartir ».
+var _bloc_points: PanelContainer   # La ligne « Points : [automatiques] [à la main] » (compagnons seulement).
+var _bouton_auto: Button           # Bouton « automatiques ».
+var _bouton_manuel: Button         # Bouton « à la main ».
+var _label_style: Label            # « Style : Agilité et Esprit » (en mode automatique).
+var _bouton_reinit: Button         # Bouton « Tout réinitialiser » (demande un 2e appui).
 var lignes: Array = []             # Les 4 cartes de stats (PanelContainer).
 var _noms_stats: Array = []        # Les 4 noms de stats (Label).
 var valeurs: Array = []            # Les 4 valeurs actuelles (Label).
 var _gains: Array = []             # Les 4 textes « (+1) » en vert (Label).
+var _boutons_moins: Array = []     # Les 4 boutons « − ».
+var _boutons_plus: Array = []      # Les 4 boutons « + ».
 var _totaux: Array = []            # Les 8 lignes de totaux : {barre_gain, barre_base, valeur}.
 var _explication: RichTextLabel    # L'explication du point choisi, sur 2 lignes fixes.
 var bouton_valider: Button         # « Valider ».
@@ -100,11 +114,23 @@ func _ready() -> void:
 	add_child(fond)
 	cadre = PanelContainer.new()                                 # La fenêtre principale.
 	add_child(cadre)
-	var colonne := VBoxContainer.new()                           # Tout, de haut en bas.
+	var equipe := _liste_equipe()                                # Le héros, les compagnons présents, puis les absents.
+	var avec_equipe := equipe.size() > 1                         # Colonne « Équipe » seulement s'il y a au moins un compagnon.
+	var colonne := VBoxContainer.new()                           # La fiche Système, de haut en bas.
 	colonne.add_theme_constant_override("separation", 3)
-	cadre.add_child(colonne)
+	colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if avec_equipe:                                              # Avec compagnons : colonne Équipe à gauche, fiche à droite.
+		var principal := HBoxContainer.new()
+		principal.add_theme_constant_override("separation", 10)
+		cadre.add_child(principal)
+		_construire_colonne_equipe(principal, equipe)            # Les petites cartes de l'équipe à gauche.
+		principal.add_child(colonne)
+	else:                                                        # Héros seul : écran identique à avant.
+		cadre.add_child(colonne)
 	_construire_titre(colonne)                                   # Le titre entre deux traits fins.
 	_construire_entete_xp(colonne)                               # Niveau, longue barre d'XP, texte XP et pastille.
+	if avec_equipe:                                              # Ligne « Points : automatiques / à la main » (pour les compagnons).
+		_construire_ligne_points(colonne)
 	_construire_corps(colonne)                                   # Les 4 cartes à gauche, les 8 totaux à droite.
 	_construire_bas(colonne)                                     # Explication, boutons et aides clavier.
 	if GrandMenu.changement and not _attente_gardee.is_empty():   # Retour sur Système depuis un autre onglet :
@@ -177,7 +203,7 @@ func _construire_corps(parent: VBoxContainer) -> void:
 	droite.size_flags_stretch_ratio = 1.0
 	corps.add_child(droite)
 	var liste_totaux := VBoxContainer.new()                      # Les 8 totaux, un par ligne.
-	liste_totaux.add_theme_constant_override("separation", 1)
+	liste_totaux.add_theme_constant_override("separation", 0)
 	liste_totaux.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	droite.add_child(liste_totaux)
 	for nom in ["Vie", "PM", "Coups", "Sorts", "Défense", "Éléments", "Vitesse", "Critique"]:
@@ -220,8 +246,12 @@ func _ligne_stat(i: int) -> PanelContainer:
 	g.custom_minimum_size.x = 34
 	rang.add_child(g)
 	_gains.append(g)
-	rang.add_child(_bouton_carre("−", func(): choix = i; retirer_point()))   # Retirer un point.
-	rang.add_child(_bouton_carre("+", func(): choix = i; ajouter_point()))   # Ajouter un point.
+	var b_moins := _bouton_carre("−", func(): choix = i; _zone_clavier = "stats"; retirer_point())   # Retirer un point.
+	_boutons_moins.append(b_moins)
+	rang.add_child(b_moins)
+	var b_plus := _bouton_carre("+", func(): choix = i; _zone_clavier = "stats"; ajouter_point())   # Ajouter un point.
+	_boutons_plus.append(b_plus)
+	rang.add_child(b_plus)
 	lignes.append(p)
 	return p
 
@@ -252,6 +282,104 @@ func _ligne_total(nom_total: String) -> HBoxContainer:
 	return rang
 
 
+# Construit la colonne « Équipe » à gauche (héros, compagnons présents, puis absents).
+func _construire_colonne_equipe(parent: HBoxContainer, equipe: Array) -> void:
+	_colonne_equipe = VBoxContainer.new()                          # Empile le titre et les cartes.
+	_colonne_equipe.add_theme_constant_override("separation", 3)
+	_colonne_equipe.custom_minimum_size.x = 104                  # Largeur compacte (104 px max) pour la personne à gauche et ses textes à droite.
+	parent.add_child(_colonne_equipe)
+	var entete := StyleMenu.texte("Équipe", 8, StyleMenu.OR)     # Titre de la colonne.
+	entete.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_colonne_equipe.add_child(entete)
+	for entree in equipe:                                        # Une carte par membre (4 au plus tiennent à l'écran).
+		var qui: String = entree["qui"]
+		var est_absent: bool = entree["absent"]
+		var carte := _creer_carte_equipe(qui, est_absent)        # Petite carte horizontale dédiée à cet onglet.
+		carte.mouse_filter = Control.MOUSE_FILTER_STOP           # Rend la carte cliquable à la souris.
+		carte.gui_input.connect(func(ev: InputEvent):
+			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+				_zone_clavier = "equipe"
+				_choisir_personne(qui)
+		)
+		_colonne_equipe.add_child(carte)
+
+
+# Crée une carte d'équipe horizontale : personne entière à gauche, nom et vie à droite.
+func _creer_carte_equipe(qui: String, est_absent: bool) -> PanelContainer:
+	var carte := PanelContainer.new()                            # Cadre de la carte.
+	carte.add_theme_stylebox_override("panel", FenetreInventaire.style_carte(false, false))
+	var ligne := HBoxContainer.new()                             # Portrait à gauche, textes à droite.
+	ligne.add_theme_constant_override("separation", 3)
+	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	carte.add_child(ligne)
+	var portrait := Control.new()                                # Zone du portrait à sa taille du jeu.
+	portrait.custom_minimum_size = Vector2(38, 58)               # Contient toute la personne (tête aux pieds, cheveux et sac).
+	portrait.clip_contents = true
+	portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if est_absent:                                               # Absent : dessin grisé.
+		portrait.modulate = Color(0.55, 0.55, 0.55, 0.65)
+	ligne.add_child(portrait)
+	var monde := get_tree().get_first_node_in_group("monde")   # Cherche le monde pour l'apparence du héros.
+	var heros: Node = monde.get("heros") if monde else null    # Le héros s'il existe.
+	var a := Equipe.apparence_de(qui, heros)                     # Apparence LPC de face.
+	portrait.add_child(a)
+	portrait.resized.connect(func(): a.position = Vector2(floorf(portrait.size.x / 2.0), 41))   # Pieds près du bas (58 - 17).
+	var textes := VBoxContainer.new()                            # Nom puis niveau/PV centrés en hauteur à droite.
+	textes.alignment = BoxContainer.ALIGNMENT_CENTER
+	textes.add_theme_constant_override("separation", 0)
+	textes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	textes.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	textes.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ligne.add_child(textes)
+	var label_nom := StyleMenu.texte("", 7)                      # Nom (et ★ si chef).
+	label_nom.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	label_nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	textes.add_child(label_nom)
+	var label_info := StyleMenu.texte("", 5, StyleMenu.TEXTE_PALE)   # Niveau et vie actuelle (« Nv 2 · 60 PV »).
+	label_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	label_info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	textes.add_child(label_info)
+	_cartes_equipe.append({"qui": qui, "carte": carte, "portrait": portrait, "nom": label_nom, "info": label_info, "absent": est_absent})
+	return carte
+
+
+# Construit la ligne « Points : [automatiques] [à la main] » et « Tout réinitialiser » (pour les compagnons).
+func _construire_ligne_points(parent: VBoxContainer) -> void:
+	_bloc_points = PanelContainer.new()                          # Cadre de la ligne de réglage.
+	parent.add_child(_bloc_points)
+	var boite := VBoxContainer.new()                             # Ligne des boutons + ligne du style (évite tout débordement).
+	boite.add_theme_constant_override("separation", 0)
+	_bloc_points.add_child(boite)
+	var haut := HBoxContainer.new()                              # « Points : », pastilles, et « Tout réinitialiser » à droite.
+	haut.add_theme_constant_override("separation", 5)
+	boite.add_child(haut)
+	haut.add_child(StyleMenu.texte("Points :", 7, StyleMenu.TEXTE_PALE))
+	_bouton_auto = _bouton_petit("automatiques", func(): _regler_auto(true))
+	haut.add_child(_bouton_auto)
+	_bouton_manuel = _bouton_petit("à la main", func(): _regler_auto(false))
+	haut.add_child(_bouton_manuel)
+	var espace := Control.new()                                  # Pousse « Tout réinitialiser » à droite.
+	espace.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	espace.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	haut.add_child(espace)
+	_bouton_reinit = _bouton_petit("Tout réinitialiser", _sur_clic_reinit)
+	haut.add_child(_bouton_reinit)
+	_label_style = StyleMenu.texte("", 6, StyleMenu.TEXTE_PALE)  # Rappel du style automatique (sans décaler la hauteur).
+	boite.add_child(_label_style)
+
+
+# Petit bouton de la ligne Points (taille compacte).
+func _bouton_petit(texte: String, quoi: Callable) -> Button:
+	var b := Button.new()
+	b.text = texte
+	b.focus_mode = Control.FOCUS_NONE                            # (Le clavier est géré par la fenêtre.)
+	b.add_theme_font_size_override("font_size", Reglages.police(7))
+	StyleMenu.habiller_pastille(b, false, false, 3.0)
+	b.pressed.connect(quoi)
+	return b
+
+
 # Une petite barre sans pourcentage, qui remplit tout son support.
 func _creer_barre(fond_style: StyleBox, remplissage: StyleBox) -> ProgressBar:
 	var b := ProgressBar.new()
@@ -272,7 +400,7 @@ func _construire_bas(parent: VBoxContainer) -> void:
 	_explication.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_explication.add_theme_font_size_override("normal_font_size", Reglages.police(8))
 	_explication.add_theme_font_size_override("bold_font_size", Reglages.police(8))
-	_explication.custom_minimum_size.y = roundi(Reglages.police(8) * 2.5)   # Place fixe de 2 lignes.
+	_explication.custom_minimum_size.y = roundi(Reglages.police(8) * 2.1)   # Place fixe de 2 lignes.
 	parent.add_child(_explication)
 	var boutons := HBoxContainer.new()                           # Valider et Fermer, au centre.
 	boutons.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -284,9 +412,10 @@ func _construire_bas(parent: VBoxContainer) -> void:
 	boutons.add_child(bouton_fermer)
 	var touches := HBoxContainer.new()                           # Les aides clavier en bas.
 	parent.add_child(touches)
-	pied = StyleMenu.texte("↑ ↓ : choisir · ← → : enlever, ajouter", 7, StyleMenu.TEXTE_PALE)
+	var taille_pied := 6 if _colonne_equipe else 7
+	pied = StyleMenu.texte("↑ ↓ : choisir · ← → : enlever, ajouter", taille_pied, StyleMenu.TEXTE_PALE)
 	touches.add_child(pied)
-	_pied_droite = StyleMenu.texte("E : valider · Maj+Tab : onglet suivant · Tab : fermer", 7, StyleMenu.TEXTE_PALE)   # Aide clavier à droite.
+	_pied_droite = StyleMenu.texte("E : valider · Maj+Tab : onglet suivant · Tab : fermer", taille_pied, StyleMenu.TEXTE_PALE)   # Aide clavier à droite.
 	_pied_droite.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_pied_droite.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	touches.add_child(_pied_droite)
@@ -318,77 +447,306 @@ func _bouton(texte: String, quoi: Callable) -> Button:
 
 # ------------------------------------------------------------------ REMPLIR ET AGIR
 
-# Les points pas encore placés (les points du héros moins ceux en attente).
+# Renvoie la zone active du monde (ou null hors carte).
+func _zone_actuelle() -> Node:
+	var monde := get_tree().get_first_node_in_group("monde") if is_inside_tree() else null
+	return monde.get("zone") if monde else null
+
+
+# Renvoie la liste des membres de l'équipe dans l'ordre : héros, présents, absents.
+func _liste_equipe() -> Array:
+	var zone := _zone_actuelle()
+	var liste: Array = [{"qui": "", "absent": false}]            # Le héros toujours en premier.
+	for c in Equipe.compagnons(zone):                            # Puis les compagnons présents sur la carte.
+		liste.append({"qui": c.nom_compagnon, "absent": false})
+	for info in Equipe.absents(zone):                            # Enfin les absents qui attendent ailleurs.
+		liste.append({"qui": str(info["nom"]), "absent": true})
+	return liste
+
+
+# Renvoie le nœud Compagnon présent sur la carte pour ce nom, ou null.
+func _trouver_compagnon(nom_c: String) -> Compagnon:
+	var zone := _zone_actuelle()
+	for c in Equipe.compagnons(zone):
+		if c.nom_compagnon == nom_c:
+			return c
+	return null
+
+
+# Vrai si la personne actuelle est un compagnon en répartition automatique.
+func _est_auto(nom_c := personne) -> bool:
+	if nom_c == "":
+		return false
+	return bool(Progression.compagnon(nom_c).get("auto", true))
+
+
+# Points disponibles avant soustraction des points en attente.
+func _points_disponibles() -> int:
+	if personne == "":
+		return Progression.points
+	if _est_auto():
+		return 0
+	return Progression.points_de(personne)
+
+
+# Valeur actuelle (validée) d'une stat pour la personne montrée.
+func _valeur_actuelle(stat: String) -> int:
+	if personne == "":
+		return Progression.valeur(stat)
+	return Progression.valeur_de(personne, stat)
+
+
+# Nombre de points déjà placés pour un compagnon.
+func _points_places_de(nom_c: String) -> int:
+	return maxi(0, Progression.points_gagnes_de(nom_c) - Progression.points_de(nom_c))
+
+
+# Texte du style d'un compagnon sans répétition (« Agilité et Esprit »).
+func _texte_style(nom_c: String) -> String:
+	var style: Array = DonneesCompagnons.FICHES.get(nom_c, {}).get("style", [])
+	var noms: Array[String] = []
+	for s in style:
+		var libelle := str(Progression.NOMS.get(s, s))
+		if not libelle in noms:                                  # Évite les répétitions.
+			noms.append(libelle)
+	if noms.is_empty():
+		return ""
+	if noms.size() == 1:
+		return noms[0]
+	return ", ".join(noms.slice(0, noms.size() - 1)) + " et " + noms[noms.size() - 1]
+
+
+# Actualise les PV max d'un compagnon présent sur la carte (ou borne les PV d'un absent).
+func _actualiser_compagnon(nom_c: String) -> void:
+	if nom_c == "":
+		return
+	var c := _trouver_compagnon(nom_c)
+	if c != null:
+		c.actualiser_pv_max()
+	elif Equipe.etats.has(nom_c):
+		var pv_max := maxi(1, DonneesCompagnons.pv_max_de(nom_c))
+		Equipe.etats[nom_c]["pv"] = clampi(int(Equipe.etats[nom_c].get("pv", pv_max)), 0, pv_max)
+
+
+# Change la personne affichée et oublie les points en attente non validés.
+func _choisir_personne(nouvelle: String) -> void:
+	if nouvelle == personne:
+		remplir()
+		return
+	for s in en_attente:                                         # Oublie les points en attente.
+		en_attente[s] = 0
+	_confirmation_reinit = false                                 # Annule toute confirmation en cours.
+	_temps_confirmation = 0.0
+	_focus_points = 0
+	personne = nouvelle
+	if personne == "" and _zone_clavier == "points":             # Le héros n'a pas de ligne Points.
+		_zone_clavier = "stats"
+	remplir()
+
+
+# Déplace le curseur dans la colonne Équipe.
+func _deplacer_equipe(sens: int) -> void:
+	if _cartes_equipe.size() <= 1:
+		return
+	var idx := 0
+	for i in _cartes_equipe.size():
+		if _cartes_equipe[i]["qui"] == personne:
+			idx = i
+			break
+	var suivant := (idx + sens + _cartes_equipe.size()) % _cartes_equipe.size()
+	_choisir_personne(str(_cartes_equipe[suivant]["qui"]))
+	Sons.jouer_effet("menu_deplacer")
+
+
+# Active ou désactive le mode automatique du compagnon affiché.
+func _regler_auto(oui: bool) -> void:
+	if personne == "" or _est_auto() == oui:
+		return
+	for s in en_attente:                                         # Oublie d'éventuels points en attente.
+		en_attente[s] = 0
+	_confirmation_reinit = false
+	_temps_confirmation = 0.0
+	Progression.regler_auto(personne, oui)
+	_actualiser_compagnon(personne)
+	Sons.jouer_effet("menu_deplacer")
+	remplir()
+
+
+# Gère le bouton « Tout réinitialiser » (1er appui = demande confirmation, 2e appui = réinitialise).
+func _sur_clic_reinit() -> void:
+	if personne == "" or _points_places_de(personne) <= 0:
+		return
+	if not _confirmation_reinit:                                 # 1er appui : passe en mode confirmation (3 secondes).
+		_confirmation_reinit = true
+		_temps_confirmation = 3.0
+		Sons.jouer_effet("menu_deplacer")
+		remplir()
+		return
+	_confirmation_reinit = false                                 # 2e appui : réinitialise vraiment les points.
+	_temps_confirmation = 0.0
+	for s in en_attente:
+		en_attente[s] = 0
+	Progression.reinitialiser_points(personne)
+	_actualiser_compagnon(personne)
+	Sons.jouer_effet("menu_valider")
+	remplir()
+
+
+# Les points pas encore placés (les points disponibles moins ceux en attente).
 func points_restants() -> int:
 	var total := 0
 	for s in en_attente:
 		total += int(en_attente[s])
-	return Progression.points - total
+	return maxi(0, _points_disponibles() - total)
 
 
 # La valeur d'une stat avec ses points en attente.
 func valeur_prevue(stat: String) -> int:
-	return Progression.valeur(stat) + int(en_attente[stat])
+	return _valeur_actuelle(stat) + int(en_attente[stat])
 
 
 # Met à jour la fenêtre : couleurs du palier, XP, pastille, 4 stats, 8 totaux, explication, boutons.
 func remplir() -> void:
-	var c_sys := couleur_du_niveau(Progression.niveau)           # La couleur du Système pour ce niveau.
-	var style_cadre := StyleMenu.fenetre(11.0)                   # Le cadre : fond StyleMenu, bord + lueur du Système.
+	var est_comp := personne != ""
+	var niveau_p := Progression.niveau if not est_comp else int(Progression.compagnon(personne)["niveau"])
+	var xp_p := Progression.xp if not est_comp else int(Progression.compagnon(personne)["xp"])
+	var c_sys := couleur_du_niveau(niveau_p)                     # La couleur du Système pour ce niveau.
+	var style_cadre := StyleMenu.fenetre(8.0 if _colonne_equipe else 11.0)   # Le cadre : fond StyleMenu, bord + lueur du Système.
 	style_cadre.border_color = c_sys.darkened(0.1)
 	style_cadre.shadow_color = Color(c_sys, 0.35)
 	style_cadre.shadow_size = 6
 	cadre.add_theme_stylebox_override("panel", style_cadre)
+	if est_comp:                                                 # Titre avec le nom du compagnon.
+		titre.text = "ᛟ  Système — %s  ᛟ" % personne
+	else:
+		titre.text = "ᛟ  Niveau supérieur !  ᛟ" if niveau_superieur else "ᛟ  Système  ᛟ"
 	titre.add_theme_color_override("font_color", c_sys)          # Titre et traits assortis.
 	for ligne_trait in _traits_titre:
 		ligne_trait.color = c_sys.darkened(0.2)
-	ligne_niveau.text = "Niveau %d" % Progression.niveau         # Niveau et XP.
+	ligne_niveau.text = "Niveau %d" % niveau_p                   # Niveau et XP.
 	ligne_niveau.add_theme_color_override("font_color", c_sys)
-	if Progression.niveau >= Progression.NIVEAU_MAX:               # Au niveau maximum : texte dédié et barre pleine.
+	if niveau_p >= Progression.NIVEAU_MAX:                       # Au niveau maximum : texte dédié et barre pleine.
 		texte_xp.text = "Niveau maximum"
 		barre_xp.max_value = 1
 		barre_xp.value = 1
 	else:
-		var marche := Progression.xp_pour_niveau(Progression.niveau)
-		texte_xp.text = "XP %d / %d" % [Progression.xp, marche]
+		var marche := Progression.xp_pour_niveau(niveau_p)
+		texte_xp.text = "XP %d / %d" % [xp_p, marche]
 		barre_xp.max_value = marche
-		barre_xp.value = Progression.xp
+		barre_xp.value = xp_p
 	barre_xp.add_theme_stylebox_override("background", StyleMenu.barre(StyleMenu.NOIR, false))
 	barre_xp.add_theme_stylebox_override("fill", StyleMenu.barre(c_sys, true))
-	var restants := points_restants()                            # La pastille : cachée à 0 sans déplacer le reste.
+	var auto := est_comp and _est_auto()
+	var dispo := _points_disponibles()
+	var restants := points_restants()                            # La pastille : cachée à 0 ou en mode auto sans déplacer le reste.
 	_pastille.add_theme_stylebox_override("panel", StyleMenu.boite(c_sys, c_sys, 1, 3.0))
 	texte_points.text = "%d point à répartir" % restants if restants == 1 else "%d points à répartir" % restants
-	_pastille.modulate.a = 1.0 if restants > 0 else 0.0
+	_pastille.modulate.a = 1.0 if (not auto and restants > 0) else 0.0
 	for i in Progression.STATS.size():                           # Les 4 cartes de stats.
 		var stat: String = Progression.STATS[i]
 		var plus := int(en_attente[stat])
 		_noms_stats[i].add_theme_color_override("font_color", c_sys)
-		valeurs[i].text = str(Progression.valeur(stat))
+		valeurs[i].text = str(_valeur_actuelle(stat))
 		_gains[i].text = "(+%d)" % plus if plus > 0 else ""      # En vert si en attente.
-		var choisie := i == choix
+		var choisie := (i == choix) and (_zone_clavier == "stats")
 		var s_carte := StyleMenu.boite(StyleMenu.CASE_VIVE if choisie else StyleMenu.CASE, c_sys if choisie else StyleMenu.BORD, 1, 4.0)
 		if choisie:
 			s_carte.shadow_color = Color(c_sys, 0.25)
 			s_carte.shadow_size = 3
 		lignes[i].add_theme_stylebox_override("panel", s_carte)
-	_remplir_totaux(c_sys)                                       # Les 8 totaux et leurs barres.
+		_boutons_moins[i].disabled = auto                        # Boutons − / + éteints en mode automatique.
+		_boutons_plus[i].disabled = auto
+	_remplir_totaux(c_sys, niveau_p)                             # Les 8 totaux et leurs barres.
 	var stat_choisie: String = Progression.STATS[choix]          # Explication de la stat choisie.
 	_explication.text = "[color=#%s]%s :[/color] %s" % [c_sys.to_html(false), Progression.NOMS[stat_choisie], Progression.EFFETS[stat_choisie]]
-	bouton_valider.disabled = restants == Progression.points     # Actif seulement s'il y a des points en attente.
+	bouton_valider.disabled = auto or (restants == dispo)        # Actif seulement s'il y a des points en attente.
+	if _bloc_points:                                             # Ligne Points pour les compagnons seulement.
+		_remplir_ligne_points(c_sys, est_comp, auto)
+	if _colonne_equipe:                                          # Colonne Équipe à gauche.
+		_remplir_equipe()
+	_maj_pied()
+
+
+# Met à jour la ligne « Points : [automatiques] [à la main] » et le bouton « Tout réinitialiser ».
+func _remplir_ligne_points(c_sys: Color, visible_comp: bool, auto: bool) -> void:
+	_bloc_points.visible = visible_comp
+	if not visible_comp:
+		return
+	var focus_ligne := _zone_clavier == "points"
+	_bloc_points.add_theme_stylebox_override("panel", StyleMenu.boite(StyleMenu.CASE, c_sys if focus_ligne else StyleMenu.BORD, 1, 2.0))
+	StyleMenu.habiller_pastille(_bouton_auto, auto, focus_ligne and _focus_points == 0 and auto, 3.0)
+	StyleMenu.habiller_pastille(_bouton_manuel, not auto, focus_ligne and _focus_points == 0 and not auto, 3.0)
+	var places := _points_places_de(personne)
+	_bouton_reinit.disabled = places <= 0
+	_bouton_reinit.text = "Appuie encore pour confirmer" if _confirmation_reinit else "Tout réinitialiser"
+	StyleMenu.habiller_pastille(_bouton_reinit, _confirmation_reinit, focus_ligne and _focus_points == 1, 3.0)
+	_label_style.text = "Style : %s" % _texte_style(personne) if auto else ""
+	_label_style.modulate.a = 1.0 if auto else 0.0
+
+
+# Met à jour les cartes de la colonne Équipe.
+func _remplir_equipe() -> void:
+	for entree in _cartes_equipe:
+		var qui: String = entree["qui"]
+		var carte: PanelContainer = entree["carte"]
+		var label_nom: Label = entree["nom"]
+		var label_info: Label = entree["info"]
+		var est_absent: bool = entree["absent"]
+		var niv := Progression.niveau if qui == "" else int(Progression.compagnon(qui)["niveau"])
+		var pv := 0
+		var pv_max := 1
+		if qui == "":
+			pv = EtatHeros.pv
+			pv_max = EtatHeros.pv_max()
+		elif est_absent:
+			pv_max = maxi(1, DonneesCompagnons.pv_max_de(qui))
+			pv = clampi(int(Equipe.etats.get(qui, {}).get("pv", pv_max)), 0, pv_max)
+		else:
+			var c := _trouver_compagnon(qui)
+			pv_max = c.pv_max if c else maxi(1, DonneesCompagnons.pv_max_de(qui))
+			pv = c.pv if c else pv_max
+		var montree := qui == personne
+		var choisie := montree and (_zone_clavier == "equipe")
+		label_nom.text = Equipe.nom(qui) + (" ★" if Equipe.chef == qui else "")   # Nom et étoile du chef.
+		var couleur_nom := StyleMenu.TEXTE_PALE if est_absent else (FenetreInventaire.OR if montree else StyleMenu.TEXTE)
+		label_nom.add_theme_color_override("font_color", couleur_nom)   # Absent : toujours pâle (pas d'or).
+		label_info.text = "Nv %d · %d PV" % [niv, pv]            # Niveau et vie actuelle.
+		label_info.add_theme_color_override("font_color", StyleMenu.TEXTE_PALE)
+		carte.add_theme_stylebox_override("panel", FenetreInventaire.style_carte(montree, choisie))
+
+
+# Adapte les rappels de touches en bas selon l'endroit où l'on se trouve.
+func _maj_pied() -> void:
+	if _zone_clavier == "equipe":
+		pied.text = "↑ ↓ : choisir une personne · → : stats"
+		_pied_droite.text = "Maj+Tab : onglet suivant · Tab : fermer"
+	elif _zone_clavier == "points":
+		if _focus_points == 1:
+			pied.text = "↑ : équipe · ↓ : stats · ← : réglage"
+			_pied_droite.text = "E : réinitialiser · Tab : fermer"
+		else:
+			pied.text = "↑ : équipe · ↓ : stats · ← → : réglage"
+			_pied_droite.text = "E : valider · Maj+Tab : onglet suivant · Tab : fermer"
+	else:
+		pied.text = "↑ ↓ : choisir · ← → : enlever, ajouter"
+		_pied_droite.text = "E : valider · Maj+Tab : onglet suivant · Tab : fermer"
 
 
 # Met à jour les 8 lignes de totaux (barres et valeurs, part gagnée en vert).
-func _remplir_totaux(c_sys: Color) -> void:
-	var f0 := Progression.valeur("force")                        # Valeurs actuelles.
-	var a0 := Progression.valeur("agilite")
-	var e0 := Progression.valeur("endurance")
-	var s0 := Progression.valeur("esprit")
+func _remplir_totaux(c_sys: Color, niveau_p := Progression.niveau) -> void:
+	var f0 := _valeur_actuelle("force")                          # Valeurs actuelles.
+	var a0 := _valeur_actuelle("agilite")
+	var e0 := _valeur_actuelle("endurance")
+	var s0 := _valeur_actuelle("esprit")
 	var f1 := valeur_prevue("force")                             # Valeurs avec les points en attente.
 	var a1 := valeur_prevue("agilite")
 	var e1 := valeur_prevue("endurance")
 	var s1 := valeur_prevue("esprit")
 	var pv_base := EtatHeros.coeurs_max * EtatHeros.PV_PAR_COEUR
-	var maxs := maximums_du_palier(Progression.niveau, pv_base)    # Maximums adaptés au palier de 25 niveaux.
+	if personne != "":                                           # Compagnon : base de PV sans l'Endurance de départ.
+		var fiche: Dictionary = DonneesCompagnons.FICHES[personne]
+		pv_base = int(fiche["pv"]) - Progression.bonus_pv_pour(int(fiche["endurance"]))
+	var maxs := maximums_du_palier(niveau_p, pv_base)            # Maximums adaptés au palier de 25 niveaux.
 	var donnees := [
 		[pv_base + Progression.bonus_pv_pour(e0), pv_base + Progression.bonus_pv_pour(e1), maxs["vie"], "%d"],
 		[Progression.pm_max_pour(s0), Progression.pm_max_pour(s1), maxs["pm"], "%d"],
@@ -421,12 +779,17 @@ func texte_effets() -> String:
 	var e := valeur_prevue("endurance")
 	var s := valeur_prevue("esprit")
 	var pv := EtatHeros.coeurs_max * EtatHeros.PV_PAR_COEUR + Progression.bonus_pv_pour(e)   # Les cœurs + l'Endurance.
+	if personne != "":                                           # Compagnon : sa vie sans équipement.
+		var fiche: Dictionary = DonneesCompagnons.FICHES[personne]
+		pv = int(fiche["pv"]) + Progression.bonus_pv_pour(e) - Progression.bonus_pv_pour(int(fiche["endurance"]))
 	return "Vie %d PV · PM %d · Coups +%d · Sorts +%d · Défense %d / éléments %d · Vitesse %d · Critique +%d %%" % [
 		pv, Progression.pm_max_pour(s), f, s, e, s, a, Progression.bonus_critique_pour(a)]
 
 
 # Ajoute un point (en attente) à la stat choisie, s'il en reste.
 func ajouter_point() -> void:
+	if personne != "" and _est_auto():                           # Mode automatique : rien à ajouter.
+		return
 	if points_restants() <= 0:
 		Sons.jouer_effet("menu_retour")                          # Plus de points : petit bruit « non ».
 		return
@@ -437,6 +800,8 @@ func ajouter_point() -> void:
 
 # Retire un point en attente de la stat choisie (jamais en dessous de sa vraie valeur).
 func retirer_point() -> void:
+	if personne != "" and _est_auto():                           # Mode automatique : rien à retirer.
+		return
 	var stat: String = Progression.STATS[choix]
 	if en_attente[stat] <= 0:
 		return
@@ -445,24 +810,28 @@ func retirer_point() -> void:
 	remplir()
 
 
-# Valide les points en attente : ils deviennent vrais (Progression.repartir).
+# Valide les points en attente : ils deviennent vrais (Progression.repartir ou repartir_de).
 func valider() -> void:
-	if points_restants() == Progression.points:                  # Rien en attente.
+	if personne != "" and _est_auto():                           # Mode automatique : rien à valider.
 		return
-	if Progression.repartir(en_attente.duplicate()):
+	if points_restants() == _points_disponibles():               # Rien en attente.
+		return
+	var ok := Progression.repartir(en_attente.duplicate()) if personne == "" else Progression.repartir_de(personne, en_attente.duplicate())
+	if ok:
 		for s in en_attente:
 			en_attente[s] = 0
+		_actualiser_compagnon(personne)                          # Met à jour la vie max sur la carte si besoin.
 		Sons.jouer_effet("menu_valider")
 	remplir()
 
 
-# Ferme la fenêtre (garde les points en attente si on change d'onglet, sinon les oublie) : le jeu reprend.
+# Ferme la fenêtre (garde les points en attente du héros si on change d'onglet, sinon les oublie) : le jeu reprend.
 func fermer() -> void:
 	if not is_inside_tree():
 		return
-	if GrandMenu.changement:                                     # Si on change d'onglet dans le grand menu :
+	if GrandMenu.changement and personne == "":                  # Changement d'onglet sur le héros :
 		_attente_gardee = en_attente.duplicate()                 #   garde les points en attente jusqu'au retour.
-	else:                                                        # Sinon (fermeture complète du menu) :
+	else:                                                        # Compagnon ou fermeture complète :
 		_attente_gardee.clear()                                  #   les points non validés sont oubliés.
 	get_tree().paused = _pause_avant                             # Le jeu reprend.
 	if not GrandMenu.changement:                                 # (pas de bruit en changeant d'onglet)
@@ -472,7 +841,13 @@ func fermer() -> void:
 	queue_free()                                                 # ... et sera détruite.
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _confirmation_reinit:                                     # Délai de 3 s pour confirmer « Tout réinitialiser ».
+		_temps_confirmation -= delta
+		if _temps_confirmation <= 0.0:
+			_confirmation_reinit = false
+			_temps_confirmation = 0.0
+			remplir()
 	var zone := GrandMenu.zone_libre(self)                       # L'écran, moins la bande d'onglets du grand menu.
 	cadre.size = (zone.size - Vector2(8, 8)).floor()             # Prend tout l'écran sous la bande d'onglets.
 	cadre.position = (zone.position + (zone.size - cadre.size) / 2.0).floor()   # Centrée dans la place libre.
@@ -483,26 +858,73 @@ func _process(_delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey or event is InputEventJoypadButton) or not event.is_pressed() or event.is_echo():
 		return
-	if event.is_action_pressed("haut"):
-		choix = (choix + 3) % 4
-		remplir()
-	elif event.is_action_pressed("bas"):
-		choix = (choix + 1) % 4
-		remplir()
-	elif event.is_action_pressed("droite"):
-		ajouter_point()
-	elif event.is_action_pressed("gauche"):
-		retirer_point()
-	elif event.is_action_pressed("interagir"):
-		valider()
-	elif GrandMenu.touche(self, event, GrandMenu.SYSTEME):         # Tab : fermer ; I, J : les autres onglets.
+	if GrandMenu.touche(self, event, GrandMenu.SYSTEME):         # Tab : fermer ; I, J : les autres onglets.
 		return
-	elif event.is_action_pressed("stats") or event.is_action_pressed("menu") or event.is_action_pressed("annuler"):
+	if event.is_action_pressed("stats") or event.is_action_pressed("menu") or event.is_action_pressed("annuler"):
 		get_viewport().set_input_as_handled()                    # D'ABORD dire « touche utilisée »...
 		fermer()                                                 # ... PUIS fermer.
 		return
-	else:
-		return
+	if _zone_clavier == "equipe":                                # Dans la colonne Équipe à gauche :
+		if event.is_action_pressed("haut"):
+			_deplacer_equipe(-1)
+		elif event.is_action_pressed("bas"):
+			_deplacer_equipe(1)
+		elif event.is_action_pressed("droite") or event.is_action_pressed("interagir"):
+			_zone_clavier = "stats"
+			remplir()
+		else:
+			return
+	elif _zone_clavier == "points":                              # Sur la ligne « Points : automatiques / à la main » :
+		if event.is_action_pressed("haut"):
+			_zone_clavier = "equipe"
+			remplir()
+		elif event.is_action_pressed("bas"):
+			_zone_clavier = "stats"
+			choix = 0
+			remplir()
+		elif event.is_action_pressed("gauche"):
+			if _focus_points == 1:
+				_focus_points = 0
+				remplir()
+			else:
+				_regler_auto(true)
+		elif event.is_action_pressed("droite"):
+			if _focus_points == 0:
+				if _est_auto():
+					_regler_auto(false)
+				elif not _bouton_reinit.disabled:
+					_focus_points = 1
+					remplir()
+		elif event.is_action_pressed("interagir"):
+			if _focus_points == 1:
+				_sur_clic_reinit()
+			else:
+				valider()
+		else:
+			return
+	else:                                                        # Sur les 4 cartes de stats :
+		if event.is_action_pressed("haut"):
+			if choix > 0:
+				choix -= 1
+			elif personne != "":
+				_zone_clavier = "points"
+				_focus_points = 0
+			elif _cartes_equipe.size() > 1:
+				_zone_clavier = "equipe"
+			else:
+				choix = 3
+			remplir()
+		elif event.is_action_pressed("bas"):
+			choix = (choix + 1) % 4
+			remplir()
+		elif event.is_action_pressed("droite"):
+			ajouter_point()
+		elif event.is_action_pressed("gauche"):
+			retirer_point()
+		elif event.is_action_pressed("interagir"):
+			valider()
+		else:
+			return
 	get_viewport().set_input_as_handled()
 
 

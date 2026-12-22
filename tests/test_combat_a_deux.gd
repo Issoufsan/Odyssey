@@ -342,7 +342,7 @@ func test_lysa_gagne_de_l_xp() -> void:
 	var sauve := Progression.vers_donnees()
 	Progression.reinitialiser()
 	Progression.depuis_donnees(sauve)
-	egal(Progression.compagnon("Lysa"), {"niveau": 3, "xp": 10}, "La progression de Lysa n'est pas sauvegardée")
+	egal([Progression.compagnon("Lysa")["niveau"], Progression.compagnon("Lysa")["xp"], Progression.valeur_de("Lysa", "agilite")], [3, 10, 14], "La progression de Lysa n'est pas sauvegardée")
 	var h := Progression.progres("", 50)                                  # Le héros : même calcul, et ses 3 points.
 	egal([h["niveau_avant"], h["niveau"], Progression.points], [2, 3, 6], "La progression du héros est fausse")
 	Progression.depuis_donnees(avant)

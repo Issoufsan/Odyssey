@@ -134,22 +134,10 @@ func _cadre_portrait(qui: String) -> PanelContainer:
 
 # Dessine le héros (avec son équipement) ou un compagnon de face, immobile (comme FenetreInventaire).
 func _nouvelle_apparence(qui: String) -> Apparence:
-	var a := Apparence.new()                                     # Le nœud d'apparence LPC.
-	if qui != "":                                                # Un compagnon : ses propres habits.
-		a.charger(str(DonneesCompagnons.FICHES[qui]["dossier"]))   # Charge sa planche.
-	else:                                                        # Le héros : avec équipement et apparence actuelle.
-		a.avec_equipement = true                                 # Montre aussi ce qu'il porte.
-		var arbre := Engine.get_main_loop() as SceneTree         # Cherche la scène active même avant add_child.
-		var monde := arbre.get_first_node_in_group("monde") if arbre else null   # Le monde s'il existe.
-		var heros: Node = monde.get("heros") if monde else null  # Le nœud du héros.
-		if heros and heros.get("look"):                          # Le look choisi au créateur...
-			a.charger_heros(heros.look)                          # ... est appliqué.
-		elif heros and str(heros.get("dossier_apparence")) != "":   # Sinon ses calques...
-			a.charger(heros.dossier_apparence)                   # ... sont chargés.
-		else:                                                    # Repli (tests sans carte) : look par défaut.
-			a.charger_heros(ApparenceHeros.par_defaut())         # Toujours un visage visible.
-	a.arreter(Vector2i.DOWN)                                     # Immobile, tourné vers le joueur.
-	return a                                                     # Renvoie l'apparence prête.
+	var arbre := Engine.get_main_loop() as SceneTree         # Cherche la scène active même avant add_child.
+	var monde := arbre.get_first_node_in_group("monde") if arbre else null   # Le monde s'il existe.
+	var heros: Node = monde.get("heros") if monde else null  # Le nœud du héros.
+	return Equipe.apparence_de(qui, heros)                   # Utilise la fabrique commune de l'équipe.
 
 
 # Première ligne de la fiche : nom à gauche, niveau à droite.

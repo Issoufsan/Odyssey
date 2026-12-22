@@ -96,8 +96,8 @@ func _ready() -> void:
 	se_promene = false                         # Un compagnon ne flâne pas au hasard.
 	surpris_si_on_court = false                # Il ne s'étonne pas quand le héros court près de lui.
 	nom_affiche = nom_compagnon                # Le nom affiché dans les dialogues et le journal.
-	if DonneesCompagnons.FICHES.has(nom_compagnon):   # Sa vie max : celle de sa fiche de combat (Sept 38, Jin 56).
-		pv_max = DonneesCompagnons.FICHES[nom_compagnon]["pv"]
+	if DonneesCompagnons.FICHES.has(nom_compagnon):   # Sa vie max : fiche + bonus d'Endurance gagnée.
+		pv_max = DonneesCompagnons.pv_max_de(nom_compagnon)
 		pv = pv_max
 	zone = _zone_parente()                     # Sa carte (il la faut pour retrouver sa place).
 	_retrouver_etat()                          # La vie qu'il lui restait ; là où il attendait.
@@ -115,6 +115,7 @@ func _ready() -> void:
 # Met à jour le mouvement commun puis la logique de suivi du héros.
 func _process(delta: float) -> void:
 	super(delta)                               # Déplacement case par case et émotes du PNJ.
+	actualiser_pv_max()                        # Suit les gains ou réinitialisations d'Endurance.
 	_maj_barre_vie()                           # Synchronise la barre si les PV ont changé.
 	if en_attente or en_discussion or not pas_imposes.is_empty() or _monde_en_scene() or zone == null:
 		_temps_bloque = 0.0                    # Pas de suivi en attente, en dialogue ou en scène.
@@ -216,6 +217,22 @@ func soigner(soin: int) -> int:
 	var avant := pv                            # Mémorise les PV avant le soin.
 	definir_pv(pv + maxi(0, soin))             # Ajoute le soin et actualise la barre.
 	return pv - avant                          # Renvoie le gain réel.
+
+
+# Met à jour pv_max selon l'Endurance du compagnon (la vie gagnée arrive pleine, sinon bornée).
+func actualiser_pv_max() -> void:
+	if not DonneesCompagnons.FICHES.has(nom_compagnon):   # Compagnon sans fiche :
+		return                                 #   rien à recalculer.
+	var nouveau_max := maxi(1, DonneesCompagnons.pv_max_de(nom_compagnon))   # Nouveau maximum selon l'Endurance.
+	if nouveau_max == pv_max:                  # Si le maximum n'a pas changé :
+		return                                 #   rien à faire.
+	var gain := nouveau_max - pv_max           # Différence de PV max (positive ou négative).
+	pv_max = nouveau_max                       # Applique le nouveau maximum.
+	if gain > 0:                               # Endurance en plus :
+		pv = mini(pv_max, pv + gain)           #   la vie gagnée arrive pleine, comme pour le héros.
+	else:                                      # Après une réinitialisation :
+		pv = clampi(pv, 0, pv_max)             #   les PV ne dépassent jamais pv_max.
+	_maj_barre_vie()                           # Actualise la barre de vie sur la carte.
 
 
 # Met la barre de vie en accord avec les PV actuels du compagnon.

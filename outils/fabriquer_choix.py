@@ -1986,6 +1986,7 @@ CHOISIS_10_12 = {
     "objets_ch1": ("B", "Choisi le 18/12 : B, avec images et texte plus gros, description à droite plus grande ; menu par catégories, boutiques spécialisées, fiche des lieux et boutiques découverts (comme GTA 6)."),
     "son_approche": ("C", "Choisi le 18/12 : C."),
     "zoom_camera": ("A", "Choisi le 18/12 : A ; refaire les autres réglages et le menu principal dans ce style, gros et lisible."),
+    "points_compagnons": ("A", "Choisi le 22/12 : A, dans l'onglet Système, avec la colonne Équipe ; les points déjà placés restent, et un bouton réinitialise tout."),
     "compagnon_lieu": ("C", "Choisi le 17/12 : C, sur la carte du monde (seuls les villages découverts, puis un petit cadre pour confirmer)."),
     "qui_fait_quoi": ("A", "Choisi le 17/12 : A, le tableau par sujet."),
     "route_histoire": ("A", "Choisi le 17/12 : A, la route qui se divise."),

@@ -2,6 +2,7 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **22/12 (20 h 30, dans le chat) — points des compagnons (Issouf)** : maquette **A** (`points_compagnons`) : réglage dans l'onglet **Système**, colonne Équipe à gauche. En repassant de « à la main » à « automatiques », les points déjà placés **restent** ; un bouton permet de **tout réinitialiser**.
 - **22/12 (20 h, dans le chat) — numéro de version (Issouf)** : le jeu passe en **0.2.0** (il était resté en 0.1 après la validation du 18/12) ; le numéro suit désormais seul la version en cours, sans bloquer les testeurs. La **v0.1 est gardée à part** : `Odyssey_Versions/v0.1` (jeu 0.1.31 du 18/12).
 - **22/12 — zoom et menus séparés (retour d'Issouf, chat)** : l'image a toujours la taille de l'interface (`Reglages.BASE_INTERFACE`, 640 × 360) ; le zoom choisi est celui de la caméra (`facteur_camera`, `CameraJeu.remettre_zoom`). Le choix du 18/12 (réglages et menu principal dans le style de la maquette A, gros et lisibles) était resté sans étape : c'est l'étape 4.
 - **22/12 — Valcreux plus dense (Issouf, site Choix et chat)** : marché **C** (petits étals serrés autour de la place), village **resserré**, et bâtiments ajoutés : grange (le moulin existe déjà dans les Champs), maison de la guérisseuse, maison commune, étable, lavoir. Consigne : `outils/g_valcreux_resserre.txt`.

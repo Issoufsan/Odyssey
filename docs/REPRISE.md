@@ -2,12 +2,11 @@
 
 **Une page au plus.** Garder 3 notes datées au plus ; les plus vieilles vont en haut de `archives/REPRISE_ancienne.md` (tout l'historique y est, à chercher avec grep).
 
-- **22/12, 19 h 45 (7e /demarrer, mode NORMAL)** : Gemini semaine 92 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur, feuille de route sans nouvelle demande.
-  - Étape 4, 1re partie enregistrée (35476dcd), stable 0.1.42.
-  - ✅ Compagnons absents dans l'onglet Héros (Gemini, 642/642, photos `captures/heros_absents_1.png` et `_2.png`, conforme à la maquette C). **Attend Issouf** : son essai (F8). v0.1 gardée à part (oui d'Issouf, 22/12) : `../Odyssey_Versions/v0.1`, étiquette git v0.1, sauvegardes à part.
-  - **Numéro du jeu : 0.2.0** (Issouf, 22/12 : il était resté en 0.1 depuis la validation du 18/12). Stable 0.2.0 (maj 139) ; le script suit maintenant seul la version d'OBJECTIF_V1. Testeurs pas bloqués.
-  - 🎨 **Maquettes « points_compagnons »** (A colonne dans Système, B petite fenêtre dans Héros, C tableau) sur le site Choix (1797966382-d1f3, `a_publier.py choix --fait` pas lancé). **Attend le choix d'Issouf** ; Claude recommande A.
-  - ENSUITE : coder les points (automatiques selon le style + à la main) dès le choix, puis les invités. Site Odyssey à publier à la fin de l'étape 4.
+- **22/12, 20 h 40 (8e /demarrer, mode NORMAL)** : Gemini semaine 91 % (remise 29/12 13 h 53). Drive inchangé (18/12), aucun rapport, aucune erreur, feuille de route sans nouvelle demande.
+  - **Étape 4 (compagnons, v0.2)** : « Attends-moi à… » / « Rentre » (stable 0.1.42) et absents dans l'onglet Héros (stable 0.2.0, maj 139) FAITS. **Attend Issouf** : son essai (F8).
+  - ✅ **Points des compagnons** (maquette A, onglet Système) : 3 par niveau, automatiques selon le style ou à la main, « Tout réinitialiser » en 2 appuis (Gemini ; relu et comparé à la maquette ; photos `captures/points_compagnons_1.png` et `_2.png`). Le dessin d'une personne = `Equipe.apparence_de` partout. **Attend Issouf** : son essai (F8, puis C).
+  - ENSUITE : les **invités** (fin de l'étape 4) : chercher ses anciens choix (DECISIONS du 16/12 et du 17/12), questions s'il en manque. Puis publier le site Odyssey.
+  - Le jeu est en 0.2.0 et suit seul la version d'OBJECTIF_V1. v0.1 gardée à part : `../Odyssey_Versions/v0.1`, étiquette git v0.1.
 
 - **22/12 soir (6e /demarrer, mode NORMAL)** : Gemini semaine 92 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur.
   - Étape « Zoom réglable » (ancienne 7) : était déjà faite → rangée dans les terminées ; les suivantes avancent d'une place.

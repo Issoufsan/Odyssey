@@ -1,0 +1,20 @@
+BUT : dans l'onglet Système, choisir une personne de l'équipe à gauche et régler ses points (maquette A choisie par Issouf le 22/12 : fonction _maquette_a de outils/choix_points_compagnons_2212.py, la lire d'abord). Les calculs existent déjà dans jeu/systemes/progression.gd (points_de, valeur_de, regler_auto, repartir_de, reinitialiser_points) : les utiliser, ne pas les refaire.
+FICHIERS (et aucun autre) : jeu/interface/fenetre_stats.gd, tests/test_points_fenetre.gd (nouveau), outils/captures/points_compagnons.gd et .tscn (nouveaux, sur le modèle de outils/captures/heros_absents.gd).
+À FAIRE :
+1. Colonne « Équipe » à gauche : le héros, les compagnons présents (Equipe.compagnons), puis les absents (Equipe.absents ; portrait grisé), une petite carte chacun : dessin, nom (★ si chef), niveau et vie. 4 cartes doivent tenir. Héros seul (aucun compagnon) : PAS de colonne, l'écran reste EXACTEMENT comme aujourd'hui. Ouverte après « Niveau supérieur ! » : le héros est montré d'abord.
+   Dessin : réutiliser ce que fait FenetreInventaire (nouvelle_apparence, CarteMembre) si c'est possible sans la modifier.
+2. Choisir une personne : clic sur sa carte. Au clavier (gauche et droite servent déjà à enlever et ajouter) : ↑ depuis la 1re stat monte sur la ligne « Points » (point 3), et depuis cette ligne ↑ va à la colonne Équipe, où ↑ ↓ changent de personne et → revient aux stats. Rappeler les touches en bas, selon l'endroit où l'on est.
+   Changer de personne avec des points en attente : ils sont oubliés, sans rien casser. L'attente gardée entre les onglets (_attente_gardee) reste pour le héros seulement.
+3. Pour un compagnon : titre « Système — Lysa », niveau, XP, ses 4 stats, ses 8 totaux (ses vrais chiffres, sans l'équipement, comme pour le héros), et une ligne « Points : [automatiques] [à la main] » avec à droite un bouton « Tout réinitialiser ».
+   - Automatiques : boutons − et + éteints, « Valider » éteint ; à droite, « Style : Agilité et Esprit » (les stats de son style, sans répétition).
+   - À la main : comme le héros (en attente, puis Valider), pastille « 3 points à répartir ».
+   - ← → sur cette ligne changent le réglage ; E sur le bouton le presse.
+   - « Tout réinitialiser » : demande un 2e appui (le texte devient « Appuie encore pour confirmer », revient seul après 3 secondes ou si l'on change de personne), puis Progression.reinitialiser_points. Éteint si aucun point n'est placé.
+   - Pas de ligne « Points » pour le héros (il reste toujours à la main).
+   - Après Valider, un changement de réglage ou une réinitialisation : appeler actualiser_pv_max() sur le Compagnon présent sur la carte (le jeu est en pause : sinon sa vie reste ancienne dans les menus). Sa vie maximum = DonneesCompagnons.pv_max_de(nom) ; celle d'un absent : ses pv dans Equipe.etats, jamais plus que ce maximum.
+4. Tout tient dans l'écran, aussi avec le texte à la plus grande taille et un zoom proche ; rien ne bouge quand on change de personne.
+INTERDIT : ne lance pas python ; pas de commit ; pas d'autre fichier ; jamais d'affinité ni de secret (rien sur les vrais éléments de Lysa).
+RÈGLES : chaque ligne commentée en français, noms en français ; plus petit changement complet ; police et couleurs de StyleMenu.
+TESTS : héros seul = pas de colonne ; choisir Lysa montre ses chiffres ; automatiques = + et − sans effet ; à la main = ajouter, valider, les points restent ; retour en automatique ; réinitialiser au 2e appui seulement ; absent réglable ; tout au clavier ; le héros marche comme avant ; rien ne sort de l'écran (taille normale et la plus grande). Remettre Progression, Equipe et Reglages comme avant à la fin de chaque test. Lancer outils\tests_court.bat test_points_fenetre et les tests existants qui utilisent FenetreStats : 0 échec.
+CAPTURES : captures/points_compagnons_1.png (Lysa niveau 2, automatiques) et _2.png (à la main, 3 points à répartir), avec Sept présente et Jin absent.
+FINI QUAND : tests verts, 2 captures faites, résumé en 6 lignes (fait, tests, pas vérifié), dernière ligne « FIN ».

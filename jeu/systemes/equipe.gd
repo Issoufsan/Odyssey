@@ -119,6 +119,23 @@ static func compagnons(zone: Node) -> Array:
 	return (suivent + tous.filter(func(n): return n.en_attente)).slice(0, TAILLE - 1)
 
 
+# Crée l'apparence immobile de face d'une personne de l'équipe ("" = le héros avec son équipement, sinon un compagnon).
+static func apparence_de(qui: String, heros: Node = null) -> Apparence:
+	var a := Apparence.new()                                 # Le nœud d'apparence LPC.
+	if qui != "":                                            # Un compagnon : ses propres habits.
+		a.charger(str(DonneesCompagnons.FICHES[qui]["dossier"]))   # Charge sa planche.
+	else:                                                    # Le héros : avec équipement et apparence actuelle.
+		a.avec_equipement = true                             # Montre aussi ce qu'il porte.
+		if heros and heros.get("look"):                      # Le look choisi au créateur...
+			a.charger_heros(heros.look)                      # ... est appliqué.
+		elif heros and str(heros.get("dossier_apparence")) != "":   # Sinon ses calques...
+			a.charger(str(heros.dossier_apparence))          # ... sont chargés.
+		else:                                                # Repli (tests sans carte) : look par défaut.
+			a.charger_heros(ApparenceHeros.par_defaut())     # Toujours un visage visible.
+	a.arreter(Vector2i.DOWN)                                 # Immobile, tourné vers le joueur.
+	return a                                                 # Renvoie l'apparence prête.
+
+
 # Les compagnons absents de cette carte (qui attendent ailleurs), dans l'ordre de FICHES.
 static func absents(zone: Node) -> Array:
 	var resultat: Array = []                                 # Liste des absents : [{"nom", "texte"}].

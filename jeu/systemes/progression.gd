@@ -127,10 +127,37 @@ static func _monter(n: int, x: int, quantite: int) -> Array:
 	return [n, 0 if n >= NIVEAU_MAX else x] # (Au niveau maximum, la barre reste vide.)
 
 
+# Accède aux fiches des compagnons sans boucle de chargement entre classes.
+static func _fiches_compagnons() -> Dictionary:
+	return load("res://jeu/combat/donnees_compagnons.gd").FICHES
+
+
+# Crée un dictionnaire de points répartis à zéro pour les 4 stats.
+static func _repartis_vides() -> Dictionary:
+	var d := {}                             # Dictionnaire vide.
+	for s in STATS:                         # Pour chacune des 4 stats :
+		d[s] = 0                            #   0 point réparti.
+	return d
+
+
+# Calcule la somme des points déjà répartis dans un dictionnaire.
+static func _somme_repartis(repartis: Dictionary) -> int:
+	var total := 0                          # Somme des points placés.
+	for s in STATS:                         # Additionne uniquement les 4 stats connues :
+		total += maxi(0, int(repartis.get(s, 0)))
+	return total
+
+
 # La progression d'un compagnon. La 1re fois, il a le niveau du héros (il arrive prêt à se battre).
 static func compagnon(nom: String) -> Dictionary:
-	if not compagnons.has(nom):
-		compagnons[nom] = {"niveau": niveau, "xp": 0}
+	if not compagnons.has(nom):             # Première création du compagnon :
+		compagnons[nom] = {
+			"niveau": niveau,               #   commence au niveau du héros,
+			"xp": 0,                        #   0 XP dans ce niveau,
+			"auto": true,                   #   répartition automatique activée par défaut,
+			"repartis": _repartis_vides(),  #   aucun point encore placé.
+		}
+		placer_auto(nom)                    # Place les points si le héros est déjà au-dessus du niveau 1.
 	return compagnons[nom]
 
 
@@ -147,8 +174,94 @@ static func progres(qui: String, quantite: int) -> Dictionary:
 	var apres := _monter(c["niveau"], c["xp"], quantite)
 	c["niveau"] = apres[0]
 	c["xp"] = apres[1]
+	if apres[0] > r["niveau_avant"]:        # S'il a gagné au moins un niveau :
+		placer_auto(qui)                    #   place ses nouveaux points s'il est en automatique.
 	r.merge({"niveau": apres[0], "xp": apres[1]})
 	return r
+
+
+# Nombre total de points de stats gagnés par un compagnon selon son niveau.
+static func points_gagnes_de(nom: String) -> int:
+	if not _fiches_compagnons().has(nom):   # Nom inconnu de FICHES :
+		return 0                            #   0 point, sans planter.
+	return POINTS_PAR_NIVEAU * maxi(0, int(compagnon(nom)["niveau"]) - 1)   # 3 points par niveau au-dessus de 1.
+
+
+# Nombre de points de stats encore disponibles pour un compagnon (calculé, jamais négatif).
+static func points_de(nom: String) -> int:
+	if not _fiches_compagnons().has(nom):   # Nom inconnu de FICHES :
+		return 0                            #   0 point, sans planter.
+	var c := compagnon(nom)                 # Récupère ses données.
+	var places := _somme_repartis(c.get("repartis", {}))   # Compte les points déjà placés.
+	return maxi(0, points_gagnes_de(nom) - places)   # Reste = gagnés - placés, jamais négatif.
+
+
+# Valeur actuelle d'une stat d'un compagnon (fiche de base + points répartis).
+static func valeur_de(nom: String, stat: String) -> int:
+	if not _fiches_compagnons().has(nom):   # Nom inconnu de FICHES :
+		return STAT_DEPART                  #   valeur de départ sûre, sans planter.
+	var fiche: Dictionary = _fiches_compagnons()[nom]   # Fiche du compagnon.
+	var base := int(fiche.get(stat, STAT_DEPART))   # Valeur de base dans la fiche.
+	if not stat in STATS:                   # Stat inconnue :
+		return base                         #   renvoie la base sans chercher dans repartis.
+	var rep: Dictionary = compagnon(nom).get("repartis", {})   # Points déjà répartis.
+	return base + int(rep.get(stat, 0))     # Somme de la base et des points ajoutés.
+
+
+# Place automatiquement tous les points restants d'un compagnon selon son style (si auto est actif).
+static func placer_auto(nom: String) -> void:
+	if not _fiches_compagnons().has(nom):   # Nom inconnu de FICHES :
+		return                              #   ne fait rien.
+	var c := compagnon(nom)                 # Récupère les données du compagnon.
+	if not bool(c.get("auto", true)):       # Mode manuel :
+		return                              #   on ne touche pas aux points.
+	var style: Array = _fiches_compagnons()[nom].get("style", [])   # Suite des stats du compagnon.
+	if style.is_empty():                    # Style vide :
+		return                              #   rien à placer.
+	var restants := points_de(nom)          # Nombre de points à placer.
+	if restants <= 0:                       # Aucun point disponible :
+		return                              #   terminé.
+	var rep: Dictionary = c["repartis"]     # Dictionnaire des points répartis.
+	var deja_places := _somme_repartis(rep) # Le rang dans la boucle = le nombre de points déjà placés.
+	for i in restants:                      # Pour chaque point restant :
+		var stat: String = style[(deja_places + i) % style.size()]   #   stat suivante dans la boucle.
+		rep[stat] = int(rep.get(stat, 0)) + 1   #   ajoute 1 point à cette stat.
+
+
+# Active ou désactive le placement automatique pour un compagnon.
+static func regler_auto(nom: String, oui: bool) -> void:
+	if not _fiches_compagnons().has(nom):   # Nom inconnu de FICHES :
+		return                              #   ne fait rien.
+	var c := compagnon(nom)                 # Récupère les données du compagnon.
+	c["auto"] = oui                         # Enregistre le réglage.
+	if oui:                                 # En repassant en automatique :
+		placer_auto(nom)                    #   les points déjà placés restent, les restants se placent.
+
+
+# Répartit manuellement des points pour un compagnon (faux si trop de points, stat inconnue ou nombre négatif).
+static func repartir_de(nom: String, repartition: Dictionary) -> bool:
+	if not _fiches_compagnons().has(nom):   # Nom inconnu de FICHES :
+		return false                        #   refusé sans planter.
+	var total := 0                          # Total des points demandés.
+	for s in repartition:                   # Vérifie d'abord chaque entrée :
+		if not s in STATS or int(repartition[s]) < 0:   #   stat inconnue ou valeur négative :
+			return false                    #   refusé.
+		total += int(repartition[s])        #   cumule les points.
+	if total > points_de(nom):              # Trop de points demandés :
+		return false                        #   refusé.
+	var rep: Dictionary = compagnon(nom)["repartis"]   # Dictionnaire des points du compagnon.
+	for s in repartition:                   # Applique chaque ajout :
+		rep[s] = int(rep.get(s, 0)) + int(repartition[s])
+	return true                             # Répartition acceptée.
+
+
+# Remet à zéro tous les points répartis d'un compagnon, puis place en auto si activé.
+static func reinitialiser_points(nom: String) -> void:
+	if not _fiches_compagnons().has(nom):   # Nom inconnu de FICHES :
+		return                              #   ne fait rien.
+	var c := compagnon(nom)                 # Récupère les données du compagnon.
+	c["repartis"] = _repartis_vides()       # Efface tous les points placés.
+	placer_auto(nom)                        # En automatique, replace tout ; à la main, tout reste à placer.
 
 
 # ------------------------------------------------------------------ LES STATS ET LEURS EFFETS
@@ -311,7 +424,25 @@ static func depuis_donnees(d: Dictionary) -> void:
 	points = int(d.get("points", 0))
 	var amis: Dictionary = d.get("compagnons", {})      # (vide sur une vieille sauvegarde)
 	for nom in amis:
-		compagnons[nom] = {"niveau": int(amis[nom].get("niveau", 1)), "xp": int(amis[nom].get("xp", 0))}
+		var entree: Dictionary = amis[nom] if amis[nom] is Dictionary else {}   # Données du compagnon.
+		var rep_brute: Dictionary = entree.get("repartis", {}) if entree.get("repartis", {}) is Dictionary else {}   # Points lus (vides si vieille sauvegarde).
+		var rep := _repartis_vides()                    # Prépare les 4 stats à 0.
+		var abime := false                              # Devient vrai si le fichier contient des chiffres impossibles.
+		for stat in STATS:                              # Relit chaque stat :
+			var v := int(rep_brute.get(stat, 0))
+			if v < 0:                                   #   nombre négatif : fichier abîmé.
+				abime = true
+			rep[stat] = maxi(0, v)                      #   garde une valeur positive ou nulle.
+		compagnons[nom] = {
+			"niveau": maxi(1, int(entree.get("niveau", 1))),   # Niveau du compagnon (au moins 1).
+			"xp": maxi(0, int(entree.get("xp", 0))),           # XP dans le niveau.
+			"auto": bool(entree.get("auto", true)),            # Vieille sauvegarde sans clé = automatique.
+			"repartis": rep,                                   # Points déjà répartis.
+		}
+		if abime or _somme_repartis(rep) > points_gagnes_de(nom):   # Total trop grand ou négatif :
+			reinitialiser_points(nom)                   #   remet à zéro (et replace en auto si actif).
+		else:
+			placer_auto(nom)                            # Vieille sauvegarde ou mode auto : place les points restants.
 	pm = clampi(int(d.get("pm", pm_max())), 0, pm_max())
 	var r: Array = d.get("point_de_retour", [])
 	if r.size() == 3:                                   # [scène, [x, y], [x, y]]

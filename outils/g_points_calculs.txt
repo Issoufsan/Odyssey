@@ -1,0 +1,18 @@
+BUT : les compagnons gagnent 3 points de stats par niveau, placés tout seuls selon leur style, ou à la main. Ici SEULEMENT les calculs, la sauvegarde et les tests ; la fenêtre sera une autre tâche.
+DÉCISIONS D'ISSOUF (16 et 22/12) : automatiques selon leur style au départ, avec un réglage pour les répartir soi-même ; en repassant en automatique, les points déjà placés RESTENT (seuls les suivants se placent tout seuls) ; on peut TOUT réinitialiser pour les replacer.
+FICHIERS (et aucun autre) : jeu/systemes/progression.gd, jeu/combat/donnees_compagnons.gd, jeu/systemes/compagnon.gd (seulement si sa vie maximum y est calculée), tests/test_points_compagnons.gd (nouveau, même forme que les autres tests ; l'ajouter où tests/lanceur.gd le demande si la liste n'est pas automatique).
+À FAIRE :
+1. DonneesCompagnons.FICHES : ajouter "style" = la suite des stats où vont les points, répétée en boucle : Lysa ["agilite", "agilite", "esprit"], Sept ["esprit", "esprit", "endurance"], Jin ["force", "agilite", "force"].
+2. Progression.compagnons[nom] = {"niveau", "xp", "auto": true, "repartis": {"force": 0, "agilite": 0, "endurance": 0, "esprit": 0}}. Les points restants ne sont PAS enregistrés : ils se calculent, donc jamais d'erreur.
+   - points_gagnes_de(nom) = POINTS_PAR_NIVEAU x (niveau - 1) ; points_de(nom) = gagnés - somme des répartis (jamais négatif).
+   - valeur_de(nom, stat) = la valeur de la fiche + les répartis.
+   - placer_auto(nom) : si "auto" est vrai, place tous les points restants selon le style (le rang dans la boucle = le nombre de points déjà placés). Appelée à la montée de niveau (progres), à la 1re création dans compagnon(), au chargement et quand on remet en automatique.
+   - regler_auto(nom, oui: bool) ; repartir_de(nom, repartition) -> bool (mêmes refus que repartir() : trop de points, stat inconnue, nombre négatif) ; reinitialiser_points(nom) : tous les répartis à 0, puis placer_auto (donc en « à la main », tous les points sont à replacer).
+   - Un nom inconnu de FICHES ne doit jamais planter.
+3. DonneesCompagnons.creer : utilise valeur_de pour les 4 stats ; pv_max = PV de la fiche + bonus_pv_pour(endurance actuelle) - bonus_pv_pour(endurance de la fiche). Au niveau 1, RIEN ne change.
+   La vie du Compagnon sur la carte (compagnon.gd, pv et pv_max) suit la même règle : endurance en plus = la vie gagnée arrive pleine, comme pour le héros ; après une réinitialisation, pv ne dépasse jamais pv_max.
+4. Sauvegarde : vers_donnees garde tout ; depuis_donnees relit "auto" et "repartis" ; une vieille sauvegarde (sans ces clés) = automatique, points placés selon le style. Un total enregistré trop grand (fichier abîmé) = réinitialiser_points.
+INTERDIT : ne lance pas python ; pas de commit ; pas d'autre fichier.
+RÈGLES : chaque ligne commentée en français, noms en français ; plus petit changement complet, réutiliser STATS, POINTS_PAR_NIVEAU, bonus_pv_pour.
+TESTS : niveau 1 inchangé (mêmes chiffres qu'avant pour les trois) ; Lysa niveau 2 = +2 Agilité, +1 Esprit ; à la main : 3 points restants, refus si trop ; retour en automatique : les points placés restent, les restants se placent ; réinitialiser dans les deux réglages ; Endurance +3 = +10 PV ; sauvegarde puis chargement ; vieille sauvegarde ; fichier abîmé ; le héros n'est jamais changé. Lancer outils\tests_court.bat test_points_compagnons, puis test_combat_a_deux, test_combat_a_trois, test_compagnon et test_menu_heros : 0 échec. Si un ancien test attend des chiffres sans points au-dessus du niveau 1, le dire dans le résumé au lieu de le changer.
+FINI QUAND : tests verts, résumé en 6 lignes (fait, tests, pas vérifié), dernière ligne « FIN ».
