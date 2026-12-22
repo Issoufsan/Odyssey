@@ -2,6 +2,8 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **22/12 — Qui fait quoi par mode (Issouf, chat)** : maquette **C** (sélecteur de mode + résumé des 3 modes sur chaque ligne + bouton « Régler 3 modes »), avec les 2 ajouts de Gemini gardés : interrupteur « Simuler : Gemini n'a plus de quota » et bouton « Voir le résumé des changements ».
+- **22/12 — Valcreux et forêts : on suit les routes (Issouf, chat)** : plus de décor et d'herbes hautes qui empêchent de couper partout ; être obligé de faire le tour ou de prendre les routes est plus réaliste (même remarque que pour les forêts). L'étape « Agrandir Valcreux » n'est pas « finie » : on passe à autre chose, Issouf fera d'autres demandes.
 - **19/12 — rivières de la carte (Issouf, chat)** : une rivière ne se déplace JAMAIS en entier ; elle se change par plusieurs points d'accroche et s'allonge par ses bouts, sans rien effacer ni refaire.
 - **19/12 — carte de travail lisible (Issouf, chat)** : trop de lieux s'affichaient au zoom. Choix de Claude pour y répondre : les cartons ne se recouvrent plus (le moins important devient un point), les intérieurs et secrets sont rangés dans leur lieu (« +3 ») et sortent quand on clique dessus.
 - **19/12 — la carte est l'outil d'Issouf (chat)** : TOUT reste modifiable sur la carte. Chaque lieu cite les missions de l'histoire ; Issouf veut beaucoup d'options créatives. Les 20 lieux des 3 régions d'après le ch. 1 sont des propositions de Claude, pas des décisions.

@@ -1,14 +1,33 @@
-// Module de l'onglet « Qui fait quoi » pour le site Odyssey //
+// Module de l'onglet « Qui fait quoi » pour le site Odyssey (maquette C : sélecteur + fiche 3 modes) //
 (function () { // Isole les variables et fonctions dans une portée fermée //
 	"use strict"; // Active le mode strict pour attraper les erreurs courantes //
 
 	var CLE_BROUILLON = "odyssey-quifait-brouillon"; // Clé de sauvegarde du brouillon dans localStorage //
-	var ORDRE_SUJETS = ["Jeu", "Sites", "Histoire", "Organisation"]; // Ordre d'affichage des sujets comme dans la maquette A //
-	var MODES = [ // Liste officielle des trois modes de travail dans l'ordre d'affichage //
-		{ id: "eco", nom: "🔋 Éco" }, // Mode économique : on attend Gemini //
+	var ORDRE_SUJETS = ["Jeu", "Sites", "Histoire", "Organisation"]; // Ordre d'affichage des sujets //
+	var MODES = [ // Liste officielle des trois modes de travail à égalité //
+		{ id: "eco", nom: "🔋 Éco" }, // Mode économique : économise au maximum les réserves de Claude //
 		{ id: "normal", nom: "⚖️ Normal" }, // Mode équilibré par défaut //
-		{ id: "plein", nom: "🚀 Plein régime" } // Mode rapide avec renfort de Claude //
+		{ id: "plein", nom: "🚀 Plein régime" } // Mode qualité maximale avec remplaçant Claude si besoin //
 	]; // Fin de la liste des modes //
+	var NIVEAUX_GEMINI = { // Détail des 3 niveaux Hydrogen de Gemini (lecture seule, non modifiable) //
+		rapide: { nom: "rapide", modele: "Hydrogen low", aide: "Hydrogen low (rapide) : lire, petites corrections, textes" }, // Niveau léger //
+		precis: { nom: "précis", modele: "Hydrogen medium", aide: "Hydrogen medium (précis) : bug ciblé, tests, maquettes" }, // Niveau intermédiaire //
+		gros: { nom: "gros", modele: "Hydrogen high", aide: "Hydrogen high (gros) : grosse fonction" } // Niveau avancé //
+	}; // Fin des niveaux Gemini //
+	var NIVEAU_PAR_TACHE = { // Niveau Hydrogen conseillé pour chaque tâche (lecture seule) //
+		sites_pages: "rapide", // Petites retouches sur les sites //
+		maquettes: "precis", // Création de maquettes //
+		code_petit: "precis", // Petite fonction ou bug ciblé //
+		code_gros: "gros", // Grosse fonction ou bloc commun //
+		tests: "precis", // Tests et chasse aux bugs //
+		captures: "rapide", // Captures et images simples //
+		histoire_ecrire: "rapide", // Rédaction de textes et dialogues //
+		histoire_drive: "rapide", // Envoi de documents dans le Drive //
+		notes_sites: "rapide", // Lecture des notes des sites //
+		sites_ligne: "rapide", // Mise en ligne des sites //
+		chercher_web: "rapide", // Recherche sur Internet //
+		relire_decider: "gros" // Relecture globale et décisions //
+	}; // Fin de la correspondance tâche -> niveau //
 
 	// Échappe tout texte avant insertion dans du HTML //
 	function esc(texte) { // Protège les caractères spéciaux HTML //
@@ -90,7 +109,7 @@
 	} // Fin de lireModeDom //
 
 	// Monte l'interface complète « Qui fait quoi » dans le conteneur racine //
-	window.monterQuifait = function (racine, donnees, options) { // Point d'entrée appelé par suivi_modele.html //
+	function monterQuifait(racine, donnees, options) { // Point d'entrée appelé par suivi_modele.html //
 		if (!racine || !donnees) { return null; } // Ne fait rien si la cible ou les données manquent //
 		var envoyerFn = options && typeof options.envoyer === "function" ? options.envoyer : null; // Fonction d'envoi fournie par la page //
 		var modeles = Array.isArray(donnees.modeles) ? donnees.modeles : []; // Liste des modèles disponibles //
@@ -103,12 +122,17 @@
 		var sourceTaches = copierTaches(donnees.taches); // Référence d'origine lue dans le JSON //
 		var base = copierTaches(sourceTaches); // Base incluant les éventuelles notes déjà envoyées //
 		var etat = copierTaches(sourceTaches); // État modifiable affiché à l'écran //
-		var modeInitial = lireModeDom() || (donnees.mode && estModeValide(donnees.mode) ? donnees.mode : "eco"); // Mode en cours au départ //
+		var modeInitial = lireModeDom() || (donnees.mode && estModeValide(donnees.mode) ? donnees.mode : "normal"); // Mode en cours au départ //
 		var modeEnCours = modeInitial; // Mode de travail actuellement suivi par Claude //
-		var modeOuvert = modeInitial; // Onglet de mode affiché dans le tableau //
-		var ongletChoisiManuellement = false; // Indique si l'utilisateur a cliqué sur un onglet //
-		var quotaEpuise = false; // État de l'interrupteur « Gemini n'a plus de quota » (jamais envoyé) //
-		var ouverts = {}; // Mémorise les lignes de coût moyen dépliées par id //
+		var modeOuvert = modeInitial; // Mode sélectionné dans le sélecteur du haut //
+		var modeChoisiManuellement = false; // Indique si l'utilisateur a changé le sélecteur //
+		var quotaEpuise = false; // État de l'interrupteur « Simuler : Gemini n'a plus de quota » (jamais envoyé) //
+		var sujetsOuverts = {}; // État ouvert/fermé des blocs sujets //
+		var detailsTaches = {}; // Tâches dont le panneau « Régler 3 modes » est déplié //
+		var coutsOuverts = {}; // Mémorise les lignes de coût moyen dépliées par id //
+		var resumeVisible = false; // Indique si le résumé des changements est affiché //
+		var confirmationAnnuler = false; // État du 2e clic de confirmation pour Tout annuler //
+		var minuteurAnnuler = null; // Délai pour annuler le 1er clic de confirmation //
 		var envoiEnCours = false; // Empêche deux envois simultanés //
 		var messageStatut = ""; // Texte du statut d'envoi affiché en bas //
 		var typeStatut = ""; // Classe CSS du statut (qf-ok ou qf-err) //
@@ -122,7 +146,7 @@
 
 		// Lit { qui, remplacant } d'une tâche pour un mode donné //
 		function lireCoupleMode(tache, modeId) { // Retourne le couple actif dans ce mode //
-			if (modeId === "normal" || !tache.modes || !tache.modes[modeId]) { // Mode normal ou repli si absent //
+			if (modeId === "normal" || !tache.modes || !tache.modes[modeId]) { // Mode normal (champs racine) ou repli si absent //
 				return { qui: tache.qui, remplacant: tache.remplacant }; // Retourne les champs principaux //
 			} // Fin du test normal //
 			var sous = tache.modes[modeId]; // Lit l'objet du mode demandé //
@@ -134,7 +158,7 @@
 
 		// Écrit { qui, remplacant } d'une tâche dans un mode donné //
 		function ecrireCoupleMode(tache, modeId, qui, remplacant) { // Met à jour le mode ciblé //
-			if (modeId === "normal") { // Mode normal : champs principaux de la tâche //
+			if (modeId === "normal") { // Mode normal : champs racine de la tâche //
 				tache.qui = qui; // Met à jour le modèle principal //
 				tache.remplacant = remplacant; // Met à jour le remplaçant //
 				normaliserCouple(tache); // Garantit qui != remplacant //
@@ -243,15 +267,6 @@
 			return ops; // Retourne la liste complète //
 		} // Fin de calculerOps //
 
-		// Compte le nombre d'opérations en attente d'envoi pour un mode donné //
-		function compterOpsMode(ops, modeId) { // Sert au badge discret sur chaque onglet //
-			var total = 0; // Compteur initial //
-			for (var i = 0; i < ops.length; i++) { // Parcourt les opérations //
-				if ((ops[i].mode || "normal") === modeId) { total++; } // Incrémente si même mode //
-			} // Fin de la boucle //
-			return total; // Retourne le nombre trouvé //
-		} // Fin de compterOpsMode //
-
 		// Applique des opérations en attente sur la base de référence //
 		function appliquerOpsSurBase(liste, ops) { // Met à jour base avec les notes non lues //
 			for (var k = 0; k < ops.length; k++) { // Parcourt chaque opération //
@@ -277,6 +292,11 @@
 			} // Fin du test quota //
 			return couple.qui; // Retourne le modèle principal //
 		} // Fin de modeleActif //
+
+		// Indique si la tâche est actuellement remplacée par la simulation quota //
+		function estRemplace(couple) { // Sert à afficher la mention de relais //
+			return quotaEpuise && couple.qui === "Gemini" && couple.remplacant !== "aucun"; // Vrai si Gemini est remplacé //
+		} // Fin de estRemplace //
 
 		// Construit les options HTML d'une liste déroulante //
 		function optionsSelect(liste, valeur) { // Génère chaque balise option échappée //
@@ -306,22 +326,65 @@
 			return sujets; // Retourne la liste ordonnée //
 		} // Fin de listerSujets //
 
-		// Dessine toute l'interface dans racine //
+		// Initialise les sujets ouverts par défaut pour voir les badges dès l'arrivée //
+		var sujetsInit = listerSujets(); // Récupère tous les sujets //
+		for (var sInit = 0; sInit < sujetsInit.length; sInit++) { // Parcourt chaque sujet //
+			sujetsOuverts[sujetsInit[sInit]] = true; // Ouvre le bloc sujet par défaut //
+		} // Fin de l'initialisation //
+
+		// Indique si tous les blocs sujets non vides sont ouverts //
+		function tousSujetsOuverts(sujetsPresents) { // Sert au texte du bouton Tout replier / Tout ouvrir //
+			for (var i = 0; i < sujetsPresents.length; i++) { // Parcourt les sujets visibles //
+				if (!sujetsOuverts[sujetsPresents[i]]) { return false; } // Faux dès qu'un sujet est replié //
+			} // Fin de la boucle //
+			return sujetsPresents.length > 0; // Vrai si tous sont ouverts //
+		} // Fin de tousSujetsOuverts //
+
+		// Construit l'étiquette lecture seule du niveau Hydrogen de Gemini pour une tâche //
+		function badgeNiveau(tache) { // Retourne le badge HTML du niveau Gemini //
+			var nivId = tache.niveau || NIVEAU_PAR_TACHE[tache.id] || "rapide"; // Cherche le niveau de la tâche //
+			var n = NIVEAUX_GEMINI[nivId] || NIVEAUX_GEMINI.rapide; // Récupère son libellé Hydrogen //
+			return "<span class=\"qf-niveau\" title=\"" + esc(n.aide) + "\">" + esc(n.nom + " · " + n.modele) + "</span>"; // Badge informatif non modifiable //
+		} // Fin de badgeNiveau //
+
+		// Construit les 3 mini-badges résumant les 3 modes sur la ligne de tâche //
+		function apercuModes(tache) { // Affiche Éco, Normal et Plein régime côte à côte //
+			var html = "<div class=\"qf-mini-badges\">"; // Ouvre la rangée de mini-badges //
+			for (var m = 0; m < MODES.length; m++) { // Parcourt les 3 modes //
+				var mode = MODES[m]; // Mode courant //
+				var cfg = lireCoupleMode(tache, mode.id); // Couple du mode //
+				var actif = modeleActif(cfg); // Modèle actif (tient compte de la simulation quota) //
+				var info = modelesParNom[actif] || { couleur: "#f2cc73" }; // Couleur du modèle //
+				var icone = mode.nom.split(" ")[0]; // Icône du mode (🔋, ⚖️, 🚀) //
+				html += "<span class=\"qf-mini-badge\" style=\"color:" + esc(info.couleur) + "\" title=\"" + esc(mode.nom + " : " + actif) + "\">" + esc(icone + " " + actif) + "</span>"; // Mini-badge coloré //
+			} // Fin de la boucle modes //
+			html += "</div>"; // Ferme la rangée //
+			return html; // Retourne le HTML des badges //
+		} // Fin de apercuModes //
+
+		// Dessine toute l'interface de la maquette C dans racine //
 		function dessiner() { // Reconstruit le HTML de la page Qui fait quoi //
 			var ops = calculerOps(); // Calcule les changements actuels sur tous les modes //
 			var maxCout = maxCoutMoyen(); // Calcule l'échelle des barres de coût //
 			var sujets = listerSujets(); // Récupère les sujets à afficher //
+			var sujetsPresents = []; // Liste des sujets contenant au moins une tâche //
+			for (var sp = 0; sp < sujets.length; sp++) { // Filtre les sujets non vides //
+				for (var jt = 0; jt < etat.length; jt++) { // Cherche une tâche du sujet //
+					if (etat[jt].sujet === sujets[sp]) { sujetsPresents.push(sujets[sp]); break; } // Ajoute le sujet //
+				} // Fin de la boucle tâches //
+			} // Fin du filtre sujets //
+
 			var html = "<div class=\"qf-boite\">"; // Ouvre le conteneur principal //
 
 			html += "<div class=\"qf-haut\">"; // Ouvre la barre du haut //
-			html += "<label class=\"qf-quota" + (quotaEpuise ? " qf-quota-on" : "") + "\">"; // Étiquette de l'interrupteur //
+			html += "<label class=\"qf-quota" + (quotaEpuise ? " qf-quota-on" : "") + "\">"; // Étiquette de l'interrupteur simulation //
 			html += "<input type=\"checkbox\" class=\"qf-chk-quota\"" + (quotaEpuise ? " checked" : "") + ">"; // Case à cocher //
-			html += "<span>Gemini n'a plus de quota</span>"; // Texte de l'interrupteur //
+			html += "<span>Simuler : Gemini n'a plus de quota</span>"; // Libellé exact de la maquette //
 			html += "</label>"; // Ferme l'étiquette //
-			html += "<div class=\"qf-mention\">Coût moyen : mesuré sur les vraies tâches, pour Gemini seulement.</div>"; // Mention des vrais coûts //
+			html += "<div class=\"qf-mention\">Les 3 modes (🔋 Éco, ⚖️ Normal, 🚀 Plein régime) sont réglables séparément.</div>"; // Rappel des 3 modes //
 			html += "</div>"; // Ferme la barre du haut //
 
-			html += "<div class=\"qf-legende\">"; // Ouvre la grille de légende //
+			html += "<div class=\"qf-legende\">"; // Ouvre la grille de légende des 4 modèles //
 			for (var i = 0; i < modeles.length; i++) { // Parcourt chaque modèle //
 				var mod = modeles[i]; // Infos du modèle //
 				html += "<div class=\"qf-legende-item\">"; // Carte de légende //
@@ -329,91 +392,126 @@
 				html += "<div class=\"qf-phrase\">" + esc(mod.phrase) + "</div>"; // Phrase explicative //
 				html += "</div>"; // Ferme la carte //
 			} // Fin de la boucle modèles //
-			html += "</div>"; // Ferme la légende //
+			html += "</div>"; // Ferme la légende des modèles //
 
-			html += "<div class=\"qf-onglets\" role=\"tablist\" aria-label=\"Répartition par mode de travail\">"; // Barre des 3 onglets de mode au-dessus du tableau //
+			html += "<div class=\"qf-legende-gemini\">"; // Ouvre l'encadré lecture seule des niveaux Gemini //
+			html += "<strong>Détail Gemini (Hydrogen, lecture seule) :</strong>"; // Titre de l'encadré //
+			var clesNiv = Object.keys(NIVEAUX_GEMINI); // Liste des clés de niveaux //
+			for (var nv = 0; nv < clesNiv.length; nv++) { // Parcourt rapide, précis, gros //
+				var niv = NIVEAUX_GEMINI[clesNiv[nv]]; // Infos du niveau //
+				html += "<span class=\"qf-niveau\" title=\"" + esc(niv.aide) + "\">● " + esc(niv.nom + " (" + niv.modele + ")") + "</span>"; // Étiquette Hydrogen //
+			} // Fin de la boucle niveaux //
+			html += "</div>"; // Ferme l'encadré Gemini //
+
+			html += "<div class=\"qf-barre-sujets\">"; // Ouvre la barre avec le sélecteur de mode en haut //
+			html += "<label class=\"qf-mode-select-label\">"; // Étiquette du sélecteur de mode //
+			html += "<span>Mode affiché :</span>"; // Texte devant la liste //
+			html += "<select class=\"qf-select qf-mode-select\" aria-label=\"Mode affiché\">"; // Liste déroulante des 3 modes //
 			for (var m = 0; m < MODES.length; m++) { // Parcourt les 3 modes //
 				var mode = MODES[m]; // Mode courant //
-				var estOuvert = mode.id === modeOuvert; // Indique si cet onglet est affiché //
-				var estEnCours = mode.id === modeEnCours; // Indique si c'est le mode actif du moment //
-				var nbModifs = compterOpsMode(ops, mode.id); // Nombre de changements non envoyés pour ce mode //
-				html += "<button type=\"button\" role=\"tab\" class=\"qf-onglet" + (estOuvert ? " qf-onglet-actif" : "") + "\" data-mode=\"" + esc(mode.id) + "\" aria-selected=\"" + (estOuvert ? "true" : "false") + "\">"; // Bouton d'onglet //
-				html += "<span>" + esc(mode.nom) + "</span>"; // Nom du mode //
-				if (estEnCours) { // Marque le mode en cours //
-					html += "<span class=\"qf-badge-encours\">en cours</span>"; // Badge vert « en cours » //
-				} // Fin du test mode en cours //
-				if (nbModifs > 0) { // Affiche le nombre de modifications locales sur cet onglet //
-					html += "<span class=\"qf-badge-modifs\">" + nbModifs + "</span>"; // Badge du compteur //
-				} // Fin du test modifs //
-				html += "</button>"; // Ferme le bouton d'onglet //
-			} // Fin de la boucle onglets //
-			html += "</div>"; // Ferme la barre d'onglets //
+				var texteOpt = mode.nom + (mode.id === modeEnCours ? " (en cours)" : ""); // Indique le mode suivi par Claude //
+				html += "<option value=\"" + esc(mode.id) + "\"" + (mode.id === modeOuvert ? " selected" : "") + ">" + esc(texteOpt) + "</option>"; // Option du mode //
+			} // Fin de la boucle modes //
+			html += "</select></label>"; // Ferme la liste déroulante et son label //
+			html += "<button type=\"button\" class=\"bouton qf-tout-ouvrir\">" + (tousSujetsOuverts(sujetsPresents) ? "Tout replier" : "Tout ouvrir") + "</button>"; // Bouton Tout ouvrir / Tout replier //
+			html += "</div>"; // Ferme la barre des sujets //
 
-			html += "<div class=\"qf-table-wrap\"><table class=\"qf-table\">"; // Ouvre le tableau //
-			html += "<thead><tr><th>Tâche</th><th>Qui fait</th><th>Remplaçant si Gemini n'a plus de quota</th><th>Coût moyen</th></tr></thead>"; // En-têtes des colonnes //
-			html += "<tbody>"; // Ouvre le corps du tableau //
-
-			for (var s = 0; s < sujets.length; s++) { // Parcourt chaque sujet //
-				var sujet = sujets[s]; // Nom du sujet //
+			html += "<div class=\"qf-sujets-liste\">"; // Ouvre la liste des blocs sujets //
+			for (var s = 0; s < sujetsPresents.length; s++) { // Parcourt chaque sujet non vide //
+				var sujet = sujetsPresents[s]; // Nom du sujet //
 				var tachesSujet = []; // Tâches appartenant à ce sujet //
 				for (var j = 0; j < etat.length; j++) { // Filtre les tâches du sujet //
 					if (etat[j].sujet === sujet) { tachesSujet.push({ t: etat[j], idx: j }); } // Garde tâche et index //
 				} // Fin du filtre //
-				if (tachesSujet.length === 0) { continue; } // N'affiche pas un sujet vide //
+				var estSujetOuvert = !!sujetsOuverts[sujet]; // Indique si le bloc sujet est déplié //
+				var libelleNb = tachesSujet.length > 1 ? "tâches" : "tâche"; // Accord singulier/pluriel //
 
-				html += "<tr class=\"qf-sujet-row\"><td colspan=\"4\">" + esc(sujet) + "</td></tr>"; // Ligne de titre du sujet //
-				for (var k = 0; k < tachesSujet.length; k++) { // Parcourt les tâches du sujet //
-					var t = tachesSujet[k].t; // Tâche courante //
-					var cur = lireCoupleMode(t, modeOuvert); // Répartition courante dans l'onglet ouvert //
-					var orig = lireCoupleMode(base[tachesSujet[k].idx], modeOuvert); // Référence d'origine dans l'onglet ouvert //
-					var modifie = cur.qui !== orig.qui || cur.remplacant !== orig.remplacant; // Indique si la ligne a changé //
-					var actif = modeleActif(cur); // Modèle réellement actif //
-					var remplace = quotaEpuise && cur.qui === "Gemini" && cur.remplacant !== "aucun"; // Remplacement actif ou non //
-					var info = modelesParNom[actif] || { couleur: "#f2cc73" }; // Couleur du modèle actif //
-					var listeRemp = ["aucun"].concat(nomsModeles.filter(function (n) { return n !== "Gemini" && n !== cur.qui; })); // Remplaçants possibles //
+				html += "<div class=\"qf-sujet-bloc\">"; // Ouvre le bloc du sujet //
+				html += "<button type=\"button\" class=\"qf-sujet-tete\" data-sujet=\"" + esc(sujet) + "\" aria-expanded=\"" + (estSujetOuvert ? "true" : "false") + "\">"; // En-tête cliquable du sujet //
+				html += "<span>" + (estSujetOuvert ? "▾ " : "▸ ") + esc(sujet) + "</span>"; // Flèche et titre du sujet //
+				html += "<span style=\"font-size:13px;color:var(--doux,#b9b0a0)\">" + esc(tachesSujet.length + " " + libelleNb) + "</span>"; // Nombre de tâches //
+				html += "</button>"; // Ferme le bouton d'en-tête //
 
-					html += "<tr class=\"qf-tache-row" + (modifie ? " qf-modifie" : "") + "\">"; // Ouvre la ligne de tâche //
-					html += "<td><strong>" + esc(t.nom) + "</strong>"; // Nom de la tâche //
-					if (remplace) { // Affiche le relais si quota Gemini coupé //
-						html += "<div class=\"qf-tag-relais\">Gemini sans quota → remplacé par " + esc(actif) + "</div>"; // Tag relais //
-					} else if (t.note) { // Sinon affiche la note éventuelle //
-						html += "<div class=\"qf-note\">" + esc(t.note) + "</div>"; // Note échappée //
-					} // Fin de la note //
-					html += "</td>"; // Ferme la cellule nom //
+				if (estSujetOuvert) { // Affiche le tableau si le sujet est ouvert //
+					html += "<div class=\"qf-table-wrap\"><table class=\"qf-table\">"; // Ouvre le tableau du sujet //
+					html += "<thead><tr><th>Tâche</th><th>Qui fait</th><th>Remplaçant</th><th>3 modes</th></tr></thead><tbody>"; // En-têtes des 4 colonnes //
 
-					html += "<td data-label=\"Qui fait\">"; // Cellule liste « Qui fait » //
-					html += "<select class=\"qf-select qf-sel-qui\" data-id=\"" + esc(t.id) + "\" aria-label=\"Qui fait " + esc(t.nom) + " (" + esc(libelleMode(modeOuvert)) + ")\" style=\"border-color:" + esc(info.couleur) + ";color:" + esc(info.couleur) + "\">"; // Sélecteur du modèle principal //
-					html += optionsSelect(nomsModeles, cur.qui) + "</select></td>"; // Options des modèles //
+					for (var k = 0; k < tachesSujet.length; k++) { // Parcourt chaque tâche du sujet //
+						var t = tachesSujet[k].t; // Tâche courante //
+						var idxOrig = tachesSujet[k].idx; // Index dans base //
+						var cur = lireCoupleMode(t, modeOuvert); // Répartition courante dans le mode sélectionné //
+						var modifie = false; // Indique si la tâche a été modifiée dans au moins un mode //
+						for (var cm = 0; cm < MODES.length; cm++) { // Vérifie les 3 modes //
+							var cMod = lireCoupleMode(t, MODES[cm].id); // Valeur actuelle du mode //
+							var oMod = lireCoupleMode(base[idxOrig], MODES[cm].id); // Valeur d'origine du mode //
+							if (cMod.qui !== oMod.qui || cMod.remplacant !== oMod.remplacant) { modifie = true; break; } // Marque modifiée //
+						} // Fin de la vérification //
+						var actif = modeleActif(cur); // Modèle réellement actif dans le mode affiché //
+						var remplace = estRemplace(cur); // Indique si le remplaçant prend le relais //
+						var info = modelesParNom[actif] || { couleur: "#f2cc73" }; // Couleur du modèle actif //
+						var listeRemp = ["aucun"].concat(nomsModeles.filter(function (n) { return n !== "Gemini" && n !== cur.qui; })); // Remplaçants possibles //
+						var ouvert3 = !!detailsTaches[t.id]; // Indique si la fiche 3 modes est dépliée //
 
-					html += "<td data-label=\"Remplaçant si Gemini n'a plus de quota\">"; // Cellule liste « Remplaçant » //
-					html += "<select class=\"qf-select qf-sel-remp\" data-id=\"" + esc(t.id) + "\" aria-label=\"Remplaçant pour " + esc(t.nom) + " (" + esc(libelleMode(modeOuvert)) + ")\">"; // Sélecteur du remplaçant //
-					html += optionsSelect(listeRemp, cur.remplacant) + "</select></td>"; // Options de remplaçant //
+						html += "<tr class=\"qf-tache-row" + (modifie ? " qf-modifie" : "") + "\">"; // Ouvre la ligne de tâche //
+						html += "<td><strong>" + esc(t.nom) + "</strong> " + badgeNiveau(t) + apercuModes(t); // Nom, niveau Hydrogen et 3 mini-badges //
+						if (remplace) { // Affiche le relais si quota Gemini coupé //
+							html += "<div class=\"qf-tag-relais\">Gemini sans quota → " + esc(actif) + "</div>"; // Tag relais //
+						} else if (t.note) { // Sinon affiche la note éventuelle //
+							html += "<div class=\"qf-note\">" + esc(t.note) + "</div>"; // Note échappée //
+						} // Fin de la note //
+						if ((t.nombre || 0) > 0) { // Affiche le coût moyen réel s'il existe //
+							var pct = maxCout > 0 ? Math.min(100, Math.round((t.moyenne / maxCout) * 100)) : 0; // Pourcentage de la barre //
+							var estCoutOuvert = !!coutsOuverts[t.id]; // État déplié du détail //
+							var libTaches = t.nombre > 1 ? "tâches" : "tâche"; // Accord singulier/pluriel //
+							html += "<button type=\"button\" class=\"qf-cout-btn\" style=\"margin-top:6px\" data-id=\"" + esc(t.id) + "\" aria-expanded=\"" + (estCoutOuvert ? "true" : "false") + "\">"; // Bouton coût //
+							html += "<span class=\"qf-cout-ligne\"><span>" + esc(formaterJetons(t.moyenne) + " jetons (" + t.nombre + " " + libTaches + ")") + "</span><span>" + (estCoutOuvert ? "▾" : "▸") + "</span></span>"; // Résumé coût //
+							html += "<span class=\"qf-barre-fond\"><span class=\"qf-barre-val\" style=\"width:" + pct + "%;background:" + esc(info.couleur) + "\"></span></span>"; // Barre //
+							html += "</button>"; // Ferme le bouton coût //
+							if (estCoutOuvert && Array.isArray(t.recents) && t.recents.length > 0) { // Détail des 3 dernières mesures //
+								html += "<ul class=\"qf-recents\">"; // Liste des mesures //
+								for (var r = 0; r < t.recents.length; r++) { // Parcourt les mesures récentes //
+									var rec = t.recents[r]; // Mesure courante //
+									html += "<li><span>" + esc(rec.date || "?") + "</span><strong>" + esc(formaterJetons(rec.total) + " jetons") + "</strong></li>"; // Date et jetons //
+								} // Fin de la boucle //
+								html += "</ul>"; // Ferme la liste //
+							} // Fin du test coût déplié //
+						} // Fin du test nombre //
+						html += "</td>"; // Ferme la cellule Tâche //
 
-					html += "<td data-label=\"Coût moyen\">"; // Cellule coût moyen //
-					if ((t.nombre || 0) > 0) { // Si au moins une séance a été mesurée //
-						var pct = maxCout > 0 ? Math.min(100, Math.round((t.moyenne / maxCout) * 100)) : 0; // Pourcentage de la barre //
-						var estCoutOuvert = !!ouverts[t.id]; // Indique si les 3 dernières sont dépliées //
-						var libelleTaches = t.nombre > 1 ? "tâches" : "tâche"; // Accord singulier/pluriel //
-						html += "<button type=\"button\" class=\"qf-cout-btn\" data-id=\"" + esc(t.id) + "\" aria-expanded=\"" + (estCoutOuvert ? "true" : "false") + "\">"; // Bouton tactile dépliable //
-						html += "<span class=\"qf-cout-ligne\"><span>" + esc(formaterJetons(t.moyenne) + " jetons (" + t.nombre + " " + libelleTaches + ")") + "</span><span>" + (estCoutOuvert ? "▾" : "▸") + "</span></span>"; // Texte du coût et flèche //
-						html += "<span class=\"qf-barre-fond\"><span class=\"qf-barre-val\" style=\"width:" + pct + "%;background:" + esc(info.couleur) + "\"></span></span>"; // Barre de proportion //
-						html += "</button>"; // Ferme le bouton coût //
-						if (estCoutOuvert && Array.isArray(t.recents) && t.recents.length > 0) { // Affiche les 3 dernières tâches si déplié //
-							html += "<ul class=\"qf-recents\">"; // Liste des dernières mesures //
-							for (var r = 0; r < t.recents.length; r++) { // Parcourt chaque mesure récente //
-								var rec = t.recents[r]; // Mesure courante //
-								html += "<li><span>" + esc(rec.date || "?") + "</span><strong>" + esc(formaterJetons(rec.total) + " jetons") + "</strong></li>"; // Date et total //
-							} // Fin de la boucle récents //
-							html += "</ul>"; // Ferme la liste //
-						} // Fin du test déplié //
-					} else { // Aucune mesure dans le CSV //
-						html += "<span class=\"qf-pas-mesure\">pas encore mesuré</span>"; // Texte sans chiffre inventé //
-					} // Fin du test nombre //
-					html += "</td></tr>"; // Ferme la cellule coût et la ligne //
-				} // Fin de la boucle tâches //
+						html += "<td data-label=\"Qui fait\">"; // Cellule liste « Qui fait » //
+						html += "<select class=\"qf-select qf-sel-qui\" data-id=\"" + esc(t.id) + "\" data-mode=\"" + esc(modeOuvert) + "\" aria-label=\"Qui fait " + esc(t.nom) + " (" + esc(libelleMode(modeOuvert)) + ")\" style=\"border-color:" + esc(info.couleur) + ";color:" + esc(info.couleur) + "\">"; // Sélecteur du modèle principal //
+						html += optionsSelect(nomsModeles, cur.qui) + "</select></td>"; // Options des modèles //
+
+						html += "<td data-label=\"Remplaçant\">"; // Cellule liste « Remplaçant » //
+						html += "<select class=\"qf-select qf-sel-remp\" data-id=\"" + esc(t.id) + "\" data-mode=\"" + esc(modeOuvert) + "\" aria-label=\"Remplaçant pour " + esc(t.nom) + " (" + esc(libelleMode(modeOuvert)) + ")\">"; // Sélecteur du remplaçant //
+						html += optionsSelect(listeRemp, cur.remplacant) + "</select></td>"; // Options de remplaçant //
+
+						html += "<td data-label=\"3 modes\">"; // Cellule bouton « Régler 3 modes » //
+						html += "<button type=\"button\" class=\"bouton qf-detail-btn\" data-id=\"" + esc(t.id) + "\" aria-expanded=\"" + (ouvert3 ? "true" : "false") + "\">" + (ouvert3 ? "Fermer" : "Régler 3 modes") + "</button>"; // Bouton pour déplier les 3 réglages //
+						html += "</td></tr>"; // Ferme la cellule et la ligne //
+
+						if (ouvert3) { // Panneau déplié pour régler les 3 modes côte à côte //
+							html += "<tr class=\"qf-ligne-details\"><td colspan=\"4\"><div class=\"qf-grille-3\">"; // Ouvre la grille des 3 modes //
+							for (var dm = 0; dm < MODES.length; dm++) { // Parcourt Éco, Normal, Plein régime //
+								var mObj = MODES[dm]; // Infos du mode //
+								var cMode = lireCoupleMode(t, mObj.id); // Couple actuel dans ce mode //
+								var aMode = modeleActif(cMode); // Modèle actif dans ce mode //
+								var infMode = modelesParNom[aMode] || { couleur: "#f2cc73" }; // Couleur du modèle actif //
+								var rempMode = ["aucun"].concat(nomsModeles.filter(function (n) { return n !== "Gemini" && n !== cMode.qui; })); // Remplaçants permis pour ce mode //
+								html += "<div class=\"qf-carte-mode\">"; // Ouvre la carte du mode //
+								html += "<strong>" + esc(mObj.nom) + "</strong>"; // Titre du mode //
+								html += "<div class=\"qf-mini-ligne\"><span>Qui :</span><select class=\"qf-select qf-sel-qui\" data-id=\"" + esc(t.id) + "\" data-mode=\"" + esc(mObj.id) + "\" aria-label=\"Qui fait " + esc(t.nom) + " en " + esc(mObj.nom) + "\" style=\"border-color:" + esc(infMode.couleur) + ";color:" + esc(infMode.couleur) + "\">" + optionsSelect(nomsModeles, cMode.qui) + "</select></div>"; // Select Qui du mode //
+								html += "<div class=\"qf-mini-ligne\"><span>Rempl. :</span><select class=\"qf-select qf-sel-remp\" data-id=\"" + esc(t.id) + "\" data-mode=\"" + esc(mObj.id) + "\" aria-label=\"Remplaçant pour " + esc(t.nom) + " en " + esc(mObj.nom) + "\">" + optionsSelect(rempMode, cMode.remplacant) + "</select></div>"; // Select Remplaçant du mode //
+								html += "</div>"; // Ferme la carte du mode //
+							} // Fin de la boucle 3 modes //
+							html += "</div></td></tr>"; // Ferme la grille et la ligne dépliée //
+						} // Fin du panneau 3 modes //
+					} // Fin de la boucle tâches //
+					html += "</tbody></table></div>"; // Ferme le tableau //
+				} // Fin du test sujet ouvert //
+				html += "</div>"; // Ferme le bloc sujet //
 			} // Fin de la boucle sujets //
-
-			html += "</tbody></table></div>"; // Ferme le tableau //
+			html += "</div>"; // Ferme la liste des sujets //
 
 			html += "<div class=\"qf-bas\">"; // Ouvre la zone des changements et actions //
 			if (ops.length > 0) { // Affiche les changements en phrases //
@@ -428,41 +526,84 @@
 			} // Fin du test ops //
 
 			html += "<div class=\"qf-actions\">"; // Ouvre la rangée des boutons //
+			html += "<button type=\"button\" class=\"bouton qf-btn-resume\">Voir le résumé des changements</button>"; // Bouton pour afficher le résumé avant envoi //
 			html += "<button type=\"button\" class=\"bouton or qf-btn-envoyer\"" + (ops.length === 0 || envoiEnCours ? " disabled" : "") + ">Envoyer à Claude</button>"; // Bouton principal grisé si vide //
-			html += "<button type=\"button\" class=\"bouton qf-btn-annuler\"" + (ops.length === 0 || envoiEnCours ? " disabled" : "") + ">Tout annuler</button>"; // Bouton pour tout remettre à zéro //
+			html += "<button type=\"button\" class=\"bouton qf-btn-annuler" + (confirmationAnnuler ? " qf-btn-danger" : "") + "\"" + (ops.length === 0 || envoiEnCours ? " disabled" : "") + ">" + (confirmationAnnuler ? "Cliquer encore pour confirmer" : "Tout annuler") + "</button>"; // Bouton de réinitialisation avec confirmation en 2 clics //
 			html += "</div>"; // Ferme la rangée des boutons //
+
+			html += "<div class=\"qf-resume" + (resumeVisible ? " qf-visible" : "") + "\" aria-live=\"polite\">"; // Zone de résumé pliable //
+			if (ops.length > 0) { // Contenu quand il y a des modifications //
+				html += "<strong>Résumé des changements avant envoi (" + ops.length + ") :</strong><br>"; // Titre du résumé //
+				html += ops.map(function (o) { return "• " + esc(o.dit); }).join("<br>"); // Liste des changements //
+			} else { // Contenu quand il n'y a aucune modification //
+				html += "<strong>Aucun changement</strong> par rapport au tableau actuel."; // Message neutre //
+			} // Fin du test résumé //
+			html += "</div>"; // Ferme la zone de résumé //
+
 			html += "<div class=\"qf-statut" + (typeStatut ? " " + typeStatut : "") + "\" aria-live=\"polite\">" + esc(messageStatut) + "</div>"; // Zone de statut //
 			html += "</div></div>"; // Ferme qf-bas et qf-boite //
 
 			racine.innerHTML = html; // Insère le HTML dans le conteneur //
 
-			// Branche les 3 onglets de mode //
-			racine.querySelectorAll(".qf-onglet").forEach(function (btn) { // Parcourt chaque bouton d'onglet //
-				btn.addEventListener("click", function () { // Sur clic d'un onglet //
-					var cible = btn.dataset.mode; // Lit le mode du bouton //
-					if (!cible || !estModeValide(cible) || cible === modeOuvert) { return; } // Ignore si invalide ou déjà ouvert //
-					ongletChoisiManuellement = true; // Mémorise le choix manuel de l'utilisateur //
-					modeOuvert = cible; // Change l'onglet affiché //
-					dessiner(); // Redessine le tableau pour ce mode //
-				}); // Fin du listener //
-			}); // Fin de la boucle onglets //
-
-			// Branche l'interrupteur quota Gemini //
+			// Branche l'interrupteur simulation quota Gemini //
 			var chk = racine.querySelector(".qf-chk-quota"); // Récupère la case à cocher //
 			if (chk) { // Si présente //
 				chk.addEventListener("change", function () { // Sur changement d'état //
-					quotaEpuise = !!chk.checked; // Met à jour la simulation locale //
-					dessiner(); // Redessine le tableau //
+					quotaEpuise = !!chk.checked; // Met à jour la simulation locale (rien n'est envoyé) //
+					dessiner(); // Redessine le tableau et les badges //
 				}); // Fin du listener //
 			} // Fin du test chk //
 
-			// Branche les sélecteurs « Qui fait » //
+			// Branche le sélecteur de mode en haut //
+			var selMode = racine.querySelector(".qf-mode-select"); // Récupère le select du mode affiché //
+			if (selMode) { // Si présent //
+				selMode.addEventListener("change", function () { // Sur changement de mode //
+					var cible = selMode.value; // Lit le mode choisi //
+					if (!estModeValide(cible) || cible === modeOuvert) { return; } // Ignore si invalide ou identique //
+					modeChoisiManuellement = true; // Mémorise le choix manuel //
+					modeOuvert = cible; // Change le mode affiché //
+					dessiner(); // Redessine le tableau //
+				}); // Fin du listener //
+			} // Fin du test selMode //
+
+			// Branche le bouton « Tout ouvrir » / « Tout replier » //
+			var btnTout = racine.querySelector(".qf-tout-ouvrir"); // Récupère le bouton //
+			if (btnTout) { // Si présent //
+				btnTout.addEventListener("click", function () { // Sur clic //
+					var cible = !tousSujetsOuverts(sujetsPresents); // Inverse l'état global //
+					for (var i = 0; i < sujetsPresents.length; i++) { // Parcourt les sujets //
+						sujetsOuverts[sujetsPresents[i]] = cible; // Ouvre ou replie chaque sujet //
+					} // Fin de la boucle //
+					dessiner(); // Redessine l'interface //
+				}); // Fin du listener //
+			} // Fin du test btnTout //
+
+			// Branche les en-têtes cliquables des sujets //
+			racine.querySelectorAll(".qf-sujet-tete").forEach(function (btn) { // Parcourt chaque en-tête de sujet //
+				btn.addEventListener("click", function () { // Sur clic //
+					var sujetClique = btn.dataset.sujet; // Lit le nom du sujet //
+					sujetsOuverts[sujetClique] = !sujetsOuverts[sujetClique]; // Inverse l'état ouvert/fermé //
+					dessiner(); // Redessine l'interface //
+				}); // Fin du listener //
+			}); // Fin de la boucle sujets //
+
+			// Branche les boutons « Régler 3 modes » //
+			racine.querySelectorAll(".qf-detail-btn").forEach(function (btn) { // Parcourt chaque bouton 3 modes //
+				btn.addEventListener("click", function () { // Sur clic //
+					var id = btn.dataset.id; // Identifiant de la tâche //
+					detailsTaches[id] = !detailsTaches[id]; // Ouvre ou ferme la fiche 3 modes //
+					dessiner(); // Redessine l'interface //
+				}); // Fin du listener //
+			}); // Fin de la boucle detail-btn //
+
+			// Branche les sélecteurs « Qui fait » (ligne principale et fiche 3 modes) //
 			racine.querySelectorAll(".qf-sel-qui").forEach(function (sel) { // Parcourt chaque select qui //
 				sel.addEventListener("change", function () { // Sur choix d'un modèle //
 					var tache = etat.find(function (x) { return x.id === sel.dataset.id; }); // Trouve la tâche //
-					if (!tache) { return; } // Sécurité si introuvable //
-					var cur = lireCoupleMode(tache, modeOuvert); // Lit le remplaçant actuel de ce mode //
-					ecrireCoupleMode(tache, modeOuvert, sel.value, cur.remplacant); // Applique le nouveau modèle dans le mode ouvert //
+					var modeCible = sel.dataset.mode || modeOuvert; // Lit le mode ciblé //
+					if (!tache || !estModeValide(modeCible)) { return; } // Sécurité si introuvable //
+					var cur = lireCoupleMode(tache, modeCible); // Lit le remplaçant actuel de ce mode //
+					ecrireCoupleMode(tache, modeCible, sel.value, cur.remplacant); // Applique le nouveau modèle dans le mode //
 					messageStatut = ""; // Efface l'ancien message de statut //
 					typeStatut = ""; // Réinitialise la classe de statut //
 					ecrireBrouillon(extraireBrouillon()); // Sauvegarde le brouillon //
@@ -470,13 +611,14 @@
 				}); // Fin du listener //
 			}); // Fin de la boucle sel-qui //
 
-			// Branche les sélecteurs « Remplaçant » //
+			// Branche les sélecteurs « Remplaçant » (ligne principale et fiche 3 modes) //
 			racine.querySelectorAll(".qf-sel-remp").forEach(function (sel) { // Parcourt chaque select remplaçant //
 				sel.addEventListener("change", function () { // Sur choix d'un remplaçant //
 					var tache = etat.find(function (x) { return x.id === sel.dataset.id; }); // Trouve la tâche //
-					if (!tache) { return; } // Sécurité si introuvable //
-					var cur = lireCoupleMode(tache, modeOuvert); // Lit le modèle principal actuel de ce mode //
-					ecrireCoupleMode(tache, modeOuvert, cur.qui, sel.value); // Applique le remplaçant dans le mode ouvert //
+					var modeCible = sel.dataset.mode || modeOuvert; // Lit le mode ciblé //
+					if (!tache || !estModeValide(modeCible)) { return; } // Sécurité si introuvable //
+					var cur = lireCoupleMode(tache, modeCible); // Lit le modèle principal actuel de ce mode //
+					ecrireCoupleMode(tache, modeCible, cur.qui, sel.value); // Applique le remplaçant dans le mode //
 					messageStatut = ""; // Efface l'ancien message de statut //
 					typeStatut = ""; // Réinitialise la classe de statut //
 					ecrireBrouillon(extraireBrouillon()); // Sauvegarde le brouillon //
@@ -488,17 +630,39 @@
 			racine.querySelectorAll(".qf-cout-btn").forEach(function (btn) { // Parcourt chaque bouton coût //
 				btn.addEventListener("click", function () { // Sur clic ou toucher //
 					var id = btn.dataset.id; // Identifiant de la tâche //
-					ouverts[id] = !ouverts[id]; // Inverse l'état ouvert/fermé //
+					coutsOuverts[id] = !coutsOuverts[id]; // Inverse l'état ouvert/fermé //
 					dessiner(); // Redessine pour afficher ou cacher la liste //
 				}); // Fin du listener //
 			}); // Fin de la boucle cout-btn //
 
-			// Branche le bouton « Tout annuler » //
+			// Branche le bouton « Voir le résumé des changements » //
+			var btnResume = racine.querySelector(".qf-btn-resume"); // Récupère le bouton résumé //
+			if (btnResume) { // Si présent //
+				btnResume.addEventListener("click", function () { // Sur clic //
+					resumeVisible = !resumeVisible; // Bascule l'affichage du résumé //
+					dessiner(); // Redessine pour montrer ou masquer la zone //
+				}); // Fin du listener //
+			} // Fin du test btnResume //
+
+			// Branche le bouton « Tout annuler » avec confirmation en 2 clics (sans confirm()) //
 			var btnAnnuler = racine.querySelector(".qf-btn-annuler"); // Récupère le bouton annuler //
 			if (btnAnnuler) { // Si présent //
 				btnAnnuler.addEventListener("click", function () { // Sur clic //
+					if (!confirmationAnnuler) { // Premier clic : demande une confirmation sur le bouton //
+						confirmationAnnuler = true; // Active l'attente du second clic //
+						clearTimeout(minuteurAnnuler); // Nettoie un éventuel ancien minuteur //
+						minuteurAnnuler = setTimeout(function () { // Annule la demande après 3,5 secondes //
+							confirmationAnnuler = false; // Revient à l'état normal //
+							dessiner(); // Met à jour le texte du bouton //
+						}, 3500); // Délai de 3,5 s //
+						dessiner(); // Affiche « Cliquer encore pour confirmer » //
+						return; // Attend le deuxième clic //
+					} // Fin du premier clic //
+					clearTimeout(minuteurAnnuler); // Deuxième clic : annule le minuteur //
+					confirmationAnnuler = false; // Réinitialise l'état de confirmation //
 					etat = copierTaches(base); // Remet toutes les tâches à l'état de référence //
 					ecrireBrouillon({}); // Efface le brouillon localStorage //
+					resumeVisible = false; // Masque le résumé //
 					messageStatut = ""; // Efface le statut //
 					typeStatut = ""; // Réinitialise la classe de statut //
 					dessiner(); // Redessine l'interface //
@@ -526,6 +690,8 @@
 						appliquerOpsSurBase(base, opsAEnvoyer); // Considère ces choix comme envoyés en attendant la synchro //
 						etat = copierTaches(base); // Aligne l'état affiché //
 						ecrireBrouillon({}); // Efface le brouillon seulement après succès //
+						resumeVisible = false; // Masque le résumé //
+						confirmationAnnuler = false; // Réinitialise le bouton annuler //
 						messageStatut = "✓ Envoyé : Claude suivra ce tableau à partir de sa prochaine séance."; // Message de succès //
 						typeStatut = "qf-ok"; // Couleur verte //
 						dessiner(); // Redessine l'interface //
@@ -544,10 +710,10 @@
 			var nouveau = lireModeDom(); // Lit le mode actif dans #mode-travail //
 			if (!nouveau || nouveau === modeEnCours) { return; } // Ne fait rien si inchangé //
 			modeEnCours = nouveau; // Enregistre le nouveau mode en cours //
-			if (!ongletChoisiManuellement) { // Si l'utilisateur n'a pas encore changé d'onglet //
+			if (!modeChoisiManuellement) { // Si l'utilisateur n'a pas encore changé le sélecteur //
 				modeOuvert = nouveau; // Ouvre le mode en cours //
 			} // Fin du test manuel //
-			dessiner(); // Met à jour le badge « en cours » //
+			dessiner(); // Met à jour le sélecteur //
 		} // Fin de synchroniserModeDom //
 
 		if (typeof document !== "undefined") { // Si exécuté dans un navigateur //
@@ -575,5 +741,12 @@
 				dessiner(); // Met à jour l'affichage //
 			} // Fin de montrerEnAttente //
 		}; // Fin de l'objet retourné //
-	}; // Fin de window.monterQuifait //
+	} // Fin de monterQuifait //
+
+	if (typeof window !== "undefined") { // Expose dans le navigateur sur window //
+		window.monterQuifait = monterQuifait; // Attache la fonction publique //
+	} // Fin du test window //
+	if (typeof module !== "undefined" && module.exports) { // Expose pour les vérifications Node.js //
+		module.exports = { monterQuifait: monterQuifait }; // Exporte la fonction //
+	} // Fin du test module //
 })(); // Fin de la fonction anonyme //

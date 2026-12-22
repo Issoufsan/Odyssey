@@ -1,0 +1,9 @@
+BUT : dans le village de Valcreux, obliger le joueur à suivre les routes (demande d'Issouf du 22/12, « plus réaliste ») : poser des décors SOLIDES qui ferment les raccourcis à travers l'herbe entre les rues (haies de buissons, buissons, rochers, clôtures, et une herbe très haute qu'on ne traverse pas), et rendre les herbes hautes qui s'écartent au passage BEAUCOUP plus serrées (aujourd'hui trop séparées).
+Décisions à respecter :
+- 22/12 (Issouf) : « les deux » : buissons/haies/rochers/clôtures bloquants + une herbe très haute bloquante ; les herbes hautes actuelles restent TRAVERSABLES (elles s'écartent), mais en touffes bien plus denses.
+- 08/12 : herbes hautes « deux fois plus serrées, en touffes ; elles s'écartent au passage ».
+- Jamais de grands espaces d'herbe vide : plantes et décor partout.
+- Les rues, les portes, les PNJ et TOUTES les sorties (aller ET retour : forêt à l'ouest, lisière, champs) restent accessibles par les routes.
+FICHIERS : jeu/cartes/valcreux/valcreux.gd (utiliser _poser_haie, _poser_cloture, _poser, _poser_si_possible déjà là ; nouvelle fonction _fermer_raccourcis appelée après _remplir_quartiers) ; pour l'herbe très haute bloquante : une entrée « herbe_dense » dans jeu/monde/catalogue_decors.gd (même image que herbe_haute, plus grande ou doublée, avec collision, SANS l'effet qui s'écarte) ; tests/test_valcreux.gd (ajouter un test : depuis la place, chaque porte et chaque sortie est atteignable par un chemin de cases libres ; et un test : au moins N touffes d'herbe haute, N = le double d'aujourd'hui).
+INTERDIT : ne lance pas python ; ne touche pas à git ; ne change pas jeu/monde/decor.gd ni Decor.poser (bloc commun) ; ne pose jamais un objet sur un autre (Decor.poser le refuse : ne pas forcer) ; commenter chaque ligne en français, noms en français.
+FINI QUAND : `outils\tests_court.bat test_valcreux` passe (0 échec, 0 SCRIPT ERROR) ; écrire « FIN » et la liste de ce qui a été posé (où, combien).

@@ -201,6 +201,29 @@ details.pli>summary h2::after{content:' ▸';color:var(--doux)}details.pli[open]
 /*ATELIER_CSS*/
 /*ELEMENTS_CSS*/
 /*QUIFAIT_CSS*/
+/* Compléments CSS de la maquette C pour l'onglet « Qui fait quoi » */
+.qf-legende-gemini { background: var(--bg, #120f1a); border: 1px dashed var(--bord, #3d3350); border-radius: 8px; padding: 8px 10px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } /* Légende des 3 niveaux Gemini en lecture seule */
+.qf-niveau { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 6px; font-size: 12px; font-weight: 700; background: rgba(109, 212, 114, 0.12); border: 1px solid rgba(109, 212, 114, 0.45); color: #9be89f; cursor: help; white-space: nowrap; } /* Étiquette du niveau Hydrogen de Gemini */
+.qf-barre-sujets { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; } /* Barre du sélecteur de mode et du bouton Tout ouvrir */
+.qf-mode-select-label { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; } /* Libellé du sélecteur de mode en haut */
+.qf-sujet-bloc { border: 1px solid var(--bord, #3d3350); border-radius: 10px; overflow: hidden; background: var(--case, #1c1726); } /* Bloc repliable d'un sujet */
+.qf-sujet-tete { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--case2, #2a2036); color: var(--or2, #f2cc73); border: 0; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; text-align: left; min-height: 44px; } /* En-tête cliquable du sujet */
+.qf-sujets-liste { display: flex; flex-direction: column; gap: 10px; } /* Pile des blocs sujets */
+.qf-mini-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; } /* Résumé des 3 modes sous le nom de la tâche */
+.qf-mini-badge { font-size: 12px; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--bord, #3d3350); background: var(--bg, #120f1a); white-space: nowrap; } /* Pastille d'un mode sur la ligne */
+.qf-detail-btn { min-height: 44px; white-space: nowrap; } /* Bouton Régler 3 modes */
+.qf-ligne-details { background: var(--bg, #120f1a); } /* Ligne dépliée des 3 modes côte à côte */
+.qf-grille-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 6px 0; } /* Grille des 3 cartes de mode */
+.qf-carte-mode { background: var(--case, #1c1726); border: 1px solid var(--bord, #3d3350); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; } /* Carte d'un mode dans le panneau déplié */
+.qf-mini-ligne { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--doux, #b9b0a0); } /* Ligne Qui / Rempl. dans une carte mode */
+.qf-mini-ligne .qf-select { flex: 1; min-height: 38px; padding: 4px 8px; font-size: 13px; } /* Sélecteur compact dans la carte mode */
+.qf-btn-danger { border-color: #ff8a7a !important; color: #ffb8b0 !important; } /* Deuxième clic de confirmation pour Tout annuler */
+.qf-resume { background: var(--bg, #120f1a); border: 1px solid var(--or, #d9b45c); border-radius: 8px; padding: 10px 12px; font-size: 14px; display: none; } /* Zone du résumé des changements avant envoi */
+.qf-resume.qf-visible { display: block; } /* Affiche la zone de résumé */
+@media (max-width: 700px) { /* Adaptations mobiles pour la maquette C */
+	.qf-grille-3 { grid-template-columns: minmax(0, 1fr); } /* Empile les 3 modes sur téléphone */
+	.qf-detail-btn { width: 100%; } /* Bouton Régler 3 modes pleine largeur sur téléphone */
+}
 /*HISTOIRE_CSS*/
 /*CARTE_CSS*/
 </style>
