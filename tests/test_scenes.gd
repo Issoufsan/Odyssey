@@ -336,3 +336,25 @@ func test_retour_camera_heros_sans_decalage() -> void:
 		await arbre().process_frame
 	verifier(decalage_max < 1.0, "La caméra s'est décalée au retour sur le héros (%.1f px)" % decalage_max)
 	_remettre()
+
+
+# (6) La scène d'ouverture joue les bruitages, agrandit « Pardonnez-nous. », retarde la musique du matin et omet « ! » sans témoin.
+func test_ouverture_sons_texte_et_matin() -> void:
+	var etapes := ScenesHistoire.ouverture("")
+	var noms := etapes.map(func(e): return e[0])
+	verifier(noms.has("son") and noms.has("musique"), "L'ouverture doit piloter son et musique")
+	var a_exclamation := false
+	for e in etapes:
+		if e[0] == "emote" and e[2] == "!":
+			a_exclamation = true
+	verifier(not a_exclamation, "L'ouverture sans témoin ne doit pas jouer d'emote « ! »")
+	var idx_matin_musique := -1
+	var idx_texte_matin := -1
+	for i in etapes.size():
+		if etapes[i][0] == "texte_ecran" and "Valcreux" in str(etapes[i][1]):
+			idx_texte_matin = i
+		if etapes[i][0] == "ensemble":
+			for sous in etapes[i][1]:
+				if sous[0] == "musique" and str(sous[1]) != "":
+					idx_matin_musique = i
+	verifier(idx_texte_matin >= 0 and idx_matin_musique > idx_texte_matin, "La musique du matin doit démarrer au fondu d'image, après « Valcreux, au matin. »")

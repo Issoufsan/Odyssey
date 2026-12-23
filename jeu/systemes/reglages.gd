@@ -198,7 +198,10 @@ static func taille_fenetre_ideale(image: Vector2i, place: Vector2i) -> Vector2i:
 # Le zoom à donner à la caméra de la carte (1 = la carte a la même échelle que les menus).
 # Les deux échelles sont des nombres entiers de pixels d'écran : les pixels de la carte restent donc nets.
 func facteur_camera() -> float:
-	var fenetre := get_window().size                         # La vraie taille de la fenêtre.
+	var fenetre_noeud := get_window() if is_inside_tree() else null   # La fenêtre (nulle si hors de l'arbre).
+	if fenetre_noeud == null:                                         # Pas de fenêtre : zoom 1 par défaut.
+		return 1.0
+	var fenetre := fenetre_noeud.size                                 # La vraie taille de la fenêtre.
 	if fenetre.x < BASE_INTERFACE.x or fenetre.y < BASE_INTERFACE.y:   # Fenêtre minuscule (tests sans écran) :
 		return 1.0                                           #   pas de zoom.
 	var base: Vector2i = ZOOMS.get(zoom, ZOOMS["proche"])    # Ce que le zoom choisi doit montrer.

@@ -1,0 +1,18 @@
+# Valcreux : forge (10s immobile), champs et mare au sud
+attendre 0.5
+touche F1
+attendre 2.5
+# Traverser le pont et aller jusqu'au centre-est de la place (x~34)
+tenir Up 0.5
+tenir Right 7.5
+tenir Down 1.8
+# Descendre à la forge (x~34, y~33-36)
+tenir Down 3.5
+photo 01_forge_jour
+attendre 10
+# Aller vers la route sud (x~24) et descendre aux champs / mare
+tenir Left 3.0
+tenir Down 6.0
+photo 02_champs_mare
+tenir Right 3.0
+photo 03_mare_sud

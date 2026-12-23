@@ -720,10 +720,15 @@ func _dire(texte: String) -> void:
 	_message_restant = 3.0 if texte != "" else 0.0               # Un message reste 3 secondes.
 
 
+# Vrai si le sac du héros ne contient aucun objet.
+func _sac_est_vide() -> bool:
+	return Sac.contenu.cases.all(func(c): return c == null)              # Toutes les cases sont nulles.
+
+
 # Les touches utiles pour ce qui est choisi (en bas de la fiche, comme sur la maquette).
 func _touches() -> String:
 	if mode_cadeau():
-		return "E ou clic : donner cet objet\nÉchap : annuler"
+		return "Échap : annuler" if _sac_est_vide() else "E ou clic : donner cet objet\nÉchap : annuler"   # Pas de « donner » si le sac est vide.
 	if curseur[0] == POINTS:
 		return "Passe sur une autre plaque pour la lire"
 	if curseur[0] == EQUIPE:
@@ -822,6 +827,16 @@ func _maj_bulle() -> void:
 			_expliquer_point(PLAQUES[curseur[1]])
 		return
 	var p = inv(curseur[0]).pile_a(curseur[1]) if inv(curseur[0]) else null
+	if p == null and mode_cadeau() and _sac_est_vide():                  # Mode « Donner » avec un sac vide : message explicatif.
+		bulle_contenu.visible = true                                     # Affiche le panneau de droite.
+		ligne_nom_bulle.visible = false                                  # Cache la ligne du nom d'objet.
+		ligne_prix.visible = false                                       # Cache la ligne du prix.
+		bulle_effets.visible = false                                     # Cache les effets.
+		_cacher_comparaison()                                            # Cache la comparaison d'équipement.
+		bulle_elements.visible = false                                   # Cache les éléments.
+		bulle_texte.visible = true                                       # Montre le texte explicatif...
+		bulle_texte.text = "Ton sac est vide."                           # ... pour ne pas laisser un panneau noir muet.
+		return
 	bulle_contenu.visible = p != null
 	if p != null:
 		remplir_bulle(curseur[0], p)                             # Le texte : nom, prix, effets, comparaison, description.

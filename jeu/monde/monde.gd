@@ -183,6 +183,8 @@ func _maj_lumiere() -> void:
 # Allume (ou éteint) tout ce qui éclaire la nuit : lanternes, fenêtres...
 # Chaque objet concerné est dans le groupe "eclairage_nuit" et a une fonction allumer(oui).
 func _allumer_eclairages(nuit: bool) -> void:
+	if not is_inside_tree():                               # Hors de l'arbre : rien à allumer.
+		return
 	get_tree().call_group("eclairage_nuit", "allumer", nuit)
 
 

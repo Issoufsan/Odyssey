@@ -1,0 +1,22 @@
+# Valcreux : route sud vers les champs, 15s immobile aux champs, sortie sud
+attendre 0.5
+touche F1
+attendre 2.5
+touche Carre
+attendre 0.3
+ecrire heure 15
+touche Enter
+attendre 0.3
+touche Carre
+attendre 0.4
+# Traverser le pont et descendre vers le sud
+tenir Up 0.5
+tenir Right 5.0
+tenir Down 2.0
+photo 01_entree_marche
+tenir Down 7.5
+photo 02_champs_sud
+# 15 secondes immobile dans les champs / sud
+attendre 15
+tenir Down 3.5
+photo 03_sortie_sud

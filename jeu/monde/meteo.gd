@@ -272,6 +272,7 @@ func _ready() -> void:
 	_voile_eclair.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	couche.add_child(_voile_eclair)
 	_maj_sons()                                                  # Le son du temps qu'il fait.
+	_maj_vent_decors()                                           # Met le shader de vent à la bonne force.
 
 
 func _exit_tree() -> void:
@@ -305,6 +306,7 @@ func _process(delta: float) -> void:
 		avancement = minf(1.0, avancement + delta / DUREE_FONDU)
 		actuel = melanger(depart, REGLAGES[cible], smoothstep(0.0, 1.0, avancement))   # (doux au début et à la fin)
 	_maj_ombres()                                                # Les ombres pâlissent par temps couvert.
+	_maj_vent_decors()                                           # Le vent du décor suit la météo (plus fort par pluie/orage).
 	var scene_en_cours := _en_scene()                            # Une cinématique est-elle en cours ?
 	if scene_en_cours != _etait_en_scene:                        # Début ou fin de scène :
 		_etait_en_scene = scene_en_cours
@@ -359,6 +361,18 @@ func _maj_ombres() -> void:
 	var ombres := zone.get_node_or_null("Ombres") as CanvasItem  # Les ombres de la carte (si elle en a).
 	if ombres:
 		ombres.modulate.a = float(actuel["ombres"]) if dehors() else 1.0
+
+
+# Force du vent pour les décors et la fumée (plus forte par temps couvert, pluie et orage ; nulle dedans).
+func force_vent_decor() -> float:
+	if not dehors():                                             # À l'intérieur : aucun vent.
+		return 0.0
+	return float(actuel.get("vent", 0.2)) + 0.35 * clampf(float(actuel.get("pluie", 0.0)), 0.0, 1.0)   # Vent + rafales de pluie.
+
+
+# Met à jour le shader de vent partagé par les décors et enseignes de la carte.
+func _maj_vent_decors() -> void:
+	Decor.regler_vent(force_vent_decor())                        # Un seul appel pour tout le monde.
 
 
 # ------------------------------------------------------------------ LA PLUIE

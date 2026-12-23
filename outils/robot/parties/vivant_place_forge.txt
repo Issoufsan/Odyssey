@@ -1,0 +1,25 @@
+# Valcreux : place du marché (15s immobile), forge, rue des artisans, grand-rue
+attendre 0.5
+touche F1
+attendre 2.5
+touche Carre
+attendre 0.3
+ecrire heure 10
+touche Enter
+attendre 0.3
+touche Carre
+attendre 0.4
+# Traverser le pont et rejoindre la place du marché
+tenir Up 0.5
+tenir Right 6.2
+tenir Down 2.0
+photo 01_place_marche
+# 15 secondes immobile sur la place du marché
+attendre 15
+# Descendre vers la forge et la rue des artisans
+tenir Down 3.0
+photo 02_forge
+tenir Right 6.0
+photo 03_artisans_est
+tenir Up 3.5
+photo 04_grand_rue

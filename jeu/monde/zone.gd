@@ -7,6 +7,8 @@
 class_name Zone
 extends Node2D
 
+const SCRIPT_BESTIOLES := preload("res://jeu/monde/bestioles.gd")   # Papillons et lucioles (preload sûr en headless).
+
 @export var nom_de_la_zone := ""   # Le nom affiché en arrivant (ex : « Valcreux »).
 @export var exterieur := true      # Dehors = lumière selon l'heure ; dedans = lumière fixe.
 @export var lumiere_interieure := Color(1, 0.93, 0.82)   # La lumière d'un intérieur (bougies : un peu chaude).
@@ -40,6 +42,10 @@ func _ready() -> void:
 		add_child(Ombres.new())                                              #   un seul nœud dessine toutes les ombres.
 	if meteo != "" and get_node_or_null("Meteo") == null:                 # Météo demandée (et pas encore là) :
 		add_child(Meteo.new())                                               #   un seul nœud dessine la pluie, la brume, les feuilles.
+	if exterieur and get_node_or_null("Bestioles") == null:                # Dehors : papillons le jour et lucioles la nuit.
+		add_child(SCRIPT_BESTIOLES.new())
+	child_entered_tree.connect(_sur_decor_herbe_change)                    # Met à jour l'index des hautes herbes...
+	child_exiting_tree.connect(_sur_decor_herbe_change)                    # ... quand un décor arrive ou part.
 
 
 # TRANSPARENCE AUTOMATIQUE : à chaque image, la carte prévient les objets proches du héros
@@ -47,14 +53,83 @@ func _ready() -> void:
 const PORTEE_TRANSPARENCE := 12 * 32          # Seuls les objets à moins de 12 cases du héros (rapide, même avec 400 objets).
 var _heros: Node2D                            # Le héros, s'il est dans cette carte (retrouvé grâce au groupe "heros").
 var _proches: Array[Node] = []                # Les objets prévenus à l'image précédente.
+var _herbes_par_case := {}                    # case (Vector2i) -> Array[Decor] de touffes qui s'écartent.
+var _a_recenser_herbes := true                # Vrai quand la carte des touffes d'herbe est à reconstruire.
+var _herbes_passants: Array[Decor] = []       # Touffes touchées par des villageois à l'image précédente.
+
+
+func _sur_decor_herbe_change(noeud: Node) -> void:
+	if noeud is Decor:
+		_a_recenser_herbes = true
+
+
+# Construit l'index rapide case -> touffes d'herbe qui frémissent au passage.
+func _recenser_herbes() -> void:
+	_a_recenser_herbes = false
+	_herbes_par_case.clear()
+	for enfant in get_children():
+		if not enfant.is_inside_tree() or enfant.is_queued_for_deletion():
+			continue
+		if enfant is Decor and (enfant as Decor).fiche.get("ecarte", false):
+			var c := (enfant as Decor).case_ancrage()
+			if not _herbes_par_case.has(c):
+				_herbes_par_case[c] = []
+			(_herbes_par_case[c] as Array).append(enfant)
+
+
+# Fait frémir les herbes hautes traversées par les villageois visibles (en plus du héros).
+func _maj_herbes_passants() -> void:
+	if _a_recenser_herbes:
+		_recenser_herbes()
+	var nouvelles: Array[Decor] = []
+	if not _herbes_par_case.is_empty():
+		var rect_vue := _rect_visible()
+		for enfant in get_children():
+			if not (enfant is Personnage) or enfant == _heros or enfant.is_in_group("heros"):
+				continue
+			var perso := enfant as Personnage
+			if not perso.visible or not perso.is_inside_tree():
+				continue
+			if not rect_vue.has_point(perso.global_position):        # Hors écran : on n'anime rien.
+				continue
+			var pos := perso.global_position
+			for dx in range(-1, 2):                                  # Vérifie la case du PNJ et ses voisines immédiates.
+				for dy in range(-1, 2):
+					var c := perso.case + Vector2i(dx, dy)
+					for touffe in _herbes_par_case.get(c, []):
+						if is_instance_valid(touffe):
+							(touffe as Decor).maj_passage_herbe(perso, pos)
+							if not nouvelles.has(touffe):
+								nouvelles.append(touffe)
+	for ancienne in _herbes_passants:                                # Libère les touffes que les PNJ viennent de quitter.
+		if is_instance_valid(ancienne) and not nouvelles.has(ancienne):
+			for enfant in get_children():
+				if enfant is Personnage and enfant != _heros and not enfant.is_in_group("heros"):
+					ancienne.maj_passage_herbe(enfant, Vector2(-99999.0, -99999.0))
+	_herbes_passants = nouvelles
+
+
+# Rectangle visible à l'écran en pixels du monde (avec marge de 2 cases).
+func _rect_visible() -> Rect2:
+	var vp := get_viewport() if is_inside_tree() else null
+	if vp == null:
+		return Rect2(-100000, -100000, 200000, 200000)
+	var t := vp.get_canvas_transform()
+	var echelle := t.get_scale()
+	if echelle.x <= 0.0 or echelle.y <= 0.0:
+		return Rect2(-100000, -100000, 200000, 200000)
+	var coin := t.affine_inverse() * Vector2.ZERO
+	return Rect2(coin, vp.get_visible_rect().size / echelle).grow(64.0)
 
 
 func _process(_delta: float) -> void:
 	if _heros == null or not is_instance_valid(_heros) or _heros.get_parent() != self:  # Pas de héros connu ici :
 		_heros = get_tree().get_first_node_in_group("heros") as Node2D                   #   on le cherche...
 		if _heros == null or _heros.get_parent() != self:                                #   ... il n'est pas dans cette carte :
-			_heros = null                                                                #   on l'oublie,
-			return                                                                       #   rien à faire.
+			_heros = null                                                                #   on l'oublie.
+	_maj_herbes_passants()                                                               # Herbes traversées par les villageois (même sans héros en test).
+	if _heros == null:
+		return                                                                           # Sans héros : pas de transparence autour de lui.
 	var ici := _heros.position                                    # Le héros, en pixels de la carte.
 	var ou := _heros.global_position                              # Le héros, en pixels du monde (ce qu'attendent les objets).
 	var portee2 := PORTEE_TRANSPARENCE * PORTEE_TRANSPARENCE      # La portée au carré (plus rapide à comparer).

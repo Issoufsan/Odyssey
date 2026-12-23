@@ -6,6 +6,116 @@
 class_name ScenesHistoire   # Utilisable partout sous le nom "ScenesHistoire".
 extends RefCounted          # Une simple boîte à fonctions (rien à afficher).
 
+const MUSIQUE_EVEIL := "musiques/cattus_heroic_journey/7. Emotional Theme (Sentimental Wishes).ogg"   # Thème doux pour les répliques de Sept.
+
+static var _lecteur_ambiance_scene: AudioStreamPlayer = null   # Lecteur temporaire du souffle de la crypte (coupé au silence).
+static var _lecteurs_sons: Array[AudioStreamPlayer] = []       # Lecteurs réutilisés pour éviter de détruire des nœuds audio en cours de scène.
+
+
+# Joue un fichier sonore de assets/sons/ sans modifier sons.gd, via un petit bassin de lecteurs réutilisés.
+static func _jouer_son(chemin: String, volume_db := -6.0, hauteur := 1.0, bus := "Effets") -> void:
+	var flux := Sons.charger(chemin)                                     # Charge le son depuis le cache de Sons.
+	if flux == null:                                                     # Fichier introuvable : on passe sans planter.
+		return
+	var lecteur: AudioStreamPlayer = null
+	for existant in _lecteurs_sons:                                      # Réutilise un lecteur libre s'il y en a un.
+		if is_instance_valid(existant) and not existant.playing:
+			lecteur = existant
+			break
+	if lecteur == null:                                                  # Sinon en crée un nouveau (gardé jusqu'à la fin).
+		lecteur = AudioStreamPlayer.new()
+		Sons.add_child(lecteur)
+		_lecteurs_sons.append(lecteur)
+	lecteur.stream = flux
+	lecteur.bus = bus
+	lecteur.volume_db = volume_db
+	lecteur.pitch_scale = hauteur
+	lecteur.play()
+
+
+# Lance le souffle continu de la crypte (arrêté proprement avant le silence voulu).
+static func _lancer_souffle_crypte() -> void:
+	_arreter_souffle_crypte()                                            # Coupe un éventuel souffle précédent.
+	var flux := Sons.charger("effets/lrsf_divers/Ambience_Cave_00.ogg")  # Souffle profond et calme de crypte.
+	if flux == null:
+		return
+	if _lecteur_ambiance_scene == null or not is_instance_valid(_lecteur_ambiance_scene):
+		_lecteur_ambiance_scene = AudioStreamPlayer.new()
+		_lecteur_ambiance_scene.bus = "Ambiance"
+		Sons.add_child(_lecteur_ambiance_scene)
+	_lecteur_ambiance_scene.stream = flux
+	_lecteur_ambiance_scene.volume_db = -14.0
+	_lecteur_ambiance_scene.play()
+
+
+# Coupe doucement le souffle de la crypte (pour le silence juste avant l'ouverture des yeux).
+static func _arreter_souffle_crypte() -> void:
+	if _lecteur_ambiance_scene != null and is_instance_valid(_lecteur_ambiance_scene):
+		_lecteur_ambiance_scene.stop()
+
+
+# Recentre verticalement le bandeau manga de gros_plan et cale le regard au centre du cadre.
+static func _centrer_gros_plan(decalage_portrait_y: float) -> void:
+	var arbre := Engine.get_main_loop() as SceneTree
+	if arbre == null:
+		return
+	var cine := arbre.get_first_node_in_group("cinematiques") as Cinematique
+	if cine == null or cine.couche_bandes == null:
+		return
+	for enfant in cine.couche_bandes.get_children():
+		if enfant is Control and enfant != cine.bande_haut and enfant != cine.bande_bas:
+			var bandeau := enfant as Control
+			var vue := bandeau.get_viewport_rect().size
+			var h := bandeau.size.y
+			bandeau.anchor_top = 0.0
+			bandeau.anchor_bottom = 0.0
+			bandeau.offset_top = (vue.y - h) * 0.5
+			bandeau.offset_bottom = (vue.y + h) * 0.5
+			bandeau.position.y = (vue.y - h) * 0.5
+			for sous in bandeau.get_children():
+				if sous is Node2D and sous.scale == Vector2(6.0, 6.0):
+					sous.position.y = h * 0.5 + decalage_portrait_y * 6.0
+
+
+# Règle la taille et l'éclat du texte plein écran de la cinématique en cours.
+static func _regler_texte_cinematique(taille: int, contour := 6, fond_sombre := 1.0) -> void:
+	var arbre := Engine.get_main_loop() as SceneTree
+	if arbre == null:
+		return
+	var cine := arbre.get_first_node_in_group("cinematiques") as Cinematique
+	if cine == null:
+		return
+	if cine.texte != null:                                               # Ajuste la lisibilité du texte.
+		cine.texte.add_theme_font_size_override("font_size", taille)
+		cine.texte.add_theme_constant_override("outline_size", contour)
+	if cine.effets != null:                                              # Assombrit légèrement la fissure derrière la voix.
+		cine.effets.modulate = Color(fond_sombre, fond_sombre, fond_sombre, 1.0)
+
+
+# Joue les bruitages du ciel qui se fend dans l'ouverture.
+static func _sons_fissure_ciel() -> void:
+	_jouer_son("effets/rubberduck_100_v2/sfx100v2_glass_01.ogg", -6.0, 0.72)
+	_jouer_son("combat/sorts_divers/qubodupElectricityDamage01.ogg", -11.0, 0.7)
+
+
+# Joue les bruitages d'impact des sept lumières dans l'ouverture.
+static func _sons_sept_lumieres() -> void:
+	_jouer_son("combat/tommusic_combat/Spell Impact 1.ogg", -4.0, 0.9)
+	_jouer_son("combat/leohpaz_essentials/8_Buffs_Heals_SFX/30_Revive_03.ogg", -6.0, 1.0)
+
+
+# Joue le craquement des racines quand le cocon commence à se fissurer.
+static func _sons_fissure_cocon() -> void:
+	_jouer_son("effets/leohpaz_nature/15_Hit_on_wood_1.wav", -7.0, 0.65)
+	_jouer_son("effets/rubberduck_100/wooden_01.ogg", -9.0, 0.72)
+	_jouer_son("effets/kenney_rpg/chop.ogg", -11.0, 0.65)
+
+
+# Joue l'éclat cristallin et le froissement des feuilles à l'ouverture du cocon.
+static func _sons_ouverture_cocon() -> void:
+	_jouer_son("combat/leohpaz_essentials/8_Buffs_Heals_SFX/30_Revive_03.ogg", -8.0, 1.05)
+	_jouer_son("effets/leohpaz_nature/01_bush_rustling_1.wav", -7.0, 1.0)
+
 
 # Le prologue, étape 1 (bible/03_scenario.md) : « un ciel qui se fend, sept lumières qui éclatent, une voix de femme :
 # « Pardonnez-nous. » Noir. Puis Valcreux, au matin. »
@@ -17,24 +127,35 @@ static func ouverture(temoin := "", entre_deux := Callable()) -> Array:
 		["appeler", func(): Horloge.regler(23.5)],                       # ... il fait nuit noire...
 		["ciel_nocturne"],                                               # ... le ciel étoilé au-dessus de Valcreux qui dort.
 		["fondu", "depuis_noir", 2.0],                                   # Le ciel apparaît doucement.
-		["attendre", 1.5],                                               # Un moment de calme (les étoiles scintillent).
+		["attendre", 1.2],                                               # Un moment de calme (les étoiles scintillent).
+		["son", "tonnerre", 0.85, 0.78],                                 # Grondement sourd avant la déchirure du ciel.
+		["appeler", _sons_fissure_ciel],
 		["ensemble", [["ciel_se_fend", 3.0], ["tremblement", 1.5, 3.0]]],   # Le ciel se fend, la terre tremble un peu...
 		["attendre", 0.6],                                               # ... un silence...
+		["appeler", _sons_sept_lumieres],
+		["son", "sort_Lumière", 0.8, 0.95],                              # Éclat lumineux qui accompagne la chute.
 		["ensemble", [["flash", Color(1.0, 0.95, 0.85), 0.6], ["tremblement", 4.0, 1.0], ["sept_lumieres", 4.5]]],   # ... et sept lumières éclatent !
+		["appeler", func(): _regler_texte_cinematique(26, 8, 0.55)],     # « Pardonnez-nous. » plus grand et détaché du ciel.
 		["texte_ecran", "« Pardonnez-nous. »", 4.0],                     # Une voix de femme.
+		["appeler", func(): _regler_texte_cinematique(20, 6, 1.0)],      # Rétablit la taille normale pour la suite.
 		["fondu", "vers_noir", 1.5],                                     # Noir.
+		["musique", "", 0.8],                                            # Silence pendant le noir (évite la musique du matin trop tôt).
 		["fin_effets"],                                                  # (Le ciel s'en va, derrière le noir.)
 	]
 	if entre_deux.is_valid():                                            # Quelque chose à faire pendant le noir ?
 		etapes.append(["appeler", entre_deux])                           # (La scène attend que ce soit fini.)
 	etapes.append_array([
-		["appeler", func(): Horloge.regler(7.0)],                        # Le matin se lève...
+		["appeler", func(): Horloge.regler(7.0)],                        # Le matin se lève (sans lancer la musique avant l'image).
 		["zoom", 1.5, 0.0],                                              # ... la caméra, tout près du héros...
 		["camera_vers", "heros", 0.0],                                   # ... et centrée sur lui...
 		["attendre", 0.8],                                               # ... un instant de noir...
 		["texte_ecran", "Valcreux, au matin.", 2.6],                     # ... « Valcreux, au matin. »
-		["ensemble", [["fondu", "depuis_noir", 2.0], ["zoom", 1.0, 3.0]]],   # L'image revient en reculant doucement.
-		["emote", "heros", "...", 1.4],                                  # Le héros se réveille, encore perdu...
+		["ensemble", [
+			["musique", Sons.musique_de("valcreux", "jour"), 2.0],       # La musique du matin démarre exactement quand l'image revient.
+			["fondu", "depuis_noir", 2.0],
+			["zoom", 1.0, 3.0],
+		]],
+		["emote", "heros", "...", 1.4],                                  # Le héros se réveille, encore perdu (jamais de « ! » sans témoin).
 	])
 	if temoin != "":                                                     # Un villageois regarde le ciel ?
 		etapes.append(["tourner", temoin, "haut"])                       # ... il regarde le ciel...
@@ -43,77 +164,167 @@ static func ouverture(temoin := "", entre_deux := Callable()) -> Array:
 	return etapes
 
 
-# L'éveil de Sept dans l'alcôve de la crypte (bible/00_document_maitre.md, « Rencontre avec Sept »).
-#   "case_entree"   : case de départ de la caméra (et du héros) à l'entrée de la crypte ;
-#   "case_approche" : case où le héros s'avance près du lit de feuilles luminescentes ;
+# L'éveil de Sept dans l'alcôve de la crypte (bible/00_document_maitre.md, style manga / JRPG).
+#   "case_entree"   : case de départ du héros à l'entrée de la crypte ;
+#   "case_approche" : case à gauche du cocon où le héros s'approche ;
 #   "case_gravure"  : case du chiffre « VII » gravé au mur, près de Sept ;
-#   "sur_coucher"   : fonction optionnelle pour allonger Sept au début (et replacer le héros) ;
-#   "sur_reveil"    : fonction optionnelle pour animer le lever de Sept ;
-#   "sept_nom"      : nom du nœud de Sept dans la carte (par défaut "Sept").
+#   "sur_coucher"   : fonction pour allonger Sept dans le cocon fermé au début ;
+#   "sur_reveil"    : fonction pour animer le lever de Sept (images « hurt » à l'envers) ;
+#   "sept_nom"      : nom du nœud de Sept dans la carte (par défaut "Sept") ;
+#   "reglages"      : dictionnaire facultatif (cases et callbacks du cocon, des gestes et du VII).
 static func eveil_sept(
 	case_entree := Vector2i(9, 11),
-	case_approche := Vector2i(9, 8),
+	case_approche := Vector2i(7, 6),
 	case_gravure := Vector2i(11, 3),
 	sur_coucher := Callable(),
 	sur_reveil := Callable(),
-	sept_nom := "Sept"
+	sept_nom := "Sept",
+	reglages := {}
 ) -> Array:
+	var actions: Dictionary = reglages.get("actions", {})
+	var case_sept: Vector2i = reglages.get("case_sept", case_approche + Vector2i(2, 0))
+	var case_pas_sept: Vector2i = reglages.get("case_pas_sept", case_sept + Vector2i(0, 1))
+	var case_cote: Vector2i = reglages.get("case_cote", case_approche + Vector2i(0, 1))
+	var case_cadre_dialogue: Vector2i = reglages.get("case_cadre_dialogue", case_sept + Vector2i(-1, 1))
+	var case_cadre_vii: Vector2i = reglages.get("case_cadre_vii", case_sept + Vector2i(1, -1))
+	var coucher: Callable = actions.get("coucher", sur_coucher)
+	var reveil: Callable = actions.get("reveil", sur_reveil)
 	var etapes := [
 		["fondu", "vers_noir", 0.0],                                     # L'écran est noir dès le début...
+		["musique", "", 0.0],                                            # Silence musical au départ : seulement le souffle de la crypte.
+		["bandes", true, 0.0],                                           # Bandes noires de cinéma dès l'ouverture.
+		["ombre", 0.65, 0.0],                                            # Vignette sombre mettant l'alcôve en valeur.
 	]
-	if sur_coucher.is_valid():                                           # ... Sept est endormie dans son lit de feuilles...
-		etapes.append(["appeler", sur_coucher])                          # ... et le héros attend à l'entrée.
+	if coucher.is_valid():                                               # Sept dort dans son cocon fermé et le héros attend à l'entrée.
+		etapes.append(["appeler", coucher])
 	etapes.append_array([
-		["zoom", 1.15, 0.0],                                             # Légèrement rapproché de l'entrée...
-		["camera_vers", case_entree, 0.0],                               # ... avant de dévoiler la salle.
-		["attendre", 1.2],                                               # Un instant de silence dans le noir.
-		["fondu", "depuis_noir", 2.5],                                   # L'alcôve apparaît doucement.
-		["attendre", 1.2],                                               # Le joueur découvre la crypte.
-		["ensemble", [["camera_vers", sept_nom, 4.5], ["zoom", 1.35, 4.5]]],   # La caméra glisse vers Sept endormie.
-		["attendre", 2.0],                                               # On la voit sommeiller dans les feuilles luminescentes.
-		["ensemble", [["camera_vers", "heros", 1.5], ["zoom", 1.15, 1.5]]],   # Retour sur le héros à l'entrée.
-		["ensemble", [["camera_vers", sept_nom, 1.8], ["deplacer", "heros", [case_approche], 72.0]]],   # Il s'approche doucement.
-		["tourner", "heros", sept_nom],                                  # Le héros fait face à Sept...
-		["attendre", 1.0],                                               # ... en silence.
-		["emote", "heros", "...", 1.5],                                  # Il observe la jeune fille.
-		["ensemble", [["camera_vers", sept_nom, 1.2], ["zoom", 1.3, 1.2]]],   # La caméra se rapproche de Sept.
-		["emote", sept_nom, "...", 1.5],                                 # Un frémissement : elle s'éveille.
+		["zoom", 1.18, 0.0],
+		["camera_vers", case_entree, 0.0],                               # Démarre à l'entrée de la crypte.
+		["appeler", _lancer_souffle_crypte],                             # Souffle discret de la crypte souterraine.
+		["attendre", 0.6],                                               # Court souffle dans le noir.
+		["fondu", "depuis_noir", 2.0],                                   # La crypte, ses torches et cristaux apparaissent doucement.
+		["ensemble", [                                                   # La caméra glisse vers le cocon qui bat comme un cœur.
+			["camera_vers", case_sept, 1.6],
+			["zoom", 1.32, 1.6],
+		]],
+		["appeler", func(): _jouer_son("effets/rubberduck_100/hit_01.ogg", -18.0, 0.42)],   # Premier battement doux du cocon.
+		["attendre", 0.7],                                               # Lueur du cocon et particules en mouvement.
+		["ensemble", [                                                   # Le héros s'avance vers la gauche du cocon (jamais dessous).
+			["camera_vers", case_cadre_dialogue, 2.5],
+			["deplacer", "heros", [case_approche], 72.0],
+		]],
+		["tourner", "heros", "droite"],                                  # De profil face au cocon.
+		["emote", "heros", "...", 0.9],                                  # Il observe la lueur vivante.
+		["appeler", func(): _jouer_son("effets/rubberduck_100/hit_01.ogg", -16.0, 0.45)],   # Double battement qui s'accélère...
+		["attendre", 0.3],
+		["appeler", func(): _jouer_son("effets/rubberduck_100/hit_01.ogg", -15.0, 0.50)],
+		["attendre", 0.45],
 	])
-	if sur_reveil.is_valid():                                            # Elle se relève lentement de son lit de feuilles...
-		etapes.append(["appeler", sur_reveil])
+	if actions.has("fissurer"):                                          # Le cocon se fissure de lumière vive.
+		etapes.append(["appeler", _sons_fissure_cocon])
+		etapes.append(["animer", sept_nom, actions["fissurer"], 0.85])
+	etapes.append(["ensemble", [
+		["flash", Color(0.75, 0.98, 0.92), 0.4],                         # Bref éclat émeraude des fissures.
+		["tremblement", 1.2, 0.4],
+	]])
+	var ouverture_parallele := [                                         # Le cocon s'ouvre à moitié + le héros recule + gros plan surpris.
+		["son", "sort_Lumière", 0.6, 1.15],
+		["appeler", _sons_ouverture_cocon],
+		["gros_plan", "heros", 1.3, {"regard": "droite", "yeux": false}],   # Gros plan manga sur le héros surpris.
+		["appeler", func(): _centrer_gros_plan(5.0)],
+	]
+	if actions.has("mi_ouvrir"):
+		ouverture_parallele.push_front(["animer", sept_nom, actions["mi_ouvrir"], 0.6])
+	if actions.has("reculer_heros"):
+		ouverture_parallele.append(["animer", "heros", actions["reculer_heros"], 0.5])
+	etapes.append(["ensemble", ouverture_parallele])
+	if actions.has("ouvrir_fleur"):                                      # Le cocon s'ouvre tout à fait comme une fleur au sol.
+		etapes.append(["appeler", func(): _jouer_son("effets/leohpaz_nature/01_bush_rustling_1.wav", -8.0, 0.95)])
+		etapes.append(["animer", sept_nom, actions["ouvrir_fleur"], 0.75])
+	etapes.append(["ensemble", [                                         # Plan rapproché sur Sept allongée dans le berceau ouvert.
+		["camera_vers", case_sept, 1.2],
+		["zoom", 1.4, 1.2],
+	]])
+	if actions.has("fremir_sept"):                                       # Sept couchée : ses doigts et sa tête frémissent.
+		etapes.append(["son", "ramasser_plante", 0.55, 0.95])
+		etapes.append(["animer", sept_nom, actions["fremir_sept"], 0.95])
 	etapes.append_array([
-		["attendre", 0.8],                                               # Elle reprend son souffle, debout.
-		["tourner", sept_nom, "gauche"],                                 # Elle regarde à gauche...
-		["attendre", 1.0],
-		["tourner", sept_nom, "droite"],                                 # ... puis à droite...
-		["attendre", 1.0],
-		["tourner", sept_nom, "bas"],                                    # ... puis devant elle.
-		["emote", sept_nom, "?", 1.8],                                   # « ? » : elle ne comprend pas où elle est.
-		["dire", "???", [                                                # Elle est confuse, sans souvenirs :
+		["appeler", _arreter_souffle_crypte],                            # L'UNIQUE SILENCE VOULU, juste avant l'ouverture des yeux.
+		["attendre", 1.2],
+		["son", "sort_Lumière", 0.65, 1.25],                             # Pur éclat cristallin au moment où ses yeux s'ouvrent.
+		["ensemble", [
+			["gros_plan", sept_nom, 1.5, {"regard": "face", "yeux": true}],   # Gros plan manga sur les yeux de Sept.
+			["appeler", func(): _centrer_gros_plan(4.5)],
+			["ombre", 0.45, 0.55],
+		]],
+	])
+	if reveil.is_valid():                                                # Elle se relève en étapes (images « hurt » à l'envers).
+		etapes.append(["appeler", func(): _jouer_son("effets/leohpaz_nature/01_bush_rustling_1.wav", -7.0, 1.0)])
+		etapes.append(["animer", sept_nom, reveil, 2.2])
+	etapes.append_array([
+		["son", "pas_pierre", 0.45, 0.9],                                # Un pas mal assuré hors de la fleur au sol.
+		["deplacer", sept_nom, [case_pas_sept], 36.0],
+		["attendre", 0.6],                                               # Elle reprend son équilibre, debout devant la fleur.
+		["ensemble", [                                                   # Le héros se place à côté d'elle ; cadre au-dessus du dialogue.
+			["deplacer", "heros", [case_cote], 64.0],
+			["camera_vers", case_cadre_dialogue, 1.2],
+			["zoom", 1.24, 1.2],
+		]],
+		["tourner", "heros", "droite"],                                  # Il la regarde de côté.
+		["tourner", sept_nom, "gauche"],                                 # Elle regarde autour d'elle, désorientée...
+		["attendre", 0.5],
+		["tourner", sept_nom, "droite"],
+		["attendre", 0.5],
+		["tourner", sept_nom, "bas"],
+		["emote", sept_nom, "?", 0.8],
+		["musique", MUSIQUE_EVEIL, 1.8],                                 # Musique douce et émouvante dès la première réplique.
+		["dire", "???", [                                                # Textes conservés À L'IDENTIQUE :
 			"... Où suis-je ?",
 			"Ma tête... Tout est vide. Je ne me souviens même plus de mon nom...",
 		]],
-		["tourner", sept_nom, "droite"],                                 # Son regard accroche le mur tout près.
-		["emote", sept_nom, "!", 1.2],                                   # Elle remarque quelque chose.
-		["ensemble", [["camera_vers", case_gravure, 2.2], ["zoom", 1.5, 2.2]]],   # La caméra montre le chiffre VII gravé près d'elle.
-		["attendre", 2.8],                                               # Le joueur distingue nettement « VII » dans la pierre.
-		["ensemble", [["camera_vers", sept_nom, 1.8], ["zoom", 1.25, 1.8]]],   # Retour sur la jeune fille.
-		["attendre", 0.8],
-		["tourner", sept_nom, "bas"],                                    # Elle baisse les yeux un instant...
-		["dire", "???", [                                                # ... et choisit son nom :
+		["tourner", sept_nom, "droite"],                                 # Son regard accroche la pierre sombre du mur.
+		["emote", sept_nom, "!", 0.65],
+		["son", "sort_Lumière", 0.5, 1.3],                               # La gravure VII s'illumine quand elle la fixe.
+	])
+	var cadre_vii := [
+		["camera_vers", case_cadre_vii, 1.2],                            # Garde Sept, le héros ET le « VII » dans le cadre.
+		["zoom", 1.2, 1.2],
+	]
+	if actions.has("illuminer_vii"):
+		cadre_vii.append(["animer", sept_nom, actions["illuminer_vii"], 1.0])
+	etapes.append_array([
+		["ensemble", cadre_vii],
+		["attendre", 1.0],                                               # Temps pour contempler la gravure illuminée.
+		["ensemble", [                                                   # Recentrage au-dessus de la boîte de dialogue.
+			["camera_vers", case_cadre_dialogue, 1.1],
+			["zoom", 1.24, 1.1],
+		]],
+		["tourner", sept_nom, "bas"],
+		["dire", "???", [
 			"Ce chiffre gravé dans la pierre : VII.",
 			"C'est tout ce qu'il reste près de moi... Alors je m'appellerai Sept.",
 		]],
-		["tourner", sept_nom, "heros"],                                  # Elle se tourne vers le héros.
-		["attendre", 0.8],
-		["tourner", "heros", sept_nom],                                  # Le héros reste muet face à elle.
-		["emote", sept_nom, "...", 1.2],                                 # Elle hésite un instant...
-		["dire", "Sept", [                                               # ... puis pose sa question (fin sur la question) :
+		["tourner", sept_nom, "gauche"],                                 # Elle se tourne vers le héros (jamais de dos).
+	])
+	if actions.has("tendre_main"):                                       # Le héros tend la main vers Sept.
+		etapes.append(["animer", "heros", actions["tendre_main"], 1.1])
+	etapes.append_array([
+		["emote", sept_nom, "...", 0.8],
+		["dire", "Sept", [
 			"Et toi... qui es-tu ?",
 			"Comment t'appelles-tu ?",
 		]],
-		["attendre", 1.2],                                               # Silence : pas de fenêtre de prénom ici.
-		["fondu", "vers_noir", 2.2],                                     # Fondu au noir.
-		["attendre", 1.0],                                               # Pause noire avant le retour au joueur.
+	])
+	if actions.has("baisser_main"):                                      # Il abaisse doucement la main.
+		etapes.append(["animer", "heros", actions["baisser_main"], 0.5])
+	etapes.append_array([
+		["attendre", 0.7],
+		["ensemble", [
+			["ombre", 0.0, 1.2],
+			["fondu", "vers_noir", 1.4],
+			["musique", "", 1.3],
+			["bandes", false, 0.9],
+		]],
+		["appeler", _arreter_souffle_crypte],
 	])
 	return etapes

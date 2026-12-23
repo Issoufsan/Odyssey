@@ -152,6 +152,7 @@ func _creer_monde(carte: String, case: Vector2i, regard: Vector2i, look_donne: V
 # « Commencer l'histoire » : la scène d'ouverture (ciel qui se fend, « Pardonnez-nous. »), puis, pendant le noir,
 # le créateur de personnage, puis « Valcreux, au matin » : le héros se réveille et on joue.
 func commencer_histoire() -> void:
+	Horloge.regler(23.5)                                      # Nuit noire dès le départ : évite le faux départ audio du village.
 	aller(VALCREUX, DEPART_VALCREUX, Vector2i.DOWN)           # Le héros à Valcreux...
 	var scene := Cinematique.new()                            # ... et le « metteur en scène »...
 	scene.name = "SceneOuverture"                             # (son nom, pour les tests)
@@ -161,7 +162,7 @@ func commencer_histoire() -> void:
 	await scene.jouer(etapes)                                 # La scène se joue jusqu'au bout...
 	if is_instance_valid(scene):                              # ... puis on la range.
 		scene.queue_free()
-	if is_instance_valid(monde):                              # Le héros se réveille : première sauvegarde automatique.
+	if is_instance_valid(monde) and monde.is_inside_tree():   # Le héros se réveille : première sauvegarde automatique.
 		Sauvegarde.auto("debut")
 
 
@@ -177,7 +178,7 @@ func choisir_look() -> void:
 	monde.add_child(createur)                                 # L'écran s'affiche...
 	createur.layer = 95                                       # ... par-dessus le noir de la scène.
 	await createur.tree_exited                                # On attend qu'il se ferme (Commencer ou Retour).
-	if not is_instance_valid(monde):                          # (Le jeu s'est fermé entre-temps : plus rien à faire.)
+	if not is_instance_valid(monde) or not monde.is_inside_tree():   # (Le jeu s'est fermé entre-temps : plus rien à faire.)
 		return
 	couche.visible = true                                     # L'affichage revient.
 	if not resultat.is_empty():                               # « Commencer » :

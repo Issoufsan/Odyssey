@@ -16,6 +16,7 @@ const DOSSIER := "res://assets/sons/"          # Le dossier de tous les sons (1 
 const SILENCE_DB := -80.0                      # Le volume « muet », en décibels.
 const VARIATION_HAUTEUR := 0.06                # Effets : la hauteur change au hasard de ± 6 % à chaque fois.
 const DUREE_FONDU_ZONE := 1.5                  # Secondes de fondu enchaîné en changeant de lieu.
+const DUREE_FONDU_MENU := 2.0                  # Secondes de fondu en quittant ou en ouvrant le menu.
 const DUREE_FONDU_HEURE := 5.0                 # Secondes de fondu quand le jour se lève ou que la nuit tombe (tout doux).
 const DUREE_FONDU_COMBAT := 0.6                # Secondes de fondu en entrant ou en sortant d'un combat (rapide).
 const VITESSE_AMBIANCE := 0.5                  # Les ambiances montent ou baissent de 50 % par seconde (pas d'à-coup).
@@ -30,6 +31,7 @@ const PORTEE_ANIMAUX := 5 * 32                 # On entend un animal à moins de
 # "defaut" (tout extérieur sans ligne à lui : bacs à sable...).
 const TABLE_MUSIQUES := {
 	"menu": {"jour": "cattus_heroic_journey/1. Main theme (Peace of a Journey).ogg", "nuit": "cattus_heroic_journey/1. Main theme (Peace of a Journey).ogg"},
+	"createur": {"jour": "alkakrab_vol2/Light Ambient 2 (Loop).ogg", "nuit": "alkakrab_vol2/Light Ambient 2 (Loop).ogg"},
 	"valcreux": {"jour": "cattus_heroic_journey/2. Town theme (Streets of the Common).ogg", "nuit": "alkakrab_vol2/Night Ambient 2 (Loop).ogg"},
 	"champs": {"jour": "matthew_pablo/Pleasant Creek Loop.ogg", "nuit": "alkakrab_vol2/Night Ambient 3 (Loop).ogg"},
 	"lisiere": {"jour": "alkakrab_vol2/Light Ambient 2 (Loop).ogg", "nuit": "alkakrab_vol2/Night Ambient 4 (Loop).ogg"},
@@ -90,7 +92,7 @@ const EFFETS := {
 	"ramasser_tissu": [-7.0, ["interface/artisticdude_inventaire/cloth.wav", "interface/artisticdude_inventaire/cloth-heavy.wav", "effets/kenney_rpg/cloth2.ogg", "effets/kenney_rpg/cloth3.ogg", "effets/kenney_rpg/cloth4.ogg"]],   # Tissu, cuir ou plume.
 	"pieces": [-8.0, ["interface/lrsf_jingles_objets/Pickup_Gold_00.wav", "interface/lrsf_jingles_objets/Pickup_Gold_01.wav", "interface/lrsf_jingles_objets/Pickup_Gold_02.wav"]],
 	# Menus.
-	"menu_deplacer": [-10.0, [UI + "tick_001.ogg", UI + "tick_002.ogg", UI + "tick_004.ogg"]],
+	"menu_deplacer": [-16.0, [UI + "tick_001.ogg", UI + "tick_002.ogg", UI + "tick_004.ogg"]],
 	"menu_valider": [-8.0, [UI + "confirmation_001.ogg", UI + "confirmation_002.ogg"]],
 	"menu_retour": [-8.0, [UI + "back_001.ogg", UI + "back_002.ogg"]],
 	# Émotes.
@@ -228,7 +230,7 @@ func charger(chemin: String) -> AudioStream:
 # ------------------------------------------------------------------ À CHAQUE IMAGE
 
 func _process(delta: float) -> void:
-	maj_fondu(delta)                                         # Le fondu enchaîné de la musique avance.
+	maj_fondu(minf(delta, 0.05))                             # Le fondu enchaîné avance (plafonné pour survivre aux pics de chargement).
 	maj_ambiances(delta)                                     # Les ambiances suivent leur cible en douceur.
 	_minuterie -= delta                                      # Le temps passe...
 	if _minuterie <= 0.0 and auto:                           # ... 4 fois par seconde :
@@ -247,6 +249,8 @@ func actualiser() -> void:
 		var duree := DUREE_FONDU_ZONE                        # (fondu normal entre deux lieux)
 		if nouvelle[0] == situation[0]:                      # Même lieu, autre moment : le jour se lève ou la nuit tombe...
 			duree = DUREE_FONDU_HEURE                        # ... fondu très doux.
+		if situation[0] == "menu" or nouvelle[0] == "menu":   # Entrée en jeu depuis le menu : fondu doux.
+			duree = DUREE_FONDU_MENU
 		if nouvelle[0] in ["combat", "boss"] or situation[0] in ["combat", "boss"]:   # Entrée ou sortie de combat :
 			duree = DUREE_FONDU_COMBAT                       # ... fondu rapide.
 		jouer_musique(fichier, duree)                        # On lance le fondu enchaîné.
@@ -288,6 +292,9 @@ func situation_actuelle() -> Array:
 	var combat := get_tree().get_first_node_in_group("ecran_combat")   # Un combat en cours ?
 	if combat and not combat.is_queued_for_deletion():       # Oui :
 		return ["boss" if combat.get("boss") else "combat", "jour"]   # musique de combat (ou de boss).
+	var createur := get_tree().get_first_node_in_group("createur_personnage")   # Le créateur de personnage est ouvert ?
+	if createur and not createur.is_queued_for_deletion():   # Oui :
+		return ["createur", "jour"]                          # sa musique calme.
 	var menu := get_tree().get_first_node_in_group("menu_depart")      # Le menu de départ est ouvert ?
 	if menu and not menu.is_queued_for_deletion():           # Oui :
 		return ["menu", "jour"]                              # son thème.
@@ -575,6 +582,8 @@ func _animaux_proches(z: Zone) -> void:
 	var maintenant := Time.get_ticks_msec()                  # L'heure réelle (millisecondes).
 	for enfant in z.get_children():                          # Chaque animal de la carte...
 		if not enfant is Animal or not EFFETS.has(enfant.espece):   # (seulement les animaux qui ont un cri)
+			continue
+		if enfant.etat == "dort":                            # Un animal endormi ne fait pas de bruit.
 			continue
 		var distance: float = enfant.position.distance_to(heros.position)   # ... à quelle distance ?
 		if distance > PORTEE_ANIMAUX or maintenant < _cris_animaux.get(enfant.get_instance_id(), 0):   # Trop loin, ou il vient de crier.

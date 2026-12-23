@@ -15,9 +15,9 @@ const CHEMIN := "res://jeu/essai/bac_a_sable_compagnons.tscn"          # Cette c
 const LARGEUR := 30                                                    # Largeur en cases.
 const HAUTEUR := 20                                                    # Hauteur en cases.
 const DEPART := Vector2i(1, 11)                                        # Case d'arrivée depuis le village d'essai.
-const CASE_LYSA := Vector2i(2, 10)                                     # Place de départ de Lysa (près de l'entrée).
-const CASE_SEPT := Vector2i(4, 10)                                     # Place de départ souhaitée pour Sept.
-const CASE_JIN := Vector2i(2, 13)                                      # Place de départ souhaitée pour Jin.
+const CASE_LYSA := Vector2i(2, 10)                                     # Place de départ de Lysa (1 case devant l'arrivée, attendue par les tests).
+const CASE_SEPT := Vector2i(5, 10)                                     # Place de départ de Sept (décalée à droite).
+const CASE_JIN := Vector2i(4, 13)                                      # Place de départ de Jin (décalée au sud-est).
 const APPARENCE_LYSA := "res://assets/graphismes/lpc/personnages/pnj/lysa/standard"   # Planches de Lysa C.
 const APPARENCE_SEPT := "res://assets/graphismes/lpc/personnages/pnj/sept/standard"   # Planches de Sept.
 const APPARENCE_JIN := "res://assets/graphismes/lpc/personnages/pnj/jin/standard"     # Planches de Jin.
@@ -149,7 +149,7 @@ func _process(delta: float) -> void:
 	super(delta)
 	var monde := _monde()
 	if cadre_compagnon:
-		cadre_compagnon.visible = monde == null or not monde.en_scene
+		cadre_compagnon.visible = (monde == null or not monde.en_scene) and not AideEssai.fenetre_ouverte(get_tree())   # Caché en scène ou fenêtre ouverte.
 
 
 # Actions du bac à sable via « essai <n> » : 1 = rappel ; 2 = cadeaux dans le sac ; 3 = blesser/soigner Lysa.
@@ -308,6 +308,7 @@ class CadreCompagnon:
 		compagnons = liste
 		avec_lien = cible_lien
 		layer = 50                                                     # Même couche que aide_essai.gd (pas assombri la nuit).
+		process_mode = Node.PROCESS_MODE_ALWAYS                        # Se cache aussi quand le jeu est en pause.
 		fond = PanelContainer.new()
 		var style := StyleBoxFlat.new()                                # Même style que aide_essai.gd.
 		style.bg_color = Color(StyleMenu.NOIR, 0.8)
@@ -371,6 +372,9 @@ class CadreCompagnon:
 		lien.add_theme_font_size_override("font_size", taille)
 
 	func _process(_delta: float) -> void:
+		fond.visible = not AideEssai.fenetre_ouverte(get_tree())       # Caché quand une fenêtre (Donner, Boutique, Pause) est ouverte.
+		if not fond.visible:                                           # Inutile de recalculer tant qu'il est caché.
+			return
 		_maj()
 		fond.reset_size()
 		var ecran := get_viewport().get_visible_rect().size

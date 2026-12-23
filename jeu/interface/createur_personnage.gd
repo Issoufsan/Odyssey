@@ -55,6 +55,7 @@ func preparer(look_de_depart: ApparenceHeros = null) -> void:
 func _ready() -> void:
 	layer = 90                                          # Au-dessus du jeu et des dialogues, sous le fondu noir.
 	process_mode = Node.PROCESS_MODE_ALWAYS             # Marche même quand le jeu est en pause derrière.
+	add_to_group("createur_personnage")                 # Permet à Sons de jouer la musique calme du créateur.
 	if look == null:
 		look = ApparenceHeros.par_defaut()
 	_construire_ecran()
@@ -222,7 +223,7 @@ func _construire_bas() -> void:
 		b.mouse_entered.connect(func(): ligne = _nombre_lignes() + 1; bouton_bas = i; _maj_selection())
 		rangee.add_child(b)
 		boutons_du_bas.append(b)
-	aide = _texte("↑ ↓ choisir · ← → changer · Q D tourner · Ctrl+Z annuler · E valider · Échap quitter · souris", 9, TEXTE_PALE, 10)   # Texte d'aide en bas de l'écran.
+	aide = _texte("↑ ↓ choisir · ← → changer · Q D tourner · Ctrl+Z annuler · E / Entrée valider · Échap quitter · souris", 9, TEXTE_PALE, 10)   # Texte d'aide en bas de l'écran.
 	aide.clip_text = true                               # Fixe la largeur avant de poser size (ne déborde jamais).
 	aide.position = Vector2(0, 342)                     # Tout en bas, sur toute la largeur.
 	aide.size = Vector2(640, 14)
@@ -344,6 +345,7 @@ func _nombre_lignes() -> int:
 func changer(id: String, pas: int) -> void:
 	_memoriser()                                         # On garde le look d'avant (pour « Annuler »).
 	look.changer(id, pas)
+	Sons.jouer_effet("menu_deplacer")                    # Petit son de menu lors d'un changement.
 	_maj_textes()
 	_maj_apercu()
 	_maj_selection()
@@ -361,6 +363,7 @@ func annuler_modif() -> void:
 	if historique.is_empty():                            # Rien à annuler.
 		return
 	look = historique.pop_back()                         # Le dernier look gardé redevient le look actuel.
+	Sons.jouer_effet("menu_retour")                      # Son de retour en annulant.
 	_maj_textes()
 	_maj_apercu()
 	_maj_selection()
@@ -369,12 +372,14 @@ func annuler_modif() -> void:
 # Affiche un autre onglet.
 func choisir_onglet(i: int) -> void:
 	onglet = posmod(i, CatalogueApparence.ONGLETS.size())
+	Sons.jouer_effet("menu_deplacer")                    # Son de changement d'onglet.
 	_afficher_onglet()
 
 
 # Tourne l'aperçu d'un quart de tour. Il reste ensuite tourné ainsi (il ne tourne JAMAIS tout seul).
 func tourner(pas: int) -> void:
 	direction = posmod(direction + pas, DIRECTIONS.size())
+	Sons.jouer_effet("menu_deplacer")                    # Son discret quand on tourne l'aperçu.
 	_poser_direction()
 
 
@@ -382,6 +387,7 @@ func tourner(pas: int) -> void:
 func aleatoire() -> void:
 	_memoriser()
 	look = ApparenceHeros.aleatoire()
+	Sons.jouer_effet("menu_valider")                     # Son de validation pour le tirage aléatoire.
 	_maj_textes()
 	_maj_apercu()
 	_maj_selection()
@@ -396,6 +402,7 @@ func activer_bouton_bas(i: int) -> void:
 			annuler_modif()
 		BOUTON_MARCHER:
 			marche = not marche                          # Marcher sur place / s'arrêter.
+			Sons.jouer_effet("menu_valider")             # Son de bascule marche/arrêt.
 			_poser_direction()
 			_maj_selection()
 		BOUTON_COMMENCER:
@@ -404,6 +411,7 @@ func activer_bouton_bas(i: int) -> void:
 
 # « Commencer » : on donne le look choisi et on ferme l'écran.
 func commencer() -> void:
+	Sons.jouer_effet("menu_valider")                     # Son de validation en commençant l'aventure.
 	look.construire()
 	fini.emit(look)
 	queue_free()
@@ -439,6 +447,13 @@ func est_ctrl_z(event: InputEvent) -> bool:
 	return event is InputEventKey and event.pressed and event.ctrl_pressed and event.keycode == KEY_Z
 
 
+# Vrai si la touche valide (E, bouton A, ou Entrée).
+func _est_validation(event: InputEvent) -> bool:
+	if event.is_action_pressed("interagir") and not event is InputEventMouseButton:
+		return true
+	return event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER]
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	var n := _nombre_lignes()
 	var sens := sens_rotation(event)
@@ -452,8 +467,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	elif event.is_action_pressed("haut"):                  # Ligne du dessus (on boucle).
 		ligne = posmod(ligne - 1, n + 2)
+		Sons.jouer_effet("menu_deplacer")                # Son de déplacement.
 	elif event.is_action_pressed("bas"):                 # Ligne du dessous.
 		ligne = posmod(ligne + 1, n + 2)
+		Sons.jouer_effet("menu_deplacer")                # Son de déplacement.
 	elif event.is_action_pressed("gauche") or event.is_action_pressed("droite"):
 		var pas := -1 if event.is_action_pressed("gauche") else 1
 		if ligne == 0:                                   # Sur les onglets : onglet voisin.
@@ -462,17 +479,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			changer(lignes_categories[ligne - 1]["id"], pas)
 		else:                                            # En bas : bouton voisin.
 			bouton_bas = posmod(bouton_bas + pas, BOUTONS_BAS.size())
-	elif event.is_action_pressed("interagir") and not event is InputEventMouseButton:
+			Sons.jouer_effet("menu_deplacer")            # Son de déplacement sur les boutons du bas.
+	elif _est_validation(event):                         # E ou Entrée : valide l'élément choisi.
 		if ligne == 0:
-			choisir_onglet(onglet + 1)                   # E sur les onglets : onglet suivant.
+			choisir_onglet(onglet + 1)                   # E / Entrée sur les onglets : onglet suivant.
 		elif ligne <= n:
-			changer(lignes_categories[ligne - 1]["id"], 1)   # E sur une catégorie : choix suivant.
+			changer(lignes_categories[ligne - 1]["id"], 1)   # E / Entrée sur une catégorie : choix suivant.
 		else:
 			activer_bouton_bas(bouton_bas)
 			if bouton_bas == BOUTON_COMMENCER:           # (L'écran est fermé.)
 				get_viewport().set_input_as_handled()
 				return
 	elif event.is_action_pressed("annuler") or event.is_action_pressed("menu"):   # Retour arrière ou Échap : on ferme sans rien changer.
+		Sons.jouer_effet("menu_retour")                  # Son de retour en quittant.
 		annule.emit()
 		queue_free()
 		get_viewport().set_input_as_handled()

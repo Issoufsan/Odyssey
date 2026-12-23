@@ -140,12 +140,13 @@ func _init(quel := "!") -> void:                            # Création : on cho
 
 func _ready() -> void:                                      # Quand elle arrive au-dessus du personnage :
 	add_to_group("bulles_emote")                            # (emotes.gd compte les bulles à l'écran grâce à ce groupe.)
+	var volume := 0.5 if not get_tree().get_nodes_in_group("cinematiques").is_empty() else 1.0   # Deux fois moins fort pendant une scène.
 	if muette:                                              # Bulle sans son :
 		pass                                                #   rien à jouer.
 	elif symbole == "!":                                    # Un « ! » (surprise, mission) : un petit « bong ».
-		Sons.jouer_effet("emote_exclamation")
+		Sons.jouer_effet("emote_exclamation", volume)
 	elif symbole == "?":                                    # Un « ? » : un petit son interrogatif.
-		Sons.jouer_effet("emote_question")
+		Sons.jouer_effet("emote_question", volume)
 	position = Vector2(position.x, hauteur)        # Au-dessus de la tête du personnage.
 	z_index = Z_BULLE                              # Devant le décor, même les toits.
 	z_as_relative = false                                   # (Ce z_index compte pour toute la carte, pas seulement dans le personnage.)

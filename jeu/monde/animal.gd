@@ -99,9 +99,9 @@ const ESPECES := {
 		"cellule": 32, "colonne0": 0, "nb_images": 3, "pied": 25, "pied_haut": 28,   # Pattes à 25 (28 de dos).
 		"lignes": {GAUCHE: 4, HAUT: 5, BAS: 6, DROITE: 7},               # Posé : lignes 4 à 7.
 		"lignes_vol": {GAUCHE: 0, HAUT: 1, BAS: 2, DROITE: 3},           # En vol : lignes 0 à 3.
-		"action": [0, 1, 0, 1, 0], "vitesse_action": 8.0,                # Il sautille sur place (il picore).
+		"action": [1, 2, 1, 2, 1], "vitesse_action": 7.0,                # Il baisse le bec et picore au sol (colonne 2 = penché).
 		"vitesse": 70.0,                                                 # Il sautille vite.
-		"envies": {"marche": 3, "action": 3, "pause": 3},
+		"envies": {"marche": 2, "action": 5, "pause": 2},                # Il picore souvent avant de sautiller.
 		"dort_la_nuit": true, "bloque": false,                           # La nuit, il dort dans les arbres (invisible).
 		"phrases": ["Un moineau sautille dans l'herbe."],
 		"phrases_dort": [],
@@ -448,6 +448,8 @@ func _process(delta: float) -> void:
 					_temps_etat = 3.0                                  #   sinon, il attend encore.
 		_:                                                             # Pause, action, ailes, dodo :
 			_temps_etat -= delta
+			if espece == "oiseau" and etat == "action":                #   Le moineau baisse légèrement le corps quand il picore.
+				corps.position.y = PIED + (1.0 if (_img % 2 == 1) else 0.0)
 			if etat == "ailes":                                        #   les ailes : il sautille et s'élargit.
 				var battement := absf(sin(_temps_total * 18.0))
 				corps.scale = Vector2(1.0 + 0.25 * battement, 1.0 - 0.08 * battement) * esp.get("echelle", 1.0)

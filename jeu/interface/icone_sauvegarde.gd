@@ -20,6 +20,9 @@ var texte: Label                            # « Sauvegarde… » / « Partie sa
 var etat := ""                              # "" (caché), "en_cours", "ok" ou "echec".
 var reste := 0.0                            # Secondes avant de commencer à s'effacer.
 var tour := 0.0                             # L'avancement du cercle qui tourne.
+var _en_attente := false                    # Vrai si un message attend la fin d'une scène animée.
+var _attente_fini := false                  # Le paramètre "fini" retenu pendant la scène.
+var _attente_ok := true                     # Le paramètre "ok" retenu pendant la scène.
 
 
 func _ready() -> void:
@@ -66,10 +69,22 @@ func _tailles() -> void:
 	dessin.custom_minimum_size = Vector2(cote, cote)
 
 
+# Vrai si une cinématique est en cours (on diffère l'affichage jusqu'à sa fin).
+func _en_scene() -> bool:
+	return is_inside_tree() and not get_tree().get_nodes_in_group("cinematiques").is_empty()
+
+
 # Montre l'icône. fini = faux : « Sauvegarde… » (en cours) ; fini = vrai : le résultat (ok ou échec).
 func montrer(fini: bool, ok := true) -> void:
 	if not is_inside_tree():                             # (Pas encore prête : rien.)
 		return
+	if _en_scene():                                      # Pendant une scène animée : on diffère le message à la fin.
+		_en_attente = true
+		_attente_fini = fini
+		_attente_ok = ok
+		cadre.visible = false
+		return
+	_en_attente = false
 	etat = ("ok" if ok else "echec") if fini else "en_cours"   # Le nouvel état.
 	texte.text = {"en_cours": "Sauvegarde…", "ok": "Partie sauvegardée", "echec": "Échec de la sauvegarde"}[etat]
 	reste = DUREE_RESTE if fini else 10.0                # Après le résultat : un court moment, puis on s'efface.
@@ -84,6 +99,11 @@ const DUREE_EFFACEMENT := 0.5                            # Secondes pour s'effac
 
 # À chaque image : le cercle tourne ; après le résultat, l'icône s'efface en douceur.
 func _process(delta: float) -> void:
+	if _en_attente and not _en_scene():                  # La scène est finie : on affiche le message retenu.
+		_en_attente = false
+		if _attente_fini:
+			montrer(true, _attente_ok)
+		return
 	if not cadre.visible:                                # Cachée : rien à faire.
 		return
 	tour += delta * 10.0                                 # Le cercle tourne.

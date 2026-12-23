@@ -1,0 +1,11 @@
+BUT : rendre les villages VIVANTS, 1re partie : ce qui bouge et ce qui brille. Demande de l'utilisateur (23/12). Rapport à lire : rapports_gemini/jouer_vivant_2026-12-23.md (ajouts 1, 2, 3, 5, 8, 11 et point 12). À faire DANS LES BLOCS COMMUNS, pour que toutes les cartes en profitent, jamais carte par carte :
+ 1. FUMÉE : panaches en pixels nets sur les cheminées des maisons (surtout matin et soir ; pas toutes, pas en même temps), fumée et braises à la forge et aux braseros.
+ 2. VENT : herbes hautes, feuillages des arbres, fleurs, linge et enseignes se balancent doucement, le pied reste fixe ; décalé d'un objet à l'autre ; plus fort par pluie et orage. Un seul shader, en pixels nets (déplacement par pixels entiers du dessin), sans flou.
+ 3. LAMPADAIRES : la vitre de la lanterne brille la nuit et le halo est centré dessus.
+ 4. BESTIOLES : papillons près des fleurs le jour, lucioles la nuit près de l'eau et des arbres, aucune sous la pluie. Peu, et belles.
+ 5. HERBES : elles frémissent quand le héros ou un villageois les traverse.
+ 6. OISEAUX : quelques moineaux sur la place, qui picorent et s'envolent quand on approche (Animal existe déjà).
+ 7. Les deux lampadaires qui gênent le passage aux sorties du pont de Valcreux : décalés d'une case.
+FICHIERS : jeu/monde/ (maison.gd, decor.gd, lumiere.gd, catalogue_decors.gd, meteo.gd, zone.gd, animal.gd ; nouveaux : vent.gdshader, bestioles.gd, fumee.gd), jeu/cartes/valcreux/valcreux.gd (points 6 et 7 seulement), tests/test_monde_vivant.gd.
+INTERDIT : jeu/systemes/sons.gd (les sons viendront après), jeu/scenes/, jeu/interface/, jeu/essai/, jeu/monde/monde.gd (une autre tâche vient de le changer) ; ne lance pas python ; pas de git. Rien dans les intérieurs. Le jeu doit rester fluide : seulement ce qui est à l'écran s'anime. Les ombres et la transparence du décor continuent de marcher. Chaque ligne commentée en français.
+FINI QUAND : un test par point ; `outils\tests_court.bat` sur les tests de monde, décor, lampes, herbes, météo, valcreux passe ; tu as REJOUÉ (outils/robot/LISEZ-MOI.md) Valcreux le matin, le soir, la nuit et sous la pluie, 10 s sans bouger, et REGARDÉ les planches : ça bouge, c'est beau, rien ne flotte ni ne se découpe mal. Compte rendu : une ligne par point, et ta nouvelle note sur 10.

@@ -44,6 +44,7 @@ const IMG_PORTES := preload("res://assets/graphismes/lpc/batiments/portes_fenetr
 const IMG_FENETRES := preload("res://assets/graphismes/lpc/batiments/portes_fenetres/windows.png")   # Fenêtres.
 const IMG_ENSEIGNES := preload("res://assets/graphismes/lpc/batiments/enseignes/lpc-hanging-signs_0.png")  # Enseignes.
 const IMG_CHEMINEE := preload("res://assets/graphismes/lpc/batiments/toits/lpc-roofs-v2_0/lpc-roofs-v2/preview/colonial.png")  # Cheminée.
+const SCRIPT_FUMEE := preload("res://jeu/monde/fumee.gd")                                                   # Fumée des cheminées.
 
 # Où commence chaque couleur de mur dans cottage.png (en pixels, de haut en bas).
 const Y_STYLE_MUR := {
@@ -235,11 +236,14 @@ func construire() -> void:
 		allumee.visible = false                                    # Éteinte au départ.
 		fenetres_allumees.append(allumee)                          # On la garde dans la liste.
 		halos.append(_ajouter_halo(pos + FENETRE_ETEINTE.size / 2))  # Sa lueur (cachée le jour).
-	# 6. L'enseigne : accrochée au coin droit de la maison, elle dépasse sur le côté.
+	# 6. L'enseigne : accrochée au coin droit de la maison, elle dépasse sur le côté et oscille au vent.
 	if a_enseigne:                                                 # Seulement si on en veut une.
 		var case_enseigne: Vector2i = ENSEIGNES[enseigne]          # La case de l'enseigne dans l'image.
 		var r_enseigne := Rect2(case_enseigne * CASE, Vector2(CASE, CASE))  # Son rectangle (32 x 32).
-		_ajouter_morceau(self, "Enseigne", IMG_ENSEIGNES, r_enseigne, Vector2(largeur * CASE - 4, -84))  # Posée.
+		var sp_enseigne := _ajouter_morceau(self, "Enseigne", IMG_ENSEIGNES, r_enseigne, Vector2(largeur * CASE - 4, -84))  # Posée.
+		var parent_zone := get_parent() as Zone                    # Zone parente (pour vérifier qu'on est dehors).
+		if parent_zone == null or parent_zone.exterieur:           # Jamais de vent dans un intérieur.
+			Decor.appliquer_vent(sp_enseigne, 1.2, true, 1.7)      # Le haut (support) reste fixe, le panneau se balance.
 	# 7. Le toit, dessiné en dernier (il passe devant le haut du mur).
 	_construire_toit()                                             # Voir plus bas.
 
@@ -285,6 +289,13 @@ func _construire_toit() -> void:
 		var libre := not avec_pignon or x_cheminee + CHEMINEE.size.x < debut_pignon * CASE - 10 or x_cheminee > (debut_pignon + 3) * CASE + 10  # Loin du pignon ?
 		if libre:                                                  # On ne la pose pas DANS le pignon.
 			_ajouter_morceau(toit, "Cheminee", IMG_CHEMINEE, CHEMINEE, Vector2(x_cheminee, haut_avant + 6 - CHEMINEE.size.y))  # Posée.
+			var parent_zone := get_parent() as Zone                # Zone parente (pour vérifier qu'on est dehors).
+			if parent_zone == null or parent_zone.exterieur:       # Panache de fumée uniquement dehors :
+				var fumee: Node2D = SCRIPT_FUMEE.new()             #   un émetteur en pixels nets...
+				fumee.name = "FumeeCheminee"                       #   ... (hors du CanvasGroup Toit pour ne pas toucher à rect_toit),
+				fumee.mode = "cheminee"                            #   ... qui fume surtout matin et soir,
+				fumee.position = Vector2(x_cheminee + CHEMINEE.size.x * 0.5, haut_avant + 6 - CHEMINEE.size.y + 3.0)   # ... au sommet.
+				add_child(fumee)                                   #   Ajouté à la maison.
 	# c) Le pan avant : moitié gauche de la pyramide + colonne du milieu répétée + moitié droite.
 	var p: Vector2 = modele["pyramide"]                            # Coin haut-gauche de la pyramide dans l'image.
 	var y_coupe := p.y + HAUT_COUPE                                # On prend la pyramide à partir d'ici.

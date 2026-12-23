@@ -77,13 +77,19 @@ func test_eveil_sept_va_jusqu_au_bout_et_rend_la_main() -> void:
 	scene.finie.connect(func(): fin_recue[0] = true)
 	var sept := zone.get_node_or_null("Sept") as Pnj                       # Le PNJ Sept dans l'alcôve.
 	verifier(sept != null, "Sept est absente de la crypte")
-	if sept != null:                                                       # Vérifie apparence et posture couchée (tournée de 90°).
+	if sept != null:                                                       # Vérifie apparence et posture allongée « hurt » (jamais de rotation).
 		egal(sept.dossier_apparence, VillageEssai.APPARENCE_SEPT, "Sept n'utilise pas APPARENCE_SEPT")
-		egal(sept.apparence._animation, "walk", "Sept doit utiliser walk (corps entier visible) allongée à 90°")
-		verifier(absf(sept.apparence.rotation + PI / 2.0) < 0.01, "Sept doit être allongée à 90°")
+		egal(sept.apparence._animation, "hurt", "Sept doit utiliser hurt (allongée dans le cocon) au début")
+		verifier(absf(sept.apparence.rotation) < 0.01, "Sept ne doit jamais être pivotée comme une planche rigide")
+	var cocon := zone.get_node_or_null("CoconSept") as Cocon               # Le cocon de racines et feuilles.
+	verifier(cocon != null, "Le cocon de Sept manque dans la crypte")
+	if cocon != null:
+		verifier(cocon.images_etats.size() >= 4, "Le cocon doit avoir au moins 4 images d'états")
+		egal(int(cocon.etat), int(Cocon.Etat.FERME), "Le cocon doit être fermé au début de la scène")
 	var aide := monde.get_node_or_null("AideEssai") as CanvasLayer         # Cadre d'aide du bac à sable.
 	verifier(aide == null or not aide.visible, "Le cadre d'aide doit être caché pendant la scène")
 	verifier(zone.get_node_or_null("GravureVII") != null, "La gravure VII est absente du mur")
+	verifier(zone.gravure_lueur != null and zone.gravure_lueur.modulate.a < 0.05, "La gravure VII doit être sombre au début")
 	var panneau := zone.get_node_or_null("PanneauRevoirScene") as Decor    # Panneau [E] pour rejouer.
 	verifier(panneau != null and panneau.verbe_perso == "Revoir la scène", "Le panneau « Revoir la scène » manque")
 	verifier(monde.heros_bloque(), "Le héros doit être bloqué pendant la scène")
@@ -95,17 +101,23 @@ func test_eveil_sept_va_jusqu_au_bout_et_rend_la_main() -> void:
 	verifier(not monde.en_scene and not monde.heros_bloque(), "Le héros reste bloqué après la scène")
 	egal(arbre().root.get_viewport().get_camera_2d(), monde.heros.camera, "La caméra du héros n'est pas revenue")
 	egal(monde.voile.color.a, 0.0, "L'écran reste noir après la scène")
-	if sept != null:                                                       # Sept s'est levée.
+	if sept != null:                                                       # Sept s'est levée et a fait un pas hors du cocon.
 		egal(sept.apparence._animation, "walk", "Sept doit être debout (walk) après son réveil")
-		verifier(absf(sept.apparence.rotation) < 0.01, "Sept doit être revenue à la verticale après son réveil")
+		verifier(absf(sept.apparence.rotation) < 0.01, "Sept doit rester sans rotation après son réveil")
+		egal(sept.case, zone.ici(zone.CASE_PAS_SEPT.x, zone.CASE_PAS_SEPT.y), "Sept doit faire un pas devant le cocon ouvert")
+	if cocon != null:
+		egal(int(cocon.etat), int(Cocon.Etat.OUVERT), "Le cocon doit rester ouvert en fleur derrière Sept")
+	verifier(zone.gravure_lueur != null and zone.gravure_lueur.modulate.a >= 0.9, "La gravure VII doit s'illuminer pendant la scène")
 	verifier(aide == null or aide.visible, "Le cadre d'aide doit revenir après la scène")
-	verifier(etapes_vues.has("deplacer") and etapes_vues.has("emote") and etapes_vues.has("dire"), "Des étapes clés de la scène manquent")
-	verifier(dialogues_vus.size() >= 3, "Tous les dialogues de la scène n'ont pas été joués (%d)" % dialogues_vus.size())
-	if not dialogues_vus.is_empty():                                       # Vérifie le début « ??? » et la fin « Sept ».
+	for cle in ["deplacer", "emote", "dire", "bandes", "ombre", "gros_plan", "son", "musique", "animer"]:
+		verifier(etapes_vues.has(cle), "L'étape « %s » manque dans la scène d'éveil" % cle)
+	egal(dialogues_vus.size(), 3, "Les 3 dialogues exacts de la scène doivent être joués (%d)" % dialogues_vus.size())
+	if dialogues_vus.size() >= 3:                                          # Vérifie les textes conservés à l'identique.
 		egal(dialogues_vus[0][0], "???", "Sept doit d'abord parler sans nom (« ??? »)")
-		var dernier: Array = dialogues_vus[dialogues_vus.size() - 1]
-		egal(dernier[0], "Sept", "Sept doit finir sous son nouveau nom")
-		verifier("Comment t'appelles-tu" in " ".join(dernier[1]), "La scène doit finir sur sa question du prénom")
+		egal(dialogues_vus[0][1], ["... Où suis-je ?", "Ma tête... Tout est vide. Je ne me souviens même plus de mon nom..."], "Premier dialogue modifié")
+		egal(dialogues_vus[1][1], ["Ce chiffre gravé dans la pierre : VII.", "C'est tout ce qu'il reste près de moi... Alors je m'appellerai Sept."], "Deuxième dialogue modifié")
+		egal(dialogues_vus[2][0], "Sept", "Sept doit finir sous son nouveau nom")
+		egal(dialogues_vus[2][1], ["Et toi... qui es-tu ?", "Comment t'appelles-tu ?"], "Troisième dialogue modifié")
 	verifier(monde.heros.tenter_pas(Vector2i.LEFT), "Le joueur ne peut plus faire marcher le héros après la scène")
 	monde.free()                                                           # Nettoie le monde.
 	_remettre_horloge()                                                    # Remet l'horloge.

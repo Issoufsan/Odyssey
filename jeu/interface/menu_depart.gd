@@ -575,6 +575,10 @@ func _pas_curseur(i: int, pas: int) -> void:
 	var cible := clampi(int(etat[1]) + pas, 0, int(etat[0]) - 1)   # Reste borné entre le min et le max.
 	if cible != int(etat[1]):
 		_sur_cran_choisi(i, cible)
+		if id == "volume:Effets":                                # Court son d'essai pour le volume des effets.
+			Sons.jouer_effet("menu_valider")
+		elif id == "volume:Voix":                                # Court blip d'essai pour le volume des voix.
+			Sons.blip("Lysa")
 	else:
 		_maj_selection()
 
@@ -1298,7 +1302,12 @@ func changer_reglage(id: String, pas: int) -> void:
 		var nom_bus := id.trim_prefix("volume:")
 		var dixiemes := clampi(roundi(Reglages.volumes[nom_bus] * 10.0) + pas, 0, 10)
 		Reglages.changer_volume(nom_bus, dixiemes / 10.0)
-		Sons.jouer_effet("menu_deplacer")
+		if nom_bus == "Effets":                                  # Court son d'essai pour le volume des effets.
+			Sons.jouer_effet("menu_valider")
+		elif nom_bus == "Voix":                                  # Court blip d'essai pour le volume des voix.
+			Sons.blip("Lysa")
+		else:
+			Sons.jouer_effet("menu_deplacer")
 	elif id.begins_with("affichage:"):
 		var quoi := id.trim_prefix("affichage:")
 		var i := Reglages.AFFICHAGES_POSSIBLES.find(Reglages.affichage.get(quoi, "auto"))

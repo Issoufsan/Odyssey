@@ -70,6 +70,7 @@ static func texte_pour(zone: Node) -> String:
 
 func _init() -> void:
 	layer = 50                                                # Au-dessus du jeu (pas assombri la nuit), sous les menus.
+	process_mode = Node.PROCESS_MODE_ALWAYS                   # Continue de se cacher/montrer même quand le jeu est en pause.
 	fond = PanelContainer.new()                               # Un fond sombre, un peu transparent (le style des menus).
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(StyleMenu.NOIR, 0.8)            # (Le fond des menus, un peu transparent.)
@@ -104,12 +105,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		_maj_texte()
 
 
+# Vrai si une fenêtre modale (inventaire, boutique, donner, pause, menu) est ouverte.
+static func fenetre_ouverte(arbre: SceneTree) -> bool:
+	if arbre == null:                                         # Pas d'arbre de scène : aucune fenêtre ouverte.
+		return false
+	if arbre.paused:                                          # Le jeu est en pause (sac, boutique, donner, pause...).
+		return true
+	for groupe in ["fenetre_inventaire", "menu_pause", "menu_depart"]:   # Vérifie aussi les groupes de fenêtres.
+		if not arbre.get_nodes_in_group(groupe).is_empty():
+			return true
+	return false
+
+
 # Toujours en haut à gauche, juste sous les cœurs et les pièces (même si leur taille change).
 func _process(_delta: float) -> void:
 	fond.reset_size()                                         # (La taille suit le texte.)
 	fond.position = position_voulue()
 	var d = get_parent().get("dialogue")                      # La boîte de dialogue du monde (s'il en a une).
-	fond.visible = not (d and d.ouverte and fond.get_global_rect().intersects(d.cadre.get_global_rect()))   # Une grande boîte passe dessous : l'aide se cache.
+	var cache_dialogue := bool(d and d.ouverte and fond.get_global_rect().intersects(d.cadre.get_global_rect()))   # Une grande boîte passe dessous : l'aide se cache.
+	fond.visible = not cache_dialogue and not fenetre_ouverte(get_tree())   # Cachée sous un grand dialogue ou une fenêtre ouverte.
 
 
 # Où mettre le cadre : sous les cœurs et les pièces (ou en haut à gauche s'il n'y en a pas).

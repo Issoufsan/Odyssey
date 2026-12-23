@@ -1,4 +1,4 @@
-# Valcreux à midi (12h) : forge, 15s immobile à la forge, rue des artisans, champs, 15s immobile aux champs
+# Valcreux à midi (12h) : place du marché, forge, 15s immobile à la forge, rue des artisans, champs, 15s immobile
 attendre 0.5
 touche F1
 attendre 2.5
@@ -9,7 +9,11 @@ touche Enter
 attendre 0.3
 touche Carre
 attendre 0.5
-photo 01_place_midi
+# Aller vers la place du marché à l'est (depuis maison Aldren)
+tenir Right 6.0
+tenir Down 1.8
+photo 01_marche_midi
+# Aller au sud vers la forge
 tenir Down 3.5
 photo 02_forge_midi
 # 15 secondes immobile devant la forge

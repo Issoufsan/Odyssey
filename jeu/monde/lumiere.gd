@@ -5,6 +5,8 @@
 class_name Lumiere
 extends PointLight2D
 
+signal etat_change(allumee: bool)           # Envoyé quand la lumière s'allume ou s'éteint.
+
 @export var rayon := 96.0                       # Taille du halo, en pixels du jeu.
 @export var couleur_lumiere := Color(1.0, 0.78, 0.45)  # Couleur (par défaut : flamme chaude).
 @export var puissance := 1.0                    # Intensité.
@@ -40,10 +42,16 @@ func _ready() -> void:
 # Appelée par le monde à la tombée de la nuit (oui) et au lever du jour (non).
 func allumer(oui: bool) -> void:
 	_allumee = oui or not nuit_seulement
+	etat_change.emit(_allumee)
 
 
 func est_allumee() -> bool:
 	return _allumee
+
+
+# Niveau actuel d'allumage (0 = éteinte, 1 = pleine puissance).
+func niveau() -> float:
+	return _niveau
 
 
 func _process(delta: float) -> void:

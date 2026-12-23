@@ -375,10 +375,17 @@ func lieux_dessines() -> Array[String]:
 	return liste                                                         # Renvoie la liste triée.
 
 
+# Vrai si le joueur se trouve dans une zone d'essai (pas de « Tu es ici » trompeur).
+func _dans_zone_essai() -> bool:
+	if not is_inside_tree():                                             # Hors arbre : considéré comme hors essai.
+		return false
+	return AideEssai.est_bac_a_sable(Sons.zone_actuelle())               # Vérifie la zone active via AideEssai.
+
+
 # Choisit le lieu de départ à l'ouverture (où est le héros, sinon le premier connu).
 func _initialiser_choix() -> void:
 	var connus := lieux_dessines()                                       # Liste des lieux découverts.
-	if Decouvertes.ici in connus:                                        # Si le lieu du héros est connu...
+	if not _dans_zone_essai() and Decouvertes.ici in connus:             # Si le lieu du héros est connu (hors zone d'essai)...
 		lieu_choisi = Decouvertes.ici                                    # ... on le sélectionne.
 	elif not connus.is_empty():                                          # Sinon, s'il y a au moins un lieu connu...
 		lieu_choisi = connus[0]                                          # ... on prend le premier.
@@ -411,7 +418,7 @@ func _actualiser_plaque() -> void:
 	var nom_lieu := str(Decouvertes.LIEUX[lieu_choisi]["nom"])           # Nom du lieu sélectionné.
 	_label_nom.text = nom_lieu                                           # Affiche le nom.
 	_label_quetes.text = _texte_quetes_lieu(nom_lieu)                    # Affiche « Quêtes : x / y » si présent.
-	_label_ici.modulate.a = 1.0 if lieu_choisi == Decouvertes.ici else 0.0   # Montre « Tu es ici » seulement ici.
+	_label_ici.modulate.a = 1.0 if (not _dans_zone_essai() and lieu_choisi == Decouvertes.ici) else 0.0   # Montre « Tu es ici » seulement ici (hors zone d'essai).
 
 
 # Cherche le compteur de quêtes d'un lieu dans Quetes.lieux().
@@ -567,7 +574,7 @@ func _dessiner_lieu(id: String, taille: Vector2, rng: RandomNumberGenerator) -> 
 	var nom := str(Decouvertes.LIEUX[id]["nom"])                         # Nom du lieu.
 	var pos_nom := pos + Vector2(24.0, -6.0)                  # À droite, au-dessus de la route, à l'encre.
 	dessin.draw_string(police, pos_nom, nom, HORIZONTAL_ALIGNMENT_LEFT, -1, t_police, TOITS if id == lieu_choisi else ENCRE)   # Écrit le nom à l'encre, en rouge pour le lieu choisi (plus de carré jaune : #61).
-	if id == Decouvertes.ici:                                            # Lieu où se trouve le héros.
+	if not _dans_zone_essai() and id == Decouvertes.ici:                 # Lieu où se trouve le héros (jamais en zone d'essai).
 		_dessiner_repere_heros(pos + Vector2(-14.0, 0.0))                # Repère rond rouge et blanc qui bat.
 
 

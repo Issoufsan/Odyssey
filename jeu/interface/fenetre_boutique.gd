@@ -33,13 +33,13 @@ static func ouvrir_boutique(parent: Node, id_marchand: String) -> FenetreInventa
 		return deja                                              #   on garde celle-là.
 	var f := FenetreBoutique.new()                               # Une nouvelle fenêtre...
 	f.marchand = id_marchand                                     # ... pour ce marchand,
-	parent.add_child(f)                                          # ... affichée.
-	Boutique.jouer_son(f, "sac_ouvrir")                     # (un petit son, si les sons existent)
+	parent.add_child(f)                                          # ... affichée (le son joue dans _ready).
 	return f                                                     # Renvoyée.
 
 
 func _ready() -> void:
 	super()                                                      # Toute la fenêtre du sac...
+	Boutique.jouer_son(self, "sac_ouvrir")                       # Petit son léger à l'ouverture de la boutique.
 	Boutique.stock(marchand).change.connect(_maj)                # ... qui suit aussi le stock du marchand.
 	_maj()                                                       # Le contenu, avec les prix.
 

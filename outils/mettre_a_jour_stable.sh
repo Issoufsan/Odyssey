@@ -35,7 +35,7 @@ if [ -n "$(git status --porcelain TABLEAU_EQUIPE.html rapports/)" ] && [ "$(git 
 fi
 
 # 1) VÉRIFICATION ici, dans Odyssey : seulement si tout est enregistré (sinon les tests verraient un travail en cours de Gemini).
-[ -z "$(git status --porcelain)" ] || { noter "⏸️ $VERSION PAS copiée : des fichiers ne sont pas enregistrés (travail en cours)"; exit 0; }
+[ -z "$(git status --porcelain -- . ':!outils' ':!rapports_gemini'; git status --porcelain -- outils/partage)" ] || { noter "⏸️ $VERSION PAS copiée : des fichiers ne sont pas enregistrés (travail en cours)"; exit 0; }
 # Le JEU a-t-il changé depuis la version stable ? Sinon (seulement des textes : rapports, tableau, documents),
 # les tests sont inutiles et la mise à jour prend quelques secondes au lieu de plusieurs minutes (09/12).
 DERNIERE=$(git -C "$STABLE" rev-parse -q --verify HEAD 2>/dev/null)                    # La version que joue l'équipe.

@@ -20,7 +20,7 @@ const IMG_ETAL_EW_ROUGE := "res://assets/graphismes/lpc/ville/bazar_marche/PNG/3
 const IMG_FONTAINE := "res://assets/graphismes/lpc/ville/fontaine_sharm/WaterFountain.png"                        # Planche animée de la fontaine.
 # LES LAMPES (règle : le long de la grand-rue côté nord toutes les 9 cases, sur la place et aux accès).
 const LAMPES_ROUTE := [Vector2i(34, 19), Vector2i(43, 19), Vector2i(52, 19), Vector2i(61, 19), Vector2i(70, 19)]   # Grand-rue : x = 34..70 (écart 9).
-const AUTRES_LAMPES := [Vector2i(21, 20), Vector2i(39, 25), Vector2i(9, 16), Vector2i(37, 34), Vector2i(42, 44)]   # Place (ouest, est), Aldren, artisans, sud.
+const AUTRES_LAMPES := [Vector2i(20, 20), Vector2i(39, 25), Vector2i(9, 17), Vector2i(37, 34), Vector2i(42, 44)]   # Place (ouest décalé, est), Aldren (décalé), artisans, sud.
 # LES PANNEAUX DE DIRECTION : leur texte est calculé (voir panneau_direction.gd).
 const PANNEAUX := [Vector2i(23, 22), Vector2i(33, 5), Vector2i(76, 19), Vector2i(23, 57)]   # Place, sortie nord, sortie est, sortie sud.
 
@@ -934,3 +934,7 @@ func _animaux() -> void:
 	Animal.placer(self, "chat", Vector2i(17, 19), Rect2i(16, 19, 3, 2))   # Chat roux au soleil près du ruisseau.
 	for c in [Vector2i(37, 7), Vector2i(38, 7), Vector2i(39, 7)]:   # Moineaux dans le verger du nord.
 		Animal.placer(self, "oiseau", c, Rect2i(37, 7, 3, 2))
+	# Quelques moineaux sur la place du marché : picorent près de la fontaine et s'envolent à l'approche.
+	Animal.placer(self, "oiseau", Vector2i(34, 21), Rect2i(33, 20, 3, 2))
+	Animal.placer(self, "oiseau", Vector2i(35, 20), Rect2i(33, 20, 3, 2))
+	Animal.placer(self, "oiseau", Vector2i(28, 24), Rect2i(27, 23, 3, 2))

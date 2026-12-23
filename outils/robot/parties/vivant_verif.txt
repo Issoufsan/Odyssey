@@ -1,0 +1,21 @@
+# Valcreux, nuit claire puis matin
+attendre 1
+touche F1
+attendre 1.5
+touche Carre
+attendre 0.3
+ecrire meteo clair
+touche Enter
+ecrire heure 22
+touche Enter
+touche Escape
+tenir Right 2
+attendre 4
+photo nuit
+touche Carre
+attendre 0.3
+ecrire heure 8
+touche Enter
+touche Escape
+attendre 4
+photo matin

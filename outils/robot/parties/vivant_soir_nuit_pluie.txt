@@ -9,8 +9,11 @@ touche Enter
 attendre 0.3
 touche Carre
 attendre 0.5
-photo 01_place_soir
+# Aller vers la place du marché à l'est
 tenir Right 6.0
+tenir Down 1.8
+photo 01_marche_soir
+tenir Right 5.5
 photo 02_grand_rue_soir
 # Nuit et pluie (23h)
 touche Carre
@@ -26,8 +29,8 @@ attendre 0.5
 photo 03_rue_nuit_pluie
 # 15 secondes immobile la nuit sous la pluie
 attendre 15
-tenir Left 6.0
-photo 04_place_nuit_pluie
-tenir Left 3.5
-tenir Up 2.0
+tenir Left 5.5
+photo 04_marche_nuit_pluie
+tenir Left 4.5
+tenir Up 1.8
 photo 05_pont_nuit_pluie
