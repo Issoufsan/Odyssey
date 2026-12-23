@@ -53,3 +53,4 @@ outils/file_maquettes_journal.txt
 outils/stable_*.log
 outils/verifier_*.log
 outils/g_*.log
+outils/agents_gemini/

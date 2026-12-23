@@ -35,9 +35,19 @@ REGLAGES="{\"enableTerminalSandbox\":true,\"toolPermission\":\"proceed-in-sandbo
 # SUIVI EN DIRECT : chaque action de Gemini est écrite dans outils/gemini_journal.txt,
 # et une fenêtre s'ouvre pour que l'utilisateur la suive (une seule fenêtre, même pour plusieurs tâches).
 JOURNAL="outils/gemini_journal.txt"
+# AGENT GEMINI (23/12) : GEMINI_AGENT=superviseur ou testeur → son propre journal, lu par l'app Bureau IA (docs/pour_bureau_ia.md).
+SIGNAL=""                                                # Pas d'agent : pas de signal.
+if [ -n "$GEMINI_AGENT" ]; then
+	DOSSIER_AGENT="outils/agents_gemini/$GEMINI_AGENT"    # Le dossier de cet agent.
+	mkdir -p "$DOSSIER_AGENT"                             # Créé la première fois.
+	JOURNAL="$DOSSIER_AGENT/journal.txt"                  # Ses actions en direct, même format que le journal commun.
+	SIGNAL="$DOSSIER_AGENT/g_$GEMINI_AGENT.log"           # Vide = il travaille ; rempli = il a fini.
+	: > "$SIGNAL"                                         # Il commence.
+	trap 'echo "fini $(date +%H:%M:%S)" > "$SIGNAL"' EXIT # Toujours rempli à la fin, même en cas d'erreur.
+fi
 echo "" >> "$JOURNAL"                                     # ligne vide entre deux tâches
 echo "==== $(date +%H:%M:%S) TÂCHE ($MODELE, $MODE) : $(echo "$TACHE" | head -c 200)" >> "$JOURNAL"
-if ! tasklist //v 2>/dev/null | grep -q "Suivi Gemini"; then   # pas encore de fenêtre de suivi ?
+if [ -z "$GEMINI_AGENT" ] && ! tasklist //v 2>/dev/null | grep -q "Suivi Gemini"; then   # pas encore de fenêtre de suivi ?
 	# Start-Process (et pas « cmd start ») : sinon la fenêtre gardait la sortie du script ouverte et Claude attendait 10 minutes pour rien (14/12).
 	powershell -NoProfile -Command "Start-Process powershell -ArgumentList '-NoExit','-ExecutionPolicy','Bypass','-File','outils/gemini_fenetre.ps1','$JOURNAL'"
 fi
