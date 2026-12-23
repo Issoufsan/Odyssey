@@ -1,0 +1,39 @@
+# Superviseur : Son (volumes), Boutique (F7), Sauvegarder (pause)
+attendre 2
+cliquer Réglages
+attendre 0.6
+cliquer Son (volumes)
+attendre 0.6
+photo 01_son_volumes
+touche Down 1
+attendre 0.3
+touche Right 1
+attendre 0.8
+touche Down 1
+attendre 0.3
+touche Right 1
+attendre 0.8
+# Bac Boutique (F7)
+touche F7
+attendre 2
+tenir Right 2.8
+tenir Up 0.4
+touche E
+attendre 1.5
+touche E
+attendre 0.8
+photo 02_boutique_ouverte
+touche Escape
+attendre 0.8
+photo 03_boutique_fermee
+# Menu pause -> Sauvegarder (sur F1 Valcreux)
+touche F1
+attendre 2
+touche Escape
+attendre 0.6
+cliquer Sauvegarder
+attendre 0.6
+photo 04_sauvegarder
+souris 50 45
+attendre 0.4
+photo 05_sauvegarder_survol

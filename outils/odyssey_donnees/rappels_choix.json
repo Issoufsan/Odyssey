@@ -863,7 +863,8 @@
    "modification de la carte SEULEMENT en plein écran",
    "changer le mode de carte",
    "panneau déroulant à DROITE pour les infos",
-   "Premier lancement (Issouf, site Choix)** : mélange **A + C**"
+   "Premier lancement (Issouf, site Choix)** : mélange **A + C**",
+   "les menus d'abord (Issouf, chat)"
   ]
  },
  "ecran_contrats_guilde": {
@@ -973,7 +974,8 @@
    "modification de la carte SEULEMENT en plein écran",
    "changer le mode de carte",
    "panneau déroulant à DROITE pour les infos",
-   "Premier lancement (Issouf, site Choix)** : mélange **A + C**"
+   "Premier lancement (Issouf, site Choix)** : mélange **A + C**",
+   "les menus d'abord (Issouf, chat)"
   ]
  },
  "interieur_basilique_auberges": {
@@ -1403,5 +1405,44 @@
    }
   ],
   "sans_rapport": []
+ },
+ "menu_lancement": {
+  "mots": [
+   "menu de lancement",
+   "paysage vivant"
+  ],
+  "gardes": [
+   {
+    "dit": "23/12 : un paysage vivant bien visible, sans grande boîte ; les boutons de développeur dans une page à part.",
+    "preuve": "Menu de lancement = **paysage vivant**"
+   }
+  ],
+  "sans_rapport": []
+ },
+ "menu_premier": {
+  "mots": [
+   "premier lancement",
+   "menu de lancement",
+   "couverture"
+  ],
+  "gardes": [
+   {
+    "dit": "23/12 : la couverture change selon le lieu de la dernière sauvegarde, style Red Dead Redemption 2 ; ici, seulement le tout premier lancement.",
+    "preuve": "la couverture du menu change (Issouf, site Choix)"
+   },
+   {
+    "dit": "23/12 : paysage vivant, sans grande boîte ; les boutons de développeur dans une page à part.",
+    "preuve": "Menu de lancement = **paysage vivant**"
+   },
+   {
+    "dit": "22/12 : au premier lancement, les réglages d'écran (A + C) restent : ce menu vient avec eux.",
+    "preuve": "Premier lancement (Issouf, site Choix)** : mélange **A + C**"
+   }
+  ],
+  "sans_rapport": [
+   "18/12 (site Odyssey, 2 demandes)** : proposer un changement",
+   "10/12 : fenêtre du jeu**",
+   "fenêtre des boutons des testeurs"
+  ]
  }
-}
+}

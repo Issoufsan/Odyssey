@@ -1,0 +1,10 @@
+BUT : villages vivants, 2e partie : ce qu'on ENTEND et ce que font les GENS. Rapport : rapports_gemini/jouer_vivant_2026-12-23.md (ajouts 4, 6, 7, 9, 10 ; points 4, 7). Dans les BLOCS COMMUNS, jamais carte par carte.
+ 1. SONS DU LIEU, plus forts quand on approche, silencieux au loin : forge (marteau par séries avec des pauses, feu ; seulement aux heures de travail), brasero, fontaine, murmure discret du marché le jour, vent léger dans les feuilles (plus fort par mauvais temps). Fichiers dans assets/sons/ambiances (forge, feu, vent_ignasd) : ÉCOUTE avant de choisir.
+ 2. PLUIE : 5 dB de moins, on entend de nouveau la musique et le ruisseau.
+ 3. Erreur « _arreter_ambiance_orpheline » à la fermeture : corriger la cause.
+ 4. LES GENS : assis sur un banc libre quand ils flânent (image assise des planches LPC si elle existe) ; deux voisins proches se tournent l'un vers l'autre et discutent avec de petites bulles SANS texte et sans son ; le forgeron frappe l'enclume (son au même moment que le geste), un jardinier arrose ou bêche. Ils s'arrêtent si le héros leur parle, et leurs horaires restent les mêmes.
+ 5. PAS : un peu de poussière sur la terre sèche en courant, petite éclaboussure dans une flaque.
+ 6. EAU : écume autour des pierres et des piles du pont, ronds quand il pleut.
+FICHIERS : jeu/systemes/sons.gd, jeu/personnages/ (pnj.gd, horaire.gd, emotes.gd, personnage.gd), jeu/monde/ (decor.gd, catalogue_decors.gd, eau.gdshader, flaques.gd), tests/test_monde_vivant_2.gd.
+INTERDIT : jeu/scenes/, jeu/interface/, jeu/essai/, les cartes, les dialogues ; pas d'histoire ni de texte inventé ; pas de python ; pas de git. Chaque ligne commentée en français. Le héros ne doit jamais rester bloqué par un villageois.
+FINI QUAND : un test par point ; tests pnj, horaires, dialogues, sons, météo, flaques, valcreux, monde_vivant réussis ; tu as REJOUÉ Valcreux (outils/robot/LISEZ-MOI.md) devant la forge, au marché et sous la pluie, REGARDÉ les planches et ÉCOUTÉ son.mp3. Compte rendu : une ligne par point, ta note sur 10.

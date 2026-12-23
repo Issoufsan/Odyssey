@@ -1,0 +1,42 @@
+# Superviseur : Bac compagnons (F8) et Bac boutique (F7)
+attendre 0.5
+touche F8
+attendre 2
+photo 01_f8_arrivee
+# Pause cache compagnons et pilule d aide
+touche Escape
+attendre 0.6
+photo 02_f8_pause
+touche Escape
+attendre 0.6
+photo 03_f8_apres_pause
+# Aller parler a Lysa et tester Donner (sac vide)
+tenir Right 4.5
+tenir Up 1.5
+tenir Right 1.5
+tenir Down 1.5
+tenir Left 0.2
+attendre 0.3
+touche E
+attendre 0.8
+photo 04_f8_dialogue_lysa
+touche Down 1
+attendre 0.3
+touche E
+attendre 0.8
+photo 05_f8_donner
+touche Escape
+attendre 0.5
+# Bac boutique (F7)
+touche F7
+attendre 2
+tenir Right 2.8
+tenir Up 0.4
+touche E
+attendre 0.8
+touche E
+attendre 0.8
+photo 06_f7_boutique
+touche Escape
+attendre 0.8
+photo 07_f7_apres_boutique

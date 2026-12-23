@@ -1,0 +1,6 @@
+BUT : corriger les deux points refusés par le superviseur dans le créateur de personnage (rapports_gemini/verdict_menu_et_bacs.md, points h et k ; partie pour les refaire : outils/robot/parties/sup_menu_et_bacs_crea2.txt).
+ 1. AUCUNE MUSIQUE dans le créateur (silence du 21,7 s au 37,7 s) : la musique calme joue dès l'ouverture, du début à la fin, puis s'éteint en fondu. Cherche pourquoi elle ne part pas ou se fait couper.
+ 2. ENTRÉE ne valide pas : l'aide dit « E / Entrée valider », mais Entrée ne fait qu'un petit son. Elle doit faire EXACTEMENT ce que fait E, sur chaque ligne, sans double validation, et sans gêner l'écriture du nom.
+FICHIERS : jeu/interface/createur_personnage.gd (et le fichier qui l'ouvre, si la cause est là), tests/test_petits_defauts.gd.
+INTERDIT : jeu/systemes/sons.gd, jeu/personnages/, jeu/monde/, jeu/scenes/ (une autre tâche y travaille : si la cause est là, dis-le sans y toucher) ; python ; git. Chaque ligne commentée en français.
+FINI QUAND : un test par point, qui échoue sans la correction ; tests createur et petits_defauts réussis ; partie rejouée avec `outils\jouer.bat sup_menu_et_bacs_crea2`, images REGARDÉES et son ÉCOUTÉ. Résumé en 4 lignes.

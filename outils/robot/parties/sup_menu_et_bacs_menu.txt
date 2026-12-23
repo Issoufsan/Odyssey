@@ -1,0 +1,39 @@
+# Superviseur : Menu principal, Nouvelle partie, Charger, Reglages (1280x720 et 1920x1080)
+attendre 2.5
+cliquer Nouvelle partie
+attendre 0.8
+photo 01_nouvelle_1280
+souris 50 38
+attendre 0.4
+souris 50 52
+attendre 0.4
+photo 02_nouvelle_survol_1280
+touche Escape
+attendre 0.6
+cliquer Charger
+attendre 0.8
+photo 03_charger_1280
+touche Escape
+attendre 0.6
+cliquer Réglages
+attendre 0.8
+photo 04_reglages_1280
+# Tester sons reglages (Effets / Voix)
+touche Down 1
+touche Right 2
+attendre 0.5
+touche Down 1
+touche Right 2
+attendre 0.5
+touche Escape
+attendre 0.6
+fenetre 1920 1080
+attendre 0.6
+cliquer Nouvelle partie
+attendre 0.8
+photo 05_nouvelle_1920
+touche Escape
+attendre 0.6
+cliquer Réglages
+attendre 0.8
+photo 06_reglages_1920

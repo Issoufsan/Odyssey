@@ -1,0 +1,23 @@
+# Superviseur : Createur de personnage (sons, musique calme, Entree valide)
+attendre 2
+cliquer Nouvelle partie
+attendre 0.6
+touche Enter 1
+dialogues 25
+attendre 1
+photo 01_createur_vrai
+touche Down 1
+attendre 0.4
+touche Right 1
+attendre 0.4
+touche Down 1
+attendre 0.4
+touche Enter 1
+attendre 3
+photo 02_createur_valide_entree
+# Carte du monde en zone d essai (F2)
+touche F2
+attendre 2
+action carte
+attendre 0.8
+photo 03_carte_essai

@@ -1,0 +1,27 @@
+# Superviseur : Createur (sons, musique, Entree valide), fondu sortie menu, menu pause Sauvegarder
+attendre 2.5
+cliquer Nouvelle partie
+attendre 0.8
+touche Enter 1
+attendre 2
+photo 01_createur
+touche Down 2
+attendre 0.4
+touche Right 1
+attendre 0.4
+touche Down 1
+attendre 0.4
+# Valider avec Entree (point k)
+touche Enter 1
+attendre 3
+photo 02_apres_entree_crea
+# Menu pause et Sauvegarder
+touche Escape
+attendre 0.8
+photo 03_pause
+cliquer Sauvegarder
+attendre 0.8
+photo 04_sauvegarder
+souris 50 45
+attendre 0.4
+photo 05_sauvegarder_survol

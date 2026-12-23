@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://outils/maquettes_menu/maquette_menu.gd" id="1_script"]
+
+[node name="MaquetteB" type="Node2D"]
+script = ExtResource("1_script")
+variante = "B"

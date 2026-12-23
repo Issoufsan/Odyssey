@@ -1,0 +1,24 @@
+# Superviseur : Carte du monde en zone d essai (F2) et animaux endormis la nuit (F3)
+attendre 0.5
+touche F2
+attendre 2
+touche Escape
+attendre 0.6
+cliquer Carte du monde
+attendre 0.8
+photo 01_carte_essai
+touche Escape
+attendre 0.6
+touche Escape
+attendre 0.5
+# Bac principal (F3) : passer a la nuit et ecouter si animaux font du bruit
+touche F3
+attendre 2
+touche F12 2
+attendre 1
+photo 02_f3_nuit
+tenir Right 3
+attendre 2
+tenir Down 2
+attendre 2
+photo 03_f3_nuit_herbes
