@@ -46,6 +46,7 @@ Une nouvelle règle longue va dans ces fichiers ; ici, une ligne au plus.
 - **Le plus petit modèle qui suffit** : Gemini Hydrogen (`rapide`, sinon `precis`) → Haiku (`odyssey-secretaire` : notes, sites, recherches) → Sonnet (`odyssey-dev`, `odyssey-testeur`, `odyssey-ecrivain`) → Opus (structure, bloc commun, bug raté par Sonnet).
 - **Commande** : `sh outils/gemini.sh "tâche" precis accept-edits 25 <sorte>` (niveaux `rapide`, `precis`, `gros` ; mode `plan` = lecture seule). Tâche = **BUT / FICHIERS / INTERDIT / FINI QUAND**, un seul but, décisions utiles recopiées, « ne lance pas python » (refusé chez lui : la tâche s'arrête net). Longues tâches en arrière-plan ; quota haut = 2 à 4 à la fois, sur des fichiers séparés.
 - Jamais Claude et Gemini sur les mêmes fichiers en même temps. Codes de sortie : 2 = quota épuisé, 3 = bloqué : le dire à Issouf. Quota épuisé en route : ne pas toucher ses fichiers, relancer sa conversation. Hors Éco, Gemini indisponible = Claude fait la tâche. Ne jamais prétendre avoir délégué si `agy` est en erreur.
+- **Deux agents Gemini (23/12)** : après chaque tâche qui se voit (jeu ou site), le **superviseur** `sh outils/superviser.sh <nom> "<ce qui était demandé>"` rend VALIDÉ ou REFUSÉ (refusé = retour à l'auteur) ; à chaque fin d'étape, le **testeur** `sh outils/tester.sh <nom> "<quoi tester>"` joue, tente l'improbable et corrige. Jamais Claude à leur place, sauf Gemini indisponible.
 - Chasse aux bugs : `sh outils/chasse.sh "<zone>"`, une zone à la fois.
 
 ## Économiser la réserve de Claude

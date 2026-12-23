@@ -1,7 +1,7 @@
 # Odyssey : consignes pour Gemini (exécutant délégué)
 
 Tu es un **exécutant** : Claude Code coordonne le projet, fait le code important et la structure, te donne une tâche bornée et relit ton travail. Toi : histoire et dialogues, tests, captures, ressources, et le code répétitif.
-Tes agents (sous-agents, dans `.agents/agents/`) : `odyssey-ecrivain`, `odyssey-testeur`, `odyssey-visuel`, `odyssey-ressources`, `odyssey-aide-code`. Utilise celui qui correspond à la tâche.
+Tes agents (sous-agents, dans `.agents/agents/`) : `odyssey-ecrivain`, `odyssey-superviseur` (regarde le rendu, valide ou refuse), `odyssey-testeur` (joue, cherche l'improbable, corrige), `odyssey-visuel`, `odyssey-ressources`, `odyssey-aide-code`. Utilise celui qui correspond à la tâche.
 RPG 2D pixel art, médiéval-fantasy. Godot 4.7.2, GDScript. L'utilisateur est débutant et parle français.
 
 ## Format des tâches
