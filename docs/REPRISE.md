@@ -6,9 +6,11 @@
   - 🤖 **Robot joueur** (`outils/jouer.bat <partie>`, mode d'emploi `outils/robot/LISEZ-MOI.md`) : joue au vrai jeu, filme l'image ET le son. Gemini voit les images et entend le son (vérifié). Agent `.agents/agents/odyssey-testeur.md` refait, `chasse.sh` l'utilise.
   - Rapports de Gemini : `rapports_gemini/jouer_{menu,scenes,bacs,vivant}_2026-12-23.md` (menu 3,5/10, scènes 4,5/10, bacs 6,8/10).
   - ✅ Corrigé (936c6670) : pages « Nouvelle partie / Charger / Sauvegarder » VIDES (aussi dans la stable 0.2.4 !), boutons du menu qui bougeaient au survol (clic à côté).
-  - 🔨 Chez Gemini : `g_scene_outils.txt` (son, musique, bandes, gros plan) PUIS `g_scene_sept3.txt` (cocon qui s'ouvre) ; `g_maquettes_menu.txt` (A, B, C) ; `g_petits_defauts.txt` ; `g_jouer_vivant.txt` (Valcreux comparé aux villages vivants).
+  - ✅ Stable **0.2.5** (maj 144), 724 tests : village vivant 1re partie (fumée, vent, lanternes, lucioles, moineaux), outils de cinéma, petits défauts des bacs, scène de Sept avec cocon (1re version).
+  - 🔨 Chez Gemini : `g_scene_sept4.txt` (GRAND cocon, Sept couchée bien visible, caméra proche) ; `g_vivant_2.txt` (sons localisés, villageois assis et qui discutent) ; `g_maquettes_premier.txt` (menu du premier lancement, page « menu_premier » à fabriquer et publier).
+  - Menu choisi (site) : A et B, l'image suit le lieu de la dernière sauvegarde, style RDR2 ; à coder après le choix du premier lancement, avec la page « Développeur ».
   - Choix d'Issouf (23/12) : menu = « paysage vivant » ; boutons de développeur dans une page « Développeur » ; scènes = gestes, caméra et lumière, cocon qui s'ouvre, style manga ; bugs et petits défauts corrigés sans demander, nouveaux styles par maquettes.
-  - ENSUITE : relire, tester, enregistrer, version stable ; choix du menu ; ajouts « village vivant ».
+  - ENSUITE : relire ces 3 tâches, tester, enregistrer, stable ; poser la question du premier lancement ; coder le menu.
 
 - **23/12, nuit (9e /demarrer, mode NORMAL)** : Gemini semaine 88 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur.
   - 🔨 **Étape 1 « Menus : chasse aux bugs et texte plus petit »** (Issouf : le plus urgent). Rapports : `rapports_gemini/chasse_menus_*_2026-12-23.md`.
