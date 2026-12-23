@@ -11,6 +11,7 @@ import time  # pour l'heure et les délais
 
 chemin_journal = sys.argv[1]  # le fichier journal que l'utilisateur regarde
 modele = sys.argv[2] if len(sys.argv) > 2 else "?"  # le modèle utilisé (affiché en haut)
+repere = "  " + sys.argv[3] if len(sys.argv) > 3 else ""  # le repère de la tâche, à la fin de chaque ligne datée (app Bureau IA)
 sys.stdout.reconfigure(encoding="utf-8")  # accents corrects dans la console Windows
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")  # le flux de Gemini est en UTF-8
 
@@ -48,7 +49,8 @@ alerte_donnee = False  # pour ne prévenir qu'une fois
 def ecrire(texte):
     """Écrit une ligne avec l'heure dans le journal, tout de suite (pour le suivi en direct)."""
     with verrou:  # une seule écriture à la fois
-        journal.write(time.strftime("%H:%M:%S") + "  " + texte + "\n")  # l'heure, puis le texte
+        premiere, saut, suite = texte.partition("\n")  # seule la première ligne est datée
+        journal.write(time.strftime("%H:%M:%S") + "  " + premiere + repere + saut + suite + "\n")  # l'heure, le texte, le repère
         journal.flush()  # on vide tout de suite : la fenêtre de suivi le voit aussitôt
 
 
@@ -118,7 +120,7 @@ for ligne in sys.stdin:  # chaque événement du flux
                 code_sortie = 0
             else:  # autre erreur
                 ecrire("❌ Erreur : " + erreur[:200])
-            ecrire(f"■ Fini ({res.get('status', '?')}, {jetons} jetons Gemini)")
+            ecrire(f"■ Fini ({'SUCCESS' if code_sortie == 0 else 'ERREUR'}, {jetons} jetons Gemini)")  # SUCCESS seulement s'il y a un compte rendu
             ecrire("Réponse :\n" + reponse)  # la réponse complète de Gemini
             if "?" in reponse:  # Gemini pose peut-être une question
                 ecrire("👉 Pour lui répondre toi-même (histoire, noms...) : double-clique outils\\repondre_gemini.bat")

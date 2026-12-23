@@ -9,7 +9,7 @@ NOM="$1"; SUJET="$2"                                                       # Le 
 RAPPORT="rapports_gemini/test_${NOM}_$(date +%Y-%m-%d).md"                 # Où il écrit.
 DROITS="Tu PEUX corriger les bugs prouvés, en suivant la partie « Corriger » de ton fichier d'agent. INTERDIT : les fichiers déjà modifiés selon git status, bible/, project.godot, les dialogues, python, git commit."
 [ "$3" = "rapport" ] && DROITS="RAPPORT SEULEMENT : ne modifie ni le jeu ni les tests. INTERDIT : python, git commit."   # Il cherche, c'est tout.
-GEMINI_AGENT=testeur sh outils/gemini.sh "BUT : tu ES le testeur : lis .agents/agents/odyssey-testeur.md et suis-le. Teste : $SUJET
+GEMINI_TITRE="Le testeur essaie : $SUJET" GEMINI_AGENT=testeur sh outils/gemini.sh "BUT : tu ES le testeur : lis .agents/agents/odyssey-testeur.md et suis-le. Teste : $SUJET
 
 $DROITS
 FICHIERS : $RAPPORT, tes parties outils/robot/parties/test_${NOM}*.txt, et ce que tes droits permettent.

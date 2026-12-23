@@ -12,3 +12,7 @@
   - Proposition : `{ "nom": "Superviseur", "journal": "outils/agents_gemini/superviseur/journal.txt", "taches": "outils/agents_gemini/superviseur", "role": "Regarde le rendu de chaque tâche, et valide ou refuse" }`
   - Proposition : `{ "nom": "Testeur", "journal": "outils/agents_gemini/testeur/journal.txt", "taches": "outils/agents_gemini/testeur", "role": "Joue au jeu, tente l'improbable et corrige les bugs" }`
 - Ne pas passer par `metiers` : dans un bureau qui a des métiers, Sonnet et Haiku ne seraient plus affichés.
+
+## 23/12 : format commun des journaux Gemini appliqué
+- Les trois journaux (Gemini, superviseur, testeur) ont le repère à la fin de chaque ligne datée et une phrase simple en tête. Dans la première ligne, le repère est avant la phrase. Les anciennes lignes restent sans repère.
+- Les lignes de la réponse finale de Gemini, sans heure, n'ont pas de repère.

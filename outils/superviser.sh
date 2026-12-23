@@ -12,7 +12,9 @@ for MOT in $3; do CHOIX="$CHOIX
 $(PYTHONIOENCODING=utf-8 python outils/anciens_choix.py "$MOT" 2>/dev/null | grep "^\[[0-9]" | sort -t/ -k2.1,2.2nr -k1.2,1.3nr | cut -c1-500 | head -8)"; done   # Un mot à la fois, du plus récent au plus ancien (mois, puis jour).
 VERDICT="rapports_gemini/verdict_${NOM}.md"                                # Où il écrit son verdict.
 rm -f "$VERDICT"                                                           # (l'ancien verdict de cette tâche ne compte plus)
-GEMINI_AGENT=superviseur sh outils/gemini.sh "BUT : tu ES le superviseur : lis .agents/agents/odyssey-superviseur.md et suis-le. Juge le RENDU de cette tâche, qu'un autre vient de finir.
+GEMINI_REPERE="#$(date +%d%m-%H%M%S)-$(tr -dc 'a-z0-9' < /dev/urandom | head -c 2)"   # Le repère de la tâche, le même pour le verdict.
+export GEMINI_REPERE                                                       # Lu par gemini.sh.
+GEMINI_TITRE="Le superviseur vérifie : $NOM" GEMINI_AGENT=superviseur sh outils/gemini.sh "BUT : tu ES le superviseur : lis .agents/agents/odyssey-superviseur.md et suis-le. Juge le RENDU de cette tâche, qu'un autre vient de finir.
 
 CE QUI ÉTAIT DEMANDÉ À L'AUTRE (ne le refais pas, vérifie-le) :
 <<<
@@ -30,5 +32,5 @@ FINI QUAND : $VERDICT commence par VERDICT : VALIDÉ ou VERDICT : REFUSÉ, avec 
 CODE=$?                                                                    # Comment la tâche s'est finie.
 [ "$CODE" = "0" ] || exit "$CODE"                                          # Quota épuisé ou blocage : on le dit.
 DIT=REFUSÉ; head -1 "$VERDICT" 2>/dev/null | grep -q "VALIDÉ" && DIT=VALIDÉ   # Sans verdict clair : refusé.
-echo "$(date +%H:%M:%S)  ✅ verdict $DIT, écrit $VERDICT" >> outils/agents_gemini/superviseur/journal.txt   # L'app affiche « a dit VALIDÉ ».
+echo "$(date +%H:%M:%S)  ✅ verdict $DIT, écrit $VERDICT  $GEMINI_REPERE" >> outils/agents_gemini/superviseur/journal.txt   # L'app affiche « a dit VALIDÉ ».
 [ "$DIT" = "VALIDÉ" ]                          # Validé (0), sinon refusé (1).

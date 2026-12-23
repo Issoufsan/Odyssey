@@ -26,6 +26,10 @@ DUREE="${4:-$DUREE}"                                     # 4e argument (facultat
 TACHE="$TACHE
 
 DÉLAI : tu as $DUREE minutes au total. Garde les 3 dernières pour ton compte rendu. Lance les tests et Godot au premier plan (jamais en arrière-plan à attendre). Délai presque fini : arrête-toi et dis ce qui est fait et ce qui reste."
+# REPÈRE (23/12, format commun ../Bureau_IA/outils/FORMAT_GEMINI.md) : écrit à la fin de chaque ligne datée du journal, pour que l'app sépare les tâches faites en même temps.
+REPERE="${GEMINI_REPERE:-#$(date +%d%m-%H%M%S)-$(tr -dc 'a-z0-9' < /dev/urandom | head -c 2)}"   # Donné par superviser.sh, sinon fabriqué ici.
+# TITRE : une phrase simple pour Issouf (GEMINI_TITRE), sinon la première phrase du BUT, sans couper un accent en deux.
+TITRE="${GEMINI_TITRE:-$(echo "$1" | grep -m1 . | sed 's/^ *BUT *: *//; s/\([.!?]\) .*/\1/' | head -c 200 | iconv -c -f UTF-8 -t UTF-8)}"
 MODE="${3:-accept-edits}"                                # mode choisi (ou modifier les fichiers)
 # Les permissions de cette séance seulement (jamais enregistrées) :
 #  - bac à sable d'Antigravity : ses commandes ne peuvent écrire que dans le projet, sans réseau ;
@@ -43,10 +47,15 @@ if [ -n "$GEMINI_AGENT" ]; then
 	JOURNAL="$DOSSIER_AGENT/journal.txt"                  # Ses actions en direct, même format que le journal commun.
 	SIGNAL="$DOSSIER_AGENT/g_$GEMINI_AGENT.log"           # Vide = il travaille ; rempli = il a fini.
 	: > "$SIGNAL"                                         # Il commence.
-	trap 'echo "fini $(date +%H:%M:%S)" > "$SIGNAL"' EXIT # Toujours rempli à la fin, même en cas d'erreur.
 fi
+fin() {                                                  # Toujours lancée à la fin, même si la tâche est coupée.
+	grep -F -- "$REPERE" "$JOURNAL" | grep -q "■ Fini\|🛑" || echo "$(date +%H:%M:%S)  ■ Fini (ERREUR, tâche coupée)  $REPERE" >> "$JOURNAL"   # Sans ligne de fin, l'app la croirait en cours.
+	[ -z "$SIGNAL" ] || echo "fini $(date +%H:%M:%S)" > "$SIGNAL"   # Agent : son signal « il a fini ».
+}
+trap fin EXIT                                            # À chaque sortie du script.
+trap 'exit 1' HUP INT TERM                               # Arrêté de l'extérieur : passe aussi par « fin ».
 echo "" >> "$JOURNAL"                                     # ligne vide entre deux tâches
-echo "==== $(date +%H:%M:%S) TÂCHE ($MODELE, $MODE) : $(echo "$TACHE" | head -c 200)" >> "$JOURNAL"
+echo "==== $(date +%H:%M:%S) TÂCHE ($MODELE, $MODE) $REPERE : $TITRE" >> "$JOURNAL"
 if [ -z "$GEMINI_AGENT" ] && ! tasklist //v 2>/dev/null | grep -q "Suivi Gemini"; then   # pas encore de fenêtre de suivi ?
 	# Start-Process (et pas « cmd start ») : sinon la fenêtre gardait la sortie du script ouverte et Claude attendait 10 minutes pour rien (14/12).
 	powershell -NoProfile -Command "Start-Process powershell -ArgumentList '-NoExit','-ExecutionPolicy','Bypass','-File','outils/gemini_fenetre.ps1','$JOURNAL'"
@@ -54,11 +63,11 @@ fi
 # QUOTA : Gemini n'est pas illimité. On regarde ce qui reste AVANT de lancer.
 QUOTA=$(agy usage 2>/dev/null | grep "Gemini Models" | awk -F'	' '{print $2": "$3}' | tr '
 ' ' ')   # ex. « Weekly Limit Remaining: 82% Five Hour Limit Remaining: 32% »
-echo "$(date +%H:%M:%S)  📊 Quota Gemini restant : $QUOTA" >> "$JOURNAL"
-echo "$(date +%H:%M:%S)  👤 $(sh outils/gemini_compte.sh | head -1)" >> "$JOURNAL"   # Compte principal ou secondaire (10/12).
+echo "$(date +%H:%M:%S)  📊 Quota Gemini restant : $QUOTA  $REPERE" >> "$JOURNAL"
+echo "$(date +%H:%M:%S)  👤 $(sh outils/gemini_compte.sh | head -1)  $REPERE" >> "$JOURNAL"   # Compte principal ou secondaire (10/12).
 MINI=$(agy usage 2>/dev/null | grep "Gemini Models" | grep -o "[0-9]*%" | tr -d '%' | sort -n | head -1)   # le plus bas des deux
 if [ -n "$MINI" ] && [ "$MINI" -lt 5 ]; then             # presque plus rien : on ne lance pas
-	echo "$(date +%H:%M:%S)  🛑 QUOTA GEMINI PRESQUE ÉPUISÉ ($MINI %) : tâche NON lancée." >> "$JOURNAL"
+	echo "$(date +%H:%M:%S)  🛑 QUOTA GEMINI PRESQUE ÉPUISÉ ($MINI %) : tâche NON lancée.  $REPERE" >> "$JOURNAL"
 	echo "QUOTA_EPUISE : il reste $MINI % de quota Gemini ($QUOTA). Tâche non lancée."
 	exit 2
 fi
@@ -66,7 +75,7 @@ fi
 # Codes de sortie : 0 fini ; 1 erreur (ou délai dépassé) ; 2 quota épuisé ; 3 Gemini bloqué (10 min sans signe de vie)
 SANS_SLASH="--disable-slash-commands"                   # (Pas de commandes « / » dans une tâche.)
 if [ "$MODE" = "plan" ]; then SANS_SLASH=""; fi          # Lecture seule : avec cette option, agy ignorait le mode plan et pouvait écrire (14/12).
-agy -p "$TACHE" $SANS_SLASH --model "$MODELE" --mode "$MODE" --settings "$REGLAGES" --print-timeout "$((DUREE * 60))s" --sandbox --output-format stream-json 2>&1 | tee outils/gemini_flux_brut.jsonl | python outils/gemini_suivi.py "$JOURNAL" "$MODELE"
+agy -p "$TACHE" $SANS_SLASH --model "$MODELE" --mode "$MODE" --settings "$REGLAGES" --print-timeout "$((DUREE * 60))s" --sandbox --output-format stream-json 2>&1 | tee outils/gemini_flux_brut.jsonl | python outils/gemini_suivi.py "$JOURNAL" "$MODELE" "$REPERE"
 CODE=$?                                                   # comment la tâche s'est terminée
 # COÛT de chaque tâche, pour suivre les économies (10/12) : date, niveau, jetons lus, écrits, réflexion, relus (cache), quota après.
 python -c "import json,sys,datetime
@@ -77,5 +86,5 @@ for l in open('outils/gemini_flux_brut.jsonl',encoding='utf-8',errors='ignore'):
     if d.get('event')=='result': u=d.get('result',d).get('usage',{}) or d.get('usage',{})
 print(';'.join([datetime.datetime.now().strftime('%d/%m %H:%M'),sys.argv[1]]+[str(u.get(k,'?')) for k in ('input_tokens','output_tokens','thinking_tokens','cache_read_tokens','total_tokens')]+[sys.argv[2]]))" "${2:-rapide}" "${5:-}" >> outils/gemini_couts.csv 2>/dev/null
 echo "$(date +%H:%M:%S)  📊 Quota Gemini après la tâche : $(agy usage 2>/dev/null | grep "Gemini Models" | awk -F'	' '{print $2": "$3}' | tr '
-' ' ')" >> "$JOURNAL"
+' ' ')  $REPERE" >> "$JOURNAL"
 exit $CODE

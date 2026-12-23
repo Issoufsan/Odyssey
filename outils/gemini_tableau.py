@@ -10,6 +10,7 @@ import time  # Permet d'attendre une seconde entre chaque rafraîchissement
 from datetime import datetime  # Sert à calculer les durées entre deux heures
 
 RE_TACHE = re.compile(r"^====\s+(\d{2}:\d{2}:\d{2})\s+TÂCHE\b(.*)$")  # Reconnaît le début d'une nouvelle tâche dans le journal
+RE_REPERE = re.compile(r"\s+#\d{4}-\d{6}-[a-z0-9]{2}(?=\s|$)")  # Reconnaît le repère de tâche, utile à l'app seulement
 RE_HEURE = re.compile(r"^(\d{2}:\d{2}:\d{2})\s+(.*)$")  # Reconnaît une ligne datée par une heure au format HH:MM:SS
 RE_QUOTA = re.compile(r"Weekly Limit Remaining:\s*(\d+)%.*?Five Hour Limit Remaining:\s*(\d+)%")  # Extrait les pourcentages de réserve semaine et 5 heures
 RE_ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")  # Sert à retirer les séquences de couleur pour mesurer la largeur visible
@@ -298,6 +299,7 @@ def analyser_journal(lignes):  # Analyse les lignes du journal pour construire l
 	derniere_heure = ""  # Dernière heure vue dans le journal
 	dans_entete_but = False  # Indique si les lignes sans heure complètent le BUT de la tâche
 	for ligne in lignes:  # Parcourt chaque ligne retenue du journal
+		ligne = RE_REPERE.sub("", ligne)  # Retire le repère avant l'affichage
 		match_tache = RE_TACHE.match(ligne)  # Teste si la ligne démarre une nouvelle tâche
 		if match_tache:  # Si une nouvelle tâche commence ici
 			if tache_courante is not None and tache_courante["statut"] != "travaille":  # Si la précédente est déjà close
