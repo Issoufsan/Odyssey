@@ -79,8 +79,10 @@ func test_eveil_sept_va_jusqu_au_bout_et_rend_la_main() -> void:
 	verifier(sept != null, "Sept est absente de la crypte")
 	if sept != null:                                                       # Vérifie apparence et posture couchée de face tournée à 90°.
 		egal(sept.dossier_apparence, VillageEssai.APPARENCE_SEPT, "Sept n'utilise pas APPARENCE_SEPT")
-		egal(sept.apparence._animation, "walk", "Sept doit utiliser son image de face (walk) couchée à 90° au début")
-		verifier(absf(absf(sept.apparence.rotation) - PI / 2.0) < 0.05, "Sept couchée doit être tournée de 90°")
+		var reveil := sept.get_node_or_null("ReveilSept") as Sprite2D      # La planche dessinée pour le réveil.
+		verifier(reveil != null and reveil.frame <= 2, "Sept doit dormir avec la planche du réveil (images 0 à 2)")
+		verifier(not sept.apparence.visible, "L'apparence normale doit être cachée pendant qu'elle dort")
+		verifier(absf(sept.apparence.rotation) < 0.01, "Sept ne doit plus être une image de marche tournée")
 	var cocon := zone.get_node_or_null("CoconSept") as Cocon               # Le cocon de racines et feuilles.
 	verifier(cocon != null, "Le cocon de Sept manque dans la crypte")
 	if cocon != null:
@@ -105,6 +107,7 @@ func test_eveil_sept_va_jusqu_au_bout_et_rend_la_main() -> void:
 	if sept != null:                                                       # Sept s'est levée puis avancée devant la gravure VII.
 		egal(sept.apparence._animation, "walk", "Sept doit être debout (walk) après son réveil")
 		verifier(absf(sept.apparence.rotation) < 0.01, "Sept doit rester sans rotation après son réveil")
+		verifier(sept.apparence.visible and sept.get_node_or_null("ReveilSept") == null, "Après le réveil, la marche doit remplacer la planche")
 		egal(sept.case, zone.ici(zone.CASE_SEPT_VII.x, zone.CASE_SEPT_VII.y), "Sept doit arriver devant la gravure VII à la fin de la scène")
 	if cocon != null:
 		egal(int(cocon.etat), int(Cocon.Etat.OUVERT), "Le cocon doit rester ouvert en fleur derrière Sept")
@@ -208,6 +211,35 @@ func test_pieds_visibles_au_dessus_boite_dialogue() -> void:
 		scene.arreter()
 	monde.free()
 	_remettre_horloge()
+
+
+# 1d. La planche du réveil : 40 cases dessinées, et la dernière est EXACTEMENT sa première image de marche.
+func test_planche_du_reveil() -> void:
+	var planche: Image = (load("res://assets/graphismes/scenes/sept_reveil.png") as Texture2D).get_image()
+	planche.convert(Image.FORMAT_RGBA8)                                    # Même format que la comparaison.
+	egal(planche.get_size(), Vector2i(8 * 96, 5 * 96), "La planche doit faire 8 x 5 cases de 96")
+	var vides: Array = []                                                  # Les cases sans dessin.
+	for i in 40:
+		if planche.get_region(Rect2i(i % 8 * 96, i / 8 * 96, 96, 96)).is_invisible():
+			vides.append(i)
+	verifier(vides.is_empty(), "Cases vides dans la planche : %s" % [vides])
+	var dossier := VillageEssai.APPARENCE_SEPT + "/walk"                   # Ses calques de marche...
+	var fichiers := Array(ResourceLoader.list_directory(dossier)).filter(func(f): return f.ends_with(".png"))
+	fichiers.sort()                                                        # ... du plus bas au plus haut.
+	var marche := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	for fichier in fichiers:                                               # Superpose l'image de face.
+		var calque: Image = (load(dossier + "/" + fichier) as Texture2D).get_image()
+		calque.convert(Image.FORMAT_RGBA8)
+		marche.blend_rect(calque, Rect2i(0, 128, 64, 64), Vector2i.ZERO)
+	var derniere := planche.get_region(Rect2i(7 * 96 + 16, 4 * 96 + 16, 64, 64))   # La case 39, recadrée.
+	var ecarts := 0                                                        # Pixels différents.
+	for y in 64:
+		for x in 64:
+			var a := marche.get_pixel(x, y)
+			var b := derniere.get_pixel(x, y)
+			if absf(a.a - b.a) > 0.02 or (a.a > 0.5 and (absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b)) > 0.05):
+				ecarts += 1
+	egal(ecarts, 0, "La dernière image du réveil ne raccorde pas avec la marche")
 
 
 # 2. Le panneau [E] « Revoir la scène » rejoue la scène complète et rend la main à la fin.

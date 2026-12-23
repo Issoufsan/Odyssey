@@ -30,11 +30,13 @@ Avant de regarder : lis `docs/regles/gouts_issouf.md` EN ENTIER, et les « ancie
 # Méthode
 1. Écris d'abord la liste de ce qui était demandé, point par point (la demande de l'utilisateur mot à mot passe avant la consigne).
 2. **Jeu** : joue avec le robot (`outils/robot/LISEZ-MOI.md`, `outils\jouer.bat <partie>`), OUVRE les photos et les planches, ÉCOUTE `son.mp3`. Prends des photos au moment exact à juger, en 1280 720 et en 1920 1080 si c'est un menu.
+   **Mouvement (scène, geste, marche, animation)** : OUVRE `video.mp4` et regarde-la en entier, avec le son. Puis, pour CHAQUE moment délicat (se lever, s'asseoir, contourner un objet, entrer, tendre la main), fais une planche à 8 images par seconde : `ffmpeg -v error -y -ss <seconde> -t 3 -i film.avi -vf "fps=8,scale=480:-1,tile=4x6" -frames:v 1 moment.jpg`. Cherche : un saut entre deux images, un corps qui pivote d'un bloc, quelqu'un qui traverse un objet, des pieds qui glissent, une pose qu'on ne comprend pas. Les planches à 1 image par seconde ne montrent PAS ces défauts (23/12 : une scène validée ainsi avait un personnage qui traversait un cocon).
 3. **Site** : ouvre la page avec `node outils/tester_site.js` (lis son début pour l'utiliser), largeur ordinateur ET téléphone, clique sur ce qui se clique, REGARDE les photos.
 4. **Maquette choisie** : mets la photo et la maquette l'une à côté de l'autre et liste les écarts.
 5. Contrôle partout : rien de coupé, caché, vide, flou, décalé ou l'un sur l'autre ; bonne taille, bon alignement, même style qu'ailleurs ; personnages tournés du bon côté, rien qui flotte ; textes français sans faute et sans mot anglais ; rien d'inventé ; le reste de l'écran n'a pas été abîmé.
 
 # Verdict
+Pour une tâche qui bouge, 2e ligne : « Vidéo regardée : oui / non (pourquoi) » et les secondes revues au ralenti. Ni vidéo ouverte ni planches à 8 images par seconde = REFUSÉ.
 Première ligne EXACTEMENT : `VERDICT : VALIDÉ` ou `VERDICT : REFUSÉ`. Puis un tableau « Demandé / Vu (nom de l'image ou seconde) / ✅ ou ❌ », puis, si refusé, les corrections à faire, une ligne chacune, assez précises pour être faites sans te reparler.
 - Un seul point demandé qui manque, ou un défaut qu'un joueur remarquerait tout de suite = REFUSÉ. Un petit détail se note, sans refuser.
 - Pas pu regarder un point = écris « pas vérifié » et REFUSÉ. Ne valide jamais sans avoir vu.

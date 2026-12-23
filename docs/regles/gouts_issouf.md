@@ -14,6 +14,7 @@
 - **Aucun doublon** : deux écrans qui montrent la même chose = à réunir (16/12).
 
 ## Ce qui lui a plu
+- **Le rendu avant la vitesse** : un jeu réaliste et vif, pas un jeu fini vite. Des scènes partout, avec des animations que le jeu jouable n'a pas, dessins exprès et décors spéciaux ; 3 scènes d'abord, la suite si elles sont bonnes (23/12).
 - **Menus** : sombre et doré, lumière du Système, une couleur par action, barres qui se remplissent, fiches et grandes cases (14 au 16/12). Réglages : modèle A du zoom, gros et lisible (18/12).
 - **Interface en jeu** : discrète, réglable, repliable (10/12).
 - **Menu de lancement** : paysage vivant sans grande boîte, composé comme Red Dead Redemption 2 ; le matin à Valcreux, le feu de camp, la maison d'Aldren la nuit, la crypte endormie (23/12). Beaucoup d'écrans, au hasard ou selon le lieu et la mission.

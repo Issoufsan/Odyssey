@@ -7,10 +7,13 @@
   - Rapports de Gemini : `rapports_gemini/jouer_{menu,scenes,bacs,vivant}_2026-12-23.md` (menu 3,5/10, scènes 4,5/10, bacs 6,8/10).
   - ✅ Corrigé (936c6670) : pages « Nouvelle partie / Charger / Sauvegarder » VIDES (aussi dans la stable 0.2.4 !), boutons du menu qui bougeaient au survol (clic à côté).
   - ✅ Stable **0.2.5** (maj 144), 724 tests : village vivant 1re partie (fumée, vent, lanternes, lucioles, moineaux), outils de cinéma, petits défauts des bacs, scène de Sept avec cocon (1re version).
-  - ✅ Scène de Sept validée par le superviseur (vidéo `captures/eveil_de_sept.mp4` ouverte à Issouf, son avis attendu) ; village vivant 2e partie (sons du lieu, bancs, discussions, écume) ; créateur : musique et touche Entrée ; 731 tests.
-  - ✅ Agents Gemini **superviseur** (`outils/superviser.sh`) et **testeur** (`outils/tester.sh`), un journal chacun ; à brancher dans l'app par le Développeur de Bureau IA (`docs/pour_bureau_ia.md`).
-  - 🔨 Chez Gemini : `g_menu_code.txt` (vrai menu : paysage vivant selon la sauvegarde, page « Développeur ») ; `g_maquettes_paysages.txt` (paysages sans héros pour le premier lancement).
-  - ENSUITE : superviseur sur le village et le menu, testeur sur Valcreux et le menu, stable, puis étape 5 « Combat stratégique ».
+  - ✅ Agents Gemini **superviseur** et **testeur** (`outils/superviser.sh`, `tester.sh`). Consigne changée le soir : regarder `video.mp4` et des planches à 8 images par seconde. À VÉRIFIER : Gemini sait-il ouvrir une vidéo mp4 ?
+  - ✅ Stable **0.2.7** (maj 146), 745 tests : vrai menu (paysage vivant selon la sauvegarde, page « Développeur »), pont corrigé.
+  - 🎬 **NOUVELLE MÉTHODE DES SCÈNES (DECISIONS du 23/12 soir)** : dessins faits exprès, trois tailles, découpage validé sur le site avant d'animer. 3 scènes d'essai : éveil de Sept, trahison de Kael, réveil du Système.
+  - 🔨 Éveil de Sept : réveil de 40 images dessinées (`outils/scenes/dessiner_sept_reveil.py`, Sonnet), 31 tests de scènes réussis, suite complète pas relancée. À faire : superviseur (scène entière, son), puis vidéo à Issouf ; ensuite les grands plans, découpage d'abord.
+  - ⏸️ **Issouf, 23/12 au soir : « ne lance rien, on organise »** : attendre son feu vert avant de lancer Gemini ou un agent.
+  - Quota Gemini : 6 % sur 5 h, remise à 21 h 53 ; semaine 34 %. Remplaçants (tableau « Qui fait quoi ») : Sonnet, Opus.
+  - ENSUITE, après son feu vert : superviseur (Sept, village vivant, créateur, menu), paysages D à I à retoucher (`outils/g_paysages_retouches.txt`), découpage de la trahison de Kael, puis étape 5 « Combat stratégique ».
 
 - **23/12, nuit (9e /demarrer, mode NORMAL)** : Gemini semaine 88 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur.
   - 🔨 **Étape 1 « Menus : chasse aux bugs et texte plus petit »** (Issouf : le plus urgent). Rapports : `rapports_gemini/chasse_menus_*_2026-12-23.md`.

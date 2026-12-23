@@ -14,6 +14,7 @@ Autres crédits (décors, bâtiments, armes...) : voir `assets/CREDITS.txt` et l
 - **Couleurs** : palettes « Universal LPC » du même dépôt (recoloration faite par le jeu, `jeu/personnages/palette.gdshader`).
 - **6 coiffures supplémentaires recolorables** (`curls_large`, `curls_large_xlong`, `relm_ponytail`, `relm_xlong`, `sara`, `xlong_wavy`) — **LPC Expanded XLong Hair** — JaidynReiman, Nila122 et contributeurs Universal LPC — OGA-BY 3.0 / CC-BY-SA 3.0 / GPL 2.0 / GPL 3.0 — https://opengameart.org/content/lpc-expanded-xlong-hair (`personnages/createur/hair/`)
 
+- **Réveil de Sept** (`assets/graphismes/scenes/sept_reveil.png`, fabriquée par `outils/scenes/dessiner_sept_reveil.py`) : dérivé des calques LPC de marche de Sept (`personnages/pnj/sept/`), mêmes auteurs et mêmes licences (voir `personnages/pnj/CREDITS_generateur.txt`).
 ## Animaux vivants (poules, coq, moutons, chat, moineaux)
 
 - **Dossier** : `assets/graphismes/lpc/animaux/` (téléchargés le 2026-12-05, un CREDITS.txt par dossier).

@@ -164,7 +164,7 @@ static func eveil_sept(
 	var case_cadre_dialogue: Vector2i = reglages.get("case_cadre_dialogue", case_sept + Vector2i(-1, 1))
 	var case_cadre_vii: Vector2i = reglages.get("case_cadre_vii", case_sept)
 	var pos_cadre_cocon: Vector2 = Personnage.centre(case_sept) + Vector2(-16.0, -8.0)   # Centre entre le héros et le cocon, sans couper la tête.
-	var pos_visage_sept: Vector2 = Personnage.centre(case_sept) + Vector2(-13.0, -2.0)   # Position exacte du visage de Sept couchée.
+	var pos_visage_sept: Vector2 = Personnage.centre(case_sept) + Vector2(0.0, -8.0)   # Position exacte du visage de Sept couchée.
 	var pos_cadre_dialogue: Vector2 = Personnage.centre(case_cadre_dialogue) + Vector2(14.0, 12.0)   # Cadre plus bas en monde -> personnages et pieds plus haut au-dessus de la boîte.
 	var pos_cadre_vii: Vector2 = Personnage.centre(case_cadre_vii) + Vector2(20.0, 12.0)   # Garde le VII en haut et les pieds de Sept + héros au-dessus de la boîte.
 	var coucher: Callable = actions.get("coucher", sur_coucher)
@@ -252,16 +252,16 @@ static func eveil_sept(
 		etapes.append(["animer", sept_nom, actions["bouger_main_couchee"], 1.0])
 	if actions.has("asseoir_sept"):                                      # Elle s'assoit tête baissée avec un temps d'arrêt.
 		etapes.append(["appeler", func(): _jouer_son("effets/leohpaz_nature/01_bush_rustling_1.wav", -7.0, 1.0)])
-		etapes.append(["animer", sept_nom, actions["asseoir_sept"], 1.35])
+		etapes.append(["animer", sept_nom, actions["asseoir_sept"], 3.2])
 	if actions.has("poser_pieds_bord"):                                  # Le cocon s'ouvre au sol et elle pose les pieds au bord.
-		etapes.append(["animer", sept_nom, actions["poser_pieds_bord"], 0.65])
+		etapes.append(["animer", sept_nom, actions["poser_pieds_bord"], 1.5])
 	var lever_et_aide := []                                              # Elle se lève lentement et vacille ; le héros avance et tend la main.
 	if actions.has("lever_vaciller_sept"):
-		lever_et_aide.append(["animer", sept_nom, actions["lever_vaciller_sept"], 1.65])
+		lever_et_aide.append(["animer", sept_nom, actions["lever_vaciller_sept"], 1.8])
 	elif reveil.is_valid():
 		lever_et_aide.append(["animer", sept_nom, reveil, 1.65])
 	if actions.has("aider_heros"):
-		lever_et_aide.append(["animer", "heros", actions["aider_heros"], 1.5])
+		lever_et_aide.append(["animer", "heros", actions["aider_heros"], 1.95])
 	if not lever_et_aide.is_empty():
 		etapes.append(["ensemble", lever_et_aide])
 	etapes.append(["son", "pas_pierre", 0.45, 0.9])                      # Elle sort du cocon en marchant, pieds au sol.

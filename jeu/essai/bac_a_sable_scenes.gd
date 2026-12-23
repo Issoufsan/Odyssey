@@ -23,6 +23,8 @@ const CASE_COTE := Vector2i(5, 3)                      # Case à côté de Sept 
 const CASE_HEROS_VII := Vector2i(7, 1)                 # Case à gauche de Sept, sur la même rangée (pieds visibles au-dessus de la boîte).
 const CASE_GRAVURE := Vector2i(8, -1)                  # Case du mur où le chiffre « VII » est gravé.
 const CASE_PANNEAU := Vector2i(2, 6)                   # Place du panneau « Revoir la scène ».
+const PLANCHE_REVEIL := preload("res://assets/graphismes/scenes/sept_reveil.png")   # 40 images dessinées pour le réveil (outils/scenes/dessiner_sept_reveil.py).
+const DECALAGE_BORD := Vector2(0, 14)                  # Sept est dessinée un peu plus bas que sa case : au bord du cocon.
 
 @export var auto_lancer := true                        # Vrai : lance la scène automatiquement à l'arrivée dans le monde.
 
@@ -36,8 +38,9 @@ var scene_en_cours: Cinematique = null                 # La cinématique en cour
 var _sprites_animes: Array = []                        # [[Sprite2D, images_par_sec, temps], ...] pour torches et cristaux.
 var _couche_lueurs: Node2D                             # Particules lumineuses flottant sans cesse dans l'alcôve.
 var _lueurs_crypte: Array = []                         # [[pos, vit, phase, couleur], ...] pour le mouvement permanent.
-var _texture_visage_ouvert: Texture2D = null           # Sauvegarde du visage aux yeux ouverts de Sept.
-var _texture_visage_ferme: Texture2D = null            # Texture pré-calculée des paupières fermées de Sept.
+var planche_reveil: Sprite2D = null                    # Le dessin du réveil (affiché à la place de l'apparence de Sept).
+var _numero_reveil := 0                                # Change à chaque remise à zéro : arrête les animations en retard.
+var _dort := false                                     # Vrai tant que Sept dort : les 3 premières images tournent en boucle.
 var _respiration_sept := false                         # Vrai quand Sept respire doucement sur place.
 var _respiration_heros := false                        # Vrai quand le héros respire doucement sur place.
 var _temps_respiration := 0.0                          # Horloge douce pour les mouvements de respiration.
@@ -424,16 +427,22 @@ func _preparer_debut() -> void:
 		sept.position = Personnage.centre(sept.case)
 		occuper(sept.case, sept)
 		sept.z_index = 0
-		sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "walk")   # Image de face complète (tête, robe, jambes, mains).
-		sept.apparence.ligne = Apparence.LIGNE_SELON_DIRECTION[Vector2i.DOWN]
-		sept.apparence._afficher(0)
-		sept.apparence.rotation = -PI / 2.0            # Couchée en travers sur le dos (tête à gauche, pieds à droite).
-		_base_sept = Vector2(8, -2)
-		sept.apparence.position = _base_sept           # Centrée dans le grand berceau.
-		_cacher_ombre_couchee(true)                    # Pas d'ombre debout qui dépasse du corps couché.
-		_preparer_textures_yeux_sept()                 # Prépare la texture yeux ouverts et la texture paupières fermées.
-		_appliquer_yeux_fermes(true)                   # Commence les paupières fermées.
-		_respiration_sept = true                       # Respiration douce dès qu'elle dort.
+		_retirer_planche()                             # (Relecture : on repart d'un dessin propre.)
+		sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "walk")   # L'image de marche, qui reprendra à la fin du réveil.
+		sept.apparence.arreter(Vector2i.DOWN)
+		_base_sept = DECALAGE_BORD
+		sept.apparence.position = _base_sept
+		sept.apparence.visible = false                 # Cachée : c'est la planche du réveil qu'on voit.
+		planche_reveil = Sprite2D.new()                # Le dessin du réveil, pixel pour pixel à la même place.
+		planche_reveil.name = "ReveilSept"
+		planche_reveil.texture = PLANCHE_REVEIL
+		planche_reveil.hframes = 8                     # 8 colonnes...
+		planche_reveil.vframes = 5                     # ... sur 5 lignes de cases de 96 pixels.
+		planche_reveil.offset = Apparence.DECALAGE     # Même remontée que les personnages : les pieds coïncident.
+		planche_reveil.position = DECALAGE_BORD
+		planche_reveil.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST   # Pixels nets.
+		sept.add_child(planche_reveil)
+		_dort = true                                   # Elle dort et respire.
 	_definir_cocon(Cocon.Etat.FERME)                   # Cocon fermé et pulsant au départ.
 	if gravure_lueur != null and is_instance_valid(gravure_lueur):
 		gravure_lueur.modulate.a = 0.0                 # La gravure VII commence sombre.
@@ -441,25 +450,14 @@ func _preparer_debut() -> void:
 		gravure_lumiere.puissance = 0.08
 
 
-# Cache ou montre le calque d'ombre au sol de Sept (inutile quand elle est couchée dans le berceau).
-func _cacher_ombre_couchee(cacher: bool) -> void:
-	if sept == null or not is_instance_valid(sept) or sept.apparence == null:
-		return
-	for calque in sept.apparence.calques:
-		if int(calque.get_meta("profondeur", 50)) == 0:
-			calque.visible = not cacher
-
-
 # Anime en continu une respiration subtile sur Sept et le héros lorsqu'ils sont posés.
 func _animer_respirations(delta: float) -> void:
 	_temps_respiration += delta
+	if _dort and is_instance_valid(planche_reveil):    # Endormie : images 0, 1, 2, 1 en boucle lente.
+		planche_reveil.frame = [0, 1, 2, 1][int(_temps_respiration / 0.55) % 4]
 	if _respiration_sept and sept != null and is_instance_valid(sept) and sept.apparence != null and not sept.apparence.en_marche:
-		if absf(sept.apparence.rotation) > 0.1:        # Couchée : la poitrine se soulève légèrement vers le haut.
-			var souffle := (0.5 + 0.5 * sin(_temps_respiration * 2.1)) * -0.9
-			sept.apparence.position = _base_sept + Vector2(0.0, souffle)
-		else:                                          # Assise ou debout : léger souffle vertical.
-			var souffle := sin(_temps_respiration * 2.2) * 0.5
-			sept.apparence.position = _base_sept + Vector2(0.0, souffle)
+		var souffle := sin(_temps_respiration * 2.2) * 0.5   # Assise ou debout : léger souffle vertical.
+		sept.apparence.position = _base_sept + Vector2(0.0, souffle)
 	if _respiration_heros and is_inside_tree():
 		var monde := get_tree().get_first_node_in_group("monde") as Monde
 		if monde != null and is_instance_valid(monde.heros) and monde.heros.apparence != null and not monde.heros.apparence.en_marche:
@@ -472,6 +470,7 @@ func _arreter_respirations() -> void:
 	_dialogue_anime_actif = false
 	_respiration_sept = false
 	_respiration_heros = false
+	_retirer_planche()                                 # Scène finie ou coupée : Sept retrouve son apparence.
 	if sept != null and is_instance_valid(sept) and sept.apparence != null:
 		sept.apparence.position = Vector2.ZERO
 	if is_inside_tree():
@@ -480,69 +479,34 @@ func _arreter_respirations() -> void:
 			monde.heros.apparence.position = Vector2.ZERO
 
 
-# Prépare une fois pour toutes les textures yeux ouverts / paupières fermées pour le clignement.
-func _preparer_textures_yeux_sept() -> void:
-	if sept == null or not is_instance_valid(sept) or sept.apparence == null:
-		return
-	var calque_visage: Sprite2D = null
-	var calque_tete: Sprite2D = null
-	for calque in sept.apparence.calques:
-		if calque.texture == null:
-			continue
-		var chemin := calque.texture.resource_path
-		if "face" in chemin:
-			calque_visage = calque
-		elif "head" in chemin:
-			calque_tete = calque
-	if calque_visage == null:
-		return
-	_texture_visage_ouvert = calque_visage.texture     # Retient l'image d'origine aux yeux ouverts.
-	var img_visage := calque_visage.texture.get_image().duplicate() as Image
-	var couleur_peau := Color(0.95, 0.80, 0.69)        # Teinte peau de secours si la tête n'est pas trouvée.
-	if calque_tete != null and calque_tete.texture != null:
-		couleur_peau = calque_tete.texture.get_image().get_pixel(32, 128 + 28)
-	var couleur_paupiere := Color(0.24, 0.14, 0.12, 1.0)
-	# Sur la ligne 2 (face, y = 128), les yeux sont dans la zone x = 25..39, y = 128+22..128+31.
-	for x in range(25, 40):
-		var bas_oeil := -1
-		for y in range(128 + 22, 128 + 32):
-			if img_visage.get_pixel(x, y).a > 0.25:
-				bas_oeil = y
-		if bas_oeil != -1:
-			for y in range(128 + 22, bas_oeil):
-				if img_visage.get_pixel(x, y).a > 0.25:
-					img_visage.set_pixel(x, y, couleur_peau)
-			img_visage.set_pixel(x, bas_oeil, couleur_paupiere)
-	_texture_visage_ferme = ImageTexture.create_from_image(img_visage)
+# Enlève la planche du réveil et remontre l'apparence normale de Sept.
+func _retirer_planche() -> void:
+	_numero_reveil += 1                                # Les animations encore en attente s'arrêtent.
+	_dort = false
+	if is_instance_valid(planche_reveil):
+		planche_reveil.queue_free()
+		planche_reveil.name = "ReveilSeptFini"         # Libère le nom tout de suite (relecture).
+	planche_reveil = null
+	if sept != null and is_instance_valid(sept) and sept.apparence != null:
+		sept.apparence.visible = true
 
 
-# Applique instantanément les paupières fermées (true) ou les yeux ouverts (false) sur le visage de Sept.
-func _appliquer_yeux_fermes(fermes: bool) -> void:
-	if sept == null or not is_instance_valid(sept) or sept.apparence == null:
-		return
-	var tex := _texture_visage_ferme if fermes else _texture_visage_ouvert
-	if tex == null:
-		return
-	for calque in sept.apparence.calques:
-		if int(calque.get_meta("profondeur", 0)) == 101 or (calque.texture != null and "face" in calque.texture.resource_path):
-			calque.texture = tex
+# Joue une suite d'images du réveil : [[image, durée en secondes], ...].
+func _jouer_images(suite: Array) -> void:
+	var numero := _numero_reveil                       # Si la scène est relancée ou coupée, on abandonne.
+	_dort = false
+	for image in suite:
+		if numero != _numero_reveil or not is_instance_valid(planche_reveil) or not is_inside_tree():
+			return
+		planche_reveil.frame = image[0]
+		if image[0] == 30:                             # Ses pieds touchent le sol : le rebord du cocon s'efface.
+			_definir_cocon(Cocon.Etat.OUVERT)
+		await get_tree().create_timer(image[1]).timeout
 
 
-# Ouvre les paupières de Sept dans le jeu, puis les fait cligner deux fois naturellement.
+# Les paupières s'ouvrent, puis deux clignements.
 func _ouvrir_et_cligner_yeux_sept() -> void:
-	_appliquer_yeux_fermes(false)                      # Ouverture douce des yeux.
-	await get_tree().create_timer(0.38).timeout
-	if not is_instance_valid(sept) or not is_inside_tree():
-		return
-	for _clignement in 2:                              # Deux clignements naturels bien lisibles :
-		_appliquer_yeux_fermes(true)                   #   ferme...
-		await get_tree().create_timer(0.15).timeout
-		if not is_instance_valid(sept) or not is_inside_tree():
-			return
-		_appliquer_yeux_fermes(false)                  #   ... ouvre...
-		await get_tree().create_timer(0.28).timeout
-		if not is_instance_valid(sept) or not is_inside_tree():
-			return
+	_jouer_images([[3, 0.35], [4, 0.32], [5, 0.12], [6, 0.24], [7, 0.12], [8, 0.2]])
 
 
 # Déclenche un éclat doux de quelques feuilles autour du berceau.
@@ -630,95 +594,32 @@ func _rapprocher_heros_yeux() -> void:
 	_respiration_heros = true
 
 
-# Sept encore couchée bouge doucement la main (planche spellcast, ligne de face, sans quitter le berceau).
+# Sept encore couchée bouge doucement la main.
 func _bouger_main_couchee_sept() -> void:
-	if sept == null or not is_instance_valid(sept) or sept.apparence == null:
-		return
-	_respiration_sept = false
-	sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "spellcast")
-	sept.apparence.ligne = Apparence.LIGNE_SELON_DIRECTION[Vector2i.DOWN]
-	sept.apparence.rotation = -PI / 2.0
-	_base_sept = Vector2(8, -2)
-	sept.apparence.position = _base_sept
-	_cacher_ombre_couchee(true)
-	for col in [0, 1, 2, 1]:                           # Petit mouvement des mains et avant-bras sur le buste :
-		if not is_instance_valid(sept) or not is_inside_tree():
-			return
-		sept.apparence._afficher(col)
-		await get_tree().create_timer(0.24).timeout
-	_respiration_sept = true
+	_jouer_images([[9, 0.26], [10, 0.36], [11, 0.26], [8, 0.1]])
 
 
-# Sept se redresse doucement pour s'asseoir dans le cocon, tête baissée (hurt frame 3), puis temps d'arrêt.
+# Elle prend appui sur un bras, le buste monte par étapes, elle reste assise tête baissée puis la relève.
 func _asseoir_sept() -> void:
-	if sept == null or not is_instance_valid(sept) or sept.apparence == null:
-		return
-	_respiration_sept = false
-	var t_incline := create_tween().set_parallel()     # Début du redressement encore dans le berceau :
-	t_incline.tween_property(sept.apparence, "rotation", -PI / 3.2, 0.22).set_trans(Tween.TRANS_SINE)
-	t_incline.tween_property(sept.apparence, "position", Vector2(2, 4), 0.22).set_trans(Tween.TRANS_SINE)
-	await t_incline.finished
-	if not is_instance_valid(sept) or not is_inside_tree():
-		return
 	_lancer_eclat_feuilles()                           # Quelques feuilles s'écartent doucement à son mouvement.
-	sept.apparence.rotation = 0.0                      # Passe en posture assise/affaissée, tête baissée (hurt col 3) :
-	_base_sept = Vector2(0, 6)
-	sept.apparence.position = Vector2(0, 8)
-	sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "hurt")
-	_cacher_ombre_couchee(true)
-	sept.apparence._afficher(3)
-	var t_pose := create_tween()
-	t_pose.tween_property(sept.apparence, "position", _base_sept, 0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	await t_pose.finished
-	_respiration_sept = true                           # Temps d'arrêt assise, tête baissée, en respirant.
+	_jouer_images([[12, 0.22], [13, 0.22], [14, 0.34], [15, 0.17], [16, 0.16], [17, 0.15], [18, 0.15], [19, 0.17],
+		[20, 0.22], [21, 0.5], [22, 0.35], [23, 0.22], [24, 0.3]])
 
 
-# Le cocon s'ouvre au sol et Sept avance jusqu'à poser les pieds au bord avant (hurt col 2).
+# Jambes ramenées, puis elle glisse jusqu'au bord du cocon et pose les pieds par terre.
 func _poser_pieds_bord_sept() -> void:
-	if sept == null or not is_instance_valid(sept) or sept.apparence == null:
-		return
-	_respiration_sept = false
-	_definir_cocon(Cocon.Etat.OUVERT)                  # Les pétales du devant s'écartent au sol.
-	sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "hurt")
-	sept.apparence._afficher(2)                        # Pose les pieds et prend appui au bord avant.
-	_base_sept = Vector2(0, 14)                        # Position où ses pieds arrivent sur le bord avant du berceau.
-	var anim := create_tween()
-	anim.tween_property(sept.apparence, "position", _base_sept, 0.52).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	await anim.finished
-	if is_instance_valid(sept) and is_inside_tree():
-		_cacher_ombre_couchee(false)                   # Ses pieds touchent le bord : son ombre au sol apparaît.
-		_respiration_sept = true
+	_jouer_images([[25, 0.2], [26, 0.28], [27, 0.24], [28, 0.22], [29, 0.22], [30, 0.34]])
 
 
-# Sept se lève lentement sur le bord du cocon (hurt 2 -> 1 -> debout) et vacille légèrement.
+# Penchée en avant, elle se lève, perd un peu l'équilibre, puis se redresse.
 func _lever_et_vaciller_sept() -> void:
-	if sept == null or not is_instance_valid(sept) or sept.apparence == null:
+	var numero := _numero_reveil
+	await _jouer_images([[31, 0.2], [32, 0.3], [33, 0.18], [34, 0.14], [35, 0.14], [36, 0.24], [37, 0.3], [38, 0.18], [39, 0.08]])
+	if numero != _numero_reveil or sept == null or not is_instance_valid(sept):
 		return
-	_respiration_sept = false
-	sept.apparence.rotation = 0.0
-	sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "hurt")
-	_base_sept = Vector2(0, 14)
-	sept.apparence.position = _base_sept
-	sept.apparence._afficher(2)
-	await get_tree().create_timer(0.28).timeout
-	if not is_instance_valid(sept) or not is_inside_tree():
-		return
-	sept.apparence._afficher(1)                        # Elle se redresse en vacillant légèrement :
-	var vacille_haut := create_tween()
-	vacille_haut.tween_property(sept.apparence, "position", _base_sept + Vector2(-2.0, 0.0), 0.26).set_trans(Tween.TRANS_SINE)
-	vacille_haut.tween_property(sept.apparence, "position", _base_sept + Vector2(1.5, 0.0), 0.26).set_trans(Tween.TRANS_SINE)
-	await vacille_haut.finished
-	if not is_instance_valid(sept) or not is_inside_tree():
-		return
-	sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "walk")
+	_retirer_planche()                                 # La dernière image est sa première image de marche : raccord invisible.
 	sept.regard = Vector2i.DOWN
 	sept.apparence.arreter(Vector2i.DOWN)
-	# Fin du vacillement horizontal doux sans jamais incliner ni pivoter le personnage debout :
-	var vacille := create_tween()
-	vacille.tween_property(sept.apparence, "position", _base_sept + Vector2(-1.5, 0.0), 0.22).set_trans(Tween.TRANS_SINE)
-	vacille.tween_property(sept.apparence, "position", _base_sept + Vector2(1.0, 0.0), 0.22).set_trans(Tween.TRANS_SINE)
-	vacille.tween_property(sept.apparence, "position", _base_sept, 0.20).set_trans(Tween.TRANS_SINE)
-	await vacille.finished
 	_respiration_sept = true
 
 
@@ -731,9 +632,12 @@ func _approcher_et_tendre_main_heros() -> void:
 		return
 	var h := monde.heros
 	_respiration_heros = false
+	await get_tree().create_timer(0.25).timeout       # Il la laisse prendre son élan...
+	if not is_inside_tree() or not is_instance_valid(h):
+		return
 	await _marcher_fluide(h, ici(CASE_COTE.x, CASE_COTE.y), 0.55, Vector2i.RIGHT, Vector2i.RIGHT, 8.5)
-	_tendre_main_heros()
-	await get_tree().create_timer(0.85).timeout
+	_tendre_main_heros()                               # ... tend la main au moment où elle se lève...
+	await get_tree().create_timer(1.1).timeout         # ... et la garde tendue tant qu'elle vacille.
 	_baisser_main_heros()
 	_respiration_heros = true
 
@@ -747,7 +651,6 @@ func _sortir_sept_en_marchant() -> void:
 	sept.apparence.position = Vector2.ZERO
 	_base_sept = Vector2.ZERO
 	sept.position = pos_depart_monde                   # Transfère le décalage du bord dans la position monde.
-	_cacher_ombre_couchee(false)
 	await _marcher_fluide(sept, ici(CASE_PAS_SEPT.x, CASE_PAS_SEPT.y), 0.65, Vector2i.DOWN, Vector2i.DOWN, 9.0, Tween.TRANS_LINEAR, Tween.EASE_IN_OUT)
 	_respiration_sept = true
 

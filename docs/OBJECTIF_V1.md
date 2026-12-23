@@ -160,7 +160,7 @@
     - **Priorité haute** : ton choix est fait, et le reste du prologue se place dans ce village. [Jeu] [v0.2] (1re étape de la v0.2 : Issouf, 18/12) [ajoutée 15/12] (22/12 : sortie ouest faite ; choix du 22/12 : village resserré, marché C, grange, guérisseuse, maison commune, étable, lavoir : fait le 22/12, à tester ; Issouf dira le polissage voulu)
 
 3. 🔨 **Scène de test : l'éveil de Sept** (Issouf, 22/12 ; refaite le 23/12 : cocon qui s'ouvre, gros plans, sons) : une vraie scène animée jouée dans le jeu, dans son propre bac à sable, pour voir à quoi ressemble une scène avant de choisir (faite le 22/12, attend son avis) ; plus de format manga.
-    - **Priorité haute** : Issouf ne peut pas choisir les scènes sans en avoir vu une. [Jeu] [v0.2] [ajoutée 22/12]
+    - **Priorité haute** : Issouf ne peut pas choisir les scènes sans en avoir vu une. [Jeu] [v0.2] [ajoutée 22/12] (23/12 : 1re des 3 scènes d'essai, avec des dessins faits exprès ; ensuite la trahison de Kael, puis le réveil du Système ; découpage en images validé sur le site Choix avant les animations ; la suite seulement si les 3 sont bonnes)
 
 4. ⬜ **Plein écran sous Linux (#64)** : sur Ubuntu, le jeu ne passe pas en plein écran (Échap > Réglages > Écran).
     - **Priorité haute** : bug à régler avant de valider la v0.1 ; Issouf essaie sur son Ubuntu. [Jeu] [v0.2] [ajoutée 17/12]
