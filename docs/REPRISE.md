@@ -5,7 +5,8 @@
 - **23/12, 19 h 45 (11e /demarrer, mode NORMAL)** : Gemini semaine 34 % (remise 29/12 13 h 53), 5 h : 6 % (remise 21 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur, aucun ordre.
   - ✅ Demandes de la Direction faites (Claude) : mémoire `memory: project` pour `odyssey-dev` et `odyssey-secretaire` ; repère `#jjmm-hhmmss-xx` et phrase simple dans les journaux de Gemini (`gemini.sh`, `gemini_suivi.py`, `superviser.sh`, `tester.sh`). Essayé avec un faux Gemini, pas encore avec le vrai. `GEMINI_TITRE="…"` devant la commande = la phrase montrée à Issouf.
   - Ce qui attend le superviseur : `node ../Bureau_IA/outils/a_verifier.mjs odyssey`.
-  - ⏸️ Toujours valable : « ne lance rien, on organise », jusqu'au feu vert d'Issouf. La suite est dans la note ci-dessous.
+  - ▶️ **Feu vert d'Issouf (23/12, 19 h 45)** : travail relancé, la pause « on organise » est levée.
+  - 🔨 En cours : découpage en images de la trahison de Kael (Sonnet, site Choix, 3 propositions ; à relire, puis à publier par Haiku). Après 21 h 53 : superviseur sur l'éveil de Sept. La suite est dans la note ci-dessous.
 
 - **23/12, 17 h 30 (10e /demarrer, mode NORMAL)** : Gemini semaine 56 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport.
   - 🤖 **Robot joueur** (`outils/jouer.bat <partie>`, mode d'emploi `outils/robot/LISEZ-MOI.md`) : joue au vrai jeu, filme l'image ET le son. Gemini voit les images et entend le son (vérifié). Agent `.agents/agents/odyssey-testeur.md` refait, `chasse.sh` l'utilise.
@@ -16,9 +17,8 @@
   - ✅ Stable **0.2.7** (maj 146), 745 tests : vrai menu (paysage vivant selon la sauvegarde, page « Développeur »), pont corrigé.
   - 🎬 **NOUVELLE MÉTHODE DES SCÈNES (DECISIONS du 23/12 soir)** : dessins faits exprès, trois tailles, découpage validé sur le site avant d'animer. 3 scènes d'essai : éveil de Sept, trahison de Kael, réveil du Système.
   - 🔨 Éveil de Sept : réveil de 40 images dessinées (`outils/scenes/dessiner_sept_reveil.py`, Sonnet), 31 tests de scènes réussis, suite complète pas relancée. À faire : superviseur (scène entière, son), puis vidéo à Issouf ; ensuite les grands plans, découpage d'abord.
-  - ⏸️ **Issouf, 23/12 au soir : « ne lance rien, on organise »** : attendre son feu vert avant de lancer Gemini ou un agent.
   - Quota Gemini : 6 % sur 5 h, remise à 21 h 53 ; semaine 34 %. Remplaçants (tableau « Qui fait quoi ») : Sonnet, Opus.
-  - ENSUITE, après son feu vert : superviseur (Sept, village vivant, créateur, menu), paysages D à I à retoucher (`outils/g_paysages_retouches.txt`), découpage de la trahison de Kael, puis étape 5 « Combat stratégique ».
+  - ENSUITE : superviseur (Sept, village vivant, créateur, menu), paysages D à I à retoucher (`outils/g_paysages_retouches.txt`), découpage de la trahison de Kael, puis étape 5 « Combat stratégique ».
 
 - **23/12, nuit (9e /demarrer, mode NORMAL)** : Gemini semaine 88 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur.
   - 🔨 **Étape 1 « Menus : chasse aux bugs et texte plus petit »** (Issouf : le plus urgent). Rapports : `rapports_gemini/chasse_menus_*_2026-12-23.md`.
