@@ -2,6 +2,14 @@
 
 **Une page au plus.** Garder 3 notes datées au plus ; les plus vieilles vont en haut de `archives/REPRISE_ancienne.md` (tout l'historique y est, à chercher avec grep).
 
+- **23/12, 17 h 30 (10e /demarrer, mode NORMAL)** : Gemini semaine 56 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport.
+  - 🤖 **Robot joueur** (`outils/jouer.bat <partie>`, mode d'emploi `outils/robot/LISEZ-MOI.md`) : joue au vrai jeu, filme l'image ET le son. Gemini voit les images et entend le son (vérifié). Agent `.agents/agents/odyssey-testeur.md` refait, `chasse.sh` l'utilise.
+  - Rapports de Gemini : `rapports_gemini/jouer_{menu,scenes,bacs,vivant}_2026-12-23.md` (menu 3,5/10, scènes 4,5/10, bacs 6,8/10).
+  - ✅ Corrigé (936c6670) : pages « Nouvelle partie / Charger / Sauvegarder » VIDES (aussi dans la stable 0.2.4 !), boutons du menu qui bougeaient au survol (clic à côté).
+  - 🔨 Chez Gemini : `g_scene_outils.txt` (son, musique, bandes, gros plan) PUIS `g_scene_sept3.txt` (cocon qui s'ouvre) ; `g_maquettes_menu.txt` (A, B, C) ; `g_petits_defauts.txt` ; `g_jouer_vivant.txt` (Valcreux comparé aux villages vivants).
+  - Choix d'Issouf (23/12) : menu = « paysage vivant » ; boutons de développeur dans une page « Développeur » ; scènes = gestes, caméra et lumière, cocon qui s'ouvre, style manga ; bugs et petits défauts corrigés sans demander, nouveaux styles par maquettes.
+  - ENSUITE : relire, tester, enregistrer, version stable ; choix du menu ; ajouts « village vivant ».
+
 - **23/12, nuit (9e /demarrer, mode NORMAL)** : Gemini semaine 88 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur.
   - 🔨 **Étape 1 « Menus : chasse aux bugs et texte plus petit »** (Issouf : le plus urgent). Rapports : `rapports_gemini/chasse_menus_*_2026-12-23.md`.
   - ✅ Fait par Claude (enregistré, commit 33f5282c) : **bords noirs et souris décalée en plein écran** = agrandissement « entier » de Godot, vu sur son 2e écran (1920 × 1080 à 125 %, que Godot voit en 3072 × 1728) → `scale_mode="fractional"` ; mesuré 0 bord noir avec `outils/captures/plein_ecran_reel.tscn -- --second`. Deux réglages : `taille_texte` (dialogues) et `taille_menus` (tout le reste).
@@ -18,9 +26,3 @@
   - Stable 0.2.3 (maj 142). Rien en cours chez Gemini. Les 3 sites ont de petits changements pas encore publiés (choix A noté, idée du pouvoir du héros) : à publier à la prochaine étape.
   - ENSUITE : étape 3 (Linux : Issouf l'essaie), puis étape 4 = « Combat stratégique, la suite » (une idée à la fois, bac à sable). Rappel le 23/12 : remise à zéro gratuite de Claude avant le 24/12 (clau.de/reset).
   - v0.1 gardée à part : `../Odyssey_Versions/v0.1`, étiquette git v0.1.
-
-- **22/12 soir (6e /demarrer, mode NORMAL)** : Gemini semaine 92 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur.
-  - Étape « Zoom réglable » (ancienne 7) : était déjà faite → rangée dans les terminées ; les suivantes avancent d'une place.
-  - 🔨 **Étape 4 (compagnons à laisser et retrouver, v0.2, accord 17/12)** : 1re partie FAITE (639/639, photos `outils/captures/compagnon_attente.tscn`) : « Attends-moi à… » (carte, maquette C) et « Rentre », compagnon retrouvé sur place puis qui suit de carte en carte (`Equipe.poser_sur`). Les réponses trop larges passent en liste (`BoiteDialogue`). **Attend Issouf** : son essai (F8). « Rentre » = sa place du bac à sable, tant que l'histoire ne dit pas où chacun habite.
-  - ENSUITE (étape 4) : absents marqués dans l'onglet Héros (2e image de la maquette « compagnon_lieu »), points automatiques réglables, invités.
-
