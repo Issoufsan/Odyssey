@@ -102,17 +102,19 @@ func test_eveil_sept_va_jusqu_au_bout_et_rend_la_main() -> void:
 	verifier(not monde.en_scene and not monde.heros_bloque(), "Le héros reste bloqué après la scène")
 	egal(arbre().root.get_viewport().get_camera_2d(), monde.heros.camera, "La caméra du héros n'est pas revenue")
 	egal(monde.voile.color.a, 0.0, "L'écran reste noir après la scène")
-	if sept != null:                                                       # Sept s'est levée et a fait un pas hors du cocon.
+	if sept != null:                                                       # Sept s'est levée puis avancée devant la gravure VII.
 		egal(sept.apparence._animation, "walk", "Sept doit être debout (walk) après son réveil")
 		verifier(absf(sept.apparence.rotation) < 0.01, "Sept doit rester sans rotation après son réveil")
-		egal(sept.case, zone.ici(zone.CASE_PAS_SEPT.x, zone.CASE_PAS_SEPT.y), "Sept doit faire un pas devant le cocon ouvert")
+		egal(sept.case, zone.ici(zone.CASE_SEPT_VII.x, zone.CASE_SEPT_VII.y), "Sept doit arriver devant la gravure VII à la fin de la scène")
 	if cocon != null:
 		egal(int(cocon.etat), int(Cocon.Etat.OUVERT), "Le cocon doit rester ouvert en fleur derrière Sept")
 	verifier(zone.gravure_lueur != null and zone.gravure_lueur.modulate.a >= 0.9, "La gravure VII doit s'illuminer pendant la scène")
 	verifier(aide == null or aide.visible, "Le cadre d'aide doit revenir après la scène")
 	verifier(panneau == null or panneau.visible, "Le panneau « Revoir la scène » doit revenir après la scène")
-	for cle in ["deplacer", "emote", "dire", "bandes", "ombre", "gros_plan", "son", "musique", "animer"]:
+	for cle in ["dire", "bandes", "ombre", "son", "musique", "animer", "flash"]:
 		verifier(etapes_vues.has(cle), "L'étape « %s » manque dans la scène d'éveil" % cle)
+	verifier(not etapes_vues.has("gros_plan"), "Aucun gros plan manga ne doit être utilisé dans l'éveil de Sept")
+	verifier(not etapes_vues.has("emote"), "Aucune bulle emote (? / !) ne doit être affichée dans l'éveil de Sept")
 	egal(dialogues_vus.size(), 3, "Les 3 dialogues exacts de la scène doivent être joués (%d)" % dialogues_vus.size())
 	if dialogues_vus.size() >= 3:                                          # Vérifie les textes conservés à l'identique.
 		egal(dialogues_vus[0][0], "???", "Sept doit d'abord parler sans nom (« ??? »)")
@@ -166,6 +168,48 @@ func test_heros_et_cocon_dans_le_cadre_pendant_fissures() -> void:
 	_remettre_horloge()                                                    # Remet l'horloge.
 
 
+# 1c. Pendant les dialogues, les pieds de Sept et du héros restent au-dessus de la boîte de dialogue (et leurs têtes sous la bande du haut).
+func test_pieds_visibles_au_dessus_boite_dialogue() -> void:
+	_preparer_horloge(8.0)                                                 # Accélère jusqu'aux dialogues.
+	var monde := Monde.new()                                               # Crée le monde d'essai.
+	lanceur.add_child(monde)                                               # L'ajoute à l'arbre.
+	monde.demarrer(VillageEssai.SCENES, Vector2i(-1, -1), Vector2i.UP, HEROS)
+	await arbre().process_frame
+	await arbre().process_frame
+	var zone := monde.zone
+	var scene := zone.get_node_or_null("SceneEveilSept") as Cinematique
+	var sept := zone.get_node_or_null("Sept") as Pnj
+	verifier(scene != null and sept != null, "Scène ou Sept introuvable")
+	var dialogues_controles := 0
+	var fin := Time.get_ticks_msec() + 15000
+	while Time.get_ticks_msec() < fin and is_instance_valid(scene) and scene.en_cours:
+		if monde.dialogue.ouverte and scene.camera != null:
+			await arbre().process_frame                                    # Laisse BoiteDialogue mettre à jour son rectangle réel.
+			await arbre().process_frame
+			if not monde.dialogue.ouverte or scene.camera == null:
+				continue
+			dialogues_controles += 1
+			var cam := scene.camera
+			var xform := cam.get_viewport().get_canvas_transform()
+			var haut_boite: float = monde.dialogue.cadre.get_global_rect().position.y
+			var bas_bande_haut: float = scene.bande_haut.get_global_rect().end.y
+			var pieds_sept_ecran: float = (xform * (sept.global_position + Vector2(0.0, 12.0))).y
+			var pieds_heros_ecran: float = (xform * (monde.heros.global_position + Vector2(0.0, 12.0))).y
+			var tete_sept_ecran: float = (xform * (sept.global_position + Vector2(0.0, -44.0))).y
+			var tete_heros_ecran: float = (xform * (monde.heros.global_position + Vector2(0.0, -44.0))).y
+			verifier(pieds_sept_ecran < haut_boite, "Pieds de Sept cachés par la boîte de dialogue (%.1f >= %.1f)" % [pieds_sept_ecran, haut_boite])
+			verifier(pieds_heros_ecran < haut_boite, "Pieds du héros cachés par la boîte de dialogue (%.1f >= %.1f)" % [pieds_heros_ecran, haut_boite])
+			verifier(tete_sept_ecran >= bas_bande_haut, "Tête de Sept coupée par la bande du haut (%.1f < %.1f)" % [tete_sept_ecran, bas_bande_haut])
+			verifier(tete_heros_ecran >= bas_bande_haut, "Tête du héros coupée par la bande du haut (%.1f < %.1f)" % [tete_heros_ecran, bas_bande_haut])
+			monde.dialogue.fermer()
+		await arbre().process_frame
+	egal(dialogues_controles, 3, "Les 3 dialogues doivent être contrôlés")
+	if scene != null and scene.en_cours:
+		scene.arreter()
+	monde.free()
+	_remettre_horloge()
+
+
 # 2. Le panneau [E] « Revoir la scène » rejoue la scène complète et rend la main à la fin.
 func test_rejouer_scene_avec_panneau() -> void:
 	_preparer_horloge(8.0)                                                 # Accélère le déroulement.
@@ -193,7 +237,7 @@ func test_rejouer_scene_avec_panneau() -> void:
 		verifier(ok, "La scène rejouée n'est pas allée jusqu'au bout")
 		verifier(dialogues_vus.size() >= 3, "Les dialogues ne se sont pas rejoués lors de la relecture")
 	verifier(not monde.heros_bloque(), "Le héros reste bloqué après avoir revu la scène")
-	verifier(monde.heros.tenter_pas(Vector2i.RIGHT), "Le héros ne peut plus marcher après avoir revu la scène")
+	verifier(monde.heros.tenter_pas(Vector2i.LEFT), "Le héros ne peut plus marcher après avoir revu la scène")
 	monde.free()                                                           # Nettoie le monde.
 	_remettre_horloge()                                                    # Remet l'horloge.
 
@@ -268,3 +312,24 @@ func test_aller_retour_terminal_et_touches() -> void:
 			s.arreter()
 	jeu.free()                                                             # Nettoie le jeu.
 	_remettre_horloge()                                                    # Remet l'horloge.
+
+
+# 23/12 : en allant vers le « VII », Sept et le héros contournent le cocon au lieu de marcher dedans.
+func test_personne_ne_marche_dans_le_cocon_vers_le_vii() -> void:
+	var texte := FileAccess.get_file_as_string("res://jeu/essai/bac_a_sable_scenes.gd")   # Les trajets écrits dans la scène.
+	var trajets := {"sept": [Vector2i(6, 3)], "monde.heros": [Vector2i(5, 3)]}   # D'où part chacun.
+	var constantes: Dictionary = (load("res://jeu/essai/bac_a_sable_scenes.gd") as Script).get_script_constant_map()
+	var motif := RegEx.create_from_string("_marcher_fluide\\((sept|monde\\.heros), ici\\((?:(\\d+), (\\d+)|(CASE_\\w+)\\.x)")
+	for bloc in ["func _marcher_vers_vii", "func _suivre_sept_vers_vii"]:
+		var debut := texte.find(bloc)                              # Le texte de cette fonction seulement.
+		for m in motif.search_all(texte.substr(debut, texte.find("\nfunc ", debut + 5) - debut)):
+			trajets[m.get_string(1)].append(constantes[m.get_string(4)] if m.get_string(4) != "" else Vector2i(int(m.get_string(2)), int(m.get_string(3))))
+	for qui in trajets:
+		verifier(trajets[qui].size() >= 3, "Le trajet de %s vers le VII n'a pas été trouvé" % qui)
+		for i in range(1, trajets[qui].size()):
+			var de: Vector2i = trajets[qui][i - 1]
+			var vers: Vector2i = trajets[qui][i]
+			verifier(de.x == vers.x or de.y == vers.y, "%s coupe en diagonale de %s à %s" % [qui, de, vers])
+			for pas in 11:                                         # Tout le long du trajet, hors du centre du cocon (rangée 2).
+				var ou := Vector2(de).lerp(Vector2(vers), pas / 10.0)
+				verifier(absf(ou.y - 2.0) > 0.9 or absf(ou.x - 6.0) > 1.6, "%s marche dans le cocon en %s" % [qui, ou])

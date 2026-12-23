@@ -159,6 +159,7 @@ func _preparer() -> void:
 	couche_effets.layer = COUCHE_EFFETS
 	add_child(couche_effets)
 	ombre_vignette = _creer_vignette()           # La vignette d'ombre (sur la couche des effets, sous les dialogues).
+	eclair = _rectangle_plein_ecran(Color(1, 1, 1, 0), couche_effets)  # Le flash, transparent au départ (sous les bandes noires).
 	couche_bandes = CanvasLayer.new()            # La couche des bandes noires et gros plans (sous la boîte de dialogue, 50).
 	couche_bandes.layer = COUCHE_BANDES
 	add_child(couche_bandes)
@@ -168,7 +169,6 @@ func _preparer() -> void:
 	couche_voile.layer = COUCHE_VOILE
 	add_child(couche_voile)
 	voile = _rectangle_plein_ecran(Color(0, 0, 0, 0))   # Le voile noir, transparent au départ.
-	eclair = _rectangle_plein_ecran(Color(1, 1, 1, 0))  # Le flash, transparent au départ.
 	texte = Label.new()                          # Le texte au milieu de l'écran :
 	texte.set_anchors_preset(Control.PRESET_FULL_RECT)          # il couvre tout l'écran,
 	texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER    # centré en largeur,
@@ -189,13 +189,13 @@ func _preparer() -> void:
 	camera.make_current()                        # ... et devient la caméra active.
 
 
-# Un rectangle de couleur qui couvre tout l'écran (sur la couche du voile).
-func _rectangle_plein_ecran(couleur: Color) -> ColorRect:
+# Un rectangle de couleur qui couvre tout l'écran (sur la couche demandée, par défaut celle du voile).
+func _rectangle_plein_ecran(couleur: Color, couche: CanvasLayer = null) -> ColorRect:
 	var r := ColorRect.new()                     # Un rectangle...
 	r.color = couleur                            # ... de cette couleur...
 	r.set_anchors_preset(Control.PRESET_FULL_RECT)   # ... qui couvre tout l'écran...
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE     # ... sans bloquer la souris.
-	couche_voile.add_child(r)
+	(couche if couche != null else couche_voile).add_child(r)   # Placé sur la couche choisie.
 	return r
 
 

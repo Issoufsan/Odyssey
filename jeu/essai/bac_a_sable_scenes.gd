@@ -15,10 +15,12 @@ const TORCHE_DONJON := "res://assets/graphismes/lpc/donjons/torche_animee/animat
 const MURS_DONJON := "res://assets/graphismes/lpc/donjons/base_assets_lpc/tiles/castlewalls.png"                # Murs de pierre du pack donjon.
 
 const CASE_SEPT := Vector2i(6, 2)                      # Place de Sept et de son cocon dans l'alcôve.
-const CASE_PAS_SEPT := Vector2i(6, 3)                  # Case du premier pas hésitant de Sept après son lever.
+const CASE_PAS_SEPT := Vector2i(6, 3)                  # Case juste devant le cocon où Sept pose pied à terre.
+const CASE_SEPT_VII := Vector2i(8, 1)                  # Case juste sous la pierre « VII » où Sept lève la tête vers la gravure.
 const CASE_APPROCHE := Vector2i(4, 2)                  # Case à gauche du cocon où s'approche le héros.
-const CASE_RECUL := Vector2i(3, 2)                     # Case où le héros recule quand le cocon s'ouvre.
-const CASE_COTE := Vector2i(4, 3)                      # Case à côté de Sept où le héros vient tendre la main.
+const CASE_RECUL := Vector2i(3, 2)                     # Case où le héros recule quand le cocon se fissure.
+const CASE_COTE := Vector2i(5, 3)                      # Case à côté de Sept où le héros vient tendre la main.
+const CASE_HEROS_VII := Vector2i(7, 1)                 # Case à gauche de Sept, sur la même rangée (pieds visibles au-dessus de la boîte).
 const CASE_GRAVURE := Vector2i(8, -1)                  # Case du mur où le chiffre « VII » est gravé.
 const CASE_PANNEAU := Vector2i(2, 6)                   # Place du panneau « Revoir la scène ».
 
@@ -35,6 +37,12 @@ var _sprites_animes: Array = []                        # [[Sprite2D, images_par_
 var _couche_lueurs: Node2D                             # Particules lumineuses flottant sans cesse dans l'alcôve.
 var _lueurs_crypte: Array = []                         # [[pos, vit, phase, couleur], ...] pour le mouvement permanent.
 var _texture_visage_ouvert: Texture2D = null           # Sauvegarde du visage aux yeux ouverts de Sept.
+var _texture_visage_ferme: Texture2D = null            # Texture pré-calculée des paupières fermées de Sept.
+var _respiration_sept := false                         # Vrai quand Sept respire doucement sur place.
+var _respiration_heros := false                        # Vrai quand le héros respire doucement sur place.
+var _temps_respiration := 0.0                          # Horloge douce pour les mouvements de respiration.
+var _base_sept := Vector2.ZERO                         # Position de base locale de l'apparence de Sept.
+var _dialogue_anime_actif := false                     # Évite de lancer deux boucles d'animation de dialogue ensemble.
 
 
 func _init() -> void:
@@ -73,6 +81,7 @@ func _process(delta: float) -> void:
 		anim[2] += delta * float(anim[1])              # Avance le compteur selon sa cadence.
 		spr.frame = int(anim[2]) % spr.hframes         # Passe à l'image suivante en boucle.
 	_animer_lueurs_crypte(delta)                       # Maintient un mouvement doux permanent dans la salle.
+	_animer_respirations(delta)                        # Fait respirer doucement Sept et le héros quand ils sont posés.
 
 
 # Meuble l'alcôve de la crypte : murs de pierre, piliers, torches, cocon, gravure VII, Sept et panneau.
@@ -305,34 +314,50 @@ func jouer_scene_eveil(avec_fondu_initial := false) -> Cinematique:
 	scene.name = "SceneEveilSept"
 	add_child(scene)                                   # ... dans cette carte.
 	scene_en_cours = scene
-	var actions := {                                   # Callbacks locaux pour piloter cocon, gestes et gravure.
+	var actions := {                                   # Callbacks locaux pour piloter cocon, gestes, marches et gravure.
 		"coucher": _preparer_debut,
+		"entrer_heros": _entrer_heros_naturel,
+		"repartir_heros": _repartir_heros_petits_pas,
 		"fissurer": func(): _definir_cocon(Cocon.Etat.FISSURE),
 		"mi_ouvrir": func(): _definir_cocon(Cocon.Etat.MI_OUVERT),
 		"ouvrir_fleur": func(): _definir_cocon(Cocon.Etat.OUVERT),
 		"eclat_feuilles": _lancer_eclat_feuilles,
-		"reculer_heros": _reculer_heros,
-		"fremir_sept": _fremir_sept,
-		"ouvrir_yeux": _ouvrir_yeux_sept,
-		"reveil": _reveiller_sept,
+		"sursaut_recul_heros": _sursauter_et_reculer_heros,
+		"rapprocher_heros": _rapprocher_heros_yeux,
+		"ouvrir_et_cligner_yeux": _ouvrir_et_cligner_yeux_sept,
+		"bouger_main_couchee": _bouger_main_couchee_sept,
+		"asseoir_sept": _asseoir_sept,
+		"poser_pieds_bord": _poser_pieds_bord_sept,
+		"lever_vaciller_sept": _lever_et_vaciller_sept,
+		"aider_heros": _approcher_et_tendre_main_heros,
+		"sortir_marcher_sept": _sortir_sept_en_marchant,
+		"regarder_mains": _regarder_mains_sept,
+		"animer_dialogue_1": func(): _animer_pendant_dialogue(true),
+		"animer_dialogue": func(): _animer_pendant_dialogue(false),
+		"suivre_regard_heros": _suivre_regard_heros_vii,
+		"marcher_vers_vii": _marcher_vers_vii,
+		"reveil": _lever_et_vaciller_sept,
 		"tendre_main": _tendre_main_heros,
 		"baisser_main": _baisser_main_heros,
 		"illuminer_vii": _illuminer_gravure,
+		"fin_scene": _arreter_respirations,
 	}
 	var etapes := ScenesHistoire.eveil_sept(           # Construit la liste d'étapes depuis scenes_histoire.gd.
 		case_entree(),
 		ici(CASE_APPROCHE.x, CASE_APPROCHE.y),
 		ici(CASE_GRAVURE.x, CASE_GRAVURE.y),
 		_preparer_debut,
-		_reveiller_sept,
+		_lever_et_vaciller_sept,
 		"Sept",
 		{
 			"case_sept": ici(CASE_SEPT.x, CASE_SEPT.y),
 			"case_pas_sept": ici(CASE_PAS_SEPT.x, CASE_PAS_SEPT.y),
+			"case_sept_vii": ici(CASE_SEPT_VII.x, CASE_SEPT_VII.y),
 			"case_recul": ici(CASE_RECUL.x, CASE_RECUL.y),
 			"case_cote": ici(CASE_COTE.x, CASE_COTE.y),
+			"case_heros_vii": ici(CASE_HEROS_VII.x, CASE_HEROS_VII.y),
 			"case_cadre_dialogue": ici(5, 3),
-			"case_cadre_vii": ici(7, 1),
+			"case_cadre_vii": ici(6, 1),
 			"actions": actions,
 		}
 	)
@@ -341,6 +366,7 @@ func jouer_scene_eveil(avec_fondu_initial := false) -> Cinematique:
 	_definir_aide_visible(false)                       # Cache le cadre d'aide du bac à sable pendant la scène.
 	scene.tree_exited.connect(func():                  # Nettoyage garanti même en cas d'arrêt brutal (F1/F2) :
 		_definir_aide_visible(true)
+		_arreter_respirations()
 		_baisser_main_heros()
 		ScenesHistoire._arreter_souffle_crypte()
 		if scene_en_cours == scene:
@@ -379,6 +405,9 @@ func _definir_cocon(nouvel_etat: int) -> void:
 
 # Place le héros à l'entrée et allonge Sept de face tournée à 90°, yeux fermés, dans le cocon fermé.
 func _preparer_debut() -> void:
+	_dialogue_anime_actif = false
+	_respiration_sept = false
+	_respiration_heros = false
 	var monde := get_tree().get_first_node_in_group("monde") as Monde if is_inside_tree() else null
 	if monde != null and is_instance_valid(monde.heros):
 		var h := monde.heros
@@ -387,6 +416,7 @@ func _preparer_debut() -> void:
 		h.position = Personnage.centre(h.case)
 		occuper(h.case, h)
 		h.regard = Vector2i.UP
+		h.apparence.position = Vector2.ZERO
 		h.apparence.arreter(Vector2i.UP)
 	if sept != null and is_instance_valid(sept) and sept.apparence != null:
 		liberer(sept.case, sept)                       # Remet Sept exactement au centre du cocon.
@@ -398,9 +428,12 @@ func _preparer_debut() -> void:
 		sept.apparence.ligne = Apparence.LIGNE_SELON_DIRECTION[Vector2i.DOWN]
 		sept.apparence._afficher(0)
 		sept.apparence.rotation = -PI / 2.0            # Couchée en travers sur le dos (tête à gauche, pieds à droite).
-		sept.apparence.position = Vector2(8, -2)       # Centrée dans le grand berceau.
+		_base_sept = Vector2(8, -2)
+		sept.apparence.position = _base_sept           # Centrée dans le grand berceau.
 		_cacher_ombre_couchee(true)                    # Pas d'ombre debout qui dépasse du corps couché.
-		_fermer_yeux_sept()                            # Peint les paupières fermées sur son visage de face.
+		_preparer_textures_yeux_sept()                 # Prépare la texture yeux ouverts et la texture paupières fermées.
+		_appliquer_yeux_fermes(true)                   # Commence les paupières fermées.
+		_respiration_sept = true                       # Respiration douce dès qu'elle dort.
 	_definir_cocon(Cocon.Etat.FERME)                   # Cocon fermé et pulsant au départ.
 	if gravure_lueur != null and is_instance_valid(gravure_lueur):
 		gravure_lueur.modulate.a = 0.0                 # La gravure VII commence sombre.
@@ -417,8 +450,38 @@ func _cacher_ombre_couchee(cacher: bool) -> void:
 			calque.visible = not cacher
 
 
-# Peint des paupières fermées sur l'image de face de Sept pendant qu'elle dort.
-func _fermer_yeux_sept() -> void:
+# Anime en continu une respiration subtile sur Sept et le héros lorsqu'ils sont posés.
+func _animer_respirations(delta: float) -> void:
+	_temps_respiration += delta
+	if _respiration_sept and sept != null and is_instance_valid(sept) and sept.apparence != null and not sept.apparence.en_marche:
+		if absf(sept.apparence.rotation) > 0.1:        # Couchée : la poitrine se soulève légèrement vers le haut.
+			var souffle := (0.5 + 0.5 * sin(_temps_respiration * 2.1)) * -0.9
+			sept.apparence.position = _base_sept + Vector2(0.0, souffle)
+		else:                                          # Assise ou debout : léger souffle vertical.
+			var souffle := sin(_temps_respiration * 2.2) * 0.5
+			sept.apparence.position = _base_sept + Vector2(0.0, souffle)
+	if _respiration_heros and is_inside_tree():
+		var monde := get_tree().get_first_node_in_group("monde") as Monde
+		if monde != null and is_instance_valid(monde.heros) and monde.heros.apparence != null and not monde.heros.apparence.en_marche:
+			var souffle_h := sin(_temps_respiration * 1.95 + 1.2) * 0.45   # Déphasé de Sept pour rester naturel.
+			monde.heros.apparence.position = Vector2(0.0, souffle_h)
+
+
+# Stoppe les respirations et remet les décalages locaux à zéro.
+func _arreter_respirations() -> void:
+	_dialogue_anime_actif = false
+	_respiration_sept = false
+	_respiration_heros = false
+	if sept != null and is_instance_valid(sept) and sept.apparence != null:
+		sept.apparence.position = Vector2.ZERO
+	if is_inside_tree():
+		var monde := get_tree().get_first_node_in_group("monde") as Monde
+		if monde != null and is_instance_valid(monde.heros) and monde.heros.apparence != null:
+			monde.heros.apparence.position = Vector2.ZERO
+
+
+# Prépare une fois pour toutes les textures yeux ouverts / paupières fermées pour le clignement.
+func _preparer_textures_yeux_sept() -> void:
 	if sept == null or not is_instance_valid(sept) or sept.apparence == null:
 		return
 	var calque_visage: Sprite2D = null
@@ -450,87 +513,374 @@ func _fermer_yeux_sept() -> void:
 				if img_visage.get_pixel(x, y).a > 0.25:
 					img_visage.set_pixel(x, y, couleur_peau)
 			img_visage.set_pixel(x, bas_oeil, couleur_paupiere)
-	calque_visage.texture = ImageTexture.create_from_image(img_visage)
+	_texture_visage_ferme = ImageTexture.create_from_image(img_visage)
 
 
-# Ouvre les yeux de Sept encore couchée dans le berceau.
-func _ouvrir_yeux_sept() -> void:
-	if sept == null or not is_instance_valid(sept) or sept.apparence == null or _texture_visage_ouvert == null:
+# Applique instantanément les paupières fermées (true) ou les yeux ouverts (false) sur le visage de Sept.
+func _appliquer_yeux_fermes(fermes: bool) -> void:
+	if sept == null or not is_instance_valid(sept) or sept.apparence == null:
+		return
+	var tex := _texture_visage_ferme if fermes else _texture_visage_ouvert
+	if tex == null:
 		return
 	for calque in sept.apparence.calques:
-		if calque.texture != null and "face" in calque.texture.resource_path or calque.get_meta("profondeur", 0) == 101:
-			calque.texture = _texture_visage_ouvert
+		if int(calque.get_meta("profondeur", 0)) == 101 or (calque.texture != null and "face" in calque.texture.resource_path):
+			calque.texture = tex
 
 
-# Déclenche un éclat de feuilles luminescentes autour du cocon (cache le passage couchée -> assise).
+# Ouvre les paupières de Sept dans le jeu, puis les fait cligner deux fois naturellement.
+func _ouvrir_et_cligner_yeux_sept() -> void:
+	_appliquer_yeux_fermes(false)                      # Ouverture douce des yeux.
+	await get_tree().create_timer(0.38).timeout
+	if not is_instance_valid(sept) or not is_inside_tree():
+		return
+	for _clignement in 2:                              # Deux clignements naturels bien lisibles :
+		_appliquer_yeux_fermes(true)                   #   ferme...
+		await get_tree().create_timer(0.15).timeout
+		if not is_instance_valid(sept) or not is_inside_tree():
+			return
+		_appliquer_yeux_fermes(false)                  #   ... ouvre...
+		await get_tree().create_timer(0.28).timeout
+		if not is_instance_valid(sept) or not is_inside_tree():
+			return
+
+
+# Déclenche un éclat doux de quelques feuilles autour du berceau.
 func _lancer_eclat_feuilles() -> void:
 	if cocon != null and is_instance_valid(cocon):
 		cocon.eclat_feuilles()
 
 
-# Le héros recule d'un pas vers la gauche tout en gardant les yeux posés sur le cocon qui s'ouvre.
-func _reculer_heros() -> void:
+# Fait marcher un personnage en ligne douce (sans angle droit) jusqu'à une case, pieds au sol.
+func _marcher_fluide(p: Personnage, cible: Vector2i, duree: float, regard_marche: Vector2i, regard_fin: Vector2i, fps: float, transition := Tween.TRANS_SINE, aisance := Tween.EASE_IN_OUT) -> void:
+	if p == null or not is_instance_valid(p) or not is_inside_tree():
+		return
+	liberer(p.case, p)                                 # Libère sa case actuelle...
+	p.case = cible                                     # ... et réserve sa destination.
+	occuper(p.case, p)
+	p.regard = regard_marche
+	p.apparence.position = Vector2.ZERO                # Aligne les pieds au sol pendant le pas.
+	p.apparence.images_par_seconde = fps
+	p.apparence.marcher(regard_marche)
+	var anim := create_tween()
+	anim.tween_property(p, "position", Personnage.centre(cible), duree).set_trans(transition).set_ease(aisance)
+	await anim.finished
+	if is_instance_valid(p) and is_instance_valid(p.apparence):
+		p.regard = regard_fin
+		p.apparence.arreter(regard_fin)
+
+
+# Le héros entre dans la crypte, oblique en douceur sans angle droit, ralentit et s'arrête un instant.
+func _entrer_heros_naturel() -> void:
 	if not is_inside_tree():
 		return
 	var monde := get_tree().get_first_node_in_group("monde") as Monde
 	if monde == null or not is_instance_valid(monde.heros):
 		return
 	var h := monde.heros
-	var cible := ici(CASE_RECUL.x, CASE_RECUL.y)
-	liberer(h.case, h)
-	h.case = cible
-	occuper(h.case, h)
-	h.regard = Vector2i.RIGHT                          # Garde le regard tourné vers Sept.
-	h.apparence.marcher(Vector2i.RIGHT)
-	var anim := create_tween()
-	anim.tween_property(h, "position", Personnage.centre(cible), 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	await anim.finished
-	if is_instance_valid(h) and is_instance_valid(h.apparence):
-		h.apparence.arreter(Vector2i.RIGHT)
+	_respiration_heros = false
+	var etape1 := ici(6, 5)                            # Avance d'abord vers le centre...
+	var etape2 := ici(5, 4)                            # ... puis oblique doucement en ralentissant.
+	await _marcher_fluide(h, etape1, 0.85, Vector2i.UP, Vector2i.UP, 9.5, Tween.TRANS_QUAD, Tween.EASE_IN)
+	await _marcher_fluide(h, etape2, 0.85, Vector2i.UP, Vector2i.RIGHT, 6.5, Tween.TRANS_QUAD, Tween.EASE_OUT)
+	_respiration_heros = true                          # Il observe la lueur en respirant pendant la pause.
 
 
-# Premier frémissement de Sept encore couchée (tête et mains bougent d'un pixel, sans rotation).
-func _fremir_sept() -> void:
+# Le héros repart à petits pas hésitants jusqu'à côté du cocon.
+func _repartir_heros_petits_pas() -> void:
+	if not is_inside_tree():
+		return
+	var monde := get_tree().get_first_node_in_group("monde") as Monde
+	if monde == null or not is_instance_valid(monde.heros):
+		return
+	var h := monde.heros
+	_respiration_heros = false
+	await _marcher_fluide(h, ici(CASE_APPROCHE.x, CASE_APPROCHE.y), 1.15, Vector2i.UP, Vector2i.RIGHT, 6.0, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+	_respiration_heros = true
+
+
+# Aux fissures : le héros sursaute légèrement puis recule d'un pas en gardant les yeux sur le cocon.
+func _sursauter_et_reculer_heros() -> void:
+	if not is_inside_tree():
+		return
+	var monde := get_tree().get_first_node_in_group("monde") as Monde
+	if monde == null or not is_instance_valid(monde.heros):
+		return
+	var h := monde.heros
+	_respiration_heros = false
+	h.regard = Vector2i.RIGHT                          # Garde les yeux rivés sur le cocon.
+	var saut := create_tween()                         # Sursaut corporel sans bulle :
+	saut.tween_property(h.apparence, "position:y", -3.0, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	saut.tween_property(h.apparence, "position:y", 0.0, 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await saut.finished
+	await _marcher_fluide(h, ici(CASE_RECUL.x, CASE_RECUL.y), 0.55, Vector2i.RIGHT, Vector2i.RIGHT, 7.5, Tween.TRANS_QUAD, Tween.EASE_OUT)
+	_respiration_heros = true
+
+
+# Quand Sept ouvre les yeux, le héros ose se rapprocher d'un pas prudent.
+func _rapprocher_heros_yeux() -> void:
+	if not is_inside_tree():
+		return
+	var monde := get_tree().get_first_node_in_group("monde") as Monde
+	if monde == null or not is_instance_valid(monde.heros):
+		return
+	var h := monde.heros
+	_respiration_heros = false
+	await _marcher_fluide(h, ici(CASE_APPROCHE.x, CASE_APPROCHE.y), 0.8, Vector2i.RIGHT, Vector2i.RIGHT, 6.0)
+	_respiration_heros = true
+
+
+# Sept encore couchée bouge doucement la main (planche spellcast, ligne de face, sans quitter le berceau).
+func _bouger_main_couchee_sept() -> void:
 	if sept == null or not is_instance_valid(sept) or sept.apparence == null:
 		return
-	var base := sept.apparence.position
-	sept.apparence.position = base + Vector2(1, -1)    # Petit mouvement de la tête et des doigts...
-	await get_tree().create_timer(0.32).timeout
-	if not is_instance_valid(sept) or not is_inside_tree():
-		return
-	sept.apparence.position = base + Vector2(-1, 0)    # ... léger frémissement de l'autre côté...
-	await get_tree().create_timer(0.32).timeout
-	if not is_instance_valid(sept) or not is_inside_tree():
-		return
-	sept.apparence.position = base                     # ... puis revient au centre.
-
-
-# Anime le réveil : assise dans le cocon (bas caché par le rebord et les feuilles) puis debout.
-func _reveiller_sept() -> void:
-	if sept == null or not is_instance_valid(sept) or sept.apparence == null:
-		return
-	sept.apparence.rotation = 0.0                      # Redressée sans pivoter comme une planche.
-	sept.apparence.position = Vector2(0, 6)            # Bas du corps caché derrière le rebord et les feuilles.
-	sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "hurt")
-	sept.apparence._afficher(3)                        # Image assise / à genoux dans le cocon.
-	await get_tree().create_timer(0.75).timeout
-	if not is_instance_valid(sept) or not is_inside_tree():
-		return
-	_definir_cocon(Cocon.Etat.OUVERT)                  # Les pétales du devant s'ouvrent au sol quand elle se lève.
-	sept.apparence.position = Vector2.ZERO
-	for image in [2, 1, 0]:                            # Elle se relève étape par étape jusqu'à être debout.
+	_respiration_sept = false
+	sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "spellcast")
+	sept.apparence.ligne = Apparence.LIGNE_SELON_DIRECTION[Vector2i.DOWN]
+	sept.apparence.rotation = -PI / 2.0
+	_base_sept = Vector2(8, -2)
+	sept.apparence.position = _base_sept
+	_cacher_ombre_couchee(true)
+	for col in [0, 1, 2, 1]:                           # Petit mouvement des mains et avant-bras sur le buste :
 		if not is_instance_valid(sept) or not is_inside_tree():
 			return
-		sept.apparence._afficher(image)
-		await get_tree().create_timer(0.36).timeout
+		sept.apparence._afficher(col)
+		await get_tree().create_timer(0.24).timeout
+	_respiration_sept = true
+
+
+# Sept se redresse doucement pour s'asseoir dans le cocon, tête baissée (hurt frame 3), puis temps d'arrêt.
+func _asseoir_sept() -> void:
+	if sept == null or not is_instance_valid(sept) or sept.apparence == null:
+		return
+	_respiration_sept = false
+	var t_incline := create_tween().set_parallel()     # Début du redressement encore dans le berceau :
+	t_incline.tween_property(sept.apparence, "rotation", -PI / 3.2, 0.22).set_trans(Tween.TRANS_SINE)
+	t_incline.tween_property(sept.apparence, "position", Vector2(2, 4), 0.22).set_trans(Tween.TRANS_SINE)
+	await t_incline.finished
 	if not is_instance_valid(sept) or not is_inside_tree():
 		return
-	sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "walk")   # Passe en posture normale de face.
+	_lancer_eclat_feuilles()                           # Quelques feuilles s'écartent doucement à son mouvement.
+	sept.apparence.rotation = 0.0                      # Passe en posture assise/affaissée, tête baissée (hurt col 3) :
+	_base_sept = Vector2(0, 6)
+	sept.apparence.position = Vector2(0, 8)
+	sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "hurt")
+	_cacher_ombre_couchee(true)
+	sept.apparence._afficher(3)
+	var t_pose := create_tween()
+	t_pose.tween_property(sept.apparence, "position", _base_sept, 0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	await t_pose.finished
+	_respiration_sept = true                           # Temps d'arrêt assise, tête baissée, en respirant.
+
+
+# Le cocon s'ouvre au sol et Sept avance jusqu'à poser les pieds au bord avant (hurt col 2).
+func _poser_pieds_bord_sept() -> void:
+	if sept == null or not is_instance_valid(sept) or sept.apparence == null:
+		return
+	_respiration_sept = false
+	_definir_cocon(Cocon.Etat.OUVERT)                  # Les pétales du devant s'écartent au sol.
+	sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "hurt")
+	sept.apparence._afficher(2)                        # Pose les pieds et prend appui au bord avant.
+	_base_sept = Vector2(0, 14)                        # Position où ses pieds arrivent sur le bord avant du berceau.
+	var anim := create_tween()
+	anim.tween_property(sept.apparence, "position", _base_sept, 0.52).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await anim.finished
+	if is_instance_valid(sept) and is_inside_tree():
+		_cacher_ombre_couchee(false)                   # Ses pieds touchent le bord : son ombre au sol apparaît.
+		_respiration_sept = true
+
+
+# Sept se lève lentement sur le bord du cocon (hurt 2 -> 1 -> debout) et vacille légèrement.
+func _lever_et_vaciller_sept() -> void:
+	if sept == null or not is_instance_valid(sept) or sept.apparence == null:
+		return
+	_respiration_sept = false
+	sept.apparence.rotation = 0.0
+	sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "hurt")
+	_base_sept = Vector2(0, 14)
+	sept.apparence.position = _base_sept
+	sept.apparence._afficher(2)
+	await get_tree().create_timer(0.28).timeout
+	if not is_instance_valid(sept) or not is_inside_tree():
+		return
+	sept.apparence._afficher(1)                        # Elle se redresse en vacillant légèrement :
+	var vacille_haut := create_tween()
+	vacille_haut.tween_property(sept.apparence, "position", _base_sept + Vector2(-2.0, 0.0), 0.26).set_trans(Tween.TRANS_SINE)
+	vacille_haut.tween_property(sept.apparence, "position", _base_sept + Vector2(1.5, 0.0), 0.26).set_trans(Tween.TRANS_SINE)
+	await vacille_haut.finished
+	if not is_instance_valid(sept) or not is_inside_tree():
+		return
+	sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "walk")
 	sept.regard = Vector2i.DOWN
 	sept.apparence.arreter(Vector2i.DOWN)
+	# Fin du vacillement horizontal doux sans jamais incliner ni pivoter le personnage debout :
+	var vacille := create_tween()
+	vacille.tween_property(sept.apparence, "position", _base_sept + Vector2(-1.5, 0.0), 0.22).set_trans(Tween.TRANS_SINE)
+	vacille.tween_property(sept.apparence, "position", _base_sept + Vector2(1.0, 0.0), 0.22).set_trans(Tween.TRANS_SINE)
+	vacille.tween_property(sept.apparence, "position", _base_sept, 0.20).set_trans(Tween.TRANS_SINE)
+	await vacille.finished
+	_respiration_sept = true
 
 
-# Le héros tend la main vers Sept (pose spellcast tournée à droite).
+# Le héros fait un pas vers Sept pour l'aider et tend la main pendant qu'elle vacille.
+func _approcher_et_tendre_main_heros() -> void:
+	if not is_inside_tree():
+		return
+	var monde := get_tree().get_first_node_in_group("monde") as Monde
+	if monde == null or not is_instance_valid(monde.heros):
+		return
+	var h := monde.heros
+	_respiration_heros = false
+	await _marcher_fluide(h, ici(CASE_COTE.x, CASE_COTE.y), 0.55, Vector2i.RIGHT, Vector2i.RIGHT, 8.5)
+	_tendre_main_heros()
+	await get_tree().create_timer(0.85).timeout
+	_baisser_main_heros()
+	_respiration_heros = true
+
+
+# Sept sort du cocon en marchant véritablement pieds au sol (jamais en glissant).
+func _sortir_sept_en_marchant() -> void:
+	if sept == null or not is_instance_valid(sept) or sept.apparence == null or not is_inside_tree():
+		return
+	_respiration_sept = false
+	var pos_depart_monde := sept.position + _base_sept
+	sept.apparence.position = Vector2.ZERO
+	_base_sept = Vector2.ZERO
+	sept.position = pos_depart_monde                   # Transfère le décalage du bord dans la position monde.
+	_cacher_ombre_couchee(false)
+	await _marcher_fluide(sept, ici(CASE_PAS_SEPT.x, CASE_PAS_SEPT.y), 0.65, Vector2i.DOWN, Vector2i.DOWN, 9.0, Tween.TRANS_LINEAR, Tween.EASE_IN_OUT)
+	_respiration_sept = true
+
+
+# Sept regarde ses deux mains (pose la plus proche sur spellcast : ligne de face, col 2).
+func _regarder_mains_sept() -> void:
+	if sept == null or not is_instance_valid(sept) or sept.apparence == null or not is_inside_tree():
+		return
+	_respiration_sept = false
+	sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "spellcast")
+	sept.apparence.ligne = Apparence.LIGNE_SELON_DIRECTION[Vector2i.DOWN]
+	sept.apparence._afficher(2)                        # Mains ramenées devant elle.
+	await get_tree().create_timer(0.75).timeout
+	if is_instance_valid(sept) and is_inside_tree():
+		sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "walk")
+		sept.regard = Vector2i.DOWN
+		sept.apparence.arreter(Vector2i.DOWN)
+		_respiration_sept = true
+
+
+# Sept porte les mains vers sa tête / baisse la tête sur « Ma tête... » (pas de geste exact en LPC : spellcast col 3 + hurt col 1).
+func _geste_mal_de_tete_sept() -> void:
+	if sept == null or not is_instance_valid(sept) or sept.apparence == null or not is_inside_tree():
+		return
+	sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "spellcast")
+	sept.apparence.ligne = Apparence.LIGNE_SELON_DIRECTION[Vector2i.DOWN]
+	sept.apparence._afficher(3)                        # Avant-bras levés à hauteur des épaules/tête.
+	await get_tree().create_timer(0.32).timeout
+	if not is_instance_valid(sept) or not is_inside_tree():
+		return
+	sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "hurt")
+	sept.apparence._afficher(1)                        # Tête baissée de vertige / douleur.
+	await get_tree().create_timer(0.95).timeout
+	if is_instance_valid(sept) and is_inside_tree():
+		sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "walk")
+		sept.regard = Vector2i.DOWN
+		sept.apparence.arreter(Vector2i.DOWN)
+
+
+# Garde Sept et le héros vivants pendant les dialogues (respiration, petits regards, geste « Ma tête... »).
+func _animer_pendant_dialogue(surveiller_mal_tete: bool) -> void:
+	if _dialogue_anime_actif or not is_inside_tree():
+		return
+	var monde := get_tree().get_first_node_in_group("monde") as Monde
+	if monde == null or monde.dialogue == null:
+		return
+	_dialogue_anime_actif = true
+	_respiration_sept = true
+	_respiration_heros = true
+	var geste_tete_fait := false
+	var temps_dialogue := 0.0
+	var regard_sept_base := sept.regard if is_instance_valid(sept) else Vector2i.DOWN
+	var etape_regard := 0
+	while is_inside_tree() and is_instance_valid(monde) and monde.dialogue != null and monde.dialogue.ouverte:
+		if surveiller_mal_tete and not geste_tete_fait and monde.dialogue.index >= 1:
+			geste_tete_fait = true                         # Dès « Ma tête... », elle porte la main à sa tête.
+			await _geste_mal_de_tete_sept()
+			continue
+		if temps_dialogue > 1.1 and etape_regard == 0 and is_instance_valid(monde.heros):
+			etape_regard = 1                               # Petit regard du héros vers Sept.
+			var dir_heros := Vector2i.LEFT if is_instance_valid(sept) and sept.case.x < monde.heros.case.x else Vector2i.RIGHT
+			monde.heros.regard = dir_heros
+			monde.heros.apparence.arreter(dir_heros)
+		elif temps_dialogue > 2.4 and etape_regard == 1 and is_instance_valid(sept) and not surveiller_mal_tete:
+			etape_regard = 2                               # Petit regard de Sept vers le héros.
+			var dir_sept := Vector2i.RIGHT if is_instance_valid(monde.heros) and monde.heros.case.x > sept.case.x else Vector2i.LEFT
+			sept.regard = dir_sept
+			sept.apparence.arreter(dir_sept)
+		await get_tree().create_timer(0.1).timeout
+		temps_dialogue += 0.1
+	if is_instance_valid(sept) and sept.apparence != null and sept.apparence._animation != "walk":
+		sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "walk")
+		sept.regard = regard_sept_base
+		sept.apparence.arreter(regard_sept_base)
+	_dialogue_anime_actif = false
+
+
+# Le héros suit le regard de Sept quand elle aperçoit la pierre « VII ».
+func _suivre_regard_heros_vii() -> void:
+	if not is_inside_tree():
+		return
+	var monde := get_tree().get_first_node_in_group("monde") as Monde
+	if monde != null and is_instance_valid(monde.heros):
+		monde.heros.regard = Vector2i.RIGHT
+		monde.heros.apparence.arreter(Vector2i.RIGHT)
+
+
+# Sept contourne le cocon par la droite jusque sous la pierre « VII » ; le héros la rejoint par la gauche. Personne ne marche dans le cocon.
+func _marcher_vers_vii() -> void:
+	if sept == null or not is_instance_valid(sept) or not is_inside_tree():
+		return
+	var monde := get_tree().get_first_node_in_group("monde") as Monde
+	_respiration_sept = false
+	_respiration_heros = false
+	# Lance la marche de Sept (vers le VII) et celle du héros (qui contourne le cocon par la gauche) en parallèle :
+	_suivre_sept_vers_vii(monde)
+	_jouer_pas_vii()
+	await _marcher_fluide(sept, ici(8, 3), 0.95, Vector2i.RIGHT, Vector2i.RIGHT, 8.5, Tween.TRANS_SINE, Tween.EASE_IN)   # Elle longe le cocon...
+	await _marcher_fluide(sept, ici(CASE_SEPT_VII.x, CASE_SEPT_VII.y), 1.05, Vector2i.UP, Vector2i.UP, 8.0, Tween.TRANS_SINE, Tween.EASE_OUT)   # ... puis monte vers la pierre, les yeux levés.
+	_respiration_sept = true
+
+
+# Joue deux bruits de pas doux sur la pierre pendant la marche vers le « VII ».
+func _jouer_pas_vii() -> void:
+	for decalage in [0.35, 0.85]:
+		await get_tree().create_timer(decalage if decalage == 0.35 else 0.5).timeout
+		if not is_inside_tree():
+			return
+		Sons.jouer_effet("pas_pierre", 0.38, 0.96)
+
+
+# Le héros rejoint Sept en contournant le cocon par la gauche puis par derrière.
+func _suivre_sept_vers_vii(monde: Monde) -> void:
+	await get_tree().create_timer(0.28).timeout
+	if not is_inside_tree() or monde == null or not is_instance_valid(monde.heros):
+		return
+	await _marcher_fluide(monde.heros, ici(4, 3), 0.45, Vector2i.LEFT, Vector2i.LEFT, 9.0, Tween.TRANS_SINE, Tween.EASE_IN)   # Il s'écarte du cocon...
+	await _marcher_fluide(monde.heros, ici(4, 1), 0.75, Vector2i.UP, Vector2i.UP, 9.0, Tween.TRANS_LINEAR)   # ... remonte sur le côté...
+	await _marcher_fluide(monde.heros, ici(CASE_HEROS_VII.x, CASE_HEROS_VII.y), 1.25, Vector2i.RIGHT, Vector2i.RIGHT, 9.0, Tween.TRANS_SINE, Tween.EASE_OUT)   # ... et s'arrête à côté d'elle.
+	_respiration_heros = true
+
+
+# Vrai si tous les calques du héros possèdent l'animation demandée (ex: createur n'a que walk/slash/hurt).
+func _heros_a_animation(h: Heros, anim: String) -> bool:
+	if h.apparence.look == null:
+		return ResourceLoader.exists(h.dossier_apparence + "/" + anim)
+	for infos in h.apparence.look.calques:
+		if not ResourceLoader.exists(str(infos["dossier"]) + "/" + anim + ".png"):
+			return false
+	return true
+
+
+# Le héros tend la main vers Sept (spellcast si disponible, sinon slash col 4 pour un héros du créateur).
 func _tendre_main_heros() -> void:
 	if not is_inside_tree():
 		return
@@ -539,10 +889,11 @@ func _tendre_main_heros() -> void:
 		return
 	var h := monde.heros
 	h.regard = Vector2i.RIGHT
+	var anim := "spellcast" if _heros_a_animation(h, "spellcast") else "slash"
 	if h.apparence.look != null:                       # Conserve son look personnalisé s'il vient du créateur.
-		h.apparence.charger_heros(h.apparence.look, "spellcast")
+		h.apparence.charger_heros(h.apparence.look, anim)
 	else:
-		h.apparence.charger(h.dossier_apparence, "spellcast")
+		h.apparence.charger(h.dossier_apparence, anim)
 	h.apparence.ligne = Apparence.LIGNE_SELON_DIRECTION[Vector2i.RIGHT]
 	h.apparence._afficher(4)                           # Image avec le bras tendu vers la droite.
 

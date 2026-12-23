@@ -240,3 +240,22 @@ func test_bug3_sauvegarde_differee_pendant_scene() -> void:
 	Sauvegarde._icone.cadre.visible = false
 	monde.queue_free()
 	_remettre()
+
+
+# 11. L'éclair de flash passe sous les bandes noires (couche_effets < couche_bandes).
+func test_flash_passe_sous_les_bandes() -> void:
+	var monde := await _monde()
+	var c := Cinematique.new()
+	monde.zone.add_child(c)
+	var couche_eclair := [999]
+	var couche_bandes := [0]
+	var lire := func():
+		couche_eclair[0] = (c.eclair.get_parent() as CanvasLayer).layer
+		couche_bandes[0] = c.couche_bandes.layer
+	await c.jouer([
+		["bandes", true, 0.0],
+		["appeler", lire],
+	])
+	verifier(couche_eclair[0] < couche_bandes[0], "L'éclair (couche %d) doit passer sous les bandes noires (couche %d)" % [couche_eclair[0], couche_bandes[0]])
+	monde.queue_free()
+	_remettre()

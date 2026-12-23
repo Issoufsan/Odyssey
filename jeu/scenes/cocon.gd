@@ -100,9 +100,9 @@ func _animer_particules(delta: float) -> void:
 		_couche_particules.queue_redraw()                 # Redessine les particules en pixels nets.
 
 
-# Projette un éclat de feuilles luminescentes autour du berceau (cache le passage couchée -> assise).
+# Fait dériver doucement quelques feuilles autour du berceau quand le cocon s'ouvre (sans explosion).
 func eclat_feuilles() -> void:
-	for i in 22:                                          # 22 feuilles lumineuses qui s'écartent en gerbe :
+	for i in 8:                                           # 8 feuilles légères qui s'écartent doucement :
 		var feuille := Node2D.new()
 		feuille.z_index = 4
 		feuille.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -113,14 +113,14 @@ func eclat_feuilles() -> void:
 			feuille.draw_rect(Rect2(Vector2(-2, -1), Vector2(4, 2)), c1)
 			feuille.draw_rect(Rect2(Vector2(-1, -2), Vector2(2, 1)), c2)
 		)
-		var ang := float(i) * TAU / 22.0 + _hasard.randf_range(-0.2, 0.2)
-		var depart := Vector2(cos(ang) * 14.0, sin(ang) * 7.0 - 2.0)
-		var arrivee := Vector2(cos(ang) * _hasard.randf_range(34.0, 56.0), sin(ang) * _hasard.randf_range(18.0, 30.0) - 8.0)
+		var ang := float(i) * TAU / 8.0 + _hasard.randf_range(-0.25, 0.25)
+		var depart := Vector2(cos(ang) * 16.0, sin(ang) * 8.0 - 2.0)
+		var arrivee := Vector2(cos(ang) * _hasard.randf_range(26.0, 38.0), sin(ang) * _hasard.randf_range(12.0, 20.0) - 6.0)
 		feuille.position = depart
 		add_child(feuille)
 		var anim := create_tween().set_parallel()
-		anim.tween_property(feuille, "position", arrivee, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		anim.tween_property(feuille, "modulate:a", 0.0, 0.45).set_delay(0.12)
+		anim.tween_property(feuille, "position", arrivee, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		anim.tween_property(feuille, "modulate:a", 0.0, 0.75).set_delay(0.25)
 		anim.chain().tween_callback(feuille.queue_free)
 
 
