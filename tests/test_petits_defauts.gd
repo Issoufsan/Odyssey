@@ -121,18 +121,24 @@ func test_g_musique_menu_fondu_entree_jeu() -> void:
 	z.queue_free()
 
 
-# Point h : le créateur de personnage a les sons de menu et une musique calme.
+# Point h : le créateur de personnage a les sons de menu et une musique calme (même pendant une cinématique où Sons.auto est coupé).
 func test_h_createur_sons_et_musique_calme() -> void:
-	Sons.auto = false
+	Sons.auto = false                                                # Simule la cinématique d'ouverture (Sons.auto coupé).
+	Sons.jouer_musique("", 0.0)                                      # Part du silence.
 	var c := CreateurPersonnage.new()                                # Crée l'écran du créateur.
 	lanceur.add_child(c)
 	await _attendre(1)
 	egal(Sons.situation_actuelle()[0], "createur", "Sons détecte le créateur pour sa musique calme")
 	verifier(Sons.TABLE_MUSIQUES.has("createur"), "La table des musiques a une entrée pour le créateur")
+	egal(Sons.fichier_musique, Sons.musique_de("createur", "jour"), "La musique calme démarre dès l'ouverture même si Sons.auto est faux")
 	Sons.derniers_effets.clear()
 	c.changer("peau", 1)                                             # Changer une option joue un son.
 	verifier("menu_deplacer" in Sons.derniers_effets, "Changer une option joue menu_deplacer")
-	c.queue_free()                                                   # Nettoie le créateur.
+	c.queue_free()                                                   # Ferme le créateur.
+	await _attendre(2)
+	egal(Sons.fichier_musique, "", "La musique du créateur s'éteint en fondu à la fermeture")
+	verifier(Sons.duree_fondu > 0.0, "La fermeture lance un fondu sortant (pas une coupure sèche)")
+	Sons.jouer_musique("", 0.0)                                      # Nettoie l'audio du test.
 	Sons.auto = true
 
 
@@ -168,19 +174,27 @@ func test_j_boutique_son_ouverture_fermeture() -> void:
 	verifier("sac_fermer" in Sons.derniers_effets, "La boutique joue un son à la fermeture")
 
 
-# Point k : Entrée valide aussi dans le créateur de personnage (comme E).
+# Point k : Entrée valide aussi dans le créateur de personnage (exactement comme E, sur chaque ligne, sans double validation).
 func test_k_createur_entree_valide_comme_e() -> void:
 	var c := CreateurPersonnage.new()                                # Ouvre le créateur.
 	lanceur.add_child(c)
 	await _attendre(1)
-	var fini_recu := [false]
-	c.fini.connect(func(_look): fini_recu[0] = true)                 # Écoute le signal de validation finale.
+	c.ligne = 0                                                      # Ligne 0 (onglets) : Entrée passe à l'onglet suivant (comme E).
+	var ev_entree := InputEventKey.new()
+	ev_entree.keycode = KEY_ENTER
+	ev_entree.pressed = true
+	c._unhandled_input(ev_entree)
+	egal(c.onglet, 1, "Entrée sur les onglets passe à l'onglet suivant sans double validation")
+	c.ligne = 1                                                      # Ligne 1 (catégorie) : Entrée avance d'un choix (comme E).
+	var id_cat: String = c.lignes_categories[0]["id"]
+	var avant: int = c.look.choix[id_cat]
+	c._unhandled_input(ev_entree)
+	verifier(c.look.choix[id_cat] != avant, "Entrée sur une catégorie change l'option comme E")
+	var fini_recu := [0]
+	c.fini.connect(func(_look): fini_recu[0] += 1)                   # Compte les validations finales.
 	c.ligne = c._nombre_lignes() + 1                                 # Place le curseur sur les boutons du bas.
 	c.bouton_bas = CreateurPersonnage.BOUTON_COMMENCER               # Sélectionne « Commencer ».
-	var ev := InputEventKey.new()                                    # Simule l'appui sur Entrée.
-	ev.keycode = KEY_ENTER
-	ev.pressed = true
-	c._unhandled_input(ev)
-	verifier(fini_recu[0], "Entrée valide le bouton Commencer comme E")
+	c._unhandled_input(ev_entree)
+	egal(fini_recu[0], 1, "Entrée valide le bouton Commencer exactement une fois comme E")
 	if is_instance_valid(c):                                         # Nettoie si encore présent.
 		c.queue_free()

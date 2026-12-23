@@ -10,8 +10,9 @@ extends Node2D                                            # Élément 2D posé s
 
 enum Etat { FERME = 0, FISSURE = 1, MI_OUVERT = 2, OUVERT = 3 }   # Les 4 étapes d'ouverture du cocon.
 
-const TAILLE := 72                                        # Taille de chaque vignette en pixels du jeu (72 x 72).
-const CENTRE := Vector2i(36, 38)                          # Centre du cocon dans la vignette.
+const LARGEUR := 120                                      # Largeur de la vignette (~3,75 cases pour un grand berceau).
+const HAUTEUR := 88                                       # Hauteur de la vignette (~2,75 cases).
+const CENTRE := Vector2i(60, 44)                          # Centre du cocon dans la vignette.
 const TRAME := [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]   # Trame de Bayer 4 x 4 pour halo net.
 
 const C_CONTOUR := Color(0.10, 0.06, 0.05)                # Contour sombre des racines.
@@ -93,10 +94,34 @@ func _animer_particules(delta: float) -> void:
 		p["pos"] += p["vit"] * delta                      #   monte et dérive doucement...
 		p["pos"].x += sin(temps * 1.6 + float(p["phase"])) * 4.0 * delta   # ... en oscillant comme une feuille.
 		if p["pos"].y < -38.0:                            #   Si elle monte trop haut :
-			p["pos"].y = _hasard.randf_range(8.0, 22.0)   #     repart doucement depuis le bas du cocon.
-			p["pos"].x = _hasard.randf_range(-28.0, 28.0)
+			p["pos"].y = _hasard.randf_range(10.0, 26.0)  #     repart doucement depuis le bas du berceau.
+			p["pos"].x = _hasard.randf_range(-46.0, 46.0)
 	if _couche_particules:
 		_couche_particules.queue_redraw()                 # Redessine les particules en pixels nets.
+
+
+# Projette un éclat de feuilles luminescentes autour du berceau (cache le passage couchée -> assise).
+func eclat_feuilles() -> void:
+	for i in 22:                                          # 22 feuilles lumineuses qui s'écartent en gerbe :
+		var feuille := Node2D.new()
+		feuille.z_index = 4
+		feuille.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var est_claire := i % 2 == 0
+		feuille.draw.connect(func():
+			var c1 := C_FEUILLE_ECLAT if est_claire else C_FEUILLE_VIVE
+			var c2 := C_COEUR_LUEUR if est_claire else C_FEUILLE_ECLAT
+			feuille.draw_rect(Rect2(Vector2(-2, -1), Vector2(4, 2)), c1)
+			feuille.draw_rect(Rect2(Vector2(-1, -2), Vector2(2, 1)), c2)
+		)
+		var ang := float(i) * TAU / 22.0 + _hasard.randf_range(-0.2, 0.2)
+		var depart := Vector2(cos(ang) * 14.0, sin(ang) * 7.0 - 2.0)
+		var arrivee := Vector2(cos(ang) * _hasard.randf_range(34.0, 56.0), sin(ang) * _hasard.randf_range(18.0, 30.0) - 8.0)
+		feuille.position = depart
+		add_child(feuille)
+		var anim := create_tween().set_parallel()
+		anim.tween_property(feuille, "position", arrivee, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		anim.tween_property(feuille, "modulate:a", 0.0, 0.45).set_delay(0.12)
+		anim.chain().tween_callback(feuille.queue_free)
 
 
 # Dessine les petites feuilles lumineuses et spores en carrés de 1 ou 2 pixels.
@@ -122,8 +147,8 @@ func _creer_sprites() -> void:
 
 	_sprite_lueur = Sprite2D.new()                        # Halo tramé additif centré sur le cocon.
 	_sprite_lueur.z_index = -4
-	_sprite_lueur.offset = Vector2(0, -4)
-	_sprite_lueur.texture = _creer_halo_texture(68, 68)
+	_sprite_lueur.offset = Vector2(0, -2)
+	_sprite_lueur.texture = _creer_halo_texture(112, 80)
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	_sprite_lueur.material = mat
@@ -132,7 +157,7 @@ func _creer_sprites() -> void:
 
 	_sprite_devant = Sprite2D.new()                       # Partie avant du cocon (au-dessus de Sept tant qu'il est clos).
 	_sprite_devant.z_index = 2
-	_sprite_devant.offset = Vector2(0, -4)
+	_sprite_devant.offset = Vector2(0, -2)
 	_sprite_devant.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_sprite_devant)
 
@@ -146,10 +171,10 @@ func _creer_sprites() -> void:
 # Crée une douzaine de feuilles et lueurs flottantes autour du cocon.
 func _initialiser_particules() -> void:
 	_particules.clear()
-	for i in 14:                                          # 14 particules réparties autour du cocon :
+	for i in 18:                                          # 18 particules réparties autour du grand berceau :
 		_particules.append({
-			"pos": Vector2(_hasard.randf_range(-28.0, 28.0), _hasard.randf_range(-34.0, 18.0)),
-			"vit": Vector2(_hasard.randf_range(-3.0, 3.0), _hasard.randf_range(-11.0, -5.0)),
+			"pos": Vector2(_hasard.randf_range(-46.0, 46.0), _hasard.randf_range(-34.0, 24.0)),
+			"vit": Vector2(_hasard.randf_range(-3.5, 3.5), _hasard.randf_range(-11.0, -5.0)),
 			"phase": _hasard.randf_range(0.0, TAU),
 			"taille": 1 if i % 3 != 0 else 2,
 			"feuille": i % 4 == 0,                        # Un quart sont de minuscules feuilles lumineuses.
@@ -162,13 +187,13 @@ func _construire_textures() -> void:
 	_devants.clear()
 	images_etats.clear()
 	for e in 4:                                           # Pour chaque état (0..3) :
-		var img_fond := Image.create(TAILLE, TAILLE, false, Image.FORMAT_RGBA8)
-		var img_devant := Image.create(TAILLE, TAILLE, false, Image.FORMAT_RGBA8)
+		var img_fond := Image.create(LARGEUR, HAUTEUR, false, Image.FORMAT_RGBA8)
+		var img_devant := Image.create(LARGEUR, HAUTEUR, false, Image.FORMAT_RGBA8)
 		_dessiner_etat(e, img_fond, img_devant)           #   dessine les pixels nets de cet état.
 		_fonds.append(ImageTexture.create_from_image(img_fond))
 		_devants.append(ImageTexture.create_from_image(img_devant))
 		var img_complete := img_fond.duplicate() as Image #   Combine fond + devant pour exposition publique.
-		img_complete.blend_rect(img_devant, Rect2i(0, 0, TAILLE, TAILLE), Vector2i.ZERO)
+		img_complete.blend_rect(img_devant, Rect2i(0, 0, LARGEUR, HAUTEUR), Vector2i.ZERO)
 		images_etats.append(ImageTexture.create_from_image(img_complete))
 
 
@@ -189,91 +214,92 @@ func _dessiner_etat(e: int, fond: Image, devant: Image) -> void:
 			_dessiner_fleur_ouverte(fond, true)           # Fleur grand ouverte posée au sol derrière elle.
 
 
-# Pose l'ombre au sol et les premières radicelles autour du berceau.
+# Pose l'ombre au sol et les premières radicelles autour du grand berceau (3 x 2 cases).
 func _dessiner_ombre_sol(img: Image) -> void:
-	_ellipse_pleine(img, CENTRE + Vector2i(0, 8), 25, 13, Color(0.05, 0.08, 0.09, 0.55))
-	for a in 10:                                          # Petites racines rampantes tout autour.
-		var ang := float(a) * TAU / 10.0 + 0.2
-		var p1 := Vector2(CENTRE) + Vector2(cos(ang) * 15.0, sin(ang) * 8.0 + 6.0)
-		var p2 := Vector2(CENTRE) + Vector2(cos(ang) * 26.0, sin(ang) * 13.0 + 8.0)
+	_ellipse_pleine(img, CENTRE + Vector2i(0, 10), 48, 22, Color(0.05, 0.08, 0.09, 0.55))
+	for a in 12:                                          # Petites racines rampantes tout autour du berceau.
+		var ang := float(a) * TAU / 12.0 + 0.18
+		var p1 := Vector2(CENTRE) + Vector2(cos(ang) * 34.0, sin(ang) * 16.0 + 6.0)
+		var p2 := Vector2(CENTRE) + Vector2(cos(ang) * 49.0, sin(ang) * 23.0 + 8.0)
 		_racine_epaisse(img, Vector2i(p1.round()), Vector2i(p2.round()), 1)
 
 
 # Dessine le socle arrière du cocon fermé ou fissuré.
 func _dessiner_base_berceau(img: Image, lumineux: bool) -> void:
-	_ellipse_pleine(img, CENTRE + Vector2i(0, 4), 19, 12, C_RACINE_FONCE)
-	_ellipse_pleine(img, CENTRE, 16, 10, C_FEUILLE_VIVE if lumineux else C_FEUILLE_FONCE)
+	_ellipse_pleine(img, CENTRE + Vector2i(0, 5), 42, 22, C_RACINE_FONCE)
+	_ellipse_pleine(img, CENTRE, 37, 18, C_FEUILLE_VIVE if lumineux else C_FEUILLE_FONCE)
 
 
-# Dessine le dôme fermé de feuilles luminescentes cerclées de racines (avec fentes de lumière si fissuré).
+# Dessine le dôme allongé fermé de feuilles luminescentes cerclées de racines (avec fentes si fissuré).
 func _dessiner_dome_ferme(img: Image, fissure: bool) -> void:
-	var c := CENTRE + Vector2i(0, -4)
-	# Corps de feuilles luminescentes en œuf vertical.
-	for y in range(c.y - 23, c.y + 18):
-		for x in range(c.x - 18, c.x + 19):
-			var dx := float(x - c.x) / 16.5
-			var dy := float(y - c.y) / 21.5
+	var c := CENTRE + Vector2i(0, -2)
+	# Corps de feuilles luminescentes en grand berceau horizontal (environ 3 cases x 2 cases).
+	for y in range(c.y - 26, c.y + 27):
+		for x in range(c.x - 45, c.x + 46):
+			var dx := float(x - c.x) / 43.0
+			var dy := float(y - c.y) / 24.0
 			var d := dx * dx + dy * dy
 			if d > 1.0:
 				continue
-			if d > 0.84:
+			if d > 0.87:
 				_poser_pixel(img, x, y, C_CONTOUR)
-			elif d > 0.65:
+			elif d > 0.68:
 				_poser_pixel(img, x, y, C_FEUILLE_FONCE)
-			elif d > 0.35:
+			elif d > 0.36:
 				_poser_pixel(img, x, y, C_FEUILLE_VIVE)
 			else:
 				_poser_pixel(img, x, y, C_FEUILLE_ECLAT if fissure else C_FEUILLE_VIVE)
-	# Reflet pâle au cœur pour deviner la silhouette endormie de Sept.
-	_ellipse_pleine(img, c + Vector2i(0, -3), 5, 9, C_SILHOUETTE)
-	# Nervures lumineuses sur les feuilles.
-	for ny in range(-14, 12, 5):
-		_ligne(img, c + Vector2i(0, ny), c + Vector2i(-9, ny - 3), C_FEUILLE_ECLAT)
-		_ligne(img, c + Vector2i(0, ny), c + Vector2i(9, ny - 3), C_FEUILLE_ECLAT)
-	# Racines anciennes entrelacées autour du cocon.
-	_racine_epaisse(img, c + Vector2i(-14, 13), c + Vector2i(-2, -21), 2)
-	_racine_epaisse(img, c + Vector2i(14, 13), c + Vector2i(2, -21), 2)
-	_racine_epaisse(img, c + Vector2i(-16, 2), c + Vector2i(11, -13), 2)
-	_racine_epaisse(img, c + Vector2i(16, 2), c + Vector2i(-11, -13), 2)
-	_racine_epaisse(img, c + Vector2i(-13, 14), c + Vector2i(13, 8), 2)
+	# Reflet pâle allongé au cœur pour deviner la silhouette endormie de Sept en travers.
+	_ellipse_pleine(img, c + Vector2i(0, -2), 20, 7, C_SILHOUETTE)
+	# Nervures lumineuses le long du berceau.
+	for nx in range(-28, 29, 9):
+		_ligne(img, c + Vector2i(nx, 0), c + Vector2i(nx - 4, -14), C_FEUILLE_ECLAT)
+		_ligne(img, c + Vector2i(nx, 0), c + Vector2i(nx - 4, 14), C_FEUILLE_ECLAT)
+	# Racines anciennes entrelacées autour du berceau.
+	_racine_epaisse(img, c + Vector2i(-36, 12), c + Vector2i(14, -21), 2)
+	_racine_epaisse(img, c + Vector2i(36, 12), c + Vector2i(-14, -21), 2)
+	_racine_epaisse(img, c + Vector2i(-40, -4), c + Vector2i(28, 16), 2)
+	_racine_epaisse(img, c + Vector2i(40, -4), c + Vector2i(-28, 16), 2)
+	_racine_epaisse(img, c + Vector2i(-32, 18), c + Vector2i(32, 16), 2)
 	_poser_touffes_mousse(img, c)                         # Touches de mousse sur l'écorce.
 	if fissure:                                           # Fissures de lumière vive quand le cocon commence à céder :
 		var f := [
-			[c + Vector2i(0, -18), c + Vector2i(-2, -8)],
-			[c + Vector2i(-2, -8), c + Vector2i(3, 1)],
-			[c + Vector2i(3, 1), c + Vector2i(-1, 11)],
-			[c + Vector2i(-2, -8), c + Vector2i(-11, -4)],
-			[c + Vector2i(3, 1), c + Vector2i(12, -3)],
+			[c + Vector2i(-26, -2), c + Vector2i(-10, 4)],
+			[c + Vector2i(-10, 4), c + Vector2i(6, -3)],
+			[c + Vector2i(6, -3), c + Vector2i(24, 3)],
+			[c + Vector2i(-10, 4), c + Vector2i(-4, 15)],
+			[c + Vector2i(6, -3), c + Vector2i(12, -16)],
 		]
 		for seg in f:
 			_ligne_epaisse(img, seg[0], seg[1], 1, C_COEUR_LUEUR)
 
 
-# Dessine le cocon ouvert (à demi ou pleinement éclos en fleur au sol).
+# Dessine le grand berceau ouvert (à demi ou pleinement éclos en fleur au sol).
 func _dessiner_fleur_ouverte(img: Image, complet: bool) -> void:
-	var c := CENTRE + Vector2i(0, 2)
-	var rayon := 25.0 if complet else 20.0                 # Plus large quand complètement épanoui.
-	var nb_petales := 6
-	for i in nb_petales:                                  # 6 pétales de feuilles + racines disposés en corolle :
+	var c := CENTRE + Vector2i(0, 1)
+	var rx := 49.0 if complet else 44.0                    # Largeur ~3 cases pour allonger Sept en entier.
+	var ry := 28.0 if complet else 24.0                    # Hauteur ~2 cases.
+	var nb_petales := 8
+	for i in nb_petales:                                  # 8 pétales de feuilles + racines en corolle allongée :
 		var ang := float(i) * TAU / float(nb_petales) - PI / 2.0
-		if not complet and sin(ang) > 0.35:               # À moitié ouvert : les pétales du devant restent sur le calque avant.
+		if not complet and sin(ang) > 0.45:               # À moitié ouvert : les pétales du devant restent sur le rebord.
 			continue
-		var dir := Vector2(cos(ang), sin(ang) * 0.65)     # Perspective vue de dessus du RPG 2D.
-		var pointe := c + Vector2i((dir * rayon).round())
-		var gauche := Vector2(-dir.y, dir.x)
+		var dir := Vector2(cos(ang) * rx, sin(ang) * ry)
+		var pointe := c + Vector2i(dir.round())
+		var gauche := Vector2(-dir.y, dir.x).normalized()
 		_dessiner_petale(img, c, pointe, gauche, complet)
-	# Lit lumineux central assez profond pour détacher nettement la silhouette pâle de Sept.
-	_ellipse_pleine(img, c, 15, 10, C_RACINE_FONCE)
-	_ellipse_pleine(img, c, 13, 8, C_FEUILLE_FONCE)
-	_ellipse_pleine(img, c, 8, 5, C_FEUILLE_VIVE)
+	# Lit sombre et profond au centre pour détacher nettement Sept couchée dessus.
+	_ellipse_pleine(img, c, 40, 21, C_RACINE_FONCE)
+	_ellipse_pleine(img, c, 37, 18, C_FEUILLE_FONCE)
+	_ellipse_pleine(img, c, 28, 12, C_FEUILLE_VIVE)
 	if complet:                                           # Au cœur de la fleur : fine touche lumineuse sans éblouir.
-		_ellipse_pleine(img, c, 3, 2, C_FEUILLE_ECLAT)
+		_ellipse_pleine(img, c, 10, 4, C_FEUILLE_ECLAT)
 
 
 # Dessine un pétale composé d'une feuille luminescente bordée d'une racine recourbée.
 func _dessiner_petale(img: Image, base: Vector2i, pointe: Vector2i, cote: Vector2, complet: bool) -> void:
 	var milieu := Vector2i(((Vector2(base) + Vector2(pointe)) * 0.5).round())
-	var largeur := 7 if complet else 6
+	var largeur := 9 if complet else 8
 	for t in range(1, 11):
 		var u := float(t) / 10.0
 		var centre_seg := Vector2(base).lerp(Vector2(pointe), u)
@@ -289,18 +315,21 @@ func _dessiner_petale(img: Image, base: Vector2i, pointe: Vector2i, cote: Vector
 	_racine_epaisse(img, bord, pointe, 1)
 
 
-# Dessine uniquement le rebord avant des racines quand le cocon est à moitié ouvert (laisse voir Sept).
+# Dessine uniquement le rebord avant des racines et feuilles (cache le bas de Sept assise sans cacher son corps allongé).
 func _dessiner_rebord_avant(img: Image) -> void:
-	var c := CENTRE + Vector2i(0, 12)
-	_racine_epaisse(img, c + Vector2i(-14, -2), c + Vector2i(0, 4), 2)
-	_racine_epaisse(img, c + Vector2i(14, -2), c + Vector2i(0, 4), 2)
-	_ellipse_pleine(img, c + Vector2i(-8, 1), 4, 2, C_FEUILLE_VIVE)
-	_ellipse_pleine(img, c + Vector2i(8, 1), 4, 2, C_FEUILLE_VIVE)
+	var c := CENTRE + Vector2i(0, 16)
+	_racine_epaisse(img, c + Vector2i(-34, -3), c + Vector2i(0, 6), 2)
+	_racine_epaisse(img, c + Vector2i(34, -3), c + Vector2i(0, 6), 2)
+	_ellipse_pleine(img, c + Vector2i(-18, 2), 11, 5, C_FEUILLE_FONCE)
+	_ellipse_pleine(img, c + Vector2i(18, 2), 11, 5, C_FEUILLE_FONCE)
+	_ellipse_pleine(img, c + Vector2i(-16, 1), 8, 3, C_FEUILLE_VIVE)
+	_ellipse_pleine(img, c + Vector2i(16, 1), 8, 3, C_FEUILLE_VIVE)
+	_ellipse_pleine(img, c + Vector2i(0, 4), 10, 4, C_FEUILLE_VIVE)
 
 
 # Ajoute quelques points de mousse ancienne sur les racines.
 func _poser_touffes_mousse(img: Image, c: Vector2i) -> void:
-	for decalage in [Vector2i(-10, -6), Vector2i(8, -9), Vector2i(-5, 8), Vector2i(9, 5)]:
+	for decalage in [Vector2i(-24, -10), Vector2i(22, -11), Vector2i(-18, 12), Vector2i(20, 10)]:
 		_cercle_plein(img, c + decalage, 2, C_MOUSSE)
 
 

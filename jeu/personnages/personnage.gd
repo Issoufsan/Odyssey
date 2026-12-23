@@ -31,6 +31,55 @@ var progres := 0.0               # Pixels déjà parcourus dans ce pas (de 0 à 
 var zone: Zone                   # La carte où il se trouve (pour savoir où il peut aller).
 var apparence: Apparence         # Son dessin.
 var pas_imposes: Array[Vector2i] = []   # Les pas imposés par une scène animée (cinématique), joués avant tout le reste.
+var derniere_trace_pas := ""     # Dernière trace visuelle produite au sol ("poussiere", "eclaboussure" ou "").
+var nb_traces_pas := 0           # Nombre total de traces de pas créées (pratique pour les tests).
+
+
+# Petite trace pixel art éphémère au sol : poussière en courant sur terre sèche, ou éclaboussure dans une flaque.
+class TracePas extends Node2D:
+	const DUREE := 0.32          # Durée de vie de l'effet en secondes.
+	var est_eau := false         # Vrai = éclaboussure bleue ; faux = poussière de terre sèche.
+	var age := 0.0               # Temps écoulé depuis la création.
+	var grains: Array[Dictionary] = []   # Chaque petit grain pixel art : {"pos", "vel", "taille", "couleur"}.
+
+	# Initialise les quelques grains pixel art selon le type de sol.
+	func _init(eclaboussure: bool, dir: Vector2i) -> void:
+		est_eau = eclaboussure
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var nb := 5 if est_eau else 4
+		for i in nb:
+			var angle := (float(i) / float(nb)) * TAU + randf_range(-0.35, 0.35)
+			var vitesse_grain := randf_range(14.0, 26.0) if est_eau else randf_range(8.0, 16.0)
+			var vel := Vector2(cos(angle), sin(angle) * 0.6) * vitesse_grain
+			if est_eau:
+				vel.y -= randf_range(10.0, 18.0)              # Les gouttelettes sautent légèrement vers le haut.
+			else:
+				vel -= Vector2(dir) * 8.0                     # La poussière file légèrement vers l'arrière.
+				vel.y -= randf_range(4.0, 10.0)
+			var col := Color(0.75, 0.90, 1.0) if est_eau else Color(0.76, 0.64, 0.48)
+			if i % 2 == 1:
+				col = col.darkened(0.16)
+			grains.append({"pos": Vector2(randf_range(-3.0, 3.0), randf_range(-2.0, 2.0)), "vel": vel, "taille": Vector2(2, 1) if est_eau else Vector2(2, 2), "couleur": col})
+
+	# Fait évoluer les grains puis libère le nœud.
+	func _process(delta: float) -> void:
+		age += delta
+		if age >= DUREE:
+			queue_free()
+			return
+		for g: Dictionary in grains:
+			g["pos"] = (g["pos"] as Vector2) + (g["vel"] as Vector2) * delta
+			if est_eau:
+				g["vel"] = (g["vel"] as Vector2) + Vector2(0.0, 65.0 * delta)   # Petite gravité sur les gouttelettes.
+		queue_redraw()
+
+	# Dessine les grains nets en pixel art avec fondu progressif.
+	func _draw() -> void:
+		var alpha := clampf(1.0 - age / DUREE, 0.0, 1.0)
+		for g: Dictionary in grains:
+			var p := (g["pos"] as Vector2).floor()
+			var col := Color(g["couleur"] as Color, alpha * 0.85)
+			draw_rect(Rect2(p, g["taille"] as Vector2), col)
 
 
 # Appelée au démarrage.
@@ -129,7 +178,29 @@ func _finir_pas() -> void:
 	position = centre(case)
 	en_mouvement = false
 	progres = 0.0
+	_emettre_trace_pas()
 	pas_fini.emit()
+
+
+# Crée une trace pixel art au sol : éclaboussure dans une flaque, ou poussière en courant sur terre sèche.
+func _emettre_trace_pas() -> void:
+	if not visible or zone == null or not zone.exterieur:
+		return
+	var flaques := zone.get_node_or_null("Flaques") as Flaques
+	if flaques != null and flaques.a_flaque(case):             # Sur une flaque : petite éclaboussure + rond d'eau.
+		flaques.eclabousser_pas(case, position)
+		_ajouter_trace_pas(true, position + Vector2(0.0, 4.0))
+	elif vitesse >= 180.0 and Sons.sol_a(zone, case) == "terre" and not Meteo.pluie_sur(zone):
+		_ajouter_trace_pas(false, position + Vector2(0.0, 5.0) - Vector2(regard) * 5.0)   # Poussière derrière les talons.
+
+
+# Ajoute le petit nœud TracePas dans la carte au niveau des pieds du personnage.
+func _ajouter_trace_pas(est_eau: bool, ou: Vector2) -> void:
+	var trace := TracePas.new(est_eau, regard)
+	trace.position = ou
+	zone.add_child(trace)
+	derniere_trace_pas = "eclaboussure" if est_eau else "poussiere"
+	nb_traces_pas += 1
 
 
 # Juste à la fin d'un pas : veut-il continuer ? (chaque type de personnage décide ; ici : non).

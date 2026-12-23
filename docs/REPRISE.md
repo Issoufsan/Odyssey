@@ -7,10 +7,10 @@
   - Rapports de Gemini : `rapports_gemini/jouer_{menu,scenes,bacs,vivant}_2026-12-23.md` (menu 3,5/10, scènes 4,5/10, bacs 6,8/10).
   - ✅ Corrigé (936c6670) : pages « Nouvelle partie / Charger / Sauvegarder » VIDES (aussi dans la stable 0.2.4 !), boutons du menu qui bougeaient au survol (clic à côté).
   - ✅ Stable **0.2.5** (maj 144), 724 tests : village vivant 1re partie (fumée, vent, lanternes, lucioles, moineaux), outils de cinéma, petits défauts des bacs, scène de Sept avec cocon (1re version).
-  - 🔨 Chez Gemini : `g_scene_sept4.txt` (GRAND cocon, Sept couchée bien visible, caméra proche) ; `g_vivant_2.txt` (sons localisés, villageois assis et qui discutent) ; `g_maquettes_premier.txt` (menu du premier lancement, page « menu_premier » à fabriquer et publier).
-  - Menu choisi (site) : A et B, l'image suit le lieu de la dernière sauvegarde, style RDR2 ; à coder après le choix du premier lancement, avec la page « Développeur ».
-  - Choix d'Issouf (23/12) : menu = « paysage vivant » ; boutons de développeur dans une page « Développeur » ; scènes = gestes, caméra et lumière, cocon qui s'ouvre, style manga ; bugs et petits défauts corrigés sans demander, nouveaux styles par maquettes.
-  - ENSUITE : relire ces 3 tâches, tester, enregistrer, stable ; poser la question du premier lancement ; coder le menu.
+  - ✅ Scène de Sept validée par le superviseur (vidéo `captures/eveil_de_sept.mp4` ouverte à Issouf, son avis attendu) ; village vivant 2e partie (sons du lieu, bancs, discussions, écume) ; créateur : musique et touche Entrée ; 731 tests.
+  - ✅ Agents Gemini **superviseur** (`outils/superviser.sh`) et **testeur** (`outils/tester.sh`), un journal chacun ; à brancher dans l'app par le Développeur de Bureau IA (`docs/pour_bureau_ia.md`).
+  - 🔨 Chez Gemini : `g_menu_code.txt` (vrai menu : paysage vivant selon la sauvegarde, page « Développeur ») ; `g_maquettes_paysages.txt` (paysages sans héros pour le premier lancement).
+  - ENSUITE : superviseur sur le village et le menu, testeur sur Valcreux et le menu, stable, puis étape 5 « Combat stratégique ».
 
 - **23/12, nuit (9e /demarrer, mode NORMAL)** : Gemini semaine 88 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur.
   - 🔨 **Étape 1 « Menus : chasse aux bugs et texte plus petit »** (Issouf : le plus urgent). Rapports : `rapports_gemini/chasse_menus_*_2026-12-23.md`.

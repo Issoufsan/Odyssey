@@ -173,6 +173,11 @@ static func monde_occupe(noeud: Node) -> bool:
 	return monde.en_scene or monde.en_voyage or (monde.dialogue != null and monde.dialogue.ouverte)
 
 
+# Montre une bulle de discussion silencieuse (sans texte ni son) au-dessus d'un villageois.
+static func bulle_discussion(qui: Node2D, symbole := "...") -> BulleEmote:
+	return bulle_sur(qui, symbole, 1.5, true)
+
+
 # Montre une bulle au-dessus d'un personnage (elle le suit s'il bouge). Renvoie la bulle
 # (ou null s'il en a déjà une : jamais deux bulles l'une sur l'autre ; et on ne coupe pas celle d'une scène animée).
 static func bulle_sur(qui: Node2D, symbole: String, duree := DUREE_VIE, muette := false) -> BulleEmote:

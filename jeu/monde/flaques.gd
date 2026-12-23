@@ -209,11 +209,13 @@ func _ready() -> void:   # Branchement sur la Zone parente et lecture de l'heure
 	_derniere_heure_totale = _heure_totale()                 # On note l'heure de départ sur l'Horloge du jeu.
 	_avant_apparition = hasard.randf_range(INTERVALLE_APPARITION.x, INTERVALLE_APPARITION.y)   # Délai avant la 1re flaque.
 	_avant_rond = hasard.randf_range(INTERVALLE_ROND.x, INTERVALLE_ROND.y)   # Délai avant la 1re goutte dans une flaque.
+	maj_shader_eau()                                         # Transmet les ponts et la pluie initiale au shader d'eau.
 
 
 func _process(delta: float) -> void:   # À chaque image : apparition sous la pluie, ronds de gouttes ou séchage.
 	if _a_recenser:                                          # Si la carte vient d'être construite ou modifiée :
 		recenser_cases()                                     # on met à jour la liste des cases de terre autorisées.
+	_maj_pluie_shader_eau()                                  # Met à jour les ronds de pluie sur le calque Eau.
 	var maintenant: float = _heure_totale()                  # L'heure cumulée actuelle lue sur Horloge.
 	var heures_ecoulees: float = maintenant - _derniere_heure_totale   # Combien d'heures de jeu ont passé depuis la dernière image.
 	if heures_ecoulees < 0.0:                                # Si l'horloge a été reculée manuellement (ex : réglage d'heure) :
@@ -395,6 +397,55 @@ func recenser_cases() -> void:   # Met à jour les listes des cases autorisées 
 			gardees.append(flaque)                           # on garde la flaque,
 			_par_case[c] = flaque                            # et on la remet dans l'index.
 	flaques = gardees                                        # Les flaques recouvertes par un nouvel objet ont été retirées.
+	maj_shader_eau()                                         # Met à jour les zones de ponts/pontons sur le shader d'eau.
+
+
+# Ajoute un rond d'éclaboussure dans une flaque lorsqu'un personnage marche dedans.
+func eclabousser_pas(c: Vector2i, ou: Vector2) -> void:
+	if not _par_case.has(c):                                 # Pas de flaque sur cette case : rien à faire.
+		return
+	ronds.append({"ou": ou.floor(), "case": c, "age": 0.0, "grande": true})   # Rond centré sur le pas.
+	nb_ronds_crees += 1
+	queue_redraw()
+
+
+# Transmet au shader du calque Eau les rectangles des piles/arches de ponts et pontons + l'intensité de pluie.
+func maj_shader_eau() -> void:
+	if zone == null:
+		return
+	var eau := zone.get_node_or_null("Eau") as TileMapLayer
+	if eau == null or not (eau.material is ShaderMaterial):
+		return
+	var mat := eau.material as ShaderMaterial
+	var zones: Array[Vector4] = []                           # Jusqu'à 4 ponts/pontons transmis au shader.
+	for enfant in zone.get_children():
+		if enfant is Pont:
+			var p := enfant as Pont
+			var y_eau := p.global_position.y + float((p.rangee + p.largeur) * CASE)   # Ligne d'eau juste sous l'arche avant du pont.
+			zones.append(Vector4(float(p.debut * CASE), y_eau - 8.0, float((p.fin + 1) * CASE), y_eau + 8.0))
+		elif enfant is Decor and (enfant as Decor).type == "ponton":
+			var d := enfant as Decor
+			zones.append(Vector4(d.global_position.x, d.global_position.y - 12.0, d.global_position.x + 96.0, d.global_position.y + 6.0))
+	var compte := mini(zones.size(), 4)                      # Nombre réel de ponts/pontons avant remplissage.
+	while zones.size() < 4:                                  # Complète le tableau fixe à 4 éléments.
+		zones.append(Vector4.ZERO)
+	mat.set_shader_parameter("zones_ponts", zones.slice(0, 4))
+	mat.set_shader_parameter("nb_ponts", compte)
+	_maj_pluie_shader_eau()
+
+
+# Met à jour uniquement le paramètre de pluie du shader d'eau (0 par temps sec, > 0 sous la pluie).
+func _maj_pluie_shader_eau() -> void:
+	if zone == null:
+		return
+	var eau := zone.get_node_or_null("Eau") as TileMapLayer
+	if eau == null or not (eau.material is ShaderMaterial):
+		return
+	var intensite := 0.0
+	if il_pleut_ici():                                       # Suit le fondu de Meteo si disponible, sinon 1,0.
+		var noeud_meteo := zone.get_node_or_null("Meteo") as Meteo
+		intensite = clampf(float(noeud_meteo.actuel.get("pluie", 1.0)), 0.0, 1.8) if noeud_meteo != null else 1.0
+	(eau.material as ShaderMaterial).set_shader_parameter("intensite_pluie", intensite)
 
 
 # ------------------------------------------------------------------ CALCULS INTERNES (TERRAIN, PLUIE, SÉCHAGE, RONDS)

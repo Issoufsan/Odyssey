@@ -77,10 +77,10 @@ func test_eveil_sept_va_jusqu_au_bout_et_rend_la_main() -> void:
 	scene.finie.connect(func(): fin_recue[0] = true)
 	var sept := zone.get_node_or_null("Sept") as Pnj                       # Le PNJ Sept dans l'alcôve.
 	verifier(sept != null, "Sept est absente de la crypte")
-	if sept != null:                                                       # Vérifie apparence et posture allongée « hurt » (jamais de rotation).
+	if sept != null:                                                       # Vérifie apparence et posture couchée de face tournée à 90°.
 		egal(sept.dossier_apparence, VillageEssai.APPARENCE_SEPT, "Sept n'utilise pas APPARENCE_SEPT")
-		egal(sept.apparence._animation, "hurt", "Sept doit utiliser hurt (allongée dans le cocon) au début")
-		verifier(absf(sept.apparence.rotation) < 0.01, "Sept ne doit jamais être pivotée comme une planche rigide")
+		egal(sept.apparence._animation, "walk", "Sept doit utiliser son image de face (walk) couchée à 90° au début")
+		verifier(absf(absf(sept.apparence.rotation) - PI / 2.0) < 0.05, "Sept couchée doit être tournée de 90°")
 	var cocon := zone.get_node_or_null("CoconSept") as Cocon               # Le cocon de racines et feuilles.
 	verifier(cocon != null, "Le cocon de Sept manque dans la crypte")
 	if cocon != null:
@@ -92,6 +92,7 @@ func test_eveil_sept_va_jusqu_au_bout_et_rend_la_main() -> void:
 	verifier(zone.gravure_lueur != null and zone.gravure_lueur.modulate.a < 0.05, "La gravure VII doit être sombre au début")
 	var panneau := zone.get_node_or_null("PanneauRevoirScene") as Decor    # Panneau [E] pour rejouer.
 	verifier(panneau != null and panneau.verbe_perso == "Revoir la scène", "Le panneau « Revoir la scène » manque")
+	verifier(panneau == null or not panneau.visible, "Le panneau « Revoir la scène » doit être caché pendant la scène")
 	verifier(monde.heros_bloque(), "Le héros doit être bloqué pendant la scène")
 
 	var dialogues_vus: Array = []                                          # Liste des dialogues affichés.
@@ -109,6 +110,7 @@ func test_eveil_sept_va_jusqu_au_bout_et_rend_la_main() -> void:
 		egal(int(cocon.etat), int(Cocon.Etat.OUVERT), "Le cocon doit rester ouvert en fleur derrière Sept")
 	verifier(zone.gravure_lueur != null and zone.gravure_lueur.modulate.a >= 0.9, "La gravure VII doit s'illuminer pendant la scène")
 	verifier(aide == null or aide.visible, "Le cadre d'aide doit revenir après la scène")
+	verifier(panneau == null or panneau.visible, "Le panneau « Revoir la scène » doit revenir après la scène")
 	for cle in ["deplacer", "emote", "dire", "bandes", "ombre", "gros_plan", "son", "musique", "animer"]:
 		verifier(etapes_vues.has(cle), "L'étape « %s » manque dans la scène d'éveil" % cle)
 	egal(dialogues_vus.size(), 3, "Les 3 dialogues exacts de la scène doivent être joués (%d)" % dialogues_vus.size())
@@ -119,6 +121,47 @@ func test_eveil_sept_va_jusqu_au_bout_et_rend_la_main() -> void:
 		egal(dialogues_vus[2][0], "Sept", "Sept doit finir sous son nouveau nom")
 		egal(dialogues_vus[2][1], ["Et toi... qui es-tu ?", "Comment t'appelles-tu ?"], "Troisième dialogue modifié")
 	verifier(monde.heros.tenter_pas(Vector2i.LEFT), "Le joueur ne peut plus faire marcher le héros après la scène")
+	monde.free()                                                           # Nettoie le monde.
+	_remettre_horloge()                                                    # Remet l'horloge.
+
+
+# 1b. Pendant les fissures du cocon, le héros (tête comprise) et le cocon entier tiennent entre les deux bandes noires.
+func test_heros_et_cocon_dans_le_cadre_pendant_fissures() -> void:
+	_preparer_horloge(8.0)                                                 # Accélère jusqu'aux fissures.
+	var monde := Monde.new()                                               # Crée le monde d'essai.
+	lanceur.add_child(monde)                                               # L'ajoute à l'arbre.
+	monde.demarrer(VillageEssai.SCENES, Vector2i(-1, -1), Vector2i.UP, HEROS)   # Démarre dans la crypte.
+	await arbre().process_frame                                            # Laisse la cinématique démarrer.
+	await arbre().process_frame
+	var zone := monde.zone                                                 # La crypte chargée.
+	var scene := zone.get_node_or_null("SceneEveilSept") as Cinematique    # La scène d'éveil en cours.
+	var cocon := zone.get_node_or_null("CoconSept") as Cocon               # Le cocon de Sept.
+	verifier(scene != null and cocon != null, "Scène ou cocon introuvable")
+	var fissure_atteinte := await _attendre(func(): return cocon != null and cocon.etat == Cocon.Etat.FISSURE, 10.0)   # Attend le moment des fissures.
+	verifier(fissure_atteinte, "Le cocon n'a pas atteint l'état FISSURE")
+	if fissure_atteinte and scene != null and scene.camera != null:        # Contrôle le cadrage entre les deux bandes noires :
+		var cam := scene.camera                                            #   caméra active de la cinématique.
+		var centre := cam.get_screen_center_position()                     #   centre visible en pixels du monde.
+		var demi := cam.get_viewport_rect().size / cam.zoom / 2.0          #   demi-taille de l'écran en pixels du monde.
+		var marge_bande := 1.0 - 2.0 * Cinematique.HAUTEUR_BANDE           #   part verticale libre entre les deux bandes (78 %).
+		var haut_visible := centre.y - demi.y * marge_bande                #   limite haute sous la bande noire du haut.
+		var bas_visible := centre.y + demi.y * marge_bande                 #   limite basse au-dessus de la bande noire du bas.
+		var gauche_visible := centre.x - demi.x                            #   bord gauche de l'écran.
+		var droite_visible := centre.x + demi.x                            #   bord droit de l'écran.
+		var cocon_haut := cocon.global_position.y - Cocon.HAUTEUR * 0.5    #   sommet du cocon.
+		var cocon_bas := cocon.global_position.y + Cocon.HAUTEUR * 0.5     #   bas du cocon.
+		var heros_tete := monde.heros.global_position.y - 48.0             #   sommet de la tête du héros.
+		var heros_pieds := monde.heros.global_position.y                   #   pieds du héros.
+		verifier(cocon_haut >= haut_visible, "Haut du cocon coupé par la bande du haut (%.1f < %.1f)" % [cocon_haut, haut_visible])
+		verifier(cocon_bas <= bas_visible, "Bas du cocon coupé par la bande du bas (%.1f > %.1f)" % [cocon_bas, bas_visible])
+		verifier(cocon.global_position.x - Cocon.LARGEUR * 0.5 >= gauche_visible, "Cocon coupé à gauche")
+		verifier(cocon.global_position.x + Cocon.LARGEUR * 0.5 <= droite_visible, "Cocon coupé à droite")
+		verifier(heros_tete >= haut_visible, "Tête du héros coupée par la bande du haut (%.1f < %.1f)" % [heros_tete, haut_visible])
+		verifier(heros_pieds <= bas_visible, "Pieds du héros coupés par la bande du bas (%.1f > %.1f)" % [heros_pieds, bas_visible])
+		verifier(monde.heros.global_position.x - 16.0 >= gauche_visible, "Héros coupé à gauche")
+		verifier(monde.heros.global_position.x + 16.0 <= droite_visible, "Héros coupé à droite")
+	if scene != null and scene.en_cours:                                   # Stoppe la scène avant de libérer.
+		scene.arreter()
 	monde.free()                                                           # Nettoie le monde.
 	_remettre_horloge()                                                    # Remet l'horloge.
 

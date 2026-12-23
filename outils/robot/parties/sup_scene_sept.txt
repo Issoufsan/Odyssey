@@ -1,0 +1,26 @@
+# Verification superviseur : moments cles de l eveil de Sept
+attendre 1
+touche F2
+attendre 1
+touche Carre
+attendre 0.5
+ecrire aller bac scenes
+touche Enter
+attendre 0.3
+touche Escape
+# Scene demarre vers 4.9s. On lance dialogues en parallele? Non, dialogues bloque pendant N secondes.
+# On peut faire dialogues par tranches courtes entre les photos!
+dialogues 8
+photo 01_approche
+dialogues 2
+photo 02_fissures
+dialogues 2.5
+photo 03_couchee_fermee
+dialogues 3.5
+photo 04_gros_plan_yeux
+dialogues 2.5
+photo 05_assise
+dialogues 8
+photo 06_vii
+dialogues 18
+photo 07_fin_dialogue

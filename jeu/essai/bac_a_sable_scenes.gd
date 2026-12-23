@@ -34,6 +34,7 @@ var scene_en_cours: Cinematique = null                 # La cinématique en cour
 var _sprites_animes: Array = []                        # [[Sprite2D, images_par_sec, temps], ...] pour torches et cristaux.
 var _couche_lueurs: Node2D                             # Particules lumineuses flottant sans cesse dans l'alcôve.
 var _lueurs_crypte: Array = []                         # [[pos, vit, phase, couleur], ...] pour le mouvement permanent.
+var _texture_visage_ouvert: Texture2D = null           # Sauvegarde du visage aux yeux ouverts de Sept.
 
 
 func _init() -> void:
@@ -309,8 +310,10 @@ func jouer_scene_eveil(avec_fondu_initial := false) -> Cinematique:
 		"fissurer": func(): _definir_cocon(Cocon.Etat.FISSURE),
 		"mi_ouvrir": func(): _definir_cocon(Cocon.Etat.MI_OUVERT),
 		"ouvrir_fleur": func(): _definir_cocon(Cocon.Etat.OUVERT),
+		"eclat_feuilles": _lancer_eclat_feuilles,
 		"reculer_heros": _reculer_heros,
 		"fremir_sept": _fremir_sept,
+		"ouvrir_yeux": _ouvrir_yeux_sept,
 		"reveil": _reveiller_sept,
 		"tendre_main": _tendre_main_heros,
 		"baisser_main": _baisser_main_heros,
@@ -354,8 +357,10 @@ func jouer_scene_eveil(avec_fondu_initial := false) -> Cinematique:
 	return scene
 
 
-# Affiche ou cache le cadre d'aide du bac à sable (AideEssai) s'il est présent dans le monde.
+# Affiche ou cache le cadre d'aide et le panneau « Revoir la scène » pendant la cinématique.
 func _definir_aide_visible(visible_etat: bool) -> void:
+	if panneau_revoir != null and is_instance_valid(panneau_revoir):
+		panneau_revoir.visible = visible_etat          # Cache le panneau en bois pendant la scène.
 	if not is_inside_tree():                           # Hors de l'arbre (fin de test) : rien à faire.
 		return
 	var monde := get_tree().get_first_node_in_group("monde") as Monde   # Récupère le monde courant.
@@ -372,7 +377,7 @@ func _definir_cocon(nouvel_etat: int) -> void:
 		cocon.definir_etat(nouvel_etat, true)
 
 
-# Place le héros à l'entrée et allonge Sept dans le cocon fermé (pose « hurt » image 5, jamais de rotation).
+# Place le héros à l'entrée et allonge Sept de face tournée à 90°, yeux fermés, dans le cocon fermé.
 func _preparer_debut() -> void:
 	var monde := get_tree().get_first_node_in_group("monde") as Monde if is_inside_tree() else null
 	if monde != null and is_instance_valid(monde.heros):
@@ -389,15 +394,78 @@ func _preparer_debut() -> void:
 		sept.position = Personnage.centre(sept.case)
 		occuper(sept.case, sept)
 		sept.z_index = 0
-		sept.apparence.rotation = 0.0                  # Jamais de rotation rigide de la planche.
-		sept.apparence.position = Vector2.ZERO
-		sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "hurt")   # Pose allongée naturelle (image 5 de hurt).
-		sept.apparence._afficher(5)
+		sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "walk")   # Image de face complète (tête, robe, jambes, mains).
+		sept.apparence.ligne = Apparence.LIGNE_SELON_DIRECTION[Vector2i.DOWN]
+		sept.apparence._afficher(0)
+		sept.apparence.rotation = -PI / 2.0            # Couchée en travers sur le dos (tête à gauche, pieds à droite).
+		sept.apparence.position = Vector2(8, -2)       # Centrée dans le grand berceau.
+		_cacher_ombre_couchee(true)                    # Pas d'ombre debout qui dépasse du corps couché.
+		_fermer_yeux_sept()                            # Peint les paupières fermées sur son visage de face.
 	_definir_cocon(Cocon.Etat.FERME)                   # Cocon fermé et pulsant au départ.
 	if gravure_lueur != null and is_instance_valid(gravure_lueur):
 		gravure_lueur.modulate.a = 0.0                 # La gravure VII commence sombre.
 	if gravure_lumiere != null and is_instance_valid(gravure_lumiere):
 		gravure_lumiere.puissance = 0.08
+
+
+# Cache ou montre le calque d'ombre au sol de Sept (inutile quand elle est couchée dans le berceau).
+func _cacher_ombre_couchee(cacher: bool) -> void:
+	if sept == null or not is_instance_valid(sept) or sept.apparence == null:
+		return
+	for calque in sept.apparence.calques:
+		if int(calque.get_meta("profondeur", 50)) == 0:
+			calque.visible = not cacher
+
+
+# Peint des paupières fermées sur l'image de face de Sept pendant qu'elle dort.
+func _fermer_yeux_sept() -> void:
+	if sept == null or not is_instance_valid(sept) or sept.apparence == null:
+		return
+	var calque_visage: Sprite2D = null
+	var calque_tete: Sprite2D = null
+	for calque in sept.apparence.calques:
+		if calque.texture == null:
+			continue
+		var chemin := calque.texture.resource_path
+		if "face" in chemin:
+			calque_visage = calque
+		elif "head" in chemin:
+			calque_tete = calque
+	if calque_visage == null:
+		return
+	_texture_visage_ouvert = calque_visage.texture     # Retient l'image d'origine aux yeux ouverts.
+	var img_visage := calque_visage.texture.get_image().duplicate() as Image
+	var couleur_peau := Color(0.95, 0.80, 0.69)        # Teinte peau de secours si la tête n'est pas trouvée.
+	if calque_tete != null and calque_tete.texture != null:
+		couleur_peau = calque_tete.texture.get_image().get_pixel(32, 128 + 28)
+	var couleur_paupiere := Color(0.24, 0.14, 0.12, 1.0)
+	# Sur la ligne 2 (face, y = 128), les yeux sont dans la zone x = 25..39, y = 128+22..128+31.
+	for x in range(25, 40):
+		var bas_oeil := -1
+		for y in range(128 + 22, 128 + 32):
+			if img_visage.get_pixel(x, y).a > 0.25:
+				bas_oeil = y
+		if bas_oeil != -1:
+			for y in range(128 + 22, bas_oeil):
+				if img_visage.get_pixel(x, y).a > 0.25:
+					img_visage.set_pixel(x, y, couleur_peau)
+			img_visage.set_pixel(x, bas_oeil, couleur_paupiere)
+	calque_visage.texture = ImageTexture.create_from_image(img_visage)
+
+
+# Ouvre les yeux de Sept encore couchée dans le berceau.
+func _ouvrir_yeux_sept() -> void:
+	if sept == null or not is_instance_valid(sept) or sept.apparence == null or _texture_visage_ouvert == null:
+		return
+	for calque in sept.apparence.calques:
+		if calque.texture != null and "face" in calque.texture.resource_path or calque.get_meta("profondeur", 0) == 101:
+			calque.texture = _texture_visage_ouvert
+
+
+# Déclenche un éclat de feuilles luminescentes autour du cocon (cache le passage couchée -> assise).
+func _lancer_eclat_feuilles() -> void:
+	if cocon != null and is_instance_valid(cocon):
+		cocon.eclat_feuilles()
 
 
 # Le héros recule d'un pas vers la gauche tout en gardant les yeux posés sur le cocon qui s'ouvre.
@@ -425,30 +493,36 @@ func _reculer_heros() -> void:
 func _fremir_sept() -> void:
 	if sept == null or not is_instance_valid(sept) or sept.apparence == null:
 		return
-	sept.apparence.position = Vector2(1, -1)           # Petit mouvement de la tête et des doigts...
+	var base := sept.apparence.position
+	sept.apparence.position = base + Vector2(1, -1)    # Petit mouvement de la tête et des doigts...
 	await get_tree().create_timer(0.32).timeout
 	if not is_instance_valid(sept) or not is_inside_tree():
 		return
-	sept.apparence.position = Vector2(-1, 0)           # ... léger frémissement de l'autre côté...
+	sept.apparence.position = base + Vector2(-1, 0)    # ... léger frémissement de l'autre côté...
 	await get_tree().create_timer(0.32).timeout
 	if not is_instance_valid(sept) or not is_inside_tree():
 		return
-	sept.apparence.position = Vector2.ZERO             # ... puis revient au centre.
+	sept.apparence.position = base                     # ... puis revient au centre.
 
 
-# Anime le lever par étapes en jouant les images « hurt » de sa planche à l'envers (5 -> 4 -> 3 -> 2 -> 1 -> 0).
+# Anime le réveil : assise dans le cocon (bas caché par le rebord et les feuilles) puis debout.
 func _reveiller_sept() -> void:
 	if sept == null or not is_instance_valid(sept) or sept.apparence == null:
 		return
-	sept.apparence.rotation = 0.0                      # Aucune rotation rigide.
+	sept.apparence.rotation = 0.0                      # Redressée sans pivoter comme une planche.
+	sept.apparence.position = Vector2(0, 6)            # Bas du corps caché derrière le rebord et les feuilles.
+	sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "hurt")
+	sept.apparence._afficher(3)                        # Image assise / à genoux dans le cocon.
+	await get_tree().create_timer(0.75).timeout
+	if not is_instance_valid(sept) or not is_inside_tree():
+		return
+	_definir_cocon(Cocon.Etat.OUVERT)                  # Les pétales du devant s'ouvrent au sol quand elle se lève.
 	sept.apparence.position = Vector2.ZERO
-	if sept.apparence._animation != "hurt":
-		sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "hurt")
-	for image in [4, 3, 2, 1, 0]:                      # À genoux, à moitié relevée, puis debout.
+	for image in [2, 1, 0]:                            # Elle se relève étape par étape jusqu'à être debout.
 		if not is_instance_valid(sept) or not is_inside_tree():
 			return
 		sept.apparence._afficher(image)
-		await get_tree().create_timer(0.45 if image >= 2 else 0.35).timeout
+		await get_tree().create_timer(0.36).timeout
 	if not is_instance_valid(sept) or not is_inside_tree():
 		return
 	sept.apparence.charger(VillageEssai.APPARENCE_SEPT, "walk")   # Passe en posture normale de face.

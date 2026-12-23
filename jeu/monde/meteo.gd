@@ -282,10 +282,14 @@ func _exit_tree() -> void:
 
 
 # Arrête l'ambiance de météo si la nouvelle carte n'a pas de météo (sinon, la nouvelle météo s'en occupe).
-static func _arreter_ambiance_orpheline(arbre: SceneTree, sons: Object, nom: String) -> void:
-	if arbre == null or not arbre.get_nodes_in_group("meteo").is_empty():   # Une autre météo est là : elle décide.
+static func _arreter_ambiance_orpheline(arbre: Variant, sons: Variant, nom: String) -> void:
+	if not is_instance_valid(arbre) or not (arbre is SceneTree):        # L'arbre est déjà fermé : rien à faire.
+		if _ambiance_lancee == nom:
+			_ambiance_lancee = ""
 		return
-	if sons and is_instance_valid(sons) and sons.has_method("arreter_ambiance"):
+	if not (arbre as SceneTree).get_nodes_in_group("meteo").is_empty():   # Une autre météo est là : elle décide.
+		return
+	if is_instance_valid(sons) and sons.has_method("arreter_ambiance"):
 		sons.arreter_ambiance(nom)                               # Plus de météo : l'ambiance s'éteint doucement.
 	if _ambiance_lancee == nom:
 		_ambiance_lancee = ""

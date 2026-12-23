@@ -61,6 +61,37 @@ const DISTANCE_SURPRISE := 2.0                     # Cases : le héros qui court
 const PAUSE_SURPRISE := 10.0                       # Secondes : on n'est pas surpris deux fois de suite.
 const INTERVALLE_SOMMEIL := 9.0                    # Secondes en moyenne entre deux « Z » d'un dormeur (dans sa maison).
 const HAUTEUR_BULLE_PORTE := -20.0                 # La bulle « Z » d'un dormeur : sa pointe, au-dessus de la case de la porte.
+const DECALAGE_ASSIS_Y := -16.0                    # Décalage visuel (en pixels) pour poser le personnage sur l'assise d'un banc.
+const COLONNE_ASSIS_BANC := 2                      # Colonne 2 de la planche LPC « sit » : assis sur banc/chaise.
+const PORTEE_CHAT_VOISIN := 2.2                    # Distance maximale (en cases) pour bavarder avec un voisin.
+
+# --- VIE DU VILLAGE (bancs, discussions silencieuses entre voisins, artisanat forgeron/jardinier) ---
+var assis_banc := false                            # Vrai quand le villageois est assis sur un banc libre.
+var _banc_vise: Decor = null                       # Le banc visé pour aller s'asseoir (ou occupé).
+var _case_banc := Vector2i.ZERO                    # Case précise du banc sur laquelle ce PNJ est assis.
+var _temps_assis := 0.0                            # Secondes restantes assis (pendant une flânerie).
+var _cooldown_banc := 0.0                          # Pause avant de chercher un autre banc.
+var _en_anim_sit := false                          # Vrai si la planche LPC « sit » est actuellement chargée.
+
+var _en_chat_voisin := false                       # Vrai pendant une courte discussion silencieuse entre deux voisins.
+var _partenaire_chat: Pnj = null                   # Le voisin avec qui il discute.
+var _temps_chat := 0.0                             # Secondes restantes de discussion entre voisins.
+var _temps_reponse_chat := -1.0                    # Délai avant la seconde bulle muette de réponse.
+var _cooldown_chat := 0.0                          # Pause avant une nouvelle discussion entre voisins.
+
+var _metier := ""                                  # Métier détecté à son poste : "forgeron", "jardinier" ou "".
+var _cible_travail := Vector2i.ZERO                # Case de l'enclume ou de la culture travaillée.
+var _en_geste_travail := false                     # Vrai pendant un coup de marteau ou geste de jardinage.
+var _temps_geste := 0.0                            # Avancée du geste en cours (en secondes).
+var _pause_travail := 1.2                          # Pause avant le prochain geste ou série.
+var _coups_restants := 0                           # Coups restants dans la série du forgeron.
+var _son_coup_joue := false                        # Vrai une fois le son du marteau déclenché sur ce geste.
+var _mode_jardin := "arroser"                      # Alterne "arroser" et "becher" pour le jardinier.
+var _en_anim_action := false                       # Vrai si la planche LPC « slash » est chargée pour le geste.
+var _effets_travail: Node2D = null                 # Petit nœud dessinant étincelles, gouttes d'eau ou mottes de terre.
+var _particules_travail: Array[Dictionary] = []    # Particules pixel art de l'artisanat en cours.
+var nb_coups_forge := 0                            # Compteur de coups frappés sur l'enclume (pour les tests).
+var nb_gestes_jardin := 0                          # Compteur de gestes de jardinage (pour les tests).
 
 
 func _ready() -> void:
@@ -82,22 +113,42 @@ func _ready() -> void:
 	marqueur_noeud = MarqueurQuete.new()           # Son marqueur de quête (caché s'il n'en a pas)...
 	marqueur_noeud.pnj = self
 	get_parent().add_child.call_deferred(marqueur_noeud)   # ... posé sur la carte, à côté de lui (après son arrivée).
+	_effets_travail = Node2D.new()                 # Calque léger pour étincelles de forge, eau d'arrosoir et terre bêchée.
+	_effets_travail.name = "EffetsTravail"
+	_effets_travail.z_index = 2
+	_effets_travail.draw.connect(_dessiner_effets_travail)
+	add_child(_effets_travail)
+	_detecter_metier()                             # Vérifie tout de suite s'il se tient devant une enclume ou un jardin.
 
 
 func _process(delta: float) -> void:
 	super(delta)                                   # Le déplacement commun (personnage.gd).
+	_maj_particules_travail(delta)                 # Fait vivre étincelles, gouttes d'arrosoir ou mottes de terre.
 	vivre_emotes(delta)                            # Ses émotes : chant, sommeil, surprise... (voir plus bas).
 	if _anim_porte > 0.0:                          # Il passe une porte (fondu) : il ne fait rien d'autre.
 		_animer_porte(delta)
+		return
+	_cooldown_banc = maxf(0.0, _cooldown_banc - delta)
+	_cooldown_chat = maxf(0.0, _cooldown_chat - delta)
+	if _vivre_assis_banc(delta):                   # Assis sur un banc : reste posé le temps prévu.
+		return
+	if _vivre_chat_voisin(delta):                  # En discussion silencieuse avec un voisin proche.
+		return
+	if _vivre_travail_manuel(delta):               # Forgeron qui frappe l'enclume ou jardinier qui arrose/bêche.
 		return
 	_regarder_autour(delta)                        # Pendant une pause, il regarde de temps en temps autour de lui.
 	if not horaire.is_empty():                     # Avec un horaire : il suit son emploi du temps...
 		_vivre_selon_horaire(delta)
 		return                                     # ... et ne se promène PAS au hasard.
 	if en_mouvement or en_discussion or not se_promene:
+		if not en_mouvement and not en_discussion and not se_promene and _metier == "":
+			_detecter_metier()                     # Au cas où l'enclume ou le jardin a été posé après le PNJ.
 		return
 	attente -= delta
 	if attente > 0.0:
+		return
+	_tenter_chat_voisin()                          # Avant de repartir, regarde si un voisin proche veut discuter.
+	if _en_chat_voisin:
 		return
 	if chemin.is_empty():                          # Plus de chemin : il choisit une ligne droite de 2 à 4 cases.
 		var dir: Vector2i = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT].pick_random()
@@ -138,8 +189,8 @@ func _monde_en_scene() -> bool:
 
 # Pendant une pause (assez longue), il tourne la tête de temps en temps : à gauche, à droite...
 func _regarder_autour(delta: float) -> void:
-	if en_mouvement or en_discussion or attente < 0.6 or not visible or not pas_imposes.is_empty():   # Il marche, il parle,
-		return                                         # une scène animée le dirige, ou la pause finit : non.
+	if en_mouvement or en_discussion or assis_banc or _en_chat_voisin or _en_geste_travail or _metier != "" or attente < 0.6 or not visible or not pas_imposes.is_empty():   # Il marche, il parle,
+		return                                         # il est assis/travaille/discute, une scène le dirige, ou la pause finit : non.
 	if _monde_en_scene():                              # Pendant une scène animée, personne ne tourne la tête tout seul.
 		return
 	if horaire.is_empty() and not se_promene:          # Un PNJ immobile sans horaire (marchand, garde) garde sa direction.
@@ -155,6 +206,9 @@ func _regarder_autour(delta: float) -> void:
 
 # Le héros lui parle : il s'arrête et se tourne vers lui.
 func parler(heros: Personnage) -> void:
+	_se_lever_banc()                               # S'il était assis sur un banc, il se redresse pour parler.
+	_terminer_chat_voisin()                        # S'il discutait avec un voisin, il s'interrompt aussitôt.
+	_arreter_travail_manuel()                      # S'il martelait ou jardinait, il pose l'outil.
 	if not _tourne_pour_parler:                    # (Une seule fois par discussion :)
 		regard_de_depart = regard                  # il retient où il regardait, pour s'y remettre après.
 		_tourne_pour_parler = true
@@ -303,6 +357,9 @@ func _se_tourner_vers(heros: Personnage) -> void:
 func _vivre_selon_horaire(delta: float) -> void:
 	var e := Horaire.etape_a(horaire, Horloge.heure)          # L'étape qui correspond à l'heure actuelle.
 	if e != etape or doit_s_abriter(e) != a_l_abri:           # L'heure de changer d'activité (ou la pluie commence / s'arrête) !
+		_se_lever_banc()
+		_terminer_chat_voisin()
+		_arreter_travail_manuel()
 		etape = e
 		_preparer_etape()
 	if dedans:                                                # Il est dans une maison :
@@ -335,6 +392,11 @@ func _vivre_selon_horaire(delta: float) -> void:
 
 # Lit l'étape en cours de l'horaire : où aller et quoi y faire.
 func _preparer_etape() -> void:
+	_se_lever_banc()
+	_terminer_chat_voisin()
+	_arreter_travail_manuel()
+	_metier = ""
+	_banc_vise = null
 	var e: Array = horaire[etape]                             # [heure, lieu, action]
 	_action = e[2]
 	_maison_visee = null
@@ -376,17 +438,40 @@ func _arrive() -> void:
 		"entrer", "dormir":                                   # Devant la porte : il entre.
 			if _maison_visee:
 				_entrer(_maison_visee)
-		"flaner":                                             # Sur la place : il choisit un autre coin tout près.
+		"flaner":                                             # Sur la place : il s'assoit sur le banc visé, bavarde, ou choisit un coin.
+			if _banc_vise != null and is_instance_valid(_banc_vise) and case == _case_banc + Vector2i.DOWN and _place_banc_libre(_case_banc):
+				_s_asseoir_banc(_banc_vise, _case_banc, randf_range(4.0, 8.0))
+				_banc_vise = null
+				return
+			_banc_vise = null
+			_tenter_chat_voisin()                             # Regarde si un autre flâneur est tout près pour discuter.
+			if _en_chat_voisin:
+				return
 			_but = _coin_de_flanerie()
 			attente = randf_range(2.5, 6.0)                   # Après une pause de quelques secondes (il regarde autour).
-		_:                                                    # "aller" : il reste là, tourné vers nous.
+		_:                                                    # "aller" : reste à son poste (banc, forge ou jardin s'il y en a un).
+			_detecter_metier()
+			if _metier != "":
+				_orienter_vers_case(_cible_travail)
+				attente = 0.2
+				return
+			var banc := _banc_derriere(case)                  # S'il est juste devant un banc libre (ex : Roland), il s'assoit.
+			if banc != null and _place_banc_libre(case + Vector2i.UP):
+				_s_asseoir_banc(banc, case + Vector2i.UP, -1.0)
+				return
 			regard = Vector2i.DOWN
 			apparence.arreter(regard)
 			attente = randf_range(2.0, 5.0)                   # (Pendant ce temps, il jette parfois un coup d'œil autour.)
 
 
-# Une case libre au hasard, à 2 cases au plus du lieu de flânerie (ou le lieu lui-même).
+# Une case libre au hasard, à 2 cases au plus du lieu de flânerie (ou un banc libre tout proche).
 func _coin_de_flanerie() -> Vector2i:
+	if _cooldown_banc <= 0.0 and randf() < 0.45:              # Cherche parfois un banc libre à portée de flânerie :
+		var choix := _chercher_banc_libre()
+		if not choix.is_empty():
+			_banc_vise = choix[0]
+			_case_banc = choix[1]
+			return _case_banc + Vector2i.DOWN
 	for i in 8:                                               # 8 essais au hasard.
 		var r := Horaire.RAYON_FLANERIE
 		var c := _lieu + Vector2i(randi_range(-r, r), randi_range(-r, r))
@@ -494,6 +579,426 @@ func _se_placer_selon_horaire() -> void:
 	case_visee = c
 	position = centre(c)
 	zone.occuper(c, self)
+	_detecter_metier()                                        # Détecte tout de suite enclume/jardin au chargement.
+	if _metier != "":
+		_orienter_vers_case(_cible_travail)
+	elif _action == "aller":
+		var banc := _banc_derriere(c)
+		if banc != null and _place_banc_libre(c + Vector2i.UP):
+			_s_asseoir_banc(banc, c + Vector2i.UP, -1.0)
+
+
+# ================================================================== BANCS, VOISINS, FORGERON ET JARDINIER
+
+# Vrai si ce personnage possède l'animation LPC demandée ("sit", "slash"...).
+func _a_animation(nom_anim: String) -> bool:
+	if look != null:
+		for infos in look.calques:
+			if "/body/bodies/" in str(infos["dossier"]):
+				return ResourceLoader.exists(str(infos["dossier"]) + "/" + nom_anim + ".png")
+		return false
+	if dossier_apparence == "":
+		return false
+	var dir := DirAccess.open(dossier_apparence)
+	if dir != null:
+		return dir.dir_exists(nom_anim)
+	var entrees := Array(ResourceLoader.list_directory(dossier_apparence))
+	return entrees.has(nom_anim) or entrees.has(nom_anim + "/")
+
+
+# Recharge la planche LPC demandée ("walk", "sit", "slash") puis affiche une direction et une colonne.
+func _charger_animation(nom_anim: String, dir: Vector2i, colonne := 0) -> void:
+	if apparence == null:
+		return
+	if look != null:
+		apparence.charger_heros(look, nom_anim)
+	elif dossier_apparence != "":
+		apparence.charger(dossier_apparence, nom_anim)
+	apparence.ligne = Apparence.LIGNE_SELON_DIRECTION.get(dir, 2)
+	apparence.en_marche = false
+	apparence._afficher(colonne)
+
+
+# Renvoie le Decor "banc" couvrant la case juste au-dessus de c, sinon null.
+func _banc_derriere(c: Vector2i) -> Decor:
+	if zone == null:
+		return null
+	var dessus := c + Vector2i.UP
+	for enfant in zone.get_children():
+		if enfant is Decor and (enfant as Decor).type == "banc" and (enfant as Decor).cases_couvertes().has(dessus):
+			return enfant as Decor
+	return null
+
+
+# Vrai si aucun autre PNJ n'est déjà assis sur cette place de banc (et pas devant une porte).
+func _place_banc_libre(case_assise: Vector2i) -> bool:
+	if zone == null:
+		return false
+	var devant := case_assise + Vector2i.DOWN
+	for enfant in zone.get_children():
+		if enfant is Maison and (enfant as Maison).case_porte() == devant:
+			return false
+		if enfant is Pnj and enfant != self and (enfant as Pnj).assis_banc and (enfant as Pnj)._case_banc == case_assise:
+			return false
+	return true
+
+
+# Cherche un banc libre à portée de flânerie (<= RAYON_FLANERIE + 1 de _lieu). Renvoie [Decor, case_assise] ou [].
+func _chercher_banc_libre() -> Array:
+	if zone == null:
+		return []
+	var candidates := []
+	for enfant in zone.get_children():
+		if not (enfant is Decor) or (enfant as Decor).type != "banc":
+			continue
+		for c_assise in (enfant as Decor).cases_couvertes():
+			var c_devant := c_assise + Vector2i.DOWN
+			var ecart := maxi(absi(c_devant.x - _lieu.x), absi(c_devant.y - _lieu.y))
+			if ecart > Horaire.RAYON_FLANERIE + 1:
+				continue
+			if zone.est_libre(c_devant, self) and not cache_par_une_maison(zone, c_devant) and _place_banc_libre(c_assise):
+				candidates.append([enfant, c_assise])
+	return candidates.pick_random() if not candidates.is_empty() else []
+
+
+# Installe le PNJ assis sur le banc (utilise la planche LPC "sit" colonne 2 si elle existe).
+func _s_asseoir_banc(banc: Decor, case_assise: Vector2i, duree: float) -> void:
+	assis_banc = true
+	_banc_vise = banc
+	_case_banc = case_assise
+	_temps_assis = duree
+	regard = Vector2i.DOWN
+	if _a_animation("sit"):
+		_en_anim_sit = true
+		_charger_animation("sit", Vector2i.DOWN, COLONNE_ASSIS_BANC)
+	else:
+		_en_anim_sit = false
+		apparence.arreter(Vector2i.DOWN)
+	apparence.position = Vector2(0.0, DECALAGE_ASSIS_Y)
+
+
+# Fait se lever le PNJ du banc (avant de repartir, parler ou changer d'étape).
+func _se_lever_banc() -> void:
+	if not assis_banc:
+		return
+	assis_banc = false
+	_banc_vise = null
+	_temps_assis = 0.0
+	if apparence != null:
+		apparence.position = Vector2.ZERO
+		if _en_anim_sit:
+			_en_anim_sit = false
+			_charger_animation("walk", regard, 0)
+		apparence.arreter(regard)
+
+
+# Fait s'écouler le temps assis sur le banc ; renvoie vrai tant que le PNJ reste assis.
+func _vivre_assis_banc(delta: float) -> bool:
+	if not assis_banc:
+		return false
+	if en_discussion:
+		_se_lever_banc()
+		return false
+	if not horaire.is_empty():                                # Surveille les changements d'étape et la pluie même assis.
+		var e := Horaire.etape_a(horaire, Horloge.heure)
+		if e != etape or doit_s_abriter(e) != a_l_abri:
+			_se_lever_banc()
+			return false
+	if _temps_assis > 0.0:                                    # Durée finie pour les flâneurs ; illimitée (-1) pour "aller" sur un banc.
+		_temps_assis -= delta
+		if _temps_assis <= 0.0:
+			_se_lever_banc()
+			_cooldown_banc = randf_range(8.0, 15.0)
+			_but = _coin_de_flanerie()
+			attente = 0.3
+			return false
+	return true
+
+
+# Cherche un voisin proche disponible pour une courte discussion silencieuse sans texte.
+func _tenter_chat_voisin() -> void:
+	if zone == null or not visible or dedans != null or en_mouvement or en_discussion or assis_banc or _en_chat_voisin:
+		return
+	if _metier != "" or _cooldown_chat > 0.0 or Emotes.monde_occupe(self):
+		return
+	if horaire.is_empty() and not se_promene:                 # Un garde immobile sans horaire reste tourné vers son poste.
+		return
+	if not horaire.is_empty() and _action != "flaner":        # Avec horaire : seuls les flâneurs s'arrêtent bavarder.
+		return
+	for enfant in zone.get_children():
+		if not (enfant is Pnj) or enfant == self:
+			continue
+		var autre := enfant as Pnj
+		if not autre.visible or autre.dedans != null or autre.en_mouvement or autre.en_discussion or autre.assis_banc or autre._en_chat_voisin:
+			continue
+		if autre._metier != "" or autre._cooldown_chat > 0.0:
+			continue
+		if autre.horaire.is_empty() and not autre.se_promene:
+			continue
+		if not autre.horaire.is_empty() and autre._action != "flaner":
+			continue
+		if Vector2(autre.case - case).length() <= PORTEE_CHAT_VOISIN:
+			_demarrer_chat_voisin(autre)
+			return
+
+
+# Lance une discussion silencieuse à deux : chacun se tourne vers l'autre avec de petites bulles muettes.
+func _demarrer_chat_voisin(autre: Pnj) -> void:
+	var duree := randf_range(3.5, 5.2)
+	_en_chat_voisin = true
+	_partenaire_chat = autre
+	_temps_chat = duree
+	_temps_reponse_chat = 1.6
+	autre._en_chat_voisin = true
+	autre._partenaire_chat = self
+	autre._temps_chat = duree
+	autre._temps_reponse_chat = -1.0
+	_se_tourner_vers(autre)
+	autre._se_tourner_vers(self)
+	if Emotes.place_libre(self):
+		Emotes.bulle_discussion(self, "...")                  # Petite bulle sans texte et sans son.
+
+
+# Fait avancer la discussion entre deux voisins ; renvoie vrai tant qu'elle dure.
+func _vivre_chat_voisin(delta: float) -> bool:
+	if not _en_chat_voisin:
+		return false
+	if en_discussion or not is_instance_valid(_partenaire_chat) or _partenaire_chat.en_discussion or _partenaire_chat.dedans != null:
+		_terminer_chat_voisin()
+		return false
+	if not horaire.is_empty():
+		var e := Horaire.etape_a(horaire, Horloge.heure)
+		if e != etape or doit_s_abriter(e) != a_l_abri:
+			_terminer_chat_voisin()
+			return false
+	if _temps_reponse_chat >= 0.0:
+		_temps_reponse_chat -= delta
+		if _temps_reponse_chat < 0.0 and Emotes.place_libre(_partenaire_chat):
+			Emotes.bulle_discussion(_partenaire_chat, ["...", "♪", "✦"].pick_random())
+	_temps_chat -= delta
+	if _temps_chat <= 0.0:
+		_terminer_chat_voisin()
+		return false
+	return true
+
+
+# Met fin proprement à la discussion entre voisins.
+func _terminer_chat_voisin() -> void:
+	if not _en_chat_voisin:
+		return
+	var partenaire := _partenaire_chat
+	_en_chat_voisin = false
+	_partenaire_chat = null
+	_temps_chat = 0.0
+	_temps_reponse_chat = -1.0
+	_cooldown_chat = randf_range(12.0, 20.0)
+	attente = randf_range(0.6, 1.4)
+	if is_instance_valid(partenaire) and partenaire._en_chat_voisin:
+		partenaire._terminer_chat_voisin()
+
+
+# Détecte si le PNJ travaille juste à côté d'une enclume (forgeron) ou de cultures (jardinier).
+func _detecter_metier() -> void:
+	_metier = ""
+	if zone == null or not visible or dedans != null:
+		return
+	if not horaire.is_empty() and _action != "aller":         # Seuls les postes fixes ("aller") ou PNJ dédiés travaillent.
+		return
+	if horaire.is_empty() and se_promene:                     # Un promeneur libre ne reste pas cloué à un outil.
+		return
+	var dist_enclume := 99.0
+	var case_enclume := Vector2i.ZERO
+	var dist_jardin := 99.0
+	var case_jardin := Vector2i.ZERO
+	for enfant in zone.get_children():
+		if not (enfant is Decor):
+			continue
+		var d := enfant as Decor
+		if d.type in ["enclume", "enclume_forge"]:
+			for cc in d.cases_couvertes():
+				var dist := Vector2(cc - case).length()
+				if dist <= 2.25 and dist < dist_enclume:
+					dist_enclume = dist
+					case_enclume = cc
+		elif d.type in ["culture", "semis", "citrouille", "chou", "mais", "ble"]:
+			for cc in d.cases_couvertes():
+				var dist := Vector2(cc - case).length()
+				if dist <= 2.25 and dist < dist_jardin:
+					dist_jardin = dist
+					case_jardin = cc
+	if dist_enclume < 99.0:
+		_metier = "forgeron"
+		_cible_travail = case_enclume
+	elif dist_jardin < 99.0:
+		_metier = "jardinier"
+		_cible_travail = case_jardin
+
+
+# Oriente le PNJ vers une case précise de la carte.
+func _orienter_vers_case(cible: Vector2i) -> void:
+	var vers := cible - case
+	if vers == Vector2i.ZERO:
+		return
+	var dir := Vector2i(signi(vers.x), 0) if absi(vers.x) >= absi(vers.y) else Vector2i(0, signi(vers.y))
+	if dir != Vector2i.ZERO:
+		regard = dir
+		apparence.arreter(regard)
+
+
+# Fait vivre le travail du forgeron (enclume + son synchrone) ou du jardinier (arroser/bêcher).
+func _vivre_travail_manuel(delta: float) -> bool:
+	if _metier == "" or not visible or dedans != null or en_mouvement or en_discussion:
+		return false
+	if not horaire.is_empty():
+		var e := Horaire.etape_a(horaire, Horloge.heure)
+		if e != etape or doit_s_abriter(e) != a_l_abri:
+			_arreter_travail_manuel()
+			return false
+	if _metier == "forgeron" and not Sons.est_heure_travail_forge(Horloge.heure):
+		_arreter_travail_manuel()
+		return false
+	if not _en_geste_travail:
+		_pause_travail -= delta
+		if _pause_travail <= 0.0:
+			_demarrer_geste_travail()
+		return true
+	_temps_geste += delta
+	if _metier == "forgeron":
+		_animer_geste_forgeron()
+	else:
+		_animer_geste_jardinier()
+	return true
+
+
+# Démarre un coup de marteau sur l'enclume ou une action de jardinage (arroser / bêcher).
+func _demarrer_geste_travail() -> void:
+	_orienter_vers_case(_cible_travail)
+	_en_geste_travail = true
+	_temps_geste = 0.0
+	_son_coup_joue = false
+	if _metier == "forgeron":
+		if _coups_restants <= 0:
+			_coups_restants = randi_range(3, 5)
+		if not _en_anim_action and _a_animation("slash"):
+			_en_anim_action = true
+			_charger_animation("slash", regard, 0)
+	else:
+		_mode_jardin = "becher" if _mode_jardin == "arroser" else "arroser"
+		if not _en_anim_action and _a_animation("slash"):
+			_en_anim_action = true
+			_charger_animation("slash", regard, 0)
+		nb_gestes_jardin += 1
+
+
+# Anime un coup de marteau sur l'enclume : le son retentit pile au moment de l'impact.
+func _animer_geste_forgeron() -> void:
+	const DUREE_COUP := 0.46
+	const MOMENT_IMPACT := 0.23
+	var k := clampf(_temps_geste / DUREE_COUP, 0.0, 1.0)
+	if _en_anim_action:
+		var col := mini(5, int(k * 6.0))
+		apparence.ligne = Apparence.LIGNE_SELON_DIRECTION.get(regard, 2)
+		apparence._afficher(col)
+	else:
+		var elan := sin(k * PI) * 2.5
+		apparence.position = Vector2(regard) * elan
+	if not _son_coup_joue and _temps_geste >= MOMENT_IMPACT:
+		_son_coup_joue = true
+		nb_coups_forge += 1
+		Sons.jouer_marteau_forge(global_position)
+		_emettre_particules_travail("etincelles")
+	if _temps_geste >= DUREE_COUP:
+		_en_geste_travail = false
+		apparence.position = Vector2.ZERO
+		_coups_restants -= 1
+		if _coups_restants > 0:
+			_pause_travail = randf_range(0.16, 0.28)
+			if _en_anim_action:
+				apparence._afficher(0)
+		else:
+			_pause_travail = randf_range(2.6, 4.4)
+			_restaurer_pose_travail()
+
+
+# Anime le jardinier : arrose avec de petites gouttes bleues ou bêche avec de la terre.
+func _animer_geste_jardinier() -> void:
+	const DUREE_GESTE := 0.72
+	const MOMENT_EFFET := 0.32
+	var k := clampf(_temps_geste / DUREE_GESTE, 0.0, 1.0)
+	if _en_anim_action:
+		var col := mini(5, int(k * 5.0))
+		apparence.ligne = Apparence.LIGNE_SELON_DIRECTION.get(regard, 2)
+		apparence._afficher(col)
+	else:
+		apparence.position = Vector2(regard) * (sin(k * PI) * 2.0) + Vector2(0.0, sin(k * PI) * 1.5)
+	if not _son_coup_joue and _temps_geste >= MOMENT_EFFET:
+		_son_coup_joue = true
+		_emettre_particules_travail(_mode_jardin)
+	if _temps_geste >= DUREE_GESTE:
+		_en_geste_travail = false
+		apparence.position = Vector2.ZERO
+		_pause_travail = randf_range(2.0, 3.6)
+		_restaurer_pose_travail()
+
+
+# Interrompt tout geste de travail (quand le héros parle au PNJ ou à un changement d'étape).
+func _arreter_travail_manuel() -> void:
+	_en_geste_travail = false
+	_coups_restants = 0
+	_temps_geste = 0.0
+	if apparence != null:
+		apparence.position = Vector2.ZERO
+	_restaurer_pose_travail()
+
+
+# Remet la planche "walk" si "slash" était chargée pour un geste d'artisanat.
+func _restaurer_pose_travail() -> void:
+	if _en_anim_action:
+		_en_anim_action = false
+		_charger_animation("walk", regard, 0)
+
+
+# Crée des particules pixel art (étincelles de forge, gouttes d'eau ou terre bêchée).
+func _emettre_particules_travail(genre: String) -> void:
+	var dir := Vector2(regard)
+	var depart := dir * 20.0 + Vector2(0.0, -4.0)
+	var nb := 6 if genre == "arroser" else 5
+	for i in nb:
+		var vel := Vector2(randf_range(-18.0, 18.0), randf_range(-34.0, -14.0))
+		var col := Color(1.0, 0.78, 0.25)
+		if genre == "arroser":
+			vel = dir * randf_range(10.0, 22.0) + Vector2(randf_range(-8.0, 8.0), randf_range(-14.0, -4.0))
+			col = Color(0.45, 0.78, 1.0)
+		elif genre == "becher":
+			col = Color(0.54, 0.36, 0.20)
+		elif i % 2 == 1:
+			col = Color(1.0, 0.42, 0.14)
+		_particules_travail.append({"pos": depart + Vector2(randf_range(-3.0, 3.0), randf_range(-2.0, 2.0)), "vel": vel, "age": 0.0, "duree": 0.34, "couleur": col})
+
+
+# Fait avancer et disparaître les particules d'artisanat.
+func _maj_particules_travail(delta: float) -> void:
+	if _particules_travail.is_empty():
+		return
+	var actives: Array[Dictionary] = []
+	for p: Dictionary in _particules_travail:
+		var age: float = float(p["age"]) + delta
+		if age < float(p["duree"]):
+			p["age"] = age
+			p["pos"] = (p["pos"] as Vector2) + (p["vel"] as Vector2) * delta
+			p["vel"] = (p["vel"] as Vector2) + Vector2(0.0, 85.0 * delta)
+			actives.append(p)
+	_particules_travail = actives
+	if _effets_travail != null:
+		_effets_travail.queue_redraw()
+
+
+# Dessine les particules pixel art (étincelles, eau, terre) autour de l'outil.
+func _dessiner_effets_travail() -> void:
+	for p: Dictionary in _particules_travail:
+		var alpha := clampf(1.0 - float(p["age"]) / float(p["duree"]), 0.0, 1.0)
+		var col := Color(p["couleur"] as Color, alpha)
+		_effets_travail.draw_rect(Rect2((p["pos"] as Vector2).floor(), Vector2(2, 2)), col)
 
 
 # Le texte quand le héros frappe à une porte fermée : il dépend de qui est à l'intérieur.

@@ -61,6 +61,20 @@ func _ready() -> void:
 	_construire_ecran()
 	_afficher_onglet()
 	_maj_apercu()
+	if is_instance_valid(Sons) and Sons.is_inside_tree():   # Lance la musique calme dès l'ouverture (même pendant une cinématique où Sons.auto est coupé).
+		Sons.jouer_musique(Sons.musique_de("createur", "jour"), 0.8)
+
+
+# À la fermeture du créateur : on coupe ou on rend la musique en fondu.
+func _exit_tree() -> void:
+	if is_in_group("createur_personnage"):              # Retire du groupe pour que Sons ne voie plus le créateur.
+		remove_from_group("createur_personnage")
+	if not is_instance_valid(Sons) or not Sons.is_inside_tree():   # (Le jeu est en train de se fermer : rien à faire.)
+		return
+	if not Sons.auto:                                   # En cinématique (Sons.auto coupé) :
+		Sons.jouer_musique("", 0.8)                     # ... la musique du créateur s'éteint en fondu.
+	else:                                               # En jeu normal :
+		Sons.actualiser()                               # ... on revient en fondu à la musique du lieu.
 
 
 # ------------------------------------------------------------------ CONSTRUCTION DE L'ÉCRAN
@@ -451,7 +465,9 @@ func est_ctrl_z(event: InputEvent) -> bool:
 func _est_validation(event: InputEvent) -> bool:
 	if event.is_action_pressed("interagir") and not event is InputEventMouseButton:
 		return true
-	return event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER]
+	if event is InputEventKey and event.pressed and not event.echo:
+		return event.keycode in [KEY_ENTER, KEY_KP_ENTER] or event.physical_keycode in [KEY_ENTER, KEY_KP_ENTER]   # Accepte Entrée et Entrée pavé numérique.
+	return false
 
 
 func _unhandled_input(event: InputEvent) -> void:

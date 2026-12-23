@@ -115,7 +115,7 @@ func test_etape_gros_plan() -> void:
 		if enfant is Control and enfant != c.bande_haut and enfant != c.bande_bas:
 			a_eu_bandeau[0] = true
 			for sous in enfant.get_children():
-				if sous is Node2D and sous.scale == Vector2(6.0, 6.0):
+				if sous is Node2D and sous.scale == Vector2(9.0, 9.0):
 					echelle_ok[0] = true
 					if sous.get_child_count() > 0:
 						var sp := sous.get_child(0) as Sprite2D

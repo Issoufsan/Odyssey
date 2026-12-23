@@ -1,0 +1,11 @@
+BUT : 6 nouveaux paysages pour le menu du TOUT PREMIER lancement, tirés au hasard (deux joueurs peuvent avoir une image différente). Décision de l'utilisateur (23/12) : garder la C (crypte endormie) et la B (maison d'Aldren) ; la A est retirée car le héros n'est pas encore créé : JAMAIS le héros, ni Sept, ni aucun personnage principal.
+Réutilise outils/maquettes_menu/maquette_premier.gd et le style des images B et C (captures/maquettes_menu_premier/premier_b.png, premier_c.png : REGARDE-les). Style Red Dead Redemption 2 : composé comme un tableau, premier plan sombre, sujet éclairé, un seul mouvement fort. Chaque image a une ambiance, une heure et une couleur DIFFÉRENTES :
+ D. Le pont de Valcreux à l'aube, brume sur la rivière, moineaux qui s'envolent.
+ E. Les champs de blé au soleil couchant, le vent qui passe en vagues, un épouvantail.
+ F. Un lac la nuit, la pleine lune qui se reflète, lucioles et nénuphars.
+ G. La place du marché sous l'orage : pluie, éclairs, lanternes qui se balancent, personne.
+ H. Un camp abandonné en forêt : braises, tente, une épée plantée, des yeux qui brillent dans le noir.
+ I. Un loup seul sur un rocher, devant la lune.
+FICHIERS : outils/maquettes_menu/ (nouvelles scènes, sans casser les autres), outils/choix_menu_premier_2312.py (page « menu_paysages » en plus, à plusieurs choix possibles), son inscription dans outils/fabriquer_choix.py. Images dans captures/maquettes_menu_paysages/.
+INTERDIT : jeu/, python, git, texte inventé. Un sujet impossible avec les images du projet : remplace-le et dis-le. Chaque ligne commentée en français.
+FINI QUAND : 3 passages au moins, photos REGARDÉES : rien qui flotte, pas de bord droit ou gris, rien l'un sur l'autre, horizon naturel, menu lisible. Résumé en 6 lignes.

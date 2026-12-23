@@ -527,7 +527,7 @@ func _etape_fondu(sens: String, duree := 1.0) -> void:
 
 # ["flash", couleur, durée] : l'écran se remplit d'un coup de couleur, puis elle s'efface.
 func _etape_flash(couleur := Color.WHITE, duree := 0.4) -> void:
-	eclair.color = Color(couleur.r, couleur.g, couleur.b, 1.0)   # D'un coup, l'écran se remplit de la couleur...
+	eclair.color = couleur                                  # Garde la transparence voulue par la couleur.
 	var animation := create_tween()
 	animation.tween_property(eclair, "color:a", 0.0, duree).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)   # ... puis elle s'efface.
 	await animation.finished
@@ -670,7 +670,7 @@ func _etape_animer(qui: Variant, fonction: Callable, duree := 0.0) -> void:
 		await get_tree().create_timer(duree).timeout
 
 
-# ["gros_plan", qui, duree, options] : bandeau manga avec le visage du personnage agrandi x6 en pixels nets.
+# ["gros_plan", qui, duree, options] : bandeau manga avec le visage (x6) ou les yeux (x9) en pixels nets.
 func _etape_gros_plan(qui: Variant, duree := 1.5, options := {}) -> void:
 	var p := _qui(qui)                                      # Le personnage à montrer en gros plan.
 	if p == null or p.apparence == null:                    # Introuvable ou sans apparence : on passe.
@@ -680,22 +680,24 @@ func _etape_gros_plan(qui: Variant, duree := 1.5, options := {}) -> void:
 	var taille_vue := get_viewport().get_visible_rect().size if get_viewport() else Vector2(640, 360)
 	var largeur := taille_vue.x if taille_vue.x > 0.0 else 640.0
 	var hauteur := 72.0 if yeux_seulement else 128.0        # Bandeau plus serré pour les yeux seuls.
+	var haut_y := (taille_vue.y - hauteur) * 0.5            # Centre le bandeau verticalement dans la fenêtre.
 	var bandeau := Control.new()                            # Le bandeau découpé qui traverse l'écran.
 	bandeau.clip_contents = true
-	bandeau.anchor_top = 0.5
-	bandeau.anchor_bottom = 0.5
-	bandeau.offset_top = -hauteur / 2.0
-	bandeau.offset_bottom = hauteur / 2.0
+	bandeau.anchor_top = 0.0                                # Ancres fixes : la position en Y reste centrée.
+	bandeau.anchor_bottom = 0.0
+	bandeau.offset_top = haut_y
+	bandeau.offset_bottom = haut_y + hauteur
 	bandeau.size = Vector2(largeur, hauteur)
-	bandeau.position = Vector2(-largeur, (taille_vue.y - hauteur) / 2.0)
+	bandeau.position = Vector2(-largeur, haut_y)
 	bandeau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	couche_bandes.add_child(bandeau)
 	_remplir_fond_manga(bandeau, largeur, hauteur)          # Fond sombre dégradé + fines lignes de vitesse.
-	var portrait := Node2D.new()                            # Conteneur des calques LPC agrandis x6.
-	portrait.scale = Vector2(6.0, 6.0)                      # Zoom x6 en pixels nets.
+	var echelle := 9.0 if yeux_seulement else 6.0           # Yeux agrandis davantage (x9), visage entier en x6.
+	var portrait := Node2D.new()                            # Conteneur des calques LPC agrandis en pixels nets.
+	portrait.scale = Vector2(echelle, echelle)              # Zoom net sans flou.
 	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var decalage_y := 8.0 if yeux_seulement else 10.0       # Centre sur les yeux ou sur le visage entier.
-	portrait.position = Vector2(largeur / 2.0, hauteur / 2.0 + decalage_y * 6.0)
+	var decalage_y := 4.5 if yeux_seulement else 6.0        # Place les yeux au milieu du bandeau (ou tout le visage).
+	portrait.position = Vector2(largeur / 2.0, hauteur / 2.0 + decalage_y * echelle)
 	bandeau.add_child(portrait)
 	for calque in p.apparence.calques:                      # Copie tous les vrais calques LPC visibles.
 		if not is_instance_valid(calque) or not calque.visible or calque.texture == null:

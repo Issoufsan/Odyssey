@@ -22,7 +22,12 @@ const DUREE_FONDU_COMBAT := 0.6                # Secondes de fondu en entrant ou
 const VITESSE_AMBIANCE := 0.5                  # Les ambiances montent ou baissent de 50 % par seconde (pas d'à-coup).
 const NB_LECTEURS_EFFETS := 12                 # Combien d'effets peuvent sonner en même temps.
 const PORTEE_RIVIERE := 7                      # On entend la rivière à moins de 7 cases de l'eau.
+const PORTEE_LIEU := 8 * 32.0                  # Portée des sons localisés (forge, brasero, fontaine, vent) : 8 cases.
+const PORTEE_MARCHE := 5 * 32.0                # Portée plus courte du marché (5 cases) pour rester sur la place.
 const PORTEE_ANIMAUX := 5 * 32                 # On entend un animal à moins de 5 cases (en pixels).
+const HEURES_TRAVAIL_FORGE := Vector2(6.5, 19.0)   # Heures de travail de la forge (6 h 30 à 19 h 00).
+const HEURES_MARCHE := Vector2(7.0, 19.5)      # Heures du marché de jour (7 h 00 à 19 h 30).
+const VENT_METEO := {"clair": 0.30, "nuageux": 0.60, "brouillard": 0.55, "pluie": 0.85, "orage": 1.0}   # Force du vent dans les feuilles selon le temps.
 
 # ------------------------------------------------------------------ LA TABLE DES MUSIQUES (facile à changer)
 # Lieu → musique du jour / musique de la nuit (chemins à partir de assets/sons/musiques/).
@@ -52,7 +57,11 @@ const AMBIANCES := {
 	"grillons": ["ambiances/leohpaz_forgotten_plains/11_Crickets_2_loop.ogg", -9.0], # La nuit, dehors.
 	"riviere": ["ambiances/ruisseau_kurt/stream1.ogg", -8.0],                       # Près de l'eau.
 	"feu": ["ambiances/feu/fire.ogg", -12.0],                                       # Cheminée (auberge, maison d'Aldren).
-	"pluie": ["ambiances/pluie_ylmir/1.ogg", -6.0],                                 # Météo (pour meteo.gd).
+	"feu_forge": ["ambiances/feu/fire.ogg", -14.0],                                 # Feu du foyer de la forge (heures de travail).
+	"feu_brasero": ["ambiances/feu/fire.ogg", -15.0],                               # Brasero extérieur (jour et nuit).
+	"fontaine": ["ambiances/leohpaz_forgotten_plains/09_Water_1_loop.ogg", -12.0],  # Clapotis de la fontaine.
+	"vent_feuilles": ["ambiances/vent_ignasd/Wind.ogg", -16.0],                     # Vent léger dans les feuilles (plus fort par mauvais temps).
+	"pluie": ["ambiances/pluie_ylmir/1.ogg", -11.0],                                # Météo (-5 dB pour laisser entendre musique et ruisseau).
 	"orage": ["ambiances/nature_antoinemax/AmbientNatureStormRainThunder02.ogg", -5.0],   # Météo.
 	"vent": ["ambiances/leohpaz_forgotten_plains/14_Wind_loop.ogg", -8.0],          # Météo.
 }
@@ -71,7 +80,11 @@ const EFFETS := {
 	"pas_terre": [-12.0, [P + "Dirt Walk 1.ogg", P + "Dirt Walk 2.ogg", P + "Dirt Walk 3.ogg", P + "Dirt Walk 4.ogg", P + "Dirt Walk 5.ogg"]],
 	"pas_pierre": [-12.0, [P + "Stone Walk 1.ogg", P + "Stone Walk 2.ogg", P + "Stone Walk 3.ogg", P + "Stone Walk 4.ogg", P + "Stone Walk 5.ogg"]],
 	"pas_bois": [-11.0, [P + "Wood Walk 1.ogg", P + "Wood Walk 2.ogg", P + "Wood Walk 3.ogg", P + "Wood Walk 4.ogg", P + "Wood Walk 5.ogg"]],
+	"pas_flaque": [-11.0, [P + "Water Walk 1.ogg", P + "Water Walk 2.ogg", P + "Water Walk 3.ogg", P + "Water Walk 4.ogg", P + "Water Walk 5.ogg"]],
 	"pas_interieur": [-12.0, ["effets/kenney_rpg/footstep00.ogg", "effets/kenney_rpg/footstep01.ogg", "effets/kenney_rpg/footstep02.ogg", "effets/kenney_rpg/footstep03.ogg", "effets/kenney_rpg/footstep04.ogg"]],
+	# Sons localisés (forge, marché).
+	"marteau_forge": [-9.0, ["ambiances/forge/blacksmithhammer.wav", "ambiances/forge/blacksmith_1.wav", "ambiances/forge/blacksmith_2.wav", "ambiances/forge/blacksmith_3.wav"]],
+	"murmure_marche": [-33.0, ["voix/csaf_blip00/peddler_blip_01.ogg", "voix/csaf_blip00/youth_blip_01.ogg", "voix/csaf_blip00/innkeeper_blip_01.ogg", "voix/csaf_blip00/classmate_blip_01.ogg"]],
 	# Portes, coffres, sac, livres, ramasser.
 	"porte_ouvrir": [-6.0, ["effets/tommusic_objets/Door Open 1.ogg", "effets/tommusic_objets/Door Open 2.ogg"]],
 	"porte_fermer": [-6.0, ["effets/tommusic_objets/Door Close 1.ogg", "effets/tommusic_objets/Door Close 2.ogg"]],
@@ -176,6 +189,12 @@ var derniere_voix := []                        # La dernière voix utilisée : [
 var _minuterie := 0.0                          # Le temps avant la prochaine vérification du lieu et de l'heure.
 var _cris_animaux := {}                        # Animal (son identifiant) → moment (ms) où il pourra crier à nouveau.
 var _sons_charges := {}                        # Chemin → son déjà chargé (chargé une seule fois).
+var niveau_marche := 0.0                       # Proximité du marché le jour (0 à 1), utilisée pour le murmure discret.
+var _avant_murmure := 0.4                      # Secondes restantes avant le prochain murmure discret du marché.
+var _niveau_forge := 0.0                       # Proximité de la forge active (0 à 1), pour les séries de marteau sans forgeron visible.
+var _coups_forge_restants := 0                 # Coups restants dans la série de marteau en cours.
+var _avant_coup_forge := 1.2                   # Secondes avant le prochain coup (ou prochaine série) à la forge.
+var _dernier_coup_pnj_ms := 0                  # Heure (ms) du dernier coup frappé directement par un PNJ forgeron.
 
 
 # Appelée au lancement : on crée les bus, les lecteurs, et on applique les volumes des réglages.
@@ -208,6 +227,17 @@ func _ready() -> void:
 	Reglages.volume_change.connect(appliquer_volumes)        # ... et à chaque changement.
 
 
+# À la fermeture du jeu : vide l'ambiance météo mémorisée pour éviter l'appel différé orphelin sur un nœud libéré.
+func _exit_tree() -> void:
+	Meteo._ambiance_lancee = ""                              # Empêche Meteo._exit_tree() de planifier un appel différé sur Sons déjà libéré.
+	for l: AudioStreamPlayer in lecteurs_musique:            # Coupe proprement les lecteurs de musique.
+		if is_instance_valid(l):
+			l.stop()
+	for l: Variant in lecteurs_ambiance.values():            # Coupe proprement les lecteurs d'ambiance.
+		if is_instance_valid(l):
+			(l as AudioStreamPlayer).stop()
+
+
 # Met le volume de chaque bus d'après les réglages (0 = muet, 1 = plein volume).
 func appliquer_volumes() -> void:
 	for nom_bus in Reglages.BUS_SON:                         # Chaque bus...
@@ -232,6 +262,7 @@ func charger(chemin: String) -> AudioStream:
 func _process(delta: float) -> void:
 	maj_fondu(minf(delta, 0.05))                             # Le fondu enchaîné avance (plafonné pour survivre aux pics de chargement).
 	maj_ambiances(delta)                                     # Les ambiances suivent leur cible en douceur.
+	_maj_sons_ponctuels_lieu(delta)                          # Murmure discret du marché et séries de marteau de la forge.
 	_minuterie -= delta                                      # Le temps passe...
 	if _minuterie <= 0.0 and auto:                           # ... 4 fois par seconde :
 		_minuterie = 0.25                                    # (prochaine fois dans 0,25 s)
@@ -413,17 +444,126 @@ static func _nom_lisible(dossier: String, fichier: String) -> String:
 func _calculer_ambiances(z: Zone, lieu: String) -> void:
 	for nom in AMBIANCES:                                    # Tout à zéro d'abord...
 		cibles_ambiance[nom] = 0.0
+	niveau_marche = 0.0                                      # Par défaut : aucun murmure de marché.
+	_niveau_forge = 0.0                                      # Par défaut : aucune forge active à portée.
 	if z == null or lieu in ["menu", "combat", "boss"]:      # Menu ou combat : pas d'ambiance de carte.
 		return
+	var h := Horloge.heure                                   # L'heure actuelle du jeu.
+	var pos_heros := _pos_ecoute(z)                          # Position d'écoute (le héros sur cette carte, sinon Vector2.INF).
 	if z.exterieur:                                          # DEHORS :
-		var h := Horloge.heure                               # l'heure...
 		if h >= 5.5 and h < 20.0:                            # le jour : les oiseaux (plus doux à l'aube et au soir)...
 			cibles_ambiance["oiseaux"] = 0.8 if h >= 7.0 and h < 19.0 else 0.45
 		if h >= 19.5 or h < 6.0:                             # le soir et la nuit : les grillons.
 			cibles_ambiance["grillons"] = 0.85
 		cibles_ambiance["riviere"] = volume_riviere(z)       # La rivière, si l'eau est proche.
+		cibles_ambiance["vent_feuilles"] = _volume_vent_feuilles(z, pos_heros)   # Vent léger dans les feuilles (plus fort par mauvais temps).
 	elif cle_zone(z) in LIEUX_AVEC_FEU:                      # DEDANS, avec une cheminée :
 		cibles_ambiance["feu"] = 0.7                         # le feu crépite.
+	# Sons localisés (forge, brasero, fontaine, marché) selon la proximité du héros :
+	if pos_heros != Vector2.INF:                             # Si le héros est bien dans cette carte :
+		if est_heure_travail_forge(h):                       # Forge : seulement aux heures de travail.
+			var prox_forge := _proximite_noeud(z, pos_heros, func(n: Node) -> bool: return n is Decor and n.type == "forge")
+			cibles_ambiance["feu_forge"] = prox_forge        # Feu de forge plus fort quand on approche, nul au loin.
+			_niveau_forge = prox_forge                       # Sert aux séries de coups de marteau (si aucun PNJ ne tape déjà).
+		cibles_ambiance["feu_brasero"] = _proximite_noeud(z, pos_heros, func(n: Node) -> bool: return n is Decor and n.type == "brasero")
+		cibles_ambiance["fontaine"] = _proximite_noeud(z, pos_heros, _est_fontaine)
+		if z.exterieur and h >= HEURES_MARCHE.x and h < HEURES_MARCHE.y:   # Murmure discret du marché seulement le jour :
+			niveau_marche = _proximite_noeud(z, pos_heros, _est_etal_marche, PORTEE_MARCHE)
+
+
+# Vrai pendant les heures de travail de la forge.
+static func est_heure_travail_forge(h: float) -> bool:
+	return h >= HEURES_TRAVAIL_FORGE.x and h < HEURES_TRAVAIL_FORGE.y   # De 6 h 30 à 19 h 00.
+
+
+# Position d'écoute du héros s'il se trouve sur la carte z, sinon Vector2.INF.
+func _pos_ecoute(z: Zone) -> Vector2:
+	var heros := get_tree().get_first_node_in_group("heros") as Node2D
+	if heros != null and is_instance_valid(heros) and heros.get_parent() == z:
+		return heros.position
+	return Vector2.INF
+
+
+# Proximité normalisée (1 tout près, 0 à portee ou plus) vers le nœud le plus proche validant le filtre.
+static func _proximite_noeud(z: Zone, pos_heros: Vector2, filtre: Callable, portee := PORTEE_LIEU) -> float:
+	if z == null or pos_heros == Vector2.INF:
+		return 0.0
+	var dist_min := portee + 1.0                             # Distance minimale trouvée en pixels.
+	for enfant in z.get_children():
+		if enfant is Node2D and is_instance_valid(enfant) and not enfant.is_queued_for_deletion() and filtre.call(enfant):
+			dist_min = minf(dist_min, (enfant as Node2D).position.distance_to(pos_heros))
+	return clampf(1.0 - dist_min / portee, 0.0, 1.0)         # Linéaire de 1 (collé) à 0 (hors portée).
+
+
+# Vrai si ce nœud est une fontaine (Decor ou ElementMarche WaterFountain).
+static func _est_fontaine(n: Node) -> bool:
+	if n is Decor and n.type in ["fontaine", "vasque"]:
+		return true
+	var dessin: Variant = n.get("dessin")
+	if dessin is Sprite2D and (dessin as Sprite2D).texture != null:
+		return "WaterFountain" in (dessin as Sprite2D).texture.resource_path
+	return false
+
+
+# Vrai si ce nœud est un étal de marché (Decor ou ElementMarche bazar_marche).
+static func _est_etal_marche(n: Node) -> bool:
+	if n is Decor and n.type in ["etal", "etal_marchand"]:
+		return true
+	var dessin: Variant = n.get("dessin")
+	if dessin is Sprite2D and (dessin as Sprite2D).texture != null:
+		return "bazaar_table" in (dessin as Sprite2D).texture.resource_path
+	return false
+
+
+# Vent léger dans les feuilles près des arbres/buissons (plus fort par mauvais temps).
+func _volume_vent_feuilles(z: Zone, pos_heros: Vector2) -> float:
+	if z == null or not z.exterieur or pos_heros == Vector2.INF:
+		return 0.0
+	var prox := _proximite_noeud(z, pos_heros, func(n: Node) -> bool:
+		return n is Decor and (n.type in Decor.ARBRES_VENT or n.type.begins_with("buisson"))
+	)
+	if prox <= 0.0:
+		return 0.0
+	var temps := Meteo.temps_actuel(z.meteo) if z.meteo != "" else "clair"   # Temps actuel de la carte.
+	return prox * float(VENT_METEO.get(temps, 0.30))         # Plus fort par temps nuageux, pluie ou orage.
+
+
+# Fait entendre le murmure discret du marché (de jour) et les séries de marteau de forge (si aucun PNJ ne tape déjà).
+func _maj_sons_ponctuels_lieu(delta: float) -> void:
+	if not situation.is_empty() and situation[0] in ["menu", "combat", "boss"]:
+		return
+	var z := zone_actuelle()
+	if z == null:
+		return
+	if niveau_marche > 0.05 and not Emotes.monde_occupe(z):   # Murmure discret du marché (coupé pendant les dialogues) :
+		_avant_murmure -= delta
+		if _avant_murmure <= 0.0:
+			_avant_murmure = randf_range(0.65, 1.60)         # Petits murmures irréguliers et discrets.
+			jouer_effet("murmure_marche", niveau_marche * randf_range(0.45, 0.80), randf_range(0.55, 0.78))
+	if _niveau_forge > 0.05 and est_heure_travail_forge(Horloge.heure):   # Séries de marteau si aucun PNJ ne frappe déjà :
+		if Time.get_ticks_msec() - _dernier_coup_pnj_ms > 2000:
+			_avant_coup_forge -= delta
+			if _avant_coup_forge <= 0.0:
+				if _coups_forge_restants <= 0:               # Nouvelle série de 3 à 5 coups :
+					_coups_forge_restants = randi_range(3, 5)
+				jouer_effet("marteau_forge", _niveau_forge)
+				_coups_forge_restants -= 1
+				if _coups_forge_restants > 0:
+					_avant_coup_forge = randf_range(0.42, 0.62)   # Coup suivant dans la série.
+				else:
+					_avant_coup_forge = randf_range(2.6, 4.8)     # Pause entre deux séries.
+
+
+# Joué par le PNJ forgeron au moment exact où son marteau touche l'enclume (atténué par la distance).
+func jouer_marteau_forge(pos_monde: Vector2) -> void:
+	_dernier_coup_pnj_ms = Time.get_ticks_msec()             # Évite que l'ambiance forge ne double le son.
+	var vol := 1.0                                           # Plein volume par défaut (ex : en test sans héros).
+	var heros := get_tree().get_first_node_in_group("heros") as Node2D
+	if heros != null and is_instance_valid(heros):
+		var dist := heros.global_position.distance_to(pos_monde)
+		vol = clampf(1.0 - dist / PORTEE_LIEU, 0.0, 1.0)     # Plus fort quand on approche, silencieux au loin.
+	if vol > 0.0:
+		jouer_effet("marteau_forge", vol)
 
 
 # Le volume de la rivière (0 à 1) selon la distance entre le héros et l'eau la plus proche (calque « Eau »).
@@ -552,10 +692,13 @@ func jouer_pas(z: Zone, c: Vector2i, course := false) -> void:
 	jouer_effet("pas_" + sol_a(z, c), 1.0 if course else 0.75, 1.08 if course else 1.0)
 
 
-# Le sol d'une case : "herbe", "terre", "pierre", "bois" (pont, plancher) ou "interieur".
+# Le sol d'une case : "flaque", "herbe", "terre", "pierre", "bois" (pont, plancher) ou "interieur".
 static func sol_a(z: Zone, c: Vector2i) -> String:
 	if z == null:                                            # Pas de carte : de l'herbe.
 		return "herbe"
+	var flaques := z.get_node_or_null("Flaques") as Flaques   # Une flaque d'eau sous les pieds ?
+	if flaques != null and flaques.a_flaque(c):
+		return "flaque"                                      # Éclaboussure dans la flaque.
 	for enfant in z.get_children():                          # Un pont sous les pieds ?
 		if enfant is Pont and c.x >= enfant.debut and c.x <= enfant.fin and c.y >= enfant.rangee and c.y < enfant.rangee + enfant.largeur:
 			return "bois"                                    # Des planches.

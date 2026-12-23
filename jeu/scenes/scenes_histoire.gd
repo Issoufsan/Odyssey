@@ -54,29 +54,6 @@ static func _arreter_souffle_crypte() -> void:
 		_lecteur_ambiance_scene.stop()
 
 
-# Recentre verticalement le bandeau manga de gros_plan et cale le regard au centre du cadre.
-static func _centrer_gros_plan(decalage_portrait_y: float) -> void:
-	var arbre := Engine.get_main_loop() as SceneTree
-	if arbre == null:
-		return
-	var cine := arbre.get_first_node_in_group("cinematiques") as Cinematique
-	if cine == null or cine.couche_bandes == null:
-		return
-	for enfant in cine.couche_bandes.get_children():
-		if enfant is Control and enfant != cine.bande_haut and enfant != cine.bande_bas:
-			var bandeau := enfant as Control
-			var vue := bandeau.get_viewport_rect().size
-			var h := bandeau.size.y
-			bandeau.anchor_top = 0.0
-			bandeau.anchor_bottom = 0.0
-			bandeau.offset_top = (vue.y - h) * 0.5
-			bandeau.offset_bottom = (vue.y + h) * 0.5
-			bandeau.position.y = (vue.y - h) * 0.5
-			for sous in bandeau.get_children():
-				if sous is Node2D and sous.scale == Vector2(6.0, 6.0):
-					sous.position.y = h * 0.5 + decalage_portrait_y * 6.0
-
-
 # Règle la taille et l'éclat du texte plein écran de la cinématique en cours.
 static func _regler_texte_cinematique(taille: int, contour := 6, fond_sombre := 1.0) -> void:
 	var arbre := Engine.get_main_loop() as SceneTree
@@ -187,6 +164,8 @@ static func eveil_sept(
 	var case_cote: Vector2i = reglages.get("case_cote", case_approche + Vector2i(0, 1))
 	var case_cadre_dialogue: Vector2i = reglages.get("case_cadre_dialogue", case_sept + Vector2i(-1, 1))
 	var case_cadre_vii: Vector2i = reglages.get("case_cadre_vii", case_sept + Vector2i(1, -1))
+	var pos_cadre_cocon: Vector2 = Personnage.centre(case_sept) + Vector2(-16.0, -8.0)   # Centre entre le héros et le cocon, un peu plus haut pour les têtes.
+	var pos_cadre_dialogue: Vector2 = Personnage.centre(case_cadre_dialogue) + Vector2(0.0, -12.0)   # Garde le cocon entier sous la bande du haut pendant le dialogue.
 	var coucher: Callable = actions.get("coucher", sur_coucher)
 	var reveil: Callable = actions.get("reveil", sur_reveil)
 	var etapes := [
@@ -198,19 +177,20 @@ static func eveil_sept(
 	if coucher.is_valid():                                               # Sept dort dans son cocon fermé et le héros attend à l'entrée.
 		etapes.append(["appeler", coucher])
 	etapes.append_array([
-		["zoom", 1.18, 0.0],
+		["zoom", 2.15, 0.0],                                             # Jamais de bord noir de la carte à gauche/droite.
 		["camera_vers", case_entree, 0.0],                               # Démarre à l'entrée de la crypte.
 		["appeler", _lancer_souffle_crypte],                             # Souffle discret de la crypte souterraine.
 		["attendre", 0.6],                                               # Court souffle dans le noir.
 		["fondu", "depuis_noir", 2.0],                                   # La crypte, ses torches et cristaux apparaissent doucement.
-		["ensemble", [                                                   # La caméra glisse vers le cocon qui bat comme un cœur.
+		["ensemble", [                                                   # La caméra glisse tout près du cocon qui bat comme un cœur.
 			["camera_vers", case_sept, 1.6],
-			["zoom", 1.32, 1.6],
+			["zoom", 2.6, 1.6],
 		]],
 		["appeler", func(): _jouer_son("effets/rubberduck_100/hit_01.ogg", -18.0, 0.42)],   # Premier battement doux du cocon.
 		["attendre", 0.7],                                               # Lueur du cocon et particules en mouvement.
-		["ensemble", [                                                   # Le héros s'avance vers la gauche du cocon (jamais dessous).
-			["camera_vers", case_cadre_dialogue, 2.5],
+		["ensemble", [                                                   # Le héros s'avance vers la gauche du cocon ; cocon et héros restent entiers entre les bandes.
+			["camera_vers", pos_cadre_cocon, 2.5],                       # Cadre le cocon presque au centre sans couper la tête du héros.
+			["zoom", 2.4, 2.5],                                          # Dézoome légèrement en douceur pour laisser de la marge sous la bande du haut.
 			["deplacer", "heros", [case_approche], 72.0],
 		]],
 		["tourner", "heros", "droite"],                                  # De profil face au cocon.
@@ -224,51 +204,55 @@ static func eveil_sept(
 		etapes.append(["appeler", _sons_fissure_cocon])
 		etapes.append(["animer", sept_nom, actions["fissurer"], 0.85])
 	etapes.append(["ensemble", [
-		["flash", Color(0.75, 0.98, 0.92), 0.4],                         # Bref éclat émeraude des fissures.
+		["flash", Color(0.75, 0.98, 0.92, 0.55), 0.4],                   # Bref éclat émeraude transparent des fissures.
 		["tremblement", 1.2, 0.4],
 	]])
-	var ouverture_parallele := [                                         # Le cocon s'ouvre à moitié + le héros recule + gros plan surpris.
+	var ouverture_parallele := [                                         # Le cocon s'ouvre + le héros recule + gros plan surpris.
 		["son", "sort_Lumière", 0.6, 1.15],
 		["appeler", _sons_ouverture_cocon],
 		["gros_plan", "heros", 1.3, {"regard": "droite", "yeux": false}],   # Gros plan manga sur le héros surpris.
-		["appeler", func(): _centrer_gros_plan(5.0)],
 	]
 	if actions.has("mi_ouvrir"):
 		ouverture_parallele.push_front(["animer", sept_nom, actions["mi_ouvrir"], 0.6])
 	if actions.has("reculer_heros"):
 		ouverture_parallele.append(["animer", "heros", actions["reculer_heros"], 0.5])
 	etapes.append(["ensemble", ouverture_parallele])
-	if actions.has("ouvrir_fleur"):                                      # Le cocon s'ouvre tout à fait comme une fleur au sol.
-		etapes.append(["appeler", func(): _jouer_son("effets/leohpaz_nature/01_bush_rustling_1.wav", -8.0, 0.95)])
-		etapes.append(["animer", sept_nom, actions["ouvrir_fleur"], 0.75])
-	etapes.append(["ensemble", [                                         # Plan rapproché sur Sept allongée dans le berceau ouvert.
-		["camera_vers", case_sept, 1.2],
-		["zoom", 1.4, 1.2],
+	etapes.append(["ensemble", [                                         # Plan rapproché sur Sept allongée, en gardant le cocon et la tête du héros entiers.
+		["camera_vers", pos_cadre_cocon, 1.2],                           # Garde le cocon centré et le héros dans le cadre.
+		["zoom", 2.5, 1.2],                                              # Zoom doux qui laisse la tête du héros sous la bande du haut.
 	]])
 	if actions.has("fremir_sept"):                                       # Sept couchée : ses doigts et sa tête frémissent.
 		etapes.append(["son", "ramasser_plante", 0.55, 0.95])
 		etapes.append(["animer", sept_nom, actions["fremir_sept"], 0.95])
 	etapes.append_array([
 		["appeler", _arreter_souffle_crypte],                            # L'UNIQUE SILENCE VOULU, juste avant l'ouverture des yeux.
-		["attendre", 1.2],
+		["attendre", 1.0],
 		["son", "sort_Lumière", 0.65, 1.25],                             # Pur éclat cristallin au moment où ses yeux s'ouvrent.
-		["ensemble", [
-			["gros_plan", sept_nom, 1.5, {"regard": "face", "yeux": true}],   # Gros plan manga sur les yeux de Sept.
-			["appeler", func(): _centrer_gros_plan(4.5)],
-			["ombre", 0.45, 0.55],
-		]],
 	])
-	if reveil.is_valid():                                                # Elle se relève en étapes (images « hurt » à l'envers).
+	if actions.has("ouvrir_yeux"):                                       # Ouvre ses yeux avant le gros plan pour les voir ouverts dedans et après.
+		etapes.append(["animer", sept_nom, actions["ouvrir_yeux"], 0.0])
+	etapes.append(["ensemble", [
+		["gros_plan", sept_nom, 1.5, {"regard": "face", "yeux": true}],   # Gros plan manga sur les yeux ouverts de Sept.
+		["ombre", 0.45, 0.55],
+	]])
+	etapes.append(["attendre", 0.6])                                     # On la voit couchée les yeux ouverts dans le berceau.
+	var transition_assise := [                                           # Éclat de feuilles et léger fondu vert pour passer couchée -> assise.
+		["flash", Color(0.65, 1.0, 0.85, 0.38), 0.38],
+	]
+	if actions.has("eclat_feuilles"):
+		transition_assise.push_front(["animer", sept_nom, actions["eclat_feuilles"], 0.0])
+	etapes.append(["ensemble", transition_assise])
+	if reveil.is_valid():                                                # Assise dans le cocon puis debout quand il s'ouvre tout à fait.
 		etapes.append(["appeler", func(): _jouer_son("effets/leohpaz_nature/01_bush_rustling_1.wav", -7.0, 1.0)])
-		etapes.append(["animer", sept_nom, reveil, 2.2])
+		etapes.append(["animer", sept_nom, reveil, 2.0])
 	etapes.append_array([
 		["son", "pas_pierre", 0.45, 0.9],                                # Un pas mal assuré hors de la fleur au sol.
 		["deplacer", sept_nom, [case_pas_sept], 36.0],
 		["attendre", 0.6],                                               # Elle reprend son équilibre, debout devant la fleur.
 		["ensemble", [                                                   # Le héros se place à côté d'elle ; cadre au-dessus du dialogue.
 			["deplacer", "heros", [case_cote], 64.0],
-			["camera_vers", case_cadre_dialogue, 1.2],
-			["zoom", 1.24, 1.2],
+			["camera_vers", pos_cadre_dialogue, 1.2],                    # Cadre un peu plus haut pour ne pas couper le haut du cocon.
+			["zoom", 2.0, 1.2],                                          # Zoom adapté pour garder le cocon, Sept et le héros entiers.
 		]],
 		["tourner", "heros", "droite"],                                  # Il la regarde de côté.
 		["tourner", sept_nom, "gauche"],                                 # Elle regarde autour d'elle, désorientée...
@@ -287,8 +271,8 @@ static func eveil_sept(
 		["son", "sort_Lumière", 0.5, 1.3],                               # La gravure VII s'illumine quand elle la fixe.
 	])
 	var cadre_vii := [
-		["camera_vers", case_cadre_vii, 1.2],                            # Garde Sept, le héros ET le « VII » dans le cadre.
-		["zoom", 1.2, 1.2],
+		["camera_vers", case_cadre_vii, 1.2],                            # Garde Sept, le héros ET le « VII » dans le cadre (sans bord noir).
+		["zoom", 1.75, 1.2],                                             # Dézoome assez pour que les pieds du héros et de Sept restent au-dessus de la bande du bas.
 	]
 	if actions.has("illuminer_vii"):
 		cadre_vii.append(["animer", sept_nom, actions["illuminer_vii"], 1.0])
@@ -296,8 +280,8 @@ static func eveil_sept(
 		["ensemble", cadre_vii],
 		["attendre", 1.0],                                               # Temps pour contempler la gravure illuminée.
 		["ensemble", [                                                   # Recentrage au-dessus de la boîte de dialogue.
-			["camera_vers", case_cadre_dialogue, 1.1],
-			["zoom", 1.24, 1.1],
+			["camera_vers", pos_cadre_dialogue, 1.1],                    # Revient doucement au cadre du dialogue sans couper le cocon.
+			["zoom", 2.0, 1.1],                                          # Même zoom que le dialogue précédent pour rester homogène.
 		]],
 		["tourner", sept_nom, "bas"],
 		["dire", "???", [
