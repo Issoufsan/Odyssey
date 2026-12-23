@@ -49,7 +49,7 @@ if [ -n "$GEMINI_AGENT" ]; then
 	: > "$SIGNAL"                                         # Il commence.
 fi
 fin() {                                                  # Toujours lancée à la fin, même si la tâche est coupée.
-	grep -F -- "$REPERE" "$JOURNAL" | grep -q "■ Fini\|🛑" || echo "$(date +%H:%M:%S)  ■ Fini (ERREUR, tâche coupée)  $REPERE" >> "$JOURNAL"   # Sans ligne de fin, l'app la croirait en cours.
+	grep -F -- "$REPERE" "$JOURNAL" | grep -q "Fini (\|NON lanc\|GEMINI BLOQU" || echo "$(date +%H:%M:%S)  ■ Fini (ERREUR, tâche coupée)  $REPERE" >> "$JOURNAL"   # Sans ligne de fin, l'app la croirait en cours.
 	[ -z "$SIGNAL" ] || echo "fini $(date +%H:%M:%S)" > "$SIGNAL"   # Agent : son signal « il a fini ».
 }
 trap fin EXIT                                            # À chaque sortie du script.
