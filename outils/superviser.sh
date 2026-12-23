@@ -9,7 +9,7 @@ NOM="$1"; DEMANDE="$2"                                                     # Le 
 [ -n "$NOM" ] && [ -n "$DEMANDE" ] || { echo "Utilisation : sh outils/superviser.sh <nom> \"ce qui était demandé\""; exit 1; }
 CHOIX=""                                                                   # Ses anciens choix sur ce sujet.
 for MOT in $3; do CHOIX="$CHOIX
-$(PYTHONIOENCODING=utf-8 python outils/anciens_choix.py "$MOT" 2>/dev/null | cut -c1-500 | head -9)"; done   # Un mot à la fois, les plus récents d'abord.
+$(PYTHONIOENCODING=utf-8 python outils/anciens_choix.py "$MOT" 2>/dev/null | grep "^\[[0-9]" | sort -t/ -k2.1,2.2nr -k1.2,1.3nr | cut -c1-500 | head -8)"; done   # Un mot à la fois, du plus récent au plus ancien (mois, puis jour).
 VERDICT="rapports_gemini/verdict_${NOM}.md"                                # Où il écrit son verdict.
 rm -f "$VERDICT"                                                           # (l'ancien verdict de cette tâche ne compte plus)
 GEMINI_AGENT=superviseur sh outils/gemini.sh "BUT : tu ES le superviseur : lis .agents/agents/odyssey-superviseur.md et suis-le. Juge le RENDU de cette tâche, qu'un autre vient de finir.
