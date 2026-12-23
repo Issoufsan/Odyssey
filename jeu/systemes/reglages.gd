@@ -31,10 +31,14 @@ const ZOOMS := {
 # « Petit » = l'ancienne taille (jugée trop petite à côté des jeux du genre) ; « Normal » est 25 % plus grand.
 const TAILLES_TEXTE := ["petit", "normal", "grand", "tres_grand"]   # Dans l'ordre (le panneau « Taille du texte » du village d'essai passe à la suivante).
 const NOMS_TAILLES_TEXTE := {"petit": "Petit", "normal": "Normal", "grand": "Grand", "tres_grand": "Très grand"}
-const FACTEURS_TEXTE := {"petit": 1.0, "normal": 1.25, "grand": 1.5, "tres_grand": 1.8}
+const FACTEURS_TEXTE := {"petit": 1.0, "normal": 1.25, "grand": 1.5, "tres_grand": 1.8}   # Pour les DIALOGUES.
+# Les MENUS (et le combat, l'écran de marche) ont leur propre réglage (Issouf, 23/12) : mêmes noms, mais ils grossissent moins,
+# car un menu plein de cases déborde vite de l'écran alors qu'une boîte de dialogue a toute la largeur.
+const FACTEURS_MENUS := {"petit": 1.0, "normal": 1.25, "grand": 1.4, "tres_grand": 1.6}
 
 var zoom := "proche"          # Le zoom choisi ("proche" par défaut pour un nouveau joueur).
-var taille_texte := "normal"  # La taille du texte choisie.
+var taille_texte := "normal"  # La taille du texte des DIALOGUES.
+var taille_menus := "normal"  # La taille du texte des MENUS et de tout le reste de l'interface.
 var echelle_forcee := 0.0     # Utilisé SEULEMENT par les tests (qui tournent sans fenêtre) : simule un écran.
 var plein_ecran := false      # Vrai = le jeu prend tout l'écran.
 const JAUGES_ENDURANCE := ["rond", "barre"]   # Où voir l'endurance : un rond près du héros, ou une barre sous les cœurs (décision du 08/12).
@@ -54,6 +58,7 @@ func _ready() -> void:
 		zoom = fichier.get_value("ecran", "zoom", zoom)      #   on relit le zoom,
 		plein_ecran = fichier.get_value("ecran", "plein_ecran", plein_ecran)  # et le plein écran,
 		taille_texte = fichier.get_value("interface", "taille_texte", taille_texte)   # et la taille du texte.
+		taille_menus = fichier.get_value("interface", "taille_menus", taille_menus)   # Et celle des menus (absente avant le 23/12 : normale).
 		for nom_bus in BUS_SON:                              # Les volumes du son, un par un.
 			volumes[nom_bus] = clampf(float(fichier.get_value("son", nom_bus, volumes[nom_bus])), 0.0, 1.0)
 		jauge_endurance = fichier.get_value("interface", "jauge_endurance", jauge_endurance)   # Et la jauge d'endurance.
@@ -68,6 +73,8 @@ func _ready() -> void:
 			zoom = "proche"
 		if not taille_texte in TAILLES_TEXTE:                # (Valeur inconnue : taille normale.)
 			taille_texte = "normal"
+		if not taille_menus in TAILLES_TEXTE:                # (Pareil pour les menus.)
+			taille_menus = "normal"
 	elif DisplayServer.get_name() != "headless":             # Tout premier lancement (pas de réglages) :
 		var ecran := get_window().current_screen             #   l'écran du jeu,
 		plein_ecran = mieux_en_plein_ecran(BASE_INTERFACE, DisplayServer.screen_get_size(ecran), DisplayServer.screen_get_usable_rect(ecran).size)   # plein écran s'il donne une plus grande image.
@@ -90,7 +97,9 @@ static func facteur_image(base: Vector2i, fenetre: Vector2i) -> int:
 	var ideal := minf(float(fenetre.x) / float(base.x), float(fenetre.y) / float(base.y))   # Facteur idéal en décimal.
 	var bas := maxi(1, int(floorf(ideal)))                   # Entier inférieur (au moins 1).
 	var haut := bas + 1                                      # Entier supérieur candidat.
-	var min_vue := Vector2(mini(base.x, 640), mini(base.y, 360)) * 0.94   # Place minimale voulue pour l'interface.
+	var min_vue := Vector2(mini(base.x, 640), mini(base.y, 360))   # Place minimale voulue.
+	if base != BASE_INTERFACE:                               # Un zoom de la CAMÉRA peut montrer 6 % de moins ;
+		min_vue *= 0.94                                      #   les menus, jamais : ils sont dessinés pour 640 × 360 (23/12, ils débordaient).
 	var vue_haut := Vector2(fenetre.x / haut, fenetre.y / haut)   # Vue réelle obtenue avec l'entier supérieur.
 	if ideal - float(bas) > 0.5 and vue_haut.x >= min_vue.x and vue_haut.y >= min_vue.y:   # Plus près du haut et assez de place :
 		return haut                                          #   on prend l'entier supérieur.
@@ -143,7 +152,7 @@ func appliquer() -> void:
 		if suivant == Window.MODE_WINDOWED:                  # Dernier recours : fenêtre sans bordure.
 			fenetre.mode = Window.MODE_WINDOWED              #   On reste en mode fenêtre,
 			fenetre.borderless = true                        #   sans barre de titre ni bordures,
-			fenetre.position = Vector2i.ZERO                 #   placée en haut à gauche (0, 0),
+			fenetre.position = DisplayServer.screen_get_position(fenetre.current_screen)   #   placée au coin de SON écran (il peut y en avoir deux),
 			fenetre.size = DisplayServer.screen_get_size(fenetre.current_screen)   #   étendue à tout l'écran.
 	else:                                                    # En mode fenêtré :
 		ajuster_fenetre()                                    #   la plus grande taille nette qui tient dans l'écran.
@@ -270,6 +279,7 @@ func enregistrer() -> void:
 	fichier.set_value("ecran", "zoom", zoom)
 	fichier.set_value("ecran", "plein_ecran", plein_ecran)
 	fichier.set_value("interface", "taille_texte", taille_texte)
+	fichier.set_value("interface", "taille_menus", taille_menus)   # La taille du texte des menus.
 	fichier.set_value("interface", "jauge_endurance", jauge_endurance)
 	fichier.set_value("interface", "montrer_casque", montrer_casque)   # Garde le choix d'affichage du casque.
 	for quoi in ELEMENTS_AFFICHAGE:                          # Les réglages d'affichage à l'écran.
@@ -282,13 +292,13 @@ func enregistrer() -> void:
 # ---------------------------------------------------------------- RÈGLE D'ÉCHELLE DE L'INTERFACE
 # Demande du 2026-12-05 : « veille à tenir la cohérence des tailles dans le jeu ».
 # Règle commune : TOUT ce qui est interface (textes, cœurs, pièces, cadres) est prévu en taille « petit »,
-# puis multiplié par le MÊME facteur (le réglage « taille du texte »). Le zoom ne change que la carte (22/12).
+# puis multiplié par le MÊME facteur (le réglage « texte des menus » ; les dialogues ont le leur, 23/12). Le zoom ne change que la carte (22/12).
 const HAUTEUR_ICONES := 11.0  # La hauteur des cœurs et des pièces en « petit » (≈ la hauteur du texte de l'étiquette « [E] Parler »).
 
 
 # Le facteur de taille de l'interface (1 en « petit », 1,25 en « normal »...).
 func facteur_interface() -> float:
-	return FACTEURS_TEXTE.get(taille_texte, 1.25)
+	return FACTEURS_MENUS.get(taille_menus, 1.25)
 
 
 # Une taille d'interface (en pixels du jeu) prévue en "taille_de_base" (en « petit »), pour le réglage actuel.
@@ -306,15 +316,32 @@ func pixel_net(longueur: float, vers_le_haut := false) -> float:
 
 
 # La taille de police à utiliser pour un texte prévu en "taille_de_base" (en taille « petit »).
-# Ex : un dialogue prévu en 12 → 15 en « normal », 18 en « grand », 22 en « très grand ».
+# Ex : un texte prévu en 10 → 13 en « normal », 14 en « grand », 16 en « très grand ».
 func police(taille_de_base: int) -> int:
 	return roundi(taille_interface(taille_de_base))
 
 
-# Change la taille du texte ("petit", "normal", "grand" ou "tres_grand"), prévient tout le jeu et l'enregistre.
+# Pareil pour la boîte de DIALOGUE seulement (elle suit son propre réglage, « texte des dialogues »).
+func taille_dialogue(taille_de_base: float) -> float:
+	return taille_de_base * FACTEURS_TEXTE.get(taille_texte, 1.25)
+
+
+# La police d'un dialogue. Ex : prévu en 12 → 15 en « normal », 18 en « grand », 22 en « très grand ».
+func police_dialogue(taille_de_base: int) -> int:
+	return roundi(taille_dialogue(taille_de_base))
+
+
+# Change la taille du texte des dialogues ("petit", "normal", "grand" ou "tres_grand"), prévient tout le jeu et l'enregistre.
 func changer_taille_texte(nouvelle: String) -> void:
 	taille_texte = nouvelle if nouvelle in TAILLES_TEXTE else "normal"
 	taille_texte_changee.emit()
+	enregistrer()
+
+
+# Change la taille du texte des menus (mêmes noms), prévient tout le jeu et l'enregistre.
+func changer_taille_menus(nouvelle: String) -> void:
+	taille_menus = nouvelle if nouvelle in TAILLES_TEXTE else "normal"
+	taille_texte_changee.emit()                              # Le même signal : chaque écran relit ses tailles.
 	enregistrer()
 
 

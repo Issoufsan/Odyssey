@@ -22,7 +22,7 @@ var nombre := 0                                               # Compteur de phot
 
 func _ready() -> void:
 	var zoom_avant := Reglages.zoom                           # Sauvegarde du zoom du joueur.
-	var taille_avant := Reglages.taille_texte                 # Sauvegarde de la taille du texte du joueur.
+	var taille_avant := Reglages.taille_menus                 # Sauvegarde de la taille du texte du joueur.
 	var plein_ecran_avant := Reglages.plein_ecran             # Sauvegarde du mode plein écran du joueur.
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DOSSIER))   # Crée le dossier de sortie.
 	for f in DirAccess.get_files_at(DOSSIER):                 # Nettoie les anciennes captures.
@@ -33,7 +33,7 @@ func _ready() -> void:
 	_preparer_inventaire_et_quetes()                          # Ajoute des objets et une quête pour remplir les menus.
 	for taille in TAILLES:                                    # Pour chaque résolution demandée :
 		await _photographier_taille(taille, taille_avant)     #   prend toutes les photos de cette taille.
-	Reglages.taille_texte = taille_avant                      # Restaure la taille du texte du joueur.
+	Reglages.taille_menus = taille_avant                      # Restaure la taille du texte du joueur.
 	Reglages.zoom = zoom_avant                                # Restaure le zoom du joueur.
 	Reglages.plein_ecran = plein_ecran_avant                  # Restaure le plein écran du joueur.
 	Reglages.appliquer()                                      # Réapplique les réglages d'origine.
@@ -76,12 +76,12 @@ func _photographier_taille(taille: Vector2i, taille_texte_base: String) -> void:
 	await _photo("%s_normal_sac" % nom_taille, taille)
 	sac.fermer()                                              # Ferme le Sac.
 	await _images(3)
-	Reglages.changer_taille_texte("tres_grand")               # Passe le texte en « très grand » pour le Journal.
+	Reglages.changer_taille_menus("tres_grand")               # Passe le texte en « très grand » pour le Journal.
 	var journal: Node = GrandMenu.ouvrir_onglet(monde, GrandMenu.JOURNAL)   # Ouvre le Journal.
 	await _images(6)
 	await _photo("%s_normal_journal" % nom_taille, taille)
 	journal.fermer()                                          # Ferme le Journal.
-	Reglages.changer_taille_texte(taille_texte_base)          # Remet la taille de texte précédente.
+	Reglages.changer_taille_menus(taille_texte_base)          # Remet la taille de texte précédente.
 	await _images(3)
 	monde.dialogue.ouvrir(["Bonjour voyageur ! Bienvenue à Valcreux, le village au creux du vallon."], "Léna", ["Merci !", "À plus tard."])   # Ouvre un dialogue avec choix.
 	monde.dialogue.ecrites = 9999.0                           # Affiche tout le texte tout de suite.

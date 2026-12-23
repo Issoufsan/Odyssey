@@ -1,0 +1,15 @@
+BUT : grand menu (Tab) : fenêtres à taille fixe.
+1) 🔴 fenetre_stats.gd (Système) : la ligne « Points : automatiques / à la main » (_bloc_points) apparaît pour un compagnon et disparaît pour le héros, le cadre passe de 325 à 357 px, couvre les onglets et sort de l'écran. Garder sa place TOUJOURS réservée (vide pour le héros), à une hauteur fixe d'UNE ligne ; resserrer le reste pour que tout tienne, explication sur 2 lignes comprise ; cadre identique au pixel pour héros, Lysa, Sept, Jin absent, invité.
+2) Système et Journal passent par GrandMenu.placer comme l'onglet Héros ; l'onglet Héros tient sans être réduit (scale = 1) en tres_grand (HAUTEUR_HEROS adaptée à la place libre).
+3) Survoler une stat à la souris l'allume même si le curseur clavier était sur Équipe ou Points (_zone_clavier = "stats").
+4) Système et Carte suivent Reglages.taille_texte_changee.
+5) La bande d'onglets existe dès la 1re image (la fenêtre ne saute plus à l'ouverture).
+6) Livre ouvert : cliquer sur un onglet change d'onglet.
+7) fenetre_carte.gd : la note en bas à droite (_label_note) sort par le haut : largeur fixée avant de mesurer sa hauteur.
+CONTEXTE (déjà fait par Claude, ne pas y toucher : jeu/systemes/reglages.gd, project.godot, boite_dialogue.gd) : deux réglages de texte. Reglages.taille_texte = DIALOGUES seulement (police_dialogue). Reglages.taille_menus = tout le reste ; Reglages.police(n) = n x 1.0 / 1.25 / 1.4 / 1.6 selon petit / normal / grand / tres_grand ; Reglages.changer_taille_menus(nom) ; même signal taille_texte_changee. L'image fait au moins 640x360 (640x400 et 768x432 sur les écrans d'Issouf).
+RÈGLES D'ISSOUF : un menu a une taille et une place FIXES : il ne bouge pas, ne grandit pas et ne rétrécit pas selon son contenu (« pas comme une page web »). Rien ne sort de l'écran ni de son cadre, à aucune taille de texte. Même style qu'avant (StyleMenu), rien d'ajouté ni d'enlevé.
+À VÉRIFIER dans 3 images (640x360, 640x400, 768x432) x 2 textes (taille_menus "normal" et "tres_grand").
+CODE : chaque ligne commentée en français, noms en français, plus petit changement complet. Un test par bug corrigé, qui échoue si on remet le bug.
+INTERDIT : tout autre fichier que ceux de FICHIERS (d'autres tâches Gemini tournent en même temps) ; enregistrer dans user://reglages.cfg depuis une scène de photo ; lancer python ; git commit.
+FICHIERS : jeu/interface/grand_menu.gd, fenetre_stats.gd, fenetre_inventaire.gd, journal_quetes.gd, fenetre_carte.gd (dans jeu/interface/), tests/test_grand_menu.gd, tests/test_stats.gd s'il existe, tests/test_carte.gd, outils/captures/chasse_sac.gd
+FINI QUAND : photos de Système (héros, Lysa) et Héros dans captures/chasse_sac/ ; écris les tailles du cadre pour chaque personnage. Les tests de ces fichiers passent (outils\tests_court.bat <noms>), 0 SCRIPT ERROR ; réponds en 10 lignes au plus : fait, mesures, doutes.

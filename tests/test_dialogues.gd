@@ -317,7 +317,7 @@ func test_liste_tient_dans_l_ecran() -> void:
 		verifier(cadre.encloses(boite.nom.get_global_rect()), t + " : le nom déborde")
 		for b in boite.liste_choix.get_children():
 			verifier(cadre.encloses(b.get_global_rect()), "%s : la réponse « %s » déborde du cadre" % [t, b.text])
-			egal(b.get_theme_font_size("font_size"), Reglages.police(12), t + " : police des réponses")
+			egal(b.get_theme_font_size("font_size"), Reglages.police_dialogue(12), t + " : police des réponses")
 		boite.fermer()
 	Reglages.taille_texte = avant                              # (Le réglage de l'utilisateur, comme avant.)
 	Reglages.taille_texte_changee.emit()

@@ -1,0 +1,41 @@
+  ÉCHEC  test_page_reglages
+           - Le menu ne suit pas la taille du texte
+  OK     test_look_recharge_au_lancement (846 ms)
+  OK     test_commencer_histoire (3822 ms)
+--
+  ÉCHEC  test_zoom_ne_change_pas_les_menus
+           - « tres_proche » : la caméra doit montrer plus que le cran d'avant
+           - Cinq pas doivent faire tout le tour des crans utiles (obtenu : tres_proche, attendu : immense)
+  ÉCHEC  test_taille_image_sans_bandes_noires
+           - 1366x768 proche (obtenu : (683, 384), attendu : (455, 256))
+  ÉCHEC  test_six_crans_zoom_croissants
+           - Le cran « proche » ((480, 270)) doit être strictement plus grand que (480, 270)
+  OK     test_vieux_fichier_zoom_reste_valide (20 ms)
+  OK     test_tailles_d_ecran_courantes (0 ms)
+--
+  ÉCHEC  test_tailles_croissantes
+           - Taille « normal » : police 15 pas plus grande que la précédente
+           - Taille « grand » : police 15 pas plus grande que la précédente
+           - Taille « tres_grand » : police 15 pas plus grande que la précédente
+--
+  ÉCHEC  test_boite_de_dialogue_a_chaque_taille
+           - petit : police du texte (obtenu : 12, attendu : 15)
+           - petit : police du nom (obtenu : 12, attendu : 15)
+           - petit : police des réponses (obtenu : 12, attendu : 15)
+--
+  ÉCHEC  test_etiquette_et_bandeau
+           - L'étiquette devrait s'élargir avec le texte
+  OK     test_enregistrement_taille (12 ms)
+== test_voyage.gd
+--
+  ÉCHEC  test_vrai_clic_sur_un_onglet
+           - Un vrai clic sur l'onglet 1 (depuis 0) ne change pas d'onglet (obtenu : [1, 0, 0, 0], attendu : [0, 1, 0, 0])
+           - Un vrai clic sur l'onglet 2 (depuis 0) ne change pas d'onglet (obtenu : [1, 0, 0, 0], attendu : [0, 0, 1, 0])
+           - Un vrai clic sur l'onglet 0 (depuis 1) ne change pas d'onglet (obtenu : [0, 1, 0, 0], attendu : [1, 0, 0, 0])
+0.txt:RÉSULTAT : 133 tests, 132 réussis, 1 échoués.
+1.txt:RÉSULTAT : 122 tests, 116 réussis, 6 échoués.
+2.txt:RÉSULTAT : 101 tests, 101 réussis, 0 échoués.
+3.txt:RÉSULTAT : 150 tests, 150 réussis, 0 échoués.
+4.txt:RÉSULTAT : 63 tests, 62 réussis, 1 échoués.
+5.txt:RÉSULTAT : 108 tests, 108 réussis, 0 échoués.
+RÉSULTAT : 677 tests, 669 réussis, 8 échoués.

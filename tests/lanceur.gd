@@ -64,6 +64,7 @@ func _garder_reglages_du_joueur() -> Variant:
 	if FileAccess.file_exists(Reglages.FICHIER):                 # S'il a déjà des réglages enregistrés...
 		contenu = FileAccess.get_file_as_string(Reglages.FICHIER)   # ... on les garde de côté.
 	Reglages.zoom = "normal"                                     # Zoom fixe pour les tests.
+	Reglages.taille_menus = "normal"                             # (Et celle des menus.)
 	Reglages.taille_texte = "normal"                             # Taille du texte fixe.
 	Reglages.plein_ecran = false                                 # Jamais de plein écran pendant les tests.
 	Reglages.appliquer()                                         # La taille de l'image suit ce zoom.

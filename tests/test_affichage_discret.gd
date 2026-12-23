@@ -19,7 +19,7 @@ func _sauver_etat() -> void:
 func _remettre_etat() -> void:
 	for quoi in _affichage_avant:
 		Reglages.changer_affichage(quoi, _affichage_avant[quoi])
-	Reglages.changer_taille_texte(_taille_avant)
+	Reglages.changer_taille_menus(_taille_avant)
 	Sac.depuis_donnees(_sac_avant)
 	Quetes.depuis_donnees(_quetes_avant)
 	EtatHeros.pv = _pv_avant
@@ -58,7 +58,7 @@ func test_reglages_et_page_menu() -> void:
 	menu.changer_reglage("affichage:vie", 1)
 	egal(Reglages.affichage["vie"], "toujours", "Le menu doit basculer Vie vers toujours")
 	egal(menu._texte_entree(menu.entrees[0]), "Vie :  ◄ Toujours ►", "Le texte doit afficher Toujours")
-	Reglages.changer_taille_texte("tres_grand")
+	Reglages.changer_taille_menus("tres_grand")
 	await _images()
 	var ecran := menu.get_viewport().get_visible_rect()
 	verifier(ecran.encloses(menu.cadre.get_global_rect()), "La page affichage en très grand texte doit tenir dans l'écran")
@@ -189,8 +189,8 @@ func test_cadre_taches_pas_trop_haut() -> void:
 
 # Une grande carte de partie montre toutes ses lignes, même en « très grand » (la date était coupée, 16/12).
 func test_carte_de_partie_date_entiere() -> void:
-	var avant := Reglages.taille_texte
-	Reglages.taille_texte = "tres_grand"                         # (sans l'enregistrer dans les réglages du joueur)
+	var avant := Reglages.taille_menus
+	Reglages.taille_menus = "tres_grand"                         # (sans l'enregistrer dans les réglages du joueur)
 	var carte = load("res://jeu/interface/carte_partie.gd").new()
 	carte.preparer(1, {"zone": {"nom": "Valcreux"}, "horloge": {"jour": 2, "heure": 15.5}, "duree_jeu": 60.0, "date_texte": "2026-12-08 00:33:00"}, "charger")
 	lanceur.add_child(carte)
@@ -201,4 +201,4 @@ func test_carte_de_partie_date_entiere() -> void:
 	var bas: float = carte._label_date.get_global_rect().end.y
 	verifier(bas <= carte.get_global_rect().end.y, "La date dépasse de la carte (%d > %d)" % [bas, carte.get_global_rect().end.y])
 	carte.queue_free()
-	Reglages.taille_texte = avant
+	Reglages.taille_menus = avant

@@ -109,8 +109,9 @@ func test_vrai_clic_sur_un_onglet() -> void:
 
 
 # Envoie un événement de souris « pour de vrai » : sans appui = déplacement ; appui ; ou relâchement.
-func _souris(position: Vector2, appui: bool, relache := false) -> void:
+func _souris(visee: Vector2, appui: bool, relache := false) -> void:
 	var ev: InputEvent
+	var position: Vector2 = lanceur.get_viewport().get_final_transform() * visee   # De l'image du jeu vers la fenêtre, comme une vraie souris (23/12).
 	if appui or relache:
 		var clic := InputEventMouseButton.new()
 		clic.button_index = MOUSE_BUTTON_LEFT
@@ -217,9 +218,9 @@ func test_couleur_du_niveau() -> void:
 # Fenêtre du Système : tient dans l'écran même en texte « très grand », rien ne bouge au changement de choix,
 # et la pastille se cache à 0 sans déplacer la barre d'XP.
 func test_fenetre_systeme_maquette() -> void:
-	var taille_avant := Reglages.taille_texte
+	var taille_avant := Reglages.taille_menus
 	var points_avant := Progression.points
-	Reglages.changer_taille_texte("tres_grand")
+	Reglages.changer_taille_menus("tres_grand")
 	Progression.points = 2
 	var monde := Node.new()
 	lanceur.add_child(monde)
@@ -241,7 +242,7 @@ func test_fenetre_systeme_maquette() -> void:
 	f.fermer()
 	await _images(1)
 	Progression.points = points_avant
-	Reglages.changer_taille_texte(taille_avant)
+	Reglages.changer_taille_menus(taille_avant)
 	arbre().paused = false
 
 

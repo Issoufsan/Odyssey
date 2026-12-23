@@ -13,7 +13,7 @@ var _avant_taille := ""                                          # Taille du tex
 # Ouvre l'onglet Héros avec l'équipe (sans Sept si sans_sept = true, pour avoir Jin).
 func _ouvrir(sans_sept := false) -> FenetreInventaire:
 	_avant_sac = Sac.vers_donnees()                              # Sauve le sac.
-	_avant_taille = Reglages.taille_texte                        # Sauve la taille du texte.
+	_avant_taille = Reglages.taille_menus                        # Sauve la taille du texte.
 	Sac.reinitialiser()                                          # Sac propre pour le test.
 	var monde := Monde.new()                                     # Crée le monde.
 	lanceur.add_child(monde)
@@ -32,7 +32,7 @@ func _ouvrir(sans_sept := false) -> FenetreInventaire:
 # Ferme la fenêtre et restaure l'état initial.
 func _finir(f: FenetreInventaire) -> void:
 	f.elements_test = []                                         # Nettoie les données de test.
-	Reglages.changer_taille_texte(_avant_taille)                 # Remet la taille du texte d'origine.
+	Reglages.changer_taille_menus(_avant_taille)                 # Remet la taille du texte d'origine.
 	f.fermer()
 	arbre().paused = false
 	Sac.depuis_donnees(_avant_sac)                               # Remet le sac d'origine.
@@ -99,7 +99,7 @@ func test_plusieurs_elements_et_tailles() -> void:
 	var f: FenetreInventaire = await _ouvrir(true)
 	f.choisir_personne("Jin")
 	for taille_texte in ["normal", "tres_grand"]:
-		Reglages.changer_taille_texte(taille_texte)              # Teste en normal puis en très grand.
+		Reglages.changer_taille_menus(taille_texte)              # Teste en normal puis en très grand.
 		for liste in [[Elements.FEU, Elements.EAU], [Elements.FEU, Elements.EAU, Elements.PLANTE]]:
 			f.elements_test = liste
 			f._maj()

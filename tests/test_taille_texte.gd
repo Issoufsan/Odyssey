@@ -13,7 +13,8 @@ var _avant := ""                                     # La taille du joueur avant
 
 # Change la taille du texte sans toucher au fichier du joueur.
 func _taille(t: String) -> void:
-	Reglages.taille_texte = t
+	Reglages.taille_texte = t                                    # (dialogues)
+	Reglages.taille_menus = t                                    # (tout le reste)
 	Reglages.taille_texte_changee.emit()
 
 
@@ -58,8 +59,8 @@ func test_boite_de_dialogue_a_chaque_taille() -> void:
 		boite.ecrites = 99999.0
 		await _images()                              # (les réponses apparaissent, les cadres se calent)
 		var police: int = boite.texte.get_theme_font_size("normal_font_size")
-		egal(police, Reglages.police(12), t + " : police du texte")
-		egal(boite.nom.get_theme_font_size("font_size"), Reglages.police(12), t + " : police du nom")
+		egal(police, Reglages.police_dialogue(12), t + " : police du texte")
+		egal(boite.nom.get_theme_font_size("font_size"), Reglages.police_dialogue(12), t + " : police du nom")
 		verifier(boite.ligne_choix.visible, t + " : les réponses devraient être affichées")
 		var cadre := _rect(boite.cadre)
 		verifier(ecran.encloses(cadre), "%s : la boîte sort de l'écran %s" % [t, str(cadre)])
@@ -69,7 +70,7 @@ func test_boite_de_dialogue_a_chaque_taille() -> void:
 		verifier(cadre.encloses(_rect(boite.nom)), t + " : le nom déborde du cadre")
 		for b in boite.ligne_choix.get_children():
 			verifier(cadre.encloses(_rect(b)), "%s : réponse « %s » hors du cadre" % [t, b.text])
-			egal(b.get_theme_font_size("font_size"), Reglages.police(12), t + " : police des réponses")
+			egal(b.get_theme_font_size("font_size"), Reglages.police_dialogue(12), t + " : police des réponses")
 		verifier(cadre.end.y <= ecran.size.y * 0.97 and cadre.end.y >= ecran.size.y * 0.95, t + " : la boîte devrait être collée en bas")
 		boite.fermer()
 		boite.ouvrir([COURTE])                       # Une courte réplique : la boîte rapetisse (3 lignes au moins).

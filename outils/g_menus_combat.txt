@@ -1,0 +1,14 @@
+BUT : combat, victoire, boutique, créateur, sommeil : rien ne déborde, tout l'écran est rempli.
+1) 🔴 jeu/combat/combat.gd : LARGEUR 640 et HAUTEUR 360 écrits en dur laissent une bande noire en bas ou sur les côtés en 640x400 et 768x432. Le décor, les voiles et l'interface remplissent toute l'image (get_viewport().get_visible_rect().size) ; menus en bas, combattants bien placés, clics justes ; tout suit si la fenêtre change de taille pendant le combat.
+2) 🔴 jeu/combat/fenetre_victoire.gd : la fenêtre de victoire DÉBORDE de l'écran (Issouf, 23/12). La tester avec 1, 2 et 3 combattants, montée de niveau et plusieurs objets gagnés : elle tient toujours, à taille fixe.
+3) Croix du combat, fiches, bandeau : rien ne se chevauche en tres_grand.
+4) fenetre_boutique.gd : le prix sort de 2 px au-dessus de la case.
+5) createur_personnage.gd : l'aide du bas sort à droite (769 px) ; contenu centré dans l'image, polices par Reglages.police.
+6) ecran_sommeil.gd : ajouter la souris (flèches de l'heure, valider, passer).
+CONTEXTE (déjà fait par Claude, ne pas y toucher : jeu/systemes/reglages.gd, project.godot, boite_dialogue.gd) : deux réglages de texte. Reglages.taille_texte = DIALOGUES seulement (police_dialogue). Reglages.taille_menus = tout le reste ; Reglages.police(n) = n x 1.0 / 1.25 / 1.4 / 1.6 selon petit / normal / grand / tres_grand ; Reglages.changer_taille_menus(nom) ; même signal taille_texte_changee. L'image fait au moins 640x360 (640x400 et 768x432 sur les écrans d'Issouf).
+RÈGLES D'ISSOUF : un menu a une taille et une place FIXES : il ne bouge pas, ne grandit pas et ne rétrécit pas selon son contenu (« pas comme une page web »). Rien ne sort de l'écran ni de son cadre, à aucune taille de texte. Même style qu'avant (StyleMenu), rien d'ajouté ni d'enlevé.
+À VÉRIFIER dans 3 images (640x360, 640x400, 768x432) x 2 textes (taille_menus "normal" et "tres_grand").
+CODE : chaque ligne commentée en français, noms en français, plus petit changement complet. Un test par bug corrigé, qui échoue si on remet le bug.
+INTERDIT : tout autre fichier que ceux de FICHIERS (d'autres tâches Gemini tournent en même temps) ; enregistrer dans user://reglages.cfg depuis une scène de photo ; lancer python ; git commit.
+FICHIERS : jeu/combat/combat.gd, jeu/combat/fenetre_victoire.gd, jeu/combat/bandeau_combat.gd, jeu/combat/barre_vie.gd, jeu/interface/fenetre_boutique.gd, jeu/interface/createur_personnage.gd, jeu/interface/ecran_sommeil.gd, tests/test_combat.gd, tests/test_boutique.gd, tests/test_createur.gd, outils/captures/combats.gd
+FINI QUAND : photos dans captures/menus_combat/ : combat et victoire (3 combattants, niveau gagné, objets) dans les 3 images. Les tests de ces fichiers passent (outils\tests_court.bat <noms>), 0 SCRIPT ERROR ; réponds en 10 lignes au plus : fait, mesures, doutes.

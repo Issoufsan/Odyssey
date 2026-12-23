@@ -60,9 +60,9 @@ func test_choix_lieux_connus_et_plaque_fixe() -> void:
 
 # 3. En taille « tres_grand », la plaque et les textes tiennent dans l'écran sans déborder.
 func test_plaque_tient_en_tres_grand() -> void:
-	var taille_avant := Reglages.taille_texte                            # Sauvegarde la taille de texte.
+	var taille_avant := Reglages.taille_menus                            # Sauvegarde la taille de texte.
 	var avant := Decouvertes.vers_donnees()                              # Sauvegarde l'état des découvertes.
-	Reglages.changer_taille_texte("tres_grand")                          # Passe en très grand texte.
+	Reglages.changer_taille_menus("tres_grand")                          # Passe en très grand texte.
 	Decouvertes.reinitialiser()                                          # Remet à zéro.
 	Decouvertes.arriver("res://jeu/cartes/valcreux/champs.tscn")         # Découvre le nom le plus long.
 	var carte := FenetreCarte.ouvrir(lanceur)                            # Ouvre la carte.
@@ -73,7 +73,7 @@ func test_plaque_tient_en_tres_grand() -> void:
 	verifier(ecran.encloses(carte.cadre.get_global_rect()), "Le cadre de la carte doit tenir dans l'écran")
 	carte.fermer()                                                       # Ferme la carte.
 	Decouvertes.depuis_donnees(avant)                                    # Restaure les découvertes.
-	Reglages.changer_taille_texte(taille_avant)                          # Restaure la taille de texte.
+	Reglages.changer_taille_menus(taille_avant)                          # Restaure la taille de texte.
 	arbre().paused = false                                               # Rétablit la pause.
 
 
@@ -163,9 +163,9 @@ func test_attente_annulee_et_lieu_inconnu_jamais_choisi() -> void:
 
 # Mode attente en « tres_grand » : rien ne sort de l'écran et la carte normale garde ses onglets.
 func test_attente_tres_grand_et_carte_normale_onglets() -> void:
-	var taille_avant := Reglages.taille_texte                            # Sauvegarde la taille de texte.
+	var taille_avant := Reglages.taille_menus                            # Sauvegarde la taille de texte.
 	var avant := Decouvertes.vers_donnees()                              # Sauvegarde les découvertes.
-	Reglages.changer_taille_texte("tres_grand")                          # Passe en très grand texte.
+	Reglages.changer_taille_menus("tres_grand")                          # Passe en très grand texte.
 	Decouvertes.reinitialiser()                                          # Remet à zéro.
 	Decouvertes.arriver("res://jeu/cartes/valcreux/champs.tscn")         # Découvre le nom le plus long.
 	var carte := FenetreCarte.choisir_attente(lanceur, "Lysa", func(_id: String) -> void: pass)
@@ -183,5 +183,5 @@ func test_attente_tres_grand_et_carte_normale_onglets() -> void:
 	verifier(normale.get_node_or_null("BandeOnglets") != null, "La carte normale doit garder sa bande d'onglets")
 	normale.fermer()                                                     # Ferme la carte normale.
 	Decouvertes.depuis_donnees(avant)                                    # Restaure les découvertes.
-	Reglages.changer_taille_texte(taille_avant)                          # Restaure la taille de texte.
+	Reglages.changer_taille_menus(taille_avant)                          # Restaure la taille de texte.
 	arbre().paused = false                                               # Rétablit la pause.

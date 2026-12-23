@@ -271,16 +271,16 @@ func test_touche_du_sac() -> void:
 # La taille du texte : la fenêtre suit le réglage, et tient toujours dans l'écran (même en « très grand »).
 func test_taille_du_texte() -> void:
 	var monde: Monde = await _monde(14)
-	var avant := Reglages.taille_texte
+	var avant := Reglages.taille_menus
 	var f: FenetreInventaire = await _ouvrir(monde)
-	Reglages.changer_taille_texte("tres_grand")
+	Reglages.changer_taille_menus("tres_grand")
 	await arbre().process_frame
 	await arbre().process_frame
 	egal(f.message.get_theme_font_size("font_size"), Reglages.police(7), "L'aide ne suit pas la taille du texte")
 	var ecran := f.get_viewport().get_visible_rect()
 	var r := f.cadre.get_global_transform() * Rect2(Vector2.ZERO, f.cadre.size)
 	verifier(ecran.encloses(r), "En « très grand », la fenêtre dépasse de l'écran : %s" % r)
-	Reglages.changer_taille_texte(avant)
+	Reglages.changer_taille_menus(avant)
 	_finir(f)
 
 

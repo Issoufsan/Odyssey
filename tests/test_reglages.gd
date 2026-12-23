@@ -46,7 +46,7 @@ func test_zoom_ne_change_pas_les_menus() -> void:
 
 
 # Vérifie sur 9 écrans courants et les 6 zooms qu'il n'y a aucune bande noire (moins de `facteur` px de reste)
-# et que la vue garde au moins 94 % de la base (plafonnée à 640 × 360 pour l'interface).
+# et que la vue garde au moins toute la base (plafonnée à 640 × 360 pour l'interface).
 func test_taille_image_sans_bandes_noires() -> void:
 	var ecrans := [                                                 # Les 9 résolutions d'écran à couvrir.
 		Vector2i(2560, 1600), Vector2i(2560, 1440), Vector2i(1920, 1080),
@@ -62,7 +62,7 @@ func test_taille_image_sans_bandes_noires() -> void:
 			var reste_y: int = ecran.y - img.y * f                  #     pixels non couverts en hauteur.
 			verifier(reste_x >= 0 and reste_x < f, "Reste X=%d >= facteur %d (%s, %s)" % [reste_x, f, z, str(ecran)])
 			verifier(reste_y >= 0 and reste_y < f, "Reste Y=%d >= facteur %d (%s, %s)" % [reste_y, f, z, str(ecran)])
-			var min_vue := Vector2(mini(base.x, 640), mini(base.y, 360)) * 0.94   # Minimum de vue pour l'interface.
+			var min_vue := Vector2(mini(base.x, 640), mini(base.y, 360)) * (1.0 if base == Reglages.BASE_INTERFACE else 0.94)   # Minimum de vue (jamais moins pour les menus).
 			verifier(float(img.x) >= min_vue.x and float(img.y) >= min_vue.y, "Vue %s trop petite pour %s en %s (min %s)" % [str(img), z, str(ecran), str(min_vue)])
 	egal(Reglages.taille_image(Reglages.ZOOMS["proche"], Vector2i(2560, 1600)), Vector2i(512, 320), "2560x1600 proche")   # Référence 2560x1600 proche.
 	egal(Reglages.taille_image(Reglages.ZOOMS["normal"], Vector2i(2560, 1600)), Vector2i(640, 400), "2560x1600 normal")   # Référence 2560x1600 normal.
@@ -242,3 +242,26 @@ func test_camera_coin_haut_gauche_entier() -> void:
 			verifier(is_equal_approx(coin.x, roundf(coin.x)), "Coin X=%s pas entier pour vue %s pos %s" % [coin.x, str(t), str(pos)])
 			verifier(is_equal_approx(coin.y, roundf(coin.y)), "Coin Y=%s pas entier pour vue %s pos %s" % [coin.y, str(t), str(pos)])
 	sous_vue.free()                                                     # Nettoie le sous-viewport et sa caméra.
+
+
+# 23/12, bords noirs et souris décalée en plein écran sur le 2e écran d'Issouf : l'agrandissement « entier » de Godot
+# laissait du noir autour de l'image. L'image doit toujours remplir la fenêtre (c'est Reglages qui garde les pixels nets).
+func test_image_remplit_la_fenetre() -> void:
+	egal(ProjectSettings.get_setting("display/window/stretch/scale_mode"), "fractional", "L'agrandissement entier ramène les bords noirs")
+	egal(Reglages.taille_image(Reglages.BASE_INTERFACE, Vector2i(3072, 1728)), Vector2i(768, 432), "2e écran d'Issouf : jamais moins de 640 × 360 pour les menus")
+
+
+# Deux réglages de texte séparés (Issouf, 23/12) : celui des dialogues ne grossit plus les menus, et l'inverse.
+func test_texte_dialogues_et_menus_separes() -> void:
+	var avant := [Reglages.taille_texte, Reglages.taille_menus]     # Rendus à la fin.
+	Reglages.taille_menus = "normal"
+	Reglages.taille_texte = "petit"
+	var menu := Reglages.police(10)                                 # La police d'un menu...
+	Reglages.taille_texte = "tres_grand"                            # ... pendant que les dialogues grossissent.
+	egal(Reglages.police(10), menu, "Le texte des dialogues change les menus")
+	egal(Reglages.police_dialogue(10), 18, "Le texte des dialogues ne grossit pas")
+	Reglages.taille_menus = "tres_grand"                            # Les menus grossissent, mais moins.
+	egal(Reglages.police(10), 16, "Le texte des menus en « Très grand »")
+	egal(Reglages.police_dialogue(10), 18, "Le texte des menus change les dialogues")
+	Reglages.taille_texte = avant[0]
+	Reglages.taille_menus = avant[1]

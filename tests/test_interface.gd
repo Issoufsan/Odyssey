@@ -16,7 +16,8 @@ const HEROS := "res://assets/graphismes/lpc/personnages/hero1/standard"
 
 # Change la taille du texte sans toucher au fichier du joueur.
 func _taille(t: String) -> void:
-	Reglages.taille_texte = t
+	Reglages.taille_texte = t                                    # (dialogues)
+	Reglages.taille_menus = t                                    # (tout le reste)
 	Reglages.taille_texte_changee.emit()
 
 

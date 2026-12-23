@@ -131,14 +131,14 @@ func _ready() -> void:
 # Règle les polices selon le réglage « taille du texte » (petit, normal, grand, très grand).
 # La boîte garde toujours la place d'au moins 3 lignes, et grandit si une réplique est plus longue.
 func appliquer_taille() -> void:
-	var taille := Reglages.police(12)                         # 12 en « petit » (l'ancienne taille), 15 en « normal »...
+	var taille := Reglages.police_dialogue(12)                         # 12 en « petit » (l'ancienne taille), 15 en « normal »...
 	nom.add_theme_font_size_override("font_size", taille)
 	texte.add_theme_font_size_override("normal_font_size", taille)
-	suite.add_theme_font_size_override("font_size", Reglages.police(10))
+	suite.add_theme_font_size_override("font_size", Reglages.police_dialogue(10))
 	for b in ligne_choix.get_children() + liste_choix.get_children():
 		b.add_theme_font_size_override("font_size", taille)
 	hauteur_ligne = texte.get_theme_font("normal_font").get_height(taille)   # La hauteur d'une ligne.
-	portrait.custom_minimum_size = Vector2.ONE * Reglages.taille_interface(TAILLE_PORTRAIT)   # (La place du portrait.)
+	portrait.custom_minimum_size = Vector2.ONE * Reglages.taille_dialogue(TAILLE_PORTRAIT)   # (La place du portrait.)
 	var essai := _bouton("Oui", false, false)                 # Un bouton d'essai, pour mesurer sa hauteur...
 	ligne_choix.add_child(essai)
 	hauteur_bouton = essai.get_combined_minimum_size().y      # ... (c'est la place gardée pour les réponses)...
@@ -164,7 +164,7 @@ func _ligne_trop_large() -> bool:
 	var marges := ligne_choix.get_theme_stylebox("normal", "Button").get_minimum_size().x   # Les bords d'un bouton.
 	var total := ECART_LIGNE * (choix.size() - 1.0)           # Les espaces entre les boutons...
 	for c in choix:                                           # ... plus la largeur de chacun.
-		total += police.get_string_size(str(c), HORIZONTAL_ALIGNMENT_LEFT, -1, Reglages.police(12)).x + marges
+		total += police.get_string_size(str(c), HORIZONTAL_ALIGNMENT_LEFT, -1, Reglages.police_dialogue(12)).x + marges
 	return total > cadre.size.x - MARGE_COTES * 2
 
 
@@ -201,7 +201,7 @@ func _ajuster_hauteur() -> void:
 	if largeur > 0.0 and texte.size.x != largeur:
 		texte.size.x = largeur                                # ... pour mesurer la hauteur du texte sans attendre.
 	var limite := get_viewport().get_visible_rect().size.y * HAUTEUR_MAX   # La hauteur à ne pas dépasser.
-	var taille := Reglages.police(12)                         # La police prévue pour le réglage...
+	var taille := Reglages.police_dialogue(12)                         # La police prévue pour le réglage...
 	_police_du_texte(taille)
 	while taille > POLICE_MINI and _hauteur_du_contenu() > limite:   # ... trop haut : un cran plus petit.
 		taille -= 1
@@ -255,7 +255,7 @@ func _afficher() -> void:
 func _bouton(texte_bouton: String, phrase: bool, vu: bool) -> Button:
 	var b := Button.new()
 	b.text = texte_bouton
-	b.add_theme_font_size_override("font_size", Reglages.police(12))
+	b.add_theme_font_size_override("font_size", Reglages.police_dialogue(12))
 	if phrase:                                                # Une ligne de la liste :
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT               #   alignée à gauche, comme le texte,
 		var vide := StyleBoxEmpty.new()                       #   sans fond (seulement le texte)...

@@ -808,8 +808,8 @@ func test_pieds_au_dessus_du_bandeau() -> void:
 
 # La fenêtre de victoire : deux fiches (une montée de niveau), du butin, et tout tient dans 640x360 même en Très grand.
 func test_fenetre_victoire_fiches_et_tres_grand() -> void:
-	var ancienne := Reglages.taille_texte                                 # Mémorise la taille de texte d'origine.
-	Reglages.changer_taille_texte("tres_grand")                           # Passe en « Très grand » pour vérifier l'encombrement.
+	var ancienne := Reglages.taille_menus                                 # Mémorise la taille de texte d'origine.
+	Reglages.changer_taille_menus("tres_grand")                           # Passe en « Très grand » pour vérifier l'encombrement.
 	var progres := [
 		{"qui": "", "niveau_avant": 2, "xp_avant": 42, "niveau": 3, "xp": 20},
 		{"qui": "Lysa", "niveau_avant": 2, "xp_avant": 18, "niveau": 2, "xp": 46},
@@ -832,7 +832,7 @@ func test_fenetre_victoire_fiches_et_tres_grand() -> void:
 	verifier("Quantité : x1" in tout, "Quantité d'objet affichée")
 	verifier("E : continuer" in tout, "Indication de sortie affichée")
 	f.free()                                                              # Nettoie la fenêtre.
-	Reglages.changer_taille_texte(ancienne)                               # Restaure le réglage de texte.
+	Reglages.changer_taille_menus(ancienne)                               # Restaure le réglage de texte.
 
 
 # (1) Se cacher dans les hautes herbes fait perdre le poursuivant à 3 cases ou moins, sauf s'il est collé à 1 case.

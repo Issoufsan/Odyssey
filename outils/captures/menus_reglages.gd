@@ -9,7 +9,7 @@ func _ready() -> void:
 	get_window().size = Vector2i(1280, 800)                      # Même forme que son écran (640 × 400 en image).
 	await get_tree().create_timer(0.3).timeout                   # Le temps que la fenêtre change.
 	for t in ["normal", "tres_grand"]:                           # Deux tailles de texte.
-		Reglages.taille_texte = t                                # (Sans enregistrer.)
+		Reglages.taille_menus = t                                # (Sans enregistrer.)
 		Reglages.taille_texte_changee.emit()
 		var menu: MenuDepart = load("res://jeu/interface/menu_depart.tscn").instantiate()   # Le menu.
 		add_child(menu)

@@ -22,9 +22,9 @@ const PHOTOS := [
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DOSSIER))
-	var taille_avant: String = Reglages.taille_texte
+	var taille_avant: String = Reglages.taille_menus
 	for p in PHOTOS:
-		Reglages.taille_texte = p[5] if p.size() > 5 else "normal"           # (Sans l'enregistrer.)
+		Reglages.taille_menus = p[5] if p.size() > 5 else "normal"           # (Sans l'enregistrer.)
 		var equipe: Array[Combattant] = [Progression.combattant()]          # Le héros...
 		var adversaires: Array[Combattant] = []
 		for id in p[3]:                                                      # ... contre ses ennemis.
@@ -63,5 +63,5 @@ func _ready() -> void:
 		get_viewport().get_texture().get_image().save_png(DOSSIER + p[0] + ".png")
 		e.queue_free()
 		await get_tree().process_frame
-	Reglages.taille_texte = taille_avant
+	Reglages.taille_menus = taille_avant
 	get_tree().quit()

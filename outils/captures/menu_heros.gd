@@ -13,7 +13,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DOSSIER))
 	Horloge.en_pause = true                                     # Plein jour.
 	Horloge.regler(12.0)
-	var taille := Reglages.taille_texte                         # (remise à la fin)
+	var taille := Reglages.taille_menus                         # (remise à la fin)
 	monde = Monde.new()
 	add_child(monde)
 	monde.demarrer(CARTE, Vector2i(3, 11), Vector2i.RIGHT, ApparenceHeros.par_defaut())
@@ -48,9 +48,9 @@ func _ready() -> void:
 	f.curseur = [f.BAS, 11]
 	f.deplacer_curseur(Vector2i.DOWN)
 	await _photo("4_grand_sac")
-	Reglages.changer_taille_texte("tres_grand")
+	Reglages.changer_taille_menus("tres_grand")
 	await _photo("5_tres_grand")                                # Le plus grand texte.
-	Reglages.changer_taille_texte(taille)
+	Reglages.changer_taille_menus(taille)
 	f.fermer()
 	var coffre := Rangement.poser_coffre(monde.zone, Vector2i(6, 9), "coffre_photo", [["pomme", 10], ["tunique", 1], ["cle_rouillee", 1], ["pieces", 12]])
 	f = FenetreInventaire.ouvrir(monde, coffre)
