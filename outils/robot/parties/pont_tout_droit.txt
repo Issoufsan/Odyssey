@@ -1,0 +1,15 @@
+# Sortie de chez Aldren tout droit : passe le pont puis la place, la forge
+attendre 1
+touche F1
+attendre 1.5
+touche Carre
+attendre 0.3
+ecrire meteo clair
+touche Enter
+ecrire heure 10
+touche Enter
+touche Escape
+tenir Right 5
+photo apres_pont
+attendre 2
+photo fin

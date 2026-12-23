@@ -133,3 +133,20 @@ func test_animation_marche_et_arret() -> void:
 		images_vues[p.apparence.calques[0].frame_coords.x] = true
 	verifier(images_vues.size() >= 3, "Les jambes ne bougent presque pas pendant un pas (%d images)" % images_vues.size())
 	egal(p.apparence.calques[0].frame_coords, Vector2i(0, 1), "À l'arrêt, pas debout tourné vers la gauche")
+
+# 23/12 : en marchant tout droit, une rangée trop bas (ou trop haut), le héros se décale tout seul pour entrer sur le pont.
+func test_entre_sur_le_pont_sans_buter() -> void:
+	var zone := creer_zone()                                   # Une carte vide.
+	var pont := Pont.poser(zone, 7, 8, 11, 2)                  # Un pont large (rangées 7 et 8), comme à Valcreux.
+	for essai in [[Vector2i(7, 9), Vector2i.RIGHT, Vector2i(7, 8)], [Vector2i(7, 6), Vector2i.RIGHT, Vector2i(7, 7)], [Vector2i(12, 9), Vector2i.LEFT, Vector2i(12, 8)]]:
+		var heros := Heros.new()                               # Un héros neuf à chaque essai.
+		ajouter(zone, heros, essai[0], "res://assets/graphismes/lpc/personnages/hero1/standard")   # Devant le bout d'une rambarde.
+		verifier(heros.tenter_pas(essai[1]), "Le héros bute sur la rambarde du pont depuis %s" % essai[0])
+		egal(heros.case_visee, essai[2], "Il ne se met pas en face du pont")
+		zone.liberer(essai[0], heros); zone.liberer(essai[2], heros)                                    # La place est rendue pour l'essai suivant.
+		heros.queue_free()
+	var longe := Heros.new()                                   # Au milieu du pont, contre la rambarde de devant :
+	ajouter(zone, longe, Vector2i(9, 8), "res://assets/graphismes/lpc/personnages/hero1/standard")
+	verifier(not longe.tenter_pas(Vector2i.DOWN), "Il traverse la rambarde")   # elle reste solide.
+	verifier(pont.cases_tablier().has(longe.case), "Il est sorti du pont")
+	longe.queue_free()

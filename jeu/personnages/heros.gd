@@ -268,7 +268,25 @@ func tenter_pas(direction: Vector2i) -> bool:
 	var devant = zone.occupants.get(case + direction) if zone else null
 	if devant is Animal and not en_mouvement:
 		devant.s_ecarter(case, direction)
-	return super(direction)
+	if super(direction):                      # Le pas commence : rien d'autre à faire.
+		return true
+	var cote := _pas_vers_pont(direction)     # Il bute contre le bout d'une rambarde : l'entrée du pont est juste à côté ?
+	return cote != Vector2i.ZERO and super(cote)   #   Alors il se décale d'une case (la touche tenue le fait ensuite traverser).
+
+
+# Le pas de côté (haut ou bas) qui met le héros en face du pont quand il bute sur le bout de sa rambarde ; zéro sinon.
+# (23/12 : en sortant de chez Aldren et en marchant tout droit, on butait sur la rambarde, une rangée trop bas.)
+func _pas_vers_pont(direction: Vector2i) -> Vector2i:
+	if en_mouvement or direction.x == 0 or zone == null:   # Les ponts sont horizontaux : seulement en marchant à gauche ou à droite.
+		return Vector2i.ZERO
+	var devant = zone.occupants.get(case + direction)      # Ce qui bloque la case de devant.
+	if not devant is Pont:                                 # Pas une rambarde : il reste bloqué, comme avant.
+		return Vector2i.ZERO
+	var tablier: Array[Vector2i] = devant.cases_tablier()  # Les cases où l'on marche sur ce pont.
+	for cote: Vector2i in [Vector2i.UP, Vector2i.DOWN]:    # L'entrée est juste au-dessus, ou juste au-dessous ?
+		if case + direction + cote in tablier and zone.est_libre(case + cote, self):
+			return cote
+	return Vector2i.ZERO
 
 
 # À la fin d'un pas : si une direction est toujours appuyée, il repart AUSSITÔT.
