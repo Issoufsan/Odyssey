@@ -97,7 +97,6 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS                      # Il marche pendant la pause.
 	_pause_avant = get_tree().paused                             # Retient l'état de pause précédent.
 	get_tree().paused = true                                     # Met le jeu en pause derrière.
-	GrandMenu.ajouter_bande.call_deferred(self, GrandMenu.JOURNAL)   # La bande d'onglets du grand menu en haut.
 	var fond := ColorRect.new()                                  # Un voile sombre derrière la fenêtre.
 	fond.color = StyleMenu.VOILE                                 # La couleur du voile commun.
 	fond.set_anchors_preset(Control.PRESET_FULL_RECT)            # Couvre tout l'écran.
@@ -153,6 +152,8 @@ func _ready() -> void:
 	Quetes.annonces.quetes_changees.connect(remplir)             # Suit les changements de quêtes.
 	Reglages.taille_texte_changee.connect(appliquer_taille)      # Suit le réglage de taille du texte.
 	appliquer_taille()                                           # Applique les polices et remplit.
+	GrandMenu.ajouter_bande(self, GrandMenu.JOURNAL)             # La bande d'onglets présente dès la 1re image.
+	GrandMenu.placer(self, cadre, 4.0, false)                    # Place le cadre sans saut à l'ouverture.
 
 
 # Crée un onglet cliquable du journal.
@@ -239,6 +240,8 @@ func appliquer_taille() -> void:
 	_portrait_lettre.add_theme_font_size_override("font_size", Reglages.police(14))    # Lettre du portrait.
 	vide.add_theme_font_size_override("font_size", Reglages.police(8))         # Texte d'aide quand vide.
 	pied.add_theme_font_size_override("font_size", Reglages.police(7))         # Aide en bas.
+	pieces.add_theme_font_size_override("font_size", Reglages.police(8))       # Pièces en haut à droite.
+	GrandMenu.appliquer_taille(self)                             # Met à jour la bande d'onglets.
 	remplir()                                                    # Met à jour la liste et la fiche.
 
 
@@ -491,13 +494,10 @@ func _dessiner_portrait(nom: String) -> void:
 # ------------------------------------------------------------------ PLACE ET ACTIONS
 
 func _process(_delta: float) -> void:
-	var zone := GrandMenu.zone_libre(self)                       # L'écran, moins la bande d'onglets du grand menu.
-	cadre.size = (zone.size - Vector2(8, 8)).floor()             # Tout l'écran, comme le Sac et le Héros.
-	cadre.position = (zone.position + (zone.size - cadre.size) / 2.0).floor()   # Centré dans la zone libre.
-	GrandMenu.coller_bande(self, cadre)                          # Colle les onglets du grand menu en haut.
+	GrandMenu.placer(self, cadre, 4.0, false)                    # Tout l'écran sous la bande, réduit si besoin.
 	pieces.text = "● %d pièces" % EtatHeros.pieces              # Les pièces du héros, au bord droit de la fenêtre.
 	pieces.reset_size()
-	pieces.position = Vector2(cadre.position.x + cadre.size.x - pieces.size.x - 4.0, maxf(0.0, cadre.position.y - pieces.size.y))
+	pieces.position = Vector2(cadre.position.x + cadre.size.x * cadre.scale.x - pieces.size.x - 4.0, maxf(0.0, cadre.position.y - pieces.size.y))
 
 
 # Change d'onglet (en cours / terminées / liens).

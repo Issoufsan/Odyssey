@@ -57,12 +57,27 @@ func _init() -> void:
 	detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(detail)
 	detail_titre = _texte(detail, Rect2(0, 0, detail.size.x, 18), police(10, 14), OR)
-	detail_texte = _texte(detail, Rect2(0, 18, detail.size.x, 52), police(8, 11), Color.WHITE)
+	detail_titre.clip_text = true                     # (Un titre long ne déborde jamais.)
+	detail_texte = _texte(detail, Rect2(0, 18, detail.size.x, 50), police(8, 11), Color.WHITE)
 	detail_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detail_texte.clip_text = true                     # (Ne chevauche jamais les touches en bas.)
 	detail_texte.add_theme_constant_override("line_spacing", -2)
-	touches = _texte(detail, Rect2(0, 70, detail.size.x, 26), police(7, 9), PALE)
+	touches = _texte(detail, Rect2(0, 71, detail.size.x, 26), police(7, 9), PALE)
 	touches.add_theme_constant_override("line_spacing", -2)
 	vider()
+
+
+# Adapte la largeur du bandeau à celle de l'écran (640, 768...).
+func adapter_largeur(largeur: float) -> void:
+	size.x = largeur                                  # Le fond couvre toute la largeur de l'écran.
+	message.size.x = largeur
+	aide.size.x = largeur
+	cases.size.x = largeur
+	detail.size.x = maxf(100.0, largeur - SEPARATIONS[1] - 17.0)
+	detail_titre.size.x = detail.size.x
+	detail_texte.size.x = detail.size.x
+	touches.size.x = detail.size.x
+	queue_redraw()
 
 
 # Un texte du bandeau, à sa place.
@@ -113,16 +128,18 @@ func montrer_detail(titre: String, texte: String) -> void:
 
 # Une case du LOSANGE (i : 0 haut, 1 droite, 2 bas, 3 gauche) : touche, icône et nom, bord de la couleur du type.
 func case_type(i: int, touche: String, nom: String, icone: String) -> Button:
-	var b := _case("type", nom, Rect2(PLACES_LOSANGE[i], TAILLE_LOSANGE), touche, TEINTES[i], police(8, 11))
+	var b := _case("type", nom, Rect2(PLACES_LOSANGE[i], TAILLE_LOSANGE), touche, TEINTES[i], police(8, 10))
 	b.icon = load(icone)
-	b.add_theme_constant_override("icon_max_width", 14)
-	b.add_theme_constant_override("h_separation", 3)
+	b.add_theme_constant_override("icon_max_width", 12)
+	b.add_theme_constant_override("h_separation", 2)
 	return b
 
 
 # Une case d'ATTAQUE (i : 0 en haut à 3 en bas) : nom, puissance et coût (pas de touche : on parcourt la liste).
 func case_attaque(i: int, nom: String, puissance: String, cout: String, couleur: Color) -> Button:
 	var b := _case("attaque", nom, Rect2(COIN_LISTE + Vector2(0, PAS_LISTE * i), TAILLE_LIGNE), "", OR, police(9, 13))
+	b.set_meta("marge_droite", 115)                   # (Le nom s'arrête avant la colonne de puissance.)
+	styliser(b, false)
 	b.add_theme_color_override("font_color", couleur.lerp(PALE, 0.4))   # (Un peu de la couleur de son élément.)
 	_colonne(b, puissance, Rect2(108, 0, 62, TAILLE_LIGNE.y), PALE)     # La puissance...
 	_colonne(b, cout, Rect2(170, 0, 45, TAILLE_LIGNE.y), BLEU_PM)       # ... et le coût, alignés à droite.
@@ -132,6 +149,8 @@ func case_attaque(i: int, nom: String, puissance: String, cout: String, couleur:
 # Une case d'OBJET, dans la partie de gauche : son image, son nom, combien il en reste.
 func case_objet(i: int, nom: String, icone: Texture2D, reste: int) -> Button:
 	var b := _case("objet", nom, Rect2(Vector2(8, COIN_LISTE.y + PAS_LISTE * i), Vector2(206, TAILLE_LIGNE.y)), "", OR, police(9, 13))
+	b.set_meta("marge_droite", 54)                    # (Le nom s'arrête avant « ×N ».)
+	styliser(b, false)
 	b.icon = icone
 	b.add_theme_constant_override("icon_max_width", 16)
 	_colonne(b, "×%d" % reste, Rect2(150, 0, 50, TAILLE_LIGNE.y), PALE)
@@ -190,6 +209,8 @@ func _case(groupe: String, nom: String, zone: Rect2, touche: String, teinte: Col
 	b.position = zone.position
 	b.focus_mode = Control.FOCUS_NONE                 # (combat.gd gère lui-même la case choisie.)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.clip_text = true                                # (Le texte ne fait jamais déborder la case.)
+	b.custom_minimum_size = zone.size
 	b.add_theme_font_size_override("font_size", taille)
 	b.add_theme_color_override("font_color", PALE)
 	b.add_theme_color_override("font_hover_color", Color.WHITE)
@@ -215,7 +236,8 @@ func styliser(b: Button, choisie: bool) -> void:
 	var s := StyleBoxFlat.new()
 	s.bg_color = StyleMenu.CASE_VIVE if choisie else NUIT
 	s.set_corner_radius_all(5 if losange else 3)
-	s.content_margin_left = 19 if losange else 9      # (La place de la touche, dans le losange.)
+	s.content_margin_left = 17 if losange else 9      # (La place de la touche, dans le losange.)
+	s.content_margin_right = float(b.get_meta("marge_droite", 4))
 	s.content_margin_top = 0
 	s.content_margin_bottom = 0
 	if losange:                                       # Le losange : un bord de la couleur du type.
@@ -237,9 +259,9 @@ func styliser(b: Button, choisie: bool) -> void:
 func _draw() -> void:
 	var haut := StyleMenu.CASE
 	var bas := StyleMenu.NOIR
-	draw_polygon([Vector2.ZERO, Vector2(TAILLE.x, 0), TAILLE, Vector2(0, TAILLE.y)], [haut, haut, bas, bas])
-	draw_rect(Rect2(0, 0, TAILLE.x, 2), OR_SOMBRE)                     # Le bord doré...
-	draw_rect(Rect2(0, 2, TAILLE.x, 1), Color("3a2a12"))               # ... et son ombre.
+	draw_polygon([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, TAILLE.y)], [haut, haut, bas, bas])
+	draw_rect(Rect2(0, 0, size.x, 2), OR_SOMBRE)                       # Le bord doré...
+	draw_rect(Rect2(0, 2, size.x, 1), Color("3a2a12"))                 # ... et son ombre.
 	if not detail.visible:                            # Pas de choix en cours : pas de séparations.
 		return
 	var efface := Color(OR_SOMBRE, 0.0)

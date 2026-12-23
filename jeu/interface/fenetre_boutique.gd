@@ -78,7 +78,7 @@ func _nouvelle_case(grille: GridContainer, liste: Array, couleur: Color) -> Labe
 	var ligne := HBoxContainer.new()                             # ... et son prix, en petit, en haut à gauche :
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ligne.add_theme_constant_override("separation", 1)
-	ligne.position = Vector2(1, -2)
+	ligne.position = Vector2(1, 0)                               # Reste bien dans la case (ne sort pas en haut).
 	c.add_child(ligne)
 	var piece := IconePiece.new()                                #   la petite pièce dessinée,
 	ligne.add_child(piece)

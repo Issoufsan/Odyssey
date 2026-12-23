@@ -24,10 +24,10 @@ const TEXTE_PALE := StyleMenu.TEXTE_PALE                # Le texte secondaire (a
 const IMAGE_FOND := preload("res://assets/graphismes/menu/fond_menu_valcreux.png")   # Valcreux vu de haut, en miniature.
 const VITESSE_FOND := 0.035                             # La vitesse du lent va-et-vient de l'image de fond.
 
-const TAILLE_TITRE := 24                                # Taille de base du grand titre « ODYSSEY » / « PAUSE ».
-const TAILLE_SOUS_TITRE := 11                           # Taille de base du sous-titre de la page.
-const TAILLE_BOUTON := 14                               # Taille de base des choix et noms de réglages (nettement plus gros).
-const TAILLE_VALEUR := 12                               # Taille de base des valeurs et boutons − / + à droite.
+const TAILLE_TITRE := 22                                # Taille de base du grand titre « ODYSSEY » / « PAUSE ».
+const TAILLE_SOUS_TITRE := 10                           # Taille de base du sous-titre de la page.
+const TAILLE_BOUTON := 11                               # Taille de base des choix et noms de réglages (14 px en « normal »).
+const TAILLE_VALEUR := 10                               # Taille de base des valeurs et boutons − / + à droite.
 
 # Les choix de DÉVELOPPEUR de la page principale (seulement si MODE_DEVELOPPEUR) : [nom du choix, texte affiché].
 const CHOIX_DEVELOPPEUR := [
@@ -69,7 +69,9 @@ var entrees: Array = []                                 # Les choix de la page a
 var boutons: Array[Button] = []                         # Un bouton par choix (même ordre que "entrees").
 var temps := 0.0                                        # Le temps qui passe (pour faire glisser l'image de fond).
 var echelle_cartes := 1.0                               # La taille des grandes cartes des parties (moins de 1 seulement si la page ne tient pas).
-var ajustement := 1.0                                   # Réduit seulement si la largeur dépasse l'écran.
+var echelle_titre := 1.0                                # Réduit d'abord le titre avant de réduire le texte si une page déborde.
+var _lignes_compactes := false                          # Vrai quand on serre les marges verticales des lignes pour tout faire tenir.
+var ajustement := 1.0                                   # Réduit seulement si la largeur ou la hauteur dépasse encore l'écran.
 
 var image_fond: TextureRect                             # Valcreux en miniature, derrière tout.
 var titre: Label                                        # « ODYSSEY » (police décorative).
@@ -94,8 +96,9 @@ var _apercu_detail: Label                               # Nom du cran de zoom et
 var _apercu_boite_carte: Control                        # Fenêtre rognée montrant le cadrage du zoom.
 var _apercu_image: TextureRect                          # Vignette de Valcreux agrandie selon le zoom choisi.
 var _apercu_cases: Label                                # Indication du champ visible (ex : « ~15 × 8 cases »).
-var _apercu_boite_texte: PanelContainer                 # Encadré montrant un aperçu de la taille du texte.
-var _apercu_exemple_texte: Label                        # Texte d'exemple mis à l'échelle de Reglages.taille_texte.
+var _apercu_boite_texte: PanelContainer                 # Encadré montrant un aperçu des deux tailles de texte.
+var _apercu_exemple_dialogues: Label                    # Texte d'exemple mis à l'échelle de Reglages.taille_texte.
+var _apercu_exemple_menus: Label                        # Texte d'exemple mis à l'échelle de Reglages.taille_menus.
 
 
 # Ouvre le MENU PAUSE par-dessus le jeu (le jeu s'arrête derrière). page_depart : "principal" ou "sauvegarder" (autel).
@@ -167,20 +170,25 @@ func _construire_ecran() -> void:
 	cadre.size_flags_horizontal = Control.SIZE_SHRINK_CENTER   # (centré dans la colonne)
 	colonne.add_child(cadre)                            # (dans la colonne)
 	cadre_vbox = VBoxContainer.new()                    # Conteneur principal dans le cadre.
+	cadre_vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL   # Remplit toute la hauteur fixe du cadre.
 	cadre.add_child(cadre_vbox)
 	corps = HBoxContainer.new()                         # Colonnes : gauche (liste) + droite (aperçu sur Réglages).
+	corps.size_flags_vertical = Control.SIZE_EXPAND_FILL   # Remplit la hauteur du cadre.
 	cadre_vbox.add_child(corps)
 	colonne_gauche = VBoxContainer.new()                # Colonne des choix et du bouton Retour fixe.
 	colonne_gauche.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	colonne_gauche.size_flags_vertical = Control.SIZE_EXPAND_FILL   # Garde « Retour » épinglé tout en bas du cadre.
 	corps.add_child(colonne_gauche)
 	scroll_liste = ScrollContainer.new()                # Boîte défilante quand la liste dépasse la hauteur disponible.
 	scroll_liste.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll_liste.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll_liste.follow_focus = false                   # Le défilement clavier est géré par _assurer_choix_visible().
 	scroll_liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll_liste.size_flags_vertical = Control.SIZE_EXPAND_FILL   # Prend la place restante au-dessus de « Retour ».
 	colonne_gauche.add_child(scroll_liste)
 	liste = VBoxContainer.new()                         # La liste des choix, de haut en bas.
 	liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	liste.size_flags_vertical = Control.SIZE_EXPAND_FILL   # Remplit la zone pour centrer le groupe sur accueil/pause.
 	scroll_liste.add_child(liste)                       # (dans la boîte défilante)
 	separateur_retour = ColorRect.new()                 # Trait horizontal au-dessus de « Retour ».
 	separateur_retour.color = StyleMenu.BORD
@@ -222,6 +230,7 @@ func _construire_apercu() -> void:
 	_apercu_boite_carte.clip_contents = true
 	_apercu_boite_carte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_apercu_boite_carte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_apercu_boite_carte.resized.connect(_recaler_pivot_apercu)   # Recalcule le centre du zoom quand la boîte prend sa taille.
 	pile.add_child(_apercu_boite_carte)
 	var fond_noir := ColorRect.new()                    # Fond noir derrière la vignette.
 	fond_noir.color = StyleMenu.NOIR
@@ -247,14 +256,21 @@ func _construire_apercu() -> void:
 	_apercu_boite_carte.add_child(pastille_cases)
 	_apercu_cases = _texte("", TEXTE)                   # Nombre approximatif de cases visibles.
 	pastille_cases.add_child(_apercu_cases)
-	_apercu_boite_texte = PanelContainer.new()          # Encadré d'aperçu de la taille du texte.
+	_apercu_boite_texte = PanelContainer.new()          # Encadré d'aperçu des deux tailles de texte (dialogues et menus).
 	_apercu_boite_texte.clip_contents = true
 	_apercu_boite_texte.add_theme_stylebox_override("panel", StyleMenu.boite(StyleMenu.NOIR, StyleMenu.BORD, 1, 4.0))
 	pile.add_child(_apercu_boite_texte)
-	_apercu_exemple_texte = _texte("Exemple de texte", TEXTE)   # Texte qui grandit en direct avec le réglage.
-	_apercu_exemple_texte.clip_text = true
-	_apercu_exemple_texte.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_apercu_boite_texte.add_child(_apercu_exemple_texte)
+	var pile_texte := VBoxContainer.new()               # Les deux exemples empilés (dialogues puis menus).
+	pile_texte.add_theme_constant_override("separation", 2)
+	_apercu_boite_texte.add_child(pile_texte)
+	_apercu_exemple_dialogues = _texte("Dialogues : Normal", TEXTE)   # Exemple qui suit Reglages.taille_texte.
+	_apercu_exemple_dialogues.clip_text = true
+	_apercu_exemple_dialogues.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	pile_texte.add_child(_apercu_exemple_dialogues)
+	_apercu_exemple_menus = _texte("Menus : Normal", TEXTE_PALE)   # Exemple qui suit Reglages.taille_menus.
+	_apercu_exemple_menus.clip_text = true
+	_apercu_exemple_menus.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	pile_texte.add_child(_apercu_exemple_menus)
 
 
 # La version du jeu, lue dans VERSION.txt (écrit par outils/mettre_a_jour_stable.sh) : « v0.1.3 (mise à jour 48) ».
@@ -366,7 +382,7 @@ func _construire_ligne_reglage(b: Button, i: int, id: String) -> void:
 	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(marge)
 	var est_curseur := _est_curseur(id)                 # Vrai pour zoom, taille du texte et volumes.
-	var deux_lignes := est_curseur and page == "reglages"   # Sur Réglages (2 colonnes), le curseur passe dessous comme dans la maquette A.
+	var deux_lignes := false                              # Une seule ligne par réglage (tient sur 640×360 sans défiler).
 	var boite: BoxContainer = VBoxContainer.new() if deux_lignes else HBoxContainer.new()
 	boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	marge.add_child(boite)
@@ -460,16 +476,18 @@ func _construire_ligne_sous_page(b: Button, texte_nom: String) -> void:
 	_lignes_reglages[boutons.size()] = {"boite": boite, "marge": marge, "nom": nom, "fleche": fleche, "sous_page": true}
 
 
-# Vrai si ce réglage utilise un curseur à crans (zoom, taille du texte, volumes).
+# Vrai si ce réglage utilise un curseur à crans (zoom, taille des textes, volumes).
 func _est_curseur(id: String) -> bool:
-	return id in ["taille_texte", "zoom"] or id.begins_with("volume:")
+	return id in ["taille_texte", "taille_menus", "zoom"] or id.begins_with("volume:")
 
 
 # Nom affiché à gauche d'une ligne de réglage.
 func _nom_court_reglage(id: String) -> String:
 	match id:
 		"taille_texte":
-			return "Taille du texte"
+			return "Texte des dialogues"
+		"taille_menus":
+			return "Texte des menus"
 		"zoom":
 			return "Zoom de la caméra"
 		"plein_ecran":
@@ -533,6 +551,9 @@ func _etat_curseur(id: String) -> Array:
 	if id == "taille_texte":
 		var idx := maxi(0, Reglages.TAILLES_TEXTE.find(Reglages.taille_texte))
 		return [Reglages.TAILLES_TEXTE.size(), idx, Reglages.NOMS_TAILLES_TEXTE[Reglages.taille_texte]]
+	if id == "taille_menus":
+		var idx := maxi(0, Reglages.TAILLES_TEXTE.find(Reglages.taille_menus))
+		return [Reglages.TAILLES_TEXTE.size(), idx, Reglages.NOMS_TAILLES_TEXTE[Reglages.taille_menus]]
 	if id == "zoom":
 		var crans := _crans_zoom_utiles()
 		var idx := maxi(0, crans.find(Reglages.zoom))
@@ -568,6 +589,10 @@ func _sur_cran_choisi(i: int, cran: int) -> void:
 		var cible_t: String = Reglages.TAILLES_TEXTE[clampi(cran, 0, Reglages.TAILLES_TEXTE.size() - 1)]
 		if Reglages.taille_texte != cible_t:
 			Reglages.changer_taille_texte(cible_t)
+	elif id == "taille_menus":
+		var cible_m: String = Reglages.TAILLES_TEXTE[clampi(cran, 0, Reglages.TAILLES_TEXTE.size() - 1)]
+		if Reglages.taille_menus != cible_m:
+			Reglages.changer_taille_menus(cible_m)
 	elif id == "zoom":
 		var crans := _crans_zoom_utiles()
 		var cible_z: String = crans[clampi(cran, 0, crans.size() - 1)]
@@ -669,6 +694,7 @@ func _entrees_de_la_page() -> Array:
 			resultat.append({"id": "retour", "texte": "Retour", "actif": true})
 		"reglages":                                     # Page des réglages :
 			resultat.append({"id": "taille_texte", "texte": "", "actif": true})
+			resultat.append({"id": "taille_menus", "texte": "", "actif": true})
 			resultat.append({"id": "zoom", "texte": "", "actif": true})
 			resultat.append({"id": "plein_ecran", "texte": "", "actif": true})
 			resultat.append({"id": "jauge_endurance", "texte": "", "actif": true})
@@ -691,7 +717,9 @@ func _entrees_de_la_page() -> Array:
 func _texte_entree(e: Dictionary) -> String:
 	match e["id"]:
 		"taille_texte":
-			return "Taille du texte :  ◄ %s ►" % Reglages.NOMS_TAILLES_TEXTE[Reglages.taille_texte]
+			return "Texte des dialogues :  ◄ %s ►" % Reglages.NOMS_TAILLES_TEXTE[Reglages.taille_texte]
+		"taille_menus":
+			return "Texte des menus :  ◄ %s ►" % Reglages.NOMS_TAILLES_TEXTE[Reglages.taille_menus]
 		"zoom":
 			return "Zoom :  ◄ %s ►" % NOMS_ZOOMS.get(Reglages.zoom, "Proche")
 		"plein_ecran":
@@ -751,21 +779,27 @@ func _premier_actif() -> int:
 
 # ------------------------------------------------------------------ TAILLES ET SURBRILLANCE
 
-# Met les polices et les cadres à la taille du réglage « taille du texte » (respectée à chaque taille, grâce au défilement).
+# Met les polices et les cadres à la taille du réglage « texte des menus » (une seule taille pour toutes les pages).
 func _appliquer_tailles() -> void:
 	if not is_inside_tree():                            # (Pas encore affiché : rien à mesurer.)
 		return
 	var ecran := get_viewport().get_visible_rect().size # La taille de l'écran du jeu.
 	if ecran.x <= 0.0 or ecran.y <= 0.0:
 		return
-	var cle := "%s|%s" % [Reglages.taille_texte, ecran]
-	ajustement = _ajustements_communs.get(cle, 1.0)
+	var cle := "%s|%s" % [Reglages.taille_menus, ecran] # Suit taille_menus (une seule taille pour toutes les pages).
+	if not _ajustements_communs.has(cle):               # Calcule une fois pour toutes les pages : titre et lignes d'abord, texte ensuite.
+		_calculer_echelles_communes(ecran, cle)
+	var reglage_taille: Dictionary = _echelles_communes.get(cle, {"titre": 1.0, "compact": false, "texte": 1.0})
+	echelle_titre = float(reglage_taille["titre"])
+	_lignes_compactes = bool(reglage_taille["compact"])
+	ajustement = float(_ajustements_communs.get(cle, 1.0))
 	echelle_cartes = 1.0
 	for _essai in 4:                                    # Au plus 4 essais pour ajuster largeur ou cartes si besoin.
 		scroll_liste.custom_minimum_size = Vector2.ZERO # Remet la boîte défilante à zéro avant de mesurer la liste.
+		cadre.custom_minimum_size = Vector2.ZERO        # Remet le cadre à zéro avant de recalculer sa taille fixe.
 		_poser_tailles(ecran)                           # Pose les tailles des polices, espaces et largeurs.
 		_maj_selection()                                # Met à jour textes, curseurs et surbrillance.
-		_maj_apercu()                                   # Met à jour l'aperçu du zoom et du texte.
+		_maj_apercu()                                   # Met à jour l'aperçu du zoom et des textes.
 		var place := Vector2(ecran.x - 8.0, ecran.y + centre.offset_bottom - 4.0)
 		if _est_page_cartes():                          # Pages de parties : cartes côte à côte.
 			var besoin_cartes := colonne.get_combined_minimum_size()
@@ -777,70 +811,171 @@ func _appliquer_tailles() -> void:
 				continue
 			ajustement *= rapport_cartes * 0.97
 			continue
-		var h_entete := titre.get_combined_minimum_size().y + sous_titre.get_combined_minimum_size().y + float(_taille(4)) * 2.0
-		var marge_cadre := float(_taille(8)) * 2.0 + 4.0
-		var h_retour := (zone_retour.get_combined_minimum_size().y + separateur_retour.custom_minimum_size.y + float(_taille(4)) * 2.0) if zone_retour.visible else 0.0
-		var h_max_scroll := maxf(36.0, place.y - h_entete - marge_cadre - h_retour)
+		var largeur_cadre := _largeur_cadre_fixe(ecran) # Même largeur de cadre sur toutes les pages.
+		var sep_col := float(colonne.get_theme_constant("separation"))
+		var h_entete := titre.get_combined_minimum_size().y + sous_titre.get_combined_minimum_size().y + sep_col * 2.0
+		var hauteur_cadre := maxf(120.0, place.y - h_entete)   # Même hauteur et même place sur toutes les pages.
+		cadre.custom_minimum_size = Vector2(largeur_cadre, hauteur_cadre)
+		var marge_cadre := float(_taille(5)) * 2.0 + 4.0
+		var sep_cg := float(colonne_gauche.get_theme_constant("separation"))
+		var h_retour := (zone_retour.get_combined_minimum_size().y + separateur_retour.custom_minimum_size.y + sep_cg * 2.0) if zone_retour.visible else 0.0
+		var h_max_scroll := maxf(36.0, hauteur_cadre - marge_cadre - h_retour)
 		if apercu.visible:                              # Garde la vignette de droite dans la hauteur disponible.
-			_caler_hauteur_apercu(h_max_scroll + h_retour)
+			_caler_hauteur_apercu(hauteur_cadre - marge_cadre)
+		_repartir_hauteurs_lignes(h_max_scroll)         # Partage la hauteur libre entre les lignes (entre min et 34 px).
+		liste.alignment = BoxContainer.ALIGNMENT_CENTER if page in ["principal", "confirmer"] else BoxContainer.ALIGNMENT_BEGIN
 		var liste_min := liste.get_combined_minimum_size()   # Taille naturelle de toute la liste.
-		var defile := liste_min.y > h_max_scroll        # Défilement vertical activé si la page devient trop haute.
-		scroll_liste.custom_minimum_size = Vector2(liste_min.x + (10.0 if defile else 0.0), minf(liste_min.y, h_max_scroll))
+		scroll_liste.custom_minimum_size = Vector2(0.0, minf(liste_min.y, h_max_scroll))
 		var besoin := colonne.get_combined_minimum_size()
-		if besoin.x <= place.x:                         # Si tout tient en largeur, on garde la taille voulue (pas de réduction verticale !).
-			break
-		ajustement *= (place.x / besoin.x) * 0.97       # Trop large : réduit juste assez pour ne rien couper à droite/gauche.
+		if besoin.x <= place.x and (liste_min.y <= h_max_scroll + 1.0 or (page == "etapes" and not ETAPES_HISTOIRE.is_empty())):
+			break                                       # Tout tient en largeur et en hauteur (hors listes sans fin).
+		if echelle_titre > 0.65 or not _lignes_compactes:   # Réduit d'abord le titre et la hauteur des lignes.
+			_lignes_compactes = true
+			echelle_titre = maxf(0.65, echelle_titre - 0.1)
+			continue
+		ajustement *= minf(place.x / maxf(1.0, besoin.x), 0.94)   # Ensuite seulement, réduit le texte pour tout faire tenir.
+	_echelles_communes[cle] = {"titre": echelle_titre, "compact": _lignes_compactes, "texte": ajustement}
 	_ajustements_communs[cle] = ajustement
 	_assurer_choix_visible.call_deferred()
+
+
+# Calcule une seule réduction commune à toutes les pages fixes (titre et hauteur des lignes d'abord, puis texte).
+func _calculer_echelles_communes(ecran: Vector2, cle: String) -> void:
+	var taille_aide := _calculer_taille_aide(ecran)     # Hauteur prise par la ligne d'aide en bas.
+	var police_aide := aide.get_theme_font("font")
+	var place := Vector2(ecran.x - 8.0, ecran.y - (police_aide.get_height(taille_aide) + 8.0) - 4.0)
+	var ech_titre := 1.0                                # Commence à pleine taille pour le titre.
+	var comp := false                                   # Commence avec des lignes non tassées.
+	var ajust := 1.0                                    # Commence avec le texte à 100 %.
+	while not _pages_fixes_tiennent(ecran, place, ech_titre, comp, ajust):   # Si la page la plus chargée déborde :
+		if not comp:                                    # 1) Tasse d'abord la hauteur des lignes.
+			comp = true
+		elif ech_titre > 0.65:                          # 2) Réduit ensuite le titre.
+			ech_titre = maxf(0.65, ech_titre - 0.05)
+		elif ajust > 0.55:                              # 3) En dernier recours, réduit le texte.
+			ajust = maxf(0.55, ajust - 0.04)
+		else:
+			break
+	_echelles_communes[cle] = {"titre": ech_titre, "compact": comp, "texte": ajust}
+	_ajustements_communs[cle] = ajust
+
+
+# Vrai si les pages fixes (Réglages à 7 lignes + Retour, Accueil à 8 lignes) tiennent en hauteur et en largeur.
+func _pages_fixes_tiennent(ecran: Vector2, place: Vector2, ech_titre: float, comp: bool, ajust: float) -> bool:
+	var pol_titre := titre.get_theme_font("font")
+	var pol_texte := sous_titre.get_theme_font("font")
+	var t_titre := maxi(9, roundi(Reglages.taille_interface(TAILLE_TITRE) * ajust * ech_titre))
+	var t_sous := maxi(9, roundi(Reglages.taille_interface(TAILLE_SOUS_TITRE) * ajust))
+	var t_btn := maxi(9, roundi(Reglages.taille_interface(TAILLE_BOUTON) * ajust))
+	var t_val := maxi(9, roundi(Reglages.taille_interface(TAILLE_VALEUR) * ajust))
+	var sep_col := float(maxi(1 if comp else 2, roundi(Reglages.taille_interface(3) * ajust)))
+	var h_entete := pol_titre.get_height(t_titre) + pol_texte.get_height(t_sous) + sep_col * 2.0
+	var hauteur_cadre := maxf(120.0, place.y - h_entete)
+	var marge_cadre := float(maxi(4, roundi(Reglages.taille_interface(5) * ajust))) * 2.0 + 4.0
+	var h_police_btn := pol_texte.get_height(t_btn)
+	var marge_btn := 1.0 if comp else maxf(2.0, Reglages.taille_interface(2.0) * ajust)
+	var pad_y := 1 if comp else maxi(2, roundi(marge_btn * 0.7))
+	var h_ligne_reg := maxf(h_police_btn, float(maxi(12, t_val))) + float(pad_y * 2) + 2.0
+	var h_btn := h_police_btn + marge_btn * 2.0 + 2.0
+	var sep_liste := 1.0 if comp else 4.0
+	var sep_cg := 1.0 if comp else 2.0
+	var h_retour := h_btn + 1.0 + sep_cg * 2.0
+	var h_reglages := 7.0 * h_ligne_reg + 6.0 * sep_liste + h_retour
+	var h_accueil := 8.0 * h_btn + 7.0 * sep_liste
+	if maxf(h_reglages, h_accueil) > hauteur_cadre - marge_cadre:
+		return false                                    # Ne tient pas en hauteur.
+	var largeur_cadre := _largeur_cadre_fixe(ecran)
+	var apercu_w := clampf(ecran.x * 0.26, 150.0, 190.0)
+	var sep_apercu := float(maxi(6, roundi(8.0 * ajust)))
+	var largeur_col_reg := largeur_cadre - marge_cadre - apercu_w - sep_apercu
+	var pad_x := maxi(6, roundi(marge_btn * 2.0))
+	var cote_btn := maxf(12.0, float(t_val))
+	var l_nom := pol_texte.get_string_size("▸ Texte des dialogues", HORIZONTAL_ALIGNMENT_LEFT, -1, t_btn).x
+	var l_val := pol_texte.get_string_size("Très grand", HORIZONTAL_ALIGNMENT_LEFT, -1, t_val).x + 4.0
+	var l_reg := float(pad_x * 2) + l_nom + cote_btn * 2.0 + 75.0 + l_val + 26.0
+	var l_accueil_btn := pol_texte.get_string_size("►  Aller à une étape de l'histoire  ◄", HORIZONTAL_ALIGNMENT_LEFT, -1, t_btn).x + marge_btn * 2.0 + 8.0
+	return l_reg <= largeur_col_reg and l_accueil_btn <= roundf(largeur_cadre * 0.60)
+
+
+# Partage la hauteur libre entre les lignes de la liste (entre sa hauteur minimale et 34 px).
+func _repartir_hauteurs_lignes(h_max_scroll: float) -> void:
+	if page == "etapes" and not ETAPES_HISTOIRE.is_empty():
+		return                                          # Liste sans fin : chaque ligne garde sa hauteur naturelle.
+	var n := liste.get_child_count()
+	if n <= 0:
+		return
+	var sep := float(liste.get_theme_constant("separation"))
+	var place_libre := h_max_scroll - float(maxi(0, n - 1)) * sep
+	var h_cible := place_libre / float(n)
+	for b in boutons:
+		if b.get_parent() != liste:
+			continue
+		var h_min := b.custom_minimum_size.y if _lignes_reglages.has(boutons.find(b)) else b.get_combined_minimum_size().y
+		b.custom_minimum_size.y = clampf(h_cible, h_min, 34.0)
+
+
+# Largeur fixe du cadre (commune à toutes les pages hors cartes de parties).
+func _largeur_cadre_fixe(ecran: Vector2) -> float:
+	return minf(ecran.x - 16.0, 600.0)
 
 
 # Calcule la hauteur de la vignette d'aperçu pour qu'elle reste dans la fenêtre sans déborder.
 func _caler_hauteur_apercu(h_max_cadre: float) -> void:
 	var autre_h := _apercu_titre.get_combined_minimum_size().y + _apercu_boite_texte.get_combined_minimum_size().y + 22.0
-	var h_carte := clampf(h_max_cadre - autre_h, 48.0, 96.0)
+	var h_carte := clampf(h_max_cadre - autre_h, 48.0, 84.0)
 	_apercu_boite_carte.custom_minimum_size = Vector2(0.0, h_carte)
 
 
-# La taille commune des pages du menu, par taille de texte et d'écran (la plus petite demandée en largeur).
+# La taille commune des pages du menu, par taille de texte des menus et d'écran.
 static var _ajustements_communs := {}
+static var _echelles_communes := {}
 
 
-# Une taille d'interface prévue en « petit », pour le réglage actuel, jamais sous 6.
+# Calcule la taille de police de la ligne d'aide en bas de l'écran.
+func _calculer_taille_aide(ecran: Vector2) -> int:
+	var police_aide := aide.get_theme_font("font")
+	var taille_aide := maxi(9, Reglages.police(8))
+	while taille_aide > 9 and police_aide.get_string_size(aide.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille_aide).x > ecran.x - 8.0:
+		taille_aide -= 1
+	return taille_aide
+
+
+# Une taille d'interface prévue en « petit », pour le réglage actuel, jamais sous 9 px pour le texte des menus.
 func _taille(base: float) -> int:
-	return maxi(6, roundi(Reglages.taille_interface(base) * ajustement))
+	return maxi(4, roundi(Reglages.taille_interface(base) * ajustement))
 
 
 # Pose toutes les tailles (polices, cadres, espaces) d'après _taille().
 func _poser_tailles(ecran: Vector2) -> void:
-	titre.add_theme_font_size_override("font_size", _taille(TAILLE_TITRE))
-	titre.add_theme_constant_override("outline_size", _taille(5))
-	sous_titre.add_theme_font_size_override("font_size", _taille(TAILLE_SOUS_TITRE))
-	sous_titre.add_theme_constant_override("outline_size", _taille(3))
-	colonne.add_theme_constant_override("separation", _taille(4))
-	cadre_vbox.add_theme_constant_override("separation", _taille(4))
-	corps.add_theme_constant_override("separation", maxi(6, roundi(10.0 * ajustement)))
-	colonne_gauche.add_theme_constant_override("separation", _taille(4))
-	liste.add_theme_constant_override("separation", _taille(4))
+	titre.add_theme_font_size_override("font_size", maxi(9, roundi(Reglages.taille_interface(TAILLE_TITRE) * ajustement * echelle_titre)))
+	titre.add_theme_constant_override("outline_size", maxi(2, roundi(float(_taille(4)) * echelle_titre)))
+	sous_titre.add_theme_font_size_override("font_size", maxi(9, _taille(TAILLE_SOUS_TITRE)))
+	sous_titre.add_theme_constant_override("outline_size", maxi(1, _taille(2)))
+	var sep_col := maxi(1 if _lignes_compactes else 2, _taille(3))
+	colonne.add_theme_constant_override("separation", sep_col)
+	cadre_vbox.add_theme_constant_override("separation", sep_col)
+	corps.add_theme_constant_override("separation", maxi(6, roundi(8.0 * ajustement)))
+	colonne_gauche.add_theme_constant_override("separation", 1 if _lignes_compactes else 2)
+	liste.add_theme_constant_override("separation", 1 if _lignes_compactes else 4)
 	if is_instance_valid(rangee_cartes):
 		rangee_cartes.add_theme_constant_override("separation", maxi(6, roundi(12.0 * ajustement)))
 	if _est_page_cartes():
 		cadre.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	else:
-		cadre.add_theme_stylebox_override("panel", StyleMenu.fenetre(_taille(8)))
+		cadre.add_theme_stylebox_override("panel", StyleMenu.fenetre(_taille(5)))
 	if apercu.visible:
-		apercu.custom_minimum_size.x = clampf(ecran.x * 0.27, 155.0, 210.0)
-		_apercu_titre.add_theme_font_size_override("font_size", _taille(11))
-		_apercu_detail.add_theme_font_size_override("font_size", _taille(9))
-		_apercu_cases.add_theme_font_size_override("font_size", maxi(7, _taille(8)))
-		_apercu_exemple_texte.add_theme_font_size_override("font_size", _taille(11))
+		apercu.custom_minimum_size.x = clampf(ecran.x * 0.26, 150.0, 190.0)
+		_apercu_titre.add_theme_font_size_override("font_size", maxi(9, _taille(10)))
+		_apercu_detail.add_theme_font_size_override("font_size", maxi(9, _taille(9)))
+		_apercu_cases.add_theme_font_size_override("font_size", maxi(9, _taille(9)))
+		_apercu_exemple_dialogues.add_theme_font_size_override("font_size", maxi(9, Reglages.police_dialogue(9)))
+		_apercu_exemple_menus.add_theme_font_size_override("font_size", maxi(9, _taille(9)))
 	for b in boutons:
-		b.add_theme_font_size_override("font_size", _taille(TAILLE_BOUTON))
+		b.add_theme_font_size_override("font_size", maxi(9, _taille(TAILLE_BOUTON)))
 		if not b is CartePartie:
 			b.custom_minimum_size.x = _taille(150)
 	var police_aide := aide.get_theme_font("font")      # L'aide : la plus grande taille qui tient sur une ligne.
-	var taille_aide := maxi(6, Reglages.police(8))
-	while taille_aide > 6 and police_aide.get_string_size(aide.text, HORIZONTAL_ALIGNMENT_LEFT, -1, taille_aide).x > ecran.x - 8.0:
-		taille_aide -= 1
+	var taille_aide := _calculer_taille_aide(ecran)
 	aide.add_theme_font_size_override("font_size", taille_aide)
 	aide.add_theme_constant_override("outline_size", maxi(2, taille_aide / 3))
 	centre.offset_bottom = -(police_aide.get_height(taille_aide) + 8.0)   # Le menu se centre AU-DESSUS de l'aide.
@@ -849,33 +984,27 @@ func _poser_tailles(ecran: Vector2) -> void:
 # Met à jour les textes des boutons, les lignes de réglages et la surbrillance du choix en cours.
 func _maj_selection() -> void:
 	var ecran := get_viewport().get_visible_rect().size
-	var marge := Reglages.taille_interface(4) * ajustement
+	var marge := 1.0 if _lignes_compactes else maxf(2.0, Reglages.taille_interface(2.0) * ajustement)
 	var transparent := Color(0, 0, 0, 0)
-	var largeur := float(_taille(150))
-	var largeur_max := maxf(200.0, ecran.x - 36.0 - (apercu.custom_minimum_size.x + 12.0 if apercu.visible else 0.0))
-	# Largeur uniforme sur les boutons simples ; les lignes de réglages gardent une largeur confortable et constante.
-	for i in boutons.size():
-		if boutons[i] is CartePartie:
-			continue
-		var police := boutons[i].get_theme_font("font")
-		var taille := boutons[i].get_theme_font_size("font_size")
-		var avec_fleches := "►  %s  ◄" % _texte_entree(entrees[i])
-		var besoin_texte := police.get_string_size(avec_fleches, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x + 2.0 * marge + 8.0
-		if _lignes_reglages.has(i):
-			largeur = maxf(largeur, minf(largeur_max, maxf(besoin_texte, 320.0 if apercu.visible else 420.0)))
-		else:
-			largeur = maxf(largeur, besoin_texte)
-	largeur = minf(largeur, largeur_max)
+	var largeur_cadre := _largeur_cadre_fixe(ecran)
+	var marge_cadre_x := float(_taille(5)) * 2.0 + 4.0
+	var sep_apercu := float(maxi(6, roundi(8.0 * ajustement))) if apercu.visible else 0.0
+	var largeur_colonne := maxf(float(_taille(150)), largeur_cadre - marge_cadre_x - (apercu.custom_minimum_size.x + sep_apercu if apercu.visible else 0.0))
+	var largeur_fixe_bouton := roundf(largeur_cadre * 0.60)   # Accueil et pause : largeur fixe d'environ 60 % du cadre.
+	var centrer_boutons := page in ["principal", "confirmer"]
 	for i in boutons.size():
 		var b := boutons[i]
 		var choisi_ici := i == choix
 		if b is CartePartie:
 			(b as CartePartie).appliquer_style(choisi_ici, echelle_cartes)
 			continue
-		b.custom_minimum_size.x = largeur
 		if _lignes_reglages.has(i):                     # Ligne enrichie (réglage ou sous-page) :
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.custom_minimum_size.x = largeur_colonne
 			_maj_ligne_reglage(b, i, choisi_ici, marge)
 			continue
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if centrer_boutons else Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size.x = largeur_fixe_bouton if centrer_boutons else largeur_colonne
 		b.custom_minimum_size.y = 0.0
 		var reglage := _est_reglage(entrees[i]["id"])
 		b.text = ("►  %s  ◄" if choisi_ici and not reglage else "%s") % _texte_entree(entrees[i])
@@ -907,14 +1036,14 @@ func _maj_ligne_reglage(b: Button, i: int, choisi_ici: bool, marge: float) -> vo
 	for etat in ["normal", "hover", "pressed", "disabled"]:
 		b.add_theme_stylebox_override(etat, style)
 	var mc := info["marge"] as MarginContainer
-	var pad_x := maxi(6, roundi(marge * 1.4))
-	var pad_y := maxi(3, roundi(marge * 0.9))
+	var pad_x := maxi(6, roundi(marge * 2.0))
+	var pad_y := 1 if _lignes_compactes or info.get("deux_lignes", false) else maxi(2, roundi(marge * 0.7))
 	for cote in ["margin_left", "margin_right"]:
 		mc.add_theme_constant_override(cote, pad_x)
 	for cote in ["margin_top", "margin_bottom"]:
 		mc.add_theme_constant_override(cote, pad_y)
-	var t_nom := _taille(TAILLE_BOUTON)
-	var t_val := _taille(TAILLE_VALEUR)
+	var t_nom := maxi(9, _taille(TAILLE_BOUTON))
+	var t_val := maxi(9, _taille(TAILLE_VALEUR))
 	var coul_nom := StyleMenu.OR if choisi_ici else StyleMenu.TEXTE
 	var nom_lbl := info["nom"] as Label
 	nom_lbl.add_theme_font_size_override("font_size", t_nom)
@@ -933,18 +1062,19 @@ func _maj_ligne_reglage(b: Button, i: int, choisi_ici: bool, marge: float) -> vo
 		val_lbl.add_theme_color_override("font_color", StyleMenu.TEXTE if choisi_ici else StyleMenu.TEXTE_PALE)
 		if not info["deux_lignes"]:
 			var pol := val_lbl.get_theme_font("font")
-			val_lbl.custom_minimum_size.x = pol.get_string_size("100 %", HORIZONTAL_ALIGNMENT_LEFT, -1, t_val).x + 6.0
+			var ref_val := "Très grand" if page == "reglages" else "100 %"
+			val_lbl.custom_minimum_size.x = pol.get_string_size(ref_val, HORIZONTAL_ALIGNMENT_LEFT, -1, t_val).x + 4.0
 		var curseur := info["curseur"] as StyleMenu.CurseurCrans
-		var h_curseur := maxf(16.0, float(t_val) * 1.45)
-		curseur.custom_minimum_size = Vector2(95.0 if info["deux_lignes"] else 130.0, h_curseur)
+		var h_curseur := maxf(12.0, float(t_val))
+		curseur.custom_minimum_size = Vector2(75.0 if page == "reglages" else 130.0, h_curseur)
 		curseur.configurer(int(etat[0]), int(etat[1]), choisi_ici)
-		var cote_btn := maxf(16.0, float(t_val) * 1.35)
+		var cote_btn := maxf(12.0, float(t_val))
 		for btn in [info["btn_moins"] as Button, info["btn_plus"] as Button]:
 			btn.add_theme_font_size_override("font_size", t_val)
 			btn.custom_minimum_size = Vector2(cote_btn, cote_btn)
 			StyleMenu.habiller_pastille(btn, choisi_ici, false, 1.0)
 		var boite := info["boite"] as BoxContainer
-		boite.add_theme_constant_override("separation", maxi(3, roundi(marge * 0.8)))
+		boite.add_theme_constant_override("separation", 0 if info["deux_lignes"] else maxi(2, roundi(marge)))
 		if info.has("bas"):
 			(info["bas"] as HBoxContainer).add_theme_constant_override("separation", 6)
 		if info.has("droite"):
@@ -955,12 +1085,18 @@ func _maj_ligne_reglage(b: Button, i: int, choisi_ici: bool, marge: float) -> vo
 		var pastille := info["pastille"] as Button
 		pastille.text = str(etat_p[0])
 		pastille.add_theme_font_size_override("font_size", t_val)
-		StyleMenu.habiller_pastille(pastille, bool(etat_p[1]), choisi_ici, maxf(3.0, marge * 0.8))
-		pastille.custom_minimum_size.x = maxf(float(_taille(48)), pastille.get_theme_font("font").get_string_size(pastille.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t_val).x + 16.0)
+		StyleMenu.habiller_pastille(pastille, bool(etat_p[1]), choisi_ici, maxf(2.0, marge * 0.7))
+		pastille.custom_minimum_size.x = maxf(float(_taille(48)), pastille.get_theme_font("font").get_string_size(pastille.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t_val).x + 14.0)
 	b.custom_minimum_size.y = (info["boite"] as Control).get_combined_minimum_size().y + float(pad_y * 2) + 2.0
 
 
-# Met à jour le panneau droit d'aperçu (zoom actuel + exemple de taille du texte).
+# Recalcule le pivot de l'aperçu du zoom quand sa boîte prend ou change sa taille.
+func _recaler_pivot_apercu() -> void:
+	if is_instance_valid(_apercu_image) and is_instance_valid(_apercu_boite_carte):
+		_apercu_image.pivot_offset = _apercu_boite_carte.size * 0.5
+
+
+# Met à jour le panneau droit d'aperçu (zoom actuel + exemple des deux tailles de texte).
 func _maj_apercu() -> void:
 	if not is_instance_valid(apercu) or not apercu.visible:
 		return
@@ -971,9 +1107,10 @@ func _maj_apercu() -> void:
 	var dim: Vector2i = Reglages.ZOOMS.get(Reglages.zoom, Reglages.ZOOMS["proche"])
 	_apercu_cases.text = "~%d × %d cases" % [roundi(dim.x / 32.0), roundi(dim.y / 32.0)]
 	var zoom_visuel := float(Reglages.ZOOMS["immense"].x) / float(dim.x)   # 1.0 en Immense, 2.0 en Normal, 2.67 en Proche, 3.0 en Très proche.
-	_apercu_image.pivot_offset = _apercu_boite_carte.size * 0.5
+	_recaler_pivot_apercu()
 	_apercu_image.scale = Vector2(zoom_visuel, zoom_visuel)
-	_apercu_exemple_texte.text = "Texte : %s" % Reglages.NOMS_TAILLES_TEXTE[Reglages.taille_texte]
+	_apercu_exemple_dialogues.text = "Dialogues : %s" % Reglages.NOMS_TAILLES_TEXTE[Reglages.taille_texte]
+	_apercu_exemple_menus.text = "Menus : %s" % Reglages.NOMS_TAILLES_TEXTE[Reglages.taille_menus]
 
 
 # Fait défiler la boîte défilante pour garder la ligne sélectionnée toujours visible au clavier.
@@ -1026,7 +1163,7 @@ func activer(i: int) -> void:
 	match action:
 		"retour", "non":
 			revenir()
-		"taille_texte", "zoom", "plein_ecran", "jauge_endurance", "montrer_casque":
+		"taille_texte", "taille_menus", "zoom", "plein_ecran", "jauge_endurance", "montrer_casque":
 			changer_reglage(id, 1)
 		"affichage":
 			changer_reglage(id, 1)
@@ -1139,11 +1276,14 @@ func revenir() -> void:
 	_assurer_choix_visible.call_deferred()
 
 
-# Change un réglage d'un cran : "taille_texte", "zoom", volumes, ou bascule oui/non ; pas = +1 ou -1.
+# Change un réglage d'un cran : "taille_texte", "taille_menus", "zoom", volumes, ou bascule oui/non ; pas = +1 ou -1.
 func changer_reglage(id: String, pas: int) -> void:
 	if id == "taille_texte":
 		var i := Reglages.TAILLES_TEXTE.find(Reglages.taille_texte)
 		Reglages.changer_taille_texte(Reglages.TAILLES_TEXTE[posmod(i + pas, Reglages.TAILLES_TEXTE.size())])
+	elif id == "taille_menus":
+		var i := Reglages.TAILLES_TEXTE.find(Reglages.taille_menus)
+		Reglages.changer_taille_menus(Reglages.TAILLES_TEXTE[posmod(i + pas, Reglages.TAILLES_TEXTE.size())])
 	elif id == "zoom":
 		Reglages.changer_zoom(Reglages.zoom_voisin(ORDRE_ZOOMS, pas))
 	elif id == "plein_ecran":
@@ -1168,7 +1308,7 @@ func changer_reglage(id: String, pas: int) -> void:
 
 # Vrai si ce choix est un réglage qui se change avec ◄ ► (ou curseur / pastille).
 func _est_reglage(id: String) -> bool:
-	return id in ["taille_texte", "zoom", "plein_ecran", "jauge_endurance", "montrer_casque"] or id.begins_with("volume:") or id.begins_with("affichage:")
+	return id in ["taille_texte", "taille_menus", "zoom", "plein_ecran", "jauge_endurance", "montrer_casque"] or id.begins_with("volume:") or id.begins_with("affichage:")
 
 
 # ------------------------------------------------------------------ COMMANDES ET ANIMATION

@@ -549,3 +549,39 @@ func test_calques_de_combat_alignes() -> void:
 					verifier(ecart <= 8.0, "Look %d, %s, image %d : %s décalé de %.0f pixels" % [graine, anim[0], colonne, chemin.get_base_dir(), ecart])
 			app.free()
 	print("    (décalage maximum vu entre un calque et ce qu'il habille : %.1f pixels)" % pire)
+
+
+# Le créateur est centré dans la fenêtre, suit Reglages.police et l'aide du bas ne déborde pas à droite en tres_grand.
+func test_createur_centre_et_aide_dans_ecran() -> void:
+	var ancienne := Reglages.taille_menus
+	Reglages.changer_taille_menus("tres_grand")
+	var fenetre := lanceur.get_window()
+	var taille_avant := fenetre.size
+	fenetre.size = Vector2i(768, 432)
+	var c := CreateurPersonnage.new()
+	lanceur.add_child(c)
+	await lanceur.get_tree().process_frame
+	await lanceur.get_tree().process_frame
+	verifier(c.aide.position.x + c.aide.size.x <= 640.0, "L'aide du bas tient dans 640 px (fin = %.1f)" % (c.aide.position.x + c.aide.size.x))
+	egal(c.contenu.position, Vector2(64, 36), "Le contenu du créateur est centré dans 768x432")
+	c.free()
+	fenetre.size = taille_avant
+	await lanceur.get_tree().process_frame
+	Reglages.changer_taille_menus(ancienne)
+
+
+# L'écran de sommeil répond aux clics souris (flèches de l'heure, Dormir, passer).
+func test_ecran_sommeil_souris() -> void:
+	var s := EcranSommeil.ouvrir(lanceur)
+	await lanceur.get_tree().process_frame
+	var avant := s.heure
+	s.btn_plus.emit_signal("pressed")
+	egal(s.heure, posmod(avant + 1, 24), "Bouton + avance l'heure")
+	s.btn_moins.emit_signal("pressed")
+	egal(s.heure, avant, "Bouton - recule l'heure")
+	var resultat := [-99]
+	s.heure_choisie.connect(func(h): resultat[0] = h)
+	var btn_dormir := s.boutons_choix.get_child(0) as Button
+	btn_dormir.emit_signal("pressed")
+	egal(resultat[0], avant, "Bouton Dormir valide l'heure")
+	s.free()

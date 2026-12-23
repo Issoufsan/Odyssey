@@ -31,6 +31,9 @@ var astre: Label                   # La lune ou le soleil.
 var titre: Label                   # La grande ligne.
 var detail: Label                  # Les petites lignes.
 var pied: Label                    # L'aide en bas.
+var btn_moins: Button              # Flèche gauche de l'heure (souris).
+var btn_plus: Button               # Flèche droite de l'heure (souris).
+var boutons_choix: HBoxContainer   # Boutons « Dormir » et « Annuler » (souris).
 var _ouvert_a := 0                 # L'image d'ouverture (le E du lit ne doit pas valider tout de suite).
 
 
@@ -72,16 +75,41 @@ func _ready() -> void:
 	var colonne := VBoxContainer.new()
 	colonne.add_theme_constant_override("separation", 8)
 	centre.add_child(colonne)
+	var ligne_heure := HBoxContainer.new()                       # L'heure encadrée par les flèches cliquables.
+	ligne_heure.alignment = BoxContainer.ALIGNMENT_CENTER
+	ligne_heure.add_theme_constant_override("separation", 12)
+	colonne.add_child(ligne_heure)
+	btn_moins = _bouton("◄", 14, changer.bind(-1))
+	ligne_heure.add_child(btn_moins)
 	titre = _label(OR, 20)
-	colonne.add_child(titre)
+	ligne_heure.add_child(titre)
+	btn_plus = _bouton("►", 14, changer.bind(1))
+	ligne_heure.add_child(btn_plus)
 	detail = _label(TEXTE, 12)
 	colonne.add_child(detail)
+	boutons_choix = HBoxContainer.new()                          # Boutons de validation / annulation à la souris.
+	boutons_choix.alignment = BoxContainer.ALIGNMENT_CENTER
+	boutons_choix.add_theme_constant_override("separation", 12)
+	colonne.add_child(boutons_choix)
+	boutons_choix.add_child(_bouton("Dormir", 10, func(): heure_choisie.emit(heure)))
+	boutons_choix.add_child(_bouton("Annuler", 10, func(): heure_choisie.emit(-1)))
 	pied = _label(TEXTE, 9)
 	colonne.add_child(pied)
-	for l: Label in [titre, detail, pied]:                       # Un texte trop long passe à la ligne (phrases de rêve, grande taille du texte).
+	for l: Label in [detail, pied]:                              # Un texte trop long passe à la ligne (grande taille du texte).
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size.x = minf(560.0, get_viewport().get_visible_rect().size.x * 0.9)
 	_montrer_choix()
+
+
+# Un bouton au style du jeu pour l'écran de sommeil.
+func _bouton(texte_btn: String, taille: int, action: Callable) -> Button:
+	var b := Button.new()
+	b.text = texte_btn
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", Reglages.police(taille))
+	StyleMenu.habiller_bouton(b, 4)
+	b.pressed.connect(action)
+	return b
 
 
 # Un texte centré, avec un contour sombre (lisible sur tous les ciels).
@@ -99,9 +127,14 @@ func _label(couleur: Color, taille: int) -> Label:
 
 func _montrer_choix() -> void:
 	var duree := roundi(heures_jusqu_a(heure))                   # « 9 heures de sommeil ».
-	titre.text = "◄  %d h 00  ►" % heure
+	btn_moins.visible = true
+	btn_plus.visible = true
+	boutons_choix.visible = true
+	titre.autowrap_mode = TextServer.AUTOWRAP_OFF
+	titre.custom_minimum_size.x = 0
+	titre.text = "%d h 00" % heure
 	detail.text = "Dormir jusqu'à cette heure ?\n%d heure%s de sommeil" % [duree, "s" if duree > 1 else ""]
-	pied.text = "← → : changer l'heure  ·  E : dormir  ·  Échap : annuler"
+	pied.text = "← → / cliquer : changer l'heure  ·  E : dormir  ·  Échap : annuler"
 
 
 # Attend le choix du joueur. Renvoie l'heure, ou -1 s'il annule.
@@ -121,6 +154,11 @@ func changer(sens: int) -> void:
 # Montre le ciel qui change, depuis "depart" pendant "heures" heures (avant le réveil).
 func montrer_ciel(depart: float, heures: float) -> void:
 	etape = "ciel"
+	btn_moins.visible = false
+	btn_plus.visible = false
+	boutons_choix.visible = false
+	titre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	titre.custom_minimum_size.x = minf(560.0, get_viewport().get_visible_rect().size.x * 0.9)
 	detail.text = ""
 	pied.text = ""
 	astre.visible = true
@@ -144,9 +182,14 @@ func montrer_ciel(depart: float, heures: float) -> void:
 
 func montrer_reve(phrases: Array) -> void:
 	etape = "reve"
+	btn_moins.visible = false
+	btn_plus.visible = false
+	boutons_choix.visible = false
+	titre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	titre.custom_minimum_size.x = minf(560.0, get_viewport().get_visible_rect().size.x * 0.9)
 	fond.color = Color(0.02, 0.01, 0.06)                         # Presque noir, un peu violet.
 	detail.text = ""
-	pied.text = "E : suite"
+	pied.text = "E / clic : suite"
 	titre.add_theme_color_override("font_color", Color("cfd6ff"))   # Une couleur froide, de rêve.
 	for p in phrases:
 		titre.text = p
@@ -161,10 +204,15 @@ func montrer_reve(phrases: Array) -> void:
 
 func montrer_resume() -> void:
 	etape = "resume"
+	btn_moins.visible = false
+	btn_plus.visible = false
+	boutons_choix.visible = false
+	titre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	titre.custom_minimum_size.x = minf(560.0, get_viewport().get_visible_rect().size.x * 0.9)
 	fond.color = couleur_ciel(Horloge.heure).darkened(0.45)      # Le ciel du réveil, assombri pour lire.
 	titre.text = "Jour %d" % Horloge.jour
 	detail.text = "%d h 00\n%s\nVie %d / %d  ·  PM %d / %d" % [int(Horloge.heure + 0.01), TEMPS.get(Meteo.temps_actuel(), ""), EtatHeros.pv, EtatHeros.pv_max(), Progression.pm, Progression.pm_max()]
-	pied.text = "E : se lever"
+	pied.text = "E / clic : se lever"
 	await _attendre(DUREE_RESUME)
 
 
@@ -178,6 +226,14 @@ func _attendre(secondes: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	var clic_gauche: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+	if etape != "choix" and clic_gauche:                         # Souris : passer le ciel, le rêve ou le résumé.
+		get_viewport().set_input_as_handled()
+		if etape == "ciel":
+			etape = "fini"
+		else:
+			suite.emit()
+		return
 	if not (event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion or event is InputEventAction):
 		return
 	get_viewport().set_input_as_handled()                        # Rien ne passe au jeu derrière.

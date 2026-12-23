@@ -332,3 +332,87 @@ func test_points_attente_gardes_entre_onglets() -> void:
 	await _images(1)                                               # Attend la fermeture.
 	Progression.depuis_donnees(sauve)                              # Restaure la progression initiale.
 	arbre().paused = false                                         # Lève la pause.
+
+
+# Bug 1 & 2 : Système garde une taille et un cadre fixes entre héros, Lysa et Jin absent, même en tres_grand (scale = 1).
+func test_systeme_cadre_fixe_equipe_et_heros_scale_1() -> void:
+	var taille_avant := Reglages.taille_menus                            # Sauvegarde le réglage de taille des menus.
+	var etats_avant := Equipe.etats.duplicate(true)                      # Sauvegarde les états d'équipe.
+	Reglages.changer_taille_menus("tres_grand")                          # Passe en texte très grand.
+	Equipe.etats["Lysa"] = {"pv": 60, "attend": true, "carte": "", "case": [0, 0], "lieu": "maison"}
+	Equipe.etats["Jin"] = {"pv": 45, "attend": true, "carte": "", "case": [0, 0], "lieu": "maison"}
+	var monde := Node.new()                                              # Parent temporaire pour les fenêtres.
+	lanceur.add_child(monde)
+	var f: FenetreStats = GrandMenu.ouvrir_onglet(monde, GrandMenu.SYSTEME)
+	await _images()
+	var cadre_heros := f.cadre.get_global_rect()                         # Taille du cadre pour le héros.
+	var min_heros := f.cadre.get_combined_minimum_size()                 # Taille minimale pour le héros.
+	verifier(f.cadre.scale == Vector2.ONE, "Système ne doit pas être réduit en tres_grand")
+	f._choisir_personne("Lysa")                                          # Passe sur un compagnon présent/en équipe.
+	await _images(2)
+	egal(f.cadre.get_global_rect(), cadre_heros, "Le cadre change entre Héros et Lysa")
+	egal(f.cadre.get_combined_minimum_size(), min_heros, "La hauteur minimale change entre Héros et Lysa")
+	f._choisir_personne("Jin")                                           # Passe sur un compagnon absent.
+	await _images(2)
+	egal(f.cadre.get_global_rect(), cadre_heros, "Le cadre change entre Héros et Jin")
+	egal(f.cadre.get_combined_minimum_size(), min_heros, "La hauteur minimale change entre Héros et Jin")
+	f.fermer()                                                           # Ferme Système.
+	await _images(1)
+	var h: FenetreInventaire = GrandMenu.ouvrir_onglet(monde, GrandMenu.HEROS)   # Ouvre l'onglet Héros en tres_grand.
+	await _images()
+	egal(h.cadre.scale, Vector2.ONE, "L'onglet Héros ne doit pas être réduit en tres_grand")
+	h.fermer()
+	await _images(1)
+	Equipe.etats = etats_avant                                           # Restaure l'équipe.
+	Reglages.changer_taille_menus(taille_avant)                          # Restaure la taille des menus.
+	arbre().paused = false
+
+
+# Bug 3 & 4 : Survoler une stat allume _zone_clavier = "stats" ; Système suit Reglages.taille_texte_changee.
+func test_systeme_survol_et_taille_texte_dynamique() -> void:
+	var taille_avant := Reglages.taille_menus                            # Sauvegarde le réglage de taille des menus.
+	Reglages.changer_taille_menus("normal")                              # Démarre en taille normale.
+	var monde := Node.new()
+	lanceur.add_child(monde)
+	var f: FenetreStats = GrandMenu.ouvrir_onglet(monde, GrandMenu.SYSTEME)
+	await _images()
+	f._zone_clavier = "equipe"                                           # Simule le curseur clavier sur l'équipe.
+	f.lignes[2].mouse_entered.emit()                                     # Survole la 3e stat à la souris.
+	await _images(1)
+	egal(f.choix, 2, "Le survol ne sélectionne pas la stat")
+	egal(f._zone_clavier, "stats", "Le survol d'une stat doit passer _zone_clavier à stats")
+	var police_avant := f.titre.get_theme_font_size("font_size")         # Police avant changement.
+	Reglages.changer_taille_menus("tres_grand")                          # Change la taille pendant que Système est ouvert.
+	await _images(2)
+	var police_apres := f.titre.get_theme_font_size("font_size")         # Police après changement.
+	verifier(police_apres > police_avant, "Système n'a pas suivi Reglages.taille_texte_changee")
+	f.fermer()
+	await _images(1)
+	Reglages.changer_taille_menus(taille_avant)
+	arbre().paused = false
+
+
+# Bug 5 & 6 : La bande d'onglets existe dès la 1re image ; livre ouvert, cliquer un onglet change d'onglet.
+func test_bande_des_premiere_image_et_clic_livre_ouvert() -> void:
+	var monde := Node.new()
+	lanceur.add_child(monde)
+	for i in GrandMenu.ONGLETS.size():                                   # Chaque onglet a sa bande immédiatement à l'ouverture.
+		var f: Node = GrandMenu.ouvrir_onglet(monde, i)
+		verifier(f.get_node_or_null("BandeOnglets") != null, "Bande absente dès la 1re image pour l'onglet %d" % i)
+		f.fermer()
+		await _images(1)
+	var sac: FenetreInventaire = GrandMenu.ouvrir_onglet(monde, GrandMenu.HEROS)   # Ouvre Héros puis un livre.
+	await _images()
+	sac.ouvrir_lecture("livre_valcreux")                                 # Ouvre un livre.
+	await _images(2)
+	verifier(sac.lecture_ouverte, "Le livre devrait être ouvert")
+	var bouton := sac.get_node("BandeOnglets/Onglet%d" % GrandMenu.SYSTEME) as Button   # Onglet Système.
+	var centre := bouton.get_global_rect().get_center()
+	_souris(centre, false)                                               # Déplace la souris sur l'onglet Système.
+	_souris(centre, true)                                                # Appuie...
+	_souris(centre, false, true)                                         # ... et relâche.
+	await _images()
+	egal(_ouvertes(), [0, 1, 0, 0], "Cliquer sur un onglet avec un livre ouvert doit changer d'onglet")
+	_touche(KEY_TAB)                                                     # Ferme le grand menu.
+	await _images()
+	arbre().paused = false

@@ -125,24 +125,35 @@ static func zone_libre(fenetre: CanvasLayer) -> Rect2:
 
 
 # Place un cadre dans la place libre ; puis colle la bande sur son bord haut.
-# Demande du 08/12 : dans le grand menu (Tab), chaque fenêtre prend TOUT l'écran (son contenu reste centré dedans) ;
+# Demande du 08/12 : dans le grand menu (Tab), chaque fenêtre prend TOUT l'écran ;
 # si son contenu est plus grand que l'écran, elle est réduite pour tenir (comme avant).
-static func placer(fenetre: CanvasLayer, cadre: Control, marge := 4.0) -> void:
+static func placer(fenetre: CanvasLayer, cadre: Control, marge := 4.0, centrer := true) -> void:
 	var zone := zone_libre(fenetre)
 	var place := (zone.size - Vector2(2 * marge, 2 * marge)).floor()   # La place disponible (moins une petite marge).
-	var taille := cadre.size                                     # (taille déjà calculée par la fenêtre : celle de son contenu)
+	var taille := cadre.get_combined_minimum_size()               # La place dont le contenu a besoin (mesurée sans toucher au cadre : rien ne tremble).
 	var echelle := minf(1.0, minf(place.x / taille.x, place.y / taille.y))
 	cadre.scale = Vector2(echelle, echelle)                      # Réduit seulement si le contenu ne tient pas.
-	for enfant in cadre.get_children():                          # Le contenu reste centré au milieu du cadre...
-		if enfant is Control:
-			enfant.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			enfant.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	cadre.size = (place / echelle).floor()                       # ... et le cadre, une fois réduit, remplit tout l'écran.
+	if centrer:                                                  # Contenu fixe (Héros) : centré dans le cadre.
+		for enfant in cadre.get_children():
+			if enfant is Control:
+				enfant.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+				enfant.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cadre.size = (place / echelle).floor()                       # Le cadre, une fois réduit, remplit tout l'écran.
 	var vue := cadre.size * echelle                              # La taille vraiment affichée.
 	cadre.position = (zone.position + (zone.size - vue) / 2.0).floor()   # Au centre de la place libre.
 	if zone.position.y > 0.0:                                    # Une bande : le cadre touche les onglets (pas de trou au-dessus).
 		cadre.position.y = minf(cadre.position.y, zone.position.y + marge)
 	coller_bande(fenetre, cadre)
+
+
+# Met à jour la taille de police de la bande d'onglets quand le réglage change.
+static func appliquer_taille(fenetre: CanvasLayer) -> void:
+	var bande := fenetre.get_node_or_null("BandeOnglets")
+	if bande == null:
+		return
+	for b in bande.get_children():                               # Met à jour chaque bouton d'onglet.
+		if b is Button:
+			b.add_theme_font_size_override("font_size", Reglages.police(9))
 
 
 # Colle la bande d'onglets au-dessus du cadre (comme les onglets d'un classeur), centrée sur lui.

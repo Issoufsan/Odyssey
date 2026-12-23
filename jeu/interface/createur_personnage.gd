@@ -44,6 +44,7 @@ var lignes_categories: Array = []   # Pour chaque ligne affichée : {id, fond, v
 var boites_lignes: VBoxContainer    # Le conteneur des lignes de catégories.
 var boutons_du_bas: Array[Button] = []    # Les quatre boutons du bas : « Aléatoire », « Annuler », « Marcher », « Commencer ».
 var aide: Label                     # La petite aide en bas de l'écran.
+var contenu: Control                # Conteneur fixe 640 × 360 centré dans l'écran.
 
 
 # Ouvre le créateur avec un look de départ (ou le look par défaut).
@@ -74,22 +75,28 @@ func _style_cadre(epaisseur := 2, fond := FOND, marge := 6) -> StyleBoxFlat:
 	return style
 
 
-# Un texte simple.
-func _texte(contenu: String, taille := 11, couleur := TEXTE) -> Label:
+# Un texte simple (suit Reglages.police, plafonné si max_taille > 0).
+func _texte(texte_affiche: String, taille := 11, couleur := TEXTE, max_taille := 0) -> Label:
 	var etiquette := Label.new()
-	etiquette.text = contenu
-	etiquette.add_theme_font_size_override("font_size", taille)
+	var t := Reglages.police(taille)
+	if max_taille > 0:
+		t = mini(t, max_taille)
+	etiquette.text = texte_affiche
+	etiquette.add_theme_font_size_override("font_size", t)
 	etiquette.add_theme_color_override("font_color", couleur)
 	etiquette.mouse_filter = Control.MOUSE_FILTER_IGNORE   # (La souris passe au travers.)
 	return etiquette
 
 
 # Un bouton au style du jeu (la souris peut cliquer ; le clavier passe par nos propres commandes).
-func _bouton(contenu: String, taille := 11, marge := 6) -> Button:
+func _bouton(texte_affiche: String, taille := 11, marge := 6, max_taille := 0) -> Button:
 	var bouton := Button.new()
-	bouton.text = contenu
+	var t := Reglages.police(taille)
+	if max_taille > 0:
+		t = mini(t, max_taille)
+	bouton.text = texte_affiche
 	bouton.focus_mode = Control.FOCUS_NONE               # Pas de « focus » Godot : on gère le clavier nous-mêmes.
-	bouton.add_theme_font_size_override("font_size", taille)
+	bouton.add_theme_font_size_override("font_size", t)
 	bouton.add_theme_color_override("font_color", TEXTE)
 	bouton.add_theme_color_override("font_hover_color", OR_CLAIR)
 	bouton.add_theme_color_override("font_pressed_color", OR_CLAIR)
@@ -104,16 +111,29 @@ func _construire_ecran() -> void:
 	fond.color = StyleMenu.NOIR
 	fond.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(fond)
-	var titre := _texte("Création du héros", 18, OR_CLAIR)   # Le titre, en haut au centre.
-	titre.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	contenu = Control.new()                              # Tout le créateur tient dans 640 × 360, centré.
+	contenu.size = Vector2(640, 360)
+	contenu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(contenu)
+	if get_viewport():
+		get_viewport().size_changed.connect(_centrer)
+	_centrer()
+	var titre := _texte("Création du héros", 18, OR_CLAIR, 22)   # Le titre, en haut au centre.
+	titre.position = Vector2(0, 8)
+	titre.size = Vector2(640, 28)
 	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	titre.position.y = 8
 	titre.add_theme_constant_override("outline_size", 4)
 	titre.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	add_child(titre)
+	contenu.add_child(titre)
 	_construire_apercu()
 	_construire_choix()
 	_construire_bas()
+
+
+# Centre le cadre 640 × 360 dans la fenêtre actuelle.
+func _centrer() -> void:
+	if is_inside_tree() and get_viewport() and contenu:
+		contenu.position = ((get_viewport().get_visible_rect().size - contenu.size) / 2.0).floor()
 
 
 # Le cadre de gauche : le héros en grand, sur un petit socle, avec deux flèches pour le tourner.
@@ -122,7 +142,7 @@ func _construire_apercu() -> void:
 	cadre.add_theme_stylebox_override("panel", _style_cadre())
 	cadre.position = Vector2(16, 40)
 	cadre.size = Vector2(220, 262)
-	add_child(cadre)
+	contenu.add_child(cadre)
 	var socle := Panel.new()                             # Un socle ovale sous ses pieds.
 	var style_socle := StyleBoxFlat.new()
 	style_socle.bg_color = StyleMenu.CASE
@@ -139,19 +159,19 @@ func _construire_apercu() -> void:
 	apercu.position = Vector2(110, 210 - Apparence.DECALAGE.y * ECHELLE_APERCU - 32 * ECHELLE_APERCU)   # Pieds sur le socle.
 	apercu.images_par_seconde = 9.0                      # Des pas tranquilles.
 	cadre.add_child(apercu)
-	var gauche := _bouton("◄", 12)                       # Tourner à gauche / à droite (souris).
+	var gauche := _bouton("◄", 12, 6, 14)                # Tourner à gauche / à droite (souris).
 	gauche.position = Vector2(8, 228)
 	gauche.size = Vector2(36, 24)
 	gauche.tooltip_text = "Tourner"
 	gauche.pressed.connect(tourner.bind(-1))
 	cadre.add_child(gauche)
-	var droite := _bouton("►", 12)
+	var droite := _bouton("►", 12, 6, 14)
 	droite.position = Vector2(176, 228)
 	droite.size = Vector2(36, 24)
 	droite.tooltip_text = "Tourner"
 	droite.pressed.connect(tourner.bind(1))
 	cadre.add_child(droite)
-	var legende := _texte("Aperçu", 10, TEXTE_PALE)
+	var legende := _texte("Aperçu", 10, TEXTE_PALE, 12)
 	legende.position = Vector2(0, 234)
 	legende.size = Vector2(220, 14)
 	legende.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -165,7 +185,7 @@ func _construire_choix() -> void:
 	cadre.position = Vector2(248, 40)
 	cadre.custom_minimum_size = Vector2(376, 262)
 	cadre.size = Vector2(376, 262)
-	add_child(cadre)
+	contenu.add_child(cadre)
 	var colonne := VBoxContainer.new()
 	colonne.add_theme_constant_override("separation", 4)
 	cadre.add_child(colonne)
@@ -173,7 +193,7 @@ func _construire_choix() -> void:
 	rangee_onglets.add_theme_constant_override("separation", 4)
 	colonne.add_child(rangee_onglets)
 	for i in CatalogueApparence.ONGLETS.size():
-		var b := _bouton(CatalogueApparence.ONGLETS[i], 11)
+		var b := _bouton(CatalogueApparence.ONGLETS[i], 11, 6, 13)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func(): choisir_onglet(i); ligne = 0; _maj_selection())
 		rangee_onglets.add_child(b)
@@ -193,20 +213,21 @@ func _construire_bas() -> void:
 	rangee.position = Vector2(16, 312)
 	rangee.size = Vector2(608, 26)
 	rangee.add_theme_constant_override("separation", 10)
-	add_child(rangee)
+	contenu.add_child(rangee)
 	for i in BOUTONS_BAS.size():
-		var b := _bouton(BOUTONS_BAS[i], 12)
+		var b := _bouton(BOUTONS_BAS[i], 12, 6, 14)
 		b.custom_minimum_size = Vector2(120, 26)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(activer_bouton_bas.bind(i))
 		b.mouse_entered.connect(func(): ligne = _nombre_lignes() + 1; bouton_bas = i; _maj_selection())
 		rangee.add_child(b)
 		boutons_du_bas.append(b)
-	aide = _texte("↑ ↓ choisir    ← → changer    Q D tourner    Ctrl+Z annuler    E valider    Échap quitter    (souris : cliquer)", 9, TEXTE_PALE)   # Texte d'aide en bas de l'écran.
+	aide = _texte("↑ ↓ choisir · ← → changer · Q D tourner · Ctrl+Z annuler · E valider · Échap quitter · souris", 9, TEXTE_PALE, 10)   # Texte d'aide en bas de l'écran.
+	aide.clip_text = true                               # Fixe la largeur avant de poser size (ne déborde jamais).
 	aide.position = Vector2(0, 342)                     # Tout en bas, sur toute la largeur.
 	aide.size = Vector2(640, 14)
 	aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(aide)
+	contenu.add_child(aide)
 
 
 # Affiche les lignes de l'onglet choisi.
@@ -221,11 +242,11 @@ func _afficher_onglet() -> void:
 		var rangee := HBoxContainer.new()
 		rangee.add_theme_constant_override("separation", 4)
 		fond.add_child(rangee)
-		var nom := _texte(c["nom"], 11)
+		var nom := _texte(c["nom"], 11, TEXTE, 13)
 		nom.custom_minimum_size = Vector2(140, 0)
 		nom.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		rangee.add_child(nom)
-		var moins := _bouton("◄", 10, 1)                 # (petite marge : lignes serrées)
+		var moins := _bouton("◄", 10, 1, 12)             # (petite marge : lignes serrées)
 		moins.custom_minimum_size = Vector2(24, 18)
 		moins.pressed.connect(changer.bind(c["id"], -1))
 		rangee.add_child(moins)
@@ -234,14 +255,14 @@ func _afficher_onglet() -> void:
 		pastille.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		rangee.add_child(pastille)
-		var valeur := _texte("", 11)
+		var valeur := _texte("", 11, TEXTE, 13)
 		valeur.custom_minimum_size = Vector2(150, 0)
 		valeur.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		valeur.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		valeur.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		valeur.clip_text = true
 		rangee.add_child(valeur)
-		var plus := _bouton("►", 10, 1)
+		var plus := _bouton("►", 10, 1, 12)
 		plus.custom_minimum_size = Vector2(24, 18)
 		plus.pressed.connect(changer.bind(c["id"], 1))
 		rangee.add_child(plus)

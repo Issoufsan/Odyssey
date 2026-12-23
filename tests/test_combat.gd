@@ -935,3 +935,59 @@ func test_reapparition_marge_flottante() -> void:
 	verifier(m.est_encore_vaincu(), "À 5 h écoulées, le monstre est encore vaincu")
 
 
+# L'écran de combat s'adapte à 640x400 et 768x432 (bandeau, voile, fiches, clics, redimensionnement en cours de combat).
+func test_ecran_combat_suit_taille_fenetre() -> void:
+	var fenetre := lanceur.get_window()
+	var taille_avant := fenetre.size
+	var e := _ecran([Progression.combattant()] as Array[Combattant], [Combattant.ennemi("loup"), Combattant.ennemi("gobelin")] as Array[Combattant], Callable())
+	lanceur.add_child(e)
+	for cible_taille in [Vector2i(640, 400), Vector2i(768, 432)]:
+		fenetre.size = cible_taille
+		await lanceur.get_tree().process_frame
+		await lanceur.get_tree().process_frame
+		var vue := e.get_viewport().get_visible_rect().size
+		egal(e.interface.size, vue, "Interface remplit tout l'écran (%s)" % vue)
+		egal(e.voile.size, vue, "Voile remplit tout l'écran (%s)" % vue)
+		egal(e.bandeau.size.x, vue.x, "Bandeau couvre toute la largeur (%s)" % vue)
+		egal(e.bandeau.position.y, vue.y - e.bandeau.size.y, "Bandeau collé en bas (%s)" % vue)
+		var f_ennemi: BarreVie = e.fiches[e.ennemis[0]]
+		verifier(absf(f_ennemi.position.x + f_ennemi.size.x - (vue.x - EcranCombat.MARGE_FICHES)) <= 1.0, "Fiche ennemi collée à droite (%s)" % vue)
+		e.cibles = e.ennemis.duplicate()
+		egal(e._ennemi_sous(e.visuels[e.ennemis[0]].place), 0, "Clic juste sur l'ennemi en %s" % vue)
+	fenetre.size = taille_avant
+	await lanceur.get_tree().process_frame
+	e.queue_free()
+
+
+# La fenêtre de victoire reste à taille fixe (1, 2 et 3 combattants, montée, plusieurs objets) et la croix du combat ne se chevauche pas en tres_grand.
+func test_fenetre_victoire_et_croix_tres_grand() -> void:
+	var ancienne := Reglages.taille_menus
+	Reglages.changer_taille_menus("tres_grand")
+	for nb in [1, 2, 3]:
+		var progres := [{"qui": "", "niveau_avant": 2, "xp_avant": 42, "niveau": 3, "xp": 20}]
+		if nb >= 2:
+			progres.append({"qui": "Lysa", "niveau_avant": 2, "xp_avant": 18, "niveau": 3, "xp": 10})
+		if nb >= 3:
+			progres.append({"qui": "Sept", "niveau_avant": 2, "xp_avant": 10, "niveau": 3, "xp": 5})
+		var f := FenetreVictoire.creer(progres, 45, 25, {"potion_soin": 2, "pain": 3, "pomme": 1, "potion_mana": 1, "potion_releve": 1, "elixir": 1, "herbe_medicinale": 2}, {"pain": 1})
+		lanceur.add_child(f)
+		await lanceur.get_tree().process_frame
+		f.reset_size()
+		egal(f.size, Vector2(FenetreVictoire.LARGEUR_FENETRE, FenetreVictoire.HAUTEUR_FENETRE), "Victoire à taille fixe pour %d combattants en tres_grand" % nb)
+		verifier(f.size.x <= EcranCombat.LARGEUR and f.size.y <= EcranCombat.HAUTEUR, "Victoire tient dans 640x360 pour %d combattants" % nb)
+		f.free()
+	var b := BandeauCombat.new()
+	lanceur.add_child(b)
+	var btns: Array[Button] = []
+	for i in 4:
+		btns.append(b.case_type(i, "Z", "Spéciale", EcranCombat.TYPES[i][1]))
+	await lanceur.get_tree().process_frame
+	for i in btns.size():
+		for j in range(i + 1, btns.size()):
+			var r1 := Rect2(btns[i].position, btns[i].size)
+			var r2 := Rect2(btns[j].position, btns[j].size)
+			verifier(not r1.intersects(r2), "Cases du losange %d et %d ne se chevauchent pas en tres_grand" % [i, j])
+	b.free()
+	Reglages.changer_taille_menus(ancienne)
+
+

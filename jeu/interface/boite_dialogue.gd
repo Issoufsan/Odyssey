@@ -126,6 +126,8 @@ func _ready() -> void:
 	cadre.visible = false
 	appliquer_taille()                                        # Les tailles de police du réglage.
 	Reglages.taille_texte_changee.connect(appliquer_taille)   # Et à chaque changement du réglage.
+	for c in [cadre, rangee, portrait, colonne, nom, separateur_nom, texte, bas, ligne_choix, liste_choix, suite]:
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE          # Un clic SUR la boîte la traverse et fait avancer (23/12 : elle l'avalait). Les boutons des réponses gardent le leur.
 
 
 # Règle les polices selon le réglage « taille du texte » (petit, normal, grand, très grand).

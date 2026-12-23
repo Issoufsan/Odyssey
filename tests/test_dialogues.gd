@@ -460,3 +460,22 @@ func test_valcreux_et_quete_de_lena() -> void:
 	z.free()
 	_finir()
 
+
+# 23/12 : un vrai clic au milieu de la boîte fait avancer le dialogue (le texte et le cadre avalaient la souris).
+func test_clic_sur_la_boite_avance() -> void:
+	var boite := BoiteDialogue.new()
+	lanceur.add_child(boite)
+	boite.ouvrir(["Un.", "Deux."], "Léna")
+	await _images()
+	var vue := boite.get_viewport()
+	for n in 2:                                                # Un clic finit d'écrire, l'autre passe à la réplique suivante.
+		var clic := InputEventMouseButton.new()
+		clic.button_index = MOUSE_BUTTON_LEFT
+		clic.pressed = true
+		clic.position = vue.get_final_transform() * boite.texte.get_global_rect().get_center()   # Le milieu du texte, dans la fenêtre.
+		clic.global_position = clic.position
+		vue.push_input(clic)
+		await _images()
+	verifier("Deux" in boite.texte.text, "Cliquer sur la boîte ne fait pas avancer le dialogue (%s)" % boite.texte.text)
+	boite.fermer()
+	boite.queue_free()

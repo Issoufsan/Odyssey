@@ -57,12 +57,14 @@ func _ready() -> void:
 		var reste: Vector2i = res - t_img * f_img
 		print("res=%s -> facteur=%d taille_image=%s pixels_noirs=%s" % [str(res), f_img, str(t_img), str(reste)])
 
-	# 2. Test 4 configs principales
+	# 2. Test 3 écrans x 2 tailles de texte des menus
 	var configs := [
-		["640x400", Vector2i(1280, 800), "normal"],
-		["640x400", Vector2i(1280, 800), "tres_grand"],
 		["640x360", Vector2i(1280, 720), "normal"],
 		["640x360", Vector2i(1280, 720), "tres_grand"],
+		["640x400", Vector2i(1280, 800), "normal"],
+		["640x400", Vector2i(1280, 800), "tres_grand"],
+		["768x432", Vector2i(1536, 864), "normal"],
+		["768x432", Vector2i(1536, 864), "tres_grand"],
 	]
 
 	for cfg in configs:
@@ -70,7 +72,7 @@ func _ready() -> void:
 		var win_size: Vector2i = cfg[1]
 		var taille_txt: String = cfg[2]
 		get_window().size = win_size
-		Reglages.taille_texte = taille_txt
+		Reglages.taille_menus = taille_txt
 		Reglages.taille_texte_changee.emit()
 		await get_tree().create_timer(0.2).timeout
 		var ecran := get_viewport().get_visible_rect().size
@@ -79,17 +81,18 @@ func _ready() -> void:
 		await _tester_systeme(monde, nom_ecran, taille_txt, ecran)
 		await _tester_heros(monde, nom_ecran, taille_txt, ecran)
 		await _tester_journal(monde, nom_ecran, taille_txt, ecran)
+		await _tester_carte(monde, nom_ecran, taille_txt, ecran)
 
 	# 3. Test changement dynamique de taille de texte sur FenetreStats ouverte
 	get_window().size = Vector2i(1280, 720)
-	Reglages.taille_texte = "normal"
+	Reglages.taille_menus = "normal"
 	Reglages.taille_texte_changee.emit()
 	await get_tree().create_timer(0.15).timeout
 	var fs := FenetreStats.ouvrir(monde)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var font_avant := fs.titre.get_theme_font_size("font_size")
-	Reglages.taille_texte = "tres_grand"
+	Reglages.taille_menus = "tres_grand"
 	Reglages.taille_texte_changee.emit()
 	await get_tree().process_frame
 	var font_apres := fs.titre.get_theme_font_size("font_size")
@@ -118,10 +121,13 @@ func _tester_systeme(monde: Node, nom_ecran: String, taille_txt: String, ecran: 
 		var hors_bas := r.end.y > ecran.y
 		var chevauche_bande := bande != null and r.position.y < b_rect.end.y - 4.0
 		var chevauche_pied := pied_rect.intersects(pd_rect)
-		print("SYS [%s|%s|%s] cadre=%s min=%s bande_end_y=%.1f hors_bas=%s chev_bande=%s chev_pied=%s" % [
+		print("SYS [%s|%s|%s] cadre=%s scale=%s min=%s bande_end_y=%.1f hors_bas=%s chev_bande=%s chev_pied=%s" % [
 			nom_ecran, taille_txt, p if p != "" else "Heros",
-			str(r), str(m), b_rect.end.y, str(hors_bas), str(chevauche_bande), str(chevauche_pied)
+			str(r), str(f.cadre.scale), str(m), b_rect.end.y, str(hors_bas), str(chevauche_bande), str(chevauche_pied)
 		])
+		if nom_ecran == "640x360" and taille_txt == "tres_grand" and p in ["", "Lysa"]:
+			var suffixe := "heros" if p == "" else "lysa"
+			get_viewport().get_texture().get_image().save_png(DOSSIER + "systeme_%s_640x360_tres_grand.png" % suffixe)
 		if p == "Lysa":
 			# Teste confirmation Tout réinitialiser
 			f._regler_auto(false)
@@ -186,5 +192,21 @@ func _tester_journal(monde: Node, nom_ecran: String, taille_txt: String, ecran: 
 	])
 	if nom_ecran == "640x360" and taille_txt == "tres_grand":
 		get_viewport().get_texture().get_image().save_png(DOSSIER + "journal_liens_640x360_tres_grand.png")
+	f.fermer()
+	await get_tree().process_frame
+
+
+func _tester_carte(monde: Node, nom_ecran: String, taille_txt: String, ecran: Vector2) -> void:
+	var f := FenetreCarte.ouvrir(monde)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var r := f.cadre.get_global_rect()
+	var d_rect := f.dessin.get_global_rect()
+	var n_rect := f._label_note.get_global_rect()
+	var note_dans_dessin := d_rect.encloses(n_rect)
+	var hors := r.end.x > ecran.x or r.end.y > ecran.y
+	print("CARTE [%s|%s] cadre=%s note=%s dans_dessin=%s hors=%s" % [
+		nom_ecran, taille_txt, str(r), str(n_rect), str(note_dans_dessin), str(hors)
+	])
 	f.fermer()
 	await get_tree().process_frame

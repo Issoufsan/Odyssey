@@ -129,6 +129,16 @@ func definir_garde(reste: int, au_depart: int, faiblesses: Array) -> void:
 	garde = reste
 	garde_max = au_depart
 	etiquette_faible.text = "Faible : %s" % (", ".join(faiblesses) if not faiblesses.is_empty() else "?")
+	var police := etiquette_faible.get_theme_font("font")      # Élargit la fiche si les boucliers + « Faible » se touchent.
+	var largeur_faible := ceilf(police.get_string_size(etiquette_faible.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x)
+	var besoin := 8.0 + 11.0 * garde_max + 6.0 + largeur_faible
+	if besoin > largeur_barre:
+		largeur_barre = besoin
+		custom_minimum_size.x = largeur_barre + 12
+		size = custom_minimum_size
+		etiquette_niveau.size.x = largeur_barre + 2
+		etiquette_faible.size.x = largeur_barre + 2
+		ligne_effets.position.x = -4.0 - 12.0 * ligne_effets.get_child_count() if effets_a_gauche else largeur_barre + 15.0
 	queue_redraw()
 
 

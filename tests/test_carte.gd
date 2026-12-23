@@ -185,3 +185,21 @@ func test_attente_tres_grand_et_carte_normale_onglets() -> void:
 	Decouvertes.depuis_donnees(avant)                                    # Restaure les découvertes.
 	Reglages.changer_taille_menus(taille_avant)                          # Restaure la taille de texte.
 	arbre().paused = false                                               # Rétablit la pause.
+
+
+# Bug 4 & 7 : La note en bas à droite reste dans le cadre (pas de sortie par le haut) et la carte suit taille_texte_changee.
+func test_note_dans_cadre_et_taille_texte_dynamique() -> void:
+	var taille_avant := Reglages.taille_menus                            # Sauvegarde la taille de texte.
+	Reglages.changer_taille_menus("normal")                              # Démarre en taille normale.
+	var carte := FenetreCarte.ouvrir(lanceur)                            # Ouvre la carte.
+	await _images(3)
+	verifier(carte.dessin.get_global_rect().encloses(carte._label_note.get_global_rect()), "La note déborde du parchemin en normal (%s)" % str(carte._label_note.get_global_rect()))
+	var police_avant := carte._label_note.get_theme_font_size("font_size")
+	Reglages.changer_taille_menus("tres_grand")                          # Change la taille de texte pendant que la carte est ouverte.
+	await _images(3)
+	var police_apres := carte._label_note.get_theme_font_size("font_size")
+	verifier(police_apres > police_avant, "La carte n'a pas suivi Reglages.taille_texte_changee")
+	verifier(carte.dessin.get_global_rect().encloses(carte._label_note.get_global_rect()), "La note déborde du parchemin en tres_grand (%s)" % str(carte._label_note.get_global_rect()))
+	carte.fermer()                                                       # Ferme la carte.
+	Reglages.changer_taille_menus(taille_avant)                          # Restaure la taille de texte.
+	arbre().paused = false                                               # Rétablit la pause.

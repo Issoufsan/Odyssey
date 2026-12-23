@@ -325,3 +325,15 @@ func test_son_sans_erreur() -> void:
 	Boutique.jouer_son(null, "pieces")                         # (sans nœud : rien)
 	n.free()
 	verifier(true, "")
+
+
+# Le prix sur une case de la boutique ne déborde pas au-dessus de la case.
+func test_prix_reste_dans_la_case() -> void:
+	_remettre()
+	var f := FenetreBoutique.ouvrir_boutique(lanceur, "odile")
+	await lanceur.get_tree().process_frame
+	for l in f.prix_haut + f.prix_sac:
+		var ligne := l.get_parent() as Control
+		verifier(ligne.position.y >= 0.0, "Le prix reste dans la case (y = %.1f >= 0)" % ligne.position.y)
+	f.fermer()
+	_remettre()

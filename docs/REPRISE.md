@@ -2,6 +2,13 @@
 
 **Une page au plus.** Garder 3 notes datées au plus ; les plus vieilles vont en haut de `archives/REPRISE_ancienne.md` (tout l'historique y est, à chercher avec grep).
 
+- **23/12, nuit (9e /demarrer, mode NORMAL)** : Gemini semaine 88 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur.
+  - 🔨 **Étape 1 « Menus : chasse aux bugs et texte plus petit »** (Issouf : le plus urgent). Rapports : `rapports_gemini/chasse_menus_*_2026-12-23.md`.
+  - ✅ Fait par Claude (enregistré, commit 33f5282c) : **bords noirs et souris décalée en plein écran** = agrandissement « entier » de Godot, vu sur son 2e écran (1920 × 1080 à 125 %, que Godot voit en 3072 × 1728) → `scale_mode="fractional"` ; mesuré 0 bord noir avec `outils/captures/plein_ecran_reel.tscn -- --second`. Deux réglages : `taille_texte` (dialogues) et `taille_menus` (tout le reste).
+  - ✅ Fait par Gemini, relu, 691 tests : menu principal et réglages sans défilement, cadre fixe ; Système de même taille pour tous ; victoire à taille fixe ; combat sur tout l'écran ; boutique, créateur, sommeil à la souris. Clic sur la boîte de dialogue : avance maintenant. **Attend Issouf** : son essai, surtout la vraie souris en plein écran sur ses deux écrans.
+  - Avis d'Issouf : compagnons, scène de Sept, menus et zoom « à revoir ou à améliorer » ; détails à lui demander pour compagnons et Sept.
+  - ENSUITE : étape 5 « Combat stratégique » = **attaque à deux** d'abord, puis combos Plante + Feu (marque ET menu de combo à essayer). Remise à zéro gratuite de Claude avant le 24/12 : rappelée le 23/12.
+
 - **22/12, 22 h 30 (8e /demarrer, mode NORMAL)** : Gemini semaine 90 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur.
   - ✅ **Étape « Compagnons : les laisser et les retrouver » FINIE** : points (maquette A, onglet Système), invités (`Equipe.invites`, `inviter`, `devenir_permanent` ; Jin niveau 3 au bac à sable ; bord turquoise ; soins seulement), absents seulement dans Système. 669 tests avant la dernière retouche. **Attend Issouf** : son essai (F8) ; son avis sur la scène de Sept, les menus, le zoom, Valcreux.
   - `sh outils/verifier.sh` fait maintenant les tests (6 groupes) et les photos en même temps : 1 min 40. La référence des photos (`captures/.reference`) date du 16/12 : à refaire après un vrai contrôle, sinon presque tout paraît changé.
@@ -16,10 +23,3 @@
   - 🔨 **Étape 4 (compagnons à laisser et retrouver, v0.2, accord 17/12)** : 1re partie FAITE (639/639, photos `outils/captures/compagnon_attente.tscn`) : « Attends-moi à… » (carte, maquette C) et « Rentre », compagnon retrouvé sur place puis qui suit de carte en carte (`Equipe.poser_sur`). Les réponses trop larges passent en liste (`BoiteDialogue`). **Attend Issouf** : son essai (F8). « Rentre » = sa place du bac à sable, tant que l'histoire ne dit pas où chacun habite.
   - ENSUITE (étape 4) : absents marqués dans l'onglet Héros (2e image de la maquette « compagnon_lieu »), points automatiques réglables, invités.
 
-- **22/12 soir (5e /demarrer, mode NORMAL, Issouf veut y rester)** : Gemini semaine 97 % (remise 29/12 13 h 53). Drive inchangé (18/12), aucun rapport. **Promotion Claude** : jusqu'à 2x la réserve jusqu'au 4/01 1 h, et une remise à zéro gratuite à prendre avant le 24/12 (clau.de/reset) : la lui rappeler le 23/12.
-  - **4 notes du site Choix traitées et répondues** → DECISIONS (Valcreux dense, scènes, cris, Vieille Route = C). **Bacs à sable = SÉPARÉS** (points 4 à 7 du plan annulés, étape finie).
-  - ✅ Faits et testés (626/626) : Valcreux resserré + marché, cris des ennemis, scène de Sept (1re version), **zoom séparé des menus** (Claude). `sh outils/tests_paralleles.sh` = tous les tests en 1 min.
-  - ✅ Scène de Sept retouchée et **menus gros et lisibles** faits (photos : `outils/captures/menus_reglages.tscn`). **Attend Issouf** : son avis sur la scène de Sept, les menus, le zoom, Valcreux.
-  - Version stable 0.1.41 (maj 137). Sites Choix (1797963788-23cd) et Odyssey (1797963855-4902) publiés le 22/12 au soir ; Équipe inchangé. Rien en cours chez Gemini.
-  - ENSUITE : étape 3 (plein écran Linux : code déjà là, Issouf l'essaie sur son Ubuntu), puis étape 4 (compagnons à laisser et retrouver ; accord 17/12 ; maquette d'abord pour les fenêtres). Idée prête : « Premier lancement » A + C, dans le nouveau style des menus.
-  - Petit défaut vu à Valcreux : l'étal au sud de la fontaine est un peu caché par le toit de la forge.

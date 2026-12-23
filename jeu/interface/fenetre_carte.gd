@@ -69,8 +69,6 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS                              # Elle marche pendant la pause.
 	_pause_avant = get_tree().paused                                     # Retient si le jeu était déjà en pause.
 	get_tree().paused = true                                             # Met le jeu en pause.
-	if not _mode_attente:                                                # Pas de bande d'onglets en mode attente.
-		GrandMenu.ajouter_bande.call_deferred(self, GrandMenu.CARTE)     # La bande d'onglets, en haut.
 	var fond := ColorRect.new()                                          # Un voile sombre derrière.
 	fond.color = StyleMenu.VOILE                                         # Couleur commune du voile.
 	fond.set_anchors_preset(Control.PRESET_FULL_RECT)                    # Couvre tout l'écran.
@@ -97,6 +95,9 @@ func _ready() -> void:
 	_construire_interfaces()                                             # Crée la plaque, la note et les touches.
 	_initialiser_choix()                                                 # Choisit le lieu de départ.
 	_actualiser_plaque()                                                 # Met à jour le texte de la plaque.
+	Reglages.taille_texte_changee.connect(appliquer_taille)              # Suit le réglage de taille du texte.
+	if not _mode_attente:                                                # Bande d'onglets présente dès la 1re image.
+		GrandMenu.ajouter_bande(self, GrandMenu.CARTE)
 
 
 # Crée les éléments d'interface posés sur le parchemin.
@@ -188,6 +189,22 @@ func _process(delta: float) -> void:
 	dessin.queue_redraw()                                                # Redessine pour animer le repère du héros.
 
 
+# Met à jour les polices quand la taille du texte des menus change.
+func appliquer_taille() -> void:
+	_label_nom.add_theme_font_size_override("font_size", Reglages.police(8))       # Nom du lieu.
+	for l in [_label_quetes, _label_ici, _label_touches, _label_note]:             # Infos, touches et note.
+		l.add_theme_font_size_override("font_size", Reglages.police(7))
+	if _mode_attente:                                                              # Mode attente : titre et confirmation.
+		_label_titre.add_theme_font_size_override("font_size", Reglages.police(9))
+		_label_confirm.add_theme_font_size_override("font_size", Reglages.police(8))
+		_btn_confirmer.add_theme_font_size_override("font_size", Reglages.police(7))
+		_btn_annuler.add_theme_font_size_override("font_size", Reglages.police(7))
+	GrandMenu.appliquer_taille(self)                                     # Met à jour la bande d'onglets.
+	_figer_taille_plaque()                                               # Recalcule la largeur fixe de la plaque.
+	_placer_interfaces()                                                 # Replace plaque et note.
+	dessin.queue_redraw()                                                # Redessine les noms de lieux sur le parchemin.
+
+
 # Positionne la plaque, les touches et la note dans le cadre sans déborder.
 func _placer_interfaces() -> void:
 	var taille := dessin.size                                            # Taille utile du parchemin.
@@ -197,9 +214,12 @@ func _placer_interfaces() -> void:
 	var y_plaque := taille.y - plaque.size.y - 8.0                       # Tout en bas du parchemin.
 	plaque.position = Vector2(floorf((taille.x - plaque.size.x) / 2.0), floorf(y_plaque))   # Centrée au bas du parchemin.
 	var larg_note := maxf(80.0, taille.x - (plaque.position.x + plaque.size.x) - 14.0)   # Place libre à droite de la plaque.
-	_label_note.custom_minimum_size.x = larg_note                        # Largeur de retour à la ligne.
-	_label_note.size.x = larg_note                                       # Applique la largeur.
-	_label_note.reset_size()                                             # Recalcule la hauteur après retour à la ligne.
+	_label_note.autowrap_mode = TextServer.AUTOWRAP_OFF                  # Réinitialise la hauteur minimale calculée à largeur nulle.
+	_label_note.custom_minimum_size = Vector2(larg_note, 0.0)            # Largeur fixée avant de mesurer sa hauteur.
+	_label_note.size = Vector2(larg_note, 0.0)                           # Applique la largeur.
+	_label_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART           # Recalcule le retour à la ligne sur la bonne largeur.
+	var haut_note := _label_note.get_combined_minimum_size().y           # Mesure la hauteur après fixation de la largeur.
+	_label_note.size = Vector2(larg_note, haut_note)                     # Applique la taille finale exacte.
 	_label_note.position = Vector2(floorf(taille.x - _label_note.size.x - 6.0), floorf(taille.y - _label_note.size.y - 10.0))   # En bas à droite.
 	if _cadre_confirm != null and _cadre_confirm.visible:                # Positionne le petit cadre de confirmation.
 		var larg_max := maxf(120.0, taille.x - 16.0)                     # Ne dépasse jamais la largeur du parchemin.

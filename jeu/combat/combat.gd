@@ -141,6 +141,73 @@ var attend_continuer := false          # Vrai sur l'écran de victoire (on atten
 var actif: Combattant = null           # Le combattant dont c'est le tour.
 var placement := "face_a_face"         # « face_a_face » (toujours dans le jeu) ou « groupe » (essais ; voir PLACEMENTS).
 var decor := "prairie"                 # Le fond : « prairie », « foret », « marais » ou « crypte ».
+var _ciel: Node2D = null               # Le ciel et le fond du décor (redessinés si la fenêtre change de taille).
+var _dalles_sol: Node2D = null         # Les dalles de la crypte.
+var _herbe: TileMapLayer = null        # L'herbe extérieure.
+var _eau: Node2D = null                # Les flaques et roseaux du marais.
+var _sol: Node2D = null                # Les estrades sous les combattants.
+var _voile_decor: ColorRect = null     # La brume ou pénombre du décor.
+var _victoire: Control = null          # La fenêtre de victoire affichée (centrée si l'écran change de taille).
+
+
+func _ready() -> void:
+	if get_viewport():
+		get_viewport().size_changed.connect(_adapter_ecran)
+	_adapter_ecran()
+
+
+# Taille réelle de l'écran (au moins 640 × 360 si la scène n'est pas encore dans l'arbre).
+func _taille_ecran() -> Vector2:
+	if is_inside_tree() and get_viewport():
+		return get_viewport().get_visible_rect().size
+	return Vector2(LARGEUR, HAUTEUR)
+
+
+# Adapte une position de combat (conçue en 640 × 360) à la taille réelle de l'écran.
+func _pos_ecran(p: Vector2) -> Vector2:
+	var ecran := _taille_ecran()
+	return Vector2(p.x * (ecran.x / LARGEUR), 142.0 + (p.y - 142.0) * (ecran.y - 246.0) / 114.0)
+
+
+# Met à jour le décor, les voiles, les combattants et l'interface quand la fenêtre change de taille.
+func _adapter_ecran() -> void:
+	if plateau == null or interface == null:
+		return
+	var ecran := _taille_ecran()
+	interface.size = ecran
+	if voile:
+		voile.size = ecran
+	if texte_voile:
+		texte_voile.size = ecran
+	if _voile_decor:
+		_voile_decor.size = ecran + Vector2(40, 40)
+	if bandeau:
+		bandeau.position = Vector2(0, ecran.y - bandeau.size.y)
+		bandeau.adapter_largeur(ecran.x)
+	if _herbe:
+		_remplir_herbe(ecran)
+	for n in [_ciel, _dalles_sol, _eau, _sol]:
+		if n:
+			n.queue_redraw()
+	for c in visuels:
+		var v: CombattantVisuel = visuels[c]
+		var ancienne := v.place
+		v.place = _pos_ecran(v.get_meta("place_base", v.place))
+		if v.position.distance_to(ancienne) < 1.0:
+			v.position = v.place
+		v.z_index = int(v.place.y)
+	_placer_fiches()
+	if bandeau_tours:
+		var cadre := bandeau_tours.get_parent() as Control
+		if cadre and cadre.visible:
+			cadre.position = Vector2((ecran.x - cadre.get_combined_minimum_size().x) / 2, 3)
+	for c in signes:
+		if signes[c].visible:
+			_maj_signe(c)
+	if visee and not cibles.is_empty():
+		_poser_curseur(cibles[clampi(cible, 0, cibles.size() - 1)])
+	if is_instance_valid(_victoire):
+		_victoire.position = ((ecran - _victoire.size) / 2.0).floor()
 
 
 # ===========================================================================
@@ -315,8 +382,9 @@ func preparer(equipe: Array[Combattant], adversaires: Array[Combattant], opts :=
 	var places: Array = PLACEMENTS[placement]["ennemis"][clampi(ennemis.size(), 1, 3)]
 	for i in ennemis.size():                               # Les ennemis, à droite en haut.
 		_ajouter_visuel(ennemis[i], places[i])
+	var ecran := _taille_ecran()
 	interface = Control.new()                              # Tout ce qui est « interface », par-dessus.
-	interface.size = Vector2(LARGEUR, HAUTEUR)
+	interface.size = ecran
 	interface.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	interface.z_index = 1500                               # Toujours devant les combattants (même celui qui attaque).
 	add_child(interface)
@@ -334,13 +402,13 @@ func preparer(equipe: Array[Combattant], adversaires: Array[Combattant], opts :=
 	curseur.visible = false
 	interface.add_child(curseur)
 	voile = ColorRect.new()                                # Le voile (flash, fondus).
-	voile.size = Vector2(LARGEUR, HAUTEUR)
+	voile.size = ecran
 	voile.color = Color(1, 1, 1, 0)
 	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	voile.z_index = 2000                                   # Par-dessus TOUT (combattants et interface).
 	add_child(voile)
 	texte_voile = _etiquette("", 16, Color(0.95, 0.9, 0.8))
-	texte_voile.size = Vector2(LARGEUR, HAUTEUR)
+	texte_voile.size = ecran
 	texte_voile.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	texte_voile.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	texte_voile.z_index = 2001
@@ -351,46 +419,57 @@ func preparer(equipe: Array[Combattant], adversaires: Array[Combattant], opts :=
 # Le fond selon le DÉCOR (prairie, forêt, marais, crypte), puis les estrades ovales sous chaque camp (comme les vieux Pokémon).
 func _dessiner_fond() -> void:
 	var c: Dictionary = COULEURS_DECOR[decor]              # Les couleurs de ce décor.
-	var ciel := Node2D.new()
-	ciel.draw.connect(_peindre_ciel.bind(ciel, c))         # Dessiné une seule fois.
-	plateau.add_child(ciel)
+	var ecran := _taille_ecran()
+	_ciel = Node2D.new()
+	_ciel.draw.connect(_peindre_ciel.bind(_ciel, c))       # Dessiné à la taille de l'écran.
+	plateau.add_child(_ciel)
 	if decor == "crypte":                                  # Le sol de la crypte : des dalles (dessinées).
-		var dalles := Node2D.new()
-		dalles.draw.connect(func(): _dalles(dalles))
-		plateau.add_child(dalles)
+		_dalles_sol = Node2D.new()
+		_dalles_sol.draw.connect(func(): _dalles(_dalles_sol))
+		plateau.add_child(_dalles_sol)
 	else:                                                  # Dehors : les tuiles d'herbe de la carte, teintées selon le lieu.
-		var herbe := TileMapLayer.new()
-		herbe.tile_set = TUILES
-		for x in range(-1, 22):                            # (Une colonne de plus de chaque côté et une rangée en bas : pour les tremblements.)
-			for y in range(4, 13):
-				herbe.set_cell(Vector2i(x, y), 0, Vector2i(21 + (x + y) % 3, 11))
-		herbe.position = Vector2(0, 8)                     # (L'herbe commence juste sous les arbres.)
-		herbe.modulate = c["herbe"]
-		plateau.add_child(herbe)
+		_herbe = TileMapLayer.new()
+		_herbe.tile_set = TUILES
+		_remplir_herbe(ecran)
+		_herbe.position = Vector2(0, 8)                    # (L'herbe commence juste sous les arbres.)
+		_herbe.modulate = c["herbe"]
+		plateau.add_child(_herbe)
 		if decor == "marais":                              # Le marais : des flaques d'eau et des roseaux sur l'herbe.
-			var eau := Node2D.new()
-			eau.draw.connect(func(): _flaques_marais(eau))
-			plateau.add_child(eau)
-	var sol := Node2D.new()                                # Les deux estrades ovales.
-	sol.draw.connect(func():
+			_eau = Node2D.new()
+			_eau.draw.connect(func(): _flaques_marais(_eau))
+			plateau.add_child(_eau)
+	_sol = Node2D.new()                                    # Les deux estrades ovales.
+	_sol.draw.connect(func():
+		var t := _taille_ecran()
+		var ech := Vector2(t.x / LARGEUR, clampf((t.y - 246.0) / 114.0, 1.0, 1.35))
 		for e in PLACEMENTS[placement]["estrades"]:
-			_ovale(sol, e[0], e[1], c["estrade"]))
-	plateau.add_child(sol)
+			_ovale(_sol, _pos_ecran(e[0]), e[1] * ech, c["estrade"]))
+	plateau.add_child(_sol)
 	if (c.get("voile", Color.TRANSPARENT) as Color).a > 0.0:   # Brume (marais) ou pénombre (crypte) par-dessus tout le plateau.
-		var voile_decor := ColorRect.new()
-		voile_decor.color = c["voile"]
-		voile_decor.position = Vector2(-20, -20)
-		voile_decor.size = Vector2(LARGEUR + 40, HAUTEUR + 40)
-		voile_decor.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		voile_decor.z_index = 1000                         # (par-dessus les combattants, sous l'interface)
-		plateau.add_child(voile_decor)
+		_voile_decor = ColorRect.new()
+		_voile_decor.color = c["voile"]
+		_voile_decor.position = Vector2(-20, -20)
+		_voile_decor.size = ecran + Vector2(40, 40)
+		_voile_decor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_voile_decor.z_index = 1000                        # (par-dessus les combattants, sous l'interface)
+		plateau.add_child(_voile_decor)
+
+
+# Remplit les tuiles d'herbe pour couvrir toute la taille de l'écran (avec marge pour les tremblements).
+func _remplir_herbe(ecran: Vector2) -> void:
+	var max_x := ceili((ecran.x + 32.0) / 32.0) + 1
+	var max_y := ceili((ecran.y + 32.0) / 32.0) + 1
+	for x in range(-1, max_x):
+		for y in range(4, max_y):
+			_herbe.set_cell(Vector2i(x, y), 0, Vector2i(21 + (x + y) % 3, 11))
 
 
 # Le ciel (ou la voûte) en bandes dégradées, puis le fond propre au décor.
 func _peindre_ciel(ciel: Node2D, c: Dictionary) -> void:
+	var l := _taille_ecran().x
 	for y in 14:
 		var t := y / 13.0
-		ciel.draw_rect(Rect2(-20, y * 8 - 20 * int(y == 0), LARGEUR + 40, 8 + 20 * int(y == 0)), (c["ciel_haut"] as Color).lerp(c["ciel_bas"], t))   # (Plus large que l'écran : rien ne se voit derrière quand il tremble.)
+		ciel.draw_rect(Rect2(-20, y * 8 - 20 * int(y == 0), l + 40, 8 + 20 * int(y == 0)), (c["ciel_haut"] as Color).lerp(c["ciel_bas"], t))   # (Plus large que l'écran : rien ne se voit derrière quand il tremble.)
 	if decor == "crypte":
 		_fond_crypte(ciel)
 	elif decor == "foret":
@@ -414,48 +493,52 @@ const COULEURS_DECOR := {
 
 # Dehors, à découvert (prairie, marais) : des collines au loin et une lisière d'arbres.
 func _fond_ouvert(sur: Node2D, c: Dictionary) -> void:
+	var l := _taille_ecran().x
 	var collines := PackedVector2Array([Vector2(-20, 112)])
-	for x in range(-20, 681, 20):
+	for x in range(-20, int(l) + 41, 20):
 		collines.append(Vector2(x, 96 + sin(x * 0.013) * 10 + sin(x * 0.041) * 4))
-	collines.append(Vector2(LARGEUR + 20, 140))
+	collines.append(Vector2(l + 20, 140))
 	collines.append(Vector2(-20, 140))
 	sur.draw_colored_polygon(collines, c["collines"])
 	var marais := decor == "marais"                        # (marais : des arbres plus bas, clairsemés)
-	for k in 36:                                           # Une lisière d'arbres (des ronds serrés).
+	for k in ceili((l + 40.0) / 20.0) + 1:                 # Une lisière d'arbres (des ronds serrés).
 		if marais and k % 3 == 0:
 			continue
 		var x := k * 20.0 - 20.0 + fmod(k * 7.0, 11.0)
 		var r := (13.0 + fmod(k * 5.0, 7.0)) * (0.6 if marais else 1.0)
 		sur.draw_circle(Vector2(x, 122 - fmod(k * 3.0, 6.0)), r, c["arbres"])
-	sur.draw_rect(Rect2(-20, 122, LARGEUR + 40, 20), c["arbres"])
+	sur.draw_rect(Rect2(-20, 122, l + 40, 20), c["arbres"])
 
 
 # La forêt : des troncs serrés derrière, un feuillage épais en haut, des rayons de lumière.
 func _fond_foret(sur: Node2D, c: Dictionary) -> void:
-	for k in 28:                                           # Les troncs, de plus en plus sombres vers le fond.
+	var l := _taille_ecran().x
+	for k in ceili((l + 40.0) / 25.0) + 1:                 # Les troncs, de plus en plus sombres vers le fond.
 		var x := k * 25.0 - 10.0 + fmod(k * 13.0, 17.0)
-		var l := 10.0 + fmod(k * 7.0, 9.0)
-		sur.draw_rect(Rect2(x, 20, l, 125), Color(0.2, 0.14, 0.1).darkened(fmod(k * 0.37, 0.5)))
-	for k in 40:                                           # Le feuillage, en haut (des ronds serrés).
+		var l_tronc := 10.0 + fmod(k * 7.0, 9.0)
+		sur.draw_rect(Rect2(x, 20, l_tronc, 125), Color(0.2, 0.14, 0.1).darkened(fmod(k * 0.37, 0.5)))
+	for k in ceili((l + 40.0) / 17.0) + 2:                 # Le feuillage, en haut (des ronds serrés).
 		var x := k * 17.0 - 20.0 + fmod(k * 11.0, 13.0)
 		sur.draw_circle(Vector2(x, 12 + fmod(k * 5.0, 22.0)), 22.0 + fmod(k * 3.0, 10.0), c["arbres"].lightened(fmod(k * 0.11, 0.12)))
 	for k in 4:                                            # Quelques rayons de lumière obliques.
-		var x := 90.0 + k * 150.0
+		var x := (90.0 + k * 150.0) * (l / LARGEUR)
 		sur.draw_colored_polygon(PackedVector2Array([Vector2(x, 0), Vector2(x + 18, 0), Vector2(x - 40, 150), Vector2(x - 70, 150)]), Color(1, 0.95, 0.7, 0.07))
-	sur.draw_rect(Rect2(-20, 128, LARGEUR + 40, 14), c["arbres"])   # Le pied des arbres.
+	sur.draw_rect(Rect2(-20, 128, l + 40, 14), c["arbres"])   # Le pied des arbres.
 
 
 # La crypte : un mur de pierres taillées, des piliers, des torches.
 func _fond_crypte(sur: Node2D) -> void:
-	sur.draw_rect(Rect2(-20, 0, LARGEUR + 40, 142), Color(0.17, 0.15, 0.2))   # Le mur.
+	var l := _taille_ecran().x
+	sur.draw_rect(Rect2(-20, 0, l + 40, 142), Color(0.17, 0.15, 0.2))   # Le mur.
+	var nb_pierres := ceili((l + 40.0) / 30.0) + 1
 	for rang in 9:                                         # Les pierres, en quinconce.
-		for k in 24:
+		for k in nb_pierres:
 			var x := k * 30.0 - 20.0 + (15.0 if rang % 2 else 0.0)
 			sur.draw_rect(Rect2(x, rang * 16.0, 29, 15), Color(0.22, 0.2, 0.26).darkened(fmod((k * 7 + rang * 3) * 0.05, 0.25)))
-	for x in [70.0, 320.0, 570.0]:                         # Trois piliers...
+	for x in [70.0 * l / LARGEUR, l * 0.5, l - 70.0 * l / LARGEUR]:   # Trois piliers...
 		sur.draw_rect(Rect2(x - 16, 0, 32, 142), Color(0.28, 0.26, 0.32))
 		sur.draw_rect(Rect2(x - 20, 128, 40, 14), Color(0.32, 0.3, 0.36))
-	for x in [195.0, 445.0]:                               # ... et deux torches entre eux, avec leur halo.
+	for x in [195.0 * l / LARGEUR, l - 195.0 * l / LARGEUR]:   # ... et deux torches entre eux, avec leur halo.
 		for r in [40.0, 26.0, 14.0]:
 			sur.draw_circle(Vector2(x, 70), r, Color(1.0, 0.6, 0.2, 0.08))
 		sur.draw_rect(Rect2(x - 2, 70, 4, 14), Color(0.35, 0.22, 0.12))
@@ -464,19 +547,25 @@ func _fond_crypte(sur: Node2D) -> void:
 
 # Le sol de la crypte : des dalles grises, plus sombres au fond.
 func _dalles(sur: Node2D) -> void:
-	for rang in 14:
+	var ecran := _taille_ecran()
+	var nb_rangs := ceili((ecran.y + 40.0 - 142.0) / 16.0)
+	var nb_cols := ceili((ecran.x + 40.0) / 32.0) + 1
+	for rang in nb_rangs:
 		var y := 142.0 + rang * 16.0
-		for k in 24:
+		for k in nb_cols:
 			var x := k * 32.0 - 20.0 + (16.0 if rang % 2 else 0.0)
 			sur.draw_rect(Rect2(x, y, 31, 15), Color(0.3, 0.28, 0.33).darkened(0.25 - rang * 0.015 + fmod((k * 5 + rang) * 0.04, 0.12)))
 
 
 # Le marais : des flaques d'eau sombre et des roseaux.
 func _flaques_marais(sur: Node2D) -> void:
+	var ecran := _taille_ecran()
+	var ech := Vector2(ecran.x / LARGEUR, ecran.y / HAUTEUR)
 	for f in [[Vector2(320, 160), Vector2(70, 10)], [Vector2(80, 190), Vector2(50, 9)], [Vector2(600, 300), Vector2(60, 12)], [Vector2(330, 330), Vector2(90, 14)]]:
-		_ovale(sur, f[0], f[1], Color(0.25, 0.38, 0.42, 0.85))
-		_ovale(sur, f[0] + Vector2(-f[1].x * 0.3, -2), f[1] * 0.4, Color(0.6, 0.72, 0.75, 0.35))   # (un reflet)
-	for r in [Vector2(250, 160), Vector2(262, 158), Vector2(395, 163), Vector2(40, 188), Vector2(640, 298), Vector2(560, 302)]:   # Les roseaux.
+		_ovale(sur, f[0] * ech, f[1] * ech, Color(0.25, 0.38, 0.42, 0.85))
+		_ovale(sur, f[0] * ech + Vector2(-f[1].x * ech.x * 0.3, -2), f[1] * ech * 0.4, Color(0.6, 0.72, 0.75, 0.35))   # (un reflet)
+	for r_base in [Vector2(250, 160), Vector2(262, 158), Vector2(395, 163), Vector2(40, 188), Vector2(640, 298), Vector2(560, 302)]:   # Les roseaux.
+		var r: Vector2 = r_base * ech
 		sur.draw_line(r, r + Vector2(2, -22), Color(0.3, 0.4, 0.2), 2.0)
 		sur.draw_rect(Rect2(r + Vector2(0, -24), Vector2(4, 8)), Color(0.45, 0.25, 0.15))
 
@@ -494,9 +583,10 @@ func _ovale(sur: Node2D, centre: Vector2, rayons: Vector2, couleur: Color) -> vo
 func _ajouter_visuel(c: Combattant, ou: Vector2, dossier := "", look: ApparenceHeros = null) -> void:
 	var v := CombattantVisuel.new()
 	v.preparer(c, dossier, look)
-	v.place = ou
-	v.position = ou
-	v.z_index = int(ou.y)                                  # Les plus bas à l'écran sont dessinés devant.
+	v.set_meta("place_base", ou)                           # Place de référence en 640 × 360.
+	v.place = _pos_ecran(ou)
+	v.position = v.place
+	v.z_index = int(v.place.y)                             # Les plus bas à l'écran sont dessinés devant.
 	plateau.add_child(v)
 	visuels[c] = v
 
@@ -516,7 +606,10 @@ func _construire_panneau() -> void:
 	bandeau_tours = HBoxContainer.new()
 	bandeau_tours.add_theme_constant_override("separation", 4)
 	cadre_tours.add_child(bandeau_tours)
+	var ecran := _taille_ecran()
 	bandeau = BandeauCombat.new()                          # Le bandeau du bas.
+	bandeau.position = Vector2(0, ecran.y - bandeau.size.y)
+	bandeau.adapter_largeur(ecran.x)
 	interface.add_child(bandeau)
 
 
@@ -535,6 +628,7 @@ func _etiquette(texte: String, taille: int, couleur: Color) -> Label:
 # Place les fiches dans les coins du haut, les unes sous les autres, dans leur ordre à l'écran : l'équipe à gauche
 # (le plus haut à l'écran a la fiche du haut, #47), les ennemis à droite (de gauche à droite).
 func _placer_fiches() -> void:
+	var largeur := _taille_ecran().x
 	var equipe := allies.duplicate()
 	equipe.sort_custom(func(a, b): return visuels[a].place.y < visuels[b].place.y)
 	var adversaires := ennemis.duplicate()
@@ -544,7 +638,7 @@ func _placer_fiches() -> void:
 		for c in camp:
 			var f: BarreVie = fiches[c]
 			f.effets_a_gauche = not c.est_allie            # (Au bord droit, les icônes d'effets passent à gauche de la fiche.)
-			f.position = Vector2(MARGE_FICHES if c.est_allie else LARGEUR - MARGE_FICHES - f.size.x, y)
+			f.position = Vector2(MARGE_FICHES if c.est_allie else largeur - MARGE_FICHES - f.size.x, y)
 			y += f.size.y + 4.0
 
 
@@ -768,14 +862,15 @@ func maj_ordre_des_tours(tour := 2) -> void:
 	for n in bandeau_tours.get_children():
 		bandeau_tours.remove_child(n)                      # (retiré tout de suite : la taille du cadre suit)
 		n.queue_free()
-	bandeau_tours.add_child(_etiquette("Tours :", Reglages.police(8), Color(0.66, 0.61, 0.5)))
+	var taille_tours := BandeauCombat.police(8, 10)
+	bandeau_tours.add_child(_etiquette("Tours :", taille_tours, Color(0.66, 0.61, 0.5)))
 	var ordre := ordre_des_tours(allies + ennemis, tour)
 	var debut := maxi(ordre.find(actif), 0)              # On commence à celui qui joue...
 	for k in ordre.size():                                 # ... puis les suivants (et le tour d'après, en boucle).
 		var c: Combattant = ordre[(debut + k) % ordre.size()]
 		if not c.est_vivant() or (tour == 1 and not joue_au_premier_tour(c, options.get("avantage", ""))):
 			continue
-		var nom := _etiquette(c.nom, Reglages.police(8), Color(0.07, 0.06, 0.1) if c == actif else Color(0.93, 0.9, 0.84))
+		var nom := _etiquette(c.nom, taille_tours, Color(0.07, 0.06, 0.1) if c == actif else Color(0.93, 0.9, 0.84))
 		var fond := StyleBoxFlat.new()                     # Une pastille : dorée pour celui qui joue.
 		fond.bg_color = Color(0.85, 0.7, 0.4) if c == actif else (Color(0.16, 0.13, 0.22) if c.est_allie else Color(0.25, 0.12, 0.12))
 		fond.set_corner_radius_all(6)
@@ -788,7 +883,7 @@ func maj_ordre_des_tours(tour := 2) -> void:
 	var cadre := bandeau_tours.get_parent() as Control     # Le cadre reste centré en haut.
 	cadre.visible = true                                   # Maintenant rempli : on l'affiche.
 	cadre.reset_size()
-	cadre.position = Vector2((LARGEUR - cadre.get_combined_minimum_size().x) / 2, 3)
+	cadre.position = Vector2((_taille_ecran().x - cadre.get_combined_minimum_size().x) / 2, 3)
 
 
 # Au 1er tour : "avantage" → seuls les alliés jouent ; "desavantage" → seuls les ennemis ; sinon tout le monde.
@@ -1203,9 +1298,11 @@ func _panneau_victoire() -> void:
 	if gains.is_empty():                                   # ... ou, sans gains (combat d'essai), leur état d'aujourd'hui.
 		gains = allies.map(func(c): return Progression.progres(_personne(c), 0))
 	var f := FenetreVictoire.creer(gains, xp_gagnee, pieces_gagnees, objets_gagnes, objets_perdus)
+	_victoire = f
+	bandeau.dire("")                                       # La fenêtre dit déjà « Victoire ! » : le texte du bas dépassait dessous sur un grand écran.
 	interface.add_child(f)
 	f.reset_size()
-	f.position = ((Vector2(LARGEUR, HAUTEUR) - f.size) / 2.0).floor()   # Au milieu de l'écran.
+	f.position = ((_taille_ecran() - f.size) / 2.0).floor()   # Au milieu de l'écran.
 
 
 # ===========================================================================

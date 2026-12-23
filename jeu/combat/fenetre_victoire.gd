@@ -3,14 +3,14 @@
 # combat.gd lui donne tout ; elle ne fait qu'afficher (aucun gain n'est donné ici).
 
 class_name FenetreVictoire   # Utilisable partout sous le nom « FenetreVictoire ».
-extends PanelContainer       # La fenêtre elle-même.
+extends Panel                # Taille fixe (ne s'étire jamais selon son contenu).
 
 const BLEU_XP := Color("7fb8ff")                              # Le bleu de l'XP gagnée sans montée de niveau.
 const LARGEUR_FENETRE := 580                                   # Largeur fixe de la fenêtre (maquette x 2/3).
 const HAUTEUR_FENETRE := 330                                   # Hauteur fixe de la fenêtre (maquette x 2/3).
 const TAILLE_PORTRAIT := 48                                    # Côté de la case portrait (72 x 2/3).
 const TAILLE_ICONE := 24                                       # Côté d'une icône de butin (36 x 2/3).
-const HAUTEUR_DEFILEMENT := 84                                 # Hauteur de la zone de butin quand elle défile (> 6 cases).
+const HAUTEUR_DEFILEMENT := 78                                 # Hauteur fixe de la zone de butin quand elle défile (> 6 cases).
 
 # Les progrès de chaque personnage : {"qui": "" ou "Lysa", "niveau_avant", "xp_avant", "niveau", "xp"} (voir Progression.progres).
 var progres: Array = []
@@ -43,26 +43,43 @@ func _ready() -> void:
 		tw.tween_property(entree["barre"], "anchor_right", entree["cible"], 1.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
+# Texte qui suit le réglage des menus sans dépasser un plafond (la fenêtre garde sa taille fixe).
+static func _texte(contenu: String, base: int, maxi_permis: int, couleur := StyleMenu.TEXTE) -> Label:
+	var l := Label.new()
+	l.text = contenu
+	l.add_theme_font_size_override("font_size", mini(Reglages.police(base), maxi_permis))
+	l.add_theme_color_override("font_color", couleur)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
 # Construit toute la fenêtre de victoire (en-tête, fiches d'équipe, butin, touche de sortie).
 func _construire() -> void:
 	custom_minimum_size = Vector2(LARGEUR_FENETRE, HAUTEUR_FENETRE)   # Taille fixe de la fenêtre.
+	size = custom_minimum_size
+	clip_contents = true                                         # Rien ne déborde jamais hors du cadre.
 	add_theme_stylebox_override("panel", StyleMenu.fenetre(15.0))   # Fond sombre et bord doré communs.
+	var marge := MarginContainer.new()                           # Marges intérieures fixes (15 px de chaque côté).
+	marge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for cote in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+		marge.add_theme_constant_override(cote, 15)
+	add_child(marge)
 	var colonne := VBoxContainer.new()                           # Tout s'empile de haut en bas.
-	colonne.add_theme_constant_override("separation", 6)       # Espace régulier entre les parties.
-	add_child(colonne)                                           # On pose la colonne dans la fenêtre.
+	colonne.add_theme_constant_override("separation", 4)       # Espace régulier entre les parties.
+	marge.add_child(colonne)                                     # On pose la colonne dans la marge.
 	colonne.add_child(_ligne_haut())                             # 1. Titre doré et XP gagnée.
 	colonne.add_child(_grille_fiches())                          # 2. Une fiche par personnage, côte à côte.
-	colonne.add_child(StyleMenu.texte("Butin", 9, StyleMenu.OR))   # 3. Titre du butin en doré.
+	colonne.add_child(_texte("Butin", 9, 11, StyleMenu.OR))      # 3. Titre du butin en doré.
 	colonne.add_child(_zone_butin())                             # Les cases de pièces et d'objets.
 	if not perdus.is_empty():                                    # Si le sac était plein : prévenir le joueur.
-		var alerte := StyleMenu.texte("Sac plein : une partie du butin est restée au sol.", 7, StyleMenu.ROUGE)
+		var alerte := _texte("Sac plein : une partie du butin est restée au sol.", 7, 9, StyleMenu.ROUGE)
 		alerte.custom_minimum_size.x = LARGEUR_FENETRE - 50    # Empêche le calcul de hauteur sur 1 caractère.
 		alerte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART    # Passe à la ligne sans jamais couper le texte.
 		colonne.add_child(alerte)                                # Affiche l'avertissement en rouge.
 	var ressort := Control.new()                                 # Pousse la touche tout en bas.
 	ressort.size_flags_vertical = Control.SIZE_EXPAND_FILL       # Prend la place restante.
 	colonne.add_child(ressort)                                   # Ajoute le ressort.
-	var bas := StyleMenu.texte("E : continuer", 8, StyleMenu.TEXTE_PALE)   # Indication de sortie.
+	var bas := _texte("E : continuer", 8, 10, StyleMenu.TEXTE_PALE)   # Indication de sortie.
 	bas.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT        # Collée en bas à droite.
 	colonne.add_child(bas)                                       # Pose la ligne du bas.
 
@@ -70,11 +87,11 @@ func _construire() -> void:
 # La ligne du haut : titre doré à gauche, gains d'XP à droite.
 func _ligne_haut() -> HBoxContainer:
 	var ligne := HBoxContainer.new()                             # Aligne le titre et les gains.
-	ligne.add_child(StyleMenu.texte("ᛟ  VICTOIRE !  ᛟ", 11, StyleMenu.OR))   # Titre principal en doré.
+	ligne.add_child(_texte("ᛟ  VICTOIRE !  ᛟ", 11, 14, StyleMenu.OR))   # Titre principal en doré.
 	var espace := Control.new()                                  # Pousse les gains à droite.
 	espace.size_flags_horizontal = Control.SIZE_EXPAND_FILL      # Prend toute la largeur libre.
 	ligne.add_child(espace)                                      # Ajoute l'espace.
-	var gains := StyleMenu.texte("+%d XP pour chacun" % xp, 8, StyleMenu.OR)   # Gain d'XP commun.
+	var gains := _texte("+%d XP pour chacun" % xp, 8, 11, StyleMenu.OR)   # Gain d'XP commun.
 	gains.name = "Gains"                                         # (Pour les tests.)
 	ligne.add_child(gains)                                       # Pose le texte des gains.
 	return ligne                                                 # Renvoie la ligne prête.
@@ -133,7 +150,7 @@ func _vie_invite(qui: String, p: Dictionary) -> Label:
 				pv = c.pv                                        #   sa vie actuelle,
 				pv_max = c.pv_max                                #   sa vie maximale.
 				break
-	return StyleMenu.texte("Vie : %d / %d" % [pv, pv_max], 7, StyleMenu.TEXTE_PALE)   # Texte discret aligné sous le nom.
+	return _texte("Vie : %d / %d" % [pv, pv_max], 7, 9, StyleMenu.TEXTE_PALE)   # Texte discret aligné sous le nom.
 
 
 # Le portrait du personnage dans une case sombre (même dessin que dans l'inventaire).
@@ -163,19 +180,20 @@ func _nouvelle_apparence(qui: String) -> Apparence:
 # Première ligne de la fiche : nom à gauche, niveau à droite.
 func _entete_fiche(qui: String, niveau_avant: int, niveau: int, monte: bool) -> HBoxContainer:
 	var ligne := HBoxContainer.new()                             # Aligne nom et niveau.
-	var nom := StyleMenu.texte(Equipe.nom(qui), 9, StyleMenu.TEXTE)   # « Héros » ou nom du compagnon.
+	var nom := _texte(Equipe.nom(qui), 9, 11, StyleMenu.TEXTE)   # « Héros » ou nom du compagnon.
 	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL         # Laisse le niveau collé à droite.
+	nom.clip_text = true                                         # Un nom long ne pousse pas la fiche.
 	ligne.add_child(nom)                                         # Pose le nom.
 	var txt_nv := "Nv %d → %d" % [niveau_avant, niveau] if monte else "Nv %d" % niveau   # Flèche si montée.
 	var couleur_nv := StyleMenu.OR if monte else StyleMenu.PALE   # Doré si montée, pâle sinon.
-	ligne.add_child(StyleMenu.texte(txt_nv, 8, couleur_nv))      # Pose le niveau.
+	ligne.add_child(_texte(txt_nv, 8, 10, couleur_nv))           # Pose le niveau.
 	return ligne                                                 # Renvoie l'en-tête.
 
 
 # Deuxième ligne : pastille pleine dorée si montée de niveau, sinon « +X XP gagnés » en bleu.
 func _statut_fiche(qui: String, niveaux_gagnes: int, monte: bool) -> Control:
 	if not monte:                                                # Pas de niveau gagné : texte bleu simple.
-		return StyleMenu.texte("+%d XP gagnés" % xp, 7, BLEU_XP)   # Couleur demandée (7fb8ff).
+		return _texte("+%d XP gagnés" % xp, 7, 9, BLEU_XP)       # Couleur demandée (7fb8ff).
 	var pastille := PanelContainer.new()                         # Pastille pleine dorée.
 	pastille.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN   # Ne s'étire pas inutilement.
 	var style := StyleMenu.boite(StyleMenu.OR, StyleMenu.OR, 0, 2.0)   # Fond doré plein.
@@ -185,8 +203,8 @@ func _statut_fiche(qui: String, niveaux_gagnes: int, monte: bool) -> Control:
 	var msg := "Niveau supérieur !"                              # Texte pour un compagnon.
 	if qui == "":                                                # Pour le héros : indique les points gagnés.
 		msg = "Niveau supérieur ! +%d points (touche C)" % (niveaux_gagnes * Progression.POINTS_PAR_NIVEAU)
-	var label := StyleMenu.texte(msg, 6, StyleMenu.NOIR)         # Texte sombre lisible sur fond doré.
-	label.custom_minimum_size.x = 192 if progres.size() <= 2 else 100   # Évite le repli à 1 caractère de large.
+	var label := _texte(msg, 6, 7 if progres.size() >= 3 else 8, StyleMenu.NOIR)   # Texte sombre lisible sur fond doré.
+	label.custom_minimum_size.x = 180 if progres.size() <= 2 else 96   # Évite le repli à 1 caractère de large.
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART         # Passe à la ligne si 3 fiches ou Très grand.
 	pastille.add_child(label)                                    # Pose le texte dans la pastille.
 	return pastille                                              # Renvoie la pastille.
@@ -224,16 +242,22 @@ func _barre_xp(niveau_avant: int, xp_avant: int, niveau: int, xp_apres: int, mon
 	return barre                                                 # Renvoie la barre prête.
 
 
-# Dernière ligne de la fiche : « Avant : ... » à gauche, « Après : ... XP » à droite.
-func _pied_fiche(niveau_avant: int, xp_avant: int, niveau: int, xp_apres: int, monte: bool) -> HBoxContainer:
-	var ligne := HBoxContainer.new()                             # Aligne Avant et Après.
+# Dernière ligne de la fiche : « Avant : ... » à gauche, « Après : ... XP » à droite (ou empilés à 3 fiches).
+func _pied_fiche(niveau_avant: int, xp_avant: int, niveau: int, xp_apres: int, monte: bool) -> Control:
 	var txt_avant := "Avant : %d / %d" % [xp_avant, Progression.xp_pour_niveau(niveau_avant)]   # XP avant.
-	var l_avant := StyleMenu.texte(txt_avant, 7, StyleMenu.TEXTE_PALE)   # En texte secondaire.
-	l_avant.size_flags_horizontal = Control.SIZE_EXPAND_FILL     # Pousse « Après » à droite.
-	ligne.add_child(l_avant)                                     # Pose « Avant ».
 	var txt_apres := "Après : %d / %d XP" % [xp_apres, Progression.xp_pour_niveau(niveau)]   # XP après.
 	var couleur_apres := StyleMenu.OR if monte else StyleMenu.TEXTE_PALE   # Doré si niveau gagné.
-	ligne.add_child(StyleMenu.texte(txt_apres, 7, couleur_apres))   # Pose « Après ».
+	if progres.size() >= 3:                                      # À 3 fiches : empilés pour ne pas élargir la fiche.
+		var pile := VBoxContainer.new()
+		pile.add_theme_constant_override("separation", 0)
+		pile.add_child(_texte(txt_avant, 7, 8, StyleMenu.TEXTE_PALE))
+		pile.add_child(_texte(txt_apres, 7, 8, couleur_apres))
+		return pile
+	var ligne := HBoxContainer.new()                             # Aligne Avant et Après.
+	var l_avant := _texte(txt_avant, 7, 9, StyleMenu.TEXTE_PALE)   # En texte secondaire.
+	l_avant.size_flags_horizontal = Control.SIZE_EXPAND_FILL     # Pousse « Après » à droite.
+	ligne.add_child(l_avant)                                     # Pose « Avant ».
+	ligne.add_child(_texte(txt_apres, 7, 9, couleur_apres))      # Pose « Après ».
 	return ligne                                                 # Renvoie la ligne du bas de fiche.
 
 
@@ -241,7 +265,7 @@ func _pied_fiche(niveau_avant: int, xp_avant: int, niveau: int, xp_apres: int, m
 func _zone_butin() -> Control:
 	var nb_cases := (1 if pieces > 0 else 0) + objets.size()     # Nombre total de cases à afficher.
 	if nb_cases == 0:                                            # Rien trouvé : message discret.
-		return StyleMenu.texte("Aucun butin", 8, StyleMenu.PALE)   # Evite un grand vide.
+		return _texte("Aucun butin", 8, 10, StyleMenu.PALE)      # Évite un grand vide.
 	var grille := GridContainer.new()                            # Grille de 3 cases par ligne.
 	grille.columns = 3                                           # 3 par ligne comme la maquette.
 	grille.size_flags_horizontal = Control.SIZE_EXPAND_FILL      # Occupe toute la largeur.
@@ -283,7 +307,10 @@ func _case_butin(icone: Texture2D, titre: String, sous_titre: String, couleur_ti
 	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER         # Centrée face à l'icône.
 	col.add_theme_constant_override("separation", 0)           # Compact.
 	ligne.add_child(col)                                         # Pose la colonne de texte.
-	var l_titre := StyleMenu.texte(titre, 8, couleur_titre)      # Nom de l'objet ou « +14 pièces ».
+	var l_titre := _texte(titre, 8, 10, couleur_titre)           # Nom de l'objet ou « +14 pièces ».
+	l_titre.clip_text = true
 	col.add_child(l_titre)                                       # Pose le titre.
-	col.add_child(StyleMenu.texte(sous_titre, 7, StyleMenu.TEXTE_PALE))   # « Quantité : x1 » ou « Bourse ».
+	var l_sous := _texte(sous_titre, 7, 9, StyleMenu.TEXTE_PALE)
+	l_sous.clip_text = true
+	col.add_child(l_sous)                                        # « Quantité : x1 » ou « Bourse ».
 	return case                                                  # Renvoie la case prête.

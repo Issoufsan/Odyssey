@@ -36,6 +36,7 @@ var _pause_avant := false          # Le jeu était-il déjà en pause avant l'ou
 
 var cadre: PanelContainer          # La fenêtre sombre.
 var _colonne_equipe: VBoxContainer # La colonne « Équipe » à gauche (null si le héros est seul).
+var _titre_equipe: Label           # Le titre « Équipe » en haut de sa colonne.
 var _cartes_equipe: Array = []     # Les cartes de l'équipe : [{qui, carte, absent}].
 var titre: Label                   # Le titre.
 var _traits_titre: Array = []      # Les deux traits fins de part et d'autre du titre.
@@ -45,6 +46,7 @@ var texte_xp: Label                # « XP 12 / 20 ».
 var _pastille: PanelContainer      # La pastille pleine des points à répartir.
 var texte_points: Label            # « 2 points à répartir ».
 var _bloc_points: PanelContainer   # La ligne « Points : [automatiques] [à la main] » (compagnons seulement).
+var _label_points_titre: Label     # Le libellé « Points : ».
 var _bouton_auto: Button           # Bouton « automatiques ».
 var _bouton_manuel: Button         # Bouton « à la main ».
 var _label_style: Label            # « Style : Agilité et Esprit » (en mode automatique).
@@ -107,7 +109,6 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS                      # Elle marche pendant la pause.
 	_pause_avant = get_tree().paused                             # Le jeu se met en pause derrière.
 	get_tree().paused = true
-	GrandMenu.ajouter_bande.call_deferred(self, GrandMenu.SYSTEME)   # L'onglet « Système » du grand menu (Tab).
 	var fond := ColorRect.new()                                  # Le voile sombre derrière.
 	fond.color = StyleMenu.VOILE                                 # Même voile que les autres écrans.
 	fond.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -117,7 +118,7 @@ func _ready() -> void:
 	var equipe := _liste_equipe()                                # Le héros, les compagnons présents, puis les absents.
 	var avec_equipe := equipe.size() > 1                         # Colonne « Équipe » seulement s'il y a au moins un compagnon.
 	var colonne := VBoxContainer.new()                           # La fiche Système, de haut en bas.
-	colonne.add_theme_constant_override("separation", 3)
+	colonne.add_theme_constant_override("separation", 2)
 	colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if avec_equipe:                                              # Avec compagnons : colonne Équipe à gauche, fiche à droite.
 		var principal := HBoxContainer.new()
@@ -140,7 +141,10 @@ func _ready() -> void:
 			en_attente[s] = n                                    #   restaure les points en attente.
 			deja += n                                            #   ajoute au total restauré.
 	_attente_gardee.clear()                                      # Consomme la sauvegarde dans tous les cas.
+	Reglages.taille_texte_changee.connect(appliquer_taille)      # Suit le réglage de taille du texte des menus.
 	remplir()
+	GrandMenu.ajouter_bande(self, GrandMenu.SYSTEME)             # La bande d'onglets présente dès la 1re image.
+	GrandMenu.placer(self, cadre, 4.0, false)                    # Place le cadre sans saut à l'ouverture.
 
 
 # Le titre « ᛟ  Système  ᛟ » (ou « ᛟ  Niveau supérieur !  ᛟ ») avec un trait fin de chaque côté.
@@ -191,14 +195,14 @@ func _construire_corps(parent: VBoxContainer) -> void:
 	corps.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	parent.add_child(corps)
 	var gauche := VBoxContainer.new()                            # Les 4 stats à gauche.
-	gauche.add_theme_constant_override("separation", 4)
+	gauche.add_theme_constant_override("separation", 3)
 	gauche.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gauche.size_flags_stretch_ratio = 1.15
 	corps.add_child(gauche)
 	for i in Progression.STATS.size():                           # Une carte par stat.
 		gauche.add_child(_ligne_stat(i))
 	var droite := PanelContainer.new()                           # Une carte unique à droite pour les 8 totaux.
-	droite.add_theme_stylebox_override("panel", StyleMenu.boite(StyleMenu.CASE, StyleMenu.BORD, 1, 5.0))
+	droite.add_theme_stylebox_override("panel", StyleMenu.boite(StyleMenu.CASE, StyleMenu.BORD, 1, 4.0))
 	droite.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	droite.size_flags_stretch_ratio = 1.0
 	corps.add_child(droite)
@@ -217,7 +221,7 @@ func _ligne_stat(i: int) -> PanelContainer:
 	p.name = "Ligne_" + stat                                     # (Pour les tests.)
 	p.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	p.mouse_filter = Control.MOUSE_FILTER_STOP
-	p.mouse_entered.connect(func(): choix = i; remplir())        # Survol : cette carte devient le choix.
+	p.mouse_entered.connect(func(): choix = i; _zone_clavier = "stats"; remplir())   # Survol : cette stat devient le choix actif.
 	var rang := HBoxContainer.new()                              # Contenu aligné sur une ligne.
 	rang.add_theme_constant_override("separation", 5)
 	p.add_child(rang)
@@ -278,19 +282,19 @@ func _ligne_total(nom_total: String) -> HBoxContainer:
 	val.custom_minimum_size.x = 36
 	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	rang.add_child(val)
-	_totaux.append({"barre_gain": barre_gain, "barre_base": barre_base, "valeur": val})
+	_totaux.append({"nom": nom, "barre_gain": barre_gain, "barre_base": barre_base, "valeur": val})
 	return rang
 
 
 # Construit la colonne « Équipe » à gauche (héros, compagnons présents, puis absents).
 func _construire_colonne_equipe(parent: HBoxContainer, equipe: Array) -> void:
 	_colonne_equipe = VBoxContainer.new()                          # Empile le titre et les cartes.
-	_colonne_equipe.add_theme_constant_override("separation", 3)
+	_colonne_equipe.add_theme_constant_override("separation", 2)
 	_colonne_equipe.custom_minimum_size.x = 104                  # Largeur compacte (104 px max) pour la personne à gauche et ses textes à droite.
 	parent.add_child(_colonne_equipe)
-	var entete := StyleMenu.texte("Équipe", 8, StyleMenu.OR)     # Titre de la colonne.
-	entete.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_colonne_equipe.add_child(entete)
+	_titre_equipe = StyleMenu.texte("Équipe", 8, StyleMenu.OR)   # Titre de la colonne.
+	_titre_equipe.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_colonne_equipe.add_child(_titre_equipe)
 	for entree in equipe:                                        # Une carte par membre (4 au plus tiennent à l'écran).
 		var qui: String = entree["qui"]
 		var est_absent: bool = entree["absent"]
@@ -355,28 +359,25 @@ func _creer_carte_equipe(qui: String, est_absent: bool, lieu := "") -> PanelCont
 
 
 # Construit la ligne « Points : [automatiques] [à la main] » et « Tout réinitialiser » (pour les compagnons).
+# Toujours sur UNE seule ligne de hauteur fixe, réservée même quand le héros est affiché.
 func _construire_ligne_points(parent: VBoxContainer) -> void:
 	_bloc_points = PanelContainer.new()                          # Cadre de la ligne de réglage.
 	parent.add_child(_bloc_points)
-	var boite := VBoxContainer.new()                             # Ligne des boutons + ligne du style (évite tout débordement).
-	boite.add_theme_constant_override("separation", 0)
-	_bloc_points.add_child(boite)
-	var haut := HBoxContainer.new()                              # « Points : », pastilles, et « Tout réinitialiser » à droite.
+	var haut := HBoxContainer.new()                              # Tout sur une seule ligne pour garder une hauteur fixe.
 	haut.add_theme_constant_override("separation", 5)
-	boite.add_child(haut)
-	haut.add_child(StyleMenu.texte("Points :", 7, StyleMenu.TEXTE_PALE))
+	_bloc_points.add_child(haut)
+	_label_points_titre = StyleMenu.texte("Points :", 7, StyleMenu.TEXTE_PALE)
+	haut.add_child(_label_points_titre)
 	_bouton_auto = _bouton_petit("automatiques", func(): _regler_auto(true))
 	haut.add_child(_bouton_auto)
 	_bouton_manuel = _bouton_petit("à la main", func(): _regler_auto(false))
 	haut.add_child(_bouton_manuel)
-	var espace := Control.new()                                  # Pousse « Tout réinitialiser » à droite.
-	espace.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	espace.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	haut.add_child(espace)
+	_label_style = StyleMenu.texte("", 6, StyleMenu.TEXTE_PALE)  # Rappel du style automatique sur la même ligne.
+	_label_style.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_label_style.clip_text = true                                # Ne déborde ni ne force la largeur.
+	haut.add_child(_label_style)
 	_bouton_reinit = _bouton_petit("Tout réinitialiser", _sur_clic_reinit)
 	haut.add_child(_bouton_reinit)
-	_label_style = StyleMenu.texte("", 6, StyleMenu.TEXTE_PALE)  # Rappel du style automatique (sans décaler la hauteur).
-	boite.add_child(_label_style)
 
 
 # Petit bouton de la ligne Points (taille compacte).
@@ -410,7 +411,7 @@ func _construire_bas(parent: VBoxContainer) -> void:
 	_explication.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_explication.add_theme_font_size_override("normal_font_size", Reglages.police(8))
 	_explication.add_theme_font_size_override("bold_font_size", Reglages.police(8))
-	_explication.custom_minimum_size.y = roundi(Reglages.police(8) * 2.1)   # Place fixe de 2 lignes.
+	_explication.custom_minimum_size.y = roundi(Reglages.police(8) * 2.2)   # Place fixe de 2 lignes.
 	parent.add_child(_explication)
 	var boutons := HBoxContainer.new()                           # Valider et Fermer, au centre.
 	boutons.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -450,7 +451,7 @@ func _bouton(texte: String, quoi: Callable) -> Button:
 	b.text = texte
 	b.focus_mode = Control.FOCUS_NONE                            # (Le clavier est géré par la fenêtre.)
 	b.add_theme_font_size_override("font_size", Reglages.police(8))
-	StyleMenu.habiller_bouton(b, 4.0)
+	StyleMenu.habiller_bouton(b, 3.0)
 	b.pressed.connect(quoi)
 	return b
 
@@ -661,7 +662,7 @@ func remplir() -> void:
 		valeurs[i].text = str(_valeur_actuelle(stat))
 		_gains[i].text = "(+%d)" % plus if plus > 0 else ""      # En vert si en attente.
 		var choisie := (i == choix) and (_zone_clavier == "stats")
-		var s_carte := StyleMenu.boite(StyleMenu.CASE_VIVE if choisie else StyleMenu.CASE, c_sys if choisie else StyleMenu.BORD, 1, 4.0)
+		var s_carte := StyleMenu.boite(StyleMenu.CASE_VIVE if choisie else StyleMenu.CASE, c_sys if choisie else StyleMenu.BORD, 1, 3.0)
 		if choisie:
 			s_carte.shadow_color = Color(c_sys, 0.25)
 			s_carte.shadow_size = 3
@@ -680,20 +681,27 @@ func remplir() -> void:
 
 
 # Met à jour la ligne « Points : [automatiques] [à la main] » et le bouton « Tout réinitialiser ».
+# La ligne reste toujours visible dans la mise en page pour réserver sa hauteur (transparente pour le héros).
 func _remplir_ligne_points(c_sys: Color, visible_comp: bool, auto: bool) -> void:
-	_bloc_points.visible = visible_comp
-	if not visible_comp:
-		return
-	var focus_ligne := _zone_clavier == "points"
+	_bloc_points.visible = true                                  # Toujours réservée : ne change jamais la hauteur du cadre.
+	_bloc_points.modulate.a = 1.0 if visible_comp else 0.0       # Cachée pour le héros sans déplacer le reste.
+	_bloc_points.mouse_filter = Control.MOUSE_FILTER_STOP if visible_comp else Control.MOUSE_FILTER_IGNORE
+	var focus_ligne := visible_comp and (_zone_clavier == "points")
 	_bloc_points.add_theme_stylebox_override("panel", StyleMenu.boite(StyleMenu.CASE, c_sys if focus_ligne else StyleMenu.BORD, 1, 2.0))
-	StyleMenu.habiller_pastille(_bouton_auto, auto, focus_ligne and _focus_points == 0 and auto, 3.0)
-	StyleMenu.habiller_pastille(_bouton_manuel, not auto, focus_ligne and _focus_points == 0 and not auto, 3.0)
-	var places := _points_places_de(personne)
-	_bouton_reinit.disabled = places <= 0
-	_bouton_reinit.text = "Appuie encore pour confirmer" if _confirmation_reinit else "Tout réinitialiser"
-	StyleMenu.habiller_pastille(_bouton_reinit, _confirmation_reinit, focus_ligne and _focus_points == 1, 3.0)
-	_label_style.text = "Style : %s" % _texte_style(personne) if auto else ""
-	_label_style.modulate.a = 1.0 if auto else 0.0
+	StyleMenu.habiller_pastille(_bouton_auto, auto, focus_ligne and _focus_points == 0 and auto, 2.0)
+	StyleMenu.habiller_pastille(_bouton_manuel, not auto, focus_ligne and _focus_points == 0 and not auto, 2.0)
+	var places := _points_places_de(personne) if visible_comp else 0
+	_bouton_auto.disabled = not visible_comp
+	_bouton_manuel.disabled = not visible_comp
+	_bouton_reinit.disabled = (not visible_comp) or (places <= 0)
+	var filtre_btn := Control.MOUSE_FILTER_STOP if visible_comp else Control.MOUSE_FILTER_IGNORE
+	_bouton_auto.mouse_filter = filtre_btn
+	_bouton_manuel.mouse_filter = filtre_btn
+	_bouton_reinit.mouse_filter = filtre_btn
+	_bouton_reinit.text = "Appuie encore pour confirmer" if (visible_comp and _confirmation_reinit) else "Tout réinitialiser"
+	StyleMenu.habiller_pastille(_bouton_reinit, visible_comp and _confirmation_reinit, focus_ligne and _focus_points == 1, 2.0)
+	_label_style.text = "Style : %s" % _texte_style(personne) if (visible_comp and auto) else ""
+	_label_style.modulate.a = 1.0 if (visible_comp and auto) else 0.0
 
 
 # Met à jour les cartes de la colonne Équipe.
@@ -860,10 +868,44 @@ func _process(delta: float) -> void:
 			_confirmation_reinit = false
 			_temps_confirmation = 0.0
 			remplir()
-	var zone := GrandMenu.zone_libre(self)                       # L'écran, moins la bande d'onglets du grand menu.
-	cadre.size = (zone.size - Vector2(8, 8)).floor()             # Prend tout l'écran sous la bande d'onglets.
-	cadre.position = (zone.position + (zone.size - cadre.size) / 2.0).floor()   # Centrée dans la place libre.
-	GrandMenu.coller_bande(self, cadre)                          # Les onglets collés sur son bord haut.
+	GrandMenu.placer(self, cadre, 4.0, false)                    # Prend tout l'écran sous la bande d'onglets (réduit si besoin).
+
+
+# Met à jour les polices quand la taille du texte des menus change.
+func appliquer_taille() -> void:
+	titre.add_theme_font_size_override("font_size", Reglages.police(10))
+	for l in [ligne_niveau, texte_xp, texte_points, bouton_valider, bouton_fermer]:
+		l.add_theme_font_size_override("font_size", Reglages.police(8))
+	for i in Progression.STATS.size():                           # Les 4 cartes de stats.
+		_noms_stats[i].add_theme_font_size_override("font_size", Reglages.police(8))
+		valeurs[i].add_theme_font_size_override("font_size", Reglages.police(9))
+		_gains[i].add_theme_font_size_override("font_size", Reglages.police(8))
+		_boutons_moins[i].add_theme_font_size_override("font_size", Reglages.police(8))
+		_boutons_plus[i].add_theme_font_size_override("font_size", Reglages.police(8))
+	for t in _totaux:                                            # Les 8 lignes de totaux.
+		t["nom"].add_theme_font_size_override("font_size", Reglages.police(7))
+		t["valeur"].add_theme_font_size_override("font_size", Reglages.police(7))
+	_explication.add_theme_font_size_override("normal_font_size", Reglages.police(8))
+	_explication.add_theme_font_size_override("bold_font_size", Reglages.police(8))
+	_explication.custom_minimum_size.y = roundi(Reglages.police(8) * 2.2)   # Place fixe de 2 lignes.
+	var taille_pied := 6 if _colonne_equipe else 7
+	pied.add_theme_font_size_override("font_size", Reglages.police(taille_pied))
+	_pied_droite.add_theme_font_size_override("font_size", Reglages.police(taille_pied))
+	if _bloc_points:                                             # Ligne Points (si équipe).
+		_label_points_titre.add_theme_font_size_override("font_size", Reglages.police(7))
+		_bouton_auto.add_theme_font_size_override("font_size", Reglages.police(7))
+		_bouton_manuel.add_theme_font_size_override("font_size", Reglages.police(7))
+		_bouton_reinit.add_theme_font_size_override("font_size", Reglages.police(7))
+		_label_style.add_theme_font_size_override("font_size", Reglages.police(6))
+	if _colonne_equipe:                                          # Colonne Équipe à gauche.
+		_titre_equipe.add_theme_font_size_override("font_size", Reglages.police(8))
+		for entree in _cartes_equipe:
+			entree["nom"].add_theme_font_size_override("font_size", Reglages.police(7))
+			entree["info"].add_theme_font_size_override("font_size", Reglages.police(5))
+			if entree["lieu"] != null:
+				entree["lieu"].add_theme_font_size_override("font_size", Reglages.police(5))
+	GrandMenu.appliquer_taille(self)                             # Met à jour la bande d'onglets.
+	remplir()
 
 
 # Les touches : ↑ ↓ choisir, → +1, ← −1, E valider, C / Échap / Tab fermer.

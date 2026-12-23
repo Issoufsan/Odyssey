@@ -195,20 +195,29 @@ func test_page_etapes() -> void:
 
 # « Réglages » : la taille du texte et le zoom changent (et le menu suit la taille du texte).
 func test_page_reglages() -> void:
-	var sauve := [Reglages.taille_texte, Reglages.zoom]                   # Les réglages d'avant (rendus à la fin).
-	Reglages.changer_taille_texte("petit")                                # (On part de « petit » : en « grand », le menu touche déjà les bords de l'écran.)
+	var sauve := [Reglages.taille_texte, Reglages.taille_menus, Reglages.zoom]   # Les réglages d'avant (rendus à la fin).
+	Reglages.changer_taille_texte("petit")                                # (On part de « petit ».)
+	Reglages.changer_taille_menus("petit")
 	var jeu := _jeu()
 	await arbre().process_frame
 	var menu: MenuDepart = jeu.menu
 	var taille_avant: int = menu.boutons[0].get_theme_font_size("font_size")   # La police des choix en « petit ».
 	menu.activer(_numero(menu, "reglages"))                               # La page des réglages.
 	egal(menu.page, "reglages", "« Réglages » n'ouvre pas sa page")
-	egal(menu.entrees[menu.choix]["id"], "taille_texte", "La page des réglages ne commence pas par la taille du texte")
+	egal(menu.entrees[menu.choix]["id"], "taille_texte", "La page des réglages ne commence pas par le texte des dialogues")
 	_touche(KEY_RIGHT)                                                    # Droite : la taille suivante.
 	await arbre().process_frame
 	egal(Reglages.taille_texte, "normal", "Droite ne change pas la taille du texte")
 	verifier(menu.boutons[0].text.contains("Normal"), "Le choix ne montre pas la nouvelle taille (« %s »)" % menu.boutons[0].text)
-	verifier(menu.boutons[0].get_theme_font_size("font_size") > taille_avant, "Le menu ne suit pas la taille du texte")
+	verifier(menu.boutons[0].get_theme_font_size("font_size") == taille_avant, "Le menu ne doit pas changer quand taille_texte change")
+	verifier(menu._apercu_exemple_dialogues.text.contains("Normal"), "L'aperçu des dialogues ne se met pas à jour")
+	menu.deplacer(1)                                                      # Ligne suivante : texte des menus.
+	egal(menu.entrees[menu.choix]["id"], "taille_menus", "La deuxième ligne n'est pas le texte des menus")
+	_touche(KEY_RIGHT)                                                    # Droite : menus -> Normal.
+	await arbre().process_frame
+	egal(Reglages.taille_menus, "normal", "Droite ne change pas le texte des menus")
+	verifier(menu.boutons[1].text.contains("Normal"), "Le choix menus ne montre pas la nouvelle taille (« %s »)" % menu.boutons[1].text)
+	verifier(menu.boutons[1].get_theme_font_size("font_size") > taille_avant, "Le menu ne suit pas taille_menus")
 	menu.deplacer(1)                                                      # Le zoom...
 	var zoom_avant := Reglages.zoom
 	menu.activer(menu.choix)                                              # ... Entrée : le zoom suivant.
@@ -216,7 +225,9 @@ func test_page_reglages() -> void:
 	menu.activer(_numero(menu, "retour"))                                 # Retour.
 	egal(menu.page, "principal", "« Retour » ne revient pas à la page principale")
 	Reglages.changer_taille_texte(sauve[0])                               # On rend les réglages.
-	Reglages.changer_zoom(sauve[1])
+	Reglages.changer_taille_menus(sauve[1])
+	Reglages.changer_zoom(sauve[2])
+
 	_remettre()
 
 
@@ -355,7 +366,7 @@ func test_meme_taille_sur_toutes_les_pages() -> void:
 
 # Grandes cartes de parties : image du lieu, équipe, pastille Jour/Nuit, emplacement vide, navigation ← → et très grand texte.
 func test_cartes_parties() -> void:
-	var sauve_texte := Reglages.taille_texte                             # Réglage du texte d'avant.
+	var sauve_texte := Reglages.taille_menus                             # Réglage du texte des menus d'avant.
 	var jeu := _jeu()                                                     # Lance le menu (dans le dossier de test).
 	await arbre().process_frame
 	var look := _look_enregistre()                                        # Un look de héros enregistré.
@@ -399,25 +410,25 @@ func test_cartes_parties() -> void:
 	await arbre().process_frame
 	var c3_charger := menu.boutons[2] as CartePartie
 	verifier(c3_charger.est_vide and c3_charger.disabled and c3_charger._label_vide.text == "Vide", "Sur « charger », l'emplacement vide doit être grisé et afficher « Vide »")
-	Reglages.changer_taille_texte("tres_grand")                           # Très grand texte : tout tient dans l'écran.
+	Reglages.changer_taille_menus("tres_grand")                           # Très grand texte : tout tient dans l'écran.
 	await arbre().process_frame
 	var besoin := menu.colonne.get_combined_minimum_size()
 	var ecran := menu.get_viewport().get_visible_rect().size
 	verifier(besoin.x <= ecran.x and besoin.y <= ecran.y + menu.centre.offset_bottom, "En très grand texte, la page des cartes dépasse de l'écran")
-	Reglages.changer_taille_texte(sauve_texte)
+	Reglages.changer_taille_menus(sauve_texte)
 	_remettre()
 
 
 # 22/12 (Issouf : menus gros et lisibles) : sur chaque page, à chaque taille de texte et sur 3 formes d'écran,
-# le cadre reste dans l'écran et le choix en cours est visible EN ENTIER (une page trop longue défile).
+# le cadre reste dans l'écran, aucune page de menu/réglages ne défile, et le texte ne descend jamais sous 9 px.
 func test_rien_ne_sort_de_l_ecran() -> void:
-	var avant := Reglages.taille_texte                                    # La taille du texte d'avant (rendue à la fin).
-	for ecran in [Vector2i(640, 360), Vector2i(640, 400), Vector2i(683, 384)]:   # Les formes d'écran courantes.
+	var avant := Reglages.taille_menus                                    # La taille des menus d'avant (rendue à la fin).
+	for ecran in [Vector2i(640, 360), Vector2i(640, 400), Vector2i(768, 432)]:   # Les 3 écrans d'Issouf.
 		var vue := SubViewport.new()                                      # Un écran imposé.
 		vue.size = ecran
 		lanceur.add_child(vue)
 		for t in Reglages.TAILLES_TEXTE:                                  # Chaque taille de texte :
-			Reglages.taille_texte = t                                     # (sans enregistrer)
+			Reglages.taille_menus = t                                     # (sans enregistrer)
 			var menu: MenuDepart = load("res://jeu/interface/menu_depart.tscn").instantiate()   # le menu, dans cet écran.
 			vue.add_child(menu)
 			for page in ["principal", "reglages", "affichage", "son"]:    # Chaque page :
@@ -427,15 +438,124 @@ func test_rien_ne_sort_de_l_ecran() -> void:
 				var nom := "%s / %s / %s" % [str(ecran), t, page]         # Pour savoir où ça casse.
 				var cadre := menu.cadre.get_global_rect()                 # Le cadre de la page.
 				verifier(Rect2(Vector2.ZERO, ecran).encloses(cadre), "%s : le cadre sort de l'écran %s" % [nom, str(cadre)])
+				verifier(menu.liste.get_combined_minimum_size().y <= menu.scroll_liste.size.y + 1.0, "%s : la page défile alors que tout doit tenir (liste=%s, scroll=%s)" % [nom, menu.liste.get_combined_minimum_size().y, menu.scroll_liste.size.y])
 				for n in menu.entrees.size():                             # On passe sur tous les choix, avec la flèche du bas :
 					menu.deplacer(1)
 					for i in 2:
 						await arbre().process_frame
 					var b := menu.boutons[menu.choix].get_global_rect().grow(-1.0)   # Le choix en cours (à 1 pixel près).
 					verifier(cadre.encloses(b), "%s : « %s » sort du cadre" % [nom, menu.entrees[menu.choix]["id"]])
+					verifier(menu.boutons[menu.choix].get_theme_font_size("font_size") >= 9, "%s : texte sous 9 px" % nom)
 					if menu.scroll_liste.is_ancestor_of(menu.boutons[menu.choix]):   # Dans la partie qui défile :
 						verifier(menu.scroll_liste.get_global_rect().encloses(b), "%s : « %s » est coupé" % [nom, menu.entrees[menu.choix]["id"]])
 			menu.free()                                                   # On range.
 		vue.free()
-	Reglages.taille_texte = avant                                         # La taille d'avant revient.
+	Reglages.taille_menus = avant                                         # La taille d'avant revient.
+	Reglages.taille_texte_changee.emit()
+
+
+# 23/12 : le cadre garde la même largeur et la même place sur toutes les pages (il ne bouge pas).
+func test_cadre_fixe_entre_pages() -> void:
+	var vue := SubViewport.new()
+	vue.size = Vector2i(640, 360)
+	lanceur.add_child(vue)
+	var menu: MenuDepart = load("res://jeu/interface/menu_depart.tscn").instantiate()
+	vue.add_child(menu)
+	await arbre().process_frame
+	await arbre().process_frame
+	var rect_ref := menu.cadre.get_global_rect()                          # Cadre de référence (page principale).
+	for p in ["reglages", "affichage", "son", "etapes", "confirmer"]:
+		menu.afficher_page(p)
+		await arbre().process_frame
+		await arbre().process_frame
+		var rect_p := menu.cadre.get_global_rect()
+		verifier(rect_ref.position.distance_to(rect_p.position) <= 1.0 and rect_ref.size.distance_to(rect_p.size) <= 1.0, "Page « %s » : le cadre a bougé (%s au lieu de %s)" % [p, str(rect_p), str(rect_ref)])
+	vue.free()
+
+
+# 23/12 : après Réglages, le menu principal garde la même taille de texte (pas rétréci).
+func test_retour_reglages_garde_taille() -> void:
+	var jeu := _jeu()
+	await arbre().process_frame
+	var menu: MenuDepart = jeu.menu
+	var taille_avant: int = menu.boutons[0].get_theme_font_size("font_size")
+	var titre_avant: int = menu.titre.get_theme_font_size("font_size")
+	menu.activer(_numero(menu, "reglages"))
+	await arbre().process_frame
+	menu.activer(_numero(menu, "retour"))
+	await arbre().process_frame
+	egal(menu.boutons[0].get_theme_font_size("font_size"), taille_avant, "Après Réglages, la taille des boutons a changé")
+	egal(menu.titre.get_theme_font_size("font_size"), titre_avant, "Après Réglages, la taille du titre a changé")
+	_remettre()
+
+
+# 23/12 : l'aperçu du zoom a son pivot centré sur la boîte quand elle prend sa taille.
+func test_apercu_zoom_centre() -> void:
+	var jeu := _jeu()
+	await arbre().process_frame
+	var menu: MenuDepart = jeu.menu
+	menu.activer(_numero(menu, "reglages"))
+	await arbre().process_frame
+	await arbre().process_frame
+	var attendu := menu._apercu_boite_carte.size * 0.5
+	verifier(attendu.x > 0.0 and attendu.y > 0.0, "La boîte d'aperçu n'a pas pris sa taille")
+	verifier(menu._apercu_image.pivot_offset.distance_to(attendu) <= 0.5, "Le pivot de l'aperçu n'est pas centré (%s vs %s)" % [str(menu._apercu_image.pivot_offset), str(attendu)])
+	_remettre()
+
+
+# 23/12 : en pause à 640x360 en très grand, toutes les entrées tiennent sans défiler.
+func test_pause_sans_defilement() -> void:
+	var avant := Reglages.taille_menus
+	Reglages.taille_menus = "tres_grand"
+	var vue := SubViewport.new()
+	vue.size = Vector2i(640, 360)
+	lanceur.add_child(vue)
+	var pause: MenuDepart = load("res://jeu/interface/menu_depart.tscn").instantiate()
+	pause.mode = "pause"
+	vue.add_child(pause)
+	await arbre().process_frame
+	await arbre().process_frame
+	verifier(Rect2(Vector2.ZERO, Vector2(640, 360)).encloses(pause.cadre.get_global_rect()), "Pause : le cadre sort de l'écran")
+	verifier(pause.liste.get_combined_minimum_size().y <= pause.scroll_liste.size.y + 1.0, "Pause : la liste défile alors que tout doit tenir")
+	pause.fermer()
+	vue.free()
+	Reglages.taille_menus = avant
+	Reglages.taille_texte_changee.emit()
+
+
+# 23/12 : en « normal », les boutons font 14 px, font ~60 % du cadre sur accueil/pause (centrés),
+# et les lignes se partagent la hauteur libre (centrées sur accueil/pause, collées en haut sur réglages).
+func test_boutons_60_pourcent_et_partage_hauteur() -> void:
+	var avant := Reglages.taille_menus
+	Reglages.taille_menus = "normal"
+	var vue := SubViewport.new()
+	vue.size = Vector2i(640, 360)
+	lanceur.add_child(vue)
+	var menu: MenuDepart = load("res://jeu/interface/menu_depart.tscn").instantiate()
+	vue.add_child(menu)
+	await arbre().process_frame
+	await arbre().process_frame
+	egal(menu.boutons[0].get_theme_font_size("font_size"), 14, "En normal, les boutons doivent faire 14 px")
+	var l_cadre := menu.cadre.size.x
+	for b in menu.boutons:
+		verifier(absf(b.size.x - l_cadre * 0.60) <= 2.0, "Accueil : bouton doit faire ~60 %% du cadre (%s vs %s)" % [b.size.x, l_cadre * 0.60])
+		verifier(b.size.y <= 34.5, "Accueil : hauteur de ligne > 34 px (%s)" % b.size.y)
+	egal(menu.liste.alignment, BoxContainer.ALIGNMENT_CENTER, "Accueil : les lignes doivent être centrées en hauteur")
+	menu.afficher_page("reglages")
+	await arbre().process_frame
+	await arbre().process_frame
+	egal(menu.liste.alignment, BoxContainer.ALIGNMENT_BEGIN, "Réglages : les lignes doivent être collées en haut")
+	menu.free()
+	var pause: MenuDepart = load("res://jeu/interface/menu_depart.tscn").instantiate()
+	pause.mode = "pause"
+	vue.add_child(pause)
+	await arbre().process_frame
+	await arbre().process_frame
+	for b in pause.boutons:
+		verifier(absf(b.size.x - pause.cadre.size.x * 0.60) <= 2.0, "Pause : bouton doit faire ~60 %% du cadre")
+		verifier(absf(b.size.y - 34.0) <= 0.5, "Pause (5 lignes) : hauteur de ligne doit être 34 px (%s)" % b.size.y)
+	egal(pause.liste.alignment, BoxContainer.ALIGNMENT_CENTER, "Pause : les lignes doivent être centrées en hauteur")
+	pause.fermer()
+	vue.free()
+	Reglages.taille_menus = avant
 	Reglages.taille_texte_changee.emit()

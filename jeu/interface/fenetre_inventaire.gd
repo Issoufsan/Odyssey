@@ -165,8 +165,6 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS                      # Elle marche pendant la pause du jeu.
 	_pause_avant = get_tree().paused                             # Le jeu se met en pause derrière.
 	get_tree().paused = true
-	if avec_equipement():                                        # L'onglet « Héros » du grand menu (Tab). (Pas un coffre, pas une boutique.)
-		GrandMenu.ajouter_bande.call_deferred(self, GrandMenu.HEROS)   # (après la construction : par-dessus le voile)
 	fond = ColorRect.new()                                       # Le voile sombre (il arrête aussi les clics).
 	fond.color = Color(0, 0, 0, 0.45)
 	fond.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -235,6 +233,9 @@ func _ready() -> void:
 	Reglages.taille_texte_changee.connect(appliquer_taille)
 	_dire("")                                                    # L'aide.
 	_maj()                                                       # Le contenu.
+	if avec_equipement():                                        # L'onglet « Héros » du grand menu : bande présente dès la 1re image.
+		GrandMenu.ajouter_bande(self, GrandMenu.HEROS)
+	_placer()                                                    # Placement initial sans saut à l'ouverture.
 
 
 # Vrai si la fenêtre montre le héros et ses emplacements : le sac seul du grand menu (pas un coffre, pas « donner », pas une boutique).
@@ -635,6 +636,7 @@ func appliquer_taille() -> void:
 	message.custom_minimum_size.y = LIGNES_AIDE * message.get_line_height()   # Les touches et les messages : leur place est gardée d'avance.
 	var agrandi := maxf(0.0, Reglages.police(10) - 15)          # La fiche est plus grande si le texte est grand (15 = la taille normale).
 	bulle.custom_minimum_size = Vector2(LARGEUR_FICHE, 120 + 10 * agrandi) if avec_equipement() else Vector2(LARGEUR_FICHE + 24 + 6 * agrandi, 210)
+	GrandMenu.appliquer_taille(self)                             # Met à jour la bande d'onglets si le texte change.
 
 
 # ------------------------------------------------------------------ AFFICHAGE
@@ -1339,6 +1341,8 @@ func _input(event: InputEvent) -> void:
 			curseur = sous
 			_maj()
 		return
+	if event is InputEventMouseButton and GrandMenu.sur_la_bande(self, event.position):   # Clic sur un onglet du haut (même livre ouvert) :
+		return                                                   #   on laisse le bouton recevoir le clic pour changer d'onglet.
 	if lecture_ouverte:                                          # UN LIVRE EST OUVERT :
 		if event.is_action_pressed("haut"):                      #   défiler...
 			page_defile.scroll_vertical -= 24
