@@ -20,7 +20,8 @@
 - **Forêts** : denses, petits sentiers, caméra proche, héros vu à travers les arbres, animaux, choses originales (18/12).
 - **Village** : resserré, marché animé, beaucoup de bâtiments utiles (22/12). **Monde** : grand, dense, réaliste, transitions rapides et fluides (22/12).
 - **Combat** : face à face, fond dessiné selon le lieu, losange puis cases (10 au 15/12).
-- **Scènes** : jouées dans le jeu ; gestes, caméra, lumière, inspirées des mangas. Sept est couchée dans quelque chose qui s'ouvre, puis se lève (23/12).
+- **Scènes** : jouées dans le jeu ; gestes, caméra, lumière, inspirées des mangas. Sept est couchée dans quelque chose qui s'ouvre, puis se lève (23/12). La base avec le grand cocon est « pas mal », mais il faut **naturaliser** : gestes et enchaînements plus naturels (23/12).
+- **Gros plan des yeux** (bande manga) : bonne idée, « parfait pour des moments de tension » ; mal utilisé dans une scène calme comme l'éveil de Sept (23/12).
 - **Sites** : listes repliées avec « Tout ouvrir », tout s'affiche tout de suite (09/12, 17/12).
 - **Ses références** : Red Dead Redemption 2, GTA 6 (carte, menus, fiches), Stardew Valley, Zelda, les mangas.
 
@@ -31,5 +32,3 @@
 - Yōkai : les monstres sont médiévaux-fantastiques (18/12).
 - Sur les sites : apparitions en glissant et nombres qui défilent (17/12).
 
-## En attente de son avis
-- Éveil de Sept avec le grand cocon : vidéo montrée le 23/12.
