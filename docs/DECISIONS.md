@@ -2,6 +2,7 @@
 
 > Fichier de référence : Claude ne le relit qu'au besoin. Les nouvelles décisions sont ajoutées ici, en haut de la liste du jour. Les plus anciennes : `ARCHIVES.md`.
 
+- **23/12 — dessins faits exprès pour les scènes (Issouf, chat)** : les scènes peuvent avoir leurs propres animations dessinées, à part du jeu, pour être beaucoup plus fluides (même idée que le 10/12 : « des mouvements dessinés en plus des packs »).
 - **23/12 — éveil de Sept, avis sur la vidéo (Issouf, chat)** : la base est pas mal ; des choses à **naturaliser** et à améliorer. Les gros plans des yeux sont une bonne idée, mais **réservés aux moments de tension** : à retirer de cette scène.
 - **23/12 — écrans du menu variés (Issouf, site Choix et chat)** : au tout premier lancement, une image **au hasard** (deux joueurs peuvent en avoir une différente), **jamais le héros** (il n'est pas encore créé) : la C (crypte endormie) d'abord, la B (maison d'Aldren) gardée, la A (route avec un voyageur) retirée ; d'autres paysages à proposer. Ensuite, beaucoup d'écrans selon le lieu, l'heure, la météo et la mission ; **les trois sortes, en variant** : héros et compagnons, héros seul, paysage seul.
 - **23/12 — la couverture du menu change (Issouf, site Choix)** : A (matin à Valcreux) et B (feu de camp) ; l'image du menu change selon le **lieu de la dernière sauvegarde**, en plus détaillé, dans le style de Red Dead Redemption 2. Pour le tout premier lancement : maquettes à faire (page « menu_premier »).

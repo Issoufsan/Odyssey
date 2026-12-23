@@ -1,0 +1,35 @@
+# Superviseur : Valcreux nuit claire (22h) puis nuit sous la pluie
+attendre 0.5
+touche F1
+attendre 2.5
+touche Carre
+attendre 0.3
+ecrire heure 22
+touche Enter
+attendre 0.2
+ecrire meteo clair
+touche Enter
+attendre 0.2
+touche Carre
+attendre 0.5
+# Aller pres du pont / ruisseau / lampadaires (lanternes, halos, lucioles)
+tenir Left 3.5
+tenir Up 1.8
+photo 01_pont_nuit_clair
+attendre 10
+photo 02_pont_nuit_clair_apres
+# Passer en pluie (lucioles disparaissent, ronds eau, vent fort, son pluie)
+touche Carre
+attendre 0.3
+ecrire meteo pluie
+touche Enter
+attendre 0.2
+touche Carre
+attendre 0.5
+photo 03_pont_nuit_pluie
+attendre 10
+# Aller vers la place / rue sous la pluie (flaques, lampadaires)
+tenir Right 5.5
+tenir Down 1.8
+photo 04_place_nuit_pluie
+attendre 5

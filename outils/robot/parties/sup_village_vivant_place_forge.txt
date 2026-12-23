@@ -1,0 +1,30 @@
+# Superviseur : traverser le pont vers la place du marche, fontaine, bancs, forge (10h)
+attendre 0.5
+touche F1
+attendre 2.5
+touche Carre
+attendre 0.3
+ecrire heure 10
+touche Enter
+attendre 0.2
+ecrire meteo clair
+touche Enter
+attendre 0.2
+touche Carre
+attendre 0.5
+# Descendre sur le chemin puis traverser le pont vers l'est
+tenir Down 0.7
+tenir Right 7.5
+photo 01_entree_place
+attendre 5
+# Avancer au centre de la place / marche (oiseaux, PNJ, bancs, fontaine, murmure)
+tenir Right 4.5
+tenir Down 1.5
+photo 02_centre_place
+attendre 10
+photo 03_place_apres
+# Descendre vers la forge (marteau, feu, brasero, fumee, poussiere en courant)
+tenir Down 4.0
+photo 04_forge
+attendre 10
+photo 05_forge_apres

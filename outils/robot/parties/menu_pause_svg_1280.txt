@@ -25,8 +25,15 @@ photo 05_reglages_en_jeu
 touche Escape 1
 attendre 1
 cliquer Retour au menu principal
+attendre 0.6
+cliquer Oui
 attendre 1.5
 photo 06_retour_menu_principal
+fenetre 1920 1080
+attendre 0.8
+photo 06b_retour_menu_1920
+fenetre 1280 720
+attendre 0.4
 cliquer Charger une partie
 attendre 1
 photo 07_charger_partie

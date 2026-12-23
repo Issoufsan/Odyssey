@@ -1,8 +1,8 @@
 # La souris : survol puis clic sur « Nouvelle partie ».
 attendre 1.5
-souris 50 26
+souris 15 44
 attendre 0.5
 photo 01_survol
-clic 50 26
+clic 15 44
 attendre 1
 photo 02_clic

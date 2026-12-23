@@ -1,0 +1,9 @@
+BUT : retoucher les paysages D à I du premier lancement (outils/maquettes_menu/maquette_paysages.gd ; images : captures/maquettes_menu_paysages/, REGARDE-les). Bonnes ambiances ; vu par Claude :
+ D. Les deux arbres sont plantés SUR le chemin : pose-les dans l'herbe. Le chemin s'arrête net à gauche et à droite : il continue hors de l'image ou se perd dans l'herbe.
+ E. La clôture est posée sur le blé, les champs sont des blocs jaunes trop lumineux : clôture devant ou derrière, blé doré plus sombre, lumière du soleil qui vient de l'horizon.
+ F. Les rochers sont coupés net sur la ligne d'horizon : rive naturelle au fond (roseaux, arbres sombres), reflet de la lune allongé jusqu'à nous.
+ G. Lanternes posées en l'air devant un étal : accroche-les aux murs ou à un poteau.
+ H. Trop sombre et petit : camp plus grand, braises plus fortes, tente et épée bien reconnaissables, les yeux un peu plus gros.
+ I. Belle : le loup se tient debout, reconnaissable, tête levée ; l'herbe et la colline ont un peu de détail.
+FICHIERS : outils/maquettes_menu/maquette_paysages.gd. INTERDIT : jeu/, python, git. Chaque ligne commentée en français.
+FINI QUAND : 2 passages au moins, photos REGARDÉES, chaque point corrigé. Résumé : une ligne par image.

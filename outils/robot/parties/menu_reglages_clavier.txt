@@ -1,6 +1,6 @@
 # Test des sous-pages de Réglages au clavier (Down + Enter)
 attendre 2
-touche Down 3
+touche Down 1
 touche Enter 1
 attendre 1
 # On est dans Réglages : descendre jusqu'à Affichage à l'écran (5 fois Down)

@@ -1,11 +1,10 @@
 # test_menu_depart.gd : le MENU DE DÉPART (jeu/interface/menu_depart.gd) et le démarrage du jeu (jeu/jeu.gd).
-# Décision du 2026-12-06 (« Lancement ») : au lancement, un menu de développeur s'ouvre.
-# On vérifie :
-#   - le menu s'affiche au démarrage, « Village d'essai » choisi d'avance ; Entrée lance le village d'essai ;
-#   - chaque choix mène au bon endroit (village, Valcreux, histoire, étapes, réglages, quitter) ;
-#   - « Commencer l'histoire » : l'ouverture, le créateur pendant le noir, puis Valcreux au matin ;
+# Vérifie :
+#   - le menu s'affiche sur paysage vivant sans grande boîte, choix selon sauvegarde, petit « Développeur » ;
+#   - la page Développeur mène au village d'essai, à Valcreux (libre) et aux étapes ;
+#   - « Nouvelle partie » : l'ouverture, le créateur pendant le noir, puis Valcreux au matin ;
 #   - le look enregistré par le créateur est rechargé au lancement ;
-#   - F1 / F2 marchent depuis le menu et pendant l'histoire.
+#   - F1..F12, clavier, souris, manette et menu pause (affichage du jeu caché derrière) fonctionnent.
 
 extends TestBase                                                        # La base des tests (verifier, egal...).
 
@@ -102,7 +101,7 @@ func _look_enregistre() -> ApparenceHeros:
 
 # ------------------------------------------------------------------ LE MENU AU DÉMARRAGE
 
-# Au lancement : le menu s'affiche (pas de monde derrière), « Village d'essai » choisi d'avance.
+# Au lancement : paysage vivant sans grande boîte, choix selon sauvegarde, et page Développeur pour les raccourcis.
 func test_menu_au_demarrage() -> void:
 	var jeu := _jeu()
 	await arbre().process_frame
@@ -113,27 +112,35 @@ func test_menu_au_demarrage() -> void:
 		_remettre()
 		return
 	egal(menu.page, "principal", "Le menu ne s'ouvre pas sur la page principale")
+	verifier(menu.paysage_vivant != null and menu.fond_decor != null and menu.fond_decor.visible, "Le paysage vivant doit être visible derrière le menu")
+	verifier(menu.accueil_conteneur.visible and not menu.centre.visible, "L'accueil doit s'afficher sans grande boîte")
+	egal(menu.accueil_titre.text, "ODYSSEY", "Le grand titre sur le paysage")
 	var noms := menu.entrees.map(func(e): return e["texte"])              # Les textes des choix.
-	egal(noms, ["Nouvelle partie", "Charger une partie", "Village d'essai", "Valcreux (libre)", "Aller à une étape de l'histoire", "Réglages", "Quitter"], "Les choix du menu (sans partie enregistrée)")
-	egal(menu.entrees[menu.choix]["id"], "village", "« Village d'essai » n'est pas choisi d'avance")
-	egal(menu.boutons.size(), 7, "Il n'y a pas un bouton par choix")
-	var version := MenuDepart.texte_version()                              # La version (VERSION.txt, 09/12)...
+	egal(noms, ["Nouvelle partie", "Charger une partie", "Réglages", "Quitter", "Développeur"], "Les choix du menu sans sauvegarde")
+	egal(menu.entrees[menu.choix]["id"], "nouvelle", "« Nouvelle partie » doit être choisie d'avance sans sauvegarde")
+	verifier(not menu.entrees[_numero(menu, "charger")]["actif"], "« Charger une partie » doit être désactivé sans sauvegarde")
+	egal(menu.boutons.size(), 5, "Il n'y a pas un bouton par choix")
+	var version := MenuDepart.texte_version()                              # La version (VERSION.txt)...
 	verifier(version.begins_with("v0.") and "mise à jour" in version, "La version du jeu n'est pas lue dans VERSION.txt : « %s »" % version)
-	verifier(version in menu.aide.text, "La version n'est pas affichée en bas du menu (les testeurs la donnent dans leurs rapports)")
+	verifier(version in menu.aide.text, "La version n'est pas affichée dans l'aide du menu")
 	egal(MenuDepart.texte_version("res://fichier_absent.txt"), "", "Sans VERSION.txt, rien ne doit s'afficher")
-	var village := _numero(menu, "village")                               # (le bouton du village d'essai)
-	verifier(menu.boutons[village].text.contains("Village d'essai") and menu.boutons[village].text.contains("►"), "Le choix d'avance n'est pas en surbrillance")
+	verifier(menu.accueil_triangle.visible, "La petite flèche doit être visible devant le choix actif")
 	egal(menu.titre.text, "ODYSSEY", "Le titre du menu")
 	_remettre()
 
 
-# Entrée (sans rien toucher d'autre) : le village d'essai, tout de suite.
+# Page Développeur : Village d'essai est choisi d'avance ; Entrée le lance tout de suite.
 func test_entree_lance_le_village() -> void:
 	var jeu := _jeu()
 	await arbre().process_frame
+	jeu.menu.activer(_numero(jeu.menu, "developpeur"))                    # Ouvre la page Développeur.
+	await arbre().process_frame
+	egal(jeu.menu.page, "developpeur", "« Développeur » n'ouvre pas sa page")
+	egal(jeu.menu.entrees.map(func(e): return e["id"]), ["village", "valcreux", "etapes", "retour"], "Les choix de la page Développeur")
+	egal(jeu.menu.entrees[jeu.menu.choix]["id"], "village", "« Village d'essai » n'est pas choisi d'avance dans Développeur")
 	_touche(KEY_ENTER)                                                    # Entrée...
 	var ok: bool = await _attendre(func(): return _carte(jeu) == VILLAGE) # ... le village d'essai ?
-	verifier(ok, "Entrée ne lance pas le village d'essai (carte : « %s »)" % _carte(jeu))
+	verifier(ok, "Entrée sur Développeur ne lance pas le village d'essai (carte : « %s »)" % _carte(jeu))
 	await arbre().process_frame
 	verifier(jeu.menu == null, "Le menu reste ouvert après le choix")
 	if jeu.monde:
@@ -141,24 +148,31 @@ func test_entree_lance_le_village() -> void:
 	_remettre()
 
 
-# Flèche du bas puis Entrée : Valcreux (libre).
+# Flèche du bas sur Développeur puis Entrée : Valcreux (libre) ; et navigation principale saute Charger grisé.
 func test_fleches_puis_entree() -> void:
 	var jeu := _jeu()
 	await arbre().process_frame
+	_touche(KEY_DOWN)                                                     # Sur principal sans sauvegarde : saute Charger grisé -> Réglages.
+	await arbre().process_frame
+	egal(jeu.menu.entrees[jeu.menu.choix]["id"], "reglages", "La flèche du bas ne saute pas Charger grisé vers Réglages")
+	jeu.menu.activer(_numero(jeu.menu, "developpeur"))                    # Page Développeur.
+	await arbre().process_frame
 	_touche(KEY_DOWN)                                                     # Bas : « Valcreux (libre) »...
 	await arbre().process_frame
-	egal(jeu.menu.entrees[jeu.menu.choix]["id"], "valcreux", "La flèche du bas ne passe pas au choix suivant")
+	egal(jeu.menu.entrees[jeu.menu.choix]["id"], "valcreux", "La flèche du bas ne passe pas à Valcreux (libre)")
 	_touche(KEY_ENTER)                                                    # ... Entrée.
 	var ok: bool = await _attendre(func(): return _carte(jeu) == VALCREUX)
 	verifier(ok, "Bas puis Entrée ne lance pas Valcreux (carte : « %s »)" % _carte(jeu))
 	_remettre()
 
 
-# Chaque choix de la page principale mène au bon endroit.
+# Chaque choix de la page Développeur et Quitter mènent au bon endroit.
 func test_chaque_choix() -> void:
 	var attendus := {"village": VILLAGE, "valcreux": VALCREUX}            # Choix -> carte d'arrivée.
 	for id in attendus:
 		var jeu := _jeu()
+		await arbre().process_frame
+		jeu.menu.activer(_numero(jeu.menu, "developpeur"))
 		await arbre().process_frame
 		jeu.menu.activer(_numero(jeu.menu, id))                           # On valide ce choix (comme un clic).
 		var ok: bool = await _attendre(func(): return _carte(jeu) == attendus[id])
@@ -173,11 +187,13 @@ func test_chaque_choix() -> void:
 	_remettre()
 
 
-# « Aller à une étape » : une page avec « (bientôt) » (grisé) et « Retour » ; Retour revient au menu.
+# « Aller à une étape » (dans Développeur) : une page avec « (bientôt) » (grisé) et « Retour » ; Retour revient à Développeur puis au menu.
 func test_page_etapes() -> void:
 	var jeu := _jeu()
 	await arbre().process_frame
 	var menu: MenuDepart = jeu.menu
+	menu.activer(_numero(menu, "developpeur"))
+	await arbre().process_frame
 	menu.activer(_numero(menu, "etapes"))                                 # On ouvre la page des étapes.
 	egal(menu.page, "etapes", "« Aller à une étape » n'ouvre pas sa page")
 	var bientot := _numero(menu, "")                                      # Le message « (bientôt) »...
@@ -186,10 +202,13 @@ func test_page_etapes() -> void:
 	menu.deplacer(1)                                                      # (On ne peut pas aller sur le message grisé.)
 	egal(menu.entrees[menu.choix]["id"], "retour", "On peut choisir « (bientôt) »")
 	verifier(jeu.monde == null, "La page des étapes lance le jeu")
-	_touche(KEY_BACKSPACE)                                                # Retour arrière : la page principale...
+	_touche(KEY_BACKSPACE)                                                # Retour arrière : page Développeur...
 	await arbre().process_frame
-	egal(menu.page, "principal", "Retour arrière ne revient pas à la page principale")
+	egal(menu.page, "developpeur", "Retour arrière depuis étapes ne revient pas à Développeur")
 	egal(menu.entrees[menu.choix]["id"], "etapes", "En revenant, le choix n'est pas « Aller à une étape »")
+	_touche(KEY_BACKSPACE)                                                # Retour arrière : page principale...
+	await arbre().process_frame
+	egal(menu.page, "principal", "Retour arrière depuis Développeur ne revient pas à la page principale")
 	_remettre()
 
 
@@ -201,8 +220,9 @@ func test_page_reglages() -> void:
 	var jeu := _jeu()
 	await arbre().process_frame
 	var menu: MenuDepart = jeu.menu
-	var taille_avant: int = menu.boutons[0].get_theme_font_size("font_size")   # La police des choix en « petit ».
 	menu.activer(_numero(menu, "reglages"))                               # La page des réglages.
+	await arbre().process_frame
+	var taille_avant: int = menu.boutons[0].get_theme_font_size("font_size")   # La police des choix en « petit ».
 	egal(menu.page, "reglages", "« Réglages » n'ouvre pas sa page")
 	egal(menu.entrees[menu.choix]["id"], "taille_texte", "La page des réglages ne commence pas par le texte des dialogues")
 	_touche(KEY_RIGHT)                                                    # Droite : la taille suivante.
@@ -227,7 +247,6 @@ func test_page_reglages() -> void:
 	Reglages.changer_taille_texte(sauve[0])                               # On rend les réglages.
 	Reglages.changer_taille_menus(sauve[1])
 	Reglages.changer_zoom(sauve[2])
-
 	_remettre()
 
 
@@ -239,6 +258,8 @@ func test_look_recharge_au_lancement() -> void:
 	for id in ["village", "valcreux"]:
 		var jeu := _jeu(FICHIER_TEST)                                     # ... et le jeu lancé avec ce fichier.
 		await arbre().process_frame
+		jeu.menu.activer(_numero(jeu.menu, "developpeur"))
+		await arbre().process_frame
 		jeu.menu.activer(_numero(jeu.menu, id))
 		await arbre().process_frame
 		var heros: Heros = jeu.monde.heros if jeu.monde else null
@@ -247,6 +268,8 @@ func test_look_recharge_au_lancement() -> void:
 			egal(heros.look.choix, look.choix, "« %s » : le héros n'a pas le look enregistré" % id)
 		jeu.free()
 	var jeu := _jeu(FICHIER_ABSENT)                                       # Aucun look enregistré : le dessin de base.
+	await arbre().process_frame
+	jeu.menu.activer(_numero(jeu.menu, "developpeur"))
 	await arbre().process_frame
 	jeu.menu.activer(_numero(jeu.menu, "village"))
 	await arbre().process_frame
@@ -326,12 +349,14 @@ func test_touches_depuis_le_menu_et_l_histoire() -> void:
 	_remettre()
 
 
-# Bug signalé le 2026-12-07 : le cadre noir s'agrandissait sur « Aller à une étape de l'histoire » (les flèches ► ◄
-# allongent la ligne). Tous les boutons doivent garder la même largeur, assez grande pour le plus long avec ses flèches.
+# Bug signalé le 2026-12-07 : le cadre noir s'agrandissait sur « Aller à une étape de l'histoire ».
+# Tous les boutons d'une sous-page encadrée doivent garder la même largeur.
 func test_cadre_ne_change_pas_de_largeur() -> void:
 	var jeu := _jeu()
 	await arbre().process_frame
 	var menu: MenuDepart = jeu.menu
+	menu.afficher_page("developpeur")
+	await arbre().process_frame
 	var largeurs := []                                                    # La largeur des boutons pour chaque choix.
 	for i in menu.boutons.size():                                         # On passe sur chaque choix...
 		menu.choix = i
@@ -345,30 +370,29 @@ func test_cadre_ne_change_pas_de_largeur() -> void:
 	_remettre()
 
 
-# Rapport du 08/12 : la taille du texte changeait d'une page du menu à l'autre (chaque page se réduisait à sa façon
-# pour tenir dans l'écran). Maintenant toutes les pages gardent la même taille (titre et choix).
+# Rapport du 08/12 : toutes les sous-pages encadrées gardent la même taille (titre et choix).
 func test_meme_taille_sur_toutes_les_pages() -> void:
 	var jeu := _jeu()
 	await arbre().process_frame
 	var menu: MenuDepart = jeu.menu
 	MenuDepart._ajustements_communs.clear()                               # (on repart de zéro)
-	menu._appliquer_tailles()                                             # La page principale, mesurée...
-	var titre: int = menu.titre.get_theme_font_size("font_size")         # ... sa taille de titre...
-	var choix: int = menu.boutons[0].get_theme_font_size("font_size")    # ... et de choix.
+	menu.afficher_page("developpeur")
+	await arbre().process_frame
+	var titre_ref: int = menu.titre.get_theme_font_size("font_size")     # ... sa taille de titre...
+	var choix_ref: int = menu.boutons[0].get_theme_font_size("font_size") # ... et de choix.
 	menu.ajustement = 1.0                                                 # (une page plus courte voudrait grandir...)
-	for p in ["reglages", "son", "charger", "etapes"]:                    # Chaque autre page :
+	for p in ["reglages", "son", "charger", "etapes"]:                    # Chaque autre sous-page :
 		menu.afficher_page(p)
 		await arbre().process_frame
-		egal(menu.titre.get_theme_font_size("font_size"), titre, "Page « %s » : le titre n'a pas la même taille" % p)
-		egal(menu.boutons[0].get_theme_font_size("font_size"), choix, "Page « %s » : les choix n'ont pas la même taille" % p)
+		egal(menu.titre.get_theme_font_size("font_size"), titre_ref, "Page « %s » : le titre n'a pas la même taille" % p)
+		egal(menu.boutons[0].get_theme_font_size("font_size"), choix_ref, "Page « %s » : les choix n'ont pas la même taille" % p)
 	_remettre()
 
 
-# 23/12 (trouvé par le robot joueur) : au premier survol, toutes les lignes se resserraient ; le bouton n'était plus sous la souris
-# et le clic tombait à côté. Changer de choix ne doit JAMAIS déplacer un bouton.
+# 23/12 : changer de choix (survol ou clavier) ne doit JAMAIS déplacer un bouton.
 func test_survol_ne_deplace_rien() -> void:
 	var jeu := _jeu()                                                     # Le jeu, avec son menu.
-	for nom in ["principal", "reglages", "son", "etapes"]:                # Plusieurs pages.
+	for nom in ["principal", "developpeur", "reglages", "son", "etapes"]: # Toutes les pages.
 		jeu.menu.afficher_page(nom)
 		for _i in 3:                                                      # (les conteneurs se rangent)
 			await arbre().process_frame
@@ -455,8 +479,8 @@ func test_cartes_parties() -> void:
 	_remettre()
 
 
-# 22/12 (Issouf : menus gros et lisibles) : sur chaque page, à chaque taille de texte et sur 3 formes d'écran,
-# le cadre reste dans l'écran, aucune page de menu/réglages ne défile, et le texte ne descend jamais sous 9 px.
+# 22/12 (Issouf : menus gros et lisibles) : sur l'accueil sans boîte et chaque sous-page, à chaque taille de texte
+# et sur 3 formes d'écran, tout reste dans l'écran, aucune page ne défile, et le texte ne descend jamais sous 9 px.
 func test_rien_ne_sort_de_l_ecran() -> void:
 	var avant := Reglages.taille_menus                                    # La taille des menus d'avant (rendue à la fin).
 	for ecran in [Vector2i(640, 360), Vector2i(640, 400), Vector2i(768, 432)]:   # Les 3 écrans d'Issouf.
@@ -467,7 +491,15 @@ func test_rien_ne_sort_de_l_ecran() -> void:
 			Reglages.taille_menus = t                                     # (sans enregistrer)
 			var menu: MenuDepart = load("res://jeu/interface/menu_depart.tscn").instantiate()   # le menu, dans cet écran.
 			vue.add_child(menu)
-			for page in ["principal", "reglages", "affichage", "son"]:    # Chaque page :
+			menu.afficher_page("principal")
+			for i in 3:
+				await arbre().process_frame
+			var nom_acc := "%s / %s / principal" % [str(ecran), t]
+			verifier(Rect2(Vector2.ZERO, ecran).encloses(menu.accueil_titre.get_global_rect()), "%s : titre sort de l'écran" % nom_acc)
+			for b in menu.boutons:
+				verifier(Rect2(Vector2.ZERO, ecran).encloses(b.get_global_rect().grow(-1.0)), "%s : « %s » sort de l'écran" % [nom_acc, b.text])
+				verifier(b.get_theme_font_size("font_size") >= 9, "%s : texte sous 9 px" % nom_acc)
+			for page in ["developpeur", "reglages", "affichage", "son"]:  # Chaque sous-page encadrée :
 				menu.afficher_page(page)
 				for i in 3:                                               # (le temps de se mettre en place)
 					await arbre().process_frame
@@ -490,16 +522,17 @@ func test_rien_ne_sort_de_l_ecran() -> void:
 	Reglages.taille_texte_changee.emit()
 
 
-# 23/12 : le cadre garde la même largeur et la même place sur toutes les pages (il ne bouge pas).
+# 23/12 : le cadre garde la même largeur et la même place sur toutes les sous-pages (il ne bouge pas).
 func test_cadre_fixe_entre_pages() -> void:
 	var vue := SubViewport.new()
 	vue.size = Vector2i(640, 360)
 	lanceur.add_child(vue)
 	var menu: MenuDepart = load("res://jeu/interface/menu_depart.tscn").instantiate()
 	vue.add_child(menu)
+	menu.afficher_page("developpeur")
 	await arbre().process_frame
 	await arbre().process_frame
-	var rect_ref := menu.cadre.get_global_rect()                          # Cadre de référence (page principale).
+	var rect_ref := menu.cadre.get_global_rect()                          # Cadre de référence (sous-page).
 	for p in ["reglages", "affichage", "son", "etapes", "confirmer"]:
 		menu.afficher_page(p)
 		await arbre().process_frame
@@ -515,13 +548,13 @@ func test_retour_reglages_garde_taille() -> void:
 	await arbre().process_frame
 	var menu: MenuDepart = jeu.menu
 	var taille_avant: int = menu.boutons[0].get_theme_font_size("font_size")
-	var titre_avant: int = menu.titre.get_theme_font_size("font_size")
+	var titre_avant: int = menu.accueil_titre.get_theme_font_size("font_size")
 	menu.activer(_numero(menu, "reglages"))
 	await arbre().process_frame
 	menu.activer(_numero(menu, "retour"))
 	await arbre().process_frame
 	egal(menu.boutons[0].get_theme_font_size("font_size"), taille_avant, "Après Réglages, la taille des boutons a changé")
-	egal(menu.titre.get_theme_font_size("font_size"), titre_avant, "Après Réglages, la taille du titre a changé")
+	egal(menu.accueil_titre.get_theme_font_size("font_size"), titre_avant, "Après Réglages, la taille du titre a changé")
 	_remettre()
 
 
@@ -559,8 +592,8 @@ func test_pause_sans_defilement() -> void:
 	Reglages.taille_texte_changee.emit()
 
 
-# 23/12 : en « normal », les boutons font 14 px, font ~60 % du cadre sur accueil/pause (centrés),
-# et les lignes se partagent la hauteur libre (centrées sur accueil/pause, collées en haut sur réglages).
+# 23/12 : en « normal », les boutons des sous-pages font 14 px, ~60 % du cadre (centrés sur Développeur/Pause),
+# et les lignes se partagent la hauteur libre ; l'accueil reste sans grande boîte.
 func test_boutons_60_pourcent_et_partage_hauteur() -> void:
 	var avant := Reglages.taille_menus
 	Reglages.taille_menus = "normal"
@@ -571,12 +604,17 @@ func test_boutons_60_pourcent_et_partage_hauteur() -> void:
 	vue.add_child(menu)
 	await arbre().process_frame
 	await arbre().process_frame
+	verifier(menu.accueil_conteneur.visible and not menu.centre.visible, "L'accueil principal doit rester sans grande boîte")
+	menu.afficher_page("developpeur")
+	await arbre().process_frame
+	await arbre().process_frame
 	egal(menu.boutons[0].get_theme_font_size("font_size"), 14, "En normal, les boutons doivent faire 14 px")
 	var l_cadre := menu.cadre.size.x
 	for b in menu.boutons:
-		verifier(absf(b.size.x - l_cadre * 0.60) <= 2.0, "Accueil : bouton doit faire ~60 %% du cadre (%s vs %s)" % [b.size.x, l_cadre * 0.60])
-		verifier(b.size.y <= 34.5, "Accueil : hauteur de ligne > 34 px (%s)" % b.size.y)
-	egal(menu.liste.alignment, BoxContainer.ALIGNMENT_CENTER, "Accueil : les lignes doivent être centrées en hauteur")
+		if b.get_parent() == menu.liste:
+			verifier(absf(b.size.x - l_cadre * 0.60) <= 2.0, "Développeur : bouton doit faire ~60 %% du cadre (%s vs %s)" % [b.size.x, l_cadre * 0.60])
+			verifier(b.size.y <= 34.5, "Développeur : hauteur de ligne > 34 px (%s)" % b.size.y)
+	egal(menu.liste.alignment, BoxContainer.ALIGNMENT_CENTER, "Développeur : les lignes doivent être centrées en hauteur")
 	menu.afficher_page("reglages")
 	await arbre().process_frame
 	await arbre().process_frame
@@ -595,3 +633,94 @@ func test_boutons_60_pourcent_et_partage_hauteur() -> void:
 	vue.free()
 	Reglages.taille_menus = avant
 	Reglages.taille_texte_changee.emit()
+
+
+# Point 4 : F1 à F12 fonctionnent toujours depuis le menu de départ (Valcreux, village, bacs, météo, heure).
+func test_f1_a_f12_depuis_le_menu() -> void:
+	var sauve_forcee := Meteo.forcee
+	var jeu := _jeu()
+	await arbre().process_frame
+	var h_avant := Horloge.heure
+	_touche(KEY_F12)
+	await arbre().process_frame
+	verifier(absf(fposmod(Horloge.heure - h_avant, 24.0) - 2.0) < 0.25, "F12 depuis le menu doit avancer l'horloge de 2 heures")
+	var m_avant := Meteo.forcee
+	_touche(KEY_F11)
+	await arbre().process_frame
+	verifier(Meteo.forcee != m_avant, "F11 depuis le menu doit changer la météo forcée")
+	_touche(KEY_F3)
+	var ok_f3: bool = await _attendre(func(): return _carte(jeu) == "res://jeu/essai/bac_a_sable.tscn")
+	verifier(ok_f3, "F3 depuis le menu doit lancer le bac à sable principal")
+	Meteo.forcee = sauve_forcee
+	jeu.free()
+	_remettre()
+
+
+# Point 5 : le menu pause cache tout l'affichage du jeu derrière lui et le rétablit à la fermeture.
+func test_pause_cache_affichage_du_jeu() -> void:
+	var jeu := _jeu()
+	await arbre().process_frame
+	jeu.menu.activer(_numero(jeu.menu, "developpeur"))
+	await arbre().process_frame
+	jeu.menu.activer(_numero(jeu.menu, "village"))
+	var ok: bool = await _attendre(func(): return _carte(jeu) == VILLAGE and not jeu.monde.en_voyage)
+	verifier(ok, "Impossible de lancer le village d'essai pour tester la pause")
+	if ok:
+		Quetes.ajouter("chapeau_lena")
+		await arbre().process_frame
+		var pause := MenuDepart.ouvrir_pause(jeu.monde)
+		await arbre().process_frame
+		verifier(not (jeu.monde.hud.get_parent() as CanvasLayer).visible, "La pause doit cacher le HUD")
+		verifier(not jeu.monde.cadre_taches.visible, "La pause doit cacher le cadre des tâches")
+		verifier(not jeu.monde.bandeau_objectif.visible, "La pause doit cacher le bandeau d'objectif")
+		pause.fermer()
+		await arbre().process_frame
+		verifier((jeu.monde.hud.get_parent() as CanvasLayer).visible, "Fermer la pause doit réafficher le HUD")
+		verifier(jeu.monde.cadre_taches.visible, "Fermer la pause doit réafficher le cadre des tâches")
+		verifier(jeu.monde.bandeau_objectif.visible, "Fermer la pause doit réafficher le bandeau d'objectif")
+		Quetes.reinitialiser()
+		Emotes.reinitialiser()
+	jeu.free()
+	_remettre()
+
+
+# Point 5 : manette (actions joypad) et clavier naviguent et valident sur l'accueil et les sous-pages.
+func test_manette_et_clavier_navigation() -> void:
+	var jeu := _jeu()
+	await arbre().process_frame
+	var menu: MenuDepart = jeu.menu
+	for action in ["bas", "interagir", "annuler"]:
+		var ev := InputEventAction.new()
+		ev.action = action
+		ev.pressed = true
+		menu._unhandled_input(ev)
+	egal(menu.page, "principal", "Bas (Réglages) -> Interagir (ouvre Réglages) -> Annuler (revient à l'accueil)")
+	egal(menu.entrees[menu.choix]["id"], "reglages", "Le curseur revient sur Réglages")
+	_remettre()
+
+
+# Point 4 : Continuer apparaît en premier seulement s'il y a une sauvegarde, et charge la plus récente.
+func test_continuer_avec_et_sans_sauvegarde() -> void:
+	var jeu := _jeu()
+	await arbre().process_frame
+	verifier(_numero(jeu.menu, "continuer") < 0, "Sans sauvegarde, Continuer ne doit pas apparaître")
+	jeu.free()
+	var d := Sauvegarde.donnees_actuelles("manuelle")
+	d["emplacement"] = 2
+	d["zone"] = {"chemin": VALCREUX, "nom": "Valcreux", "donjon": false}
+	d["heros"] = {"case": [6, 16], "regard": [0, 1]}
+	d["horloge"] = {"jour": 3, "heure": 14.0}
+	Sauvegarde.ecrire(Sauvegarde.chemin(2), d)
+	jeu = load("res://jeu/jeu.tscn").instantiate()
+	jeu.fichier_apparence = FICHIER_ABSENT
+	jeu.quitter_le_jeu = func(): quitte = true
+	lanceur.add_child(jeu)
+	await arbre().process_frame
+	egal(jeu.menu.entrees[0]["id"], "continuer", "Avec sauvegarde, Continuer doit être en premier")
+	egal(jeu.menu.choix, 0, "Avec sauvegarde, Continuer doit être sélectionné par défaut")
+	verifier(jeu.menu.paysage_vivant != null and jeu.menu.paysage_config.get("decor") == "village", "Le paysage suit le lieu de la sauvegarde")
+	jeu.menu.activer(0)
+	var ok: bool = await _attendre(func(): return _carte(jeu) == VALCREUX)
+	verifier(ok, "Continuer doit charger la partie la plus récente")
+	jeu.free()
+	_remettre()

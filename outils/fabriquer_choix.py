@@ -2050,7 +2050,7 @@ EN_PREPARATION = []
 THEMES = [
     ("🌐 Les sites", ("bacs_a_sable", "route_histoire", "qui_fait_modes", "qui_fait_quoi", "regles_jeu", "atelier_qualite", "atelier", "route_v3", "route_v2", "route")),
     ("⚔️ Combat et ennemis", ("monstres_route", "monstres_pierrelune", "monstres_lisiere", "monstres_hautegarde", "monstres_gorn_breche", "monstres_crypte", "boss_ch1_b", "boss_ch1_a", "armes_ch1", "objets_combat2", "objets_combat", "victoire", "combat_v4", "combat_v3", "combat_v2", "ennemis", "combat_ecran", "combat_fond", "combat")),
-    ("🎒 Menus et écrans", ("menu_lancement", "element_heros", "premier_lancement", "ecran_contrats_guilde", "ecran_carte_breches", "zoom_camera", "objets_ch1", "insigne_v2", "insigne_maitrise", "onglet_heros", "esprit_icone", "sac_icones2", "menu_heros", "menu_equipe", "menus_style3", "sac_icones", "sac_force", "menus_style2", "sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
+    ("🎒 Menus et écrans", ("menu_paysages", "menu_lancement", "element_heros", "premier_lancement", "ecran_contrats_guilde", "ecran_carte_breches", "zoom_camera", "objets_ch1", "insigne_v2", "insigne_maitrise", "onglet_heros", "esprit_icone", "sac_icones2", "menu_heros", "menu_equipe", "menus_style3", "sac_icones", "sac_force", "menus_style2", "sac_v2", "menus_style", "journal_vide", "menus", "equipe", "journal", "objets", "parties", "carte", "interface", "taches")),
     ("🏘️ Monde et villages", ("vieille_route", "terres_basses", "route_pierrelune", "relais_vieux_pont", "puits_aux_rats", "pierrelune_plan", "petits_lieux", "minijeu_tir_cibles", "minijeu_sept_couronnes", "minijeu_peche_pont", "minijeu_fourneaux_taro", "minijeu_course_ruelles", "minijeu_caisses_runes", "mine_chantante", "interieur_forge_ulric", "interieur_basilique_auberges", "hautegarde_plans", "hautegarde_guilde", "forets_exemples", "foret_calme", "crypte_racines", "carte_ch1", "carriere_breche", "camp_gorn", "breche_rouge", "forets_denses", "minijeu_pousser", "tas_caisses", "valcreux_plan", "ponts", "place_village", "villages", "dormir")),
     ("🎭 Personnages et histoire", ("points_compagnons", "scene_eveil_sept", "scene_dilemme_vaelor", "scene_breche_gojo", "scene_adieux_aldren", "persos_valcreux", "persos_route", "persos_rivaux", "persos_principaux", "persos_pierrelune", "persos_mechants", "persos_hautegarde", "heros_assis", "compagnon_lieu", "nains", "ouverture", "compagnon", "personnages", "icones_jeu")),
     ("🔊 Sons et idées pour plus tard", ("son_ennemis", "son_approche", "sons_pnj", "sons_fatigue", "plus_tard")),
@@ -2333,8 +2333,14 @@ def bloc_proposition(p: dict) -> str:
 # Le cadre où l'utilisateur répond sur le site : un bouton par option, une remarque, « Envoyer » (Claude lit la réponse ensuite).
 def cadre_reponse(p: dict) -> str:
     options = [o for x in p["choisir"] for o in x["options"]] + ["Mélange / autre"]
-    boutons = "".join(f'<button type="button" class="opt" data-v="{e(o)}">{e(o)}</button>' for o in options)
-    return (f'<form class="reponse" data-sujet="{e(p["id"])}"><h2>Ta réponse</h2>'
+    if p.get("multi"):                                                   # Mode à plusieurs choix possibles : chaque bouton a son groupe.
+        boutons = "".join(f'<button type="button" class="opt" data-groupe="multi_{i}" data-v="{e(o)}">{e(o)}</button>' for i, o in enumerate(options))
+        boutons += '<button type="button" class="opt opt-multi-val" data-groupe="choix" data-v="" hidden></button>'
+        multi_attr = ' data-multi="1"'
+    else:
+        boutons = "".join(f'<button type="button" class="opt" data-v="{e(o)}">{e(o)}</button>' for o in options)
+        multi_attr = ''
+    return (f'<form class="reponse"{multi_attr} data-sujet="{e(p["id"])}"><h2>Ta réponse</h2>'
             f'<div class="opts" role="group" aria-label="Ton choix">{boutons}</div>'
             '<label>Ta remarque, ton mélange, ce qu\'il faut changer<textarea rows="3" placeholder="Ex. : B, mais avec la flèche de C"></textarea></label>'
             '<div class="bas"><button type="submit" class="envoyer">Envoyer à Claude</button><span class="etat" aria-live="polite"></span></div></form>')
@@ -2371,6 +2377,21 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '
 const cleVu = (id, d) => id + '|' + (d.reponse_date || '');
 const nouvelle = (id, d) => !!(d.lu && d.reponse) && !vus().includes(cleVu(id, d));
 const formulaires = [...document.querySelectorAll('form.reponse, .rep-seule')];   // « rep-seule » : choix déjà rangé, plus de cadre, mais la réponse reste.
+// Mode à plusieurs choix possibles (data-multi="1") : bascule librement chaque bouton et regroupe les choix dans « choix ».
+document.querySelectorAll('form.reponse[data-multi="1"]').forEach(f => {
+  const val = f.querySelector('.opt-multi-val');
+  const maj = () => {
+    const coches = [...f.querySelectorAll('.opt[aria-pressed="true"]:not(.opt-multi-val)')].map(x => x.dataset.v);
+    val.dataset.v = coches.join(', ');
+    val.setAttribute('aria-pressed', coches.length ? 'true' : 'false');
+  };
+  f.querySelectorAll('.opt:not(.opt-multi-val)').forEach(b => b.addEventListener('click', ev => {
+    ev.stopImmediatePropagation();
+    b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+    maj();
+    const etat = f.querySelector('.etat'); if (etat) etat.textContent = '';
+  }, true));
+});
 // Une boîte de suivi sous chaque formulaire (vide tant que rien n'a été envoyé).
 formulaires.forEach(f => { const b = document.createElement('div'); b.className = 'suivi-rep'; b.hidden = true; f.after(b); });
 let DOCS = {};                                                    // {id du document: données}, depuis la base.

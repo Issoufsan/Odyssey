@@ -10,6 +10,8 @@ photo 01_journal_quetes
 touche Escape 1
 attendre 1
 cliquer Retour au menu principal
+attendre 0.6
+cliquer Oui
 attendre 1.5
 photo 02_retour_menu
 touche Down 1

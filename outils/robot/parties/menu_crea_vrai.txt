@@ -1,6 +1,5 @@
 # Entrer dans le créateur de personnage (Nouvelle partie -> Enter sur emplacement 1)
 attendre 2
-touche Up 1
 touche Enter 1
 attendre 1
 # Valider l'emplacement 1 (même si invisible)

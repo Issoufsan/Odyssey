@@ -1,0 +1,24 @@
+# Superviseur : traverser le pont tout droit vers la place du marche et la forge (10h)
+attendre 0.5
+touche F1
+attendre 2.5
+touche Carre
+attendre 0.3
+ecrire heure 10
+touche Enter
+attendre 0.2
+ecrire meteo clair
+touche Enter
+attendre 0.2
+touche Carre
+attendre 0.5
+# Traverser le pont tout droit vers l'est
+tenir Right 8.5
+photo 01_place_marche
+attendre 8
+photo 02_place_marche_apres
+# Descendre vers la forge et les maisons au sud
+tenir Down 4.5
+photo 03_forge
+attendre 10
+photo 04_forge_apres

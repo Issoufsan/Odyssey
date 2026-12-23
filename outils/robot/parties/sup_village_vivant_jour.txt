@@ -1,0 +1,30 @@
+# Superviseur : Valcreux le jour (14h) - vent, papillons, jardinier, PNJ, fontaine
+attendre 0.5
+touche F1
+attendre 2.5
+touche Carre
+attendre 0.3
+ecrire heure 14
+touche Enter
+attendre 0.2
+ecrire meteo clair
+touche Enter
+attendre 0.2
+touche Carre
+attendre 0.5
+# Aller sur la place du marche et observer 10s immobile
+tenir Right 5.5
+tenir Down 1.8
+photo 01_place_14h
+attendre 10
+photo 02_place_14h_apres
+# Aller vers les artisans / fontaine / jardinier / maisons avec linge et enseignes
+tenir Right 4.0
+photo 03_artisans_14h
+attendre 8
+# Tenter d'interagir avec un PNJ proche
+action interagir
+attendre 2
+photo 04_dialogue_pnj
+touche Escape
+attendre 1

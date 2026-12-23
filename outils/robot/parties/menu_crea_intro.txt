@@ -1,6 +1,5 @@
 # Nouvelle partie -> emplacement 1 -> cinématique -> créateur de personnage
 attendre 2
-touche Up 1
 touche Enter 1
 attendre 0.5
 touche Enter 1

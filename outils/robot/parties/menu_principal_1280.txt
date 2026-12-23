@@ -2,10 +2,10 @@
 attendre 3
 photo 01_accueil_1280
 # Survol souris sur les boutons du menu principal
-souris 50 26
+souris 15 44
 attendre 0.5
 photo 02_survol_nouvelle
-souris 50 68
+souris 15 63
 attendre 0.5
 photo 03_survol_reglages
 # Cliquer sur Réglages

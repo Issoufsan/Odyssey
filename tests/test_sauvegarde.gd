@@ -344,7 +344,7 @@ func test_menu_depart_continuer() -> void:
 	var menu: MenuDepart = jeu.menu
 	verifier(_numero(menu, "continuer") < 0, "« Continuer » sans aucune partie")
 	verifier(not menu.entrees[_numero(menu, "charger")]["actif"], "« Charger » n'est pas grisé sans partie")
-	egal(menu.entrees[menu.choix]["id"], "village", "En version développeur, « Village d'essai » n'est pas choisi d'avance")
+	egal(menu.entrees[menu.choix]["id"], "nouvelle", "« Nouvelle partie » n'est pas choisi d'avance")
 	jeu.free()
 	var d := Sauvegarde.donnees_actuelles()                             # Une partie 2 dans le bac à sable, case (7, 12).
 	d["emplacement"] = 2
@@ -356,7 +356,7 @@ func test_menu_depart_continuer() -> void:
 	jeu = await _jeu(true)
 	menu = jeu.menu
 	egal(menu.entrees[0]["id"], "continuer", "« Continuer » n'est pas le premier choix")
-	verifier(menu.entrees[0]["texte"].contains("2"), "« Continuer » ne dit pas quelle partie")
+	egal(menu.entrees[0]["texte"], "Continuer", "« Continuer » n'a pas le texte de la maquette")
 	menu.activer(_numero(menu, "charger"))                              # La page « Charger » : 3 emplacements.
 	egal(menu.page, "charger", "« Charger » n'ouvre pas sa page")
 	var texte: String = menu.entrees[_numero(menu, "charger:2")]["texte"]
