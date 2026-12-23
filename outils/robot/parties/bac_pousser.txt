@@ -1,0 +1,26 @@
+# Bac à sable : pousser / porter (F6) - pousser une caisse et porter un objet
+attendre 0.5
+touche F6
+attendre 2
+touche H
+attendre 0.3
+# Aller devant la caisse libre en haut a droite et la pousser
+tenir Right 2.6
+tenir Up 1.1
+tenir Right 1.5
+photo 01_pousser_caisse
+# Agripper avec F et tirer a gauche
+touche F
+attendre 0.3
+tenir Left 1.2
+photo 02_tirer_caisse
+touche F
+attendre 0.3
+# Aller en bas chercher un sac / seau et le porter avec E
+tenir Down 2.5
+tenir Left 0.5
+touche E
+attendre 0.5
+photo 03_porter_objet
+tenir Left 1.5
+photo 04_marcher_objet

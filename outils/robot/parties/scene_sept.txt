@@ -1,0 +1,12 @@
+# Scène : l éveil de Sept (se lance en arrivant)
+attendre 1
+touche F2
+attendre 1
+touche Carre
+attendre 0.5
+ecrire aller bac scenes
+touche Enter
+attendre 0.3
+touche Escape
+dialogues 52
+photo fin

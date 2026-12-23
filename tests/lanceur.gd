@@ -51,7 +51,7 @@ func _ready() -> void:
 	lignes.append("RÉSULTAT : %d tests, %d réussis, %d échoués." % [total, total - rates, rates])
 	var texte := "\n".join(lignes)
 	print(texte)
-	var f := FileAccess.open(DOSSIER + "resultats.txt", FileAccess.WRITE)
+	var f := FileAccess.open(OS.get_environment("RESULTATS_TESTS") if OS.has_environment("RESULTATS_TESTS") else DOSSIER + "resultats.txt", FileAccess.WRITE)   # (tests_court.bat donne un fichier à lui : plusieurs séries en même temps ne se mélangent plus)
 	f.store_string(texte)
 	_remettre_reglages_du_joueur(reglages_du_joueur)   # Le joueur retrouve ses réglages, comme avant les tests.
 	get_tree().quit(1 if rates > 0 else 0)

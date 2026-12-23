@@ -1,0 +1,19 @@
+# Bac à sable : boutique (F7) - face à la marchande, acheter un objet
+attendre 0.5
+touche F7
+attendre 2
+touche H
+attendre 0.3
+tenir Right 2.8
+tenir Up 0.4
+touche E
+attendre 1
+photo 01_dialogue_marchande
+# Choisir Acheter / vendre (premiere option)
+touche E
+attendre 1
+photo 02_boutique
+# Acheter le premier objet
+touche E
+attendre 0.8
+photo 03_apres_achat

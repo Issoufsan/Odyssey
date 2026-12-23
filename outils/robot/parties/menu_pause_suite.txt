@@ -1,0 +1,17 @@
+# Test Journal de quêtes, Retour au menu principal, Charger une partie
+attendre 2
+touche F2 1
+attendre 2
+touche Escape 1
+attendre 1
+cliquer Journal de quêtes
+attendre 1
+photo 01_journal_quetes
+touche Escape 1
+attendre 1
+cliquer Retour au menu principal
+attendre 1.5
+photo 02_retour_menu
+touche Down 1
+attendre 0.5
+photo 03_charger_selectionne

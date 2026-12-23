@@ -1,0 +1,17 @@
+# Le menu, dès le lancement, comme un nouveau joueur : clavier puis souris.
+attendre 3
+photo 01_accueil
+touche Down 3
+photo 02_accueil_bas
+souris 50 50
+attendre 1
+photo 03_souris
+touche F2
+attendre 3
+photo 04_village_essai
+touche Escape
+attendre 1
+photo 05_pause
+touche Escape
+tenir Right 1
+photo 06_marche

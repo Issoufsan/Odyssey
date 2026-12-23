@@ -364,6 +364,42 @@ func test_meme_taille_sur_toutes_les_pages() -> void:
 	_remettre()
 
 
+# 23/12 (trouvé par le robot joueur) : au premier survol, toutes les lignes se resserraient ; le bouton n'était plus sous la souris
+# et le clic tombait à côté. Changer de choix ne doit JAMAIS déplacer un bouton.
+func test_survol_ne_deplace_rien() -> void:
+	var jeu := _jeu()                                                     # Le jeu, avec son menu.
+	for nom in ["principal", "reglages", "son", "etapes"]:                # Plusieurs pages.
+		jeu.menu.afficher_page(nom)
+		for _i in 3:                                                      # (les conteneurs se rangent)
+			await arbre().process_frame
+		var avant: Array = jeu.menu.boutons.map(func(b): return b.get_global_rect())   # Où sont les boutons.
+		for i in jeu.menu.boutons.size():                                 # La souris passe sur chacun.
+			jeu.menu._survol(i)
+		for _i in 3:
+			await arbre().process_frame
+		for i in avant.size():
+			var apres: Rect2 = jeu.menu.boutons[i].get_global_rect()
+			verifier(absf(apres.position.y - avant[i].position.y) < 1.5 and absf(apres.size.y - avant[i].size.y) < 1.5, "Page « %s » : le bouton %d bouge au survol (%s puis %s)" % [nom, i, avant[i], apres])
+	jeu.queue_free()                                                      # On range.
+	_remettre()
+
+
+# 23/12 (trouvé par le robot joueur) : « Nouvelle partie » ouvrait une page VIDE, la boîte défilante avait une hauteur de 0.
+# On vérifie ce que le joueur VOIT : chaque carte et chaque bouton tient dans la partie visible de la boîte défilante.
+func test_cartes_visibles_a_l_ecran() -> void:
+	var jeu := _jeu()                                                     # Le jeu, avec son menu.
+	await arbre().process_frame
+	for nom in ["nouvelle", "charger", "effacer"]:                        # Les pages qui montrent les parties.
+		jeu.menu.afficher_page(nom)
+		for _i in 3:                                                      # (les conteneurs se rangent)
+			await arbre().process_frame
+		var visible_ici: Rect2 = jeu.menu.scroll_liste.get_global_rect().grow(1.0)   # Ce que la boîte laisse voir.
+		for b in jeu.menu.boutons:
+			verifier(visible_ici.encloses(b.get_global_rect()), "Page « %s » : un choix est caché (%s hors de %s)" % [nom, b.get_global_rect(), visible_ici])
+	jeu.queue_free()                                                      # On range.
+	_remettre()
+
+
 # Grandes cartes de parties : image du lieu, équipe, pastille Jour/Nuit, emplacement vide, navigation ← → et très grand texte.
 func test_cartes_parties() -> void:
 	var sauve_texte := Reglages.taille_menus                             # Réglage du texte des menus d'avant.

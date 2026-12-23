@@ -1,0 +1,22 @@
+# Test en fenêtre 1920x1080 : menu principal, Réglages, créateur, Pause
+fenetre 1920 1080
+attendre 2
+photo 01_accueil_1920
+touche Down 3
+touche Enter 1
+attendre 1
+photo 02_reglages_1920
+touche Escape 1
+attendre 1
+# Retour sur Réglages -> Up 4 pour aller sur Nouvelle partie (Charger est désactivé)
+touche Up 4
+touche Enter 1
+attendre 2
+photo 03_crea_1920
+touche Escape 1
+attendre 1
+touche F2 1
+attendre 2
+touche Escape 1
+attendre 1
+photo 04_pause_1920

@@ -1,0 +1,16 @@
+# Nouvelle partie -> emplacement 1 -> cinématique -> créateur de personnage
+attendre 2
+touche Up 1
+touche Enter 1
+attendre 0.5
+touche Enter 1
+dialogues 25
+photo 01_apres_intro
+touche Down 1
+touche Right 1
+attendre 0.5
+photo 02_crea_modif1
+touche Down 2
+touche Right 1
+attendre 0.5
+photo 03_crea_modif2

@@ -1,0 +1,23 @@
+# Valcreux à midi (12h) : forge, 15s immobile à la forge, rue des artisans, champs, 15s immobile aux champs
+attendre 0.5
+touche F1
+attendre 2.5
+touche Carre
+attendre 0.3
+ecrire heure 12
+touche Enter
+attendre 0.3
+touche Carre
+attendre 0.5
+photo 01_place_midi
+tenir Down 3.5
+photo 02_forge_midi
+# 15 secondes immobile devant la forge
+attendre 15
+# Rue des artisans vers l'est puis champs au sud
+tenir Right 5.0
+photo 03_artisans_midi
+tenir Down 5.5
+photo 04_champs_midi
+# 15 secondes immobile dans les champs / sud
+attendre 15

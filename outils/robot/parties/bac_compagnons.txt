@@ -1,0 +1,24 @@
+# Bac à sable : compagnons (F8) - parler à Lysa et contourner la clôture
+attendre 0.5
+touche F8
+attendre 2
+touche H
+attendre 0.3
+# Contourner la cloture a droite puis revenir
+tenir Right 4.5
+tenir Up 1.5
+tenir Right 1.5
+tenir Down 1.5
+photo 01_cloture
+# Faire demi-tour pour faire face a Lysa et lui parler
+tenir Left 0.2
+attendre 0.3
+touche E
+attendre 1.2
+photo 02_dialogue_lysa
+# Choisir une option (Down puis E)
+touche Down
+attendre 0.3
+touche E
+attendre 1
+photo 03_apres_choix

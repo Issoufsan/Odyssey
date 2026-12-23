@@ -1,0 +1,32 @@
+# Test menu Pause, Sauvegarder, Journal de quêtes, Retour au menu principal, Charger une partie
+attendre 2
+touche F2 1
+attendre 2
+touche Escape 1
+attendre 1
+photo 01_pause
+cliquer Sauvegarder
+attendre 1
+photo 02_sauvegarder
+touche Down 1
+touche Enter 1
+attendre 1
+photo 03_apres_sauvegarde
+touche Escape 1
+attendre 1
+cliquer Journal de quêtes
+attendre 1
+photo 04_journal_quetes
+touche Escape 1
+attendre 1
+cliquer Réglages
+attendre 1
+photo 05_reglages_en_jeu
+touche Escape 1
+attendre 1
+cliquer Retour au menu principal
+attendre 1.5
+photo 06_retour_menu_principal
+cliquer Charger une partie
+attendre 1
+photo 07_charger_partie

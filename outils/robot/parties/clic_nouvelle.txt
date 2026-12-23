@@ -1,0 +1,4 @@
+attendre 1.5
+cliquer Nouvelle partie
+attendre 0.7
+photo a

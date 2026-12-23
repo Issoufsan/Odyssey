@@ -1,0 +1,25 @@
+# Valcreux le matin (8h) : arrivée, 15s immobile sur la place, pont, Aldren, forge
+attendre 0.5
+touche F1
+attendre 2.5
+touche Carre
+attendre 0.3
+ecrire heure 8
+touche Enter
+attendre 0.3
+touche Carre
+attendre 0.5
+photo 01_place_matin
+# 15 secondes immobile sur la place du marché
+attendre 15
+# Promenade vers le pont et maison d'Aldren à l'ouest
+tenir Left 3.5
+tenir Up 2.0
+tenir Left 3.0
+photo 02_pont_matin
+tenir Left 3.0
+photo 03_aldren_matin
+# Retour vers la forge au sud de la place
+tenir Right 6.5
+tenir Down 4.5
+photo 04_forge_matin

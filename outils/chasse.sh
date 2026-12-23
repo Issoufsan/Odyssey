@@ -15,12 +15,8 @@ sh outils/gemini.sh "BUT : chasse aux bugs dans UNE SEULE zone du jeu : « $ZONE
 GUIDE DE LA ZONE (ce qu'un testeur fait, et ce qu'il doit voir) :
 $GUIDE
 
-MÉTHODE (économe) :
-1) Trouve le code de la zone à partir de « Y aller » (touche F : jeu/jeu.gd ; commande aller : jeu/interface/terminal_dev.gd), puis son bac à sable dans jeu/essai/. 6 fichiers au plus, lus par morceaux après une recherche.
-2) Compare le code à « Tu dois voir » et à « C'est un bug si ». Cherche aussi : cas oubliés (nuit, pluie, sauvegarde puis chargement, sortir et revenir), textes faux, valeurs incohérentes.
-3) Tests : outils\\tests_court.bat avec les fichiers de test de cette zone seulement (tests/test_*.gd qui en parlent).
-4) Images : 3 au plus, si un doute visuel reste (captures filtrées : godot --path . res://outils/captures/captures.tscn -- <mot>).
+MÉTHODE : lis .agents/agents/odyssey-testeur.md (tu ES ce testeur : tu joues avec le robot joueur, tu regardes les images, tu écoutes le son) et outils/robot/LISEZ-MOI.md. Joue d'abord TOUT le guide ci-dessus, en plusieurs parties courtes (outils/robot/parties/), 25 images au plus. Ensuite seulement, cherche la cause dans le code (6 fichiers au plus) pour ce que tu as vu ou entendu.
 
-FICHIERS : écris seulement $RAPPORT.
+FICHIERS : écris seulement $RAPPORT et tes parties dans outils/robot/parties/.
 INTERDIT : modifier le jeu, les tests ou tout autre fichier.
 FINI QUAND : $RAPPORT contient au plus 10 points, du plus grave au moins grave, chacun : 🔴/🟠/🟢, où (fichier:ligne ou endroit du jeu), ce qui est faux, la preuve (ligne de code, test ou image), la correction proposée en une ligne. Aucun bug trouvé : dis-le, avec ce que tu as vérifié." "${2:-precis}"

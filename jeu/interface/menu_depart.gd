@@ -802,6 +802,7 @@ func _appliquer_tailles() -> void:
 		_maj_apercu()                                   # Met à jour l'aperçu du zoom et des textes.
 		var place := Vector2(ecran.x - 8.0, ecran.y + centre.offset_bottom - 4.0)
 		if _est_page_cartes():                          # Pages de parties : cartes côte à côte.
+			scroll_liste.custom_minimum_size.y = liste.get_combined_minimum_size().y   # La boîte défilante prend toute la hauteur des cartes (sinon : 0, page vide).
 			var besoin_cartes := colonne.get_combined_minimum_size()
 			var rapport_cartes := minf(place.x / besoin_cartes.x, place.y / besoin_cartes.y)
 			if rapport_cartes >= 1.0:
@@ -974,6 +975,7 @@ func _poser_tailles(ecran: Vector2) -> void:
 		b.add_theme_font_size_override("font_size", maxi(9, _taille(TAILLE_BOUTON)))
 		if not b is CartePartie:
 			b.custom_minimum_size.x = _taille(150)
+			b.custom_minimum_size.y = 0.0                 # Hauteur remise à zéro ICI seulement, avant de mesurer (jamais au survol : les lignes bougeaient sous la souris).
 	var police_aide := aide.get_theme_font("font")      # L'aide : la plus grande taille qui tient sur une ligne.
 	var taille_aide := _calculer_taille_aide(ecran)
 	aide.add_theme_font_size_override("font_size", taille_aide)
@@ -1005,7 +1007,6 @@ func _maj_selection() -> void:
 			continue
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if centrer_boutons else Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size.x = largeur_fixe_bouton if centrer_boutons else largeur_colonne
-		b.custom_minimum_size.y = 0.0
 		var reglage := _est_reglage(entrees[i]["id"])
 		b.text = ("►  %s  ◄" if choisi_ici and not reglage else "%s") % _texte_entree(entrees[i])
 		var style := StyleMenu.carte(true, true, marge) if choisi_ici else StyleMenu.carte(false, false, marge)
@@ -1087,7 +1088,7 @@ func _maj_ligne_reglage(b: Button, i: int, choisi_ici: bool, marge: float) -> vo
 		pastille.add_theme_font_size_override("font_size", t_val)
 		StyleMenu.habiller_pastille(pastille, bool(etat_p[1]), choisi_ici, maxf(2.0, marge * 0.7))
 		pastille.custom_minimum_size.x = maxf(float(_taille(48)), pastille.get_theme_font("font").get_string_size(pastille.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t_val).x + 14.0)
-	b.custom_minimum_size.y = (info["boite"] as Control).get_combined_minimum_size().y + float(pad_y * 2) + 2.0
+	b.custom_minimum_size.y = maxf(b.custom_minimum_size.y, (info["boite"] as Control).get_combined_minimum_size().y + float(pad_y * 2) + 2.0)   # (jamais plus petite au survol : la ligne ne bouge pas)
 
 
 # Recalcule le pivot de l'aperçu du zoom quand sa boîte prend ou change sa taille.

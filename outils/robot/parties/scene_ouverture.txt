@@ -1,0 +1,12 @@
+# Test du début d'une nouvelle partie (scène d'ouverture).
+attendre 1.5
+cliquer Nouvelle partie
+attendre 1
+touche Enter
+attendre 2
+photo 01_apres_enter
+touche Enter
+attendre 2
+photo 02_apres_enter2
+dialogues 35
+photo 03_fin

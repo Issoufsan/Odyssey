@@ -1,0 +1,19 @@
+# Bac à sable : principal (F3)
+attendre 0.5
+touche F3
+attendre 2
+touche H
+attendre 0.3
+photo 01_arrivee
+tenir Right 3.5
+photo 02_pont_et_place
+touche E
+attendre 0.8
+touche F12
+attendre 0.5
+touche F12
+attendre 0.5
+photo 03_soir
+tenir Down 2
+tenir Right 2
+photo 04_herbes

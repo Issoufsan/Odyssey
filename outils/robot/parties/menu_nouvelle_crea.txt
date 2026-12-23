@@ -1,0 +1,20 @@
+# Test Nouvelle partie via clavier (Up 1 + Enter) puis créateur de personnage
+attendre 2
+touche Up 1
+attendre 0.5
+touche Enter 1
+attendre 2
+photo 01_nouvelle_partie
+touche Down 2
+attendre 0.5
+touche Right 2
+attendre 0.5
+photo 02_crea_1
+touche Down 2
+attendre 0.5
+touche Right 2
+attendre 0.5
+photo 03_crea_2
+touche Down 3
+attendre 0.5
+photo 04_crea_3

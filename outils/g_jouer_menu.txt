@@ -1,0 +1,3 @@
+BUT : juger le menu, du lancement au début du jeu (menu principal, Nouvelle partie, créateur de personnage, Réglages et ses pages, menu pause, sauvegarder et charger), au clavier ET à la souris, en fenêtre 1280 720 et 1920 1080. L'utilisateur le trouve mauvais dès le lancement : dis précisément pourquoi (composition, vide, taille, ambiance, animation, son, clarté) et comment un bon jeu ferait.
+FICHIERS : rapports_gemini/jouer_menu_2026-12-23.md, outils/robot/parties/menu_*.txt.
+FINI QUAND : le rapport est écrit, avec une dernière partie « 3 directions pour le menu principal » (A, B, C, vraiment différentes, 3 lignes chacune : fond, place des boutons, animation, son).

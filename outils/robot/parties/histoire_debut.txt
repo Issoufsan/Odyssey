@@ -1,0 +1,10 @@
+# La souris : clic sur Nouvelle partie, puis la suite.
+attendre 1.5
+cliquer Nouvelle partie
+attendre 1
+photo 01_parties
+touche Enter
+attendre 3
+photo 02_suite
+dialogues 30
+photo 03_fin

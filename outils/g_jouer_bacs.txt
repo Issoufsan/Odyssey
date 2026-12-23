@@ -1,0 +1,3 @@
+BUT : juger les bacs à sable en y jouant pour de vrai : combat (F4), compagnons (F8), pousser et porter (F6), boutique (F7), principal (F3), intérieur (F9), faim (F5). Des parties de départ existent : outils/robot/parties/bac_*.txt. Lis le guide de chaque zone dans docs/zones_de_test.md (sa partie seulement) et fais ce qu'il demande : gagner un combat, acheter un objet, pousser une caisse, parler à Lysa.
+FICHIERS : rapports_gemini/jouer_bacs_2026-12-23.md, outils/robot/parties/bac_*.txt.
+FINI QUAND : le rapport dit pour CHAQUE bac : ce qui marche, ce qui ne marche pas, sa note sur 10 ; un bac pas joué est marqué « pas joué ».

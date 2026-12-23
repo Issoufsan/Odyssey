@@ -1,0 +1,17 @@
+BUT : donner aux scènes animées les outils d'un vrai cinéma (style manga et JRPG) et corriger 3 bugs de l'ouverture. Rapport à lire d'abord : rapports_gemini/jouer_scenes_2026-12-23.md (points 1, 3, 11). Une AUTRE tâche écrira ensuite la scène avec EXACTEMENT ces étapes : respecte leurs noms et leurs paramètres.
+A) Nouvelles étapes de jeu/scenes/cinematique.gd (documentées en haut du fichier comme les autres) :
+ - ["son", nom, volume := 1.0, hauteur := 1.0] : Sons.jouer_effet ; ne bloque pas.
+ - ["musique", fichier, fondu := 1.5] : Sons.jouer_musique ; "" = silence en fondu. La musique de la zone ne doit pas revenir pendant la scène ; elle revient à la fin.
+ - ["bandes", montrer, duree := 0.6] : deux bandes noires de cinéma (haut et bas, 11 % de l'écran chacune) qui entrent ou sortent en glissant ; toujours enlevées à la fin de la scène ou si elle est arrêtée. La boîte de dialogue passe PAR-DESSUS.
+ - ["gros_plan", qui, duree := 1.5, options := {}] : un bandeau de manga traverse l'écran : le visage du personnage agrandi x6 en pixels nets (ses vrais calques LPC, image face ou côté selon options.regard), sur fond sombre dégradé avec fines lignes de vitesse ; entre en glissant, reste, sort. options.yeux = true : cadré sur les yeux seulement.
+ - ["ombre", force, duree] : assombrit l'écran sauf un halo doux autour de la cible de la caméra (vignette).
+ - ["animer", qui, fonction, duree] : appelle la fonction (Callable) et attend "duree".
+ - ["zoom", ...] et ["camera_vers", ...] : départ et arrivée en douceur (ease in-out) si ce n'est pas déjà le cas.
+ - Pendant une scène, les sons de BulleEmote sont deux fois moins forts.
+B) Bugs :
+ 1. les 2 SCRIPT ERROR de l'ouverture (Monde._allumer_eclairages sans arbre, Reglages.facteur_camera sur une instance nulle) : corriger la vraie cause ;
+ 2. nouvelle partie : la musique du village et les oiseaux partent 0,8 s sur l'écran noir avant le prologue : ils ne doivent pas partir ;
+ 3. « Partie sauvegardée » ne s'affiche jamais pendant une scène (la sauvegarde se fait quand même, le message attend la fin).
+FICHIERS : jeu/scenes/cinematique.gd, jeu/scenes/bulle_emote.gd, jeu/jeu.gd, jeu/monde.gd (ou là où est Monde), jeu/systemes/reglages.gd (facteur_camera seulement), le fichier qui affiche « Partie sauvegardée », tests/test_cinematique_outils.gd (nouveau).
+INTERDIT : jeu/scenes/scenes_histoire.gd, jeu/essai/, jeu/interface/menu_depart.gd, jeu/combat/ ; ne lance pas python ; pas de git. Chaque ligne commentée en français, noms en français.
+FINI QUAND : un test par étape nouvelle et par bug (il échoue si on remet le bug) ; `outils\tests_court.bat test_cinematique_outils` puis les autres tests de scènes passent ; `outils\jouer.bat scene_ouverture` (partie déjà écrite) : 0 SCRIPT ERROR dans captures/robot/scene_ouverture/sortie.txt, et tu as ÉCOUTÉ son.mp3 pour vérifier le bug 2.

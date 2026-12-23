@@ -1,0 +1,33 @@
+# Valcreux le soir (19h) et la nuit sous la pluie (23h + meteo pluie)
+attendre 0.5
+touche F1
+attendre 2.5
+touche Carre
+attendre 0.3
+ecrire heure 19
+touche Enter
+attendre 0.3
+touche Carre
+attendre 0.5
+photo 01_place_soir
+tenir Right 6.0
+photo 02_grand_rue_soir
+# Nuit et pluie (23h)
+touche Carre
+attendre 0.3
+ecrire heure 23
+touche Enter
+attendre 0.2
+ecrire meteo pluie
+touche Enter
+attendre 0.3
+touche Carre
+attendre 0.5
+photo 03_rue_nuit_pluie
+# 15 secondes immobile la nuit sous la pluie
+attendre 15
+tenir Left 6.0
+photo 04_place_nuit_pluie
+tenir Left 3.5
+tenir Up 2.0
+photo 05_pont_nuit_pluie

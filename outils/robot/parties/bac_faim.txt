@@ -1,0 +1,24 @@
+# Bac à sable : faim (F5)
+attendre 0.5
+touche F5
+attendre 2
+touche H
+attendre 0.3
+photo 01_arrivee
+tenir Right 2
+touche E
+attendre 0.5
+tenir Right 1.5
+touche E
+attendre 0.5
+photo 02_vivres
+touche F12
+attendre 0.5
+touche F12
+attendre 0.5
+touche F12
+attendre 0.5
+photo 03_faim_baisse
+touche M
+attendre 0.8
+photo 04_manger

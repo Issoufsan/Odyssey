@@ -1,0 +1,13 @@
+# Fin de l'éveil de Sept : on avance plus vite au début pour voir la fin et le retour au joueur.
+attendre 0.5
+touche F2
+attendre 0.5
+touche Carre
+attendre 0.2
+ecrire aller bac scenes
+touche Enter
+attendre 0.2
+touche Escape
+dialogues 55
+attendre 2
+photo fin_apres

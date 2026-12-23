@@ -1,0 +1,11 @@
+# Suite de l'ouverture : après Création du héros, Valcreux au matin.
+attendre 1.5
+cliquer Nouvelle partie
+attendre 1
+touche Enter
+attendre 1
+touche Enter
+attendre 19
+cliquer Commencer
+attendre 12
+photo 04_matin

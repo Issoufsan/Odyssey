@@ -1,0 +1,24 @@
+# Bac à sable : intérieur (F9)
+attendre 0.5
+touche F9
+attendre 2
+touche H
+attendre 0.3
+photo 01_arrivee
+tenir Up 1.5
+touche E
+attendre 1
+photo 02_comptoir
+touche E
+attendre 0.5
+tenir Right 2
+tenir Up 1
+touche E
+attendre 1
+photo 03_bibliotheque
+touche E
+attendre 0.5
+tenir Down 2
+touche E
+attendre 1
+photo 04_lit

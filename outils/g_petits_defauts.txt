@@ -1,0 +1,13 @@
+BUT : corriger les petits défauts trouvés en jouant (l'utilisateur est d'accord pour qu'on les corrige sans demander). Une liste de petites corrections, pas de refonte.
+Bacs à sable (rapport rapports_gemini/jouer_bacs_2026-12-23.md, points 2, 3, 5, 7, 8, 12) :
+ a. le cadre « Compagnons » et la pilule d'aide se cachent quand une fenêtre est ouverte (Donner, Boutique, menu pause), et reviennent après : UNE correction dans le bloc commun, pas une par bac ;
+ b. carte du monde : pas de « Tu es ici » faux dans une zone d'essai ;
+ c. au bac Compagnons, les compagnons n'arrivent pas empilés sur le héros ;
+ d. « Donner » avec un sac vide : écrire « Ton sac est vide. » ;
+ e. un animal endormi ne fait pas de bruit.
+Sons (rapports_gemini/jouer_menu_2026-12-23.md, points 7 et 9) :
+ f. sons de déplacement dans les menus plus doux (environ -16 dB) ; g. la musique du menu s'éteint en fondu quand on entre dans le jeu ; h. le créateur de personnage a les mêmes sons de menu que les autres et une musique calme ; i. changer le volume Effets ou Voix joue un court son d'essai ; j. un son léger à l'ouverture et à la fermeture de la boutique.
+Créateur : k. Entrée valide aussi (comme E).
+FICHIERS : jeu/essai/, jeu/interface/ SAUF menu_depart.gd (tu peux y toucher seulement la fonction _pas_curseur ou changer_reglage pour le point i), jeu/systemes/sons.gd, le fichier du bruit des animaux, tests/test_petits_defauts.gd (nouveau).
+INTERDIT : jeu/scenes/, jeu/jeu.gd, jeu/monde/monde.gd, jeu/essai/bac_a_sable_scenes.gd (d'autres tâches y travaillent) : si un point en a besoin, ne le fais pas et dis-le. Pas de python, pas de git. Chaque ligne commentée en français.
+FINI QUAND : un test par point ; tu as REJOUÉ avec `outils\jouer.bat` (mode d'emploi : outils/robot/LISEZ-MOI.md) les parties bac_compagnons et bac_boutique, REGARDÉ les photos et ÉCOUTÉ son.mp3 ; les tests des fichiers touchés passent. Compte rendu : une ligne par point (fait / pas fait).

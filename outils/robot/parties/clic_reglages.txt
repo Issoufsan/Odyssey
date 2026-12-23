@@ -1,0 +1,4 @@
+attendre 1.5
+cliquer Réglages
+attendre 0.7
+photo a
