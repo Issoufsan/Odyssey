@@ -6,7 +6,8 @@
   - ✅ Demandes de la Direction faites (Claude) : mémoire `memory: project` pour `odyssey-dev` et `odyssey-secretaire` ; repère `#jjmm-hhmmss-xx` et phrase simple dans les journaux de Gemini (`gemini.sh`, `gemini_suivi.py`, `superviser.sh`, `tester.sh`). Essayé avec un faux Gemini, pas encore avec le vrai. `GEMINI_TITRE="…"` devant la commande = la phrase montrée à Issouf.
   - Ce qui attend le superviseur : `node ../Bureau_IA/outils/a_verifier.mjs odyssey`.
   - ▶️ **Feu vert d'Issouf (23/12, 19 h 45)** : travail relancé, la pause « on organise » est levée.
-  - 🔨 En cours : découpage en images de la trahison de Kael (Sonnet, site Choix, 3 propositions ; à relire, puis à publier par Haiku). Après 21 h 53 : superviseur sur l'éveil de Sept. La suite est dans la note ci-dessous.
+  - 🔨 Étape 3 : découpage de la trahison de Kael FAIT (Sonnet, relu par Claude, 1 retouche) : page `scene_kael` du site Choix, 3 propositions, `outils/scenes/dessiner_kael_decoupage.py`. **Pas publié** : attend le superviseur (après 21 h 53), puis Haiku publie le site Choix et Issouf choisit. Même moment : superviseur sur l'éveil de Sept.
+  - Site Choix : `menu_premier` noté comme choisi (C et B) ; page `menu_paysages` cachée jusqu'aux retouches de D à I (`outils/choix_menu_premier_2312.py`, dernière ligne). La suite est dans la note ci-dessous.
 
 - **23/12, 17 h 30 (10e /demarrer, mode NORMAL)** : Gemini semaine 56 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport.
   - 🤖 **Robot joueur** (`outils/jouer.bat <partie>`, mode d'emploi `outils/robot/LISEZ-MOI.md`) : joue au vrai jeu, filme l'image ET le son. Gemini voit les images et entend le son (vérifié). Agent `.agents/agents/odyssey-testeur.md` refait, `chasse.sh` l'utilise.

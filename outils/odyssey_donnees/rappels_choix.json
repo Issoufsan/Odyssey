@@ -864,7 +864,8 @@
    "changer le mode de carte",
    "panneau déroulant à DROITE pour les infos",
    "Premier lancement (Issouf, site Choix)** : mélange **A + C**",
-   "les menus d'abord (Issouf, chat)"
+   "les menus d'abord (Issouf, chat)",
+   "écrans du menu variés"
   ]
  },
  "ecran_contrats_guilde": {
@@ -975,7 +976,8 @@
    "changer le mode de carte",
    "panneau déroulant à DROITE pour les infos",
    "Premier lancement (Issouf, site Choix)** : mélange **A + C**",
-   "les menus d'abord (Issouf, chat)"
+   "les menus d'abord (Issouf, chat)",
+   "écrans du menu variés"
   ]
  },
  "interieur_basilique_auberges": {
@@ -1427,6 +1429,10 @@
   ],
   "gardes": [
    {
+    "dit": "23/12 : au premier lancement, une image au hasard, jamais le héros ; C d'abord, B gardée, A retirée.",
+    "preuve": "écrans du menu variés"
+   },
+   {
     "dit": "23/12 : la couverture change selon le lieu de la dernière sauvegarde, style Red Dead Redemption 2 ; ici, seulement le tout premier lancement.",
     "preuve": "la couverture du menu change (Issouf, site Choix)"
    },
@@ -1443,6 +1449,46 @@
    "18/12 (site Odyssey, 2 demandes)** : proposer un changement",
    "10/12 : fenêtre du jeu**",
    "fenêtre des boutons des testeurs"
+  ]
+ },
+ "scene_kael": {
+  "mots": [
+   "herse",
+   "Kael",
+   "gros plan",
+   "scènes"
+  ],
+  "gardes": [
+   {
+    "dit": "23/12 : le vrai lieu, des gestes dessinés exprès, de grands plans aux moments forts et des décors redessinés en plus grand.",
+    "preuve": "méthode des scènes (Issouf, chat)"
+   },
+   {
+    "dit": "23/12 : les scènes ont leurs propres dessins, pour être beaucoup plus fluides.",
+    "preuve": "dessins faits exprès pour les scènes"
+   },
+   {
+    "dit": "23/12 : les gros plans des yeux sont réservés aux moments de tension.",
+    "preuve": "Les gros plans des yeux sont une bonne idée"
+   },
+   {
+    "dit": "22/12 : pas de scènes en cases de bande dessinée ; de vraies scènes jouées dans le jeu.",
+    "preuve": "pas de format manga"
+   },
+   {
+    "dit": "09/12 : Brenna et Tomas sont dans la Crypte avec Kael, en plus de Garin et Elen.",
+    "preuve": "avec Kael dans la Crypte en plus de Garin et Elen"
+   }
+  ],
+  "sans_rapport": [
+   "Ouverture : A enrichie : scènes animées",
+   "jouer pour de vrai (Issouf, chat)",
+   "les menus d'abord (Issouf, chat)",
+   "route et bacs à sable (Issouf)",
+   "la route de l'histoire (Issouf)",
+   "Dormir** (`ecran_sommeil.gd`",
+   "Ouverture : A**, enrichie par Issouf",
+   "Kael disparaît ; il reviendra"
   ]
  }
 }

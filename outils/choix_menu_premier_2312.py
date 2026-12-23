@@ -168,4 +168,4 @@ def pages() -> list:
 			),
 		],
 	}
-	return [page_premier, page_paysages]
+	return [page_premier]                                                    # Remettre page_paysages quand D à I seront retouchés (outils/g_paysages_retouches.txt).
