@@ -205,6 +205,9 @@
 17. ⬜ **Carte du chapitre 1 dans le jeu** (choix B d'Issouf, 18/12) : toute la carte du ch1 en grand, les régions pas encore faites montrées sans détails et sans accès ; zoom ; liste des lieux avec recherche (comme GTA 6) ; même style que la maquette B. D'abord les lieux (onglet « Carte » de la page Histoire), puis le style, puis ce rendu.
     - **Priorité moyenne** : il faut d'abord poser les lieux et choisir le style. [Jeu] [v0.3] [ajoutée 18/12]
 
+18. ⬜ ⏸️ **En pause** (26/12) : **Passer des fonctions du site dans l'app Bureau IA** (Issouf, 26/12) : petit à petit, quand l'app aura fini ses propres changements (nouvelle barre du haut, bibliothèque). Plan proposé, à revoir ensemble avant de commencer : 1) bouton « À décider » : bugs et idées, réponse en un clic ; 2) bouton « Route » : commentaires, « faire maintenant », accord, idées, versions ; 3) « Qui fait quoi » dans la fiche de chaque agent ; 4) décisions, histoire et carte dans la bibliothèque. Restent sur les sites : l'atelier, le site Équipe et les anciens choix. ✅ Déjà passé : les choix sur maquettes.
+    - **Priorité basse** : on attend l'app. [Organisation] [ajoutée 26/12]
+
 ## ✅ ÉTAPES TERMINÉES (la plus récente en haut)
 
 - ✅ **Compagnons : les laisser et les retrouver** (22/12) : « Attends-moi à… » et « Rentre » ; points automatiques selon le style ou à la main (onglet Système) ; invités (Jin au bac à sable) : niveau de l'histoire, pas d'XP, gardent leurs affaires, peuvent devenir permanents ; l'onglet Héros montre ceux qui nous suivent, les absents sont dans Système [à tester]
