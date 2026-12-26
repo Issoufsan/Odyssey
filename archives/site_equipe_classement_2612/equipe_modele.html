@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Équipe d'Odyssey</title>
+<meta name="claude:search" content="Tableau d'une petite équipe de testeurs de jeu vidéo : qui teste quels bacs à sable, ce qu'il faut tester dans la nouvelle version, et le journal numéroté des bugs signalés avec leur gravité et leur état, plus un classement des testeurs avec podium. Page sombre façon menu de jeu pixel, avec des cartes par testeur et un journal filtrable. Un suivi de bugs, ou bug tracker, avec des onglets ; sur le site, on peut lire le rapport de chaque testeur et commenter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  le tableau d'une petite équipe de testeurs, clair et chaleureux
+   IDEA   l'écran de sélection des personnages du jeu : une carte par testeur, cadre doré
+   PICTURE les quatre cartes des testeurs, avec leurs bacs à sable et ce qu'ils testent maintenant
+   COLOUR nuit violette #120f1a, or #d9b45c, une couleur par testeur (vert, bleu, corail, or)
+   TYPE   Pixelify Sans pour les titres et chiffres, Inter pour le texte
+   LAYOUT titre et chiffres en haut ; cartes en rangée (empilées sur téléphone) ; journal ; mode d'emploi */
+:root{color-scheme:dark;--bg:#120f1a;--case:#1c1726;--case2:#2a2036;--bord:#3d3350;--or:#d9b45c;--or2:#f2cc73;--ink:#ece6d8;--doux:#b9b0a0;--vert:#9de88c;--rouge:#ff6b5e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Pixelify Sans',monospace;line-height:1.05;letter-spacing:-.01em;margin:0}
+h3,.chiffre{font-family:Inter,system-ui,sans-serif;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;margin:0}   /* Police lisible (10/12) : le pixel seulement pour les grands titres. */
+h1{font-size:clamp(34px,5vw,50px);color:var(--or2)}
+h2{font-size:30px;color:var(--or2);margin-bottom:6px}
+h3{font-size:24px}
+p{margin:0}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.mur{max-width:1240px;margin:0 auto}
+.haut{background:linear-gradient(#1d1630,var(--bg));border-bottom:2px solid var(--bord)}
+.tete{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;align-items:end}
+.meta{color:var(--doux);margin-top:10px;max-width:62ch}
+.meta b{color:var(--ink);font-weight:600}
+.chiffres{display:flex;gap:10px;flex-wrap:wrap}
+.chiffres div{background:var(--case);border:2px solid var(--bord);border-radius:6px;padding:8px 14px;min-width:6.5em}
+.chiffre{font-size:34px;display:block}
+.chiffres small{color:var(--doux);font-size:13px}
+.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(15.5em,1fr));gap:16px;margin-top:12px;align-items:start} /* Grille des cartes, alignée en haut pour garder les cartes repliées compactes. */
+.actions-cartes{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px} /* Rangée des boutons Tout ouvrir / Tout fermer au-dessus des cartes. */
+.actions-cartes .bouton{font-size:14px;padding:0 12px} /* Petits boutons d'ouverture et fermeture, en gardant la hauteur minimale de 44 px. */
+.carte[hidden]{display:none!important}.carte{background:var(--case);border:2px solid var(--bord);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 2px #0006 inset}
+.carte-tete{width:100%;min-height:44px;border:0;border-bottom:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,var(--case));padding:12px 14px;display:flex;gap:12px;align-items:center;text-align:left;font:inherit;color:var(--ink);cursor:pointer} /* Bouton d'en-tête de carte, aux couleurs du testeur et cible d'au moins 44 px. */
+.carte-tete:hover{background:color-mix(in srgb,var(--c) 30%,var(--case))} /* Éclaircit légèrement l'en-tête au survol pour montrer qu'on peut cliquer. */
+.carte-tete:focus-visible{outline:3px solid var(--or2);outline-offset:-3px} /* Contour de focus clavier doré, tracé à l'intérieur pour ne pas être coupé. */
+.pion{width:44px;height:44px;flex:none;border-radius:4px;background:var(--c);color:#120f1a;display:grid;place-items:center;font:700 26px Inter,system-ui,sans-serif;box-shadow:inset -4px -4px 0 #0003,inset 3px 3px 0 #fff5}
+.carte-info{flex:1;min-width:0;display:block} /* Bloc prénom et résumé qui prend la largeur disponible. */
+.carte-nom{display:block;font-family:Inter,system-ui,sans-serif;font-size:24px;font-weight:700;line-height:1.05;letter-spacing:-.01em;color:var(--ink)} /* Prénom bien visible avec la police pixel et la couleur claire du thème. */
+.carte-resume{display:block;color:var(--doux);font-size:14px;margin-top:2px} /* Ligne de résumé sous le prénom. */
+.averif-resume{color:#9fd4ff;font-weight:600} /* Met en valeur le rappel « 🔍 N à vérifier » dans l'en-tête. */
+.carte-fleche{flex:none;font-size:18px;color:var(--c)} /* Petite flèche indiquant l'état plié ou déplié. */
+.carte-tete[aria-expanded="true"] .carte-fleche{transform:rotate(90deg)} /* Pivote la flèche vers le bas quand la carte est ouverte. */
+.carte-corps{display:flex;flex-direction:column} /* Contenu dépliable de la carte (suivi, à tester, zones, commentaires). */
+.carte-corps[hidden]{display:none} /* Cache complètement le corps de la carte quand elle est repliée. */
+.maint{margin:12px 14px 4px;padding:10px 12px;border-radius:6px;background:color-mix(in srgb,var(--c) 12%,var(--case2));border-left:4px solid var(--c);font-size:15px}
+.maint b{display:block;font-size:13px;color:var(--c)}
+.maint p+p{margin-top:6px}
+.zones{list-style:none;margin:6px 0 14px;padding:0 14px}
+.zones>li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--bord);font-size:15px}
+.zones>li:last-child{border-bottom:0}
+.zones>li{flex-wrap:wrap}
+.guide{flex-basis:100%;font-size:14px}
+.guide summary{cursor:pointer;color:var(--c);font-weight:600;min-height:32px;display:flex;align-items:center}
+.guide p{margin:6px 0}.guide ol,.guide ul{margin:4px 0;padding-left:22px;list-style:decimal}.guide li{margin:3px 0}
+kbd{font:600 13px Inter,sans-serif;background:var(--case2);border:1px solid var(--bord);border-bottom-width:3px;border-radius:4px;padding:1px 7px;white-space:nowrap;color:var(--or2);align-self:start}
+.filtres{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}
+.filtres button{font:600 15px Inter,sans-serif;color:var(--ink);background:var(--case);border:2px solid var(--bord);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+.filtres button:hover{border-color:var(--or)}
+.filtres button:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
+.filtres button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#120f1a}
+.scroll{overflow-x:auto}
+.cherche{font:inherit;font-size:16px;width:100%;max-width:560px;min-height:44px;padding:8px 12px;background:#0f0c16;color:var(--ink);border:2px solid var(--bord);border-radius:8px}
+.cherche:focus-visible,.tri:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
+tr.ouvert-detail td{background:var(--case2)}
+td.detail{background:#0f0c16;padding:12px 16px;font-size:15px}td.detail p{margin:6px 0}td.detail ul{padding-left:20px;margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--doux);font-weight:600;padding:8px;border-bottom:2px solid var(--bord)}
+td{padding:10px 8px;border-bottom:1px solid var(--bord);vertical-align:top}
+td.n{font:700 18px Inter,system-ui,sans-serif;color:var(--or2);white-space:nowrap}
+td.d{white-space:nowrap;color:var(--doux)}
+.qui{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600}
+.qui i{width:10px;height:10px;border-radius:2px;background:var(--c)}
+.etat{display:inline-block;padding:2px 8px;border-radius:4px;font-size:14px;background:var(--case2)}
+.suivi{margin:10px 14px 0;font-size:14px}.suivi ul{margin:2px 0 8px;padding-left:18px}.suivi li{margin:2px 0}.suivi p{margin:6px 0 2px}
+.suivi .averif{color:#9fd4ff}.suivi .envoi{color:var(--doux);font-size:13px}
+ol.chrono{margin:0 0 10px;padding-left:20px;color:var(--doux)}ol.chrono b{color:var(--ink)}
+.nouveautes{white-space:pre-wrap;font:15px/1.5 Inter,sans-serif;background:var(--case);border:2px solid var(--bord);border-radius:8px;padding:14px 16px;max-width:760px}
+.chiffre.petit{font:700 18px Inter,sans-serif}
+.barres{max-width:640px}.barre{display:grid;grid-template-columns:170px 1fr 30px;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.barre i{display:block;height:14px;background:var(--or);border-radius:3px}.barre b{text-align:right}
+.reprise{margin:10px 14px 0;padding:8px 12px;border-radius:6px;background:#3a2a1a;border-left:4px solid var(--or);font-size:14px}.reprise i{color:var(--doux);display:block;margin-top:4px}
+.pause-resume,.averif-resume{white-space:nowrap}.pause-resume{color:var(--or2);font-weight:600}small.recue{flex-basis:100%;color:var(--doux);font-size:13px}
+form.gerer{margin:10px 14px;display:flex;flex-direction:column;gap:6px;font-size:14px}form.gerer select{font:inherit;min-height:40px;background:#0f0c16;color:var(--ink);border:2px solid var(--bord);border-radius:6px;padding:4px 8px}
+/* Statuts, droits et décisions d'Issouf (10/12) : les formulaires ne sont fabriqués que sur son site (D.site). */
+.carte-statut{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px} /* Rangée des badges de statut, sous le prénom. */
+.statut-b{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;color:var(--s);background:color-mix(in srgb,var(--s) 18%,transparent);border:1px solid color-mix(in srgb,var(--s) 55%,transparent)} /* Un badge de statut ou de droit, à sa couleur. */
+.attente-tete{font-size:12px;font-weight:700;color:var(--or2)} /* « ⏳ en attente » dans l'en-tête de la carte. */
+.attente{margin:6px 0;padding:6px 10px;border-radius:6px;background:#3a2a1a;border-left:4px solid var(--or);font-size:14px} /* Ce qui attend la prochaine séance de Claude. */
+.attente[hidden],.attente-tete[hidden],.tag.attente[hidden]{display:none} /* Rien en attente : rien d'affiché. */
+.tag.attente{background:#d9b45c26;color:var(--or2)} /* Petite étiquette « en attente » sur un ticket. */
+/* Priorité d'un point (10/12) : ⏫ à faire en premier, ⏬ après. */
+.tag.prio-haute{background:#ff8a6a26;color:#ffb39e}.tag.prio-basse{background:#8a84a026;color:#b9b0c8}
+/* Réponses de Claude (10/12, site d'Issouf) : sous chaque commentaire et chaque décision. */
+.tag-rep,.pastille-rep{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;background:#7fd88a;color:#10200f} /* « nouvelle réponse ». */
+.tag-rep[hidden],.pastille-onglet[hidden]{display:none}
+.pastille-onglet{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:#7fd88a;color:#10200f;font:700 13px/20px Inter,sans-serif;text-align:center} /* Le nombre de réponses non ouvertes, dans l'onglet. */
+details.rep{margin:4px 0 2px;padding:4px 10px;border-left:3px solid #7fd88a;background:#7fd88a14;border-radius:4px;font-size:14px} /* La réponse de Claude, repliée. */
+details.rep>summary{cursor:pointer;color:#9de88c;font-weight:600;min-height:32px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+details.rep p{margin:4px 0;white-space:pre-wrap}
+details.rep.anim-entree{opacity:1;transform:none} /* Une réponse ajoutée après coup s'affiche tout de suite (pas d'animation d'entrée). */
+.lu-rep{color:var(--doux)}.att-rep{color:var(--or2)} /* « Lu, rangé » et « ⏳ en attente ». */
+.dem{display:block;margin:4px 0}.dem+.dem{border-top:1px solid #ffffff14;padding-top:4px} /* Une décision envoyée, avec son suivi. */
+details.gestion{margin:6px 14px 10px;font-size:14px} /* Le bloc replié « Statut et droits » d'une carte. */
+details.gestion>summary{cursor:pointer;color:var(--c);font-weight:600;min-height:40px;display:flex;align-items:center} /* Son titre, comme « Comment tester ». */
+form.decision{display:flex;flex-direction:column;gap:6px;margin:8px 0;font-size:14px} /* Un formulaire de décision (statut, droits, ticket, ajout). */
+form.decision label{display:flex;flex-direction:column;gap:2px} /* Un champ : son nom au-dessus. */
+form.decision label.case{flex-direction:row;align-items:center;gap:8px;min-height:32px;cursor:pointer} /* Une case à cocher : sur une ligne. */
+form.decision input:not([type=checkbox]),form.decision select{font:inherit;min-height:40px;width:100%;background:#0f0c16;color:var(--ink);border:2px solid var(--bord);border-radius:6px;padding:4px 8px} /* Champs aux couleurs du site. */
+form.decision input[type=checkbox]{width:20px;height:20px;accent-color:var(--or)} /* Cases dorées, assez grandes pour le doigt. */
+form.decision input:focus-visible,form.decision select:focus-visible{outline:3px solid var(--or2);outline-offset:2px} /* Contour doré au clavier. */
+form.decision textarea{min-height:60px} /* Commentaire : petit au départ. */
+.ticket-decision{border-top:1px solid var(--bord);padding-top:10px;margin-top:12px!important} /* Sous le détail d'un ticket. */
+.rapides{display:flex;flex-wrap:wrap;gap:8px}.rapides .bouton{min-height:44px}.rapides .bouton[aria-pressed=true]{background:var(--or);color:#1a1208;border-color:var(--or2)} /* Décision rapide. */
+.propose{border-left:4px solid var(--or);padding:4px 12px;background:#ffffff08;border-radius:6px}.propose p{margin:4px 0} /* Ce que Claude propose. */
+.autres-reglages>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--or2)} /* Les réglages rares, repliés. */
+.ticket-decision .rang label{flex:1 1 11em} /* Les listes du ticket côte à côte quand il y a la place. */
+#ajout-testeur form.decision{max-width:520px} /* Formulaire d'ajout pas trop large. */
+.jauge{display:block;height:12px;background:#0f0c16;border-radius:6px;overflow:hidden}.jauge i{display:block;height:100%;background:var(--vert)}
+ol.marches{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:10px}
+ol.marches li{background:var(--case);border:2px solid var(--bord);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+ol.marches li b{font:700 22px Inter,system-ui,sans-serif;color:var(--doux)}ol.marches .nom{font-weight:700}ol.marches .quoi{color:var(--doux)}ol.marches small{margin-top:auto;color:var(--doux)}
+ol.marches li.ici{border-color:var(--or);background:#2e2414}ol.marches li.ici b,ol.marches li.ici small{color:var(--or2)}ol.marches li.passee b{color:var(--vert)}
+h3.sous{font-size:18px;margin:18px 0 6px}ul.etapes{list-style:none;padding:0;margin:0;columns:2 18em;font-size:15px}ul.etapes li{margin:4px 0;break-inside:avoid}ul.etapes li.afaire{color:var(--doux)}
+.reprise.libres{margin:16px 0 0}.reprise.libres summary{cursor:pointer;min-height:44px;list-style:none}.reprise.libres summary u{color:var(--or2)}.reprise.libres .zones{padding:0;margin-top:8px}
+.ligne-filtres{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 16px}.ligne-filtres .filtres{margin:0}
+.trier-t{font-size:14px;color:var(--doux);display:flex;align-items:center;gap:8px}
+.pastille-b em{font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:8px;background:var(--c);color:#1a1424;margin-left:2px}
+.badge-carte.secret{border-style:dashed}.badge-carte .niveaux{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.badge-carte .niveaux span{font-size:12px;padding:1px 7px;border-radius:8px;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);color:var(--doux)}
+.outils-tickets{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:4px 0 8px;font-size:14px;color:var(--doux)}
+.outils-tickets select{font:inherit;color:var(--ink);background:#0f0c16;border:2px solid var(--bord);border-radius:6px;min-height:40px;padding:4px 8px;margin-left:4px}
+.outils-tickets select:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
+.grav-filtres{display:flex;gap:6px;flex-wrap:wrap}.grav-filtres button{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--case);border:2px solid var(--bord);border-radius:20px;min-height:40px;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.grav-filtres button[aria-pressed=true]{border-color:var(--ink);background:var(--case2)}
+.filtres button span{opacity:.7;font-weight:400;margin-left:2px}
+.compte{color:var(--doux);font-size:14px;margin:6px 0 8px}
+.tickets{display:flex;flex-direction:column;gap:8px}
+.ticket{background:var(--case);border:2px solid var(--bord);border-left:6px solid var(--bord);border-radius:8px;overflow:hidden}
+.ticket.grav-bloquant{border-left-color:#e0484f}.ticket.grav-genant{border-left-color:#f08a3c}.ticket.grav-detail{border-left-color:#6cc04a}
+.ticket.ouvre{border-color:var(--or)}.ticket.ouvre.grav-bloquant{border-left-color:#e0484f}.ticket.ouvre.grav-genant{border-left-color:#f08a3c}.ticket.ouvre.grav-detail{border-left-color:#6cc04a}
+.tete-ticket{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:12px 14px;cursor:pointer}
+.tete-ticket:hover{background:var(--case2)}.tete-ticket:focus-visible{outline:3px solid var(--or2);outline-offset:-3px}
+.num{font:800 18px Inter,sans-serif;color:var(--or2);min-width:2.4em}.meta-ticket .qui i{border-radius:50%}
+.corps-ticket{display:flex;flex-direction:column;gap:4px;min-width:0}.titre-ticket{font-weight:600;font-size:16px;line-height:1.35}
+.meta-ticket{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--doux);font-size:13px;align-items:center}
+.tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:1px 7px;border-radius:10px}.tag.idee{background:#f2cc7322;color:var(--or2)}.tag.zone{background:#8fd16a22;color:var(--vert)}
+.cote{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right}
+.grav{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--doux)}.grav i,.grav-filtres i{width:10px;height:10px;border-radius:2px;background:var(--bord);display:inline-block}
+.grav-bloquant i{background:#e0484f}.grav-genant i{background:#f08a3c}.grav-detail i{background:#6cc04a}
+.etat{font-size:13px;font-weight:600;padding:3px 10px;border-radius:12px;background:#ffffff14;white-space:nowrap}
+.etat.g-decider{background:#d9b45c26;color:var(--or2)}.etat.g-encours,.etat.g-afaire{background:#9b8cff22;color:#c4b8ff}.etat.g-verifier{background:#7fb8ff22;color:#9fd4ff}.etat.g-ferme{background:#9de88c22;color:var(--vert)}.etat.g-cote{background:#ffffff10;color:var(--doux)}
+.filtres button.g-verifier[aria-pressed=true]{background:#9fd4ff;border-color:#9fd4ff}
+.detail-ticket{border-top:1px solid var(--bord);background:#0f0c16;padding:12px 16px 14px;font-size:15px}.detail-ticket p{margin:6px 0}.detail-ticket ul{padding-left:20px;margin:4px 0}
+@media(max-width:600px){.tete-ticket{grid-template-columns:auto 1fr;gap:8px 10px}.cote{grid-column:1/-1;flex-direction:row;justify-content:flex-start;align-items:center}}
+.badges{white-space:normal}
+.pastille-b{cursor:help}
+/* La bulle d'un badge (10/12) : aux couleurs du badge, au-dessus de la souris. */
+#bulle-badge{position:fixed;z-index:50;max-width:280px;pointer-events:none;background:var(--case2);color:var(--ink);border:2px solid var(--c,var(--or));border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px #000a,0 0 0 4px color-mix(in srgb,var(--c,var(--or)) 18%,transparent);opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
+#bulle-badge.bulle-ouverte{opacity:1;transform:none}
+#bulle-badge .tete{display:flex;align-items:center;gap:8px;font:700 15px Inter,sans-serif}
+#bulle-badge .tete i{font:800 14px Inter,sans-serif;font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c);color:#1a1424;flex:none}
+#bulle-badge .tete em{font-style:normal;font-size:11px;font-weight:800;padding:1px 7px;border-radius:8px;background:var(--c);color:#1a1424;margin-left:auto}
+#bulle-badge p{margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--doux)}
+#bulle-badge p b{color:var(--ink)}
+#bulle-badge .suite{border-top:1px solid var(--bord);padding-top:6px;color:var(--c)}
+.pastille-b{display:inline-flex;align-items:center;gap:6px;margin:2px 4px 2px 0;padding:2px 10px 2px 2px;border-radius:14px;font-size:13px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--c) 18%,transparent);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
+.pastille-b i,.badge-carte>i{font:800 13px Inter,sans-serif;font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c);color:#1a1424}
+.badges-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
+.badge-carte{display:flex;gap:12px;align-items:center;background:var(--case);border:2px solid color-mix(in srgb,var(--c) 45%,var(--bord));border-radius:10px;padding:12px 14px}
+.badge-carte>i{width:40px;height:40px;font-size:18px;flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.badge-carte h3{margin:0;font:700 16px Inter,sans-serif;color:var(--ink)}.badge-carte p{margin:2px 0;font-size:13px;color:var(--doux)}.badge-carte small{font-size:13px;font-weight:600;color:var(--c)}
+.badge-carte.personne{opacity:.6}.badge-carte.personne small{color:var(--doux);font-weight:400}
+tr.sup td{background:#ffffff06}.cacher-sup{margin:8px 0}
+.etat.verif{background:#7fb8ff22;color:#9fd4ff}
+.etat.ok{background:#9de88c22;color:var(--vert)}
+.etat.ouvert{background:#d9b45c22;color:var(--or2)}
+.vide{color:var(--doux);padding:20px 0}
+.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.bloc{background:var(--case);border:2px solid var(--bord);border-radius:8px;padding:16px 18px}
+.bloc h3{color:var(--or2);margin-bottom:10px}
+.bloc ol,.bloc ul{margin:0;padding-left:1.2em}
+.bloc li{margin:5px 0}
+.roue{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 10px;font-weight:600}
+.roue span{padding:2px 8px;border-radius:4px;background:color-mix(in srgb,var(--c) 25%,var(--case2));color:var(--c)}
+.onglets{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--or);display:flex;gap:6px;padding:8px max(5vw,16px);overflow-x:auto}
+.onglets a{flex:none;display:flex;align-items:center;min-height:44px;padding:8px 14px;border:2px solid var(--bord);border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600}
+.onglets a[aria-current]{border-color:var(--or);background:var(--case2);color:var(--or2)}
+.onglets a.lien{background:var(--or);color:#120f1a;border-color:var(--or);margin-left:auto}
+.onglets a:focus-visible,.bouton:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
+.vue{display:none}.vue.ici{display:block}
+.rapport{background:var(--case);border:2px solid var(--bord);border-left:6px solid var(--c);border-radius:8px;margin-bottom:10px}
+.rapport>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:12px 18px;min-height:52px}
+.rapport>summary::-webkit-details-marker,.partie-r>summary::-webkit-details-marker{display:none}
+.rapport>summary::after{content:'▸';margin-left:auto;color:var(--doux)}.rapport[open]>summary::after{content:'▾'}
+.rapport>summary:hover{background:var(--case2)}.rapport>summary:focus-visible,.partie-r>summary:focus-visible{outline:3px solid var(--or2);outline-offset:-3px}
+.nom-r{font:700 20px Inter,system-ui,sans-serif;color:var(--c)}.resume-r{color:var(--doux);font-size:15px}
+.corps-r{border-top:1px solid var(--bord);padding:6px 18px 16px}
+.pli{margin-top:22px}.pli>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px}.pli>summary::-webkit-details-marker{display:none}
+.pli>summary h2{margin:0}.pli>summary::before{content:'▸';color:var(--doux);font-size:20px}.pli[open]>summary::before{content:'▾'}.pli>summary small{color:var(--doux)}
+.pli>summary:focus-visible{outline:3px solid var(--or2);outline-offset:3px}
+.version-g{border:2px solid var(--bord);border-radius:8px;background:var(--case);margin:10px 0}
+.version-g>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px 16px;min-height:48px}
+.version-g>summary::-webkit-details-marker{display:none}.version-g>summary::after{content:'▸';margin-left:auto;color:var(--doux)}.version-g[open]>summary::after{content:'▾'}
+.version-g>summary b{font:700 19px Inter,system-ui,sans-serif;color:var(--or2)}.version-g>summary span{color:var(--doux)}
+.version-g>summary:focus-visible{outline:3px solid var(--or2);outline-offset:-3px}.version-g .scroll{padding:0 12px 12px}
+.partie-r{border-bottom:1px solid var(--bord)}.partie-r>summary{list-style:none;cursor:pointer;font-weight:700;font-size:17px;padding:10px 0;min-height:44px}
+.partie-r>summary::before{content:'▸ ';color:var(--doux)}.partie-r[open]>summary::before{content:'▾ '}
+.rapport h3{color:var(--c);margin:12px 0 8px}
+.rapport blockquote{margin:0;color:var(--doux);font-size:14px;border-left:3px solid var(--bord);padding-left:10px}
+.rapport li{margin:6px 0}.rapport ul{padding-left:20px}
+.rapport code{overflow-wrap:anywhere;background:#0c0a12;padding:1px 5px;border-radius:4px}
+.bouton{font:600 15px Inter,sans-serif;color:var(--ink);background:var(--case2);border:2px solid var(--bord);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+.bouton.or{background:var(--or);color:#120f1a;border-color:var(--or)}
+.ecrire{display:flex;flex-direction:column;gap:8px;margin:10px 14px 14px}
+.ecrire[hidden],.site[hidden]{display:none}
+textarea,select{font:inherit;font-size:16px;width:100%;padding:10px;background:#0f0c16;color:var(--ink);border:2px solid var(--bord);border-radius:8px}
+textarea{min-height:80px}
+.rang{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nouv-site{margin-top:18px;border:2px solid var(--or);background:var(--case2);border-radius:8px;padding:12px 18px}.nouv-site h3{color:var(--or2);font-size:20px}.nouv-site ul{margin:8px 0 0;padding-left:20px}.nouv-site li{margin:4px 0}.nouv-site small{color:var(--doux)} /* Le cadre « Nouveautés » de l'accueil (11/12). */
+.info{color:var(--doux);font-size:14px}
+.note{margin:6px 14px 0;padding:8px 12px;background:#0f0c16;border-radius:6px;font-size:15px}
+.note small{display:block;color:var(--doux);font-size:13px}
+.commenter{margin:0 14px 14px}
+td.pts{font:700 18px Inter,sans-serif;color:var(--or2)}
+.podium{display:flex;gap:12px;align-items:flex-end;justify-content:center;margin:20px 0 24px;flex-wrap:wrap}
+.marche-p{background:color-mix(in srgb,var(--c) 18%,var(--case));border:2px solid var(--c);border-radius:8px 8px 0 0;width:9em;padding:10px;text-align:center;display:flex;flex-direction:column;justify-content:flex-end}
+.marche-p b{font:700 34px Inter,system-ui,sans-serif;display:block}
+.marche-p span{font-weight:600;color:var(--c)}
+.marche-p small{display:block;color:var(--doux);font-size:13px}
+footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
+@media(max-width:900px){.trois{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tete{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--bord)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--doux);font:400 13px Inter,sans-serif;text-align:left}}
+@media(prefers-reduced-motion:no-preference){.carte{transition:transform .15s}.carte:hover{transform:translateY(-3px)}.carte-fleche{transition:transform .15s}} /* Anime aussi la rotation de la flèche si les animations ne sont pas réduites. */
+.onglets{transition:transform .25s ease}.onglets.cachee{transform:translateY(-100%)}@media(prefers-reduced-motion:reduce){.onglets{transition:none}}
+/* « Mes rapports » (10/12, site d'Issouf) : écrire un rapport détaillé avec images, envoyé dans rapports/issouf.md. */
+.chg-v{margin:8px 14px;padding:8px 12px;border-left:4px solid var(--or);background:var(--case2);border-radius:6px;font-size:14px}.chg-v ul{margin:6px 0 0;padding-left:20px}.chg-v li{margin:3px 0}
+#brouillons-mr,#liste-mr{max-width:820px}form.form-mr{display:flex;flex-direction:column;gap:6px;font-size:14px}form.form-mr label{display:flex;flex-direction:column;gap:2px}form.form-mr input:not([type=radio]):not([type=file]),form.form-mr select{font:inherit;min-height:40px;width:100%;background:#0f0c16;color:var(--ink);border:2px solid var(--bord);border-radius:6px;padding:4px 8px}.medias-mr .vign{width:120px;height:80px;margin:0;display:grid;place-items:center;border:2px solid var(--bord);border-radius:6px;font-size:13px}.pli-anciens>summary{cursor:pointer;min-height:44px;padding:8px 0} /* Le formulaire : pas trop large pour bien lire. */
+#brouillons-mr textarea{font:inherit;width:100%;min-height:70px;background:#0f0c16;color:var(--ink);border:2px solid var(--bord);border-radius:6px;padding:6px 8px} /* Les grands champs de texte. */
+.types-mr{display:flex;gap:6px;flex-wrap:wrap}.types-mr label{flex-direction:row!important;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:2px solid var(--bord);border-radius:20px;cursor:pointer} /* Bug / Idée / Ressenti : 3 gros boutons. */
+.types-mr label:has(input:checked){border-color:var(--or);background:var(--case2);color:var(--or2)} /* Le type choisi, en doré. */
+.types-mr input{position:absolute;opacity:0;width:1px;height:1px}.types-mr label:has(input:focus-visible){outline:3px solid var(--or2)} /* Bouton radio caché, contour au clavier. */
+.depot{border:2px dashed var(--bord);border-radius:8px;padding:16px;text-align:center;color:var(--doux);cursor:pointer} /* La zone où glisser les images. */
+.depot.dessus{border-color:var(--or);background:var(--case2);color:var(--ink)} /* Une image passe au-dessus : la zone s'allume. */
+.medias-mr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.medias-mr figure{position:relative;margin:0;width:120px} /* Les aperçus des images jointes. */
+.medias-mr img,.medias-mr video{width:120px;height:80px;object-fit:cover;border:2px solid var(--bord);border-radius:6px;display:block} /* Une vignette. */
+.medias-mr figcaption{font-size:12px;color:var(--doux);overflow:hidden;text-overflow:ellipsis;white-space:nowrap} /* Son nom, coupé s'il est long. */
+.medias-mr .ote{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:50%;border:0;background:#000c;color:#fff;cursor:pointer} /* Le × pour retirer une image. */
+.envoye-mr{border:2px solid var(--bord);border-radius:8px;background:var(--case);margin:6px 0}.envoye-mr summary{cursor:pointer;min-height:44px;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap} /* Un rapport envoyé, replié. */
+.envoye-mr .corps{padding:0 12px 12px;font-size:15px;white-space:pre-wrap} /* Son détail, déplié. */
+</style>
+</head>
+<body>
+<nav class="onglets" aria-label="Rubriques"><a href="#testeurs">Testeurs et zones</a><a href="#journal">Journal des rapports</a><a href="#classement">Classement</a><a href="#versions">Versions</a><a href="#mesrapports" class="site" id="lien-mr" hidden>Mes rapports</a><a href="#rapports" class="site" hidden>Rapports par personne</a><a class="lien site" id="lien-odyssey" href="#" hidden>← Odyssey</a></nav>
+<div class="vue" id="v-testeurs">
+<section class="band haut">
+  <div class="mur">
+    <div class="tete">
+      <div>
+        <h1>L'équipe d'Odyssey</h1>
+        <p class="meta" id="meta">Qui teste quoi, ce qu'il faut tester maintenant, et ce que chaque rapport est devenu.</p>
+      </div>
+      <div class="chiffres" id="chiffres"></div>
+    </div>
+    <div id="nouv-accueil"></div><!-- Cadre « Nouveautés » : les gros changements récents (outils/nouveautes_site.txt) -->
+    <div class="actions-cartes"><!-- Barre des petits boutons pour ouvrir ou fermer toutes les cartes -->
+      <button type="button" class="bouton" id="tout-ouvrir">Tout ouvrir</button><!-- Bouton pour déplier toutes les cartes d'un coup -->
+      <button type="button" class="bouton" id="tout-fermer">Tout fermer</button><!-- Bouton pour replier toutes les cartes d'un coup -->
+    </div><!-- Fin de la barre d'actions des cartes -->
+    <div class="ligne-filtres"><div class="filtres" id="f-testeurs" role="group" aria-label="Filtrer les testeurs"></div>
+    <label class="trier-t">Trier <select id="tri-testeurs">
+      <option value="suivre">À suivre d'abord</option><option value="envoi">Dernier rapport</option><option value="nom">Prénom (A → Z)</option>
+      <option value="zones">Plus de zones</option><option value="retard">Plus en retard de version</option></select></label></div>
+    <div class="cartes" id="cartes"></div>
+    <div id="libres"></div>
+    <div id="ajout-testeur"></div><!-- « Ajouter un testeur » : rempli seulement sur le site d'Issouf -->
+
+    <p class="meta" style="margin-top:14px">Toutes les zones sont libres : chacun teste ce qu'il veut.</p>
+  </div>
+</section>
+
+</div>
+<div class="vue" id="v-journal">
+<section class="band">
+  <div class="mur">
+    <h2>Journal des rapports</h2>
+    <p class="meta">Chaque point signalé reçoit un numéro, une gravité et un état. Le détail (captures, réponses) est dans le fichier du testeur : rapports/&lt;prénom&gt;.md.</p>
+    <input type="search" id="cherche" class="cherche" placeholder="Chercher : un mot, un numéro (#7), un prénom…" aria-label="Chercher un ticket">
+    <div class="filtres" id="filtres" role="group" aria-label="Filtrer par état"></div>
+    <div class="outils-tickets">
+      <label>Trier <select id="tri-tickets">
+        <option value="priorite">À traiter d'abord</option><option value="recent">Plus récents</option><option value="ancien">Plus anciens</option>
+        <option value="prio">Priorité (⏫ d'abord)</option><option value="grave">Plus graves</option><option value="num">Numéro</option><option value="par">Testeur</option><option value="zone">Zone</option></select></label>
+      <label>Testeur <select id="f-par"></select></label>
+      <label>Zone <select id="f-zone"></select></label>
+      <span class="grav-filtres" id="f-grav" role="group" aria-label="Filtrer par gravité"></span>
+      <button type="button" class="bouton cacher-sup" aria-pressed="false">Cacher les superviseurs</button>
+    </div>
+    <p class="compte" id="compte" aria-live="polite"></p>
+    <div class="tickets" id="tickets"></div>
+    <p class="vide" id="vide" hidden>Rien dans ce filtre.</p>
+    <form class="ecrire site" data-cle="journal" data-titre="Journal des rapports" style="margin:18px 0 0;max-width:760px" hidden>
+      <h3>Commenter un point du journal</h3>
+      <select id="choix-point" aria-label="Le point à commenter"></select>
+      <textarea aria-label="Ton commentaire"></textarea>
+      <div class="rang"><button class="bouton or" type="submit">Envoyer</button><span class="info"></span></div>
+      <div class="notes" data-notes="journal"></div>
+    </form>
+  </div>
+</section>
+</div>
+<div class="vue" id="v-classement">
+<section class="band"><div class="mur">
+  <h2>Classement des testeurs</h2>
+  <p class="meta">Calculé tout seul d'après le journal des rapports. Les superviseurs (Issouf, l'organisateur, et les agents Claude et Gemini) sont classés aussi, sans les badges des testeurs.</p>
+  <button type="button" class="bouton cacher-sup" aria-pressed="false">Cacher les superviseurs</button>
+  <div class="filtres" id="f-periode" role="group" aria-label="Période du classement"></div>
+  <p class="meta" id="periode-texte"></p>
+  <div class="podium" id="podium"></div>
+  <div class="scroll"><table class="stack" id="t-classement">
+    <thead><tr><th>Rang</th><th>Testeur</th><th>Points</th><th>Signalés</th><th>Dans ses zones</th><th>Corrigés</th><th>Idées</th><th>Envois</th><th>Version</th><th>Temps de jeu</th><th>Badges</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p class="meta" style="margin-top:14px"><b>Comment on gagne des points :</b> +1 par point signalé · +1 s'il est dans <b>une de tes zones</b> (pas pour les zones libres ni « Tout le jeu ») · +1 s'il est 🟠 gênant, +2 s'il est 🔴 bloquant · +1 pour une 💡 idée · +2 quand ton point est corrigé (🔍 ou ✅) · <b>+1 si ton dernier envoi est sur la dernière version du jeu</b> (✅ à jour ; seulement les grandes mises à jour, quand le jeu change : pas les petites du tableau ou des textes) · <b>+1 par heure de jeu</b> (comptée par le jeu seulement quand tu joues vraiment : fenêtre devant, une touche dans les 2 dernières minutes ; envoyée avec ton rapport). Un point « 🚫 pas un bug » garde seulement son +1. À égalité, le premier à avoir envoyé passe devant. <b>Les points repartent de zéro</b> chaque lundi à 18 h (« Cette semaine ») et à chaque début de mois (« Ce mois », qui commence au 1er lundi 18 h du mois) ; « Depuis le début » garde tout. Un point compte dans la semaine où il a été signalé.</p>
+  <h2 style="margin-top:28px">Badges</h2>
+  <div class="badges-grille" id="badges-grille"></div>
+  <h2 style="margin-top:28px">Statistiques</h2>
+  <div class="chiffres stats" id="stats"></div>
+  <h2 style="margin-top:26px">Tickets par zone</h2>
+  <div class="barres" id="zones-stats"></div>
+</div></section>
+</div>
+<div class="vue" id="v-versions">
+<section class="band"><div class="mur">
+  <h2>Où en est le jeu</h2>
+  <p class="meta">Le jeu avance par versions, de 0.1 à la version 1 complète. Chaque version ajoute un morceau de l'histoire et du jeu.</p>
+  <ol class="marches" id="marches"></ol>
+  <h3 class="sous" id="titre-etapes"></h3>
+  <ul class="etapes" id="etapes"></ul>
+  <h2 style="margin-top:30px">Les versions du jeu</h2>
+  <p class="meta">Ta version est écrite en bas du menu Échap. Elle part toute seule avec ton rapport (bouton Envoyer_rapport).</p>
+  <div class="chiffres" id="version-actuelle"></div>
+  <details class="pli"><summary><h2>Ce qui change dans cette version</h2></summary>
+  <pre class="nouveautes" id="nouveautes"></pre></details>
+  <details class="pli"><summary><h2>Historique</h2></summary>
+  <p class="meta">Comment les numéros avancent (tout seuls, à chaque mise à jour envoyée aux testeurs) : le <b>dernier chiffre du jeu</b> (0.1.<b>3</b> → 0.1.<b>4</b>) avance quand le code du jeu a changé depuis la mise à jour d'avant ; le <b>numéro de mise à jour</b> avance à chaque envoi, même quand seuls le tableau ou les textes changent. Le <b>milieu</b> (0.<b>1</b> → 0.<b>2</b>) ne change que quand les objectifs de la version sont validés.</p>
+  <div id="historique"></div></details>
+</div></section>
+</div>
+<div class="vue" id="v-rapports">
+<section class="band"><div class="mur">
+  <h2>Rapports par personne</h2>
+  <p class="meta">Le fichier de chaque testeur (rapports/&lt;prénom&gt;.md), avec les réponses de l'équipe (lignes →). Les images restent dans le projet.</p>
+  <button type="button" class="bouton" id="tout-rapports">Tout ouvrir</button>
+  <div id="liste-rapports" style="margin-top:12px"></div>
+</div></section>
+</div>
+<div class="vue" id="v-mesrapports">
+<section class="band"><div class="mur">
+  <h2>Mes rapports</h2>
+  <p class="meta">Écris tes rapports ici, autant que tu veux en même temps (chacun est un brouillon repliable, gardé si tu fermes la page). Chacun est ajouté à ton fichier (rapports/issouf.md) à la prochaine séance de Claude, puis pris en charge comme les autres (numéro au journal, réponse sous ton point). Images et vidéos : glisse le fichier, clique pour le choisir, ou colle une capture avec Ctrl+V.</p>
+  <div class="rang"><button type="button" class="bouton or" id="nouveau-mr">➕ Nouveau rapport</button><button type="button" class="bouton or" id="tout-envoyer-mr" hidden>📨 Tout envoyer</button><button type="button" class="bouton" id="tout-ouvrir-b">Tout ouvrir</button></div>
+  <p class="info" id="info-mr" aria-live="polite" style="margin:10px 0 0;scroll-margin-top:90px"></p>
+  <details class="pli-anciens" style="margin-top:20px" id="a-tester-mr"><summary><h3 style="display:inline">🧪 Ce que je dois tester</h3></summary><div id="liste-test-mr"></div></details>
+  <h3 style="margin-top:28px">📝 Brouillons</h3>
+  <div id="brouillons-mr"></div>
+  <h2 style="margin-top:24px">Envoyés</h2>
+  <button type="button" class="bouton" id="tout-mr">Tout ouvrir</button>
+  <div id="filtres-mr" aria-label="Filtrer les rapports envoyés"></div> <!-- Filtres par catégorie et précision. -->
+  <div id="liste-mr" style="margin-top:8px"><p class="vide">Rien d'envoyé pour l'instant.</p></div>
+  <details class="pli-anciens" style="margin-top:16px"><summary><h3 style="display:inline">🛟 Copies de sécurité (dans ce navigateur)</h3></summary><p class="meta">Chaque rapport envoyé est aussi gardé ici, en entier (les 100 derniers).</p><div id="copies-mr"></div></details>
+  <details class="pli-anciens" style="margin-top:16px"><summary><h3 style="display:inline">📚 Tous mes rapports d'avant (fichier rapports/issouf.md et archives)</h3></summary><p class="meta">Relis-les avant d'écrire : ça évite d'envoyer deux fois la même chose.</p><div class="corps-r" id="fichier-mr"></div></details>
+</div></section>
+</div>
+
+<section class="band" id="aide">
+  <div class="mur trois">
+    <div class="bloc">
+      <h3>Envoyer un rapport</h3>
+      <ol>
+        <li>Lance <kbd>Jouer.bat</kbd> : le jeu se met à jour tout seul.</li>
+        <li>Joue dans tes bacs à sable (ta carte, en haut).</li>
+        <li>Écris dans ton fichier <b>rapports/&lt;ton prénom&gt;.md</b> : Où, Ce que j'ai fait, Ce que je vois, Ce que j'attendais, et la <b>version</b> (en bas du menu Échap). Images dans <b>rapports_medias/&lt;ton prénom&gt;/</b>.</li>
+        <li>Enregistre (Ctrl+S), puis lance <kbd>Envoyer_rapport.bat</kbd>.</li>
+      </ol>
+    </div>
+    <div class="bloc">
+      <h3>La rotation</h3>
+      <div class="roue" id="roue"></div>
+      <p>À chaque nouvelle version, les zones tournent d'un cran. Quand on teste toujours le même endroit, on s'habitue et on ne voit plus ses défauts : des yeux neufs trouvent d'autres bugs.</p>
+      <p style="margin-top:8px">Un bug encore ouvert reste à celui qui l'a signalé, pour qu'il vérifie lui-même la correction.</p>
+    </div>
+    <div class="bloc">
+      <h3>Gravité et état</h3>
+      <ul>
+        <li>🔴 bloquant : on ne peut plus jouer</li>
+        <li>🟠 gênant</li>
+        <li>🟢 détail</li>
+      </ul>
+      <p style="margin-top:10px"><b>Parcours d'un ticket :</b> 🆕 nouveau → ✋ à décider → ⬜ à faire → 🔨 en cours → 🔍 corrigé, <b>à vérifier par toi</b> → ✅ fermé. Aussi : ⏸️ mis de côté · ❌ refusé · 🚫 pas un bug · 🔁 doublon.</p><p>Un ticket 🔍 à toi ? Essaie, puis écris sous ton point « vérifié, c'est réglé » ou « pas réglé ». L'équipe peut aussi fermer un ticket elle-même : s'il est marqué « avis bienvenu », essaie quand même, ton avis compte (« pas réglé » le rouvre). <b>Testeur confirmé</b> (5 points pris en compte) : tu peux vérifier la correction d'un testeur absent ; écris « #N vérifié, c'est réglé » dans ton rapport.</p>
+      <p style="margin-top:10px">Tu peux proposer une gravité ; Claude donne le numéro et la fixe.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band"><div class="mur" id="pied">Page en lecture seule, tenue par l'équipe.</div></footer>
+
+<script>
+{
+const D = /*DONNEES*/null;
+const COUL = {Yanis:"#7fd88a", Denis:"#6fb3ff", Nassim:"#ff8a6a", Abd:"#c99cff", Widdy:"#5fd6d0", Issouf:"#f2cc73", Claude:"#e8956b", Gemini:"#8ab4f8"};
+// Les superviseurs (09/12) : classés comme les autres, sans les badges des testeurs ; un bouton les cache (classement et journal).
+const SUPERVISEURS = ["Issouf", "Claude", "Gemini"];
+const estSup = n => SUPERVISEURS.includes(n);
+let cacherSup = (() => { try { return localStorage.getItem("equipe-cacher-sup") === "1"; } catch (e) { return false; } })();
+const ROUE = ["Yanis","Denis","Nassim","Abd","Widdy"];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const coul = n => COUL[n] || "#b9b0a0";
+const FANTOME_JOURS = 30;                                         // Un mois sans rapport = fantôme (caché de l'accueil, badge secret).
+const ouvert = e => /^(🆕|⬜|🔨)/.test(e);                    // Reste à faire.
+const corrige = e => /^(✅|🔍)/.test(e);
+// A-t-il CONFIRMÉ lui-même la correction (11/12 : badge Vérificateur) ? Son point fermé sans « par l'équipe », ou « vérifié par lui ».
+const verifiePar = (r, n) => /^✅/.test(r.etat) && ((/vérifié par ([^)\s;]+)/.exec(r.etat) || [])[1] === n || (r.par === n && !/par l'équipe|vérifié par/.test(r.etat)));                     // Corrigé (🔍 = à vérifier par celui qui l'a signalé, ✅ = fermé).
+const averifier = e => /^🔍/.test(e);                        // Corrigé, en attente de la confirmation du testeur.
+const avisBienvenu = e => /^✅/.test(e) && /avis .*bienvenu/.test(e);   // Fermé par l'équipe (10/12), mais l'avis du testeur compte encore.
+// Testeur confirmé (10/12) : 5 points pris en compte au tableau, sans les doublons. Il peut aussi vérifier
+// les corrections d'un testeur absent (en pause, ou 7 jours sans rapport).
+// Statuts et droits (10/12) : section « 👥 STATUTS ET DROITS » de TABLEAU_EQUIPE.md (réglée depuis le site d'Issouf).
+const ST = D.statuts || {};                                       // {prénom: {statut, force, droits}}.
+const stDe = n => ST[n] || {statut: "Testeur", force: false, droits: []};   // Absent du tableau : testeur, sans droit.
+const aDroit = (n, d) => stDe(n).droits.includes(d);              // A-t-il ce droit (« fermer », « zones+ », « acces ») ?
+const estRetire = n => stDe(n).statut === "Retiré";               // Retiré : plus de carte ni de classement, ses tickets restent.
+let ATTENTE = [];                                                 // Les décisions envoyées mais pas encore appliquées (site d'Issouf).
+// « Confirmé forcé » (oui) : confirmé sans attendre les 5 points ; sinon le calcul automatique.
+const confirme = n => !estSup(n) && (stDe(n).force || D.journal.filter(r => r.par === n && !/^🔁/.test(r.etat)).length >= 5);
+// Le statut montré sur la carte : [nom, couleur]. Pause et retrait passent avant tout.
+const statutDe = n => {
+  const s = stDe(n).statut, a = (D.activite || {})[n] || {};      // Le statut écrit et l'activité calculée.
+  if (s === "Retiré") return ["Retiré", "#9aa3b5"];               // A quitté l'équipe.
+  if (s === "En pause") return ["En pause", "#9aa3b5"];           // Mis en pause par l'équipe.
+  if (s === "Chef d'équipe") return ["Chef d'équipe", "#ffd36b"]; // Un seul à la fois.
+  if (confirme(n)) return ["Testeur confirmé", "#7fb8ff"];        // 5 points, ou forcé.
+  if (a.nouveau) return ["Nouveau", "#8fd16a"];                   // Pas encore de rapport.
+  return ["Testeur", "#b9b0a0"];                                  // Le cas normal.
+};
+const badgeStatut = n => estSup(n) ? "" : `<span class="statut-b" style="--s:${statutDe(n)[1]}">${esc(statutDe(n)[0])}</span>`;   // Le badge de statut.
+const absent = n => { const a = (D.activite || {})[n]; return !!a && (a.pause || a.jours >= 7); };
+const noms = Object.keys(D.zones);
+// Un bouton « Commenter » et son cadre (seulement sur le site claude.ai : D.site).
+// Sur le site d'Issouf : gérer les tâches d'un testeur (lu par Claude, qui change TABLEAU_EQUIPE.md).
+const toutesZones = [...new Set(Object.values(D.zones_prevues || D.zones).flat().map(z => z.quoi))];
+const gerer = (n, act) => `<form class="gerer" data-qui="${esc(n)}"><b>Gérer ses tâches</b>${act && act.garde ? " <small>(ses zones sont protégées)</small>" : ""}
+  <select aria-label="Que faire"><option value="garder">Garder toutes ses zones (pas de retrait)</option><option value="regle">Appliquer la règle normale (retraits)</option>
+  <option value="retirer">Lui retirer la zone…</option><option value="donner">Lui donner la zone…</option></select>
+  <select aria-label="Quelle zone"><option value="">(zone)</option>${toutesZones.map(z => `<option>${esc(z)}</option>`).join("")}</select>
+  <div class="rang"><button class="bouton or" type="submit">Demander</button><span class="info"></span></div></form>`;
+// Sur le site d'Issouf : « Statut et droits » d'un testeur (replié). Chaque envoi = une note que Claude applique.
+const gererStatut = n => {
+  const s = stDe(n), chef = s.statut === "Chef d'équipe", pause = s.statut === "En pause";   // Son état actuel.
+  const actions = [chef ? ["chef-non", "Retirer le rôle de chef d'équipe"] : ["chef", "Nommer chef d'équipe (un seul à la fois)"],   // Les choix utiles maintenant.
+    s.force ? ["auto", "Revenir au calcul automatique (5 points)"] : ["confirme", "Passer en Testeur confirmé maintenant"],
+    pause ? ["reprendre", "Reprendre (fin de la pause)"] : ["pause", "Mettre en pause"],
+    ["retirer", "Retirer de l'équipe (archivé, jamais supprimé)"]];
+  return `<details class="gestion"><summary>Statut et droits</summary>
+  <form class="decision" data-type="statut" data-qui="${esc(n)}"><b>Statut</b> <small>(maintenant : ${esc(statutDe(n)[0])})</small>
+    <select aria-label="Changer le statut">${actions.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select>
+    <div class="rang"><button class="bouton or" type="submit">Demander</button><span class="info"></span></div></form>
+  <form class="decision" data-type="droits" data-qui="${esc(n)}"><b>Droits</b>
+    ${Object.entries(D.droits_noms || {}).map(([d, l]) => `<label class="case"><input type="checkbox" name="${esc(d)}"${s.droits.includes(d) ? " checked" : ""}> ${esc(l)}</label>`).join("")}
+    <div class="rang"><button class="bouton or" type="submit">Enregistrer les droits</button><span class="info"></span></div></form></details>`;
+};
+const zoneNotes = (cle, titre) => `<div class="notes" data-notes="${esc(cle)}"></div>
+  <div class="commenter"><button type="button" class="bouton" data-ouvre="${esc(cle)}">Commenter</button></div>
+  <form class="ecrire" data-cle="${esc(cle)}" data-titre="${esc(titre)}" hidden><textarea aria-label="Ton commentaire"></textarea>
+  <div class="rang"><button class="bouton or" type="submit">Envoyer</button><span class="info"></span></div></form>`;
+
+document.getElementById("meta").innerHTML =
+  `Version à tester : <b>${esc(D.version_jeu || D.version)}</b>${D.version_jeu ? " · nouveautés du " + esc(D.version.replace(/^version du /, "")) : ""} · Rotation n° <b>${esc(D.rotation.num)}</b>, ${esc(D.rotation.jusqua)}.`;
+
+const nbOuverts = D.journal.filter(r => ouvert(r.etat)).length;
+const nbCorr = D.journal.filter(r => corrige(r.etat)).length;
+document.getElementById("chiffres").innerHTML = [
+  [nbOuverts, "à faire"], [D.journal.filter(r => averifier(r.etat)).length, "à vérifier"], [nbCorr, "corrigés"], [D.journal.length, "signalés"]
+].map(([n, l]) => `<div><span class="chiffre">${n}</span><small>${l}</small></div>`).join("");
+
+document.getElementById("cartes").innerHTML = noms.map((n, i) => { // Construit chaque carte de testeur avec son index pour l'id du corps.
+  const pour = D.a_tester.filter(t => t.qui.includes(n));
+  const ouv = D.journal.filter(r => r.par === n && !/^(✅|⏸️|❌|🚫|🔁)/.test(r.etat)).length;   // Pas encore fermés (à faire, à décider, à vérifier).
+  const siens = D.journal.filter(r => r.par === n); // Tous les tickets signalés par ce testeur.
+  const verif = siens.filter(r => averifier(r.etat)); // Tickets corrigés à vérifier par ce testeur.
+  const attente = siens.filter(r => !averifier(r.etat) && !/^(✅|⏸️|❌|🚫|🔁)/.test(r.etat)); // Tickets encore en cours côté équipe.
+  const bienvenu = siens.filter(r => avisBienvenu(r.etat));          // Déjà fermés par l'équipe : son essai reste bienvenu.
+  const fermeTout = aDroit(n, "fermer");                            // Droit « fermer » : tous les 🔍 des autres, pas seulement ceux des absents.
+  const autresVerif = fermeTout ? D.journal.filter(r => r.par !== n && averifier(r.etat)) : confirme(n) ? D.journal.filter(r => r.par !== n && averifier(r.etat) && absent(r.par)) : [];   // Tickets qu'il peut vérifier.
+  const ligne = r => `<li><b>${esc(r.num)}</b> ${esc(r.quoi)}</li>`; // Met en forme une ligne de ticket dans le suivi.
+  const envoi = (D.envois || {})[n]; // Date du dernier rapport envoyé par ce testeur.
+  const corpsId = "carte-corps-" + i; // Identifiant unique du panneau dépliable de cette carte.
+  const act = (D.activite || {})[n];                                // Son activité : jours sans rapport, zones reprises.
+  const resumePause = act && act.nouveau ? ` · <span class="pause-resume">1er rapport attendu</span>` : act && act.pause ? ` · <span class="pause-resume">⏸️ en pause</span>` : act && act.retirees.length ? ` · <span class="pause-resume">−${act.retirees.length} zone${act.retirees.length > 1 ? "s" : ""}</span>` : "";   // Montré dans l'en-tête.
+  const resumeVerif = verif.length ? ` · <span class="averif-resume">🔍 ${verif.length} à vérifier</span>` : ""; // Ajoute « 🔍 N à vérifier » au résumé s'il y en a.
+  const etatT = act && act.nouveau ? "nouveau" : act && act.pause ? "pause" : "actif";   // Son état (pour les filtres).
+  const v = versionDe(n);
+  const fantome = !estSup(n) && act && act.jours >= FANTOME_JOURS;   // Un mois sans rapport : caché de l'accueil (filtre « Fantômes »).
+  return `<article class="carte" style="--c:${coul(n)}" data-nom="${esc(n)}" data-etat="${etatT}" data-ouv="${ouv}" data-verif="${verif.length}"
+    data-envoi="${envoi || ""}" data-zones="${D.zones[n].length}" data-retard="${v ? v.retard : -1}" data-sup="${estSup(n) ? 1 : 0}" data-fantome="${fantome ? 1 : 0}">
+    <button type="button" class="carte-tete" aria-expanded="false" aria-controls="${corpsId}"> <!-- En-tête cliquable qui replie ou déplie la carte. -->
+      <span class="pion" aria-hidden="true">${esc(n[0])}</span> <!-- Pion coloré avec l'initiale du prénom. -->
+      <span class="carte-info"> <!-- Colonne prénom et ligne de résumé. -->
+        <span class="carte-nom">${esc(n)}</span> <!-- Prénom du testeur, bien visible. -->
+        ${estSup(n) ? "" : `<span class="carte-statut">${badgeStatut(n)}${stDe(n).droits.map(d => `<span class="statut-b" style="--s:#c99cff">🔑 ${esc((D.droits_noms || {})[d] || d)}</span>`).join("")}${D.site ? `<span class="attente-tete" data-attente-tete="${esc(n)}" hidden>⏳ en attente</span><span class="tag-rep" data-rep="carte-${esc(n)}" hidden>💬 nouvelle réponse</span>` : ""}</span>`} <!-- Statut, droits, et décision en attente (site d'Issouf). -->
+        <span class="carte-resume">${versionDe(n) ? "Joue " + esc(versionDe(n).texte) + (versionDe(n).retard ? ` (⚠️ ${versionDe(n).retard} versions de retard)` : " ✅") + " · " : ""}${D.zones[n].length} zone${D.zones[n].length > 1 ? "s" : ""} · ${ouv} point${ouv > 1 ? "s" : ""} en cours${resumeVerif}${resumePause}</span> <!-- Ligne de résumé avec zones, points en cours et éventuels points à vérifier. -->
+      </span> <!-- Fin de carte-info. -->
+      <span class="carte-fleche" aria-hidden="true">▸</span> <!-- Flèche décorative d'ouverture ou de fermeture. -->
+    </button> <!-- Fin du bouton d'en-tête. -->
+    <div class="carte-corps" id="${corpsId}" hidden> <!-- Corps de la carte, masqué (replié) par défaut. -->
+      <div class="suivi">${confirme(n) ? `<p class="averif">⭐ <b>Testeur confirmé</b> : tu peux aussi vérifier les corrections des testeurs absents.</p>` : ""}${verif.length ? `<p class="averif">🔍 <b>À toi de vérifier</b></p><ul>${verif.map(ligne).join("")}</ul>` : ""}${bienvenu.length ? `<p>✅ <b>Déjà validé par l'équipe</b> : essaie si tu veux, ton avis compte</p><ul>${bienvenu.map(ligne).join("")}</ul>` : ""}${fermeTout ? `<p class="averif">🔑 <b>Droit</b> : tu peux vérifier et fermer les bugs 🔍 des autres.</p>` : ""}${autresVerif.length ? `<p class="averif">🔍 <b>Tu peux vérifier</b> (${fermeTout ? "bugs des autres" : "testeur absent"})</p><ul>${autresVerif.map(r => `<li><b>${esc(r.num)}</b> ${esc(r.quoi)} <i>(${esc(r.par)})</i></li>`).join("")}</ul>` : ""}${attente.length ? `<p>⏳ <b>En cours chez l'équipe</b></p><ul>${attente.map(ligne).join("")}</ul>` : ""}<p class="envoi">${envoi ? "Dernier envoi : le " + esc(envoi) : "Aucun rapport envoyé pour l'instant"}</p></div>
+      ${act && act.libre && !act.pause ? `<div class="reprise"><b>Toutes les zones sont libres</b> : teste ce que tu veux (liste en bas).</div>`
+        : act && act.nouveau ? `<div class="reprise"><b>Bienvenue !</b> Tes zones arrivent après ton <b>premier rapport</b> : joue, écris ce que tu remarques (même peu), puis lance Envoyer_rapport. Ça vérifie aussi que tout marche chez toi. En attendant, teste les zones libres (en bas).</div>`
+        : act && act.retirees.length ? `<div class="reprise"><b>${act.pause ? "⏸️ En pause" : "Zones reprises"}</b>${act.jours >= 7 ? " : pas de rapport depuis " + act.jours + " jours" : ""}. ${act.retirees.map(r => esc(r.quoi) + " → " + esc(r.vers)).join(" ; ")}.${act.jours >= 7 ? " <i>Envoie un rapport : tes zones reviennent à la prochaine version.</i>" : " <i>(3 zones au plus par testeur.)</i>"}</div>` : ""}
+      <div class="maint"><b>À tester maintenant</b>${pour.length ? pour.map(t => `<p>${esc(t.quoi)}</p>`).join("") : "<p>Rien de neuf : continue dans tes zones.</p>"}</div>
+      <ul class="zones">${D.zones[n].map(z => `<li><span>${esc(z.quoi)}</span>${z.aller ? `<kbd>${esc(z.aller)}</kbd>` : ""}${z.raison ? `<small class="recue">↪ ${esc(z.raison)}</small>` : ""}${z.guide ? `<details class="guide"><summary>Comment tester</summary>${z.guide}</details>` : ""}</li>`).join("") || (act && (act.nouveau || act.libre) ? "" : '<li><span>Aucune zone cette semaine.</span></li>')}</ul>
+      ${D.site ? `<div class="site" hidden>${n === "Issouf" ? "" : `<div class="attente" data-attente="carte-${esc(n)}" style="margin:6px 14px" hidden></div>` + gerer(n, act) + gererStatut(n)}${zoneNotes("zones-" + n, "Zones de " + n)}</div>` : ""} <!-- Boutons de gestion : seulement sur le site d'Issouf, jamais dans TABLEAU_EQUIPE.html. -->
+    </div> <!-- Fin du corps dépliable de la carte. -->
+  </article>`;
+}).join("");
+document.getElementById("libres").innerHTML = (D.libres || []).length ? `<details class="reprise libres"><summary><b>Zones libres (${D.libres.length})</b> : chacun peut les tester, et ce qu'on y trouve compte au classement. <u>Voir la liste</u></summary>
+  <ul class="zones">${D.libres.map(z => `<li><span>${esc(z.quoi)}</span>${z.aller ? `<kbd>${esc(z.aller)}</kbd>` : ""}${z.guide ? `<details class="guide"><summary>Comment tester</summary>${z.guide}</details>` : ""}</li>`).join("")}</ul></details>` : "";
+const reglerCarte = (btn, ouvrir) => { // Ouvre ou replie une carte en mettant à jour aria-expanded et hidden.
+  btn.setAttribute("aria-expanded", String(ouvrir)); // Met à jour l'état accessible du bouton d'en-tête.
+  const corps = document.getElementById(btn.getAttribute("aria-controls")); // Retrouve le panneau de contenu associé au bouton.
+  if (corps) corps.hidden = !ouvrir; // Affiche le corps si ouvrir vaut true, sinon le masque.
+}; // Fin de reglerCarte.
+document.getElementById("cartes").addEventListener("click", e => { // Écoute les clics sur les en-têtes dans la grille des cartes.
+  const btn = e.target.closest(".carte-tete"); // Cherche le bouton d'en-tête cliqué (même si on clique sur le pion ou le texte).
+  if (!btn) return; // Ignore les clics ailleurs dans la carte.
+  reglerCarte(btn, btn.getAttribute("aria-expanded") !== "true"); // Inverse l'état ouvert/replié de la carte cliquée.
+}); // Fin de l'écouteur de clic sur les cartes.
+document.getElementById("tout-ouvrir").addEventListener("click", () => { // Ouvre toutes les cartes au clic sur « Tout ouvrir ».
+  document.querySelectorAll("#cartes .carte-tete").forEach(btn => reglerCarte(btn, true)); // Déplie chaque carte une par une.
+}); // Fin de l'écouteur « Tout ouvrir ».
+document.getElementById("tout-fermer").addEventListener("click", () => { // Replie toutes les cartes au clic sur « Tout fermer ».
+  document.querySelectorAll("#cartes .carte-tete").forEach(btn => reglerCarte(btn, false)); // Replie chaque carte une par une.
+}); // Fin de l'écouteur « Tout fermer ».
+
+document.getElementById("roue").innerHTML =
+  ROUE.map(n => `<span style="--c:${coul(n)}">${n}</span>`).join(" → ") + ` → <span style="--c:${coul(ROUE[0])}">${ROUE[0]}</span>`;
+
+const jour = d => { const m = /(\d+)\/(\d+)/.exec(d); return m ? +m[2] * 100 + +m[1] : 9999; };   // « 09/12 » → 1209, pour trier.
+// Le point a-t-il été trouvé dans UNE DE SES zones (ses 3 zones prévues) ? « Tout le jeu » et les zones libres : non.
+const dansSesZones = r => !!r.zone && r.zone !== "Tout le jeu" && ((D.zones_prevues || D.zones)[r.par] || []).slice(0, 3).some(z => sansAccent(z.quoi).includes(sansAccent(r.zone)));
+// Les ÉTATS, rangés en groupes (ordre = « à traiter d'abord ») : [id, nom, test sur le texte de l'état].
+const GROUPES = [["decider", "À décider", /^✋/], ["encours", "En cours", /^🔨/], ["afaire", "À faire", /^(🆕|⬜)/],
+  ["verifier", "À vérifier", /^🔍/], ["cote", "Mis de côté", /^(⏸️|❌|🚫|🔁)/], ["ferme", "Fermés", /^✅/]];
+const groupe = r => (GROUPES.find(g => g[2].test(r.etat)) || ["autre"])[0];
+const nomGroupe = r => groupe(r) === "verifier" ? "À vérifier par " + r.par : groupe(r) === "ferme" ? "Fermé" : (GROUPES.find(g => g[0] === groupe(r)) || ["", sansEmoji(r.etat)])[1];
+const sansEmoji = s => String(s || "").replace(/^[^\p{L}\p{N}«(]+/u, "").trim();   // « ✋ en attente » → « en attente ».
+const GRAVITES = [["bloquant", "Bloquant", "🔴"], ["genant", "Gênant", "🟠"], ["detail", "Détail", "🟢"]];
+const gravite = r => (GRAVITES.find(g => r.gravite.includes(g[2])) || ["", ""])[0];
+const RANG_GRAVITE = {bloquant: 3, genant: 2, detail: 1};
+// La priorité choisie par Issouf (10/12) : « haute » (⏫ à faire en premier), « normale », « basse » (⏬ après).
+const RANG_PRIO = {haute: 1, basse: -1};                                  // Pour trier : en premier d'abord, après en dernier.
+const prioTag = r => r.priorite === "haute" ? '<span class="tag prio-haute">⏫ En premier</span>' : r.priorite === "basse" ? '<span class="tag prio-basse">⏬ Après</span>' : "";
+const numero = r => +String(r.num).replace(/\D/g, "");
+const estIdee = r => r.num.includes("💡");
+const sansAccent = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// Ce qui est choisi (gardé entre deux visites).
+const memo = (cle, defaut) => { try { return localStorage.getItem("equipe-" + cle) || defaut; } catch (e) { return defaut; } };
+const garder = (cle, v) => { try { localStorage.setItem("equipe-" + cle, v); } catch (e) {} };
+// --- Testeurs et zones : filtres et tri des cartes (demande du 09/12 : « les personnes sont placées au hasard ») ---
+const FILTRES_T = [["tous", "Tous"], ["actif", "Actifs"], ["verif", "🔍 À vérifier"], ["nouveau", "1er rapport attendu"], ["pause", "⏸️ En pause"], ["retard", "⚠️ En retard de version"], ["fantome", "👻 Fantômes"]];
+let fT = memo("f-testeurs", "tous"), triTe = memo("tri-testeurs", "suivre");
+const dateT = c => c.dataset.envoi ? jour(c.dataset.envoi) : 0;   // « 09/12 » → 1209 (0 = jamais envoyé).
+const TRIS_T = {
+  suivre: (a, b) => b.dataset.verif - a.dataset.verif || b.dataset.ouv - a.dataset.ouv || dateT(b) - dateT(a),
+  envoi: (a, b) => dateT(b) - dateT(a) || a.dataset.nom.localeCompare(b.dataset.nom),
+  nom: (a, b) => a.dataset.nom.localeCompare(b.dataset.nom, "fr"),
+  zones: (a, b) => b.dataset.zones - a.dataset.zones || a.dataset.nom.localeCompare(b.dataset.nom),
+  retard: (a, b) => b.dataset.retard - a.dataset.retard || a.dataset.nom.localeCompare(b.dataset.nom),
+};
+const montreT = c => fT === "fantome" ? +c.dataset.fantome > 0 : +c.dataset.fantome ? false : fT === "tous" || (fT === "verif" ? +c.dataset.verif > 0 : fT === "retard" ? +c.dataset.retard > 0 : c.dataset.etat === fT && !+c.dataset.sup);
+function rangerTesteurs() {
+  const boite = document.getElementById("cartes");
+  const cartes = [...boite.querySelectorAll(":scope > .carte")].sort(TRIS_T[triTe] || TRIS_T.suivre);
+  cartes.forEach(c => { c.hidden = !montreT(c); boite.appendChild(c); });   // Remis dans l'ordre ; les autres cachés.
+  const combien = f => f === "tous" ? cartes.filter(c => !+c.dataset.fantome).length : cartes.filter(c => { const g = fT; fT = f; const o = montreT(c); fT = g; return o; }).length;
+  document.getElementById("f-testeurs").innerHTML = FILTRES_T.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === fT}">${l} (${combien(v)})</button>`).join("");
+  document.getElementById("tri-testeurs").value = triTe;
+}
+document.getElementById("f-testeurs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-v]"); if (!b) return;
+  fT = b.dataset.v; garder("f-testeurs", fT); rangerTesteurs();
+});
+document.getElementById("tri-testeurs").addEventListener("change", e => { triTe = e.target.value; garder("tri-testeurs", triTe); rangerTesteurs(); });
+rangerTesteurs();
+let fEtat = memo("etat", "tous"), fPar = memo("par", ""), fZone = memo("zone", ""), fGrav = memo("grav", ""), triT = memo("tri", "priorite"), cherche = "", ouvertNum = "";
+const trouve = r => !cherche || sansAccent([r.num, r.date, r.version, r.zone, r.par, r.gravite, r.quoi, r.pris_par, r.etat, r.detail.replace(/<[^>]+>/g, " ")].join(" ")).includes(cherche);
+const garde = r => !(cacherSup && estSup(r.par)) && (fEtat === "tous" || groupe(r) === fEtat) && (!fPar || r.par === fPar) && (!fZone || r.zone === fZone) && (!fGrav || gravite(r) === fGrav) && trouve(r);
+const TRIS = {
+  priorite: (a, b) => GROUPES.findIndex(g => g[0] === groupe(a)) - GROUPES.findIndex(g => g[0] === groupe(b)) || (RANG_PRIO[b.priorite] || 0) - (RANG_PRIO[a.priorite] || 0) || (RANG_GRAVITE[gravite(b)] || 0) - (RANG_GRAVITE[gravite(a)] || 0) || numero(b) - numero(a),
+  recent: (a, b) => jour(b.date) - jour(a.date) || numero(b) - numero(a),
+  ancien: (a, b) => jour(a.date) - jour(b.date) || numero(a) - numero(b),
+  prio: (a, b) => (RANG_PRIO[b.priorite] || 0) - (RANG_PRIO[a.priorite] || 0) || (RANG_GRAVITE[gravite(b)] || 0) - (RANG_GRAVITE[gravite(a)] || 0) || numero(b) - numero(a),   // ⏫ d'abord, ⏬ à la fin.
+  grave: (a, b) => (RANG_GRAVITE[gravite(b)] || 0) - (RANG_GRAVITE[gravite(a)] || 0) || numero(b) - numero(a),
+  num: (a, b) => numero(b) - numero(a),
+  par: (a, b) => a.par.localeCompare(b.par, "fr") || numero(b) - numero(a),
+  zone: (a, b) => (a.zone || "~").localeCompare(b.zone || "~", "fr") || numero(b) - numero(a),
+};
+// Les listes des filtres (une fois).
+const options = (liste, tous) => `<option value="">${tous}</option>` + liste.map(v => `<option>${esc(v)}</option>`).join("");
+document.getElementById("f-par").innerHTML = options([...new Set(D.journal.map(r => r.par))].sort(), "Tous");
+document.getElementById("f-zone").innerHTML = options([...new Set(D.journal.map(r => r.zone).filter(Boolean))].sort(), "Toutes");
+[["tri-tickets", () => triT, v => { triT = v; garder("tri", v); }], ["f-par", () => fPar, v => { fPar = v; garder("par", v); }], ["f-zone", () => fZone, v => { fZone = v; garder("zone", v); }]].forEach(([id, lire, ecrire]) => {
+  const s = document.getElementById(id); s.value = lire(); if (s.value !== lire()) ecrire(s.value);   // (une valeur gardée qui n'existe plus)
+  s.addEventListener("change", () => { ecrire(s.value); dessine(); });
+});
+
+// Décider d'un ticket (site d'Issouf, 10/12) : le parcours complet des états (codes lus par outils/appliquer_equipe.py).
+const ETATS_T = [["nouveau", "🆕 Nouveau"], ["decider", "✋ En attente de décision"], ["afaire", "⬜ Validé, à faire"], ["encours", "🔨 En cours"],
+  ["verifier", "🔍 Corrigé, à vérifier par le testeur"], ["ferme-avis", "✅ Fermé par l'équipe, avis du testeur bienvenu"], ["ferme", "✅ Fermé par l'équipe"],
+  ["cote", "⏸️ Mis de côté"], ["refuse", "❌ Refusé"], ["pasbug", "🚫 Pas un bug"], ["doublon", "🔁 Doublon de #N"]];
+const nomZone = z => z.replace(/^[^\p{L}\p{N}]+/u, "").split(" (")[0].trim();   // « 🎒 Grand menu (Tab) : … » → « Grand menu ».
+const ZONES_T = [...new Set(["Tout le jeu", ...D.journal.map(r => r.zone).filter(Boolean), ...toutesZones.map(nomZone)])];   // Les zones qu'on peut choisir.
+// Les boutons rapides d'un ticket (14/12, ancienne page « Bugs et idées ») : [texte, code de l'état], selon où il en est.
+const rapides = r => {
+  if (averifier(r.etat)) return r.par === "Issouf" ? [["✅ Fermer", "ferme"], ["❌ Pas réglé", "afaire"]]   // Son propre ticket : 2 boutons suffisent.
+    : [["✅ Fermer, avis du testeur bienvenu", "ferme-avis"], ["✅ Fermer, sans attendre le testeur", "ferme"], ["❌ Pas réglé", "afaire"]];
+  if (/^✋/.test(r.etat)) return [...(r.lettres && r.lettres.length ? r.lettres.map(l => [l, "afaire"]) : [["✅ Oui", "afaire"], ["❌ Non", "refuse"]]), ["✏️ Oui, mais…", "afaire"], ["⏸️ Plus tard", "cote"]];
+  return groupe(r) === "ferme" ? [["↩️ Rouvrir", "afaire"]] : [["✅ Fermer", "ferme"], ["⏸️ Plus tard", "cote"]];
+};
+const formTicket = r => `<form class="decision ticket-decision" data-type="ticket" data-num="${esc(r.num)}"><b>Ta décision</b>
+  ${r.propose ? `<div class="propose">${r.propose.split("\n").filter(l => l.trim()).map(l => `<p>${esc(l)}</p>`).join("")}</div>` : ""}
+  <div class="rapides" role="group" aria-label="Ta décision">${rapides(r).map(([l, v]) => `<button type="button" class="bouton" data-rapide="${v}" data-choix="${esc(l)}" aria-pressed="false">${esc(l)}</button>`).join("")}</div>
+  <textarea name="commentaire" aria-label="Commentaire" placeholder="Ta remarque (facultatif)"></textarea>
+  <details class="autres-reglages"><summary>Gravité, ordre, zone, autre état</summary><div class="rang"><label>État <select name="etat"><option value="">(ne pas changer)</option>${ETATS_T.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></label>
+  <label>Doublon de # <input name="doublon" inputmode="numeric" placeholder="seulement pour 🔁"></label>
+  <label>Gravité (à quel point ça gêne) <select name="gravite"><option value="">(ne pas changer)</option>${GRAVITES.map(g => `<option value="${g[2]}">${g[2]} ${g[1]}</option>`).join("")}</select></label>
+  <label>Ordre (quand Claude le traite) <select name="priorite"><option value="">(ne pas changer)</option><option value="haute">⏫ Avant les autres</option><option value="normale">À son tour</option><option value="basse">⏬ Après les autres</option></select></label>
+  <label>Zone <select name="zone"><option value="">(ne pas changer)</option>${ZONES_T.map(z => `<option>${esc(z)}</option>`).join("")}</select></label></div></details>
+  <div class="rang"><button class="bouton or" type="submit">Envoyer</button><span class="info"></span></div></form>`;   // Le formulaire, sous le détail du ticket.
+// Un bouton rapide : choisi (doré), il règle aussi la liste « État » ; un 2e appui l'enlève. Rien ne part avant « Envoyer ».
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-rapide]"); if (!b) return;
+  const f = b.closest("form"), choisi = b.getAttribute("aria-pressed") !== "true";
+  f.querySelectorAll("[data-rapide]").forEach(x => x.setAttribute("aria-pressed", String(x === b && choisi)));
+  f.elements.etat.value = choisi ? b.dataset.rapide : "";
+});
+// L'état changé dans la liste : le bouton rapide ne compte plus.
+document.addEventListener("change", e => { if (e.target.matches(".ticket-decision select[name=etat]")) e.target.form.querySelectorAll("[data-rapide]").forEach(x => x.setAttribute("aria-pressed", "false")); });
+// --- Les réponses de Claude (10/12, site d'Issouf) : Claude écrit « reponse » et « reponse_date » sur la note qu'il a traitée. ---
+let NOTES = [];                                                   // Toutes les notes de la base (lues ou non).
+const VU_REP = "equipe-reponses-vues";                            // Les réponses déjà ouvertes (gardées dans ce navigateur).
+const vus = () => { try { return JSON.parse(localStorage.getItem(VU_REP) || "[]"); } catch (e) { return []; } };   // (Navigateur sans stockage : rien de vu.)
+const cleVu = n => (n.cle || "") + "-" + (n.quand || "") + "|" + (n.reponse_date || "");   // Une réponse = sa note + sa date (une nouvelle réponse = nouvelle pastille).
+const nouvelle = n => !!(n.lu && n.reponse) && !vus().includes(cleVu(n));   // Réponse pas encore ouverte ?
+const marquerVu = k => { try { const l = vus(); if (!l.includes(k)) { l.push(k); localStorage.setItem(VU_REP, JSON.stringify(l.slice(-400))); } } catch (e) {} };
+const relance = n => { const s = n.suite || []; return s.length > 0 && s[s.length - 1].qui !== "claude"; };   // Issouf a répondu en dernier : la note attend Claude.
+// Le suivi d'une note : la réponse (repliée, ouvrir = vue), « Lu, rangé » sans réponse, ou « ⏳ en attente ».
+const supprBouton = chemin => `<button type="button" class="suppr-doc" data-suppr-doc="${esc(chemin)}">🗑️ Supprimer</button>`;   // Bloc commun (repondre.py) : seulement pour un envoi pas encore lu.
+const suiviHtml = n => !n.lu ? '<small class="att-rep">⏳ en attente</small>' + (n.id ? supprBouton("notes/" + n.id) : "")
+  : n.reponse ? `<details class="rep" data-vu="${esc(cleVu(n))}" data-doc="notes/${esc(n.id || (n.cle + "-" + n.quand))}" data-suite="${esc(JSON.stringify(n.suite || []))}" data-choix="${esc(JSON.stringify(n.choix_proposes || []))}" data-importance="${esc(n.importance || ((n.choix_proposes && n.choix_proposes.length) ? 1 : 3))}"><summary>💬 Réponse de Claude${n.reponse_date ? " · " + esc(n.reponse_date) : ""}${nouvelle(n) ? ' <span class="pastille-rep">nouvelle réponse</span>' : ""}</summary><p>${esc(n.reponse)}</p></details>`   // Niveau d'importance (1 par défaut si choix, sinon 3).
+  : '<small class="lu-rep">✓ Lu, rangé</small>';
+// Où mettre la pastille d'une note : la carte du testeur, le ticket, le rapport… ; et dans quel onglet elle compte.
+const teteDe = n => { const c = n.cle || "";
+  if (/^(statut|droits|taches|zones)-/.test(c)) return "carte-" + c.replace(/^[a-z]+-/, "");
+  if (c === "journal" && n.point) return "ticket-" + numero({num: n.point});
+  return c.replace(/^(ticket-\d+).*/, "$1"); };
+const ongletDe = t => /^(ticket-|journal)/.test(t) ? "journal" : /^rapport-/.test(t) ? "rapports" : /^mon-rapport/.test(t) ? "mesrapports" : "testeurs";
+function majPastilles() {
+  if (!D.site) return;                                            // Page des testeurs : jamais de réponse ni de pastille.
+  const parTete = {}, parOnglet = {};                             // Les réponses pas encore ouvertes, par élément et par onglet.
+  NOTES.filter(nouvelle).forEach(n => { const t = teteDe(n); parTete[t] = (parTete[t] || 0) + 1; parOnglet[ongletDe(t)] = (parOnglet[ongletDe(t)] || 0) + 1; });
+  document.querySelectorAll("[data-rep]").forEach(el => { el.hidden = !parTete[el.dataset.rep]; });
+  document.querySelectorAll(".onglets a[href^='#']").forEach(a => {   // Le nombre dans l'onglet.
+    let p = a.querySelector(".pastille-onglet");
+    if (!p) { p = document.createElement("span"); p.className = "pastille-onglet"; a.append(p); }
+    const k = parOnglet[a.getAttribute("href").slice(1)] || 0;
+    p.textContent = k; p.hidden = !k; p.title = k + " nouvelle" + (k > 1 ? "s" : "") + " réponse" + (k > 1 ? "s" : "") + " de Claude";
+  });
+  const deja = vus();
+  document.querySelectorAll("details.rep").forEach(d => { if (deja.includes(d.dataset.vu)) d.querySelectorAll(".pastille-rep").forEach(x => x.remove()); });
+}
+// Ouvrir une réponse = elle est vue : sa pastille et le nombre de l'onglet baissent.
+document.addEventListener("toggle", e => { const d = e.target; if (d.matches && d.matches("details.rep") && d.open) { marquerVu(d.dataset.vu); majPastilles(); } }, true);
+// Où montrer une note en attente : les notes statut-, droits- et taches- vont sur la carte du testeur ; les autres gardent leur clé.
+const cibleDe = n => /^(statut|droits|taches)-/.test(n.cle || "") ? "carte-" + n.cle.replace(/^[a-z]+-/, "")
+  : n.cle === "journal" && n.point ? "ticket-" + numero({num: n.point}) : n.cle;   // Un commentaire du journal sur un point : montré aussi dans ce ticket.
+// Montre « ⏳ en attente » partout où une décision n'est pas encore appliquée (sans redessiner : un formulaire en cours reste rempli).
+function marquerAttente() {
+  const par = {}, tous = {};                                      // {cible: [notes non lues]} et {cible: [toutes ses notes]}.
+  ATTENTE.forEach(n => { const c = cibleDe(n); (par[c] = par[c] || []).push(n); });
+  NOTES.forEach(n => { const c = cibleDe(n); (tous[c] = tous[c] || []).push(n); });
+  document.querySelectorAll("[data-attente]").forEach(el => {     // Les encadrés : chaque demande (les 8 dernières) et son suivi.
+    const l = (tous[el.dataset.attente] || []).slice().sort((a, b) => relance(b) - relance(a) || (b.quand || 0) - (a.quand || 0)).slice(0, 8);
+    const html = l.length ? '<b>Tes demandes</b><div class="dems">' + l.map(n => `<div class="dem"><small>${esc(n.date || "")}</small> ${esc(n.texte || "")} ${suiviHtml(n)}</div>`).join("") + "</div>" : "";   // Liste des demandes dans un conteneur dédié.
+    if (el.dataset.sig === html) return;                          // Rien de neuf : on ne redessine pas (une réponse ouverte reste ouverte).
+    el.dataset.sig = html; el.hidden = !l.length; el.innerHTML = html;
+    if (typeof window.trierParImportance === "function") window.trierParImportance(el.querySelector(".dems"));   // Trie les demandes par importance.
+  });
+  document.querySelectorAll("[data-attente-tete]").forEach(el => { el.hidden = !par["carte-" + el.dataset.attenteTete]; });   // En-tête des cartes.
+  document.querySelectorAll("[data-attente-ticket]").forEach(el => { el.hidden = !par["ticket-" + numero({num: el.dataset.attenteTicket})]; });   // Tickets.
+  majPastilles();                                                 // Les pastilles « nouvelle réponse ».
+}
+function dessine() {
+  // Les boutons d'état, avec leur nombre (selon les autres filtres).
+  const base = D.journal.filter(r => !(cacherSup && estSup(r.par)) && (!fPar || r.par === fPar) && (!fZone || r.zone === fZone) && (!fGrav || gravite(r) === fGrav) && trouve(r));
+  document.getElementById("filtres").innerHTML = [["tous", "Tous"], ...GROUPES].map(([id, nom]) => {
+    const n = id === "tous" ? base.length : base.filter(r => groupe(r) === id).length;
+    return (n || id === "tous" || id === fEtat) ? `<button type="button" data-f="${id}" class="g-${id}" aria-pressed="${id === fEtat}">${nom} <span>${n}</span></button>` : "";
+  }).join("");
+  document.getElementById("f-grav").innerHTML = GRAVITES.map(([id, nom]) => `<button type="button" data-g="${id}" class="grav-${id}" aria-pressed="${id === fGrav}"><i></i>${nom}</button>`).join("");
+  const lignes = D.journal.filter(garde).sort(TRIS[triT] || TRIS.priorite);
+  document.getElementById("compte").textContent = lignes.length + " ticket" + (lignes.length > 1 ? "s" : "") + (lignes.length < D.journal.length ? " sur " + D.journal.length : "") + (cacherSup ? " (superviseurs cachés)" : "");
+  document.getElementById("tickets").innerHTML = lignes.map(r => {
+    const g = gravite(r), ouvre = r.num === ouvertNum;
+    return `<article class="ticket grav-${g || "aucune"}${ouvre ? " ouvre" : ""}">
+      <button type="button" class="tete-ticket" data-num="${esc(r.num)}" aria-expanded="${ouvre}">
+        <span class="num">#${numero(r)}</span>
+        <span class="corps-ticket"><span class="titre-ticket">${esc(r.quoi)}</span>
+          <span class="meta-ticket">${estIdee(r) ? '<span class="tag idee">Idée</span>' : ""}<span class="qui" style="--c:${coul(r.par)}"><i></i>${esc(r.par)}</span>${r.zone ? `<span>${esc(r.zone)}</span>` : ""}<span>le ${esc(r.date)}</span>${r.version ? `<span>${esc(r.version)}</span>` : ""}${dansSesZones(r) ? '<span class="tag zone">Dans sa zone</span>' : ""}${prioTag(r)}${D.site ? `<span class="tag attente" data-attente-ticket="${esc(r.num)}" hidden>⏳ en attente</span><span class="tag-rep" data-rep="ticket-${numero(r)}" hidden>💬 nouvelle réponse</span>` : ""}</span></span>
+        <span class="cote"><span class="grav grav-${g}"><i></i>${(GRAVITES.find(x => x[0] === g) || ["", ""])[1]}</span><span class="etat g-${groupe(r)}" title="${esc(sansEmoji(r.etat))}">${esc(nomGroupe(r))}</span></span>
+      </button>
+      ${ouvre ? `<div class="detail-ticket"><ol class="chrono"><li><b>Signalé</b> le ${esc(r.date)} par ${esc(r.par)}${r.version ? " (" + esc(r.version) + ")" : ""}${r.zone ? " · " + esc(r.zone) : ""}</li><li><b>Pris en compte</b> le ${esc(r.le)} par ${esc(r.pris_par)}</li><li><b>Aujourd'hui</b> : ${esc(sansEmoji(r.etat))}${averifier(r.etat) ? " → <b>" + esc(r.par) + "</b>, essaie et dis si c'est réglé" + (absent(r.par) ? " (ou un testeur confirmé)" : "") : avisBienvenu(r.etat) ? " → <b>" + esc(r.par) + "</b>, tu peux encore essayer : ton avis compte" : ""}</li></ol>${r.detail || "<p>Le détail de ce ticket est dans le fichier de rapport de " + esc(r.par) + ".</p>"}${D.site ? `<div class="attente" data-attente="ticket-${numero(r)}" hidden></div>` + formTicket(r) : ""}</div>` : ""}
+    </article>`;
+  }).join("");
+  document.getElementById("vide").hidden = lignes.length > 0;
+  marquerAttente();                                               // Les étiquettes « en attente » des tickets redessinés.
+}
+document.getElementById("cherche").addEventListener("input", e => { cherche = sansAccent(e.target.value.trim()); dessine(); });
+document.getElementById("tickets").addEventListener("click", e => { const b = e.target.closest(".tete-ticket"); if (b) { ouvertNum = ouvertNum === b.dataset.num ? "" : b.dataset.num; dessine(); document.querySelector(`.tete-ticket[data-num="${CSS.escape(b.dataset.num)}"]`).focus(); } });
+document.getElementById("filtres").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; fEtat = b.dataset.f; garder("etat", fEtat); dessine(); });
+document.getElementById("f-grav").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; fGrav = fGrav === b.dataset.g ? "" : b.dataset.g; garder("grav", fGrav); dessine(); });
+dessine();
+// --- Seulement sur le site claude.ai : rapports, commentaires, onglets complets ---
+if (D.site) {
+  document.querySelectorAll(".site").forEach(e => { e.hidden = false; });
+  document.getElementById("lien-odyssey").href = D.odyssey;
+  // Un rapport par personne, REPLIÉ (comme les tickets) : une ligne (prénom, points, en cours), on touche pour ouvrir.
+  // Dedans, chaque partie (« Ce que tu dois tester », « Ton rapport », anciens rapports…) se replie aussi ; « Ton rapport » est ouvert.
+  const enParties = html => {
+    const boite = document.createElement("div"); boite.innerHTML = html;
+    const sortie = document.createElement("div"); let partie = null;
+    [...boite.childNodes].forEach(nd => {
+      if (nd.nodeName === "H2") {
+        partie = document.createElement("details"); partie.className = "partie-r";
+        partie.open = /ton rapport/i.test(nd.textContent);
+        const s = document.createElement("summary"); s.textContent = nd.textContent; partie.appendChild(s); sortie.appendChild(partie);
+      } else (partie || sortie).appendChild(nd);
+    });
+    return sortie.innerHTML;
+  };
+  document.getElementById("liste-rapports").innerHTML = Object.entries(D.rapports).map(([n, html]) => {
+    const siens = D.journal.filter(r => r.par === n), enCours = siens.filter(r => !corrige(r.etat)).length;
+    return `<details class="rapport" style="--c:${coul(n)}"><summary><span class="nom-r">${esc(n)}</span>
+      <span class="tag-rep" data-rep="rapport-${esc(n)}" hidden>💬 nouvelle réponse</span><span class="resume-r">${siens.length} point${siens.length > 1 ? "s" : ""} signalé${siens.length > 1 ? "s" : ""}${enCours ? " · " + enCours + " en cours" : ""}</span></summary>
+      <div class="corps-r">${enParties(html)}<p class="meta" style="margin-top:14px">💬 <b>Ta note sur le rapport de ${esc(n)}</b> : pour Claude seulement (${esc(n)} ne la voit pas). Claude la lit à sa séance suivante, te répond ici, et dit à ${esc(n)} ce qui le concerne dans son fichier.</p>${zoneNotes("rapport-" + n, "Rapport de " + n)}</div></details>`;
+  }).join("");
+  const toutR = document.getElementById("tout-rapports");
+  toutR.addEventListener("click", () => {
+    const ouvrir = toutR.textContent === "Tout ouvrir";
+    document.querySelectorAll("#liste-rapports details").forEach(d => { d.open = ouvrir; });
+    toutR.textContent = ouvrir ? "Tout fermer" : "Tout ouvrir";
+  });
+  document.getElementById("choix-point").innerHTML = D.journal.map(r => `<option value="${esc(r.num)}">${esc(r.num)} · ${esc(r.par)} · ${esc(r.quoi.slice(0, 60))}</option>`).join("");
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-ouvre]"); if (!b) return;
+    const f = document.querySelector(`form.ecrire[data-cle="${CSS.escape(b.dataset.ouvre)}"]`);
+    f.hidden = !f.hidden; if (!f.hidden) f.querySelector("textarea").focus();
+  });
+  let base = null;
+  const indispo = "Enregistrement indisponible ici : écris-le dans la feuille de route.";
+  const infos = t => document.querySelectorAll("form.ecrire .info, form.decision .info").forEach(i => { i.textContent = t; });   // Commentaires et décisions.
+  const minuteur = setTimeout(() => { if (!base) infos(indispo); }, 10000);
+  const montrer = docs => {
+    document.querySelectorAll("[data-notes]").forEach(z => { z.innerHTML = ""; });
+    docs.sort((a, b) => (a.quand || 0) - (b.quand || 0)).forEach(n => {
+      const zone = document.querySelector(`[data-notes="${CSS.escape(n.cle || "")}"]`); if (!zone) return;
+      const p = document.createElement("p"); p.className = "note";
+      const s = document.createElement("small"); s.textContent = (n.date || "") + (n.point ? " · " + n.point : "");
+      const suivi = document.createElement("span"); suivi.innerHTML = suiviHtml(n);   // La réponse de Claude, « Lu, rangé » ou « ⏳ en attente » (texte échappé).
+      p.append(s, document.createTextNode(n.texte || ""), suivi); zone.append(p);
+    });
+  };
+  // --- « Mes rapports » (10/12) : Issouf écrit des rapports détaillés, avec images et vidéos (stockées dans les fichiers du site).
+  // Plusieurs BROUILLONS à la fois (repliables, gardés dans ce navigateur) ; chacun s'envoie seul, ou tous d'un coup.
+  // Chaque envoi = une note « mon-rapport » ; Claude l'ajoute à rapports/issouf.md (outils/appliquer_equipe.py), puis le traite.
+  const BROUILLONS = "equipe-mes-rapports-brouillons";           // La liste des brouillons, dans ce navigateur.
+  const CHAMPS_MR = ["categorie", "precision", "sujet", "zone", "gravite", "fait", "vu", "attendu", "frequence"];   // Champs gardés du brouillon.
+  const CATEGORIES_MR = {                                         // Catégories et précisions du titre (17/12).
+    Jeu: ["Combat", "Menus", "Carte et décor", "Personnages et dialogues", "Objets", "Sons", "Autre"],   // Précisions pour le jeu.
+    Site: ["Odyssey", "Choix", "Équipe", "Autre"]                 // Précisions pour le site.
+  };                                                              // Fin des catégories.
+  let filtreCatMR = "";                                           // Filtre actif des envoyés ("", "Jeu", "Site").
+  let filtrePrecMR = "";                                          // Précision active dans le filtre des envoyés.
+  const NOMS_TYPE = {bug: "🐞 Bug", idee: "💡 Idée", ressenti: "💬 Ressenti"};
+  const GRAVITES_MR = [["🔴", "🔴 Bloquant"], ["🟠", "🟠 Gênant"], ["🟢", "🟢 Détail"], ["", "À décider"]];   // En boutons, pour tous les types (11/12).
+  let envoiAssets = null;                                         // Le stockage des fichiers du site (null : indisponible).
+  let brouillons = [];                                            // [{cle, type, sujet…, medias: [{id, url, nom, genre, nouveau}], modifie: {id, quand, date} | null}]
+  try { brouillons = JSON.parse(localStorage.getItem(BROUILLONS) || "[]"); } catch (e) {}
+  try { const ancien = JSON.parse(localStorage.getItem("equipe-mon-rapport-brouillon") || "null");   // L'ancien brouillon unique (version d'avant) : repris.
+    if (ancien && (ancien.titre || ancien.vu)) brouillons.push({cle: "b" + Date.now(), type: ancien.type || "bug", ...ancien, sujet: ancien.titre || "", medias: [], modifie: null});
+    localStorage.removeItem("equipe-mon-rapport-brouillon"); } catch (e) {}
+  const garder = () => { try { localStorage.setItem(BROUILLONS, JSON.stringify(brouillons)); } catch (e) {} };
+  // COPIES DE SÉCURITÉ (14/12) : chaque rapport envoyé reste aussi dans ce navigateur (les 100 derniers), même si l'envoi échoue.
+  const COPIES = "equipe-mes-rapports-copies";
+  const lireCopies = () => { try { return JSON.parse(localStorage.getItem(COPIES) || "[]"); } catch (e) { return []; } };
+  const garderCopie = b => {
+    const copie = {cle: b.cle, quand: Date.now(), type: b.type, ...Object.fromEntries(CHAMPS_MR.map(k => [k, b[k] || ""])), medias: (b.medias || []).map(m => ({...m, nouveau: false}))};
+    try { localStorage.setItem(COPIES, JSON.stringify([copie, ...lireCopies().filter(c => c.cle !== b.cle)].slice(0, 100))); } catch (e) {}
+    dessinerCopies();
+  };
+  const dessinerCopies = () => {
+    const l = lireCopies();
+    document.getElementById("copies-mr").innerHTML = l.length ? l.map(c => `<details class="envoye-mr"><summary><b>${NOMS_TYPE[c.type] || "📝"} : ${esc(c.sujet)}</b><small>${esc(new Date(c.quand).toLocaleString("fr-FR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}))}</small></summary>
+      <div class="corps">${esc([c.vu, c.attendu && "Ce que j'attendais : " + c.attendu, c.fait && "Ce que j'ai fait : " + c.fait].filter(Boolean).join("\n\n"))}</div>
+      <div style="padding:8px 12px"><button type="button" class="bouton" data-copie-mr="${esc(c.cle)}">Reprendre en nouveau brouillon</button></div></details>`).join("") : '<p class="vide">Aucune copie pour l\'instant.</p>';
+  };
+  const zoneB = document.getElementById("brouillons-mr"), infoMR = document.getElementById("info-mr");
+  // Après un envoi ou une suppression, la page rétrécit et on se retrouvait tout en bas : on saute TOUT DE SUITE au message
+  // (un défilement « doux » était annulé par le redessin de la liste), puis encore une fois après la mise à jour de la base.
+  const remonter = () => { const aller = () => window.scrollTo(0, Math.max(0, infoMR.getBoundingClientRect().top + window.scrollY - 90)); aller(); setTimeout(aller, 400); };
+  const nouveauB = (donnees = {}) => { const b = {cle: "b" + Date.now() + Math.random().toString(36).slice(2, 6), type: "", medias: [], modifie: null, ...donnees}; brouillons.unshift(b); garder(); return b; };   // Pas de type d'avance (11/12) : il faut le choisir.
+  const deB = el => brouillons.find(b => b.cle === el.closest("[data-b]").dataset.b);   // Le brouillon d'un élément de la page.
+  const resumeB = b => `${NOMS_TYPE[b.type] || "📝"} ${b.categorie ? esc(b.categorie) + (b.precision ? " · " + esc(b.precision) : "") + " : " : ""}<b>${esc(b.sujet || "(sans titre)")}</b>${b.zone ? " <small>· " + esc(b.zone) + "</small>" : ""}${(b.medias || []).length ? ` <small>· 📎 ${b.medias.length}</small>` : ""}${b.modifie ? ` <span class="tag">✏️ modification du ${esc(b.modifie.date)}</span>` : ""}`;
+  const boutonsTitreB = b => {                                    // Les 2 rangées de boutons au-dessus du titre.
+    const precs = CATEGORIES_MR[b.categorie] || [];               // Précisions selon la catégorie choisie.
+    return `<div class="rapides" role="group" aria-label="Catégorie">${Object.keys(CATEGORIES_MR).map(c => `<button type="button" class="bouton" data-cat-b="${c}" aria-pressed="${b.categorie === c}">${c}</button>`).join("")}</div>`   // 1re rangée : Jeu / Site.
+      + (precs.length ? `<div class="rapides" role="group" aria-label="Précision" style="margin-top:4px">${precs.map(p => `<button type="button" class="bouton" data-prec-b="${esc(p)}" aria-pressed="${b.precision === p}">${esc(p)}</button>`).join("")}</div>` : "");   // 2e rangée : précision.
+  };                                                              // Fin des boutons du titre.
+  const vignettes = b => (b.medias || []).map((m, i) => `<figure>${m.genre === "attente" ? '<p class="vign">⏳ envoi…</p>' : m.genre === "lien" ? '<p class="vign">🔗 lien seulement</p>'
+    : m.genre === "video" ? `<video src="${esc("/_blob/" + m.id)}" muted></video>` : `<img src="${esc("/_blob/" + m.id)}" alt="${esc(m.nom)}">`}<figcaption>${esc(m.nom)}</figcaption>${m.genre === "attente" ? "" : `<button type="button" class="ote" data-ote="${i}" aria-label="Retirer ${esc(m.nom)}">×</button>`}</figure>`).join("");
+  const formB = b => `<details class="envoye-mr brouillon" data-b="${esc(b.cle)}"${b.ouvert === false ? "" : " open"}><summary data-resume>${resumeB(b)}</summary>
+    <form class="form-mr" style="padding:0 12px 12px">
+    <div class="types-mr" role="radiogroup" aria-label="Type">${Object.entries(NOMS_TYPE).map(([v, l]) => `<label><input type="radio" name="type-${esc(b.cle)}" data-champ="type" value="${v}"${b.type === v ? " checked" : ""}> ${l}</label>`).join("")}</div>
+    <div data-boutons-titre>${boutonsTitreB(b)}</div><!-- Boutons Jeu/Site et précision. -->
+    <label>Titre (une phrase courte) <input data-champ="sujet" autocomplete="off" maxlength="120" placeholder="ex. : le loup traverse la barrière du pont" value="${esc(b.sujet)}"></label>
+    <label>Où <select data-champ="zone"><option value="">Tout le jeu / ailleurs</option>${toutesZones.map(z => `<option${b.zone === z ? " selected" : ""}>${esc(z)}</option>`).join("")}</select></label>
+    <div>Gravité <div class="types-mr" role="radiogroup" aria-label="Gravité">${GRAVITES_MR.map(([v, l]) => `<label><input type="radio" name="grav-${esc(b.cle)}" data-champ="gravite" value="${v}"${(b.gravite || "") === v ? " checked" : ""}> ${l}</label>`).join("")}</div></div>
+    <label><span data-titre-vu></span> <textarea data-champ="vu" style="min-height:110px">${esc(b.vu)}</textarea></label>
+    <label data-pour="bug">Ce que j'attendais <textarea data-champ="attendu">${esc(b.attendu)}</textarea></label>
+    <label data-pour="bug">Ça arrive <select data-champ="frequence">${["", "À chaque fois", "Parfois", "Une seule fois"].map(v => `<option value="${v}"${b.frequence === v ? " selected" : ""}>${v || "(je ne sais pas)"}</option>`).join("")}</select></label>
+    <label data-pour="bug">Ce que j'ai fait (les étapes, dans l'ordre ; facultatif) <textarea data-champ="fait" placeholder="1. Je vais au pont de Valcreux&#10;2. Je cours vers la gauche…">${esc(b.fait)}</textarea></label>
+    <div class="depot" tabindex="0" role="button" aria-label="Ajouter des images ou des vidéos">📎 Glisse ici tes images ou vidéos, clique pour les choisir, ou colle une capture (Ctrl+V)<input type="file" accept="image/*,video/*" multiple hidden></div>
+    <div class="medias-mr">${vignettes(b)}</div>
+    <div class="rang"><button class="bouton or" type="submit">${b.modifie ? "Enregistrer la modification" : "Envoyer ce rapport"}</button><button class="bouton" type="button" data-suppr-b>${b.modifie ? "Annuler la modification" : "Supprimer le brouillon"}</button><span class="info"></span></div>
+    </form></details>`;
+  const adapterType = carte => {                                  // Bug : étapes, attendu, gravité ; idée / ressenti : un seul grand cadre.
+    const b = deB(carte), bug = b.type === "bug";
+    carte.querySelectorAll("[data-pour=bug]").forEach(e => { e.hidden = !bug; });
+    carte.querySelector("[data-titre-vu]").textContent = bug ? "Ce que j'ai vu" : b.type === "idee" ? "Ton idée (le plus de détails possible)" : b.type === "ressenti" ? "Ce que tu ressens" : "Ton texte (choisis d'abord Bug, Idée ou Ressenti)";
+  };
+  const dessinerB = () => {                                       // Tous les brouillons (le plus récent en haut).
+    zoneB.innerHTML = brouillons.length ? brouillons.map(formB).join("") : '<p class="vide">Aucun brouillon : « ➕ Nouveau rapport » pour commencer.</p>';
+    zoneB.querySelectorAll("[data-b]").forEach(adapterType);
+    const n = brouillons.length; document.getElementById("tout-envoyer-mr").hidden = n < 2;
+    document.getElementById("tout-envoyer-mr").textContent = `📨 Tout envoyer (${n})`;
+  };
+  const majCarte = b => {                                         // Le résumé et les vignettes d'un brouillon, sans redessiner son texte (on garde le curseur).
+    const carte = zoneB.querySelector(`[data-b="${CSS.escape(b.cle)}"]`); if (!carte) return;
+    carte.querySelector("[data-resume]").innerHTML = resumeB(b); carte.querySelector(".medias-mr").innerHTML = vignettes(b);
+  };
+  zoneB.addEventListener("input", e => { const c = e.target.dataset.champ; if (!c) return; const b = deB(e.target); b[c] = e.target.value; garder(); if (c === "sujet" || c === "zone") majCarte(b); });
+  zoneB.addEventListener("change", e => { const c = e.target.dataset.champ; if (!c) return; const b = deB(e.target); b[c] = e.target.value; garder(); majCarte(b); if (c === "type") adapterType(e.target.closest("[data-b]")); });
+  zoneB.addEventListener("toggle", e => { if (e.target.matches && e.target.matches("[data-b]")) { deB(e.target).ouvert = e.target.open; garder(); } }, true);
+  zoneB.addEventListener("click", e => {                          // Clic sur catégorie ou précision dans un brouillon.
+    const bc = e.target.closest("[data-cat-b]"), bp = e.target.closest("[data-prec-b]");   // Bouton cliqué.
+    if (!bc && !bp) return;                                       // Rien à faire ailleurs.
+    const b = deB(e.target);                                      // Le brouillon concerné.
+    if (bc) { if (b.categorie !== bc.dataset.catB) b.precision = ""; b.categorie = bc.dataset.catB; }   // Change la catégorie et réinitialise la précision.
+    else b.precision = bp.dataset.precB;                          // Choisit la précision.
+    garder();                                                     // Sauvegarde dans le navigateur.
+    e.target.closest("[data-boutons-titre]").innerHTML = boutonsTitreB(b);   // Met à jour les 2 rangées allumées.
+    majCarte(b);                                                  // Met à jour le résumé du brouillon.
+  });                                                             // Fin du clic boutons titre.
+  // Une grande image est réduite (1600 px au plus, JPEG) : plus rapide à envoyer, et Claude la lit aussi bien.
+  const reduire = blob => new Promise(ok => {
+    if (!/^image\/(png|jpeg|webp|bmp)$/.test(blob.type) || blob.size < 700000) return ok(blob);
+    const img = new Image(); img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(r => ok(r || blob), "image/jpeg", 0.85); URL.revokeObjectURL(img.src);
+    }; img.onerror = () => ok(blob); img.src = URL.createObjectURL(blob);
+  });
+  // Un fichier ajouté part TOUT DE SUITE dans les fichiers du site : le brouillon garde son numéro, même si on ferme la page.
+  const ajouterFichiers = async (b, fichiers) => {
+    for (const f of fichiers) {
+      if (!/^(image|video)\//.test(f.type)) { infoMR.textContent = "« " + f.name + " » n'est ni une image ni une vidéo."; continue; }
+      if (f.size > 32 * 1024 * 1024) { infoMR.textContent = "« " + f.name + " » est trop gros (32 Mo au plus) : raccourcis la vidéo."; continue; }
+      if (!envoiAssets) { infoMR.textContent = "Les images ne peuvent pas être envoyées ici (ouvre le site sur claude.ai)."; return; }
+      const m = {genre: "attente", nom: f.name || "capture.png"}; b.medias.push(m); majCarte(b);
+      try { const r = await envoiAssets.upload(await reduire(f)); Object.assign(m, {id: r.id, url: r.url, genre: f.type.startsWith("video") ? "video" : "image", nouveau: true}); }
+      catch (er) { b.medias.splice(b.medias.indexOf(m), 1); infoMR.textContent = (er && er.message) || "Envoi de l'image impossible : réessaie."; }
+      garder(); majCarte(b);
+    }
+  };
+  zoneB.addEventListener("click", e => {
+    const depot = e.target.closest(".depot"); if (depot && e.target.tagName !== "INPUT") { depot.querySelector("input").click(); return; }
+    const ote = e.target.closest("[data-ote]");
+    if (ote) { const b = deB(ote), [m] = b.medias.splice(+ote.dataset.ote, 1); garder(); majCarte(b);
+      if (m && m.nouveau && m.id && envoiAssets) envoiAssets.delete(m.id).catch(() => {}); return; }   // Une image ajoutée ici et retirée : effacée du site.
+    const suppr = e.target.closest("[data-suppr-b]");
+    // Confirmation SUR le bouton (claude.ai bloque les fenêtres confirm() du navigateur) : 1er clic = « Sûr ? », 2e clic (dans les 4 s) = supprimé.
+    if (suppr) { const b = deB(suppr);
+      if (!suppr.dataset.sur) { suppr.dataset.sur = "1"; const avant = suppr.textContent; suppr.textContent = b.modifie ? "⚠️ Sûr ? Clique encore pour annuler" : "⚠️ Sûr ? Clique encore pour supprimer";
+        suppr.style.borderColor = "var(--rouge)"; setTimeout(() => { if (suppr.isConnected) { delete suppr.dataset.sur; suppr.textContent = avant; suppr.style.borderColor = ""; } }, 4000); return; }
+      b.medias.filter(m => m.nouveau && m.id).forEach(m => envoiAssets && envoiAssets.delete(m.id).catch(() => {}));
+      brouillons = brouillons.filter(x => x !== b); garder(); dessinerB(); infoMR.textContent = "🗑️ Brouillon supprimé."; remonter(); }
+  });
+  zoneB.addEventListener("keydown", e => { const d = e.target.closest(".depot"); if (d && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); d.querySelector("input").click(); } });
+  zoneB.addEventListener("change", e => { if (e.target.type === "file") { ajouterFichiers(deB(e.target), [...e.target.files]); e.target.value = ""; } });
+  zoneB.addEventListener("dragover", e => { const d = e.target.closest(".depot"); if (d) { e.preventDefault(); d.classList.add("dessus"); } });
+  zoneB.addEventListener("dragleave", e => { const d = e.target.closest(".depot"); if (d) d.classList.remove("dessus"); });
+  zoneB.addEventListener("drop", async e => {
+    const d = e.target.closest(".depot"); if (!d) return;
+    e.preventDefault(); d.classList.remove("dessus"); const b = deB(d);
+    const fichiers = [...e.dataTransfer.files];
+    if (fichiers.length) return ajouterFichiers(b, fichiers);     // Un fichier du PC : la vraie image.
+    // Une image glissée depuis une autre page : le navigateur ne donne que son lien. On essaie de la télécharger ;
+    // si le site d'origine refuse, on garde le lien et on explique comment joindre la vraie image.
+    const m = /<img[^>]+src="([^"]+)"/i.exec(e.dataTransfer.getData("text/html") || "");
+    const lien = (m && m[1]) || (e.dataTransfer.getData("text/uri-list") || "").split("\n")[0].trim(); if (!lien) return;
+    try { const bl = await (await fetch(lien)).blob(); if (!bl.type.startsWith("image/")) throw 0;
+      await ajouterFichiers(b, [new File([bl], lien.split("/").pop().split("?")[0].slice(0, 40) || "image", {type: bl.type})]);
+    } catch (er) {
+      if (/^https:\/\//.test(lien)) { b.medias.push({genre: "lien", nom: lien.slice(0, 60), url: lien}); garder(); majCarte(b); }
+      infoMR.textContent = "Ce site n'a pas laissé copier l'image : seul son lien est gardé. Pour la vraie image : clic droit > Copier l'image, puis Ctrl+V.";
+    }
+  });
+  let dernierB = null;                                            // Le dernier brouillon touché : c'est lui qui reçoit un Ctrl+V.
+  zoneB.addEventListener("focusin", e => { if (e.target.closest("[data-b]")) dernierB = deB(e.target); });
+  document.addEventListener("paste", e => {                       // Ctrl+V d'une capture (Win+Maj+S), seulement sur l'onglet « Mes rapports ».
+    if (location.hash !== "#mesrapports") return;
+    const fichiers = [...((e.clipboardData || {}).files || [])].filter(f => /^(image|video)\//.test(f.type)); if (!fichiers.length) return;
+    e.preventDefault();
+    const dansUn = e.target.closest && e.target.closest("[data-b]");   // Dans un brouillon : celui-là ; sinon le dernier touché, ou un nouveau.
+    let b = dansUn ? deB(dansUn) : brouillons.includes(dernierB) ? dernierB : null;
+    if (!b) { b = nouveauB(); dessinerB(); }
+    ajouterFichiers(b, fichiers.map((f, i) => f.name && f.name !== "image.png" ? f : new File([f], "capture_" + Date.now() + (i ? "_" + i : "") + ".png", {type: f.type})));
+  });
+  // Envoyer un brouillon : une note « mon-rapport » (ou la note modifiée). Renvoie true si c'est parti.
+  const envoyerB = async b => {
+    const carte = zoneB.querySelector(`[data-b="${CSS.escape(b.cle)}"]`), info = carte && carte.querySelector(".info");
+    const dire = t => { if (info) info.textContent = t; };
+    if (!base) { dire(indispo); return false; }
+    const v = n => String(b[n] || "").trim(), bug = b.type === "bug";
+    if (!NOMS_TYPE[b.type]) { dire("Choisis d'abord : Bug, Idée ou Ressenti."); return false; }   // Obligatoire (11/12).
+    if (!v("sujet")) { dire("Écris un titre."); return false; }
+    if (!v("vu")) { dire(bug ? "Écris ce que tu as vu." : "Écris ton texte."); return false; }
+    if (b.medias.some(m => m.genre === "attente")) { dire("Attends la fin de l'envoi des images."); return false; }
+    const joints = b.medias.map(({id, url, nom, genre}) => ({id: id || "", url: url || "", nom, genre}));
+    const maintenant = new Date().toLocaleString("fr-FR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
+    const quand = b.modifie ? b.modifie.quand : Date.now(), date = b.modifie ? b.modifie.date : maintenant;
+    const cat = v("categorie"), prec = v("precision");            // Catégorie et précision facultatives.
+    const titre = (cat ? cat + (prec ? " · " + prec : "") : NOMS_TYPE[b.type]) + " : " + v("sujet");   // Titre avec catégorie/précision si choisies, sinon <type> : <sujet>.
+    const d = {page: "equipe", cle: "mon-rapport", titre, ...(cat ? {categorie: cat} : {}), ...(prec ? {precision: prec} : {}), type: b.type, sujet: v("sujet"), zone: v("zone"),
+      gravite: v("gravite"),                                      // La gravité pour tous les types (11/12 : elle se perdait en modifiant une idée).
+      vu: v("vu"),                                                // LE TEXTE. (14/12 : un commentaire au milieu de la ligne l'effaçait, 22 rapports perdus.)
+      fait: bug ? v("fait") : "", attendu: bug ? v("attendu") : "", frequence: bug ? v("frequence") : "",   // Seulement pour un bug.
+      version: D.version_jeu || "", medias: joints, texte: (cat ? NOMS_TYPE[b.type] + " · " : "") + titre + (joints.length ? " (" + joints.length + " fichier" + (joints.length > 1 ? "s" : "") + ")" : ""),
+      date, quand, lu: false};
+    if (b.modifie) d.modifie_le = maintenant;
+    dire("Envoi…");
+    garderCopie(b);                                               // D'abord une copie dans ce navigateur : le texte ne peut plus se perdre.
+    const ident = b.modifie ? b.modifie.id : "mon-rapport-" + quand, doc = base.doc("notes/" + ident);
+    try { await doc.set(d); }
+    catch (er) { dire("Envoi impossible : réessaie plus tard. Ton texte est toujours là."); return false; }
+    // Puis on RELIT ce qui est arrivé, comparé à ce qui est écrit dans le brouillon (pas à « d », qui peut être faux).
+    let recu = null; try { const s = await doc.get(); recu = s.exists ? s.data() : null; } catch (er) {}
+    const perdu = recu ? CHAMPS_MR.filter(k => (bug || !["fait", "attendu", "frequence"].includes(k)) && String(recu[k] || "") !== v(k)) : CHAMPS_MR;
+    if (perdu.length || (recu.medias || []).length !== b.medias.length) {
+      b.modifie = {id: ident, quand, date}; garder();              // Un nouvel essai remplacera cet envoi (pas de doublon).
+      dire("⚠️ L'envoi n'est pas arrivé en entier : ton brouillon est gardé, réessaie ou préviens Claude."); return false;
+    }
+    brouillons = brouillons.filter(x => x !== b); garder(); return true;
+  };
+  zoneB.addEventListener("submit", async e => {
+    e.preventDefault(); const b = deB(e.target), bouton = e.target.querySelector("button[type=submit]"); bouton.disabled = true;
+    if (await envoyerB(b)) { dessinerB(); infoMR.textContent = "✓ « " + b.sujet + " » envoyé : ajouté à ton fichier de rapports à la prochaine séance de Claude.";  remonter(); }   // Remonte au message (la page a rétréci).
+    else bouton.disabled = false;
+  });
+  document.getElementById("nouveau-mr").addEventListener("click", () => {
+    const b = nouveauB(); dessinerB(); const c = zoneB.querySelector(`[data-b="${CSS.escape(b.cle)}"] [data-champ=sujet]`); if (c) c.focus();
+  });
+  document.getElementById("tout-envoyer-mr").addEventListener("click", async e => {   // Tous les brouillons, un par un ; ceux qui manquent d'un titre ou d'un texte restent.
+    e.target.disabled = true; let ok = 0;
+    for (const b of [...brouillons]) if (await envoyerB(b)) ok++;
+    const reste = brouillons.length; e.target.disabled = false;
+    const infos = [...zoneB.querySelectorAll("[data-b]")].map(c => [c.dataset.b, c.querySelector(".info").textContent]);   // Les messages (« Écris un titre »…) gardés au redessin.
+    dessinerB(); infos.forEach(([k, t]) => { const c = zoneB.querySelector(`[data-b="${CSS.escape(k)}"] .info`); if (c) c.textContent = t; });
+    infoMR.textContent = `✓ ${ok} rapport${ok > 1 ? "s" : ""} envoyé${ok > 1 ? "s" : ""}` + (reste ? ` ; ${reste} à compléter (voir le message dans chacun).` : ".");
+    remonter();                                                   // Remonte au message.
+  });
+  document.getElementById("tout-ouvrir-b").addEventListener("click", e => {
+    const ouvrir = e.target.textContent === "Tout ouvrir";
+    zoneB.querySelectorAll("[data-b]").forEach(d => { d.open = ouvrir; }); e.target.textContent = ouvrir ? "Tout fermer" : "Tout ouvrir";
+  });
+  dessinerB(); dessinerCopies();
+  document.getElementById("copies-mr").addEventListener("click", e => {   // Une copie redevient un brouillon.
+    const bt = e.target.closest("[data-copie-mr]"), c = bt && lireCopies().find(x => x.cle === bt.dataset.copieMr); if (!c) return;
+    const {cle, quand, ...donnees} = c; const b = nouveauB(donnees); dessinerB();
+    zoneB.querySelector(`[data-b="${CSS.escape(b.cle)}"]`).scrollIntoView({block: "start"});
+  });
+  // Les envoyés (repliés), du plus récent au plus ancien : d'abord « en attente » (modifiables), puis les anciens (déjà pris en charge).
+  const sansTexte = n => !n.lu && !String(n.vu || "").trim();    // Un envoi dont le texte n'est jamais arrivé.
+  const carteEnvoye = n => `<details class="envoye-mr" data-id="${esc(n.id)}"><summary><b>${esc(n.titre)}</b><small>${esc(n.date)}${n.zone ? " · " + esc(n.zone) : ""}${n.gravite ? " · " + esc(n.gravite) : ""}${n.modifie_le ? " · modifié le " + esc(n.modifie_le) : ""}</small>${n.lu ? (n.point ? `<span class="tag">${esc(n.point)} au journal</span>` : "") + (relance(n) ? ' <small class="att-rep">⏳ ta réponse attend Claude</small>' : nouvelle(n) ? ' <span class="pastille-rep">nouvelle réponse</span>' : "") : sansTexte(n) ? '<span class="pastille-rep">✏️ texte à réécrire</span>' : '<small class="att-rep">⏳ en attente</small>'}</summary>
+      <div class="corps">${sansTexte(n) ? "⚠️ Le texte de ce rapport n'est pas arrivé (erreur du site, réparée le 14/12). Titre, gravité et fichiers sont gardés : il manque seulement ton texte.\n\n" : ""}<b>${n.type === "bug" ? "Ce que j'ai vu" : n.type === "idee" ? "Mon idée" : "Ce que je ressens"}</b>\n${esc(n.vu)}${n.attendu ? "\n\n<b>Ce que j'attendais</b>\n" + esc(n.attendu) : ""}${n.frequence ? "\n\n<b>Ça arrive</b> : " + esc(n.frequence) : ""}${n.fait ? "\n\n<b>Ce que j'ai fait</b>\n" + esc(n.fait) : ""}</div>
+      <div class="medias-mr" style="padding:0 12px">${(n.medias || []).map(m => m.genre === "lien" ? `<a href="${esc(/^https:\/\//.test(m.url) ? m.url : "#")}" target="_blank" rel="noopener">🔗 ${esc(m.nom)}</a>`
+        : m.id ? `<a href="${esc("/_blob/" + m.id)}" target="_blank" rel="noopener">${m.genre === "video" ? `<video src="${esc("/_blob/" + m.id)}" muted></video>` : `<img src="${esc("/_blob/" + m.id)}" alt="${esc(m.nom)}">`}</a>` : "").join("")}</div>
+      <div style="padding:8px 12px">${n.lu ? suiviHtml(n) : `<button type="button" class="bouton" data-modifier-mr="${esc(n.id)}">${sansTexte(n) ? "✏️ Réécrire le texte" : "✏️ Modifier"}</button>${supprBouton("notes/" + n.id)} <small>(possible tant que Claude ne l'a pas pris en charge)</small>`}</div></details>`;
+  // « Ce que je dois tester » (11/12) : les lignes de l'À TESTER pour Issouf (et « Tous »), chacune cochée « fait » ou non.
+  // La coche est gardée dans la base (note « test-fait-… », déjà « lue » : rien à traiter pour Claude), donc sur tous tes appareils.
+  const cleTest = q => "test-fait-" + [...q].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36);   // Une clé courte et stable par ligne.
+  const pourMoi = D.a_tester.filter(x => x.qui.includes("Issouf") || x.qui.includes("Tous"));
+  const dessinerTests = () => {
+    const fait = q => NOTES.some(n => n.cle === "test-fait" && n.id === cleTest(q) && n.fait);
+    const reste = pourMoi.filter(x => !fait(x.quoi)).length;
+    document.querySelector("#a-tester-mr summary h3").textContent = `🧪 Ce que je dois tester (${reste} à faire sur ${pourMoi.length})`;
+    document.getElementById("liste-test-mr").innerHTML = pourMoi.length ? pourMoi.map(x => `<label class="case" style="display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:6px 0"><input type="checkbox" data-test="${esc(x.quoi)}"${fait(x.quoi) ? " checked" : ""}> <span${fait(x.quoi) ? ' style="opacity:.6;text-decoration:line-through"' : ""}>${esc(x.quoi)}</span></label>`).join("")
+      : '<p class="vide">Rien à tester pour toi dans le tableau.</p>';
+  };
+  document.getElementById("liste-test-mr").addEventListener("change", e => {
+    const c = e.target.closest("[data-test]"); if (!c || !base) return;
+    base.doc("notes/" + cleTest(c.dataset.test)).set({cle: "test-fait", quoi: c.dataset.test, fait: c.checked, lu: true, page: "equipe", date: new Date().toLocaleString("fr-FR", {day: "2-digit", month: "2-digit"})});
+  });
+  dessinerTests();   // Une 1re fois tout de suite (puis à chaque mise à jour de la base).
+  document.getElementById("fichier-mr").innerHTML = D.mes_anciens || '<p class="vide">Rien pour l\'instant.</p>';
+  const dessinerFiltresMR = () => {                               // Affiche les filtres au-dessus des envoyés.
+    const precs = CATEGORIES_MR[filtreCatMR] || [];               // Précisions de la catégorie filtrée.
+    const r1 = ["", ...Object.keys(CATEGORIES_MR)].map(c => `<button type="button" data-fcat-mr="${c}" aria-pressed="${filtreCatMR === c}">${c || "Tous"}</button>`).join("");   // Rangée Tous / Jeu / Site.
+    const r2 = precs.length ? `<div class="filtres" style="margin:0 0 12px">${["", ...precs].map(p => `<button type="button" data-fprec-mr="${esc(p)}" aria-pressed="${filtrePrecMR === p}">${esc(p || "Toutes")}</button>`).join("")}</div>` : "";   // Rangée précision.
+    document.getElementById("filtres-mr").innerHTML = `<div class="filtres" style="margin:10px 0 8px">${r1}</div>${r2}`;   // Injecte les filtres.
+  };                                                              // Fin des filtres envoyés.
+  document.getElementById("filtres-mr").addEventListener("click", e => {   // Clic sur un filtre des envoyés.
+    const bc = e.target.closest("[data-fcat-mr]"), bp = e.target.closest("[data-fprec-mr]");   // Bouton cliqué.
+    if (!bc && !bp) return;                                       // Rien ailleurs.
+    if (bc) { filtreCatMR = bc.dataset.fcatMr; filtrePrecMR = ""; }   // Change la catégorie et remet la précision à Toutes.
+    else filtrePrecMR = bp.dataset.fprecMr;                       // Change la précision.
+    dessinerMR();                                                 // Redessine les filtres et la liste.
+  });                                                             // Fin du clic filtre.
+  const dessinerMR = () => {
+    dessinerTests();
+    dessinerFiltresMR();                                          // Met à jour les boutons de filtre.
+    const tousMiens = NOTES.filter(n => n.cle === "mon-rapport").sort((a, b) => (b.quand || 0) - (a.quand || 0));   // Tous les rapports envoyés.
+    const miens = tousMiens.filter(n => (!filtreCatMR || n.categorie === filtreCatMR) && (!filtrePrecMR || n.precision === filtrePrecMR));   // Filtrés par catégorie/précision.
+    const attente = miens.filter(n => !n.lu || relance(n)), anciens = miens.filter(n => n.lu && !relance(n));   // Un ancien où Issouf a répondu remonte (14/12).
+    document.getElementById("liste-mr").innerHTML = miens.length ? (attente.length ? `<h3>⏳ En attente (${attente.length}${attente.some(sansTexte) ? ", dont " + attente.filter(sansTexte).length + " à réécrire" : ""})</h3>` + attente.map(carteEnvoye).join("") : "")
+      + (anciens.length ? `<details class="pli-anciens"${attente.length ? "" : " open"}><summary><h3 style="display:inline">📂 Anciens, pris en charge (${anciens.length})</h3></summary>${anciens.map(carteEnvoye).join("")}</details>` : "")
+      : `<p class="vide">${tousMiens.length ? "Aucun rapport dans ce filtre." : "Rien d'envoyé pour l'instant."}</p>`;   // Message si vide.
+  };
+  document.addEventListener("click", e => {                       // « Modifier » un envoyé : il revient en brouillon (une seule fois).
+    const bt = e.target.closest("[data-modifier-mr]"); if (!bt) return;
+    const n = NOTES.find(x => x.id === bt.dataset.modifierMr); if (!n || n.lu) return;
+    let b = brouillons.find(x => x.modifie && x.modifie.id === n.id);
+    if (!b) b = nouveauB({type: n.type || "bug", ...Object.fromEntries(CHAMPS_MR.map(k => [k, n[k] || ""])), medias: (n.medias || []).map(m => ({...m})), modifie: {id: n.id, quand: n.quand, date: n.date}});
+    b.ouvert = true; garder(); dessinerB();
+    zoneB.querySelector(`[data-b="${CSS.escape(b.cle)}"]`).scrollIntoView({behavior: "smooth", block: "start"});
+  });
+  document.getElementById("tout-mr").addEventListener("click", e => {
+    const ouvrir = e.target.textContent === "Tout ouvrir";
+    document.querySelectorAll("#liste-mr details").forEach(d => { d.open = ouvrir; }); e.target.textContent = ouvrir ? "Tout fermer" : "Tout ouvrir";
+  });
+  (typeof claude !== "undefined" ? claude.use("assets") : Promise.resolve(null)).then(a => { envoiAssets = a; }, () => {});
+  (typeof claude !== "undefined" ? claude.use("db") : Promise.resolve(null)).then(db => {   // Hors de claude.ai : pas de base.
+    clearTimeout(minuteur);
+    if (!db) { infos(indispo); return; }
+    base = db;
+    db.collection("notes").onSnapshot(s => {
+      const docs = s.docs.map(d => ({...d.data(), id: d.id}));    // Toutes (avec leur id, pour « Répondre ») les notes (lues ou non : la page appartient à Issouf).
+      NOTES = docs;                                               // Toutes, pour l'historique des décisions et les pastilles.
+      montrer(docs);                                              // Les commentaires, sous leur cadre.
+      dessinerMR();                                               // « Mes rapports » : les envoyés et leur suivi.
+      ATTENTE = docs.filter(n => (!n.lu || relance(n)) && n.page === "equipe");   // Pas encore appliqué par Claude.
+      marquerAttente();                                           // Les « ⏳ en attente ».
+    }, () => {});
+  });
+  // « Ajouter un testeur » (10/12) : une note equipe-ajout ; Claude suit ensuite la liste de outils/partage/PARTAGE.md.
+  document.getElementById("ajout-testeur").innerHTML = `<details class="reprise libres"><summary><b>➕ Ajouter un testeur</b> : prénom, compte GitHub, ordinateur. <u>Ouvrir</u> <span class="tag-rep" data-rep="equipe-ajout" hidden>💬 nouvelle réponse</span></summary>
+    <form class="decision" data-type="ajout">
+      <label>Prénom <input name="prenom" autocomplete="off"></label>
+      <label>Compte GitHub <input name="github" autocomplete="off" placeholder="son nom d'utilisateur GitHub"></label>
+      <label>Ordinateur <select name="systeme"><option>Windows</option><option>Linux</option></select></label>
+      <label>Remarque <textarea name="remarque" placeholder="facultatif"></textarea></label>
+      <div class="rang"><button class="bouton or" type="submit">Envoyer</button><span class="info"></span></div>
+    </form><div class="attente" data-attente="equipe-ajout" hidden></div></details>`;
+  marquerAttente();                                               // (Rien encore : la base répond plus tard.)
+  // Les décisions d'Issouf (statut, droits, ticket, ajout) : chacune devient une note « lu: false » que Claude applique
+  // au début de sa séance suivante (outils/appliquer_equipe.py).
+  document.addEventListener("submit", e => {
+    const f = e.target.closest("form.decision"); if (!f) return;
+    e.preventDefault();
+    const info = f.querySelector(".info"), bouton = f.querySelector("button[type=submit]");
+    const val = nom => String((f.elements[nom] || {}).value || "").trim();   // La valeur d'un champ, sans espaces autour.
+    if (!base) { info.textContent = indispo; return; }
+    const qui = f.dataset.qui || "";                              // Le testeur concerné (statut, droits).
+    let d;                                                        // Le contenu de la note.
+    if (f.dataset.type === "ajout") {                             // Nouveau testeur.
+      const prenom = val("prenom"); if (!prenom) { info.textContent = "Écris le prénom."; return; }
+      d = {cle: "equipe-ajout", titre: "Nouveau testeur : " + prenom, prenom, github: val("github"), systeme: val("systeme"), remarque: val("remarque"),
+        texte: "Ajouter " + prenom + " (" + val("systeme") + (val("github") ? ", GitHub " + val("github") : "") + ")"};
+    } else if (f.dataset.type === "statut") {                     // Chef d'équipe, confirmé, pause, retrait.
+      const choix = f.querySelector("select");
+      d = {cle: "statut-" + qui, titre: "Statut de " + qui, qui, action: choix.value, texte: choix.selectedOptions[0].textContent};
+    } else if (f.dataset.type === "droits") {                     // Les cases cochées.
+      const droits = Object.keys(D.droits_noms || {}).filter(k => f.elements[k] && f.elements[k].checked);
+      d = {cle: "droits-" + qui, titre: "Droits de " + qui, qui, droits, fermer: droits.includes("fermer"), zones: droits.includes("zones+"), acces: droits.includes("acces"),
+        texte: "Droits : " + (droits.map(k => D.droits_noms[k]).join(", ") || "aucun")};
+    } else {                                                      // Un ticket du journal.
+      const etat = val("etat"), gravite = val("gravite"), priorite = val("priorite"), zone = val("zone"), doublon = val("doublon").replace(/\D/g, ""), commentaire = val("commentaire");
+      if (!etat && !gravite && !priorite && !zone && !commentaire) { info.textContent = "Choisis un changement, ou écris un commentaire."; return; }
+      if (etat === "doublon" && !doublon) { info.textContent = "Écris le numéro du ticket d'origine (doublon de #…)."; return; }
+      const rapide = f.querySelector('[data-rapide][aria-pressed="true"]'), choix = rapide ? rapide.dataset.choix : "";   // Le bouton rapide choisi.
+      const nomEtat = choix || (ETATS_T.find(x => x[0] === etat) || ["", ""])[1].replace("#N", "#" + doublon);   // Son nom lisible.
+      d = {cle: "ticket-" + numero({num: f.dataset.num}), titre: "Ticket " + f.dataset.num, point: f.dataset.num, etat, gravite, priorite, zone, doublon, commentaire, choix,
+        texte: [nomEtat, gravite && "gravité " + gravite, priorite && {haute: "⏫ à faire en premier", normale: "priorité normale", basse: "⏬ après"}[priorite], zone && "zone : " + zone, commentaire && "« " + commentaire + " »"].filter(Boolean).join(" · ")};
+    }
+    const quand = Date.now(), date = new Date().toLocaleString("fr-FR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
+    bouton.disabled = true; info.textContent = "Envoi…";
+    base.doc("notes/" + d.cle + "-" + quand).set({page: "equipe", ...d, date, quand, lu: false})
+      .then(() => { info.textContent = "✓ Envoyé : appliqué à la prochaine séance de Claude."; if (f.dataset.type === "ajout" || f.dataset.type === "ticket") f.reset(); f.querySelectorAll("[data-rapide]").forEach(x => x.setAttribute("aria-pressed", "false")); })
+      .catch(() => { info.textContent = "Envoi impossible : réessaie plus tard."; })
+      .finally(() => { bouton.disabled = false; });
+  });
+  document.addEventListener("submit", e => {                       // « Gérer ses tâches » : une demande pour Claude.
+    const f = e.target.closest("form.gerer"); if (!f) return;
+    e.preventDefault();
+    const [quoi, zone] = [...f.querySelectorAll("select")].map(s => s.value), info = f.querySelector(".info");
+    if (!base) { info.textContent = indispo; return; }
+    if ((quoi === "retirer" || quoi === "donner") && !zone) { info.textContent = "Choisis la zone."; return; }
+    const texte = {garder: "Garder toutes ses zones", regle: "Appliquer la règle normale", retirer: "Lui retirer : " + zone, donner: "Lui donner : " + zone}[quoi];
+    const quand = Date.now(), date = new Date().toLocaleString("fr-FR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
+    base.doc("notes/taches-" + f.dataset.qui + "-" + quand).set({page: "equipe", cle: "taches-" + f.dataset.qui, titre: "Tâches de " + f.dataset.qui, action: quoi, zone, texte, date, quand, lu: false})
+      .then(() => { info.textContent = "✓ Demandé : appliqué à la prochaine mise à jour."; })
+      .catch(() => { info.textContent = "Envoi impossible : réessaie plus tard."; });
+  });
+  document.addEventListener("submit", e => {
+    const f = e.target.closest("form.ecrire"); if (!f) return;
+    e.preventDefault();
+    const info = f.querySelector(".info"), zone = f.querySelector("textarea"), bouton = f.querySelector("button[type=submit]");
+    if (!base) { info.textContent = indispo; return; }
+    const texte = zone.value.trim(); if (!texte) { info.textContent = "Écris quelque chose d'abord."; return; }
+    const quand = Date.now(), date = new Date().toLocaleString("fr-FR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
+    const choix = f.querySelector("select"), donnees = {page: "equipe", cle: f.dataset.cle, titre: f.dataset.titre, texte, date, quand, lu: false};
+    if (choix) donnees.point = choix.value;                       // Le numéro du point commenté (journal).
+    bouton.disabled = true; info.textContent = "Envoi…";
+    base.doc("notes/" + f.dataset.cle + "-" + quand).set(donnees)
+      .then(() => { zone.value = ""; info.textContent = "✓ Envoyé : Claude le lira."; })
+      .catch(() => { info.textContent = "Envoi impossible : réessaie plus tard."; })
+      .finally(() => { bouton.disabled = false; });
+  });
+}
+// --- Le classement (d'après le journal ; les superviseurs aussi, avec leur badge spécial) ---
+const points = r => {
+  let p = 1;                                                  // +1 par point signalé.
+  if (dansSesZones(r)) p += 1;                                // +1 s'il est dans une de ses zones (décision du 09/12).
+  const g = r.gravite + " " + (r.gardes || "");               // Avec les points gardés (« 🟠 (points 🔴) », règle du 11/12 : jamais retirés).
+  if (g.includes("🔴")) p += 2;                               // Bloquant.
+  else if (g.includes("🟠")) p += 1;                          // Gênant.
+  if (r.num.includes("💡")) p += 1;                           // Une idée.
+  if (corrige(r.etat)) p += 2;                                // Corrigé ou fait grâce à lui.
+  return p;
+};
+const classes = [...new Set([...noms, "Claude", ...D.journal.map(r => r.par)])].filter(n => n && !estRetire(n) && (n !== "Gemini" || D.journal.some(r => r.par === n)));   // Un Retiré sort du classement (ses tickets restent au journal).
+// --- Les périodes (09/12) : la semaine va du lundi 18 h au lundi 18 h (heure de Paris) ; le mois commence
+// au 1er lundi 18 h du mois et finit au 1er lundi 18 h du mois suivant (il est fait de semaines entières).
+const MAINTENANT = new Date();                                        // L'heure de celui qui regarde la page.
+const dateDe = d => {                                                 // « 09/12 » → une date (à midi : un lundi compte dans la semaine d'avant).
+  const m = /(\d+)\/(\d+)/.exec(d || ""); if (!m) return null;        // Pas de date : rien.
+  const x = new Date(MAINTENANT.getFullYear(), +m[2] - 1, +m[1], 12); // Cette année...
+  if (x - MAINTENANT > 2 * 864e5) x.setFullYear(x.getFullYear() - 1); // ... ou l'an dernier (« 28/12 » vu en janvier).
+  return x;
+};
+const debutSemaine = t => {                                           // Le lundi 18 h juste avant le moment t.
+  const x = new Date(t); x.setHours(18, 0, 0, 0);                     // Ce jour-là à 18 h...
+  x.setDate(x.getDate() - (x.getDay() + 6) % 7);                      // ... reculé jusqu'au lundi.
+  if (x > t) x.setDate(x.getDate() - 7);                              // Lundi avant 18 h : la semaine d'avant.
+  return x;
+};
+const plusJours = (t, n) => { const x = new Date(t); x.setDate(x.getDate() + n); return x; };   // t + n jours.
+const premierLundi = (an, mois) => {                                  // Le 1er lundi 18 h d'un mois (0 = janvier).
+  const x = new Date(an, mois, 1, 18); x.setDate(1 + (8 - x.getDay()) % 7); return x;
+};
+const moisDe = t => { const l = debutSemaine(t); return {debut: premierLundi(l.getFullYear(), l.getMonth()), fin: premierLundi(l.getFullYear(), l.getMonth() + 1)}; };
+const semaineDe = t => { const l = debutSemaine(t); return {debut: l, fin: plusJours(l, 7)}; };
+const dans = (per, t) => !per || (t && t >= per.debut && t < per.fin);   // Un moment est-il dans la période (null = depuis le début) ?
+const jourJeu = j => { const m = /(\d+)-(\d+)-(\d+)/.exec(j); return m ? new Date(+m[1], +m[2] - 1, +m[3], 12) : null; };   // « 2026-12-09 » → date.
+// Le score de chacun sur une période (le bonus « à jour » seulement depuis le début).
+const scoresDe = (per, qui = classes) => qui.map(n => {
+  const siens = D.journal.filter(r => r.par === n && dans(per, dateDe(r.date)));
+  const t = (D.temps || {})[n] || {total: 0, semaine: 0, jours: {}};   // Le temps de jeu (secondes), compté par le jeu.
+  const jeu = per ? Object.entries(t.jours || {}).filter(([j]) => dans(per, jourJeu(j))).reduce((a, [, v]) => a + v, 0) : t.total;
+  const jours = estSup(n) ? 0 : ((D.activite || {})[n] || {}).jours || 0;   // Jours sans rapport (badge Fantôme).
+  const version = versionDe(n);                                   // Sa version (d'après son dernier envoi).
+  return {nom: n, points: siens.reduce((a, r) => a + points(r), 0) + Math.floor(jeu / 3600) + (!per && version && version.grande ? 1 : 0), signales: siens.length,
+    temps: {total: jeu, semaine: t.semaine}, version, jours,
+    corriges: siens.filter(r => corrige(r.etat)).length, idees: siens.filter(r => r.num.includes("💡")).length,
+    zones: siens.filter(dansSesZones).length,
+    rouges: siens.filter(r => r.gravite.includes("🔴")).length, fermes: D.journal.filter(r => verifiePar(r, n) && dans(per, dateDe(r.date))).length,
+    envois: new Set(siens.map(r => r.date)).size, premier: Math.min(9999, ...siens.map(r => jour(r.date))),
+    parfaite: siens.some(r => /🔴|🟠/.test(r.gravite)) && siens.some(r => verifiePar(r, n))};   // Semaine parfaite (badge).
+}).sort((a, b) => b.points - a.points || a.premier - b.premier);
+// L'historique des testeurs (pour les badges) : chaque semaine et chaque mois FINIS, classés sans les superviseurs.
+const testeursSeuls = classes.filter(n => !estSup(n));
+const HIST = Object.fromEntries(testeursSeuls.map(n => [n, {victoires: 0, podiums: 0, mois: 0, serie: 0, remontees: 0, parfaites: 0}]));
+(() => {
+  const dates = D.journal.map(r => dateDe(r.date)).filter(Boolean);
+  if (!dates.length) return;                                         // Pas encore de rapport : pas d'historique.
+  let sem = semaineDe(new Date(Math.min(...dates))), avant = {}, serie = {};
+  while (sem.debut <= MAINTENANT) {                                  // Chaque semaine, jusqu'à celle en cours.
+    const classes_ = scoresDe(sem, testeursSeuls).filter(s => s.points);   // Seulement ceux qui ont des points.
+    classes_.forEach(s => { if (s.parfaite) HIST[s.nom].parfaites++; });   // Une semaine parfaite compte même en cours.
+    if (sem.fin <= MAINTENANT) {                                     // Semaine finie : places, podium, série, remontée.
+      const rang = {};
+      classes_.forEach((s, i) => {
+        rang[s.nom] = i + 1;
+        if (i === 0) HIST[s.nom].victoires++;
+        if (i < 3) HIST[s.nom].podiums++;
+        if (avant[s.nom] && avant[s.nom] - (i + 1) >= 3) HIST[s.nom].remontees++;   // Au moins 3 places gagnées.
+      });
+      testeursSeuls.forEach(n => { serie[n] = rang[n] <= 3 ? (serie[n] || 0) + 1 : 0; HIST[n].serie = Math.max(HIST[n].serie, serie[n]); });
+      avant = rang;
+    }
+    sem = semaineDe(sem.fin);                                        // La semaine suivante.
+  }
+  let mo = moisDe(new Date(Math.min(...dates)));
+  while (mo.fin <= MAINTENANT) {                                     // Chaque mois fini : le 1er gagne « Champion du mois ».
+    const premier = scoresDe(mo, testeursSeuls)[0];
+    if (premier && premier.points) HIST[premier.nom].mois++;
+    mo = moisDe(mo.fin);
+  }
+})();
+const PERIODES = {semaine: semaineDe(MAINTENANT), mois: moisDe(MAINTENANT), tout: null};   // Les 3 onglets du classement.
+let periode = "semaine";                                              // L'onglet choisi (la semaine d'abord).
+let tousScores = scoresDe(PERIODES[periode]);
+const scoresTotal = scoresDe(null);                                   // Les badges se calculent toujours sur tout.
+let tableauScores = tousScores;                                   // Ce qui est montré (sans les superviseurs si cachés).
+// La version d'un testeur (d'après son dernier envoi), ou null.
+function versionDe(n) { return (D.versions_testeurs || {})[n] || null; }
+// Une durée lisible : 3725 s → « 1 h 02 », 300 s → « 5 min ».
+const duree = s => s >= 3600 ? `${Math.floor(s / 3600)} h ${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}` : `${Math.round(s / 60)} min`;
+const MEDAILLE = ["🥇", "🥈", "🥉"];
+const jourAn = d => { const m = /(\d+)\/(\d+)/.exec(d || ""); return m ? (+m[2] - 1) * 31 + +m[1] : -1; };   // « 09/12 » → un nombre de jours (pour les délais).
+// Les badges : [sigle, nom, comment l'obtenir, couleur, condition].
+// Les badges : [sigle, nom, comment l'obtenir (avec N), couleur, valeur du testeur, paliers (null = badge unique), secret].
+// Niveaux (09/12) : on voit les niveaux suivants une fois le 1er débloqué ; « nv 2/3 » est écrit dans le badge.
+const BADGES = [
+  ["1", "Premier pas", "signaler un premier point", "#8fd16a", s => s.signales, null],
+  ["!", "Chasseur", "trouver N bug(s) bloquant(s)", "#e0484f", s => s.rouges, [1, 3, 10]],
+  ["i", "Inventeur", "proposer N idées", "#f2cc73", s => s.idees, [3, 10, 25]],
+  ["+", "Utile", "avoir N points corrigés", "#9b8cff", s => s.corriges, [3, 10, 25]],
+  ["✓", "Vérificateur", "confirmer N correction(s)", "#7fb8ff", s => s.fermes, [1, 5, 15]],
+  ["3", "Fidèle", "envoyer des rapports N jours différents", "#f08a3c", s => s.envois, [3, 10, 30]],
+  ["🏆", "Vainqueur", "finir N fois 1er de la semaine", "#f2cc73", s => HIST[s.nom].victoires, [1, 3, 10]],
+  ["🥉", "Podium", "finir N fois dans le top 3 de la semaine", "#d9a066", s => HIST[s.nom].podiums, [1, 5, 15]],
+  ["👑", "Champion du mois", "finir N fois 1er du mois", "#ffd36b", s => HIST[s.nom].mois, [1, 3, 6]],
+  ["🔥", "Série", "rester N semaines d'affilée dans le top 3", "#ff7a45", s => HIST[s.nom].serie, [2, 4, 8]],
+  ["⬆", "Remontée", "gagner au moins 3 places d'une semaine à l'autre (N fois)", "#5fd0a0", s => HIST[s.nom].remontees, [1, 3, 5]],
+  ["★", "Semaine parfaite", "réussir N semaine(s) parfaite(s) : un point 🔴 ou 🟠 signalé, et un point de la semaine confirmé réglé ✅", "#c08cff", s => HIST[s.nom].parfaites, [1, 3, 10]],
+  ["👻", "Fantôme", "???", "#9aa3b5", s => s.jours, [FANTOME_JOURS, 60, 90], true],
+];
+const niveau = (b, s) => (b[5] || [1]).filter(p => b[4](s) >= p).length;   // 0 = pas encore ; 1, 2, 3...
+const condition = (b, p) => b[2].replace("N", p).replace(/\(s\)/g, p > 1 ? "s" : "");   // « 1 bug bloquant », « 3 bugs bloquants ».
+// La pastille d'un badge : la bulle (au survol) lit son nom, ce qu'il a fallu faire et le niveau suivant.
+const pastille = (b, nv) => {
+  const fait = b[6] ? "Badge secret : la condition reste cachée." : "Obtenu pour : " + condition(b, b[5] ? b[5][nv - 1] : 1) + ".";   // Ce qu'il a fait.
+  const suite = b[5] && !b[6] ? (nv < b[5].length ? "Niveau suivant : " + condition(b, b[5][nv]) + "." : "Niveau maximum atteint !") : "";   // La suite.
+  return `<span class="pastille-b" tabindex="0" style="--c:${b[3]}" data-sigle="${esc(b[0])}" data-nom="${esc(b[1])}" data-nv="${b[5] && nv ? `nv ${nv}/${b[5].length}` : ""}" data-fait="${esc(fait)}" data-suite="${esc(suite)}"><i>${esc(b[0])}</i>${esc(b[1])}${b[5] && nv ? `<em>nv ${nv}/${b[5].length}</em>` : ""}</span>`;
+};
+// Les badges spéciaux des superviseurs : Admin pour Issouf, Agent pour Claude et Gemini (pas les badges des testeurs).
+const BADGE_SUP = {Issouf: ["★", "Admin", "l'organisateur du projet", "#f2cc73"], Claude: ["IA", "Agent", "agent IA (Claude)", "#e8956b"], Gemini: ["IA", "Agent", "agent IA (Gemini)", "#8ab4f8"]};
+const badgesDe = s => estSup(s.nom) ? pastille(BADGE_SUP[s.nom], 0) : BADGES.map(b => [b, niveau(b, scoresTotal.find(t => t.nom === s.nom))]).filter(([b, nv]) => nv).map(([b, nv]) => pastille(b, nv)).join("") || "–";
+// Les onglets de période : les points repartent de zéro chaque lundi 18 h (semaine) et à chaque début de mois.
+const NOMS_PERIODE = [["semaine", "Cette semaine"], ["mois", "Ce mois"], ["tout", "Depuis le début"]];
+const dateCourte = t => t.toLocaleDateString("fr-FR", {weekday: "short", day: "2-digit", month: "2-digit"});   // « lun. 07/12 ».
+function dessinerPeriodes() {
+  document.getElementById("f-periode").innerHTML = NOMS_PERIODE.map(([k, nom]) => `<button type="button" data-p="${k}" aria-pressed="${k === periode}">${nom}</button>`).join("");
+  const per = PERIODES[periode];
+  document.getElementById("periode-texte").textContent = per ? `Du ${dateCourte(per.debut)} 18 h au ${dateCourte(per.fin)} 18 h : les points repartent ensuite de zéro.` : "Tous les points depuis le premier rapport (avec le bonus « à jour »).";
+}
+document.getElementById("f-periode").addEventListener("click", e => {
+  const b = e.target.closest("button[data-p]"); if (!b) return;
+  periode = b.dataset.p; tousScores = scoresDe(PERIODES[periode]);   // On recalcule pour la période choisie.
+  dessinerClassement();
+});
+function dessinerClassement() {
+  dessinerPeriodes();
+  tableauScores = tousScores.filter(s => !(cacherSup && estSup(s.nom)));
+  const rangDe = i => tableauScores[i].points ? (MEDAILLE[i] || String(i + 1)) : "–";
+  document.getElementById("podium").innerHTML = [1, 0, 2].filter(i => tableauScores[i] && tableauScores[i].points).map(i =>
+    `<div class="marche-p" style="--c:${coul(tableauScores[i].nom)};height:${[150, 115, 95][i]}px"><b>${MEDAILLE[i]}</b><span>${esc(tableauScores[i].nom)}</span><small>${tableauScores[i].points} points</small></div>`).join("")
+    || '<p class="vide">Personne n\'a encore de points : le premier rapport ouvre le classement !</p>';
+  document.querySelector("#t-classement tbody").innerHTML = tableauScores.map((s, i) => `<tr${estSup(s.nom) ? ' class="sup"' : ""}>
+    <td class="n" data-l="Rang">${rangDe(i)}</td><td data-l="Testeur"><span class="qui" style="--c:${coul(s.nom)}"><i></i>${esc(s.nom)}</span></td>
+    <td class="pts" data-l="Points">${s.points}</td><td data-l="Signalés">${s.signales}</td><td data-l="Dans ses zones">${s.zones}</td><td data-l="Corrigés">${s.corriges}</td>
+    <td data-l="Idées">${s.idees}</td><td data-l="Envois">${s.envois}</td><td data-l="Version" title="${s.version ? esc(s.version.texte) : "Pas encore de rapport : version inconnue"}">${estSup(s.nom) ? "–" : !s.version ? "?" : s.version.grande ? "✅ à jour" : `⚠️ ${s.version.retard} en retard`}</td><td data-l="Temps de jeu" title="Temps de jeu sur la période choisie">${s.temps.total ? duree(s.temps.total) : "–"}</td>
+    <td data-l="Badges" class="badges">${badgesDe(s)}</td></tr>`).join("");
+  // La liste des badges des testeurs : comment l'obtenir et qui l'a (jamais les superviseurs).
+  document.getElementById("badges-grille").innerHTML = BADGES.map(b => {
+    const qui = scoresTotal.filter(s => !estSup(s.nom) && niveau(b, s)).map(s => [s.nom, niveau(b, s)]);
+    const paliers = b[5];
+    // Les niveaux : visibles seulement quand quelqu'un a débloqué le badge (avant : seulement le 1er).
+    const niv = paliers && qui.length ? `<div class="niveaux">${paliers.map((p, k) => `<span>nv ${k + 1} : ${b[6] ? "???" : esc(String(p))}</span>`).join("")}</div>` : "";
+    const comment = b[6] ? "" : condition(b, paliers ? paliers[0] : 1) + (paliers && !qui.length ? " (et ensuite… ?)" : "");
+    return `<article class="badge-carte${qui.length ? "" : " personne"}${b[6] ? " secret" : ""}" style="--c:${b[3]}"><i>${esc(b[0])}</i><div><h3>${esc(b[1])}</h3>${comment ? `<p>${esc(comment)}</p>` : ""}${niv}<small>${qui.length ? qui.map(([n, nv]) => esc(n) + (paliers ? ` (nv ${nv})` : "")).join(", ") : "Personne pour l'instant"}</small></div></article>`;
+  }).join("");
+  document.querySelectorAll(".cacher-sup").forEach(b => { b.setAttribute("aria-pressed", String(cacherSup)); b.textContent = cacherSup ? "Montrer les superviseurs" : "Cacher les superviseurs"; });
+}
+document.querySelectorAll(".cacher-sup").forEach(b => b.addEventListener("click", () => {
+  cacherSup = !cacherSup;
+  try { localStorage.setItem("equipe-cacher-sup", cacherSup ? "1" : "0"); } catch (e) {}
+  dessinerClassement(); dessine();
+}));
+dessinerClassement();
+// Statistiques : tickets par état et délai moyen avant la prise en compte.
+const delais = D.journal.map(r => jourAn(r.le) - jourAn(r.date)).filter(d => d >= 0 && d < 400);
+document.getElementById("stats").innerHTML = [
+  [D.journal.length, "tickets en tout"], [D.journal.filter(r => ouvert(r.etat)).length, "à faire"],
+  [D.journal.filter(r => /^✋/.test(r.etat)).length, "en attente de décision"], [D.journal.filter(r => averifier(r.etat)).length, "à vérifier"],
+  [D.journal.filter(r => /^✅/.test(r.etat)).length, "fermés"],
+  [delais.length ? (delais.reduce((a, b) => a + b, 0) / delais.length).toFixed(1).replace(".", ",") + " j" : "–", "pour être pris en compte"]
+].map(([n, l]) => `<div><span class="chiffre">${n}</span><small>${l}</small></div>`).join("");
+// Tickets par zone (barres) : où le jeu est le plus fragile.
+const parZone = {};
+D.journal.forEach(r => { const z = r.zone || "?"; parZone[z] = (parZone[z] || 0) + 1; });
+const maxZone = Math.max(1, ...Object.values(parZone));
+document.getElementById("zones-stats").innerHTML = Object.entries(parZone).sort((a, b) => b[1] - a[1]).map(([z, n]) =>
+  `<div class="barre"><span>${esc(z)}</span><i style="width:${Math.round(n / maxZone * 100)}%"></i><b>${n}</b></div>`).join("");
+// --- Où en est le jeu (versions prévues et étapes de la version en cours) ---
+const AV = D.avancement || {versions: [], etapes: [], en_cours: ""};
+const faites = AV.etapes.filter(e => e.etat === "fait").length, pct = AV.etapes.length ? Math.round(faites / AV.etapes.length * 100) : 0;
+const vEnCours = AV.versions.find(v => v.num === AV.en_cours) || {};
+document.getElementById("marches").innerHTML = AV.versions.map(v => {
+  const etat = v.num < AV.en_cours ? "passee" : v.num === AV.en_cours ? "ici" : "plus-tard";
+  return `<li class="${etat}"><b>${esc(v.num)}</b><span class="nom">${esc(v.nom)}</span><span class="quoi">${esc(v.quoi)}</span><small>${etat === "ici" ? "⏳ en cours : " + pct + " %" : etat === "passee" ? "✅ finie" : "à venir"}</small></li>`;
+}).join("");
+document.getElementById("titre-etapes").textContent = AV.etapes.length ? `Les étapes de la version ${AV.en_cours} (${faites}/${AV.etapes.length})` : "";
+document.getElementById("etapes").innerHTML = AV.etapes.map(e => `<li class="${e.etat}">${e.etat === "fait" ? "✅" : e.etat === "encours" ? "🔨" : "⬜"} ${esc(e.titre)}</li>`).join("");
+// --- Les versions ---
+document.getElementById("version-actuelle").innerHTML = [[D.version_jeu || "–", "version actuelle"], [(D.historique[0] || {}).quand || "–", "sortie le"]]
+  .map(([n, l]) => `<div><span class="chiffre petit">${esc(n)}</span><small>${l}</small></div>`).join("");
+document.getElementById("nouveautes").textContent = D.nouveautes.trim() || "Rien de noté pour cette version.";
+// L'historique RANGÉ PAR VERSION DU JEU (demande du 09/12 : les mises à jour se multiplient vite) :
+// une ligne repliée par version du jeu, ses mises à jour dedans ; seule la plus récente est ouverte.
+const ticketsJeu = jeu => D.journal.filter(r => (r.version || "").replace(/^v/, "").split(" ")[0] === jeu).length;
+const ticketsMaj = maj => D.journal.filter(r => new RegExp("mise [àa] jour " + maj + "\\b").test(r.version || "")).length;
+const groupesV = [];
+for (const v of D.historique) {                                   // (Déjà de la plus récente à la plus ancienne.)
+  const g = groupesV.find(x => x.jeu === v.jeu);
+  g ? g.majs.push(v) : groupesV.push({jeu: v.jeu, majs: [v]});
+}
+const jourSeul = q => String(q || "").split(" ")[0];               // « 09/12 à 22:29 » → « 09/12 ».
+document.getElementById("historique").innerHTML = groupesV.map((g, i) => {
+  const premiere = g.majs[g.majs.length - 1], derniere = g.majs[0];
+  const periode = jourSeul(premiere.quand) === jourSeul(derniere.quand) ? "le " + jourSeul(derniere.quand) : `du ${jourSeul(premiere.quand)} au ${jourSeul(derniere.quand)}`;
+  const nb = ticketsJeu(g.jeu);
+  return `<details class="version-g"${i === 0 ? " open" : ""}><summary><b>v${esc(g.jeu)}</b>${i === 0 ? " <em>(actuelle)</em>" : ""}
+    <span>${g.majs.length} mise${g.majs.length > 1 ? "s" : ""} à jour (${esc(premiere.maj)}${g.majs.length > 1 ? " → " + esc(derniere.maj) : ""}) · ${periode} · ${nb} ticket${nb > 1 ? "s" : ""}</span></summary>
+    ${D.site && (D.changements_jeu || {})[g.jeu] ? `<div class="chg-v"><b>Ce qui a fait passer à la v${esc(g.jeu)}</b> (changements du jeu)${D.changements_jeu[g.jeu].length ? `<ul>${D.changements_jeu[g.jeu].map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : "<p>Aucun changement du jeu trouvé (numéro avancé à la main).</p>"}</div>` : ""}
+    <div class="scroll"><table class="stack"><thead><tr><th>Mise à jour</th><th>Sortie le</th><th>Tickets signalés</th></tr></thead><tbody>
+    ${g.majs.map(v => `<tr><td class="n" data-l="Mise à jour">${esc(v.maj)}</td><td class="d" data-l="Sortie le">${esc(v.quand)}</td><td data-l="Tickets">${ticketsMaj(v.maj) || "–"}</td></tr>`).join("")}
+    </tbody></table></div></details>`;
+}).join("") || '<p class="vide">Pas encore d\'historique.</p>';
+const VUES = D.site ? ["testeurs", "journal", "classement", "versions", "mesrapports", "rapports"] : ["testeurs", "journal", "classement", "versions", "mesrapports"];   // Testeurs : « Mes rapports » local (11/12).
+window.EQUIPE_LOCALE = !D.site;                                   // Lu par le bloc « Mes rapports » des testeurs, en bas.
+const ouvrir = () => {
+  const v = VUES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "testeurs";
+  VUES.concat("rapports", "mesrapports").forEach(n => document.getElementById("v-" + n).classList.toggle("ici", n === v));
+  document.querySelectorAll(".onglets a[href^='#']").forEach(a => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + v));
+};
+window.addEventListener("hashchange", ouvrir);
+ouvrir();
+// Le cadre « Nouveautés » (11/12) : les gros changements des dernières mises à jour ; vide = caché.
+if ((D.nouv_accueil || []).length) document.getElementById("nouv-accueil").innerHTML = `<div class="nouv-site"><h3>📣 Nouveautés</h3><ul>${D.nouv_accueil.map(n => `<li>${n.html} <small>(mise à jour ${n.maj})</small></li>`).join("")}</ul></div>`;   // Texte déjà en HTML sûr (fabriquer_equipe.py).
+document.getElementById("pied").textContent = `Page en lecture seule, tenue par l'équipe. Mise à jour le ${D.fabrique}.`;
+}
+// La barre du haut : cachée quand on descend, revient dès qu'on remonte (comme le site des choix).
+(() => {
+  const barre = document.querySelector('.onglets');
+  let dernierY = window.scrollY;
+  const seuil = barre.getBoundingClientRect().bottom + window.scrollY;   // Le bas de la barre au départ (offsetTop bouge quand elle colle).
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    if (Math.abs(y - dernierY) < 6) return;                  // Ignorer les tout petits mouvements.
+    barre.classList.toggle('cachee', y > dernierY && y > seuil);
+    dernierY = y;
+  }, {passive: true});
+  barre.addEventListener('focusin', () => barre.classList.remove('cachee'));   // Au clavier : la barre revient.
+})();
+// La bulle des badges (10/12) : une seule pour toute la page, placée au-dessus du badge survolé.
+(() => {
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));   // Texte sûr (hors du grand bloc).
+  const bulle = document.createElement('div');                       // La bulle elle-même.
+  bulle.id = 'bulle-badge';                                          // Son style est dans le CSS.
+  document.body.appendChild(bulle);                                  // Posée une fois sur la page.
+  const montrer = el => {                                            // Remplit et place la bulle pour ce badge.
+    const d = el.dataset;                                            // Les données de la pastille.
+    bulle.style.setProperty('--c', el.style.getPropertyValue('--c'));   // La couleur du badge.
+    bulle.innerHTML = `<div class="tete"><i>${esc(d.sigle)}</i>${esc(d.nom)}${d.nv ? `<em>${esc(d.nv)}</em>` : ""}</div><p>${esc(d.fait)}</p>${d.suite ? `<p class="suite">${esc(d.suite)}</p>` : ""}`;
+    const r = el.getBoundingClientRect(), l = bulle.offsetWidth, h = bulle.offsetHeight;   // Où est le badge, taille de la bulle.
+    const x = Math.max(8, Math.min(r.left + r.width / 2 - l / 2, innerWidth - l - 8));   // Centrée, sans sortir de l'écran.
+    const y = r.top - h - 10 < 8 ? r.bottom + 10 : r.top - h - 10;   // Au-dessus, ou en dessous s'il n'y a pas la place.
+    bulle.style.left = x + 'px'; bulle.style.top = y + 'px';         // On la place.
+    bulle.classList.add('bulle-ouverte');                                      // Et on l'affiche (en fondu).
+  };
+  const cacher = () => bulle.classList.remove('bulle-ouverte');                // La bulle disparaît.
+  document.addEventListener('mouseover', e => { const el = e.target.closest('.pastille-b'); el ? montrer(el) : cacher(); });   // Souris.
+  document.addEventListener('focusin', e => { const el = e.target.closest('.pastille-b'); if (el) montrer(el); });   // Clavier (Tab) ou doigt.
+  document.addEventListener('focusout', cacher);                     // On quitte le badge au clavier.
+  addEventListener('scroll', cacher, {passive: true});               // La page bouge : on cache.
+})();
+</script>
+<!-- « Mes rapports » des TESTEURS (11/12) : seulement dans TABLEAU_EQUIPE.html (pas le site d'Issouf). La page écrit directement dans
+     rapports/<prénom>.md et rapports_medias/<prénom>/ du dossier du jeu (Chrome / Edge), puis le testeur lance Envoyer_rapport. -->
+<style>
+#v-mesrapports h3{font-size:18px;margin:16px 0 6px}   /* Petits titres. */
+#v-mesrapports .doux{color:var(--doux)}   /* Texte secondaire. */
+#v-mesrapports .ml-cadre{background:var(--case);border:2px solid var(--bord);border-radius:8px;padding:14px 16px;margin:12px 0}   /* Un cadre. */
+#v-mesrapports label.champ{display:flex;flex-direction:column;gap:2px;margin:10px 0}   /* Un champ avec son titre au-dessus. */
+#v-mesrapports input[type=text],#v-mesrapports textarea{font:inherit;width:100%;background:#0f0c16;color:var(--ink);border:2px solid var(--bord);border-radius:6px;padding:8px}   /* Zones de texte. */
+#v-mesrapports textarea{min-height:80px;resize:vertical}   /* Grands champs. */
+#v-mesrapports .choix{display:flex;gap:6px;flex-wrap:wrap}   /* Boutons de choix (type, gravité, fréquence). */
+#v-mesrapports .choix label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:2px solid var(--bord);border-radius:22px;cursor:pointer}   /* Un choix en forme de pastille. */
+#v-mesrapports .choix label:has(input:checked){border-color:var(--or);background:var(--case2);color:var(--or2)}   /* Le choix fait, en doré. */
+#v-mesrapports .choix input{position:absolute;opacity:0;width:1px;height:1px}   /* Le vrai bouton radio, caché. */
+#v-mesrapports .choix label:has(input:focus-visible){outline:3px solid var(--or2)}   /* Contour au clavier. */
+#v-mesrapports .titre-champ{font-weight:600}   /* Titre d'un champ. */
+#v-mesrapports .oblig{color:var(--rouge)}   /* Étoile « obligatoire ». */
+#v-mesrapports .depot{border:2px dashed var(--bord);border-radius:8px;padding:18px;text-align:center;color:var(--doux);cursor:pointer;margin-top:4px}   /* Zone où glisser les images. */
+#v-mesrapports .depot.dessus{border-color:var(--or);background:var(--case2);color:var(--ink)}   /* Une image passe au-dessus. */
+#v-mesrapports .medias{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}   /* Aperçus des images. */
+#v-mesrapports .medias figure{position:relative;margin:0;width:120px}   /* Un aperçu. */
+#v-mesrapports .medias img,#v-mesrapports .medias video{width:120px;height:80px;object-fit:cover;border:2px solid var(--bord);border-radius:6px;display:block}   /* La vignette. */
+#v-mesrapports .medias figcaption{font-size:12px;color:var(--doux);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* Son nom. */
+#v-mesrapports .medias .ote{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:50%;border:0;background:#000c;color:#fff;cursor:pointer}   /* Le × pour retirer. */
+#v-mesrapports .info{min-height:1.5em;font-weight:600}   /* Messages (enregistré, erreur). */
+#v-mesrapports .info.ok{color:var(--vert)}#v-mesrapports .info.err{color:var(--rouge)}   /* Vert = bien, rouge = problème. */
+#v-mesrapports .ml-point{border:2px solid var(--bord);border-radius:8px;background:var(--case);margin:8px 0;padding:10px 12px;white-space:pre-wrap;font-size:15px}   /* Un point du fichier. */
+#v-mesrapports .ml-point .rep{color:var(--vert)}   /* Les réponses de l'équipe (→). */
+#v-mesrapports .ml-point .rang{white-space:normal}   /* Les boutons sous un point. */
+#v-mesrapports .consignes{font-size:15px}#v-mesrapports .consignes ul{padding-left:20px;margin:4px 0}   /* Le bloc « Ce que tu dois tester ». */
+#v-mesrapports details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}   /* Parties repliables. */
+#v-mesrapports .alerte{border-color:var(--rouge)}   /* Cadre d'alerte (mauvais navigateur). */
+</style>
+<template id="mr-local">
+<h2>Mes rapports</h2>
+<p class="doux">Écris tes rapports ici : il est rangé tout seul dans ton fichier <code>rapports/<span class="ml-nom">ton prénom</span>.md</code>, avec tes images. <b>Puis lance <code>Envoyer_rapport</code></b>, comme avant.</p>
+
+<!-- Mauvais navigateur : la page ne peut pas écrire de fichier. -->
+<div class="ml-cadre alerte" id="ml-pas-chrome" hidden>
+  <h3>⚠️ Ouvre cette page avec Chrome ou Edge</h3>
+  <p>Ce navigateur ne peut pas écrire dans ton fichier de rapport. Le plus simple : double-clique sur <code>Mon_rapport</code> dans le dossier du jeu (il ouvre Chrome ou Edge tout seul).</p>
+  <p class="doux">Sinon, tu peux quand même remplir le formulaire : « Enregistrer » copiera le texte (à coller dans ton fichier <code>rapports/&lt;ton prénom&gt;.md</code>) et téléchargera tes images (à mettre dans <code>rapports_medias/&lt;ton prénom&gt;/</code>).</p>
+</div>
+
+<!-- 1re fois : choisir le dossier du jeu. Ensuite : un clic pour le rouvrir. -->
+<div class="ml-cadre" id="ml-etape-dossier" hidden>
+  <h3 id="ml-titre-dossier">1. Choisis le dossier du jeu</h3>
+  <p id="ml-texte-dossier">Clique, puis choisis le dossier <b>Odyssey_Stable</b> (celui où il y a <code>Jouer</code> et <code>Envoyer_rapport</code>). Le navigateur te demande l'autorisation de modifier des fichiers : accepte. Il ne le demande qu'une fois.</p>
+  <div class="rang"><button type="button" class="bouton or" id="ml-choisir-dossier">📁 Choisir le dossier du jeu</button><button type="button" class="bouton" id="ml-autre-dossier" hidden>Choisir un autre dossier</button></div>
+  <div class="rang" id="ml-choix-nom" hidden></div>
+  <p class="info" id="ml-info-dossier" aria-live="polite"></p>
+</div>
+
+<!-- Le formulaire. -->
+<form class="ml-cadre" id="ml-formulaire" novalidate>
+  <h2 style="margin-top:0" id="ml-titre-form">Nouveau point</h2>
+  <p class="doux" id="ml-mode-modif" hidden>✏️ Tu modifies un point déjà enregistré. <button type="button" class="bouton" id="ml-annuler-modif">Annuler la modification</button></p>
+  <div class="titre-champ">Type <span class="oblig">*</span></div>
+  <div class="choix" id="ml-types">
+    <label><input type="radio" name="type" value="bug">🐞 Bug</label>
+    <label><input type="radio" name="type" value="idee">💡 Idée</label>
+    <label><input type="radio" name="type" value="ressenti">💬 Ressenti</label>
+    <label><input type="radio" name="type" value="demande">📨 Demande à l'équipe</label>
+  </div>
+  <p class="doux" id="ml-aide-demande" hidden>Pour demander un droit, un rôle, une zone, ou poser une question. Un admin la valide avant tout changement ; la réponse arrive sous ta demande.</p>
+  <label class="champ"><span class="titre-champ">Titre en quelques mots <span class="oblig">*</span></span><input type="text" name="sujet" maxlength="80" placeholder="ex. : la porte de la forge ne s'ouvre pas"></label>
+  <label class="champ"><span class="titre-champ">Où ?</span><input type="text" name="zone" list="ml-zones" placeholder="ex. : Valcreux, place du village (F1) ; combat (F4)"></label>
+  <datalist id="ml-zones"></datalist>
+  <div class="titre-champ">Gravité <span class="doux" style="font-weight:400">(ce que tu penses ; l'équipe la fixe)</span></div>
+  <div class="choix">
+    <label><input type="radio" name="gravite" value="🔴">🔴 Bloquant</label>
+    <label><input type="radio" name="gravite" value="🟠">🟠 Gênant</label>
+    <label><input type="radio" name="gravite" value="🟢">🟢 Détail</label>
+  </div>
+  <div class="titre-champ" style="margin-top:10px">Ça arrive…</div>
+  <div class="choix">
+    <label><input type="radio" name="frequence" value="Une seule fois">Une seule fois</label>
+    <label><input type="radio" name="frequence" value="Parfois">Parfois</label>
+    <label><input type="radio" name="frequence" value="À chaque fois">À chaque fois</label>
+  </div>
+  <label class="champ"><span class="titre-champ" id="ml-titre-vu">Ce que j'ai vu <span class="oblig">*</span></span><textarea name="vu" placeholder="Décris ce qui se passe."></textarea></label>
+  <label class="champ" id="ml-champ-attendu"><span class="titre-champ">Ce que j'attendais</span><textarea name="attendu" placeholder="Ce qui aurait dû se passer."></textarea></label>
+  <label class="champ"><span class="titre-champ">Ce que j'ai fait <span class="doux" style="font-weight:400">(les étapes, dans l'ordre ; facultatif)</span></span><textarea name="fait" placeholder="1. Je suis allé… 2. J'ai appuyé sur…"></textarea></label>
+  <div class="titre-champ">Images et vidéos</div>
+  <div class="depot" id="ml-depot" tabindex="0" role="button">Glisse tes images ou vidéos ici, clique pour les choisir, ou colle une capture avec <b>Ctrl+V</b> (Win+Maj+S pour en faire une).</div>
+  <input type="file" id="ml-fichiers" accept="image/*,video/*" multiple hidden>
+  <div class="medias" id="ml-medias"></div>
+  <div class="rang" style="margin-top:16px"><button type="submit" class="bouton or" id="ml-enregistrer">💾 Enregistrer dans mon rapport</button><button type="button" class="bouton" id="ml-vider">Vider le formulaire</button></div>
+  <p class="info" id="ml-info" aria-live="polite"></p>
+  <p class="doux" id="ml-rappel-envoi" hidden>✅ Enregistré. Tu peux écrire d'autres points. Quand tu as fini : <b>lance <code>Envoyer_rapport</code></b>.</p>
+</form>
+
+<!-- Ce qu'il y a déjà dans le fichier. -->
+<section id="ml-fichier" hidden>
+  <h2>📄 Mes points <span class="doux" style="font-size:15px;font-weight:400">(dans <code id="ml-chemin-fichier"></code>)</span></h2>
+  <p class="doux">Dossier du jeu : <b id="ml-nom-dossier"></b> <button type="button" class="bouton" id="ml-changer">📁 Choisir un autre dossier</button></p>
+  <p class="doux">Les réponses de l'équipe arrivent sous tes points (lignes →), après <code>Jouer</code> ou <code>Mettre_a_jour</code>. Un point sans réponse peut encore être modifié.</p>
+  <div class="rang"><button type="button" class="bouton" id="ml-relire">🔄 Relire le fichier</button></div>
+  <div id="ml-points"></div>
+  <details class="ml-cadre"><summary>🎯 Ce que tu dois tester</summary><div class="consignes" id="ml-consignes"></div></details>
+</section>
+</template>
+<script>
+"use strict";
+if (window.EQUIPE_LOCALE) {                                                  // Seulement la page des testeurs.
+document.getElementById("v-mesrapports").innerHTML = '<section class="band"><div class="mur" style="max-width:860px">' + document.getElementById("mr-local").innerHTML + "</div></section>";   // L'onglet prend le formulaire local.
+document.getElementById("lien-mr").hidden = false;                          // Le lien « Mes rapports » s'affiche.
+
+// ---------- Petits outils ----------
+const $ = s => document.querySelector(s);                                   // Un élément de la page.
+const form = $("#ml-formulaire");                                              // Le formulaire.
+const PEUT_ECRIRE = "showDirectoryPicker" in window;                        // Chrome / Edge : on peut écrire des fichiers.
+const echapper = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));   // Texte sûr dans la page.
+const deux = n => String(n).padStart(2, "0");                               // 7 → « 07 ».
+const maintenant = () => { const d = new Date(); return `${deux(d.getDate())}/${deux(d.getMonth()+1)} ${deux(d.getHours())}:${deux(d.getMinutes())}`; };   // « 11/12 18:05 ».
+const horodatage = () => { const d = new Date(); return `${d.getFullYear()}${deux(d.getMonth()+1)}${deux(d.getDate())}_${deux(d.getHours())}${deux(d.getMinutes())}${deux(d.getSeconds())}`; };   // Pour les noms de fichiers.
+const dire = (el, texte, genre) => { el.textContent = texte; el.className = "info" + (genre ? " " + genre : ""); };   // Un message (ok / err).
+
+// ---------- Mémoire du navigateur (IndexedDB) : le dossier choisi, pour ne pas le redemander ----------
+const ouvrirBase = () => new Promise((ok, ko) => { const r = indexedDB.open("odyssey-rapport", 1); r.onupgradeneeded = () => r.result.createObjectStore("cles"); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });   // La petite base.
+const lireCle = async cle => { const b = await ouvrirBase(); return new Promise(ok => { const r = b.transaction("cles").objectStore("cles").get(cle); r.onsuccess = () => ok(r.result); r.onerror = () => ok(undefined); }); };   // Lire une valeur.
+const ecrireCle = async (cle, v) => { const b = await ouvrirBase(); return new Promise(ok => { const t = b.transaction("cles", "readwrite"); t.objectStore("cles").put(v, cle); t.oncomplete = () => ok(); t.onerror = () => ok(); }); };   // Garder une valeur.
+
+// ---------- Brouillon et points enregistrés (localStorage) ----------
+const BROUILLON = "odyssey-rapport-brouillon";                              // Le formulaire en cours, gardé si on ferme la page.
+const SAUVES = "odyssey-rapport-sauves";                                    // Les points enregistrés (pour pouvoir les modifier).
+const lireJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };   // Lire sans planter.
+const garderJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };   // Garder sans planter.
+
+// ---------- État ----------
+let dossier = null;                                                         // Le dossier du jeu (Odyssey_Stable).
+let nom = "";                                                               // Le prénom du testeur (nom de son fichier).
+let medias = [];                                                            // Images du point en cours : {nom, type, fichier (Blob) ou deja (nom du fichier déjà écrit)}.
+let enModif = "";                                                           // Identifiant du point modifié (vide = nouveau point).
+
+// ---------- Le dossier du jeu ----------
+// Ouvre (ou crée) un sous-dossier.
+const sousDossier = async (racine, chemin, creer) => { let d = racine; for (const p of chemin.split("/")) d = await d.getDirectoryHandle(p, {create: creer}); return d; };
+// Lit un fichier texte du dossier du jeu (vide s'il n'existe pas).
+const lireTexte = async chemin => { try { const parts = chemin.split("/"); const f = parts.pop(); const d = parts.length ? await sousDossier(dossier, parts.join("/"), false) : dossier; return await (await (await d.getFileHandle(f)).getFile()).text(); } catch (e) { return ""; } };
+// Écrit un fichier (texte ou Blob) dans le dossier du jeu.
+const ecrireFichier = async (chemin, contenu) => { const parts = chemin.split("/"); const f = parts.pop(); const d = await sousDossier(dossier, parts.join("/"), true); const w = await (await d.getFileHandle(f, {create: true})).createWritable(); await w.write(contenu); await w.close(); };
+// Efface un fichier (sans erreur s'il n'existe plus).
+const effacerFichier = async chemin => { try { const parts = chemin.split("/"); const f = parts.pop(); await (await sousDossier(dossier, parts.join("/"), false)).removeEntry(f); } catch (e) {} };
+
+// Vérifie le dossier choisi et trouve le prénom (les fichiers de rapports/ : chez un testeur, il n'y a que le sien).
+const MAJ_PAGE = +((document.getElementById("version-actuelle").textContent || "").match(/mise à jour (\d+)/) || [])[1] || 0;   // La mise à jour de cette page.
+async function prendreDossier(d) {
+  let rapports;                                                             // Le dossier rapports/.
+  try { rapports = await d.getDirectoryHandle("rapports"); } catch (e) {    // Pas de dossier rapports : mauvais dossier.
+    dire($("#ml-info-dossier"), "Ce n'est pas le dossier du jeu : il n'y a pas de dossier « rapports ». Choisis le dossier Odyssey_Stable.", "err"); return false; }
+  // Une ancienne copie du jeu a aussi un dossier « rapports », mais le rapport y resterait sans jamais partir (15/12).
+  try { await d.getDirectoryHandle(".git").catch(() => d.getFileHandle(".git")); } catch (e) {                   // Sans ce dossier caché, « Envoyer_rapport » ne peut rien envoyer.
+    dire($("#ml-info-dossier"), "Cette copie du jeu ne peut pas envoyer de rapport. Choisis le dossier Odyssey_Stable, celui où tu lances Jouer.", "err"); return false; }
+  let maj = 0;                                                              // La mise à jour de cette copie (VERSION.txt).
+  try { maj = +((await (await (await d.getFileHandle("VERSION.txt")).getFile()).text()).match(/^maj=(\d+)/m) || [])[1] || 0; } catch (e) {}   // Pas de fichier : très vieille copie.
+  if (maj < MAJ_PAGE) {                                                     // Plus vieille que cette page : ce n'est pas le dossier joué.
+    dire($("#ml-info-dossier"), `C'est une ancienne copie du jeu (mise à jour ${maj || "inconnue"}, cette page : ${MAJ_PAGE}). Choisis le dossier où tu lances Jouer, ou lance Mettre_a_jour.`, "err"); return false; }
+  const noms = [];                                                          // Les prénoms trouvés.
+  for await (const [n, h] of rapports.entries()) if (h.kind === "file" && n.endsWith(".md")) noms.push(n.slice(0, -3));   // Chaque fichier .md.
+  if (!noms.length) { dire($("#ml-info-dossier"), "Aucun fichier de rapport dans « rapports ». Lance d'abord Jouer une fois.", "err"); return false; }
+  dossier = d;                                                              // Le bon dossier.
+  const deja = await lireCle("nom");                                        // Prénom déjà choisi avant ?
+  if (noms.length === 1) nom = noms[0];                                     // Un seul fichier : c'est le sien.
+  else if (deja && noms.includes(deja)) nom = deja;                         // Déjà choisi.
+  else {                                                                    // Plusieurs fichiers : il choisit son prénom.
+    const zone = $("#ml-choix-nom"); zone.hidden = false;                      // La rangée de boutons.
+    zone.innerHTML = "<span>C'est qui ?</span>" + noms.filter(n => n !== "issouf").map(n => `<button type="button" class="bouton" data-nom="${echapper(n)}">${echapper(n[0].toUpperCase() + n.slice(1))}</button>`).join("");
+    return new Promise(ok => zone.onclick = async e => { const b = e.target.closest("[data-nom]"); if (!b) return; nom = b.dataset.nom; await ecrireCle("nom", nom); zone.hidden = true; ok(true); });
+  }
+  await ecrireCle("nom", nom);                                              // On retient le prénom.
+  return true;
+}
+
+// Après le choix du dossier : on montre le formulaire et le fichier.
+async function pret() {
+  $("#ml-etape-dossier").hidden = true;                                        // Plus besoin de l'étape « dossier ».
+  document.querySelectorAll(".ml-nom").forEach(e => e.textContent = nom);      // Le prénom dans les textes.
+  $("#ml-chemin-fichier").textContent = `rapports/${nom}.md`;                  // Le chemin du fichier.
+  $("#ml-nom-dossier").textContent = dossier.name;                            // Le dossier choisi, toujours affiché (15/12).
+  $("#ml-fichier").hidden = false;                                             // La partie « Mes points ».
+  await relire();                                                           // Lit le fichier et l'affiche.
+}
+
+// Bouton « Choisir le dossier du jeu » (ou « Reprendre »).
+$("#ml-choisir-dossier").onclick = async () => {
+  try {
+    const ancien = await lireCle("dossier");                                // Le dossier retenu, s'il y en a un.
+    if (ancien && $("#ml-choisir-dossier").dataset.reprendre) {                // « Reprendre » : redemander l'autorisation.
+      if (await ancien.requestPermission({mode: "readwrite"}) === "granted" && await prendreDossier(ancien)) return pret();
+    }
+    const d = await window.showDirectoryPicker({id: "odyssey", mode: "readwrite"});   // Le navigateur demande le dossier et l'autorisation.
+    if (await prendreDossier(d)) { await ecrireCle("dossier", d); pret(); } // Bon dossier : on le retient.
+  } catch (e) { if (e.name !== "AbortError") dire($("#ml-info-dossier"), "Impossible d'ouvrir ce dossier : " + e.message, "err"); }   // Annulé = rien.
+};
+$("#ml-autre-dossier").onclick = () => { delete $("#ml-choisir-dossier").dataset.reprendre; $("#ml-choisir-dossier").click(); };   // Changer de dossier.
+
+$("#ml-changer").onclick = () => {                                           // Mauvais dossier accepté : on peut toujours en changer (15/12).
+  $("#ml-etape-dossier").hidden = false; dire($("#ml-info-dossier"), "");       // L'étape « dossier » revient (ses messages aussi).
+  $("#ml-etape-dossier").scrollIntoView({block: "center"}); $("#ml-autre-dossier").click(); };
+// Au chargement : dossier déjà retenu ? On le reprend (en silence si l'autorisation est encore là).
+async function demarrer() {
+  restaurerBrouillon();                                                     // Le formulaire en cours.
+  if (!PEUT_ECRIRE) { $("#ml-pas-chrome").hidden = false; $("#ml-enregistrer").textContent = "📋 Copier le texte et télécharger les images"; return; }   // Firefox : mode secours.
+  $("#ml-etape-dossier").hidden = false;                                       // L'étape « dossier ».
+  const ancien = await lireCle("dossier");                                  // Déjà choisi ?
+  if (!ancien) return;                                                      // 1re fois : il clique sur « Choisir ».
+  if (await ancien.queryPermission({mode: "readwrite"}) === "granted" && await prendreDossier(ancien)) return pret();   // Autorisation encore valable.
+  $("#ml-titre-dossier").textContent = "Reprendre ton rapport";                // Sinon : un clic pour la redonner.
+  $("#ml-texte-dossier").innerHTML = `Clique pour rouvrir ton dossier <b>${echapper(ancien.name)}</b>. Le navigateur redemande l'autorisation à chaque visite : clique sur « Autoriser » ou « Modifier les fichiers ».`;
+  $("#ml-choisir-dossier").textContent = "▶ Reprendre"; $("#ml-choisir-dossier").dataset.reprendre = "1"; $("#ml-autre-dossier").hidden = false;
+}
+
+// ---------- Lire le fichier de rapport ----------
+const FIN_CONSIGNES = "<!-- FIN : CE QUE TU DOIS TESTER -->";               // Fin du bloc écrit par l'équipe en haut.
+const DEBUT_ANCIENS = "<!-- DÉBUT : TES ANCIENS RAPPORTS";                  // Début des anciens rapports, en bas.
+let fichierBrut = "";                                                       // Le texte du fichier, tel quel.
+
+// Coupe le fichier : consignes en haut, points au milieu, anciens rapports en bas.
+function decouper(md) {
+  const i = md.indexOf(FIN_CONSIGNES), j = md.indexOf(DEBUT_ANCIENS);       // Les deux repères.
+  const debut = i >= 0 ? i + FIN_CONSIGNES.length : 0;                      // Début des points.
+  const fin = j >= 0 && j > debut ? j : md.length;                          // Fin des points.
+  return {haut: md.slice(0, debut), milieu: md.slice(debut, fin), bas: md.slice(fin)};
+}
+
+// Relit le fichier et met à jour la page (points, consignes, zones proposées).
+async function relire() {
+  fichierBrut = (await lireTexte(`rapports/${nom}.md`)).replace(/\r\n/g, "\n");   // Fins de ligne simples pour travailler.
+  const {haut, milieu} = decouper(fichierBrut);                             // Les parties.
+  afficherConsignes(haut);                                                  // « Ce que tu dois tester ».
+  afficherPoints(milieu);                                                   // « Mes points ».
+}
+
+// Le bloc du haut, en HTML simple (titres, listes, gras).
+function afficherConsignes(haut) {
+  const lignes = haut.split("\n").filter(l => !l.startsWith("<!--") && !l.startsWith("# "));   // Sans les repères ni le grand titre.
+  let html = "", liste = false;                                             // Le HTML, et « dans une liste ».
+  const enLigne = t => echapper(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>");   // Gras et code.
+  const zones = [];                                                         // Les zones du testeur (pour « Où ? »).
+  let dansZones = false;                                                    // Dans la liste « Tes zones » ?
+  for (const l of lignes) {
+    if (l.startsWith("- ")) { if (!liste) { html += "<ul>"; liste = true; } html += "<li>" + enLigne(l.slice(2)) + "</li>"; if (dansZones) zones.push(l.slice(2).trim()); continue; }   // Un élément de liste.
+    if (liste) { html += "</ul>"; liste = false; }                           // Fin de liste.
+    dansZones = /Tes zones/.test(l);                                        // La liste suivante = ses zones.
+    if (l.startsWith("## ")) html += "<h3>" + enLigne(l.slice(3)) + "</h3>"; // Un titre.
+    else if (l.trim()) html += "<p>" + enLigne(l) + "</p>";                 // Un paragraphe.
+  }
+  if (liste) html += "</ul>";                                               // Ferme la dernière liste.
+  $("#ml-consignes").innerHTML = html || "<p class='doux'>Rien pour l'instant.</p>";
+  $("#ml-zones").innerHTML = zones.map(z => `<option value="${echapper(z)}">`).join("");   // Propositions pour « Où ? ».
+}
+
+// Repère d'un point écrit par cette page, et son bloc entier (ligne « - » + lignes en retrait, sans les réponses →).
+const repere = id => `<!-- page:${id} -->`;
+const blocDuPoint = (md, id) => new RegExp("^- .*" + repere(id).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\n(?:  (?!→).*\\n?)*", "m").exec(md);
+
+// Les points du fichier, un cadre chacun ; ceux écrits ici sans réponse ont « Modifier » et « Supprimer ».
+function afficherPoints(milieu) {
+  const blocs = [];                                                         // Les points (texte de chaque bloc).
+  for (const l of milieu.split("\n")) {
+    if (l.startsWith("- ")) blocs.push(l);                                  // Un nouveau point.
+    else if (blocs.length && (l.startsWith("  ") || l.startsWith("\t"))) blocs[blocs.length - 1] += "\n" + l;   // La suite du point (détails, réponses).
+  }
+  const sauves = lireJSON(SAUVES, {});                                      // Les points écrits avec cette page.
+  $("#ml-points").innerHTML = blocs.length ? blocs.slice().reverse().map(b => {   // Le plus récent en haut.
+    const id = (b.match(/<!-- page:(\w+) -->/) || [])[1];                   // Écrit avec cette page ?
+    const repondu = /^\s*→/m.test(b);                                       // L'équipe a déjà répondu ?
+    const texte = b.replace(/<!--.*?-->/g, "").split("\n").map(l => /^\s*→/.test(l) ? `<span class="rep">${echapper(l.trim())}</span>` : echapper(l)).join("\n");   // Réponses en vert.
+    const boutons = id && !repondu && sauves[id] ? `<div class="rang"><button type="button" class="bouton" data-modif="${id}">✏️ Modifier</button><button type="button" class="bouton" data-suppr="${id}">🗑️ Supprimer</button></div>` : "";
+    return `<div class="ml-point">${texte}${boutons}</div>`;
+  }).join("") : "<p class='doux'>Aucun point pour l'instant.</p>";
+}
+$("#ml-relire").onclick = () => relire();                                      // Relire à la main (après Jouer, par exemple).
+
+// Modifier / Supprimer un point (supprimer : 2e clic dans les 4 secondes, jamais de fenêtre confirm).
+$("#ml-points").onclick = async e => {
+  const m = e.target.closest("[data-modif]"), s = e.target.closest("[data-suppr]");   // Le bouton touché.
+  if (m) chargerPoint(m.dataset.modif);                                     // Modifier : le point revient dans le formulaire.
+  if (s) {
+    if (!s.dataset.sur) { s.dataset.sur = "1"; s.textContent = "⚠️ Sûr ? Clique encore"; setTimeout(() => { delete s.dataset.sur; s.textContent = "🗑️ Supprimer"; }, 4000); return; }
+    await supprimerPoint(s.dataset.suppr);                                  // 2e clic : on supprime.
+  }
+};
+
+// ---------- Le formulaire ----------
+const CHAMPS = ["type", "sujet", "zone", "gravite", "frequence", "vu", "attendu", "fait"];   // Les champs du formulaire.
+const valeur = n => (form.elements[n] instanceof RadioNodeList ? form.elements[n].value : form.elements[n].value).trim();   // La valeur d'un champ.
+const donnees = () => ({type: valeur("type"), sujet: valeur("sujet"), zone: valeur("zone"), gravite: valeur("gravite"), frequence: valeur("frequence"), vu: valeur("vu"), attendu: valeur("attendu"), fait: valeur("fait")});   // Tout le formulaire.
+function remplir(d) {                                                       // Remet des valeurs dans le formulaire.
+  for (const [k, v] of Object.entries(d)) { const el = form.elements[k]; if (!el || !CHAMPS.includes(k)) continue; if (el instanceof RadioNodeList) { for (const r of el) r.checked = r.value === v; } else el.value = v || ""; }   // Seulement les champs du texte (pas « fichiers » : bug trouvé par le test).
+  adapterType();                                                            // Champs selon le type.
+}
+function adapterType() {                                                    // Bug : « Ce que j'ai vu » + « attendu » ; idée / ressenti : « Ton idée » / « Ton ressenti ».
+  const t = valeur("type");                                                 // Le type choisi.
+  $("#ml-titre-vu").innerHTML = (t === "idee" ? "Ton idée" : t === "ressenti" ? "Ton ressenti" : t === "demande" ? "Ta demande" : "Ce que j'ai vu") + ' <span class="oblig">*</span>';
+  $("#ml-aide-demande").hidden = t !== "demande";                           // L'explication d'une demande.
+  $("#ml-champ-attendu").hidden = t === "idee" || t === "ressenti" || t === "demande";            // « Attendu » seulement pour un bug.
+}
+form.addEventListener("change", () => { adapterType(); garderBrouillon(); });   // Chaque choix : brouillon gardé.
+form.addEventListener("input", () => garderBrouillon());                    // Chaque lettre : brouillon gardé.
+function garderBrouillon() { if (!enModif) garderJSON(BROUILLON, donnees()); }   // (Pas pendant une modification.)
+function restaurerBrouillon() { remplir(lireJSON(BROUILLON, {})); }          // Au chargement.
+
+// Vider le formulaire (et les images).
+function vider() { form.reset(); medias.forEach(m => m.url && URL.revokeObjectURL(m.url)); medias = []; dessinerMedias(); enModif = ""; $("#ml-mode-modif").hidden = true; $("#ml-titre-form").textContent = "Nouveau point"; garderJSON(BROUILLON, {}); adapterType(); }
+$("#ml-vider").onclick = () => { vider(); dire($("#ml-info"), ""); };
+$("#ml-annuler-modif").onclick = () => { vider(); restaurerBrouillon(); };
+
+// ---------- Images et vidéos ----------
+function ajouterFichiers(liste) {                                           // Ajoute des fichiers au point en cours.
+  for (const f of liste) {
+    if (!/^(image|video)\//.test(f.type)) continue;                         // Seulement images et vidéos.
+    if (f.size > 90e6) { dire($("#ml-info"), `« ${f.name} » fait plus de 90 Mo : GitHub le refusera. Fais une vidéo plus courte.`, "err"); continue; }
+    medias.push({nom: f.name || "capture.png", type: f.type, fichier: f, url: URL.createObjectURL(f)});   // Gardé en mémoire jusqu'à « Enregistrer ».
+  }
+  dessinerMedias();
+}
+function dessinerMedias() {                                                 // Les vignettes.
+  $("#ml-medias").innerHTML = medias.map((m, i) => `<figure>${m.type.startsWith("video") ? `<video src="${m.url || ""}" muted></video>` : m.url ? `<img src="${m.url}" alt="">` : `<div class="doux" style="width:120px;height:80px;border:2px solid var(--bord);border-radius:6px;display:grid;place-items:center">🖼️</div>`}<figcaption>${echapper(m.deja || m.nom)}</figcaption><button type="button" class="ote" data-i="${i}" aria-label="Retirer">×</button></figure>`).join("");
+}
+$("#ml-medias").onclick = e => { const b = e.target.closest(".ote"); if (b) { medias.splice(+b.dataset.i, 1); dessinerMedias(); } };   // Retirer une image.
+const depot = $("#ml-depot");                                                  // La zone de dépôt.
+depot.onclick = () => $("#ml-fichiers").click();                               // Clic : choisir des fichiers.
+depot.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#ml-fichiers").click(); } };   // Au clavier aussi.
+$("#ml-fichiers").onchange = e => { ajouterFichiers(e.target.files); e.target.value = ""; };
+depot.ondragover = e => { e.preventDefault(); depot.classList.add("dessus"); };   // Une image passe au-dessus.
+depot.ondragleave = () => depot.classList.remove("dessus");
+depot.ondrop = e => { e.preventDefault(); depot.classList.remove("dessus"); ajouterFichiers(e.dataTransfer.files); };
+document.addEventListener("paste", e => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); ajouterFichiers(f); } });   // Ctrl+V d'une capture.
+
+// ---------- Fabriquer le texte du point (même forme que les rapports du site Équipe) ----------
+function texteDuPoint(d, id, liens) {
+  const nomType = {bug: "🐞 Bug", idee: "💡 Idée", ressenti: "💬 Ressenti", demande: "📨 Demande à l'équipe"}[d.type];   // Le type, en clair.
+  const infos = [d.zone, d.gravite, d.frequence, d.version].filter(Boolean).join(", ");   // Où, gravité, fréquence, version.
+  const lignes = [`- ${nomType} **${d.sujet}**${infos ? " (" + infos + ")" : ""} *(écrit le ${d.date})* ${repere(id)}`];
+  const titreVu = d.type === "idee" ? "Mon idée" : d.type === "ressenti" ? "Mon ressenti" : d.type === "demande" ? "Ma demande" : "Ce que j'ai vu";   // Titre du texte principal.
+  for (const [cle, titre] of [["vu", titreVu], ["attendu", "Ce que j'attendais"], ["fait", "Ce que j'ai fait"]]) {
+    if (d[cle] && !(cle === "attendu" && d.type !== "bug")) lignes.push(`  - *${titre}* : ` + d[cle].replace(/\n/g, "\n    "));   // Plusieurs lignes : en retrait.
+  }
+  for (const l of liens) lignes.push(`  - ${l}`);                           // Les images.
+  return lignes.join("\n");
+}
+// Un nom de fichier propre (sans espaces ni accents), unique grâce à l'heure.
+const nomPropre = (n, i) => { const ext = (n.match(/\.(\w{2,5})$/) || [, "png"])[1].toLowerCase(); return `${nom || "rapport"}_${horodatage()}_${i + 1}.${ext}`; };
+// Le lien Markdown d'une image ou d'une vidéo (chemin vu depuis rapports/).
+const lienMedia = (fichier, video) => video ? `[🎬 ${fichier}](../rapports_medias/${nom}/${fichier})` : `![${fichier}](../rapports_medias/${nom}/${fichier})`;
+
+// ---------- Enregistrer ----------
+form.onsubmit = async e => {
+  e.preventDefault();                                                       // Pas de rechargement de page.
+  const d = donnees();                                                      // Le formulaire.
+  if (!d.type) return dire($("#ml-info"), "Choisis le type : Bug, Idée, Ressenti ou Demande.", "err");
+  if (!d.sujet) return dire($("#ml-info"), "Écris un titre en quelques mots.", "err");
+  if (!d.vu) return dire($("#ml-info"), "Décris ce que tu as vu (ou ton idée, ou ta demande).", "err");
+  if (!PEUT_ECRIRE) return secours(d);                                      // Firefox : copier le texte.
+  if (!dossier) return dire($("#ml-info"), "Choisis d'abord le dossier du jeu (en haut).", "err");
+  $("#ml-enregistrer").disabled = true;                                        // Pas de double clic.
+  try {
+    const version = await lireTexte("VERSION.txt");                         // La version du jeu, notée dans le point.
+    const vj = (version.match(/^jeu=(.+)$/m) || [])[1], vm = (version.match(/^maj=(.+)$/m) || [])[1];
+    d.version = vj ? `v${vj}${vm ? " mise à jour " + vm.trim() : ""}` : "";
+    const sauves = lireJSON(SAUVES, {});                                    // Les points écrits ici.
+    const id = enModif || Date.now().toString(36);                          // Identifiant du point.
+    d.date = enModif && sauves[id] ? sauves[id].date : maintenant();        // Une modification garde sa date.
+    const liens = [], fichiers = [];                                        // Liens Markdown, et noms des fichiers gardés.
+    for (const [i, m] of medias.entries()) {                                // Chaque image : écrite dans rapports_medias/<prénom>/.
+      const f = m.deja || nomPropre(m.nom, i);                              // Déjà écrite (modification) ou nouveau nom.
+      if (!m.deja) await ecrireFichier(`rapports_medias/${nom}/${f}`, m.fichier);
+      liens.push(lienMedia(f, m.type.startsWith("video"))); fichiers.push({nom: f, type: m.type});
+    }
+    for (const ancienne of (sauves[id]?.fichiers || [])) if (!fichiers.some(f => f.nom === ancienne.nom)) await effacerFichier(`rapports_medias/${nom}/${ancienne.nom}`);   // Image retirée : effacée.
+    await ecrirePoint(id, texteDuPoint(d, id, liens));                      // Le texte dans le fichier.
+    sauves[id] = {...d, fichiers}; garderJSON(SAUVES, sauves);              // Gardé pour pouvoir le modifier.
+    vider();                                                                // Formulaire vide pour le point suivant.
+    dire($("#ml-info"), `✅ Enregistré dans rapports/${nom}.md (${fichiers.length} image(s)).`, "ok"); $("#ml-rappel-envoi").hidden = false;
+    await relire();                                                         // La liste à jour.
+  } catch (err) {
+    dire($("#ml-info"), "❌ Pas enregistré : " + err.message + ". Clique sur « Reprendre » en haut, ou ferme puis rouvre la page.", "err");
+  } finally { $("#ml-enregistrer").disabled = false; }
+};
+
+// Écrit le point dans le fichier : il remplace l'ancien (modification) ou va à la fin de tes points (avant les anciens rapports).
+async function ecrirePoint(id, texte) {
+  const brut = await lireTexte(`rapports/${nom}.md`);                       // Relu juste avant (Jouer a pu le changer).
+  const crlf = brut.includes("\r\n");                                       // Fins de ligne Windows ? On les garde.
+  let md = brut.replace(/\r\n/g, "\n");                                     // Texte de travail.
+  const deja = blocDuPoint(md, id);                                         // Point déjà là ?
+  if (deja) md = md.slice(0, deja.index) + texte + "\n" + md.slice(deja.index + deja[0].length);   // Remplacé à sa place.
+  else { const {haut, milieu, bas} = decouper(md); md = haut + milieu.replace(/\n*$/, "\n\n") + texte + "\n\n" + bas; }   // Ajouté à la fin des points.
+  await ecrireFichier(`rapports/${nom}.md`, crlf ? md.replace(/\n/g, "\r\n") : md);
+}
+
+// Remet un point enregistré dans le formulaire.
+function chargerPoint(id) {
+  const s = lireJSON(SAUVES, {})[id]; if (!s) return;                       // Inconnu : rien.
+  vider(); enModif = id; remplir(s);                                        // Ses valeurs.
+  medias = (s.fichiers || []).map(f => ({nom: f.nom, type: f.type, deja: f.nom}));   // Ses images (déjà écrites).
+  dessinerMedias();
+  $("#ml-mode-modif").hidden = false; $("#ml-titre-form").textContent = "Modifier un point";
+  form.scrollIntoView({behavior: "smooth"});
+}
+
+// Supprime un point du fichier (et ses images).
+async function supprimerPoint(id) {
+  const brut = await lireTexte(`rapports/${nom}.md`); const crlf = brut.includes("\r\n");
+  let md = brut.replace(/\r\n/g, "\n");                                     // Texte de travail.
+  const b = blocDuPoint(md, id);                                            // Le bloc du point.
+  if (b) { md = md.slice(0, b.index) + md.slice(b.index + b[0].length).replace(/^\n/, ""); await ecrireFichier(`rapports/${nom}.md`, crlf ? md.replace(/\n/g, "\r\n") : md); }
+  const sauves = lireJSON(SAUVES, {});                                      // Ses images : effacées.
+  for (const f of (sauves[id]?.fichiers || [])) await effacerFichier(`rapports_medias/${nom}/${f.nom}`);
+  delete sauves[id]; garderJSON(SAUVES, sauves);
+  if (enModif === id) vider();                                              // Il était en modification : formulaire vidé.
+  dire($("#ml-info"), "🗑️ Point supprimé.", "ok"); await relire();
+}
+
+// ---------- Secours sans Chrome / Edge : copier le texte, télécharger les images ----------
+async function secours(d) {
+  d.date = maintenant(); const id = Date.now().toString(36);                // Date et identifiant.
+  const liens = medias.map((m, i) => { const f = nomPropre(m.nom, i); if (location.protocol === "file:") { const a = document.createElement("a"); a.href = m.url; a.download = f; a.click(); } return lienMedia(f, m.type.startsWith("video")); });   // Chaque image téléchargée seulement en local (file:).
+  const texte = texteDuPoint(d, id, liens).replace(" " + repere(id), "");   // Le texte du point (sans repère : il ne sera pas modifiable ici).
+  try { await navigator.clipboard.writeText(texte); dire($("#ml-info"), "📋 Texte copié : colle-le (Ctrl+V) en bas de tes points dans rapports/<ton prénom>.md. Mets les images téléchargées dans rapports_medias/<ton prénom>/. Puis Envoyer_rapport.", "ok"); }
+  catch (e) { dire($("#ml-info"), "Copie impossible : sélectionne le texte ci-dessous et copie-le.", "err"); $("#ml-points").innerHTML = `<div class="ml-point">${echapper(texte)}</div>`; $("#ml-fichier").hidden = false; }
+}
+
+demarrer();                                                                 // C'est parti.
+}
+</script>
+</body>
+</html>

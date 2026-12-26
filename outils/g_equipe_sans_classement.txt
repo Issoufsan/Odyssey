@@ -1,0 +1,10 @@
+BUT : retirer du site Équipe le classement, les points et les badges, et ne plus montrer les noms des testeurs sur sa page d'accueil (demande de l'utilisateur, 26/12 : « suspendu et retiré »).
+FICHIERS : outils/equipe_modele.html (le site) ; outils/fabriquer_equipe.py seulement si un calcul ne sert plus à rien. Une copie d'avant est déjà dans archives/site_equipe_classement_2612/ : n'y touche pas.
+À FAIRE :
+1. Retirer l'onglet « Classement » (lien #classement, vue v-classement), le tableau, les périodes, la grille des badges, les pastilles et la bulle des badges, les points, les médailles, les badges secrets, et le code et les styles qui ne servent plus. GARDER les statuts (Admin, Agent, Nouveau, Retiré) : ce ne sont pas des badges de jeu.
+2. Page d'accueil « Testeurs et zones » : retirer les cartes au nom des testeurs. Garder les nouveautés, ce qu'il faut tester et les zones, sans nom de testeur. Renommer l'onglet si « Testeurs » n'a plus de sens.
+3. Tout le reste marche comme avant : « Mes rapports » (chaque testeur retrouve son espace et envoie un rapport), Journal des rapports avec ses filtres et ses tickets, « Gérer ses tâches », boutons de décision de l'administrateur. Si une fonction n'était accessible QUE par une carte de l'accueil, donne-lui un accès ailleurs et dis-le.
+4. Un ancien lien #classement ouvre l'accueil, jamais une page vide. Aucun texte du site ne parle encore de points, de badges ou de classement.
+GARDER : le style du site, les listes repliées, les textes gros. Chaque ligne commentée en français.
+INTERDIT : python et git (refusés, la tâche s'arrête net) ; publier ; toucher aux autres sites, à TABLEAU_EQUIPE.md ou au jeu ; jamais confirm(), alert() ou prompt().
+FINI QUAND : une recherche de « badge », « classement » et « points » dans le modèle ne trouve plus que ce qui est voulu, et ton compte rendu liste ce qui a été retiré, ce qui a changé de place et ce qui reste à vérifier.
