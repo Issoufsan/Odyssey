@@ -9,6 +9,7 @@
   - Éveil de Sept (6/10) : 4 corrections de Gemini, 11 tests de la scène réussis, suite complète PAS relancée, vidéo pas revue. À faire : `sh outils/verifier.sh`, superviseur `eveil_sept`, vidéo à Issouf, puis version stable.
   - 👥 **Tout le code du jeu va maintenant au Développeur** (`odyssey-dev`, Sonnet, Opus si difficile), même en Éco. Claude dirige. Règles, tableau et agent à jour ; site Odyssey pas republié.
   - ⏸️ Migration des sites vers l'app : attendre que l'app ait fini ses propres changements, puis reproposer le plan (étape 18 de la route, tâche 61 de l'agenda).
+  - ⏸️ Site Équipe sans classement, badges ni noms sur l'accueil : prêt, validé 9/10, **PAS publié** (Issouf : « pas maintenant »). **Ne pas republier le site Équipe sans son oui.** Petits défauts : compteurs et recherche sur téléphone, mention « Rotation n° 1 ». Photos en 420 px : avec `outils/tester_site.js`, jamais Chrome seul (image coupée).
   - ⬜ Superviseur : village vivant, menu et créateur (`a_verifier.mjs odyssey`).
   - 💬 Question d'Issouf (message 2) : faire les choix dans l'app plutôt que sur le site Choix. L'app sait déjà le faire pour Odyssey (question à choix + chemin des images). **Décidé : dans l'app** (règles et DECISIONS à jour). Planches de Kael : `outils/planche_choix.py` → `docs/maquettes/scene_kael/`, à lui montrer en AskUserQuestion après le Superviseur.
 
