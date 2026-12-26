@@ -1,5 +1,13 @@
 # Anciennes notes de la reprise (la plus récente en haut)
 
+- **23/12, nuit (9e /demarrer, mode NORMAL)** : Gemini semaine 88 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur.
+  - 🔨 **Étape 1 « Menus : chasse aux bugs et texte plus petit »** (Issouf : le plus urgent). Rapports : `rapports_gemini/chasse_menus_*_2026-12-23.md`.
+  - ✅ Fait par Claude (enregistré, commit 33f5282c) : **bords noirs et souris décalée en plein écran** = agrandissement « entier » de Godot, vu sur son 2e écran (1920 × 1080 à 125 %, que Godot voit en 3072 × 1728) → `scale_mode="fractional"` ; mesuré 0 bord noir avec `outils/captures/plein_ecran_reel.tscn -- --second`. Deux réglages : `taille_texte` (dialogues) et `taille_menus` (tout le reste).
+  - ✅ Fait par Gemini, relu, 691 tests : menu principal et réglages sans défilement, cadre fixe ; Système de même taille pour tous ; victoire à taille fixe ; combat sur tout l'écran ; boutique, créateur, sommeil à la souris. Clic sur la boîte de dialogue : avance maintenant. **Attend Issouf** : son essai, surtout la vraie souris en plein écran sur ses deux écrans.
+  - Avis d'Issouf : compagnons, scène de Sept, menus et zoom « à revoir ou à améliorer » ; détails à lui demander pour compagnons et Sept.
+  - Version stable **0.2.4** (maj 143), 692 tests. Les 3 sites publiés le 23/12 : Équipe 1797986568-dd8d, Odyssey 1797986638-a0ff, Choix 1797986726-4944. À voir : le lien de téléchargement du site Équipe ne marche pas pour les visiteurs (avertissement de l'outil).
+  - ENSUITE : étape 5 « Combat stratégique » = **attaque à deux** d'abord, puis combos Plante + Feu (marque ET menu de combo à essayer). Remise à zéro gratuite de Claude avant le 24/12 : rappelée le 23/12.
+
 - **22/12, 22 h 30 (8e /demarrer, mode NORMAL)** : Gemini semaine 90 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur.
   - ✅ **Étape « Compagnons : les laisser et les retrouver » FINIE** : points (maquette A, onglet Système), invités (`Equipe.invites`, `inviter`, `devenir_permanent` ; Jin niveau 3 au bac à sable ; bord turquoise ; soins seulement), absents seulement dans Système. 669 tests avant la dernière retouche. **Attend Issouf** : son essai (F8) ; son avis sur la scène de Sept, les menus, le zoom, Valcreux.
   - `sh outils/verifier.sh` fait maintenant les tests (6 groupes) et les photos en même temps : 1 min 40. La référence des photos (`captures/.reference`) date du 16/12 : à refaire après un vrai contrôle, sinon presque tout paraît changé.

@@ -2,9 +2,14 @@
 
 **Une page au plus.** Garder 3 notes datées au plus ; les plus vieilles vont en haut de `archives/REPRISE_ancienne.md` (tout l'historique y est, à chercher avec grep).
 
+- **26/12, 1 h 20 (12e /demarrer, mode NORMAL)** : Gemini semaine 67 % (remise 29/12 13 h 53), 5 h : 91 % (remise 2 h 32). Claude : 21 % sur 5 h, 39 % sur la semaine. Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur.
+  - ✅ Superviseur : note sur 10 et « 3 choses à changer d'abord » ajoutées (demande de la Direction du 25/12).
+  - 🔨 Superviseur lancé sur le découpage de Kael : verdict dans `rapports_gemini/verdict_scene_kael.md`. Ensuite, un par un : éveil de Sept, village vivant, menu et créateur (`a_verifier.mjs odyssey`).
+  - 💬 Question d'Issouf (message 2) : faire les choix dans l'app plutôt que sur le site Choix. L'app sait déjà le faire pour Odyssey (question à choix + chemin des images). **Décidé : dans l'app** (règles et DECISIONS à jour). Planches de Kael : `outils/planche_choix.py` → `docs/maquettes/scene_kael/`, à lui montrer en AskUserQuestion après le Superviseur.
+
 - **23/12, 19 h 45 (11e /demarrer, mode NORMAL)** : Gemini semaine 34 % (remise 29/12 13 h 53), 5 h : 6 % (remise 21 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur, aucun ordre.
   - ✅ Demandes de la Direction faites (Claude) : mémoire `memory: project` pour `odyssey-dev` et `odyssey-secretaire` ; repère `#jjmm-hhmmss-xx` et phrase simple dans les journaux de Gemini (`gemini.sh`, `gemini_suivi.py`, `superviser.sh`, `tester.sh`). Essayé avec un faux Gemini, pas encore avec le vrai. `GEMINI_TITRE="…"` devant la commande = la phrase montrée à Issouf.
-  - Ce qui attend le superviseur : `node ../Bureau_IA/outils/a_verifier.mjs odyssey`.
+  - Ce qui attend le superviseur : `node ../Bureau_IA_Stable/outils/a_verifier.mjs odyssey`.
   - ▶️ **Feu vert d'Issouf (23/12, 19 h 45)** : travail relancé, la pause « on organise » est levée.
   - 🔨 Étape 3 : découpage de la trahison de Kael FAIT (Sonnet, relu par Claude, 1 retouche) : page `scene_kael` du site Choix, 3 propositions, `outils/scenes/dessiner_kael_decoupage.py`. **Pas publié** : attend le superviseur (après 21 h 53), puis Haiku publie le site Choix et Issouf choisit. Même moment : superviseur sur l'éveil de Sept.
   - Site Choix : `menu_premier` noté comme choisi (C et B) ; page `menu_paysages` cachée jusqu'aux retouches de D à I (`outils/choix_menu_premier_2312.py`, dernière ligne). La suite est dans la note ci-dessous.
@@ -20,11 +25,3 @@
   - 🔨 Éveil de Sept : réveil de 40 images dessinées (`outils/scenes/dessiner_sept_reveil.py`, Sonnet), 31 tests de scènes réussis, suite complète pas relancée. À faire : superviseur (scène entière, son), puis vidéo à Issouf ; ensuite les grands plans, découpage d'abord.
   - Quota Gemini : 6 % sur 5 h, remise à 21 h 53 ; semaine 34 %. Remplaçants (tableau « Qui fait quoi ») : Sonnet, Opus.
   - ENSUITE : superviseur (Sept, village vivant, créateur, menu), paysages D à I à retoucher (`outils/g_paysages_retouches.txt`), découpage de la trahison de Kael, puis étape 5 « Combat stratégique ».
-
-- **23/12, nuit (9e /demarrer, mode NORMAL)** : Gemini semaine 88 % (remise 29/12 13 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur.
-  - 🔨 **Étape 1 « Menus : chasse aux bugs et texte plus petit »** (Issouf : le plus urgent). Rapports : `rapports_gemini/chasse_menus_*_2026-12-23.md`.
-  - ✅ Fait par Claude (enregistré, commit 33f5282c) : **bords noirs et souris décalée en plein écran** = agrandissement « entier » de Godot, vu sur son 2e écran (1920 × 1080 à 125 %, que Godot voit en 3072 × 1728) → `scale_mode="fractional"` ; mesuré 0 bord noir avec `outils/captures/plein_ecran_reel.tscn -- --second`. Deux réglages : `taille_texte` (dialogues) et `taille_menus` (tout le reste).
-  - ✅ Fait par Gemini, relu, 691 tests : menu principal et réglages sans défilement, cadre fixe ; Système de même taille pour tous ; victoire à taille fixe ; combat sur tout l'écran ; boutique, créateur, sommeil à la souris. Clic sur la boîte de dialogue : avance maintenant. **Attend Issouf** : son essai, surtout la vraie souris en plein écran sur ses deux écrans.
-  - Avis d'Issouf : compagnons, scène de Sept, menus et zoom « à revoir ou à améliorer » ; détails à lui demander pour compagnons et Sept.
-  - Version stable **0.2.4** (maj 143), 692 tests. Les 3 sites publiés le 23/12 : Équipe 1797986568-dd8d, Odyssey 1797986638-a0ff, Choix 1797986726-4944. À voir : le lien de téléchargement du site Équipe ne marche pas pour les visiteurs (avertissement de l'outil).
-  - ENSUITE : étape 5 « Combat stratégique » = **attaque à deux** d'abord, puis combos Plante + Feu (marque ET menu de combo à essayer). Remise à zéro gratuite de Claude avant le 24/12 : rappelée le 23/12.

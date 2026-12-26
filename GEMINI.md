@@ -71,3 +71,6 @@ Chaque étape relit TOUTE la conversation : ce que tu lis ou affiches une fois, 
 - `Decor.poser` refuse un objet posé sur un autre ; `sur_un_autre=true` seulement pour un objet posé exprès sur un meuble.
 - Intérieurs : `bords_en_cases()` = la pièce seule.
 - Pont : la découpe avant/arrière suit `Pont.haut_rambarde_avant`.
+
+## Conversation (app Bureau IA, lue par Issouf)
+- Aux moments importants (tu commences, tu trouves un problème, tu passes le travail à quelqu'un, tu as fini), écris dans ton texte, juste avant une action ou dans ton message final, une ligne seule `[chat] …` : une ou deux phrases simples à la première personne, 160 lettres au plus, le plus important entre `**`. Seulement ce que tu viens vraiment de faire ou de constater. Jamais une commande ni une réponse exprès pour ça ; 4 au plus par tâche.

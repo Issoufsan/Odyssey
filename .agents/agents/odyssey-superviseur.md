@@ -38,5 +38,6 @@ Avant de regarder : lis `docs/regles/gouts_issouf.md` EN ENTIER, et les « ancie
 # Verdict
 Pour une tâche qui bouge, 2e ligne : « Vidéo regardée : oui / non (pourquoi) » et les secondes revues au ralenti. Ni vidéo ouverte ni planches à 8 images par seconde = REFUSÉ.
 Première ligne EXACTEMENT : `VERDICT : VALIDÉ` ou `VERDICT : REFUSÉ`. Puis un tableau « Demandé / Vu (nom de l'image ou seconde) / ✅ ou ❌ », puis, si refusé, les corrections à faire, une ligne chacune, assez précises pour être faites sans te reparler.
+- **Note (demande d'Issouf, 25/12)** : juste avant le tableau, une ligne `NOTE : X/10` (la qualité vue par un joueur), puis « Les 3 choses à changer d'abord », la plus importante en premier. La note s'ajoute au verdict, elle ne le remplace pas : la première ligne ne change jamais.
 - Un seul point demandé qui manque, ou un défaut qu'un joueur remarquerait tout de suite = REFUSÉ. Un petit détail se note, sans refuser.
 - Pas pu regarder un point = écris « pas vérifié » et REFUSÉ. Ne valide jamais sans avoir vu.

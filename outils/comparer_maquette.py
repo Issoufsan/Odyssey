@@ -1,6 +1,7 @@
 # comparer_maquette.py : met la maquette choisie (site des choix) et la photo du jeu côte à côte (règle d'Issouf, 16/12).
 # À lancer à la fin de CHAQUE étape qui se voit, puis regarder l'image et corriger les écarts avant de dire « teste ».
 # Usage : python outils/comparer_maquette.py <page du site des choix> <lettre> <photo du jeu>
+# Maquette choisie dans l'app (26/12) : python outils/comparer_maquette.py <maquette.png> <lettre> <photo du jeu>
 # Exemple : python outils/comparer_maquette.py onglet_heros B captures/menu_heros/1_heros.png
 # Résultat : captures/.planches/comparer_<page>_<lettre>.png (la maquette à gauche, le jeu à droite).
 import re, subprocess, sys, tempfile
@@ -49,7 +50,9 @@ if __name__ == "__main__":
         sys.exit("Usage : python outils/comparer_maquette.py <page> <lettre> <photo du jeu>")
     page, lettre, photo = sys.argv[1:]
     planche = Image.new("RGB", (1930, 540), "#f2cc73")                   # Un trait doré entre les deux.
-    planche.paste(photo_maquette(page, lettre).resize((960, 540)), (0, 0))
+    maquette = Image.open(RACINE / page).convert("RGB") if page.endswith(".png") else photo_maquette(page, lettre)   # Une image de l'app, ou une page du site.
+    page = Path(page).parent.name if page.endswith(".png") else page    # Le nom du sujet, pour le fichier de sortie.
+    planche.paste(maquette.resize((960, 540)), (0, 0))
     planche.paste(Image.open(RACINE / photo).convert("RGB").resize((960, 540)), (970, 0))
     sortie = RACINE / "captures" / ".planches" / f"comparer_{page}_{lettre}.png"
     sortie.parent.mkdir(parents=True, exist_ok=True)

@@ -17,8 +17,8 @@ Une nouvelle règle longue va dans ces fichiers ; ici, une ligne au plus.
 - **`/demarrer`** au début de chaque séance et après un /clear ; **`/fin-etape`** à chaque fin d'étape.
 - **Mode de travail** : `outils/odyssey_donnees/mode.json`. **🔋 Éco** (passe avant tout le reste) = Claude ne code et n'écrit RIEN lui-même (ni jeu, ni site, ni texte) : il crée l'étape sur la route, écrit la consigne Gemini (`outils/g_<sujet>.txt`, avec la cause s'il la voit en lisant peu) et ATTEND Gemini, même si son quota est vide ; il ne fait que consigner, relire, tester, prendre une photo. Sites publiés rarement. Normal et Plein régime : étape « Qui fait quoi selon le mode ».
 - **⏸️ Testeurs en pause** (depuis le 15/12, jusqu'à ce qu'Issouf dise le contraire) : l'automatique continue (scripts, sites, version stable) ; ne rien ÉCRIRE pour eux (`NOUVEAUTES.txt`, « À TESTER », guides, réponses de confort). Seul un NOUVEAU rapport reçu est traité.
-- **Bureau IA** (`../Bureau_IA`, branché le 23/12) : l'application qui montre Odyssey en direct à Issouf. Au début, lire `../Bureau_IA/direction/odyssey.md` (décisions de la Direction) ; ne rien modifier d'autre là-bas. Elle lit `mode.json`, `docs/OBJECTIF_V1.md`, `A_VALIDER.md` et `outils/gemini_journal.txt` : les tenir à jour, garder leur place et leur format (titres, ligne « Issouf : »). **Nouvel agent, ou fichier lu par l'app qui change** : ajouter un message dans `docs/pour_bureau_ia.md` (le Développeur de l'app le branche).
-- **Ordres d'Issouf** (écrits dans l'app Bureau IA, accord d'Issouf le 23/12) : au début, et quand il dit « lis mes ordres », lancer `node ../Bureau_IA/outils/ordres.mjs odyssey` ; appliquer, puis répondre à chacun comme le programme l'explique.
+- **Bureau IA** (`../Bureau_IA_Stable`, branché le 23/12) : l'application qui montre Odyssey en direct à Issouf. Au début, lire `../Bureau_IA_Stable/direction/odyssey.md` (décisions de la Direction) ; ne rien modifier d'autre là-bas. Elle lit `mode.json`, `docs/OBJECTIF_V1.md`, `A_VALIDER.md` et `outils/gemini_journal.txt` : les tenir à jour, garder leur place et leur format (titres, ligne « Issouf : »). **Nouvel agent, ou fichier lu par l'app qui change** : ajouter un message dans `docs/pour_bureau_ia.md` (le Développeur de l'app le branche).
+- **Ordres d'Issouf** (écrits dans l'app Bureau IA, accord d'Issouf le 23/12) : au début, et quand il dit « lis mes ordres », lancer `node ../Bureau_IA_Stable/outils/ordres.mjs odyssey` ; appliquer, puis répondre à chacun comme le programme l'explique.
 - **`docs/REPRISE.md`** : la mettre à jour à CHAQUE étape (fait, en cours, ensuite, quoi tester), car Claude peut s'arrêter d'un coup. **La garder sur une page** : remplacer l'état au lieu d'empiler ; garder 3 notes datées au plus, les plus vieilles vont en haut de `archives/REPRISE_ancienne.md`.
 - `git status` et `git diff --stat` : Issouf modifie parfois des fichiers lui-même.
 - **`agy usage` tout de suite** : quota de Gemini et heure de remise à zéro (UTC+1) dans la REPRISE. Seul le compte PRINCIPAL est à suivre (`sh outils/gemini_compte.sh`).
@@ -54,7 +54,7 @@ Une nouvelle règle longue va dans ces fichiers ; ici, une ligne au plus.
 - Peu d'actions, sorties coupées (`head`, `cut`) ; pas d'agent pour moins de 5 actions ; la réserve de Claude ne doit jamais finir avant celle de Gemini.
 
 ## Façon de coder
-- **Maquettes AVANT de coder** tout ce qui se voit : site « Choix d'Odyssey », plusieurs propositions (A, B, C), vraies images du jeu si possible.
+- **Maquettes AVANT de coder** tout ce qui se voit : **choix dans l'app** (26/12) = AskUserQuestion avec le chemin complet des images (`docs/maquettes/<sujet>/A.png`…) dans la description de chaque choix ; site « Choix d'Odyssey » seulement si la maquette doit bouger ou se cliquer ; plusieurs propositions (A, B, C), vraies images du jeu si possible.
 - **Anciens choix** : AVANT une maquette, une question, une consigne ou du code sur un sujet déjà discuté : `python outils/anciens_choix.py <mots>` ; recopier ce qui est trouvé dans la consigne. Un choix qui en contredit un ancien : demander lequel garder.
 - **Commenter chaque ligne de code, en français**, avec des noms en français.
 - **Bac à sable d'abord** (`jeu/essai/`, relié au village d'essai, aller et retour), puis dans le jeu sans attendre sa validation, en le disant.
@@ -97,3 +97,6 @@ Une nouvelle règle longue va dans ces fichiers ; ici, une ligne au plus.
 - **Pont** : la découpe arrière/avant suit le haut de la rambarde de devant pixel par pixel (voir `Pont.haut_rambarde_avant`). Le chemin arrive tout droit sur la rangée du tablier.
 - **`Decor.poser`** refuse un objet sur un autre. `sur_un_autre=true` seulement pour un objet posé exprès sur un meuble.
 - **Intérieurs** : `bords_en_cases()` = la pièce seule, la caméra la centre et le fond est noir.
+
+## Conversation (app Bureau IA, lue par Issouf)
+- Aux moments importants (tu commences, tu trouves un problème, tu passes le travail à quelqu'un, tu as fini), écris dans ton texte, juste avant une action ou dans ton message final, une ligne seule `[chat] …` : une ou deux phrases simples à la première personne, 160 lettres au plus, le plus important entre `**`. Seulement ce que tu viens vraiment de faire ou de constater. Jamais une commande ni une réponse exprès pour ça ; 4 au plus par tâche.
