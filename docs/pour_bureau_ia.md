@@ -2,6 +2,9 @@
 
 Écrit seulement par le Chef de projet d'Odyssey. Bureau IA le lit, fait ce qui est nouveau, et note dans ses propres fichiers le numéro du dernier message traité. Le plus récent en haut. On n'efface pas un message : on en ajoute un nouveau.
 
+## 3 (26/12/2026) : tâche 65, OUI d'Issouf
+- « Voir le numéro des tâches dans l'agenda » : oui d'Issouf (message 17, « le numéro de ticket sera bien utile, oui alors »). Le montrer sur chaque carte, comme un numéro de ticket, le même partout. Maquette d'abord ; concerne tous les bureaux.
+
 ## 2 (26/12/2026) : le Concepteur ne code plus
 - Décision d'Issouf (message 6) : tout le code du jeu va au Développeur (`odyssey-dev`, Sonnet, Opus si difficile). Le Concepteur (Gemini) garde les maquettes, les sites, les textes et les images.
 - À changer dans l'app : le petit texte du Concepteur d'Odyssey, « Maquettes, code, sites » (`projets.json`), devient « Maquettes, sites, textes ». Le tableau « Qui fait quoi » est déjà à jour.
