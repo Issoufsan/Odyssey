@@ -1,0 +1,8 @@
+BUT : finir le retrait des noms des testeurs sur l'accueil du site Équipe. Ton travail est bon ; il reste deux points vus sur la page.
+FICHIER : outils/equipe_modele.html seulement.
+À FAIRE :
+1. En bas de l'accueil, le cadre « La rotation » (vers la ligne 312) montre encore les prénoms (Yanis → Denis → …). Sur l'accueil, ce cadre disparaît ; il reste visible dans l'onglet « Rapports par personne ». Les cadres « Envoyer un rapport » et « Gravité et état » restent partout.
+2. « À tester maintenant » : une liste longue de phrases. La mettre en lignes repliées, comme « Bugs et idées » : le début (la touche ou le lieu) visible, le détail au clic, avec « Tout ouvrir / Tout fermer ».
+GARDER : tout le reste. Chaque ligne commentée en français.
+INTERDIT : python, git, publier, confirm(), alert(), prompt().
+FINI QUAND : plus aucun prénom de testeur sur l'accueil, du haut jusqu'en bas, et la liste est repliée.

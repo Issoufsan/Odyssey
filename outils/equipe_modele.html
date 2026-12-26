@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Équipe d'Odyssey</title>
-<meta name="claude:search" content="Tableau d'une petite équipe de testeurs de jeu vidéo : qui teste quels bacs à sable, ce qu'il faut tester dans la nouvelle version, et le journal numéroté des bugs signalés avec leur gravité et leur état, plus un classement des testeurs avec podium. Page sombre façon menu de jeu pixel, avec des cartes par testeur et un journal filtrable. Un suivi de bugs, ou bug tracker, avec des onglets ; sur le site, on peut lire le rapport de chaque testeur et commenter.">
+<meta name="claude:search" content="Tableau d'une petite équipe de testeurs de jeu vidéo : les nouveautés, ce qu'il faut tester, les zones de test et le journal numéroté des bugs signalés avec leur gravité et leur état. Page sombre façon menu de jeu pixel, avec un journal filtrable. Un suivi de bugs, ou bug tracker, avec des onglets ; sur le site, on peut lire le rapport de chaque testeur et commenter.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -34,31 +34,12 @@ p{margin:0}
 .chiffres div{background:var(--case);border:2px solid var(--bord);border-radius:6px;padding:8px 14px;min-width:6.5em}
 .chiffre{font-size:34px;display:block}
 .chiffres small{color:var(--doux);font-size:13px}
-.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(15.5em,1fr));gap:16px;margin-top:12px;align-items:start} /* Grille des cartes, alignée en haut pour garder les cartes repliées compactes. */
-.actions-cartes{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px} /* Rangée des boutons Tout ouvrir / Tout fermer au-dessus des cartes. */
-.actions-cartes .bouton{font-size:14px;padding:0 12px} /* Petits boutons d'ouverture et fermeture, en gardant la hauteur minimale de 44 px. */
-.carte[hidden]{display:none!important}.carte{background:var(--case);border:2px solid var(--bord);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 2px #0006 inset}
-.carte-tete{width:100%;min-height:44px;border:0;border-bottom:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,var(--case));padding:12px 14px;display:flex;gap:12px;align-items:center;text-align:left;font:inherit;color:var(--ink);cursor:pointer} /* Bouton d'en-tête de carte, aux couleurs du testeur et cible d'au moins 44 px. */
-.carte-tete:hover{background:color-mix(in srgb,var(--c) 30%,var(--case))} /* Éclaircit légèrement l'en-tête au survol pour montrer qu'on peut cliquer. */
-.carte-tete:focus-visible{outline:3px solid var(--or2);outline-offset:-3px} /* Contour de focus clavier doré, tracé à l'intérieur pour ne pas être coupé. */
-.pion{width:44px;height:44px;flex:none;border-radius:4px;background:var(--c);color:#120f1a;display:grid;place-items:center;font:700 26px Inter,system-ui,sans-serif;box-shadow:inset -4px -4px 0 #0003,inset 3px 3px 0 #fff5}
-.carte-info{flex:1;min-width:0;display:block} /* Bloc prénom et résumé qui prend la largeur disponible. */
-.carte-nom{display:block;font-family:Inter,system-ui,sans-serif;font-size:24px;font-weight:700;line-height:1.05;letter-spacing:-.01em;color:var(--ink)} /* Prénom bien visible avec la police pixel et la couleur claire du thème. */
-.carte-resume{display:block;color:var(--doux);font-size:14px;margin-top:2px} /* Ligne de résumé sous le prénom. */
-.averif-resume{color:#9fd4ff;font-weight:600} /* Met en valeur le rappel « 🔍 N à vérifier » dans l'en-tête. */
-.carte-fleche{flex:none;font-size:18px;color:var(--c)} /* Petite flèche indiquant l'état plié ou déplié. */
-.carte-tete[aria-expanded="true"] .carte-fleche{transform:rotate(90deg)} /* Pivote la flèche vers le bas quand la carte est ouverte. */
-.carte-corps{display:flex;flex-direction:column} /* Contenu dépliable de la carte (suivi, à tester, zones, commentaires). */
-.carte-corps[hidden]{display:none} /* Cache complètement le corps de la carte quand elle est repliée. */
-.maint{margin:12px 14px 4px;padding:10px 12px;border-radius:6px;background:color-mix(in srgb,var(--c) 12%,var(--case2));border-left:4px solid var(--c);font-size:15px}
-.maint b{display:block;font-size:13px;color:var(--c)}
-.maint p+p{margin-top:6px}
 .zones{list-style:none;margin:6px 0 14px;padding:0 14px}
 .zones>li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--bord);font-size:15px}
 .zones>li:last-child{border-bottom:0}
 .zones>li{flex-wrap:wrap}
 .guide{flex-basis:100%;font-size:14px}
-.guide summary{cursor:pointer;color:var(--c);font-weight:600;min-height:32px;display:flex;align-items:center}
+.guide summary{cursor:pointer;color:var(--or2);font-weight:600;min-height:32px;display:flex;align-items:center}
 .guide p{margin:6px 0}.guide ol,.guide ul{margin:4px 0;padding-left:22px;list-style:decimal}.guide li{margin:3px 0}
 kbd{font:600 13px Inter,sans-serif;background:var(--case2);border:1px solid var(--bord);border-bottom-width:3px;border-radius:4px;padding:1px 7px;white-space:nowrap;color:var(--or2);align-self:start}
 .filtres{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}
@@ -79,18 +60,13 @@ td.d{white-space:nowrap;color:var(--doux)}
 .qui{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600}
 .qui i{width:10px;height:10px;border-radius:2px;background:var(--c)}
 .etat{display:inline-block;padding:2px 8px;border-radius:4px;font-size:14px;background:var(--case2)}
-.suivi{margin:10px 14px 0;font-size:14px}.suivi ul{margin:2px 0 8px;padding-left:18px}.suivi li{margin:2px 0}.suivi p{margin:6px 0 2px}
-.suivi .averif{color:#9fd4ff}.suivi .envoi{color:var(--doux);font-size:13px}
 ol.chrono{margin:0 0 10px;padding-left:20px;color:var(--doux)}ol.chrono b{color:var(--ink)}
 .nouveautes{white-space:pre-wrap;font:15px/1.5 Inter,sans-serif;background:var(--case);border:2px solid var(--bord);border-radius:8px;padding:14px 16px;max-width:760px}
 .chiffre.petit{font:700 18px Inter,sans-serif}
-.barres{max-width:640px}.barre{display:grid;grid-template-columns:170px 1fr 30px;gap:10px;align-items:center;margin:6px 0;font-size:15px}
-.barre i{display:block;height:14px;background:var(--or);border-radius:3px}.barre b{text-align:right}
 .reprise{margin:10px 14px 0;padding:8px 12px;border-radius:6px;background:#3a2a1a;border-left:4px solid var(--or);font-size:14px}.reprise i{color:var(--doux);display:block;margin-top:4px}
-.pause-resume,.averif-resume{white-space:nowrap}.pause-resume{color:var(--or2);font-weight:600}small.recue{flex-basis:100%;color:var(--doux);font-size:13px}
-form.gerer{margin:10px 14px;display:flex;flex-direction:column;gap:6px;font-size:14px}form.gerer select{font:inherit;min-height:40px;background:#0f0c16;color:var(--ink);border:2px solid var(--bord);border-radius:6px;padding:4px 8px}
+form.gerer{margin:10px 0;display:flex;flex-direction:column;gap:6px;font-size:14px}form.gerer select{font:inherit;min-height:40px;background:#0f0c16;color:var(--ink);border:2px solid var(--bord);border-radius:6px;padding:4px 8px}
 /* Statuts, droits et décisions d'Issouf (10/12) : les formulaires ne sont fabriqués que sur son site (D.site). */
-.carte-statut{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px} /* Rangée des badges de statut, sous le prénom. */
+.carte-statut{display:flex;flex-wrap:wrap;gap:4px;align-items:center} /* Rangée des statuts et droits d'un testeur. */
 .statut-b{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;color:var(--s);background:color-mix(in srgb,var(--s) 18%,transparent);border:1px solid color-mix(in srgb,var(--s) 55%,transparent)} /* Un badge de statut ou de droit, à sa couleur. */
 .attente-tete{font-size:12px;font-weight:700;color:var(--or2)} /* « ⏳ en attente » dans l'en-tête de la carte. */
 .attente{margin:6px 0;padding:6px 10px;border-radius:6px;background:#3a2a1a;border-left:4px solid var(--or);font-size:14px} /* Ce qui attend la prochaine séance de Claude. */
@@ -108,7 +84,7 @@ details.rep p{margin:4px 0;white-space:pre-wrap}
 details.rep.anim-entree{opacity:1;transform:none} /* Une réponse ajoutée après coup s'affiche tout de suite (pas d'animation d'entrée). */
 .lu-rep{color:var(--doux)}.att-rep{color:var(--or2)} /* « Lu, rangé » et « ⏳ en attente ». */
 .dem{display:block;margin:4px 0}.dem+.dem{border-top:1px solid #ffffff14;padding-top:4px} /* Une décision envoyée, avec son suivi. */
-details.gestion{margin:6px 14px 10px;font-size:14px} /* Le bloc replié « Statut et droits » d'une carte. */
+details.gestion{margin:10px 0;font-size:14px} /* Le bloc replié « Statut et droits » d'une personne. */
 details.gestion>summary{cursor:pointer;color:var(--c);font-weight:600;min-height:40px;display:flex;align-items:center} /* Son titre, comme « Comment tester ». */
 form.decision{display:flex;flex-direction:column;gap:6px;margin:8px 0;font-size:14px} /* Un formulaire de décision (statut, droits, ticket, ajout). */
 form.decision label{display:flex;flex-direction:column;gap:2px} /* Un champ : son nom au-dessus. */
@@ -130,10 +106,6 @@ ol.marches li b{font:700 22px Inter,system-ui,sans-serif;color:var(--doux)}ol.ma
 ol.marches li.ici{border-color:var(--or);background:#2e2414}ol.marches li.ici b,ol.marches li.ici small{color:var(--or2)}ol.marches li.passee b{color:var(--vert)}
 h3.sous{font-size:18px;margin:18px 0 6px}ul.etapes{list-style:none;padding:0;margin:0;columns:2 18em;font-size:15px}ul.etapes li{margin:4px 0;break-inside:avoid}ul.etapes li.afaire{color:var(--doux)}
 .reprise.libres{margin:16px 0 0}.reprise.libres summary{cursor:pointer;min-height:44px;list-style:none}.reprise.libres summary u{color:var(--or2)}.reprise.libres .zones{padding:0;margin-top:8px}
-.ligne-filtres{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 16px}.ligne-filtres .filtres{margin:0}
-.trier-t{font-size:14px;color:var(--doux);display:flex;align-items:center;gap:8px}
-.pastille-b em{font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:8px;background:var(--c);color:#1a1424;margin-left:2px}
-.badge-carte.secret{border-style:dashed}.badge-carte .niveaux{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.badge-carte .niveaux span{font-size:12px;padding:1px 7px;border-radius:8px;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);color:var(--doux)}
 .outils-tickets{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:4px 0 8px;font-size:14px;color:var(--doux)}
 .outils-tickets select{font:inherit;color:var(--ink);background:#0f0c16;border:2px solid var(--bord);border-radius:6px;min-height:40px;padding:4px 8px;margin-left:4px}
 .outils-tickets select:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
@@ -158,31 +130,22 @@ h3.sous{font-size:18px;margin:18px 0 6px}ul.etapes{list-style:none;padding:0;mar
 .etat.g-decider{background:#d9b45c26;color:var(--or2)}.etat.g-encours,.etat.g-afaire{background:#9b8cff22;color:#c4b8ff}.etat.g-verifier{background:#7fb8ff22;color:#9fd4ff}.etat.g-ferme{background:#9de88c22;color:var(--vert)}.etat.g-cote{background:#ffffff10;color:var(--doux)}
 .filtres button.g-verifier[aria-pressed=true]{background:#9fd4ff;border-color:#9fd4ff}
 .detail-ticket{border-top:1px solid var(--bord);background:#0f0c16;padding:12px 16px 14px;font-size:15px}.detail-ticket p{margin:6px 0}.detail-ticket ul{padding-left:20px;margin:4px 0}
+.tester-pli{background:var(--case2);border:2px solid var(--bord);border-left:4px solid var(--or);border-radius:8px;overflow:hidden} /* Ligne repliée dans « À tester maintenant ». */
+.tester-pli>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:44px;font-weight:600;font-size:16px} /* En-tête cliquable de la ligne à tester. */
+.tester-pli>summary::-webkit-details-marker{display:none} /* Cache la flèche native du navigateur. */
+.tester-pli>summary::after{content:'▸';margin-left:auto;color:var(--doux)} /* Flèche fermée à droite. */
+.tester-pli[open]>summary::after{content:'▾'} /* Flèche ouverte à droite. */
+.tester-pli>summary:hover{background:#2d2642} /* Survol de la ligne à tester. */
+.tester-pli>summary:focus-visible{outline:3px solid var(--or2);outline-offset:-3px} /* Contour clavier visible. */
+.tester-pli[open]{border-color:var(--or)} /* Bordure dorée quand la ligne est ouverte. */
 @media(max-width:600px){.tete-ticket{grid-template-columns:auto 1fr;gap:8px 10px}.cote{grid-column:1/-1;flex-direction:row;justify-content:flex-start;align-items:center}}
-.badges{white-space:normal}
-.pastille-b{cursor:help}
-/* La bulle d'un badge (10/12) : aux couleurs du badge, au-dessus de la souris. */
-#bulle-badge{position:fixed;z-index:50;max-width:280px;pointer-events:none;background:var(--case2);color:var(--ink);border:2px solid var(--c,var(--or));border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px #000a,0 0 0 4px color-mix(in srgb,var(--c,var(--or)) 18%,transparent);opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
-#bulle-badge.bulle-ouverte{opacity:1;transform:none}
-#bulle-badge .tete{display:flex;align-items:center;gap:8px;font:700 15px Inter,sans-serif}
-#bulle-badge .tete i{font:800 14px Inter,sans-serif;font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c);color:#1a1424;flex:none}
-#bulle-badge .tete em{font-style:normal;font-size:11px;font-weight:800;padding:1px 7px;border-radius:8px;background:var(--c);color:#1a1424;margin-left:auto}
-#bulle-badge p{margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--doux)}
-#bulle-badge p b{color:var(--ink)}
-#bulle-badge .suite{border-top:1px solid var(--bord);padding-top:6px;color:var(--c)}
-.pastille-b{display:inline-flex;align-items:center;gap:6px;margin:2px 4px 2px 0;padding:2px 10px 2px 2px;border-radius:14px;font-size:13px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--c) 18%,transparent);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
-.pastille-b i,.badge-carte>i{font:800 13px Inter,sans-serif;font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c);color:#1a1424}
-.badges-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
-.badge-carte{display:flex;gap:12px;align-items:center;background:var(--case);border:2px solid color-mix(in srgb,var(--c) 45%,var(--bord));border-radius:10px;padding:12px 14px}
-.badge-carte>i{width:40px;height:40px;font-size:18px;flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
-.badge-carte h3{margin:0;font:700 16px Inter,sans-serif;color:var(--ink)}.badge-carte p{margin:2px 0;font-size:13px;color:var(--doux)}.badge-carte small{font-size:13px;font-weight:600;color:var(--c)}
-.badge-carte.personne{opacity:.6}.badge-carte.personne small{color:var(--doux);font-weight:400}
-tr.sup td{background:#ffffff06}.cacher-sup{margin:8px 0}
+.cacher-sup{margin:8px 0} /* Bouton pour masquer les superviseurs dans le journal. */
 .etat.verif{background:#7fb8ff22;color:#9fd4ff}
 .etat.ok{background:#9de88c22;color:var(--vert)}
 .etat.ouvert{background:#d9b45c22;color:var(--or2)}
 .vide{color:var(--doux);padding:20px 0}
 .trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.trois.deux{grid-template-columns:repeat(2,minmax(0,1fr))} /* Grille à 2 colonnes quand « La rotation » est masquée. */
 .bloc{background:var(--case);border:2px solid var(--bord);border-radius:8px;padding:16px 18px}
 .bloc h3{color:var(--or2);margin-bottom:10px}
 .bloc ol,.bloc ul{margin:0;padding-left:1.2em}
@@ -227,15 +190,9 @@ textarea{min-height:80px}
 .info{color:var(--doux);font-size:14px}
 .note{margin:6px 14px 0;padding:8px 12px;background:#0f0c16;border-radius:6px;font-size:15px}
 .note small{display:block;color:var(--doux);font-size:13px}
-.commenter{margin:0 14px 14px}
-td.pts{font:700 18px Inter,sans-serif;color:var(--or2)}
-.podium{display:flex;gap:12px;align-items:flex-end;justify-content:center;margin:20px 0 24px;flex-wrap:wrap}
-.marche-p{background:color-mix(in srgb,var(--c) 18%,var(--case));border:2px solid var(--c);border-radius:8px 8px 0 0;width:9em;padding:10px;text-align:center;display:flex;flex-direction:column;justify-content:flex-end}
-.marche-p b{font:700 34px Inter,system-ui,sans-serif;display:block}
-.marche-p span{font-weight:600;color:var(--c)}
-.marche-p small{display:block;color:var(--doux);font-size:13px}
+.commenter{margin:0 0 14px} /* Bouton Commenter dans un rapport. */
 footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
-@media(max-width:900px){.trois{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.trois,.trois.deux{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.tete{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--bord)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--doux);font:400 13px Inter,sans-serif;text-align:left}}
 @media(prefers-reduced-motion:no-preference){.carte{transition:transform .15s}.carte:hover{transform:translateY(-3px)}.carte-fleche{transition:transform .15s}} /* Anime aussi la rotation de la flèche si les animations ne sont pas réduites. */
 .onglets{transition:transform .25s ease}.onglets.cachee{transform:translateY(-100%)}@media(prefers-reduced-motion:reduce){.onglets{transition:none}}
@@ -257,30 +214,20 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
 </style>
 </head>
 <body>
-<nav class="onglets" aria-label="Rubriques"><a href="#testeurs">Testeurs et zones</a><a href="#journal">Journal des rapports</a><a href="#classement">Classement</a><a href="#versions">Versions</a><a href="#mesrapports" class="site" id="lien-mr" hidden>Mes rapports</a><a href="#rapports" class="site" hidden>Rapports par personne</a><a class="lien site" id="lien-odyssey" href="#" hidden>← Odyssey</a></nav>
-<div class="vue" id="v-testeurs">
+<nav class="onglets" aria-label="Rubriques"><a href="#accueil">Accueil et zones</a><a href="#journal">Journal des rapports</a><a href="#versions">Versions</a><a href="#mesrapports" class="site" id="lien-mr" hidden>Mes rapports</a><a href="#rapports" class="site" hidden>Rapports par personne</a><a class="lien site" id="lien-odyssey" href="#" hidden>← Odyssey</a></nav>
+<div class="vue" id="v-accueil">
 <section class="band haut">
   <div class="mur">
     <div class="tete">
       <div>
         <h1>L'équipe d'Odyssey</h1>
-        <p class="meta" id="meta">Qui teste quoi, ce qu'il faut tester maintenant, et ce que chaque rapport est devenu.</p>
+        <p class="meta" id="meta">Les nouveautés, ce qu'il faut tester maintenant, et ce que chaque rapport est devenu.</p>
       </div>
       <div class="chiffres" id="chiffres"></div>
     </div>
     <div id="nouv-accueil"></div><!-- Cadre « Nouveautés » : les gros changements récents (outils/nouveautes_site.txt) -->
-    <div class="actions-cartes"><!-- Barre des petits boutons pour ouvrir ou fermer toutes les cartes -->
-      <button type="button" class="bouton" id="tout-ouvrir">Tout ouvrir</button><!-- Bouton pour déplier toutes les cartes d'un coup -->
-      <button type="button" class="bouton" id="tout-fermer">Tout fermer</button><!-- Bouton pour replier toutes les cartes d'un coup -->
-    </div><!-- Fin de la barre d'actions des cartes -->
-    <div class="ligne-filtres"><div class="filtres" id="f-testeurs" role="group" aria-label="Filtrer les testeurs"></div>
-    <label class="trier-t">Trier <select id="tri-testeurs">
-      <option value="suivre">À suivre d'abord</option><option value="envoi">Dernier rapport</option><option value="nom">Prénom (A → Z)</option>
-      <option value="zones">Plus de zones</option><option value="retard">Plus en retard de version</option></select></label></div>
-    <div class="cartes" id="cartes"></div>
-    <div id="libres"></div>
-    <div id="ajout-testeur"></div><!-- « Ajouter un testeur » : rempli seulement sur le site d'Issouf -->
-
+    <div class="bloc" id="accueil-a-tester" style="margin-top:18px"></div><!-- Ce qu'il faut tester maintenant, sans noms de testeurs. -->
+    <div class="bloc" id="accueil-zones" style="margin-top:16px"></div><!-- Les zones de test et leurs guides, sans noms de testeurs. -->
     <p class="meta" style="margin-top:14px">Toutes les zones sont libres : chacun teste ce qu'il veut.</p>
   </div>
 </section>
@@ -315,27 +262,6 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
   </div>
 </section>
 </div>
-<div class="vue" id="v-classement">
-<section class="band"><div class="mur">
-  <h2>Classement des testeurs</h2>
-  <p class="meta">Calculé tout seul d'après le journal des rapports. Les superviseurs (Issouf, l'organisateur, et les agents Claude et Gemini) sont classés aussi, sans les badges des testeurs.</p>
-  <button type="button" class="bouton cacher-sup" aria-pressed="false">Cacher les superviseurs</button>
-  <div class="filtres" id="f-periode" role="group" aria-label="Période du classement"></div>
-  <p class="meta" id="periode-texte"></p>
-  <div class="podium" id="podium"></div>
-  <div class="scroll"><table class="stack" id="t-classement">
-    <thead><tr><th>Rang</th><th>Testeur</th><th>Points</th><th>Signalés</th><th>Dans ses zones</th><th>Corrigés</th><th>Idées</th><th>Envois</th><th>Version</th><th>Temps de jeu</th><th>Badges</th></tr></thead>
-    <tbody></tbody>
-  </table></div>
-  <p class="meta" style="margin-top:14px"><b>Comment on gagne des points :</b> +1 par point signalé · +1 s'il est dans <b>une de tes zones</b> (pas pour les zones libres ni « Tout le jeu ») · +1 s'il est 🟠 gênant, +2 s'il est 🔴 bloquant · +1 pour une 💡 idée · +2 quand ton point est corrigé (🔍 ou ✅) · <b>+1 si ton dernier envoi est sur la dernière version du jeu</b> (✅ à jour ; seulement les grandes mises à jour, quand le jeu change : pas les petites du tableau ou des textes) · <b>+1 par heure de jeu</b> (comptée par le jeu seulement quand tu joues vraiment : fenêtre devant, une touche dans les 2 dernières minutes ; envoyée avec ton rapport). Un point « 🚫 pas un bug » garde seulement son +1. À égalité, le premier à avoir envoyé passe devant. <b>Les points repartent de zéro</b> chaque lundi à 18 h (« Cette semaine ») et à chaque début de mois (« Ce mois », qui commence au 1er lundi 18 h du mois) ; « Depuis le début » garde tout. Un point compte dans la semaine où il a été signalé.</p>
-  <h2 style="margin-top:28px">Badges</h2>
-  <div class="badges-grille" id="badges-grille"></div>
-  <h2 style="margin-top:28px">Statistiques</h2>
-  <div class="chiffres stats" id="stats"></div>
-  <h2 style="margin-top:26px">Tickets par zone</h2>
-  <div class="barres" id="zones-stats"></div>
-</div></section>
-</div>
 <div class="vue" id="v-versions">
 <section class="band"><div class="mur">
   <h2>Où en est le jeu</h2>
@@ -359,6 +285,7 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
   <p class="meta">Le fichier de chaque testeur (rapports/&lt;prénom&gt;.md), avec les réponses de l'équipe (lignes →). Les images restent dans le projet.</p>
   <button type="button" class="bouton" id="tout-rapports">Tout ouvrir</button>
   <div id="liste-rapports" style="margin-top:12px"></div>
+  <div id="ajout-testeur" style="margin-top:18px"></div><!-- « Ajouter un testeur » : déplacé ici sur le site d'Issouf. -->
 </div></section>
 </div>
 <div class="vue" id="v-mesrapports">
@@ -385,12 +312,12 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
       <h3>Envoyer un rapport</h3>
       <ol>
         <li>Lance <kbd>Jouer.bat</kbd> : le jeu se met à jour tout seul.</li>
-        <li>Joue dans tes bacs à sable (ta carte, en haut).</li>
+        <li>Joue dans les zones de test (onglet Accueil et zones).</li>
         <li>Écris dans ton fichier <b>rapports/&lt;ton prénom&gt;.md</b> : Où, Ce que j'ai fait, Ce que je vois, Ce que j'attendais, et la <b>version</b> (en bas du menu Échap). Images dans <b>rapports_medias/&lt;ton prénom&gt;/</b>.</li>
         <li>Enregistre (Ctrl+S), puis lance <kbd>Envoyer_rapport.bat</kbd>.</li>
       </ol>
     </div>
-    <div class="bloc">
+    <div class="bloc" id="cadre-rotation"> <!-- Cadre « La rotation », visible seulement dans « Rapports par personne ». -->
       <h3>La rotation</h3>
       <div class="roue" id="roue"></div>
       <p>À chaque nouvelle version, les zones tournent d'un cran. Quand on teste toujours le même endroit, on s'habitue et on ne voit plus ses défauts : des yeux neufs trouvent d'autres bugs.</p>
@@ -403,7 +330,7 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
         <li>🟠 gênant</li>
         <li>🟢 détail</li>
       </ul>
-      <p style="margin-top:10px"><b>Parcours d'un ticket :</b> 🆕 nouveau → ✋ à décider → ⬜ à faire → 🔨 en cours → 🔍 corrigé, <b>à vérifier par toi</b> → ✅ fermé. Aussi : ⏸️ mis de côté · ❌ refusé · 🚫 pas un bug · 🔁 doublon.</p><p>Un ticket 🔍 à toi ? Essaie, puis écris sous ton point « vérifié, c'est réglé » ou « pas réglé ». L'équipe peut aussi fermer un ticket elle-même : s'il est marqué « avis bienvenu », essaie quand même, ton avis compte (« pas réglé » le rouvre). <b>Testeur confirmé</b> (5 points pris en compte) : tu peux vérifier la correction d'un testeur absent ; écris « #N vérifié, c'est réglé » dans ton rapport.</p>
+      <p style="margin-top:10px"><b>Parcours d'un ticket :</b> 🆕 nouveau → ✋ à décider → ⬜ à faire → 🔨 en cours → 🔍 corrigé, <b>à vérifier par toi</b> → ✅ fermé. Aussi : ⏸️ mis de côté · ❌ refusé · 🚫 pas un bug · 🔁 doublon.</p><p>Un ticket 🔍 à toi ? Essaie, puis écris sous ton point « vérifié, c'est réglé » ou « pas réglé ». L'équipe peut aussi fermer un ticket elle-même : s'il est marqué « avis bienvenu », essaie quand même, ton avis compte (« pas réglé » le rouvre). <b>Testeur confirmé</b> (5 signalements pris en compte) : tu peux vérifier la correction d'un testeur absent ; écris « #N vérifié, c'est réglé » dans ton rapport.</p>
       <p style="margin-top:10px">Tu peux proposer une gravité ; Claude donne le numéro et la fixe.</p>
     </div>
   </div>
@@ -415,41 +342,39 @@ footer{color:var(--doux);font-size:14px;border-top:2px solid var(--bord)}
 {
 const D = /*DONNEES*/null;
 const COUL = {Yanis:"#7fd88a", Denis:"#6fb3ff", Nassim:"#ff8a6a", Abd:"#c99cff", Widdy:"#5fd6d0", Issouf:"#f2cc73", Claude:"#e8956b", Gemini:"#8ab4f8"};
-// Les superviseurs (09/12) : classés comme les autres, sans les badges des testeurs ; un bouton les cache (classement et journal).
-const SUPERVISEURS = ["Issouf", "Claude", "Gemini"];
+const SUPERVISEURS = ["Issouf", "Claude", "Gemini"]; // Les superviseurs : cachables dans le journal.
 const estSup = n => SUPERVISEURS.includes(n);
 let cacherSup = (() => { try { return localStorage.getItem("equipe-cacher-sup") === "1"; } catch (e) { return false; } })();
 const ROUE = ["Yanis","Denis","Nassim","Abd","Widdy"];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const coul = n => COUL[n] || "#b9b0a0";
-const FANTOME_JOURS = 30;                                         // Un mois sans rapport = fantôme (caché de l'accueil, badge secret).
 const ouvert = e => /^(🆕|⬜|🔨)/.test(e);                    // Reste à faire.
-const corrige = e => /^(✅|🔍)/.test(e);
-// A-t-il CONFIRMÉ lui-même la correction (11/12 : badge Vérificateur) ? Son point fermé sans « par l'équipe », ou « vérifié par lui ».
-const verifiePar = (r, n) => /^✅/.test(r.etat) && ((/vérifié par ([^)\s;]+)/.exec(r.etat) || [])[1] === n || (r.par === n && !/par l'équipe|vérifié par/.test(r.etat)));                     // Corrigé (🔍 = à vérifier par celui qui l'a signalé, ✅ = fermé).
+const corrige = e => /^(✅|🔍)/.test(e);                     // Corrigé (🔍 = à vérifier par celui qui l'a signalé, ✅ = fermé).
 const averifier = e => /^🔍/.test(e);                        // Corrigé, en attente de la confirmation du testeur.
 const avisBienvenu = e => /^✅/.test(e) && /avis .*bienvenu/.test(e);   // Fermé par l'équipe (10/12), mais l'avis du testeur compte encore.
-// Testeur confirmé (10/12) : 5 points pris en compte au tableau, sans les doublons. Il peut aussi vérifier
+// Testeur confirmé (10/12) : 5 signalements pris en compte au tableau, sans les doublons. Il peut aussi vérifier
 // les corrections d'un testeur absent (en pause, ou 7 jours sans rapport).
 // Statuts et droits (10/12) : section « 👥 STATUTS ET DROITS » de TABLEAU_EQUIPE.md (réglée depuis le site d'Issouf).
 const ST = D.statuts || {};                                       // {prénom: {statut, force, droits}}.
 const stDe = n => ST[n] || {statut: "Testeur", force: false, droits: []};   // Absent du tableau : testeur, sans droit.
 const aDroit = (n, d) => stDe(n).droits.includes(d);              // A-t-il ce droit (« fermer », « zones+ », « acces ») ?
-const estRetire = n => stDe(n).statut === "Retiré";               // Retiré : plus de carte ni de classement, ses tickets restent.
 let ATTENTE = [];                                                 // Les décisions envoyées mais pas encore appliquées (site d'Issouf).
-// « Confirmé forcé » (oui) : confirmé sans attendre les 5 points ; sinon le calcul automatique.
+// « Confirmé forcé » (oui) : confirmé sans attendre les 5 signalements ; sinon le calcul automatique.
 const confirme = n => !estSup(n) && (stDe(n).force || D.journal.filter(r => r.par === n && !/^🔁/.test(r.etat)).length >= 5);
-// Le statut montré sur la carte : [nom, couleur]. Pause et retrait passent avant tout.
+// Le statut montré dans les rapports : [nom, couleur]. Admin, Agent, Retiré et Pause passent avant tout.
 const statutDe = n => {
+  if (n === "Issouf") return ["Admin", "#f2cc73"];                // Organisateur du projet.
+  if (n === "Claude") return ["Agent", "#e8956b"];                // Agent IA (Claude).
+  if (n === "Gemini") return ["Agent", "#8ab4f8"];                // Agent IA (Gemini).
   const s = stDe(n).statut, a = (D.activite || {})[n] || {};      // Le statut écrit et l'activité calculée.
   if (s === "Retiré") return ["Retiré", "#9aa3b5"];               // A quitté l'équipe.
   if (s === "En pause") return ["En pause", "#9aa3b5"];           // Mis en pause par l'équipe.
   if (s === "Chef d'équipe") return ["Chef d'équipe", "#ffd36b"]; // Un seul à la fois.
-  if (confirme(n)) return ["Testeur confirmé", "#7fb8ff"];        // 5 points, ou forcé.
+  if (confirme(n)) return ["Testeur confirmé", "#7fb8ff"];        // 5 signalements, ou forcé.
   if (a.nouveau) return ["Nouveau", "#8fd16a"];                   // Pas encore de rapport.
   return ["Testeur", "#b9b0a0"];                                  // Le cas normal.
 };
-const badgeStatut = n => estSup(n) ? "" : `<span class="statut-b" style="--s:${statutDe(n)[1]}">${esc(statutDe(n)[0])}</span>`;   // Le badge de statut.
+const badgeStatut = n => `<span class="statut-b" style="--s:${statutDe(n)[1]}">${esc(statutDe(n)[0])}</span>`;   // L'étiquette de statut.
 const absent = n => { const a = (D.activite || {})[n]; return !!a && (a.pause || a.jours >= 7); };
 const noms = Object.keys(D.zones);
 // Un bouton « Commenter » et son cadre (seulement sur le site claude.ai : D.site).
@@ -464,7 +389,7 @@ const gerer = (n, act) => `<form class="gerer" data-qui="${esc(n)}"><b>Gérer se
 const gererStatut = n => {
   const s = stDe(n), chef = s.statut === "Chef d'équipe", pause = s.statut === "En pause";   // Son état actuel.
   const actions = [chef ? ["chef-non", "Retirer le rôle de chef d'équipe"] : ["chef", "Nommer chef d'équipe (un seul à la fois)"],   // Les choix utiles maintenant.
-    s.force ? ["auto", "Revenir au calcul automatique (5 points)"] : ["confirme", "Passer en Testeur confirmé maintenant"],
+    s.force ? ["auto", "Revenir au calcul automatique (5 signalements)"] : ["confirme", "Passer en Testeur confirmé maintenant"],
     pause ? ["reprendre", "Reprendre (fin de la pause)"] : ["pause", "Mettre en pause"],
     ["retirer", "Retirer de l'équipe (archivé, jamais supprimé)"]];
   return `<details class="gestion"><summary>Statut et droits</summary>
@@ -489,64 +414,42 @@ document.getElementById("chiffres").innerHTML = [
   [nbOuverts, "à faire"], [D.journal.filter(r => averifier(r.etat)).length, "à vérifier"], [nbCorr, "corrigés"], [D.journal.length, "signalés"]
 ].map(([n, l]) => `<div><span class="chiffre">${n}</span><small>${l}</small></div>`).join("");
 
-document.getElementById("cartes").innerHTML = noms.map((n, i) => { // Construit chaque carte de testeur avec son index pour l'id du corps.
-  const pour = D.a_tester.filter(t => t.qui.includes(n));
-  const ouv = D.journal.filter(r => r.par === n && !/^(✅|⏸️|❌|🚫|🔁)/.test(r.etat)).length;   // Pas encore fermés (à faire, à décider, à vérifier).
-  const siens = D.journal.filter(r => r.par === n); // Tous les tickets signalés par ce testeur.
-  const verif = siens.filter(r => averifier(r.etat)); // Tickets corrigés à vérifier par ce testeur.
-  const attente = siens.filter(r => !averifier(r.etat) && !/^(✅|⏸️|❌|🚫|🔁)/.test(r.etat)); // Tickets encore en cours côté équipe.
-  const bienvenu = siens.filter(r => avisBienvenu(r.etat));          // Déjà fermés par l'équipe : son essai reste bienvenu.
-  const fermeTout = aDroit(n, "fermer");                            // Droit « fermer » : tous les 🔍 des autres, pas seulement ceux des absents.
-  const autresVerif = fermeTout ? D.journal.filter(r => r.par !== n && averifier(r.etat)) : confirme(n) ? D.journal.filter(r => r.par !== n && averifier(r.etat) && absent(r.par)) : [];   // Tickets qu'il peut vérifier.
-  const ligne = r => `<li><b>${esc(r.num)}</b> ${esc(r.quoi)}</li>`; // Met en forme une ligne de ticket dans le suivi.
-  const envoi = (D.envois || {})[n]; // Date du dernier rapport envoyé par ce testeur.
-  const corpsId = "carte-corps-" + i; // Identifiant unique du panneau dépliable de cette carte.
-  const act = (D.activite || {})[n];                                // Son activité : jours sans rapport, zones reprises.
-  const resumePause = act && act.nouveau ? ` · <span class="pause-resume">1er rapport attendu</span>` : act && act.pause ? ` · <span class="pause-resume">⏸️ en pause</span>` : act && act.retirees.length ? ` · <span class="pause-resume">−${act.retirees.length} zone${act.retirees.length > 1 ? "s" : ""}</span>` : "";   // Montré dans l'en-tête.
-  const resumeVerif = verif.length ? ` · <span class="averif-resume">🔍 ${verif.length} à vérifier</span>` : ""; // Ajoute « 🔍 N à vérifier » au résumé s'il y en a.
-  const etatT = act && act.nouveau ? "nouveau" : act && act.pause ? "pause" : "actif";   // Son état (pour les filtres).
-  const v = versionDe(n);
-  const fantome = !estSup(n) && act && act.jours >= FANTOME_JOURS;   // Un mois sans rapport : caché de l'accueil (filtre « Fantômes »).
-  return `<article class="carte" style="--c:${coul(n)}" data-nom="${esc(n)}" data-etat="${etatT}" data-ouv="${ouv}" data-verif="${verif.length}"
-    data-envoi="${envoi || ""}" data-zones="${D.zones[n].length}" data-retard="${v ? v.retard : -1}" data-sup="${estSup(n) ? 1 : 0}" data-fantome="${fantome ? 1 : 0}">
-    <button type="button" class="carte-tete" aria-expanded="false" aria-controls="${corpsId}"> <!-- En-tête cliquable qui replie ou déplie la carte. -->
-      <span class="pion" aria-hidden="true">${esc(n[0])}</span> <!-- Pion coloré avec l'initiale du prénom. -->
-      <span class="carte-info"> <!-- Colonne prénom et ligne de résumé. -->
-        <span class="carte-nom">${esc(n)}</span> <!-- Prénom du testeur, bien visible. -->
-        ${estSup(n) ? "" : `<span class="carte-statut">${badgeStatut(n)}${stDe(n).droits.map(d => `<span class="statut-b" style="--s:#c99cff">🔑 ${esc((D.droits_noms || {})[d] || d)}</span>`).join("")}${D.site ? `<span class="attente-tete" data-attente-tete="${esc(n)}" hidden>⏳ en attente</span><span class="tag-rep" data-rep="carte-${esc(n)}" hidden>💬 nouvelle réponse</span>` : ""}</span>`} <!-- Statut, droits, et décision en attente (site d'Issouf). -->
-        <span class="carte-resume">${versionDe(n) ? "Joue " + esc(versionDe(n).texte) + (versionDe(n).retard ? ` (⚠️ ${versionDe(n).retard} versions de retard)` : " ✅") + " · " : ""}${D.zones[n].length} zone${D.zones[n].length > 1 ? "s" : ""} · ${ouv} point${ouv > 1 ? "s" : ""} en cours${resumeVerif}${resumePause}</span> <!-- Ligne de résumé avec zones, points en cours et éventuels points à vérifier. -->
-      </span> <!-- Fin de carte-info. -->
-      <span class="carte-fleche" aria-hidden="true">▸</span> <!-- Flèche décorative d'ouverture ou de fermeture. -->
-    </button> <!-- Fin du bouton d'en-tête. -->
-    <div class="carte-corps" id="${corpsId}" hidden> <!-- Corps de la carte, masqué (replié) par défaut. -->
-      <div class="suivi">${confirme(n) ? `<p class="averif">⭐ <b>Testeur confirmé</b> : tu peux aussi vérifier les corrections des testeurs absents.</p>` : ""}${verif.length ? `<p class="averif">🔍 <b>À toi de vérifier</b></p><ul>${verif.map(ligne).join("")}</ul>` : ""}${bienvenu.length ? `<p>✅ <b>Déjà validé par l'équipe</b> : essaie si tu veux, ton avis compte</p><ul>${bienvenu.map(ligne).join("")}</ul>` : ""}${fermeTout ? `<p class="averif">🔑 <b>Droit</b> : tu peux vérifier et fermer les bugs 🔍 des autres.</p>` : ""}${autresVerif.length ? `<p class="averif">🔍 <b>Tu peux vérifier</b> (${fermeTout ? "bugs des autres" : "testeur absent"})</p><ul>${autresVerif.map(r => `<li><b>${esc(r.num)}</b> ${esc(r.quoi)} <i>(${esc(r.par)})</i></li>`).join("")}</ul>` : ""}${attente.length ? `<p>⏳ <b>En cours chez l'équipe</b></p><ul>${attente.map(ligne).join("")}</ul>` : ""}<p class="envoi">${envoi ? "Dernier envoi : le " + esc(envoi) : "Aucun rapport envoyé pour l'instant"}</p></div>
-      ${act && act.libre && !act.pause ? `<div class="reprise"><b>Toutes les zones sont libres</b> : teste ce que tu veux (liste en bas).</div>`
-        : act && act.nouveau ? `<div class="reprise"><b>Bienvenue !</b> Tes zones arrivent après ton <b>premier rapport</b> : joue, écris ce que tu remarques (même peu), puis lance Envoyer_rapport. Ça vérifie aussi que tout marche chez toi. En attendant, teste les zones libres (en bas).</div>`
-        : act && act.retirees.length ? `<div class="reprise"><b>${act.pause ? "⏸️ En pause" : "Zones reprises"}</b>${act.jours >= 7 ? " : pas de rapport depuis " + act.jours + " jours" : ""}. ${act.retirees.map(r => esc(r.quoi) + " → " + esc(r.vers)).join(" ; ")}.${act.jours >= 7 ? " <i>Envoie un rapport : tes zones reviennent à la prochaine version.</i>" : " <i>(3 zones au plus par testeur.)</i>"}</div>` : ""}
-      <div class="maint"><b>À tester maintenant</b>${pour.length ? pour.map(t => `<p>${esc(t.quoi)}</p>`).join("") : "<p>Rien de neuf : continue dans tes zones.</p>"}</div>
-      <ul class="zones">${D.zones[n].map(z => `<li><span>${esc(z.quoi)}</span>${z.aller ? `<kbd>${esc(z.aller)}</kbd>` : ""}${z.raison ? `<small class="recue">↪ ${esc(z.raison)}</small>` : ""}${z.guide ? `<details class="guide"><summary>Comment tester</summary>${z.guide}</details>` : ""}</li>`).join("") || (act && (act.nouveau || act.libre) ? "" : '<li><span>Aucune zone cette semaine.</span></li>')}</ul>
-      ${D.site ? `<div class="site" hidden>${n === "Issouf" ? "" : `<div class="attente" data-attente="carte-${esc(n)}" style="margin:6px 14px" hidden></div>` + gerer(n, act) + gererStatut(n)}${zoneNotes("zones-" + n, "Zones de " + n)}</div>` : ""} <!-- Boutons de gestion : seulement sur le site d'Issouf, jamais dans TABLEAU_EQUIPE.html. -->
-    </div> <!-- Fin du corps dépliable de la carte. -->
-  </article>`;
-}).join("");
-document.getElementById("libres").innerHTML = (D.libres || []).length ? `<details class="reprise libres"><summary><b>Zones libres (${D.libres.length})</b> : chacun peut les tester, et ce qu'on y trouve compte au classement. <u>Voir la liste</u></summary>
-  <ul class="zones">${D.libres.map(z => `<li><span>${esc(z.quoi)}</span>${z.aller ? `<kbd>${esc(z.aller)}</kbd>` : ""}${z.guide ? `<details class="guide"><summary>Comment tester</summary>${z.guide}</details>` : ""}</li>`).join("")}</ul></details>` : "";
-const reglerCarte = (btn, ouvrir) => { // Ouvre ou replie une carte en mettant à jour aria-expanded et hidden.
-  btn.setAttribute("aria-expanded", String(ouvrir)); // Met à jour l'état accessible du bouton d'en-tête.
-  const corps = document.getElementById(btn.getAttribute("aria-controls")); // Retrouve le panneau de contenu associé au bouton.
-  if (corps) corps.hidden = !ouvrir; // Affiche le corps si ouvrir vaut true, sinon le masque.
-}; // Fin de reglerCarte.
-document.getElementById("cartes").addEventListener("click", e => { // Écoute les clics sur les en-têtes dans la grille des cartes.
-  const btn = e.target.closest(".carte-tete"); // Cherche le bouton d'en-tête cliqué (même si on clique sur le pion ou le texte).
-  if (!btn) return; // Ignore les clics ailleurs dans la carte.
-  reglerCarte(btn, btn.getAttribute("aria-expanded") !== "true"); // Inverse l'état ouvert/replié de la carte cliquée.
-}); // Fin de l'écouteur de clic sur les cartes.
-document.getElementById("tout-ouvrir").addEventListener("click", () => { // Ouvre toutes les cartes au clic sur « Tout ouvrir ».
-  document.querySelectorAll("#cartes .carte-tete").forEach(btn => reglerCarte(btn, true)); // Déplie chaque carte une par une.
-}); // Fin de l'écouteur « Tout ouvrir ».
-document.getElementById("tout-fermer").addEventListener("click", () => { // Replie toutes les cartes au clic sur « Tout fermer ».
-  document.querySelectorAll("#cartes .carte-tete").forEach(btn => reglerCarte(btn, false)); // Replie chaque carte une par une.
-}); // Fin de l'écouteur « Tout fermer ».
+const aTesterUniques = [...new Set(D.a_tester.map(t => t.quoi))]; // Liste à tester sans doublon ni nom de testeur.
+const couperATester = q => { // Sépare le début (touche ou lieu) du détail pour replier chaque ligne.
+  const idx = q.indexOf(" → "); // Cherche le séparateur principal entre l'action et le résultat attendu.
+  if (idx > 0) return {debut: q.slice(0, idx).trim(), suite: q.slice(idx + 3).trim()}; // Renvoie le début et le détail après la flèche.
+  if (q.length <= 70) return {debut: q, suite: ""}; // Phrase courte sans flèche : rien à replier.
+  const pos = q.slice(0, 68).lastIndexOf(" "); // Cherche le dernier espace avant 68 caractères.
+  const coupe = pos > 25 ? pos : 65; // Coupe proprement sur un mot.
+  return {debut: q.slice(0, coupe).trim() + "…", suite: q}; // Affiche le début coupé et la phrase entière au clic.
+}; // Fin de couperATester.
+document.getElementById("accueil-a-tester").innerHTML = `<div class="rang" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">🧪 À tester maintenant (${aTesterUniques.length})</h3>${aTesterUniques.length ? `<div class="rang"><button type="button" class="bouton" id="tout-ouvrir-tester">Tout ouvrir</button><button type="button" class="bouton" id="tout-fermer-tester">Tout fermer</button></div>` : ""}</div>` + // En-tête avec boutons Tout ouvrir / Tout fermer.
+  (aTesterUniques.length ? `<div class="tickets">${aTesterUniques.map(q => { // Construit chaque ligne repliée comme « Bugs et idées ».
+    const {debut, suite} = couperATester(q); // Sépare le début visible et le détail.
+    return suite ? `<details class="tester-pli"><summary>${esc(debut)}</summary><div class="detail-ticket"><p>${esc(suite)}</p></div></details>` : `<div class="tester-pli"><div style="padding:10px 14px;font-weight:600">${esc(debut)}</div></div>`; // Ligne dépliable si détail, sinon simple carte.
+  }).join("")}</div>` : `<p class="meta">Rien de neuf : continue dans les zones.</p>`); // Message si la liste est vide.
+const btnOuvrirTester = document.getElementById("tout-ouvrir-tester"); // Bouton Tout ouvrir de « À tester maintenant ».
+const btnFermerTester = document.getElementById("tout-fermer-tester"); // Bouton Tout fermer de « À tester maintenant ».
+if (btnOuvrirTester) btnOuvrirTester.addEventListener("click", () => { // Ouvre toutes les lignes à tester.
+  document.querySelectorAll("#accueil-a-tester details.tester-pli").forEach(d => { d.open = true; }); // Déplie chaque ligne.
+}); // Fin de Tout ouvrir.
+if (btnFermerTester) btnFermerTester.addEventListener("click", () => { // Replie toutes les lignes à tester.
+  document.querySelectorAll("#accueil-a-tester details.tester-pli").forEach(d => { d.open = false; }); // Replie chaque ligne.
+}); // Fin de Tout fermer.
+
+const toutesLesZones = []; // Toutes les zones de test, sans doublon ni nom de testeur.
+const vusZones = new Set(); // Noms de zones déjà ajoutés pour éviter les doublons.
+[...Object.values(D.zones).flat(), ...(D.libres || [])].forEach(z => { // Rassemble zones attribuées et zones libres.
+  if (!vusZones.has(z.quoi)) { vusZones.add(z.quoi); toutesLesZones.push(z); } // Garde chaque zone une seule fois.
+}); // Fin du rassemblement des zones.
+document.getElementById("accueil-zones").innerHTML = `<div class="rang" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">🗺️ Zones de test (${toutesLesZones.length})</h3><div class="rang"><button type="button" class="bouton" id="tout-ouvrir-guides">Tout ouvrir</button><button type="button" class="bouton" id="tout-fermer-guides">Tout fermer</button></div></div>` +
+  (toutesLesZones.length ? `<ul class="zones" style="padding:0;margin:0">${toutesLesZones.map(z => `<li><span>${esc(z.quoi)}</span>${z.aller ? `<kbd>${esc(z.aller)}</kbd>` : ""}${z.guide ? `<details class="guide"><summary>Comment tester</summary>${z.guide}</details>` : ""}</li>`).join("")}</ul>` : `<p class="meta">Aucune zone pour l'instant.</p>`); // Affiche les zones avec leurs guides repliés.
+document.getElementById("tout-ouvrir-guides").addEventListener("click", () => { // Ouvre tous les guides de test sur l'accueil.
+  document.querySelectorAll("#accueil-zones details.guide").forEach(d => { d.open = true; }); // Déplie chaque guide.
+}); // Fin de Tout ouvrir.
+document.getElementById("tout-fermer-guides").addEventListener("click", () => { // Replie tous les guides de test sur l'accueil.
+  document.querySelectorAll("#accueil-zones details.guide").forEach(d => { d.open = false; }); // Replie chaque guide.
+}); // Fin de Tout fermer.
 
 document.getElementById("roue").innerHTML =
   ROUE.map(n => `<span style="--c:${coul(n)}">${n}</span>`).join(" → ") + ` → <span style="--c:${coul(ROUE[0])}">${ROUE[0]}</span>`;
@@ -572,32 +475,6 @@ const sansAccent = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f
 // Ce qui est choisi (gardé entre deux visites).
 const memo = (cle, defaut) => { try { return localStorage.getItem("equipe-" + cle) || defaut; } catch (e) { return defaut; } };
 const garder = (cle, v) => { try { localStorage.setItem("equipe-" + cle, v); } catch (e) {} };
-// --- Testeurs et zones : filtres et tri des cartes (demande du 09/12 : « les personnes sont placées au hasard ») ---
-const FILTRES_T = [["tous", "Tous"], ["actif", "Actifs"], ["verif", "🔍 À vérifier"], ["nouveau", "1er rapport attendu"], ["pause", "⏸️ En pause"], ["retard", "⚠️ En retard de version"], ["fantome", "👻 Fantômes"]];
-let fT = memo("f-testeurs", "tous"), triTe = memo("tri-testeurs", "suivre");
-const dateT = c => c.dataset.envoi ? jour(c.dataset.envoi) : 0;   // « 09/12 » → 1209 (0 = jamais envoyé).
-const TRIS_T = {
-  suivre: (a, b) => b.dataset.verif - a.dataset.verif || b.dataset.ouv - a.dataset.ouv || dateT(b) - dateT(a),
-  envoi: (a, b) => dateT(b) - dateT(a) || a.dataset.nom.localeCompare(b.dataset.nom),
-  nom: (a, b) => a.dataset.nom.localeCompare(b.dataset.nom, "fr"),
-  zones: (a, b) => b.dataset.zones - a.dataset.zones || a.dataset.nom.localeCompare(b.dataset.nom),
-  retard: (a, b) => b.dataset.retard - a.dataset.retard || a.dataset.nom.localeCompare(b.dataset.nom),
-};
-const montreT = c => fT === "fantome" ? +c.dataset.fantome > 0 : +c.dataset.fantome ? false : fT === "tous" || (fT === "verif" ? +c.dataset.verif > 0 : fT === "retard" ? +c.dataset.retard > 0 : c.dataset.etat === fT && !+c.dataset.sup);
-function rangerTesteurs() {
-  const boite = document.getElementById("cartes");
-  const cartes = [...boite.querySelectorAll(":scope > .carte")].sort(TRIS_T[triTe] || TRIS_T.suivre);
-  cartes.forEach(c => { c.hidden = !montreT(c); boite.appendChild(c); });   // Remis dans l'ordre ; les autres cachés.
-  const combien = f => f === "tous" ? cartes.filter(c => !+c.dataset.fantome).length : cartes.filter(c => { const g = fT; fT = f; const o = montreT(c); fT = g; return o; }).length;
-  document.getElementById("f-testeurs").innerHTML = FILTRES_T.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === fT}">${l} (${combien(v)})</button>`).join("");
-  document.getElementById("tri-testeurs").value = triTe;
-}
-document.getElementById("f-testeurs").addEventListener("click", e => {
-  const b = e.target.closest("button[data-v]"); if (!b) return;
-  fT = b.dataset.v; garder("f-testeurs", fT); rangerTesteurs();
-});
-document.getElementById("tri-testeurs").addEventListener("change", e => { triTe = e.target.value; garder("tri-testeurs", triTe); rangerTesteurs(); });
-rangerTesteurs();
 let fEtat = memo("etat", "tous"), fPar = memo("par", ""), fZone = memo("zone", ""), fGrav = memo("grav", ""), triT = memo("tri", "priorite"), cherche = "", ouvertNum = "";
 const trouve = r => !cherche || sansAccent([r.num, r.date, r.version, r.zone, r.par, r.gravite, r.quoi, r.pris_par, r.etat, r.detail.replace(/<[^>]+>/g, " ")].join(" ")).includes(cherche);
 const garde = r => !(cacherSup && estSup(r.par)) && (fEtat === "tous" || groupe(r) === fEtat) && (!fPar || r.par === fPar) && (!fZone || r.zone === fZone) && (!fGrav || gravite(r) === fGrav) && trouve(r);
@@ -670,7 +547,7 @@ const teteDe = n => { const c = n.cle || "";
   if (/^(statut|droits|taches|zones)-/.test(c)) return "carte-" + c.replace(/^[a-z]+-/, "");
   if (c === "journal" && n.point) return "ticket-" + numero({num: n.point});
   return c.replace(/^(ticket-\d+).*/, "$1"); };
-const ongletDe = t => /^(ticket-|journal)/.test(t) ? "journal" : /^rapport-/.test(t) ? "rapports" : /^mon-rapport/.test(t) ? "mesrapports" : "testeurs";
+const ongletDe = t => /^(ticket-|journal)/.test(t) ? "journal" : /^(rapport-|carte-|equipe-ajout)/.test(t) ? "rapports" : /^mon-rapport/.test(t) ? "mesrapports" : "accueil"; // Associe chaque clé à son onglet.
 function majPastilles() {
   if (!D.site) return;                                            // Page des testeurs : jamais de réponse ni de pastille.
   const parTete = {}, parOnglet = {};                             // Les réponses pas encore ouvertes, par élément et par onglet.
@@ -756,9 +633,12 @@ if (D.site) {
   };
   document.getElementById("liste-rapports").innerHTML = Object.entries(D.rapports).map(([n, html]) => {
     const siens = D.journal.filter(r => r.par === n), enCours = siens.filter(r => !corrige(r.etat)).length;
+    const act = (D.activite || {})[n]; // Activité du testeur pour la gestion des tâches.
+    const statuts = `<span class="carte-statut">${badgeStatut(n)}${stDe(n).droits.map(d => `<span class="statut-b" style="--s:#c99cff">🔑 ${esc((D.droits_noms || {})[d] || d)}</span>`).join("")}</span>`; // Statut et droits de la personne.
+    const gestion = n === "Issouf" ? "" : `<div class="attente" data-attente="carte-${esc(n)}" hidden></div>${gerer(n, act)}${gererStatut(n)}`; // Outils de décision admin (tâches, statut, droits).
     return `<details class="rapport" style="--c:${coul(n)}"><summary><span class="nom-r">${esc(n)}</span>
-      <span class="tag-rep" data-rep="rapport-${esc(n)}" hidden>💬 nouvelle réponse</span><span class="resume-r">${siens.length} point${siens.length > 1 ? "s" : ""} signalé${siens.length > 1 ? "s" : ""}${enCours ? " · " + enCours + " en cours" : ""}</span></summary>
-      <div class="corps-r">${enParties(html)}<p class="meta" style="margin-top:14px">💬 <b>Ta note sur le rapport de ${esc(n)}</b> : pour Claude seulement (${esc(n)} ne la voit pas). Claude la lit à sa séance suivante, te répond ici, et dit à ${esc(n)} ce qui le concerne dans son fichier.</p>${zoneNotes("rapport-" + n, "Rapport de " + n)}</div></details>`;
+      ${statuts}<span class="attente-tete" data-attente-tete="${esc(n)}" hidden>⏳ en attente</span><span class="tag-rep" data-rep="carte-${esc(n)}" hidden>💬 nouvelle réponse</span><span class="tag-rep" data-rep="rapport-${esc(n)}" hidden>💬 nouvelle réponse</span><span class="resume-r">${siens.length} point${siens.length > 1 ? "s" : ""} signalé${siens.length > 1 ? "s" : ""}${enCours ? " · " + enCours + " en cours" : ""}</span></summary>
+      <div class="corps-r">${enParties(html)}${gestion}<p class="meta" style="margin-top:14px">💬 <b>Ta note sur le rapport de ${esc(n)}</b> : pour Claude seulement (${esc(n)} ne la voit pas). Claude la lit à sa séance suivante, te répond ici, et dit à ${esc(n)} ce qui le concerne dans son fichier.</p>${zoneNotes("rapport-" + n, "Rapport de " + n)}${n === "Issouf" ? "" : zoneNotes("zones-" + n, "Zones de " + n)}</div></details>`;
   }).join("");
   const toutR = document.getElementById("tout-rapports");
   toutR.addEventListener("click", () => {
@@ -1153,182 +1033,14 @@ if (D.site) {
       .finally(() => { bouton.disabled = false; });
   });
 }
-// --- Le classement (d'après le journal ; les superviseurs aussi, avec leur badge spécial) ---
-const points = r => {
-  let p = 1;                                                  // +1 par point signalé.
-  if (dansSesZones(r)) p += 1;                                // +1 s'il est dans une de ses zones (décision du 09/12).
-  const g = r.gravite + " " + (r.gardes || "");               // Avec les points gardés (« 🟠 (points 🔴) », règle du 11/12 : jamais retirés).
-  if (g.includes("🔴")) p += 2;                               // Bloquant.
-  else if (g.includes("🟠")) p += 1;                          // Gênant.
-  if (r.num.includes("💡")) p += 1;                           // Une idée.
-  if (corrige(r.etat)) p += 2;                                // Corrigé ou fait grâce à lui.
-  return p;
-};
-const classes = [...new Set([...noms, "Claude", ...D.journal.map(r => r.par)])].filter(n => n && !estRetire(n) && (n !== "Gemini" || D.journal.some(r => r.par === n)));   // Un Retiré sort du classement (ses tickets restent au journal).
-// --- Les périodes (09/12) : la semaine va du lundi 18 h au lundi 18 h (heure de Paris) ; le mois commence
-// au 1er lundi 18 h du mois et finit au 1er lundi 18 h du mois suivant (il est fait de semaines entières).
-const MAINTENANT = new Date();                                        // L'heure de celui qui regarde la page.
-const dateDe = d => {                                                 // « 09/12 » → une date (à midi : un lundi compte dans la semaine d'avant).
-  const m = /(\d+)\/(\d+)/.exec(d || ""); if (!m) return null;        // Pas de date : rien.
-  const x = new Date(MAINTENANT.getFullYear(), +m[2] - 1, +m[1], 12); // Cette année...
-  if (x - MAINTENANT > 2 * 864e5) x.setFullYear(x.getFullYear() - 1); // ... ou l'an dernier (« 28/12 » vu en janvier).
-  return x;
-};
-const debutSemaine = t => {                                           // Le lundi 18 h juste avant le moment t.
-  const x = new Date(t); x.setHours(18, 0, 0, 0);                     // Ce jour-là à 18 h...
-  x.setDate(x.getDate() - (x.getDay() + 6) % 7);                      // ... reculé jusqu'au lundi.
-  if (x > t) x.setDate(x.getDate() - 7);                              // Lundi avant 18 h : la semaine d'avant.
-  return x;
-};
-const plusJours = (t, n) => { const x = new Date(t); x.setDate(x.getDate() + n); return x; };   // t + n jours.
-const premierLundi = (an, mois) => {                                  // Le 1er lundi 18 h d'un mois (0 = janvier).
-  const x = new Date(an, mois, 1, 18); x.setDate(1 + (8 - x.getDay()) % 7); return x;
-};
-const moisDe = t => { const l = debutSemaine(t); return {debut: premierLundi(l.getFullYear(), l.getMonth()), fin: premierLundi(l.getFullYear(), l.getMonth() + 1)}; };
-const semaineDe = t => { const l = debutSemaine(t); return {debut: l, fin: plusJours(l, 7)}; };
-const dans = (per, t) => !per || (t && t >= per.debut && t < per.fin);   // Un moment est-il dans la période (null = depuis le début) ?
-const jourJeu = j => { const m = /(\d+)-(\d+)-(\d+)/.exec(j); return m ? new Date(+m[1], +m[2] - 1, +m[3], 12) : null; };   // « 2026-12-09 » → date.
-// Le score de chacun sur une période (le bonus « à jour » seulement depuis le début).
-const scoresDe = (per, qui = classes) => qui.map(n => {
-  const siens = D.journal.filter(r => r.par === n && dans(per, dateDe(r.date)));
-  const t = (D.temps || {})[n] || {total: 0, semaine: 0, jours: {}};   // Le temps de jeu (secondes), compté par le jeu.
-  const jeu = per ? Object.entries(t.jours || {}).filter(([j]) => dans(per, jourJeu(j))).reduce((a, [, v]) => a + v, 0) : t.total;
-  const jours = estSup(n) ? 0 : ((D.activite || {})[n] || {}).jours || 0;   // Jours sans rapport (badge Fantôme).
-  const version = versionDe(n);                                   // Sa version (d'après son dernier envoi).
-  return {nom: n, points: siens.reduce((a, r) => a + points(r), 0) + Math.floor(jeu / 3600) + (!per && version && version.grande ? 1 : 0), signales: siens.length,
-    temps: {total: jeu, semaine: t.semaine}, version, jours,
-    corriges: siens.filter(r => corrige(r.etat)).length, idees: siens.filter(r => r.num.includes("💡")).length,
-    zones: siens.filter(dansSesZones).length,
-    rouges: siens.filter(r => r.gravite.includes("🔴")).length, fermes: D.journal.filter(r => verifiePar(r, n) && dans(per, dateDe(r.date))).length,
-    envois: new Set(siens.map(r => r.date)).size, premier: Math.min(9999, ...siens.map(r => jour(r.date))),
-    parfaite: siens.some(r => /🔴|🟠/.test(r.gravite)) && siens.some(r => verifiePar(r, n))};   // Semaine parfaite (badge).
-}).sort((a, b) => b.points - a.points || a.premier - b.premier);
-// L'historique des testeurs (pour les badges) : chaque semaine et chaque mois FINIS, classés sans les superviseurs.
-const testeursSeuls = classes.filter(n => !estSup(n));
-const HIST = Object.fromEntries(testeursSeuls.map(n => [n, {victoires: 0, podiums: 0, mois: 0, serie: 0, remontees: 0, parfaites: 0}]));
-(() => {
-  const dates = D.journal.map(r => dateDe(r.date)).filter(Boolean);
-  if (!dates.length) return;                                         // Pas encore de rapport : pas d'historique.
-  let sem = semaineDe(new Date(Math.min(...dates))), avant = {}, serie = {};
-  while (sem.debut <= MAINTENANT) {                                  // Chaque semaine, jusqu'à celle en cours.
-    const classes_ = scoresDe(sem, testeursSeuls).filter(s => s.points);   // Seulement ceux qui ont des points.
-    classes_.forEach(s => { if (s.parfaite) HIST[s.nom].parfaites++; });   // Une semaine parfaite compte même en cours.
-    if (sem.fin <= MAINTENANT) {                                     // Semaine finie : places, podium, série, remontée.
-      const rang = {};
-      classes_.forEach((s, i) => {
-        rang[s.nom] = i + 1;
-        if (i === 0) HIST[s.nom].victoires++;
-        if (i < 3) HIST[s.nom].podiums++;
-        if (avant[s.nom] && avant[s.nom] - (i + 1) >= 3) HIST[s.nom].remontees++;   // Au moins 3 places gagnées.
-      });
-      testeursSeuls.forEach(n => { serie[n] = rang[n] <= 3 ? (serie[n] || 0) + 1 : 0; HIST[n].serie = Math.max(HIST[n].serie, serie[n]); });
-      avant = rang;
-    }
-    sem = semaineDe(sem.fin);                                        // La semaine suivante.
-  }
-  let mo = moisDe(new Date(Math.min(...dates)));
-  while (mo.fin <= MAINTENANT) {                                     // Chaque mois fini : le 1er gagne « Champion du mois ».
-    const premier = scoresDe(mo, testeursSeuls)[0];
-    if (premier && premier.points) HIST[premier.nom].mois++;
-    mo = moisDe(mo.fin);
-  }
-})();
-const PERIODES = {semaine: semaineDe(MAINTENANT), mois: moisDe(MAINTENANT), tout: null};   // Les 3 onglets du classement.
-let periode = "semaine";                                              // L'onglet choisi (la semaine d'abord).
-let tousScores = scoresDe(PERIODES[periode]);
-const scoresTotal = scoresDe(null);                                   // Les badges se calculent toujours sur tout.
-let tableauScores = tousScores;                                   // Ce qui est montré (sans les superviseurs si cachés).
-// La version d'un testeur (d'après son dernier envoi), ou null.
-function versionDe(n) { return (D.versions_testeurs || {})[n] || null; }
-// Une durée lisible : 3725 s → « 1 h 02 », 300 s → « 5 min ».
-const duree = s => s >= 3600 ? `${Math.floor(s / 3600)} h ${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}` : `${Math.round(s / 60)} min`;
-const MEDAILLE = ["🥇", "🥈", "🥉"];
-const jourAn = d => { const m = /(\d+)\/(\d+)/.exec(d || ""); return m ? (+m[2] - 1) * 31 + +m[1] : -1; };   // « 09/12 » → un nombre de jours (pour les délais).
-// Les badges : [sigle, nom, comment l'obtenir, couleur, condition].
-// Les badges : [sigle, nom, comment l'obtenir (avec N), couleur, valeur du testeur, paliers (null = badge unique), secret].
-// Niveaux (09/12) : on voit les niveaux suivants une fois le 1er débloqué ; « nv 2/3 » est écrit dans le badge.
-const BADGES = [
-  ["1", "Premier pas", "signaler un premier point", "#8fd16a", s => s.signales, null],
-  ["!", "Chasseur", "trouver N bug(s) bloquant(s)", "#e0484f", s => s.rouges, [1, 3, 10]],
-  ["i", "Inventeur", "proposer N idées", "#f2cc73", s => s.idees, [3, 10, 25]],
-  ["+", "Utile", "avoir N points corrigés", "#9b8cff", s => s.corriges, [3, 10, 25]],
-  ["✓", "Vérificateur", "confirmer N correction(s)", "#7fb8ff", s => s.fermes, [1, 5, 15]],
-  ["3", "Fidèle", "envoyer des rapports N jours différents", "#f08a3c", s => s.envois, [3, 10, 30]],
-  ["🏆", "Vainqueur", "finir N fois 1er de la semaine", "#f2cc73", s => HIST[s.nom].victoires, [1, 3, 10]],
-  ["🥉", "Podium", "finir N fois dans le top 3 de la semaine", "#d9a066", s => HIST[s.nom].podiums, [1, 5, 15]],
-  ["👑", "Champion du mois", "finir N fois 1er du mois", "#ffd36b", s => HIST[s.nom].mois, [1, 3, 6]],
-  ["🔥", "Série", "rester N semaines d'affilée dans le top 3", "#ff7a45", s => HIST[s.nom].serie, [2, 4, 8]],
-  ["⬆", "Remontée", "gagner au moins 3 places d'une semaine à l'autre (N fois)", "#5fd0a0", s => HIST[s.nom].remontees, [1, 3, 5]],
-  ["★", "Semaine parfaite", "réussir N semaine(s) parfaite(s) : un point 🔴 ou 🟠 signalé, et un point de la semaine confirmé réglé ✅", "#c08cff", s => HIST[s.nom].parfaites, [1, 3, 10]],
-  ["👻", "Fantôme", "???", "#9aa3b5", s => s.jours, [FANTOME_JOURS, 60, 90], true],
-];
-const niveau = (b, s) => (b[5] || [1]).filter(p => b[4](s) >= p).length;   // 0 = pas encore ; 1, 2, 3...
-const condition = (b, p) => b[2].replace("N", p).replace(/\(s\)/g, p > 1 ? "s" : "");   // « 1 bug bloquant », « 3 bugs bloquants ».
-// La pastille d'un badge : la bulle (au survol) lit son nom, ce qu'il a fallu faire et le niveau suivant.
-const pastille = (b, nv) => {
-  const fait = b[6] ? "Badge secret : la condition reste cachée." : "Obtenu pour : " + condition(b, b[5] ? b[5][nv - 1] : 1) + ".";   // Ce qu'il a fait.
-  const suite = b[5] && !b[6] ? (nv < b[5].length ? "Niveau suivant : " + condition(b, b[5][nv]) + "." : "Niveau maximum atteint !") : "";   // La suite.
-  return `<span class="pastille-b" tabindex="0" style="--c:${b[3]}" data-sigle="${esc(b[0])}" data-nom="${esc(b[1])}" data-nv="${b[5] && nv ? `nv ${nv}/${b[5].length}` : ""}" data-fait="${esc(fait)}" data-suite="${esc(suite)}"><i>${esc(b[0])}</i>${esc(b[1])}${b[5] && nv ? `<em>nv ${nv}/${b[5].length}</em>` : ""}</span>`;
-};
-// Les badges spéciaux des superviseurs : Admin pour Issouf, Agent pour Claude et Gemini (pas les badges des testeurs).
-const BADGE_SUP = {Issouf: ["★", "Admin", "l'organisateur du projet", "#f2cc73"], Claude: ["IA", "Agent", "agent IA (Claude)", "#e8956b"], Gemini: ["IA", "Agent", "agent IA (Gemini)", "#8ab4f8"]};
-const badgesDe = s => estSup(s.nom) ? pastille(BADGE_SUP[s.nom], 0) : BADGES.map(b => [b, niveau(b, scoresTotal.find(t => t.nom === s.nom))]).filter(([b, nv]) => nv).map(([b, nv]) => pastille(b, nv)).join("") || "–";
-// Les onglets de période : les points repartent de zéro chaque lundi 18 h (semaine) et à chaque début de mois.
-const NOMS_PERIODE = [["semaine", "Cette semaine"], ["mois", "Ce mois"], ["tout", "Depuis le début"]];
-const dateCourte = t => t.toLocaleDateString("fr-FR", {weekday: "short", day: "2-digit", month: "2-digit"});   // « lun. 07/12 ».
-function dessinerPeriodes() {
-  document.getElementById("f-periode").innerHTML = NOMS_PERIODE.map(([k, nom]) => `<button type="button" data-p="${k}" aria-pressed="${k === periode}">${nom}</button>`).join("");
-  const per = PERIODES[periode];
-  document.getElementById("periode-texte").textContent = per ? `Du ${dateCourte(per.debut)} 18 h au ${dateCourte(per.fin)} 18 h : les points repartent ensuite de zéro.` : "Tous les points depuis le premier rapport (avec le bonus « à jour »).";
-}
-document.getElementById("f-periode").addEventListener("click", e => {
-  const b = e.target.closest("button[data-p]"); if (!b) return;
-  periode = b.dataset.p; tousScores = scoresDe(PERIODES[periode]);   // On recalcule pour la période choisie.
-  dessinerClassement();
-});
-function dessinerClassement() {
-  dessinerPeriodes();
-  tableauScores = tousScores.filter(s => !(cacherSup && estSup(s.nom)));
-  const rangDe = i => tableauScores[i].points ? (MEDAILLE[i] || String(i + 1)) : "–";
-  document.getElementById("podium").innerHTML = [1, 0, 2].filter(i => tableauScores[i] && tableauScores[i].points).map(i =>
-    `<div class="marche-p" style="--c:${coul(tableauScores[i].nom)};height:${[150, 115, 95][i]}px"><b>${MEDAILLE[i]}</b><span>${esc(tableauScores[i].nom)}</span><small>${tableauScores[i].points} points</small></div>`).join("")
-    || '<p class="vide">Personne n\'a encore de points : le premier rapport ouvre le classement !</p>';
-  document.querySelector("#t-classement tbody").innerHTML = tableauScores.map((s, i) => `<tr${estSup(s.nom) ? ' class="sup"' : ""}>
-    <td class="n" data-l="Rang">${rangDe(i)}</td><td data-l="Testeur"><span class="qui" style="--c:${coul(s.nom)}"><i></i>${esc(s.nom)}</span></td>
-    <td class="pts" data-l="Points">${s.points}</td><td data-l="Signalés">${s.signales}</td><td data-l="Dans ses zones">${s.zones}</td><td data-l="Corrigés">${s.corriges}</td>
-    <td data-l="Idées">${s.idees}</td><td data-l="Envois">${s.envois}</td><td data-l="Version" title="${s.version ? esc(s.version.texte) : "Pas encore de rapport : version inconnue"}">${estSup(s.nom) ? "–" : !s.version ? "?" : s.version.grande ? "✅ à jour" : `⚠️ ${s.version.retard} en retard`}</td><td data-l="Temps de jeu" title="Temps de jeu sur la période choisie">${s.temps.total ? duree(s.temps.total) : "–"}</td>
-    <td data-l="Badges" class="badges">${badgesDe(s)}</td></tr>`).join("");
-  // La liste des badges des testeurs : comment l'obtenir et qui l'a (jamais les superviseurs).
-  document.getElementById("badges-grille").innerHTML = BADGES.map(b => {
-    const qui = scoresTotal.filter(s => !estSup(s.nom) && niveau(b, s)).map(s => [s.nom, niveau(b, s)]);
-    const paliers = b[5];
-    // Les niveaux : visibles seulement quand quelqu'un a débloqué le badge (avant : seulement le 1er).
-    const niv = paliers && qui.length ? `<div class="niveaux">${paliers.map((p, k) => `<span>nv ${k + 1} : ${b[6] ? "???" : esc(String(p))}</span>`).join("")}</div>` : "";
-    const comment = b[6] ? "" : condition(b, paliers ? paliers[0] : 1) + (paliers && !qui.length ? " (et ensuite… ?)" : "");
-    return `<article class="badge-carte${qui.length ? "" : " personne"}${b[6] ? " secret" : ""}" style="--c:${b[3]}"><i>${esc(b[0])}</i><div><h3>${esc(b[1])}</h3>${comment ? `<p>${esc(comment)}</p>` : ""}${niv}<small>${qui.length ? qui.map(([n, nv]) => esc(n) + (paliers ? ` (nv ${nv})` : "")).join(", ") : "Personne pour l'instant"}</small></div></article>`;
-  }).join("");
-  document.querySelectorAll(".cacher-sup").forEach(b => { b.setAttribute("aria-pressed", String(cacherSup)); b.textContent = cacherSup ? "Montrer les superviseurs" : "Cacher les superviseurs"; });
-}
-document.querySelectorAll(".cacher-sup").forEach(b => b.addEventListener("click", () => {
-  cacherSup = !cacherSup;
-  try { localStorage.setItem("equipe-cacher-sup", cacherSup ? "1" : "0"); } catch (e) {}
-  dessinerClassement(); dessine();
-}));
-dessinerClassement();
-// Statistiques : tickets par état et délai moyen avant la prise en compte.
-const delais = D.journal.map(r => jourAn(r.le) - jourAn(r.date)).filter(d => d >= 0 && d < 400);
-document.getElementById("stats").innerHTML = [
-  [D.journal.length, "tickets en tout"], [D.journal.filter(r => ouvert(r.etat)).length, "à faire"],
-  [D.journal.filter(r => /^✋/.test(r.etat)).length, "en attente de décision"], [D.journal.filter(r => averifier(r.etat)).length, "à vérifier"],
-  [D.journal.filter(r => /^✅/.test(r.etat)).length, "fermés"],
-  [delais.length ? (delais.reduce((a, b) => a + b, 0) / delais.length).toFixed(1).replace(".", ",") + " j" : "–", "pour être pris en compte"]
-].map(([n, l]) => `<div><span class="chiffre">${n}</span><small>${l}</small></div>`).join("");
-// Tickets par zone (barres) : où le jeu est le plus fragile.
-const parZone = {};
-D.journal.forEach(r => { const z = r.zone || "?"; parZone[z] = (parZone[z] || 0) + 1; });
-const maxZone = Math.max(1, ...Object.values(parZone));
-document.getElementById("zones-stats").innerHTML = Object.entries(parZone).sort((a, b) => b[1] - a[1]).map(([z, n]) =>
-  `<div class="barre"><span>${esc(z)}</span><i style="width:${Math.round(n / maxZone * 100)}%"></i><b>${n}</b></div>`).join("");
+// Bouton pour cacher ou montrer les superviseurs dans le journal des rapports.
+const majCacherSup = () => document.querySelectorAll(".cacher-sup").forEach(b => { b.setAttribute("aria-pressed", String(cacherSup)); b.textContent = cacherSup ? "Montrer les superviseurs" : "Cacher les superviseurs"; }); // Met à jour le libellé du bouton.
+document.querySelectorAll(".cacher-sup").forEach(b => b.addEventListener("click", () => { // Bascule l'affichage des superviseurs.
+  cacherSup = !cacherSup; // Inverse le choix.
+  try { localStorage.setItem("equipe-cacher-sup", cacherSup ? "1" : "0"); } catch (e) {} // Mémorise le choix.
+  majCacherSup(); dessine(); // Met à jour le bouton et redessine le journal.
+})); // Fin de l'écouteur .cacher-sup.
+majCacherSup(); // Initialise le libellé du bouton au chargement.
 // --- Où en est le jeu (versions prévues et étapes de la version en cours) ---
 const AV = D.avancement || {versions: [], etapes: [], en_cours: ""};
 const faites = AV.etapes.filter(e => e.etat === "fait").length, pct = AV.etapes.length ? Math.round(faites / AV.etapes.length * 100) : 0;
@@ -1364,12 +1076,18 @@ document.getElementById("historique").innerHTML = groupesV.map((g, i) => {
     ${g.majs.map(v => `<tr><td class="n" data-l="Mise à jour">${esc(v.maj)}</td><td class="d" data-l="Sortie le">${esc(v.quand)}</td><td data-l="Tickets">${ticketsMaj(v.maj) || "–"}</td></tr>`).join("")}
     </tbody></table></div></details>`;
 }).join("") || '<p class="vide">Pas encore d\'historique.</p>';
-const VUES = D.site ? ["testeurs", "journal", "classement", "versions", "mesrapports", "rapports"] : ["testeurs", "journal", "classement", "versions", "mesrapports"];   // Testeurs : « Mes rapports » local (11/12).
+const VUES = D.site ? ["accueil", "journal", "versions", "mesrapports", "rapports"] : ["accueil", "journal", "versions", "mesrapports"];   // Testeurs : « Mes rapports » local (11/12).
 window.EQUIPE_LOCALE = !D.site;                                   // Lu par le bloc « Mes rapports » des testeurs, en bas.
 const ouvrir = () => {
-  const v = VUES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "testeurs";
+  const v = VUES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "accueil"; // Tout lien inconnu (#classement, #testeurs…) ouvre l'accueil.
   VUES.concat("rapports", "mesrapports").forEach(n => document.getElementById("v-" + n).classList.toggle("ici", n === v));
   document.querySelectorAll(".onglets a[href^='#']").forEach(a => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + v));
+  const cadreRot = document.getElementById("cadre-rotation"); // Cadre « La rotation » en bas de page.
+  if (cadreRot) { // Cache « La rotation » partout sauf dans « Rapports par personne ».
+    const surRapports = v === "rapports"; // Vrai uniquement sur l'onglet « Rapports par personne ».
+    cadreRot.hidden = !surRapports; // Masque le cadre sur l'accueil et les autres onglets.
+    cadreRot.parentElement.classList.toggle("deux", !surRapports); // Passe la grille à 2 colonnes pour les 2 cadres restants.
+  } // Fin du masquage de « La rotation ».
 };
 window.addEventListener("hashchange", ouvrir);
 ouvrir();
@@ -1389,28 +1107,6 @@ document.getElementById("pied").textContent = `Page en lecture seule, tenue par 
     dernierY = y;
   }, {passive: true});
   barre.addEventListener('focusin', () => barre.classList.remove('cachee'));   // Au clavier : la barre revient.
-})();
-// La bulle des badges (10/12) : une seule pour toute la page, placée au-dessus du badge survolé.
-(() => {
-  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));   // Texte sûr (hors du grand bloc).
-  const bulle = document.createElement('div');                       // La bulle elle-même.
-  bulle.id = 'bulle-badge';                                          // Son style est dans le CSS.
-  document.body.appendChild(bulle);                                  // Posée une fois sur la page.
-  const montrer = el => {                                            // Remplit et place la bulle pour ce badge.
-    const d = el.dataset;                                            // Les données de la pastille.
-    bulle.style.setProperty('--c', el.style.getPropertyValue('--c'));   // La couleur du badge.
-    bulle.innerHTML = `<div class="tete"><i>${esc(d.sigle)}</i>${esc(d.nom)}${d.nv ? `<em>${esc(d.nv)}</em>` : ""}</div><p>${esc(d.fait)}</p>${d.suite ? `<p class="suite">${esc(d.suite)}</p>` : ""}`;
-    const r = el.getBoundingClientRect(), l = bulle.offsetWidth, h = bulle.offsetHeight;   // Où est le badge, taille de la bulle.
-    const x = Math.max(8, Math.min(r.left + r.width / 2 - l / 2, innerWidth - l - 8));   // Centrée, sans sortir de l'écran.
-    const y = r.top - h - 10 < 8 ? r.bottom + 10 : r.top - h - 10;   // Au-dessus, ou en dessous s'il n'y a pas la place.
-    bulle.style.left = x + 'px'; bulle.style.top = y + 'px';         // On la place.
-    bulle.classList.add('bulle-ouverte');                                      // Et on l'affiche (en fondu).
-  };
-  const cacher = () => bulle.classList.remove('bulle-ouverte');                // La bulle disparaît.
-  document.addEventListener('mouseover', e => { const el = e.target.closest('.pastille-b'); el ? montrer(el) : cacher(); });   // Souris.
-  document.addEventListener('focusin', e => { const el = e.target.closest('.pastille-b'); if (el) montrer(el); });   // Clavier (Tab) ou doigt.
-  document.addEventListener('focusout', cacher);                     // On quitte le badge au clavier.
-  addEventListener('scroll', cacher, {passive: true});               // La page bouge : on cache.
 })();
 </script>
 <!-- « Mes rapports » des TESTEURS (11/12) : seulement dans TABLEAU_EQUIPE.html (pas le site d'Issouf). La page écrit directement dans

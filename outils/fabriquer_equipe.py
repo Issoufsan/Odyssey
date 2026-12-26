@@ -21,7 +21,7 @@ COPIE = RACINE / "TABLEAU_EQUIPE.html"                # La même page dans le pr
 SITE = RACINE / "outils" / "equipe_site" / "index.html"   # La version claude.ai (onglets en plus, commentaires).
 LIEN_ODYSSEY = "https://claude.ai/artifact/G1weQPMvvGGK3a1zAsMKgb"   # Le site principal « Odyssey ».
 # Testeurs CACHÉS (10/12) : comptes d'Issouf pour voir ce qu'un testeur voit. Leur fichier de rapport est rempli
-# comme celui d'un nouveau testeur, mais ils n'apparaissent ni au tableau, ni au site Équipe, ni au classement.
+# comme celui d'un nouveau testeur, mais ils n'apparaissent ni au tableau, ni au site Équipe.
 CACHES = ["Testeur"]
 # Le rôle et les droits d'un compte caché (accord d'Issouf, 15/12) : écrits ici et pas dans TABLEAU_EQUIPE.md, que les testeurs lisent.
 # Claude applique ces droits en lisant son rapport ; un changement de droits reste toujours validé par Issouf.
@@ -346,40 +346,14 @@ def avancement() -> dict:
     return {"versions": suivi.lire_versions(), "en_cours": suivi.version_en_cours(), "etapes": etapes}
 
 
-# Lit tout ce que le site affiche.
-# Le temps de jeu de chacun (compté par le jeu : temps_jeu.gd ; seulement quand il joue vraiment), en secondes :
-# {"total", "semaine" (depuis lundi), "zones"}. Testeurs : le fichier joint à leur rapport ; Issouf : celui de ce PC.
-def temps_de_jeu(qui: str) -> dict:
-    import os                                                  # (Le dossier du joueur sous Windows.)
-    chemin = RACINE / "rapports_medias" / qui.lower() / "temps_jeu.json"
-    if qui == "Issouf":
-        chemin = Path(os.environ.get("APPDATA", "")) / "Godot" / "app_userdata" / "Odyssey" / "temps_jeu.json"
-    try:
-        d = json.loads(chemin.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {"total": 0, "semaine": 0, "zones": {}, "jours": {}}   # Pas encore de fichier (ou abîmé) : zéro.
-    maintenant = datetime.datetime.now()
-    debut = maintenant - datetime.timedelta(days=maintenant.weekday())   # Le lundi de cette semaine...
-    if maintenant.weekday() == 0 and maintenant.hour < 18:
-        debut -= datetime.timedelta(days=7)                    # ... ou celui d'avant : la semaine change le lundi à 18 h.
-    lundi = debut.date().isoformat()                           # Début de la semaine (jour du lundi 18 h).
-    jours = d.get("jours", {}) if isinstance(d.get("jours"), dict) else {}
-    return {"total": int(sum(jours.values())), "semaine": int(sum(s for j, s in jours.items() if j >= lundi)),
-            "zones": d.get("zones", {}) if isinstance(d.get("zones"), dict) else {},
-            "jours": {j: int(v) for j, v in jours.items()}}       # Jour par jour : pour le classement de la semaine et du mois.
-
-
 # --- Priorité d'un point (10/12, choisie par Issouf) : un marqueur dans la colonne « Gravité » du journal ---
 # « 🟠 ⏫ » = à faire en premier, « 🟢 ⏬ » = après, sans marqueur = normal. Les autres colonnes ne bougent pas.
 PRIORITES = {"haute": "⏫", "basse": "⏬"}                  # Code de la priorité → son marqueur (« normale » : aucun).
 
 
-# Sépare la gravité et la priorité d'une case « Gravité » : (« 🟠 », « haute » / « basse » / « normale »).
-# « 🟠 (points 🔴) » → (« 🟠 », « 🔴 ») : la gravité, et celle qui compte pour les points quand elle a baissé après
-# la validation (règle d'Issouf du 11/12 : les points gagnés grâce à un ticket validé ne sont jamais retirés).
-def separer_gardes(case: str) -> tuple:
-    m = re.search(r"\s*\(points ([🔴🟠🟢])\)", case)
-    return (case[:m.start()] + case[m.end():]).strip() if m else case.strip(), m.group(1) if m else ""
+# Retire un éventuel reste « (points 🔴) » de la colonne « Gravité ».
+def nettoyer_gravite(case: str) -> str:
+    return re.sub(r"\s*\(points [🔴🟠🟢]\)", "", case).strip()
 
 
 def separer_priorite(case: str) -> tuple:
@@ -416,10 +390,10 @@ def lire() -> dict:
     for r in journal:
         r["detail"] = detail_ticket(r["num"], r["par"])           # Le texte complet du ticket, s'il est retrouvé.
         r["gravite"], r["priorite"] = separer_priorite(r["gravite"])   # « 🟠 ⏫ » → gravité « 🟠 », priorité « haute » (10/12).
-        r["gravite"], r["gardes"] = separer_gardes(r["gravite"])   # « 🟠 (points 🔴) » → points gardés (11/12).
+        r["gravite"] = nettoyer_gravite(r["gravite"])                 # Enlève un éventuel reste « (points 🔴) ».
     return {
         "statuts": lire_statuts(md),                               # Statuts et droits (10/12).
-        "zones": zones, "rotation": rotation, "a_tester": a_tester, "temps": {q: temps_de_jeu(q) for q in [*zones, "Issouf"]},
+        "zones": zones, "rotation": rotation, "a_tester": a_tester,
         "version": version.group(1) if version else "", "journal": journal,
         "version_jeu": version_jeu(), "versions_testeurs": {q: version_testeur(q) for q in zones},
         "envois": {q: dernier_envoi(q) for q in zones}, "avancement": avancement(), "historique": historique_versions(),
