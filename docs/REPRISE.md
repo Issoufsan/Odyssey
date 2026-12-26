@@ -4,7 +4,11 @@
 
 - **26/12, 1 h 20 (12e /demarrer, mode NORMAL)** : Gemini semaine 67 % (remise 29/12 13 h 53), 5 h : 91 % (remise 2 h 32). Claude : 21 % sur 5 h, 39 % sur la semaine. Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur.
   - ✅ Superviseur : note sur 10 et « 3 choses à changer d'abord » ajoutées (demande de la Direction du 25/12).
-  - 🔨 Superviseur lancé sur le découpage de Kael : verdict dans `rapports_gemini/verdict_scene_kael.md`. Ensuite, un par un : éveil de Sept, village vivant, menu et créateur (`a_verifier.mjs odyssey`).
+  - ⏸️ **Issouf (message 7) : « là on ne fera rien »** : rien de nouveau lancé ; tout ce qui était commencé est fini et enregistré. Attendre son feu vert.
+  - Kael : images refaites (2e verdict 7/10, 3 défauts corrigés depuis). À faire : 3e passage du superviseur sur `docs/maquettes/scene_kael/` (consigne : aucune commande, seulement view_file), puis choix A/B/C dans l'app (AskUserQuestion).
+  - Éveil de Sept (6/10) : 4 corrections de Gemini, 11 tests de la scène réussis, suite complète PAS relancée, vidéo pas revue. À faire : `sh outils/verifier.sh`, superviseur `eveil_sept`, vidéo à Issouf, puis version stable.
+  - 👥 **Tout le code du jeu va maintenant au Développeur** (`odyssey-dev`, Sonnet, Opus si difficile), même en Éco. Claude dirige. Règles, tableau et agent à jour ; site Odyssey pas republié.
+  - ⬜ Superviseur : village vivant, menu et créateur (`a_verifier.mjs odyssey`).
   - 💬 Question d'Issouf (message 2) : faire les choix dans l'app plutôt que sur le site Choix. L'app sait déjà le faire pour Odyssey (question à choix + chemin des images). **Décidé : dans l'app** (règles et DECISIONS à jour). Planches de Kael : `outils/planche_choix.py` → `docs/maquettes/scene_kael/`, à lui montrer en AskUserQuestion après le Superviseur.
 
 - **23/12, 19 h 45 (11e /demarrer, mode NORMAL)** : Gemini semaine 34 % (remise 29/12 13 h 53), 5 h : 6 % (remise 21 h 53). Bases des 3 sites vides, Drive inchangé (18/12), aucun rapport, aucune erreur, aucun ordre.

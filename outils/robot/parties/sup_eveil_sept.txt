@@ -1,0 +1,13 @@
+# Supervision : scène l'éveil de Sept (entière avec son)
+attendre 0.8
+touche F2
+attendre 0.8
+touche Carre
+attendre 0.4
+ecrire aller bac scenes
+touche Enter
+attendre 0.3
+touche Escape
+dialogues 53
+attendre 1.5
+photo 01_fin

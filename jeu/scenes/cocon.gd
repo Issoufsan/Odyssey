@@ -27,12 +27,14 @@ const C_COEUR_LUEUR := Color(0.84, 1.0, 0.96)             # Fissure et cœur de 
 const C_SILHOUETTE := Color(0.76, 0.88, 0.94, 0.55)       # Reflet pâle devinant Sept endormie dedans.
 
 var etat := Etat.FERME                                    # État courant du cocon.
+var branches_restantes := 3                               # Nombre d'étapes de branches encore intactes (3 -> 2 -> 1 -> 0).
 var images_etats: Array[ImageTexture] = []                # Les 4 images complètes (0..3), prêtes dès _ready().
 var temps := 0.0                                          # Temps écoulé pour le battement de cœur et les spores.
 var rythme_battement := 1.15                              # Battements par seconde (accélère avant l'éclosion).
 
 var _fonds: Array[ImageTexture] = []                      # Partie arrière (sous Sept).
 var _devants: Array[ImageTexture] = []                    # Partie avant (devant Sept quand fermé/fissuré).
+var _devants_branches: Array[ImageTexture] = []           # Variantes avant du dôme selon branches_restantes (0..3).
 var _sprite_fond: Sprite2D                                # Sprite posé sous les personnages.
 var _sprite_devant: Sprite2D                              # Sprite posé devant Sept quand le cocon est clos.
 var _sprite_lueur: Sprite2D                               # Halo pulsant en pixels nets (addition).
@@ -61,16 +63,74 @@ func _process(delta: float) -> void:
 # Change l'état du cocon (0 = fermé, 1 = fissuré, 2 = à moitié ouvert, 3 = ouvert en fleur).
 func definir_etat(nouvel_etat: int, anime := true) -> void:
 	etat = clampi(nouvel_etat, Etat.FERME, Etat.OUVERT) as Etat   # Borne l'état entre 0 et 3.
+	if etat == Etat.FERME:                                # Retour à l'état initial : toutes les branches sont intactes.
+		branches_restantes = 3
 	rythme_battement = 1.9 if etat == Etat.FISSURE else (1.45 if etat == Etat.MI_OUVERT else 1.1)   # Le cœur accélère à l'éveil.
 	if _sprite_fond and etat < _fonds.size():             # Met à jour la couche arrière...
 		_sprite_fond.texture = _fonds[etat]
 	if _sprite_devant and etat < _devants.size():         # ... et la couche avant.
-		_sprite_devant.texture = _devants[etat]
+		if (etat == Etat.FERME or etat == Etat.FISSURE) and branches_restantes < _devants_branches.size():
+			_sprite_devant.texture = _devants_branches[branches_restantes]
+		else:
+			_sprite_devant.texture = _devants[etat]
 		_sprite_devant.visible = etat != Etat.OUVERT
 	if anime and is_inside_tree():                        # Léger frémissement organique à chaque ouverture.
 		var anim := create_tween()
 		anim.tween_property(self, "scale", Vector2(1.06, 0.95), 0.12).set_trans(Tween.TRANS_SINE)
 		anim.tween_property(self, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_SINE)
+
+
+# Casse les branches du cocon étape par étape (3 -> 2 -> 1 -> 0), avec tremblement et éclats de bois.
+func frapper_branches(nouveau_niveau: int) -> void:
+	branches_restantes = clampi(nouveau_niveau, 0, 3)     # Met à jour le palier de branches restantes.
+	if _sprite_devant and branches_restantes < _devants_branches.size():
+		_sprite_devant.texture = _devants_branches[branches_restantes]   # Affiche le dôme avec moins de branches.
+		_sprite_devant.visible = true
+	if branches_restantes <= 1 and etat == Etat.FERME:    # Dès les dernières branches, les fissures brillent.
+		etat = Etat.FISSURE
+		rythme_battement = 1.9
+		if _sprite_fond and etat < _fonds.size():
+			_sprite_fond.texture = _fonds[etat]
+	eclats_bois()                                         # Projette des éclats de bois autour du cocon.
+	trembler()                                            # Fait trembler le cocon sous le coup.
+
+
+# Fait trembler brièvement le cocon sous l'impact d'un coup.
+func trembler() -> void:
+	if not is_inside_tree():
+		return
+	for spr in [_sprite_fond, _sprite_devant]:            # Secoue les deux couches sans déplacer la position du nœud.
+		if spr == null:
+			continue
+		var anim := create_tween()
+		anim.tween_property(spr, "position", Vector2(-2.0, 0.5), 0.04)
+		anim.tween_property(spr, "position", Vector2(2.0, -0.5), 0.05)
+		anim.tween_property(spr, "position", Vector2(-1.0, 0.0), 0.04)
+		anim.tween_property(spr, "position", Vector2.ZERO, 0.04)
+
+
+# Projette des éclats d'écorce et de bois quand le héros frappe les branches.
+func eclats_bois() -> void:
+	if not is_inside_tree():
+		return
+	for i in 8:                                           # 8 petits éclats de bois en pixels nets :
+		var eclat := Node2D.new()
+		eclat.z_index = 5
+		eclat.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var couleur := C_RACINE_CLAIR if i % 3 == 0 else (C_RACINE_MOYEN if i % 3 == 1 else C_RACINE_FONCE)
+		eclat.draw.connect(func():
+			eclat.draw_rect(Rect2(Vector2(-1, -1), Vector2(3, 1)), couleur)
+			eclat.draw_rect(Rect2(Vector2(0, 0), Vector2(2, 1)), C_CONTOUR)
+		)
+		var ang := float(i) * TAU / 8.0 + _hasard.randf_range(-0.3, 0.3)
+		var depart := Vector2(cos(ang) * 18.0 - 12.0, sin(ang) * 8.0 - 4.0)   # Part surtout du côté frappé.
+		var arrivee := depart + Vector2(cos(ang) * _hasard.randf_range(16.0, 28.0), sin(ang) * _hasard.randf_range(10.0, 18.0) + 6.0)
+		eclat.position = depart
+		add_child(eclat)
+		var anim := create_tween().set_parallel()
+		anim.tween_property(eclat, "position", arrivee, 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		anim.tween_property(eclat, "modulate:a", 0.0, 0.38).set_delay(0.14)
+		anim.chain().tween_callback(eclat.queue_free)
 
 
 # Calcule un double battement doux (boum-boum ... pause) pour la lueur du cocon.
@@ -185,7 +245,12 @@ func _initialiser_particules() -> void:
 func _construire_textures() -> void:
 	_fonds.clear()
 	_devants.clear()
+	_devants_branches.clear()
 	images_etats.clear()
+	for b in 4:                                           # Prépare les 4 paliers de branches (0 = toutes cassées .. 3 = intactes).
+		var img_b := Image.create(LARGEUR, HAUTEUR, false, Image.FORMAT_RGBA8)
+		_dessiner_dome_ferme(img_b, b <= 1, b)
+		_devants_branches.append(ImageTexture.create_from_image(img_b))
 	for e in 4:                                           # Pour chaque état (0..3) :
 		var img_fond := Image.create(LARGEUR, HAUTEUR, false, Image.FORMAT_RGBA8)
 		var img_devant := Image.create(LARGEUR, HAUTEUR, false, Image.FORMAT_RGBA8)
@@ -231,7 +296,7 @@ func _dessiner_base_berceau(img: Image, lumineux: bool) -> void:
 
 
 # Dessine le dôme allongé fermé de feuilles luminescentes cerclées de racines (avec fentes si fissuré).
-func _dessiner_dome_ferme(img: Image, fissure: bool) -> void:
+func _dessiner_dome_ferme(img: Image, fissure: bool, niveau_branches := 3) -> void:
 	var c := CENTRE + Vector2i(0, -2)
 	# Corps de feuilles luminescentes en grand berceau horizontal (environ 3 cases x 2 cases).
 	for y in range(c.y - 26, c.y + 27):
@@ -255,13 +320,18 @@ func _dessiner_dome_ferme(img: Image, fissure: bool) -> void:
 	for nx in range(-28, 29, 9):
 		_ligne(img, c + Vector2i(nx, 0), c + Vector2i(nx - 4, -14), C_FEUILLE_ECLAT)
 		_ligne(img, c + Vector2i(nx, 0), c + Vector2i(nx - 4, 14), C_FEUILLE_ECLAT)
-	# Racines anciennes entrelacées autour du berceau.
-	_racine_epaisse(img, c + Vector2i(-36, 12), c + Vector2i(14, -21), 2)
-	_racine_epaisse(img, c + Vector2i(36, 12), c + Vector2i(-14, -21), 2)
-	_racine_epaisse(img, c + Vector2i(-40, -4), c + Vector2i(28, 16), 2)
-	_racine_epaisse(img, c + Vector2i(40, -4), c + Vector2i(-28, 16), 2)
-	_racine_epaisse(img, c + Vector2i(-32, 18), c + Vector2i(32, 16), 2)
+	# Racines anciennes entrelacées autour du berceau (disparaissent en 3 temps sous les coups).
+	if niveau_branches >= 3:
+		_racine_epaisse(img, c + Vector2i(-36, 12), c + Vector2i(14, -21), 2)
+		_racine_epaisse(img, c + Vector2i(-40, -4), c + Vector2i(28, 16), 2)
+	if niveau_branches >= 2:
+		_racine_epaisse(img, c + Vector2i(36, 12), c + Vector2i(-14, -21), 2)
+		_racine_epaisse(img, c + Vector2i(40, -4), c + Vector2i(-28, 16), 2)
+	if niveau_branches >= 1:
+		_racine_epaisse(img, c + Vector2i(-32, 18), c + Vector2i(32, 16), 2)
 	_poser_touffes_mousse(img, c)                         # Touches de mousse sur l'écorce.
+	if niveau_branches == 2:                              # Première fente légère dès le premier coup :
+		_ligne_epaisse(img, c + Vector2i(-26, -2), c + Vector2i(-10, 4), 1, C_COEUR_LUEUR)
 	if fissure:                                           # Fissures de lumière vive quand le cocon commence à céder :
 		var f := [
 			[c + Vector2i(-26, -2), c + Vector2i(-10, 4)],

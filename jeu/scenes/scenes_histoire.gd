@@ -88,10 +88,24 @@ static func _sons_fissure_cocon() -> void:
 	_jouer_son("effets/kenney_rpg/chop.ogg", -11.0, 0.65)
 
 
-# Joue l'éclat cristallin et le froissement des feuilles à l'ouverture du cocon.
+# Joue l'éclat cristallin et le froissement discret des feuilles à l'ouverture du cocon.
 static func _sons_ouverture_cocon() -> void:
 	_jouer_son("combat/leohpaz_essentials/8_Buffs_Heals_SFX/30_Revive_03.ogg", -8.0, 1.05)
-	_jouer_son("effets/leohpaz_nature/01_bush_rustling_1.wav", -7.0, 1.0)
+	_jouer_son("effets/leohpaz_nature/01_bush_rustling_1.wav", -14.0, 1.0)
+
+
+# Rehausse doucement le thème émotionnel après son fondu d'entrée pour qu'il domine les bruitages discrets.
+static func _rehausser_musique_eveil() -> void:
+	var arbre := Engine.get_main_loop() as SceneTree
+	if arbre == null or Sons.fichier_musique != MUSIQUE_EVEIL:
+		return
+	var attente := arbre.create_tween()                                  # Attend la fin du fondu de 1,8 s...
+	attente.tween_interval(1.85)
+	attente.tween_callback(func():
+		if Sons.fichier_musique == MUSIQUE_EVEIL and is_instance_valid(Sons.lecteur_musique()):
+			var fondu_haut := arbre.create_tween()                       # ... puis monte doucement au-dessus des bruits.
+			fondu_haut.tween_property(Sons.lecteur_musique(), "volume_db", -4.0, 0.8)
+	)
 
 
 # Le prologue, étape 1 (bible/03_scenario.md) : « un ciel qui se fend, sept lumières qui éclatent, une voix de femme :
@@ -210,8 +224,11 @@ static func eveil_sept(
 		["appeler", func(): _jouer_son("effets/rubberduck_100/hit_01.ogg", -15.0, 0.50)],
 		["attendre", 0.45],
 	])
+	if actions.has("frapper_branches"):                                  # Le héros frappe les branches en 3 temps (geste + bruit synchronisés).
+		etapes.append(["animer", "heros", actions["frapper_branches"], 1.8])
 	if actions.has("fissurer"):                                          # Le cocon se fissure de lumière vive.
-		etapes.append(["appeler", _sons_fissure_cocon])
+		if not actions.has("frapper_branches"):
+			etapes.append(["appeler", _sons_fissure_cocon])
 		etapes.append(["animer", sept_nom, actions["fissurer"], 0.65])
 	var sursaut_fissures := [                                            # Éclair sous les bandes + sursaut et recul du héros yeux sur le cocon.
 		["flash", Color(0.75, 0.98, 0.92, 0.5), 0.45],
@@ -248,22 +265,21 @@ static func eveil_sept(
 	etapes.append(["ensemble", recul_cam])
 	etapes.append(["attendre", 0.45])                                    # Pause avant les premiers mouvements de Sept.
 	if actions.has("bouger_main_couchee"):                               # Couchée : elle respire et bouge doucement la main.
-		etapes.append(["son", "ramasser_plante", 0.45, 0.95])
+		etapes.append(["son", "ramasser_plante", 0.30, 0.95])
 		etapes.append(["animer", sept_nom, actions["bouger_main_couchee"], 1.0])
 	if actions.has("asseoir_sept"):                                      # Elle s'assoit tête baissée avec un temps d'arrêt.
-		etapes.append(["appeler", func(): _jouer_son("effets/leohpaz_nature/01_bush_rustling_1.wav", -7.0, 1.0)])
+		etapes.append(["appeler", func(): _jouer_son("effets/leohpaz_nature/01_bush_rustling_1.wav", -14.0, 1.0)])
 		etapes.append(["animer", sept_nom, actions["asseoir_sept"], 3.2])
 	if actions.has("poser_pieds_bord"):                                  # Le cocon s'ouvre au sol et elle pose les pieds au bord.
 		etapes.append(["animer", sept_nom, actions["poser_pieds_bord"], 1.5])
-	var lever_et_aide := []                                              # Elle se lève lentement et vacille ; le héros avance et tend la main.
-	if actions.has("lever_vaciller_sept"):
-		lever_et_aide.append(["animer", sept_nom, actions["lever_vaciller_sept"], 1.8])
+	if actions.has("aider_heros"):                                       # Le héros approche et tend la main avant qu'elle ne se lève.
+		etapes.append(["animer", "heros", actions["aider_heros"], 1.1])
+	if actions.has("lever_vaciller_sept"):                               # Elle regarde la main puis se lève doucement pendant qu'elle est tendue.
+		etapes.append(["animer", sept_nom, actions["lever_vaciller_sept"], 2.45])
 	elif reveil.is_valid():
-		lever_et_aide.append(["animer", sept_nom, reveil, 1.65])
-	if actions.has("aider_heros"):
-		lever_et_aide.append(["animer", "heros", actions["aider_heros"], 1.95])
-	if not lever_et_aide.is_empty():
-		etapes.append(["ensemble", lever_et_aide])
+		etapes.append(["animer", sept_nom, reveil, 2.45])
+	if actions.has("baisser_main"):                                      # Une fois stabilisée, le héros baisse la main.
+		etapes.append(["appeler", actions["baisser_main"]])
 	etapes.append(["son", "pas_pierre", 0.45, 0.9])                      # Elle sort du cocon en marchant, pieds au sol.
 	if actions.has("sortir_marcher_sept"):
 		etapes.append(["animer", sept_nom, actions["sortir_marcher_sept"], 0.7])
@@ -285,6 +301,7 @@ static func eveil_sept(
 	if actions.has("regarder_mains"):                                    # Elle regarde ses propres mains (sans bulle « ? »).
 		etapes.append(["animer", sept_nom, actions["regarder_mains"], 0.8])
 	etapes.append(["musique", MUSIQUE_EVEIL, 1.8])                       # Musique douce et émouvante dès la première réplique.
+	etapes.append(["appeler", _rehausser_musique_eveil])                 # Monte légèrement le thème après le fondu.
 	var dlg1: Array = [
 		["dire", "???", [                                                # Textes conservés À L'IDENTIQUE :
 			"... Où suis-je ?",

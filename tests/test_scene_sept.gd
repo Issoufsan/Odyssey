@@ -365,3 +365,107 @@ func test_personne_ne_marche_dans_le_cocon_vers_le_vii() -> void:
 			for pas in 11:                                         # Tout le long du trajet, hors du centre du cocon (rangée 2).
 				var ou := Vector2(de).lerp(Vector2(vers), pas / 10.0)
 				verifier(absf(ou.y - 2.0) > 0.9 or absf(ou.x - 6.0) > 1.6, "%s marche dans le cocon en %s" % [qui, ou])
+
+
+# 26/12 (point 1) : à chaque coup sur les branches, le héros fait un geste et les branches cassent en 3 temps.
+func test_coups_sur_branches_geste_et_paliers() -> void:
+	_preparer_horloge(4.0)                                                 # Accélère la scène sans sauter les images de frappe.
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(VillageEssai.SCENES, Vector2i(-1, -1), Vector2i.UP, HEROS)
+	await arbre().process_frame
+	await arbre().process_frame
+	var zone := monde.zone
+	var scene := zone.get_node_or_null("SceneEveilSept") as Cinematique
+	var cocon := zone.get_node_or_null("CoconSept") as Cocon
+	verifier(scene != null and cocon != null, "Scène ou cocon introuvable")
+	var paliers_vus: Array[int] = []                                       # Paliers de branches observés (2, 1, 0).
+	var geste_a_chaque_coup := true                                        # Vrai si le héros anime une frappe à chaque palier.
+	var geste_vu := false                                                  # Vrai si un geste de frappe a été vu avant ce coup.
+	var dernier_palier := cocon.branches_restantes
+	var fin := Time.get_ticks_msec() + 12000
+	while Time.get_ticks_msec() < fin and dernier_palier > 0:
+		if monde.heros.apparence._animation != "walk":
+			geste_vu = true
+		if cocon.branches_restantes < dernier_palier:
+			dernier_palier = cocon.branches_restantes
+			paliers_vus.append(dernier_palier)
+			if not geste_vu and monde.heros.apparence._animation == "walk":
+				geste_a_chaque_coup = false
+			geste_vu = false
+		await arbre().process_frame
+	verifier(paliers_vus == [2, 1, 0], "Les branches doivent casser en 3 temps [2, 1, 0], vu : %s" % [paliers_vus])
+	verifier(geste_a_chaque_coup, "Le héros doit faire un geste de frappe à chaque coup sur les branches")
+	if scene != null and scene.en_cours:
+		scene.arreter()
+	monde.free()
+	_remettre_horloge()
+
+
+# 26/12 (point 2) : le héros approche et tend la main AVANT que Sept ne commence à se lever (images 31 à 39).
+func test_main_tendue_avant_lever_sept() -> void:
+	_preparer_horloge(8.0)                                                 # Accélère la scène jusqu'au lever.
+	var monde := Monde.new()
+	lanceur.add_child(monde)
+	monde.demarrer(VillageEssai.SCENES, Vector2i(-1, -1), Vector2i.UP, HEROS)
+	await arbre().process_frame
+	await arbre().process_frame
+	var zone := monde.zone
+	var scene := zone.get_node_or_null("SceneEveilSept") as Cinematique
+	verifier(scene != null, "Scène introuvable")
+	var atteint_31 := await _attendre(func():
+		return zone.planche_reveil != null and zone.planche_reveil.frame >= 31
+	, 12.0)
+	verifier(atteint_31, "Sept n'a pas atteint l'image 31 du lever")
+	if atteint_31:
+		egal(monde.heros.case, zone.ici(zone.CASE_COTE.x, zone.CASE_COTE.y), "Le héros doit être à côté de Sept avant qu'elle ne se lève")
+		verifier(monde.heros.apparence._animation != "walk", "La main du héros doit être tendue AVANT le lever de Sept")
+	var fin_lever := await _attendre(func():
+		return zone.planche_reveil == null
+	, 6.0)
+	verifier(fin_lever, "Sept n'a pas fini de se lever")
+	await arbre().process_frame
+	egal(monde.heros.apparence._animation, "walk", "Le héros doit baisser la main une fois Sept stabilisée")
+	if scene != null and scene.en_cours:
+		scene.arreter()
+	monde.free()
+	_remettre_horloge()
+
+
+# 26/12 (point 3) : les trajets du héros vers Sept puis vers le VII évitent le cocon et tous les cristaux.
+func test_chemins_evitent_cocon_et_cristaux() -> void:
+	var texte := FileAccess.get_file_as_string("res://jeu/essai/bac_a_sable_scenes.gd")
+	var constantes: Dictionary = (load("res://jeu/essai/bac_a_sable_scenes.gd") as Script).get_script_constant_map()
+	var motif := RegEx.create_from_string("_marcher_fluide\\((?:h|monde\\.heros), ici\\((?:(\\d+), (\\d+)|(CASE_\\w+)\\.x)")
+	var cristaux := [Vector2i(4, 1), Vector2i(9, 1), Vector2i(0, 2), Vector2i(12, 2)]
+	var departs := {
+		"func _approcher_et_tendre_main_heros": Vector2i(4, 2),
+		"func _suivre_sept_vers_vii": Vector2i(5, 3),
+	}
+	for bloc in departs:
+		var debut := texte.find(bloc)
+		verifier(debut >= 0, "Fonction introuvable : %s" % bloc)
+		var pts: Array[Vector2i] = [departs[bloc]]
+		for m in motif.search_all(texte.substr(debut, texte.find("\nfunc ", debut + 5) - debut)):
+			pts.append(constantes[m.get_string(3)] if m.get_string(3) != "" else Vector2i(int(m.get_string(1)), int(m.get_string(2))))
+		verifier(pts.size() >= 3, "Le contournement dans %s doit avoir au moins 2 segments" % bloc)
+		for i in range(1, pts.size()):
+			var de: Vector2i = pts[i - 1]
+			var vers: Vector2i = pts[i]
+			verifier(de.x == vers.x or de.y == vers.y, "Trajet diagonal dans %s de %s à %s" % [bloc, de, vers])
+			for pas in 11:
+				var ou := Vector2(de).lerp(Vector2(vers), pas / 10.0)
+				verifier(absf(ou.y - 2.0) > 0.9 or absf(ou.x - 6.0) > 1.6, "Héros dans le cocon en %s (%s)" % [ou, bloc])
+				for c in cristaux:
+					verifier(ou.distance_to(Vector2(c)) >= 0.9, "Héros marche sur le cristal %s en %s (%s)" % [c, ou, bloc])
+
+
+# 26/12 (point 4) : la musique de l'éveil est rehaussée et les bruits de feuilles sont abaissés.
+func test_equilibre_sonore_eveil_sept() -> void:
+	var texte := FileAccess.get_file_as_string("res://jeu/scenes/scenes_histoire.gd")
+	var motif_feuilles := RegEx.create_from_string("01_bush_rustling_1\\.wav\",\\s*(-?\\d+\\.?\\d*)")
+	var matches := motif_feuilles.search_all(texte)
+	verifier(matches.size() >= 2, "Les bruitages de feuilles doivent être présents dans scenes_histoire.gd")
+	for m in matches:
+		verifier(float(m.get_string(1)) <= -12.0, "Le bruit de feuilles doit être abaissé (<= -12 dB), vu : %s" % m.get_string(1))
+	verifier(texte.contains("_rehausser_musique_eveil"), "La musique Emotional Theme doit être rehaussée après son fondu")

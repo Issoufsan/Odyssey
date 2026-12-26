@@ -316,6 +316,22 @@ def groupe_derriere(c: Image.Image) -> None:                  # L'expédition, p
 
 
 # ================================================================== 3. LES PLANS LARGES
+def _poser_recule(t: Image.Image, nom: str, sens: str, col: int, x: int, y: int, angle: int) -> None:
+    """Pose un personnage penché en arrière qui recule, avec poussière et traits de recul."""
+    sprite = planches()[nom].crop((col * 64, RANG[sens] * 64, col * 64 + 64, RANG[sens] * 64 + 64))
+    penche = sprite.rotate(angle, resample=Image.NEAREST, expand=True)   # Corps penché en arrière.
+    calque = Image.new("RGBA", t.size)
+    ImageDraw.Draw(calque).ellipse([x - 12, y - 4, x + 12, y + 3], fill=(0, 0, 0, 110))
+    t.alpha_composite(calque)
+    t.alpha_composite(penche, (x - penche.width // 2, y - penche.height + 5))
+    d = ImageDraw.Draw(t)
+    cote = -1 if angle > 0 else 1                                        # Côté vers lequel il recule.
+    for i in range(2):                                                   # Petits traits de mouvement.
+        yy = y - 34 + i * 10
+        d.line([(x + cote * 16, yy), (x + cote * 24, yy - 2)], fill=(214, 204, 196, 255))
+    poussiere(t, x - 10, y - 5, 20, 7, 16, x + col)
+
+
 def effondrement() -> Image.Image:
     t = salle(porche=True)
     d = ImageDraw.Draw(t)
@@ -326,12 +342,13 @@ def effondrement() -> Image.Image:
         d.line([(x - r // 2, y - r), (x + r // 2, y - r + 2)], fill=(196, 180, 176, 255))
     debris(d, 118, 112, 12, 20, 11)
     debris(d, 232, 106, 9, 14, 12)
-    poser(t, "tomas", "gauche", 0, 176, 134)
-    poser(t, "kael", "gauche", 0, 205, 130)
-    poser(t, "brenna", "droite", 0, 92, 146)
-    poser(t, "heros_walk", "droite", 0, 134, 150)
-    poser(t, "garin", "bas", 0, 236, 148)
-    poser(t, "elen", "bas", 0, 258, 138)
+    # Le groupe sursaute et recule en pas décalés, corps penchés loin des pierres.
+    _poser_recule(t, "tomas", "gauche", 5, 184, 136, -10)
+    _poser_recule(t, "kael", "gauche", 7, 214, 132, -12)
+    _poser_recule(t, "brenna", "droite", 3, 84, 148, 10)
+    _poser_recule(t, "heros_jump", "droite", 2, 126, 152, 12)
+    _poser_recule(t, "garin", "gauche", 2, 242, 150, -9)
+    _poser_recule(t, "elen", "gauche", 6, 266, 140, -8)
     poussiere(t, 70, 60, 200, 80, 380)
     return eclairer(t, lumieres_salle())
 
@@ -742,10 +759,14 @@ def buste(t: Image.Image, qui: str, cx: int = 160, cy: int = 96, e: float = 1.0,
         bouche((149, 136), (156, 133), (165, 133), (172, 137))                  # La bouche qui tombe.
         d.line(pts((154, 138), (166, 138)), fill=peau[2] + (255,), width=2)
     elif qui == "kael":
-        volume(t, pts((150, 131), (156, 127), (165, 127), (172, 132), (168, 145), (160, 148), (153, 144)),
-               ((112, 46, 44), (54, 16, 24), (72, 22, 30), (92, 32, 36), (120, 50, 52)), 4, reflets=False)          # Bouche ouverte : il a peur.
-        d = ImageDraw.Draw(t)
-        d.line(pts((154, 130), (168, 130)), fill=(240, 232, 224, 255), width=max(1, round(3 * e)))
+        if peur:                                              # Bouche crispée et tremblante (différente de la panique en O).
+            bouche((149, 137), (156, 134), (165, 136), (172, 134))
+            d.line(pts((153, 140), (167, 139)), fill=peau[1] + (255,), width=1)
+        else:
+            volume(t, pts((150, 131), (156, 127), (165, 127), (172, 132), (168, 145), (160, 148), (153, 144)),
+                   ((112, 46, 44), (54, 16, 24), (72, 22, 30), (92, 32, 36), (120, 50, 52)), 4, reflets=False)          # Bouche ouverte : il a peur.
+            d = ImageDraw.Draw(t)
+            d.line(pts((154, 130), (168, 130)), fill=(240, 232, 224, 255), width=max(1, round(3 * e)))
     else:
         bouche((148, 137), (157, 134), (165, 134), (173, 137))                  # Lèvres serrées.
         d.line(pts((153, 141), (168, 141)), fill=peau[1] + (255,), width=1)
@@ -817,9 +838,11 @@ def brenna_baisse() -> Image.Image:
 
 def kael_panique() -> Image.Image:
     t = visage("kael")
-    d = ImageDraw.Draw(t)
-    for y, x in ((30, 14), (66, 30), (104, 12), (142, 34), (44, 276), (92, 262), (134, 284)):   # Le vertige : traits rapides.
-        d.line([(x, y), (x + 34, y)], fill=(232, 220, 206, 255), width=2)
+    vertige = Image.new("RGBA", t.size)                       # Traits de vertige discrets sur les bords.
+    d = ImageDraw.Draw(vertige)
+    for y, x in ((32, 10), (70, 22), (108, 10), (144, 24), (44, 286), (92, 278), (134, 288)):
+        d.line([(x, y), (x + 22, y)], fill=(214, 204, 198, 82), width=1)
+    t.alpha_composite(vertige)
     return t
 
 
@@ -849,11 +872,23 @@ def disparait() -> Image.Image:
     return t
 
 
+def _bras_barreaux(t: Image.Image, ep_g: tuple, coude_g: tuple, poing_g: tuple, ep_d: tuple, coude_d: tuple, poing_d: tuple, xs: tuple, large: int, y_main_g: int, y_main_d: int, s: int = 5) -> None:
+    """Dessine les bras (manches crème + avant-bras/poignets) reliés aux épaules, puis les barreaux et les mains."""
+    for ep, coude, poing in ((ep_g, coude_g, poing_g), (ep_d, coude_d, poing_d)):
+        membre(t, [ep, coude, poing], 14 + s, PEAU_AMBRE, s)               # Avant-bras et poignet.
+        membre(t, [ep, coude], 20 + s, CREME, s + 1)                       # Manche courte reliée à l'épaule.
+    barreaux_devant(t, xs, large)
+    _main_serree(t, xs[0] - 8, y_main_g, PEAU_AMBRE)
+    _main_serree(t, xs[1] - 8, y_main_d, PEAU_AMBRE)
+
+
 def heros_barreaux() -> Image.Image:
-    t = visage("heros")
-    barreaux_devant(t, (78, 232), 14)
-    _main_serree(t, 70, 94, PEAU_AMBRE)
-    _main_serree(t, 224, 100, PEAU_AMBRE)
+    """« Ton choix » : le héros derrière les barreaux, avant-bras et manches bien visibles."""
+    t = _fond_mur(53, [(40, 60, 150, ORANGE), (300, 150, 110, VERT)])       # Fond de mur éclairé comme visage("heros").
+    buste(t, "heros", 160, 88, 0.88)                                        # Visage un peu réduit et relevé au-dessus des boutons.
+    _bras_barreaux(t, (108, 148), (74, 134), (62, 108),                     # Bras gauche : épaule, coude écarté, poignet sous la main.
+                   (212, 148), (246, 134), (258, 108),                      # Bras droit : épaule, coude écarté, poignet sous la main.
+                   (56, 264), 14, 86, 92)                                   # Barreaux et mains écartés pour dégager les avant-bras.
     return t
 
 
@@ -947,45 +982,401 @@ def poing_grille() -> Image.Image:
 
 
 def heros_en_chute(t: Image.Image) -> None:
-    """Le héros ENTIER, dessiné exprès : il tombe en arrière, bras et jambes pliés."""
-    d = ImageDraw.Draw(t)
-    for jambe, pied in (([(156, 100), (132, 104), (138, 130)], [(138, 130), (131, 140)]), ([(172, 100), (196, 92), (208, 116)], [(208, 116), (218, 122)])):
-        membre(t, jambe, 14, PANTALON, 5)
-        membre(t, pied, 13, BOTTE, 5)
-    for bras, main, doigts in (([(146, 76), (122, 72), (112, 50)], (111, 46), ((103, 38), (109, 35), (116, 37), (120, 45))),
-                               ([(178, 76), (200, 66), (206, 42)], (207, 38), ((200, 29), (207, 27), (214, 30), (217, 40)))):
+    """Le héros ENTIER, dessiné exprès : corps incliné de trois-quarts, un bras tendu vers le haut, jambes souples et décalées."""
+    # Jambes souples et décalées (jamais écartées en grenouille).
+    for jambe, pied in (([(168, 94), (186, 114), (178, 138)], [(178, 138), (186, 146)]),
+                        ([(156, 98), (150, 122), (160, 148)], [(160, 148), (152, 155)])):
+        membre(t, jambe, 13, PANTALON, 5)
+        membre(t, pied, 12, BOTTE, 5)
+    # Bras arrière pour l'équilibre, puis bras avant tendu vers le haut vers la herse.
+    for bras, main, doigts in (([(148, 72), (126, 78), (112, 64)], (109, 61), ((101, 56), (105, 50), (112, 51), (117, 56))),
+                               ([(166, 64), (162, 42), (156, 22)], (155, 18), ((148, 10), (153, 8), (159, 9), (164, 14)))):
         membre(t, bras, 10, PEAU_AMBRE, 4)
-        membre(t, bras[:2], 13, CREME, 5)                                                          # La manche courte.
+        membre(t, bras[:2], 13, CREME, 5)                                  # La manche courte.
         for bout in doigts:
             membre(t, [main, bout], 5, PEAU_AMBRE, 2)
-        membre(t, [main, main], 13, PEAU_AMBRE, 4)
-    volume(t, [(144, 72), (162, 68), (182, 72), (178, 102), (164, 108), (150, 104)], CREME, 8)      # Le buste.
+        membre(t, [main, main], 12, PEAU_AMBRE, 4)
+    volume(t, [(144, 68), (166, 62), (178, 72), (174, 100), (158, 104), (146, 96)], CREME, 8)      # Le buste incliné.
     d = ImageDraw.Draw(t)
-    d.line([(151, 99), (178, 98)], fill=CUIR[2] + (255,), width=4)                                 # La ceinture.
-    membre(t, [(162, 66), (162, 74)], 9, PEAU_AMBRE, 4)                                            # Le cou.
+    d.line([(148, 95), (174, 98)], fill=CUIR[2] + (255,), width=4)         # La ceinture.
+    membre(t, [(154, 58), (158, 68)], 9, PEAU_AMBRE, 4)                    # Le cou.
     d = ImageDraw.Draw(t)
-    d.line([(153, 72), (162, 81), (171, 72)], fill=CREME[1] + (255,), width=2)                     # Le col.
-    for pli in ([(147, 78), (155, 90), (153, 98)], [(178, 78), (171, 92)]):                        # Les plis de la chemise, gonflée par le vent.
+    d.line([(148, 68), (158, 76), (168, 66)], fill=CREME[1] + (255,), width=2)     # Le col.
+    for pli in ([(149, 76), (156, 88), (153, 94)], [(171, 74), (167, 89)]):        # Les plis de la chemise.
         d.line(pli, fill=CREME[2] + (255,), width=2)
-    for x, y, rx, ry, tons, s in ((160, 44, 24, 22, NOIR_CHEVEUX, 8), (161, 54, 15, 15, PEAU_AMBRE, 6)):
+    for x, y, rx, ry, tons, s in ((150, 44, 22, 20, NOIR_CHEVEUX, 8), (153, 52, 14, 14, PEAU_AMBRE, 6)):
         masque = Image.new("L", t.size)
         ImageDraw.Draw(masque).ellipse([x - rx, y - ry, x + rx, y + ry], fill=255)
         volume(t, masque, tons, s)
-    volume(t, [(142, 50), (144, 36), (154, 29), (168, 29), (178, 36), (180, 50), (172, 43), (161, 42), (150, 43)], NOIR_CHEVEUX, 3, contour=False, reflets=False)
+    volume(t, [(136, 48), (138, 34), (148, 28), (162, 28), (170, 35), (172, 48), (164, 42), (154, 40), (144, 42)], NOIR_CHEVEUX, 3, contour=False, reflets=False)
     d = ImageDraw.Draw(t)
     h = random.Random(3)
-    for _ in range(40):
-        d.point((h.randint(143, 176), h.randint(25, 36)), fill=NOIR_CHEVEUX[4] + (255,))
-    for x in (155, 168):                                      # Les yeux écarquillés.
-        d.ellipse([x - 4, 48, x + 3, 56], fill=(248, 244, 240, 255), outline=PEAU_AMBRE[0] + (255,))
-        d.ellipse([x - 2, 50, x + 1, 54], fill=(40, 110, 180, 255))
-        d.point((x - 1, 51), fill=(255, 255, 255, 255))
-        d.line([(x - 4, 46), (x + 3, 44)] if x < 160 else [(x - 4, 44), (x + 3, 46)], fill=NOIR_CHEVEUX[2] + (255,))
-    d.ellipse([158, 60, 165, 66], fill=(86, 30, 34, 255), outline=PEAU_AMBRE[0] + (255,))           # La bouche ouverte : un cri.
-    d.point((161, 58), fill=PEAU_AMBRE[1] + (255,))
+    for _ in range(36):
+        d.point((h.randint(138, 168), h.randint(25, 35)), fill=NOIR_CHEVEUX[4] + (255,))
+    for x in (148, 160):                                                   # Les yeux levés vers la lumière.
+        d.ellipse([x - 4, 46, x + 3, 54], fill=(248, 244, 240, 255), outline=PEAU_AMBRE[0] + (255,))
+        d.ellipse([x - 2, 47, x + 1, 51], fill=(40, 110, 180, 255))
+        d.point((x - 1, 48), fill=(255, 255, 255, 255))
+        d.line([(x - 4, 44), (x + 3, 42)] if x < 155 else [(x - 4, 42), (x + 3, 44)], fill=NOIR_CHEVEUX[2] + (255,))
+    d.ellipse([151, 58, 158, 64], fill=(86, 30, 34, 255), outline=PEAU_AMBRE[0] + (255,))           # La bouche ouverte : un cri.
+    d.point((154, 56), fill=PEAU_AMBRE[1] + (255,))
 
 
-# ================================================================== 5. LE CHOIX DU JOUEUR (fenêtre parchemin)
+# ================================================================== 5. NOUVELLES VUES POUR B ET C
+def b_levier() -> Image.Image:
+    """B : main de Kael vue de face, très serrée sur le levier, bras jusqu'au bord."""
+    t = _fond_mur(63, [(50, 40, 150, ORANGE), (280, 150, 90, VERT)])        # Fond de mur éclairé.
+    volume(t, [(112, 128), (208, 128), (216, 136), (216, 170),              # Socle avec chanfreins et relief, comme levier().
+               (208, 174), (112, 174), (104, 168), (104, 136)],
+           ((20, 14, 30), (40, 32, 50), (58, 48, 68), (86, 76, 92), (132, 114, 128)), 8)
+    d = ImageDraw.Draw(t)                                                   # Outil de dessin pour la fente et les rivets.
+    d.rectangle([148, 134, 172, 156], fill=(16, 12, 22, 255))               # Fente sombre où pivote le levier.
+    for rx in (118, 202):                                                   # Deux colonnes de rivets aux coins du socle.
+        for ry in (138, 164):                                               # Deux lignes de rivets.
+            d.ellipse([rx - 4, ry - 4, rx + 4, ry + 4], fill=(190, 160, 104, 255), outline=(60, 40, 30, 255))   # Rivet doré.
+            d.point((rx - 1, ry - 2), fill=(255, 236, 190, 255))            # Reflet sur le haut du rivet.
+    membre(t, [(160, 142), (160, 36)], 13, ((20, 14, 30), (58, 50, 70), (98, 88, 108), (146, 134, 148), (220, 208, 208)), 4)   # Manche du levier.
+    volume(t, [(172, 82), (218, 104), (278, 132), (332, 152),               # Manche bleue de Kael qui continue jusqu'au bord droit.
+               (332, 194), (266, 174), (204, 136), (168, 104)], BLEU_KAEL, 9)
+    d = ImageDraw.Draw(t)                                                   # Plis du tissu sur l'avant-bras.
+    for pli in ([(218, 114), (212, 132)], [(254, 132), (246, 154)]):        # Deux plis sombres dans la manche.
+        d.line(pli, fill=BLEU_KAEL[1] + (255,), width=2)                    # Trait de pli.
+    volume(t, [(168, 80), (180, 82), (176, 108), (164, 104)],               # Poignet sombre au bout de la manche.
+           ((24, 7, 22), (40, 30, 65), (50, 45, 106), (50, 45, 106), (70, 106, 201)), 4)
+    volume(t, [(142, 62), (176, 60), (182, 104), (146, 106)], PEAU_CLAIRE, 7)                     # Poing fermé de face.
+    for i in range(4):                                                                            # Quatre phalanges très serrées.
+        yy = 66 + i * 10
+        membre(t, [(144, yy), (168, yy + 1)], 10, PEAU_CLAIRE, 4)
+    membre(t, [(174, 96), (156, 86), (144, 88)], 11, PEAU_CLAIRE, 4)                              # Pouce verrouillé par-dessus.
+    tremble = Image.new("RGBA", t.size)                                                           # Traits fins de tremblement.
+    d = ImageDraw.Draw(tremble)
+    for dx in (-12, -8, 8, 12):
+        for y0 in (52, 74, 96):
+            d.line([(160 + dx * 2, y0), (160 + dx * 2, y0 + 14)], fill=(236, 224, 212, 120), width=1)
+    t.alpha_composite(tremble)
+    return t
+
+
+def b_herse() -> Image.Image:
+    """B : la herse encadrée des deux côtés par le porche, Kael de dos à droite."""
+    t = toile_vide((16, 12, 22, 255))                                       # Toile de fond sombre.
+    salle_fond = salle()                                                    # La crypte au-delà de la grille.
+    poser(salle_fond, "heros_run", "haut", 3, 140, 134)                     # Le héros qui court vers la herse.
+    monstre(salle_fond, "squelette", "droite", 2, 78, 140)                  # Squelette à gauche.
+    monstre(salle_fond, "araignee", "gauche", 3, 210, 146)                  # Araignée à droite.
+    salle_fond = eclairer(salle_fond, lumieres_salle([(140, 120, 60, (110, 86, 70))]), (72, 64, 96))   # Éclairage de la crypte.
+    t.paste(salle_fond, (0, 0))                                             # Colle la crypte sur la toile.
+    cx, demi = 152, 105                                                     # Centre et demi-largeur du porche (x0=47, x1=257).
+    herse(t, cx, 150, l=demi * 2, haut=6, gros=4, pas=22, travers=34)       # Grille de fer centrée dans le porche.
+    d = ImageDraw.Draw(t)                                                   # Dessin des murs et du porche qui encadre la herse.
+    mur(d, 0, 0, cx - demi, H, 12, (62, 54, 78))                            # Mur du couloir à gauche du porche.
+    mur(d, cx + demi, 0, L, H, 14, (62, 54, 78))                            # Mur du couloir à droite du porche.
+    mur(d, cx - demi, 0, cx + demi, 32, 15, (62, 54, 78))                   # Bandeau de mur au-dessus du cintre.
+    for a in range(180, 360, 12):                                           # Pierres de la voûte du porche au-dessus de la herse.
+        c1, s1 = math.cos(math.radians(a)), math.sin(math.radians(a))       # Angle de début du claveau.
+        c2, s2 = math.cos(math.radians(a + 11)), math.sin(math.radians(a + 11))   # Angle de fin du claveau.
+        d.polygon([(cx + demi * c1, 95 + 89 * s1), (cx + (demi + 13) * c1, 95 + 102 * s1),   # Claveau trapézoïdal en pierre.
+                   (cx + (demi + 13) * c2, 95 + 102 * s2), (cx + demi * c2, 95 + 89 * s2)],
+                  fill=teinte((122, 110, 124), (a // 12) % 3 * 10), outline=TRAIT)
+    for x0 in (cx - demi - 13, cx + demi):                                  # Montants en pierre de chaque côté de la herse.
+        for y in range(95, H, 15):                                          # Assises de pierres jusqu'en bas.
+            d.rectangle([x0, y, x0 + 13, min(H, y + 14)],                   # Pierre du montant avec bordure sombre.
+                        fill=teinte((116, 104, 118), (y // 15) % 2 * 12), outline=TRAIT)
+    torche(t, 22, 58, 2)                                                    # Torche accrochée sur le mur gauche.
+    # Silhouettes de dos des 4 compagnons (plus petites et plus sombres que Kael), sans cacher le héros au centre.
+    sombre = lambda pal: tuple(_melange(c, (14, 10, 22), 0.42)[:3] for c in pal)   # Assombrit une palette (RVB) pour le second plan.
+    marine_sombre = sombre(((14, 18, 36), (24, 34, 62), (38, 52, 88), (56, 74, 114), (78, 98, 138)))   # Tunique marine sombre.
+    beige_sombre = sombre(((46, 36, 28), (82, 66, 52), (118, 98, 78), (152, 130, 104), (186, 164, 134)))   # Tunique beige sombre.
+    panier_sombre = sombre(((36, 22, 12), (68, 44, 24), (104, 70, 38), (138, 96, 54), (168, 122, 74)))   # Panier de porteur.
+    # 1. Brenna à gauche (cx=66) : cape et capuche verte pointue vue de dos.
+    volume(t, [(36, 182), (44, 132), (56, 116), (76, 116), (88, 132), (96, 182)], sombre(VERT_CAPUCHE), 5)   # Épaules et cape verte.
+    volume(t, [(50, 118), (48, 94), (56, 76), (66, 70), (76, 76), (84, 94), (82, 118)], sombre(VERT_CAPUCHE), 5)   # Capuche verte de dos.
+    # 2. Tomas à gauche (cx=104) : plus loin, armure cuir et cheveux châtains.
+    volume(t, [(82, 182), (88, 136), (98, 124), (110, 124), (120, 136), (126, 182)], marine_sombre, 4)   # Épaules tunique marine.
+    volume(t, [(91, 182), (93, 128), (115, 128), (117, 182)], sombre(CUIR), 4)   # Plastron de cuir dans le dos.
+    volume(t, [(93, 114), (94, 96), (104, 90), (114, 96), (115, 114), (104, 122)], sombre(BRUN_CHEVEUX), 4)   # Tête châtain de dos.
+    # 3. Garin à droite (cx=186) : tunique beige, grand panier dans le dos, cheveux blonds.
+    volume(t, [(164, 182), (170, 134), (180, 122), (192, 122), (202, 134), (208, 182)], beige_sombre, 4)   # Épaules beige sombre.
+    volume(t, [(172, 174), (174, 128), (198, 128), (200, 174)], panier_sombre, 4)   # Panier de porteur sur le dos.
+    volume(t, [(176, 112), (177, 94), (186, 88), (195, 94), (196, 112), (186, 120)], sombre(OR_CHEVEUX), 4)   # Cheveux blonds de Garin.
+    # 4. Elen à droite entre Garin et Kael (cx=216) : plus petite, bob châtain et panier.
+    volume(t, [(198, 182), (202, 142), (210, 132), (222, 132), (230, 142), (234, 182)], marine_sombre, 4)   # Épaules plus petites.
+    volume(t, [(205, 176), (207, 136), (225, 136), (227, 176)], panier_sombre, 4)   # Petit panier de porteuse.
+    volume(t, [(207, 122), (208, 106), (216, 100), (224, 106), (225, 122), (216, 128)], sombre(BRUN_CHEVEUX), 4)   # Carré châtain d'Elen.
+    # Kael vu de dos à droite : épaules bleues avec plis, nuque claire et mèches blondes.
+    volume(t, [(200, 182), (212, 126), (236, 112), (260, 110),              # Épaules et cape bleues arrondies, coupées en bas.
+               (286, 114), (308, 128), (318, 182)], BLEU_KAEL, 9)
+    d = ImageDraw.Draw(t)                                                   # Plis de la cape bleue sur le dos.
+    for pli in ([(238, 122), (232, 154), (226, 180)], [(278, 124), (284, 156), (290, 180)]):   # Deux plis tombants.
+        d.line(pli, fill=BLEU_KAEL[1] + (255,), width=2)                    # Ombre du pli.
+    d.line([(238, 116), (258, 122), (280, 116)], fill=BLEU_KAEL[4] + (255,), width=2)   # Reflet sur le haut des épaules.
+    volume(t, [(247, 94), (271, 94), (273, 116), (259, 121), (245, 116)],   # Nuque couleur peau claire entre le col et les cheveux.
+           (PEAU_CLAIRE[0], PEAU_CLAIRE[1], PEAU_CLAIRE[1], PEAU_CLAIRE[2], PEAU_CLAIRE[2]), 4, reflets=False)
+    for ox in (234, 284):                                                   # Oreilles qui dépassent légèrement de chaque côté.
+        oreille = Image.new("L", t.size)                                    # Masque de l'oreille.
+        ImageDraw.Draw(oreille).ellipse([ox - 4, 72, ox + 4, 86], fill=255) # Forme ovale de l'oreille.
+        volume(t, oreille, PEAU_CLAIRE, 3)                                  # Volume de l'oreille.
+    volume(t, [(232, 86), (234, 62), (244, 48), (260, 44), (276, 48),       # Masse ronde des cheveux blonds de Kael.
+               (286, 62), (288, 86), (276, 102), (260, 106), (244, 102)], OR_CHEVEUX, 7)
+    meches(t, [                                                             # Mèches blondes superposées de dos vers la nuque.
+        ([(242, 90), (236, 104), (246, 108), (254, 96)], [(244, 92), (242, 104)]),   # Mèche inférieure gauche.
+        ([(276, 90), (284, 104), (274, 108), (264, 96)], [(274, 92), (278, 104)]),   # Mèche inférieure droite.
+    ], ((51, 19, 19), (85, 43, 21), (117, 80, 45), (172, 93, 31), (224, 158, 43)))   # Tons plus foncés près de la nuque.
+    meches(t, [                                                             # Grandes mèches dorées principales.
+        ([(258, 44), (240, 54), (232, 76), (238, 96), (250, 86), (258, 66)], [(254, 52), (242, 68), (238, 86)]),   # Mèche gauche.
+        ([(258, 44), (278, 52), (286, 74), (280, 96), (268, 86), (260, 64)], [(262, 52), (276, 68), (280, 86)]),   # Mèche droite.
+        ([(252, 54), (260, 50), (268, 56), (270, 88), (260, 104), (250, 88)], [(260, 58), (260, 88)]),             # Mèche centrale.
+    ], OR_CHEVEUX)                                                          # Palette or de Kael.
+    return eclairer(t, [(24, 60, 120, ORANGE), (150, 90, 120, (120, 96, 86)), (260, 120, 90, ORANGE_DOUX)], (82, 74, 108))
+
+
+def b_choix() -> Image.Image:
+    """B : « Ton choix » cadré serré sur les yeux du héros, avant-bras et manches visibles."""
+    t = _fond_mur(55, [(40, 60, 150, ORANGE), (300, 150, 110, VERT)])       # Fond de mur éclairé.
+    buste(t, "heros", 160, 96, 1.12)                                        # Gros plan sur les yeux sans cacher les avant-bras.
+    _bras_barreaux(t, (102, 152), (64, 134), (52, 106),                     # Bras gauche : épaule, coude écarté, poignet sous la main.
+                   (218, 152), (256, 134), (268, 106),                      # Bras droit : épaule, coude écarté, poignet sous la main.
+                   (44, 276), 17, 84, 88, 6)                                # Barreaux et mains écartés au-dessus des boutons.
+    return t
+
+
+def heros_de_dos(t: Image.Image, cx: int = 44, cy: int = 114, e: float = 0.95, bras: bool = False) -> None:
+    """Le héros vu de dos au premier plan gauche : coiffure crépue, nuque, épaules arrondies et bras relié."""
+    def p(dx: float, dy: float) -> tuple:                                   # Transforme un décalage relatif au centre en pixels.
+        return (cx + dx * e, cy + dy * e)                                   # Coordonnée mise à l'échelle.
+    s = max(3, round(8 * e))                                                # Épaisseur des ombres du volume.
+    if bras:                                                                # Bras droit tendu vers l'avant (prêt à dégainer).
+        membre(t, [p(24, 30), p(48, 22), p(66, 10)], round(11 * e), PEAU_AMBRE, max(3, s // 2))   # Avant-bras et poignet.
+        membre(t, [p(20, 32), p(44, 24)], round(15 * e), CREME, max(3, s // 2))                   # Manche crème reliée à l'épaule.
+    ep_pts = [p(-44, 76), p(-40, 44), p(-30, 26), p(-14, 18),               # Contour gauche et haut de l'épaule arrondie.
+              p(14, 18), p(30, 26), p(40, 44), p(44, 76)]                   # Contour droit coupé par le bas du cadre.
+    volume(t, ep_pts, CREME, s)                                             # Dos de la chemise crème avec volume et ombre.
+    d = ImageDraw.Draw(t)                                                   # Dessin des plis et du col.
+    for pli in ([p(-22, 32), p(-14, 52), p(-10, 72)], [p(20, 32), p(12, 52), p(8, 72)]):   # Deux plis des omoplates.
+        d.line(pli, fill=CREME[1] + (255,), width=max(1, round(2 * e)))     # Trait d'ombre du pli.
+    d.arc([p(-16, 14), p(16, 26)], 0, 180, fill=CREME[1] + (255,), width=max(2, round(2 * e)))   # Bord du col sur la nuque.
+    volume(t, [p(-10, 4), p(10, 4), p(12, 20), p(0, 24), p(-12, 20)],       # Nuque couleur peau ambrée entre col et cheveux.
+           (PEAU_AMBRE[0], PEAU_AMBRE[1], PEAU_AMBRE[1], PEAU_AMBRE[2], PEAU_AMBRE[2]), max(2, s // 2), reflets=False)
+    for sx in (-24, 24):                                                    # Petites oreilles visibles de dos.
+        oreille = Image.new("L", t.size)                                    # Masque de l'oreille.
+        ImageDraw.Draw(oreille).ellipse([p(sx - 4, -18), p(sx + 4, -4)], fill=255)   # Ovale de l'oreille.
+        volume(t, oreille, PEAU_AMBRE, 3)                                   # Peint l'oreille avec ombre.
+    rx, ry = 26 * e, 25 * e                                                 # Rayons de la coiffure ronde.
+    tx, ty = p(0, -14)                                                      # Centre du crâne.
+    masque = Image.new("L", t.size)                                         # Masque ovale pour la boule de cheveux.
+    ImageDraw.Draw(masque).ellipse([tx - rx, ty - ry, tx + rx, ty + ry], fill=255)   # Cercle de la coiffure.
+    volume(t, masque, NOIR_CHEVEUX, s + 2)                                  # Boule noire avec dégradé et contour.
+    d = ImageDraw.Draw(t)                                                   # Dessin du grain crépu comme dans buste("heros").
+    h = random.Random(9)                                                    # Même graine fixe que buste("heros").
+    for _ in range(130):                                                    # Petits reflets crépus répartis sur la tête.
+        a, r = h.uniform(0, 2 * math.pi), h.uniform(0.15, 0.86)             # Angle et rayon aléatoires dans la boule.
+        gx, gy = tx + rx * r * math.cos(a), ty + ry * r * math.sin(a)       # Position du point brillant.
+        d.point((gx, gy), fill=NOIR_CHEVEUX[4] + (255,))                    # Touche gris-bleu du grain.
+
+
+def c_nid() -> Image.Image:
+    """C : le nid qui s'ouvre, vu par-dessus l'épaule du héros."""
+    t = nid()                                                               # La brèche et les monstres en face.
+    heros_de_dos(t, 44, 114, 0.95, bras=True)                               # Héros de dos au premier plan gauche, bras prêt.
+    return t
+
+
+def c_levier() -> Image.Image:
+    """C : Kael au loin, la main sur le levier, vu à travers toute la salle par le héros."""
+    t = salle(porche=True, x_porche=216)                                    # La grande salle et le porche au fond.
+    poser(t, "kael", "gauche", 1, 256, 108)                                 # Kael au fond près du mur du porche.
+    d = ImageDraw.Draw(t)                                                   # Dessin du levier au mur.
+    d.line([(266, 86), (274, 72)], fill=(180, 170, 180, 255), width=2)      # Manche du levier.
+    d.rectangle([270, 84, 278, 92], fill=(80, 72, 90, 255), outline=TRAIT)  # Socle du levier.
+    monstre(t, "squelette", "gauche", 3, 146, 138)                          # Squelette au milieu de la salle.
+    monstre(t, "araignee", "droite", 2, 106, 154)                           # Araignée plus près.
+    lum = eclairer(t, lumieres_salle([(258, 86, 68, ORANGE)]), (70, 62, 98))   # Éclairage de la salle.
+    heros_de_dos(lum, 40, 118, 0.90, bras=False)                            # Héros de dos au premier plan gauche.
+    return lum
+
+
+def c_regard() -> Image.Image:
+    """C : Kael derrière les barreaux, qui fuit le regard du héros."""
+    t = _fond_mur(57, [(46, 60, 140, ORANGE), (280, 150, 100, VERT)])
+    buste(t, "kael", 174, 96, 0.95, peur=True)                                                    # Décalé, tendu, il détourne la tête.
+    d = ImageDraw.Draw(t)
+    d.rectangle([144, 76, 206, 98], fill=PEAU_CLAIRE[3] + (255,))                                 # Couvre les yeux pour les redessiner fuyants.
+    for ox in (154, 192):
+        d.ellipse([ox - 10, 80, ox + 10, 94], fill=(246, 244, 242, 255), outline=PEAU_CLAIRE[0] + (255,))
+        d.ellipse([ox + 2, 83, ox + 8, 91], fill=(70, 106, 201, 255))                             # Iris tourné vers la droite (fuit le regard).
+        d.point((ox + 5, 86), fill=(255, 255, 255, 255))
+        d.line([(ox - 9, 76), (ox + 9, 79)], fill=OR_CHEVEUX[2] + (255,), width=2)
+    barreaux_devant(t, (44, 130, 232, 296), 12)
+    return t
+
+
+def c_brenna() -> Image.Image:
+    """C : Brenna vue à travers la grille, un peu en retrait dans le couloir."""
+    t = _fond_mur(59, [(54, 56, 130, ORANGE), (270, 140, 100, VERT)])
+    buste(t, "brenna", 172, 98, 0.84)                                                             # Plus loin derrière la grille, tête basse.
+    barreaux_devant(t, (34, 114, 206, 286), 13, 144)
+    return t
+
+
+def b_dallage() -> Image.Image:
+    """B : très gros plan incliné du héros qui bascule, yeux écarquillés, éclats devant et barreaux derrière."""
+    fond = toile_vide((14, 11, 20, 255), L + 80, H + 80)                    # Grande toile pour incliner sans couper les bords.
+    df = ImageDraw.Draw(fond)                                               # Outil de dessin sur le fond.
+    mur(df, 0, 0, L + 80, H + 80, 63, (64, 56, 80))                         # Mur de crypte incliné en arrière-plan.
+    df.rectangle([90, 24, 310, 156], fill=(12, 10, 18, 255))                # Ouverture sombre du porche qui s'éloigne.
+    herse(fond, 200, 134, l=132, haut=16, gros=3, pas=18, travers=26)       # Barreaux de la herse qui s'éloignent derrière lui.
+    fond = eclairer(fond, [(200, 210, 150, VERT), (200, 50, 110, (128, 98, 88))], (66, 60, 92))   # Lueur verte du gouffre en bas.
+    t = fond.rotate(-11, resample=Image.NEAREST, center=(200, 130)).crop((40, 40, 40 + L, 40 + H))   # Décor penché.
+    perso = toile_vide((0, 0, 0, 0), L + 80, H + 80)                        # Calque séparé pour le visage du héros.
+    buste(perso, "heros", 200, 136, 1.32, peur=True)                        # Très gros plan, yeux grands ouverts de peur.
+    perso = perso.rotate(-16, resample=Image.NEAREST, center=(200, 130)).crop((40, 40, 40 + L, 40 + H))   # Héros qui bascule.
+    t.alpha_composite(perso)                                                # Colle le héros devant la herse qui s'éloigne.
+    d = ImageDraw.Draw(t)                                                   # Éclats de dalle qui volent devant lui.
+    eclats = [                                                              # Polygones de pierre autour du cadre sans cacher ses yeux.
+        ([(16, 136), (48, 122), (62, 148), (34, 166)], (98, 88, 104)),      # Gros éclat en bas à gauche.
+        ([(262, 128), (304, 118), (312, 152), (276, 162)], (92, 82, 98)),   # Gros éclat en bas à droite.
+        ([(22, 34), (44, 24), (50, 44), (28, 50)], (108, 96, 112)),         # Petit éclat en haut à gauche.
+        ([(274, 28), (298, 40), (286, 58), (266, 46)], (104, 94, 108)),     # Petit éclat en haut à droite.
+        ([(86, 154), (108, 146), (114, 168), (92, 174)], (86, 78, 94)),     # Éclat devant son épaule gauche.
+        ([(216, 152), (240, 146), (244, 168), (222, 172)], (88, 80, 96)),   # Éclat devant son épaule droite.
+    ]
+    for pts, base in eclats:                                                # Dessine chaque éclat de dalle avec son relief.
+        d.polygon([(x + 2, y + 4) for x, y in pts], fill=(24, 38, 36, 255), outline=TRAIT)   # Tranche ombrée teintée du gouffre.
+        d.polygon(pts, fill=base + (255,), outline=TRAIT)                   # Face cassée de la pierre.
+        d.line([pts[0], pts[1]], fill=teinte(base, 26), width=2)            # Arête claire de l'éclat.
+    return t
+
+
+def c_dallage() -> Image.Image:
+    """C : vue d'en haut, deux bottes sur une grande dalle qui se casse, fissures brisées et lueur verte."""
+    t = toile_vide((8, 14, 18, 255))                                        # Fond sombre du gouffre sous les dalles.
+    d = ImageDraw.Draw(t)                                                   # Outil de dessin.
+    sol(d, 0, 19, H)                                                        # Dallage vu d'en haut sur tout l'écran.
+    h = random.Random(29)                                                   # Graine fixe pour les fissures irrégulières.
+    def fissure(x0: float, y0: float, x1: float, y1: float, large: int, lueur: bool = True) -> None:
+        pts = [(x0, y0)]                                                    # Point de départ de la fente.
+        n = 5                                                               # Nombre de cassures sur le trajet.
+        for i in range(1, n):                                               # Ajoute des brisures en zigzag (jamais droit).
+            f = i / n                                                       # Progression le long du segment.
+            pts.append((x0 + (x1 - x0) * f + h.randint(-10, 10),            # Décalage aléatoire en X.
+                        y0 + (y1 - y0) * f + h.randint(-8, 8)))             # Décalage aléatoire en Y.
+        pts.append((x1, y1))                                                # Point d'arrivée de la fente.
+        d.line(pts, fill=(10, 18, 22, 255), width=large + 2)                # Bord sombre de la fissure.
+        if lueur:                                                           # Lueur verte qui monte du gouffre.
+            d.line(pts, fill=(44, 178, 128, 255), width=max(1, large - 1))  # Halo vert dans la fente.
+            d.line(pts, fill=(156, 255, 206, 255), width=1)                 # Cœur vert clair au fond.
+    for x0, y0, x1, y1, g in ((110, 62, 54, 18, 3), (212, 60, 274, 22, 3),   # Fissures brisées qui partent vers les bords.
+                              (102, 126, 38, 166, 3), (218, 124, 286, 168, 3),
+                              (158, 48, 144, 4, 2), (164, 142, 180, 178, 3)):
+        fissure(x0, y0, x1, y1, g)                                          # Trace chaque fissure irrégulière.
+    dalles_bascule = [                                                      # Dalles voisines qui basculent vers le centre.
+        ([(64, 34), (128, 24), (132, 66), (72, 74)], (92, 82, 96)),         # Dalle haut-gauche inclinée.
+        ([(190, 22), (256, 36), (246, 76), (186, 66)], (98, 86, 100)),      # Dalle haut-droite inclinée.
+        ([(58, 104), (114, 108), (104, 154), (48, 142)], (86, 76, 92)),     # Dalle bas-gauche qui s'affaisse.
+        ([(206, 108), (266, 102), (274, 146), (214, 154)], (90, 80, 94)),   # Dalle bas-droite qui s'affaisse.
+    ]
+    for pts, base in dalles_bascule:                                        # Dessine chaque dalle basculante avec épaisseur.
+        epais = [(x, y + 7) for x, y in pts]                                # Tranche sombre dessous pour montrer l'inclinaison.
+        d.polygon(epais, fill=(36, 30, 44, 255), outline=TRAIT)             # Côté ombré de la dalle.
+        d.polygon(pts, fill=base + (255,), outline=TRAIT)                   # Face supérieure de la dalle.
+        d.line([pts[0], pts[1]], fill=teinte(base, 26), width=2)            # Arête haute éclairée.
+    # Grande dalle centrale qui se casse en deux morceaux sous les pieds.
+    morceau_g = [(98, 54), (158, 50), (154, 138), (94, 130)]                # Moitié gauche de la grande dalle.
+    morceau_d = [(164, 52), (224, 58), (220, 134), (160, 138)]              # Moitié droite qui bascule de l'autre côté.
+    for pts, base in ((morceau_g, (112, 100, 108)), (morceau_d, (104, 92, 102))):
+        d.polygon([(x, y + 8) for x, y in pts], fill=(24, 38, 36, 255), outline=TRAIT)   # Tranche teintée de vert dessous.
+        d.polygon(pts, fill=base + (255,), outline=TRAIT)                   # Surface de la grande dalle.
+        d.line([pts[0], pts[1]], fill=teinte(base, 24), width=2)            # Reflet sur le bord avant.
+    fissure(158, 48, 160, 144, 5)                                           # Grande cassure verte entre les deux bottes.
+    fissure(112, 92, 152, 102, 2)                                           # Fente secondaire sous la botte gauche.
+    fissure(168, 88, 212, 98, 2)                                            # Fente secondaire sous la botte droite.
+    # Une araignée et un squelette qui glissent dans les fissures de chaque côté.
+    for sorte, sx, sy, angle in (("araignee", 74, 70, -24), ("squelette", 246, 66, 22)):
+        calque_m = toile_vide((0, 0, 0, 0))                                 # Calque transparent pour incliner le monstre.
+        monstre(calque_m, sorte, "bas", 2, sx, sy)                          # Dessine le vrai sprite du jeu.
+        penche_m = calque_m.rotate(angle, resample=Image.NEAREST, center=(sx, sy - 16))   # Incline vers la fente.
+        t.alpha_composite(penche_m)                                         # Pose la bête qui glisse dans la faille.
+    fond, t = t, toile_vide((0, 0, 0, 0))                                   # Les bottes sont dessinées sur un calque à part.
+    for x, sens in ((134, -1), (186, 1)):                                   # Deux vraies bottes vues d'en haut.
+        pied = [(x - 9, 74), (x + 9, 74), (x + 12, 104), (x + 10, 114),     # Semelle et empeigne fuselée jusqu'au bout rond.
+                (x + 3, 118), (x - 3, 118), (x - 10, 114), (x - 12, 104)]
+        volume(t, pied, BOTTE, 4)                                           # Volume cuir de la botte.
+        bout = Image.new("L", t.size)                                       # Masque pour arrondir le bout de la botte.
+        ImageDraw.Draw(bout).ellipse([x - 10, 103, x + 10, 119], fill=255)  # Bout rond devant.
+        volume(t, bout, BOTTE, 4)                                           # Peint le bout rond avec reflet.
+        d = ImageDraw.Draw(t)                                               # Dessin des lacets sur le cou-de-pied.
+        for ly in (82, 87, 92, 97):                                         # Quatre rangs de lacets croisés.
+            d.line([(x - 5, ly), (x + 5, ly + 2)], fill=(184, 152, 116, 255), width=1)   # Lacet clair.
+            d.line([(x + 5, ly), (x - 5, ly + 2)], fill=(154, 124, 92, 255), width=1)    # Lacet croisé.
+        volume(t, [(x - 10, 58), (x + 10, 58), (x + 11, 77), (x - 11, 77)], PANTALON, 4)   # Bas du pantalon au-dessus de la botte.
+        d = ImageDraw.Draw(t)                                               # Pli au bas du pantalon.
+        d.line([(x - 7, 73), (x + 7, 73)], fill=PANTALON[1] + (255,), width=1)   # Ombre de l'ourlet.
+    bottes = t.crop((0, 50, L, 127)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)   # Bouts vers le haut : le héros regarde ses propres pieds.
+    fond.alpha_composite(bottes, (0, 50))                                   # Les bottes posées sur la dalle.
+    # Jambes du pantalon du bas de l'image jusqu'aux bottes, en perspective (plus larges vers nous).
+    jambes = toile_vide((0, 0, 0, 0))                                       # Calque pour les deux jambes en perspective.
+    volume(jambes, [(124, 114), (144, 114), (142, H), (92, H)], PANTALON, 5)   # Jambe gauche qui s'élargit vers le bas.
+    volume(jambes, [(176, 114), (196, 114), (228, H), (178, H)], PANTALON, 5)   # Jambe droite qui s'élargit vers le bas.
+    dj = ImageDraw.Draw(jambes)                                             # Plis du tissu sur les cuisses et genoux.
+    dj.line([(128, 128), (118, 154), (112, H)], fill=PANTALON[1] + (255,), width=2)   # Pli d'ombre jambe gauche.
+    dj.line([(192, 128), (202, 154), (208, H)], fill=PANTALON[1] + (255,), width=2)   # Pli d'ombre jambe droite.
+    fond.alpha_composite(jambes)                                            # Ajoute les jambes sous la caméra du héros.
+    t = fond                                                                # L'image complète.
+    return eclairer(t, [(160, 106, 96, VERT), (160, 78, 120, (124, 106, 96))], (92, 86, 116))
+
+
+def c_chute() -> Image.Image:
+    """C : chute en contre-plongée, parois rocheuses du puits qui convergent vers la herse, grandes mains."""
+    t = toile_vide((9, 9, 22, 255))                                         # Fond nuit du puits.
+    d = ImageDraw.Draw(t)                                                   # Outil de dessin.
+    for y in range(H):                                                      # Dégradé du noir en haut vers le vert abyssal en bas.
+        k = (y / H) ** 2                                                    # Courbe douce vers le bas.
+        d.line([(0, y), (L, y)], fill=(int(9 + 14 * k), int(9 + 58 * k), int(22 + 54 * k), 255))   # Ligne du dégradé.
+    h = random.Random(37)                                                   # Graine fixe pour les rochers du puits.
+    for largeur_bas, largeur_haut, base in ((132, 34, (52, 46, 74)),        # Trois profondeurs de parois qui convergent vers la herse.
+                                            (104, 24, (76, 66, 94)),
+                                            (72, 14, (104, 92, 114))):
+        for cote in (-1, 1):                                                # Paroi gauche puis paroi droite.
+            bord = 0 if cote < 0 else L                                     # Bord extérieur de l'image.
+            pts = [(bord, -4)]                                              # Coin supérieur extérieur.
+            for y in range(-4, H + 18, 14):                                 # Descend du haut vers le bas en s'écartant.
+                k = max(0.0, min(1.0, y / H))                               # 0 tout en haut (près de la herse), 1 en bas.
+                prof = largeur_haut + (largeur_bas - largeur_haut) * k      # La paroi s'élargit vers le bas (contre-plongée).
+                pts.append((bord - cote * (prof + h.randint(-10, 10)), y))  # Arête rocheuse irrégulière.
+            pts.append((bord, H + 4))                                       # Coin inférieur extérieur.
+            d.polygon(pts, fill=base + (255,))                              # Remplit la paroi rocheuse.
+            d.line(pts[1:-1], fill=teinte(base, 32), width=1)               # Arête éclairée de la roche.
+            for _ in range(24):                                             # Fentes horizontales sur la paroi.
+                ry = h.randint(10, H - 10)                                  # Hauteur de la fente.
+                prof = largeur_haut + (largeur_bas - largeur_haut) * (ry / H)   # Largeur disponible à cette hauteur.
+                rx = bord - cote * h.randint(6, max(10, int(prof) - 8))     # Position X sur le rocher.
+                d.line([(rx, ry), (rx + h.randint(5, 12), ry + h.randint(-2, 2))], fill=teinte(base, -20), width=2)   # Crevasse.
+    racine(d, [(0, 174), (42, 140), (76, 102), (104, 62), (132, 28)], 6, 12, 45)    # Racine lumineuse gauche qui converge.
+    racine(d, [(320, 170), (278, 136), (244, 98), (216, 60), (188, 28)], 6, 12, 46) # Racine lumineuse droite qui converge.
+    for _ in range(36):                                                     # Traits de vitesse qui convergent vers le haut.
+        x, y = h.randint(96, 224), h.randint(24, 145)                       # Position dans le vide central.
+        d.line([(x, y), (x + (160 - x) // 8, y - h.randint(10, 22))], fill=(120, 140, 178, 255))   # Filet d'air.
+    for x, y, r in ((120, 52, 4), (202, 58, 5), (108, 92, 4), (214, 96, 4)):    # Cailloux qui tombent dans le puits.
+        d.polygon([(x - r, y), (x - r // 2, y - r), (x + r, y - r // 3), (x + r // 2, y + r)], fill=(128, 116, 132, 255), outline=TRAIT)
+    d.rectangle([144, 16, 176, 38], fill=(244, 170, 90, 255), outline=(90, 62, 60, 255), width=2)   # Herse éclairée tout en haut.
+    for x in range(150, 176, 6):                                            # Barreaux verticaux de la herse.
+        d.line([(x, 18), (x, 36)], fill=(40, 24, 28, 255), width=1)         # Barreau sombre.
+    d.line([(146, 27), (174, 27)], fill=(40, 24, 28, 255), width=1)         # Traverse de la herse.
+    for cote, cx in ((-1, 86), (1, 234)):                                   # Deux grandes mains tendues depuis les manches blanches.
+        volume(t, [(cx + cote * 48, 186), (cx + cote * 16, 136),            # Manche blanche (chemise crème) jusqu'au poignet.
+                   (cx - cote * 10, 144), (cx + cote * 16, 186)], CREME, 7)
+        membre(t, [(cx + cote * 4, 140), (cx, 124)], 18, PEAU_AMBRE, 5)     # Poignet épais qui sort de la manche.
+        volume(t, [(cx - 16, 102), (cx + 16, 102), (cx + 18, 128),          # Grande paume ouverte tendue vers la herse.
+                   (cx + 8, 136), (cx - 8, 136), (cx - 18, 128)], PEAU_AMBRE, 6)
+        pouce_x = cx - cote * 20                                            # Pouce écarté vers l'intérieur.
+        membre(t, [(cx - cote * 12, 120), (pouce_x, 108), (pouce_x - cote * 4, 96)], 8, PEAU_AMBRE, 3)
+        for dx, dy in ((-16, -24), (-6, -32), (6, -30), (16, -22)):         # Quatre doigts longs et bien séparés.
+            membre(t, [(cx + dx // 2, 104), (cx + dx, 104 + dy)], 7, PEAU_AMBRE, 3)
+    poussiere(t, 95, 28, 130, 120, 90, 7, (170, 210, 200), False)           # Poussière lumineuse en suspension.
+    return eclairer(t, [(160, 28, 76, ORANGE), (160, 120, 100, (145, 138, 160)), (36, 175, 110, VERT), (284, 175, 110, VERT)], (118, 116, 152))
+
+
+# ================================================================== 6. LE CHOIX DU JOUEUR (fenêtre parchemin)
 def _police(taille: int):                                     # Une police lisible.
     for nom in ("georgiab.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf"):
         try:
@@ -1013,6 +1404,8 @@ IMAGES_CLES = {                                               # Nom du fichier :
     "herse": claquement, "yeux_kael": lambda: bande_yeux("kael"), "yeux_heros": lambda: bande_yeux("heros"),
     "brenna": brenna_baisse, "choix": heros_barreaux, "disparait": disparait, "vagues": vagues, "dallage": dallage,
     "chute": chute, "main": main_tendue, "pov": poing_grille,
+    "b_levier": b_levier, "b_herse": b_herse, "b_choix": b_choix, "b_dallage": b_dallage,
+    "c_nid": c_nid, "c_levier": c_levier, "c_regard": c_regard, "c_brenna": c_brenna, "c_dallage": c_dallage, "c_chute": c_chute,
 }
 
 
@@ -1020,7 +1413,7 @@ def fabriquer() -> None:
     SORTIE.mkdir(parents=True, exist_ok=True)
     for nom, dessin in IMAGES_CLES.items():
         grand = dessin().resize((L * 4, H * 4), Image.NEAREST)    # Agrandi 4 fois, sans flou.
-        if nom == "choix":
+        if nom in ("choix", "b_choix"):
             grand = avec_choix(grand)
         grand.convert("RGB").save(SORTIE / f"{nom}.png", optimize=True)
 

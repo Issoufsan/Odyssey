@@ -66,17 +66,17 @@
       "id": "code_petit",
       "sujet": "Jeu",
       "nom": "Code du jeu : petite fonction, bug ciblé",
-      "qui": "Gemini",
-      "remplacant": "Sonnet",
-      "note": "",
+      "qui": "Sonnet",
+      "remplacant": "Opus",
+      "note": "le Développeur (Issouf, 26/12)",
       "modes": {
         "eco": {
-          "qui": "Gemini",
-          "remplacant": "aucun"
+          "qui": "Sonnet",
+          "remplacant": "Opus"
         },
         "plein": {
-          "qui": "Gemini",
-          "remplacant": "Sonnet"
+          "qui": "Sonnet",
+          "remplacant": "Opus"
         }
       }
     },
@@ -86,7 +86,7 @@
       "nom": "Code du jeu : structure, combat, bloc commun",
       "qui": "Opus",
       "remplacant": "aucun",
-      "note": "ne dépend pas de Gemini",
+      "note": "le Développeur, avec Opus (Issouf, 26/12)",
       "modes": {
         "eco": {
           "qui": "Opus",

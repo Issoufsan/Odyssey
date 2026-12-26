@@ -1,0 +1,9 @@
+BUT : trois dernières corrections du découpage de Kael (verdict : rapports_gemini/verdict_scene_kael.md). Tes 8 derniers dessins sont réussis, garde leur niveau.
+FICHIERS : outils/scenes/dessiner_kael_decoupage.py et outils/choix_scene_kael_2312.py (DECOUPAGES).
+À FAIRE :
+1. Nouvelle image b_dallage pour B « Le sol cède », à la place de dallage : très gros plan du visage du héros qui bascule, penché, yeux grands ouverts, éclats de dalle devant lui, barreaux qui s'éloignent derrière (buste("heros"), peur, image inclinée). Adapter son texte.
+2. c_dallage : ajouter les jambes du pantalon du bas de l'image jusqu'aux bottes, en perspective (plus larges vers nous), et une araignée et un squelette (monstre()) qui glissent dans la fente. Les bouts des bottes restent vers le HAUT : ne change pas ce calque retourné.
+3. b_herse : ajouter derrière et à côté de Kael les silhouettes de dos de Brenna (capuche verte), Tomas, Garin et Elen, plus petites et plus sombres, sans cacher le héros derrière la grille.
+GARDER : toutes les autres images, le style, la palette, 1280 x 720, chaque ligne commentée en français. Au plus 3 images communes entre deux propositions.
+INTERDIT : python, node (la tâche s'arrête net), autres fichiers.
+FINI QUAND : les 3 images sont dans le code, relues sans faute de syntaxe, b_dallage dans la liste des images et dans DECOUPAGES["B"].

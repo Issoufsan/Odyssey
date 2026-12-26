@@ -321,6 +321,7 @@ func jouer_scene_eveil(avec_fondu_initial := false) -> Cinematique:
 		"coucher": _preparer_debut,
 		"entrer_heros": _entrer_heros_naturel,
 		"repartir_heros": _repartir_heros_petits_pas,
+		"frapper_branches": _frapper_branches_heros,
 		"fissurer": func(): _definir_cocon(Cocon.Etat.FISSURE),
 		"mi_ouvrir": func(): _definir_cocon(Cocon.Etat.MI_OUVERT),
 		"ouvrir_fleur": func(): _definir_cocon(Cocon.Etat.OUVERT),
@@ -563,6 +564,51 @@ func _repartir_heros_petits_pas() -> void:
 	_respiration_heros = true
 
 
+# Le héros frappe les branches du cocon en 3 temps : geste de frappe, recul, son et éclats de bois synchronisés.
+func _frapper_branches_heros() -> void:
+	if not is_inside_tree():
+		return
+	var monde := get_tree().get_first_node_in_group("monde") as Monde
+	if monde == null or not is_instance_valid(monde.heros):
+		return
+	var h := monde.heros
+	_respiration_heros = false
+	h.regard = Vector2i.RIGHT                          # Il fait face au cocon.
+	var anim := "slash" if _heros_a_animation(h, "slash") else ("thrust" if _heros_a_animation(h, "thrust") else "slash")
+	var sons_coups := [
+		"effets/leohpaz_nature/15_Hit_on_wood_1.wav",
+		"effets/rubberduck_100/wooden_01.ogg",
+		"effets/kenney_rpg/chop.ogg",
+	]
+	for i in 3:                                        # 3 coups distincts : les branches cèdent étape par étape.
+		if not is_inside_tree() or not is_instance_valid(h):
+			return
+		if h.apparence.look != null:                   # Charge l'animation de frappe en gardant son apparence.
+			h.apparence.charger_heros(h.apparence.look, anim)
+		else:
+			h.apparence.charger(h.dossier_apparence, anim)
+		h.apparence.ligne = Apparence.LIGNE_SELON_DIRECTION[Vector2i.RIGHT]
+		var nb_images := maxi(h.apparence.calques[0].hframes, 1) if not h.apparence.calques.is_empty() else 6
+		var image_impact := mini(3, nb_images - 1)
+		for f in nb_images:                            # Déroule le geste image par image :
+			if not is_inside_tree() or not is_instance_valid(h):
+				return
+			h.apparence._afficher(f)
+			if f == image_impact:                      # À l'instant exact de l'impact :
+				ScenesHistoire._jouer_son(sons_coups[i], -7.0, 0.70 + float(i) * 0.06)   #   bruit de bois...
+				if cocon != null and is_instance_valid(cocon):
+					cocon.frapper_branches(2 - i)      #   ... casse un tiers des branches + éclats + tremblement...
+				var recul := create_tween()            #   ... et petit recul du héros.
+				recul.tween_property(h.apparence, "position:x", 3.0, 0.04)
+				recul.tween_property(h.apparence, "position:x", -2.5, 0.06)
+				recul.tween_property(h.apparence, "position:x", 0.0, 0.08)
+			await get_tree().create_timer(0.075).timeout
+		_baisser_main_heros()                          # Reprend brièvement sa garde entre deux coups.
+		if i < 2 and is_inside_tree():
+			await get_tree().create_timer(0.18).timeout
+	_respiration_heros = true
+
+
 # Aux fissures : le héros sursaute légèrement puis recule d'un pas en gardant les yeux sur le cocon.
 func _sursauter_et_reculer_heros() -> void:
 	if not is_inside_tree():
@@ -611,10 +657,10 @@ func _poser_pieds_bord_sept() -> void:
 	_jouer_images([[25, 0.2], [26, 0.28], [27, 0.24], [28, 0.22], [29, 0.22], [30, 0.34]])
 
 
-# Penchée en avant, elle se lève, perd un peu l'équilibre, puis se redresse.
+# Penchée en avant, elle se lève doucement pendant que le héros tend la main, vacille puis se redresse.
 func _lever_et_vaciller_sept() -> void:
 	var numero := _numero_reveil
-	await _jouer_images([[31, 0.2], [32, 0.3], [33, 0.18], [34, 0.14], [35, 0.14], [36, 0.24], [37, 0.3], [38, 0.18], [39, 0.08]])
+	await _jouer_images([[31, 0.28], [32, 0.38], [33, 0.24], [34, 0.20], [35, 0.20], [36, 0.32], [37, 0.38], [38, 0.26], [39, 0.14]])
 	if numero != _numero_reveil or sept == null or not is_instance_valid(sept):
 		return
 	_retirer_planche()                                 # La dernière image est sa première image de marche : raccord invisible.
@@ -623,7 +669,7 @@ func _lever_et_vaciller_sept() -> void:
 	_respiration_sept = true
 
 
-# Le héros fait un pas vers Sept pour l'aider et tend la main pendant qu'elle vacille.
+# Le héros contourne le bord du cocon, s'approche de Sept et tend la main avant qu'elle ne se lève.
 func _approcher_et_tendre_main_heros() -> void:
 	if not is_inside_tree():
 		return
@@ -632,14 +678,11 @@ func _approcher_et_tendre_main_heros() -> void:
 		return
 	var h := monde.heros
 	_respiration_heros = false
-	await get_tree().create_timer(0.25).timeout       # Il la laisse prendre son élan...
-	if not is_inside_tree() or not is_instance_valid(h):
-		return
-	await _marcher_fluide(h, ici(CASE_COTE.x, CASE_COTE.y), 0.55, Vector2i.RIGHT, Vector2i.RIGHT, 8.5)
-	_tendre_main_heros()                               # ... tend la main au moment où elle se lève...
-	await get_tree().create_timer(1.1).timeout         # ... et la garde tendue tant qu'elle vacille.
-	_baisser_main_heros()
-	_respiration_heros = true
+	await _marcher_fluide(h, ici(4, 3), 0.30, Vector2i.DOWN, Vector2i.RIGHT, 8.5)   # Contourne le coin du cocon sans le toucher.
+	await _marcher_fluide(h, ici(CASE_COTE.x, CASE_COTE.y), 0.35, Vector2i.RIGHT, Vector2i.RIGHT, 8.5)
+	_tendre_main_heros()                               # Tend la main pendant qu'elle le regarde, avant qu'elle ne se lève.
+	if is_inside_tree():
+		await get_tree().create_timer(0.35).timeout   # Laisse le temps à Sept de regarder sa main tendue.
 
 
 # Sept sort du cocon en marchant véritablement pieds au sol (jamais en glissant).
@@ -762,21 +805,22 @@ func _jouer_pas_vii() -> void:
 		Sons.jouer_effet("pas_pierre", 0.38, 0.96)
 
 
-# Le héros rejoint Sept en contournant le cocon par la gauche puis par derrière.
+# Le héros rejoint Sept en contournant largement le cocon et le cristal vert (4, 1).
 func _suivre_sept_vers_vii(monde: Monde) -> void:
 	await get_tree().create_timer(0.28).timeout
 	if not is_inside_tree() or monde == null or not is_instance_valid(monde.heros):
 		return
-	await _marcher_fluide(monde.heros, ici(4, 3), 0.45, Vector2i.LEFT, Vector2i.LEFT, 9.0, Tween.TRANS_SINE, Tween.EASE_IN)   # Il s'écarte du cocon...
-	await _marcher_fluide(monde.heros, ici(4, 1), 0.75, Vector2i.UP, Vector2i.UP, 9.0, Tween.TRANS_LINEAR)   # ... remonte sur le côté...
-	await _marcher_fluide(monde.heros, ici(CASE_HEROS_VII.x, CASE_HEROS_VII.y), 1.25, Vector2i.RIGHT, Vector2i.RIGHT, 9.0, Tween.TRANS_SINE, Tween.EASE_OUT)   # ... et s'arrête à côté d'elle.
+	await _marcher_fluide(monde.heros, ici(3, 3), 0.45, Vector2i.LEFT, Vector2i.LEFT, 9.0, Tween.TRANS_SINE, Tween.EASE_IN)   # Passe à gauche du cocon et du cristal vert...
+	await _marcher_fluide(monde.heros, ici(3, 0), 0.65, Vector2i.UP, Vector2i.UP, 9.0, Tween.TRANS_LINEAR)                   # ... monte tout en haut, hors du cristal (4, 1)...
+	await _marcher_fluide(monde.heros, ici(7, 0), 0.90, Vector2i.RIGHT, Vector2i.RIGHT, 9.0, Tween.TRANS_LINEAR)             # ... longe le mur au-dessus du cocon...
+	await _marcher_fluide(monde.heros, ici(CASE_HEROS_VII.x, CASE_HEROS_VII.y), 0.30, Vector2i.DOWN, Vector2i.RIGHT, 9.0, Tween.TRANS_SINE, Tween.EASE_OUT)   # ... et rejoint Sept.
 	_respiration_heros = true
 
 
 # Vrai si tous les calques du héros possèdent l'animation demandée (ex: createur n'a que walk/slash/hurt).
 func _heros_a_animation(h: Heros, anim: String) -> bool:
 	if h.apparence.look == null:
-		return ResourceLoader.exists(h.dossier_apparence + "/" + anim)
+		return DirAccess.dir_exists_absolute(h.dossier_apparence + "/" + anim)
 	for infos in h.apparence.look.calques:
 		if not ResourceLoader.exists(str(infos["dossier"]) + "/" + anim + ".png"):
 			return false
@@ -815,6 +859,7 @@ func _baisser_main_heros() -> void:
 		else:
 			h.apparence.charger(h.dossier_apparence, "walk")
 	h.apparence.arreter(h.regard)
+	_respiration_heros = true
 
 
 # Illumine en douceur la gravure « VII » dans la pierre quand le regard de Sept s'y pose.

@@ -1,0 +1,11 @@
+BUT : rendre naturels 4 moments de la scène « l'éveil de Sept » (verdict : rapports_gemini/verdict_eveil_sept.md, images dans captures/robot/sup_eveil_sept/).
+FICHIERS : jeu/essai/bac_a_sable_scenes.gd, jeu/scenes/scenes_histoire.gd (fonction eveil_sept), jeu/scenes/cocon.gd, tests/test_scene_sept.gd.
+À FAIRE :
+1. Coups sur les branches (8 à 14 s) : le héros est figé pendant les bruits. À CHAQUE bruit de coup, il fait un vrai geste (animation de frappe ou de poussée qui existe déjà chez lui, à vérifier avec _heros_a_animation), petit recul, éclats de bois, et le cocon tremble. Geste et bruit au même instant. Les branches cassent en 2 ou 3 temps, jamais toutes d'un seul coup.
+2. L'aide (28 à 33 s) : aujourd'hui Sept se lève seule et la main arrive trop tard. Nouvel ordre : Sept est assise au bord, pieds par terre ; le héros approche ; il tend la main ; elle la regarde ; elle se lève doucement PENDANT que la main est tendue, vacille, puis se stabilise ; il baisse la main. Il faut attendre la main tendue avant de lancer _lever_et_vaciller_sept, et ralentir un peu ses images 31 à 39.
+3. Le chemin du héros vers Sept (29 à 30 s) puis vers la stèle VII (42 à 44 s, _suivre_sept_vers_vii) : il marche sur le bord du cocon et sur le cristal vert. Changer les points de passage : il contourne vraiment, sans jamais toucher le cocon (racines comprises) ni un cristal.
+4. Son : la musique (Emotional Theme) est trop faible face aux feuilles et aux clics. La monter un peu, baisser un peu les feuilles.
+TESTS : un test par point dans tests/test_scene_sept.gd, qui échoue si on remet le défaut (main tendue avant le lever ; un geste par coup ; aucun point du chemin dans le cocon ni sur un cristal). Lance outils\tests_court.bat test_scene_sept : 0 échec, 0 SCRIPT ERROR.
+GARDER : les 40 images du réveil, les dialogues, la durée totale (à 5 secondes près), pas de gros plan des yeux dans cette scène, le jeu rendu au joueur à la fin. Chaque ligne commentée en français.
+INTERDIT : python, node, git ; toucher à personnage.gd, à la Cinematique commune ou à un autre fichier (si c'est nécessaire, arrête-toi et dis-le).
+FINI QUAND : les 4 points sont faits, les tests passent, et ton compte rendu dit à quelles secondes les voir.

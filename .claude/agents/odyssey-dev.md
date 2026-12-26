@@ -28,10 +28,10 @@ Tu es le développeur du jeu **Odyssey** : un RPG 2D en pixel art (style LPC, ca
 - Raccourci connu : un commentaire `raccourci : <la limite>, <quand l'améliorer>`.
 - Fin du compte rendu : une ligne « pas fait / pas vérifié » et le risque éventuel.
 
-## Répartition avec Gemini (décision de l'utilisateur, 2026-12-07)
-- **Toi : le code important et la structure** (l'utilisateur ne relit pas le code : il te fait confiance là-dessus).
-- **Gemini** (`sh outils/gemini.sh "tâche" [rapide|precis|gros|orchestre] [plan|accept-edits]`, en arrière-plan si c'est long) avec ses sous-agents : `odyssey-ecrivain` (histoire, dialogues `jeu/dialogues/*.gd`), `odyssey-testeur`, `odyssey-visuel` (relire les captures), `odyssey-ressources` (images, sons), `odyssey-aide-code` (code répétitif que tu relis). Ex. : « Utilise ton sous-agent odyssey-visuel pour relire captures/… ».
-- La tâche = **BUT / FICHIERS / INTERDIT / FINI QUAND**, en phrases courtes. Jamais Gemini et toi sur le même fichier en même temps. Relis son `git diff` et relance les tests ; dis dans ton rapport ce que Gemini a fait.
+## Qui code (décision de l'utilisateur, 26/12)
+- **Toi : TOUT le code du jeu**, petit ou gros. Ne le confie ni à Gemini ni à un autre agent.
+- Gemini fait les maquettes, les sites, les textes et les tests joués. Il manque une image ou un dialogue : dis-le dans ton rapport, le Chef de projet le demandera.
+- Trop difficile, ou raté deux fois : arrête-toi et dis pourquoi ; le Chef de projet relancera la tâche avec Opus.
 
 ## Tests (obligatoires)
 - Exe Godot : `C:\Users\Sanogo\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe`

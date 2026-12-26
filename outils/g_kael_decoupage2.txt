@@ -1,0 +1,14 @@
+BUT : corriger les dessins du découpage de « La trahison de Kael » pour que A, B et C soient vraiment différentes (verdict du superviseur : rapports_gemini/verdict_scene_kael.md, lis-le d'abord).
+FICHIERS : outils/scenes/dessiner_kael_decoupage.py (les dessins, une fonction par image, liste des images vers la ligne 1012) et outils/choix_scene_kael_2312.py (DECOUPAGES : quelle image dans quelle proposition, et les textes).
+À FAIRE :
+1. Mains du héros (heros_barreaux, « Ton choix ») : dessiner les poignets et les avant-bras, avec les manches, reliés aux épaules. Utilise membre().
+2. heros_en_chute : une pose naturelle et dramatique, corps en arrière ou de profil, un bras tendu vers le haut, jambes souples et décalées. Jamais jambes écartées en grenouille.
+3. C « Dans ses yeux » : images nouvelles, vues par le héros ou par-dessus son épaule, à la place de celles copiées de A : c_nid (le nid vu derrière l'épaule du héros), c_levier (Kael au loin, la main sur le levier, vu à travers la salle), c_regard (Kael derrière les barreaux, qui détourne les yeux), c_brenna (Brenna vue à travers la grille), c_dallage (les dalles qui se fendent sous ses pieds, vues d'en haut), c_chute (à la première personne : ses mains tendues, la herse éclairée qui rapetisse).
+4. B « Les regards » : images nouvelles b_levier (main de Kael de face, très serrée, qui tremble), b_herse (la herse vue du couloir, derrière Kael) et b_choix (« Ton choix » plus serré sur les yeux, barreaux au premier plan, avec les deux réponses comme avec_choix).
+5. Visage de Kael : pas la même bouche en O dans kael_panique et disparait ; traits de vertige de kael_panique plus discrets.
+6. effondrement : le groupe recule vraiment (pas, bras levés, corps penchés), il n'est plus figé.
+7. Texte de A, « Le sol cède » : dire que les vagues d'ennemis sont jouées juste avant (elles le sont dans les trois propositions).
+Mets à jour la liste des images et DECOUPAGES. A garde ses images. Au plus 3 images communes entre deux propositions.
+GARDER : le style pixel art et les fonctions existantes (volume, membre, buste, barreaux_devant, zoom, salle, herse), la palette, les personnages et leurs habits, l'histoire, 1280 x 720. Gros plans des yeux seulement aux moments de tension. Chaque ligne commentée en français, noms en français.
+INTERDIT : lancer python ou node (refusé, la tâche s'arrête net), toucher au jeu, aux autres pages ou au site. Claude lancera le dessin et te renverra les défauts.
+FINI QUAND : les deux fichiers sont écrits, relus par toi sans faute de syntaxe, chaque nom d'image de DECOUPAGES existe dans la liste, et ton compte rendu dit ce que montre chaque nouvelle image.
